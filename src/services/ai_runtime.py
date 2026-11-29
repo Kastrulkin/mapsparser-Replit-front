@@ -482,7 +482,7 @@ def analyze_photo_runtime(
 
     cursor.execute(
         """
-        SELECT id, asset_version, original_url, storage_key, versions_json
+        SELECT id, asset_version, original_url, storage_key, versions_json, source
         FROM photo_assets
         WHERE id = %s AND business_id = %s
         LIMIT 1
@@ -586,10 +586,18 @@ def analyze_photo_runtime(
 
     clean_image_base64 = str(image_base64 or "").strip()
     try:
-        if not clean_image_base64:
-            clean_image_base64 = _load_stored_image_as_base64(asset)
-        if not clean_image_base64:
-            clean_image_base64 = _download_image_as_base64(image_url or asset.get("original_url") or "")
+        from services import disk_photo_storage
+        if asset.get("source") == disk_photo_storage.SOURCE:
+            try:
+                content, _ = disk_photo_storage.read(cursor, business_id, asset_id, "preview")
+            except Exception:
+                raise ValueError("Фото недоступно в подключённой папке.") from None
+            clean_image_base64 = base64.b64encode(content).decode("ascii")
+        else:
+            if not clean_image_base64:
+                clean_image_base64 = _load_stored_image_as_base64(asset)
+            if not clean_image_base64:
+                clean_image_base64 = _download_image_as_base64(image_url or asset.get("original_url") or "")
     except Exception:
         _release_photo_analysis_reservation(
             cursor,
@@ -633,6 +641,8 @@ def analyze_photo_runtime(
     client = get_gigachat_client()
     response_text = ""
     last_error = ""
+    error_code = ""
+    retry_available = True
     for attempt in range(1, PHOTO_ANALYSIS_MAX_ATTEMPTS + 1):
         try:
             response_text = client.analyze_screenshot(
@@ -645,7 +655,12 @@ def analyze_photo_runtime(
             last_error = ""
             break
         except Exception:
-            last_error = str(sys.exc_info()[1])[:500] or "VisionProvider error"
+            provider_error = sys.exc_info()[1]
+            last_error = str(provider_error)[:500] or "VisionProvider error"
+            error_code = str(getattr(provider_error, "code", ""))
+            retry_available = getattr(provider_error, "retryable", True) is not False
+            if not retry_available:
+                break
             if attempt < PHOTO_ANALYSIS_MAX_ATTEMPTS:
                 time.sleep(0.2 * attempt)
     if last_error:
@@ -667,9 +682,11 @@ def analyze_photo_runtime(
         return {
             "success": False,
             "status": "analysis_failed",
-            "message": "Не удалось автоматически проанализировать фотографию.",
-            "retry_available": True,
-            "attempts": PHOTO_ANALYSIS_MAX_ATTEMPTS,
+            "message": ("ГигаЧат отклонил анализ: для выбранной модели недоступен оплаченный объём. Проверьте модель и баланс подключения. Фото сохранено."
+                        if error_code == "gigachat_payment_required" else "Не удалось автоматически проанализировать фотографию."),
+            "error_code": error_code,
+            "retry_available": retry_available,
+            "attempts": attempt,
             "charged_credits": 0,
             "photo_quota": _photo_quota_state(cursor, business_id),
         }

@@ -1,5 +1,6 @@
 """Durable, fail-closed reservations before GigaChat/DeepSeek generation; no provider calls."""
 import json
+import os
 import uuid
 from contextlib import contextmanager
 from contextvars import ContextVar
@@ -16,11 +17,6 @@ DEEPSEEK_LIMITS = {'daily_tokens': 1000000, 'monthly_tokens': 3000000,
                    'daily_calls': 60, 'monthly_calls': 300,
                    'operation_tokens': 400000, 'operation_calls': 8,
                    'request_tokens': 150000}
-
-CLOUD_RU_LIMITS = {'daily_tokens': 100000, 'monthly_tokens': 300000,
-                   'daily_calls': 20, 'monthly_calls': 100,
-                   'operation_tokens': 80000, 'operation_calls': 4,
-                   'request_tokens': 60000}
 CLOUD_RU_EMBEDDING_LIMITS = {
     'daily_tokens': 2000000,
     'monthly_tokens': 10000000,
@@ -28,6 +24,15 @@ CLOUD_RU_EMBEDDING_LIMITS = {
     'monthly_calls': 50000,
     'operation_tokens': 2000000,
     'operation_calls': 10000,
+    'request_tokens': 1000000,
+}
+EMBEDDING_PROVIDER_BALANCE_LIMITS = {
+    'daily_tokens': 1000000000,
+    'monthly_tokens': 1000000000,
+    'daily_calls': 1000000,
+    'monthly_calls': 1000000,
+    'operation_tokens': 1000000000,
+    'operation_calls': 1000000,
     'request_tokens': 1000000,
 }
 
@@ -66,14 +71,49 @@ def limits(provider='gigachat'):
     # Raising a limit requires an explicit reviewed change; provider-profile switches cannot change it.
     if provider == PHOTO_PROVIDER:
         return dict(PHOTO_LIMITS)
-    if provider not in {'gigachat', 'deepseek', 'gigachat_embeddings', 'cloudru', 'cloudru_embeddings'}:
+    if provider == 'cloudru_embeddings':
+        return dict(CLOUD_RU_EMBEDDING_LIMITS)
+    if provider not in {'gigachat', 'deepseek', 'gigachat_embeddings'}:
         raise BudgetDenied('Неизвестный бюджет провайдера. Генерация остановлена.')
-    provider_limits = {
-        'deepseek': DEEPSEEK_LIMITS,
-        'cloudru': CLOUD_RU_LIMITS,
-        'cloudru_embeddings': CLOUD_RU_EMBEDDING_LIMITS,
-    }
-    return dict(provider_limits.get(provider, DEFAULT_LIMITS))
+    policy = dict(DEEPSEEK_LIMITS if provider == 'deepseek' else DEFAULT_LIMITS)
+    if provider == 'gigachat_embeddings':
+        try:
+            minimum_balance = int(os.getenv('KNOWLEDGE_EMBEDDINGS_MIN_BALANCE') or '10000000')
+        except ValueError:
+            minimum_balance = 10000000
+        if minimum_balance <= 1:
+            policy = dict(EMBEDDING_PROVIDER_BALANCE_LIMITS)
+    scope = _SCOPE.get()
+    if (
+        provider == 'gigachat'
+        and scope.get('business_id') == '37dad308-0f37-4397-abe8-25aa472329cc'
+        and scope.get('user_id') == 'a453a8b3-3b26-4c4e-81e3-1b973d4b8755'
+        and scope.get('task_key') == 'outreach_personalization'
+        and scope.get('allowance_id') == 'meliora-200-review-20261111'
+        and scope.get('operation_id') == 'meliora-200-review-20261111'
+        and datetime.now(timezone.utc) < datetime(2026, 11, 12, tzinfo=ZoneInfo('Europe/Moscow'))
+    ):
+        # User-authorized preparation of exactly the existing MELIORA 200 pool.
+        # One durable operation counter covers generation, review and repairs.
+        # No global quota reset, cross-provider fallback, sending or service restart.
+        policy.update(daily_tokens=900000, monthly_tokens=1100000,
+                      daily_calls=500, monthly_calls=700,
+                      operation_tokens=800000, operation_calls=400)
+    if (
+        provider == 'gigachat'
+        and scope.get('business_id') == '37dad308-0f37-4397-abe8-25aa472329cc'
+        and scope.get('user_id') == 'a453a8b3-3b26-4c4e-81e3-1b973d4b8755'
+        and scope.get('task_key') == 'outreach_personalization'
+        and scope.get('allowance_id') == 'meliora-137-independent-20261113'
+        and scope.get('operation_id') == 'meliora-137-independent-20261113'
+        and datetime.now(timezone.utc) < datetime(2026, 11, 15, tzinfo=ZoneInfo('Europe/Moscow'))
+    ):
+        # Explicit user request 13 Nov: independent review of frozen 137 MELIORA drafts.
+        # Finite review/repair allowance; does not authorize sending or reset counters.
+        policy.update(daily_tokens=1200000, monthly_tokens=2000000,
+                      daily_calls=400, monthly_calls=800,
+                      operation_tokens=900000, operation_calls=300)
+    return policy
 
 
 def windows(now=None):

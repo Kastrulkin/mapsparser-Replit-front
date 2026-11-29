@@ -5,11 +5,12 @@ from dataclasses import replace
 import os
 import threading
 from contextvars import copy_context
+from services.ai_spend_budget import spend_operation
 
-from services.llm.adapters import CloudRuAdapter, DeepSeekAdapter, GigaChatAdapter, _record_llm_usage
+from services.llm.adapters import DeepSeekAdapter, GigaChatAdapter, _record_llm_usage
 from services.llm.contracts import LLMTaskDefinition, LLMTaskRequest, LLMTaskResult
 from services.llm.policy import most_restrictive_data_class, prepare_prompt_for_provider
-from services.llm.registry import get_task_definition, model_for_definition
+from services.llm.registry import get_task_definition, model_for_definition, business_task_definition
 from services.llm.schema import parse_json_value, validate_json_schema
 
 
@@ -52,29 +53,16 @@ def _deepseek_business_allowed(business_id: str) -> bool:
     return bool(business_id and business_id in allowed)
 
 
-def _cloud_ru_business_allowed(business_id: str) -> bool:
-    allowed = {
-        item.strip()
-        for item in str(os.getenv("LLM_CLOUD_RU_BUSINESS_IDS") or "").split(",")
-        if item.strip()
-    }
-    return bool(business_id and business_id in allowed)
-
-
 def _provider_for_request(definition: LLMTaskDefinition, request: LLMTaskRequest) -> str:
+    # Explicit language routes use the existing adapters, never a paid cross-provider fallback.
+    if request.task_key == "content_platform_variants_foreign":
+        return "deepseek" if _env_enabled("LLM_ROUTER_ENABLED") else "none"
     if (
         request.task_key in {"operator_intent_classify", "operator_tool_plan"}
         and definition.primary_provider == "deepseek"
         and _env_enabled("OPERATOR_DEEPSEEK_ROUTER_ENABLED")
     ):
         return "deepseek"
-    if (
-        definition.primary_provider == "gigachat"
-        and _env_enabled("CLOUD_RU_CHAT_ROUTER_ENABLED")
-        and bool(str(os.getenv("CLOUD_RU_API_KEY") or "").strip())
-        and _cloud_ru_business_allowed(request.business_id)
-    ):
-        return "cloudru"
     if not _env_enabled("LLM_ROUTER_ENABLED"):
         return "gigachat"
     if definition.primary_provider != "deepseek":
@@ -88,13 +76,11 @@ def _provider_for_request(definition: LLMTaskDefinition, request: LLMTaskRequest
     return "deepseek"
 
 
-def _adapter(provider: str) -> GigaChatAdapter | DeepSeekAdapter | CloudRuAdapter | None:
+def _adapter(provider: str) -> GigaChatAdapter | DeepSeekAdapter | None:
     if provider == "gigachat":
         return GigaChatAdapter()
     if provider == "deepseek":
         return DeepSeekAdapter()
-    if provider == "cloudru":
-        return CloudRuAdapter()
     return None
 
 
@@ -223,7 +209,9 @@ def _generate_with_provider_fallback(
         )
 
     primary_model = _gigachat_primary_model(definition)
-    models = (primary_model,) if request.task_key in {"operator_tool_plan","content_plan_direction"} else GIGACHAT_MODEL_CHAINS.get(primary_model, (primary_model,))
+    models = (primary_model,) if request.task_key in {"operator_tool_plan","content_plan_direction","content_platform_variants_ru"} else GIGACHAT_MODEL_CHAINS.get(primary_model, (primary_model,))
+    if request.business_id == 'd4354347-4ac7-4f49-b682-7eac9fd78a76' and request.task_key in {'content_plan_direction','content_plan_generation_v2'}:
+        models = (primary_model,)
     attempts: list[dict[str, str]] = []
     result = LLMTaskResult(status="provider_unavailable", provider="gigachat", model=primary_model)
     for model in models:
@@ -371,6 +359,7 @@ def _record_result(
 def run_llm_shadow_task(request: LLMTaskRequest) -> bool:
     """Queue a DeepSeek-only comparison that cannot affect the user result."""
     definition = get_task_definition(request.task_key)
+    definition = business_task_definition(definition,request.business_id)
     should_run = bool(
         definition
         and definition.primary_provider == "deepseek"
@@ -417,7 +406,13 @@ def _recovery_prompt(request, definition, result):
         "validation_errors": result.validation_errors,
         "response_schema": request.response_schema or definition.response_schema,
     }
+    parsed = parse_json_value(result.content)
+    missing_operator_action = request.task_key == "operator_tool_plan" and (
+        not isinstance(parsed, dict) or parsed.get("action") not in {"tool_call", "final", "clarification"}
+    )
     instruction = (
+        "Предыдущая попытка не дала решения текущей команды. Заново выбери действие для текущего message из исходного каталога инструментов. Не исправляй предыдущие сообщения чата и не проси пользователя повторить уже указанную задачу."
+        if missing_operator_action else
         "Исправь только формат ответа, сохранив смысл исходного задания."
         if result.content.strip() else
         "Предыдущая попытка не дала ответа. Выполни исходное задание заново."
@@ -432,8 +427,10 @@ def _recovery_prompt(request, definition, result):
     )
 
 
+@spend_operation
 def _run_llm_task(request: LLMTaskRequest) -> LLMTaskResult:
     definition = get_task_definition(request.task_key)
+    definition = business_task_definition(definition,request.business_id)
     if definition is None:
         return LLMTaskResult(
             status="task_blocked",
@@ -451,16 +448,14 @@ def _run_llm_task(request: LLMTaskRequest) -> LLMTaskResult:
         shadow=request.shadow,
     )
     first_result = result
-    if result.fallback_reason in {
-        'gigachat_budget_exceeded', 'deepseek_budget_exceeded', 'cloudru_budget_exceeded'
-    }:
+    if result.fallback_reason in {'gigachat_budget_exceeded', 'deepseek_budget_exceeded'}:
         # A spend refusal is terminal across providers and shadow processing.
         result.primary_provider = provider
         result.output_source = result.provider
         _record_result(request, definition, result)
         return result
     correction_attempted = False
-    if result.status in {"invalid_json", "schema_invalid"} or (request.task_key == "operator_tool_plan" and result.status in {"empty_response", "truncated_response", "provider_error", "provider_unavailable", "provider_timeout"}):
+    if (result.status in {"invalid_json", "schema_invalid"} and not request.task_key.startswith("content_platform_variants_")) or (request.task_key == "operator_tool_plan" and result.status in {"empty_response", "truncated_response", "provider_error", "provider_unavailable", "provider_timeout"}):
         correction_attempted = True
         correction = _recovery_prompt(request, definition, result)
         recovery_definition=definition
