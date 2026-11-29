@@ -38,6 +38,13 @@ EMBEDDING_PROVIDER_BALANCE_LIMITS = {
 
 
 PHOTO_PROVIDER = 'gigachat_vision'
+DEEPSEEK_PHOTO_PROVIDER = 'deepseek_vision'
+DEEPSEEK_PHOTO_MODEL = 'deepseek-flash'
+DEEPSEEK_PHOTO_MAX_OUTPUT = 650
+CLOUD_RU_LIMITS = {'daily_tokens': 100000, 'monthly_tokens': 300000,
+                   'daily_calls': 20, 'monthly_calls': 100,
+                   'operation_tokens': 80000, 'operation_calls': 4,
+                   'request_tokens': 60000}
 PHOTO_LIMITS = {'daily_tokens': 48000, 'monthly_tokens': 240000,
                 'daily_calls': 6, 'monthly_calls': 30, 'operation_tokens': 8000,
                 'operation_calls': 1, 'request_tokens': 8000}
@@ -69,8 +76,10 @@ def spend_operation(function):
 def limits(provider='gigachat'):
     # One shared code policy for app, worker, operator and Telegram processes.
     # Raising a limit requires an explicit reviewed change; provider-profile switches cannot change it.
-    if provider == PHOTO_PROVIDER:
+    if provider in {PHOTO_PROVIDER, DEEPSEEK_PHOTO_PROVIDER}:
         return dict(PHOTO_LIMITS)
+    if provider == 'cloudru':
+        return dict(CLOUD_RU_LIMITS)
     if provider == 'cloudru_embeddings':
         return dict(CLOUD_RU_EMBEDDING_LIMITS)
     if provider not in {'gigachat', 'deepseek', 'gigachat_embeddings'}:
@@ -162,12 +171,41 @@ def _check(used, policy, reserved):
         raise BudgetDenied('Контекст AI превышает лимит одного запроса. Сократите данные перед повтором.')
 
 
+def _deepseek_photo_tokens(body, scope):
+    messages = body.get('messages')
+    if (scope.get('task_key') != 'photo_analysis' or not scope.get('business_id') or not scope.get('user_id')
+            or set(body) != {'model', 'messages', 'max_tokens', 'thinking', 'response_format'}
+            or body.get('model') != DEEPSEEK_PHOTO_MODEL
+            or body.get('thinking') != {'type': 'disabled'}
+            or body.get('response_format') != {'type': 'json_object'}
+            or body.get('max_tokens') != DEEPSEEK_PHOTO_MAX_OUTPUT
+            or not isinstance(messages, list) or len(messages) != 1):
+        raise BudgetDenied('Недопустимый запрос анализа фото.')
+    message = messages[0]
+    parts = message.get('content') if isinstance(message, dict) else None
+    if (not isinstance(parts, list) or len(parts) != 2
+            or not all(isinstance(part, dict) for part in parts)
+            or set(message) != {'role', 'content'} or message.get('role') != 'user'):
+        raise BudgetDenied('Разрешено одно фото на запрос.')
+    text, image = parts
+    source = image.get('image_url')
+    prompt = text.get('text')
+    url = source.get('url') if isinstance(source, dict) else None
+    if (set(text) != {'type', 'text'} or text.get('type') != 'text' or not isinstance(prompt, str)
+            or set(image) != {'type', 'image_url'} or image.get('type') != 'image_url'
+            or not isinstance(url, str) or not url.startswith('data:image/jpeg;base64,') or len(url) > 250000
+            or source != {'url': url, 'detail': 'low'}):
+        raise BudgetDenied('Требуется миниатюра JPEG из медиатеки.')
+    return reservation_tokens({'messages': [{'role': 'user', 'content': prompt}],
+                               'max_tokens': body['max_tokens']}) + 1024
+
+
 def reserve(body, context=None, *, database_factory=None):
     from database_manager import DatabaseManager
     scope = {**(context or {}), **_SCOPE.get()}
     provider = scope.get('provider', 'gigachat')
     policy = limits() if provider == 'gigachat' else limits(provider)
-    reserved = reservation_tokens(body)
+    reserved = _deepseek_photo_tokens(body, scope) if provider == DEEPSEEK_PHOTO_PROVIDER else reservation_tokens(body)
     if provider == PHOTO_PROVIDER:
         if scope.get('task_key') != 'photo_analysis' or not scope.get('business_id') or not scope.get('user_id'):
             raise BudgetDenied('Требуется запрос на анализ фото из медиатеки.')

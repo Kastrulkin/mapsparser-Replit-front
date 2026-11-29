@@ -46,6 +46,8 @@ def test_registry_has_an_explicit_provider_for_every_supported_task():
         "outreach_corpus_pattern_extract",
         "outreach_audience_qualify",
         "outreach_public_copy",
+        "content_platform_variants_foreign",
+        "compiled_script_generation",
     }
     expected_tasks = {
         "review_reply",
@@ -71,6 +73,8 @@ def test_registry_has_an_explicit_provider_for_every_supported_task():
         "finance_sales_recognition",
         "generic_russian_analysis",
         "outreach_language_review",
+        "photo_analysis",
+        "content_platform_variants_ru",
         *deepseek_tasks,
     }
     definitions = {item.task_key: item for item in list_task_definitions()}
@@ -686,6 +690,7 @@ def test_deepseek_adapter_adds_json_instruction_when_caller_omits_it(monkeypatch
 
     monkeypatch.setenv("DEEPSEEK_API_KEY", "test-key")
     monkeypatch.setattr("services.llm.adapters.requests.post", fake_post)
+    monkeypatch.setattr("services.llm.adapters.guarded_post", lambda post, _body, _context: post())
     definition = get_task_definition("operator_intent_classify")
     assert definition is not None
     result = DeepSeekAdapter().generate(

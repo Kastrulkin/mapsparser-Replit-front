@@ -122,23 +122,21 @@ def test_legacy_gigachat_embedding_calls_can_stop_without_disabling_cloud_space(
     }
 
 
-def test_cloud_ru_chat_routing_requires_key_flag_and_business_allowlist(monkeypatch):
-    definition = get_task_definition("review_reply")
-    assert definition is not None
-    request = LLMTaskRequest(
-        task_key="review_reply",
-        prompt="Ответ",
-        business_id="business-one",
-    )
+def test_cloud_ru_handles_russian_review_and_deepseek_handles_supported_writing(monkeypatch):
     monkeypatch.setenv("CLOUD_RU_CHAT_ROUTER_ENABLED", "true")
-    monkeypatch.setenv("CLOUD_RU_API_KEY", "test-key")
-    monkeypatch.setenv("LLM_CLOUD_RU_BUSINESS_IDS", "business-one")
+    monkeypatch.setenv("LLM_DEEPSEEK_DEFAULT_ENABLED", "true")
     monkeypatch.setenv("LLM_ROUTER_ENABLED", "false")
 
-    assert gateway._provider_for_request(definition, request) == "cloudru"
-
-    monkeypatch.setenv("LLM_CLOUD_RU_BUSINESS_IDS", "business-two")
-    assert gateway._provider_for_request(definition, request) == "gigachat"
+    expected_routes = {
+        "outreach_language_review": "cloudru",
+        "news_generation": "deepseek",
+        "review_reply": "gigachat",
+    }
+    for task, provider in expected_routes.items():
+        definition = get_task_definition(task)
+        assert definition is not None
+        request = LLMTaskRequest(task_key=task, prompt="Ответ", business_id="business-one")
+        assert gateway._provider_for_request(definition, request) == provider
 
 
 def test_cloud_ru_adapter_fails_closed_without_api_key(monkeypatch):

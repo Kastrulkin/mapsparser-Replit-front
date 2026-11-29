@@ -7,7 +7,7 @@ import threading
 from contextvars import copy_context
 from services.ai_spend_budget import spend_operation
 
-from services.llm.adapters import DeepSeekAdapter, GigaChatAdapter, _record_llm_usage
+from services.llm.adapters import CloudRuAdapter, DeepSeekAdapter, GigaChatAdapter, _record_llm_usage
 from services.llm.contracts import LLMTaskDefinition, LLMTaskRequest, LLMTaskResult
 from services.llm.policy import most_restrictive_data_class, prepare_prompt_for_provider
 from services.llm.registry import get_task_definition, model_for_definition, business_task_definition
@@ -54,6 +54,13 @@ def _deepseek_business_allowed(business_id: str) -> bool:
 
 
 def _provider_for_request(definition: LLMTaskDefinition, request: LLMTaskRequest) -> str:
+    if request.task_key == "outreach_language_review" and _env_enabled("CLOUD_RU_CHAT_ROUTER_ENABLED"):
+        return "cloudru"
+    if (_env_enabled("LLM_DEEPSEEK_DEFAULT_ENABLED")
+            and request.task_key != "outreach_language_review"
+            and most_restrictive_data_class(definition.data_class, request.data_class)
+            in {"public", "business_internal", "financial_aggregated"}):
+        return "deepseek"
     # Explicit language routes use the existing adapters, never a paid cross-provider fallback.
     if request.task_key == "content_platform_variants_foreign":
         return "deepseek" if _env_enabled("LLM_ROUTER_ENABLED") else "none"
@@ -76,7 +83,9 @@ def _provider_for_request(definition: LLMTaskDefinition, request: LLMTaskRequest
     return "deepseek"
 
 
-def _adapter(provider: str) -> GigaChatAdapter | DeepSeekAdapter | None:
+def _adapter(provider: str) -> GigaChatAdapter | DeepSeekAdapter | CloudRuAdapter | None:
+    if provider == "cloudru":
+        return CloudRuAdapter()
     if provider == "gigachat":
         return GigaChatAdapter()
     if provider == "deepseek":
@@ -438,7 +447,10 @@ def _run_llm_task(request: LLMTaskRequest) -> LLMTaskResult:
             shadow=request.shadow,
         )
     provider = _provider_for_request(definition, request)
-    if request.task_key in {"outreach_public_copy", "outreach_audience_qualify", "outreach_language_review"} and provider != definition.primary_provider:
+    required_provider = definition.primary_provider
+    if request.task_key == "outreach_language_review" and _env_enabled("CLOUD_RU_CHAT_ROUTER_ENABLED"):
+        required_provider = "cloudru"
+    if request.task_key in {"outreach_public_copy", "outreach_audience_qualify", "outreach_language_review"} and provider != required_provider:
         return LLMTaskResult(status="task_blocked", fallback_reason="OUTREACH_EXPLICIT_PROVIDER_REQUIRED", shadow=request.shadow)
     result = _generate_with_provider_fallback(
         request,
@@ -448,7 +460,7 @@ def _run_llm_task(request: LLMTaskRequest) -> LLMTaskResult:
         shadow=request.shadow,
     )
     first_result = result
-    if result.fallback_reason in {'gigachat_budget_exceeded', 'deepseek_budget_exceeded'}:
+    if result.fallback_reason in {'gigachat_budget_exceeded', 'deepseek_budget_exceeded', 'cloudru_budget_exceeded'}:
         # A spend refusal is terminal across providers and shadow processing.
         result.primary_provider = provider
         result.output_source = result.provider

@@ -96,7 +96,10 @@ def run_copy(prompt: str, *, business_id: str, user_id: str, language: str,
     result = (runner or run_llm_task)(LLMTaskRequest(
         task_key=key, prompt=prompt, business_id=business_id, user_id=user_id,
         data_class="business_internal", pipeline_stage="review" if review else "copy"))
-    expected = "gigachat" if use_gigachat else "deepseek"
+    expected = "deepseek"
+    if use_gigachat:
+        cloud_enabled = str(os.getenv("CLOUD_RU_CHAT_ROUTER_ENABLED") or "").strip().lower() in {"1", "true", "yes", "on"}
+        expected = "cloudru" if cloud_enabled else "gigachat"
     if result.status != "completed" or result.provider != expected or not result.content:
         raise CopyRoutingError("outreach_model_route_unavailable")
     return result.content

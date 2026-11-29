@@ -8,7 +8,7 @@ class FakeVisionClient:
         self.should_fail = should_fail
         self.calls = 0
 
-    def analyze_screenshot(self, *_args, **_kwargs):
+    def analyze_library_photo(self, *_args, **_kwargs):
         self.calls += 1
         if self.should_fail:
             raise RuntimeError("provider down")
@@ -127,7 +127,7 @@ def test_explicit_photo_intelligence_opt_out_is_preserved():
 def test_new_photo_analysis_charges_two_credits_and_updates_asset(monkeypatch):
     cursor = FakeCursor()
     client = FakeVisionClient()
-    monkeypatch.setattr(ai_runtime, "get_gigachat_client", lambda: client)
+    monkeypatch.setattr(ai_runtime, "DeepSeekAdapter", lambda: client)
 
     result = ai_runtime.analyze_photo_runtime(
         cursor,
@@ -152,7 +152,7 @@ def test_new_photo_analysis_charges_two_credits_and_updates_asset(monkeypatch):
 def test_cached_photo_analysis_does_not_call_provider_or_charge(monkeypatch):
     cursor = FakeCursor(cache={"category": "result", "quality_score": 80})
     client = FakeVisionClient()
-    monkeypatch.setattr(ai_runtime, "get_gigachat_client", lambda: client)
+    monkeypatch.setattr(ai_runtime, "DeepSeekAdapter", lambda: client)
 
     result = ai_runtime.analyze_photo_runtime(
         cursor,
@@ -177,7 +177,7 @@ def test_cached_photo_analysis_does_not_call_provider_or_charge(monkeypatch):
 def test_provider_error_retries_releases_credits_and_marks_failed(monkeypatch):
     cursor = FakeCursor()
     client = FakeVisionClient(should_fail=True)
-    monkeypatch.setattr(ai_runtime, "get_gigachat_client", lambda: client)
+    monkeypatch.setattr(ai_runtime, "DeepSeekAdapter", lambda: client)
     monkeypatch.setattr(ai_runtime.time, "sleep", lambda _seconds: None)
 
     result = ai_runtime.analyze_photo_runtime(
@@ -204,7 +204,7 @@ def test_network_photo_quota_is_used_before_general_credits(monkeypatch):
     cursor = FakeCursor(balance=0)
     client = FakeVisionClient()
     finalized = []
-    monkeypatch.setattr(ai_runtime, "get_gigachat_client", lambda: client)
+    monkeypatch.setattr(ai_runtime, "DeepSeekAdapter", lambda: client)
     monkeypatch.setattr(
         ai_runtime,
         "reserve_network_photo_analysis_quota",
@@ -242,7 +242,7 @@ def test_provider_error_releases_network_photo_quota(monkeypatch):
     cursor = FakeCursor(balance=0)
     client = FakeVisionClient(should_fail=True)
     finalized = []
-    monkeypatch.setattr(ai_runtime, "get_gigachat_client", lambda: client)
+    monkeypatch.setattr(ai_runtime, "DeepSeekAdapter", lambda: client)
     monkeypatch.setattr(ai_runtime.time, "sleep", lambda _seconds: None)
     monkeypatch.setattr(
         ai_runtime,
@@ -313,23 +313,24 @@ def test_library_photos_have_a_separate_budget_and_fail_without_upload(monkeypat
     from unittest.mock import Mock
 
     from PIL import Image
-    from services import ai_spend_budget, gigachat_client
+    from services import ai_spend_budget
+    from services.llm import adapters
     from services.pii_protection import gateway
 
     monkeypatch.setattr(gateway, 'enabled', lambda: False)
-    monkeypatch.setattr(gigachat_client.requests, 'post', Mock(side_effect=AssertionError('must reserve first')))
-    client = object.__new__(gigachat_client.GigaChatClient)
-    client.config = Mock()
-    client.config.get_model_config.return_value = {'model': 'GigaChat-2-Pro'}
+    monkeypatch.setattr(adapters.requests, 'post', Mock(side_effect=AssertionError('must reserve first')))
+    monkeypatch.setenv('DEEPSEEK_API_KEY', 'test-key')
+    client = adapters.DeepSeekAdapter()
     with BytesIO() as output:
         Image.new('RGB', (512, 512)).save(output, format='JPEG')
         photo = base64.b64encode(output.getvalue()).decode()
 
-    def deny(*args, **kwargs):
-        assert ai_spend_budget._SCOPE.get()['provider'] == ai_spend_budget.PHOTO_PROVIDER
+    def deny(body, context):
+        assert context['provider'] == ai_spend_budget.DEEPSEEK_PHOTO_PROVIDER
+        assert ai_spend_budget._deepseek_photo_tokens(body, context) > 1024
         raise ai_spend_budget.BudgetDenied()
     monkeypatch.setattr(ai_spend_budget, 'reserve', deny)
-    with pytest.raises(gigachat_client.GigaChatProviderError) as error:
-        client.analyze_screenshot(photo, 'Опиши помещение', 'photo_analysis', 'test-business', 'test-owner')
-    assert error.value.code == 'gigachat_budget_exceeded'
-    gigachat_client.requests.post.assert_not_called()
+    with pytest.raises(adapters.PhotoProviderError) as error:
+        client.analyze_library_photo(photo, 'Опиши помещение', business_id='test-business', user_id='test-owner')
+    assert error.value.code == 'deepseek_photo_budget_exceeded'
+    adapters.requests.post.assert_not_called()

@@ -13,7 +13,8 @@ from typing import Any
 from psycopg2.extras import Json
 
 from core.outbound_network import public_outbound_urlopen
-from services.gigachat_client import get_gigachat_client
+from services.ai_spend_budget import DEEPSEEK_PHOTO_PROVIDER
+from services.llm.adapters import DeepSeekAdapter
 from services.media_file_storage import load_media_file
 from services.operator_credit_reservation import finalize_reserved_action_credits, reserve_paid_action_credits
 from services.photo_analysis_quota import (
@@ -26,7 +27,7 @@ from services.photo_analysis_quota import (
 
 PHOTO_ANALYSIS_ACTION_KEY = "photo_analysis"
 PHOTO_ANALYSIS_CREDITS = 2
-VISION_PROVIDER = "gigachat_vision"
+VISION_PROVIDER = DEEPSEEK_PHOTO_PROVIDER
 VISION_CAPABILITY = "vision_enabled"
 PHOTO_ANALYSIS_MAX_ATTEMPTS = 3
 
@@ -502,6 +503,11 @@ def analyze_photo_runtime(
         prompt_hash=prompt_hash,
         context_hash=context_hash,
     )
+    if not cached:
+        cached = _load_cache(
+            cursor, provider="gigachat_vision", action_type=PHOTO_ANALYSIS_ACTION_KEY,
+            asset_id=asset_id, asset_version=asset_version, prompt_hash=prompt_hash, context_hash=context_hash,
+        )
     if cached:
         _record_usage_event(
             cursor,
@@ -586,8 +592,9 @@ def analyze_photo_runtime(
 
     clean_image_base64 = str(image_base64 or "").strip()
     try:
-        from services import disk_photo_storage
-        if asset.get("source") == disk_photo_storage.SOURCE:
+        if asset.get("source") == "disk_reference":
+            from services import disk_photo_storage
+
             try:
                 content, _ = disk_photo_storage.read(cursor, business_id, asset_id, "preview")
             except Exception:
@@ -638,17 +645,16 @@ def analyze_photo_runtime(
             "photo_quota": _photo_quota_state(cursor, business_id),
         }
 
-    client = get_gigachat_client()
+    client = DeepSeekAdapter()
     response_text = ""
     last_error = ""
     error_code = ""
     retry_available = True
     for attempt in range(1, PHOTO_ANALYSIS_MAX_ATTEMPTS + 1):
         try:
-            response_text = client.analyze_screenshot(
+            response_text = client.analyze_library_photo(
                 clean_image_base64,
                 prompt,
-                task_type="photo_analysis",
                 business_id=business_id,
                 user_id=user_id,
             )
@@ -682,8 +688,8 @@ def analyze_photo_runtime(
         return {
             "success": False,
             "status": "analysis_failed",
-            "message": ("ГигаЧат отклонил анализ: для выбранной модели недоступен оплаченный объём. Проверьте модель и баланс подключения. Фото сохранено."
-                        if error_code == "gigachat_payment_required" else "Не удалось автоматически проанализировать фотографию."),
+            "message": ("Для распознавания фото сейчас не хватает средств на подключении. Фото сохранено."
+                        if error_code == "deepseek_payment_required" else "Не удалось автоматически проанализировать фотографию."),
             "error_code": error_code,
             "retry_available": retry_available,
             "attempts": attempt,
