@@ -305,3 +305,31 @@ def test_photo_analysis_economics_passes_when_margin_covers_multiplier():
     assert result["estimated_credits"] == 200
     assert result["estimated_revenue"] == 1000
     assert result["needs_meter_adjustment"] is False
+
+
+def test_library_photos_have_a_separate_budget_and_fail_without_upload(monkeypatch):
+    import base64
+    from io import BytesIO
+    from unittest.mock import Mock
+
+    from PIL import Image
+    from services import ai_spend_budget, gigachat_client
+    from services.pii_protection import gateway
+
+    monkeypatch.setattr(gateway, 'enabled', lambda: False)
+    monkeypatch.setattr(gigachat_client.requests, 'post', Mock(side_effect=AssertionError('must reserve first')))
+    client = object.__new__(gigachat_client.GigaChatClient)
+    client.config = Mock()
+    client.config.get_model_config.return_value = {'model': 'GigaChat-2-Pro'}
+    with BytesIO() as output:
+        Image.new('RGB', (512, 512)).save(output, format='JPEG')
+        photo = base64.b64encode(output.getvalue()).decode()
+
+    def deny(*args, **kwargs):
+        assert ai_spend_budget._SCOPE.get()['provider'] == ai_spend_budget.PHOTO_PROVIDER
+        raise ai_spend_budget.BudgetDenied()
+    monkeypatch.setattr(ai_spend_budget, 'reserve', deny)
+    with pytest.raises(gigachat_client.GigaChatProviderError) as error:
+        client.analyze_screenshot(photo, 'Опиши помещение', 'photo_analysis', 'test-business', 'test-owner')
+    assert error.value.code == 'gigachat_budget_exceeded'
+    gigachat_client.requests.post.assert_not_called()

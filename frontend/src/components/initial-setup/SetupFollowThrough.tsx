@@ -16,7 +16,7 @@ type Post = {
   draft_text?: string;
   finished: boolean;
   approved: boolean;
-  draft_job?: { status: string };
+  draft_job?: { status: string; questions?: string[] };
 };
 type Opportunities = {
   status?: string;
@@ -35,6 +35,7 @@ type Plan = {
   topics: string[];
   items?: Post[];
   finished?: boolean;
+  closed?: boolean;
   reviewed: boolean;
   needs_text: number;
   needs_post_review: number;
@@ -64,6 +65,8 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [factText, setFactText] = useState('');
   const [edit, setEdit] = useState<{post: Post; text: string} | null>(null);
+  const [answer, setAnswer] = useState<{postId: string; text: string} | null>(null);
+  const [confirmClose, setConfirmClose] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const request = useRef(0);
@@ -128,6 +131,7 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
   const photoPath = link('/dashboard/content', { section: 'media' });
   const planLink = <Button size="sm" variant="outline" asChild><Link to={calendarPath}>Открыть контент-план</Link></Button>;
   const failed = progress?.job?.status === 'failed' || progress?.job?.status === 'cancelled';
+  const showSchedule = progress && plan?.reviewed && (progress.step === 'monthly' || progress.step === 'texts');
   const actionButton = (action: string, label: string, secondary = false) =>
     <Button size="sm" variant={secondary ? 'ghost' : 'outline'} disabled={busy} onClick={() => void act(action)}>{label}</Button>;
 
@@ -217,7 +221,7 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
       <Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Подбираем темы для контент-плана…
     </p>}
     {progress?.step === 'photos' && <>
-      <p className="font-medium">{progress.photos.total ? 'Распознаем фото' : 'Добавим фото для постов'}</p>
+      <p className="font-medium">{progress.photos.total ? 'Проверим фото для постов' : 'Добавим фото для постов'}</p>
       <p className="text-xs text-muted-foreground">Фото можно взять из папки на Яндекс Диске или Google Drive.</p>
       {progress.can_edit && <details className="rounded border bg-background px-2 py-1">
         <summary className="cursor-pointer py-1">Подключить папку с фото</summary>
@@ -238,10 +242,14 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
       </details>
       {planLink}
     </>}
+    {progress && progress.step !== 'photos' && progress.photos?.total > 0 && <div className="flex flex-wrap items-center gap-2">
+      <p className="text-xs text-muted-foreground">Распознано {progress.photos.analyzed} из {progress.photos.total} фото</p>
+      <Button size="sm" variant="ghost" asChild><Link to={photoPath}>Открыть медиатеку</Link></Button>
+    </div>}
     {plan?.reviewed && Boolean(plan.items?.length) && <details open={progress?.step === 'texts' ? true : undefined}
       className="rounded border bg-background px-3 py-2 [&[open]>summary>svg]:rotate-180">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
-        <span>Посты · {plan.items?.filter(item => item.finished).length} из {plan.items?.length} опубликовано</span>
+        <span>{plan.closed ? 'Завершённый план' : 'Посты'} · {plan.items?.filter(item => item.finished).length} из {plan.items?.length} опубликовано</span>
         <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
       </summary>
       {progress.can_edit && progress.can_plan && progress.step === 'texts' && plan.needs_text > 1 && !progress.working &&
@@ -251,10 +259,29 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
         {plan.items?.map(item => {
           const running = item.draft_job?.status === 'queued' || item.draft_job?.status === 'running';
           const values = {item_id:item.id, version:item.version};
+          const needsContext = item.draft_job?.status === 'needs_context' && !item.draft_text;
           return <details key={item.id} className="py-2">
-            <summary className="cursor-pointer">{item.theme} · {item.finished ? 'Опубликовано' : item.approved ? 'Утверждён' : running ? 'Готовим текст' : item.draft_text ? 'Черновик' : 'Нужен текст'}</summary>
+            <summary className="cursor-pointer">{item.theme} · {item.finished ? 'Опубликовано' : item.approved ? 'Утверждён' : running ? 'Готовим текст' : item.draft_text ? 'Черновик' : needsContext ? 'Нужны детали' : 'Нужен текст'}</summary>
             {item.draft_text && <p className="my-2 whitespace-pre-wrap">{item.draft_text}</p>}
-            {item.draft_job?.status === 'failed' && <p role="status">Текст не подготовился. Можно повторить или ввести свой.</p>}
+            {item.draft_text && progress.photos.analyzed > 0 && <Link className="text-sm underline"
+              to={link('/dashboard/content', { section:'calendar', plan_id:plan.id, item_id:item.id })}>Подобрать фото к посту</Link>}
+            {item.draft_job?.status === 'failed' && !item.draft_text && <p role="status">Текст не подготовился. Можно повторить или ввести свой.</p>}
+            {needsContext && <div className="my-2 space-y-1">
+              <p>Что нужно уточнить для этого поста</p>
+              <ul className="list-disc ps-4">
+                {(item.draft_job?.questions?.length ? item.draft_job.questions : ['Что важно рассказать клиентам по этой теме?'])
+                  .map(question => <li key={question}>{question}</li>)}
+              </ul>
+              {!plan.closed && progress.can_edit && (answer?.postId === item.id ? <>
+                <Textarea aria-label="Проверенные детали для поста" value={answer.text} maxLength={1000}
+                  onChange={event => setAnswer({postId:item.id,text:event.target.value})} />
+                <Button size="sm" variant="outline" disabled={busy || !answer.text.trim()} onClick={async () => {
+                  if (await act('answer_post', {...values, text:answer.text})) setAnswer(null);
+                }}>Сохранить и подготовить текст</Button>
+                <Button size="sm" variant="ghost" onClick={() => setAnswer(null)}>Отмена</Button>
+              </> : <Button size="sm" variant="outline" disabled={busy}
+                onClick={() => setAnswer({postId:item.id,text:''})}>Ответить в чате</Button>)}
+            </div>}
             {running && <p role="status" className="flex items-center gap-2"><Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Готовим пост…</p>}
             {edit?.post.id === item.id ? <div className="space-y-1">
               <Textarea aria-label={'Текст поста ' + item.theme} value={edit.text} maxLength={12000}
@@ -263,8 +290,8 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
                 if (await act('edit_post', {item_id:edit.post.id,version:edit.post.version,text:edit.text})) setEdit(null);
               }}>Сохранить текст</Button>
               <Button size="sm" variant="ghost" onClick={() => setEdit(null)}>Отмена</Button>
-            </div> : progress.can_edit && !item.finished && !running && <div className="mt-2 flex flex-wrap gap-1">
-              {!item.draft_text && <Button size="sm" variant="outline" disabled={busy}
+            </div> : progress.can_edit && !plan.closed && !item.finished && !running && <div className="mt-2 flex flex-wrap gap-1">
+              {!item.draft_text && !needsContext && <Button size="sm" variant="outline" disabled={busy}
                 onClick={() => void act('draft_post', values)}>Подготовить текст</Button>}
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => setEdit({post:item,text:item.draft_text || ''})}>
                 {item.draft_text ? 'Редактировать' : 'Написать текст'}
@@ -292,18 +319,31 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
         {progress.can_edit && actionButton('socials_deferred', 'Готовить для ручной публикации', true)}
       </div>
     </>}
-    {progress?.step === 'monthly' && <>
-      <p className="font-medium">{progress.monthly.active ? 'Подготовка следующего плана включена' : 'Подготовить следующий план автоматически'}</p>
-      {progress.monthly.active
-        ? <p className="text-xs text-muted-foreground">Когда все посты будут опубликованы, здесь появятся новые темы на утверждение.</p>
-        : <p className="text-xs text-muted-foreground">LocalOS подготовит черновик из актуальных фактов. Темы утверждает владелец.</p>}
-      {progress.viewer_is_owner && !progress.monthly.can_enable && !progress.monthly.active && <p className="text-xs text-muted-foreground">Расписание доступно на тарифе «Управление».</p>}
-      {progress.monthly.can_enable && !progress.monthly.active && !progress.timezone && <Button size="sm" variant="outline" asChild>
-        <Link to={link('/dashboard/profile')}>Указать часовой пояс</Link></Button>}
-      <div className="flex flex-wrap gap-1">{planLink}
-        {progress.monthly.can_enable && !progress.monthly.active && progress.timezone && actionButton('enable_monthly', 'Включить после завершения плана')}
+    {showSchedule && <details className="rounded border bg-background px-3 py-2 [&[open]>summary>svg]:rotate-180"
+      open={progress.step === 'monthly' || undefined}>
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 [&::-webkit-details-marker]:hidden">
+        <span>{progress.monthly.active ? 'Следующий план включён' : 'Следующий контент-план'}</span>
+        <ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
+      </summary>
+      <p className="my-2 text-xs text-muted-foreground">После завершения этого плана LocalOS подготовит новые темы на утверждение.</p>
+      {progress.viewer_is_owner && !progress.monthly.can_enable && !progress.monthly.active &&
+        <p className="text-xs text-muted-foreground">Расписание доступно на тарифе «Управление».</p>}
+      {progress.monthly.can_enable && !progress.monthly.active && !progress.timezone &&
+        <Button size="sm" variant="outline" asChild><Link to={link('/dashboard/profile')}>Указать часовой пояс</Link></Button>}
+      <div className="flex flex-wrap gap-1">
+        {progress.monthly.can_enable && !progress.monthly.active && progress.timezone &&
+          actionButton('enable_monthly', 'Включить подготовку следующего плана')}
         {progress.monthly.can_pause && actionButton('pause_monthly', 'Приостановить', true)}
+        {progress.viewer_is_owner && progress.can_edit && !plan.finished && !progress.working && !confirmClose &&
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => setConfirmClose(true)}>Завершить текущий план</Button>}
       </div>
-    </>}
+      {confirmClose && !plan.finished && <div className="mt-2 space-y-2">
+        <p className="text-xs">Черновики останутся в календаре. Завершение плана ничего не публикует.</p>
+        <Button size="sm" disabled={busy} onClick={async () => {
+          if (await act('close_plan', {plan_id:plan.id, version:plan.version})) setConfirmClose(false);
+        }}>Подтвердить завершение</Button>
+        <Button size="sm" variant="ghost" disabled={busy} onClick={() => setConfirmClose(false)}>Отмена</Button>
+      </div>}
+    </details>}
   </section>;
 }

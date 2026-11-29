@@ -638,7 +638,7 @@ def analyze_photo_runtime(
             response_text = client.analyze_screenshot(
                 clean_image_base64,
                 prompt,
-                task_type="ai_agent_marketing",
+                task_type="photo_analysis",
                 business_id=business_id,
                 user_id=user_id,
             )

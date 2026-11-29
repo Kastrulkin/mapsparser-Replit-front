@@ -66,7 +66,7 @@ def attach(c,business,user,payload):
 
 
 def tools(c,business,user):
-    if not disk_import.enabled(business):return []
+    if not disk_import.enabled(business,c):return []
     def read(args):
         from services.media_intelligence import list_photo_assets
         result=listing(c,business,user,args.get('item_id'))

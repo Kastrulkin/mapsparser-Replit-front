@@ -66,7 +66,8 @@ def _plan(cursor, business_id, *, lock_items=False):
     return {'id': str(plan['id']), 'title': plan['title'], 'period_end': plan['period_end'].isoformat(),
             'version': version, 'topics': [item['theme'] for item in items],
             'reviewed': review.get('approved_version') == version and bool(items),
-            'finished': bool(items) and all(item['finished'] for item in items),
+            'closed': bool(review.get('closed_at')),
+            'finished': bool(review.get('closed_at')) or (bool(items) and all(item['finished'] for item in items)),
             'items': [{**dict(item), 'id': str(item['id']), 'scheduled_for': str(item['scheduled_for'])} for item in items],
             'needs_text': sum(not item['has_text'] for item in items),
             'needs_post_review': sum(not item['approved'] for item in items)}
@@ -120,11 +121,17 @@ def state(cursor, row, profile, actor, can_edit):
         job_state = (cursor.fetchone() or {}).get('status')
         if job_state in ('failed','cancelled','completed') or not job_state:
             opportunities['status'] = 'failed'
-    cursor.execute("""SELECT DISTINCT ON (payload_json->>'item_id') id,status,payload_json->>'item_id' item_id
+    cursor.execute("""SELECT DISTINCT ON (payload_json->>'item_id') id,status,payload_json->>'item_id' item_id,
+          result_json->'generation'->>'status' AS outcome,
+          result_json->'generation'->'brief'->'questions' AS questions
         FROM operator_async_jobs WHERE business_id=%s AND kind='content_draft_generate'
           AND payload_json->>'setup_content'='true'
         ORDER BY payload_json->>'item_id',created_at DESC,id DESC""", (business_id,))
-    drafts = {item['item_id']: {'id':str(item['id']), 'status':item['status']} for item in cursor.fetchall()}
+    drafts = {item['item_id']: {
+        'id': str(item['id']),
+        'status': item['outcome'] if item['status'] == 'completed' and item['outcome'] else item['status'],
+        'questions': [setup.clean(question, 240) for question in (item['questions'] or [])[:3]],
+    } for item in cursor.fetchall()}
     if plan:
         for item in plan['items']:
             item['draft_job'] = drafts.get(item['id'])
@@ -147,7 +154,7 @@ def state(cursor, row, profile, actor, can_edit):
         step = 'photos'
     elif not plan['reviewed']:
         step = 'review'
-    elif plan['needs_post_review'] and prefs.get('texts_deferred') != plan['id']:
+    elif not plan['closed'] and plan['needs_post_review'] and prefs.get('texts_deferred') != plan['id']:
         step = 'texts'
     elif not active and not socials and not prefs.get('socials_deferred'):
         step = 'socials'
@@ -213,20 +220,33 @@ def update(cursor, row, profile, actor, can_edit, data):
         row['data'].setdefault('content_journey', {})['confirmed_facts'] = current['facts_version']
         setup.persist(cursor, row)
     elif action == 'draft_posts':
-        if not current['can_plan'] or not plan or not plan['reviewed'] or data.get('version') != plan['version']:
+        if not current['can_plan'] or not plan or plan['closed'] or not plan['reviewed'] or data.get('version') != plan['version']:
             raise setup.Conflict('Сначала утвердите темы актуального контент-плана.')
         for item in plan['items']:
             if not item['has_text'] and not item['approved'] and not item['finished']:
                 _enqueue_draft(cursor,business_id,owner_id,plan['id'],item)
-    elif action in ('draft_post', 'approve_post', 'edit_post', 'post_published'):
+    elif action in ('draft_post', 'approve_post', 'edit_post', 'post_published', 'answer_post'):
         from services.content_plan_service import update_content_plan_item, ContentPlanItemConflict
 
         item = next((item for item in (plan or {}).get('items', []) if item['id'] == data.get('item_id')), None)
-        if not current['can_plan'] or not plan or not plan['reviewed'] or not item:
+        if not current['can_plan'] or not plan or plan['closed'] or not plan['reviewed'] or not item:
             raise setup.Conflict('Сначала утвердите темы актуального контент-плана.')
         if data.get('version') != item['version'] or item['finished']:
             raise setup.Conflict('Публикация изменилась. Обновите результаты.')
-        if action == 'draft_post':
+        if action == 'answer_post':
+            details = setup.clean(data.get('text'), 1000)
+            if not details or item['approved']:
+                raise ValueError('Укажите проверенные детали для поста.')
+            try:
+                update_content_plan_item(actor['user_id'], item['id'], {
+                    'brief_answers': {'details': details, 'story_facts': details},
+                    'expected_version': item['version'],
+                })
+            except ContentPlanItemConflict:
+                raise setup.Conflict('Текст изменился. Обновите результаты.') from None
+            revised = next(post for post in _plan(cursor, business_id)['items'] if post['id'] == item['id'])
+            _enqueue_draft(cursor, business_id, owner_id, plan['id'], revised)
+        elif action == 'draft_post':
             if item['approved']:
                 raise setup.Conflict('Текст уже утверждён.')
             _enqueue_draft(cursor,business_id,owner_id,plan['id'],item)
@@ -266,8 +286,10 @@ def update(cursor, row, profile, actor, can_edit, data):
         if not current['viewer_is_owner']:
             raise PermissionError('Темы утверждает владелец компании.')
         plan = _plan(cursor, business_id, lock_items=True)
-        if not plan or not plan['topics'] or data.get('plan_id') != plan['id'] or data.get('version') != plan['version']:
+        if not plan or plan['closed'] or not plan['topics'] or data.get('plan_id') != plan['id'] or data.get('version') != plan['version']:
             raise setup.Conflict('План изменился. Откройте свежие темы и проверьте их.')
+        if plan['reviewed']:
+            return current
         review = {'required': True, 'approved_version': plan['version'], 'approved_by': actor['user_id'],
                   'approved_at': datetime.now(timezone.utc).isoformat()}
         cursor.execute("""UPDATE contentplans SET generated_plan_json=jsonb_set(
@@ -277,6 +299,24 @@ def update(cursor, row, profile, actor, can_edit, data):
         cursor.execute("""UPDATE operator_async_jobs SET status='completed',completed_at=NOW(),updated_at=NOW(),
             stage='Темы контент-плана утверждены' WHERE business_id=%s AND status='waiting_for_review'
             AND payload_json->>'setup_content'='true' AND result_json->>'plan_id'=%s""", (business_id, plan['id']))
+        if current['can_plan']:
+            for item in plan['items']:
+                if not item['has_text']:
+                    _enqueue_draft(cursor, business_id, owner_id, plan['id'], item)
+    elif action == 'close_plan':
+        if not current['viewer_is_owner']:
+            raise PermissionError('План завершает владелец компании.')
+        if (not plan or not plan['reviewed'] or data.get('plan_id') != plan['id']
+                or data.get('version') != plan['version']):
+            raise setup.Conflict('Откройте актуальный план.')
+        if current['working']:
+            raise setup.Conflict('Подождите, пока подготовятся тексты.')
+        cursor.execute("""UPDATE contentplans SET generated_plan_json=jsonb_set(
+            generated_plan_json, '{meta,initial_setup_review,closed_at}', to_jsonb(NOW()), TRUE)
+            WHERE id=%s AND business_id=%s
+            AND generated_plan_json#>>'{meta,initial_setup_review,closed_at}' IS NULL""", (plan['id'], business_id))
+        if current['monthly']['active']:
+            scheduled_dispatch(cursor, {'business_id':business_id, 'id':current['monthly']['id']}, datetime.now(timezone.utc))
     elif action in ('enable_monthly', 'pause_monthly'):
         if str(actor['user_id']) != owner_id or row['provisional']:
             raise PermissionError('Расписание подтверждает владелец компании.')
@@ -309,6 +349,7 @@ def update(cursor, row, profile, actor, can_edit, data):
                 metadata['active_version_id'] = version['id']
                 cursor.execute("UPDATE agent_blueprints SET status='active',metadata_json=%s,updated_at=NOW() WHERE id=%s",
                                (Json(metadata), blueprint_id))
+                scheduled_dispatch(cursor, {'business_id':business_id, 'id':blueprint_id}, datetime.now(timezone.utc))
     else:
         raise ValueError('Выберите действие для контент-плана.')
     return state(cursor, row, profile, actor, can_edit)

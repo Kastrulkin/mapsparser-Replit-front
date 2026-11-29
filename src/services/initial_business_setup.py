@@ -117,6 +117,18 @@ def init(cursor, business_id, origin, *, lead_id=None, provisional=False):
     return load(cursor, business_id, lock=True)
 
 
+def saved_registration_businesses(cursor, business_id=None):
+    if not enabled() or not installed(cursor):
+        return set()
+    cursor.execute("""SELECT s.business_id
+        FROM initial_business_setups s JOIN businesses b ON b.id=s.business_id
+        JOIN users u ON u.id=b.owner_id
+        WHERE s.origin='registration' AND NOT s.provisional AND s.data->>'saved'='true'
+        AND b.is_active IS NOT FALSE AND u.is_verified IS TRUE"""
+        + (' AND s.business_id=%s' if business_id else ''), (business_id,) if business_id else ())
+    return {str(row['business_id']) for row in cursor.fetchall()}
+
+
 def verified_registration_business(cursor, user_id):
     if not enabled() or not installed(cursor):
         return None

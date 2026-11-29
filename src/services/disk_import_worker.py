@@ -19,5 +19,7 @@ def run_forever():
 def start():
     import os
     import threading
-    if not os.getenv('DISK_IMPORT_BUSINESS_IDS','').strip():return
+    from services.initial_business_setup import enabled
+    if not os.getenv('DISK_IMPORT_BUSINESS_IDS', '').strip() and not enabled():
+        return
     threading.Thread(target=run_forever,name='disk-import',daemon=True).start()

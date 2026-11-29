@@ -139,7 +139,9 @@ def process_next(conn):
 def test_hamik_verified_registration_resumes_without_a_listing(pilot, monkeypatch):
     client, conn = pilot
     cursor = conn.cursor()
-    setup.init(cursor, HAMIK, 'registration')
+    monkeypatch.setenv('LOCALOS_INITIAL_SETUP_BUSINESS_IDS', JINLIAN)
+    assert setup.begin_new_cabinet(cursor, HAMIK, 'registration')
+    assert not setup.allowed(HAMIK)
     assert setup.verified_registration_business(cursor, 'owner') == HAMIK
     conn.commit()
     first = client.get(SETUP + HAMIK).get_json()['setup']
@@ -169,10 +171,15 @@ def test_hamik_verified_registration_resumes_without_a_listing(pilot, monkeypatc
     ]
     state = action(client, HAMIK, 'save', state)
     assert state['saved']
+    assert not setup.saved_registration_businesses(cursor, HAMIK)
+    cursor.execute("UPDATE users SET is_verified=TRUE WHERE id='owner'")
+    assert setup.saved_registration_businesses(cursor, HAMIK) == {HAMIK}
+    conn.commit()
     assert client.get(SETUP + HAMIK).get_json()['setup']['saved']
     cursor.execute('SELECT count(*) AS total FROM businessmaplinks WHERE business_id=%s', (HAMIK,))
     assert cursor.fetchone()['total'] == 0
-    assert client.get(SETUP + HAMIK, headers={'X-Pilot-Actor': 'other'}).status_code == 403
+    denied = client.get(SETUP + HAMIK, headers={'X-Pilot-Actor': 'other'})
+    assert denied.get_json() == {'available': False}
     assert client.get(SETUP + HAMIK, headers={'X-Pilot-Session': 'demo'}).status_code == 401
 
 
@@ -659,12 +666,17 @@ def test_saved_setup_progress_and_monthly_content_use_the_existing_queue(pilot, 
     ready = read()['plan']
     assert read()['step'] == 'review' and 'У апартаментов есть отдельный вход' in ready['topics']
     assert client.post(endpoint, json={'action': 'approve', 'plan_id': ready['id'], 'version': 'old'}).status_code == 409
-    assert post('approve', plan_id=ready['id'], version=ready['version'])['step'] == 'texts'
-    cursor.execute("UPDATE contentplanitems SET draft_text='Проверьте наш отдельный вход' WHERE plan_id=%s", (ready['id'],))
-    cursor.execute("INSERT INTO social_posts VALUES (%s,%s,'approved','Готово',NULL)", (HAMIK, ready['id']))
-    cursor.execute("INSERT INTO externalbusinessaccounts VALUES (%s,'vk_group','group-qa',TRUE,NULL)", (HAMIK,))
-    conn.commit()
-    assert read()['step'] == 'monthly'
+    progress = post('approve', plan_id=ready['id'], version=ready['version'])
+    assert progress['step'] == 'texts' and progress['working']
+    assert progress['plan']['items'][0]['draft_job']['status'] == 'queued'
+    from services import setup_content_drafts
+    def draft(*_args):
+        cursor.execute("UPDATE contentplanitems SET draft_text='К апартаментам ведёт отдельный вход' WHERE plan_id=%s", (ready['id'],))
+        conn.commit()
+        return {'generation': {'success': True, 'status': 'generated'}}
+    monkeypatch.setattr(setup_content_drafts, 'for_review', draft)
+    assert process_next_operator_async_job()['status'] == 'completed'
+    assert read()['plan']['needs_text'] == 0 and read()['plan']['needs_post_review'] == 1
     settings = post('enable_monthly')['monthly']
     assert settings['active']
     assert post('enable_monthly')['monthly']['id'] == settings['id']
@@ -673,10 +685,13 @@ def test_saved_setup_progress_and_monthly_content_use_the_existing_queue(pilot, 
 
     due = datetime.now(timezone.utc) + timedelta(days=30)
     assert journey.scheduled_dispatch(cursor, blueprint, due) is None
-    cursor.execute("UPDATE social_posts SET status='published' WHERE content_plan_item_id=%s", (ready['id'],))
     conn.commit()
+    assert post('close_plan', plan_id=ready['id'], version=ready['version'])['plan']['closed']
+    assert post('close_plan', plan_id=ready['id'], version=ready['version'])['plan']['closed']
+    cursor.execute("SELECT COUNT(*) AS count FROM social_posts WHERE status='published'")
+    assert cursor.fetchone()['count'] == 0
     dispatched = dispatch_due_scheduled_agent_blueprints(cursor, now=due)
-    assert dispatched['dispatched_count'] == 1 and dispatched['dispatched'][0]['blueprint_id'] == settings['id']
+    assert dispatched['dispatched_count'] == 0
     assert journey.scheduled_dispatch(cursor, blueprint, due + timedelta(days=1)) is None
     conn.commit()
     assert process_next_operator_async_job()['status'] == 'waiting_for_review'
@@ -1047,3 +1062,42 @@ def test_report_keeps_multilingual_queries_and_avoids_repeated_evidence():
              for ref in page['/Resources']['/Font'].values()}
     assert any('NotoSansArmenian' in font for font in fonts)
     assert any('NotoSansThai' in font for font in fonts)
+
+
+def test_public_social_uses_profile_evidence_and_ignores_foreign_redirects(monkeypatch):
+    from core import outbound_network
+
+    url = 'https://vk.com/salon'
+    def read(page, **kwargs):
+        assert page == url
+        return SimpleNamespace(status_code=200, headers={'content-type': 'text/html'}, body=(
+            '<meta property="og:title" content="Студия Оливер">'
+            '<meta property="og:description" content="В студии можно записаться на детскую или взрослую стрижку.">'
+            '<script type="application/ld+json">{"@type":"SocialMediaPosting",'
+            '"articleBody":"Делаем стрижки по предварительной записи.","url":"https://vk.com/wall-123_5"}</script>'
+        ).encode())
+    monkeypatch.setattr(outbound_network, 'public_pinned_get', read)
+    result = initial_setup_sources.read_social('vk', url)
+    assert result['status'] == 'ready'
+    assert [fact['url'] for fact in result['facts']] == ['https://vk.com/wall-123_5', url]
+
+    def redirect(page, **kwargs):
+        assert page == url
+        return SimpleNamespace(status_code=302, headers={'location': 'https://other.example/private'})
+    monkeypatch.setattr(outbound_network, 'public_pinned_get', redirect)
+    assert initial_setup_sources.read_social('vk', url)['status'] == 'link_only'
+
+
+def test_catalog_topics_prioritize_confirmed_services():
+    from services.setup_content_drafts import prefer_catalog_topics
+    skeleton = {'items': [
+        {'source_kind': 'business_fact', 'theme': 'ул', 'scheduled_for': '2026-12-01'},
+        {'source_kind': 'industry_template', 'theme': 'История клиента', 'scheduled_for': '2026-12-02'},
+    ]}
+    prefer_catalog_topics(skeleton, [
+        {'id': 'generic', 'name': 'Салон красоты рядом'},
+        {'id': 'service-kobido', 'name': 'Массаж Кобидо'},
+    ])
+    assert [item['theme'] for item in skeleton['items']] == ['Как нас найти', 'Массаж Кобидо']
+    assert skeleton['items'][1]['service_id'] == 'service-kobido'
+    assert skeleton['items'][1]['scheduled_for'] == '2026-12-02'

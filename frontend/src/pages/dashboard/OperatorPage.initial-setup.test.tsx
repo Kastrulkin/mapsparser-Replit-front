@@ -391,10 +391,10 @@ it('reads the real next step and can review a plan before enabling monthly draft
   fireEvent.click(guide.getByText(plan.title));
   expect(guide.getByText(plan.topics[0])).toBeVisible();
   fireEvent.click(guide.getByRole('button', { name: 'Утвердить темы' }));
-  expect(await guide.findByText('Подготовить следующий план автоматически')).toBeVisible();
+  expect(await guide.findByText('Следующий контент-план')).toBeVisible();
   expect(api.post).toHaveBeenLastCalledWith(stepsEndpoint, { action: 'approve', plan_id: plan.id, version: plan.version });
-  fireEvent.click(guide.getByRole('button', { name: 'Включить после завершения плана' }));
-  expect(await guide.findByText('Подготовка следующего плана включена')).toBeVisible();
+  fireEvent.click(guide.getByRole('button', { name: 'Включить подготовку следующего плана' }));
+  expect(await guide.findByText('Следующий план включён')).toBeVisible();
 });
 
 it.each([

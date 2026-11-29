@@ -595,13 +595,18 @@ def process_next_operator_async_job(*, background: bool = False, background_only
         elif kind == "content_draft_generate":
             from services.content_plan_service import generate_draft_for_plan_item
 
-            result = generate_draft_for_plan_item(
-                user_id,
-                str(payload.get("item_id") or ""),
-                str(payload.get("language") or "ru"),
-                **({'expected_item_version':payload['version']} if payload.get('setup_content') is True else {}),
-            )
-            status, stage, progress = "completed", "Текст публикации готов", 100
+            item_id = str(payload.get("item_id") or "")
+            language = str(payload.get("language") or "ru")
+            if payload.get('setup_content') is True:
+                from services.setup_content_drafts import for_review
+                result = for_review(user_id, item_id, language, payload['version'])
+            else:
+                result = generate_draft_for_plan_item(user_id, item_id, language)
+            outcome = (result.get('generation') or {}).get('status')
+            status, stage, progress = "completed", {
+                'needs_context': 'Нужны детали для поста',
+                'failed': 'Текст не подготовился',
+            }.get(outcome, 'Текст публикации готов'), 100
         else:
             raise ValueError("Для этой операции ещё нет безопасного фонового исполнителя")
         finish_db = DatabaseManager()

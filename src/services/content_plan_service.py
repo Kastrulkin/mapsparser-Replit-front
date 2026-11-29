@@ -1985,6 +1985,8 @@ def create_generated_content_plan(
             skeleton['meta']['operator_request_id'] = operator_request_id
         if needs_setup_review:
             skeleton['meta']['initial_setup_review'] = {'required': True}
+            from services.setup_content_drafts import prefer_catalog_topics
+            prefer_catalog_topics(skeleton, context.get('services') or [])
         if continuation:
             skeleton['meta']['previous_plan_id'] = continuation['previous_plan_id']
             skeleton['meta']['excluded_themes_count'] = len(continuation['excluded_themes'])
@@ -2327,7 +2329,9 @@ class ContentPlanItemConflict(ValueError):
     """The item changed after the caller last loaded it."""
 
 
-def update_content_plan_item(user_id: str, item_id: str, payload: dict[str, Any], *, auth_context=None) -> dict[str, Any]:
+def update_content_plan_item(
+    user_id: str, item_id: str, payload: dict[str, Any], *, auth_context=None, setup_catalog_draft=False
+) -> dict[str, Any]:
     if auth_context is not None and auth_context.user_id != user_id:
         raise PermissionError("Несовпадение пользователя операции")
     db = DatabaseManager()
@@ -2382,10 +2386,10 @@ def update_content_plan_item(user_id: str, item_id: str, payload: dict[str, Any]
                 field_updates["status"] = next_status
         if "draft_text" in payload:
             field_updates["draft_text"] = payload.get("draft_text")
-            field_updates["status"] = "edited"
+            field_updates["status"] = "draft_generated" if setup_catalog_draft else "edited"
             metadata_patch.update(
                 {
-                    "generation_source": "manual",
+                    "generation_source": "setup_catalog" if setup_catalog_draft else "manual",
                     "generation_error_reason": "",
                     "last_generation_failed_at": "",
                 }

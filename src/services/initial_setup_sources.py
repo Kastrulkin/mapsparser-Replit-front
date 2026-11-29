@@ -133,9 +133,69 @@ def read_website(url):
             'profile': values[:20], 'links': list(links.values())[:15], 'website_audit': audit}
 
 
+def _read_public_social_profile(provider, url):
+    from services.contact_intelligence_service import _decode_website_html, outbound_network
+    from requests import RequestException
+    from urllib3.exceptions import HTTPError
+
+    unavailable = {'status': 'link_only', 'note': 'Ссылка сохранена. Публичные данные профиля недоступны.'}
+    page = url
+    for _ in range(3):
+        try:
+            response = outbound_network.public_pinned_get(
+                page, headers={'User-Agent': 'LocalOS Contact Intelligence/1.0 (+https://localos.pro)'}, timeout=6)
+            if 300 <= response.status_code < 400:
+                kind, platform, destination = source_url(urljoin(page, response.headers.get('location') or ''))
+                if kind != 'social' or platform != provider or destination == page:
+                    return unavailable
+                page = destination
+                continue
+        except (ValueError, RequestException, HTTPError, OSError):
+            return unavailable
+        break
+    if response.status_code != 200 or 'text/html' not in response.headers.get('content-type', '').lower():
+        return unavailable
+    soup = BeautifulSoup(_decode_website_html(response.body, response.headers.get('content-type', '')), 'html.parser')
+    facts = {}
+    for script in soup.select('script[type="application/ld+json"]')[:12]:
+        try:
+            payload = json.loads(script.string or script.get_text())
+        except (ValueError, RecursionError):
+            continue
+        nodes = payload if isinstance(payload, list) else [payload]
+        for node in nodes[:30]:
+            if not isinstance(node, dict):
+                continue
+            graph = node.get('@graph')
+            for entry in [node, *(graph[:30] if isinstance(graph, list) else [])]:
+                if not isinstance(entry, dict) or entry.get('@type') not in ('SocialMediaPosting', 'VideoObject'):
+                    continue
+                text = clean(entry.get('articleBody') or entry.get('description'), 450)
+                try:
+                    kind, platform, reference = source_url(urljoin(page, entry.get('url') or page))
+                except (ValueError, TypeError):
+                    continue
+                if text and platform == provider and kind == 'social':
+                    facts.setdefault(text, dated(text, reference))
+    title = soup.find('meta', attrs={'property': 'og:title'})
+    description = soup.find('meta', attrs={'property': 'og:description'})
+    name = clean(title.get('content')) if title else ''
+    text = clean(description.get('content'), 450) if description else ''
+    boilerplate = ('log in', 'sign up', 'войдите', 'зарегистрируйтесь', 'see photos and videos',
+                   'see instagram photos', 'see posts', 'connect with friends', 'на платформе vk видео')
+    if name and len(text) >= 35 and not any(value in text.casefold() for value in boilerplate):
+        facts.setdefault(text, dated(text, page))
+    if not facts:
+        return unavailable
+    return {'status': 'ready', 'note': 'Открытые данные профиля прочитаны.',
+            'facts': list(facts.values())[:5], 'name': name}
+
+
 def read_social(provider, url):
+    if provider == 'whatsapp':
+        return {'status': 'link_only', 'note': 'Ссылка для связи сохранена.'}
     if provider != 'telegram':
-        return {'status': 'link_only', 'note': 'Ссылка сохранена. Для этой площадки чтение публикаций в настройке пока недоступно.'}
+        return _read_public_social_profile(provider, url)
     from services.knowledge_public_telegram import inspect_public_channel
     result = inspect_public_channel(url, timeout=12)
     if not result['is_public_channel']:

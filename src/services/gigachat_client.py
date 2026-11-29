@@ -278,6 +278,76 @@ class GigaChatClient:
             print(f"DEBUG: Исключение в upload_file_simple: {str(e)}")
             raise Exception(f"Ошибка загрузки файла: {str(e)}")
 
+    def _analyze_library_photo(self, image_base64, prompt, business_id, user_id):
+        import base64
+        from io import BytesIO
+
+        from PIL import Image, ImageOps
+        from services.ai_spend_budget import BudgetDenied, PHOTO_PROVIDER, guarded_post, request_scope
+        from services.pii_protection.gateway import assert_protected_transport
+
+        assert_protected_transport()
+        if len(image_base64) > 14_000_000:
+            raise ValueError('Фото превышает допустимый размер.')
+        with Image.open(BytesIO(base64.b64decode(image_base64, validate=True))) as photo:
+            if photo.width * photo.height > 40_000_000:
+                raise ValueError('Фото превышает допустимое разрешение.')
+            preview = ImageOps.exif_transpose(photo).convert('RGB')
+            preview.thumbnail((480, 480))
+            with BytesIO() as output:
+                preview.save(output, format='JPEG', quality=80)
+                image = output.getvalue()
+
+        model = self.config.get_model_config(task_type='photo_analysis')['model']
+        max_tokens = 650
+        budget_body = {'model': model, 'messages': [{'role': 'user', 'content': prompt}], 'max_tokens': max_tokens}
+        file_id = None
+        headers = None
+
+        def complete():
+            nonlocal file_id, headers
+            headers = {'Authorization': f'Bearer {self.get_access_token()}'}
+            upload = requests.post(
+                f'{self.base_url}/files', headers=headers, data={'purpose': 'general'},
+                files={'file': ('photo.jpg', image, 'image/jpeg')}, verify=self.verify_tls, timeout=15,
+            )
+            if not upload.ok:
+                return upload
+            file_id = upload.json().get('id')
+            if not isinstance(file_id, str) or len(file_id) > 100 or not file_id.replace('-', '').isalnum():
+                file_id = None
+                raise ValueError('Сервис не вернул идентификатор фотографии.')
+            body = {**budget_body, 'temperature': 0.1,
+                    'messages': [{'role': 'user', 'content': prompt, 'attachments': [file_id]}]}
+            return requests.post(
+                f'{self.base_url}/chat/completions', headers=headers, json=body,
+                verify=self.verify_tls, timeout=30,
+            )
+
+        try:
+            with request_scope(provider=PHOTO_PROVIDER, task_key='photo_analysis',
+                               business_id=business_id, user_id=user_id):
+                response = guarded_post(complete, budget_body)
+            if not response.ok:
+                code = 'gigachat_payment_required' if response.status_code == 402 else 'gigachat_photo_unavailable'
+                raise GigaChatProviderError(code=code, status_code=response.status_code, retryable=False)
+            answer = response.json()
+            choices = answer.get('choices') or answer.get('alternatives') or []
+            if not choices or not isinstance(choices[0].get('message', {}).get('content'), str):
+                raise ValueError('Сервис не вернул описание фотографии.')
+            return choices[0]['message']['content']
+        except BudgetDenied:
+            raise GigaChatProviderError(code='gigachat_budget_exceeded', status_code=429, retryable=False) from None
+        except (requests.RequestException, ValueError, TypeError, KeyError):
+            raise GigaChatProviderError(code='gigachat_photo_unavailable', status_code=502, retryable=False) from None
+        finally:
+            if file_id and headers:
+                try:
+                    requests.post(f'{self.base_url}/files/{file_id}/delete', headers=headers,
+                                  verify=self.verify_tls, timeout=8)
+                except requests.RequestException:
+                    pass
+
     def analyze_screenshot(self, image_base64: str, prompt: str, task_type: str = None,
                           business_id: str = None, user_id: str = None) -> str:
         """Анализ скриншота карточки
@@ -288,6 +358,8 @@ class GigaChatClient:
             task_type: Тип задачи для выбора модели (service_optimization, review_reply, 
                       news_generation, ai_agent_marketing, ai_agent_booking, ai_agent_booking_complex)
         """
+        if task_type == 'photo_analysis':
+            return self._analyze_library_photo(image_base64, prompt, business_id, user_id)
         try:
             print(f"🚨 DEBUG: Начинаем анализ скриншота")
             print(f"🚨 DEBUG: Размер base64: {len(image_base64)} символов")

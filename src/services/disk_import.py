@@ -12,14 +12,30 @@ from services.operator_conversations import _row
 from services import disk_import_providers
 
 
-def enabled(business):
-    return business in {value.strip() for value in os.getenv('DISK_IMPORT_BUSINESS_IDS','').split(',') if value.strip()}
+def allowed_businesses(cursor=None):
+    configured = os.getenv('DISK_IMPORT_BUSINESS_IDS', '')
+    if os.getenv('LOCALOS_INITIAL_SETUP_ENABLED', '').lower() in ('1', 'true', 'yes'):
+        configured += ',' + os.getenv('LOCALOS_INITIAL_SETUP_BUSINESS_IDS', '')
+    ids = {value.strip() for value in configured.split(',') if value.strip()}
+    if cursor is not None:
+        from services.initial_business_setup import saved_registration_businesses
+        ids.update(saved_registration_businesses(cursor))
+    return ids
+
+
+def enabled(business, cursor=None):
+    if business in allowed_businesses():
+        return True
+    if cursor is None:
+        return False
+    from services.initial_business_setup import saved_registration_businesses
+    return business in saved_registration_businesses(cursor, business)
 
 
 def authorize(c,business,user,owner=False):
     from services.operator_audio import authorize_actor
     actor,_=authorize_actor(c,user,business,check_subscription=False)
-    if not enabled(business):raise PermissionError('Импорт материалов пока отключён для бизнеса.')
+    if not enabled(business,c):raise PermissionError('Импорт материалов пока отключён для бизнеса.')
     is_owner=actor.get('role')=='business_owner' or bool(actor.get('is_superadmin'))
     if owner and not is_owner:raise PermissionError('Папку подключает владелец бизнеса.')
     return is_owner
@@ -144,14 +160,16 @@ def action(c,business,user,payload):
 
 
 def schedule_due():
-    if not os.getenv('DISK_IMPORT_BUSINESS_IDS','').strip():return
     db=DatabaseManager()
     try:
         c=db.conn.cursor()
-        c.execute("SELECT * FROM disk_import_sources WHERE state='active' AND next_scan_at<=NOW() ORDER BY next_scan_at FOR UPDATE SKIP LOCKED LIMIT 20")
+        business_ids = sorted(allowed_businesses(c))
+        if not business_ids:
+            return
+        c.execute("""SELECT * FROM disk_import_sources WHERE state='active' AND next_scan_at<=NOW()
+            AND business_id=ANY(%s) ORDER BY next_scan_at FOR UPDATE SKIP LOCKED LIMIT 20""", (business_ids,))
         rows=[_row(c,row) for row in c.fetchall()]
         for source in rows:
-            if not enabled(source['business_id']):continue
             # A failed scan is resumed at its durable page by explicit owner action or next scheduled run.
             job=enqueue_scan(c,source)
             if job.get('status')=='failed':

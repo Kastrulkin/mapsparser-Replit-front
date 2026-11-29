@@ -32,6 +32,12 @@ CLOUD_RU_EMBEDDING_LIMITS = {
 }
 
 
+PHOTO_PROVIDER = 'gigachat_vision'
+PHOTO_LIMITS = {'daily_tokens': 48000, 'monthly_tokens': 240000,
+                'daily_calls': 6, 'monthly_calls': 30, 'operation_tokens': 8000,
+                'operation_calls': 1, 'request_tokens': 8000}
+
+
 class BudgetDenied(RuntimeError):
     code = 'gigachat_budget_exceeded'
     retryable = False
@@ -58,6 +64,8 @@ def spend_operation(function):
 def limits(provider='gigachat'):
     # One shared code policy for app, worker, operator and Telegram processes.
     # Raising a limit requires an explicit reviewed change; provider-profile switches cannot change it.
+    if provider == PHOTO_PROVIDER:
+        return dict(PHOTO_LIMITS)
     if provider not in {'gigachat', 'deepseek', 'gigachat_embeddings', 'cloudru', 'cloudru_embeddings'}:
         raise BudgetDenied('Неизвестный бюджет провайдера. Генерация остановлена.')
     provider_limits = {
@@ -120,6 +128,10 @@ def reserve(body, context=None, *, database_factory=None):
     provider = scope.get('provider', 'gigachat')
     policy = limits() if provider == 'gigachat' else limits(provider)
     reserved = reservation_tokens(body)
+    if provider == PHOTO_PROVIDER:
+        if scope.get('task_key') != 'photo_analysis' or not scope.get('business_id') or not scope.get('user_id'):
+            raise BudgetDenied('Требуется запрос на анализ фото из медиатеки.')
+        reserved += 4096  # One JPEG preview, at most 480 px on either side.
     operation = str(scope.get('operation_id') or uuid.uuid4())
     try:
         db = (database_factory or DatabaseManager)()
