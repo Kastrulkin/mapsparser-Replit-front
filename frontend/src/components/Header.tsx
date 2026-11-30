@@ -118,10 +118,10 @@ const Header = () => {
               <DropdownMenuTrigger className="flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-950">{materialsCopy.materials}<ChevronDown size={14} aria-hidden="true" /></DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72 rounded-xl p-2">
                 {materialsNavigation.map((item) => (
-                  <DropdownMenuItem key={item.href} className="grid gap-1 px-4 py-3" asChild>
+                  <DropdownMenuItem key={item.href} className="group grid gap-1 px-4 py-3" asChild>
                     <Link to={item.href}>
                       <span className="font-semibold">{item.name}</span>
-                      <span className="text-xs text-muted-foreground">{item.description}</span>
+                      <span className="text-xs text-muted-foreground group-focus:text-accent-foreground">{item.description}</span>
                     </Link>
                   </DropdownMenuItem>
                 ))}

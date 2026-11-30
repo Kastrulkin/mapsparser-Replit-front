@@ -73,6 +73,13 @@ test('materials show titles above their descriptions and remain keyboard accessi
       expect(indent).toBeCloseTo(0);
       expect(gap).toBeGreaterThan(0);
     }
+    const firstItem = menu.getByRole('menuitem').first();
+    await firstItem.focus();
+    const colors = await firstItem.evaluate((item) => ({
+      item: getComputedStyle(item).color,
+      description: getComputedStyle(item.lastElementChild || item).color,
+    }));
+    expect(colors.description).toBe(colors.item);
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Enter');
