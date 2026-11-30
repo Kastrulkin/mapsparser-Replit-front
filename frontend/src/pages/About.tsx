@@ -3,7 +3,7 @@ import SeoMeta from "@/components/SeoMeta";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { aboutStoryCopy } from "@/content/aboutStoryCopy";
-import { subscriptionPlanCopy } from "@/content/subscriptionPlanCopy";
+import { publicSubscriptionPrices, subscriptionPlanCopy } from "@/content/subscriptionPlanCopy";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { newAuth } from "@/lib/auth_new";
 import { browserAuthenticationAvailable } from "@/lib/browserSessionFetch";
@@ -224,7 +224,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                   {planCopy.starter.name}
                 </div>
                 <div className="text-sm text-gray-600 mb-4">
-                  {isRu ? "1200 ₽/месяц (240 кредитов)" : `$15 ${t.dashboard.subscription.perMonth}`}
+                  {isRu ? `${publicSubscriptionPrices.starter.rub} ₽/месяц (240 кредитов)` : `$${publicSubscriptionPrices.starter.usd} ${t.dashboard.subscription.perMonth}`}
                 </div>
                 <div className="text-sm text-gray-600 mb-3">{planCopy.starter.lead}</div>
                 <div className="space-y-2 text-muted-foreground mb-6 flex-1">
@@ -249,7 +249,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                   {planCopy.professional.name}
                 </div>
                 <div className="text-sm text-gray-600 mb-4">
-                  {isRu ? "5000 ₽/месяц (1000 кредитов)" : `$55 ${t.dashboard.subscription.perMonth}`}
+                  {isRu ? `${publicSubscriptionPrices.professional.rub} ₽/месяц (1000 кредитов)` : `$${publicSubscriptionPrices.professional.usd} ${t.dashboard.subscription.perMonth}`}
                 </div>
                 <div className="text-sm text-gray-600 mb-3">{planCopy.professional.lead}</div>
                 <div className="space-y-2 text-muted-foreground mb-6 flex-1">
@@ -273,7 +273,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                   {planCopy.concierge.name}
                 </div>
                 <div className="text-sm text-gray-600 mb-4">
-                  {isRu ? "25000 ₽/месяц" : `$310 ${t.dashboard.subscription.perMonth}`}
+                  {isRu ? `${publicSubscriptionPrices.concierge.rub} ₽/месяц` : `$${publicSubscriptionPrices.concierge.usd} ${t.dashboard.subscription.perMonth}`}
                 </div>
                 <div className="text-sm text-gray-600 mb-3">{planCopy.concierge.lead}</div>
                 <div className="space-y-2 text-muted-foreground mb-6 flex-1">

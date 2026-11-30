@@ -66,6 +66,26 @@ describe("public page fallback manifest", () => {
 
 
 describe("public content coverage", () => {
+  it("includes the proof point, pricing and direction-specific answers in the first HTML response", () => {
+    const { routes } = buildPublicPageFallbacks();
+    const landings = [
+      ["/", "Нужно ли разбираться в системе?"],
+      ["/prodvizhenie-na-yandex-kartah", "Что входит в работу с карточкой?"],
+      ["/lokalnye-blogery", "Как выбираете блогеров?"],
+      ["/lokalnye-partnery", "Что даёт и получает каждый партнёр?"],
+    ];
+    for (const [path, question] of landings) {
+      const sections = routes[path].sections;
+      expect(sections[0].paragraphs).toContain("LocalOS уже работает в 240+ точках малого бизнеса — от отдельных компаний до сетей.");
+      const pricingIndex = sections.findIndex((section) => section.heading === "Тарифы");
+      expect(sections[pricingIndex - 1].heading).toMatch(/Поможем выбрать|Обсудим направление/);
+      expect(sections[pricingIndex].items).toHaveLength(3);
+      expect(sections[pricingIndex + 1].heading).toBe("Вопросы и ответы");
+      const answer = sections.slice(pricingIndex + 2).find((section) => section.heading === question);
+      expect(answer?.paragraphs?.[0]).toBeTruthy();
+    }
+  });
+
   it("exposes the new promotion addresses directly in the growth directory", () => {
     const { routes } = buildPublicPageFallbacks();
     const links = routes["/growth"].sections.flatMap((section) => section.links ?? []).map((link) => link.href);

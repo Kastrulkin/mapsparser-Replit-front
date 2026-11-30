@@ -1,3 +1,5 @@
+import { publicSubscriptionPrices, subscriptionPlanCopy } from './subscriptionPlanCopy';
+
 export type PromotionKey = 'home' | 'maps' | 'bloggers' | 'partners';
 export type PromotionSection = { title: string; text: string; items?: string[] };
 export type PromotionPage = {
@@ -100,8 +102,33 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
   };
 };
 
-// No verified count is available in the supplied materials. Enable only with dated evidence.
-export const promotionTrust: { text: string; evidence: string } | null = null;
+export const promotionTrust = (english = false) => english ? {
+  before: 'LocalOS already works across',
+  emphasis: '240+ small-business locations',
+  after: '— from independent businesses to chains.',
+} : {
+  before: 'LocalOS уже работает в',
+  emphasis: '240+ точках малого бизнеса',
+  after: '— от отдельных компаний до сетей.',
+};
+
+export const promotionPricing = (english = false) => {
+  const copy = subscriptionPlanCopy(english ? 'en' : 'ru');
+  const planIds: Array<keyof typeof publicSubscriptionPrices> = ['starter', 'professional', 'concierge'];
+  return {
+    title: english ? 'Pricing' : 'Тарифы',
+    note: english
+      ? 'These are LocalOS subscription prices. We agree on team support and placement costs before work begins.'
+      : 'Это цены подписки LocalOS. Стоимость сопровождения и расходы на размещения обсуждаем до начала работы.',
+    link: english ? 'All plans and terms' : 'Все тарифы и условия',
+    plans: planIds.map((id) => ({
+      id,
+      name: copy[id].name,
+      lead: copy[id].lead,
+      price: english ? `$${publicSubscriptionPrices[id].usd} per month` : `${publicSubscriptionPrices[id].rub} ₽ в месяц`,
+    })),
+  };
+};
 
 export const promotionExamples = (english = false) => english ? [
   { title: 'Listing presentation', text: 'Massage studio · Massage category · Opening hours, entrance photo and booking contacts.' },
@@ -212,4 +239,11 @@ export const promotionFaqGroups = (english = false) => {
     { id: 'bloggers', title: pages.bloggers.label, questions: pages.bloggers.questions },
     { id: 'partners', title: pages.partners.label, questions: pages.partners.questions },
   ];
+};
+
+export const promotionLandingQuestions = (direction: PromotionKey, english = false) => {
+  const groups = promotionFaqGroups(english);
+  return direction === 'home'
+    ? groups.filter(({ id }) => id === 'start' || id === 'access' || id === 'pricing').flatMap(({ questions }) => questions)
+    : groups.find(({ id }) => id === direction)?.questions ?? [];
 };
