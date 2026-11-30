@@ -5,7 +5,7 @@ from zoneinfo import ZoneInfo
 
 from psycopg2.extras import Json
 
-from services import business_knowledge
+from services import business_knowledge, setup_content_photos
 from services import initial_business_setup as setup
 from services.agent_version_store import insert_version
 from services.business_input_settings import resolve
@@ -43,6 +43,7 @@ def _plan(cursor, business_id, *, lock_items=False):
     if not plan:
         return None
     cursor.execute("""SELECT i.id,i.theme,i.goal,i.scheduled_for,i.draft_text,i.updated_at::text version,i.status,
+        COALESCE(i.metadata_json->>'selected_photo_asset_id','') selected_photo_asset_id,
         COALESCE(NULLIF(BTRIM(i.draft_text),''),'')<>'' OR i.status IN ('approved','published') OR EXISTS (
             SELECT 1 FROM social_posts p WHERE p.business_id=i.business_id AND p.content_plan_item_id=i.id
               AND COALESCE(NULLIF(BTRIM(p.platform_text),''),NULLIF(BTRIM(p.base_text),'')) IS NOT NULL
@@ -160,7 +161,12 @@ def state(cursor, row, profile, actor, can_edit):
         step = 'socials'
     else:
         step = 'monthly'
-    return {'step': step, 'plan': plan, 'photos': photos, 'fact_count': len(facts), 'job': job,
+    draft_photos = setup_content_photos.state(cursor, business_id, plan, can_prepare=(
+        owner and can_edit and can_plan and photos['total'] > 0
+        and not any(draft['status'] in ('queued', 'running') for draft in drafts.values())
+    ))
+    return {'step': step, 'plan': plan, 'photos': photos, 'draft_photos': draft_photos,
+            'fact_count': len(facts), 'job': job,
             'facts': [{'id': fact['id'], 'text': fact['text']} for fact in facts], 'facts_version': facts_version,
             'opportunities': {key:value for key,value in opportunities.items() if key not in {'job_id','provider_started'}},
             'working': any(draft['status'] in ('queued','running') for draft in drafts.values()),
@@ -202,6 +208,17 @@ def update(cursor, row, profile, actor, can_edit, data):
             raise setup.Conflict('Сначала подготовьте план.')
         row['data'].setdefault('content_journey', {})[action] = plan['id'] if action == 'texts_deferred' else True
         setup.persist(cursor, row)
+    elif action == 'prepare_draft_photos':
+        if not current['viewer_is_owner']:
+            raise PermissionError('Подбор фото запускает владелец компании.')
+        if not plan or data.get('plan_id') != plan['id'] or data.get('version') != plan['version']:
+            raise setup.Conflict('План изменился. Откройте его заново.')
+        if not (current['draft_photos'] or {}).get('can_prepare'):
+            raise setup.Conflict('Подбор фото уже запущен или сейчас недоступен.')
+        create_operator_async_job(cursor, user_id=owner_id, action_id=None, business_id=business_id,
+            kind=setup_content_photos.JOB_KIND, payload={'plan_id': plan['id'], 'version': plan['version']},
+            idempotency_key=f"setup-post-photos:{business_id}:{plan['id']}",
+            stage='Подбираем фото к черновикам', max_attempts=1)
     elif action == 'refresh_opportunities':
         from services.initial_setup_opportunities import queue
         queue(cursor, row, profile, actor['user_id'], refresh=True)

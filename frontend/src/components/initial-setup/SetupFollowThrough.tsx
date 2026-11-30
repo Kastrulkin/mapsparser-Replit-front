@@ -14,6 +14,7 @@ type Post = {
   theme: string;
   version: string;
   draft_text?: string;
+  selected_photo_asset_id?: string;
   finished: boolean;
   approved: boolean;
   draft_job?: { status: string; questions?: string[] };
@@ -49,6 +50,13 @@ type Progress = {
   opportunities?: Opportunities;
   working?: boolean;
   photos: { total: number; analyzed: number };
+  draft_photos?: {
+    status?: string;
+    can_prepare: boolean;
+    max_photos: number;
+    max_credits: number;
+    result?: { checked?: number; attached?: number; charged_credits?: number; failed?: number; reason?: string };
+  } | null;
   job: { status: string } | null;
   can_edit: boolean;
   can_plan: boolean;
@@ -91,7 +99,9 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
   }, [refresh]);
 
   const pending = progress?.step === 'generating';
-  const refreshing = pending || progress?.step === 'opportunities' || progress?.working;
+  const draftPhotos = progress?.draft_photos;
+  const preparingPhotos = draftPhotos?.status === 'queued' || draftPhotos?.status === 'running';
+  const refreshing = pending || preparingPhotos || progress?.step === 'opportunities' || progress?.working;
   useEffect(() => {
     const controller = new AbortController();
     const update = () => void refresh(controller.signal);
@@ -228,7 +238,7 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
         <DiskImportPanel businessId={businessId} onImported={() => void refresh()} />
       </details>}
       <div className="flex flex-wrap gap-1"><Button size="sm" variant="outline" asChild><Link to={photoPath}>Открыть медиатеку</Link></Button>
-        {progress.can_edit && actionButton('photos_skipped', 'Проверить план без фото', true)}</div>
+        {progress.can_edit && actionButton('photos_skipped', 'Перейти к темам', true)}</div>
     </>}
     {progress?.step === 'review' && plan && <>
       <p className="font-medium">План ждёт утверждения</p>
@@ -245,6 +255,23 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
     {progress && progress.step !== 'photos' && progress.photos?.total > 0 && <div className="flex flex-wrap items-center gap-2">
       <p className="text-xs text-muted-foreground">Распознано {progress.photos.analyzed} из {progress.photos.total} фото</p>
       <Button size="sm" variant="ghost" asChild><Link to={photoPath}>Открыть медиатеку</Link></Button>
+    </div>}
+    {draftPhotos && (draftPhotos.can_prepare || draftPhotos.status) && <div className="space-y-1.5 rounded border bg-background px-3 py-2">
+      {preparingPhotos ? <p role="status" className="flex items-center gap-2 text-sm">
+        <Loader2 aria-hidden="true" className="h-4 w-4 motion-safe:animate-spin" />Подбираем фото к черновикам…
+      </p> : draftPhotos.status === 'completed' ? <p role="status" className="text-sm">
+        {draftPhotos.result?.attached
+          ? `Добавлено фото к черновикам — ${draftPhotos.result.attached}`
+          : draftPhotos.result?.reason === 'insufficient_credits' ? 'Не хватило кредитов для анализа фото.'
+          : draftPhotos.result?.failed ? 'Часть снимков не удалось проверить. Откройте медиатеку для ручного выбора.'
+          : 'Подходящих фото для этих черновиков пока нет.'}
+      </p> : draftPhotos.status ? <p role="status" className="text-sm">Подбор прервался. Фото можно выбрать в медиатеке.</p>
+        : plan && <div className="flex flex-wrap items-center gap-2">
+          <Button size="sm" disabled={busy} onClick={() => void act('prepare_draft_photos', {plan_id:plan.id, version:plan.version})}>
+            Подобрать фото к черновикам
+          </Button>
+          <span className="text-xs text-muted-foreground">До {draftPhotos.max_photos} новых фото · до {draftPhotos.max_credits} кредитов</span>
+        </div>}
     </div>}
     {plan?.reviewed && Boolean(plan.items?.length) && <details open={progress?.step === 'texts' ? true : undefined}
       className="rounded border bg-background px-3 py-2 [&[open]>summary>svg]:rotate-180">
@@ -264,7 +291,7 @@ export function SetupFollowThrough({ businessId }: { businessId: string }) {
             <summary className="cursor-pointer">{item.theme} · {item.finished ? 'Опубликовано' : item.approved ? 'Утверждён' : running ? 'Готовим текст' : item.draft_text ? 'Черновик' : needsContext ? 'Нужны детали' : 'Нужен текст'}</summary>
             {item.draft_text && <p className="my-2 whitespace-pre-wrap">{item.draft_text}</p>}
             {item.draft_text && progress.photos.analyzed > 0 && <Link className="text-sm underline"
-              to={link('/dashboard/content', { section:'calendar', plan_id:plan.id, item_id:item.id })}>Подобрать фото к посту</Link>}
+              to={link('/dashboard/content', { section:'calendar', plan_id:plan.id, item_id:item.id })}>{item.selected_photo_asset_id ? 'Фото добавлено · открыть пост' : 'Подобрать фото к посту'}</Link>}
             {item.draft_job?.status === 'failed' && !item.draft_text && <p role="status">Текст не подготовился. Можно повторить или ввести свой.</p>}
             {needsContext && <div className="my-2 space-y-1">
               <p>Что нужно уточнить для этого поста</p>

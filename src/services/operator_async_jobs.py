@@ -302,8 +302,8 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
         SELECT *
         FROM operator_async_jobs
         WHERE status = 'queued'
-          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file'))
-          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file'))
+          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','setup_content_photos'))
+          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
           AND (kind <> 'initial_setup_draft' OR NOT EXISTS (
             SELECT 1 FROM operator_async_jobs source_job
@@ -569,6 +569,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             from services.initial_business_setup import process_photos
             result = process_photos(claimed)
             status, stage, progress = "completed", "Проверка фото завершена", 100
+        elif kind == 'setup_content_photos':
+            from services.setup_content_photos import process
+            result = process(claimed)
+            status = 'cancelled' if result.get('status') == 'cancelled' else 'completed'
+            stage, progress = 'Подбор фото завершён', 100
         elif kind == 'initial_setup_opportunities':
             from services.initial_setup_opportunities import process
             result = process(claimed)
