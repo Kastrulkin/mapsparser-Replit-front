@@ -584,7 +584,7 @@ export const articles: ArticleContent[] = [
     related: [
   {
     "title": "Продвижение и ведение Яндекс Карт",
-    "href": "/solutions/yandex-maps",
+    "href": "/prodvizhenie-na-yandex-kartah",
     "label": "Решение"
   },
   {
@@ -632,7 +632,7 @@ export const articles: ArticleContent[] = [
     related: [
   {
     "title": "Продвижение и ведение Яндекс Карт",
-    "href": "/solutions/yandex-maps",
+    "href": "/prodvizhenie-na-yandex-kartah",
     "label": "Решение"
   },
   {

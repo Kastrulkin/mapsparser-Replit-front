@@ -67,6 +67,17 @@ describe("public page fallback manifest", () => {
 
 
 describe("public content coverage", () => {
+  it("links to the current maps landing throughout the public content", () => {
+    const { routes } = buildPublicPageFallbacks();
+    const current = "/prodvizhenie-na-yandex-kartah";
+    const article = "/articles/kak-vesti-prais-list-salona-krasoty";
+
+    expect(routes[current]).toBeDefined();
+    expect(JSON.stringify(routes)).not.toContain("/solutions/yandex-maps");
+    const articleLinks = routes[article].sections.flatMap((section) => section.links ?? []);
+    expect(articleLinks.filter((link) => link.href === current)).toHaveLength(2);
+  });
+
   it("includes every published article, document and solution with its actual body", () => {
     const { routes } = buildPublicPageFallbacks();
     for (const { prefix, items } of [{ prefix: "articles", items: publishedArticles }, { prefix: "documents", items: publishedDocuments }, { prefix: "solutions", items: solutions }]) {

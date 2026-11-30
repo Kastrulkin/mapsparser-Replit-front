@@ -53,6 +53,8 @@ class Page(HTMLParser):
 
 def verify_sitemap(source):
     locations = {node.text for node in ElementTree.fromstring(source).findall(".//{*}loc")}
+    if "https://localos.pro/solutions/yandex-maps" in locations:
+        raise ValueError("Sitemap contains the retired Yandex Maps solution")
     for route in LANDINGS:
         if f"https://localos.pro{route}" not in locations:
             raise ValueError(f"Sitemap is missing {route}")

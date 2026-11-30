@@ -1,3 +1,5 @@
+from flask import redirect
+
 from legacy_routes import shared as _shared
 from core.frontend_asset_compatibility import resolve_current_lazy_chunk
 from core.auth_helpers import verify_business_access
@@ -379,6 +381,14 @@ def index():
     except Exception as e:
         # Фолбэк на встроенный шаблон, если сборка отсутствует
         return render_template_string(INDEX_HTML)
+
+@app.route("/solutions/yandex-maps", strict_slashes=False)
+def redirect_legacy_yandex_maps():
+    destination = "/prodvizhenie-na-yandex-kartah"
+    if request.query_string:
+        destination += "?" + request.query_string.decode("latin-1")
+    return redirect(destination, code=301)
+
 
 @app.route('/assets/<path:filename>')
 def serve_assets(filename):

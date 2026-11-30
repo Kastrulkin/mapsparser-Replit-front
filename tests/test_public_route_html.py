@@ -9,7 +9,7 @@ from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
 
-from flask import Flask, Response, jsonify, request, send_from_directory
+from flask import Flask, Response, jsonify, redirect, request, send_from_directory
 import pytest
 
 from core.html_head import replace_or_insert_tag
@@ -54,6 +54,8 @@ def renderer(tmp_path):
             ("/pricing", "Тарифы LocalOS"),
             ("/cases", "Кейсы LocalOS"),
             ("/cases/example", "Результат работы с картами"),
+            ("/prodvizhenie-na-yandex-kartah", "Продвижение на Яндекс Картах"),
+            ("/solutions/ai-review-replies", "Ответы на отзывы"),
             ("/docs/api", "API LocalOS"),
         ]
     }
@@ -67,6 +69,11 @@ def renderer(tmp_path):
     tree = ast.parse(source.read_text(encoding="utf-8"))
     functions = [node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name in names]
     assert len(functions) == len(names)
+    functions.extend(
+        node for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "redirect_legacy_yandex_maps"
+    )
+    app = Flask(__name__)
     namespace = {
         "os": os, "json": json, "html": html, "re": re, "Response": Response,
         "Any": Any, "Dict": Dict, "List": List, "Optional": Optional,
@@ -77,13 +84,24 @@ def renderer(tmp_path):
         "load_public_page": load_public_page, "replace_public_page_body": replace_public_page_body,
         "load_public_shell": load_public_shell,
         "is_known_spa_route": is_known_spa_route, "should_noindex_spa_route": should_noindex_spa_route, "request": request,
+        "app": app, "redirect": redirect,
     }
     exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), "exec"), namespace)
-    app = Flask(__name__)
     app.config["TEST_RENDER_NAMESPACE"] = namespace
     app.add_url_rule("/", endpoint="home", view_func=lambda: namespace["_render_spa_index"]("/"))
     app.add_url_rule("/<path:path>", endpoint="public_page", view_func=lambda path: namespace["_render_spa_index"](path))
     return app.test_client(), tmp_path, routes
+
+
+@pytest.mark.parametrize(("method", "suffix"), [("GET", ""), ("HEAD", "/"), ("GET", "?utm_source=a%2Fb&tag=1&tag=2")])
+def test_retired_yandex_maps_solution_redirects_permanently(renderer, method, suffix):
+    client, _, _ = renderer
+    response = client.open("/solutions/yandex-maps" + suffix, method=method)
+    assert response.status_code == 301
+    query = suffix if suffix.startswith("?") else ""
+    assert response.headers["Location"] == "/prodvizhenie-na-yandex-kartah" + query
+    assert client.get(response.headers["Location"]).status_code == 200
+    assert client.get("/solutions/ai-review-replies").status_code == 200
 
 
 @pytest.mark.parametrize("route", ["/", "/about", "/pricing", "/cases", "/cases/example"])

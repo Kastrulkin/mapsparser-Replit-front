@@ -59,13 +59,13 @@ export const salonPriceListArticle: ArticleContent = {
       title: "Работа с картами в LocalOS",
       body: "Посмотрите, как LocalOS помогает проверять карточку, работать с услугами и отзывами. Чтобы подключиться, выберите тариф «Карты».",
       bodyLinks: [
-        { text: "как LocalOS помогает проверять карточку, работать с услугами и отзывами", href: "/solutions/yandex-maps" },
+        { text: "как LocalOS помогает проверять карточку, работать с услугами и отзывами", href: "/prodvizhenie-na-yandex-kartah" },
         { text: "тариф «Карты»", href: "/pricing" },
       ],
     },
   ],
   related: [
-    { title: "Продвижение и ведение Яндекс Карт с LocalOS", href: "/solutions/yandex-maps", label: "Карты" },
+    { title: "Продвижение и ведение Яндекс Карт с LocalOS", href: "/prodvizhenie-na-yandex-kartah", label: "Карты" },
     { title: "Подключить тариф «Карты»", href: "/pricing", label: "Тарифы" },
   ],
 };
