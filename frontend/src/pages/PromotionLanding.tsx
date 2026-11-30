@@ -11,9 +11,10 @@ import SeoMeta from '@/components/SeoMeta';
 import { PublicBrandBackdrop } from '@/components/PublicBrandBackdrop';
 import { Button } from '@/components/ui/button';
 import { PromotionLeadDialog } from '@/components/promotion/PromotionLeadDialog';
+import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
 import { PromotionIllustration, PromotionExample } from '@/components/promotion/PromotionIllustration';
 import { PromotionDirectionPreview } from '@/components/promotion/PromotionDirectionPreview';
-import { promotionContent, promotionTrust, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, type PromotionKey } from '@/content/promotionContent';
+import { promotionContent, promotionTrust, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, promotionPricing, promotionLandingQuestions, type PromotionKey } from '@/content/promotionContent';
 import { publishedCases } from '@/content/cases';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { PromotionAuditForm } from '@/components/promotion/PromotionAuditForm';
@@ -31,6 +32,9 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const directions: PromotionKey[] = ['maps', 'bloggers', 'partners'];
   const context = promotionContextSearch(location.search, direction);
   const cases = publishedCases.slice(0, 1);
+  const trust = promotionTrust(english);
+  const pricing = promotionPricing(english);
+  const questions = promotionLandingQuestions(direction, english);
 
   useEffect(() => {
     if (!location.hash) { window.scrollTo(0, 0); return; }
@@ -66,7 +70,9 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         </div>
         {home ? <PromotionIllustration direction="home" english={english} /> : <PromotionDirectionPreview direction={direction} english={english} />}
       </section>
-      {promotionTrust && <div className="promotion-trust mb-6 border-s-2 border-warning ps-4 text-sm leading-6 text-muted-foreground">{promotionTrust.text}</div>}
+      <p className="mb-6 border-s-2 border-warning ps-4 text-sm leading-6 text-muted-foreground">
+        {trust.before} <strong className="font-semibold text-primary">{trust.emphasis}</strong> {trust.after}
+      </p>
 
       <section id={home ? 'directions' : 'work-scope'} className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="direction-title">
         <div className="promotion-section-heading">
@@ -114,19 +120,35 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
 
       {home && <PromotionAuditForm english={english} />}
 
-      <section className="promotion-section" aria-labelledby="terms-title">
-        <div className="promotion-support-links">
-          <div><h2 id="terms-title" className="text-xl font-semibold text-primary">{home ? l('Тарифы и ответы на вопросы', 'Pricing and questions') : l('Условия и стоимость', 'Terms and pricing')}</h2><p className="mt-3 max-w-2xl text-sm leading-7 text-muted-foreground">{home ? l('Стоимость подписки — в тарифах. Ответы о начале работы — в FAQ.', 'Find subscription prices and answers about getting started.') : l('Тарифы подписки собраны на отдельной странице. Работу команды и расходы на размещения обсудим до начала.', 'Subscription plans are on a separate page. Team service and placement costs are agreed before work starts.')}</p></div>
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-2"><Link to={`/pricing${context}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{l('Посмотреть тарифы', 'View pricing')}<ArrowRight size={15} aria-hidden="true" /></Link><Link to={`/faq${context}${home ? '' : `#${direction}`}`} className="inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Вопросы и ответы', 'Questions and answers')}<ArrowRight size={15} aria-hidden="true" /></Link></div>
-        </div>
-      </section>
-
-      <section className="promotion-final mb-14 text-center" aria-labelledby="final-title">
+      <section className="promotion-final mb-4 text-center" aria-labelledby="final-title">
         <p className="promotion-eyebrow justify-center">{l('Связаться с нами', 'Contact us')}</p>
         <h2 id="final-title" className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{home ? l('Поможем выбрать способ продвижения', 'We can help you choose a marketing direction') : maps ? l('Обсудим продвижение на Картах', 'Let’s discuss map marketing') : direction === 'bloggers' ? l('Подберём блогеров для вашего бизнеса', 'Find creators for your business') : l('Найдём партнёров для совместной акции', 'Find partners for a joint offer')}</h2>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{home ? l('Оставьте заявку. Менеджер уточнит задачу и предложит, с чего начать.', 'Send a request. A manager will discuss your task and suggest where to start.') : l('Менеджер уточнит задачу, состав работ и стоимость.', 'A manager will discuss the task, scope and cost.')}</p>
         <div className="mt-7"><PromotionLeadDialog key={page.key} page={page} english={english} /></div>
         <nav aria-label={l('Направления продвижения', 'Marketing directions')} className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3">{directions.filter((key) => key !== direction).map((key) => <Link key={key} to={`${content[key].path}${promotionLinkSearch(location.search)}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4">{content[key].label}<ArrowRight size={12} aria-hidden="true" /></Link>)}</nav>
+      </section>
+      <section id="pricing" className="promotion-section promotion-faq-section" aria-labelledby="landing-pricing-title">
+        <div className="promotion-section-heading">
+          <h2 id="landing-pricing-title">{pricing.title}</h2>
+          <p>{pricing.note}</p>
+        </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {pricing.plans.map((plan) => (
+            <article key={plan.id} className="rounded-2xl border border-border bg-card p-5">
+              <h3 className="text-lg font-semibold text-primary">{plan.name}</h3>
+              <p className="mt-2 text-xl font-semibold tabular-nums text-primary">{plan.price}</p>
+              <p className="mt-3 text-sm leading-6 text-muted-foreground">{plan.lead}</p>
+            </article>
+          ))}
+        </div>
+        <Link to={`/pricing${context}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-semibold underline underline-offset-4">{pricing.link}<ArrowRight size={15} aria-hidden="true" /></Link>
+      </section>
+      <section id="faq" className="promotion-section promotion-faq-section" aria-labelledby="landing-faq-title">
+        <div className="promotion-section-heading">
+          <h2 id="landing-faq-title">{l('Вопросы и ответы', 'Questions and answers')}</h2>
+        </div>
+        <div className="max-w-4xl"><PromotionFaqItems questions={questions} /></div>
+        <Link to={`/faq${context}${home ? '' : `#${direction}`}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Все вопросы и ответы', 'All questions and answers')}<ArrowRight size={15} aria-hidden="true" /></Link>
       </section>
     </main><Footer />
   </div>;

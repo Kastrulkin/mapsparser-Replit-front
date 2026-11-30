@@ -1,5 +1,38 @@
 import { expect, test } from '@playwright/test';
 
+const promotionLandings = [
+  ['/', 'Нужно ли разбираться в системе?'],
+  ['/prodvizhenie-na-yandex-kartah', 'Что входит в работу с карточкой?'],
+  ['/lokalnye-blogery', 'Как выбираете блогеров?'],
+  ['/lokalnye-partnery', 'Что даёт и получает каждый партнёр?'],
+];
+
+for (const [path, question] of promotionLandings) {
+  test(`${path} has the proof line and places pricing and FAQ after the final request`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto(`${path}?lang=ru`);
+    await expect(page.locator('.promotion-hero + p')).toHaveText('LocalOS уже работает в 240+ точках малого бизнеса — от отдельных компаний до сетей.');
+    const finalRequest = page.locator('section[aria-labelledby="final-title"]');
+    await expect(finalRequest.locator('+ section#pricing')).toBeVisible();
+    const pricing = page.getByRole('region', { name: 'Тарифы', exact: true });
+    await expect(pricing.getByText('1 200 ₽ в месяц', { exact: true })).toBeVisible();
+    await expect(pricing.getByText('5 000 ₽ в месяц', { exact: true })).toBeVisible();
+    await expect(pricing.getByText('25 000 ₽ в месяц', { exact: true })).toBeVisible();
+    const faq = pricing.locator('+ section#faq');
+    await expect(faq).toBeVisible();
+    const item = faq.locator('details').filter({ hasText: question });
+    await item.locator('summary').press('Enter');
+    await expect(item.locator('p')).toBeVisible();
+    await finalRequest.getByRole('button', { name: 'Хочу клиентов', exact: true }).click();
+    const dialog = page.getByRole('dialog');
+    await expect(dialog.getByLabel('Номер телефона')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(dialog).toHaveCount(0);
+    expect(errors).toEqual([]);
+  });
+}
+
 const pages = [
   ['/', 'Привлекайте клиентов рядом'],
   ['/prodvizhenie-na-yandex-kartah', 'Увеличивайте поток клиентов с Карт'],

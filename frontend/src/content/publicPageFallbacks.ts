@@ -8,8 +8,8 @@ import { solutions } from "./solutions";
 import { aboutStoryCopy } from "./aboutStoryCopy";
 import { publishedCases } from "./cases";
 import { collectionCopy } from "./collectionCopy";
-import { growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps } from "./promotionContent";
-import { subscriptionPlanCopy } from "./subscriptionPlanCopy";
+import { growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps, promotionPricing, promotionLandingQuestions } from "./promotionContent";
+import { publicSubscriptionPrices, subscriptionPlanCopy } from "./subscriptionPlanCopy";
 
 export type PublicPageSection = {
   heading: string;
@@ -60,9 +60,9 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
       heading: "Тарифы LocalOS",
       intro: [plans.subtitle, plans.approval],
       sections: [
-        { heading: `${plans.starter.name} — 1 200 ₽ в месяц`, paragraphs: [plans.starter.lead], items: plans.starter.features },
-        { heading: `${plans.professional.name} — 5 000 ₽ в месяц`, paragraphs: [plans.professional.lead], items: plans.professional.features },
-        { heading: `${plans.concierge.name} — 25 000 ₽ в месяц`, paragraphs: [plans.concierge.lead], items: plans.concierge.features },
+        { heading: `${plans.starter.name} — ${publicSubscriptionPrices.starter.rub} ₽ в месяц`, paragraphs: [plans.starter.lead], items: plans.starter.features },
+        { heading: `${plans.professional.name} — ${publicSubscriptionPrices.professional.rub} ₽ в месяц`, paragraphs: [plans.professional.lead], items: plans.professional.features },
+        { heading: `${plans.concierge.name} — ${publicSubscriptionPrices.concierge.rub} ₽ в месяц`, paragraphs: [plans.concierge.lead], items: plans.concierge.features },
         { heading: "Подтверждение действий", paragraphs: [plans.approval], links: [{ href: "/contact", label: "Обсудить задачу" }] },
       ],
     },
@@ -120,6 +120,8 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
     routes[route] = { title: `${section.title} - Документация LocalOS`, description: section.summary, heading: section.title, intro: [section.summary], sections: [...section.items.map((item) => ({ heading: item.title, paragraphs: [item.text, ...(item.status ? [item.status] : [])] })), { heading: "Как подключить агента", paragraphs: [ruAgentQuickstart], links: [{ href: "/api/agent-api/openapi.json", label: "Контракт Agent API" }, { href: "/localos-agents-ru.txt", label: "Инструкция для агентов" }] }, { heading: "Разделы документации", links: ruSections.map((item) => ({ href: item.slug === "overview" ? "/docs" : `/docs/${item.slug}`, label: item.title })) }] };
   }
   const promotion = promotionContent();
+  const trust = promotionTrust();
+  const pricing = promotionPricing();
   for (const key of promotionKeys) {
     const page = promotion[key];
     const home = key === 'home';
@@ -128,7 +130,7 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
       title: page.seoTitle, description: page.description, heading: page.title,
       intro: [page.description],
       sections: [
-        ...(promotionTrust ? [{ heading: 'LocalOS', paragraphs: [promotionTrust.text] }] : []),
+        { heading: 'LocalOS', paragraphs: [`${trust.before} ${trust.emphasis} ${trust.after}`] },
         ...(!home ? [{ heading: 'Направление', links: [{ href: '/', label: 'Главная' }], paragraphs: [page.label] }] : []),
         { heading: home ? 'С чего хотите начать?' : 'Работа по направлению', paragraphs: [page.reason], links: home ? promotionKeys.filter((direction) => direction !== 'home').map((direction) => ({ href: promotion[direction].path, label: promotion[direction].label })) : [] },
         ...page.sections.map((section) => ({ heading: section.title, paragraphs: [section.text], items: section.items || [] })),
@@ -138,8 +140,10 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         { heading: 'Как начнём работу', items: promotionWorkSteps(false, key).map((step) => `${step.title}. ${step.text}`) },
         ...routeCases.map((item) => ({ heading: item.title, paragraphs: [item.excerpt, 'Кейс по продвижению на Картах.'], items: item.metrics.map((metric) => `${metric.label}: ${metric.value}`), links: [{ href: `/cases/${item.slug}`, label: 'Читать кейс' }] })),
         ...(home ? [{ heading: 'Начните с аудита карт', paragraphs: ['Укажите email и ссылку на карточку на картах, чтобы получить аудит.'] }] : []),
-        { heading: home ? 'Тарифы и ответы на вопросы' : 'Условия и стоимость', paragraphs: ['Тарифы подписки собраны на отдельной странице. Работу команды и расходы на размещения обсудим до начала.'], links: [{ href: `/pricing?direction=${key}`, label: 'Посмотреть тарифы' }, { href: `/faq?direction=${key}`, label: 'Вопросы и ответы' }] },
         { heading: home ? 'Поможем выбрать способ продвижения' : `Обсудим направление «${page.label}»`, paragraphs: ['Оставьте имя и телефон. Менеджер обсудит задачу, состав работ и стоимость.'], links: [{ href: '/contact', label: 'Контакты' }, ...(home ? promotionKeys.filter((direction) => direction !== 'home').map((direction) => ({ href: promotion[direction].path, label: promotion[direction].label })) : [])] },
+        { heading: pricing.title, paragraphs: [pricing.note], items: pricing.plans.map((plan) => `${plan.name} — ${plan.price}. ${plan.lead}`), links: [{ href: `/pricing?direction=${key}`, label: pricing.link }] },
+        { heading: 'Вопросы и ответы', links: [{ href: `/faq?direction=${key}${home ? '' : `#${key}`}`, label: 'Все вопросы и ответы' }] },
+        ...promotionLandingQuestions(key).map(({ question, answer }) => ({ heading: question, paragraphs: [answer] })),
       ],
     };
   }
