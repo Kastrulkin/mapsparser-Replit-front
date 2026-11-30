@@ -1,3 +1,4 @@
+import { useArticleViewCounts } from "./useArticleViewCounts";
 import { publicContentSchema } from "@/content/publicContentSchema";
 import SeoMeta from "@/components/SeoMeta";
 import { Button } from "@/components/ui/button";
@@ -116,6 +117,7 @@ const ArticleAction = ({ article }: { article: ArticleContent }) => {
 const ArticleDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
+  const viewCountFor = useArticleViewCounts(language);
   const { articles, isLoading } = useLocalizedArticles(language);
   const article = articles.find((item) => item.slug === slug?.trim().replace(/[\\/]+$/g, ""));
 
@@ -158,6 +160,7 @@ const ArticleDetailPage = () => {
         label={article.category}
         tags={article.tags}
         title={article.title}
+        viewCount={viewCountFor(article.slug)}
       />
       <main className={`px-4 pb-14 sm:px-6 lg:px-8 ${article.coverImage ? "pt-6" : "pt-14"}`}>
         <div className="mx-auto grid max-w-7xl items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:gap-x-10 xl:gap-x-14">

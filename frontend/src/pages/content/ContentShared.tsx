@@ -35,6 +35,7 @@ type MaterialCardProps = {
   date: string;
   tags: string[];
   accent?: string;
+  viewCount?: string;
 };
 
 type BreadcrumbsProps = {
@@ -51,6 +52,7 @@ type DetailHeaderProps = {
   excerpt: string;
   date: string;
   tags: string[];
+  viewCount?: string;
 };
 
 type RelatedMaterialsProps = {
@@ -159,7 +161,7 @@ export const FilterPills = ({ values, activeValue, onChange }: FilterPillsProps)
   </div>
 );
 
-export const MaterialCard = ({ href, label, title, excerpt, date, tags, accent = "orange" }: MaterialCardProps) => {
+export const MaterialCard = ({ href, label, title, excerpt, date, tags, accent = "orange", viewCount }: MaterialCardProps) => {
   const { language } = useLanguage();
   const copy = contentCopy[language].shared;
 
@@ -184,6 +186,7 @@ export const MaterialCard = ({ href, label, title, excerpt, date, tags, accent =
           {title}
         </h2>
         <p className="mt-4 flex-1 text-base leading-7 text-gray-600">{excerpt}</p>
+        {viewCount ? <p className="mt-3 text-xs text-gray-600">{viewCount}</p> : null}
         <div className="mt-6 flex flex-wrap gap-2">
           {tags.slice(0, 3).map((tag) => (
             <span className="rounded-full bg-gray-100 px-3 py-1 text-xs text-gray-600" key={tag}>
@@ -218,7 +221,7 @@ export const Breadcrumbs = ({ sectionTitle, sectionHref, current }: BreadcrumbsP
   </nav>
 );
 
-export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date, tags }: DetailHeaderProps) => {
+export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date, tags, viewCount }: DetailHeaderProps) => {
   const { language } = useLanguage();
 
   return <section className="px-4 py-12 sm:px-6 lg:px-8 bg-gradient-to-br from-orange-50 via-white to-amber-50">
@@ -233,6 +236,7 @@ export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date,
           <CalendarDays className="h-4 w-4" />
           {formatContentDate(date, language)}
         </span>
+        {viewCount ? <span className="text-sm text-gray-600">{viewCount}</span> : null}
       </div>
       <h1 className="text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl">{title}</h1>
       <p className="mt-6 text-xl leading-8 text-gray-600">{excerpt}</p>

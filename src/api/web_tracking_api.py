@@ -333,6 +333,42 @@ def business_web_analytics(business_id: str):
         db.close()
 
 
+@web_tracking_bp.route("/api/admin/web-tracking/article-views", methods=["GET"])
+def article_views():
+    user_data = require_auth_from_request()
+    if not user_data:
+        return jsonify({"success": False, "error": "Требуется авторизация"}), 401
+    if user_data.get("is_superadmin") is not True:
+        return jsonify({"success": False, "error": "Недостаточно прав"}), 403
+    if not _flag("WEB_TRACKING_ENABLED") or not _flag("WEB_TRACKING_ANALYTICS_ENABLED"):
+        return jsonify({"success": False, "error": "web_analytics_unavailable"}), 404
+
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        cursor.execute(
+            """
+            SELECT rtrim(e.page_path, '/') AS path, COUNT(*) AS views
+            FROM business_web_trackers t
+            JOIN web_events e ON e.tracker_id = t.id AND e.business_id = t.business_id
+            WHERE t.public_tracker_id = %s
+              AND e.event_type = 'page_view'
+              AND e.page_hostname IN ('localos.pro', 'www.localos.pro')
+              AND rtrim(e.page_path, '/') ~ '^/articles/[a-z0-9-]+$'
+              AND e.occurred_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+            GROUP BY 1
+            """,
+            ("pub_localos_x9AUjysD2FMAh6zKu2dq6LO8",),
+        )
+        response = jsonify({"success": True, "views": {
+            row["path"]: row["views"] for row in cursor.fetchall()
+        }})
+        response.headers["Cache-Control"] = "private, no-store"
+        return response
+    finally:
+        db.close()
+
+
 @web_tracking_bp.route("/api/admin/web-tracking/health", methods=["GET"])
 def web_tracking_health():
     user_data = require_auth_from_request()

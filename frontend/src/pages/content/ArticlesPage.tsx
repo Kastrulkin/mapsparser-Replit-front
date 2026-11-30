@@ -1,3 +1,4 @@
+import { useArticleViewCounts } from "./useArticleViewCounts";
 import SeoMeta from "@/components/SeoMeta";
 import { contentCopy } from "@/content/contentCopy";
 import { useLocalizedArticles } from "@/content/useLocalizedArticles";
@@ -14,6 +15,7 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const ArticlesPage = () => {
   const { language } = useLanguage();
+  const viewCountFor = useArticleViewCounts(language);
   const copy = contentCopy[language].articles;
   const { articles, isLoading } = useLocalizedArticles(language);
   const [activeCategory, setActiveCategory] = useState(copy.all);
@@ -69,6 +71,7 @@ const ArticlesPage = () => {
                 label={article.category}
                 tags={article.tags}
                 title={article.title}
+                viewCount={viewCountFor(article.slug)}
               />
             ))}
           </div>
