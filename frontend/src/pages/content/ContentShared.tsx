@@ -267,6 +267,17 @@ export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendere
             ))}
           </ul>
         ) : null}
+        {section.images?.map((image) => (
+          <img
+            key={image.src}
+            src={image.src}
+            alt={image.alt}
+            width={image.width}
+            height={image.height}
+            loading="lazy"
+            className="mt-5 h-auto max-w-full rounded-[20px] border border-black/10"
+          />
+        ))}
         {renderAfterSection ? renderAfterSection(section) : null}
       </section>
     ))}

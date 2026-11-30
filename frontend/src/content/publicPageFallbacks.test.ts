@@ -5,13 +5,14 @@ import { publishedDocuments } from "./documents";
 import { solutions } from "./solutions";
 import { describe, expect, it } from "vitest";
 import { publishedCases } from "./cases";
-import { publicHomeContent } from "./publicHomeContent";
+import { promotionContent, promotionKeys } from "./promotionContent";
 import { buildPublicPageFallbacks } from "./publicPageFallbacks";
 
 describe("public page fallback manifest", () => {
   it("has the exact finite public route set and renderer contract", () => {
     const manifest = buildPublicPageFallbacks();
-    const expectedRoutes = ["/growth", ...leadJourneyDirections.map((item) => `/growth?direction=${item.key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/", "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
+    const promotion = promotionContent();
+    const expectedRoutes = ["/faq", ...promotionKeys.map((key) => promotion[key].path), "/growth", ...leadJourneyDirections.map((item) => `/growth?direction=${item.key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
 
     expect(manifest.version).toBe(1);
     expect(Object.keys(manifest.routes).sort()).toEqual(expectedRoutes);
@@ -31,12 +32,9 @@ describe("public page fallback manifest", () => {
     const home = manifest.routes["/"];
     const pricing = manifest.routes["/pricing"];
 
-    expect(home.title).toBe(publicHomeContent.title);
-    expect(home.description).toBe(publicHomeContent.description);
-    expect(home.heading).toBe(publicHomeContent.heading);
-    expect(home.intro).toEqual(publicHomeContent.intro);
-    expect(JSON.stringify(home)).toMatch(/Яндекс Картах и 2ГИС/);
-    expect(JSON.stringify(home)).toMatch(/1 200 ₽.*5 000 ₽.*25 000 ₽/);
+    const copy = promotionContent().home;
+    expect(home).toMatchObject({ title: copy.seoTitle, description: copy.description, heading: copy.title, intro: [copy.description] });
+    expect(home.sections.map((section) => section.heading)).toContain("Начните с аудита карт");
     expect(pricing.sections.map((section) => section.heading)).toEqual(expect.arrayContaining([
       expect.stringContaining("1 200 ₽"),
       expect.stringContaining("5 000 ₽"),
@@ -57,7 +55,7 @@ describe("public page fallback manifest", () => {
         expect.objectContaining({ heading: "Что сделали", items: caseItem.actions }),
         expect.objectContaining({ heading: "Результат", paragraphs: [caseItem.result] }),
       ]));
-      expect(manifest.routes["/"].sections).toEqual(expect.arrayContaining([
+      expect(manifest.routes["/prodvizhenie-na-yandex-kartah"].sections).toEqual(expect.arrayContaining([
         expect.objectContaining({ heading: caseItem.title, items: caseItem.metrics.map((metric) => `${metric.label}: ${metric.value}`) }),
       ]));
       expect(manifest.routes["/cases"].sections).toEqual(expect.arrayContaining([

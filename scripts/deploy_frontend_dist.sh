@@ -74,6 +74,7 @@ cp -R "${dist_dir}/." "${snapshot_dist_dir}/"
 cp -R "${public_dist_dir}/." "${snapshot_public_dist_dir}/"
 
 "${repo_root}/scripts/verify_frontend_dist_integrity.sh" "${snapshot_dist_dir}"
+python3 "${repo_root}/scripts/verify_public_site_release.py" --dist "${snapshot_dist_dir}"
 "${repo_root}/scripts/verify_frontend_dist_integrity.sh" "${snapshot_public_dist_dir}" "${snapshot_public_dist_dir}/public-audit/index.html"
 
 if [[ "${skip_remote}" -eq 1 ]]; then
@@ -149,5 +150,6 @@ retry_command "public-audit index check" remote_exec "docker compose exec -T app
 retry_command "deployed runtime asset integrity" remote_exec "bash ${remote_tmp}/verify_frontend_dist_integrity.sh frontend/dist"
 retry_command "deployed public asset integrity" remote_exec "bash ${remote_tmp}/verify_frontend_dist_integrity.sh frontend/public-dist frontend/public-dist/public-audit/index.html"
 retry_command "live html check" remote_exec "curl -s ${public_domain}/ | grep -n \"/assets/index-\" | head -n 1"
+retry_command "live public site consistency" python3 "${repo_root}/scripts/verify_public_site_release.py" --url "${public_domain}"
 
 echo "Frontend dist deployed to ${server_project_dir}/frontend/dist and ${server_project_dir}/frontend/public-dist"

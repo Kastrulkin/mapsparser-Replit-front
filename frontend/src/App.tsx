@@ -13,7 +13,8 @@ import { CurrencyProvider } from "./contexts/CurrencyContext";
 import { LanguageProvider } from './i18n/LanguageContext';
 import { useLanguage } from './i18n/LanguageContext.logic';
 
-const Index = lazy(() => import("./pages/Index"));
+const PromotionLanding = lazy(() => import("./pages/PromotionLanding"));
+const PromotionFaq = lazy(() => import("./pages/PromotionFaq"));
 const About = lazy(() => import("./pages/About"));
 const Pricing = lazy(() => import("./pages/Pricing"));
 const Login = lazy(() => import("./pages/Login"));
@@ -327,7 +328,11 @@ const AppShell = () => {
       ) : null}
       <Suspense fallback={<RouteFallback />}>
         <Routes>
-          <Route path="/" element={<Index />} />
+          <Route path="/" element={<PromotionLanding />} />
+          <Route path="/prodvizhenie-na-yandex-kartah" element={<PromotionLanding direction="maps" />} />
+          <Route path="/lokalnye-blogery" element={<PromotionLanding direction="bloggers" />} />
+          <Route path="/lokalnye-partnery" element={<PromotionLanding direction="partners" />} />
+          <Route path="/faq" element={<PromotionFaq />} />
           <Route path="/about" element={<About />} />
           <Route path="/pricing" element={<Pricing />} />
           <Route path="/contact" element={<Contact />} />
@@ -420,6 +425,24 @@ const AppShell = () => {
   );
 };
 
+const publicSiteRelease = import.meta.env.VITE_PUBLIC_SITE_RELEASE === '1';
+declare const __LOCALOS_PUBLIC_SITE_PATHS__: string[];
+const publicSitePaths = publicSiteRelease
+  ? new Set(__LOCALOS_PUBLIC_SITE_PATHS__)
+  : new Set<string>();
+
+const PublicSiteBoundary = () => {
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/+$/, '') || '/';
+  const useAppEntry = publicSiteRelease && !publicSitePaths.has(path);
+
+  useEffect(() => {
+    if (useAppEntry) window.location.replace(window.location.href);
+  }, [useAppEntry, pathname]);
+
+  return useAppEntry ? null : <AppShell />;
+};
+
 const AppContent = () => {
   const { t } = useLanguage();
 
@@ -432,7 +455,7 @@ const AppContent = () => {
       <Toaster />
       <Sonner />
       <BrowserRouter>
-        <AppShell />
+        <PublicSiteBoundary />
       </BrowserRouter>
     </TooltipProvider>
   );
