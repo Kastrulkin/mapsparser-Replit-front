@@ -10,6 +10,7 @@ from typing import Any
 from psycopg2.extras import Json
 
 from core.upload_security import upload_content_matches_type
+from services import disk_photo_storage
 from services.media_file_storage import build_media_delivery_url, store_media_file
 
 
@@ -137,9 +138,12 @@ def upsert_photo_asset(
     clean_url = _clean_text(original_url)
     if not clean_url:
         raise ValueError("original_url обязателен")
+    source = _clean_text(source) or "manual"
+    if source == disk_photo_storage.SOURCE:
+        raise ValueError("Фотографии с Диска добавляются через подключённую папку.")
     cursor.execute(
         """
-        SELECT id
+        SELECT id, source
         FROM photo_assets
         WHERE business_id = %s AND original_url = %s
         LIMIT 1
@@ -148,6 +152,8 @@ def upsert_photo_asset(
     )
     existing = _row_to_dict(cursor, cursor.fetchone())
     if existing:
+        if existing.get("source") == disk_photo_storage.SOURCE:
+            raise ValueError("Обновите оригинал в подключённой папке.")
         cursor.execute(
             """
             UPDATE photo_assets
@@ -157,7 +163,7 @@ def upsert_photo_asset(
             WHERE id = %s AND business_id = %s
             RETURNING *
             """,
-            (_clean_text(source) or "manual", Json(metadata or {}), existing["id"], business_id),
+            (source, Json(metadata or {}), existing["id"], business_id),
         )
     else:
         cursor.execute(
@@ -168,7 +174,7 @@ def upsert_photo_asset(
             VALUES (%s, %s, %s, %s, %s, %s, NOW(), NOW())
             RETURNING *
             """,
-            (str(uuid.uuid4()), business_id, _clean_text(source) or "manual", clean_url, Json(metadata or {}), user_id),
+            (str(uuid.uuid4()), business_id, source, clean_url, Json(metadata or {}), user_id),
         )
     return serialize_photo_asset(cursor, _row_to_dict(cursor, cursor.fetchone()) or {})
 
@@ -253,11 +259,13 @@ def create_uploaded_photo_asset(
 
 
 def list_photo_assets(cursor: Any, business_id: str) -> list[dict[str, Any]]:
+    from services.media_library_scope import PHOTO_LIBRARY_SCOPE_SQL, PHOTO_PUBLICATION_SQL
     cursor.execute(
-        """
+        f"""
         SELECT *
         FROM photo_assets
-        WHERE business_id = %s AND metadata_json->>'disk_import_available' IS DISTINCT FROM 'false'
+        WHERE business_id IN ({PHOTO_LIBRARY_SCOPE_SQL}) AND metadata_json->>'disk_import_available' IS DISTINCT FROM 'false'
+          AND {PHOTO_PUBLICATION_SQL}
         ORDER BY quality_score DESC, updated_at DESC
         LIMIT 200
         """,
@@ -347,12 +355,13 @@ def create_photo_asset_version(
     if clean_hash:
         updates.append("content_hash = %s")
         params.append(clean_hash)
-    params.extend([photo_asset_id, business_id])
+    params.extend([photo_asset_id, business_id, disk_photo_storage.SOURCE])
     cursor.execute(
         f"""
         UPDATE photo_assets
         SET {", ".join(updates)}
         WHERE id = %s AND business_id = %s
+          AND source IS DISTINCT FROM %s
         RETURNING *
         """,
         tuple(params),
@@ -435,6 +444,8 @@ def rank_photo_assets(assets: list[dict[str, Any]], *, goal: str, platforms: lis
 
 def _photo_why(asset: dict[str, Any], platforms: list[str]) -> str:
     category = str(asset.get("category") or "фото")
+    if asset.get("analysis_status") and asset["analysis_status"] != "analyzed":
+        return "Фото ещё не оценено. Проверьте содержание и качество вручную; отсутствие анализа не означает плохое качество."
     score = int(asset.get("quality_score") or 0)
     if score < 45:
         return "Фото можно использовать, но лучше заменить: качество выглядит слабым."
@@ -469,7 +480,7 @@ def recommend_media_for_post(
 ) -> dict[str, Any]:
     cursor.execute(
         """
-        SELECT id, theme, goal, draft_text, content_type
+        SELECT id, theme, goal, draft_text, content_type, metadata_json
         FROM contentplanitems
         WHERE id = %s AND business_id = %s
         LIMIT 1
@@ -514,8 +525,9 @@ def recommend_media_for_post(
     coverage = build_photo_coverage(cursor, business_id)
     hints = [PLATFORM_HINTS[key] for key in platforms if key in PLATFORM_HINTS]
     if best:
-        status = "ready" if int(best.get("quality_score") or 0) >= 55 else "weak"
-        title = "Фото выбрано" if manually_selected else "Фото подобрано" if status == "ready" else "Лучше заменить фото"
+        status = ("needs_review" if best.get("analysis_status") and best["analysis_status"] != "analyzed"
+                  else "ready" if int(best.get("quality_score") or 0) >= 55 else "weak")
+        title = "Фото выбрано" if manually_selected else "Проверьте фото" if status == "needs_review" else "Фото подобрано" if status == "ready" else "Лучше заменить фото"
         message = best["why"]
     else:
         best = None
@@ -526,12 +538,19 @@ def recommend_media_for_post(
             message = "Что снять: " + ", ".join(item["label"] for item in missing[:3]) + "."
         else:
             message = "Добавьте фото, которое показывает результат, место или процесс."
+    item_metadata = item.get('metadata_json') if isinstance(item.get('metadata_json'), dict) else {}
+    album_ids = item_metadata.get('operator_photo_asset_ids') or []
+    selected_assets = []
+    if manually_selected and best and best.get('id') in album_ids:
+        by_id = {asset.get('id'): asset for asset in ranked}
+        selected_assets = [by_id[asset_id] for asset_id in album_ids if asset_id in by_id]
     return {
         "schema": "localos_media_recommendation_v1",
         "status": status,
         "title": title,
         "message": message,
         "selected_asset": best,
+        "selected_assets": selected_assets or ([best] if manually_selected and best else []),
         "selection_source": "manual" if manually_selected else "recommendation",
         "alternatives": alternatives[:3],
         "coverage": coverage,
@@ -549,6 +568,7 @@ def record_photo_usage(
     target_platform: str = "",
     metadata: dict[str, Any] | None = None,
 ) -> None:
+    from services.media_library_scope import PHOTO_LIBRARY_SCOPE_SQL
     cursor.execute(
         """
         INSERT INTO photo_asset_usage_events (
@@ -559,10 +579,10 @@ def record_photo_usage(
         (str(uuid.uuid4()), photo_asset_id, business_id, usage_type, target_id or None, target_platform or None, Json(metadata or {})),
     )
     cursor.execute(
-        """
+        f"""
         UPDATE photo_assets
         SET last_used_at = %s, updated_at = NOW()
-        WHERE id = %s AND business_id = %s
+        WHERE id = %s AND business_id IN ({PHOTO_LIBRARY_SCOPE_SQL})
         """,
         (datetime.now(timezone.utc), photo_asset_id, business_id),
     )
