@@ -75,11 +75,9 @@ test('materials show titles above their descriptions and remain keyboard accessi
     }
     const firstItem = menu.getByRole('menuitem').first();
     await firstItem.focus();
-    const colors = await firstItem.evaluate((item) => ({
-      item: getComputedStyle(item).color,
-      description: getComputedStyle(item.lastElementChild || item).color,
-    }));
-    expect(colors.description).toBe(colors.item);
+    await expect.poll(() => firstItem.evaluate((item) =>
+      getComputedStyle(item.lastElementChild || item).color === getComputedStyle(item).color,
+    )).toBe(true);
     await page.keyboard.press('Escape');
     await expect(trigger).toBeFocused();
     await page.keyboard.press('Enter');
