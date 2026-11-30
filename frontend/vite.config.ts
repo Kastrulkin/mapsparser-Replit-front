@@ -4,13 +4,24 @@ import path from "path";
 import { readFileSync, copyFileSync } from "node:fs";
 import { buildPublicPageFallbacks } from "./src/content/publicPageFallbacks";
 
-const publicPageFallbacks = (): Plugin => ({
+const publicManifest = buildPublicPageFallbacks();
+const publicSitePaths = [
+  ...Object.keys(publicManifest.routes).filter((route) => !route.includes("?")),
+  "/contact", "/policy", "/privacy", "/requisites", "/data-deletion", "/docs/overview",
+];
+
+const publicPageFallbacks = (): Plugin => {
+  let outputDirectory = path.resolve(__dirname, "dist");
+  return {
   name: "public-page-fallbacks",
-  closeBundle() {
-    copyFileSync(path.resolve(__dirname, "dist/index.html"), path.resolve(__dirname, "dist/public-seo-index.html"));
+  configResolved(config) {
+    outputDirectory = path.resolve(config.root, config.build.outDir);
+  },
+  writeBundle() {
+    copyFileSync(path.join(outputDirectory, "index.html"), path.join(outputDirectory, "public-seo-index.html"));
   },
   generateBundle() {
-    const manifest = buildPublicPageFallbacks();
+    const manifest = publicManifest;
     this.emitFile({ type: "asset", fileName: "public-page-fallbacks.json", source: JSON.stringify(manifest) });
     const seo = JSON.parse(readFileSync(path.resolve(__dirname, "public/content-seo.json"), "utf8"));
     for (const route of Object.keys(seo.routes)) if ((route.startsWith("/articles/") || route.startsWith("/documents/")) && !manifest.routes[route]) delete seo.routes[route];
@@ -18,10 +29,12 @@ const publicPageFallbacks = (): Plugin => ({
     this.emitFile({ type: "asset", fileName: "content-seo.json", source: JSON.stringify(seo) });
     this.emitFile({ type: "asset", fileName: "localos-logo.png", source: readFileSync(path.resolve(__dirname, "src/assets/images/logo.png")) });
   },
-});
+  };
+};
 
 export default defineConfig({
   plugins: [react(), publicPageFallbacks()],
+  define: { __LOCALOS_PUBLIC_SITE_PATHS__: JSON.stringify(publicSitePaths) },
   server: {
     host: '0.0.0.0',
     port: 3000,

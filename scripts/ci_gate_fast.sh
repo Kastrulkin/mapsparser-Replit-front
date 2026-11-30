@@ -26,6 +26,9 @@ echo "== Focused backend regressions =="
 "${python_command[@]}" -m pytest -q \
   tests/test_reproduced_api_regressions.py \
   tests/test_finance_routes_contract.py \
+  tests/test_public_route_html.py \
+  tests/test_promotion_contact.py \
+  tests/test_public_audit_static_route.py \
   tests/test_operator_inbox.py \
   tests/test_telegram_callback_routing.py \
   tests/test_agent_blueprint_compiler.py \
@@ -45,3 +48,4 @@ npm --prefix frontend run typecheck
 
 echo "== Frontend production builds =="
 npm --prefix frontend run build:all
+python3 scripts/verify_public_site_release.py --dist frontend/dist

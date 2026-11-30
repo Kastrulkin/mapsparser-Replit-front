@@ -1,10 +1,12 @@
 import type { ArticleContent } from "./contentTypes";
 import { averageTicketArticle } from "./averageTicketArticle";
+import { salonPriceListArticle } from "./salonPriceListArticle";
 import { videoArticles } from "./videoArticles";
 
 export const articleCategories = ["Карты", "Отзывы", "Клиенты", "Кафе", "Финансы", "Бизнес"];
 
 export const articles: ArticleContent[] = [
+  salonPriceListArticle,
   averageTicketArticle,
   ...videoArticles,
   {

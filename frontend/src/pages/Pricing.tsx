@@ -1,5 +1,6 @@
 import About from "./About";
+import { PromotionContextBar } from "@/components/promotion/PromotionContextBar";
 
-const Pricing = () => <About pricingOnly />;
+const Pricing = () => <><PromotionContextBar /><About pricingOnly /></>;
 
 export default Pricing;

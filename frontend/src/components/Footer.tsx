@@ -130,6 +130,7 @@ const Footer = () => {
 
   const footerLinks = {
     company: [
+      { name: isRu ? 'Вопросы' : 'Questions', href: '/faq' },
       { name: aboutLabels[language], href: '/about' },
       { name: t.footer.contacts, href: '/contact' },
       ...(isRu ? [{ name: t.footer.requisites ?? 'Реквизиты', href: '/requisites' }] : []),

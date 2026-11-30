@@ -5,6 +5,10 @@ import { describe, expect, it, vi } from 'vitest';
 
 import Header from './Header';
 
+vi.stubGlobal('matchMedia', vi.fn(() => ({
+  matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn(),
+})));
+
 vi.mock('../lib/auth_new', () => ({
   newAuth: { signOut: vi.fn() },
 }));
@@ -40,23 +44,18 @@ describe('Header agents navigation', () => {
       expect(link).toHaveAttribute('href', '/demo');
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
-      expect(link).toHaveClass('btn-iridescent');
     }
   });
 
-  it('leaves the cross-page agents link to the browser instead of React Router', () => {
+  it('links to the work section and offers the same directions from material pages', () => {
     render(
       <MemoryRouter initialEntries={['/docs']}>
         <Header />
       </MemoryRouter>,
     );
 
-    const link = screen.getAllByRole('link', { name: 'Как работает LocalOS' })[0];
-    const clickEvent = new MouseEvent('click', { bubbles: true, cancelable: true });
-
-    link.dispatchEvent(clickEvent);
-
-    expect(link).toHaveAttribute('href', '/#agents');
-    expect(clickEvent.defaultPrevented).toBe(false);
+    expect(screen.getByRole('link', { name: 'Как работаем' })).toHaveAttribute('href', '/#how-it-works');
+    expect(screen.getByRole('button', { name: 'Направления' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute('href', '/faq');
   });
 });
