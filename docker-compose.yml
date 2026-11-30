@@ -186,6 +186,7 @@ services:
       DEEPSEEK_MODEL_REASONING: ${DEEPSEEK_MODEL_REASONING:-deepseek-v4-pro}
       DEEPSEEK_MODEL_FAST: ${DEEPSEEK_MODEL_FAST:-deepseek-v4-flash}
       CLOUD_RU_API_KEY: ${CLOUD_RU_API_KEY:-}
+      CLOUD_RU_CHAT_API_KEY: ${CLOUD_RU_CHAT_API_KEY:-}
       CLOUD_RU_BASE_URL: ${CLOUD_RU_BASE_URL:-https://foundation-models.api.cloud.ru/v1}
       CLOUD_RU_CHAT_MODEL: ${CLOUD_RU_CHAT_MODEL:-ai-sage/GigaChat3-10B-A1.8B}
       CLOUD_RU_EMBEDDING_MODEL: ${CLOUD_RU_EMBEDDING_MODEL:-ai-sage/Giga-Embeddings-instruct-3B}
@@ -487,6 +488,7 @@ services:
       DEEPSEEK_MODEL_REASONING: ${DEEPSEEK_MODEL_REASONING:-deepseek-v4-pro}
       DEEPSEEK_MODEL_FAST: ${DEEPSEEK_MODEL_FAST:-deepseek-v4-flash}
       CLOUD_RU_API_KEY: ${CLOUD_RU_API_KEY:-}
+      CLOUD_RU_CHAT_API_KEY: ${CLOUD_RU_CHAT_API_KEY:-}
       CLOUD_RU_BASE_URL: ${CLOUD_RU_BASE_URL:-https://foundation-models.api.cloud.ru/v1}
       CLOUD_RU_CHAT_MODEL: ${CLOUD_RU_CHAT_MODEL:-ai-sage/GigaChat3-10B-A1.8B}
       CLOUD_RU_EMBEDDING_MODEL: ${CLOUD_RU_EMBEDDING_MODEL:-ai-sage/Giga-Embeddings-instruct-3B}

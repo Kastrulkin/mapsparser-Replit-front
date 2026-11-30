@@ -21,7 +21,7 @@ from services.knowledge_embeddings import process_embedding_jobs
 from services.llm import gateway
 from services.llm.adapters import CloudRuAdapter
 from services.llm.contracts import LLMTaskRequest
-from services.llm.registry import get_task_definition
+from services.llm.registry import get_task_definition, list_task_definitions
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,6 +48,7 @@ class FakeResponse:
 def test_cloud_ru_defaults_are_internal_and_fail_closed(monkeypatch):
     for name in (
         "CLOUD_RU_API_KEY",
+        "CLOUD_RU_CHAT_API_KEY",
         "CLOUD_RU_BASE_URL",
         "CLOUD_RU_CHAT_MODEL",
         "CLOUD_RU_EMBEDDING_MODEL",
@@ -92,6 +93,28 @@ def test_cloud_ru_embedding_response_is_ordered_and_dimension_checked(monkeypatc
     assert observed["body"]["model"] == DEFAULT_EMBEDDING_MODEL
 
 
+def test_cloud_ru_sends_distinct_credentials_to_chat_and_embeddings(monkeypatch):
+    monkeypatch.setenv("CLOUD_RU_API_KEY", "embedding-only")
+    monkeypatch.setenv("CLOUD_RU_CHAT_API_KEY", "review-only")
+    observed = {}
+
+    def fake_post(url, *, headers, json, timeout):
+        observed[url] = headers["Authorization"]
+        return FakeResponse()
+
+    monkeypatch.setattr("services.cloud_ru_foundation.requests.post", fake_post)
+    monkeypatch.setattr(
+        "services.cloud_ru_foundation.guarded_post", lambda post, _body, _context: post()
+    )
+    client = CloudRuFoundationClient()
+    client.embeddings(["первый", "второй"])
+    client.chat_completion({"messages": [{"role": "user", "content": "Тест"}]}, timeout=10)
+    assert observed == {
+        f"{DEFAULT_BASE_URL}/embeddings": "Bearer embedding-only",
+        f"{DEFAULT_BASE_URL}/chat/completions": "Bearer review-only",
+    }
+
+
 def test_cloud_ru_embedding_space_is_parallel_to_current_2560_index(monkeypatch):
     monkeypatch.delenv("CLOUD_RU_EMBEDDING_MODEL", raising=False)
     monkeypatch.delenv("CLOUD_RU_EMBEDDING_DIMENSIONS", raising=False)
@@ -132,6 +155,14 @@ def test_cloud_ru_handles_russian_review_and_deepseek_handles_supported_writing(
         "news_generation": "deepseek",
         "review_reply": "gigachat",
     }
+    cloud_tasks = {
+        definition.task_key
+        for definition in list_task_definitions()
+        if gateway._provider_for_request(
+            definition, LLMTaskRequest(task_key=definition.task_key, prompt="Ответ", business_id="business-one")
+        ) == "cloudru"
+    }
+    assert cloud_tasks == {"outreach_language_review"}
     for task, provider in expected_routes.items():
         definition = get_task_definition(task)
         assert definition is not None
@@ -139,19 +170,20 @@ def test_cloud_ru_handles_russian_review_and_deepseek_handles_supported_writing(
         assert gateway._provider_for_request(definition, request) == provider
 
 
-def test_cloud_ru_adapter_fails_closed_without_api_key(monkeypatch):
-    monkeypatch.delenv("CLOUD_RU_API_KEY", raising=False)
-    definition = get_task_definition("review_reply")
+def test_cloud_ru_adapter_cannot_fall_back_to_embeddings_key(monkeypatch):
+    monkeypatch.delenv("CLOUD_RU_CHAT_API_KEY", raising=False)
+    monkeypatch.setenv("CLOUD_RU_API_KEY", "embedding-only")
+    definition = get_task_definition("outreach_language_review")
     assert definition is not None
 
     result = CloudRuAdapter().generate(
-        LLMTaskRequest(task_key="review_reply", prompt="Ответ", business_id="business-one"),
+        LLMTaskRequest(task_key="outreach_language_review", prompt="Ответ", business_id="business-one"),
         definition,
         prompt="Ответ",
     )
 
     assert result.status == "provider_unavailable"
-    assert result.fallback_reason == "CLOUD_RU_API_KEY_MISSING"
+    assert result.fallback_reason == "CLOUD_RU_CHAT_API_KEY_MISSING"
 
 
 def test_cloud_ru_has_separate_conservative_spend_profiles():

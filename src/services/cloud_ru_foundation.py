@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import os
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any
 
 import requests
@@ -33,6 +33,7 @@ class CloudRuConfig:
     embedding_model: str
     embedding_dimensions: int
     allow_external_models: bool
+    chat_api_key: str = field(default="", repr=False)
 
     @classmethod
     def from_env(cls) -> "CloudRuConfig":
@@ -47,6 +48,7 @@ class CloudRuConfig:
             raise CloudRuConfigurationError("CLOUD_RU_EMBEDDING_DIMENSIONS_UNSUPPORTED")
         return cls(
             api_key=str(os.getenv("CLOUD_RU_API_KEY") or "").strip(),
+            chat_api_key=str(os.getenv("CLOUD_RU_CHAT_API_KEY") or "").strip(),
             base_url=str(os.getenv("CLOUD_RU_BASE_URL") or DEFAULT_BASE_URL).rstrip("/"),
             chat_model=str(os.getenv("CLOUD_RU_CHAT_MODEL") or DEFAULT_CHAT_MODEL).strip(),
             embedding_model=str(
@@ -70,11 +72,13 @@ class CloudRuFoundationClient:
     def __init__(self, config: CloudRuConfig | None = None) -> None:
         self.config = config or CloudRuConfig.from_env()
 
-    def _headers(self) -> dict[str, str]:
-        if not self.config.api_key:
-            raise CloudRuConfigurationError("CLOUD_RU_API_KEY_MISSING")
+    def _headers(self, *, chat: bool = False) -> dict[str, str]:
+        key = self.config.chat_api_key if chat else self.config.api_key
+        if not key:
+            variable = "CLOUD_RU_CHAT_API_KEY" if chat else "CLOUD_RU_API_KEY"
+            raise CloudRuConfigurationError(f"{variable}_MISSING")
         return {
-            "Authorization": f"Bearer {self.config.api_key}",
+            "Authorization": f"Bearer {key}",
             "Content-Type": "application/json",
         }
 
@@ -141,7 +145,7 @@ class CloudRuFoundationClient:
     ) -> dict[str, Any]:
         model = str(body.get("model") or self.config.chat_model).strip()
         self.config.validate_model(model)
-        headers = self._headers()
+        headers = self._headers(chat=True)
         request_body = {**body, "model": model}
         response = guarded_post(
             lambda: requests.post(
