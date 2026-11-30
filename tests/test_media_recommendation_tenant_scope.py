@@ -75,11 +75,12 @@ def _helper_nodes(*names):
 
 
 class _Cursor:
-    def __init__(self, *, manual_asset_id=""):
+    def __init__(self, *, manual_asset_id="", selection_metadata=None):
         self.queries = []
         self._one = None
         self._many = []
         self._manual_asset_id = manual_asset_id
+        self._selection_metadata = selection_metadata
         self._social_posts = [
             {"content_plan_item_id": "owned-item", "business_id": "business-owner", "platform": "telegram"},
             {"content_plan_item_id": "owned-item", "business_id": "business-foreign", "platform": "foreign-platform"},
@@ -118,7 +119,8 @@ class _Cursor:
                 rows = [row for row in rows if row["business_id"] == parameters[1]]
             self._many = [{"platform": row["platform"]} for row in rows]
         elif "from photo_asset_usage_events" in normalized:
-            self._one = {"photo_asset_id": self._manual_asset_id} if self._manual_asset_id else None
+            self._one = ({"photo_asset_id": self._manual_asset_id, "metadata_json": self._selection_metadata}
+                         if self._manual_asset_id else None)
             self._many = []
         else:
             raise AssertionError(f"unexpected query: {query}")
@@ -236,6 +238,19 @@ class MediaRecommendationTenantScopeTests(unittest.TestCase):
         self.assertEqual([asset["id"] for asset in result["alternatives"]], ["automatic"])
         self.assertEqual(result["platform_hints"], ["Owned platform hint"])
         self.assertEqual(candidate_calls, [("list", "business-owner"), ("coverage", "business-owner")])
+
+    def test_automatic_draft_photo_stays_selected_with_attribution_to_localos(self):
+        cursor = _Cursor(manual_asset_id="chosen", selection_metadata={"source": "automatic_media_planner"})
+        recommend = _load_function([], assets=[
+            {"id": "better", "category": "result", "quality_score": 90},
+            {"id": "chosen", "category": "result", "quality_score": 65},
+        ])
+
+        result = recommend(cursor, business_id="business-owner", content_plan_item_id="owned-item")
+
+        self.assertEqual(result["selection_source"], "recommendation")
+        self.assertEqual(result["selected_assets"][0]["id"], "chosen")
+        self.assertEqual(result["message"], "LocalOS подобрал это фото к черновику.")
 
     def test_real_ranking_and_manual_choice_helpers_keep_the_existing_selection_contract(self):
         helpers = _load_ranking_helpers()

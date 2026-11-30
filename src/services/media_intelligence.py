@@ -506,7 +506,7 @@ def recommend_media_for_post(
     ranked = rank_photo_assets(assets, goal=goal, platforms=platforms)
     cursor.execute(
         """
-        SELECT photo_asset_id
+        SELECT photo_asset_id, metadata_json
         FROM photo_asset_usage_events
         WHERE business_id = %s
           AND usage_type = 'publication'
@@ -522,12 +522,18 @@ def recommend_media_for_post(
         ranked,
         _clean_text(selected_usage.get("photo_asset_id")),
     )
+    usage_metadata = selected_usage.get("metadata_json")
+    saved_by_localos = (manually_selected and isinstance(usage_metadata, dict)
+                        and usage_metadata.get("source") == "automatic_media_planner")
     coverage = build_photo_coverage(cursor, business_id)
     hints = [PLATFORM_HINTS[key] for key in platforms if key in PLATFORM_HINTS]
     if best:
         status = ("needs_review" if best.get("analysis_status") and best["analysis_status"] != "analyzed"
                   else "ready" if int(best.get("quality_score") or 0) >= 55 else "weak")
         title = "Фото выбрано" if manually_selected else "Проверьте фото" if status == "needs_review" else "Фото подобрано" if status == "ready" else "Лучше заменить фото"
+        if saved_by_localos:
+            title = "Фото подобрано"
+            best["why"] = "LocalOS подобрал это фото к черновику."
         message = best["why"]
     else:
         best = None
@@ -551,7 +557,7 @@ def recommend_media_for_post(
         "message": message,
         "selected_asset": best,
         "selected_assets": selected_assets or ([best] if manually_selected and best else []),
-        "selection_source": "manual" if manually_selected else "recommendation",
+        "selection_source": "manual" if manually_selected and not saved_by_localos else "recommendation",
         "alternatives": alternatives[:3],
         "coverage": coverage,
         "platform_hints": hints[:4],

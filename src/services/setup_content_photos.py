@@ -6,6 +6,7 @@ from psycopg2.extras import Json
 from database_manager import DatabaseManager
 from services.ai_runtime import PHOTO_ANALYSIS_CREDITS, VISION_CAPABILITY, analyze_photo_runtime, is_capability_enabled
 from services.media_intelligence import load_business, rank_photo_assets, record_photo_usage, serialize_photo_asset
+from services.media_library_scope import PHOTO_PUBLICATION_SQL
 
 JOB_KIND = 'setup_content_photos'
 MAX_NEW_PHOTOS = 3
@@ -111,11 +112,21 @@ def _posts(cursor, business_id, plan_id, *, lock=False):
 
 
 def _assets(cursor, business_id):
-    cursor.execute("""SELECT * FROM photo_assets WHERE business_id=%s
+    cursor.execute(f"""SELECT * FROM photo_assets WHERE business_id=%s
         AND analysis_status IN ('not_analyzed','analyzed')
         AND metadata_json->>'disk_import_available' IS DISTINCT FROM 'false'
+        AND {PHOTO_PUBLICATION_SQL}
         ORDER BY last_analyzed_at DESC NULLS LAST, created_at DESC, id LIMIT 1200""", (business_id,))
     return [serialize_photo_asset(cursor, dict(row)) for row in cursor.fetchall()]
+
+
+def _lock_candidate(cursor, business_id, photo, status):
+    cursor.execute(f"""SELECT 1 FROM photo_assets WHERE id=%s AND business_id=%s
+        AND asset_version=%s AND analysis_status=%s
+        AND metadata_json->>'disk_import_available' IS DISTINCT FROM 'false'
+        AND {PHOTO_PUBLICATION_SQL}
+        FOR UPDATE""", (photo['id'], business_id, photo['asset_version'], status))
+    return bool(cursor.fetchone())
 
 
 def _used(cursor, business_id, plan_id):
@@ -165,6 +176,9 @@ def process(job):
         context = load_business(cursor, business_id)
         conn.commit()
         for photo in candidates:
+            if not _lock_candidate(cursor, business_id, photo, 'not_analyzed'):
+                conn.commit()
+                continue
             analysis = analyze_photo_runtime(cursor, business_id=business_id, user_id=user_id,
                 asset_id=str(photo['id']), context={'business_type': context.get('business_type') or context.get('industry') or context.get('name')})
             conn.commit()
@@ -187,11 +201,7 @@ def process(job):
         posts = _posts(cursor, business_id, plan_id, lock=True)
         for post, photo in _choices(posts, _assets(cursor, business_id), _used(cursor, business_id, plan_id)):
             photo_id = str(photo['id'])
-            cursor.execute("""SELECT 1 FROM photo_assets WHERE id=%s AND business_id=%s
-                AND asset_version=%s AND analysis_status='analyzed'
-                AND metadata_json->>'disk_import_available' IS DISTINCT FROM 'false'
-                FOR UPDATE""", (photo_id, business_id, photo['asset_version']))
-            if not cursor.fetchone():
+            if not _lock_candidate(cursor, business_id, photo, 'analyzed'):
                 continue
             record_photo_usage(cursor, business_id=business_id, photo_asset_id=photo_id,
                 usage_type='publication', target_id=str(post['id']), metadata={'source': 'automatic_media_planner'})
