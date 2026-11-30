@@ -19,6 +19,12 @@ LANDINGS = {
 }
 SHARED_PUBLIC_ROUTES = (*LANDINGS, "/pricing", "/about", "/articles", "/documents", "/cases", "/docs", "/contact")
 ENTRY = re.compile(r"/assets/index-[\w-]+\.js")
+RETIRED_ROUTES = (
+    "/solutions/yandex-maps",
+    "/growth?direction=maps",
+    "/growth?direction=influencers",
+    "/growth?direction=partnerships",
+)
 
 
 class Page(HTMLParser):
@@ -53,8 +59,9 @@ class Page(HTMLParser):
 
 def verify_sitemap(source):
     locations = {node.text for node in ElementTree.fromstring(source).findall(".//{*}loc")}
-    if "https://localos.pro/solutions/yandex-maps" in locations:
-        raise ValueError("Sitemap contains the retired Yandex Maps solution")
+    for route in RETIRED_ROUTES:
+        if f"https://localos.pro{route}" in locations:
+            raise ValueError(f"Sitemap contains the retired promotion route {route}")
     for route in LANDINGS:
         if f"https://localos.pro{route}" not in locations:
             raise ValueError(f"Sitemap is missing {route}")

@@ -116,7 +116,16 @@ const Header = () => {
             ) : <Link key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className={`inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-slate-950 ${location.pathname === item.href.split('?')[0] ? 'text-primary underline underline-offset-8' : 'text-slate-600'}`}>{item.name}</Link>)}
             <DropdownMenu>
               <DropdownMenuTrigger className="flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-950">{materialsCopy.materials}<ChevronDown size={14} aria-hidden="true" /></DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-72 rounded-xl p-2">{materialsNavigation.map((item) => <DropdownMenuItem key={item.href} asChild><Link className="block px-4 py-3" to={item.href}><span className="block font-semibold">{item.name}</span><span className="mt-1 block text-xs text-muted-foreground">{item.description}</span></Link></DropdownMenuItem>)}</DropdownMenuContent>
+              <DropdownMenuContent align="end" className="w-72 rounded-xl p-2">
+                {materialsNavigation.map((item) => (
+                  <DropdownMenuItem key={item.href} className="group grid gap-1 px-4 py-3" asChild>
+                    <Link to={item.href}>
+                      <span className="font-semibold">{item.name}</span>
+                      <span className="text-xs text-muted-foreground group-focus:text-accent-foreground">{item.description}</span>
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
             </DropdownMenu>
           </nav>
 

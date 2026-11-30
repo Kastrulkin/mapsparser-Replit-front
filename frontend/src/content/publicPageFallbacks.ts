@@ -8,7 +8,7 @@ import { solutions } from "./solutions";
 import { aboutStoryCopy } from "./aboutStoryCopy";
 import { publishedCases } from "./cases";
 import { collectionCopy } from "./collectionCopy";
-import { promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps } from "./promotionContent";
+import { growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps } from "./promotionContent";
 import { subscriptionPlanCopy } from "./subscriptionPlanCopy";
 
 export type PublicPageSection = {
@@ -106,8 +106,9 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
   for (const item of solutions) {
     routes[`/solutions/${item.slug}`] = { title: item.seoTitle, description: item.seoDescription, heading: item.title, intro: [item.excerpt], sections: [...sections(item.body), related(item.related)] };
   }
-  routes["/growth"] = { title: publicGrowthCopy.seoTitle, description: publicGrowthCopy.seoDescription, heading: publicGrowthCopy.title, intro: [publicGrowthCopy.intro], sections: leadJourneyDirections.map((item) => ({ heading: item.title, paragraphs: [item.preview], links: [{ href: `/growth?direction=${item.key}`, label: item.choiceCta || publicGrowthCopy.defaultChoice }] })) };
+  routes["/growth"] = { title: publicGrowthCopy.seoTitle, description: publicGrowthCopy.seoDescription, heading: publicGrowthCopy.title, intro: [publicGrowthCopy.intro], sections: leadJourneyDirections.map((item) => ({ heading: item.title, paragraphs: [item.preview], links: [{ href: growthPromotionPath(item.key) ?? `/growth?direction=${item.key}`, label: item.choiceCta || publicGrowthCopy.defaultChoice }] })) };
   for (const item of leadJourneyDirections) {
+    if (growthPromotionPath(item.key)) continue;
     routes[`/growth?direction=${item.key}`] = { title: `${item.detailTitle} — LocalOS`, description: item.detail, heading: item.detailTitle, intro: [item.detail], sections: [
       ...(item.detailSections ? item.detailSections.map((section) => ({ heading: section.title, items: section.items })) : item.steps.map((step) => ({ heading: step.title, paragraphs: [step.description] }))),
       ...(item.detailSections ? [] : [{ heading: publicGrowthCopy.businessRoleTitle, paragraphs: [item.businessRole] }, { heading: publicGrowthCopy.localosRoleTitle, paragraphs: [item.localosRole] }]),

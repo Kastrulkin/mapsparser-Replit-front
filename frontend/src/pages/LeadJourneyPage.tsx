@@ -1,11 +1,12 @@
 import { ArrowLeft, ArrowRight, BadgeDollarSign, Bot, Check, FilePenLine, Handshake, Loader2, MapPinned, Megaphone, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 
 import logo from '@/assets/images/logo.png';
 import { PublicBrandBackdrop } from '@/components/PublicBrandBackdrop';
 import SeoMeta from '@/components/SeoMeta';
 import { Button } from '@/components/ui/button';
+import { growthPromotionPath, promotionLinkSearch } from '@/content/promotionContent';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { localizePublicLeadJourneyDirections, publicLeadJourneyCopyFor, type PublicLeadJourneyCopy } from '@/i18n/publicLeadJourneyCopy';
@@ -27,22 +28,34 @@ import {
 const directionIcon = (key: LeadJourneyKey) => key === 'influencers' ? Megaphone : key === 'partnerships' ? Handshake : key === 'content' ? FilePenLine : key === 'automation' ? Bot : key === 'average_ticket' ? BadgeDollarSign : MapPinned;
 const flowForKey = (key: LeadJourneyKey) => key === 'influencers' ? 'influencer' : key === 'partnerships' ? 'partnership' : key;
 
-const DirectionCard = ({ direction, opportunity, onOpen, copy, secondary = false }: { direction: LeadJourneyDirection; opportunity?: JourneyOpportunity; onOpen: () => void; copy: PublicLeadJourneyCopy; secondary?: boolean }) => {
+const DirectionCard = ({ direction, opportunity, onOpen, copy, landing, secondary = false }: { direction: LeadJourneyDirection; opportunity?: JourneyOpportunity; onOpen: () => void; copy: PublicLeadJourneyCopy; landing?: string; secondary?: boolean }) => {
   const Icon = directionIcon(direction.key);
-  return (
-    <button type="button" onClick={onOpen} disabled={secondary} className="group flex min-h-64 flex-col rounded-[28px] bg-white p-6 text-left shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_18px_55px_-35px_rgba(15,23,42,0.45)] transition-[box-shadow,transform] enabled:hover:-translate-y-0.5 enabled:hover:shadow-[0_0_0_1px_rgba(217,164,6,0.28),0_24px_70px_-32px_rgba(15,23,42,0.42)] enabled:active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2">
+  const layout = "group flex min-h-64 flex-col rounded-[28px] bg-white p-6 text-left shadow-[0_0_0_1px_rgba(15,23,42,0.07),0_18px_55px_-35px_rgba(15,23,42,0.45)] transition-[box-shadow,transform] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 focus-visible:ring-offset-2";
+  const interactive = "hover:-translate-y-0.5 hover:shadow-[0_0_0_1px_rgba(217,164,6,0.28),0_24px_70px_-32px_rgba(15,23,42,0.42)] active:scale-[0.96]";
+  const className = secondary ? layout : `${layout} ${interactive}`;
+  const body = (
+    <>
       <span className="grid h-12 w-12 place-items-center rounded-2xl bg-amber-100 text-slate-950"><Icon className="h-6 w-6" /></span>
       <span className="mt-6 text-xs font-bold uppercase tracking-[0.14em] text-amber-700">{direction.eyebrow}</span>
       <strong className="mt-2 text-balance text-xl leading-7 text-slate-950">{opportunity?.title || direction.title}</strong>
       <span className="mt-3 flex-1 text-pretty text-sm leading-6 text-slate-600">{opportunity?.summary || direction.preview}</span>
       {opportunity?.count ? <span className="mt-3 text-xs tabular-nums text-slate-500">{copy.moreOptions} {opportunity.count}</span> : null}
       <span className="mt-5 inline-flex min-h-10 items-center gap-2 text-sm font-semibold text-slate-950">{secondary ? copy.secondary : direction.choiceCta || copy.defaultChoice}{!secondary ? <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" /> : null}</span>
-    </button>
+    </>
   );
+  if (landing) return <Link to={landing} className={className}>{body}</Link>;
+  return <button type="button" onClick={onOpen} disabled={secondary} className={className}>{body}</button>;
 };
 
 export default function LeadJourneyPage() {
   const { token = '' } = useParams();
+  const { search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  const landing = token ? undefined : growthPromotionPath(params.get('direction'));
+  if (landing) {
+    for (const key of ['direction', 'step', '__localos_reload']) params.delete(key);
+    return <Navigate to={{ pathname: landing, search: params.toString(), hash }} replace />;
+  }
   return <LeadJourneyContent key={token} token={token} />;
 }
 
@@ -50,8 +63,8 @@ function LeadJourneyContent({ token }: { token: string }) {
   const { language } = useLanguage();
   const copy = useMemo(() => publicLeadJourneyCopyFor(language), [language]);
   const localizedDirections = useMemo(() => localizePublicLeadJourneyDirections(leadJourneyDirections, language), [language]);
-  const customerDirections = useMemo(() => localizedDirections.filter((direction) => direction.key === 'influencers' || direction.key === 'partnerships' || direction.key === 'maps'), [localizedDirections]);
-  const workDirections = useMemo(() => localizedDirections.filter((direction) => direction.key === 'content' || direction.key === 'automation' || direction.key === 'average_ticket'), [localizedDirections]);
+  const customerDirections = useMemo(() => localizedDirections.filter((direction) => growthPromotionPath(direction.key)), [localizedDirections]);
+  const workDirections = useMemo(() => localizedDirections.filter((direction) => !growthPromotionPath(direction.key)), [localizedDirections]);
   const [searchParams, setSearchParams] = useSearchParams();
   const updateSearchParams = useLatestCallback(setSearchParams);
   const preparationRevision = useRef(0);
@@ -163,7 +176,10 @@ function LeadJourneyContent({ token }: { token: string }) {
           <section aria-labelledby="customer-directions-title">
             <h2 id="customer-directions-title" className="text-balance text-2xl font-bold tracking-[-0.025em]">{copy.customers}</h2>
             <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{copy.customersIntro}</p>
-            <div className="mt-5 grid gap-4 lg:grid-cols-3">{customerDirections.map((direction) => <DirectionCard key={direction.key} direction={direction} opportunity={opportunityForKey(direction.key)} onOpen={() => openDirection(direction.key)} copy={copy} />)}</div>
+            <div className="mt-5 grid gap-4 lg:grid-cols-3">{customerDirections.map((direction) => {
+              const landing = token ? undefined : growthPromotionPath(direction.key);
+              return <DirectionCard key={direction.key} direction={direction} opportunity={opportunityForKey(direction.key)} onOpen={() => openDirection(direction.key)} copy={copy} landing={landing ? landing + promotionLinkSearch(searchParams.toString()) : undefined} />;
+            })}</div>
           </section>
           <section aria-labelledby="work-directions-title" className="mt-12">
             <h2 id="work-directions-title" className="text-balance text-2xl font-bold tracking-[-0.025em]">{copy.work}</h2>

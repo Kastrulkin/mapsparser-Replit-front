@@ -8,11 +8,13 @@ import os
 from pathlib import Path
 import re
 from typing import Any, Dict, List, Optional
+from urllib.parse import urlencode
 
 from flask import Flask, Response, jsonify, redirect, request, send_from_directory
 import pytest
 
 from core.html_head import replace_or_insert_tag
+from core.promotion_contact import PROMOTION_PAGES
 from core.public_page_html import is_known_spa_route, should_noindex_spa_route, load_public_page, load_public_shell, replace_public_page_body
 
 
@@ -71,7 +73,7 @@ def renderer(tmp_path):
     assert len(functions) == len(names)
     functions.extend(
         node for node in tree.body
-        if isinstance(node, ast.FunctionDef) and node.name == "redirect_legacy_yandex_maps"
+        if isinstance(node, ast.FunctionDef) and node.name in {"redirect_legacy_yandex_maps", "public_growth"}
     )
     app = Flask(__name__)
     namespace = {
@@ -84,7 +86,7 @@ def renderer(tmp_path):
         "load_public_page": load_public_page, "replace_public_page_body": replace_public_page_body,
         "load_public_shell": load_public_shell,
         "is_known_spa_route": is_known_spa_route, "should_noindex_spa_route": should_noindex_spa_route, "request": request,
-        "app": app, "redirect": redirect,
+        "app": app, "redirect": redirect, "PROMOTION_PAGES": PROMOTION_PAGES, "urlencode": urlencode,
     }
     exec(compile(ast.Module(body=functions, type_ignores=[]), str(source), "exec"), namespace)
     app.config["TEST_RENDER_NAMESPACE"] = namespace
@@ -251,17 +253,29 @@ def test_private_routes_keep_application_but_are_noindex(renderer, route):
     assert 'index-frozen.js' in response.get_data(as_text=True)
 
 
-def test_growth_direction_has_own_html_and_stable_query_canonical(renderer):
+@pytest.mark.parametrize(("direction", "destination", "method", "path"), [
+    ("maps", "/prodvizhenie-na-yandex-kartah", "GET", "/growth"),
+    ("influencers", "/lokalnye-blogery", "HEAD", "/growth/"),
+    ("partnerships", "/lokalnye-partnery", "GET", "/growth"),
+])
+def test_old_growth_directions_redirect_to_current_landings(renderer, direction, destination, method, path):
+    client, _, _ = renderer
+    response = client.open(f"{path}?direction={direction}&step=result&lang=ru&utm_source=a%2Fb&tag=1&tag=2", method=method)
+    assert response.status_code == 301
+    assert response.headers["Location"] == destination + "?lang=ru&utm_source=a%2Fb&tag=1&tag=2"
+
+
+def test_remaining_growth_direction_has_own_html_and_stable_query_canonical(renderer):
     client, dist, _ = renderer
     manifest_path = dist / 'public-page-fallbacks.json'
     manifest = json.loads(manifest_path.read_text())
     manifest['routes']['/growth'] = page_data('Выберите направление')
-    manifest['routes']['/growth?direction=maps'] = page_data('Карты для бизнеса')
+    manifest['routes']['/growth?direction=content'] = page_data('Контент для бизнеса')
     manifest_path.write_text(json.dumps(manifest))
-    response = client.get('/growth?direction=maps&step=detail&__localos_reload=123')
+    response = client.get('/growth?direction=content&step=detail&__localos_reload=123')
     source = response.get_data(as_text=True)
-    assert '>Карты для бизнеса</h1>' in source
-    assert 'href="https://localos.pro/growth?direction=maps"' in source
+    assert '>Контент для бизнеса</h1>' in source
+    assert 'href="https://localos.pro/growth?direction=content"' in source
     assert '__localos_reload' not in source
     assert 'noindex' not in response.headers.get('X-Robots-Tag', '')
     unknown = client.get('/growth?direction=unknown').get_data(as_text=True)

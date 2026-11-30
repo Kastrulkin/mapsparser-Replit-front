@@ -28,48 +28,46 @@ describe('LeadJourneyPage', () => {
     expect(leadJourneyKeyForFlow('average_ticket')).toBe('average_ticket');
   });
 
-  it('explains influencer promotion briefly without a four-step process', () => {
-    const { container } = render(<MemoryRouter initialEntries={['/growth?direction=influencers&step=detail']}><LeadJourneyPage /></MemoryRouter>);
+  it('replaces old public direction addresses while retaining campaign context', async () => {
+    const router = createMemoryRouter([
+      { path: '/growth', element: <LeadJourneyPage /> },
+      { path: '/lokalnye-blogery', element: <h1>Локальные блогеры</h1> },
+    ], { initialEntries: ['/growth?direction=influencers&step=detail&lang=ru&utm_source=test#examples'] });
+    render(<RouterProvider router={router} />);
+    expect(await screen.findByRole('heading', { name: 'Локальные блогеры' })).toBeInTheDocument();
+    expect(router.state.location).toMatchObject({ pathname: '/lokalnye-blogery', search: '?lang=ru&utm_source=test', hash: '#examples' });
+    expect(router.state.historyAction).toBe('REPLACE');
+  });
+
+  it('links to the three public landings and carries a work direction into registration', async () => {
+    const user = userEvent.setup();
+    const { container } = render(<MemoryRouter initialEntries={['/growth?utm_source=test']}><LeadJourneyPage /></MemoryRouter>);
 
     expect(container.querySelector('[data-brand-background="localos-grid"]')).toBeInTheDocument();
     expect(screen.getByRole('img', { name: 'LocalOS' })).toHaveAttribute('src', expect.stringContaining('logo.png'));
-    expect(screen.getByRole('heading', { name: 'Продвижение через местных авторов' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Авторы и публикации' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Всё под вашим контролем' })).toBeInTheDocument();
-    expect(screen.getByText('Подбор по городу, тематике и аудитории')).toBeInTheDocument();
-    expect(screen.getByText('Любое обращение отправляется только после вашего подтверждения')).toBeInTheDocument();
-    expect(screen.getByText('Начать подбор')).toBeInTheDocument();
-    expect(screen.getByText(/Укажите бизнес и город/)).toBeInTheDocument();
-    expect(screen.queryByText('Задаём рамки')).not.toBeInTheDocument();
-  });
-
-  it('shows six directions, explains the selected mechanic, and carries the choice into registration', async () => {
-    const user = userEvent.setup();
-    render(<MemoryRouter initialEntries={['/growth']}><LeadJourneyPage /></MemoryRouter>);
-
     expect(screen.getByText('6 направлений')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Инфлюенсеры рядом/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Бизнесы рядом/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Карты/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Инфлюенсеры рядом/ })).toHaveAttribute('href', '/lokalnye-blogery?utm_source=test');
+    expect(screen.getByRole('link', { name: /Бизнесы рядом/ })).toHaveAttribute('href', '/lokalnye-partnery?utm_source=test');
+    expect(screen.getByRole('link', { name: /Карты/ })).toHaveAttribute('href', '/prodvizhenie-na-yandex-kartah?utm_source=test');
     expect(screen.getByRole('button', { name: /Контент/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /ИИ-сотрудники/ })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Средний чек/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Клиенты' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Контент и автоматизация' })).toBeInTheDocument();
-    expect(screen.getAllByRole('button', { name: /Посмотреть возможность/ })).toHaveLength(5);
+    expect(screen.getAllByRole('button', { name: /Посмотреть возможность/ })).toHaveLength(2);
     expect(screen.getByRole('button', { name: /Средний чек.*Посмотреть варианты/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Карты/ }));
-    expect(await screen.findByRole('heading', { name: 'Что видит клиент в Яндексе и 2ГИС' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: /Контент/ }));
+    expect(await screen.findByRole('heading', { name: 'Тема с понятной целью и следующим шагом' })).toBeInTheDocument();
 
     expect(screen.getByRole('heading', { name: 'Как это работает' })).toBeInTheDocument();
-    expect(screen.getByText('Читаем карточку как клиент')).toBeInTheDocument();
+    expect(screen.getByText('Выбираем площадку и задачу')).toBeInTheDocument();
     expect(screen.queryByText('Что произойдёт после нажатия')).not.toBeInTheDocument();
 
     const registrationLink = screen.getByRole('link', { name: /Продолжить в LocalOS/ });
-    expect(registrationLink).toHaveAttribute('href', '/login?tab=register&source=lead_journey&journey=maps');
+    expect(registrationLink).toHaveAttribute('href', '/login?tab=register&source=lead_journey&journey=content');
     await user.click(registrationLink);
-    expect(window.localStorage.getItem(LEAD_JOURNEY_STORAGE_KEY)).toBe('maps');
+    expect(window.localStorage.getItem(LEAD_JOURNEY_STORAGE_KEY)).toBe('content');
   }, 15_000);
 
   it('keeps the Spanish landing language through direction choice and detail', async () => {
@@ -79,11 +77,11 @@ describe('LeadJourneyPage', () => {
 
     expect(screen.getByText('6 direcciones')).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1, name: 'Elige una dirección' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Pon tus fichas al día/ })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Pon tus fichas al día/ })).toBeInTheDocument();
 
-    await user.click(screen.getByRole('button', { name: /Pon tus fichas al día/ }));
+    await user.click(screen.getByRole('button', { name: /Deja de pensar cada vez qué publicar/ }));
 
-    expect(screen.getByRole('heading', { level: 1, name: 'Pon tus fichas al día' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Deja de pensar cada vez qué publicar' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Cómo funciona' })).toBeInTheDocument();
     expect(screen.getByText('Los mensajes, publicaciones y cambios externos esperan tu confirmación.')).toBeInTheDocument();
     expect(screen.queryByText('Как это работает')).not.toBeInTheDocument();
