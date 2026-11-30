@@ -1,5 +1,4 @@
 import { ruSections } from "./publicDocsContent";
-import { leadJourneyDirections } from "./growthDirections";
 import { publishedArticles } from "./articles";
 import { publishedDocuments } from "./documents";
 import { solutions } from "./solutions";
@@ -12,7 +11,7 @@ describe("public page fallback manifest", () => {
   it("has the exact finite public route set and renderer contract", () => {
     const manifest = buildPublicPageFallbacks();
     const promotion = promotionContent();
-    const expectedRoutes = ["/faq", ...promotionKeys.map((key) => promotion[key].path), "/growth", ...leadJourneyDirections.map((item) => `/growth?direction=${item.key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
+    const expectedRoutes = ["/faq", ...promotionKeys.map((key) => promotion[key].path), "/growth", ...["content", "average_ticket", "automation"].map((key) => `/growth?direction=${key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
 
     expect(manifest.version).toBe(1);
     expect(Object.keys(manifest.routes).sort()).toEqual(expectedRoutes);
@@ -67,6 +66,17 @@ describe("public page fallback manifest", () => {
 
 
 describe("public content coverage", () => {
+  it("exposes the new promotion addresses directly in the growth directory", () => {
+    const { routes } = buildPublicPageFallbacks();
+    const links = routes["/growth"].sections.flatMap((section) => section.links ?? []).map((link) => link.href);
+    expect(links).toEqual(expect.arrayContaining([
+      "/prodvizhenie-na-yandex-kartah", "/lokalnye-blogery", "/lokalnye-partnery", "/growth?direction=content",
+    ]));
+    for (const key of ["maps", "influencers", "partnerships"]) {
+      expect(JSON.stringify(routes)).not.toContain(`/growth?direction=${key}`);
+    }
+  });
+
   it("links to the current maps landing throughout the public content", () => {
     const { routes } = buildPublicPageFallbacks();
     const current = "/prodvizhenie-na-yandex-kartah";

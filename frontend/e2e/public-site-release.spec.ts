@@ -42,6 +42,47 @@ for (const [path, heading] of pages) {
   });
 }
 
+test('the public direction directory links directly to the three landings', async ({ page }) => {
+  await page.goto('/growth?lang=ru&utm_source=browser');
+  const main = page.getByRole('main');
+  for (const path of ['/prodvizhenie-na-yandex-kartah', '/lokalnye-blogery', '/lokalnye-partnery']) {
+    await expect(main.locator(`a[href="${path}?lang=ru&utm_source=browser"]`)).toBeVisible();
+  }
+  await main.getByRole('link', { name: /Инфлюенсеры рядом/ }).click();
+  await expect(page).toHaveURL(/\/lokalnye-blogery\?lang=ru&utm_source=browser$/);
+  await expect(page.locator('h1')).toContainText('Привлекайте внимание к бизнесу через локальных блогеров');
+});
+
+test('materials show titles above their descriptions and remain keyboard accessible', async ({ page, isMobile }) => {
+  await page.goto('/prodvizhenie-na-yandex-kartah?lang=ru');
+  const header = page.getByRole('banner');
+  if (isMobile) {
+    await header.getByRole('button', { name: 'Открыть меню' }).click();
+    await header.getByRole('link', { name: 'Документы', exact: true }).click();
+  } else {
+    const trigger = header.getByRole('button', { name: 'Материалы' });
+    await trigger.focus();
+    await page.keyboard.press('Enter');
+    const menu = page.getByRole('menu');
+    await expect(menu.getByRole('menuitem')).toHaveCount(6);
+    for (const item of await menu.getByRole('menuitem').all()) {
+      const { indent, gap } = await item.evaluate((element) => {
+        const [title, description] = Array.from(element.children, (child) => child.getBoundingClientRect());
+        return { indent: description.x - title.x, gap: description.top - title.bottom };
+      });
+      expect(indent).toBeCloseTo(0);
+      expect(gap).toBeGreaterThan(0);
+    }
+    await page.keyboard.press('Escape');
+    await expect(trigger).toBeFocused();
+    await page.keyboard.press('Enter');
+    await menu.getByRole('menuitem', { name: /^Документы/ }).focus();
+    await page.keyboard.press('Enter');
+  }
+  await expect(page).toHaveURL(/\/documents$/);
+  await expect(page.locator('h1')).toContainText('Документы');
+});
+
 test('pricing returns to the restored home and keeps both forms available', async ({ page }) => {
   await page.goto('/pricing?lang=ru');
   await expect(page.locator('h1')).toHaveText('Тарифы LocalOS');

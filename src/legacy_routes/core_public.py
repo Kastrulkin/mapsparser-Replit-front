@@ -1,9 +1,12 @@
+from urllib.parse import urlencode
+
 from flask import redirect
 
 from legacy_routes import shared as _shared
 from core.frontend_asset_compatibility import resolve_current_lazy_chunk
 from core.auth_helpers import verify_business_access
 from core.html_head import replace_or_insert_tag as _replace_or_insert_tag
+from core.promotion_contact import PROMOTION_PAGES
 from core.public_page_html import is_known_spa_route, should_noindex_spa_route, load_public_page, load_public_shell, replace_public_page_body
 from core.readiness import database_ready
 
@@ -388,6 +391,20 @@ def redirect_legacy_yandex_maps():
     if request.query_string:
         destination += "?" + request.query_string.decode("latin-1")
     return redirect(destination, code=301)
+
+
+@app.route("/growth", strict_slashes=False)
+def public_growth():
+    promotion_key = {"maps": "maps", "influencers": "bloggers", "partnerships": "partners"}.get(request.args.get("direction"))
+    if promotion_key is None:
+        return _render_spa_index("/growth")
+
+    query = urlencode([
+        (key, value) for key, value in request.args.items(multi=True)
+        if key not in {"direction", "step", "__localos_reload"}
+    ])
+    destination = PROMOTION_PAGES[promotion_key]
+    return redirect(f"{destination}?{query}" if query else destination, code=301)
 
 
 @app.route('/assets/<path:filename>')
