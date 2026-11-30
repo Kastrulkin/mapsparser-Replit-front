@@ -66,7 +66,7 @@ const mapsCta = {
   title: "Проверьте карточку на картах",
   description: "LocalOS поможет сравнить карточку с конкурентами и подскажет, что проверить в услугах, ценах и отзывах.",
   label: "Как это работает",
-  href: "/solutions/yandex-maps",
+  href: "/prodvizhenie-na-yandex-kartah",
 };
 
 const servicesCta = {
