@@ -1,0 +1,152 @@
+[
+  {
+    "title": "Jerin duba shafin kasuwanci a taswira",
+    "slug": "checklist-audita-kartochki-kompanii",
+    "excerpt": "Jeri a taƙaice don gano dalilin da ya sa mutane ba sa ganin shafin ko kiran ka ko yin ajiya.",
+    "documentType": "Jerin dubawa",
+    "tags": [
+      "dubawa",
+      "taswira",
+      "jeri"
+    ],
+    "publishedAt": "2026-04-19",
+    "updatedAt": "2026-04-19",
+    "seoTitle": "Jerin duba shafin kasuwanci a taswira — LocalOS",
+    "seoDescription": "Jeri a taƙaice don gano dalilin da ya sa mutane ba sa ganin shafin ko kiran ka ko yin ajiya.",
+    "downloadable": true,
+    "draft": false,
+    "inside": [
+      "duba rukuni da hidimomi",
+      "hotuna da alamun amincewa",
+      "duba ra’ayoyi",
+      "tsarin gyara na mako"
+    ],
+    "body": [
+      {
+        "title": "Yadda ake amfani da jerin",
+        "body": "Buɗe shafin kasuwancinka ka bi jerin a hankali. Idan ba ka sami amsa a fili ba, rubuta abin da ya kamata ka gyara."
+      },
+      {
+        "title": "Abubuwan da za ka duba da sauri",
+        "items": [
+          "Shin an gane babbar hidimar cikin daƙiƙa goma?",
+          "An nuna farashin manyan hidimomi?",
+          "Akwai sabbin hotunan sakamakon aiki?",
+          "An amsa ra’ayoyin baya-bayan nan?"
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Me ya sa abokin gasa yake sama a taswira?",
+        "href": "/articles/pochemu-konkurent-vyshe-na-kartah?lang=ha",
+        "label": "Maƙala"
+      },
+      {
+        "title": "Binciken LocalOS kyauta",
+        "href": "/?lang=ha#audit",
+        "label": "Hidima"
+      }
+    ]
+  },
+  {
+    "title": "Samfurin amsa ra’ayoyin kwastomomi",
+    "slug": "shablony-otvetov-na-otzyvy",
+    "excerpt": "Misalan yadda za ka amsa yabo, ra’ayi na tsaka-tsaki ko ƙorafi cikin sauƙin magana.",
+    "documentType": "Samfura",
+    "tags": [
+      "ra’ayoyi",
+      "suna",
+      "samfura"
+    ],
+    "publishedAt": "2026-04-17",
+    "updatedAt": "2026-04-17",
+    "seoTitle": "Samfurin amsa ra’ayoyin kwastomomi — LocalOS",
+    "seoDescription": "Misalan yadda za ka amsa yabo, ra’ayi na tsaka-tsaki ko ƙorafi cikin sauƙin magana.",
+    "downloadable": true,
+    "draft": false,
+    "inside": [
+      "amsa yabo",
+      "amsa ƙimar taurari ba tare da rubutu ba",
+      "amsa ƙorafi",
+      "gayyatar kwastoma ya dawo"
+    ],
+    "body": [
+      {
+        "title": "Ka fara da abin da kwastoma ya faɗa",
+        "body": "Yi amfani da samfurin a matsayin mafari. Ambaci wani abu daga ra’ayin kwastoman don amsar ta dace da shi."
+      },
+      {
+        "title": "Tsarin amsa",
+        "items": [
+          "Gode wa kwastoma",
+          "Ambaci hidima ko abin da ya faru",
+          "Faɗi yadda za ka taimaka",
+          "Gayyace shi ya dawo idan ya dace"
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Yadda ra’ayoyi ke shafar yawan kwastomomi",
+        "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov?lang=ha",
+        "label": "Maƙala"
+      },
+      {
+        "title": "Binciken LocalOS kyauta",
+        "href": "/?lang=ha#audit",
+        "label": "Hidima"
+      }
+    ]
+  },
+  {
+    "title": "Teburin bibiyar tallan yankinku",
+    "slug": "tablica-kontrolya-lokalnogo-marketinga",
+    "excerpt": "Teburin kula da shafin kasuwanci, ra’ayoyi, labarai da haɗin gwiwa.",
+    "documentType": "Tebura",
+    "tags": [
+      "tebur",
+      "talla",
+      "bibiyar aiki"
+    ],
+    "publishedAt": "2026-04-14",
+    "updatedAt": "2026-04-14",
+    "seoTitle": "Teburin bibiyar tallan yankinku — LocalOS",
+    "seoDescription": "Teburin kula da shafin kasuwanci, ra’ayoyi, labarai da haɗin gwiwa.",
+    "downloadable": true,
+    "draft": false,
+    "inside": [
+      "duba shafin kowane mako",
+      "bibiyar amsoshin ra’ayoyi",
+      "tsara wallafa labarai",
+      "bibiyar abokan haɗin gwiwa da sakamako"
+    ],
+    "body": [
+      {
+        "title": "Me ya sa ake buƙatar tebur?",
+        "body": "Teburin yana tuna maka ayyukan da ake maimaitawa kuma yana nuna abin da ka daɗe ba ka sabunta ba."
+      },
+      {
+        "title": "Abin da za ka rubuta",
+        "items": [
+          "Ranar da aka sabunta shafi a ƙarshe",
+          "Yawan sabbin ra’ayoyi da amsoshi",
+          "Batun labaran da aka wallafa",
+          "Bayanan abokan haɗin gwiwa da matsayin tattaunawa"
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Yadda ake shirya shafin kasuwanci a taswira",
+        "href": "/articles/kak-oformit-kartochku-kompanii?lang=ha",
+        "label": "Maƙala"
+      },
+      {
+        "title": "Binciken LocalOS kyauta",
+        "href": "/?lang=ha#audit",
+        "label": "Hidima"
+      }
+    ]
+  }
+]

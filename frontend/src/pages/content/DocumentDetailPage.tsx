@@ -18,6 +18,7 @@ import {
 const DocumentDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
+  const languageQuery = language === "ru" ? "" : `?lang=${language}`;
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
   const { documents, isLoading } = useLocalizedDocuments(language);
@@ -28,7 +29,7 @@ const DocumentDetailPage = () => {
   }
 
   if (!documentItem) {
-    return <Navigate replace to="/documents" />;
+    return <Navigate replace to={`/documents${languageQuery}`} />;
   }
 
   const schema = publicContentSchema(documentItem, "documents", navigationTitle);
@@ -42,7 +43,7 @@ const DocumentDetailPage = () => {
         title={documentItem.seoTitle}
       />
       <DetailHeader
-        backHref="/documents"
+        backHref={`/documents${languageQuery}`}
         backLabel={copy.documents.back}
         date={documentItem.publishedAt}
         excerpt={documentItem.excerpt}

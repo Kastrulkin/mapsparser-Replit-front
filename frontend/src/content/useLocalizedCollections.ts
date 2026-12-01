@@ -12,9 +12,9 @@ const loadDocuments = async (language: Language): Promise<DocumentContent[]> => 
     case "es": return import("./collection-locales/documents-es.json").then((module) => module.default);
     case "el": return import("./collection-locales/documents-el.json").then((module) => module.default);
     case "de": return import("./collection-locales/documents-de.json").then((module) => module.default);
-    case "th": return import("./collection-locales/documents-en.json").then((module) => module.default);
-    case "ar": return import("./collection-locales/documents-en.json").then((module) => module.default);
-    case "ha": return import("./collection-locales/documents-en.json").then((module) => module.default);
+    case "th": return import("./collection-locales/documents-th.json").then((module) => module.default);
+    case "ar": return import("./collection-locales/documents-ar.json").then((module) => module.default);
+    case "ha": return import("./collection-locales/documents-ha.json").then((module) => module.default);
     case "tr": return import("./collection-locales/documents-tr.json").then((module) => module.default);
     case "hy": return import("./collection-locales/documents-hy.json").then((module) => module.default);
     case "kk": return import("./collection-locales/documents-kk.json").then((module) => module.default);

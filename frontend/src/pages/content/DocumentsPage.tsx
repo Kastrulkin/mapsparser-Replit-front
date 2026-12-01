@@ -15,6 +15,7 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const DocumentsPage = () => {
   const { language } = useLanguage();
+  const languageQuery = language === "ru" ? "" : `?lang=${language}`;
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
   const { documents, isLoading } = useLocalizedDocuments(language);
@@ -66,7 +67,7 @@ const DocumentsPage = () => {
                 accent="amber"
                 date={documentItem.publishedAt}
                 excerpt={documentItem.excerpt}
-                href={`/documents/${documentItem.slug}`}
+                href={`/documents/${documentItem.slug}${languageQuery}`}
                 key={documentItem.slug}
                 label={documentItem.documentType}
                 tags={documentItem.tags}
