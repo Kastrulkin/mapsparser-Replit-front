@@ -44,3 +44,12 @@ export const makeBreadcrumbSchema = (items: { name: string; path: string }[]) =>
     item: `${SITE_URL}${item.path}`,
   })),
 });
+
+export const withContentContext = (href: string, query: string) => {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const url = new URL(href, SITE_URL);
+  new URLSearchParams(query).forEach((value, key) => {
+    if (key === "lang" || !url.searchParams.has(key)) url.searchParams.set(key, value);
+  });
+  return url.pathname + url.search + url.hash;
+};

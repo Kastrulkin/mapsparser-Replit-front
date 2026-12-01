@@ -11,7 +11,7 @@ import { ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, Download, Loa
 import { useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { promotionLinkSearch } from "@/content/promotionContent";
-import { formatContentDate } from "./contentSeo";
+import { formatContentDate, withContentContext } from "./contentSeo";
 
 type PageFrameProps = {
   children: ReactNode;
@@ -73,7 +73,7 @@ type SectionRendererProps = {
 
 const inlineLinkClassName = "font-semibold text-orange-600 underline underline-offset-4 hover:text-orange-700";
 
-const renderLinkedText = (text: string, links: ContentSection["bodyLinks"] = []) => {
+const renderLinkedText = (text: string, query: string, links: ContentSection["bodyLinks"] = []) => {
   const nodes: ReactNode[] = [];
   const unresolvedLinks: NonNullable<ContentSection["bodyLinks"]> = [];
   let remaining = text;
@@ -94,7 +94,7 @@ const renderLinkedText = (text: string, links: ContentSection["bodyLinks"] = [])
     }
 
     nodes.push(
-      <Link className={inlineLinkClassName} key={`${link.href}-${key}`} to={link.href}>
+      <Link className={inlineLinkClassName} key={`${link.href}-${key}`} to={withContentContext(link.href, query)}>
         {link.text}
       </Link>
     );
@@ -109,7 +109,7 @@ const renderLinkedText = (text: string, links: ContentSection["bodyLinks"] = [])
   unresolvedLinks.forEach((link) => {
     nodes.push(" ");
     nodes.push(
-      <Link className={inlineLinkClassName} key={`${link.href}-fallback-${key}`} to={link.href}>
+      <Link className={inlineLinkClassName} key={`${link.href}-fallback-${key}`} to={withContentContext(link.href, query)}>
         {link.text}
       </Link>
     );
@@ -258,66 +258,71 @@ export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date,
   </section>;
 };
 
-export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendererProps) => (
-  <div className="space-y-10">
-    {sections.map((section) => (
-      <section key={section.title}>
-        <h2 className="text-2xl font-bold text-gray-950">{section.title}</h2>
-        {section.body ? (
-          <p className="mt-4 text-lg leading-8 text-gray-700">
-            {renderLinkedText(section.body, section.bodyLinks)}
-          </p>
-        ) : null}
-        {section.table ? (
-          <div className="mt-5 overflow-x-auto">
-            <table className="w-full border-collapse text-left text-gray-700">
-              <caption className="mb-3 text-left">{section.table.caption}</caption>
-              <thead>
-                <tr className="border-b border-black/10">
-                  {section.table.headers.map((header) => (
-                    <th key={header} scope="col" className="p-2 text-gray-950">{header}</th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {section.table.rows.map(([label, ...values]) => (
-                  <tr key={label} className="border-b border-black/10">
-                    <th scope="row" className="p-2 font-medium">{label}</th>
-                    {values.map((value, column) => (
-                      <td key={column} className="whitespace-nowrap p-2">{value}</td>
+export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendererProps) => {
+  const { language } = useLanguage();
+  const { search } = useLocation();
+  const query = promotionLinkSearch(search, language);
+  return (
+    <div className="space-y-10">
+      {sections.map((section) => (
+        <section key={section.title}>
+          <h2 className="text-2xl font-bold text-gray-950">{section.title}</h2>
+          {section.body ? (
+            <p className="mt-4 text-lg leading-8 text-gray-700">
+              {renderLinkedText(section.body, query, section.bodyLinks)}
+            </p>
+          ) : null}
+          {section.table ? (
+            <div className="mt-5 overflow-x-auto">
+              <table className="w-full border-collapse text-left text-gray-700">
+                <caption className="mb-3 text-left">{section.table.caption}</caption>
+                <thead>
+                  <tr className="border-b border-black/10">
+                    {section.table.headers.map((header) => (
+                      <th key={header} scope="col" className="p-2 text-gray-950">{header}</th>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-        {section.items ? (
-          <ul className="mt-5 space-y-3">
-            {section.items.map((item) => (
-              <li className="flex gap-3 text-lg leading-7 text-gray-700" key={item}>
-                <CheckCircle2 className="mt-1 h-5 w-5 flex-shrink-0 text-orange-500" />
-                <span>{item}</span>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-        {section.images?.map((image) => (
-          <img
-            key={image.src}
-            src={image.src}
-            alt={image.alt}
-            width={image.width}
-            height={image.height}
-            loading="lazy"
-            className="mt-5 h-auto max-w-full rounded-[20px] border border-black/10"
-          />
-        ))}
-        {renderAfterSection ? renderAfterSection(section) : null}
-      </section>
-    ))}
-  </div>
-);
+                </thead>
+                <tbody>
+                  {section.table.rows.map(([label, ...values]) => (
+                    <tr key={label} className="border-b border-black/10">
+                      <th scope="row" className="p-2 font-medium">{label}</th>
+                      {values.map((value, column) => (
+                        <td key={column} className="whitespace-nowrap p-2">{value}</td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+          {section.items ? (
+            <ul className="mt-5 space-y-3">
+              {section.items.map((item) => (
+                <li className="flex gap-3 text-lg leading-7 text-gray-700" key={item}>
+                  <CheckCircle2 className="mt-1 h-5 w-5 flex-shrink-0 text-orange-500" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          {section.images?.map((image) => (
+            <img
+              key={image.src}
+              src={image.src}
+              alt={image.alt}
+              width={image.width}
+              height={image.height}
+              loading="lazy"
+              className="mt-5 h-auto max-w-full rounded-[20px] border border-black/10"
+            />
+          ))}
+          {renderAfterSection ? renderAfterSection(section) : null}
+        </section>
+      ))}
+    </div>
+  );
+};
 
 export const RelatedMaterials = ({ items }: RelatedMaterialsProps) => {
   const { language } = useLanguage();

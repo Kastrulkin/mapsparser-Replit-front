@@ -1,3 +1,4 @@
+import { withContentContext } from "./contentSeo";
 import { promotionLinkSearch } from "@/content/promotionContent";
 import type { MouseEvent } from "react";
 import { useArticleViewCounts } from "./useArticleViewCounts";
@@ -103,15 +104,6 @@ const reviewsCta = {
   href: "/solutions/ai-review-replies",
 };
 
-const withArticleContext = (href: string, query: string) => {
-  if (!href.startsWith("/") || href.startsWith("//")) return href;
-  const url = new URL(href, "https://localos.pro");
-  new URLSearchParams(query).forEach((value, key) => {
-    if (key === "lang" || !url.searchParams.has(key)) url.searchParams.set(key, value);
-  });
-  return url.pathname + url.search + url.hash;
-};
-
 const ArticleAction = ({ article, query }: { article: ArticleContent; query: string }) => {
   const { language } = useLanguage();
   const copy = contentCopy[language].shared;
@@ -133,7 +125,7 @@ const ArticleAction = ({ article, query }: { article: ArticleContent; query: str
         </h2>
         <p className="mt-3 leading-relaxed text-gray-950">{action.description}</p>
         <Button asChild className="mt-5 min-h-11 h-auto w-full justify-between whitespace-normal bg-gray-950 py-2.5 text-left text-white hover:bg-gray-800">
-          <Link to={withArticleContext(action.href, query)}>
+          <Link to={withContentContext(action.href, query)}>
             {action.label}
             <ArrowUpRight aria-hidden="true" />
           </Link>
@@ -223,7 +215,7 @@ const ArticleDetailPage = () => {
           </article>
           <ArticleAction article={article} query={navigationQuery} />
           <div className="mx-auto w-full min-w-0 max-w-4xl lg:col-start-1 lg:mx-0">
-            <RelatedMaterials items={relatedItems.map((item) => ({ ...item, href: withArticleContext(item.href, navigationQuery) }))} />
+            <RelatedMaterials items={relatedItems.map((item) => ({ ...item, href: withContentContext(item.href, navigationQuery) }))} />
           </div>
         </div>
       </main>
