@@ -80,7 +80,8 @@ def collect_max_notifications():
                         AND created_at>NOW()-INTERVAL '24 hours' ORDER BY created_at DESC LIMIT 20''', (business_id, 'notify:' + user_id + ':review:'))
                     for review in cursor.fetchall():
                         queue_notification(cursor, user_id=user_id, max_id=actor['max_id'], business_id=business_id,
-                            preference_scope=context['kind'] + ':' + str(context['id']), category='reviews', key='review:' + str(review['id']), text='Новый отзыв: ' + str(scope.get('name') or 'LocalOS'))
+                            preference_scope=context['kind'] + ':' + str(context['id']), category='reviews', key='review:' + str(review['id']),
+                            text='Новый отзыв: ' + str(scope.get('name') or 'LocalOS'), screen='reviews', item_type='review', item_id=str(review['id']))
                 if categories.get('agent_results'):
                     cursor.execute('''SELECT id,status FROM agent_runs WHERE business_id=%s AND created_by_user_id=%s
                         AND NOT EXISTS(SELECT 1 FROM max_webhook_events e WHERE e.event_key=%s || agent_runs.id::text)

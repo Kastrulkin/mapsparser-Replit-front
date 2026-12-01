@@ -5,6 +5,17 @@ import { CardsModule } from './CardsModule';
 
 afterEach(() => vi.unstubAllGlobals());
 
+it('offers a setup step instead of refresh controls when the business has no map source or snapshot', () => {
+  render(<CardsModule scope={{ kind: 'business', id: 'alpha' }} items={[{
+    id: 'alpha', business_name: 'Альфа Моторс', status: 'fresh', provider_sources: [],
+  }]} reload={vi.fn()} />);
+  expect(screen.getByRole('heading', { name: 'Карточки не подключены' })).toBeInTheDocument();
+  expect(screen.getByText(/добавьте ссылку на Яндекс или 2ГИС/)).toBeInTheDocument();
+  expect(screen.queryByText('Актуально')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Обновить', exact: true })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'График', exact: true })).not.toBeInTheDocument();
+});
+
 it('shows a rejected refresh inside its still-open confirmation instead of behind it', async () => {
   const user = userEvent.setup();
   const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({success:true,preview:{action_id:'action-1',capability:'cards.refresh',estimated_credits:10,target_businesses:[{id:'biz-1',name:'Riderra'}],changes:[{label:'Обновить данные Яндекса'}]}}),{status:200})).mockResolvedValueOnce(new Response(JSON.stringify({success:false,error:'Действие не выполнено',operator_result:{blocked_reasons:['map_organization_id_required']}}),{status:400}));

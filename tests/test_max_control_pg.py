@@ -303,6 +303,76 @@ def test_revocation_after_preparation_prevents_private_reply_delivery(max_pg, mo
     assert dict(cursor.fetchone()) == {'status': 'failed', 'error_code': 'delivery_access_revoked'}
 
 
+def test_review_notification_is_unique_and_opens_reviews_for_the_right_business(max_pg, monkeypatch):
+    import base64
+    import json
+    from urllib.parse import parse_qs, urlparse
+
+    import database_manager
+    from core import auth_helpers
+    from services import max_bot, max_guest_audits, max_notifications, max_transport, telegram_control_scope, work_review_notifications
+
+    connection, connect = max_pg
+    monkeypatch.setenv('MAX_ENABLED', 'true')
+    monkeypatch.setenv('MAX_BOT_USERNAME', 'fixture_bot')
+
+    class Database:
+        def __init__(self):
+            self.conn = connect()
+
+        def close(self):
+            self.conn.close()
+
+    scope = {'kind': 'business', 'id': 'b1', 'business_ids': ['b1']}
+    permitted = {('b1', 'u1')}
+    monkeypatch.setattr(database_manager, 'DatabaseManager', Database)
+    monkeypatch.setattr(max_guest_audits, 'collect_guest_audit_results', lambda cursor: None)
+    monkeypatch.setattr(work_review_notifications, 'collect', lambda cursor: None)
+    monkeypatch.setattr(max_bot, 'resolve_control_scope', lambda *args, **kwargs: scope)
+    monkeypatch.setattr(telegram_control_scope, 'resolve_control_scope', lambda *args, **kwargs: scope)
+    monkeypatch.setattr(auth_helpers, 'verify_business_access', lambda cursor, business_id, actor: ((business_id, actor['id']) in permitted, None))
+    monkeypatch.setattr(telegram_control_scope, 'load_control_preferences',
+                        lambda *args, **kwargs: {'notification_preferences_json': {'business:b1': {'reviews': True, 'tasks': False}}})
+    sent = []
+
+    def send(self, user_id, text, attachments):
+        sent.append((user_id, attachments))
+        return {'message': {'body': {'mid': 'fixture-mid'}}}
+
+    monkeypatch.setattr(max_transport.MaxTransport, 'send', send)
+    cursor = connection.cursor()
+    consume_link_code(cursor, issue_link_code(cursor, 'u1'), '123')
+    consume_link_code(cursor, issue_link_code(cursor, 'u2'), '456')
+    cursor.execute('UPDATE max_identities SET notifications_enabled=TRUE')
+    cursor.execute('CREATE TABLE businesses (id TEXT PRIMARY KEY, name TEXT)')
+    cursor.execute("INSERT INTO businesses VALUES ('b1', 'Fixture Business')")
+    cursor.execute('CREATE TABLE operator_async_jobs (id TEXT, user_id TEXT, business_id TEXT, kind TEXT, status TEXT, completed_at TIMESTAMPTZ)')
+    cursor.execute('CREATE TABLE externalbusinessreviews (id TEXT, business_id TEXT, created_at TIMESTAMPTZ)')
+    cursor.execute("INSERT INTO externalbusinessreviews VALUES ('r1', 'b1', NOW())")
+    connection.commit()
+
+    max_notifications.collect_max_notifications()
+    max_notifications.collect_max_notifications()
+    cursor.execute('SELECT event_key FROM max_webhook_events')
+    assert [row['event_key'] for row in cursor.fetchall()] == ['notify:u1:review:r1']
+    max_bot.process_next_max_event()
+    max_bot.process_next_max_event()
+    assert [user_id for user_id, _ in sent] == ['123']
+    button = sent[0][1][0]['payload']['buttons'][0][0]
+    start = parse_qs(urlparse(button['url']).query)['startapp'][0]
+    encoded = start.removeprefix('nav_')
+    assert json.loads(base64.urlsafe_b64decode(encoded + '=' * (-len(encoded) % 4))) == {
+        'screen': 'reviews', 'scope_type': 'business', 'scope_id': 'b1', 'item_type': 'review', 'item_id': 'r1',
+    }
+
+    cursor.execute("INSERT INTO externalbusinessreviews VALUES ('r2', 'b1', NOW())")
+    connection.commit()
+    max_notifications.collect_max_notifications()
+    permitted.clear()
+    max_bot.process_next_max_event()
+    assert len(sent) == 1
+
+
 def json_payload(value):
     from psycopg2.extras import Json
     return Json(value)

@@ -3,6 +3,7 @@ import { ClientHandoffInbox } from '@/pages/dashboard/agents/ClientHandoffInbox'
 import { SavedPostDraft } from '@/features/telegram/SavedPostDraft';
 import { Button } from '@/components/ui/button';
 import MaxChannelConnection from "@/components/MaxChannelConnection";
+import MaxNotificationDelivery from "@/components/telegram/MaxNotificationDelivery";
 import { miniAppPlatform, miniAppPath, miniAppChannel, miniAppLabel, miniWebApp, miniAppLaunchParams } from "@/lib/miniAppPlatform";
 import MaxAccountLink from "@/components/MaxAccountLink";
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
@@ -135,8 +136,9 @@ export const TelegramControlWorkspace = () => {
   const operatorSending = useRef(false);
   const operatorHistoryVersion = useRef(0);
   const pendingOperatorRequest = useRef({ businessId: "", text: "", id: "" });
-  const [moduleData, setModuleData] = useState<ModuleData>({});
+  const [moduleResult, setModuleResult] = useState<{ key: string; data: ModuleData } | null>(null);
   const [moduleLoading, setModuleLoading] = useState(false);
+  const moduleRequestVersion = useRef(0);
   const [moduleSaving, setModuleSaving] = useState(false);
   const [moduleActionBusy, setModuleActionBusy] = useState('');
   const [restoredJob, setRestoredJob] = useState<MobileJob | null>(null);
@@ -150,6 +152,9 @@ export const TelegramControlWorkspace = () => {
   const networkLocationSearchVersion = useRef(0);
 
   const scope = bootstrap?.selected_scope || bootstrap?.summary?.scope;
+  const moduleScopeKey = JSON.stringify([scope?.kind, scope?.id]);
+  const moduleKey = moduleScopeKey + ':' + module;
+  const moduleData = moduleResult?.key === moduleKey ? moduleResult.data : {};
   const { isDirectClientLaunch, reopenRevision } = useClientHandoffLaunch(bootstrap, scope, () => {
     setPicker(false); setPickerNetwork(null);
     setTab('more'); setModule('client_handoffs');
@@ -497,42 +502,49 @@ export const TelegramControlWorkspace = () => {
 
   const loadModule = async (moduleKey = module, quietly = false, requestVersion = scopeRequestVersion.current) => {
     if (!moduleKey || preview) return;
+    const key = moduleScopeKey + ':' + moduleKey;
+    const version = ++moduleRequestVersion.current;
+    const isCurrent = () => requestVersion === scopeRequestVersion.current && version === moduleRequestVersion.current;
+    const store = (data: ModuleData) => setModuleResult({ key, data });
     const navigationKey = moduleKey === 'finance_import' || moduleKey === 'analytics' ? 'finance' : moduleKey;
     const navigationEntry = bootstrap?.navigation?.find((item) => item.key === navigationKey);
     if (navigationEntry?.status === 'read_only' && navigationEntry.preview_available && !['influencers', 'partnerships'].includes(navigationKey)) {
-      setModuleData({ status: 'payment_required', access: navigationEntry, items: [], preview: { title: 'Посмотрите, как работает раздел', summary: navigationEntry.reason, skeleton_count: 3 } });
+      store({ status: 'payment_required', access: navigationEntry, items: [], preview: { title: 'Посмотрите, как работает раздел', summary: navigationEntry.reason, skeleton_count: 3 } });
       setModuleLoading(false);
       setProgressLoading(false);
       setError('');
       return;
     }
-    if (!quietly) setModuleLoading(true);
+    if (!quietly) {
+      setModuleResult(current => current?.key === key ? current : null);
+      setModuleLoading(true);
+    }
     if (moduleKey === 'client_handoffs' || moduleKey === 'business_knowledge' || moduleKey === 'work_journal' || moduleKey === 'company' || moduleKey === 'companies' || moduleKey === 'community_sources' || moduleKey === 'influencers') { setModuleLoading(false); setError(''); return; }
     const params = scopeQuery(scope);
     if (moduleKey === 'progress') {
       if (!quietly) setProgressLoading(true);
       await fetch(`/api/operator/mobile/progress?${params.toString()}`, { headers: authHeaders() })
         .then(readJson<ProgressPayload>)
-        .then((result) => { if (requestVersion === scopeRequestVersion.current) { setProgressData(result); setError(''); } })
-        .catch((requestError) => { if (requestVersion === scopeRequestVersion.current) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить прогресс.'); })
-        .finally(() => { if (!quietly && requestVersion === scopeRequestVersion.current) { setModuleLoading(false); setProgressLoading(false); } });
+        .then((result) => { if (isCurrent()) { setProgressData(result); setError(''); } })
+        .catch((requestError) => { if (isCurrent()) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить прогресс.'); })
+        .finally(() => { if (!quietly && isCurrent()) { setModuleLoading(false); setProgressLoading(false); } });
       return;
     }
     const load = (key: string) => fetch(`/api/operator/mobile/modules/${key}?${params.toString()}`, { headers: authHeaders() }).then(readJson<ModuleData>);
     await load(moduleKey === 'finance_import' ? 'finance' : moduleKey)
-      .then((result) => { if (requestVersion === scopeRequestVersion.current) { setModuleData(result); setError(''); } })
-      .catch((requestError) => { if (requestVersion === scopeRequestVersion.current) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить раздел.'); })
-      .finally(() => { if (!quietly && requestVersion === scopeRequestVersion.current) setModuleLoading(false); });
+      .then((result) => { if (isCurrent()) { store(result); setError(''); } })
+      .catch((requestError) => { if (isCurrent()) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить раздел.'); })
+      .finally(() => { if (!quietly && isCurrent()) setModuleLoading(false); });
   };
 
   const loadModuleEffect = useLatestCallback(loadModule);
 
   useEffect(() => {
     const destination = module || (tab === 'progress' ? 'progress' : '');
-    if (!destination) return;
-    if (preview) { setModuleData(previewModules[destination] || {}); return; }
+    if (!destination) { moduleRequestVersion.current++; return; }
+    if (preview) { setModuleResult({ key: moduleScopeKey + ':' + destination, data: previewModules[destination] || {} }); return; }
     void loadModuleEffect(destination);
-  }, [loadModuleEffect, module, preview, tab, scope?.kind, scope?.id]);
+  }, [loadModuleEffect, module, preview, tab, moduleScopeKey]);
 
   useEffect(() => {
     if (tab !== 'today' || !bootstrap?.today_v2_enabled) return;
@@ -791,13 +803,15 @@ export const TelegramControlWorkspace = () => {
   };
 
   const saveNotifications = async (preferences: NotificationPreferences) => {
-    if (preview) { setModuleData((current) => ({ ...current, preferences })); return; }
+    const applyPreferences = (next: NotificationPreferences) => setModuleResult(current =>
+      current?.key === moduleKey ? { key: moduleKey, data: { ...current.data, preferences: next } } : current);
+    if (preview) { applyPreferences(preferences); return; }
     setModuleSaving(true);
     try {
       const result = await fetch('/api/operator/mobile/settings/notifications', {
         method: 'PUT', headers: authHeaders(), body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null, notifications: preferences }),
       }).then(readJson<{ preferences?: NotificationPreferences } >);
-      setModuleData((current) => ({ ...current, preferences: result.preferences || preferences }));
+      applyPreferences(result.preferences || preferences);
       setError('');
     } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить настройки.'); }
     finally { setModuleSaving(false); }
@@ -1001,6 +1015,7 @@ const ModuleScreen = ({ handoffReopenRevision, focusNewsDraftId, onContentEditin
   const destination = workDestinations.find(item => item.mobileKey === module);
   const title = destination ? workNavigationCopy(language).label(destination.id) : content[0];
   return <Screen title={title} subtitle={content[1]} action={<button aria-label="Назад" onClick={back} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]"><ArrowLeft className="h-4 w-4" /></button>}>
+    {module === 'settings' && miniAppPlatform() === 'max' && !isPreview() ? <MaxNotificationDelivery /> : null}
     {module === 'company' && (scope?.kind==='business'||scope?.kind==='network') && <button type="button" onClick={()=>openTarget('business_knowledge')} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-input p-4 text-left focus-visible:ring-2 focus-visible:ring-ring"><span>Знания о бизнесе<small className="mt-1 block text-muted-foreground">Характеристики, постоянные правила и документы</small></span><ChevronRight className="h-4 w-4 shrink-0" /></button>}
     {module === 'client_handoffs' ? (scope?.kind==='business'?<ClientHandoffInbox key={scope.id+':'+focusItemId} businessId={scope.id} initialConversationId={focusItemId} reopenRevision={handoffReopenRevision} headers={authOnlyHeaders}/>:<Empty icon={MessageCircle} title="Выберите бизнес" text="Обращения клиентов доступны для отдельной точки."/>) : module === 'companies' || module === 'company' ? <CompaniesMobileModule businessId={module === 'company' && scope?.kind === 'business' ? scope.id : null} /> : module === 'community_sources' ? <CommunitySourcesMobileModule businessId={scope?.kind === 'business' ? scope.id : null} /> : module === 'influencers' ? <InfluencersMobileModule scope={scope} focusItemId={focusItemId} /> : module === 'partnerships' ? <PartnershipsMobileModule scope={scope} focusItemId={focusItemId} onDiscuss={lead => discussPartner?.({id:lead.id,title:lead.name,business_id:scope?.id || undefined,updated_at:lead.updated_at})} openBusiness={id => openTarget('partnerships', { kind: 'business', id })} /> : access?.status === 'read_only' || data.status === 'payment_required' ? <LockedModulePreview item={access || data.access} /> : module === 'progress' ? <ProgressMobileModule data={progressData} loading={progressLoading} openTarget={openTarget} track={track} trackProduct={trackProduct} /> : loading ? <ReviewSkeleton /> : module === 'settings' ? <NotificationSettings preferences={data.preferences || {}} saving={saving} save={saveNotifications} /> : module === 'cards' ? <CardsModule scope={scope} items={data.items || []} reload={reload} /> : module === 'content' && focusNewsDraftId ? <SavedPostDraft draftId={focusNewsDraftId} scope={scope} /> : module === 'content' ? <ContentModule onEditingChange={onContentEditingChange} key={`${scope?.kind}:${scope?.id}`} focusItemId={focusItemId} scope={scope} items={data.items || []} filters={data.filters} busy={actionBusy} generate={generateContentDraft} update={updateContentItem} reload={reload} onDiscuss={discussContent} openKnowledge={() => openTarget('business_knowledge')} /> : module === 'services' ? <ServicesModule focusItemId={focusItemId} scope={scope} items={data.items || []} busy={actionBusy} update={updateService} reload={reload} /> : module === 'business_knowledge' ? <BusinessKnowledge embedded focusRecordId={focusItemId} headers={authOnlyHeaders} scope={scope?.kind==='business'||scope?.kind==='network'?{type:scope.kind,id:scope.id}:null} onBusinessChange={id=>openTarget('business_knowledge',{kind:'business',id})} /> : module === 'work_journal' ? <WorkJournal key={`${scope?.id}:${journalInitialView}`} initialView={journalInitialView} embedded businessId={scope?.kind === 'business' ? scope.id : null} headers={authOnlyHeaders} /> : module === 'finance' || module === 'finance_import' ? <FinanceModule scope={scope} items={data.items || []} reload={reload} openTasks={openTasks} requestCrm={requestCrm} initialSection={module === 'finance_import' ? 'import' : 'overview'} trackProduct={trackProduct} openChat={() => openTarget('finance_chat')} /> : module === 'agents' ? <AgentsMobileModule items={data.items || []} scope={scope} reload={reload} canRun={Boolean(data.available_actions?.some((action) => action.key === 'agents.run'))} canManage={Boolean(data.available_actions?.some((action) => action.key === 'agents.lifecycle'))} /> : module === 'diagnostics' ? <DiagnosticsMobileModule items={data.items || []} scope={scope} reload={reload} /> : module === 'analytics' ? <AnalyticsModule items={data.items || []} /> : <ModuleUnavailable />}
   </Screen>;
