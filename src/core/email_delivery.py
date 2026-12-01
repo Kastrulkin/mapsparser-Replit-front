@@ -36,9 +36,22 @@ def send_email(to_email, subject, body, from_name="LocalOS"):
         return False
 
 
-def build_email_verification_link(token):
+EMAIL_LINK_LANGUAGES = frozenset(("ru", "en", "es", "fr", "de", "kk", "tr", "el", "ar", "ha", "hy", "th"))
+
+
+def _build_account_email_link(path, params, language):
+    if isinstance(language, str) and language in EMAIL_LINK_LANGUAGES:
+        params["lang"] = language
     app_url = os.getenv("PUBLIC_APP_URL", "https://localos.pro").rstrip("/")
-    return f"{app_url}/verify-email?token={token}"
+    return f"{app_url}/{path}?{urlencode(params)}"
+
+
+def build_email_verification_link(token, *, language=None):
+    return _build_account_email_link("verify-email", {"token": token}, language)
+
+
+def build_password_reset_link(email, token, *, language=None):
+    return _build_account_email_link("reset-password", {"token": token, "email": email}, language)
 
 
 def build_password_setup_link(email, token, *, private_fragment=False):
@@ -48,8 +61,8 @@ def build_password_setup_link(email, token, *, private_fragment=False):
     return f"{app_url}/set-password{separator}{query}"
 
 
-def send_verification_email(email, name, token):
-    link = build_email_verification_link(token)
+def send_verification_email(email, name, token, *, language=None):
+    link = build_email_verification_link(token, language=language)
     display_name = str(name or "").strip() or "пользователь"
     subject = "Подтвердите email в LocalOS"
     body = f"""

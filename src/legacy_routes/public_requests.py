@@ -1,5 +1,6 @@
 from legacy_routes import shared as _shared
 from core.api_errors import internal_error_response
+from core.email_delivery import build_password_reset_link
 from core.auth_helpers import verify_business_access
 from core.browser_session import browser_cookie_auth_enabled, issue_browser_session
 
@@ -1274,6 +1275,7 @@ def reset_password():
         conn.close()
 
         # Отправляем реальное письмо
+        reset_link = build_password_reset_link(email, reset_token, language=data.get("language"))
         subject = "Восстановление пароля LocalOS"
         body = f"""
 Восстановление пароля для LocalOS
@@ -1282,7 +1284,7 @@ def reset_password():
 Действителен до: {expires_at.strftime('%d.%m.%Y %H:%M')}
 
 Для сброса пароля перейдите по ссылке:
-https://localos.pro/reset-password?token={reset_token}&email={email}
+{reset_link}
 
 Если вы не запрашивали восстановление пароля, проигнорируйте это письмо.
 

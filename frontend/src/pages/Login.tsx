@@ -217,6 +217,7 @@ const Login = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          language,
           name: registerForm.name,
           email: registerForm.email,
           phone: registerForm.phone,
@@ -270,7 +271,8 @@ const Login = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: registerForm.email
+          email: registerForm.email,
+          language,
         })
       });
 
@@ -299,7 +301,7 @@ const Login = () => {
       const response = await fetch('/api/auth/resend-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, language }),
       });
       const data = await response.json();
       if (response.ok && data.success) {

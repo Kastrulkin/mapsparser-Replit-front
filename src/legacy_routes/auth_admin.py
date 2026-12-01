@@ -1407,6 +1407,7 @@ def register():
             result['email'],
             result.get('name'),
             result.get('verification_token'),
+            language=data.get('language'),
         )
 
         return jsonify({
@@ -1534,6 +1535,7 @@ def auth_resend_verification():
 
         send_verification_email(
             result['email'], result.get('name'), result.get('verification_token'),
+            language=data.get('language'),
         )
         return jsonify(generic_response), 200
     except Exception as error:
