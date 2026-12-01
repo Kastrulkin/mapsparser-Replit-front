@@ -38,7 +38,7 @@ describe('Header agents navigation', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getAllByRole('link', { name: 'Вход' })[0]).toHaveAttribute('href', '/login');
+    expect(screen.getAllByRole('link', { name: 'Вход' })[0]).toHaveAttribute('href', '/login?lang=ru');
     const demoLinks = screen.getAllByRole('link', { name: 'Посмотреть демо' });
     for (const link of demoLinks) {
       expect(link).toHaveAttribute('href', '/demo?lang=ru');
@@ -67,5 +67,6 @@ describe('Header agents navigation', () => {
 
     const casesLinks = screen.getAllByRole('link', { name: 'Кейсы' });
     expect(casesLinks[0]).toHaveAttribute('href', '/cases?lang=ru&utm_source=vk');
+    expect(screen.getAllByRole('link', { name: 'Вход' })[0]).toHaveAttribute('href', '/login?lang=ru&utm_source=vk');
   });
 });

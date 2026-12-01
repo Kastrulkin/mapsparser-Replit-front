@@ -141,7 +141,7 @@ const Header = () => {
               size="sm"
               className="flex min-h-10 items-center gap-2 rounded-xl bg-white/60 transition-[background-color,scale] active:scale-[0.96]"
             >
-              <Link to="/login">
+              <Link to={`/login${publicSearch}`}>
                 <LogIn className="w-4 h-4" />
                 <span>{t.header.login}</span>
               </Link>
@@ -197,7 +197,7 @@ const Header = () => {
                   size="sm"
                   className="mx-3 w-[calc(100%-1.5rem)] justify-start"
                 >
-                  <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                  <Link to={`/login${publicSearch}`} onClick={() => setIsMenuOpen(false)}>
                     <LogIn className="w-4 h-4 mr-2" />
                     {t.header.login}
                   </Link>
