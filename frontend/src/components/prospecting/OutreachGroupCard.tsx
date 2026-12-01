@@ -1,3 +1,4 @@
+import { outreachOutcomeLabel } from '@/i18n/outreachOutcomeCopy';
 import { outreachResultsCopy } from '@/i18n/outreachResultsCopy';
 import { outreachStepCopy, outreachStepDetail } from '@/i18n/outreachStepCopy';
 import { outreachGroupOperationsCopy } from '@/i18n/outreachGroupOperationsCopy';
@@ -36,6 +37,7 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
   const stepLabel = (step: { id: string; label: string }) => language === 'ru' ? step.label : stepLabels[step.id] ?? step.label;
   if (!presentation) return <div role="status"><strong>{name}</strong><p className="text-sm text-muted-foreground">{loading}</p></div>;
   const p = presentation;
+  const reason = outreachOutcomeLabel(p.reason, language);
   const phases = [{ id: 'companies', label: businesses, Icon: Users }, { id: 'letters', label: emails, Icon: Mail }, { id: 'sending', label: sending, Icon: Send }, { id: 'replies', label: replies, Icon: MessageSquare }];
   const [results, awaitingCheck, received, confirmedSent, review, prepared, enriched, duplicates] = outreachResultsCopy[language];
   const achievementLabels: Record<string, string> = {
@@ -67,7 +69,7 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
       {p.achievements?.map(item => <p key={item.id}>{achievementLabel(item)}: {item.count.toLocaleString(language)}</p>)}
       {p.updated_at && <p>{updated}: {new Date(p.updated_at).toLocaleTimeString(language)}</p>}
     </div></details>}
-    {p.reason && <p className="flex items-start gap-2 text-sm" role="note"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{p.reason}</p>}
+    {reason && <p className="flex items-start gap-2 text-sm" role="note"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{reason}</p>}
     {p.phase === 'sending' && <p className="text-sm text-muted-foreground">{p.send_mode === 'automatic_authorized' ? automatic : manual} · {queued}: {p.metrics.queued.toLocaleString(language)}</p>}
     <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><Coins className="h-4 w-4" aria-hidden="true" /><span>{charged}: {p.expenses.charged == null ? pending : formatCredits(p.expenses.charged)}</span>{p.expenses.estimate != null && <span>· {p.expenses.estimate_only ? estimate : limit}: {formatCredits(p.expenses.estimate)}</span>}</p>
     {p.reply_sync && (p.phase === 'sending' || p.phase === 'replies') && <p className="text-xs text-muted-foreground" role="status">{!p.reply_sync.configured ? syncOff : p.reply_sync.needs_attention ? syncAttention : syncOn}{p.reply_sync.last_checked_at && ` · ${lastCheck}: ${new Date(p.reply_sync.last_checked_at).toLocaleString(language)}`}</p>}
