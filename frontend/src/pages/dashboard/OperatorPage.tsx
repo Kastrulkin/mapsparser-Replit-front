@@ -1127,6 +1127,7 @@ function searchTaskFromResult(result?: OperatorChatResult | RefreshResult) {
 }
 
 function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onRefresh }: { businessId: string; initialTask: OutreachTask; onContinue?: (command: string) => void; onChange?: () => void; onRefresh?: () => Promise<void> }) {
+  const { language } = useLanguage();
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [refreshVersion, setRefreshVersion] = useState(0);
   const [task, setTask] = useState(initialTask);
@@ -1164,7 +1165,7 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
     return () => { active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', focusRefresh); window.removeEventListener('focus', focusRefresh); };
   }, [businessId, initialTask.id, initialTaskActive, refreshVersion]);
   return <div className="space-y-2">
-    {onContinue ? <OutreachChatSummary name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} busy={actionBusy} onAction={async action => {
+    {onContinue ? <OutreachChatSummary language={language} name={task.display_name || operatorTaskPickerCopy[language][3]} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;
       actionInFlight.current = true; setActionBusy(true);
       try {
