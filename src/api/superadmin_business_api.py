@@ -456,8 +456,8 @@ def add_network_member(network_id):
         email_sent = False
         setup_result = create_password_setup_token(user_id)
         if not setup_result.get("error"):
-            setup_url = build_password_setup_link(email, setup_result["verification_token"])
-            email_sent = bool(send_password_setup_email(email, name or None, setup_result["verification_token"]))
+            setup_url = build_password_setup_link(email, setup_result["verification_token"], language=data.get("language"))
+            email_sent = bool(send_password_setup_email(email, name or None, setup_result["verification_token"], language=data.get("language")))
 
         return jsonify(
             {
@@ -546,8 +546,8 @@ def add_business_member(business_id):
         email_sent = False
         setup_result = create_password_setup_token(user_id)
         if not setup_result.get("error"):
-            setup_url = build_password_setup_link(email, setup_result["verification_token"])
-            email_sent = bool(send_password_setup_email(email, name or None, setup_result["verification_token"]))
+            setup_url = build_password_setup_link(email, setup_result["verification_token"], language=data.get("language"))
+            email_sent = bool(send_password_setup_email(email, name or None, setup_result["verification_token"], language=data.get("language")))
 
         return jsonify(
             {

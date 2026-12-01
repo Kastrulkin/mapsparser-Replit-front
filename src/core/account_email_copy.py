@@ -29,3 +29,18 @@ RESET_COPY = {
     "hy": ("Վերակայեք ձեր LocalOS-ի գաղտնաբառը", "Բացեք հղումը՝ նոր գաղտնաբառ սահմանելու համար։ Հղումը վավեր է մեկ ժամ։", "Եթե նոր գաղտնաբառ չեք խնդրել, կարող եք անտեսել այս նամակը։"),
     "th": ("ตั้งรหัสผ่าน LocalOS ใหม่", "เปิดลิงก์เพื่อตั้งรหัสผ่านใหม่ ลิงก์ใช้ได้หนึ่งชั่วโมง", "หากคุณไม่ได้ขอตั้งรหัสผ่านใหม่ ให้ข้ามอีเมลฉบับนี้ได้เลย"),
 }
+
+SETUP_COPY = {
+    "ru": ("Задайте пароль для LocalOS", "Откройте одноразовую ссылку, чтобы задать пароль для своего аккаунта.", "Если вы не ожидали это письмо, проигнорируйте его."),
+    "en": ("Set your LocalOS password", "Open the one-time link to set a password for your account.", "If you weren’t expecting this email, you can ignore it."),
+    "es": ("Crea tu contraseña de LocalOS", "Abre el enlace de un solo uso para crear una contraseña para tu cuenta.", "Si no esperabas este correo, puedes ignorarlo."),
+    "fr": ("Créez votre mot de passe LocalOS", "Ouvrez le lien à usage unique pour créer le mot de passe de votre compte.", "Si vous n’attendiez pas ce message, vous pouvez l’ignorer."),
+    "de": ("Legen Sie Ihr LocalOS-Passwort fest", "Öffnen Sie den einmalig gültigen Link, um ein Passwort für Ihr Konto festzulegen.", "Wenn Sie diese E-Mail nicht erwartet haben, können Sie sie ignorieren."),
+    "kk": ("LocalOS аккаунтына құпиясөз орнатыңыз", "Аккаунтыңызға құпиясөз орнату үшін бір рет қолданылатын сілтемені ашыңыз.", "Егер бұл хатты күтпеген болсаңыз, оны елемей-ақ қойыңыз."),
+    "tr": ("LocalOS şifreni belirle", "Hesabın için şifre belirlemek üzere tek kullanımlık bağlantıyı aç.", "Bu e-postayı beklemiyorduysan yok sayabilirsin."),
+    "el": ("Ορίστε τον κωδικό πρόσβασής σας στο LocalOS", "Ανοίξτε τον σύνδεσμο μίας χρήσης για να ορίσετε κωδικό πρόσβασης στον λογαριασμό σας.", "Αν δεν περιμένατε αυτό το μήνυμα, μπορείτε να το αγνοήσετε."),
+    "ar": ("عيّن كلمة مرور لحسابك في LocalOS", "افتح الرابط المخصص للاستخدام مرة واحدة لتعيين كلمة مرور لحسابك.", "إذا لم تكن تتوقع هذه الرسالة، يمكنك تجاهلها."),
+    "ha": ("Saita kalmar sirrinka ta LocalOS", "Buɗe mahaɗin da ake amfani da shi sau ɗaya don saita kalmar sirri ta asusunka.", "Idan ba ka yi tsammanin wannan imel ba, ka yi watsi da shi."),
+    "hy": ("Սահմանեք ձեր LocalOS-ի գաղտնաբառը", "Բացեք մեկանգամյա հղումը՝ ձեր հաշվի համար գաղտնաբառ սահմանելու համար։", "Եթե չէիք սպասում այս նամակին, կարող եք այն անտեսել։"),
+    "th": ("ตั้งรหัสผ่าน LocalOS ของคุณ", "เปิดลิงก์แบบใช้ครั้งเดียวเพื่อตั้งรหัสผ่านให้บัญชีของคุณ", "หากคุณไม่ได้รอรับอีเมลนี้ ให้ข้ามอีเมลฉบับนี้ได้เลย"),
+}

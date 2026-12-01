@@ -1425,11 +1425,13 @@ def send_user_password_setup(user_id):
         if result.get("error"):
             return jsonify({"error": result["error"]}), 400
 
-        setup_url = build_password_setup_link(result["email"], result["verification_token"])
+        language = (request.get_json(silent=True) or {}).get("language")
+        setup_url = build_password_setup_link(result["email"], result["verification_token"], language=language)
         email_sent = send_password_setup_email(
             result["email"],
             result.get("name"),
             result["verification_token"],
+            language=language,
         )
 
         return jsonify(

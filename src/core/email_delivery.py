@@ -4,7 +4,7 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from urllib.parse import urlencode
 
-from core.account_email_copy import RESET_COPY, VERIFICATION_COPY
+from core.account_email_copy import RESET_COPY, SETUP_COPY, VERIFICATION_COPY
 
 
 def send_email(to_email, subject, body, from_name="LocalOS"):
@@ -45,7 +45,8 @@ def _build_account_email_link(path, params, language):
     if isinstance(language, str) and language in EMAIL_LINK_LANGUAGES:
         params["lang"] = language
     app_url = os.getenv("PUBLIC_APP_URL", "https://localos.pro").rstrip("/")
-    return f"{app_url}/{path}?{urlencode(params)}"
+    query = urlencode(params)
+    return f"{app_url}/{path}?{query}" if query else f"{app_url}/{path}"
 
 
 def build_email_verification_link(token, *, language=None):
@@ -56,11 +57,12 @@ def build_password_reset_link(email, token, *, language=None):
     return _build_account_email_link("reset-password", {"token": token, "email": email}, language)
 
 
-def build_password_setup_link(email, token, *, private_fragment=False):
-    app_url = os.getenv("PUBLIC_APP_URL", "https://localos.pro").rstrip("/")
-    query = urlencode({"email": email, "token": token})
-    separator = "#" if private_fragment else "?"
-    return f"{app_url}/set-password{separator}{query}"
+def build_password_setup_link(email, token, *, private_fragment=False, language=None):
+    if not private_fragment:
+        return _build_account_email_link("set-password", {"email": email, "token": token}, language)
+    url = _build_account_email_link("set-password", {}, language)
+    fragment = urlencode({"email": email, "token": token})
+    return f"{url}#{fragment}"
 
 
 def _render_account_email(copy, link, language):
@@ -80,19 +82,7 @@ def render_password_reset_email(email, token, *, language=None):
     return _render_account_email(RESET_COPY, link, language)
 
 
-def send_password_setup_email(email, name, token):
-    link = build_password_setup_link(email, token)
-    display_name = str(name or "").strip() or "пользователь"
-    subject = "Доступ в LocalOS: задайте пароль"
-    body = f"""
-Здравствуйте, {display_name}!
-
-Для вашего аккаунта LocalOS открыт доступ. Задайте пароль по ссылке:
-{link}
-
-Ссылка одноразовая. Если вы не ожидали это письмо, просто проигнорируйте его.
-
----
-LocalOS
-    """
+def send_password_setup_email(email, name, token, *, language=None):
+    link = build_password_setup_link(email, token, language=language)
+    subject, body = _render_account_email(SETUP_COPY, link, language)
     return send_email(email, subject, body)
