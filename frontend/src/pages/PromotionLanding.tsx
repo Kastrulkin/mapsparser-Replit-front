@@ -1,3 +1,5 @@
+import { publicServiceHero } from "@/i18n/publicServiceHero";
+import { publicFaqPageCopy } from "@/i18n/publicFaqPageCopy";
 import { publicLandingSections } from "@/i18n/publicLandingSections";
 import { contentCopy } from "@/content/contentCopy";
 import { publicPartnersFaq } from "@/i18n/publicPartnersFaq";
@@ -43,9 +45,14 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const english = language !== 'ru';
   const content = promotionContent(english);
   const hero = direction === 'home' && language !== 'ru' && language !== 'en' ? publicHeroCopy[language] : undefined;
-  const page = hero ? {
-    ...content.home, eyebrow: hero[0], title: hero[1], description: hero[2], seoTitle: `${hero[0]} — LocalOS`,
+  const serviceHero = direction !== 'home' && language !== 'ru' && language !== 'en'
+    ? publicServiceHero[language][direction] : undefined;
+  const localizedHero = hero ?? serviceHero;
+  const page = localizedHero ? {
+    ...content[direction], label: serviceLabels[direction], eyebrow: localizedHero[0],
+    title: localizedHero[1], description: localizedHero[2], seoTitle: `${localizedHero[0]} — LocalOS`,
   } : content[direction];
+  const [breadcrumbLabel, homeLabel] = publicFaqPageCopy[language];
   const home = direction === 'home';
   const workCopy = home && language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
   const directionsCopy = home && language !== 'ru' && language !== 'en' ? publicDirectionsCopy[language] : undefined;
@@ -78,8 +85,8 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
     <SeoMeta title={page.seoTitle} description={page.description} path={page.path} />
     <PublicBrandBackdrop />
     <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-      {!home && <nav aria-label={l('Хлебные крошки', 'Breadcrumbs')} className="promotion-breadcrumbs">
-        <Link to={`/${promotionLinkSearch(location.search)}`}>{l('Главная', 'Home')}</Link>
+      {!home && <nav aria-label={breadcrumbLabel} className="promotion-breadcrumbs">
+        <Link to={`/${promotionLinkSearch(location.search)}`}>{homeLabel}</Link>
         <span aria-hidden="true">/</span><span aria-current="page">{page.label}</span>
       </nav>}
       <section className={`promotion-hero grid items-center gap-10 lg:grid-cols-2 lg:gap-12 ${home ? 'py-8 lg:py-16' : 'pb-8 pt-4 lg:pb-14 lg:pt-6'}`} aria-labelledby="promotion-title">
