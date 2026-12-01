@@ -3,7 +3,7 @@ import { demoProfileCopy } from './demoProfileCopy';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { demoWalkthroughCopy } from './demoWalkthroughCopy';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
-import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { DemoRoomPage, DemoRoute } from './DemoWorkspaces';
@@ -14,6 +14,10 @@ function start(area:'today'|'operator'|'influencers'|'journal'|'finance'|'progre
  window.localStorage.setItem('language',language);
  return render(<MemoryRouter><LanguageProvider><Routes><Route element={<Outlet context={{demoMode:demo}}/>}><Route index element={<DemoRoute area={area}><p>Private page</p></DemoRoute>}/><Route path="/dashboard/content" element={<DemoContentPlanPage/>}/></Route></Routes></LanguageProvider></MemoryRouter>);
 }
+function DemoLocation() {
+ const { search } = useLocation();
+ return <output data-testid="demo-location">{search}</output>;
+}
 describe('demo walkthrough promises',()=>{
  it.each(['today','operator'] satisfies ('today'|'operator')[])('%s opens the promised coat-care draft',async area=>{start(area);fireEvent.click(await screen.findByRole('link',{name:'Проверить материал'}));expect(await screen.findByRole('textbox',{name:'Текст'})).toHaveValue(demoWalkthroughCopy('ru').taskBody);expect(screen.getByRole('heading',{name:'Совет по уходу за шерстью после SPA-процедур'})).toBeInTheDocument();});
  it('keeps normal business screens intact',async()=>{start('today',false);expect(await screen.findByText('Private page')).toBeInTheDocument();expect(screen.queryByText('Следующий шаг')).not.toBeInTheDocument();});
@@ -21,6 +25,20 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('starts over without dropping the selected language in %s', async language => {
+  window.localStorage.setItem('language', language);
+  const view = render(<MemoryRouter initialEntries={['/dashboard/content?demo_stage=preview&item_id=demo-coat-care&lang=' + language]}>
+   <LanguageProvider><DemoContentPlanPage /><DemoLocation /></LanguageProvider>
+  </MemoryRouter>);
+  await screen.findByDisplayValue(demoWalkthroughCopy(language).taskBody);
+  const header = view.container.querySelector('[data-tour-target="content-calendar"] > header');
+  if (!(header instanceof HTMLElement)) throw new Error('Missing demo calendar header');
+  fireEvent.click(within(header).getByRole('button'));
+  await waitFor(() => expect(screen.getByTestId('demo-location')).toHaveTextContent('?lang=' + language));
+  expect(view.container.querySelector('[data-tour-target="content-plan-preview"]')).toBeNull();
+  fireEvent.click(within(header).getByRole('button'));
+  expect(view.container.querySelector('[data-tour-target="content-plan-setup"]')).not.toBeNull();
+ });
  it.each(profileLanguages)('confirms a draft save in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   window.localStorage.setItem('language', language);

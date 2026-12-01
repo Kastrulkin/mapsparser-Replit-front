@@ -80,7 +80,22 @@ export function DemoContentPlanPage() {
     setSearchParams(current => { const next = new URLSearchParams(current); next.set('demo_stage',nextStage); return next; }, {replace:true});
     window.dispatchEvent(new CustomEvent('localos:demo-content-stage', {detail:nextStage}));
   };
-  const reset = () => { window.sessionStorage.removeItem(STORAGE_KEY); setSearchParams({}); setStage('intro'); setDraft(sample.taskBody); };
+  const reset = () => {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+    setSearchParams(current => {
+      const next = new URLSearchParams(current);
+      next.delete('demo_stage');
+      next.delete('item_id');
+      next.set('lang', language);
+      return next;
+    }, { replace: true });
+    setGoal(t.goalValue);
+    setPeriod(t.periodValue);
+    setFrequency(t.frequencyValue);
+    setChannels('Telegram · VK · Google');
+    setStage('intro');
+    setDraft(sample.taskBody);
+  };
 
   return <div className="space-y-5 pb-16" data-tour-target="content-calendar">
     <header className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><div className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">{t.eyebrow}</div><h1 className="mt-1 text-balance text-3xl font-semibold text-slate-950">{t.title}</h1><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-600">{t.description}</p></div>{stage === 'intro' ? <Button type="button" onClick={() => advance('setup')} className="min-h-11 gap-2 transition-transform active:scale-[0.96]"><Sparkles className="h-4 w-4" />{t.create}</Button> : <Button type="button" variant="outline" onClick={reset} className="min-h-11 transition-transform active:scale-[0.96]">{t.startOver}</Button>}</header>
