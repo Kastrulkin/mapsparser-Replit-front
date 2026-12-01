@@ -27,7 +27,7 @@ export default function PromotionFaq() {
   const groupTitles = new Map(Object.entries({ start, access, pricing: prices, maps, bloggers, partners }));
   const direction = readPromotionDirection(location.search) || 'home';
   const page = promotionContent(english)[direction];
-  const context = promotionContextSearch(location.search, direction);
+  const context = promotionContextSearch(location.search, direction, language);
   const sharedQuestions = language === 'ru' || language === 'en'
     ? undefined
     : publicLandingFaq[language].map(([question, answer]) => ({ question, answer }));
@@ -59,7 +59,7 @@ export default function PromotionFaq() {
     <SeoMeta path="/faq" title={`${heading} — LocalOS`} description={intro} />
     <PublicBrandBackdrop />
     <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-      <nav aria-label={breadcrumb} className="promotion-breadcrumbs"><Link to={`/${promotionLinkSearch(location.search)}`}>{home}</Link><span aria-hidden="true">/</span><span aria-current="page">{current}</span></nav>
+      <nav aria-label={breadcrumb} className="promotion-breadcrumbs"><Link to={`/${promotionLinkSearch(location.search, language)}`}>{home}</Link><span aria-hidden="true">/</span><span aria-current="page">{current}</span></nav>
       <header className="max-w-3xl py-8 sm:py-10"><p className="promotion-eyebrow">LocalOS</p><h1 className="text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{heading}</h1><p className="mt-5 text-base leading-8 text-muted-foreground">{intro}</p></header>
       {direction !== 'home' && <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-s-2 border-warning ps-4"><span className="text-sm">{selected} <strong className="font-medium">{serviceLabels[direction]}</strong></span><Link to={page.path + context} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{back}</Link></div>}
       <nav aria-label={topics} className="promotion-faq-topics mb-8 flex flex-wrap gap-2">{groups.map((group) => <a href={`#${group.id}`} aria-current={location.hash === `#${group.id}` ? 'location' : undefined} key={group.id} className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-xs hover:bg-secondary">{group.title}</a>)}</nav>

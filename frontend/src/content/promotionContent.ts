@@ -1,3 +1,4 @@
+import type { Language } from "@/i18n/LanguageContext.logic";
 import { publicSubscriptionPrices, subscriptionPlanCopy } from './subscriptionPlanCopy';
 
 export type PromotionKey = 'home' | 'maps' | 'bloggers' | 'partners';
@@ -153,13 +154,14 @@ export const promotionCreatorExamples = (english = false) => english ? [
 ];
 
 // Preserve only marketing context and locale in links, never arbitrary URL fields.
-export const promotionLinkSearch = (search: string) => {
+export const promotionLinkSearch = (search: string, language?: Language) => {
   const source = new URLSearchParams(search);
   const target = new URLSearchParams();
   for (const key of ['lang', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term']) {
     const value = source.get(key);
     if (value) target.set(key, value.slice(0, 160));
   }
+  if (language) target.set('lang', language);
   const result = target.toString();
   return result ? `?${result}` : '';
 };
@@ -180,8 +182,8 @@ export const readPromotionDirection = (search: string): PromotionKey | undefined
   return promotionKeys.find((key) => key === value);
 };
 
-export const promotionContextSearch = (search: string, direction?: PromotionKey) => {
-  const params = new URLSearchParams(promotionLinkSearch(search));
+export const promotionContextSearch = (search: string, direction?: PromotionKey, language?: Language) => {
+  const params = new URLSearchParams(promotionLinkSearch(search, language));
   const selected = direction || readPromotionDirection(search);
   if (selected) params.set('direction', selected);
   const result = params.toString();

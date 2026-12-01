@@ -176,7 +176,7 @@ const Footer = () => {
               <ul className="space-y-2 md:text-right">
                 {footerLinks.company.map((link) => (
                   <li key={link.name}>
-                    <a href={link.href} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
+                    <a href={link.href.includes("#") ? link.href : `${link.href}?lang=${language}`} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
                       {link.name}
                     </a>
                   </li>
@@ -194,7 +194,7 @@ const Footer = () => {
               <ul className="space-y-2 md:text-right">
                 {footerLinks.materials.map((link) => (
                   <li key={link.name}>
-                    <a href={link.href} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
+                    <a href={link.href.includes("#") ? link.href : `${link.href}?lang=${language}`} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
                       {link.name}
                     </a>
                   </li>

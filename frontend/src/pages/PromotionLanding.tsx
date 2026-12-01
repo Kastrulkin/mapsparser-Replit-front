@@ -76,7 +76,8 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const maps = direction === 'maps';
   const l = (ru: string, en: string) => english ? en : ru;
   const directions: PromotionKey[] = ['maps', 'bloggers', 'partners'];
-  const context = promotionContextSearch(location.search, direction);
+  const publicSearch = promotionLinkSearch(location.search, language);
+  const context = promotionContextSearch(location.search, direction, language);
   const { cases: localizedCases, isLoading: isLoadingCases } = useLocalizedCases(language);
   const cases = isLoadingCases ? [] : localizedCases.slice(0, 1);
   const [trustBefore, trustEmphasis, trustAfter, faqHeading, faqLink] = publicLandingLabels[language];
@@ -100,7 +101,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
     <PublicBrandBackdrop />
     <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       {!home && <nav aria-label={breadcrumbLabel} className="promotion-breadcrumbs">
-        <Link to={`/${promotionLinkSearch(location.search)}`}>{homeLabel}</Link>
+        <Link to={`/${promotionLinkSearch(location.search, language)}`}>{homeLabel}</Link>
         <span aria-hidden="true">/</span><span aria-current="page">{page.label}</span>
       </nav>}
       <section className={`promotion-hero grid items-center gap-10 lg:grid-cols-2 lg:gap-12 ${home ? 'py-8 lg:py-16' : 'pb-8 pt-4 lg:pb-14 lg:pt-6'}`} aria-labelledby="promotion-title">
@@ -144,10 +145,10 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
             <h3 className="mt-4 text-xl font-semibold tracking-tight text-primary">{title}</h3>
             <p className="mt-3 text-sm leading-7 text-muted-foreground">{translatedSection?.[0] ?? scopeSteps?.[index]?.[1] ?? section.text}</p>
             {items && <ul className="mt-5 space-y-2 text-sm">{items.map((text) => <li key={text} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />{text}</li>)}</ul>}
-            {home && <Link className="promotion-direction-link mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-semibold text-primary underline-offset-4 hover:underline" to={`${target.path}${promotionLinkSearch(location.search)}`}><span className="sr-only">{title}: </span>{directionsCopy?.[2] ?? l('Подробнее', 'Learn more')}<ArrowRight size={16} aria-hidden="true" /></Link>}
+            {home && <Link className="promotion-direction-link mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-semibold text-primary underline-offset-4 hover:underline" to={`${target.path}${promotionLinkSearch(location.search, language)}`}><span className="sr-only">{title}: </span>{directionsCopy?.[2] ?? l('Подробнее', 'Learn more')}<ArrowRight size={16} aria-hidden="true" /></Link>}
           </article>;
         })}</div>
-        {home && <Link to="/growth" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4">{directionsCopy?.[3] ?? l('Все возможности LocalOS', 'All LocalOS capabilities')}<ArrowRight size={14} aria-hidden="true" /></Link>}
+        {home && <Link to={`/growth${publicSearch}`} className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4">{directionsCopy?.[3] ?? l('Все возможности LocalOS', 'All LocalOS capabilities')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>
 
       {!home && <section id="examples" className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="example-title">
@@ -178,10 +179,10 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <h3 className="mt-5 text-xl font-semibold leading-snug tracking-tight text-primary">{item.title}</h3>
           <p className="my-5 text-sm leading-7 text-muted-foreground">{item.excerpt}</p>
           <ul className="mb-6 space-y-2">{item.metrics.map((metric) => <li key={metric.label} className="flex items-baseline justify-between gap-3 border-t border-border pt-2 text-xs text-muted-foreground"><span>{metric.label}</span><strong className="whitespace-nowrap text-lg font-semibold tabular-nums text-primary">{metric.value}</strong></li>)}</ul>
-          <Link to={`/cases/${item.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">{caseCopy.shared.readMore}<MoveUpRight size={15} aria-hidden="true" /></Link>
+          <Link to={`/cases/${item.slug}${publicSearch}`} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">{caseCopy.shared.readMore}<MoveUpRight size={15} aria-hidden="true" /></Link>
         </article>)}</div>
-        {maps && <div className="promotion-more-cases">{(isLoadingCases ? [] : localizedCases.slice(1, 3)).map((item) => <Link key={item.slug} to={`/cases/${item.slug}`}><span>{item.industry}</span><strong>{item.title}</strong><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>}
-        {home && <Link to={`/cases${promotionLinkSearch(location.search)}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{allCases}<ArrowRight size={14} aria-hidden="true" /></Link>}
+        {maps && <div className="promotion-more-cases">{(isLoadingCases ? [] : localizedCases.slice(1, 3)).map((item) => <Link key={item.slug} to={`/cases/${item.slug}${publicSearch}`}><span>{item.industry}</span><strong>{item.title}</strong><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>}
+        {home && <Link to={`/cases${promotionLinkSearch(location.search, language)}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{allCases}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>}
 
       {home && <PromotionAuditForm />}
@@ -191,7 +192,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         <h2 id="final-title" className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{finalHeadings[direction]}</h2>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{home ? homeIntro : serviceIntro}</p>
         <div className="mt-7"><PromotionLeadDialog key={page.key} page={page} /></div>
-        <nav aria-label={directionsLabel} className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3">{directions.filter((key) => key !== direction).map((key) => <Link key={key} to={`${content[key].path}${promotionLinkSearch(location.search)}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4">{serviceLabels[key]}<ArrowRight size={12} aria-hidden="true" /></Link>)}</nav>
+        <nav aria-label={directionsLabel} className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3">{directions.filter((key) => key !== direction).map((key) => <Link key={key} to={`${content[key].path}${promotionLinkSearch(location.search, language)}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4">{serviceLabels[key]}<ArrowRight size={12} aria-hidden="true" /></Link>)}</nav>
       </section>
       <section id="pricing" className="promotion-section promotion-faq-section" aria-labelledby="landing-pricing-title">
         <div className="promotion-section-heading">
