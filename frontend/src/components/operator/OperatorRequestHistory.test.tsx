@@ -45,3 +45,12 @@ it('localizes the empty request history in Greek', async () => {
   await screen.findByText(/Δεν υπάρχουν ακόμα αιτήματα/);
   expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
 });
+
+it('uses the same Spanish status in the filter and the request list', async () => {
+  vi.stubGlobal('fetch', vi.fn(() => response({ items: [entry], next_offset: null })));
+  render(<OperatorRequestHistory businessId="b" language="es" initiallyOpen />);
+  expect(await screen.findByText(entry.input_summary)).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Error' })).toHaveValue('failed');
+  expect(screen.getByRole('option', { name: 'Pendiente de aprobación' })).toHaveValue('approval_required');
+  expect(screen.getByRole('button', { name: /Bot de Telegram.*Error/i })).toBeInTheDocument();
+});

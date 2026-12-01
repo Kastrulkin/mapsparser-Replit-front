@@ -1,6 +1,6 @@
 import { isSupportedLanguage } from "@/i18n/languagePreference";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
-import { operatorHistoryListCopy } from "@/i18n/operatorHistoryListCopy";
+import { operatorHistoryListCopy, operatorHistoryStatusCopy } from "@/i18n/operatorHistoryListCopy";
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceHeaders } from './OperatorVoice.logic';
@@ -18,6 +18,10 @@ const labels: Record<string, string> = { received: 'Обработка не за
   clarification_required: 'Нужно уточнение', manual_handoff: 'Нужен ручной шаг', history: 'Из прежней переписки', cancelled: 'Отменено', rejected: 'Отклонено' };
 const reasons: Record<string, string> = { access: 'проверка доступа', understanding: 'разбор команды', execution: 'выполнение', stt: 'распознавание речи' };
 const channels: Record<string, string> = { web: 'Веб', telegram: 'Бот', telegram_mini_app: 'Telegram · приложение', max_bot: 'MAX · бот', max_mini_app: 'MAX · приложение' };
+
+const statusKeys = [
+  ...Object.values(labels), ...Object.values(reasons), ...Object.values(channels), "Другой канал",
+];
 
 const english: Record<string, string> = {
   "Обработка не завершена": "Processing unfinished",
@@ -93,6 +97,8 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
       if (language !== 'en') {
         const index = listKeys.indexOf(text);
         if (index >= 0) return operatorHistoryListCopy[language][index] ?? english[text] ?? text;
+        const statusIndex = statusKeys.indexOf(text);
+        if (statusIndex >= 0) return operatorHistoryStatusCopy[language][statusIndex] ?? english[text] ?? text;
       }
     }
     return english[text] ?? text;
