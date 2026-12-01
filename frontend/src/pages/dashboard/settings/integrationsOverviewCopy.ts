@@ -16,6 +16,27 @@ type IntegrationsOverviewCopy = {
     savedConnections: string;
     result: string;
   };
+  diagnostics: {
+    healthy: string;
+    warning: string;
+    degraded: string;
+    paused: string;
+    blocked: string;
+    sender: string;
+    health: string;
+    sending: string;
+    replies: string;
+    enabled: string;
+    disabled: string;
+    checked: string;
+    unchecked: string;
+    replyError: string;
+    error: string;
+    lastSync: string;
+    noRecords: string;
+    unknown: string;
+    ready: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -42,6 +63,27 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    diagnostics: {
+      healthy: "Работает",
+      warning: "Требует внимания",
+      degraded: "Работает с перебоями",
+      paused: "Приостановлено",
+      blocked: "Заблокировано",
+      sender: "Аккаунт отправителя",
+      health: "Состояние",
+      sending: "Отправка",
+      replies: "Ответы",
+      enabled: "Включена",
+      disabled: "Выключена",
+      checked: "Проверяются",
+      unchecked: "Не проверяются",
+      replyError: "Ошибка проверки ответов",
+      error: "Ошибка",
+      lastSync: "Последняя синхронизация",
+      noRecords: "Для этого сервиса пока нет сохранённых подключений.",
+      unknown: "Неизвестно",
+      ready: "Готово",
+    },
     details: {
       connection: "Подключение",
       setup: "Настройка",
@@ -100,6 +142,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    diagnostics: {
+      healthy: "Healthy",
+      warning: "Needs attention",
+      degraded: "Degraded",
+      paused: "Paused",
+      blocked: "Blocked",
+      sender: "Sender account",
+      health: "Health",
+      sending: "Sending",
+      replies: "Replies",
+      enabled: "Enabled",
+      disabled: "Disabled",
+      checked: "Checked",
+      unchecked: "Not checked",
+      replyError: "Reply check error",
+      error: "Error",
+      lastSync: "Last sync",
+      noRecords: "There are no saved connections for this service yet.",
+      unknown: "Unknown",
+      ready: "Ready",
+    },
     details: {
       connection: "Connection",
       setup: "Setup",
@@ -158,6 +221,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    diagnostics: {
+      healthy: "Operativo",
+      warning: "Requiere atención",
+      degraded: "Funcionamiento limitado",
+      paused: "En pausa",
+      blocked: "Bloqueado",
+      sender: "Cuenta de envío",
+      health: "Estado operativo",
+      sending: "Envío",
+      replies: "Respuestas",
+      enabled: "Activado",
+      disabled: "Desactivado",
+      checked: "Se comprueban",
+      unchecked: "No se comprueban",
+      replyError: "Error al comprobar respuestas",
+      error: "Error",
+      lastSync: "Última sincronización",
+      noRecords: "Aún no hay conexiones guardadas para este servicio.",
+      unknown: "Desconocido",
+      ready: "Listo",
+    },
     details: {
       connection: "Conexión",
       setup: "Configuración",
@@ -216,6 +300,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    diagnostics: {
+      healthy: "Opérationnel",
+      warning: "À surveiller",
+      degraded: "Fonctionnement dégradé",
+      paused: "En pause",
+      blocked: "Bloqué",
+      sender: "Compte d’envoi",
+      health: "État de fonctionnement",
+      sending: "Envoi",
+      replies: "Réponses",
+      enabled: "Activé",
+      disabled: "Désactivé",
+      checked: "Vérifiées",
+      unchecked: "Non vérifiées",
+      replyError: "Erreur de vérification des réponses",
+      error: "Erreur",
+      lastSync: "Dernière synchronisation",
+      noRecords: "Aucune connexion n’a encore été enregistrée pour ce service.",
+      unknown: "Inconnu",
+      ready: "Prêt",
+    },
     details: {
       connection: "Connexion",
       setup: "Configuration",
@@ -274,6 +379,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    diagnostics: {
+      healthy: "Betriebsbereit",
+      warning: "Achtung",
+      degraded: "Eingeschränkter Betrieb",
+      paused: "Pausiert",
+      blocked: "Gesperrt",
+      sender: "Absenderkonto",
+      health: "Betriebszustand",
+      sending: "Versand",
+      replies: "Antworten",
+      enabled: "Aktiv",
+      disabled: "Inaktiv",
+      checked: "Werden geprüft",
+      unchecked: "Werden nicht geprüft",
+      replyError: "Fehler bei der Antwortprüfung",
+      error: "Fehler",
+      lastSync: "Letzte Synchronisierung",
+      noRecords: "Für diesen Dienst sind noch keine Verbindungen gespeichert.",
+      unknown: "Unbekannt",
+      ready: "Bereit",
+    },
     details: {
       connection: "Verbindung",
       setup: "Einrichtung",
@@ -332,6 +458,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    diagnostics: {
+      healthy: "Жұмыс істеп тұр",
+      warning: "Назар аудару қажет",
+      degraded: "Іркіліс бар",
+      paused: "Уақытша тоқтатылған",
+      blocked: "Бұғатталған",
+      sender: "Жіберуші аккаунты",
+      health: "Жұмыс күйі",
+      sending: "Жіберу",
+      replies: "Жауаптар",
+      enabled: "Қосулы",
+      disabled: "Өшірулі",
+      checked: "Тексеріледі",
+      unchecked: "Тексерілмейді",
+      replyError: "Жауаптарды тексеру қатесі",
+      error: "Қате",
+      lastSync: "Соңғы синхрондау",
+      noRecords: "Бұл сервис үшін сақталған қосылымдар әлі жоқ.",
+      unknown: "Белгісіз",
+      ready: "Дайын",
+    },
     details: {
       connection: "Қосылым",
       setup: "Баптау",
@@ -390,6 +537,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    diagnostics: {
+      healthy: "Sorunsuz",
+      warning: "Dikkat gerekiyor",
+      degraded: "Kısıtlı çalışıyor",
+      paused: "Duraklatıldı",
+      blocked: "Engellendi",
+      sender: "Gönderen hesabı",
+      health: "Çalışma durumu",
+      sending: "Gönderim",
+      replies: "Yanıtlar",
+      enabled: "Etkin",
+      disabled: "Devre dışı",
+      checked: "Kontrol ediliyor",
+      unchecked: "Kontrol edilmiyor",
+      replyError: "Yanıt kontrolü hatası",
+      error: "Hata",
+      lastSync: "Son eşitleme",
+      noRecords: "Bu hizmet için henüz kayıtlı bağlantı yok.",
+      unknown: "Bilinmiyor",
+      ready: "Hazır",
+    },
     details: {
       connection: "Bağlantı",
       setup: "Kurulum",
@@ -448,6 +616,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    diagnostics: {
+      healthy: "Λειτουργεί κανονικά",
+      warning: "Χρειάζεται προσοχή",
+      degraded: "Περιορισμένη λειτουργία",
+      paused: "Σε παύση",
+      blocked: "Αποκλεισμένο",
+      sender: "Λογαριασμός αποστολής",
+      health: "Κατάσταση λειτουργίας",
+      sending: "Αποστολή",
+      replies: "Απαντήσεις",
+      enabled: "Ενεργή",
+      disabled: "Ανενεργή",
+      checked: "Ελέγχονται",
+      unchecked: "Δεν ελέγχονται",
+      replyError: "Σφάλμα ελέγχου απαντήσεων",
+      error: "Σφάλμα",
+      lastSync: "Τελευταίος συγχρονισμός",
+      noRecords: "Δεν υπάρχουν ακόμη αποθηκευμένες συνδέσεις για αυτήν την υπηρεσία.",
+      unknown: "Άγνωστο",
+      ready: "Έτοιμο",
+    },
     details: {
       connection: "Σύνδεση",
       setup: "Ρύθμιση",
@@ -506,6 +695,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    diagnostics: {
+      healthy: "يعمل بشكل طبيعي",
+      warning: "يتطلب الانتباه",
+      degraded: "يعمل بشكل محدود",
+      paused: "متوقف مؤقتًا",
+      blocked: "محظور",
+      sender: "حساب الإرسال",
+      health: "حالة التشغيل",
+      sending: "الإرسال",
+      replies: "الردود",
+      enabled: "مفعّل",
+      disabled: "متوقف",
+      checked: "تُفحص",
+      unchecked: "لا تُفحص",
+      replyError: "خطأ في فحص الردود",
+      error: "خطأ",
+      lastSync: "آخر مزامنة",
+      noRecords: "لا توجد عمليات ربط محفوظة لهذه الخدمة بعد.",
+      unknown: "غير معروف",
+      ready: "جاهز",
+    },
     details: {
       connection: "الربط",
       setup: "الإعداد",
@@ -564,6 +774,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    diagnostics: {
+      healthy: "Yana aiki yadda ya kamata",
+      warning: "Yana buƙatar kulawa",
+      degraded: "Aiki ya ragu",
+      paused: "An dakatar na ɗan lokaci",
+      blocked: "An toshe",
+      sender: "Asusun aikawa",
+      health: "Yanayin aiki",
+      sending: "Aikawa",
+      replies: "Amsoshi",
+      enabled: "A kunne",
+      disabled: "A kashe",
+      checked: "Ana dubawa",
+      unchecked: "Ba a dubawa",
+      replyError: "Kuskuren duba amsoshi",
+      error: "Kuskure",
+      lastSync: "Daidaitawa ta ƙarshe",
+      noRecords: "Har yanzu babu haɗin da aka adana don wannan sabis.",
+      unknown: "Ba a sani ba",
+      ready: "A shirye",
+    },
     details: {
       connection: "Haɗi",
       setup: "Saitawa",
@@ -622,6 +853,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    diagnostics: {
+      healthy: "Աշխատում է",
+      warning: "Ուշադրություն է պահանջում",
+      degraded: "Աշխատում է խափանումներով",
+      paused: "Դադարեցված է",
+      blocked: "Արգելափակված է",
+      sender: "Ուղարկողի հաշիվ",
+      health: "Աշխատանքային վիճակ",
+      sending: "Ուղարկում",
+      replies: "Պատասխաններ",
+      enabled: "Միացված է",
+      disabled: "Անջատված է",
+      checked: "Ստուգվում են",
+      unchecked: "Չեն ստուգվում",
+      replyError: "Պատասխանների ստուգման սխալ",
+      error: "Սխալ",
+      lastSync: "Վերջին համաժամացումը",
+      noRecords: "Այս ծառայության համար դեռ պահպանված կապեր չկան։",
+      unknown: "Անհայտ",
+      ready: "Պատրաստ է",
+    },
     details: {
       connection: "Միացում",
       setup: "Կարգավորում",
@@ -680,6 +932,27 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    diagnostics: {
+      healthy: "ทำงานตามปกติ",
+      warning: "ต้องตรวจสอบ",
+      degraded: "ทำงานได้บางส่วน",
+      paused: "หยุดชั่วคราว",
+      blocked: "ถูกบล็อก",
+      sender: "บัญชีผู้ส่ง",
+      health: "สถานะการทำงาน",
+      sending: "การส่ง",
+      replies: "การตอบกลับ",
+      enabled: "เปิดใช้งาน",
+      disabled: "ปิดใช้งาน",
+      checked: "มีการตรวจสอบ",
+      unchecked: "ไม่มีการตรวจสอบ",
+      replyError: "ตรวจสอบการตอบกลับไม่สำเร็จ",
+      error: "ข้อผิดพลาด",
+      lastSync: "ซิงค์ล่าสุด",
+      noRecords: "ยังไม่มีการเชื่อมต่อที่บันทึกไว้สำหรับบริการนี้",
+      unknown: "ไม่ทราบ",
+      ready: "พร้อมใช้งาน",
+    },
     details: {
       connection: "การเชื่อมต่อ",
       setup: "ตั้งค่า",

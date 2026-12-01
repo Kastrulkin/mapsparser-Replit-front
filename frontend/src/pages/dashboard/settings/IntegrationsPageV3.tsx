@@ -258,6 +258,29 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
+  const diagnostics = overview.diagnostics;
+  const diagnosticStatus = (status?: string | null) => {
+    switch (status) {
+      case 'ready': return diagnostics.ready;
+      case 'healthy':
+      case 'warning':
+      case 'degraded':
+      case 'paused':
+      case 'blocked': return diagnostics[status];
+      case 'active':
+      case 'connected': return overview.connected;
+      case 'disabled':
+      case 'inactive': return diagnostics.disabled;
+      case 'needs_action':
+      case 'action_required': return overview.needsSetup;
+      case 'error': return diagnostics.error;
+      case 'unknown':
+      case '':
+      case undefined:
+      case null: return diagnostics.unknown;
+      default: return status;
+    }
+  };
   const maxCopy = maxChannelCopy[language];
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
@@ -1154,7 +1177,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
             <LogRow label={overview.status} value={labels.status[service.status]} />
             <LogRow label={overview.type} value={labels.type[service.connectionType]} />
             <LogRow label={detail.nextStep} value={service.nextAction} wide />
-            {readiness ? <LogRow label={detail.channelCheck} value={String(readiness.status || (readiness.ready ? 'ready' : 'needs_action'))} /> : null}
+            {readiness ? <LogRow label={detail.channelCheck} value={diagnosticStatus(readiness.status || (readiness.ready ? 'ready' : 'needs_action'))} /> : null}
           </div>
         </div>
         <details className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
@@ -1163,10 +1186,10 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
             <div className="mt-4 space-y-2">
               {senderAccounts.map((sender) => (
                 <div key={sender.id} className="rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700 ring-1 ring-slate-200">
-                  <div className="font-medium text-slate-950">{sender.sender_identity || 'Email sender'}</div>
-                  <div className="text-xs text-slate-500">Статус: {sender.status || 'unknown'} · здоровье: {sender.health_status || 'unknown'}</div>
-                  <div className="text-xs text-slate-500">Отправка: {sender.outreach_enabled ? 'разрешена' : 'запрещена'} · ответы: {sender.reply_sync_enabled ? 'проверяются' : 'не проверяются'}</div>
-                  {sender.reply_sync_error ? <div className="text-xs text-rose-700">Ошибка ответов: {sender.reply_sync_error}</div> : null}
+                  <div className="font-medium text-slate-950">{sender.sender_identity || diagnostics.sender}</div>
+                  <div className="text-xs text-slate-500">{overview.status}: {diagnosticStatus(sender.status)} · {diagnostics.health}: {diagnosticStatus(sender.health_status)}</div>
+                  <div className="text-xs text-slate-500">{diagnostics.sending}: {sender.outreach_enabled ? diagnostics.enabled : diagnostics.disabled} · {diagnostics.replies}: {sender.reply_sync_enabled ? diagnostics.checked : diagnostics.unchecked}</div>
+                  {sender.reply_sync_error ? <div className="text-xs text-rose-700">{diagnostics.replyError}: {sender.reply_sync_error}</div> : null}
                 </div>
               ))}
             </div>
@@ -1176,13 +1199,13 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                 <div key={`${account.source || 'account'}-${account.external_id || account.display_name || 'item'}`} className="rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700 ring-1 ring-slate-200">
                   <div className="font-medium text-slate-950">{account.display_name || account.source || service.name}</div>
                   {account.external_id ? <div className="break-all text-xs text-slate-500">ID: {account.external_id}</div> : null}
-                  {account.last_error ? <div className="text-xs text-rose-700">Ошибка: {account.last_error}</div> : null}
-                  {account.last_sync_at ? <div className="text-xs text-slate-500">Синхронизация: {new Date(account.last_sync_at).toLocaleString('ru-RU')}</div> : null}
+                  {account.last_error ? <div className="text-xs text-rose-700">{diagnostics.error}: {account.last_error}</div> : null}
+                  {account.last_sync_at ? <div className="text-xs text-slate-500">{diagnostics.lastSync}: {new Date(account.last_sync_at).toLocaleString(language)}</div> : null}
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-3 text-sm leading-6 text-slate-600">Для этого сервиса пока нет сохранённой записи подключения.</p>
+            <p className="mt-3 text-sm leading-6 text-slate-600">{diagnostics.noRecords}</p>
           )}
         </details>
       </div>
