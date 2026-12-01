@@ -37,6 +37,17 @@ type IntegrationsOverviewCopy = {
     unknown: string;
     ready: string;
   };
+  connectionCheck: {
+    title: string;
+    description: string;
+    checked: string;
+    neverChecked: string;
+    provider: string;
+    unavailable: string;
+    checking: string;
+    check: string;
+    failed: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -63,6 +74,17 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    connectionCheck: {
+      title: "Состояние подключения",
+      description: "LocalOS заново считывает сохранённые настройки и проверяет, доступна ли информация о готовности канала. Во время проверки сервис ничего не публикует, не отправляет и не записывает.",
+      checked: "Последняя проверка",
+      neverChecked: "Проверки ещё не было",
+      provider: "Проверка у провайдера",
+      unavailable: "Отдельная проверка недоступна",
+      checking: "Проверяем…",
+      check: "Проверить состояние",
+      failed: "Не удалось получить состояние подключений. Повторите проверку.",
+    },
     diagnostics: {
       healthy: "Работает",
       warning: "Требует внимания",
@@ -142,6 +164,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    connectionCheck: {
+      title: "Connection status",
+      description: "LocalOS reloads the saved settings and checks any available channel readiness data. This check does not publish, send messages or write data.",
+      checked: "Last checked",
+      neverChecked: "Not checked yet",
+      provider: "Provider check",
+      unavailable: "A separate check is unavailable",
+      checking: "Checking…",
+      check: "Check status",
+      failed: "Could not load connection statuses. Check again.",
+    },
     diagnostics: {
       healthy: "Healthy",
       warning: "Needs attention",
@@ -221,6 +254,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    connectionCheck: {
+      title: "Estado de la conexión",
+      description: "LocalOS vuelve a leer los ajustes guardados y consulta el estado del canal si está disponible. Esta comprobación no publica contenido, envía mensajes ni guarda datos.",
+      checked: "Última comprobación",
+      neverChecked: "Aún no se ha comprobado",
+      provider: "Comprobación del proveedor",
+      unavailable: "No hay una comprobación independiente disponible",
+      checking: "Comprobando…",
+      check: "Comprobar el estado",
+      failed: "No se pudo consultar el estado de las conexiones. Vuelve a comprobarlo.",
+    },
     diagnostics: {
       healthy: "Operativo",
       warning: "Requiere atención",
@@ -300,6 +344,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    connectionCheck: {
+      title: "État de la connexion",
+      description: "LocalOS relit les paramètres enregistrés et consulte l’état du canal s’il est disponible. La vérification ne publie rien, n’envoie aucun message et n’écrit aucune donnée.",
+      checked: "Dernière vérification",
+      neverChecked: "Pas encore vérifié",
+      provider: "Vérification auprès du fournisseur",
+      unavailable: "Aucun test distinct n’est disponible",
+      checking: "Vérification…",
+      check: "Vérifier l’état",
+      failed: "Impossible de récupérer l’état des connexions. Relancez la vérification.",
+    },
     diagnostics: {
       healthy: "Opérationnel",
       warning: "À surveiller",
@@ -379,6 +434,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    connectionCheck: {
+      title: "Verbindungsstatus",
+      description: "LocalOS lädt die gespeicherten Einstellungen und prüft verfügbare Statusdaten des Kanals. Dabei werden keine Beiträge veröffentlicht, Nachrichten gesendet oder Daten geschrieben.",
+      checked: "Zuletzt geprüft",
+      neverChecked: "Noch nicht geprüft",
+      provider: "Prüfung beim Anbieter",
+      unavailable: "Keine separate Prüfung verfügbar",
+      checking: "Wird geprüft…",
+      check: "Status prüfen",
+      failed: "Der Status der Verbindungen konnte nicht geladen werden. Prüfen Sie erneut.",
+    },
     diagnostics: {
       healthy: "Betriebsbereit",
       warning: "Achtung",
@@ -458,6 +524,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    connectionCheck: {
+      title: "Қосылым күйі",
+      description: "LocalOS сақталған баптауларды қайта оқып, арнаның дайындығы туралы қолжетімді ақпаратты тексереді. Тексеру кезінде жазбалар жарияланбайды, хабарламалар жіберілмейді, деректер жазылмайды.",
+      checked: "Соңғы тексеру",
+      neverChecked: "Әлі тексерілмеді",
+      provider: "Провайдердегі тексеру",
+      unavailable: "Бөлек тексеру қолжетімсіз",
+      checking: "Тексеріліп жатыр…",
+      check: "Күйін тексеру",
+      failed: "Қосылымдардың күйін алу мүмкін болмады. Қайта тексеріңіз.",
+    },
     diagnostics: {
       healthy: "Жұмыс істеп тұр",
       warning: "Назар аудару қажет",
@@ -537,6 +614,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    connectionCheck: {
+      title: "Bağlantı durumu",
+      description: "LocalOS kayıtlı ayarları yeniden okur ve varsa kanalın hazır olup olmadığını kontrol eder. Bu işlem yayın yapmaz, mesaj göndermez veya veri yazmaz.",
+      checked: "Son kontrol",
+      neverChecked: "Henüz kontrol edilmedi",
+      provider: "Sağlayıcı kontrolü",
+      unavailable: "Ayrı bir kontrol yapılamıyor",
+      checking: "Kontrol ediliyor…",
+      check: "Durumu kontrol et",
+      failed: "Bağlantı durumları alınamadı. Tekrar kontrol edin.",
+    },
     diagnostics: {
       healthy: "Sorunsuz",
       warning: "Dikkat gerekiyor",
@@ -616,6 +704,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    connectionCheck: {
+      title: "Κατάσταση σύνδεσης",
+      description: "Το LocalOS διαβάζει ξανά τις αποθηκευμένες ρυθμίσεις και ελέγχει τα διαθέσιμα στοιχεία για την ετοιμότητα του καναλιού. Ο έλεγχος δεν δημοσιεύει περιεχόμενο, δεν στέλνει μηνύματα και δεν γράφει δεδομένα.",
+      checked: "Τελευταίος έλεγχος",
+      neverChecked: "Δεν έχει γίνει έλεγχος ακόμη",
+      provider: "Έλεγχος παρόχου",
+      unavailable: "Δεν υπάρχει ξεχωριστός έλεγχος",
+      checking: "Γίνεται έλεγχος…",
+      check: "Έλεγχος κατάστασης",
+      failed: "Δεν ήταν δυνατή η ανάκτηση της κατάστασης των συνδέσεων. Δοκιμάστε ξανά.",
+    },
     diagnostics: {
       healthy: "Λειτουργεί κανονικά",
       warning: "Χρειάζεται προσοχή",
@@ -695,6 +794,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    connectionCheck: {
+      title: "حالة الربط",
+      description: "يعيد LocalOS قراءة الإعدادات المحفوظة ويتحقّق من جاهزية القناة إذا توفّرت هذه المعلومات. لا ينشر الفحص محتوى ولا يرسل رسائل ولا يكتب بيانات.",
+      checked: "آخر فحص",
+      neverChecked: "لم يُجرَ أي فحص بعد",
+      provider: "فحص مزوّد الخدمة",
+      unavailable: "لا يتوفّر فحص مستقل",
+      checking: "جارٍ الفحص…",
+      check: "فحص الحالة",
+      failed: "تعذّر جلب حالات الربط. أعد الفحص.",
+    },
     diagnostics: {
       healthy: "يعمل بشكل طبيعي",
       warning: "يتطلب الانتباه",
@@ -774,6 +884,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    connectionCheck: {
+      title: "Matsayin haɗi",
+      description: "LocalOS yana sake karanta saitunan da aka adana ya duba shirye-shiryen tashar idan akwai bayani. Dubawar ba ta wallafa komai, ba ta aika saƙo, ba ta rubuta bayanai.",
+      checked: "Dubawa ta ƙarshe",
+      neverChecked: "Ba a duba ba tukuna",
+      provider: "Dubawa a wajen mai bayar da sabis",
+      unavailable: "Babu wata dubawa ta daban",
+      checking: "Ana dubawa…",
+      check: "Duba matsayi",
+      failed: "An kasa samun matsayin haɗe-haɗe. Sake dubawa.",
+    },
     diagnostics: {
       healthy: "Yana aiki yadda ya kamata",
       warning: "Yana buƙatar kulawa",
@@ -853,6 +974,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    connectionCheck: {
+      title: "Կապի վիճակը",
+      description: "LocalOS-ը նորից կարդում է պահպանված կարգավորումները և ստուգում ալիքի պատրաստ լինելը, եթե այդ տվյալները հասանելի են։ Ստուգման ընթացքում հրապարակումներ, հաղորդագրությունների ուղարկում և տվյալների գրառում չեն կատարվում։",
+      checked: "Վերջին ստուգումը",
+      neverChecked: "Դեռ չի ստուգվել",
+      provider: "Մատակարարի ստուգում",
+      unavailable: "Առանձին ստուգում հասանելի չէ",
+      checking: "Ստուգվում է…",
+      check: "Ստուգել վիճակը",
+      failed: "Չհաջողվեց ստանալ կապերի վիճակը։ Կրկնեք ստուգումը։",
+    },
     diagnostics: {
       healthy: "Աշխատում է",
       warning: "Ուշադրություն է պահանջում",
@@ -932,6 +1064,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    connectionCheck: {
+      title: "สถานะการเชื่อมต่อ",
+      description: "LocalOS โหลดการตั้งค่าที่บันทึกไว้อีกครั้งและตรวจข้อมูลความพร้อมของช่องทางที่มีอยู่ การตรวจสอบนี้จะไม่เผยแพร่โพสต์ ส่งข้อความ หรือเขียนข้อมูล",
+      checked: "ตรวจสอบล่าสุด",
+      neverChecked: "ยังไม่ได้ตรวจสอบ",
+      provider: "ตรวจสอบกับผู้ให้บริการ",
+      unavailable: "ไม่มีการตรวจสอบแยกต่างหาก",
+      checking: "กำลังตรวจสอบ…",
+      check: "ตรวจสอบสถานะ",
+      failed: "โหลดสถานะการเชื่อมต่อไม่สำเร็จ โปรดตรวจสอบอีกครั้ง",
+    },
     diagnostics: {
       healthy: "ทำงานตามปกติ",
       warning: "ต้องตรวจสอบ",

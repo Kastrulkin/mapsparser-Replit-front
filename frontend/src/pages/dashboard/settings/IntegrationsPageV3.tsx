@@ -286,7 +286,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
   const [lastCheckedAt, setLastCheckedAt] = useState<Date | null>(null);
-  const [loadError, setLoadError] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState(false);
   const [refreshKey, setRefreshKey] = useState(0);
   const [activeServiceId, setActiveServiceId] = useState<string | null>(null);
   const [maxOpen, setMaxOpen] = useState(false);
@@ -326,13 +326,13 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       if (demoMode || !currentBusinessId) {
         setLoadState(emptyLoadState);
         setLoading(false);
-        setLoadError(null);
+        setLoadError(false);
         setLastCheckedAt(null);
         return;
       }
 
       setLoading(true);
-      setLoadError(null);
+      setLoadError(false);
       const headers = authHeaders();
       try {
         const [ownerStatus, telegramStatus, readiness, accounts, crmProviders, outreachSenders, trelloStatus, yougileStatus] = await Promise.all([
@@ -368,7 +368,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       } catch {
         if (!cancelled) {
           setLoadState(emptyLoadState);
-          setLoadError('Не удалось получить состояние подключений. Повторите проверку.');
+          setLoadError(true);
         }
       } finally {
         if (!cancelled) setLoading(false);
@@ -1108,29 +1108,30 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   );
 
   const renderCheck = (service: ServiceConnection) => {
+    const check = overview.connectionCheck;
     const readiness = readinessForService(service.id, loadState.socialReadiness);
     return (
       <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h3 className="text-balance text-base font-semibold text-slate-950">Состояние подключения</h3>
+            <h3 className="text-balance text-base font-semibold text-slate-950">{check.title}</h3>
             <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">
-              LocalOS повторно читает сохранённое состояние и доступную готовность канала. Публикация, отправка сообщения или запись данных при этой проверке не выполняются.
+              {check.description}
             </p>
           </div>
           <ServiceStatusBadge status={loadError ? 'error' : service.status} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <LogRow label={detail.result} value={loadError || service.nextAction} wide />
-          <LogRow label="Проверено" value={lastCheckedAt ? lastCheckedAt.toLocaleString('ru-RU') : 'Проверка ещё не выполнялась'} />
+          <LogRow label={detail.result} value={loadError ? check.failed : service.nextAction} wide />
+          <LogRow label={check.checked} value={lastCheckedAt ? lastCheckedAt.toLocaleString(language) : check.neverChecked} />
           <LogRow
-            label="Проверка провайдера"
-            value={readiness ? String(readiness.status || (readiness.ready ? 'Готово' : 'Требует действия')) : 'Отдельная тестовая операция недоступна'}
+            label={check.provider}
+            value={readiness ? diagnosticStatus(readiness.status || (readiness.ready ? 'ready' : 'needs_action')) : check.unavailable}
           />
         </div>
         <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-10 gap-2 active:scale-[0.96] transition-transform">
           <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
-          {loading ? 'Проверяем…' : 'Проверить состояние'}
+          {loading ? check.checking : check.check}
         </Button>
       </div>
     );
