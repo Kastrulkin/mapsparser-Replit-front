@@ -1,41 +1,44 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { metaDeletionCopy } from "@/i18n/metaDeletionCopy";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import Footer from "@/components/Footer";
 import { useLocation } from "react-router-dom";
 
 const Policy = () => {
   const location = useLocation();
+  const { language } = useLanguage();
   const isDataDeletionPage = location.pathname === "/data-deletion";
   const confirmationCode = new URLSearchParams(location.search).get("confirmation_code");
 
   if (isDataDeletionPage) {
+    const [title, done, confirmation, codeLabel, disconnect, removal] = metaDeletionCopy[language];
+    const [beforeEmail, afterEmail] = removal.split("{email}");
     return (
       <div className="min-h-screen bg-background">
         <div className="mx-auto max-w-3xl px-4 py-16 sm:px-6 lg:px-8">
           <Card>
             <CardHeader>
               <CardTitle className="text-3xl font-bold">
-                {confirmationCode ? "Данные подключения удалены" : "Удаление данных Facebook и Instagram"}
+                {confirmationCode ? done : title}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-foreground">
               {confirmationCode ? (
                 <>
                   <p>
-                    LocalOS отключил доступ к Facebook и Instagram и удалил сохранённые данные авторизации.
+                    {confirmation}
                   </p>
                   <p className="text-sm text-muted-foreground">
-                    Код подтверждения: <span className="font-mono text-foreground">{confirmationCode}</span>
+                    {codeLabel}: <bdi className="font-mono text-foreground">{confirmationCode}</bdi>
                   </p>
                 </>
               ) : (
                 <>
                   <p>
-                    Отключите Meta в настройках подключений LocalOS, чтобы прекратить доступ к Facebook Pages и
-                    связанным профессиональным аккаунтам Instagram.
+                    {disconnect}
                   </p>
                   <p>
-                    Для полного удаления сохранённых токенов и идентификаторов также можно написать на
-                    info@localos.pro с адреса владельца аккаунта.
+                    {beforeEmail}<a className="underline" href="mailto:info@localos.pro" dir="ltr">info@localos.pro</a>{afterEmail}
                   </p>
                 </>
               )}
