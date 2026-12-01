@@ -237,6 +237,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
+  const otherSetup = overview.otherSetup;
   const sheets = overview.googleSheets;
   const google = overview.googleBusiness;
   const diagnostics = overview.diagnostics;
@@ -732,15 +733,15 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       });
       const data = await response.json();
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось сохранить Maton.ai');
+        throw new Error(data.error || otherSetup.keyError);
       }
       setMatonApiKey('');
-      toast({ title: 'Готово', description: 'Ключ Maton.ai сохранён' });
+      toast({ title: diagnostics.ready, description: otherSetup.keySaved });
       refresh();
     } catch (error) {
       toast({
-        title: 'Ошибка',
-        description: error instanceof Error ? error.message : 'Ошибка сохранения Maton.ai',
+        title: diagnostics.error,
+        description: error instanceof Error ? error.message : otherSetup.keyError,
         variant: 'destructive',
       });
     } finally {
@@ -941,14 +942,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
 
     if (service.id === 'maton') {
       return (
-        <SetupPanel title="Maton.ai" description="Сохраните API-ключ для внешних сервисов.">
+        <SetupPanel title="Maton.ai" description={otherSetup.matonDescription}>
           <div className="flex flex-col gap-3 sm:flex-row">
-            <Input type="password" placeholder="API-ключ Maton.ai" value={matonApiKey} onChange={(event) => setMatonApiKey(event.target.value)} disabled={matonBusy || !currentBusinessId} />
+            <Input type="password" aria-label={otherSetup.matonKey} placeholder={otherSetup.matonKey} value={matonApiKey} onChange={(event) => setMatonApiKey(event.target.value)} disabled={matonBusy || !currentBusinessId} />
             <Button onClick={handleSaveMaton} disabled={matonBusy || !currentBusinessId || !matonApiKey.trim()} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800 sm:min-w-[180px]">
-              Сохранить ключ
+              {otherSetup.saveKey}
             </Button>
           </div>
-          <p className="text-sm leading-6 text-slate-600">{matonAccount ? 'Ключ уже сохранён. Новый ключ заменит старый.' : 'После сохранения ключ не отображается.'}</p>
+          <p className="text-sm leading-6 text-slate-600">{matonAccount ? otherSetup.replaceKey : otherSetup.hiddenKey}</p>
         </SetupPanel>
       );
     }
@@ -1059,9 +1060,9 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     }
 
     return (
-      <SetupPanel title={service.name} description="Этот сервис работает через ручной финальный шаг.">
+      <SetupPanel title={overview.serviceNames[service.id] ?? service.name} description={otherSetup.manualDescription}>
         <div className="rounded-2xl bg-slate-50 px-4 py-3 text-sm leading-6 text-slate-700 ring-1 ring-slate-200">
-          LocalOS подготовит текст и задачу. Внешняя публикация не запускается без человека.
+          {otherSetup.manualHint}
         </div>
       </SetupPanel>
     );

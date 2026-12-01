@@ -76,6 +76,17 @@ type IntegrationsOverviewCopy = {
     synced: string;
     syncError: string;
   };
+  otherSetup: {
+    manualDescription: string;
+    manualHint: string;
+    matonDescription: string;
+    matonKey: string;
+    saveKey: string;
+    replaceKey: string;
+    hiddenKey: string;
+    keySaved: string;
+    keyError: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -102,6 +113,17 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    otherSetup: {
+      manualDescription: "Изменения вносятся вручную.",
+      manualHint: "LocalOS подготовит текст и задачу. Опубликуйте материал в самом сервисе.",
+      matonDescription: "Сохраните API-ключ для доступа к внешним сервисам.",
+      matonKey: "API-ключ Maton.ai",
+      saveKey: "Сохранить ключ",
+      replaceKey: "Новый ключ заменит сохранённый.",
+      hiddenKey: "После сохранения ключ скрыт.",
+      keySaved: "Ключ Maton.ai сохранён.",
+      keyError: "Не удалось сохранить ключ Maton.ai.",
+    },
     googleBusiness: {
       description: "Подключите аккаунт Google с доступом к карточке компании. Выберите карточку, чтобы работать с отзывами, статистикой и постами.",
       connect: "Подключить Google Business",
@@ -220,6 +242,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    otherSetup: {
+      manualDescription: "Apply changes manually.",
+      manualHint: "LocalOS prepares the copy and task. Publish the material in the service itself.",
+      matonDescription: "Save an API key to access external services.",
+      matonKey: "Maton.ai API key",
+      saveKey: "Save key",
+      replaceKey: "The new key replaces the saved key.",
+      hiddenKey: "The key is hidden after you save it.",
+      keySaved: "Maton.ai key saved.",
+      keyError: "Could not save the Maton.ai key.",
+    },
     googleBusiness: {
       description: "Connect a Google account that has access to your business profile. Select the profile to work with reviews, statistics and posts.",
       connect: "Connect Google Business",
@@ -338,6 +371,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    otherSetup: {
+      manualDescription: "Aplica los cambios manualmente.",
+      manualHint: "LocalOS prepara el texto y la tarea. Publica el contenido en el propio servicio.",
+      matonDescription: "Guarda una clave API para acceder a servicios externos.",
+      matonKey: "Clave API de Maton.ai",
+      saveKey: "Guardar clave",
+      replaceKey: "La clave nueva sustituye a la guardada.",
+      hiddenKey: "La clave se oculta después de guardarla.",
+      keySaved: "Clave de Maton.ai guardada.",
+      keyError: "No se pudo guardar la clave de Maton.ai.",
+    },
     googleBusiness: {
       description: "Conecta una cuenta de Google con acceso a la ficha de tu empresa. Elige la ficha para gestionar reseñas, estadísticas y publicaciones.",
       connect: "Conectar Google Business",
@@ -456,6 +500,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    otherSetup: {
+      manualDescription: "Appliquez les modifications à la main.",
+      manualHint: "LocalOS prépare le texte et la tâche. Publiez le contenu directement dans le service.",
+      matonDescription: "Enregistrez une clé API pour accéder aux services externes.",
+      matonKey: "Clé API Maton.ai",
+      saveKey: "Enregistrer la clé",
+      replaceKey: "La nouvelle clé remplace celle déjà enregistrée.",
+      hiddenKey: "La clé est masquée après son enregistrement.",
+      keySaved: "Clé Maton.ai enregistrée.",
+      keyError: "Impossible d’enregistrer la clé Maton.ai.",
+    },
     googleBusiness: {
       description: "Connectez un compte Google ayant accès à votre fiche. Sélectionnez la fiche pour gérer les avis, les statistiques et les publications.",
       connect: "Connecter Google Business",
@@ -574,6 +629,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    otherSetup: {
+      manualDescription: "Übernehmen Sie Änderungen manuell.",
+      manualHint: "LocalOS bereitet den Text und die Aufgabe vor. Veröffentlichen Sie den Inhalt direkt im Dienst.",
+      matonDescription: "Speichern Sie einen API-Schlüssel für den Zugriff auf externe Dienste.",
+      matonKey: "Maton.ai-API-Schlüssel",
+      saveKey: "Schlüssel speichern",
+      replaceKey: "Der neue Schlüssel ersetzt den gespeicherten Schlüssel.",
+      hiddenKey: "Der Schlüssel wird nach dem Speichern ausgeblendet.",
+      keySaved: "Maton.ai-Schlüssel gespeichert.",
+      keyError: "Der Maton.ai-Schlüssel konnte nicht gespeichert werden.",
+    },
     googleBusiness: {
       description: "Verbinden Sie ein Google-Konto mit Zugriff auf Ihr Unternehmensprofil. Wählen Sie das Profil für Bewertungen, Statistiken und Beiträge aus.",
       connect: "Google Business verbinden",
@@ -692,6 +758,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    otherSetup: {
+      manualDescription: "Өзгерістерді қолмен енгізіңіз.",
+      manualHint: "LocalOS мәтін мен тапсырманы дайындайды. Материалды сервистің өзінде жариялаңыз.",
+      matonDescription: "Сыртқы сервистерге қол жеткізу үшін API кілтін сақтаңыз.",
+      matonKey: "Maton.ai API кілті",
+      saveKey: "Кілтті сақтау",
+      replaceKey: "Жаңа кілт сақталған кілтті ауыстырады.",
+      hiddenKey: "Кілт сақталғаннан кейін көрсетілмейді.",
+      keySaved: "Maton.ai кілті сақталды.",
+      keyError: "Maton.ai кілтін сақтау мүмкін болмады.",
+    },
     googleBusiness: {
       description: "Компания карточкасына рұқсаты бар Google аккаунтын қосыңыз. Пікірлермен, статистикамен және жазбалармен жұмыс істеу үшін карточканы таңдаңыз.",
       connect: "Google Business-ті қосу",
@@ -810,6 +887,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    otherSetup: {
+      manualDescription: "Değişiklikleri elle uygulayın.",
+      manualHint: "LocalOS metni ve görevi hazırlar. İçeriği hizmetin kendi ekranından yayınlayın.",
+      matonDescription: "Harici hizmetlere erişmek için API anahtarını kaydedin.",
+      matonKey: "Maton.ai API anahtarı",
+      saveKey: "Anahtarı kaydet",
+      replaceKey: "Yeni anahtar kayıtlı anahtarın yerini alır.",
+      hiddenKey: "Anahtar kaydedildikten sonra gizlenir.",
+      keySaved: "Maton.ai anahtarı kaydedildi.",
+      keyError: "Maton.ai anahtarı kaydedilemedi.",
+    },
     googleBusiness: {
       description: "İşletme profiline erişimi olan bir Google hesabını bağlayın. Yorumlar, istatistikler ve gönderiler için profili seçin.",
       connect: "Google Business’ı bağla",
@@ -928,6 +1016,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    otherSetup: {
+      manualDescription: "Εφαρμόστε τις αλλαγές χειροκίνητα.",
+      manualHint: "Το LocalOS ετοιμάζει το κείμενο και την εργασία. Δημοσιεύστε το υλικό μέσα στην ίδια την υπηρεσία.",
+      matonDescription: "Αποθηκεύστε κλειδί API για πρόσβαση σε εξωτερικές υπηρεσίες.",
+      matonKey: "Κλειδί API Maton.ai",
+      saveKey: "Αποθήκευση κλειδιού",
+      replaceKey: "Το νέο κλειδί αντικαθιστά το αποθηκευμένο.",
+      hiddenKey: "Το κλειδί αποκρύπτεται μετά την αποθήκευση.",
+      keySaved: "Το κλειδί Maton.ai αποθηκεύτηκε.",
+      keyError: "Δεν ήταν δυνατή η αποθήκευση του κλειδιού Maton.ai.",
+    },
     googleBusiness: {
       description: "Συνδέστε λογαριασμό Google που έχει πρόσβαση στο επιχειρηματικό προφίλ σας. Επιλέξτε το προφίλ για κριτικές, στατιστικά και αναρτήσεις.",
       connect: "Σύνδεση Google Business",
@@ -1046,6 +1145,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    otherSetup: {
+      manualDescription: "طبّق التغييرات يدويًا.",
+      manualHint: "يجهّز LocalOS النص والمهمة. انشر المحتوى داخل الخدمة نفسها.",
+      matonDescription: "احفظ مفتاح API للوصول إلى الخدمات الخارجية.",
+      matonKey: "مفتاح API لخدمة Maton.ai",
+      saveKey: "حفظ المفتاح",
+      replaceKey: "يحلّ المفتاح الجديد محل المفتاح المحفوظ.",
+      hiddenKey: "يُخفى المفتاح بعد حفظه.",
+      keySaved: "تم حفظ مفتاح Maton.ai.",
+      keyError: "تعذّر حفظ مفتاح Maton.ai.",
+    },
     googleBusiness: {
       description: "اربط حساب Google لديه صلاحية الوصول إلى ملف نشاطك التجاري. اختر الملف للعمل على المراجعات والإحصاءات والمنشورات.",
       connect: "ربط Google Business",
@@ -1164,6 +1274,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    otherSetup: {
+      manualDescription: "Saka canje-canje da hannu.",
+      manualHint: "LocalOS yana shirya rubutu da aiki. Ka wallafa bayanan a cikin sabis ɗin.",
+      matonDescription: "Adana maɓallin API don samun damar amfani da sabis na waje.",
+      matonKey: "Maɓallin API na Maton.ai",
+      saveKey: "Adana maɓalli",
+      replaceKey: "Sabon maɓalli zai maye gurbin wanda aka adana.",
+      hiddenKey: "Ana ɓoye maɓallin bayan an adana shi.",
+      keySaved: "An adana maɓallin Maton.ai.",
+      keyError: "An kasa adana maɓallin Maton.ai.",
+    },
     googleBusiness: {
       description: "Haɗa asusun Google da ke da damar shiga shafin kasuwancinka. Zaɓi shafin don sarrafa sharhi, ƙididdiga da wallafe-wallafe.",
       connect: "Haɗa Google Business",
@@ -1282,6 +1403,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    otherSetup: {
+      manualDescription: "Փոփոխությունները կատարեք ձեռքով։",
+      manualHint: "LocalOS-ը պատրաստում է տեքստն ու առաջադրանքը։ Նյութը հրապարակեք հենց ծառայությունում։",
+      matonDescription: "Պահպանեք API բանալին՝ արտաքին ծառայություններին հասանելիություն ստանալու համար։",
+      matonKey: "Maton.ai-ի API բանալին",
+      saveKey: "Պահպանել բանալին",
+      replaceKey: "Նոր բանալին կփոխարինի պահպանվածին։",
+      hiddenKey: "Պահպանելուց հետո բանալին թաքցվում է։",
+      keySaved: "Maton.ai-ի բանալին պահպանվել է։",
+      keyError: "Չհաջողվեց պահպանել Maton.ai-ի բանալին։",
+    },
     googleBusiness: {
       description: "Միացրեք Google հաշիվը, որին հասանելի է ձեր ընկերության էջը։ Ընտրեք էջը՝ կարծիքների, վիճակագրության և հրապարակումների հետ աշխատելու համար։",
       connect: "Միացնել Google Business-ը",
@@ -1400,6 +1532,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    otherSetup: {
+      manualDescription: "นำการแก้ไขไปใช้เอง",
+      manualHint: "LocalOS เตรียมข้อความและงานให้ จากนั้นคุณเผยแพร่ในบริการนั้นเอง",
+      matonDescription: "บันทึกคีย์ API เพื่อเข้าถึงบริการภายนอก",
+      matonKey: "คีย์ API ของ Maton.ai",
+      saveKey: "บันทึกคีย์",
+      replaceKey: "คีย์ใหม่จะแทนที่คีย์ที่บันทึกไว้",
+      hiddenKey: "คีย์จะถูกซ่อนหลังบันทึก",
+      keySaved: "บันทึกคีย์ Maton.ai แล้ว",
+      keyError: "บันทึกคีย์ Maton.ai ไม่สำเร็จ",
+    },
     googleBusiness: {
       description: "เชื่อมบัญชี Google ที่มีสิทธิ์เข้าถึงโปรไฟล์ธุรกิจ แล้วเลือกโปรไฟล์เพื่อจัดการรีวิว สถิติ และโพสต์",
       connect: "เชื่อมต่อ Google Business",
