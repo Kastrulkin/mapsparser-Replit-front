@@ -4,6 +4,8 @@ from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
 from urllib.parse import urlencode
 
+from core.account_email_copy import RESET_COPY, VERIFICATION_COPY
+
 
 def send_email(to_email, subject, body, from_name="LocalOS"):
     """Send a plain-text transactional email through configured SMTP."""
@@ -36,7 +38,7 @@ def send_email(to_email, subject, body, from_name="LocalOS"):
         return False
 
 
-EMAIL_LINK_LANGUAGES = frozenset(("ru", "en", "es", "fr", "de", "kk", "tr", "el", "ar", "ha", "hy", "th"))
+EMAIL_LINK_LANGUAGES = frozenset(VERIFICATION_COPY)
 
 
 def _build_account_email_link(path, params, language):
@@ -61,22 +63,21 @@ def build_password_setup_link(email, token, *, private_fragment=False):
     return f"{app_url}/set-password{separator}{query}"
 
 
+def _render_account_email(copy, link, language):
+    locale = language if isinstance(language, str) and language in EMAIL_LINK_LANGUAGES else "ru"
+    subject, action, unsolicited = copy[locale]
+    return subject, f"{action}\n{link}\n\n{unsolicited}\n\nLocalOS"
+
+
 def send_verification_email(email, name, token, *, language=None):
     link = build_email_verification_link(token, language=language)
-    display_name = str(name or "").strip() or "пользователь"
-    subject = "Подтвердите email в LocalOS"
-    body = f"""
-Здравствуйте, {display_name}!
-
-Подтвердите email, чтобы завершить регистрацию в LocalOS:
-{link}
-
-Если вы не регистрировались в LocalOS, просто проигнорируйте это письмо.
-
----
-LocalOS
-    """
+    subject, body = _render_account_email(VERIFICATION_COPY, link, language)
     return send_email(email, subject, body)
+
+
+def render_password_reset_email(email, token, *, language=None):
+    link = build_password_reset_link(email, token, language=language)
+    return _render_account_email(RESET_COPY, link, language)
 
 
 def send_password_setup_email(email, name, token):
