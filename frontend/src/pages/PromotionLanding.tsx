@@ -1,3 +1,4 @@
+import { publicServiceLinks } from "@/i18n/publicServiceLinks";
 import { publicExampleCopy } from "@/i18n/publicExampleCopy";
 import { publicServiceStart } from "@/i18n/publicServiceStart";
 import { publicServiceScope } from "@/i18n/publicServiceScope";
@@ -41,6 +42,8 @@ import '@/components/promotion/promotion.css';
 export default function PromotionLanding({ direction = 'home' }: { direction?: PromotionKey }) {
   const { language } = useLanguage();
   const [homeCase, mapsCases, caseIntro, allCases, contact, finalHeadings, homeIntro, serviceIntro] = publicLandingSections[language];
+  const [exampleLink, readingTitle, priceListLink, bookingLink] = publicServiceLinks[language];
+  const articleLabels = [priceListLink, bookingLink];
   const caseCopy = contentCopy[language];
   const [mapsLabel, bloggersLabel, partnersLabel,,,, directionsLabel] = publicMenuDetails[language];
   const serviceLabels = { home: 'LocalOS', maps: mapsLabel, bloggers: bloggersLabel, partners: partnersLabel };
@@ -117,7 +120,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <div className="mt-8 flex flex-wrap items-center gap-5">
             {home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
               : <PromotionLeadDialog key={page.key} page={page} className="min-h-12 px-7" />}
-            <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
+            <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : exampleLink}<ArrowDown size={15} aria-hidden="true" /></a>
           </div>
 
         </div>
@@ -156,12 +159,12 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         <PromotionExample direction={direction} english={english} />
       </section>}
 
-      {direction === 'maps' && language === 'ru' ? (
+      {maps ? (
         <section className="promotion-section promotion-faq-section" aria-labelledby="maps-articles-title">
-          <h2 id="maps-articles-title">Практика работы с картами</h2>
+          <h2 id="maps-articles-title">{readingTitle}</h2>
           <ul className="mt-4 space-y-3">
-            {mapArticleLinks.map(({ href, label }) => (
-              <li key={href}><Link className="underline underline-offset-4" to={href}>{label}</Link></li>
+            {mapArticleLinks.map(({ href, label }, index) => (
+              <li key={href}><Link className="underline underline-offset-4" to={`${href}${publicSearch}`}>{articleLabels[index] ?? label}</Link></li>
             ))}
           </ul>
         </section>
