@@ -221,7 +221,7 @@ export const ha = {
   },
   contact: {
     title: "Tuntuɓe mu",
-    subtitle: "Shirye kuke da aiki ta atomatik? Bar sakonku — za mu tuntuɓe ku yau ɗin.",
+    subtitle: "Faɗa mana yadda za mu taimaka. Za mu amsa maka ta imel.",
     contactsTitle: "Tuntuɓa",
     emailTitle: "Imel",
     workingHoursTitle: "Lokutan aiki",
@@ -235,7 +235,7 @@ export const ha = {
     sending: "Ana aikawa...",
     send: "Aika saƙo",
     success: "Na gode! An aika saƙonku. Za mu tuntuɓe ku nan ba da jimawa ba.",
-    error: "An kasa aikawa da saƙo"
+    error: "An kasa aika saƙonka. Sake gwadawa ko ka aiko mana da imel kai tsaye."
   },
 
   // Dashboard

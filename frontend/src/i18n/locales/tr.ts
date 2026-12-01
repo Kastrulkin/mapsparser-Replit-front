@@ -257,7 +257,7 @@ export const tr = {
 
   contact: {
     title: "Bize Ulaşın",
-    subtitle: "İşinizi otomatikleştirmeye hazır mısınız? Talep bırakın — bir gün içinde size döneceğiz.",
+    subtitle: "Size nasıl yardımcı olabileceğimizi yazın. E-postayla yanıt vereceğiz.",
     contactsTitle: "İletişim bilgilerimiz",
     emailTitle: "E-posta",
     workingHoursTitle: "Çalışma saatleri",
@@ -271,7 +271,7 @@ export const tr = {
     sending: "Gönderiliyor...",
     send: "Mesaj gönder",
     success: "Teşekkürler! Mesajınız gönderildi. Yakında size dönüş yapacağız.",
-    error: "Mesaj gönderilemedi"
+    error: "Mesajınız gönderilemedi. Tekrar deneyin veya bize doğrudan e-posta gönderin."
   },
 
   dashboard: {

@@ -229,7 +229,7 @@ export const es = {
   },
   contact: {
     title: "Contáctanos",
-    subtitle: "¿Listo para automatizar tu negocio? Deja una solicitud — te contactaremos en el día.",
+    subtitle: "Cuéntanos en qué podemos ayudarte. Te responderemos por correo electrónico.",
     contactsTitle: "Nuestros contactos",
     emailTitle: "Email",
     workingHoursTitle: "Horario",
@@ -243,7 +243,7 @@ export const es = {
     sending: "Enviando...",
     send: "Enviar mensaje",
     success: "¡Gracias! Tu mensaje ha sido enviado. Te contactaremos pronto.",
-    error: "Error al enviar el mensaje"
+    error: "No hemos podido enviar tu mensaje. Inténtalo de nuevo o escríbenos por correo."
   },
 
   // Dashboard

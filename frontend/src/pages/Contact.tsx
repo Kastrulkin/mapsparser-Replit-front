@@ -1,3 +1,4 @@
+import SeoMeta from "@/components/SeoMeta";
 import Footer from "@/components/Footer";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -8,7 +9,8 @@ import { Loader2, Mail } from "lucide-react";
 import { useState } from 'react';
 
 const Contact = () => {
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'sending' | 'success' | 'error'>('idle');
+  const isSubmitting = status === 'sending';
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -22,7 +24,7 @@ const Contact = () => {
 
     if (isSubmitting) return;
 
-    setIsSubmitting(true);
+    setStatus('sending');
 
     try {
       const response = await fetch('/api/public/contact', {
@@ -31,19 +33,15 @@ const Contact = () => {
         body: JSON.stringify(formData)
       });
 
-      const result = await response.json();
-
-      if (response.ok) {
-        alert(t.contact.success);
-        setFormData({ name: '', email: '', phone: '', message: '' });
-      } else {
-        throw new Error(result.error || t.contact.error);
+      if (!response.ok) {
+        setStatus('error');
+        return;
       }
-    } catch (error) {
-      console.error('Ошибка отправки:', error);
-      alert(error instanceof Error ? error.message : t.contact.error);
-    } finally {
-      setIsSubmitting(false);
+
+      setStatus('success');
+      setFormData({ name: '', email: '', phone: '', message: '' });
+    } catch {
+      setStatus('error');
     }
   };
 
@@ -56,6 +54,7 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-background">
+      <SeoMeta path="/contact" title={`${t.contact.title} — LocalOS`} description={t.contact.subtitle} />
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
@@ -108,6 +107,7 @@ const Contact = () => {
                     <Input
                       name="name"
                       placeholder={t.contact.name}
+                      aria-label={t.contact.name}
                       value={formData.name}
                       onChange={handleChange}
                       required
@@ -119,6 +119,7 @@ const Contact = () => {
                       name="email"
                       type="email"
                       placeholder={t.contact.email}
+                      aria-label={t.contact.email}
                       value={formData.email}
                       onChange={handleChange}
                       required
@@ -130,6 +131,7 @@ const Contact = () => {
                       name="phone"
                       type="tel"
                       placeholder={t.contact.phone}
+                      aria-label={t.contact.phone}
                       value={formData.phone}
                       onChange={handleChange}
                     />
@@ -139,6 +141,7 @@ const Contact = () => {
                     <Textarea
                       name="message"
                       placeholder={t.contact.message}
+                      aria-label={t.contact.message}
                       value={formData.message}
                       onChange={handleChange}
                       rows={4}
@@ -150,7 +153,7 @@ const Contact = () => {
                     type="submit"
                     size="lg"
                     disabled={isSubmitting}
-                    className="w-full"
+                    className="w-full h-auto whitespace-normal"
                   >
                     {isSubmitting ? (
                       <>
@@ -161,6 +164,8 @@ const Contact = () => {
                       t.contact.send
                     )}
                   </Button>
+                  {status === 'success' && <p role="status">{t.contact.success}</p>}
+                  {status === 'error' && <p role="alert" className="text-destructive">{t.contact.error}</p>}
                 </form>
               </CardContent>
             </Card>
