@@ -1,3 +1,4 @@
+import { publicMapsExamples } from "@/i18n/publicMapsExamples";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { publicExampleCopy } from "@/i18n/publicExampleCopy";
 import petersburgMap from '@/assets/promotion/petersburg-map-clean-v2.webp';
@@ -31,9 +32,12 @@ export function PromotionExample({ direction, english }: { direction: PromotionK
   const copy = language === 'ru' || language === 'en' ? undefined : publicExampleCopy[language];
   const l = (ru: string, en: string) => english ? en : ru;
   if (direction === 'maps') {
+    const examples = language === 'ru' || language === 'en'
+      ? promotionExamples(english)
+      : publicMapsExamples[language].map(([title, text]) => ({ title, text }));
     return <div className="promotion-example">
       <ul className="grid gap-5 sm:grid-cols-2">
-        {promotionExamples(english).map((example) => (
+        {examples.map((example) => (
           <li key={example.title} className="min-w-0 border-s-2 border-warning ps-4">
             <h3 className="text-base font-semibold text-primary">{example.title}</h3>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">{example.text}</p>
