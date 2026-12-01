@@ -41,8 +41,11 @@ describe('OperatorPage localization', () => {
     await waitFor(() => expect(api.get).toHaveBeenCalled());
     expect(vi.mocked(api.get).mock.calls.some(([url]) => url === '/operator/summary')).toBe(false);
     expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Μενού χειριστή' }), { key: 'ArrowDown' });
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Μενού βοηθού' }), { key: 'ArrowDown' });
     expect(await screen.findByRole('menuitem', { name: 'Αναφορά προβλήματος' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Οδηγίες χρήσης' }));
+    expect(await screen.findByRole('dialog', { name: 'Οδηγίες χρήσης' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Κλείσιμο' })).toBeInTheDocument();
     expect(container.textContent).not.toContain('Telegram shows the same summary');
   });
 

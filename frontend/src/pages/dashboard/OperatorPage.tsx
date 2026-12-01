@@ -1,3 +1,6 @@
+import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
+import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
+import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
 import { businessResultHref } from '@/components/operator/businessResultHref';
@@ -316,11 +319,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const selectedWorkName = selectedWork?.type === 'partner' ? workParams.get('partner_name') : null;
   const { language } = useLanguage();
   const copy = operatorPageCopyForLanguage(language);
-  const toolbar = language === 'ru'
-    ? { tasks: 'Задачи', menu: 'Меню Оператора', history: 'История обращений', help: 'Как пользоваться', input: 'Вопрос или поручение для LocalOS' }
-    : language === 'el'
-      ? { tasks: 'Εργασίες', menu: 'Μενού χειριστή', history: 'Ιστορικό αιτημάτων', help: 'Οδηγίες χρήσης', input: 'Εργασία για τον χειριστή' }
-      : { tasks: 'Tasks', menu: 'Operator menu', history: 'Request history', help: 'How to use', input: 'Task for LocalOS' };
+  const [tasks, menu, history, help, input, expandLabel, historyDescription, helpDescription, helpBody, closeLabel] = operatorToolbarCopy[language];
+  const toolbar = { tasks, menu, history, help, input };
   const demoMode = Boolean(user?.demo_mode);
   const [setupRequested, setSetupRequested] = useState(false);
   const initialSetupEnabled = import.meta.env.VITE_LOCALOS_INITIAL_SETUP_ENABLED === 'true';
@@ -913,9 +913,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   if (controlScope?.kind === 'network') expandedParams.set('scope_type', 'network');
   if (setupMode) expandedParams.set('setup', '1');
   if (selectedSearchId) expandedParams.set('search_task_id', selectedSearchId);
-  const panelTitle = language === 'ru' ? 'Чат' : 'Chat';
-  const expandLabel = language === 'ru' ? 'Развернуть чат' : 'Expand chat';
-  const collapseLabel = language === 'ru' ? 'Свернуть чат' : 'Collapse chat';
+  const panelTitle = workCoherenceCopy(language).chat;
+  const collapseLabel = dashboardShellCopy[language][4];
 
   return (
     <div ref={workspaceRef} style={panel ? undefined : { height: workspaceHeight }} className={cn("flex min-h-0 min-w-0 flex-col gap-2", panel && "h-full")} data-tour-target={panel ? undefined : "operator-overview"}>
@@ -955,8 +954,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <Button variant="link" className="h-auto px-0 py-1" asChild><Link to={workRef}>Вернуться к партнёру</Link></Button>
       </section>}
       <BetaFeedbackBanner dialogOnly onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} open={feedbackOpen} onOpenChange={setFeedbackOpen} area="operator" title={copy.title} description={copy.betaDescription} businessId={currentBusinessId} businessName={businessName} />
-      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>История обращений</DialogTitle><DialogDescription>Сохранённые команды, ответы и распознавание голоса.</DialogDescription></DialogHeader>{historyOpen && currentBusinessId && <OperatorRequestHistory key={currentBusinessId} initiallyOpen businessId={currentBusinessId} language={language} />}</DialogContent></Dialog>
-      <Dialog open={helpOpen} onOpenChange={setHelpOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }}><DialogHeader><DialogTitle>Как пользоваться</DialogTitle><DialogDescription>Напишите задачу обычным языком или запишите голосом.</DialogDescription></DialogHeader><p className="text-sm">LocalOS покажет результат или уточнит недостающее. Для продолжения поиска выберите его в «Задачах». Отправка писем и другие внешние действия требуют подтверждения.</p></DialogContent></Dialog>
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogContent closeLabel={closeLabel} onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{history}</DialogTitle><DialogDescription>{historyDescription}</DialogDescription></DialogHeader>{historyOpen && currentBusinessId && <OperatorRequestHistory key={currentBusinessId} initiallyOpen businessId={currentBusinessId} language={language} />}</DialogContent></Dialog>
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}><DialogContent closeLabel={closeLabel} onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }}><DialogHeader><DialogTitle>{help}</DialogTitle><DialogDescription>{helpDescription}</DialogDescription></DialogHeader><p className="text-sm">{helpBody}</p></DialogContent></Dialog>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background", !panel && "rounded-xl border border-border shadow-sm")}>
         {!setupMode && currentBusinessId && activeSearchTask?.id && <div className="shrink-0 border-b border-border px-3 py-2"><OutreachTaskStatus key={`${currentBusinessId}:${activeSearchTask.id}`} businessId={currentBusinessId} initialTask={activeSearchTask} onRefresh={refreshOutreachResults} onChange={() => setTasksOpen(true)} onContinue={command => {
           setSelectedSearchId(activeSearchTask.id);
