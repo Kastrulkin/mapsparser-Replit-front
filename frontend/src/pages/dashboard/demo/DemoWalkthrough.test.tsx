@@ -21,6 +21,15 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('renders the localized map sample in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  start('progress', true, language);
+  const rating = await screen.findByText(copy.mapsFacts);
+  expect(rating).toHaveTextContent((4.6).toLocaleString(language));
+  expect(screen.getByText(copy.mapsEvidence)).toBeInTheDocument();
+  expect(screen.getByText(copy.noAudit)).toBeInTheDocument();
+  expect(screen.getByText(copy.mapConnected)).toBeInTheDocument();
+ });
  it.each(profileLanguages)('opens the localized draft in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('today', true, language);
