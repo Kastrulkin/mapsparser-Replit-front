@@ -1,3 +1,4 @@
+import { demoTodayCopy } from './demoTodayCopy';
 import { demoCareCopy } from './demoCareCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 
@@ -9,19 +10,12 @@ export const DEMO_ROOM_ROUTE = '/demo/room';
 export function demoWalkthroughCopy(language: Language) {
  const ru = language === 'ru';
  const [task, taskBody, review, discuss, prepared, reason] = demoCareCopy[language];
+ const [continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past, snapshotText] = demoTodayCopy[language];
+ const snapshotDate = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z'));
  return {
   task, taskBody, review, discuss, prepared, reason,
-  continueWork: ru ? 'Продолжить работу' : 'Continue work',
-  decisions: ru ? 'Нужно ваше решение' : 'Needs your decision',
-  completed: ru ? 'Завершено' : 'Completed',
-  next: ru ? 'Следующий шаг' : 'Next step',
-  result: ru ? 'Посмотреть результат' : 'View result',
-  open: ru ? 'Открыть' : 'Open',
-  waiting: ru ? 'Других решений в этом примере нет.' : 'No other decisions in this sample.',
-  planned: ru ? 'Запланировано' : 'Planned',
-  partnerTask: ru ? 'Проверить предложение для «Ромашки»' : 'Review the Chamomile offer',
-  past: ru ? 'За последние 24 часа в учебном примере новых событий нет.' : 'No new events in the sample in the last 24 hours.',
-  snapshot: ru ? 'Учебный снимок: 12 октября 2026. Значения показывают пример, а не текущую работу компании.' : 'Sample snapshot: 12 October 2026. These figures illustrate a workflow, not current company activity.',
+  continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
+  snapshot: snapshotText.replace('{date}', snapshotDate),
   summary: ru ? 'Подтверждено этапов за 30 дней' : 'Confirmed stages in 30 days',
   active: ru ? 'Направлений в работе' : 'Areas in progress',
   attention: ru ? 'Направлений требуют внимания' : 'Areas needing attention',

@@ -24,6 +24,10 @@ describe('demo walkthrough promises',()=>{
  it.each(profileLanguages)('opens the localized draft in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('today', true, language);
+  expect(await screen.findByText(copy.next)).toBeInTheDocument();
+  expect(screen.getByText(copy.partnerTask)).toBeInTheDocument();
+  expect(screen.getByText(copy.snapshot)).toBeInTheDocument();
+  expect(copy.snapshot).toContain(new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z')));
   fireEvent.click(await screen.findByRole('link', { name: copy.review }));
   expect(await screen.findByRole('heading', { name: copy.task })).toBeInTheDocument();
   expect(screen.getByDisplayValue(copy.taskBody)).toBeInTheDocument();
