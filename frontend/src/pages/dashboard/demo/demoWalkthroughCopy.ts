@@ -1,3 +1,4 @@
+import { demoChatCopy } from './demoChatCopy';
 import { demoFinanceCopy } from './demoFinanceCopy';
 import { demoMapsCopy } from './demoMapsCopy';
 import { demoTodayCopy } from './demoTodayCopy';
@@ -15,9 +16,11 @@ export function demoWalkthroughCopy(language: Language) {
  const [continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past, snapshotText] = demoTodayCopy[language];
  const snapshotDate = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z'));
  const [mapsSummary, mapsEvidence, noAudit, mapConnected] = demoMapsCopy[language];
+ const [chatHint, chatUser, chatReply, author] = demoChatCopy[language];
  return {
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
+  chatHint, chatUser, chatReply, author,
   mapsFacts: mapsSummary.replace("{rating}", (4.6).toLocaleString(language)), mapsEvidence, noAudit, mapConnected,
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
   snapshot: snapshotText.replace('{date}', snapshotDate),
@@ -42,10 +45,6 @@ export function demoWalkthroughCopy(language: Language) {
   decision: ru ? 'Проверять специалиста и время перед записью' : 'Check the specialist and time before booking',
   decisionBody: ru ? 'Решение команды связано с постоянным правилом записи. Свободный стол не означает свободного специалиста.' : 'The team decision links to the permanent booking rule. A free table does not mean a free specialist.',
   event: ru ? 'Подготовлен черновик совета по уходу' : 'Care-advice draft prepared',
-  chatHint: ru ? 'Посмотрите, как поручение связано с материалом. Новые сообщения доступны после подключения своего бизнеса.' : 'See how an assignment links to a material. New messages require your own business account.',
-  chatUser: ru ? 'Подготовь совет по уходу за шерстью после SPA-процедур.' : 'Prepare coat-care advice after a grooming visit.',
-  chatReply: ru ? 'Черновик готов. Проверьте текст и рекомендации; публикация требует отдельного подтверждения.' : 'The draft is ready. Review the advice and wording; publishing requires a separate confirmation.',
-  author: ru ? 'Владелец · учебный пример' : 'Owner · sample',
   assistant: 'LocalOS',
   reviewTitle: ru ? 'Проверка учебных черновиков' : 'Review sample drafts',
   approve: ru ? 'Подтвердить проверку в демо' : 'Confirm review in demo',
