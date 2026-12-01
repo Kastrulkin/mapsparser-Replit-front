@@ -1,3 +1,4 @@
+import { outreachGroupOperationsCopy } from '@/i18n/outreachGroupOperationsCopy';
 import { outreachGroupCopy } from '@/i18n/outreachGroupCopy';
 import { outreachChatSummaryCopy } from '@/i18n/outreachChatSummaryCopy';
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from '@/i18n/operatorTaskPickerCopy';
@@ -24,7 +25,9 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
 }) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [businesses, emails, sending, replies, candidates, confirmed, suitable, decision, drafts, sent, stages, companySteps, progressDetails] = outreachGroupCopy[language];
-  const [loading, , , , found, , , , , , search, contacts, checking] = outreachChatSummaryCopy[language];
+  const [loading, , , , found, , , charged, pending, credits, search, contacts, checking] = outreachChatSummaryCopy[language];
+  const [estimate, limit, automatic, manual, queued, syncOff, syncAttention, syncOn, lastCheck, updated] = outreachGroupOperationsCopy[language];
+  const formatCredits = (amount: number) => `${amount.toLocaleString(language)} ${credits}`;
   const stepLabels: Record<string, string> = { search, enrichment: contacts, qualification: checking };
   const stepLabel = (step: { id: string; label: string }) => language === 'ru' ? step.label : stepLabels[step.id] ?? step.label;
   if (!presentation) return <div role="status"><strong>{name}</strong><p className="text-sm text-muted-foreground">{loading}</p></div>;
@@ -49,13 +52,13 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
     {compact && <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">{progressDetails}</summary><div className="space-y-2 py-2 text-sm text-muted-foreground">
       {p.substeps?.map(step => <p key={step.id}>{stepLabel(step)}: {step.status === 'completed' ? 'завершено' : step.status === 'running' ? 'выполняется' : step.status === 'queued' ? 'ожидает запуска' : step.status === 'paused' ? 'на паузе' : 'ещё не начато'} · {step.processed}{step.total ? ` / ${step.total}` : ''}{step.detail ? ` · ${step.detail}` : ''}</p>)}
       {p.achievements?.map(item => <p key={item.id}>{item.label}: {item.count}</p>)}
-      {p.updated_at && <p>Обновлено: {new Date(p.updated_at).toLocaleTimeString()}</p>}
+      {p.updated_at && <p>{updated}: {new Date(p.updated_at).toLocaleTimeString(language)}</p>}
     </div></details>}
     {p.reason && <p className="flex items-start gap-2 text-sm" role="note"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{p.reason}</p>}
-    {p.phase === 'sending' && <p className="text-sm text-muted-foreground">{p.send_mode === 'automatic_authorized' ? 'Автоматическая отправка по согласованным правилам' : 'Отправка после проверки и подтверждения'} · В очереди: {p.metrics.queued}</p>}
-    <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><Coins className="h-4 w-4" aria-hidden="true" /><span>Списано: {p.expenses.charged == null ? 'уточняется' : `${p.expenses.charged} кр.`}</span>{p.expenses.estimate != null && <span>· {p.expenses.estimate_only ? 'оценка до' : 'лимит'} {p.expenses.estimate} кр.</span>}</p>
-    {p.reply_sync && (p.phase === 'sending' || p.phase === 'replies') && <p className="text-xs text-muted-foreground" role="status">{!p.reply_sync.configured ? 'Проверка ответов не подключена' : p.reply_sync.needs_attention ? 'Проверка ответов требует внимания' : 'Ответы проверяются автоматически'}{p.reply_sync.last_checked_at && ` · Последняя проверка: ${new Date(p.reply_sync.last_checked_at).toLocaleString()}`}</p>}
-    {!compact && p.updated_at && <p className="text-xs text-muted-foreground">Обновлено: {new Date(p.updated_at).toLocaleTimeString()}</p>}
+    {p.phase === 'sending' && <p className="text-sm text-muted-foreground">{p.send_mode === 'automatic_authorized' ? automatic : manual} · {queued}: {p.metrics.queued.toLocaleString(language)}</p>}
+    <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><Coins className="h-4 w-4" aria-hidden="true" /><span>{charged}: {p.expenses.charged == null ? pending : formatCredits(p.expenses.charged)}</span>{p.expenses.estimate != null && <span>· {p.expenses.estimate_only ? estimate : limit}: {formatCredits(p.expenses.estimate)}</span>}</p>
+    {p.reply_sync && (p.phase === 'sending' || p.phase === 'replies') && <p className="text-xs text-muted-foreground" role="status">{!p.reply_sync.configured ? syncOff : p.reply_sync.needs_attention ? syncAttention : syncOn}{p.reply_sync.last_checked_at && ` · ${lastCheck}: ${new Date(p.reply_sync.last_checked_at).toLocaleString(language)}`}</p>}
+    {!compact && p.updated_at && <p className="text-xs text-muted-foreground">{updated}: {new Date(p.updated_at).toLocaleTimeString(language)}</p>}
     {p.next_action.kind === 'link' && p.next_action.href ? <Button asChild><a href={p.next_action.href}>{outreachActionLabel(p.next_action.label, language)}</a></Button> : onAction && <Button disabled={busy} onClick={() => onAction(p.next_action)}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}{outreachActionLabel(p.next_action.label, language)}</Button>}
   </div>;
 }
