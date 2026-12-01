@@ -44,6 +44,11 @@ MATERIAL_VARIANTS = {
         "download_name": "localos-business-listing-audit-checklist-en.pdf",
         "mimetype": "application/pdf",
     },
+    ("checklist-audita-kartochki-kompanii", "es"): {
+        "path": Path(__file__).resolve().parents[2] / "output" / "pdf" / "localos-checklist-audita-kartochki-es.pdf",
+        "download_name": "localos-lista-de-comprobacion-de-la-ficha-es.pdf",
+        "mimetype": "application/pdf",
+    },
 }
 
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")

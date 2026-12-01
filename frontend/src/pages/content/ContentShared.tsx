@@ -363,10 +363,13 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
   const { language, t } = useLanguage();
   const [title, description, privacyNote, consentLabel, policy, submit, submitting, repeat,
     success, unavailable, downloadError] = materialDownloadCopy[language];
-  const isEnglishChecklist = language === "en" && materialSlug === "checklist-audita-kartochki-kompanii";
-  const downloadCopy = { title, description: isEnglishChecklist
-    ? "Enter your email address and confirm consent to download the English PDF."
-    : description, privacyNote, consent: consentLabel, policy, submit,
+  const checklistInstruction = {
+    en: "Enter your email address and confirm consent to download the English PDF.",
+    es: "Introduce tu correo electrónico y confirma el consentimiento para descargar el PDF en español.",
+  };
+  const hasLocalizedChecklist = materialSlug === "checklist-audita-kartochki-kompanii"
+    && (language === "en" || language === "es");
+  const downloadCopy = { title, description: hasLocalizedChecklist ? checklistInstruction[language] : description, privacyNote, consent: consentLabel, policy, submit,
     submitting, repeat, success, unavailable, error: downloadError };
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);

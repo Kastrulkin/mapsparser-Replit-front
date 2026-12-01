@@ -91,6 +91,72 @@ ENGLISH = {
 }
 
 
+SPANISH = {
+    '01. Основная информация': '01. Datos del negocio',
+    'Клиент должен понять, куда он попал и как связаться с компанией.': 'El cliente debe entender qué haces y cómo ponerse en contacto contigo.',
+    'Название совпадает с вывеской и официальными каналами компании.': 'El nombre coincide con el del rótulo y el de tus canales oficiales.',
+    'Категория точно описывает основной вид деятельности, дополнительные категории не подменяют главную.': 'La categoría principal describe tu actividad. Las secundarias recogen servicios adicionales.',
+    'Адрес, вход, этаж и ориентиры указаны без двусмысленности.': 'La dirección, la entrada, la planta y los puntos de referencia están claros.',
+    'Телефон, сайт и часы работы актуальны, включая праздники и выходные.': 'El teléfono, la web y el horario están al día, incluso en festivos y fines de semana.',
+    'Описание отвечает на вопрос, кому и с какой задачей помогает компания.': 'La descripción explica a quién atiendes y qué le ofreces.',
+    '02. Услуги и цены': '02. Servicios y precios',
+    'Карточка должна помогать выбрать услугу до звонка или перехода на сайт.': 'La ficha debe ayudar a elegir un servicio antes de llamar o entrar en la web.',
+    'Ключевые услуги добавлены отдельно, а не спрятаны в общем описании.': 'Los servicios principales aparecen por separado y son fáciles de encontrar.',
+    'Названия услуг понятны клиенту и совпадают с реальными поисковыми формулировками.': 'Los nombres de los servicios son claros y reflejan cómo los buscan tus clientes.',
+    'У ключевых услуг есть цена или честный ценовой ориентир.': 'Cada servicio principal tiene un precio o una referencia realista.',
+    'В описании услуги указан результат, длительность и важные ограничения.': 'La descripción explica qué incluye el servicio, cuánto dura y qué límites tiene.',
+    'Нет дублей, устаревших услуг и предложений, которые компания больше не оказывает.': 'Has retirado los duplicados y los servicios u ofertas que ya no están disponibles.',
+    'Самые важные услуги видны без длинного прокручивания списка.': 'Los servicios más importantes aparecen al principio de la lista.',
+    '03. Фотографии': '03. Fotos',
+    'Фото должны снижать неопределённость, а не просто заполнять галерею.': 'Las fotos ayudan a encontrar la entrada y a saber qué hay dentro.',
+    'Первое фото сразу показывает тип бизнеса и его уровень.': 'La primera foto deja claro qué tipo de negocio tienes y cómo es.',
+    'Есть свежие фотографии входа, интерьера, команды, процесса и результата.': 'Hay fotos recientes de la entrada, el interior, el equipo, el trabajo y el resultado.',
+    'Клиент может по фото понять, как найти вход и чего ждать внутри.': 'El cliente puede reconocer la entrada y hacerse una idea de lo que verá dentro.',
+    'Нет размытых, тёмных, устаревших изображений и случайных рекламных макетов.': 'Has retirado las fotos borrosas, oscuras o antiguas y los anuncios que no aportan información.',
+    'Новые фотографии появляются регулярно, а не один раз при создании карточки.': 'Añades fotos nuevas con regularidad.',
+    '04. Отзывы и ответы': '04. Reseñas y respuestas',
+    'Отзывы показывают не только рейтинг, но и то, как компания работает с клиентами.': 'Las reseñas muestran cómo atiendes a tus clientes y qué pueden esperar de una visita.',
+    'За последние 30 дней появились новые отзывы.': 'Has recibido reseñas en los últimos 30 días.',
+    'На свежие отзывы есть ответы от компании.': 'Has respondido a las reseñas recientes.',
+    'Ответы содержат конкретику и не выглядят одинаковой копипастой.': 'Las respuestas mencionan detalles de cada visita y no repiten siempre el mismo texto.',
+    'На претензии отвечают спокойно: признают ситуацию, уточняют факты и предлагают следующий шаг.': 'Ante una queja, reconoces lo sucedido, compruebas los hechos y propones un siguiente paso.',
+    'В отзывах упоминаются ключевые услуги, результат и причины выбора компании.': 'Las reseñas mencionan tus servicios principales, el resultado y por qué te eligieron.',
+    'Нет признаков искусственной накрутки: одинаковых текстов, резких всплесков и пустых профилей.': 'Revisas posibles señales de reseñas falsas, como textos idénticos, picos repentinos o perfiles vacíos.',
+    '05. Активность карточки': '05. Actualización de la ficha',
+    'Живая карточка регулярно подтверждает, что бизнес работает сейчас.': 'Las novedades recientes indican que el negocio sigue abierto y activo.',
+    'За последний месяц опубликованы новости, предложения или полезные обновления.': 'Has publicado noticias, ofertas o cambios útiles durante el último mes.',
+    'Публикации отвечают на реальные вопросы клиентов, а не состоят из общих поздравлений.': 'Tus publicaciones responden a preguntas que los clientes hacen de verdad.',
+    'Акции имеют понятные условия и срок действия.': 'Las ofertas indican sus condiciones y la fecha de caducidad.',
+    'Изменения цен, расписания и услуг быстро попадают в карточку.': 'Actualizas la ficha en cuanto cambian los precios, los horarios o los servicios.',
+    'Компания проверяет карточку на основных картах, а не только на одной площадке.': 'Revisas la ficha en las principales plataformas de mapas que utilizas.',
+    '06. Путь до действия': '06. De la ficha a la reserva',
+    'После просмотра карточки клиенту должно быть легко сделать следующий шаг.': 'Facilita el siguiente paso a quien acaba de encontrar tu negocio.',
+    'Кнопки звонка, маршрута, записи и перехода на сайт работают.': 'Funcionan los botones para llamar, ver la ruta, reservar y visitar la web.',
+    'На сайте или в форме записи открывается нужная услуга, а не главная страница без контекста.': 'El enlace abre directamente el servicio en la web o en el formulario de reserva.',
+    'Человек понимает, как записаться, сколько ждать ответа и что подготовить к визиту.': 'El cliente sabe cómo reservar, cuándo esperar respuesta y qué preparar para la visita.',
+    'UTM-метки или внутренняя аналитика позволяют увидеть переходы из карт.': 'Las etiquetas UTM o tu herramienta de analítica muestran las visitas desde mapas.',
+    'Компания отслеживает звонки, маршруты, переходы, записи и изменение показателей по неделям.': 'Registras llamadas, rutas, visitas a la web y reservas, y comparas los datos cada semana.',
+    'Чек-лист аудита карточки компании': 'Lista de comprobación de la ficha de negocio',
+    'Проверка карточки локального бизнеса на картах': 'Cómo revisar la ficha de un negocio en los mapas',
+    'ПРАКТИЧЕСКИЙ МАТЕРИАЛ LOCALOS': 'GUÍA PRÁCTICA DE LOCALOS',
+    'Чек-лист аудита<br/>карточки компании': 'Lista de comprobación<br/>de la ficha de negocio',
+    '32 проверки, которые помогут понять, мешает ли карточка клиенту найти, сравнить и выбрать ваш бизнес. Пройдите список по порядку и отметьте только то, что действительно выполнено.': 'Usa estas 32 comprobaciones para saber si tu ficha ayuda a los clientes a encontrarte, comparar opciones y elegirte. Revisa la lista en orden y marca cada punto que ya cumples.',
+    'Карточка теряет спрос': 'La ficha puede estar perdiendo clientes',
+    'Основа есть, нужна системность': 'Lo básico está cubierto',
+    'Карточка помогает выбирать вас': 'La ficha facilita que te elijan',
+    'Дата проверки: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Компания: ______________________________': 'Fecha: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Negocio: ______________________________',
+    'План на ближайшие 7 дней': 'Plan para los próximos siete días',
+    'Не исправляйте всё сразу. Выберите три пункта, которые сильнее всего мешают клиенту сделать следующий шаг.': 'Elige las tres mejoras que más facilitarán el siguiente paso a tus clientes.',
+    'Приоритет': 'Prioridad',
+    'Что исправить': 'Qué corregir',
+    'Кто делает': 'Responsable',
+    'Срок': 'Fecha límite',
+    'Хотите не только проверить карточку, но и снять регулярную работу с себя?': '¿Quieres ayuda para mantener tu ficha al día?',
+}
+
+TRANSLATIONS = {"ru": {}, "en": ENGLISH, "es": SPANISH}
+
+
 class ChecklistItem(Flowable):
     def __init__(self, text: str, style: ParagraphStyle, width: float):
         super().__init__()
@@ -267,7 +333,7 @@ def page_decor(canvas, document, text):
 
 def build_pdf(output_path=OUTPUT_PATH, language="ru"):
     output_path.parent.mkdir(parents=True, exist_ok=True)
-    translations = ENGLISH if language == "en" else {}
+    translations = TRANSLATIONS[language]
 
     def text(source):
         return translations.get(source, source)
@@ -360,8 +426,8 @@ def build_pdf(output_path=OUTPUT_PATH, language="ru"):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Build the LocalOS map listing checklist")
-    parser.add_argument("--language", choices=("ru", "en"), default="ru")
+    parser.add_argument("--language", choices=TRANSLATIONS, default="ru")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
-    default_output = OUTPUT_PATH if args.language == "ru" else OUTPUT_PATH.with_stem(f"{OUTPUT_PATH.stem}-en")
+    default_output = OUTPUT_PATH if args.language == "ru" else OUTPUT_PATH.with_stem(f"{OUTPUT_PATH.stem}-{args.language}")
     build_pdf(args.output or default_output, args.language)
