@@ -1,3 +1,4 @@
+import { operatorTaskPickerCopy } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
@@ -321,6 +322,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const copy = operatorPageCopyForLanguage(language);
   const [tasks, menu, history, help, input, expandLabel, historyDescription, helpDescription, helpBody, closeLabel] = operatorToolbarCopy[language];
   const toolbar = { tasks, menu, history, help, input };
+  const [taskDescription, noTaskSelected, noSearches, searchLabel, searchStatus] = operatorTaskPickerCopy[language];
   const demoMode = Boolean(user?.demo_mode);
   const [setupRequested, setSetupRequested] = useState(false);
   const initialSetupEnabled = import.meta.env.VITE_LOCALOS_INITIAL_SETUP_ENABLED === 'true';
@@ -926,14 +928,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div className="flex items-center gap-1">
           <Sheet open={tasksOpen} onOpenChange={setTasksOpen}>
             <SheetTrigger asChild><Button variant="ghost"><ListTodo aria-hidden="true" />{toolbar.tasks}</Button></SheetTrigger>
-            <SheetContent className="flex w-full max-w-full flex-col sm:max-w-md">
-              <SheetHeader><SheetTitle>{toolbar.tasks}</SheetTitle><SheetDescription>Выберите поиск, чтобы продолжить работу в чате.</SheetDescription></SheetHeader>
+            <SheetContent closeLabel={closeLabel} className="flex w-full max-w-full flex-col sm:max-w-md">
+              <SheetHeader><SheetTitle>{toolbar.tasks}</SheetTitle><SheetDescription>{taskDescription}</SheetDescription></SheetHeader>
               <div className="min-h-0 space-y-2 overflow-y-auto py-4">
-                <Button className="w-full justify-start" variant="ghost" onClick={() => { selectSearch(''); setTasksOpen(false); }}>Без выбранного поиска</Button>
-                {!searchTasks.length && <p className="text-sm text-muted-foreground">Поисков пока нет. Опишите задачу в чате.</p>}
-                {searchTasks.map(task => <button key={task.id} type="button" aria-pressed={selectedSearchId === task.id} className="w-full rounded-lg border border-input p-3 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
+                <Button className="w-full justify-start" variant="ghost" onClick={() => { selectSearch(''); setTasksOpen(false); }}>{noTaskSelected}</Button>
+                {!searchTasks.length && <p className="text-sm text-muted-foreground">{noSearches}</p>}
+                {searchTasks.map(task => <button key={task.id} type="button" aria-pressed={selectedSearchId === task.id} className="w-full rounded-lg border border-input p-3 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
                   selectSearch(task.id); setTasksOpen(false);
-                }}><span className="block break-words font-medium">{task.display_name || 'Поиск компаний'}</span><span className="mt-1 block text-xs text-muted-foreground">{task.presentation?.label || 'Открыть состояние'}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString()}`}</span></button>)}
+                }}><span className="block break-words font-medium">{task.display_name || searchLabel}</span><span className="mt-1 block text-xs text-muted-foreground">{task.presentation?.label || searchStatus}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString(language)}`}</span></button>)}
               </div>
             </SheetContent>
           </Sheet>
