@@ -41,7 +41,7 @@ describe('Header agents navigation', () => {
     expect(screen.getAllByRole('link', { name: 'Вход' })[0]).toHaveAttribute('href', '/login');
     const demoLinks = screen.getAllByRole('link', { name: 'Посмотреть демо' });
     for (const link of demoLinks) {
-      expect(link).toHaveAttribute('href', '/demo');
+      expect(link).toHaveAttribute('href', '/demo?lang=ru');
       expect(link).toHaveAttribute('target', '_blank');
       expect(link).toHaveAttribute('rel', 'noopener noreferrer');
     }
@@ -54,8 +54,18 @@ describe('Header agents navigation', () => {
       </MemoryRouter>,
     );
 
-    expect(screen.getByRole('link', { name: 'Как работаем' })).toHaveAttribute('href', '/#how-it-works');
+    expect(screen.getByRole('link', { name: 'Как работаем' })).toHaveAttribute('href', '/?lang=ru#how-it-works');
     expect(screen.getByRole('button', { name: 'Направления' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute('href', '/faq');
+    expect(screen.getByRole('link', { name: 'Вопросы' })).toHaveAttribute('href', '/faq?lang=ru');
+  });
+  it('passes the language query to cases exactly once', () => {
+    render(
+      <MemoryRouter initialEntries={['/docs?lang=ru&utm_source=vk']}>
+        <Header />
+      </MemoryRouter>,
+    );
+
+    const casesLinks = screen.getAllByRole('link', { name: 'Кейсы' });
+    expect(casesLinks[0]).toHaveAttribute('href', '/cases?lang=ru&utm_source=vk');
   });
 });

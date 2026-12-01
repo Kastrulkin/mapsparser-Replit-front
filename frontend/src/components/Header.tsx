@@ -62,7 +62,7 @@ const Header = () => {
   const navigation = [
     { name: directionLabel, href: '#directions' },
     { name: processLabel, href: `/${publicSearch}#how-it-works` },
-    { name: casesLabel, href: '/cases' + publicSearch + publicSearch },
+    { name: casesLabel, href: '/cases' + publicSearch },
     { name: pricingLabel, href: '/pricing' + context },
     { name: questionsLabel, href: '/faq' + context },
   ];
