@@ -56,7 +56,7 @@ export const hy = {
   footer: {
     title: "LocalOS",
     description: "Տեղական խթանում տեղական բիզնեսի համար",
-    madeWithLovePrefix: "Պատրաստված է սիրով",
+    madeWithLovePrefix: "Սիրով պատրաստված է ",
     madeWithLoveIndustries: [
       "գեղեցկության արդյունաբերություն",
       "բժշկական կենտրոններ",

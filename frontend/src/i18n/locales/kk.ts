@@ -56,7 +56,7 @@ export const kk = {
   footer: {
     title: "LocalOS",
     description: "Жергілікті бизнесті жергілікті ілгерілету",
-    madeWithLovePrefix: "Махаббатпен жасалған",
+    madeWithLovePrefix: " үшін жасалған",
     madeWithLoveIndustries: [
       "сұлулық индустриясы",
       "медициналық орталықтар",

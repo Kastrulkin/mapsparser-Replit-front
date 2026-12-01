@@ -74,6 +74,8 @@ const Footer = () => {
     ? translatedIndustries
     : footerIndustryFallbacks[language];
   const prefix = t.footer.madeWithLovePrefix ?? (isRu ? "Сделано с любовью для " : "Made with love for ");
+  const industryFirst = language === "kk";
+  const industrySuffix = language === "hy" ? " համար" : "";
   const [index, setIndex] = useState(0);
   const [isExiting, setIsExiting] = useState(false);
   const descriptions: Record<Language, string> = {
@@ -88,7 +90,7 @@ const Footer = () => {
     ha: "LocalOS yana gudanar da ayyukan da ake maimaitawa na samo kwastomomi, suna, ayyuka da kula da kasuwanci.",
     tr: "LocalOS müşteri kazanımı, itibar, hizmetler ve işletme kontrolündeki tekrarlanan işleri üstlenir.",
     hy: "LocalOS-ն իրականացնում է հաճախորդի ձեռքբերման, հեղինակության, ծառայությունների և բիզնեսի վերահսկման հետ կապված պարբերական աշխատանքը:",
-    kk: "LocalOS тұтынушыларды сатып алу, бедел, қызметтер және бизнесті бақылаудың тұрақты жұмысын қамтамасыз етеді.",
+    kk: "LocalOS клиент тартуға, пікірлер мен қызметтерді басқаруға және бизнес көрсеткіштерін бақылауға көмектеседі.",
   };
   const aboutLabels: Record<Language, string> = {
     ru: "О LocalOS",
@@ -108,7 +110,7 @@ const Footer = () => {
   useEffect(() => {
     setIndex(0);
     setIsExiting(false);
-  }, [industries.length]);
+  }, [language, industries.length]);
 
   useEffect(() => {
     if (industries.length < 2) {
@@ -154,9 +156,9 @@ const Footer = () => {
               {descriptions[language]}
             </p>
             <div className="flex items-center text-sm text-slate-500">
-              <Heart className="mr-1.5 h-4 w-4 flex-shrink-0 text-orange-400" />
-              <span className="flex items-baseline gap-0.5 min-h-[1.5em]">
-                {prefix}
+              <Heart aria-hidden="true" className="me-1.5 h-4 w-4 flex-shrink-0 text-orange-400" />
+              <span className="min-w-0 min-h-[1.5em] break-words">
+                {!industryFirst && prefix}
                 <span
                   className="inline-block font-semibold text-orange-400 transition-[opacity,transform,filter] duration-300 ease-out"
                   style={{
@@ -165,16 +167,17 @@ const Footer = () => {
                     filter: isExiting ? "blur(4px)" : "blur(0)",
                   }}
                 >
-                  {industries[index]}
+                  {industries[index % industries.length]}
                 </span>
+                {industryFirst ? prefix : industrySuffix}
               </span>
             </div>
           </div>
 
-          <div className="ml-auto grid gap-8 sm:grid-cols-2">
+          <div className="ms-auto grid gap-8 sm:grid-cols-2">
             <div>
-              <h4 className="mb-4 font-semibold text-white md:text-right">{t.footer.company}</h4>
-              <ul className="space-y-2 md:text-right">
+              <h4 className="mb-4 font-semibold text-white md:text-end">{t.footer.company}</h4>
+              <ul className="space-y-2 md:text-end">
                 {footerLinks.company.map((link) => (
                   <li key={link.name}>
                     <a href={link.href.includes("#") ? link.href : `${link.href}?lang=${language}`} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
@@ -191,8 +194,8 @@ const Footer = () => {
             </div>
 
             <div>
-              <h4 className="mb-4 font-semibold text-white md:text-right">{contentCopy[language].materials}</h4>
-              <ul className="space-y-2 md:text-right">
+              <h4 className="mb-4 font-semibold text-white md:text-end">{contentCopy[language].materials}</h4>
+              <ul className="space-y-2 md:text-end">
                 {footerLinks.materials.map((link) => (
                   <li key={link.name}>
                     <a href={link.href.includes("#") ? link.href : `${link.href}?lang=${language}`} className="inline-flex min-h-10 items-center text-slate-400 transition-colors hover:text-white">
