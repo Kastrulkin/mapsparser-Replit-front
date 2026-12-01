@@ -1,3 +1,4 @@
+import { outreachAccessAndLimitsLabel } from './outreachAccessAndLimitsCopy';
 import { outreachSearchFailureLabel } from './outreachSearchFailureCopy';
 import { outreachWebSearchLabel } from './outreachWebSearchCopy';
 import type { Language } from './LanguageContext.logic';
@@ -32,5 +33,7 @@ export function outreachOutcomeLabel(reason: string | null | undefined, language
   const failedMatch = /^Не удалось подготовить писем: (\d+)\. Остальные тексты сохранены\.$/.exec(reason);
   if (failedMatch) return failed.replace('{count}', numberFormat.format(Number(failedMatch[1])));
   const searchFailure = outreachSearchFailureLabel(reason, language);
-  return searchFailure === reason ? outreachWebSearchLabel(reason, language) : searchFailure;
+  if (searchFailure !== reason) return searchFailure;
+  const webFailure = outreachWebSearchLabel(reason, language);
+  return webFailure === reason ? outreachAccessAndLimitsLabel(reason, language) : webFailure;
 }
