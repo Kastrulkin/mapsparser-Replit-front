@@ -1,4 +1,6 @@
 #!/usr/bin/env python3
+import argparse
+from functools import partial
 from pathlib import Path
 
 from reportlab.lib import colors
@@ -23,6 +25,70 @@ TEXT = colors.HexColor("#44516A")
 MUTED = colors.HexColor("#78849A")
 LINE = colors.HexColor("#E6E9EF")
 WHITE = colors.white
+
+
+ENGLISH = {
+    '01. Основная информация': '01. Business details',
+    'Клиент должен понять, куда он попал и как связаться с компанией.': 'Customers should know what you do and how to reach you.',
+    'Название совпадает с вывеской и официальными каналами компании.': 'Your business name matches the sign and your official channels.',
+    'Категория точно описывает основной вид деятельности, дополнительные категории не подменяют главную.': 'The primary category describes your main activity. Secondary categories cover additional services.',
+    'Адрес, вход, этаж и ориентиры указаны без двусмысленности.': 'The address, entrance, floor and landmarks are clear.',
+    'Телефон, сайт и часы работы актуальны, включая праздники и выходные.': 'Your phone number, website and opening hours are current, including holidays and weekends.',
+    'Описание отвечает на вопрос, кому и с какой задачей помогает компания.': 'Your description explains whom you help and what you offer.',
+    '02. Услуги и цены': '02. Services and prices',
+    'Карточка должна помогать выбрать услугу до звонка или перехода на сайт.': 'Customers should be able to choose a service before calling or visiting your website.',
+    'Ключевые услуги добавлены отдельно, а не спрятаны в общем описании.': 'List key services individually so they’re easy to find.',
+    'Названия услуг понятны клиенту и совпадают с реальными поисковыми формулировками.': 'Use service names customers understand and are likely to search for.',
+    'У ключевых услуг есть цена или честный ценовой ориентир.': 'Show a price or a realistic starting price for key services.',
+    'В описании услуги указан результат, длительность и важные ограничения.': 'Explain what each service includes, how long it takes and any important limits.',
+    'Нет дублей, устаревших услуг и предложений, которые компания больше не оказывает.': 'Remove duplicates, outdated services and offers you no longer provide.',
+    'Самые важные услуги видны без длинного прокручивания списка.': 'Put the most important services near the top of the list.',
+    '03. Фотографии': '03. Photos',
+    'Фото должны снижать неопределённость, а не просто заполнять галерею.': 'Help customers recognise your entrance and know what to expect inside.',
+    'Первое фото сразу показывает тип бизнеса и его уровень.': 'Your first photo makes it clear what kind of business you run.',
+    'Есть свежие фотографии входа, интерьера, команды, процесса и результата.': 'Add recent photos of the entrance, interior, team, work in progress and finished results.',
+    'Клиент может по фото понять, как найти вход и чего ждать внутри.': 'Use photos to show the entrance and what customers will see inside.',
+    'Нет размытых, тёмных, устаревших изображений и случайных рекламных макетов.': 'Remove blurry, dark or outdated photos and irrelevant promotional graphics.',
+    'Новые фотографии появляются регулярно, а не один раз при создании карточки.': 'Add fresh photos regularly.',
+    '04. Отзывы и ответы': '04. Reviews and replies',
+    'Отзывы показывают не только рейтинг, но и то, как компания работает с клиентами.': 'Reviews show how you treat customers and what they can expect from a visit.',
+    'За последние 30 дней появились новые отзывы.': 'You’ve received new reviews in the past 30 days.',
+    'На свежие отзывы есть ответы от компании.': 'You’ve replied to recent reviews.',
+    'Ответы содержат конкретику и не выглядят одинаковой копипастой.': 'Your replies mention specific details and vary from one review to the next.',
+    'На претензии отвечают спокойно: признают ситуацию, уточняют факты и предлагают следующий шаг.': 'When someone complains, acknowledge what happened, check the facts and offer a next step.',
+    'В отзывах упоминаются ключевые услуги, результат и причины выбора компании.': 'Reviews mention key services, results and why customers chose you.',
+    'Нет признаков искусственной накрутки: одинаковых текстов, резких всплесков и пустых профилей.': 'Check for possible fake reviews, such as repeated wording, sudden spikes and empty profiles.',
+    '05. Активность карточки': '05. Keeping the listing current',
+    'Живая карточка регулярно подтверждает, что бизнес работает сейчас.': 'Recent updates show customers that the business is active.',
+    'За последний месяц опубликованы новости, предложения или полезные обновления.': 'You’ve shared news, offers or useful updates in the past month.',
+    'Публикации отвечают на реальные вопросы клиентов, а не состоят из общих поздравлений.': 'Your posts answer questions customers actually ask.',
+    'Акции имеют понятные условия и срок действия.': 'Offers state their terms and end dates.',
+    'Изменения цен, расписания и услуг быстро попадают в карточку.': 'Update your listing promptly when prices, hours or services change.',
+    'Компания проверяет карточку на основных картах, а не только на одной площадке.': 'Check your listing on each major map platform you use.',
+    '06. Путь до действия': '06. From viewing to booking',
+    'После просмотра карточки клиенту должно быть легко сделать следующий шаг.': 'Make it easy for customers to act after finding your listing.',
+    'Кнопки звонка, маршрута, записи и перехода на сайт работают.': 'The buttons for calling, directions, booking and visiting your website all work.',
+    'На сайте или в форме записи открывается нужная услуга, а не главная страница без контекста.': 'Your website or booking link opens the relevant service directly.',
+    'Человек понимает, как записаться, сколько ждать ответа и что подготовить к визиту.': 'Customers know how to book, when to expect a reply and what to prepare for their visit.',
+    'UTM-метки или внутренняя аналитика позволяют увидеть переходы из карт.': 'UTM tags or your analytics show visits from map listings.',
+    'Компания отслеживает звонки, маршруты, переходы, записи и изменение показателей по неделям.': 'Track calls, directions, website visits and bookings week by week.',
+    'Чек-лист аудита карточки компании': 'Business listing audit checklist',
+    'Проверка карточки локального бизнеса на картах': 'Checking a local business listing on maps',
+    'ПРАКТИЧЕСКИЙ МАТЕРИАЛ LOCALOS': 'LOCALOS PRACTICAL GUIDE',
+    'Чек-лист аудита<br/>карточки компании': 'Business listing<br/>audit checklist',
+    '32 проверки, которые помогут понять, мешает ли карточка клиенту найти, сравнить и выбрать ваш бизнес. Пройдите список по порядку и отметьте только то, что действительно выполнено.': 'Use these 32 checks to see how easily customers can find, compare and choose your business. Work through the list in order and tick each item you’ve completed.',
+    'Карточка теряет спрос': 'Customers may be passing you by',
+    'Основа есть, нужна системность': 'The basics are in place',
+    'Карточка помогает выбирать вас': 'Your listing helps customers choose',
+    'Дата проверки: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Компания: ______________________________': 'Audit date: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Business: ______________________________',
+    'План на ближайшие 7 дней': 'Plan for the next seven days',
+    'Не исправляйте всё сразу. Выберите три пункта, которые сильнее всего мешают клиенту сделать следующий шаг.': 'Choose the three fixes that will make it easiest for customers to take the next step.',
+    'Приоритет': 'Priority',
+    'Что исправить': 'What to fix',
+    'Кто делает': 'Owner',
+    'Срок': 'Due date',
+    'Хотите не только проверить карточку, но и снять регулярную работу с себя?': 'Want help keeping your listing up to date?',
+}
 
 
 class ChecklistItem(Flowable):
@@ -181,7 +247,7 @@ def section_block(title, intro, items, styles, width):
     return KeepTogether(content)
 
 
-def page_decor(canvas, document):
+def page_decor(canvas, document, text):
     canvas.saveState()
     width, height = A4
     canvas.setFillColor(INK)
@@ -189,7 +255,7 @@ def page_decor(canvas, document):
     canvas.drawString(18 * mm, height - 12 * mm, "LocalOS")
     canvas.setFillColor(MUTED)
     canvas.setFont("Verdana", 8)
-    canvas.drawRightString(width - 18 * mm, height - 12 * mm, "Чек-лист аудита карточки компании")
+    canvas.drawRightString(width - 18 * mm, height - 12 * mm, text("Чек-лист аудита карточки компании"))
     canvas.setStrokeColor(LINE)
     canvas.setLineWidth(0.5)
     canvas.line(18 * mm, 15 * mm, width - 18 * mm, 15 * mm)
@@ -199,30 +265,36 @@ def page_decor(canvas, document):
     canvas.restoreState()
 
 
-def build_pdf():
-    OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
+def build_pdf(output_path=OUTPUT_PATH, language="ru"):
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    translations = ENGLISH if language == "en" else {}
+
+    def text(source):
+        return translations.get(source, source)
+
+    sections = [(text(title), text(intro), [text(item) for item in items]) for title, intro, items in SECTIONS]
     styles = build_styles()
     page_width = A4[0] - 36 * mm
     document = SimpleDocTemplate(
-        str(OUTPUT_PATH), pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm,
-        topMargin=22 * mm, bottomMargin=20 * mm, title="Чек-лист аудита карточки компании",
-        author="LocalOS", subject="Проверка карточки локального бизнеса на картах",
+        str(output_path), pagesize=A4, rightMargin=18 * mm, leftMargin=18 * mm,
+        topMargin=22 * mm, bottomMargin=20 * mm, title=text("Чек-лист аудита карточки компании"),
+        author="LocalOS", subject=text("Проверка карточки локального бизнеса на картах"),
     )
 
     story = [
         Spacer(1, 8 * mm),
-        Paragraph("ПРАКТИЧЕСКИЙ МАТЕРИАЛ LOCALOS", styles["cover_label"]),
-        Paragraph("Чек-лист аудита<br/>карточки компании", styles["cover_title"]),
+        Paragraph(text("ПРАКТИЧЕСКИЙ МАТЕРИАЛ LOCALOS"), styles["cover_label"]),
+        Paragraph(text("Чек-лист аудита<br/>карточки компании"), styles["cover_title"]),
         Paragraph(
-            "32 проверки, которые помогут понять, мешает ли карточка клиенту найти, сравнить и выбрать ваш бизнес. "
-            "Пройдите список по порядку и отметьте только то, что действительно выполнено.",
+            text("32 проверки, которые помогут понять, мешает ли карточка клиенту найти, сравнить и выбрать ваш бизнес. "
+            "Пройдите список по порядку и отметьте только то, что действительно выполнено."),
             styles["cover_text"],
         ),
     ]
 
     score_data = [
         [Paragraph("0-12", styles["score"]), Paragraph("13-23", styles["score"]), Paragraph("24-32", styles["score"])],
-        [Paragraph("Карточка теряет спрос", styles["small"]), Paragraph("Основа есть, нужна системность", styles["small"]), Paragraph("Карточка помогает выбирать вас", styles["small"])],
+        [Paragraph(text("Карточка теряет спрос"), styles["small"]), Paragraph(text("Основа есть, нужна системность"), styles["small"]), Paragraph(text("Карточка помогает выбирать вас"), styles["small"])],
     ]
     score_table = Table(score_data, colWidths=[page_width / 3] * 3, rowHeights=[12 * mm, 14 * mm])
     score_table.setStyle(TableStyle([
@@ -237,22 +309,22 @@ def build_pdf():
     story.extend([
         score_table,
         Spacer(1, 7 * mm),
-        Paragraph("Дата проверки: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Компания: ______________________________", styles["small"]),
+        Paragraph(text("Дата проверки: ____________________&nbsp;&nbsp;&nbsp;&nbsp; Компания: ______________________________"), styles["small"]),
         Spacer(1, 8 * mm),
-        section_block(*SECTIONS[0], styles, page_width),
+        section_block(*sections[0], styles, page_width),
         PageBreak(),
-        section_block(*SECTIONS[1], styles, page_width),
-        section_block(*SECTIONS[2], styles, page_width),
+        section_block(*sections[1], styles, page_width),
+        section_block(*sections[2], styles, page_width),
         PageBreak(),
-        section_block(*SECTIONS[3], styles, page_width),
-        section_block(*SECTIONS[4], styles, page_width),
+        section_block(*sections[3], styles, page_width),
+        section_block(*sections[4], styles, page_width),
         PageBreak(),
-        section_block(*SECTIONS[5], styles, page_width),
-        Paragraph("План на ближайшие 7 дней", styles["section"]),
-        Paragraph("Не исправляйте всё сразу. Выберите три пункта, которые сильнее всего мешают клиенту сделать следующий шаг.", styles["section_intro"]),
+        section_block(*sections[5], styles, page_width),
+        Paragraph(text("План на ближайшие 7 дней"), styles["section"]),
+        Paragraph(text("Не исправляйте всё сразу. Выберите три пункта, которые сильнее всего мешают клиенту сделать следующий шаг."), styles["section_intro"]),
     ])
 
-    plan_rows = [[Paragraph("Приоритет", styles["score"]), Paragraph("Что исправить", styles["score"]), Paragraph("Кто делает", styles["score"]), Paragraph("Срок", styles["score"])]]
+    plan_rows = [[Paragraph(text("Приоритет"), styles["score"]), Paragraph(text("Что исправить"), styles["score"]), Paragraph(text("Кто делает"), styles["score"]), Paragraph(text("Срок"), styles["score"])]]
     for number in range(1, 4):
         plan_rows.append([Paragraph(str(number), styles["score"]), "", "", ""])
     plan_table = Table(plan_rows, colWidths=[23 * mm, 77 * mm, 42 * mm, 31 * mm], rowHeights=[11 * mm, 20 * mm, 20 * mm, 20 * mm])
@@ -267,7 +339,7 @@ def build_pdf():
         plan_table,
         Spacer(1, 8 * mm),
         Table(
-            [[Paragraph("Хотите не только проверить карточку, но и снять регулярную работу с себя?", styles["cta"]), Paragraph("localos.pro", styles["cta_link"])]],
+            [[Paragraph(text("Хотите не только проверить карточку, но и снять регулярную работу с себя?"), styles["cta"]), Paragraph("localos.pro", styles["cta_link"])]],
             colWidths=[130 * mm, 43 * mm],
             style=TableStyle([
                 ("BACKGROUND", (0, 0), (-1, -1), INK),
@@ -281,9 +353,15 @@ def build_pdf():
         ),
     ])
 
-    document.build(story, onFirstPage=page_decor, onLaterPages=page_decor)
-    print(OUTPUT_PATH)
+    decorate = partial(page_decor, text=text)
+    document.build(story, onFirstPage=decorate, onLaterPages=decorate)
+    print(output_path)
 
 
 if __name__ == "__main__":
-    build_pdf()
+    parser = argparse.ArgumentParser(description="Build the LocalOS map listing checklist")
+    parser.add_argument("--language", choices=("ru", "en"), default="ru")
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    default_output = OUTPUT_PATH if args.language == "ru" else OUTPUT_PATH.with_stem(f"{OUTPUT_PATH.stem}-en")
+    build_pdf(args.output or default_output, args.language)
