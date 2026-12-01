@@ -1,3 +1,4 @@
+import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
@@ -1164,8 +1165,16 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
     window.addEventListener('focus', focusRefresh);
     return () => { active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', focusRefresh); window.removeEventListener('focus', focusRefresh); };
   }, [businessId, initialTask.id, initialTaskActive, refreshVersion]);
+  const taskName = task.display_name || operatorTaskPickerCopy[language][3];
+  const [detailsTitle, criteria, target, candidates, searches, history, refreshErrorLabel, retry] = outreachSearchDetailsCopy[language];
+  const searchLimits: [string, number | undefined][] = [
+    [target, task.config?.target_count],
+    [candidates, task.config?.max_candidates],
+    [searches, task.config?.max_search_calls],
+  ];
+  const numberFormat = new Intl.NumberFormat(language);
   return <div className="space-y-2">
-    {onContinue ? <OutreachChatSummary language={language} name={task.display_name || operatorTaskPickerCopy[language][3]} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} busy={actionBusy} onAction={async action => {
+    {onContinue ? <OutreachChatSummary language={language} name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;
       actionInFlight.current = true; setActionBusy(true);
       try {
@@ -1175,8 +1184,25 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
       } catch { setRefreshError(true); }
       finally { actionInFlight.current = false; setActionBusy(false); }
     }} />}
-    <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Подробности поиска</DialogTitle><DialogDescription>{task.display_name || "Выбранный поиск"}</DialogDescription></DialogHeader><OutreachGroupCard name={task.display_name || "Выбранный поиск"} presentation={task.presentation} /><details><summary className="cursor-pointer py-2 text-sm">Условия поиска</summary><p className="text-sm text-muted-foreground">Цель: {task.config?.target_count ?? "не указана"} · До {task.config?.max_candidates ?? "—"} кандидатов · До {task.config?.max_search_calls ?? "—"} поисковых запросов</p></details><Button variant="outline" asChild><Link to={businessResultHref(`/dashboard/partnerships?search_task_id=${task.id}`, businessId)}>Компании и история поиска</Link></Button></DialogContent></Dialog>
-    {refreshError && <p role="alert" className="text-sm text-destructive">Не удалось обновить состояние. Показаны последние сохранённые данные{task.presentation?.updated_at ? ` · ${new Date(task.presentation.updated_at).toLocaleTimeString()}` : ""}. <Button size="sm" variant="ghost" onClick={() => setRefreshVersion(value => value + 1)}>Повторить</Button></p>}
+    <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{detailsTitle}</DialogTitle>
+          <DialogDescription>{taskName}</DialogDescription>
+        </DialogHeader>
+        <OutreachGroupCard name={taskName} presentation={task.presentation} />
+        <details>
+          <summary className="cursor-pointer py-2 text-sm">{criteria}</summary>
+          <dl className="grid gap-1 text-sm text-muted-foreground">
+            {searchLimits.map(([label, value]) => <div key={label} className="flex items-start justify-between gap-3">
+              <dt>{label}</dt><dd className="tabular-nums">{value == null ? '—' : numberFormat.format(value)}</dd>
+            </div>)}
+          </dl>
+        </details>
+        <Button variant="outline" asChild><Link className="h-auto min-h-10 whitespace-normal text-center" to={businessResultHref(`/dashboard/partnerships?search_task_id=${task.id}`, businessId)}>{history}</Link></Button>
+      </DialogContent>
+    </Dialog>
+    {refreshError && <p role="alert" className="text-sm text-destructive">{refreshErrorLabel}{task.presentation?.updated_at ? ` · ${new Date(task.presentation.updated_at).toLocaleTimeString(language)}` : ''} <Button size="sm" variant="ghost" onClick={() => setRefreshVersion(value => value + 1)}>{retry}</Button></p>}
   </div>;
 }
 
