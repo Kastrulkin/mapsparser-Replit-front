@@ -8,7 +8,7 @@ import { ArrowUpRight } from "lucide-react";
 import { contentCopy } from "@/content/contentCopy";
 import type { ArticleContent } from "@/content/contentTypes";
 import { useLocalizedArticles } from "@/content/useLocalizedArticles";
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
 	DetailHeader,
@@ -46,24 +46,42 @@ const renderInlineArticleVisual = (article: ArticleContent, sectionIndex: number
   return null;
 };
 
-const ArticleVideo = ({ video }: { video: NonNullable<ArticleContent["video"]> }) => (
-  <section aria-labelledby="article-video-title" className="mb-12">
-    <h2 className="mb-4 text-balance text-2xl font-semibold tracking-tight" id="article-video-title">
-      Видео по теме
-    </h2>
-    <div className="aspect-video overflow-hidden rounded-[20px] border border-black/10 bg-black dark:border-white/10">
-      <iframe
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-        allowFullScreen
-        className="h-full w-full"
-        loading="lazy"
-        referrerPolicy="strict-origin-when-cross-origin"
-        src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
-        title={video.title}
-      />
-    </div>
-  </section>
-);
+const articleVideoHeading: Record<Language, string> = {
+  ru: "Видео по теме",
+  en: "Related video",
+  es: "Vídeo relacionado",
+  fr: "Vidéo sur le sujet",
+  de: "Video zum Thema",
+  kk: "Тақырыпқа қатысты бейне",
+  tr: "Konuyla ilgili video",
+  el: "Σχετικό βίντεο",
+  ar: "فيديو حول الموضوع",
+  ha: "Bidiyo kan wannan batu",
+  hy: "Տեսանյութ թեմայի մասին",
+  th: "วิดีโอที่เกี่ยวข้อง",
+};
+
+const ArticleVideo = ({ video }: { video: NonNullable<ArticleContent["video"]> }) => {
+  const { language } = useLanguage();
+  return (
+    <section aria-labelledby="article-video-title" className="mb-12">
+      <h2 className="mb-4 text-balance text-2xl font-semibold tracking-tight" id="article-video-title">
+        {articleVideoHeading[language]}
+      </h2>
+      <div className="aspect-video overflow-hidden rounded-[20px] border border-black/10 bg-black dark:border-white/10">
+        <iframe
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+          allowFullScreen
+          className="h-full w-full"
+          loading="lazy"
+          referrerPolicy="strict-origin-when-cross-origin"
+          src={`https://www.youtube-nocookie.com/embed/${video.youtubeId}`}
+          title={video.title}
+        />
+      </div>
+    </section>
+  );
+};
 
 const mapsCta = {
   title: "Проверьте карточку на картах",
