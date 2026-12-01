@@ -17,6 +17,14 @@ describe('guided tour localization', () => {
     expect(steps.map((step) => step.key)).toEqual(GUIDED_TOUR_STEP_LAYOUTS.map((step) => step.key));
   });
 
+  it.each(supportedGuidedTourLanguages)('uses distinct content plan instructions for %s', (language) => {
+    const keys = ['content-plan-setup', 'content-plan-preview', 'content-plan-save', 'content-plan-review'];
+    const steps = guidedTourStepsForLanguage(language).filter(step => keys.includes(step.key));
+    expect(steps).toHaveLength(keys.length);
+    expect(new Set(steps.map(step => step.title)).size).toBe(keys.length);
+    expect(new Set(steps.map(step => step.body)).size).toBe(keys.length);
+  });
+
   it.each(supportedGuidedTourLanguages)('explains the agents automation bridge for %s', (language) => {
     const copy = guidedTourCopyForLanguage(language);
     const chapterEntries = Object.entries(copy.chapters);
