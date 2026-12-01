@@ -308,7 +308,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                   variant="default"
                   size="lg"
                   className="text-lg px-8 py-3 btn-iridescent mt-auto w-full h-auto whitespace-normal break-words"
-                  onClick={() => navigate("/contact")}
+                  onClick={() => navigate(`/contact?lang=${language}`)}
                 >
                   {t.about.contactUs}
                 </Button>
@@ -331,7 +331,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
           </p>
           <div className="flex justify-center">
             <Button size="lg" className="text-lg px-8 py-3 btn-iridescent"
-              onClick={() => navigate('/contact')}
+              onClick={() => navigate(`/contact?lang=${language}`)}
             >
               {t.about.contactUs}
             </Button>
