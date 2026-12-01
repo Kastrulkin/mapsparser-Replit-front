@@ -1,3 +1,4 @@
+import { loginFailureCopy } from '@/i18n/loginFailureCopy';
 import { loginRecoveryCopy } from '@/i18n/loginRecoveryCopy';
 import { rememberMaxConnection, consumeMaxConnection } from "@/lib/maxAuthContinuation";
 import { featureFlags } from '@/config/featureFlags';
@@ -14,6 +15,7 @@ const Login = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { language } = useLanguage();
   const copy = loginCopyFor(language);
+  const [checkCredentials, signInFailed, accountExists] = loginFailureCopy[language];
   const [unverifiedEmail, journeyUnavailable] = loginRecoveryCopy[language];
   const countryOptions = countryOptionsFor(language);
 
@@ -133,7 +135,8 @@ const Login = () => {
           setLoginVerificationEmail(loginForm.email);
           setError(unverifiedEmail);
         } else {
-          setError(error);
+          const invalidCredentials = ['Неверный пароль', 'Пользователь не найден', 'Не удалось войти. Проверьте email и пароль.'].includes(error);
+          setError(invalidCredentials ? checkCredentials : signInFailed);
         }
       } else if (user) {
         const tierFromUrl = searchParams.get('tier');
@@ -156,8 +159,8 @@ const Login = () => {
           navigate('/dashboard');
         }
       }
-    } catch (error) {
-      setError(copy.loginError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(signInFailed);
     } finally {
       setLoading(false);
     }
@@ -244,11 +247,11 @@ const Login = () => {
         });
         setRegisterForm((current) => ({ ...current, password: '' }));
       } else {
-        setError(data.error || copy.registrationFailed);
+        setError(data.error === 'Пользователь с таким email уже существует' ? accountExists : copy.registrationFailed);
         setUnavailableJourney(['journey_expired', 'journey_revoked', 'journey_not_found'].includes(data.code));
       }
-    } catch (error) {
-      setError(copy.registerError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(copy.registrationFailed);
     } finally {
       setLoading(false);
     }
@@ -276,10 +279,10 @@ const Login = () => {
       if (response.ok) {
         setInfo(copy.resetSent);
       } else {
-        setError(data.error || copy.resetFailed);
+        setError(copy.resetFailed);
       }
-    } catch (error) {
-      setError(copy.resetError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(copy.resetFailed);
     } finally {
       setLoading(false);
     }
@@ -303,9 +306,9 @@ const Login = () => {
         setRegistrationReceipt((current) => current?.email === email ? { ...current, emailSent: true } : current);
         setInfo(tab === 'login' && typeof data.message === 'string' ? data.message : copy.resendVerificationDone);
       } else {
-        setError(data.error || copy.resendVerificationFailed);
+        setError(copy.resendVerificationFailed);
       }
-    } catch (error) {
+    } catch {
       setError(copy.resendVerificationFailed);
     } finally {
       setResendingVerification(false);
