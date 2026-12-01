@@ -8,7 +8,7 @@ import {
 import { Language, useLanguage } from '@/i18n/LanguageContext.logic';
 import { Globe } from 'lucide-react';
 
-const languages: { code: Language; name: string; flag: string }[] = [
+export const languages: { code: Language; name: string; flag: string }[] = [
   { code: 'en', name: 'English', flag: '🇬🇧' },
   { code: 'ru', name: 'Русский', flag: '🇷🇺' },
   { code: 'es', name: 'Español', flag: '🇪🇸' },

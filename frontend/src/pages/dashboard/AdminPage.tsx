@@ -1,3 +1,9 @@
+import { languages } from '@/components/LanguageSwitcher';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
+import { isSupportedLanguage } from '@/i18n/languagePreference';
+import { loginCopyFor } from '@/i18n/loginCopy';
+import { passwordInviteCopy } from '@/i18n/passwordInviteCopy';
 import { PreparedCabinetInvite } from '@/components/PreparedCabinetInvite';
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -663,6 +669,10 @@ const AdminTabFallback = () => (
 );
 
 export const AdminPage: React.FC = () => {
+  const { language, t } = useLanguage();
+  const [inviteTitle, inviteLanguage, sendInvite] = passwordInviteCopy[language];
+  const [passwordInvite, setPasswordInvite] = useState<{ id: string; email: string; language: Language } | null>(null);
+  const [sendingPasswordInvite, setSendingPasswordInvite] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
   const dashboard = useOutletContext<DashboardOutletContext | null>();
   const requestedTab = searchParams.get('tab');
@@ -1032,10 +1042,14 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const handleSendPasswordSetup = async (userId: string, userEmail: string) => {
+  const handleSendPasswordSetup = async () => {
+    if (!passwordInvite || sendingPasswordInvite) return;
+    const { id: userId, email: userEmail, language: recipientLanguage } = passwordInvite;
+    setSendingPasswordInvite(true);
     try {
       const response = await newAuth.makeRequest(`/superadmin/users/${userId}/send-password-setup`, {
         method: 'POST',
+        body: JSON.stringify({ language: recipientLanguage }),
       });
       const setupUrl = typeof response?.setup_url === 'string' ? response.setup_url : '';
       if (setupUrl && navigator.clipboard) {
@@ -1047,6 +1061,7 @@ export const AdminPage: React.FC = () => {
           ? `Ссылка установки пароля отправлена на ${userEmail}`
           : 'Письмо не отправилось, но ссылка скопирована в буфер обмена',
       });
+      setPasswordInvite(null);
       await loadUsers();
     } catch (error: unknown) {
       toast({
@@ -1054,6 +1069,8 @@ export const AdminPage: React.FC = () => {
         description: getErrorMessage(error, 'Не удалось отправить ссылку установки пароля'),
         variant: 'destructive',
       });
+    } finally {
+      setSendingPasswordInvite(false);
     }
   };
 
@@ -2309,7 +2326,7 @@ export const AdminPage: React.FC = () => {
                                 className="h-8 w-8 rounded-full p-0 text-amber-600 hover:bg-amber-50 hover:text-amber-700 disabled:cursor-not-allowed disabled:opacity-40"
                                 onClick={(e) => {
                                   e.stopPropagation();
-                                  handleSendPasswordSetup(user.id, user.email);
+                                  setPasswordInvite({ id: user.id, email: user.email, language });
                                 }}
                                 disabled={!user.password_setup_required || userPaused}
                                 title={passwordActionTitle}
@@ -2486,6 +2503,38 @@ export const AdminPage: React.FC = () => {
           </Card>
         </div>
       )}
+      <Dialog open={passwordInvite !== null} onOpenChange={open => {
+        if (!open && !sendingPasswordInvite) setPasswordInvite(null);
+      }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>{inviteTitle}</DialogTitle>
+            <DialogDescription className="break-all" dir="ltr">{passwordInvite?.email}</DialogDescription>
+          </DialogHeader>
+          <label className="grid gap-2 text-sm font-medium">
+            {inviteLanguage}
+            <select
+              className="min-h-10 rounded-md border bg-background px-3"
+              value={passwordInvite?.language ?? language}
+              disabled={sendingPasswordInvite}
+              onChange={event => {
+                const value = event.target.value;
+                if (isSupportedLanguage(value)) {
+                  setPasswordInvite(current => current && { ...current, language: value });
+                }
+              }}
+            >
+              {languages.map(option => <option key={option.code} value={option.code} lang={option.code}>{option.name}</option>)}
+            </select>
+          </label>
+          <DialogFooter className="gap-2">
+            <Button variant="outline" disabled={sendingPasswordInvite} onClick={() => setPasswordInvite(null)}>{t.common.cancel}</Button>
+            <Button disabled={sendingPasswordInvite} onClick={handleSendPasswordSetup}>
+              {sendingPasswordInvite ? loginCopyFor(language).sendingReset : sendInvite}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
