@@ -1,3 +1,4 @@
+import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { outreachChatSummaryCopy } from '@/i18n/outreachChatSummaryCopy';
 import { operatorTaskStatusLabel, operatorTaskPickerCopy } from '@/i18n/operatorTaskPickerCopy';
@@ -45,8 +46,8 @@ export function OutreachChatSummary({ name, presentation, onContinue, onDetails,
       <div className="flex gap-1"><dt>{charged}</dt><dd className="tabular-nums">{p.expenses.charged == null ? pending : `${p.expenses.charged} ${credits}`}</dd></div>
     </dl>
     <div className="flex flex-wrap items-center gap-2">
-      {action.kind === 'link' && action.href ? <Button size="sm" variant="outline" asChild><a href={action.href}>{action.label}</a></Button>
-        : <Button size="sm" variant="outline" onClick={() => onContinue(command)}>{label}</Button>}
+      {action.kind === 'link' && action.href ? <Button size="sm" variant="outline" asChild><a href={action.href}>{outreachActionLabel(action.label, language)}</a></Button>
+        : <Button size="sm" variant="outline" onClick={() => onContinue(command)}>{outreachActionLabel(label, language)}</Button>}
       {onDetails && <Button size="sm" variant="ghost" onClick={onDetails}>{details}</Button>}
     </div>
   </section>;

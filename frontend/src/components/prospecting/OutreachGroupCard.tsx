@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import { AlertCircle, BadgeCheck, Coins, Loader2, Mail, MessageSquare, Search, Send, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
@@ -16,6 +19,7 @@ export type GroupPresentation = {
 export function OutreachGroupCard({ name, presentation, busy, onAction, compact = false }: {
   name: string; presentation?: GroupPresentation; busy?: boolean; onAction?: (action: GroupAction) => void; compact?: boolean;
 }) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
   if (!presentation) return <div role="status"><strong>{name}</strong><p className="text-sm text-muted-foreground">Обновляем состояние группы…</p></div>;
   const p = presentation;
   const phases = [{ id: 'companies', label: 'Компании', Icon: Users }, { id: 'letters', label: 'Письма', Icon: Mail }, { id: 'sending', label: 'Отправка', Icon: Send }, { id: 'replies', label: 'Ответы', Icon: MessageSquare }];
@@ -45,6 +49,6 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
     <p className="flex flex-wrap items-center gap-1.5 text-sm text-muted-foreground"><Coins className="h-4 w-4" aria-hidden="true" /><span>Списано: {p.expenses.charged == null ? 'уточняется' : `${p.expenses.charged} кр.`}</span>{p.expenses.estimate != null && <span>· {p.expenses.estimate_only ? 'оценка до' : 'лимит'} {p.expenses.estimate} кр.</span>}</p>
     {p.reply_sync && (p.phase === 'sending' || p.phase === 'replies') && <p className="text-xs text-muted-foreground" role="status">{!p.reply_sync.configured ? 'Проверка ответов не подключена' : p.reply_sync.needs_attention ? 'Проверка ответов требует внимания' : 'Ответы проверяются автоматически'}{p.reply_sync.last_checked_at && ` · Последняя проверка: ${new Date(p.reply_sync.last_checked_at).toLocaleString()}`}</p>}
     {!compact && p.updated_at && <p className="text-xs text-muted-foreground">Обновлено: {new Date(p.updated_at).toLocaleTimeString()}</p>}
-    {p.next_action.kind === 'link' && p.next_action.href ? <Button asChild><a href={p.next_action.href}>{p.next_action.label}</a></Button> : onAction && <Button disabled={busy} onClick={() => onAction(p.next_action)}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}{p.next_action.label}</Button>}
+    {p.next_action.kind === 'link' && p.next_action.href ? <Button asChild><a href={p.next_action.href}>{outreachActionLabel(p.next_action.label, language)}</a></Button> : onAction && <Button disabled={busy} onClick={() => onAction(p.next_action)}>{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />}{outreachActionLabel(p.next_action.label, language)}</Button>}
   </div>;
 }
