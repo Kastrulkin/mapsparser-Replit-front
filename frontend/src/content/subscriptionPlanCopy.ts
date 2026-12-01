@@ -1,5 +1,11 @@
 // Shared product copy for the public pricing page and account billing.
 // Access checks and prices remain owned by the billing backend.
+export const publicSubscriptionPrices = {
+  starter: { rub: '1 200', usd: '15' },
+  professional: { rub: '5 000', usd: '55' },
+  concierge: { rub: '25 000', usd: '310' },
+};
+
 export const subscriptionPlanCopy = (language: string) => language === 'ru' ? {
   subtitle: 'Выберите задачи, с которыми LocalOS будет помогать вашему бизнесу',
   starter: {
