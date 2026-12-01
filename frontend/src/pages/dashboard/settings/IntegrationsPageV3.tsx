@@ -1,3 +1,4 @@
+import { integrationDescriptions } from './integrationDescriptions';
 import { integrationsOverviewCopy } from './integrationsOverviewCopy';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import MaxChannelConnection from '@/components/MaxChannelConnection';
@@ -385,6 +386,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const filteredServices = services.filter((service) => {
     const matchesQuery = !query.trim()
       || service.name.toLowerCase().includes(query.trim().toLowerCase())
+      || (integrationDescriptions[language][service.id] ?? service.description).toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))
       || service.description.toLowerCase().includes(query.trim().toLowerCase())
       || String(service.tag || '').toLowerCase().includes(query.trim().toLowerCase());
     const matchesStatus = statusFilter === 'all'
@@ -1350,7 +1352,7 @@ const ServiceRow = ({
               </span>
             ) : null}
           </span>
-          <span className="mt-1 block truncate text-sm text-slate-600">{service.description}</span>
+          <span className="mt-1 block truncate text-sm text-slate-600">{integrationDescriptions[language][service.id] ?? service.description}</span>
         </span>
       </button>
       <div className="text-sm text-slate-600">{integrationLabels(overview).type[service.connectionType]}</div>
