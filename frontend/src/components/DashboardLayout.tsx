@@ -1,3 +1,4 @@
+import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { PreparedCabinetPanel } from './PreparedCabinet';
 import { usePreparedCabinet } from './usePreparedCabinet';
 import logo from '@/assets/images/logo.png';
@@ -106,6 +107,7 @@ export const DashboardLayout = () => {
   const location = useLocation();
   const chatRoute = Boolean(useMatch('/dashboard/operator'));
   const { language } = useLanguage();
+  const [loadingLabel, chatLauncherLabel, chatPanel, chatError, collapseChat, openingChat] = dashboardShellCopy[language];
   const [chatOpen, setChatOpen] = useState(false);
   const [chatStarted, setChatStarted] = useState(false);
   const [chatRetry, setChatRetry] = useState(0);
@@ -352,7 +354,7 @@ export const DashboardLayout = () => {
       <div className="min-h-screen flex items-center justify-center bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.08),_transparent_32%),linear-gradient(180deg,_#f8fafc_0%,_#eef2ff_100%)]">
         <div className="text-center">
           <div className="mx-auto h-12 w-12 animate-spin rounded-full border-b-2 border-slate-900"></div>
-          <p className="mt-4 text-sm font-medium text-slate-600">Загрузка кабинета...</p>
+          <p className="mt-4 text-sm font-medium text-slate-600" role="status">{loadingLabel}</p>
         </div>
       </div>
     );
@@ -376,7 +378,6 @@ export const DashboardLayout = () => {
   const fullChat = chatRoute && canUseOperator;
   const dockedChat = !chatRoute && canOpenChat && chatOpen;
   const chatVisible = fullChat || dockedChat;
-  const chatLauncherLabel = language === 'ru' ? 'Чат с помощником ЛокалОС' : 'Chat with the LocalOS assistant';
   const scopeKey = `${currentBusinessId || 'none'}:${controlScope?.kind || 'none'}:${controlScope?.id || 'none'}`;
   const operatorContext = { user, currentBusinessId, currentBusiness, controlScope };
   const paywallReturnTo = `${location.pathname}${location.search}`;
@@ -434,7 +435,7 @@ export const DashboardLayout = () => {
                 id="dashboard-chat-panel"
                 hidden={!chatVisible}
                 role={fullChat ? undefined : 'region'}
-                aria-label={fullChat ? undefined : language === 'ru' ? 'Боковой чат' : 'Chat panel'}
+                aria-label={fullChat ? undefined : chatPanel}
                 className={fullChat ? 'mt-4' : dockedChat ? 'fixed inset-y-0 right-0 z-40 hidden w-96 border-l border-border bg-background shadow-xl md:block' : 'hidden'}
                 onKeyDown={event => {
                   if (dockedChat && event.key === 'Escape' && !event.defaultPrevented) {
@@ -444,15 +445,15 @@ export const DashboardLayout = () => {
                 }}
               >
                 {(fullChat || chatStarted) && <ErrorBoundary key={`${scopeKey}:${chatRetry}`} fallback={<div className="space-y-3 p-4">
-                  <p role="alert">{language === 'ru' ? 'Не удалось открыть чат.' : 'Could not open chat.'}</p>
+                  <p role="alert">{chatError}</p>
                   <div className="flex flex-wrap gap-2">
                     <Button size="sm" onClick={() => setChatRetry(value => value + 1)}>{workCoherenceCopy(language).retry}</Button>
-                    {dockedChat && <Button size="sm" variant="ghost" onClick={closeChat}>{language === 'ru' ? 'Свернуть чат' : 'Collapse chat'}</Button>}
+                    {dockedChat && <Button size="sm" variant="ghost" onClick={closeChat}>{collapseChat}</Button>}
                   </div>
                 </div>}>
                   <Suspense fallback={<div className="flex items-center justify-between gap-2 p-4 text-sm text-muted-foreground">
-                    <p role="status">{language === 'ru' ? 'Открываем чат…' : 'Opening chat…'}</p>
-                    {dockedChat && <Button size="sm" variant="ghost" onClick={closeChat}>{language === 'ru' ? 'Свернуть чат' : 'Collapse chat'}</Button>}
+                    <p role="status">{openingChat}</p>
+                    {dockedChat && <Button size="sm" variant="ghost" onClick={closeChat}>{collapseChat}</Button>}
                   </div>}>
                     <OperatorWorkspace context={operatorContext} panel={!fullChat} visible={chatVisible} onCollapse={closeChat} />
                   </Suspense>

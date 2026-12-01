@@ -22,3 +22,23 @@ const copy: Record<Language, DashboardShellCopy> = {
   kk: { today: "Бүгін", todayHint: "Не өзгерді, қандай материалдар дайын және алдымен нені тексеру керек.", growthPaths: "Өсу жолдары", growthPathsHint: "Карталар, мазмұн, әсер етушілер, серіктестіктер және автоматтандыру - нақты сценарийлер бойынша.", feed: "Таспа", feedHint: "Кіріс жәшігі және салаңыздағы жаңалықтар.", results: "Нәтижелер", resultsHint: "Аяқталған әрекеттер, көрсеткіштердің өзгерістері мен динамикасы.", more: "Көбірек", moreHint: "Профиль, қаржы, агенттер, чаттар, интеграциялар және параметрлер.", profileHint: "Бизнес мәліметтерін толтырыңыз, карталарыңызға сілтеме қосыңыз және бірінші аудитті орындаңыз.", cardHint: "Қызметтерді, шолуларды, жаңалықтарды және карта мәліметтерінің жаңалығын тексеріңіз.", progressHint: "Қазірдің өзінде не істелді, не нәрсеге назар аудару керек және одан әрі қайда бару керек.", financeHint: "Кіріс, шығыс, маржа, орташа вексель және жүктеме.", chatsHint: "Тұтынушы хабарламалары, дайындалған жауаптар және жіберу арнасы.", settingsHint: "Қосылған көздер, рұқсаттар және қолмен растау ережелері.", currentLocation: "Ағымдағы нүкте", wholeNetwork: "Бүкіл желі", network: "Желі", business: "Бизнес", currency: "Валюта" },};
 
 export const getDashboardShellCopy = (language: Language) => copy[language];
+
+type ShellCopy = readonly [
+  loading: string, chatLauncher: string, chatPanel: string,
+  chatError: string, collapseChat: string, openingChat: string,
+];
+
+export const dashboardShellCopy: Record<Language, ShellCopy> = {
+  ru: ["Загружаем кабинет…", "Чат с помощником LocalOS", "Панель чата", "Не удалось открыть чат.", "Свернуть чат", "Открываем чат…"],
+  en: ["Loading your dashboard…", "Chat with the LocalOS assistant", "Chat panel", "Couldn’t open the chat.", "Collapse chat", "Opening chat…"],
+  es: ["Cargando tu panel…", "Chatear con el asistente de LocalOS", "Panel de chat", "No se pudo abrir el chat.", "Contraer el chat", "Abriendo el chat…"],
+  fr: ["Chargement de votre espace…", "Discuter avec l’assistant LocalOS", "Panneau de discussion", "Impossible d’ouvrir la discussion.", "Réduire la discussion", "Ouverture de la discussion…"],
+  de: ["Ihr Dashboard wird geladen…", "Mit dem LocalOS-Assistenten chatten", "Chatbereich", "Der Chat konnte nicht geöffnet werden.", "Chat einklappen", "Chat wird geöffnet…"],
+  kk: ["Жеке кабинет жүктеліп жатыр…", "LocalOS көмекшісімен сөйлесу", "Чат панелі", "Чатты аша алмадық.", "Чатты жинау", "Чат ашылып жатыр…"],
+  tr: ["Paneliniz yükleniyor…", "LocalOS asistanıyla sohbet et", "Sohbet paneli", "Sohbet açılamadı.", "Sohbeti daralt", "Sohbet açılıyor…"],
+  el: ["Φόρτωση του χώρου εργασίας σας…", "Συνομιλία με τον βοηθό LocalOS", "Πλαίσιο συνομιλίας", "Η συνομιλία δεν άνοιξε.", "Σύμπτυξη συνομιλίας", "Άνοιγμα συνομιλίας…"],
+  ar: ["جارٍ تحميل لوحة التحكم…", "تحدّث مع مساعد LocalOS", "لوحة المحادثة", "تعذّر فتح المحادثة.", "طيّ المحادثة", "جارٍ فتح المحادثة…"],
+  ha: ["Ana loda allon aikinka…", "Yi hira da mataimakin LocalOS", "Sashen hira", "An kasa buɗe hirar.", "Rage girman hirar", "Ana buɗe hirar…"],
+  hy: ["Աշխատանքային էջը բեռնվում է…", "Զրուցել LocalOS-ի օգնականի հետ", "Զրույցի վահանակ", "Չհաջողվեց բացել զրույցը։", "Ծալել զրույցը", "Զրույցը բացվում է…"],
+  th: ["กำลังโหลดแดชบอร์ด…", "แชตกับผู้ช่วย LocalOS", "แผงแชต", "เปิดแชตไม่สำเร็จ", "ย่อแชต", "กำลังเปิดแชต…"],
+};
