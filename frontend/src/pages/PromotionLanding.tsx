@@ -1,3 +1,4 @@
+import { publicServiceScope } from "@/i18n/publicServiceScope";
 import { publicServiceHero } from "@/i18n/publicServiceHero";
 import { publicFaqPageCopy } from "@/i18n/publicFaqPageCopy";
 import { publicLandingSections } from "@/i18n/publicLandingSections";
@@ -54,6 +55,11 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   } : content[direction];
   const [breadcrumbLabel, homeLabel] = publicFaqPageCopy[language];
   const home = direction === 'home';
+  const serviceScope = direction !== 'home' && language !== 'ru' && language !== 'en'
+    ? publicServiceScope[language] : undefined;
+  const scope = serviceScope && direction !== 'home' ? serviceScope[direction] : undefined;
+  const scopeSteps = scope ? [scope[2], scope[3], scope[4]] : undefined;
+
   const workCopy = home && language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
   const directionsCopy = home && language !== 'ru' && language !== 'en' ? publicDirectionsCopy[language] : undefined;
   const directionSections = directionsCopy ? [directionsCopy[6], directionsCopy[7], directionsCopy[8]] : undefined;
@@ -114,21 +120,21 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
 
       <section id={home ? 'directions' : 'work-scope'} className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="direction-title">
         <div className="promotion-section-heading">
-          <p className="promotion-eyebrow">{home ? publicMenuCopy[language][0] : l('Работа по направлению', 'Scope of work')}</p>
-          <h2 id="direction-title">{home ? (directionsCopy?.[0] ?? l('С чего хотите начать?', 'Where would you like to start?')) : maps ? l('Как клиенты выбирают компанию на Картах', 'How customers choose a business on maps') : direction === 'bloggers' ? l('Как подбираем блогеров', 'How we select creators') : l('Как подбираем партнёров', 'How we select partners')}</h2>
-          <p>{directionsCopy?.[1] ?? page.reason}</p>
+          <p className="promotion-eyebrow">{home ? publicMenuCopy[language][0] : serviceScope?.label ?? l('Работа по направлению', 'Scope of work')}</p>
+          <h2 id="direction-title">{home ? (directionsCopy?.[0] ?? l('С чего хотите начать?', 'Where would you like to start?')) : scope?.[0] ?? (maps ? l('Как клиенты выбирают компанию на Картах', 'How customers choose a business on maps') : direction === 'bloggers' ? l('Как подбираем блогеров', 'How we select creators') : l('Как подбираем партнёров', 'How we select partners'))}</h2>
+          <p>{directionsCopy?.[1] ?? scope?.[1] ?? page.reason}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">{page.sections.map((section, index) => {
-                    const target = content[directions[index]];
+          const target = content[directions[index]];
           const translatedSection = directionSections?.[index];
-          const title = translatedSection ? sectionLabels[index] : section.title;
+          const title = translatedSection ? sectionLabels[index] : scopeSteps?.[index]?.[0] ?? section.title;
           const items = translatedSection ? [translatedSection[1], translatedSection[2]] : section.items;
 
           return <article className={home ? "promotion-direction" : "promotion-scope-step"} key={title}>
             {home && <div className={`promotion-direction-art promotion-direction-art-${target.key}`} aria-hidden="true"><img src={target.key === 'bloggers' ? creatorPhoto : directionMap} alt="" width={600} height={400} loading="lazy" decoding="async" />{target.key === 'maps' && <span className="promotion-direction-art-label"><MapPin size={14} />{hero?.[4] ?? l('Ваш бизнес', 'Your business')}</span>}{target.key === 'partners' && <><span className="promotion-direction-art-label">{directionsCopy?.[4] ?? l('Кофейня', 'Café')}</span><span className="promotion-direction-art-label">{directionsCopy?.[5] ?? l('Студия', 'Studio')}</span></>}</div>}
             {!home && <span className="promotion-step-number">0{index + 1}</span>}
             <h3 className="mt-4 text-xl font-semibold tracking-tight text-primary">{title}</h3>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{translatedSection?.[0] ?? section.text}</p>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">{translatedSection?.[0] ?? scopeSteps?.[index]?.[1] ?? section.text}</p>
             {items && <ul className="mt-5 space-y-2 text-sm">{items.map((text) => <li key={text} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />{text}</li>)}</ul>}
             {home && <Link className="promotion-direction-link mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-semibold text-primary underline-offset-4 hover:underline" to={`${target.path}${promotionLinkSearch(location.search)}`}><span className="sr-only">{title}: </span>{directionsCopy?.[2] ?? l('Подробнее', 'Learn more')}<ArrowRight size={16} aria-hidden="true" /></Link>}
           </article>;
