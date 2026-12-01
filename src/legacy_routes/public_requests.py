@@ -1238,6 +1238,10 @@ Email: {email}
 @rate_limit_if_available("5 per hour")
 def reset_password():
     """Запрос на восстановление пароля"""
+    response = {
+        "success": True,
+        "message": "Если email зарегистрирован, инструкции по восстановлению будут отправлены",
+    }
     try:
         data = request.get_json()
         email = normalize_email(data.get('email'))
@@ -1253,10 +1257,7 @@ def reset_password():
 
         if not user:
             conn.close()
-            return jsonify({
-                "success": True,
-                "message": "Если email зарегистрирован, инструкции по восстановлению будут отправлены"
-            })
+            return jsonify(response)
 
         # Генерируем токен восстановления
         import secrets
@@ -1283,10 +1284,7 @@ def reset_password():
         else:
             print(f"❌ Не удалось отправить email на {email}")
 
-        return jsonify({
-            "success": True,
-            "message": "Инструкции по восстановлению пароля отправлены на email"
-        })
+        return jsonify(response)
 
     except Exception:
         return internal_error_response("Не удалось обработать запрос на восстановление пароля")
