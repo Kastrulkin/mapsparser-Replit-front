@@ -5,6 +5,8 @@ type IntegrationAccessCopy = {
   yandex_maps: readonly string[];
   '2gis': readonly string[];
   crm: readonly string[];
+  outreach_email: readonly string[];
+  outreach_max: readonly string[];
   vk: readonly string[];
   outreach_vk: readonly string[];
   whatsapp: readonly string[];
@@ -15,6 +17,16 @@ type IntegrationAccessCopy = {
 
 export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
   ru: {
+    outreach_email: [
+      "Возьмите у почтового провайдера настройки SMTP и IMAP и пароль приложения.",
+      "Проверьте подключение без отправки письма.",
+      "Разрешите отправку отдельно. Вместе с ней включится проверка ответов.",
+    ],
+    outreach_max: [
+      "Укажите номер личного аккаунта MAX.",
+      "LocalOS добавит MAX в список каналов для ручной отправки и подготовит текст.",
+      "После отправки отметьте в LocalOS, что сообщение отправлено, и зафиксируйте ответ, если он поступил.",
+    ],
     vk: [
       "Откройте настройки сообщества VK и найдите ключи доступа.",
       "Создайте ключ с доступом к стене. Введите ID сообщества и ключ в форму.",
@@ -63,6 +75,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   en: {
+    outreach_email: [
+      "Get the SMTP and IMAP settings and an app password from your email provider.",
+      "Check the connection without sending an email.",
+      "Enable sending separately. This also turns on reply checks.",
+    ],
+    outreach_max: [
+      "Enter the number for your personal MAX account.",
+      "LocalOS adds MAX to the channels for manual sending and drafts the message.",
+      "After sending, mark the message as sent in LocalOS and log any reply.",
+    ],
     vk: [
       "Open the VK community settings and find its access keys.",
       "Create a key with wall permissions. Enter the community ID and key in the form.",
@@ -111,6 +133,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   es: {
+    outreach_email: [
+      "Obtén los ajustes de SMTP e IMAP y una contraseña de aplicación de tu proveedor de correo.",
+      "Comprueba la conexión sin enviar un correo.",
+      "Activa el envío por separado. Esto también activa la comprobación de respuestas.",
+    ],
+    outreach_max: [
+      "Introduce el número de tu cuenta personal de MAX.",
+      "LocalOS añade MAX a los canales de envío manual y prepara el mensaje.",
+      "Después de enviarlo, márcalo como enviado en LocalOS y registra la respuesta si la recibes.",
+    ],
     vk: [
       "Abre los ajustes de la comunidad de VK y busca las claves de acceso.",
       "Crea una clave con permiso para el muro. Introduce el ID y la clave en el formulario.",
@@ -159,6 +191,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   fr: {
+    outreach_email: [
+      "Récupérez les paramètres SMTP et IMAP ainsi qu’un mot de passe d’application auprès de votre fournisseur de messagerie.",
+      "Vérifiez la connexion sans envoyer d’e-mail.",
+      "Activez l’envoi séparément. Cela active aussi la vérification des réponses.",
+    ],
+    outreach_max: [
+      "Saisissez le numéro de votre compte MAX personnel.",
+      "LocalOS ajoute MAX aux canaux d’envoi manuel et prépare le message.",
+      "Après l’envoi, indiquez dans LocalOS que le message a été envoyé et consignez la réponse si vous en recevez une.",
+    ],
     vk: [
       "Ouvrez les paramètres de la communauté VK et repérez les clés d’accès.",
       "Créez une clé avec accès au mur. Saisissez l’identifiant et la clé dans le formulaire.",
@@ -207,6 +249,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   de: {
+    outreach_email: [
+      "Holen Sie die SMTP- und IMAP-Einstellungen sowie ein App-Passwort bei Ihrem E-Mail-Anbieter.",
+      "Prüfen Sie die Verbindung, ohne eine E-Mail zu senden.",
+      "Aktivieren Sie den Versand separat. Dadurch wird auch die Antwortprüfung aktiviert.",
+    ],
+    outreach_max: [
+      "Geben Sie die Nummer Ihres persönlichen MAX-Kontos ein.",
+      "LocalOS fügt MAX zu den Kanälen für den manuellen Versand hinzu und bereitet die Nachricht vor.",
+      "Markieren Sie die Nachricht nach dem Versand in LocalOS als gesendet und erfassen Sie eine etwaige Antwort.",
+    ],
     vk: [
       "Öffnen Sie die Einstellungen der VK-Community und suchen Sie die Zugriffsschlüssel.",
       "Erstellen Sie einen Schlüssel mit Pinnwandzugriff. Geben Sie Community-ID und Schlüssel in das Formular ein.",
@@ -255,6 +307,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   kk: {
+    outreach_email: [
+      "Пошта провайдерінен SMTP және IMAP баптауларын және қолданба құпиясөзін алыңыз.",
+      "Хат жібермей-ақ қосылымды тексеріңіз.",
+      "Жіберуді бөлек қосыңыз. Онымен бірге жауаптарды тексеру де қосылады.",
+    ],
+    outreach_max: [
+      "Жеке MAX аккаунтыңыздың нөмірін енгізіңіз.",
+      "LocalOS MAX-ты қолмен жіберу арналарына қосып, хабарлама мәтінін дайындайды.",
+      "Жіберілген хабарламаны LocalOS-та белгілеңіз. Жауап келсе, оны да тіркеңіз.",
+    ],
     vk: [
       "VK қауымдастығының баптауларын ашып, кіру кілттерін табыңыз.",
       "Қабырғаға рұқсаты бар кілт жасаңыз. Қауымдастықтың ID нөмірі мен кілтін формаға енгізіңіз.",
@@ -303,6 +365,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   tr: {
+    outreach_email: [
+      "E-posta sağlayıcınızdan SMTP ve IMAP ayarlarını ve uygulama şifresini alın.",
+      "E-posta göndermeden bağlantıyı kontrol edin.",
+      "Gönderimi ayrıca etkinleştirin. Böylece yanıt kontrolü de açılır.",
+    ],
+    outreach_max: [
+      "Kişisel MAX hesabınızın numarasını girin.",
+      "LocalOS, MAX’i elle gönderim kanallarına ekler ve mesaj taslağını hazırlar.",
+      "Gönderdikten sonra mesajı LocalOS’ta gönderildi olarak işaretleyin ve varsa yanıtı kaydedin.",
+    ],
     vk: [
       "VK topluluğunun ayarlarını açıp erişim anahtarlarını bulun.",
       "Duvar izni olan bir anahtar oluşturun. Formda topluluk kimliğini ve anahtarı girin.",
@@ -351,6 +423,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   el: {
+    outreach_email: [
+      "Ζητήστε από τον πάροχο email τις ρυθμίσεις SMTP και IMAP και έναν κωδικό εφαρμογής.",
+      "Ελέγξτε τη σύνδεση χωρίς να στείλετε email.",
+      "Ενεργοποιήστε χωριστά την αποστολή. Έτσι ενεργοποιείται και ο έλεγχος απαντήσεων.",
+    ],
+    outreach_max: [
+      "Εισαγάγετε τον αριθμό του προσωπικού σας λογαριασμού MAX.",
+      "Το LocalOS προσθέτει το MAX στα κανάλια χειροκίνητης αποστολής και ετοιμάζει το μήνυμα.",
+      "Μετά την αποστολή, σημειώστε στο LocalOS ότι το μήνυμα στάλθηκε και καταγράψτε τυχόν απάντηση.",
+    ],
     vk: [
       "Ανοίξτε τις ρυθμίσεις της κοινότητας VK και βρείτε τα κλειδιά πρόσβασης.",
       "Δημιουργήστε κλειδί με πρόσβαση στον τοίχο. Εισαγάγετε το ID και το κλειδί στη φόρμα.",
@@ -399,6 +481,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ar: {
+    outreach_email: [
+      "احصل من مزوّد البريد على إعدادات SMTP وIMAP وكلمة مرور التطبيق.",
+      "تحقّق من الربط دون إرسال بريد إلكتروني.",
+      "فعّل الإرسال بشكل منفصل. يؤدي ذلك أيضًا إلى تفعيل فحص الردود.",
+    ],
+    outreach_max: [
+      "أدخل رقم حسابك الشخصي على MAX.",
+      "يضيف LocalOS منصة MAX إلى قنوات الإرسال اليدوي ويجهّز الرسالة.",
+      "بعد الإرسال، علّم الرسالة بأنها أُرسلت في LocalOS وسجّل أي رد يصلك.",
+    ],
     vk: [
       "افتح إعدادات مجتمع VK وابحث عن مفاتيح الوصول.",
       "أنشئ مفتاحًا يتيح الوصول إلى الحائط. أدخل معرّف المجتمع والمفتاح في النموذج.",
@@ -447,6 +539,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ha: {
+    outreach_email: [
+      "Nemi saitunan SMTP da IMAP da kalmar sirrin manhaja daga mai ba ka sabis na imel.",
+      "Duba haɗin ba tare da aika imel ba.",
+      "Kunna aikawa dabam. Hakan zai kunna duba amsoshi ma.",
+    ],
+    outreach_max: [
+      "Shigar da lambar asusun MAX na kanka.",
+      "LocalOS zai ƙara MAX a tashoshin aikawa da hannu, ya kuma shirya saƙon.",
+      "Bayan aikawa, yi alama a LocalOS cewa ka aika saƙon, ka kuma rubuta amsar da ka samu.",
+    ],
     vk: [
       "Buɗe saitunan al’ummar VK ka nemo maɓallan shiga.",
       "Ƙirƙiri maɓalli da damar shiga bangon wallafa. Shigar da ID na al’umma da maɓallin a fom.",
@@ -495,6 +597,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   hy: {
+    outreach_email: [
+      "Փոստի մատակարարից վերցրեք SMTP-ի և IMAP-ի կարգավորումներն ու հավելվածի գաղտնաբառը։",
+      "Ստուգեք կապը՝ առանց նամակ ուղարկելու։",
+      "Ուղարկումն ակտիվացրեք առանձին։ Դրանով կակտիվանա նաև պատասխանների ստուգումը։",
+    ],
+    outreach_max: [
+      "Մուտքագրեք ձեր անձնական MAX հաշվի համարը։",
+      "LocalOS-ը MAX-ը կավելացնի ձեռքով ուղարկման ալիքների ցանկում և կպատրաստի հաղորդագրությունը։",
+      "Ուղարկելուց հետո LocalOS-ում նշեք, որ հաղորդագրությունն ուղարկվել է, և գրանցեք պատասխանը, եթե այն ստանաք։",
+    ],
     vk: [
       "Բացեք VK համայնքի կարգավորումները և գտեք մուտքի բանալիները։",
       "Ստեղծեք պատին հասանելիություն ունեցող բանալի։ Ձևում մուտքագրեք համայնքի ID-ն ու բանալին։",
@@ -543,6 +655,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   th: {
+    outreach_email: [
+      "ขอการตั้งค่า SMTP และ IMAP รวมถึงรหัสผ่านแอปจากผู้ให้บริการอีเมล",
+      "ตรวจสอบการเชื่อมต่อโดยไม่ส่งอีเมล",
+      "เปิดใช้การส่งแยกต่างหาก ระบบจะเปิดการตรวจสอบการตอบกลับด้วย",
+    ],
+    outreach_max: [
+      "กรอกหมายเลขบัญชี MAX ส่วนตัว",
+      "LocalOS จะเพิ่ม MAX ในช่องทางสำหรับส่งเองและร่างข้อความให้",
+      "หลังส่ง ให้ทำเครื่องหมายใน LocalOS ว่าส่งแล้ว และบันทึกการตอบกลับถ้ามี",
+    ],
     vk: [
       "เปิดการตั้งค่าชุมชน VK แล้วไปที่คีย์เข้าถึง",
       "สร้างคีย์ที่มีสิทธิ์เข้าถึงวอลล์ แล้วกรอก ID ชุมชนและคีย์ในแบบฟอร์ม",

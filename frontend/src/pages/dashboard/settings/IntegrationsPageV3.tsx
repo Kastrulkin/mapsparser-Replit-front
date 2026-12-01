@@ -149,8 +149,6 @@ const integrationLabels = (overview: (typeof integrationsOverviewCopy)['en']) =>
 
 const serviceHelp: Record<string, string[]> = {
   telegram: ['В Telegram откройте нужный канал и список администраторов.', 'Добавьте бота LocalOS и разрешите ему публиковать сообщения.', 'Укажите канал здесь и проверьте права. Чтобы снять доступ, удалите бота из администраторов.'],
-  outreach_email: ['Возьмите SMTP, IMAP и пароль приложения у почтового провайдера.', 'Проверьте подключение без отправки письма.', 'Отдельно разрешите отправку; проверка ответов включится вместе с ней.'],
-  outreach_max: ['Укажите номер личного MAX-аккаунта.', 'LocalOS добавит MAX в доступные ручные каналы и подготовит текст.', 'После отправки отметьте касание или ответ в LocalOS.'],
   meta: ['Войдите через Meta.', 'Выберите Facebook Page.', 'Проверьте связанный Instagram Professional account.'],
 };
 
@@ -1076,7 +1074,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           'Отдельно разрешите радар и сообщения от имени LocalOS. Отправка всё равно потребует approval кампании.',
         ] : service.id === 'yandex_maps' || service.id === '2gis' || service.id === 'google_sheets' || service.id === 'google_business'
           || service.id === 'whatsapp' || service.id === 'maton'
-          || service.id === 'vk' || service.id === 'outreach_vk' ? access[service.id]
+          || service.id === 'vk' || service.id === 'outreach_vk'
+          || service.id === 'outreach_email' || service.id === 'outreach_max' ? access[service.id]
           : service.id === 'yclients' || service.id === 'altegio' ? access.crm
           : serviceHelp[service.id] || []).map((item, index) => (
           <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">
