@@ -1,3 +1,4 @@
+import { demoGrowthCopy } from './demoGrowthCopy';
 import { demoRoomCopy } from './demoRoomCopy';
 import { demoCreatorCopy } from './demoCreatorCopy';
 import { demoJournalCopy } from './demoJournalCopy';
@@ -23,7 +24,9 @@ export function demoWalkthroughCopy(language: Language) {
  const [journalHint, observation, observationBody, decision, decisionBody, event, journalTitle] = demoJournalCopy[language];
  const [creatorsHint, creatorName, creatorAudience, creatorOffer, offer] = demoCreatorCopy[language];
  const [roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus] = demoRoomCopy[language];
+ const [growthHint, focus, chosen] = demoGrowthCopy[language];
  return {
+  growthHint, focus, chosen,
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
   roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus,
@@ -54,8 +57,5 @@ export function demoWalkthroughCopy(language: Language) {
   saveHint: ru ? 'Черновик сохранён локально и ожидает проверки. Он не опубликован.' : 'The draft is saved locally and awaits review. It is not published.',
   groomingTables: ru ? 'Столы для груминга' : 'Grooming tables',
   noData: ru ? 'Запустите учебный пример, чтобы увидеть историю.' : 'Run a sample to see its history.',
-  growthHint: ru ? 'Выберите направление для учебного примера. Фокус не переставляет меню и не заменяет срочные задачи.' : 'Choose an area for this sample. Focus does not reorder the menu or replace urgent tasks.',
-  focus: ru ? 'Выбрать фокус в демо' : 'Choose demo focus',
-  chosen: ru ? 'Фокус выбран только в этом примере.' : 'Focus selected in this sample only.',
  };
 }

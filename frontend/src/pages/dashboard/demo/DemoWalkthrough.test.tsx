@@ -10,7 +10,7 @@ import { DemoRoomPage, DemoRoute } from './DemoWorkspaces';
 import { DemoContentPlanPage } from './DemoContentPlanPage';
 import { DemoAgentsPage } from './DemoAgentsPage';
 afterEach(()=>{window.localStorage.clear();window.sessionStorage.clear();});
-function start(area:'today'|'operator'|'influencers'|'journal'|'finance'|'progress',demo=true,language:Language='ru'){
+function start(area:'today'|'operator'|'influencers'|'journal'|'finance'|'progress'|'growth',demo=true,language:Language='ru'){
  window.localStorage.setItem('language',language);
  return render(<MemoryRouter><LanguageProvider><Routes><Route element={<Outlet context={{demoMode:demo}}/>}><Route index element={<DemoRoute area={area}><p>Private page</p></DemoRoute>}/><Route path="/dashboard/content" element={<DemoContentPlanPage/>}/></Route></Routes></LanguageProvider></MemoryRouter>);
 }
@@ -21,6 +21,17 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('selects a growth priority in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  start('growth', true, language);
+  expect(await screen.findByText(copy.growthHint)).toBeInTheDocument();
+  const buttons = screen.getAllByRole('button', { name: copy.focus });
+  fireEvent.click(buttons[0]);
+  expect(buttons[0]).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(buttons[1]);
+  expect(buttons[0]).toHaveAttribute('aria-pressed', 'false');
+  expect(screen.getByRole('status')).toHaveTextContent(copy.chosen);
+ });
  it.each(profileLanguages)('opens and closes the localized creator proposal in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('influencers', true, language);

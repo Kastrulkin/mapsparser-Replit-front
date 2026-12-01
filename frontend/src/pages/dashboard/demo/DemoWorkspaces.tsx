@@ -1,3 +1,4 @@
+import { getDashboardShellCopy } from '@/i18n/dashboardShellCopy';
 import { demoProfileCopy } from './demoProfileCopy';
 import DemoBusinessKnowledge from './DemoBusinessKnowledge';
 import { useState, type ReactNode } from 'react';
@@ -24,7 +25,7 @@ function DemoWorkspace({ area }: { area: DemoArea }) {
  const { language }=useLanguage(); const t=demoWalkthroughCopy(language); const n=workNavigationCopy(language); const d=demoNavigationCopy(language);
  const [salonName, salonDescription] = demoProfileCopy[language];
  const [revealed,setRevealed]=useState(false); const [focus,setFocus]=useState(''); const [params]=useSearchParams();
- const names={today:n.label('today'),operator:n.label('operator'),influencers:n.label('influencers'),journal:t.journalTitle,finance:n.label('finance'),progress:n.label('progress'),growth:language==='ru'?'Пути роста':'Growth paths',profile:n.label('profile')};
+ const names={today:n.label('today'),operator:n.label('operator'),influencers:n.label('influencers'),journal:t.journalTitle,finance:n.label('finance'),progress:n.label('progress'),growth:getDashboardShellCopy(language).growthPaths,profile:n.label('profile')};
  const targets={today:'today-overview',operator:'operator-overview',influencers:'influencers-overview',journal:'work-journal-overview',finance:'finance-overview',progress:'progress-overview',growth:'growth-paths-overview',profile:'profile-overview'};
  const materialButton=<Button asChild><Link to={DEMO_CARE_ROUTE}>{t.review}</Link></Button>;
  return <section className="space-y-5 pb-16" data-tour-target={targets[area]}>
