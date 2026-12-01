@@ -1,3 +1,4 @@
+import { integrationSafetyCopy } from './integrationSafetyCopy';
 import { integrationDescriptions } from './integrationDescriptions';
 import { integrationsOverviewCopy } from './integrationsOverviewCopy';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
@@ -1136,21 +1137,22 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   };
 
   const renderSafety = (service: ServiceConnection) => {
+    const safety = integrationSafetyCopy[language];
     const readOnly = service.id === 'google_sheets' || service.id === 'trello';
     const manual = service.status === 'manual' || ['yandex_maps', '2gis'].includes(service.id);
     const crm = ['yclients', 'altegio'].includes(service.id);
     return (
       <div className="space-y-4 rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <div>
-          <h3 className="text-balance text-base font-semibold text-slate-950">Безопасные действия</h3>
-          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">Здесь показаны действующие границы. Числовые лимиты в этой версии не настраиваются.</p>
+          <h3 className="text-balance text-base font-semibold text-slate-950">{safety.title}</h3>
+          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{safety.intro}</p>
         </div>
         <div className="space-y-3 text-sm leading-6">
-          <SafetyRow allowed title="Подключение и проверка" description="Можно менять доступы и читать состояние без внешней отправки." />
-          {readOnly ? <SafetyRow allowed title="Чтение данных" description={service.id === 'trello' ? 'Доступ используется только для чтения выбранных досок и карточек.' : 'Доступ используется для чтения таблиц; наружу ничего не публикуется.'} /> : null}
-          {manual ? <SafetyRow title="Внешнее изменение" description="LocalOS готовит материал, а финальное действие выполняет человек в сервисе." /> : null}
-          {crm ? <SafetyRow title="Импорт в финансы" description="Сначала показывается предварительный просмотр; применение требует подтверждения." /> : null}
-          {!readOnly && !manual && !crm ? <SafetyRow title="Публикация или отправка" description="Перед внешним действием обязательны предпросмотр и подтверждение человека." /> : null}
+          <SafetyRow allowed title={safety.connection} description={safety.connectionHint} />
+          {readOnly ? <SafetyRow allowed title={safety.reading} description={service.id === 'trello' ? safety.trello : safety.sheets} /> : null}
+          {manual ? <SafetyRow title={safety.external} description={safety.externalHint} /> : null}
+          {crm ? <SafetyRow title={safety.finance} description={safety.financeHint} /> : null}
+          {!readOnly && !manual && !crm ? <SafetyRow title={safety.sending} description={safety.sendingHint} /> : null}
         </div>
       </div>
     );
