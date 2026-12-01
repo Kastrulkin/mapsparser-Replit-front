@@ -1,3 +1,4 @@
+import { outreachReviewFailureLabel } from './outreachReviewFailureCopy';
 import { outreachAccessAndLimitsLabel } from './outreachAccessAndLimitsCopy';
 import { outreachSearchFailureLabel } from './outreachSearchFailureCopy';
 import { outreachWebSearchLabel } from './outreachWebSearchCopy';
@@ -35,5 +36,7 @@ export function outreachOutcomeLabel(reason: string | null | undefined, language
   const searchFailure = outreachSearchFailureLabel(reason, language);
   if (searchFailure !== reason) return searchFailure;
   const webFailure = outreachWebSearchLabel(reason, language);
-  return webFailure === reason ? outreachAccessAndLimitsLabel(reason, language) : webFailure;
+  if (webFailure !== reason) return webFailure;
+  const accessOrLimits = outreachAccessAndLimitsLabel(reason, language);
+  return accessOrLimits === reason ? outreachReviewFailureLabel(reason, language) : accessOrLimits;
 }
