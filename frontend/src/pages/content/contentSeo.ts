@@ -17,12 +17,22 @@ const dateLocales: Record<Language, string> = {
   hy: "hy-AM",
   kk: "kk-KZ",};
 
-export const formatContentDate = (date: string, language: Language = "ru") =>
-  new Intl.DateTimeFormat(dateLocales[language], {
+const kazakhMonths = [
+  "қаңтар", "ақпан", "наурыз", "сәуір", "мамыр", "маусым",
+  "шілде", "тамыз", "қыркүйек", "қазан", "қараша", "желтоқсан",
+];
+
+export const formatContentDate = (date: string, language: Language = "ru") => {
+  const value = new Date(date);
+  if (language === "kk" && Number.isFinite(value.getTime())) {
+    return `${value.getUTCFullYear()} жылғы ${value.getUTCDate()} ${kazakhMonths[value.getUTCMonth()]}`;
+  }
+  return new Intl.DateTimeFormat(dateLocales[language], {
     day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(new Date(date));
+  }).format(value);
+};
 
 export const makeBreadcrumbSchema = (items: { name: string; path: string }[]) => ({
   "@context": "https://schema.org",
