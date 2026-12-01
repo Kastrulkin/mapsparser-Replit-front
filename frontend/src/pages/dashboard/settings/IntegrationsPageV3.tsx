@@ -235,6 +235,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
+  const vkSetup = overview.vkSetup;
   const otherSetup = overview.otherSetup;
   const sheets = overview.googleSheets;
   const google = overview.googleBusiness;
@@ -566,14 +567,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
         }),
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось сохранить подключение VK');
+      if (!response.ok || !data.success) throw new Error(data.error || vkSetup.failure);
       setVkAccessToken('');
-      toast({ title: 'Готово', description: 'Ключ сообщества сохранён. LocalOS проверяет право на публикацию.' });
+      toast({ title: diagnostics.ready, description: vkSetup.success });
       refresh();
     } catch (error) {
       toast({
-        title: 'Не удалось подключить VK',
-        description: error instanceof Error ? error.message : 'Проверьте ID и ключ сообщества.',
+        title: diagnostics.error,
+        description: error instanceof Error ? error.message : vkSetup.failure,
         variant: 'destructive',
       });
     } finally {
@@ -918,20 +919,20 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
 
     if (service.id === 'vk') {
       return (
-        <SetupPanel title="VK" description="Подключите сообщество, в котором LocalOS будет размещать подтверждённые текстовые публикации.">
+        <SetupPanel title="VK" description={vkSetup.description}>
           <div className="max-w-md space-y-2">
-            <Label htmlFor="vk-community-id">ID сообщества</Label>
-            <Input id="vk-community-id" inputMode="numeric" placeholder="Например, 182541984" value={vkOwnerId} onChange={(event) => setVkOwnerId(event.target.value)} disabled={vkBusy || !currentBusinessId} />
+            <Label htmlFor="vk-community-id">{vkSetup.id}</Label>
+            <Input id="vk-community-id" inputMode="numeric" placeholder={vkSetup.example} value={vkOwnerId} onChange={(event) => setVkOwnerId(event.target.value)} disabled={vkBusy || !currentBusinessId} />
           </div>
           <div className="max-w-md space-y-2">
-            <Label htmlFor="vk-community-token">Ключ доступа сообщества</Label>
-            <Input id="vk-community-token" type="password" autoComplete="off" placeholder={vkAccount ? 'Введите новый ключ, чтобы обновить доступ' : 'Вставьте ключ с правом на стену'} value={vkAccessToken} onChange={(event) => setVkAccessToken(event.target.value)} disabled={vkBusy || !currentBusinessId} />
-            <p className="text-sm leading-6 text-slate-600">Создайте ключ в VK: Управление сообществом → Работа с API → Ключи доступа. Нужен доступ к стене.</p>
+            <Label htmlFor="vk-community-token">{vkSetup.key}</Label>
+            <Input id="vk-community-token" type="password" autoComplete="off" placeholder={vkAccount ? vkSetup.renew : vkSetup.wall} value={vkAccessToken} onChange={(event) => setVkAccessToken(event.target.value)} disabled={vkBusy || !currentBusinessId} />
+            <p className="text-sm leading-6 text-slate-600">{vkSetup.instructions}</p>
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-6 text-slate-600">{vkAccount ? `Сохранено сообщество: ${vkAccount.display_name || vkAccount.external_id || 'VK'}.` : 'Ключ хранится зашифрованно и после сохранения не показывается.'} Фото пока размещаются в контролируемом режиме.</p>
+            <p className="text-sm leading-6 text-slate-600">{vkAccount ? vkSetup.saved.replace('{name}', () => vkAccount.display_name || vkAccount.external_id || 'VK') : vkSetup.encrypted} {vkSetup.photos}</p>
             <Button onClick={handleConnectVk} disabled={vkBusy || !currentBusinessId || !vkOwnerId.trim() || !vkAccessToken.trim()} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
-              {vkBusy ? 'Проверяем…' : vkAccount ? 'Обновить ключ' : 'Сохранить подключение'}
+              {vkBusy ? overview.connectionCheck.checking : vkAccount ? vkSetup.update : vkSetup.save}
             </Button>
           </div>
         </SetupPanel>

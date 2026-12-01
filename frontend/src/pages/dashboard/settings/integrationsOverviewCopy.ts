@@ -87,6 +87,22 @@ type IntegrationsOverviewCopy = {
     keySaved: string;
     keyError: string;
   };
+  vkSetup: {
+    description: string;
+    id: string;
+    example: string;
+    key: string;
+    renew: string;
+    wall: string;
+    instructions: string;
+    saved: string;
+    encrypted: string;
+    photos: string;
+    update: string;
+    save: string;
+    success: string;
+    failure: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -113,6 +129,22 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    vkSetup: {
+      description: "Подключите сообщество, в котором LocalOS будет размещать подтверждённые текстовые публикации.",
+      id: "ID сообщества",
+      example: "Например, 182541984",
+      key: "Ключ доступа сообщества",
+      renew: "Введите новый ключ, чтобы обновить доступ",
+      wall: "Вставьте ключ с правом на стену",
+      instructions: "В VK откройте «Управление сообществом» → «Работа с API» → «Ключи доступа». Создайте ключ с доступом к стене.",
+      saved: "Сохранено сообщество: {name}.",
+      encrypted: "Ключ хранится в зашифрованном виде и после сохранения скрыт.",
+      photos: "Фото пока публикуются в контролируемом режиме.",
+      update: "Обновить ключ",
+      save: "Сохранить подключение",
+      success: "Ключ сохранён. LocalOS проверяет право на публикацию.",
+      failure: "Не удалось подключить VK. Проверьте ID и ключ сообщества.",
+    },
     otherSetup: {
       manualDescription: "Изменения вносятся вручную.",
       manualHint: "LocalOS подготовит текст и задачу. Опубликуйте материал в самом сервисе.",
@@ -242,6 +274,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    vkSetup: {
+      description: "Connect the community where LocalOS will publish approved text posts.",
+      id: "Community ID",
+      example: "For example, 182541984",
+      key: "Community access key",
+      renew: "Enter a new key to renew access",
+      wall: "Paste a key with wall permissions",
+      instructions: "In VK, go to Community management → API → Access keys. Create a key with wall access.",
+      saved: "Saved community: {name}.",
+      encrypted: "The key is encrypted and hidden after saving.",
+      photos: "Photo posts are currently published in supervised mode.",
+      update: "Update key",
+      save: "Save connection",
+      success: "Key saved. LocalOS is checking publishing permissions.",
+      failure: "Could not connect VK. Check the community ID and key.",
+    },
     otherSetup: {
       manualDescription: "Apply changes manually.",
       manualHint: "LocalOS prepares the copy and task. Publish the material in the service itself.",
@@ -371,6 +419,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    vkSetup: {
+      description: "Conecta la comunidad en la que LocalOS publicará los textos aprobados.",
+      id: "ID de la comunidad",
+      example: "Por ejemplo, 182541984",
+      key: "Clave de acceso de la comunidad",
+      renew: "Introduce otra clave para renovar el acceso",
+      wall: "Pega una clave con permiso para el muro",
+      instructions: "En VK, abre Gestión de la comunidad → API → Claves de acceso. Crea una clave con acceso al muro.",
+      saved: "Comunidad guardada: {name}.",
+      encrypted: "La clave se cifra y queda oculta al guardarla.",
+      photos: "Por ahora, las fotos se publican en modo supervisado.",
+      update: "Actualizar clave",
+      save: "Guardar conexión",
+      success: "Clave guardada. LocalOS está comprobando los permisos de publicación.",
+      failure: "No se pudo conectar VK. Revisa el ID y la clave de la comunidad.",
+    },
     otherSetup: {
       manualDescription: "Aplica los cambios manualmente.",
       manualHint: "LocalOS prepara el texto y la tarea. Publica el contenido en el propio servicio.",
@@ -500,6 +564,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    vkSetup: {
+      description: "Connectez la communauté dans laquelle LocalOS publiera les textes validés.",
+      id: "Identifiant de la communauté",
+      example: "Par exemple, 182541984",
+      key: "Clé d’accès de la communauté",
+      renew: "Saisissez une nouvelle clé pour renouveler l’accès",
+      wall: "Collez une clé avec accès au mur",
+      instructions: "Dans VK, ouvrez Gestion de la communauté → API → Clés d’accès. Créez une clé avec accès au mur.",
+      saved: "Communauté enregistrée : {name}.",
+      encrypted: "La clé est chiffrée et masquée après enregistrement.",
+      photos: "Les photos sont actuellement publiées en mode supervisé.",
+      update: "Mettre à jour la clé",
+      save: "Enregistrer la connexion",
+      success: "Clé enregistrée. LocalOS vérifie les droits de publication.",
+      failure: "Impossible de connecter VK. Vérifiez l’identifiant et la clé.",
+    },
     otherSetup: {
       manualDescription: "Appliquez les modifications à la main.",
       manualHint: "LocalOS prépare le texte et la tâche. Publiez le contenu directement dans le service.",
@@ -629,6 +709,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    vkSetup: {
+      description: "Verbinden Sie die Community, in der LocalOS freigegebene Textbeiträge veröffentlicht.",
+      id: "Community-ID",
+      example: "Zum Beispiel 182541984",
+      key: "Zugriffsschlüssel der Community",
+      renew: "Geben Sie einen neuen Schlüssel ein, um den Zugriff zu erneuern",
+      wall: "Fügen Sie einen Schlüssel mit Pinnwandzugriff ein",
+      instructions: "Öffnen Sie in VK Community-Verwaltung → API → Zugriffsschlüssel. Erstellen Sie einen Schlüssel mit Pinnwandzugriff.",
+      saved: "Gespeicherte Community: {name}.",
+      encrypted: "Der Schlüssel wird verschlüsselt und nach dem Speichern ausgeblendet.",
+      photos: "Fotobeiträge werden derzeit unter Aufsicht veröffentlicht.",
+      update: "Schlüssel aktualisieren",
+      save: "Verbindung speichern",
+      success: "Schlüssel gespeichert. LocalOS prüft die Veröffentlichungsrechte.",
+      failure: "VK konnte nicht verbunden werden. Prüfen Sie die Community-ID und den Schlüssel.",
+    },
     otherSetup: {
       manualDescription: "Übernehmen Sie Änderungen manuell.",
       manualHint: "LocalOS bereitet den Text und die Aufgabe vor. Veröffentlichen Sie den Inhalt direkt im Dienst.",
@@ -758,6 +854,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    vkSetup: {
+      description: "LocalOS расталған мәтіндік жазбаларды жариялайтын қауымдастықты қосыңыз.",
+      id: "Қауымдастықтың ID нөмірі",
+      example: "Мысалы, 182541984",
+      key: "Қауымдастықтың кіру кілті",
+      renew: "Рұқсатты жаңарту үшін жаңа кілт енгізіңіз",
+      wall: "Қабырғаға рұқсаты бар кілтті қойыңыз",
+      instructions: "VK ішінде «Қауымдастықты басқару» → «API» → «Кіру кілттері» бөлімін ашыңыз. Қабырғаға рұқсаты бар кілт жасаңыз.",
+      saved: "Сақталған қауымдастық: {name}.",
+      encrypted: "Кілт шифрланып сақталады және кейін көрсетілмейді.",
+      photos: "Фотолар әзірге бақылаумен жарияланады.",
+      update: "Кілтті жаңарту",
+      save: "Қосылымды сақтау",
+      success: "Кілт сақталды. LocalOS жариялау рұқсатын тексеріп жатыр.",
+      failure: "VK қосылмады. Қауымдастықтың ID нөмірі мен кілтін тексеріңіз.",
+    },
     otherSetup: {
       manualDescription: "Өзгерістерді қолмен енгізіңіз.",
       manualHint: "LocalOS мәтін мен тапсырманы дайындайды. Материалды сервистің өзінде жариялаңыз.",
@@ -887,6 +999,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    vkSetup: {
+      description: "LocalOS’un onaylı metinleri yayınlayacağı topluluğu bağlayın.",
+      id: "Topluluk kimliği",
+      example: "Örneğin 182541984",
+      key: "Topluluk erişim anahtarı",
+      renew: "Erişimi yenilemek için yeni anahtar girin",
+      wall: "Duvar izni olan bir anahtar yapıştırın",
+      instructions: "VK’de Topluluk yönetimi → API → Erişim anahtarları bölümünü açın. Duvar erişimi olan bir anahtar oluşturun.",
+      saved: "Kayıtlı topluluk: {name}.",
+      encrypted: "Anahtar şifrelenir ve kaydedildikten sonra gizlenir.",
+      photos: "Fotoğraflar şimdilik denetimli modda yayınlanır.",
+      update: "Anahtarı güncelle",
+      save: "Bağlantıyı kaydet",
+      success: "Anahtar kaydedildi. LocalOS yayın iznini kontrol ediyor.",
+      failure: "VK bağlanamadı. Topluluk kimliğini ve anahtarı kontrol edin.",
+    },
     otherSetup: {
       manualDescription: "Değişiklikleri elle uygulayın.",
       manualHint: "LocalOS metni ve görevi hazırlar. İçeriği hizmetin kendi ekranından yayınlayın.",
@@ -1016,6 +1144,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    vkSetup: {
+      description: "Συνδέστε την κοινότητα όπου το LocalOS θα δημοσιεύει εγκεκριμένα κείμενα.",
+      id: "ID κοινότητας",
+      example: "Για παράδειγμα, 182541984",
+      key: "Κλειδί πρόσβασης της κοινότητας",
+      renew: "Εισαγάγετε νέο κλειδί για να ανανεώσετε την πρόσβαση",
+      wall: "Επικολλήστε κλειδί με πρόσβαση στον τοίχο",
+      instructions: "Στο VK ανοίξτε Διαχείριση κοινότητας → API → Κλειδιά πρόσβασης. Δημιουργήστε κλειδί με πρόσβαση στον τοίχο.",
+      saved: "Αποθηκευμένη κοινότητα: {name}.",
+      encrypted: "Το κλειδί κρυπτογραφείται και αποκρύπτεται μετά την αποθήκευση.",
+      photos: "Οι φωτογραφίες δημοσιεύονται προς το παρόν υπό επίβλεψη.",
+      update: "Ενημέρωση κλειδιού",
+      save: "Αποθήκευση σύνδεσης",
+      success: "Το κλειδί αποθηκεύτηκε. Το LocalOS ελέγχει τα δικαιώματα δημοσίευσης.",
+      failure: "Δεν ήταν δυνατή η σύνδεση του VK. Ελέγξτε το ID και το κλειδί της κοινότητας.",
+    },
     otherSetup: {
       manualDescription: "Εφαρμόστε τις αλλαγές χειροκίνητα.",
       manualHint: "Το LocalOS ετοιμάζει το κείμενο και την εργασία. Δημοσιεύστε το υλικό μέσα στην ίδια την υπηρεσία.",
@@ -1145,6 +1289,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    vkSetup: {
+      description: "اربط المجتمع الذي سينشر فيه LocalOS المنشورات النصية المعتمدة.",
+      id: "معرّف المجتمع",
+      example: "مثلًا، 182541984",
+      key: "مفتاح الوصول إلى المجتمع",
+      renew: "أدخل مفتاحًا جديدًا لتجديد الوصول",
+      wall: "ألصق مفتاحًا يتيح الوصول إلى الحائط",
+      instructions: "في VK افتح إدارة المجتمع ← API ← مفاتيح الوصول. أنشئ مفتاحًا يتيح الوصول إلى الحائط.",
+      saved: "المجتمع المحفوظ: {name}.",
+      encrypted: "يُشفَّر المفتاح ويُخفى بعد الحفظ.",
+      photos: "تُنشر الصور حاليًا تحت الإشراف.",
+      update: "تحديث المفتاح",
+      save: "حفظ الربط",
+      success: "تم حفظ المفتاح. يتحقّق LocalOS من صلاحية النشر.",
+      failure: "تعذّر ربط VK. تحقّق من معرّف المجتمع والمفتاح.",
+    },
     otherSetup: {
       manualDescription: "طبّق التغييرات يدويًا.",
       manualHint: "يجهّز LocalOS النص والمهمة. انشر المحتوى داخل الخدمة نفسها.",
@@ -1274,6 +1434,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    vkSetup: {
+      description: "Haɗa al’ummar da LocalOS zai wallafa rubutun da aka amince da su a ciki.",
+      id: "ID na al’umma",
+      example: "Misali, 182541984",
+      key: "Maɓallin shiga na al’umma",
+      renew: "Shigar da sabon maɓalli don sabunta damar shiga",
+      wall: "Manna maɓallin da ke da damar shiga bangon wallafa",
+      instructions: "A VK, buɗe Gudanar da al’umma → API → Maɓallan shiga. Ƙirƙiri maɓalli da damar shiga bangon wallafa.",
+      saved: "Al’ummar da aka adana: {name}.",
+      encrypted: "Ana ɓoye maɓallin bayan an adana shi cikin kariya.",
+      photos: "A yanzu ana wallafa hotuna ƙarƙashin kulawa.",
+      update: "Sabunta maɓalli",
+      save: "Adana haɗi",
+      success: "An adana maɓalli. LocalOS yana duba izinin wallafawa.",
+      failure: "An kasa haɗa VK. Duba ID da maɓallin al’umma.",
+    },
     otherSetup: {
       manualDescription: "Saka canje-canje da hannu.",
       manualHint: "LocalOS yana shirya rubutu da aiki. Ka wallafa bayanan a cikin sabis ɗin.",
@@ -1403,6 +1579,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    vkSetup: {
+      description: "Միացրեք համայնքը, որտեղ LocalOS-ը կհրապարակի հաստատված տեքստերը։",
+      id: "Համայնքի ID",
+      example: "Օրինակ՝ 182541984",
+      key: "Համայնքի մուտքի բանալի",
+      renew: "Մուտքագրեք նոր բանալի՝ հասանելիությունը թարմացնելու համար։",
+      wall: "Տեղադրեք պատին հասանելիություն ունեցող բանալին։",
+      instructions: "VK-ում բացեք «Համայնքի կառավարում» → «API» → «Մուտքի բանալիներ»։ Ստեղծեք պատին հասանելիություն ունեցող բանալի։",
+      saved: "Պահպանված համայնք՝ {name}։",
+      encrypted: "Բանալին գաղտնագրվում է և պահպանվելուց հետո չի ցուցադրվում։",
+      photos: "Լուսանկարներն առայժմ հրապարակվում են վերահսկվող ռեժիմով։",
+      update: "Թարմացնել բանալին",
+      save: "Պահպանել կապը",
+      success: "Բանալին պահպանվեց։ LocalOS-ը ստուգում է հրապարակման թույլտվությունը։",
+      failure: "Չհաջողվեց միացնել VK-ը։ Ստուգեք համայնքի ID-ն ու բանալին։",
+    },
     otherSetup: {
       manualDescription: "Փոփոխությունները կատարեք ձեռքով։",
       manualHint: "LocalOS-ը պատրաստում է տեքստն ու առաջադրանքը։ Նյութը հրապարակեք հենց ծառայությունում։",
@@ -1532,6 +1724,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    vkSetup: {
+      description: "เชื่อมชุมชนที่ต้องการให้ LocalOS เผยแพร่โพสต์ข้อความที่อนุมัติแล้ว",
+      id: "ID ชุมชน",
+      example: "เช่น 182541984",
+      key: "คีย์เข้าถึงชุมชน",
+      renew: "กรอกคีย์ใหม่เพื่อต่ออายุสิทธิ์",
+      wall: "วางคีย์ที่มีสิทธิ์เข้าถึงวอลล์",
+      instructions: "ใน VK เปิดการจัดการชุมชน → API → คีย์เข้าถึง แล้วสร้างคีย์ที่มีสิทธิ์เข้าถึงวอลล์",
+      saved: "ชุมชนที่บันทึกไว้: {name}",
+      encrypted: "ระบบเข้ารหัสคีย์และซ่อนไว้หลังบันทึก",
+      photos: "ตอนนี้การเผยแพร่รูปภาพยังอยู่ในโหมดควบคุม",
+      update: "อัปเดตคีย์",
+      save: "บันทึกการเชื่อมต่อ",
+      success: "บันทึกคีย์แล้ว LocalOS กำลังตรวจสอบสิทธิ์เผยแพร่",
+      failure: "เชื่อม VK ไม่สำเร็จ โปรดตรวจสอบ ID ชุมชนและคีย์",
+    },
     otherSetup: {
       manualDescription: "นำการแก้ไขไปใช้เอง",
       manualHint: "LocalOS เตรียมข้อความและงานให้ จากนั้นคุณเผยแพร่ในบริการนั้นเอง",
