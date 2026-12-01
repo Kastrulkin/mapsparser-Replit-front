@@ -189,3 +189,31 @@ def test_signed_download_serves_pdf_after_consent(monkeypatch, tmp_path):
     assert "attachment" in response.headers["Content-Disposition"]
     assert connection.committed is True
     assert connection.closed is True
+
+
+def test_signed_checklist_uses_recorded_language(monkeypatch, tmp_path):
+    russian = configure_material(monkeypatch, tmp_path)
+    english = tmp_path / "checklist-en.pdf"
+    english.write_bytes(b"%PDF-1.4\nEnglish checklist\n%%EOF\n")
+    slug = "checklist-audita-kartochki-kompanii"
+    monkeypatch.setitem(
+        material_downloads_api.MATERIAL_VARIANTS,
+        (slug, "en"),
+        {"path": english, "download_name": "checklist-en.pdf", "mimetype": "application/pdf"},
+    )
+    client = build_app().test_client()
+    request_id = "4fef1143-e2ea-40ea-8acd-816a16e1b8a8"
+    token = material_downloads_api._download_serializer().dumps(
+        {"request_id": request_id, "material_slug": slug}
+    )
+
+    for recorded_language, expected in (("en", english), ("kk", russian)):
+        connection = FakeConnection([{"id": request_id, "source_language": recorded_language}])
+        monkeypatch.setattr(material_downloads_api, "get_db_connection", lambda: connection)
+
+        response = client.get(f"/api/public/material-downloads/{token}?lang=ru")
+
+        assert response.status_code == 200
+        assert response.data == expected.read_bytes()
+        assert expected.name in response.headers["Content-Disposition"]
+        assert connection.committed

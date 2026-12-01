@@ -38,6 +38,14 @@ MATERIAL_DOWNLOADS = {
         "mimetype": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
     },
 }
+MATERIAL_VARIANTS = {
+    ("checklist-audita-kartochki-kompanii", "en"): {
+        "path": Path(__file__).resolve().parents[2] / "output" / "pdf" / "localos-checklist-audita-kartochki-en.pdf",
+        "download_name": "localos-business-listing-audit-checklist-en.pdf",
+        "mimetype": "application/pdf",
+    },
+}
+
 EMAIL_PATTERN = re.compile(r"^[^\s@]+@[^\s@]+\.[^\s@]+$")
 
 
@@ -70,7 +78,7 @@ def request_material_download():
     consent_version = CONSENT_VERSION
     source_language_raw = str(payload.get("source_language") or "ru").strip().lower()
     source_language = source_language_raw if source_language_raw in {"ru", "en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk"} else "ru"
-    material = MATERIAL_DOWNLOADS.get(material_slug)
+    material = MATERIAL_VARIANTS.get((material_slug, source_language)) or MATERIAL_DOWNLOADS.get(material_slug)
 
     if not email or len(email) > 254 or not EMAIL_PATTERN.fullmatch(email):
         return jsonify({"success": False, "error": "invalid_email", "message": "Укажите корректный email"}), 400
@@ -148,7 +156,7 @@ def download_material(token: str):
     request_id = str(token_payload.get("request_id") or "").strip() if isinstance(token_payload, dict) else ""
     material_slug = str(token_payload.get("material_slug") or "").strip() if isinstance(token_payload, dict) else ""
     material = MATERIAL_DOWNLOADS.get(material_slug)
-    if not request_id or not material or not material["path"].is_file():
+    if not request_id or not material:
         return jsonify({"success": False, "error": "material_not_found", "message": "Материал не найден"}), 404
 
     conn = get_db_connection()
@@ -156,7 +164,7 @@ def download_material(token: str):
         cursor = conn.cursor()
         cursor.execute(
             """
-            SELECT id
+            SELECT id, source_language
             FROM materialdownloadrequests
             WHERE id = %s
               AND material_slug = %s
@@ -168,6 +176,9 @@ def download_material(token: str):
         consent_row = cursor.fetchone()
         if not consent_row:
             return jsonify({"success": False, "error": "download_not_authorized", "message": "Скачивание не подтверждено"}), 403
+        material = MATERIAL_VARIANTS.get((material_slug, consent_row.get("source_language"))) or material
+        if not material["path"].is_file():
+            return jsonify({"success": False, "error": "material_unavailable", "message": "Материал временно недоступен"}), 503
         cursor.execute(
             "UPDATE materialdownloadrequests SET downloaded_at = COALESCE(downloaded_at, NOW()) WHERE id = %s",
             (request_id,),
