@@ -1,5 +1,1068 @@
 [
   {
+    "title": "Bir müşterinin tavsiyeye göre bir salona maliyeti ne kadardır?",
+    "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
+    "excerpt": "Salon, yeni bir müşteriye 500 ₽ indirim ve onu tavsiye edene 500 ₽ bonus daha veriyor. 2.500 ₽ tutarındaki manikürde, sanatçıya, malzemelere ve her iki bonusa da para ödedikten sonra, yalnızca 200 ₽'niz kalabilir. Bu koşullar altında \"Bir arkadaş getir\" programını başlatmaya değer mi? Bir ziyareti sayın ve ardından kayıt defterine ikinci kez kaç yeni müşterinin geldiğini kontrol edin.",
+    "category": "Müşteriler",
+    "tags": [
+      "Güzellik salonları",
+      "Öneriler",
+      "Müşterileri çekmek",
+      "Ziyaretleri tekrarla"
+    ],
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-01",
+    "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
+    "coverAlt": "Bir müşteri arkadaşını salon yöneticisiyle tanıştırıyor",
+    "seoTitle": "Bir müşterinin tavsiyeye göre bir salona maliyeti ne kadardır - LocalOS",
+    "seoDescription": "Bir tavsiyeye göre bir müşterinin değeri nasıl hesaplanır, indirimler ve bonuslar nasıl dikkate alınır ve salona kaç yeni müşterinin döndüğü kontrol edilir.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Adım 1. Her iki bonusu da hesaplayın",
+        "body": "Diyelim ki müşteriye indirim yapılmış olsa bile usta manikür için 1.000 ruble alıyor. Malzemelerin maliyeti 300 ₽. Yeni müşteri anında 500 ₽ indirim alır ve onu davet eden kişi bonusunu bir sonraki ziyaretinde harcayabilir.",
+        "table": {
+          "caption": "Manikür örneğini kullanarak hesaplama",
+          "headers": [
+            "İlk ziyaret için",
+            "Tutar"
+          ],
+          "rows": [
+            [
+              "Fiyata göre fiyat",
+              "2 500 ₽"
+            ],
+            [
+              "Yeni müşteri indirimi",
+              "−500 ₽"
+            ],
+            [
+              "Ustanın ödemesi",
+              "−1 000 ₽"
+            ],
+            [
+              "Malzemeler",
+              "−300 ₽"
+            ],
+            [
+              "Doğrudan giderlerden sonra kalan",
+              "700 ₽"
+            ],
+            [
+              "Davet eden müşteri bonusunu kullanırsa",
+              "−500 ₽"
+            ],
+            [
+              "Her iki bonusu da dikkate almaya devam ediyor",
+              "200 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "Bu, kira, vergiler ve diğer giderlerden önceki bir tahmindir. Kaptan, müşterinin indirimden sonra ödediği tutarın bir yüzdesini alırsa, fiili ödemeyi hesaplamaya koyun.",
+          "Başlarken her iki bonusu da taahhüt edin. Sonuçları topladığınızda, yayınlananları ve halihazırda kullanılanları ayrı ayrı sayın."
+        ]
+      },
+      {
+        "title": "Adım 2. Kimin kimi davet ettiğini yazın",
+        "body": "İlk girişte yönetici şunu sorabilir: “Söyle bana, bizi nasıl öğrendin?” Müşteri bir tavsiye yoluyla geldiyse, kaynağı günlükte işaretleyin ve bonusu kimin alması gerektiğini belirtin.",
+        "items": [
+          "Ne zaman şarj edeceğinize önceden karar verin. Örneğin, yeni bir müşterinin ilk ücretli ziyaretinden sonra. Bu nedenle iptal edilen bir randevu tamamlanmış bir ziyaret olarak sayılmayacaktır."
+        ]
+      },
+      {
+        "title": "Adım 3. Masrafları gelenler arasında paylaştırın",
+        "body": "Diyelim ki 12 kişi bir öneriye dayanarak kaydoldu, ancak 10 kişi geldi. Salon, her biri 500 ruble'lik on indirim verdi ve sayma sırasında davet eden müşteriler, her biri 500 ruble'lik altı bonus kullanmıştı.",
+        "items": [
+          "8.000 ₽ kullanılmış indirim ve bonus ortaya çıkıyor. Tamamlanan on ziyarete bölüyoruz ve yeni müşteri başına 800 ₽ alıyoruz. Kalan dört bonus da harcanırsa maliyet 1.000 rubleye çıkacak.",
+          "Aynı zamanda tanıtım öncesi ve sırasındaki tavsiyelere göre ziyaret sayısını karşılaştırın. Daha önce ayda yaklaşık olarak aynı on kişi geldiyse, kaç ek ziyaretin size ikramiye kazandırdığını kontrol etmeye değer."
+        ]
+      },
+      {
+        "title": "4. Adım. Kimin ikinci kez kaydolduğunu görün",
+        "body": "Hizmetin terimini seçin. Müşteriler genellikle üç ila dört hafta sonra manikür için geri geliyorsa, ilk ziyaretten bir ay sonra günlüğü kontrol edin. Renklendirmede süre daha uzun olabilir.",
+        "items": [
+          "Uzman ve materyaller için ödeme yaptıktan sonra kaç kişinin geri döndüğünü ve tekrarlanan ziyaretlerden kaç kişinin kaldığını karşılaştırın. Çok az sayıda tekrar ziyaret varsa ve her iki bonus da neredeyse ilkinden kalanları tüketiyorsa, daha küçük bir bonusu kontrol edin veya onu yalnızca yeni müşteri getiren kişiye bırakın."
+        ]
+      },
+      {
+        "title": "Bir sonraki ziyaretin ne zaman önerileceği",
+        "body": "Müşteri zaten gelmiş ve her zamanki randevu saatini kaçırmışsa, ziyaret geçmişine bakın ve uygun bir zaman önerin. Daha fazlasını “Müşterileri salona nasıl geri getirebilirim?” başlıklı makaleden okuyun.",
+        "bodyLinks": [
+          {
+            "text": "Müşterileri salona nasıl geri getirebilirim?",
+            "href": "/articles/kak-vernut-klientov-v-salon"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Salonda fiyatlar nasıl artırılır ve müşteriler nasıl uyarılır",
+    "slug": "kak-podnyat-tseny-v-salone-krasoty",
+    "excerpt": "Kök boyamanın maliyeti 4.000 RUB'dur. Salon fiyatı 4.500₽'ye çıkaracak. Usta çekin% 40'ını alır, bu nedenle malzeme tüketimi değişmezse, ilave 500 ₽'den salonun 300 ₽'si kalacaktır. Fiyat listesini güncellemeden önce iki soruyu yanıtlayın. Aynı tutarı kazanmak için yeni fiyatla kaç ziyarete ihtiyacınız var? Peki yönetici, halihazırda kaydolmuş bir müşteriye ne kadar bilgi verecek?",
+    "category": "Finans",
+    "tags": [
+      "Güzellik salonları",
+      "Fiyatlar",
+      "Fiyat listesi",
+      "Müşterilerle çalışmak"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
+    "coverAlt": "Renkçi salonda boyayı tartıyor",
+    "seoTitle": "Bir güzellik salonunda fiyatlar nasıl artırılır ve müşteriler nasıl uyarılır - LocalOS",
+    "seoDescription": "Bir hizmetin fiyatı nasıl yeniden hesaplanır, müşteriler nasıl uyarılır ve fiyat listesi nasıl güncellenir? Köklerin renklendirilmesi için hesaplama örneği.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Adım 1. Bir hizmeti sayın",
+        "body": "Son birkaç kök lekesini alın. Ne kadar sürdüğünü, ne kadar boya kullanıldığını ve teknisyene ne kadar ödediğinizi görün. Aynı isimle bir buçuk, iki buçuk saatlik ziyaretler varsa bunları ayrı sayın. Belki de onlar için fiyatta açık bir fark olan iki pozisyon oluşturmaya değer.",
+        "table": {
+          "caption": "İki saatlik kök renklendirme örneği. Malzemelerin maliyeti 900 ₽, usta% 40 alıyor.",
+          "headers": [
+            "Tek ziyarette",
+            "Eski fiyat",
+            "Yeni fiyat"
+          ],
+          "rows": [
+            [
+              "Müşteri öder",
+              "4 000 ₽",
+              "4 500 ₽"
+            ],
+            [
+              "Ustayı alır",
+              "1 600 ₽",
+              "1 800 ₽"
+            ],
+            [
+              "Malzemelerin maliyeti",
+              "900 ₽",
+              "900 ₽"
+            ],
+            [
+              "Zanaatkar ve malzemeler için ödeme yapıldıktan sonra kalan miktar",
+              "1 500 ₽",
+              "1 800 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "Eski fiyatla 30 ziyaret, bu harcamalardan sonra salondan 45.000 ruble ayrıldı. Yenisine göre aynı miktar için 25 ziyaret yeterli olacaktır. Bu, kira, vergiler ve diğer masraflar öncesi koşullu rakamlara dayalı bir hesaplamadır. Yeni fiyatın kayıtlarda ne kadar azalmaya dayanacağını anlamak için verilerinizi değiştirin."
+        ]
+      },
+      {
+        "title": "Adım 2: Zaten kaydolmuş olanların ne kadar ödeyeceğine karar verin",
+        "body": "Günlüğü açın ve eski fiyata yapılan girişleri arayın. Müşteriye zaten 4.000 ₽ söylenmişse, bu tutarı ziyareti için saklayın ve günlükte belirtin. Daha sonra vardiyadaki yönetici neyin üzerinde anlaşmaya varıldığını görecektir.",
+        "items": [
+          "\"Olga, iyi günler! 15 Aralık'tan itibaren kök boyama 4.500 RUB'a mal olacak. 19 Aralık'taki randevunuz için kararlaştırılan 4.000 ruble fiyatını koruyoruz.\"",
+          "Miktar saçın uzunluğuna veya boya tüketimine bağlıysa, normal seçeneğin ne kadara mal olduğunu ve uzmanın toplamı ne zaman açıklayacağını yazın. Örneğin, konsültasyondan sonra, renklendirme başlamadan önce."
+        ]
+      },
+      {
+        "title": "3. Adım: Fiyatı müşterinin gördüğü yerde güncelleyin",
+        "body": "Değişiklik gününde salondaki fiyat listesini, çevrimiçi kayıt formunu, web sitesini, Yandex Haritalar'ı, 2GIS'i ve VK'daki sabit fiyat listesini kontrol edin. Yönetici fiyatları hazır mesaj olarak gönderiyorsa onu da güncelleyin. Düzenlemelerden sonra telefonunuzdan kartı açın ve giriş onay ekranına gidin. Kartta zaten 4.500 ₽ ve formda 4.000 ₽ daha varsa, müşteri tutarsızlığı en uygunsuz anda öğrenecektir. Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+        "bodyLinks": [
+          {
+            "text": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+            "href": "/articles/kak-vesti-prais-list-salona-krasoty"
+          }
+        ]
+      },
+      {
+        "title": "4. Adım. Bir ay sonra kayıtları ve parayı karşılaştırın",
+        "body": "Karşılaştırılabilir iki dönemi alın ve kaç giriş olduğunu, kaç ziyaretin gerçekleştiğini ve teknisyen ve malzeme masraflarını ödedikten sonra ne kadar para kaldığını görün. Örneğimize göre yeni fiyatla 30 yerine 26 kişi gelse salon bu harcamalardan sonra 46.800 ruble alıyordu. 23 gelirse 41.400 ruble olduğu ortaya çıktı. Fiyat artışı tek başına sonuç hakkında çok az şey ifade eder.",
+        "items": [
+          "Daha az giriş olduğunda yöneticiye müşterilerin ne söylediğini sorun. Bazıları fiyat nedeniyle reddedebilirdi, bazıları için zaman uygun değildi ve diğerleri için bir sonraki renklendirmeye hala birkaç hafta vardı. Tekrar ziyaretlerin sıklığı, düzenli müşteriler olağan randevu tarihlerine ulaştıklarında değerlendirilmelidir."
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "LocalOS'ta haritalar üzerinde hizmetler ve fiyatlar ile çalışma",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Haritalar"
+      }
+    ]
+  },
+  {
+    "title": "Müşteri randevuyu iki saat önceden iptal etti. Bir pencere nasıl doldurulur?",
+    "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
+    "excerpt": "Saat 14:00'te müşteri saat 16:00'daki manikürü iptal eder. Ustaya bir sonraki ziyaret 17:30'dadır. Yönetici \"Pencere kullanılabilir hale geldi\" başlıklı bir hikaye yayınlar ve bekler. Ve dünkü yazışmalarda, kendisini saat dörtten sonra kaydetmeyi isteyen bir müşteriden gelen bir mesaj var. İptalden sonra kontrol edilmesi gereken ilk şey, bu süreyi kimin talep ettiğidir.",
+    "category": "Müşteriler",
+    "tags": [
+      "Güzellik salonları",
+      "Kaydı iptal et",
+      "Bekleme listesi",
+      "Müşterilerle çalışmak"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-cancellation/cover.jpg",
+    "coverAlt": "Salondaki manikür masasında ücretsiz sandalye",
+    "seoTitle": "Salondaki randevuyu iptal ettikten sonra pencere nasıl doldurulur - LocalOS",
+    "seoDescription": "Randevuyu iptal ettikten sonra salon için dört adım. Bir hizmetin nasıl seçileceği, bekleme listesindeki müşterilere süre teklif edilmesi ve uygun saatlerin nasıl sayılacağı.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Adım 1: Pencereye neyin sığacağını hesaplayın",
+        "body": "16:00 ile 17:30 arası 90 dakikadır. Masayı temizlemek ve hazırlamak 10 dakika sürüyorsa, geriye servis için 80 dakika kalıyor.",
+        "items": [
+          "Belirli bir ustanın programını açın ve ne yapacak zamanı olduğunu görün. Kaplamasız bir manikür sığabilir, ancak çıkarılmış ve yeni kaplamalı bir manikür tüm pencereyi kaplayabilir ve bir sonraki müşteriyi geciktirebilir. Zamanı teklif etmeden önce süreyi kontrol edin."
+        ]
+      },
+      {
+        "title": "Adım 2. Daha önce süre isteyen kişilere yazın",
+        "body": "Açıkçası, bekleme listesiyle başlayın. Henüz orada değilse, son yazışmaları açın. Birisi bugünü sordu, birine uygunsuz bir saat teklif edildi, birisi efendisinde yer müsait olup olmadığını aramasını istedi.",
+        "items": [
+          "Hem zaman hem de hizmet uygunsa, özellikle yazın:",
+          "\"Olga, iyi günler! Anna'nın manikürünü dörtten sonra sordunuz. Bugün saat 16:00'da boş vakti vardı. Kaplamasız manikür yapmak için vaktimiz olacak. Size uygun mu?",
+          "Müşteri girişi onayladığı anda bunu hemen günlüğe koyun. Boş zamanınız zaten hikayenizde yayınlandıysa, yöneticinin meşgul bir pencereye yanıt vermeye devam etmemesi için gönderiyi güncelleyin."
+        ]
+      },
+      {
+        "title": "3. Adım: Bir sonraki iptal için bir bekleme listesi oluşturun",
+        "body": "Önerilen saat kişiye uygun olmadığında, başka bir saat müsait olduğunda kendisine mesaj gönderilmesini isteyip istemediklerini sorun. Servisi, teknisyeni, uygun günleri ve kişinin salona gitmek için ne kadar zamana ihtiyacı olduğunu yazın.",
+        "items": [
+          "\"Manikür, hafta içi saat 16:00'dan itibaren, herhangi bir usta, en az bir saat önceden haber verin\" - bu, yöneticinin saat 16:00'da pencereye kimin uygun olduğunu hızlı bir şekilde anlaması için yeterlidir."
+        ]
+      },
+      {
+        "title": "Adım 4. Haftanın sonunda saatleri sayın.",
+        "body": "Diyelim ki bir haftalık iptaller ve rezervasyonun kullanılmaması programda altı saat kazandırdı. Gerçekleşen ziyaretler iki buçuk saat sürdü. Üç buçuk saat boş kaldı. Bir buçuk saatlik randevuyu iptal ettikten sonra yarım saatlik bir hizmet ayarladıysanız, yalnızca o yarım saati sayın.",
+        "items": [
+          "En sık nerede boş bırakıldığını görün. İptaller birkaç saat önceden gelirse ve her yazışmanızda uygun müşterileri aramanız gerekiyorsa, bir bekleme listesiyle başlayın. Rezervasyonun gelmemesi nedeniyle pencereler oluşturulduysa, randevuları nasıl onayladığınızı ve müşterinin bir hatırlatma alıp almadığını kontrol edin."
+        ]
+      },
+      {
+        "title": "Müşterilerle çalışmanın otomasyonu",
+        "body": "Bu tür işleri düzenli olarak yapmak istiyorsanız yönetici için tek bir kuralla başlayın. Örneğin iptal ederken öncelikle bu uzmandan bu hizmeti kimin beklediğini kontrol edin. LocalOS'ta istemcilerle çalışmanın otomasyonu.",
+        "bodyLinks": [
+          {
+            "text": "LocalOS'ta istemcilerle çalışmanın otomasyonu",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Müşterileri salona nasıl geri getirebilirim? Kime yazmanın zamanı geldi?",
+    "slug": "kak-vernut-klientov-v-salon",
+    "excerpt": "Olga ve Marina altı hafta önce kuafördeydiler. Olga genellikle üç haftada bir manikür yaptırmaya gelir. Marina her üç ayda bir rengini yeniliyor. Olga'ya zaten süre teklif edilebilir. Marina'nın her zamanki son teslim tarihine yakın bir zamanda yazması mantıklı.",
+    "category": "Müşteriler",
+    "tags": [
+      "Güzellik salonları",
+      "Ziyaretleri tekrarla",
+      "Müşterilerle çalışmak",
+      "Otomasyon"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-return/cover.jpg",
+    "coverAlt": "Bir manikür salonunun yöneticisi dizüstü bilgisayardaki programa bakıyor.",
+    "seoTitle": "Müşterileri güzellik salonunuza nasıl geri getirebilirsiniz - LocalOS",
+    "seoDescription": "Tekrar ziyarete gelecek müşteriler nasıl bulunur, onlara ne yazılır ve kaç kişinin geri döndüğü nasıl kontrol edilir. Manikür ve renklendirme örnekleri.",
+    "draft": false,
+    "body": [
+      {
+        "title": "1. Adım: Son üç ziyaretinizi açın",
+        "body": "Bir aydan fazla süredir gelmeyen herkesi seçerseniz her ikisi de listeye dahil edilecektir. Tek bir hizmetle başlayın ve belirli müşterilerin bu hizmete ne sıklıkta geri döndüğünü görün.",
+        "items": [
+          "Diyelim ki Olga 4 Eylül, 25 Eylül ve 16 Ekim'de manikür için geldi. Her iki aralık da üç haftadır. Kasım ayı sonuna kadar hala ulaşmadıysa, gelecekte girişi olup olmadığını kontrol edin. Zaten başka bir ustayla ya da komşu şubede bir zaman seçmiş olabilir. Giriş yoksa Olga'yı listeye ekleyin."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-return/schedule.jpg",
+            "alt": "Salon yöneticisinin masasındaki kayıt defteri",
+            "width": 1672,
+            "height": 941
+          }
+        ]
+      },
+      {
+        "title": "Adım 2. Uzmanına zaman teklif edin",
+        "body": "Olga işten sonra genellikle Anna'ya gidiyorsa, Anna'nın programında iki akşam aralığı bulun. Mesajınızı göndermeden önce bunları kontrol edin.",
+        "items": [
+          "\"Olga, iyi günler! Anna'nın perşembe günü saat 18:30'da ve cuma günü saat 19:00'da kaplamalı manikür için vakti var. Hangisi senin için daha uygun?",
+          "Müşteri randevuyu genellikle kendisi alıyorsa uzmanının programına bir bağlantı verin. Marina'ya her zamanki ziyareti geldiğinde yazabileceğiniz şeyler bunlar.",
+          "“Marina, iyi günler! Katya'nın Aralık ayı için randevusu var. Renginizi güncellemeyi planlıyorsanız, boş zamanlarını burada görebilirsiniz: [link].”",
+          "İlk mesaj indirimsiz gönderilebilir. Tanıdık bir ustadan uygun bir zaman sunmanın yeterli olup olmadığını kontrol edin."
+        ]
+      },
+      {
+        "title": "3. Adım. Cevapları yöneticiyle tartışın",
+        "body": "Olga \"Bunu ancak yediden sonra yapabilirim\" yazarsa Anna'nın gelecek hafta daha sonraki bir penceresi olup olmadığına bakın. Birden fazla müşterinin saat 19:00'dan sonra zaman talep etmesi durumunda, bir sonraki grup için saatleri seçerken bunu dikkate alın.",
+        "items": [
+          "Tabloda kimlerin yanıt verdiğini ancak zaman seçmediğini ve kimin henüz yanıt vermediğini ayrı ayrı not edin. Bu şekilde analiz sırasında belirli yazışmalara dönebilirsiniz."
+        ]
+      },
+      {
+        "title": "4. Adım. Kaç müşterinin geldiğini sayın",
+        "body": "İlk test için bir hizmetten 15 müşteri alın. Kime yazdığınızı, kimin yanıt verdiğini, kimin kaydolduğunu ve kimin geldiğini not edin. Diyelim ki 15 kişiden altısı yanıt verdi, dördü kaydoldu ve üçü geldi. Bu üç ziyareti kayıt defterinden kontrol edin.",
+        "items": [
+          "İnsanlar yanıt veriyor ancak nadiren bir zaman seçiyorsa, hangi saatleri sunduğunuza bakın. Kayıt olmalarına rağmen gelmezlerse tarih, saat ve adresle birlikte onay alıp almadıklarını kontrol edin."
+        ]
+      },
+      {
+        "title": "LocalOS'ta istemcilerle çalışmanın otomasyonu",
+        "body": "Bunu düzenli olarak yapmak istiyorsanız LocalOS'ta salonunuz için müşterilerle çalışma otomasyonunu özelleştirebilirsiniz. Tek bir hizmetle başlayın ve tekrar ziyaretin ne zaman teklif edileceğine ilişkin bir kural belirleyin. Onayınız sonrasında mesajlar gönderilir. LocalOS'ta müşteri hizmetlerini nasıl otomatikleştireceğinizi öğrenin. LocalOS'ta istemcilerle çalışma nasıl otomatikleştirilir",
+        "bodyLinks": [
+          {
+            "text": "LocalOS'ta istemcilerle çalışma nasıl otomatikleştirilir",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Yandex Haritalar'da “Kaydol”a tıklayın. Neden başka giriş yok?",
+    "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
+    "excerpt": "Müşteri, Yandex Haritalar'da 2.500 RUB karşılığında kaplamalı bir manikür buldu. Randevu formunda iki ayrı hizmet gördü: “Kombine manikür” ve “Jel cila kaplama”. Ne seçilir ve maliyeti ne kadardır?",
+    "category": "Haritalar",
+    "tags": [
+      "Yandex Haritaları",
+      "Yandex İşletme",
+      "Çevrimiçi kayıt",
+      "Güzellik salonları",
+      "Hizmetler"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/maps-booking/cover.jpg",
+    "coverAlt": "Bir manikür salonunun arka planında \"Randevu al\" düğmesinin bulunduğu telefon",
+    "seoTitle": "Yandex Haritalar'a çevrimiçi kayıt: müşteriler neden kayıt yaptırmıyor - LocalOS",
+    "seoDescription": "Salonun çevrimiçi randevusunu Yandex Haritalar'da kontrol etmek için beş adım: şube, hizmetler ve fiyatlar, boş zaman, onay ve günlük girişleri.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Telefonunuzdan çevrimiçi randevuyu nasıl kontrol edebilirsiniz?",
+        "body": "Her gün bir dergide çalışıyorsanız ve hizmetlerinizin adını biliyorsanız bu tür tutarsızlıkları gözden kaçırmak kolaydır. Bunu bulmak için telefonunuzdan sonuna kadar gidin. Aşağıda örnek olarak manikür kullanan beş adım verilmiştir. Salonunuz için yeni müşterilerin sıklıkla kaydolduğu bir hizmeti seçin.",
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/steps.png",
+            "alt": "Beş kontrol: şube, hizmet, zaman, onay ve yevmiye girişi",
+            "width": 2172,
+            "height": 724
+          }
+        ]
+      },
+      {
+        "title": "Adım 1: Hangi şubenin açıldığını kontrol edin",
+        "body": "Salonunuzu Yandex Haritalar uygulamasında ada ve sokağa göre bulun. Kartı açın, “Çevrimiçi kayıt ol”a tıklayın ve kayıt formundaki adresi karttaki adresle kontrol edin.",
+        "items": [
+          "Başka bir şube veya salonların genel listesi açılırsa, hizmetinizde istediğiniz adresteki girişe bağlantı alıp alamayacağınızı kontrol edin. Değiştirdikten sonra kartı tekrar açın ve telefonunuzdan düğmeyi kontrol edin. Birden fazla şubeniz varsa her biri için kontrolü tekrarlayın."
+        ]
+      },
+      {
+        "title": "2. Adım. Formda Haritalar'dakiyle aynı hizmeti bulun",
+        "body": "Kartta \"Ürün ve Hizmetler\"i açın ve adı ve fiyatı unutmayın. Daha sonra tekrar “Çevrimiçi kayıt ol”a tıklayın ve bu hizmeti formda bulun.",
+        "items": [
+          "Fiyat listesinde 2.500 ₽ için “Jel cilalı manikür” belirtiliyorsa ve manikür ve kaplama formunda ayrı ayrı seçilmişse, bir zaman seçmeden önce tam fiyatın görünüp görünmediğini kontrol edin. Bu standart bir salon hizmeti ise forma aynı isim ve fiyata sahip bir ürün girin. Para çekme ayrı olarak ödeniyorsa, maliyetini yanında belirtin."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/price.png",
+            "alt": "Fiyat listesinde 2.500 ruble için jel cilalı manikür ve kayıt formunda iki ayrı öğe",
+            "width": 1752,
+            "height": 897
+          }
+        ]
+      },
+      {
+        "title": "3. Adım. Teknisyenin programıyla formdaki saati kontrol edin",
+        "body": "Bir hizmet seçin ve sonraki üç günü görün. Form sizden bir sihirbaz seçmenizi isterse \"Herhangi Bir Sihirbaz\" seçeneğinin mevcut olup olmadığını kontrol edin. Size ilk kez gelen bir müşteri henüz kimseyi tanımıyor olabilir.",
+        "items": [
+          "Diyelim ki perşembe günü ustanın 16:00'dan 17:30'a kadar bir penceresi var ve manikür bir buçuk saat sürüyor. Formda saat 16:00 görünmüyor. Hizmetin bu uzmanla ilişkili olup olmadığını, programının çevrimiçi rezervasyona açık olup olmadığını ve ziyaretler arasındaki molayı dikkate alarak yeterli zaman olup olmadığını kontrol edin. Yalnızca başka bir ustanın boş saatleri varsa, bunların formda görünür olup olmadığını kontrol edin."
+        ]
+      },
+      {
+        "title": "Adım 4: Son ekrana geçin",
+        "body": "Başvurunuzu göndermeden önce bir zaman seçin ve durun. Son ekranda adres, tarih, saat, hizmet ve tutarın görünüp görünmediğini kontrol edin. Zamanın hemen mi atanacağı açık mı yoksa yöneticinin bunu yine de onaylaması mı gerekecek?",
+        "items": [
+          "Form yerine bir yazışma açılırsa, müşterinin ne yazacağını ve ne zaman yanıt bekleyeceğini açık bir şekilde anlayıp anlamadığını kontrol edin. Örneğin, bir selamlamada hizmeti ve uygun bir günü belirtmenizi isteyebilir ve ardından yöneticinin yanıt vereceği saatleri adlandırabilirsiniz."
+        ]
+      },
+      {
+        "title": "5. Adım: Tıklamaları ve girişleri karşılaştırın",
+        "body": "Son haftayı alın. İstatistiklerde her iki olay da mevcutsa, müşterilerin formu kaç kez açtığını ve onayı kaç kez tıkladıklarını yazın. Daha sonra günlükte kaç girişin göründüğünü kontrol edin. Form harici bir hizmette açılırsa isteğin kaynağını gösterip göstermediğine bakın. Yandex Yardım, kartta hangi eylemlerin dikkate alındığını açıklar. kartta hangi işlemler dikkate alınır?",
+        "bodyLinks": [
+          {
+            "text": "kartta hangi işlemler dikkate alınır?",
+            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
+          }
+        ],
+        "items": [
+          "Diyelim ki form 80 kez açıldı ve 12 kez onaya tıklandı. Bu sayılar son butona kaç kez ulaşıldığını gösterir. Sebebini formun kendisinde arayın. Fiyat tutarsızlığı bulursanız düzeltin, tekrar sonuna kadar gidin ve bir sonraki hafta boyunca aynı rakamlara bakın."
+        ]
+      },
+      {
+        "title": "LocalOS'ta haritalarla çalışma",
+        "body": "LocalOS, randevu almadan önce müşterinin kartta ne gördüğünü kontrol etmeye yardımcı olur: hizmetler, fiyatlar, fotoğraflar ve kişiler. Haritaların LocalOS'ta nasıl çalıştığını görün. LocalOS'ta haritalar nasıl çalışır?",
+        "bodyLinks": [
+          {
+            "text": "LocalOS'ta haritalar nasıl çalışır?",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+        "href": "/articles/kak-vesti-prais-list-salona-krasoty",
+        "label": "Haritalar"
+      }
+    ]
+  },
+  {
+    "title": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+    "slug": "kak-vesti-prais-list-salona-krasoty",
+    "excerpt": "Bir müşteri kök renklendirme arıyor ve farklı fiyatlara sahip birkaç benzer isim görüyor. Hangi hizmeti seçmeliyim? Yinelenen kopyaların nasıl kaldırılacağına, fiyatların nasıl sıraya konulacağına ve fiyat listesinin kayıt için nasıl uygun hale getirileceğine bakalım.",
+    "category": "Haritalar",
+    "tags": [
+      "Yandex Haritaları",
+      "Yandex İşletme",
+      "Güzellik salonları",
+      "Fiyat listesi",
+      "Hizmetler",
+      "Yinelenen hizmetler"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-price-list/cover.jpg",
+    "coverAlt": "Bir salon ziyaretçisi telefonundaki hizmetlerin listesine bakıyor.",
+    "seoTitle": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur - LocalOS",
+    "seoDescription": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur: fiyatlar, kopyalar ve hizmetlerin gruplandırılması. “Organics” deneyimi 13 kategoride 240 pozisyonda 340 hattan oluşuyor.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Kartta hangi hizmetlerin göründüğünü kontrol edin",
+        "body": "Telefonunuzdan kartı açın ve insanların size sıklıkla geldiği hizmetlerden birini bulun. Nelerin dahil olduğunu, ücretinin ne kadar olduğunu ve nasıl kayıt olunacağını anlamak mümkün mü? Yandex Business, fiyatsız veya kartta 0 ₽ fiyatı olan hizmetleri yayınlamaz. Hesabınızda bir hizmet mevcutsa ancak genel fiyat listesinde yer almıyorsa \"Fiyat\" alanını kontrol edin. Daha fazla ayrıntı için Yandex İşletme yardımına bakın.",
+        "bodyLinks": [
+          {
+            "text": "Yandex İşletme yardımı",
+            "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
+          }
+        ],
+        "items": [
+          "Fiyat süreye bağlı ise her seans için ayrı ayrı belirtin. Örneğin 60 ve 90 dakikalık bir masaj için."
+        ]
+      },
+      {
+        "title": "Tek bir hizmet için kopyaları kaldırın ve seçenekleri toplayın",
+        "body": "Organika fiyat listesinde 60 dakikalık spor masajı iki kez yer aldı. Masaj ayrıca 90 dakika boyunca tekrarlandı. Her süre için bir satır bırakmanız yeterlidir. İki özdeş başlık bulduğunuzda kompozisyonu, süreyi ve fiyatı karşılaştırın. Yalnızca fiyat farklıysa hangisinin geçerli olduğunu kontrol edin.",
+        "items": [
+          "Kısa, orta ve uzun saçlara yönelik bixiplasti, müşterinin her boy için fiyatını görebilmesi durumunda tek isim altında gösterilebilir.",
+          "Seçeneklerin farklı kayıt bağlantıları varsa, bireysel öğeleri saklayın ve bunları yan yana koyun, böylece müşteri fiyatları karşılaştırabilir."
+        ]
+      },
+      {
+        "title": "Hizmet adlarını ve kategorilerini kontrol edin",
+        "body": "Balayaj arayan bir kişi muhtemelen Coloring'i açacaktır. Çocuk saç kesimi için \"Çocuklar İçin\" bölümüne gidin. İhtiyaç duyduğunuz prosedürü nerede arayacağınızı kategorilerinizin adlarından tahmin edip edemeyeceğinizi görün. Hizmetlerin adları arama sorgularıyla karşılaştırılarak kontrol edilmelidir. Müşteriler \"kök renklendirme\" arıyorsa ve siz de bu hizmeti sağlıyorsanız, buna böyle deyin. Açıklamada kompozisyonu, süreyi ve fiyatın neye bağlı olduğunu belirtin."
+      },
+      {
+        "title": "Organik fiyat listesindeki 340 satırı nasıl sıraladık?",
+        "body": "İlk geçişte 107 kopya bulduk. Daha sonra kalan pozisyonlardan bazılarını gruplandırdık, arama sorgularını dikkate alarak isimleri netleştirdik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet ortaya çıktı. Balayaj ve Hava Dokunuşu Renkli'de bulunabilir ve Masaj'da farklı uzunluklarda seanslar bulunabilir.",
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/organika.png",
+            "alt": "Orijinal fiyat listesinde 340 satır, 107 kopya bulundu, analiz sonrasında 13 kategoride 240 hizmet",
+            "width": 1200,
+            "height": 500
+          }
+        ]
+      },
+      {
+        "title": "Hangi bölümden başlamalıyım?",
+        "body": "Uzun bir fiyat listesinde en çok zaman benzer satırların karşılaştırılması için harcanır. Eğer elle söküyorsanız hizmetlerini ve fiyatlarını iyi bildiğiniz bölümden başlayın. Güncellemeden sonra genel kartı açın ve hizmeti bulmaya çalışın, maliyetini öğrenin ve kayıtlara gidin."
+      },
+      {
+        "title": "LocalOS'ta ayrıştırmaya nasıl başlanır",
+        "body": "İki tıklamayla taslak gruplandırma oluşturulabilir. Haritalar ve İncelemeler → Hizmetler bölümünde, Hizmetler Menüsünü Daralt'a ve ardından Gruplandırma Taslağı Oluştur'a tıklayın. Web hesabında, katalogda 80 veya daha fazla aktif hizmet varsa bu düğme görünür.",
+        "items": [
+          "Grup Düzenleyicisi'nde önerilen ilişkileri, seçenekleri ve fiyatları inceleyin. Daha sonra Gruplandırmayı Uygula'yı tıklayın. Lütfen Yandex Business'taki genel fiyat listesini ayrıca güncelleyin.",
+          "İkinci ekran görüntüsü bir grup olan lazer epilasyon için bir ön hesaplamayı göstermektedir."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/compression-button.jpg",
+            "alt": "LocalOS'ta \"Hizmetler\" sekmesindeki \"Hizmetler menüsünü kısalt\" düğmesi",
+            "width": 947,
+            "height": 64
+          },
+          {
+            "src": "/images/articles/salon-price-list/group-proposal.jpg",
+            "alt": "LocalOS, lazer epilasyon pozisyonlarını bölgelere göre birleştirmeyi sunuyor",
+            "width": 575,
+            "height": 132
+          }
+        ]
+      },
+      {
+        "title": "LocalOS'ta haritalarla çalışma",
+        "body": "LocalOS'un kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olduğunu görün. Bağlanmak için “Kartlar” tarifesini seçin. LocalOS, kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olur? Tarife \"Kartlar\"",
+        "bodyLinks": [
+          {
+            "text": "LocalOS, kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olur?",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          },
+          {
+            "text": "Tarife \"Kartlar\"",
+            "href": "/pricing"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "LocalOS ile Yandex Haritalar'ın tanıtımı ve bakımı",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Haritalar"
+      },
+      {
+        "title": "\"Kart\" tarifesine kayıt olun",
+        "href": "/pricing",
+        "label": "Tarifeler"
+      }
+    ]
+  },
+  {
+    "title": "Ortalama fatura nasıl artırılır: hizmetler, paketler ve ek satışlar",
+    "slug": "kak-uvelichit-sredniy-chek",
+    "excerpt": "Müşteri kendisi için yararlı olan bir dizi hizmeti seçtiğinde ortalama fatura artar. Mevcut çekinizi ve marjınızı hesaplayarak başlayın, ardından paketleri ve peşin olmayan satışları kontrol edin.",
+    "category": "Finans",
+    "tags": [
+      "ortalama fatura",
+      "hizmetler",
+      "güzellik salonu"
+    ],
+    "publishedAt": "2026-10-05",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Bir güzellik salonunda ortalama kontrol nasıl artırılır - LocalOS",
+    "seoDescription": "Ortalama fatura formülü, eğitim hesaplaması, hizmet paketleri ve ek satışlar: kar kaybı olmadan sonucun nasıl değerlendirileceği.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Ortalama kontrol formülü",
+        "body": "Ortalama gelir = ücretli ziyaretlerden elde edilen gelir / aynı dönemdeki ücretli ziyaretlerin sayısı. İş kuralına göre getirileri tutarlı bir şekilde hesaba katın. Ziyaret sayısını bireysel hizmetlerin sayısıyla karıştırmayın."
+      },
+      {
+        "title": "Öğretici örnek",
+        "body": "Bu örnek bir hesaplamadır, LocalOS istemcisinin sonucu değildir. 100 ziyaretin geliri 200.000 ruble: ortalama çek 2.000 ruble. 20 müşteri 500 ruble karşılığında ek bir hizmet seçerse, gelir 210.000 ruble, ortalama fatura ise 2.100 ruble olacaktır. Ek 10.000 ₽'den malzemeleri, usta için ödemeyi ve diğer değişken maliyetleri çıkarmanız gerekir."
+      },
+      {
+        "title": "Önce hizmetleri netleştirin",
+        "body": "Sonucu, kompozisyonu, süreyi ve fiyatı belirtin. Öğretme örneği: “Kompleks No. 2” yerine - “Saç kesimi ve şekillendirme: danışma, saç kesimi, şekillendirme; 60 dakika; 2.500 ₽.” Fiyat ve kompozisyon teklifinizle eşleşmelidir."
+      },
+      {
+        "title": "Paketler ve ek satışlar",
+        "body": "Müşterinin görevine uygun hizmetleri toplayın ve her birini ayrı ayrı satın alma seçeneğini bırakın. Yalnızca ihtiyaç belirlendikten sonra ek bakım sunun. Tıbbi hizmetler için öneriler ve kısıtlamalar bir uzman tarafından belirlenir."
+      },
+      {
+        "title": "Neden indirim hesaplanmalıdır?",
+        "body": "İndirim talebi artırabilir ancak ziyaret başına karı azaltabilir. Lansmandan önce değişken maliyetleri ve mevcut teknisyen süresini hesaplayın. Yalnızca makbuzu değil aynı zamanda katkı payı, yeniden giriş ve şikayetleri de karşılaştırın."
+      },
+      {
+        "title": "İki hafta boyunca kontrol edin",
+        "body": "Bir hizmet ve bir teklif seçeneği seçin. Orijinal makbuzu, ziyaret sayısını ve değişken masrafları kaydedin. Dönem sonunda aynı göstergeleri ve başarısızlık nedenlerini karşılaştırın. Bu bir gözlemdir, tek bir faktörün etkisinin kanıtı değildir."
+      },
+      {
+        "title": "LocalOS Nerede Yardımcı Olur?",
+        "body": "LocalOS, hizmet menüsünü ayrıştırmanıza, net açıklamalar hazırlamanıza ve sağlanan verilere dayanarak finansal göstergelerle çalışmanıza yardımcı olur. Finansman ve ortalama fatura ile çalışma “Yönetim” tarifesinde mevcuttur. Fiyat değişiklikleri ve toplu işlemler, sahibin doğrulanmasını gerektirir."
+      }
+    ],
+    "related": [
+      {
+        "title": "Tam girişte kar",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Malzeme"
+      },
+      {
+        "title": "Yapay zeka ile iş otomasyonu",
+        "href": "/solutions/business-automation",
+        "label": "Malzeme"
+      },
+      {
+        "title": "Tarifeler",
+        "href": "/pricing",
+        "label": "Malzeme"
+      }
+    ]
+  },
+  {
+    "title": "Antik Novgorod'da küçük işletmeler nasıl çalışıyordu?",
+    "slug": "malyy-biznes-v-drevnem-novgorode",
+    "excerpt": "Borçlar, bozulan anlaşmalar, mahkemeler ve sürekli masraflar CRM'den çok önce de vardı. 14. yüzyıldaki Novgorodlu bir girişimcinin bir gününü analiz ediyoruz.",
+    "category": "iş",
+    "tags": [
+      "iş geçmişi",
+      "girişimcilik",
+      "Novgorod",
+      "yönetim"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Antik Novgorod'da küçük işletme: Girişimci olarak bir gün",
+    "seoDescription": "14. yüzyılda Novgorod'da girişimcilik neye benziyordu: işlemler, ulaşım, borçlar, anlaşmazlıklar ve modern bir işletme sahibinin öğreneceği dersler.",
+    "draft": false,
+    "video": {
+      "youtubeId": "O10xMNs-HDw",
+      "title": "Antik Novgorod'da bir girişimcinin bir günü"
+    },
+    "body": [
+      {
+        "title": "Dizüstü bilgisayarı ve bankacılık uygulaması olmayan iş kadını",
+        "body": "14. yüzyılın ikinci yarısında Novgorod'u hayal edelim. Volkhov'dan mal taşıyan gemiler geçiyor, tüccarlar nakliye konusunda pazarlık yapıyor, müşteriler ödemeyi geciktiriyor ve kargoya verilen herhangi bir hasar, kimin suçlanacağı konusunda bir anlaşmazlığa dönüşüyor. Tekne sahibinin bir nakit akışı tablosu yoktur ancak günümüzde operasyonel iş olarak adlandırılan her şeye sahiptir: insanlar, son teslim tarihleri, yükümlülükler, masraflar ve risk."
+      },
+      {
+        "title": "Gün satışlarla başlamaz.",
+        "body": "Öncelikle geminin hazır olup olmadığını, işçilerin gelip gelmediğini, su seviyesinin değişip değişmediğini, yola çıkmanın mümkün olup olmadığını anlamalısınız. Kazanılan ilk paradan önce girişimci zaten maliyetleri üstleniyor. Lodya'nın bakımı yapılmalı, insanlar doyurulmalı ve ödeme yapılmalı, anlaşmalar onaylanmalıdır. Modern sahibi bunu, bugün müşteri sayısı ne olursa olsun kira, maaş bordrosu ve para gerektiren ekipman olarak kabul ediyor."
+      },
+      {
+        "title": "Asıl sermaye güvendir",
+        "body": "Küçük bir ticaret şehrinde itibar, herhangi bir reklamdan daha hızlı işe yaradı. Bir tüccar malları taşıyıcıya emanet etti, bir diğeri onu bir arkadaşına tavsiye etti, üçüncüsü ise daha önceki bir anlaşmazlığı hatırladı. Hata nadiren iki kişi arasında kalır. Bu nedenle anlaşma sadece seyahatin bedeli değildi: kargonun geleceğine, son teslim tarihine uyulacağına ve yüklenicinin ilk sorunda ortadan kaybolmayacağına dair güveni içeriyordu."
+      },
+      {
+        "title": "Alacak hesapları muhasebe programlarından daha eskidir",
+        "body": "Müşteri hizmeti alabilir ve zamanında ödeme yapamayabilir. Daha sonra girişimcinin anlaşmayı hatırlatması, tanık araması ve ilişkiye devam edip etmeyeceğine karar vermesi gerekiyordu. Tanıdık bir ikilem: Önemli bir müşteriyi elinizde tutun ya da eski borç ödenene kadar çalışmayı bırakın. Teknolojiler değişiyor, ancak işletmenin yükümlülüklerinin yerine geldiği ancak müşterinin parasının henüz ulaşmadığı bir zamanda nakit açığı hala ortaya çıkıyor."
+      },
+      {
+        "title": "İşler planlandığı gibi gitmediğinde ne yapılmalı",
+        "items": [
+          "Kargodan, zamanlamadan ve ek maliyetlerden kimin sorumlu olacağını önceden tartışın",
+          "Tüm anlaşmaları tek bir kişinin hafızasında tutmayın",
+          "vaatlerden elde edilen gelirleri fiilen alınan paralardan ayırın",
+          "Bir fiyat belirlemeden önce kesinti ve onarım maliyetlerini göz önünde bulundurun",
+          "İtibarınızı güzel ifadeler yerine tutarlı eylemlerle koruyun"
+        ]
+      },
+      {
+        "title": "Bu hikaye neden modern görünüyor?",
+        "body": "Girişimcilik bir uygulamayla, bir reklam hesabıyla veya moda bir sözcükle başlamaz. Bir kişinin taahhütte bulunması ve başka bir kişi için bir sonuç elde etmek adına sınırlı kaynakları toplamasıyla başlar. Novgorodlu kayıkçı \"birim ekonomi\" ve \"müşteri deneyimi\" kelimelerini bilmiyordu ama her ikisini de her gün yönetiyordu."
+      },
+      {
+        "title": "Teknolojiler değişiyor ancak kontrol döngüsü kalıyor",
+        "body": "Bugün riskin bir kısmı ortadan kaldırılabilir: sözleşmelerin kaydedilmesi, ödenmemiş faturaların görülmesi, müşteri geçmişinin saklanması ve yinelenen arızaların önceden fark edilmesi. Ancak sistem yalnızca mal sahibi eski soruları dürüstçe yanıtladığında yardımcı olur: Neye söz verdik, kim sorumlu, maliyeti ne kadar ve ödeme alıp almadığımız. Novgorod lodyasını ve modern küçük işletmeyi birbirine bağlayanlar onlar."
+      }
+    ],
+    "related": [
+      {
+        "title": "Muhasebenin tarihi: kil tabletlerden yapay zekaya",
+        "href": "/articles/istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+        "label": "Makale"
+      },
+      {
+        "title": "Randevu takvimi doluyken salon neden kâr etmeyebilir?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Makale"
+      }
+    ]
+  },
+  {
+    "title": "Yandex Haritalar ve 2GIS'te kartvizit nasıl korunur?",
+    "slug": "kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis",
+    "excerpt": "Kartın müşterinin sizi seçmesine yardımcı olması ve başka bir sonsuz içerik kanalına dönüşmemesi için hizmetler, haberler ve yorumlarla çalışmak için pratik bir prosedür.",
+    "category": "Haritalar",
+    "tags": [
+      "Yandex Haritaları",
+      "2GIS",
+      "kartvizit",
+      "Yerel işletim sistemi"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Yandex Haritalar ve 2GIS nasıl yönetilir: basit bir prosedür",
+    "seoDescription": "Kartvizitinizi düzenli olarak nasıl güncelleyebilirsiniz: hizmetler, haberler, yorumlar ve izleme sonuçları. Yandex Haritalar ve 2GIS için pratik süreç.",
+    "draft": false,
+    "video": {
+      "youtubeId": "yE5yvdT_IhY",
+      "title": "Yandex Haritalar, 2GIS'in bakımı nasıl yapılır: LocalOS'ta hizmetler, haberler ve kart"
+    },
+    "body": [
+      {
+        "title": "Kısa cevap",
+        "body": "Bir kartın bakımını yapmak - hizmetleri, kişileri, yorumları ve güncellemeleri düzenli olarak kontrol etmek. Haftalık bir döngü seçin ve adres, saat ve fiyatlarda hemen değişiklik yapın. Sıklık iş hayatındaki değişikliklere bağlıdır."
+      },
+      {
+        "title": "Hizmet örneği: öncesi ve sonrası",
+        "body": "Örnek olay: \"Paket No. 3\" → \"Sırt masajı: 30 dakika, 1.800 ₽.\" Hizmetin bileşimini ve sınırlamalarını ekleyin. Fiyat listenizle eşleşmiyorsa fiyatı kopyalamayın."
+      },
+      {
+        "title": "Haftalık çalışma düzeni",
+        "body": "Yeni yorumlara göz atın; cevaplar hazırlayın; hizmetleri, fiyatları, kişileri ve fotoğrafları kontrol edin; yararlı bir neden varsa haber ekleyin; Değişiklikleri ve isabet oranlarını kaydedin. Pozisyonlara dayalı sonuçlar vaat etmeyin."
+      },
+      {
+        "title": "Örnek haberler",
+        "body": "Örnek olay: \"12 Ekim'den itibaren Cumartesi günleri saat 19:00'a kadar açığız. Telefon kartıyla kayıt olun.\" Yalnızca ilgili ve doğrulanmış gerçekleri yayınlayın."
+      },
+      {
+        "title": "LocalOS nasıl yardımcı olur?",
+        "body": "Denetimleri, hizmet tekliflerini ve taslak yanıtları ve haberleri alın. Her sonucu kontrol edin. Kart yanıtları manuel olarak gönderilir; harici eylemler gerekli onayı gerektirir."
+      }
+    ],
+    "related": [
+      {
+        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Çözüm"
+      },
+      {
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
+      }
+    ]
+  },
+  {
+    "title": "\"Yapabilirim\" kültü: Bir girişimcinin dinlenmesi neden zordur?",
+    "slug": "kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat",
+    "excerpt": "Nadiren çalışmaya zorlanıyoruz; biz kendimiz özgürlüğü sonsuz bir görev listesine dönüştürüyoruz. Neden dinlenmek bile bir proje haline geldi ve durma hakkının nasıl yeniden kazanılacağı.",
+    "category": "iş",
+    "tags": [
+      "dinlenme",
+      "girişimci",
+      "tükenmişlik",
+      "Byung-Chol Han"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "\"Yapabilirim\" kültü: girişimciler neden dinlenmeyi bilmiyor?",
+    "seoDescription": "Neden girişimcilik özgürlüğü kendini sömürmeye dönüşüyor, dinlenme suçluluk duygusuna neden oluyor ve üretkenlik neden bitmiyor? Byong-Chol Han'ın fikirlerinin analizi.",
+    "draft": false,
+    "video": {
+      "youtubeId": "HZdbh_NXbP4",
+      "title": "“Yapabilirim” kültü: dinlenmeyi nasıl unuttuk"
+    },
+    "body": [
+      {
+        "title": "Yetki vermeye nasıl başlanır?",
+        "body": "Güvenli, tekrarlanabilir bir görev seçin, sonucun bir örneğini gösterin, bir kontrol noktası ve son tarih atayın. Bir taslak hazırlayarak başlayın ve yayını kendinize bırakın. Bir ödevi uzatmadan önce süreyi ve hataları ölçün."
+      },
+      {
+        "title": "Kimse senin ruhunun üstünde duramaz ama yine de duramazsın",
+        "body": "Girişimci işini kendisi seçer, kendi hedeflerini belirler ve çoğu zaman kendi programını belirler. Bunda özgürlük olmalı. Ancak pratikte iş günü akşama yayılıyor, yatağa bildirimler ulaşıyor ve boş saat kaygıya neden oluyor: Peki ya şimdi başka bir yararlı adım atmak mümkün olsaydı."
+      },
+      {
+        "title": "\"Yapmalısın\"dan \"yapabilirsin\"e",
+        "body": "Filozof Byung-Chol Han, dışsal emrin yerini içsel olasılığa bıraktığı bir toplumu anlatıyor. “Her şeyi yapabilirsin” sözlerinden ilham alıyoruz ama bu vaadin doğal bir bitiş noktası yok. Daha fazlası mümkünse, mevcut sonuç her zaman yeterli değildir. Kişi aynı anda hem patron hem de eve nasıl gideceğini bilmeyen bir sanatçı olur."
+      },
+      {
+        "title": "Dinlenme de işe dönüştü",
+        "body": "Adımlarımızı sayar, uykumuzu iyileştirir, onarıcı etkilerine göre tatil seçer, yürürken faydalı bir kitap dinleriz. Bir duraklama bile bizi üretime daha güçlü döndürmelidir. Bu modda kişi resmi olarak dinlenir ancak zamanı boş olarak deneyimlemez: Her saatin hâlâ bir görevi vardır."
+      },
+      {
+        "title": "Suçluluk neden ortaya çıkıyor?",
+        "body": "Dışarıdan gelen bir yasağın görünür bir kaynağı vardır, ancak kişinin kendi gerekliliğiyle tartışması daha zordur. Eğer kimse müdahale etmezse ve tüm araçlar mevcutsa, ulaşılamayan herhangi bir sonuç kolaylıkla kişisel zayıflığa bağlanabilir. Böylece yorgunluk utançla karışıyor ve duraklama bir ihtiyaç olarak değil, konsantrasyon eksikliğinin kanıtı olarak algılanıyor."
+      },
+      {
+        "title": "Durmanın faydalı olması gerekmez.",
+        "body": "Gerçek dinlenme, zamanın gelecekteki sonuçlarla gerekçelendirilmesine gerek olmadığı yerde başlar. Yürüyüş hiçbir şeye yol açmayabilir. Akşam skoru iyileştirmeyebilir. Bir konuşma sadece bir konuşma olarak kalabilir. Bu, kapalı bir yapılacaklar listesi için bir ödül değildir, çünkü bir girişimcinin yapılacaklar listesi, tanımı gereği hiçbir zaman tamamen kapanmaz."
+      },
+      {
+        "title": "Verimlilik için yeni bir yarışın olmadığı üç uygulama",
+        "items": [
+          "Kendinizi ve işinizi optimize edemediğiniz izin dönemleri",
+          "gerçek aciliyet ve kaygıyı eksiklikten ayırt etmek",
+          "dinlenmeyi mükemmel bir şekilde yapılması gereken başka bir göstergeye dönüştürmeyin"
+        ]
+      },
+      {
+        "title": "Bir işlev olmama hakkı",
+        "body": "Bir işletmenin ilgili bir sahibine ihtiyacı vardır, ancak bu kişi yalnızca işletmeye fayda sağlamakla sınırlı değildir. Durma yeteneği yönetimin bir zayıflığı değil, iş ile hayatın geri kalanı arasındaki sınırdır. Bazen sonu gelmeyen \"Daha fazlasını yapabilirim\" sorusuna verilecek en dürüst yanıt basit gelebilir: Yapabilirim ama bugün yapmayacağım."
+      }
+    ],
+    "related": [
+      {
+        "title": "Yapay zeka ile iş otomasyonu",
+        "href": "/solutions/business-automation",
+        "label": "Çözüm"
+      },
+      {
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
+      }
+    ]
+  },
+  {
+    "title": "Müşteriler neden Yandex Haritalar'da rakipleri seçiyor?",
+    "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
+    "excerpt": "Müşteri birkaç dakika içinde kartları karşılaştırır. İyi bir işletmeyi aramadan veya rota oluşturmadan önce bile kaybetmesine neden olan sinyalleri analiz ediyoruz.",
+    "category": "Haritalar",
+    "tags": [
+      "Yandex Haritaları",
+      "rakipler",
+      "yerel pazarlama",
+      "şirket kartı"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Müşteriler neden Yandex Haritalar'da rakipleri seçiyor?",
+    "seoDescription": "Müşteriler şirketleri Yandex Haritalar'da nasıl karşılaştırıyor ve neden rakiplere yöneliyorlar: netlik, yorumlar, fotoğraflar, hizmetler, etkinlik ve güven.",
+    "draft": false,
+    "video": {
+      "youtubeId": "r77B57K1et4",
+      "title": "Müşteriler rakiplerinizi Yandex Haritalar'da seçiyor"
+    },
+    "body": [
+      {
+        "title": "Kısa cevap",
+        "body": "Ziyaretçinin net bir hizmete, koşullara, güvene ve iletişim kurmanın kolay bir yoluna ihtiyacı var. Yalnızca arama sonuçlarındaki yeri değil, seçimin rahatlığını da karşılaştırın."
+      },
+      {
+        "title": "Seçimi müşterinin gözüyle kontrol edin",
+        "body": "Hizmetin sonucunu ve fiyatını anlamak mümkün mü? Gerçek fotoğraflar, soruların yanıtları ve net bir giriş var mı? Telefon numarası ve kayıt bağlantısı çalışıyor mu?"
+      },
+      {
+        "title": "Öğretici örnek",
+        "body": "Genel “her türlü masajı” fiili olarak mevcut prosedürlerin, sürenin ve fiyatın açıklamasıyla değiştirin. Hizmet ve niteliklere uymuyorsa tedavi vaatlerini kaldırın."
+      },
+      {
+        "title": "Sonucu değerlendirin",
+        "body": "Geçişleri, çağrıları, rotaları ve kayıtları ayrı ayrı görün. Bir çağrı veya rota bir ziyarete eşit değildir. Dönemleri karşılaştırın ve reklamları, sezon ve takım değişikliklerini hesaba katın."
+      }
+    ],
+    "related": [
+      {
+        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Çözüm"
+      },
+      {
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
+      }
+    ]
+  },
+  {
+    "title": "Müşteri neden “kendi yerine” dönüyor?",
+    "slug": "pochemu-klient-vozvrashchaetsya-v-svoe-mesto",
+    "excerpt": "Teknik olarak iyi bir hizmet tek başına yeterli değildir. Müşteri alanı, tempoyu, konuşmayı ve fiyata karşı tutumu okur ve burada kendisi olup olamayacağına karar verir.",
+    "category": "Müşteriler",
+    "tags": [
+      "sadakat",
+      "müşteri deneyimi",
+      "hizmet",
+      "Pierre Bourdieu"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Müşteri neden evine dönüyor: hizmet sinyalleri",
+    "seoDescription": "Bir işletmenin atmosferi, konuşması, hızı ve güveni nasıl sadakat oluşturur? Salonlar, kafeler, stüdyolar ve klinikler örneğini kullanarak Pierre Bourdieu'nun fikirleri.",
+    "draft": false,
+    "video": {
+      "youtubeId": "-yr91HhX0GU",
+      "title": "İnsanlar neden şehrin bir ucundan diğer ucuna gidip bazı ustalara gidiyor ama diğerlerine geri dönmüyor?"
+    },
+    "body": [
+      {
+        "title": "Sonuç iyiydi ama müşteri geri dönmedi",
+        "body": "Usta işini özenle yaptı, yönetici hata yapmadı, fiyat piyasa fiyatıydı. Resmi olarak her şey yolunda ama bir sonraki giriş yok. Bunun nedeni müşterinin yalnızca hizmeti değerlendirmemesidir. Burada kendini ne kadar doğal hissettiğini kontrol ediyor: Gereksiz açıklamalar olmadan anlaşılıp anlaşılmadığını, iletişim hızının uyup uymadığını, zevkini veya bütçesini savunması gerekip gerekmediğini."
+      },
+      {
+        "title": "Lezzet kişisel bir tercihten daha fazlasıdır",
+        "body": "Sosyolog Pierre Bourdieu, beğeninin deneyim, çevre ve alışılmış yaşam tarzıyla ilişkili olduğunu gösterdi. Alanı neredeyse otomatik olarak okuruz: müzik, ışık, sözler, takım kıyafetleri, ek hizmet sunma biçimi. Bu ayrıntılar mekanın kimler için olduğunu ve burada hangi kuralların normal kabul edildiğini anlatıyor."
+      },
+      {
+        "title": "Müşteri kuralları girişte bile anlıyor",
+        "body": "Zorlanmadan girmek mümkün mü? Eşyaları nereye koyacağınız açık mı? Gecikmenin bir açıklaması var mı? Onlara bir seçenek mi sunuluyor yoksa otorite tarafından anında baskı mı yapılıyor? Ayrı ayrı bunlar küçük şeyler. Birlikte ilk ziyaretin ana sorusunun cevabını oluştururlar: Buraya sürekli uyum sağlamam gerekecek mi yoksa zaten beni düşündüler mi?"
+      },
+      {
+        "title": "Sembolik sermaye beyan edilemez",
+        "body": "İtibar, tanınabilir stil ve fiyat güveni bir işletmenin sembolik sermayesini oluşturur. \"Premium\" bir işaret veya pahalı bir iç mekan ile elde edilemez. Sözler davranışla tutarlı olduğunda ortaya çıkar: usta telaşlanmaz, ekip düzenli misafirleri tanır, çatışma sakince çözülür ve kalite ziyaretten ziyarete sabit kalır."
+      },
+      {
+        "title": "Müşterilerin ilgisini canlı tutan beş sinyal",
+        "items": [
+          "İlk ziyaret için net giriş ve öngörülebilir senaryo",
+          "ezberlenmiş formüller ve küçümseyici açıklamalar olmadan konuşma",
+          "Müşterinin aceleye getirilmediği veya sebepsiz yere bekletilmediği bir hız",
+          "Mazeretsiz ve gizli baskı olmadan fiyata karşı sakin tutum",
+          "Tüm temas noktalarında mekanın karakterini teyit eden detaylar"
+        ]
+      },
+      {
+        "title": "Herkes kendinden biri olmak zorunda değil",
+        "body": "Güçlü bir yerin karakteri vardır, yani herkese uygun değildir. Aileyi, lüksü, gençliği ve işi aynı anda göstermeye çalışmak izlenimi bulanıklaştırır. Müşterinizin hangi durumda olmak istediğini anlamak daha faydalıdır: sakin bir şekilde nefes almak, bir sorunu hızlı bir şekilde çözmek, ilgilenildiğini hissetmek veya deney yapmak için alana sahip olmak."
+      },
+      {
+        "title": "Sadakat kendin olma izniyle başlar.",
+        "body": "İnsanlar sadece nadir zanaatkarlık uğruna daha uzağa seyahat etmeye istekli değiller. Kendilerini yeniden açıklamalarına ve kuralları tahmin etmelerine gerek kalmayacak bir yere geri dönerler. Bir salon, kafe, stüdyo veya klinik için bu pratik bir kılavuzdur: bir dizi muhteşem ayrıntıyı değil, müşterinin her temasta tanıyacağı eksiksiz bir durumu tasarlamak."
+      }
+    ],
+    "related": [
+      {
+        "title": "İncelemeler müşteri akışını nasıl etkiler?",
+        "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov",
+        "label": "Makale"
+      },
+      {
+        "title": "Randevu takvimi doluyken salon neden kâr etmeyebilir?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Makale"
+      }
+    ]
+  },
+  {
+    "title": "Muhasebenin tarihi: kil tabletlerden yapay zekaya",
+    "slug": "istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+    "excerpt": "Çiftlik artık bir kişinin hafızasına sığmadığında muhasebe ortaya çıkar. Bir işletmenin neden harici belleğe ihtiyacı vardır ve sayılar neden gerçekliğe tutunmanın bir yoludur?",
+    "category": "Finans",
+    "tags": [
+      "muhasebe",
+      "KPI",
+      "tarih",
+      "finans",
+      "yapay zeka"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Muhasebenin tarihi: kil tabletlerden ve KPI'lardan yapay zekaya",
+    "seoDescription": "Muhasebenin ilk iş kayıtlarından KPI'lara, OKR'lere ve yapay zeka analizlerine kadar nasıl geliştiği. Sayılar neden işin dış hafızası haline gelir?",
+    "draft": false,
+    "video": {
+      "youtubeId": "1LyGJRVcmoY",
+      "title": "KPI'lar kil tabletlerle başladı: Sümerlerden yapay zekaya muhasebenin tarihi"
+    },
+    "body": [
+      {
+        "title": "İş ilk önce kafaya yerleştirilir",
+        "body": "Az sayıda emir olsa da, sahibi müşterileri, borçları, bakiyeleri ve anlaşmaları hatırlar. Sonra ikinci bir çalışan, başka bir satış kanalı, birkaç tedarikçi ortaya çıkıyor ve resim bozuluyor. Sorun zeka ya da disiplin eksikliği değil. Ara bağlantıların hacmi insan hafızasının yeteneklerini aşıyor."
+      },
+      {
+        "title": "Kayıt karmaşık teoriden önce ortaya çıkıyor",
+        "body": "Eski hanelerin ne kadar tahıl alındığını, malları kimin aldığını ve depoda ne kaldığını kaydetmeleri gerekiyordu. Kil tablet, rapor olsun diye hazırlanmış bir rapor değil, harici bir hafızaydı: Konuşmaya katılanlar kendi yollarına gittikten sonra bağlılığı sürdürmenin bir yolu. Bu noktadan sonra yönetim sadece kişisel hafızaya dayanmamaya başladı."
+      },
+      {
+        "title": "Ölçüm, doğayı bir plana dönüştürür",
+        "body": "Mahsuller ve vergiler nehir taşkınlarına bağlıyken, su seviyesinin izlenmesi geleceğe hazırlanmaya yardımcı oldu. Geriye önemli bir prensip kalıyor: İyi bir ölçüm, gözlemlenen bir değişikliği bir karara bağlar. Sayı sayılabileceği için değil, ondan sonra iş farklı işlediği için bu sayıya ihtiyaç vardır."
+      },
+      {
+        "title": "Çift kayıt, resmi her iki taraftan da gösterir",
+        "body": "Ticaret karmaşıklaştıkça “para alındı” satırı artık yeterli değildi. Kaynağını ve varış yerini, mülkiyetini ve yükümlülüklerini, sonucunu ve bedelini görmek lazım. Böylece muhasebe, olaylar listesi olmaktan çıkıp tutarsızlıkların para kaybına dönüşmeden fark edilebildiği bir iş modeli haline gelir."
+      },
+      {
+        "title": "KPI yalnızca çözümün yanında faydalıdır",
+        "body": "Modern işletme neredeyse her şeyi ölçebilir: gelir, indirmeler, tekrarlanan ziyaretler, yanıt hızı, satın alma maliyeti. Ancak sahibi ve eylemi olmayan bir gösterge, hızla raporun dekorasyonuna dönüşür. Yeni bir metrik eklemeden önce şunu sormakta fayda var: Sayı artarsa, azalırsa veya aynı kalırsa nasıl bir karar vereceğiz?"
+      },
+      {
+        "title": "Yapay zeka neyi değiştirir?",
+        "body": "Yapay zeka yorumlardan, finanstan, hizmetlerden ve satın alma kanallarından sinyaller toplayabilir, yinelenen nedenleri bulabilir ve sıradan dilde bir açıklama hazırlayabilir. Ancak orijinal kuralları iptal etmez: Veriler güvenilir olmalı, göstergenin sınırları açık olmalı ve harici eylem bir kişi tarafından onaylanmalıdır. Hızlı bir yanlış sonuca varmak yanlış olmaya devam eder."
+      },
+      {
+        "title": "Küçük İşletme Minimum Harici Bellek",
+        "items": [
+          "gelen ve gerçekten mevcut olan para",
+          "Müşterilere, çalışanlara ve tedarikçilere karşı yükümlülükler",
+          "aktif hizmetler ve bunların gerçek ekonomisi",
+          "Tekrarlanan istekler ve müşteri kaybetme nedenleri",
+          "her göstergenin sonuçlarına göre alınan kararlar"
+        ]
+      },
+      {
+        "title": "Muhasebe gerçeği kaybetmemenin bir yoludur",
+        "body": "Sistemin amacı tablo sayısı değildir. Sahibini her şeyi hatırlamak zorunda olmaktan kurtarır ve ekibin aynı resmi görmesine olanak tanır. Kil tabletinden LocalOS analitiğine kadar, işlemenin hızı ve derinliği değişir, ancak görev aynı kalır: Sonucu güvenli bir şekilde etkileyebilirken çiftliği görünür kılmak."
+      }
+    ],
+    "related": [
+      {
+        "title": "Randevu takvimi doluyken salon neden kâr etmeyebilir?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Makale"
+      },
+      {
+        "title": "Antik Novgorod'da küçük işletmeler nasıl çalışıyordu?",
+        "href": "/articles/malyy-biznes-v-drevnem-novgorode",
+        "label": "Makale"
+      }
+    ]
+  },
+  {
+    "title": "Tükenmişliğe karşı tavsiyeler neden bir girişimciye yardımcı olmayı bırakıyor?",
+    "slug": "pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu",
+    "excerpt": "Uyku, egzersiz ve delegasyon önemlidir ancak neden devam edilmeli sorusuna cevap vermez. Sahibinin yalnızlığını ve anlam krizini, başka bir yararlı alışkanlık listesi olmadan analiz ediyoruz.",
+    "category": "iş",
+    "tags": [
+      "tükenmişlik",
+      "bir girişimcinin yalnızlığı",
+      "anlam",
+      "küçük işletme"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Tükenmişlik ipuçları neden girişimcilere yardımcı olmuyor?",
+    "seoDescription": "Girişimci tükenmişliği neden her zaman dinlenme ve zaman yönetimiyle iyileştirilemiyor: sahibinin yalnızlığı, anlam kaybı ve aşırı sorumluluk.",
+    "draft": false,
+    "video": {
+      "youtubeId": "s0mECDv_65o",
+      "title": "Girişimciler neden tükeniyor ve tavsiyeler işe yaramıyor?"
+    },
+    "body": [
+      {
+        "title": "Tavsiyeden iş değişikliğine",
+        "body": "Görev, bir dinlenmenin ardından tekrar katılımınızı gerektiriyorsa, giriş verilerini, prosedürü ve kimin sorumlu olduğunu açıklayın. Bir senaryoyu ve sonucunu test edin. Sağlığınız kötüleşirse nitelikli yardım alın."
+      },
+      {
+        "title": "Doğru ipuçlarını zaten biliyorsunuz",
+        "body": "Yeterince uyuyun, egzersiz yapın, yetki verin, bildirimleri kapatın ve izin günleri kullanın. Genellikle girişimci tüm bunları birçok kez duymuştur. Bazen öneriler gerçekten gücün geri kazanılmasına yardımcı olur. Ancak durum farklı şekilde gerçekleşir: Kişi dinlenir, işe döner ve neredeyse anında aynı boşluğu tekrar hisseder. Bu, sorunun yalnızca programda olmadığı anlamına gelir."
+      },
+      {
+        "title": "Sahibinin vardiya sonu yok",
+        "body": "Çalışan görevi devredebilir ve evine gidebilir. Sahibi için iş kafasında var olmaya devam ediyor: yeterli para olacak mı, kilit kişi ayrılacak mı, zor bir müşteriye ne cevap verilecek, hangi karar hata olacak. Hiçbir şey olmasa bile sorumluluk aktif kalır. Boş bir akşamla tamamen giderilemeyecek bir yorgunluk yaratır."
+      },
+      {
+        "title": "Yalnızlık insanların yokluğuyla aynı şey değil",
+        "body": "Etrafta bir ekip, aile ve ortaklar olabilir ancak her şüphe paylaşılamaz. Sahibinin kendinden emin olması beklenir, bu nedenle genellikle endişe ve çelişkilerle dolu bir yol değil, önceden verilmiş bir karar gösterir. İşin tüm karmaşıklığının toplandığı tek yer ne kadar uzun süre kalırsa, izolasyon hissi de o kadar büyük olur."
+      },
+      {
+        "title": "İşletme yazarla bağlantısını kaybedebilir",
+        "body": "Küçük bir işletme genellikle yaratıcı bir eylemle başlar: bir alan, bir ürün veya kendi tarzınızda bir çalışma yöntemi yaratmak. Daha sonra yükümlülükler, süreçler ve dijital gürültü artıyor. Bir noktada, sistem sahibi oluşturulan sistemi korur, ancak onu neden yarattığıyla neredeyse hiç karşılaşmaz. Yorgunluk aynı zamanda bir yazarlık krizine de dönüşür."
+      },
+      {
+        "title": "Başka Bir Verimlilik Yöntemi Neden Can Sıkıcıdır?",
+        "body": "Eğer sorun anlam kaybıysa, yeni planlamacı hareketi bilinmeyen bir yöne doğru daha etkili bir şekilde organize edecektir. Dahası, tavsiye suçluluğu artırabilir: Artık kişinin sadece yorgun olmadığı, aynı zamanda yanlış bir şekilde iyileştiği de iddia ediliyor. Bir süreliğine kendinizi düzeltmeye çalışmaktan vazgeçip stresin ne kadarının aslında işletmeden kaynaklandığını, ne kadar mükemmel işletme sahibi olma beklentisinin olduğunu değerlendirmek daha sağlıklı olacaktır."
+      },
+      {
+        "title": "Desteği geri veren sorular",
+        "items": [
+          "hangi kararları vermeliyim?",
+          "iş hayatında bana hala canlı ve önemli görünen şey",
+          "Büyümenin hangi bedelini artık ödemeye hazır değilim?",
+          "şüphe bir karara dönüşmeden önce kiminle tartışabilirsiniz",
+          "Amacım ölçek değil sürdürülebilirlik olsa ne değişir"
+        ]
+      },
+      {
+        "title": "Sistem sahibinin yalnızlığını azaltmalı",
+        "body": "Kurumsal güzellik uğruna iyi muhasebeye, net sorumluluk alanlarına ve düzenli değerlendirmelere gerek yoktur. İşin bir kısmını kişinin kafasından ortak görünür bir ortama taşıyorlar. Ekip gerçekleri tartışmaya başlar, kararlar bir geçmişe sahip olur ve takım sahibi tek hafıza ve kontrol sahibi olmaktan çıkar. Bu, dinlenmenin veya profesyonel yardımın yerini almaz, ancak arka plandaki sürekli aşırı yükü ortadan kaldırır."
+      },
+      {
+        "title": "Aynı şekilde geri dönmek zorunda değilsin",
+        "body": "Tükenmişlikten çıkmak her zaman eski hızınızda çalışmak anlamına gelmez. Bazen sağlıklı sonuç, rolü yeniden şekillendirmek, bazı hedeflerden vazgeçmek veya işletme sahibiyle birlikte işletmenin de değişmesi gerektiğini kabul etmektir. Tavsiye ancak dürüst bir cevaptan sonra yardımcı olmaya başlar: Ne tür bir yaşamı yeniden kurmaya çalışıyoruz?"
+      }
+    ],
+    "related": [
+      {
+        "title": "Yapay zeka ile iş otomasyonu",
+        "href": "/solutions/business-automation",
+        "label": "Çözüm"
+      },
+      {
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
+      }
+    ]
+  },
+  {
     "title": "Compiled AI: Yapay zekâ neden bir kez düşünüp binlerce kez çalışmalı?",
     "slug": "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz",
     "excerpt": "Yapay zekâ çalışma senaryosunu bir kez tasarlayıp test eder. Ardından görevi program hızlı, öngörülebilir ve modele her adımda yeniden başvurmadan yürütür.",
@@ -168,7 +1231,7 @@
       },
       {
         "title": "Kaynak",
-        "body": "Bu yazı, 31 Temmuz 2026'da yayımlanan \"Compiled AI: LLM tabanlı iş akışı otomasyonu için deterministik kod üretimi\" ön baskısının ikinci sürümüne göre güncellendi. İkinci sürüm temel ilkeyi değiştirmiyor, ancak çalışma zamanı sınırını netleştiriyor: LLM süreç yönetiminin dışında kalırken önceden derlenmiş adımlarda sınırlı model çağrılarına izin veriliyor.",
+        "body": "Bu yazı, 31 Temmuz 2026'da yayımlanan \"Compiled AI: LLM tabanlı iş akışı otomasyonu için deterministik kod üretimi\" ön baskısının ikinci sürümüne göre güncellendi. İkinci sürüm temel ilkeyi değiştirmiyor, ancak çalışma zamanı sınırını netleştiriyor: LLM süreç yönetiminin dışında kalırken önceden derlenmiş adımlarda sınırlı model çağrılarına izin veriliyor. Compiled AI makalesinin ikinci sürümü",
         "bodyLinks": [
           {
             "text": "Compiled AI makalesinin ikinci sürümü",
@@ -198,21 +1261,19 @@
   {
     "title": "Girişimciler neden tükeniyor?",
     "slug": "pochemu-predprinimateli-vygorayut",
-    "excerpt": "İşletme sahibinin tükenmişliği çoğu zaman işin çokluğundan değil, her şeyin kendisine dönmesinden ve yönetilebilir bir sistemin olmamasından kaynaklanır.",
+    "excerpt": "Sahip tükenmişliği genellikle çok fazla işin olduğu yerde değil, çok fazla kaosun olduğu ve yönetilebilir bir sistemin olmadığı yerde başlar.",
     "category": "iş",
     "tags": [
       "tükenmişlik",
       "küçük işletme",
-      "iş süreçleri",
+      "işletim sistemi",
       "kontrol edilebilirlik",
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "coverImage": "/images/articles/pochemu-predprinimateli-vygorayut-cover.png",
     "coverAlt": "Dizüstü bilgisayardaki iş kadını, bildirimler, görevler ve iş göstergeleri etrafında",
-    "statsImage": "/images/articles/pochemu-predprinimateli-vygorayut-stats.png",
-    "statsImageAlt": "Sorunun boyutu: Girişimci tükenmişliğine ilişkin istatistikler",
     "schemeImage": "/images/articles/pochemu-predprinimateli-vygorayut-scheme.png",
     "schemeImageAlt": "Sistem olmadan büyüme, sahiplerin aşırı yüklenmesine ve tükenmişliğine nasıl yol açar?",
     "seoTitle": "Girişimciler neden tükeniyor - LocalOS",
@@ -231,7 +1292,7 @@
         "title": "Kaosu ne oluşturur?",
         "items": [
           "nakit açığı",
-          "bitmeyen operasyon işleri",
+          "sonsuz işletim sistemi",
           "sürekli izlenmesi gereken çalışanlar",
           "her gün ortaya çıkan sorunlar",
           "akşam bile kapatamama"
@@ -239,11 +1300,11 @@
       },
       {
         "title": "Durumun çok doğru açıklaması",
-        "body": "Bir noktada girişimci şöyle dedi: \"Sürekli bir şeyler oluyor ama tam olarak ne olduğu hiç belli değil.\" Bu, günümüzde sayısız işletme sahibinin durumunun doğru bir açıklamasıdır. Tükenmişlik sorunu uzun zamandır bireyler için özel bir hikaye olmaktan çıktı. Küçük işletmeler için sistemik bir sorun haline geldi."
+        "body": "Bir noktada girişimci şöyle dedi: \"Sürekli bir şeyler oluyor ama tam olarak ne olduğu hiç belli değil.\" Bu, günümüzde sayısız işletme sahibinin durumunun doğru bir açıklamasıdır. Tükenmişlik sorunu uzun zamandır bireyler için özel bir hikaye olmaktan çıkmıştır. Küçük işletmeler için sistemik bir sorun haline geldi."
       },
       {
         "title": "Sorunun ölçeği",
-        "body": "Çeşitli araştırmalara göre küçük işletme sahiplerinin %40 ila %70'i tükenmişlik belirtileri yaşıyor. ABD'de girişimcilerin %72'si pandemi sonrasında duygusal tükenme belirtileri bildirdi. Birleşik Krallık'ta - yaklaşık% 37. Rusya'da girişimcilerin araştırmalarına göre, yaklaşık her iki işletme sahibinden biri tükenmişlik yaşıyor."
+        "body": "Aşırı yükün kapsamı ve belirtileri sahibinin durumuna bağlıdır. Burada yaygınlığı değerlendirmek veya teşhis koymak yerine iş görevlerine ve kontrol düzenlemelerine bakıyoruz. İş yükünüzü ve tekrarlanan görevlerinizi izleyerek başlayın."
       },
       {
         "title": "Bu zayıf insanlarla ilgili değil",
@@ -266,7 +1327,7 @@
         "body": "Çalışanlar, müşteriler, yeni süreçler, reklamlar, CRM ve ek satış kanalları ortaya çıkıyor. Eğer bu anda şirket içerisinde bir sistem oluşmazsa kaos işin kendisinden daha hızlı büyümeye başlar."
       },
       {
-        "title": "Büyüme tek başına stresi azaltmaz",
+        "title": "Yükseklik tek başına stresi azaltmaz",
         "body": "Bu, birçok insanın hafife aldığı önemli bir noktadır: Büyüme tek başına mal sahibinin yükünü azaltmaz. Çoğu zaman tam tersi olur. Bir işletme sistemsiz büyüdükçe, daha fazla manuel kontrol gerektirmeye başlar."
       },
       {
@@ -283,259 +1344,89 @@
       },
       {
         "title": "Yardım çoğu zaman gelirden gelmez",
-        "body": "Birçok girişimci, gelir artışından sonra değil, kontrolün ortaya çıkmasından sonra rahatlama hissetmeye başlıyor. Net rakamlar ve şeffaf analizler ortaya çıktığında işler daha da kolaylaşıyor. Tanımlanan süreçler ve sorumlulukların dağılımı öngörülebilirliği sağlar."
+        "body": "Birçok girişimci, gelir artışından sonra değil, kontrolün ortaya çıkmasından sonra rahatlama hissetmeye başlar. Net rakamlar ve şeffaf analizler ortaya çıktığında işler daha da kolaylaşıyor. Tanımlanan süreçler ve sorumlulukların dağılımı öngörülebilirliği sağlar."
       },
       {
         "title": "Asıl yük kontrol edilememektir",
-        "body": "Asıl duygusal yükü işin kontrol edilememesi yaratır. Bu yüzden güçlü şirketler, sahibinin sürekli kahramanlık yapması üzerine değil, düzenli işleyen bir sistem üzerine kurulur: net KPI'lar, görünür finansal sonuçlar, rutin işlerin otomasyonu, tanımlı süreçler ve anlaşılır raporlar.",
+        "body": "Ana duygusal yükü yaratan şey kontrol edilememe eksikliğidir. Bu nedenle, güçlü şirketler giderek daha fazla sahibinin kahramanlığı etrafında değil, tutarlılık etrafında inşa ediliyor: net KPI'lar, şeffaf ekonomi, rutin otomasyon, özelleştirilmiş süreçler ve analitik. KPI'ları temizle",
         "bodyLinks": [
           {
-            "text": "net KPI'lar",
+            "text": "KPI'ları temizle",
             "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus"
           }
         ]
       },
       {
         "title": "Sistem işleri kolaylaştırmıyor",
-        "body": "Sistematiklik işi basitleştirmez. Ama en azından bunu yönetilebilir hale getiriyor. Küçük işletmelerle ilgili en hafife alınan şeylerden biri de budur: Tükenmişlik genellikle çok fazla işin olduğu yerde değil, çok fazla kaosun olduğu yerde başlar."
+        "body": "Sistematiklik işi basitleştirmez. Ama en azından bunu yönetilebilir hale getiriyor. Ve bu, küçük işletmelerle ilgili en hafife alınan şeylerden biridir: Tükenmişlik genellikle çok fazla işin olduğu yerde değil, çok fazla kaosun olduğu yerde başlar."
+      },
+      {
+        "title": "Sahibinin yükünde ne kontrol edilmeli",
+        "body": "Tekrarlanan görevleri, bunlar için harcanan zamanı ve size geri dönen çözümleri yazın. Aktarılacak bir görev seçin, sonucu tanımlayın ve kontrol edin. Otomasyon rutin işlerin miktarını azaltabilir ancak tükenmişliğin çaresi değildir."
       }
     ],
     "related": [
       {
-        "title": "Randevu takvimi doluyken salon neden yine de zarar edebilir?",
-        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
-        "label": "Makale"
+        "title": "Yapay zeka ile iş otomasyonu",
+        "href": "/solutions/business-automation",
+        "label": "Çözüm"
       },
       {
-        "title": "Yerel pazarlama kontrol tablosu",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tablo"
-      },
-      {
-        "title": "İşletme Profili nasıl hazırlanır?",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Makale"
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
       }
     ]
   },
   {
     "title": "Randevu takvimi doluyken salon neden yine de zarar edebilir?",
     "slug": "pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
-    "excerpt": "Dolu bir randevu takvimi kârı garanti etmez. Yoğun çalışan uzmanların, indirimlerin ve sürekli müşteri akışının salonun zayıf finansal yapısını nasıl gizleyebildiğine bakalım.",
+    "excerpt": "Tam bir giriş kârı garanti etmez. Meşgul profesyonellerin, indirimlerin ve müşteri akışının zayıf salon ekonomisini neden gizleyebileceğine bakalım.",
     "category": "Finans",
     "tags": [
       "güzellik salonu",
-      "kâr",
-      "ortalama işlem tutarı",
+      "kar",
+      "ortalama fatura",
       "tekrarlanan ziyaretler",
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Randevu takvimi doluyken salon neden zarar edebilir? — LocalOS",
     "seoDescription": "Bir güzellik salonunda tam bir randevu neden kâr anlamına gelmiyor: hizmet ekonomisi, indirimler, tekrar ziyaretler, sandalye başına gelir ve yönetim KPI'ları.",
     "draft": false,
     "body": [
       {
-        "title": "Programınız dolduğunda ve hala paranız olmadığında",
-        "body": "Bazen salon sahibi randevu takvimine bakar: Saatler dolu, uzmanlar ara vermeden çalışıyor, telefon çalıyor, müşteriler geliyor. Buna rağmen ay sonunda kasada beklenen para kalmıyor."
+        "title": "Kısa cevap",
+        "body": "Kayıtların tamamı indirmeleri gösteriyor ancak kârları göstermiyor. Aynı döneme ait gelirleri, ustalara yapılan ödemeleri, malzemeyi, kirayı ve diğer giderleri kontrol edin."
       },
       {
-        "title": "Dolu takvim, kârlı salon demek değildir",
-        "body": "Bu, güzellik sektöründeki en yanıltıcı durumlardan biridir. Takvimin dolu olması salonun kârlı olduğu anlamına gelmez. Dışarıdan işler yoğun görünürken ekip içeride sürekli baskı altında çalışabilir ve gelir maliyetleri karşılamayabilir."
+        "title": "Eğitim kar hesaplaması",
+        "body": "Bu bir öğretici örnektir, LocalOS durumu değil. Gelir - 600.000 ₽, ustalar için ödeme - 240.000 ₽, malzemeler - 60.000 ₽, kira - 120.000 ₽, diğer giderler - 210.000 ₽. Sonuç 30.000 ruble kayıptır. Hesaplamanız için vergileri ve seçilen muhasebe yöntemini dikkate alın; kârı para dengesiyle karıştırmayın."
       },
       {
-        "title": "Sistemsiz bir salon neye benzer?",
-        "items": [
-          "sürekli stres",
-          "takım yorgunluğu",
-          "sonsuz indirimler",
-          "manuel kontrol",
-          "sahip tükenmişliği",
-          "her şeyin çabayla bir arada tutulduğu hissi"
-        ]
+        "title": "Ekonomi hizmetleri",
+        "body": "İlgili değişken maliyetleri hizmet fiyatından çıkarın. Ortaya çıkan marjinal geliri saat cinsinden hizmet süresine bölün. Sabit maliyetleri karşılamalıdır; Saat başına gelir tek başına kâr göstermez."
       },
       {
-        "title": "Bu bir kaza değil",
-        "body": "Sistemsiz bir işletme böyle görünür. Günümüzde girişimci tükenmişliği büyük bir sorun haline geldi: çeşitli araştırmalara göre küçük işletme sahiplerinin %40 ila %70'i tükenmişlik belirtileri yaşıyor. Rusya'da yaklaşık olarak her iki girişimciden biri bununla karşı karşıyadır.",
-        "bodyLinks": [
-          {
-            "text": "girişimci tükenmişliği",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
+        "title": "Ortalama fatura ve karlılık",
+        "body": "Ortalama fatura = gelir / ücretli ziyaretler. Satış getirisi = kâr / gelir × %100. Negatif kârla birlikte gösterge de negatiftir. İndirimleri ve paketleri maliyet ve zamana göre değerlendirin."
       },
       {
-        "title": "Sorun sadece duygusal değil",
-        "body": "Sahibi sürekli yangınları söndürdüğünde, iş bir sistem olarak gelişmeyi bırakır. Basitçe hayatta kalmaya başlar."
-      },
-      {
-        "title": "Sahibini genellikle manuel modda tutan şey nedir?",
-        "items": [
-          "randevuları kendisi takip eder",
-          "reklam yapmayı düşünüyor",
-          "yönetici sorunlarını kapatır",
-          "geliri nasıl artıracağını düşünür",
-          "kaotik eylemleri başlatır"
-        ]
-      },
-      {
-        "title": "Kayıpların fark edilmesi neden zordur?",
-        "body": "Birçok işletme sahibi paranın tam olarak nerede kaybedildiğini göremiyor. Salon hareketli, müşteriler ve uzmanlar meşgul; dışarıdan her şey yolunda görünüyor. Ancak rakamlar olmadan gerçek tabloyu görmek mümkün değil. Ölçmediğiniz bir sonucu yönetemezsiniz."
-      },
-      {
-        "title": "Salonlar ne kadar güçlü büyüyor",
-        "items": [
-          "tekrarlanan ziyaretler",
-          "müşteriyi elde tutma",
-          "yeniden kayıt",
-          "net hizmet ekonomisi",
-          "kar kontrolü",
-          "kontrollü doluluk",
-          "net KPI'lar"
-        ]
-      },
-      {
-        "title": "Neden çok sayıda müşteri çok fazla kâr anlamına gelmiyor?",
-        "body": "Salon işinde aktiviteyi sonuçlarla karıştırmak çok kolaydır. Örneğin bir master tüm gün boyunca tamamen yüklenmiş olabilir. Dışarıdan öyle görünüyor: harika, talep yüksek."
-      },
-      {
-        "title": "Popüler bir hizmet kârın aleyhine çalıştığında",
-        "items": [
-          "servis dört saat sürüyor",
-          "pahalı malzemeler gerektirir",
-          "indirimli olarak satılıyor",
-          "müşteriyi geri getirmez"
-        ]
-      },
-      {
-        "title": "Normal geliri olmayan istihdam",
-        "body": "Günün sonunda salonun neredeyse hiçbir şey kazanmadığı ortaya çıkabilir. Bu tür hizmetler genellikle popüler gibi görünse de gerçekte normal bir kar yaratmadan yalnızca istihdam yaratırlar. Sahibi her hizmetin ekonomisini ayrı ayrı düşünene kadar işletme zayıf modeli güçlendirmeye devam eder."
-      },
-      {
-        "title": "Neden küçük stüdyolar bazen daha fazla kazanıyor?",
-        "body": "Küçük stüdyoların bazen büyük, tam zamanlı salonlardan daha fazla para kazanmasının nedenlerinden biri de budur. Konu müşteri sayısı değil. Önemli olan işletme içerisindeki sistemin ne kadar iyi yapılandırılmış olduğudur."
-      },
-      {
-        "title": "Sistem sayılarla başlar",
-        "body": "Birçok salon hâlâ sezgiyle yönetiliyor. Takvim boş görününce kampanya başlatılıyor, müşteri azaldığında reklam açılıyor, sonuç düşünce sorun hemen uzmana bağlanıyor. Oysa yalnızca görünen tabloya göre karar vermek yönetim değildir."
-      },
-      {
-        "title": "Neden güçlü bir salon sayılara dayalıdır?",
-        "body": "Güçlü bir salon her zaman sayılar üzerine inşa edilir. Sahibinin masaları sevmesinden değil, işin gerçek resmini yalnızca rakamlar gösterdiğinden. En önemli ölçümlerden biri, bir sonraki randevusu önceden belirlenmiş olan kaç müşterinin ayrıldığıdır. Müşteri yeniden rezervasyon yapmadan ayrılırsa salon gelecekteki gelirini kaybedecekti.",
-        "bodyLinks": [
-          {
-            "text": "yalnızca sayılar işin gerçek resmini gösterir",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
-      },
-      {
-        "title": "Başkanlık saati başına gelir",
-        "body": "Bir diğer önemli gösterge ise sandalyenin bir saatlik çalışmasının ne kadar para getirdiğidir. Formül basit görünüyor: sandalye saati başına gelir = hizmet fiyatı / saat cinsinden hizmet süresi. Bu formülün arkasında önemli bir fikir var: Çalışma saatlerinin tümü iş açısından eşit derecede faydalı değildir."
-      },
-      {
-        "title": "Yükleme ve yükleme verimliliği iki farklı şeydir",
-        "body": "Bir ustayı 10 saat meşgul edebilirken, başka bir ustanın 6 saatte kazandığından daha azını kazanabilirsiniz. Bu nedenle güçlü salonlar uzun süredir sadece yüklemeye değil, aynı zamanda bu yüklemenin verimliliğine de bakıyor."
-      },
-      {
-        "title": "Neden indirimler neredeyse her zaman işleri daha da kötüleştirir?",
-        "body": "Salonda sistem olmadığında neredeyse her zaman akışı canlandırma isteği vardır. Bu genellikle indirimlerle sona erer. İlk başta her şey çalışıyor gibi görünüyor: kayıt canlanıyor, daha fazla müşteri var, hareket var."
-      },
-      {
-        "title": "İndirimlerin sonuçları",
-        "items": [
-          "Müşteriler ucuz fiyatlara alışıyor",
-          "kar düşüyor",
-          "takım giderek yoruluyor",
-          "artık para yok"
-        ]
-      },
-      {
-        "title": "Eylemden eyleme hayati tehlike",
-        "body": "Bir noktada salon terfiden terfiye yaşamaya başlar. Bu çok tehlikeli bir model: İşi yavaş yavaş yok ediyor."
-      },
-      {
-        "title": "Güçlü salonlar büyümek için neyi temel alıyor?",
-        "items": [
-          "tekrarlanan ziyaretler",
-          "müşteriyi elde tutma",
-          "sezonluk biletler",
-          "paketler",
-          "ortalama çek büyümesi",
-          "kaliteli hizmet"
-        ]
-      },
-      {
-        "title": "İstikrarlı kâr nerede ortaya çıkıyor?",
-        "body": "İstikrarlı karlar, çok sayıda ucuz müşterinin olduğu yerde değil, müşterinin düzenli olarak geri döndüğü yerde ortaya çıkar."
-      },
-      {
-        "title": "Sahibi için en önemli düşünce",
-        "body": "Bir noktada salonlara sadece hizmetlerin verildiği bir yer olarak bakmayı bırakıp bir sistem olarak bakmaya başlamanız gerekiyor."
-      },
-      {
-        "title": "Sistemde nelerin görünmesi gerekiyor?",
-        "items": [
-          "kâr olarak kabul edildi",
-          "zayıf noktalar görülüyor",
-          "gelir tahmini",
-          "yükleme kontrol edilir",
-          "Müşteri getirileri ölçülür",
-          "Paranın nereye kaybolduğu belli"
-        ]
-      },
-      {
-        "title": "Sistem neden kazanca dönüşüyor?",
-        "body": "Bu olmadan, iş dünyası her zaman kaos içinde yaşayacaktır: ya boş pencereler, ya aşırı yük, ya indirimler ya da kasada panik. Sistem kontrol edilebilirlik yaratır. Ve daha sonra kara dönüşen şey kontrol edilebilirliktir."
-      },
-      {
-        "title": "Sonuç",
-        "body": "Çoğu salon, yeterli müşterisi olmadığı için değil, işin içinde neler olup bittiğini göremedikleri için para kaybediyor."
-      },
-      {
-        "title": "Saymaya başlamak için neye ihtiyacınız var?",
-        "items": [
-          "müşteri iadeleri",
-          "tekrarlanan girişler",
-          "brüt kar marjı",
-          "hizmetlerin karlılığı",
-          "sandalye saati başına gelir",
-          "iptallerden kaynaklanan kayıplar",
-          "tekrarlanan ziyaretler"
-        ]
-      },
-      {
-        "title": "Sayılar göründüğünde sistem görünür",
-        "body": "Sahibi bu göstergeleri saymaya başlayana kadar salonu gerçekten yönetmiyor demektir. Sadece müşterilerin akışını izliyor. Ancak sayılar ortaya çıktığı anda bir sistem ortaya çıkıyor. Ve bir sistem ortaya çıktığında sonucu etkilemek mümkün hale gelir. Çünkü ne düşündüğünüzü bilmiyorsanız onu etkileyemezsiniz."
-      },
-      {
-        "title": "İç teşhis tablosunu indirin",
-        "items": [
-          "önemli salon KPI'ları",
-          "hizmet karlılığının hesaplanması",
-          "sandalye saati başına gelir",
-          "brüt kar marjı analizi",
-          "müşteri iade oranları",
-          "sahip yönetim tablosu"
-        ]
+        "title": "Sahibi için ne kontrol edilmeli",
+        "body": "Döneme ilişkin göstergeleri toplayın; düşük marjlı hizmetler bulun; indirimleri, iptalleri ve yüklemeleri kontrol edin; bir değişiklik seçin ve sonucu karşılaştırın. LocalOS, sağlanan verilere dayanarak ölçümlere yardımcı olur ve sahibi kararlar verir."
       }
     ],
     "related": [
       {
-        "title": "Yerel pazarlama kontrol tablosu",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tablo"
+        "title": "Ortalama çekinizi nasıl artırabilirsiniz?",
+        "href": "/articles/kak-uvelichit-sredniy-chek",
+        "label": "Çözüm"
       },
       {
-        "title": "İşletme Profili nasıl hazırlanır?",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Makale"
-      },
-      {
-        "title": "Salon haritalardan nasıl yeni randevular aldı?",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Vaka"
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
       }
     ]
   },
@@ -617,7 +1508,7 @@
       },
       {
         "title": "Gri yöntemler giderek daha tehlikeli hale geliyor",
-        "body": "Bir kanal müşteri getirdiğinde, özellikle yorumlar olmak üzere artışlarla sonuçları hızlandırmak cazip gelebilir. Ancak platformlar sahte yorumları, düzenlemeleri ve profilleri giderek daha fazla engelliyor. İş dünyası için bunun anlamı basit: Kart kalitesini, müşteri deneyimini ve yanıt hızını yönetmek, sistemi hacklemeye çalışmaktan daha güvenilir ve karlı.",
+        "body": "Bir kanal müşteri getirdiğinde, özellikle yorumlar olmak üzere artışlarla sonuçları hızlandırmak cazip gelebilir. Ancak platformlar sahte yorumları, düzenlemeleri ve profilleri giderek daha fazla engelliyor. İş dünyası için bunun anlamı basit: Kart kalitesini, müşteri deneyimini ve yanıt hızını yönetmek, sistemi hacklemeye çalışmaktan daha güvenilir ve karlı. kart kalitesini yönet",
         "bodyLinks": [
           {
             "text": "kart kalitesini yönet",
@@ -675,317 +1566,105 @@
     ]
   },
   {
-    "title": "Rakibiniz neden haritalarda daha yüksek?",
+    "title": "Rakibiniz neden kartlarda daha yüksek?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Puanınız aynı ya da daha yüksek olsa bile yakındaki bir işletmenin Yandex Haritalar ve Google Haritalar'da neden sizden üstte görünebildiğini inceleyin.",
+    "excerpt": "Derecelendirmeniz aynı veya daha yüksek olsa bile, komşu bir işletme neden Yandex Haritalar ve Google Haritalar'da daha yüksek olabilir?",
     "category": "Haritalar",
     "tags": [
-      "Yandex Haritalar",
+      "Yandex Haritaları",
       "yerel SEO",
-      "İşletme Profili"
+      "şirket kartı"
     ],
     "publishedAt": "2026-04-20",
-    "updatedAt": "2026-05-19",
-    "seoTitle": "Bir rakip neden aynı puana sahip olmasına rağmen haritalarda daha üst sırada yer alıyor? - LocalOS",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Bir rakip aynı puana sahip olmasına rağmen neden haritalarda daha üst sırada yer alıyor? - LocalOS",
     "seoDescription": "Neden 5,0 puan, Yandex Haritalar ve Google Haritalar'da yüksek konumları garanti etmiyor: en son yorumlar, yanıtlar, fotoğraflar, kart etkinlikleri ve davranışsal sinyaller.",
     "draft": false,
     "body": [
       {
-        "title": "Komşu iş neden daha yüksek?",
-        "body": "Yerel işletme sahipleri aynı soruyu sık sık soruyor: Yorumlarımız iyi olduğu hâlde yakındaki rakip neden haritalarda bizden üstte? İlk bakışta tablo mantıksız görünebilir. Sizin puanınız 5,0, rakibinki 4,9; mekânınız da daha iyi görünüyor. Buna rağmen talepler rakibe gidiyor."
+        "title": "Kısa cevap",
+        "body": "Konumlar sorguya, arama konumuna ve diğer platform faktörlerine göre değişir. Aynı derecelendirme aynı pozisyonlar anlamına gelmez. Tek bir konuyu gözlemleyerek sebebini tespit etmek mümkün değildir."
       },
       {
-        "title": "Haritalar uzun zamandır referans kitabı olmaktan çıktı",
-        "body": "Bu noktada birçok işletme sahibi haritalarda bir hile olduğunu, rakiplerin yorum satın aldığını ya da algoritmaların rastgele çalıştığını düşünüyor. Çoğu zaman açıklama daha basit: Haritalar artık yalnızca bir işletme rehberi değil. Algoritmalar puanın yanında profilin ne kadar güncel ve etkin göründüğünü de değerlendiriyor."
+        "title": "Aynı koşulları karşılaştırın",
+        "body": "İsteği, tarihi, alanı ve cihazı kaydedin. Reklam yerleşimlerini ayrı ayrı işaretleyin. Sonuçların yalnızca tek bir anlık görüntüsünü değil, birden çok gözlemi karşılaştırın."
       },
       {
-        "title": "Yüksek bir puan artık hiçbir şeyi garanti etmiyor",
-        "body": "Birkaç yıl önce daha fazla yıldız çoğu zaman daha yüksek sıra demekti. Bugün algoritmalar daha fazla sinyali birlikte değerlendiriyor. Profili daha güncel ve etkin görünen 4,8 puanlı bir salon, 5,0 puanlı bir salonun üzerinde çıkabilir.",
-        "bodyLinks": [
-          {
-            "text": "profil daha etkin görünüyorsa",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "Kartta ne kontrol edilmeli?",
+        "body": "Kategorilerin ve kişilerin doğruluğunu, aradığınız hizmetin kullanılabilirliğini, fiyatları, fotoğrafları ve bilgilerin alaka düzeyini kontrol edin. Veri bütünlüğünü birden fazla rakiple karşılaştırın; Bu bir teşhistir, sıralama algoritmasının bir açıklaması değildir."
       },
       {
-        "title": "Harita platformları neyi analiz ediyor?",
-        "items": [
-          "yeni yorumlar ne sıklıkla görünüyor?",
-          "İşletme müşterilere duyarlı mı?",
-          "fotoğraflar güncellendi mi?",
-          "yeni içerik yayınlanıyor mu?",
-          "kullanıcıların profille nasıl etkileşime girdiği",
-          "rota mı inşa ediyorlar?",
-          "arıyorlar mı",
-          "geri geliyorlar mı?"
-        ]
-      },
-      {
-        "title": "Algoritmanın ana sorusu",
-        "body": "Aslında algoritmalar basit bir soruyu yanıtlamaya çalışıyor: Şu anda hangi işletme daha kullanışlı ve canlı görünüyor? Bu nedenle birçok firma tanıtımlara başlamadan profillerinı kaybediyor."
-      },
-      {
-        "title": "Yeni yorumlar eskilerden daha önemlidir",
-        "body": "Yerel tanıtımla ilgili en az önemsenen şeylerden biri, yorumların güncellenme hızıdır. Çoğu zaman bir işletme, örneğin birkaç yıl içinde 300 yorum toplamış olmaktan gurur duyar. Ancak son yeni yorumlar altı ay önce olsaydı, algoritmalar için durum zaten donmuş bir kart gibi görünüyordu.",
-        "bodyLinks": [
-          {
-            "text": "güncelleme hızını inceleyin",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "Yorumların düzenli gelmesi, sayısı kadar önemlidir",
-        "body": "Bu özellikle Yandex Haritalar'da fark edilir. Düzenli olarak yeni yorumlar alan şirketler neredeyse her zaman daha fazla görünürlük kazanır. Genel puanları daha düşük olsa bile. Üstelik sadece nicelik değil, ritim de önemlidir. Yorumlar her hafta tutarlı bir şekilde görünüyorsa, algoritmalar bunu bir sinyal olarak algılar: işletme aktiftir, müşteriler gelmeye devam eder, şirket hayattadır."
-      },
-      {
-        "title": "Çoğu işletme yorumlarla çalışmaz.",
-        "body": "Ve bu hemen hemen her nişte açıkça görülebilir. Kart şuna benziyor: birkaç eski fotoğraf, cevaplanmamış yorumlar, son gönderi bir yıl önceydi, bilgilerin yarısı aylardır güncellenmedi. Aynı zamanda, sahibi aynı anda reklama çok para harcayabilir ve profillerin neden neredeyse hiç başvuru almadığını merak edebilir."
-      },
-      {
-        "title": "Kart önemli bir güven kanalı haline geldi",
-        "body": "İşletme Profilleri, özellikle güzellik salonları, diş hekimleri, spor merkezleri, kafeler ve klinikler için temel güven kanallarından biri oldu. İnsanlar çoğu zaman önce web sitesine değil, haritalardaki profile bakıyor. Profil terk edilmiş görünüyorsa daha ilk aramadan önce güven azalıyor."
-      },
-      {
-        "title": "Yorumlara verilen yanıtlar düşündüğünüzden daha fazla etkiye sahiptir",
-        "body": "Birçok kişi yorumlara yanıt vermeyi yalnızca nezaket olarak görüyor. Oysa bu, platformlar için işletmenin müşterileriyle iletişim kurduğunu gösteren bir etkinlik sinyalidir. Özellikle olumsuz yorumlara verilen sakin ve hızlı yanıtlar önemlidir."
-      },
-      {
-        "title": "Hızlı yanıt, güncel profilleri diğerlerinden ayırır",
-        "body": "Bir işletme olumsuz yorumları haftalarca yanıtsız bırakırsa hem müşterilere hem de platforma kötü bir sinyal verir. İdeal olan yorumlara 24 saat içinde, en geç iki ya da üç gün içinde yanıt vermektir. Güncel ve yönetilen profilleri diğerlerinden ayıran unsurlardan biri de bu hızdır."
-      },
-      {
-        "title": "Harita platformları güncel profilleri öne çıkarır",
-        "body": "Yakındaki bir işletmenin puanı benzer olsa bile daha fazla talep almasının nedenlerinden biri budur: Profilini düzenli olarak güncelliyordur. Yandex Haritalar, Google Haritalar ve 2GIS'te yayınlar, güncellemeler, fotoğraflar, yanıtlar, etkinlikler ve kampanyalar gibi süreklilik gerektiren alanlar bulunur."
-      },
-      {
-        "title": "Statik dizin artık çalışmıyor",
-        "body": "Çoğu işletme profilini hâlâ statik bir kayıt gibi kullanıyor: Bir kez doldurup unutuyor. Oysa platformlar düzenli güncellenen profilleri öne çıkarıyor. Yeni fotoğraflar, yayınlar, müşteri yanıtları ve hizmet güncellemeleri profilin güncel kaldığını gösterir."
-      },
-      {
-        "title": "Platformlar güncel işletmeleri göstermek istiyor",
-        "body": "Platformların amacı kullanıcıya güncel, ilgili ve güvenilir işletmeleri göstermek. Bu nedenle profilin düzenli yönetilmesi yalnızca SEO için değil, müşterinin doğru bilgiye ulaşması için de önemlidir."
-      },
-      {
-        "title": "Günümüzde fotoğraflar neredeyse yorumlar gibi çalışıyor.",
-        "body": "Bu özellikle güzellik, tıp, fitness ve restoran işlerinde fark edilir. On eski fotoğrafın yer aldığı bir kart, neredeyse her zaman, yeni içeriğin düzenli olarak ortaya çıktığı bir kart karşısında kaybeder: iç mekan, ekip, iş, süreç, atmosfer.",
-        "bodyLinks": [
-          {
-            "text": "Düzenli olarak yeni içerik görünüyor",
-            "href": "/articles/kak-oformit-kartochku-kompanii"
-          }
-        ]
-      },
-      {
-        "title": "Kullanıcı saniyeler içinde karar verir",
-        "body": "Kullanıcı çok hızlı karar verir. Profilde geçirdiği birkaç saniye içinde arama yapabilir ya da rakibe geçebilir. Platformlar profilde geçirilen süreyi, yol tarifi isteklerini ve arama düğmesine yapılan tıklamaları davranış sinyali olarak görür."
-      },
-      {
-        "title": "İşletme Profilleri bir güven sistemine dönüşüyor",
-        "body": "Son yıllardaki temel değişim bu: Yerel görünürlük artık yalnızca anahtar kelimeler, kategoriler ve teknik optimizasyondan ibaret değil. Harita platformları kullanıcıların profille nasıl etkileşim kurduğunu da değerlendiriyor."
-      },
-      {
-        "title": "Aynı puana sahip iki işletme neden farklı trafik alıyor?",
-        "body": "Güven veren, dikkat çeken, etkileşim alan ve düzenli güncellenen bir profil zamanla daha fazla görünürlük kazanabilir. Bu yüzden aynı puana sahip iki işletme farklı miktarda trafik alır: Biri güncel ve yönetiliyor görünür, diğeri ise oluşturulduktan sonra unutulmuş gibidir."
-      },
-      {
-        "title": "Bu neden şimdi özellikle önemli?",
-        "body": "İşletme Profili, birçok yerel işletme için müşterinin markayla tanıştığı ilk yer oldu. Bu nedenle sonuç yalnızca reklam bütçesine değil, profilin ne kadar düzenli ve özenli yönetildiğine de bağlı."
-      },
-      {
-        "title": "Haritalarda zaferi ne belirler?",
-        "items": [
-          "yorumlarle çalışmak",
-          "içerik",
-          "tepki hızı",
-          "profil bilgilerinin güncelliği",
-          "kullanıcı davranışı"
-        ]
-      },
-      {
-        "title": "Sonuç",
-        "body": "Birçok yerel şirket kötü hizmet nedeniyle başarısız oluyor. Ve çünkü onların işleri algoritmalar için ölü görünüyor. İçeride her şey yolunda gitse bile."
+        "title": "Bir düzeltme seçin",
+        "body": "Eksik hizmeti veya güncel olmayan bilgileri düzeltin. Değişikliği kaydedin ve ardından site istatistiklerindeki gösterimleri ve isabetleri gözlemleyin. Diğer nedenleri kontrol etmeden sonucu tek bir eyleme bağlamayın."
       }
     ],
     "related": [
       {
-        "title": "İşletme Profili denetimi için kontrol listesi",
-        "href": "/documents/checklist-audita-kartochki-kompanii",
-        "label": "Belge"
+        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Çözüm"
       },
       {
-        "title": "Salon haritalardan nasıl yeni randevular aldı?",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Vaka"
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
       }
     ]
   },
   {
-    "title": "Müşterinin seçim yapmasını kolaylaştıran bir İşletme Profili nasıl hazırlanır?",
+    "title": "Satacak şekilde bir şirket kartı nasıl tasarlanır?",
     "slug": "kak-oformit-kartochku-kompanii",
     "excerpt": "Hizmetleri, fiyatları, fotoğrafları ve yorumları müşterinin karar vermesini kolaylaştıracak biçimde düzenleyin.",
     "category": "Müşteriler",
     "tags": [
-      "İşletme Profili",
+      "şirket kartı",
       "hizmetler",
       "fiyatlar"
     ],
     "publishedAt": "2026-04-18",
-    "updatedAt": "2026-05-19",
-    "seoTitle": "Müşterinin seçim yapmasını kolaylaştıran İşletme Profili — LocalOS",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Şirket kartına nasıl başvurulur - LocalOS",
     "seoDescription": "Yandex Haritalar, Google Haritalar ve 2GIS'te kategorileri, hizmetleri, fiyatları, fotoğrafları ve yorumları müşterinin kararını kolaylaştıracak biçimde düzenleyin.",
     "draft": false,
     "body": [
       {
-        "title": "İşletme Profili seçimin ilk aşaması oldu",
-        "body": "Bugün yerel iş dünyasının çok tuhaf bir paradoksu var. Şirketler reklamlara yüzbinlerce dolar harcayabilir, sosyal ağları yönetebilir, bir web sitesine yatırım yapabilir ve aynı zamanda doğrudan Yandex Haritalar, Google Haritalar veya 2GIS içinde müşteri kaybedebilir. Çünkü çoğu kullanıcı için İşletme Profili uzun süredir seçimin ilk aşaması haline geldi.",
-        "bodyLinks": [
-          {
-            "text": "Müşteriler neden harita platformlarında kaybediliyor?",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "Kısa cevap",
+        "body": "Kart tasarlamak doğru kişiler, uygun kategoriler, net hizmetler ve gerçek fotoğraflarla başlar. Lansman sonrası bakım ayrı bir düzenli görevdir."
       },
       {
-        "title": "Yerel seçim hızla gerçekleşir",
-        "body": "Bu özellikle yerel işletmelerde belirgindir. Bir kişi yakındaki bir salonu, diş hekimini, kafeyi veya spor merkezini ararken çoğu zaman web sitesinden başlamaz; doğrudan haritalardaki profilleri açar ve hızlıca karşılaştırır."
+        "title": "Temel bilgileri kontrol edin",
+        "body": "Adı, adresi, girişi, saatleri, telefon numarasını ve kayıt bağlantısını kontrol edin. Gerçekçi olarak mevcut hizmetleri ve fiyatları belirtin. Kategori istenen isteğe değil, etkinliğe karşılık gelmelidir."
       },
       {
-        "title": "Bir insan bir dakika içinde neye karar verir?",
-        "body": "Kullanıcı art arda birkaç İşletme Profili açar ve bir dakika içinde kimi arayacağına ya da nereden randevu alacağına karar verir. Üstelik yalnızca puana bakmaz."
+        "title": "Öncesi ve Sonrası: Örnek Olay İncelemesi",
+        "body": "Önce: “Güzellik hizmetleri, bireysel yaklaşım.” Sonra: \"Saç kesimi ve renklendirme: danışma, saç uzunluğuna göre maliyet, telefonla randevu alın. Bahçeden giriş.\" Yalnızca işletmenizle alakalı bilgileri kullanın."
       },
       {
-        "title": "İşletme Profilinin yanıtlaması gereken üç soru",
-        "items": [
-          "buradan ne satın alabilir veya sipariş edebilirsiniz?",
-          "bu işe güvenilebilir mi?",
-          "iletişime geçmek veya kaydolmak artık ne kadar kolay"
-        ]
+        "title": "Fotoğraflar ve hizmet seçimi",
+        "body": "Kullanım izni ile girişi, alanı ve fiili çalışmaları gösterin. Her önemli hizmet için bileşimi, süreyi ve fiyatı veya hesaplama ilkesini belirtin."
       },
       {
-        "title": "Birçok profil bu sorulara cevap vermiyor",
-        "body": "Sorun şu ki, çok sayıda kart bu sorulara hiç cevap vermiyor. Yerel bir işletme çoğu zaman haritalardaki eski bir rehbere benzer: adres, telefon numarası, birkaç rastgele fotoğraf ve \"çok çeşitli kaliteli hizmetler sunuyoruz\" ruhuna uygun kısa bir açıklama. Kullanıcı için neredeyse boştur."
-      },
-      {
-        "title": "İşletme Profili, haritalardaki vitrininizdir",
-        "body": "Haritalar artık yalnızca işletme rehberi değil. İşletme Profili, müşterinin hizmetleri, fiyatları, fotoğrafları ve yorumları tek yerde karşılaştırdığı bir vitrin. Rekabet yalnızca puan için değil, müşterinin dikkatini ve güvenini kazanmak için de yaşanıyor."
-      },
-      {
-        "title": "Resmiyet bir satış aracına yeniliyor",
-        "body": "Bu durum özellikle güzellik ve yerel hizmetlerde belirgindir. Aynı binadaki iki salon benzer puanlara ve fiyatlara sahip olsa da biri sürekli daha fazla arama ve randevu alabilir. Fark çoğu zaman basittir: Biri İşletme Profilini müşteri kazanma aracı olarak kullanır, diğeri yalnızca doldurulması gereken bir kayıt olarak görür."
-      },
-      {
-        "title": "Kategorilerle başlayın",
-        "body": "En temel şeylerle başlar. Örneğin kategoriler. Pek çok şirket hala mümkün olduğunca genel bir şey seçiyor: \"güzellik salonu\", \"tıp merkezi\", \"kafe\". Her ne kadar harita algoritmaları uzun süredir çok daha doğru çalışıyor olsa da. Bir kart, işletmenin hangi hizmetleri sağladığını ne kadar iyi açıklarsa platformun onu kime göstermesi gerektiğini anlaması da o kadar kolay olur."
-      },
-      {
-        "title": "Hizmetler özel olarak tasarlanmalıdır",
-        "body": "Hizmetlerde de durum aynı. Kullanıcı neredeyse hiçbir zaman soyut iyi bir iş aramaz. Belirli bir görev arıyor: yakınlarda manikür, saç boyama, pediatrik diş hekimliği, masaj, kahvaltı kahve dükkanı. Ve kart uygun şekilde tasarlanmış hizmetler içermiyorsa, işletme yorumları görmeden bile kaybetmeye başlar.",
-        "bodyLinks": [
-          {
-            "text": "yorumlara bakmadan bile işletme kaybetmeye başlıyor",
-            "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
-          }
-        ]
-      },
-      {
-        "title": "Fiyatlar güveni artırıyor",
-        "body": "Fiyatlar farklı bir hikaye. Birçok sahip hala bunları belirtmekten korkuyor. Aramalarına izin vermenin daha iyi olduğuna dair bir his var. Ancak uygulamada eksik fiyatlar neredeyse her zaman güveni azaltır. Yerel arama hızlı bir seçimdir: Kullanıcı aynı anda birden fazla şirketi karşılaştırır. Ve eğer bir rakip, hizmetlerin maliyeti konusunda en azından temel bir anlayışa sahipse, ancak siz bilmiyorsanız, bazı müşteriler sırf şeffaflık nedeniyle ayrılacaktır."
-      },
-      {
-        "title": "Tam bir fiyat listesine değil, yönergelere ihtiyacınız var",
-        "body": "Bu özellikle güzellik, tıp ve hizmette fark edilir. Bu durumda tam fiyat listesini yayınlamanın gerekliliğinden bahsetmiyoruz. Ancak kilit pozisyonlar ve başlangıç ​​fiyatları hemen görülebilmelidir."
-      },
-      {
-        "title": "Fotoğrafların etkisi daha da güçlü",
-        "body": "Fotoğrafların etkisi giderek artıyor. Birçok profilde sorun yalnızca görüntü kalitesi değil, fotoğrafların rastgele seçilmesi: eski bir resepsiyon, boş bir oda, yıllar önce kullanılan bir logo ve birkaç bulanık kare. Böyle bir koleksiyon müşteriye işletme hakkında net bir fikir vermez."
-      },
-      {
-        "title": "Bir kullanıcı fotoğraflarda ne arar?",
-        "items": [
-          "burası nasıl bir yer",
-          "orada atmosfer nasıl",
-          "orada kim çalışıyor",
-          "Buraya ne kadar güvenebilirsin?"
-        ]
-      },
-      {
-        "title": "Süreci ve sonucu gösterin",
-        "body": "İyi çalışan profiller yalnızca mekânı değil, hizmetin nasıl verildiğini de gösterir: ekip, süreç, ayrıntılar, atmosfer ve sonuç. Müşteri aramadan önce nasıl bir deneyim yaşayacağını zihninde canlandırmak ister."
-      },
-      {
-        "title": "İyi profiller güncel görünür",
-        "body": "İyi profillerin neredeyse her zaman canlı görünmesinin nedeni budur. Bu, birçok insanın hafife aldığı başka bir şeydir."
-      },
-      {
-        "title": "Güncel profiller daha güvenilir görünür",
-        "items": [
-          "yeni fotoğraflar",
-          "güncellemeler",
-          "yorumlara verilen yanıtlar",
-          "mevcut hizmetler",
-          "yayınlar"
-        ]
-      },
-      {
-        "title": "Terk edilmiş profil güven kaybeder",
-        "body": "Profil düzenli olarak güncellendiğinde platform işletmenin faal olduğunu görür. Birçok şirket ise profili yalnızca oluşturduğu gün doldurur ve yıllarca dokunmaz. Zamanla profil hem müşterilere hem de platformlara terk edilmiş görünmeye başlar."
-      },
-      {
-        "title": "Yorumlara yanıt vermek sıralamanın ve güvenin bir parçasıdır",
-        "body": "Bu özellikle yorumlara verilen yanıtlarda fark edilir. Sahipler için bu genellikle küçük bir görev gibi görünür. Algoritmalar açısından bu, bir işletmenin müşterilerle ne kadar etkileşime girdiğinin bir göstergesidir.",
-        "bodyLinks": [
-          {
-            "text": "yorumlara verilen yanıtlar",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "Yanıt hızı önemlidir",
-        "body": "Bir işletme yorumlara, özellikle de olumsuz olanlara hızlı yanıt verdiğinde profil güncel ve yönetiliyor görünür. Yorumlar aylarca yanıtsız kaldığında tam tersi bir izlenim oluşur. Yalnızca yanıt vermek değil, ne kadar hızlı yanıt verildiği de önemlidir. Yerel işletmeler için ideal süre 24 saat, kabul edilebilir üst sınır ise birkaç gündür."
-      },
-      {
-        "title": "İşletme Profilleri bir güven sistemine dönüştü",
-        "body": "İşletme Profilleri artık bir güven sistemi. Yerel tanıtım eskiden daha çok kategori, anahtar kelime ve teknik optimizasyonla açıklanırken bugün platformlar kullanıcı davranışlarını da ölçüyor."
-      },
-      {
-        "title": "Platformlar hangi sinyalleri görüyor?",
-        "items": [
-          "profili açıyorlar mı?",
-          "fotoğraflara bakıyorlar mı?",
-          "yorumları okuyorlar mı?",
-          "“ara”ya basıyorlar mı",
-          "rota mı inşa ediyorlar?"
-        ]
-      },
-      {
-        "title": "Güçlü bir kart satış sisteminin bir parçasıdır",
-        "body": "İnsanlar profille etkin biçimde etkileşime girdiğinde platform onu daha sık gösterebilir. Bu nedenle güçlü bir İşletme Profili yalnızca tasarım işi değil, satış sisteminin bir parçasıdır."
-      },
-      {
-        "title": "Sonuç",
-        "body": "Birçok yerel işletme daha müşteriyle ilk temas kurulmadan rekabeti kaybediyor; çünkü profili, müşterinin karar vermesine yardımcı olmuyor."
+        "title": "Lansmandan önce kontrol edin",
+        "body": "Telefonunuzda kartı açın: girişi bulabilir, bir hizmet seçip kaydolabilir misiniz? Bulduğunuz engelleri düzeltin ve ardından düzenli bakıma geçin."
       }
     ],
     "related": [
       {
-        "title": "Yerel pazarlama kontrol tablosu",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tablo"
+        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Çözüm"
       },
       {
-        "title": "Bir masaj stüdyosunda talep artışı",
-        "href": "/cases/rost-lidov-v-massazhnoi-studii",
-        "label": "Vaka"
+        "title": "Kart denetimi kontrol listesi",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Belge"
       }
     ]
   },
   {
-    "title": "Yorumlar müşteri akışını nasıl etkiler?",
+    "title": "İncelemeler müşteri akışını nasıl etkiler?",
     "slug": "kak-otzyvy-vliyayut-na-potok-klientov",
-    "excerpt": "Yorumların güveni, haritalardaki görünürlüğü, müşteri taleplerini ve tekrar ziyaretleri nasıl etkilediğini inceleyin.",
+    "excerpt": "İncelemeler neden yeni bir güven biçimi haline geldi ve başvuruları, kart konumlarını, dönüşümü ve tekrar ziyaretleri doğrudan etkiliyor?",
     "category": "Yorumlar",
     "tags": [
       "yorumlar",
@@ -993,9 +1672,9 @@
       "tekrarlanan müşteriler"
     ],
     "publishedAt": "2026-04-15",
-    "updatedAt": "2026-05-19",
-    "seoTitle": "Yorumlar müşteri akışını nasıl etkiler - LocalOS",
-    "seoDescription": "Yorumlar yerel ticari müşterilerin akışını nasıl etkiler: güven, tazelik, olumsuzluklara verilen yanıtlar, kart konumları, dönüşüm ve tekrar ziyaretler.",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "İncelemeler müşteri akışını nasıl etkiler - LocalOS",
+    "seoDescription": "İncelemeler yerel ticari müşterilerin akışını nasıl etkiler: güven, tazelik, olumsuzluklara verilen yanıtlar, kart konumları, dönüşüm ve tekrar ziyaretler.",
     "draft": false,
     "body": [
       {
@@ -1127,14 +1806,14 @@
     ],
     "related": [
       {
+        "title": "Yorumlara yapay zeka yanıtları",
+        "href": "/solutions/ai-review-replies",
+        "label": "Çözüm"
+      },
+      {
         "title": "Yanıt şablonlarını inceleyin",
         "href": "/documents/shablony-otvetov-na-otzyvy",
         "label": "Belge"
-      },
-      {
-        "title": "İşletme Profili nasıl hazırlanır?",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Makale"
       }
     ]
   },
@@ -1164,7 +1843,7 @@
       },
       {
         "title": "İşletme Profili ilk izlenimi belirliyor",
-        "body": "Bu nedenle bir kafenin İşletme Profili artık haritadaki bir adresten çok daha fazlasıdır. Müşterinin mekânla ilgili ilk izlenimini oluşturur ve çoğu zaman ziyaret kararını belirler.",
+        "body": "Bu nedenle bir kafenin İşletme Profili artık haritadaki bir adresten çok daha fazlasıdır. Müşterinin mekânla ilgili ilk izlenimini oluşturur ve çoğu zaman ziyaret kararını belirler. Kafenin İşletme Profili neden önemlidir?",
         "bodyLinks": [
           {
             "text": "Kafenin İşletme Profili neden önemlidir?",
@@ -1273,7 +1952,7 @@
       },
       {
         "title": "Yorumların etkisi büyük",
-        "body": "Yorumlar da seçim üzerinde güçlü bir etkiye sahip. Üstelik kullanıcılar onları yalnızca puanı görmek için okumuyor; mekânın nasıl hissettirdiğini anlamaya çalışıyor:",
+        "body": "Yorumlar da seçim üzerinde güçlü bir etkiye sahip. Üstelik kullanıcılar onları yalnızca puanı görmek için okumuyor; mekânın nasıl hissettirdiğini anlamaya çalışıyor: Yorumlar çok etkili",
         "bodyLinks": [
           {
             "text": "Yorumlar çok etkili",
@@ -1323,7 +2002,7 @@
       },
       {
         "title": "Haritalar işletmenin ana girişlerinden biri oldu",
-        "body": "Çünkü kafeler için haritalar artık sadece navigasyon olmaktan çıktı. Çoğu durumda bu zaten işletmenin ana girişidir.",
+        "body": "Çünkü kafeler için haritalar artık sadece navigasyon olmaktan çıktı. Çoğu durumda bu zaten işletmenin ana girişidir. haritalar uzun zamandır sadece navigasyon olmaktan çıktı",
         "bodyLinks": [
           {
             "text": "haritalar uzun zamandır sadece navigasyon olmaktan çıktı",

@@ -1,3 +1,4 @@
+import { mapArticleLinks } from "./mapArticleLinks";
 import { ruSections, ruAgentQuickstart } from "./publicDocsContent";
 import { leadJourneyDirections } from "./growthDirections";
 import { publicGrowthCopy } from "./publicGrowthCopy";
@@ -25,6 +26,8 @@ export type PublicPageFallback = {
   intro: string[];
   sections: PublicPageSection[];
   schema?: unknown;
+  language?: string;
+  alternates?: Record<string, string>;
 };
 
 export type PublicPageFallbackManifest = {
@@ -140,6 +143,7 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         { heading: 'Как начнём работу', items: promotionWorkSteps(false, key).map((step) => `${step.title}. ${step.text}`) },
         ...routeCases.map((item) => ({ heading: item.title, paragraphs: [item.excerpt, 'Кейс по продвижению на Картах.'], items: item.metrics.map((metric) => `${metric.label}: ${metric.value}`), links: [{ href: `/cases/${item.slug}`, label: 'Читать кейс' }] })),
         ...(home ? [{ heading: 'Начните с аудита карт', paragraphs: ['Укажите email и ссылку на карточку на картах, чтобы получить аудит.'] }] : []),
+        ...(key === 'maps' ? [{ heading: 'Практика работы с картами', links: mapArticleLinks }] : []),
         { heading: home ? 'Поможем выбрать способ продвижения' : `Обсудим направление «${page.label}»`, paragraphs: ['Оставьте имя и телефон. Менеджер обсудит задачу, состав работ и стоимость.'], links: [{ href: '/contact', label: 'Контакты' }, ...(home ? promotionKeys.filter((direction) => direction !== 'home').map((direction) => ({ href: promotion[direction].path, label: promotion[direction].label })) : [])] },
         { heading: pricing.title, paragraphs: [pricing.note], items: pricing.plans.map((plan) => `${plan.name} — ${plan.price}. ${plan.lead}`), links: [{ href: `/pricing?direction=${key}`, label: pricing.link }] },
         { heading: 'Вопросы и ответы', links: [{ href: `/faq?direction=${key}${home ? '' : `#${key}`}`, label: 'Все вопросы и ответы' }] },

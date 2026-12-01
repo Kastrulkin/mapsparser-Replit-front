@@ -1,3 +1,4 @@
+import { publicMenuCopy } from "@/i18n/publicMenuCopy";
 import { contentCopy } from "@/content/contentCopy";
 import { Language, useLanguage } from '@/i18n/LanguageContext.logic';
 import { Heart } from "lucide-react";
@@ -130,7 +131,7 @@ const Footer = () => {
 
   const footerLinks = {
     company: [
-      { name: isRu ? 'Вопросы' : 'Questions', href: '/faq' },
+      { name: publicMenuCopy[language][4], href: '/faq' },
       { name: aboutLabels[language], href: '/about' },
       { name: t.footer.contacts, href: '/contact' },
       ...(isRu ? [{ name: t.footer.requisites ?? 'Реквизиты', href: '/requisites' }] : []),

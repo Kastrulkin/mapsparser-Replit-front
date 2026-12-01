@@ -2,6 +2,7 @@
 
 import html
 import json
+from functools import lru_cache
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -9,6 +10,17 @@ from urllib.parse import urlsplit
 
 MANIFEST_NAME = "public-page-fallbacks.json"
 PUBLIC_SHELL_NAME = "public-seo-index.html"
+
+
+@lru_cache(maxsize=4)
+def _load_public_manifest(path, version):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _read_public_manifest(dist_dir):
+    path = Path(dist_dir) / MANIFEST_NAME
+    version = path.stat()
+    return _load_public_manifest(path, (version.st_ino, version.st_mtime_ns, version.st_size))
 
 # Public content detail routes are validated against the build's SEO manifest.
 # Application routes retain their client-side authentication and token validation.
@@ -51,7 +63,7 @@ def should_noindex_spa_route(route_path):
 def load_public_shell(dist_dir, fallback_html):
     """Allow public-only releases without replacing the private application's entry."""
     try:
-        manifest = json.loads((Path(dist_dir) / MANIFEST_NAME).read_text(encoding="utf-8"))
+        manifest = _read_public_manifest(dist_dir)
         if not isinstance(manifest, dict) or manifest.get("publicShell") != PUBLIC_SHELL_NAME:
             return fallback_html
         shell = (Path(dist_dir) / PUBLIC_SHELL_NAME).read_text(encoding="utf-8")
@@ -106,7 +118,7 @@ def _valid_page(page):
 def load_public_page(dist_dir, route_path):
     """Missing/old builds retain their existing HTML; never derive a file path from a URL."""
     try:
-        manifest = json.loads((Path(dist_dir) / MANIFEST_NAME).read_text(encoding="utf-8"))
+        manifest = _read_public_manifest(dist_dir)
     except (OSError, ValueError):
         return None
     if not isinstance(manifest, dict) or manifest.get("version") != 1:

@@ -14,6 +14,7 @@ export type ContentSection = {
   body?: string;
   bodyLinks?: InlineContentLink[];
   items?: string[];
+  table?: { caption: string; headers: string[]; rows: string[][] };
   images?: { src: string; alt: string; width: number; height: number }[];
 };
 
