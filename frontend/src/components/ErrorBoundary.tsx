@@ -1,3 +1,6 @@
+import { resolveInitialLanguage, urlWithLanguage } from '@/i18n/languagePreference';
+import { routeErrorCopy } from '@/i18n/routeErrorCopy';
+import { routeLoadingCopy } from '@/i18n/routeLoadingCopy';
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { Button } from './ui/button';
 
@@ -53,25 +56,33 @@ export class ErrorBoundary extends Component<Props, State> {
                 return this.props.fallback;
             }
 
+            let savedLanguage: string | null = null;
+            try {
+                savedLanguage = window.localStorage.getItem('language');
+            } catch {
+                // Storage may be unavailable when the application fails to start.
+            }
+            const language = resolveInitialLanguage(window.location.pathname, window.location.search, savedLanguage, navigator.language);
+            const { title, description, home } = routeErrorCopy[language];
             return (
-                <div className="min-h-screen flex items-center justify-center bg-gray-50 flex-col p-4">
+                <div lang={language} dir={language === "ar" ? "rtl" : "ltr"} className="min-h-screen flex items-center justify-center bg-gray-50 flex-col p-4">
                     <div className="bg-white p-8 rounded-lg shadow-md max-w-md w-full text-center">
                         <div className="text-4xl mb-4">😵</div>
-                        <h1 className="text-2xl font-bold text-gray-900 mb-2">Что-то пошло не так</h1>
+                        <h1 className="text-2xl font-bold text-gray-900 mb-2">{title}</h1>
                         <p className="text-gray-600 mb-6">
-                            Произошла ошибка при отрисовке интерфейса. Мы уже знаем о ней и работаем над исправлением.
+                            {description}
                         </p>
                         {this.state.error && (
-                            <div className="bg-red-50 text-red-700 p-3 rounded text-left text-xs font-mono mb-6 overflow-auto max-h-32">
+                            <div dir="auto" className="bg-red-50 text-red-700 p-3 rounded text-left text-xs font-mono mb-6 overflow-auto max-h-32">
                                 {this.state.error.toString()}
                             </div>
                         )}
-                        <div className="flex gap-4 justify-center">
+                        <div className="flex flex-wrap gap-4 justify-center">
                             <Button onClick={this.handleReload}>
-                                Обновить страницу
+                                {routeLoadingCopy[language].reload}
                             </Button>
-                            <Button variant="outline" onClick={() => window.location.href = '/'}>
-                                На главную
+                            <Button variant="outline" onClick={() => window.location.href = urlWithLanguage('/', '', '', language)}>
+                                {home}
                             </Button>
                         </div>
                     </div>
