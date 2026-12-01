@@ -1,3 +1,6 @@
+import { isSupportedLanguage } from "@/i18n/languagePreference";
+import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
+import { operatorHistoryListCopy } from "@/i18n/operatorHistoryListCopy";
 import { Button } from '@/components/ui/button';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { voiceHeaders } from './OperatorVoice.logic';
@@ -80,8 +83,20 @@ const english: Record<string, string> = {
   "Что вы имели в виду и что получилось?": "What did you mean, and what happened?"
 };
 
+const listKeys = ['Посмотрите, что было распознано, какой ответ получен и где возникла ошибка. Прежняя переписка также доступна; подробный разбор собирается с момента включения пилота. Дата — по часовому поясу устройства.', 'Дата', 'Канал', 'Все', 'Ввод', 'Любой', 'Результат', 'Сотрудник', 'Обновить', 'Загружаю…', 'Обращений пока нет. Отправьте Оператору текст или голосовую команду, затем обновите историю.', 'Назад', 'Дальше', 'История недоступна', 'Голос', 'Текст'];
+
 export function OperatorRequestHistory({ businessId, language = 'ru', initiallyOpen = false }: { businessId: string; language?: string; initiallyOpen?: boolean }) {
-  const t = useCallback((text: string) => language === 'ru' ? text : text === 'История обращений' && language === 'el' ? 'Ιστορικό αιτημάτων' : english[text] || text, [language]);
+  const t = useCallback((text: string) => {
+    if (language === 'ru') return text;
+    if (isSupportedLanguage(language)) {
+      if (text === 'История обращений') return operatorToolbarCopy[language][2];
+      if (language !== 'en') {
+        const index = listKeys.indexOf(text);
+        if (index >= 0) return operatorHistoryListCopy[language][index] ?? english[text] ?? text;
+      }
+    }
+    return english[text] ?? text;
+  }, [language]);
   const [open, setOpen] = useState(initiallyOpen);
   const [items, setItems] = useState<Entry[]>([]);
   const [selected, setSelected] = useState<Entry | null>(null);
@@ -102,9 +117,9 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
     const query = new URLSearchParams({ business_id: businessId, channel, input_type: inputType, status, user_id: person, offset: String(offset) });
     if (date) { query.set('from', new Date(`${date}T00:00:00`).toISOString()); const end = new Date(`${date}T00:00:00`); end.setDate(end.getDate() + 1); query.set('until', end.toISOString()); }
     void fetch(`/api/operator/requests?${query}`, { headers: voiceHeaders(), signal: controller.signal })
-      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || t("История недоступна")); return data; })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(language === "ru" && typeof data.error === "string" ? data.error : t("История недоступна")); return data; })
       .then((data) => { if (!controller.signal.aborted) { setItems(data.items); setNext(data.next_offset); setPeople(data.people || []); } })
-      .catch((failure) => { if (!controller.signal.aborted) setError(failure instanceof Error ? failure.message : t("Не удалось загрузить")); })
+      .catch((failure) => { if (!controller.signal.aborted) setError(language === "ru" && failure instanceof Error ? failure.message : t("История недоступна")); })
       .finally(() => { if (!controller.signal.aborted) setBusy(false); });
     return () => controller.abort();
   }, [businessId, open, channel, inputType, status, date, person, offset, refresh, t]);
@@ -145,7 +160,7 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
       {busy && <p role="status">{t("Загружаю…")}</p>}
       {!busy && !error && !items.length && <p>{t("Обращений пока нет. Отправьте Оператору текст или голосовую команду, затем обновите историю.")}</p>}
       <ul className="space-y-2">{items.map((entry) => <li key={entry.id}><button className="w-full rounded-md border p-3 text-left hover:bg-muted focus-visible:outline" onClick={() => { setSelected(entry); setNotice(''); setComment(''); }}>
-        <span className="block text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString()} · {t(channels[entry.metadata_json.operator_channel || ''] || '') || t("Другой канал")} · {entry.metadata_json.input_type === 'voice' ? t("Голос") : t("Текст")}</span>
+        <span className="block text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString(isSupportedLanguage(language) ? language : undefined)} · {t(channels[entry.metadata_json.operator_channel || ''] || '') || t("Другой канал")} · {entry.metadata_json.input_type === 'voice' ? t("Голос") : t("Текст")}</span>
         <span className="block break-words">{entry.input_summary}</span><span className="text-sm">{t(labels[entry.status] || entry.status)}</span>
         {entry.metadata_json.input_origin === 'settings_resume' && <span className="block text-xs text-muted-foreground">{t("Продолжение после настройки бизнеса")}</span>}
       </button></li>)}</ul>

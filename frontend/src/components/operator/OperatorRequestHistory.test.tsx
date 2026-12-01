@@ -37,11 +37,11 @@ it('removes private content when access is revoked', async () => {
   expect(await screen.findByRole('alert')).toHaveTextContent('Нет доступа');
 });
 
-it('uses English fallback for the expanded history in other languages', async () => {
+it('localizes the empty request history in Greek', async () => {
   vi.stubGlobal('fetch', vi.fn(() => response({ items: [], next_offset: null })));
   const user = userEvent.setup();
   const { container } = render(<OperatorRequestHistory businessId="b" language="el" />);
   await user.click(screen.getByText('Ιστορικό αιτημάτων'));
-  await screen.findByText(/No requests yet/);
+  await screen.findByText(/Δεν υπάρχουν ακόμα αιτήματα/);
   expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
 });
