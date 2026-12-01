@@ -19,7 +19,6 @@ const DocumentsPage = () => {
   const { language } = useLanguage();
   const { search } = useLocation();
   const navigationQuery = promotionLinkSearch(search, language);
-  const languageQuery = language === "ru" ? "" : `?lang=${language}`;
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
   const { documents, isLoading } = useLocalizedDocuments(language);

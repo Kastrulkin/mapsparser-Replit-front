@@ -356,6 +356,8 @@ export const RelatedMaterials = ({ items }: RelatedMaterialsProps) => {
 
 export const BottomCta = () => {
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const query = promotionLinkSearch(search, language);
   const copy = contentCopy[language].shared;
 
   return <section className="mt-16 rounded-3xl border border-orange-200 bg-gradient-to-br from-orange-500 to-amber-500 p-8 text-white shadow-2xl shadow-orange-500/20 sm:p-10">
@@ -363,10 +365,10 @@ export const BottomCta = () => {
     <p className="mt-4 max-w-2xl text-lg text-white/90">{copy.ctaDescription}</p>
     <div className="mt-7 flex flex-col gap-3 sm:flex-row">
       <Button asChild className="bg-white text-orange-600 hover:bg-orange-50">
-        <Link to="/login">{copy.audit}</Link>
+        <Link to={`/login${query}`}>{copy.audit}</Link>
       </Button>
       <Button asChild className="border-white bg-white text-orange-700 shadow-sm hover:bg-orange-50 hover:text-orange-800" variant="outline">
-        <Link to="/contact">{copy.discuss}</Link>
+        <Link to={`/contact${query}`}>{copy.discuss}</Link>
       </Button>
     </div>
   </section>;
