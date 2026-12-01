@@ -1,3 +1,9 @@
+import { localizedPricingSummary } from "@/i18n/publicPricingSummary";
+import { publicWorkCopy } from "@/i18n/publicWorkCopy";
+import { publicDirectionsCopy } from "@/i18n/publicDirectionsCopy";
+import { publicHeroCopy } from "@/i18n/publicHeroCopy";
+import { publicMenuCopy, publicMenuDetails } from "@/i18n/publicMenuCopy";
+import { mapArticleLinks } from "@/content/mapArticleLinks";
 import yandexMapsLogo from '@/assets/promotion/yandex-maps.png';
 import googleMapsLogo from '@/assets/promotion/google-maps.png';
 import twoGisLogo from '@/assets/promotion/2gis.png';
@@ -15,7 +21,7 @@ import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
 import { PromotionIllustration, PromotionExample } from '@/components/promotion/PromotionIllustration';
 import { PromotionDirectionPreview } from '@/components/promotion/PromotionDirectionPreview';
 import { promotionContent, promotionTrust, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, promotionPricing, promotionLandingQuestions, type PromotionKey } from '@/content/promotionContent';
-import { publishedCases } from '@/content/cases';
+import { useLocalizedCases } from '@/content/useLocalizedCollections';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { PromotionAuditForm } from '@/components/promotion/PromotionAuditForm';
 import '@/components/promotion/promotion.css';
@@ -25,15 +31,24 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const location = useLocation();
   const english = language !== 'ru';
   const content = promotionContent(english);
-  const page = content[direction];
+  const hero = direction === 'home' && language !== 'ru' && language !== 'en' ? publicHeroCopy[language] : undefined;
+  const page = hero ? {
+    ...content.home, eyebrow: hero[0], title: hero[1], description: hero[2], seoTitle: `${hero[0]} — LocalOS`,
+  } : content[direction];
   const home = direction === 'home';
+  const workCopy = home && language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
+  const directionsCopy = home && language !== 'ru' && language !== 'en' ? publicDirectionsCopy[language] : undefined;
+  const directionSections = directionsCopy ? [directionsCopy[6], directionsCopy[7], directionsCopy[8]] : undefined;
+  const sectionLabels = publicMenuDetails[language];
+
   const maps = direction === 'maps';
   const l = (ru: string, en: string) => english ? en : ru;
   const directions: PromotionKey[] = ['maps', 'bloggers', 'partners'];
   const context = promotionContextSearch(location.search, direction);
-  const cases = publishedCases.slice(0, 1);
+  const { cases: localizedCases, isLoading: isLoadingCases } = useLocalizedCases(language);
+  const cases = isLoadingCases ? [] : localizedCases.slice(0, 1);
   const trust = promotionTrust(english);
-  const pricing = promotionPricing(english);
+  const pricing = language === 'ru' || language === 'en' ? promotionPricing(english) : localizedPricingSummary(language);
   const questions = promotionLandingQuestions(direction, english);
 
   useEffect(() => {
@@ -43,7 +58,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
     return () => window.clearTimeout(timeout);
   }, [location.pathname, location.hash]);
 
-  return <div className="promotion-page relative isolate bg-background text-foreground" lang={english ? 'en' : 'ru'} dir="ltr" data-promotion-page={direction}>
+  return <div className="promotion-page relative isolate bg-background text-foreground" dir={language === "ar" ? "rtl" : "ltr"} data-promotion-page={direction}>
     <SeoMeta title={page.seoTitle} description={page.description} path={page.path} />
     <PublicBrandBackdrop />
     <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -62,13 +77,13 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <h1 id="promotion-title" className="whitespace-normal sm:whitespace-pre-line text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-primary sm:text-5xl">{page.title}</h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">{page.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            {home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{l('Выбрать направление', 'Choose a direction')}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
+            {home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
               : <PromotionLeadDialog key={page.key} page={page} english={english} className="min-h-12 px-7" />}
-            <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? l('Как работаем', 'How we work') : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
+            <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
           </div>
 
         </div>
-        {home ? <PromotionIllustration direction="home" english={english} /> : <PromotionDirectionPreview direction={direction} english={english} />}
+        {home ? <PromotionIllustration direction="home" english={english} labels={hero ? [hero[4], hero[5], hero[6]] : undefined} /> : <PromotionDirectionPreview direction={direction} english={english} />}
       </section>
       <p className="mb-6 border-s-2 border-warning ps-4 text-sm leading-6 text-muted-foreground">
         {trust.before} <strong className="font-semibold text-primary">{trust.emphasis}</strong> {trust.after}
@@ -76,22 +91,26 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
 
       <section id={home ? 'directions' : 'work-scope'} className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="direction-title">
         <div className="promotion-section-heading">
-          <p className="promotion-eyebrow">{home ? l('Направления', 'Directions') : l('Работа по направлению', 'Scope of work')}</p>
-          <h2 id="direction-title">{home ? l('С чего хотите начать?', 'Where would you like to start?') : maps ? l('Как клиенты выбирают компанию на Картах', 'How customers choose a business on maps') : direction === 'bloggers' ? l('Как подбираем блогеров', 'How we select creators') : l('Как подбираем партнёров', 'How we select partners')}</h2>
-          <p>{page.reason}</p>
+          <p className="promotion-eyebrow">{home ? publicMenuCopy[language][0] : l('Работа по направлению', 'Scope of work')}</p>
+          <h2 id="direction-title">{home ? (directionsCopy?.[0] ?? l('С чего хотите начать?', 'Where would you like to start?')) : maps ? l('Как клиенты выбирают компанию на Картах', 'How customers choose a business on maps') : direction === 'bloggers' ? l('Как подбираем блогеров', 'How we select creators') : l('Как подбираем партнёров', 'How we select partners')}</h2>
+          <p>{directionsCopy?.[1] ?? page.reason}</p>
         </div>
         <div className="grid gap-4 md:grid-cols-3">{page.sections.map((section, index) => {
                     const target = content[directions[index]];
-          return <article className={home ? "promotion-direction" : "promotion-scope-step"} key={section.title}>
-            {home && <div className={`promotion-direction-art promotion-direction-art-${target.key}`} aria-hidden="true"><img src={target.key === 'bloggers' ? creatorPhoto : directionMap} alt="" width={600} height={400} loading="lazy" decoding="async" />{target.key === 'maps' && <span className="promotion-direction-art-label"><MapPin size={14} />{l('Ваш бизнес', 'Your business')}</span>}{target.key === 'partners' && <><span className="promotion-direction-art-label">{l('Кофейня', 'Café')}</span><span className="promotion-direction-art-label">{l('Студия', 'Studio')}</span></>}</div>}
+          const translatedSection = directionSections?.[index];
+          const title = translatedSection ? sectionLabels[index] : section.title;
+          const items = translatedSection ? [translatedSection[1], translatedSection[2]] : section.items;
+
+          return <article className={home ? "promotion-direction" : "promotion-scope-step"} key={title}>
+            {home && <div className={`promotion-direction-art promotion-direction-art-${target.key}`} aria-hidden="true"><img src={target.key === 'bloggers' ? creatorPhoto : directionMap} alt="" width={600} height={400} loading="lazy" decoding="async" />{target.key === 'maps' && <span className="promotion-direction-art-label"><MapPin size={14} />{hero?.[4] ?? l('Ваш бизнес', 'Your business')}</span>}{target.key === 'partners' && <><span className="promotion-direction-art-label">{directionsCopy?.[4] ?? l('Кофейня', 'Café')}</span><span className="promotion-direction-art-label">{directionsCopy?.[5] ?? l('Студия', 'Studio')}</span></>}</div>}
             {!home && <span className="promotion-step-number">0{index + 1}</span>}
-            <h3 className="mt-4 text-xl font-semibold tracking-tight text-primary">{section.title}</h3>
-            <p className="mt-3 text-sm leading-7 text-muted-foreground">{section.text}</p>
-            {section.items && <ul className="mt-5 space-y-2 text-sm">{section.items.map((text) => <li key={text} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />{text}</li>)}</ul>}
-            {home && <Link className="promotion-direction-link mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-semibold text-primary underline-offset-4 hover:underline" to={`${target.path}${promotionLinkSearch(location.search)}`}><span className="sr-only">{target.label}: </span>{l('Подробнее', 'Learn more')}<ArrowRight size={16} aria-hidden="true" /></Link>}
+            <h3 className="mt-4 text-xl font-semibold tracking-tight text-primary">{title}</h3>
+            <p className="mt-3 text-sm leading-7 text-muted-foreground">{translatedSection?.[0] ?? section.text}</p>
+            {items && <ul className="mt-5 space-y-2 text-sm">{items.map((text) => <li key={text} className="flex items-start gap-2"><Check size={15} className="mt-0.5 shrink-0 text-muted-foreground" aria-hidden="true" />{text}</li>)}</ul>}
+            {home && <Link className="promotion-direction-link mt-auto inline-flex min-h-11 items-center gap-2 pt-5 text-sm font-semibold text-primary underline-offset-4 hover:underline" to={`${target.path}${promotionLinkSearch(location.search)}`}><span className="sr-only">{title}: </span>{directionsCopy?.[2] ?? l('Подробнее', 'Learn more')}<ArrowRight size={16} aria-hidden="true" /></Link>}
           </article>;
         })}</div>
-        {home && <Link to="/growth" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4">{l('Все возможности LocalOS', 'All LocalOS capabilities')}<ArrowRight size={14} aria-hidden="true" /></Link>}
+        {home && <Link to="/growth" className="mt-6 inline-flex min-h-11 items-center gap-2 text-sm text-muted-foreground underline underline-offset-4">{directionsCopy?.[3] ?? l('Все возможности LocalOS', 'All LocalOS capabilities')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>
 
       {!home && <section id="examples" className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="example-title">
@@ -101,8 +120,8 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
 
       <section id="how-it-works" className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="process-title">
         {home && <span id="agents" className="block scroll-mt-36" aria-hidden="true" />}
-        <div className="promotion-section-heading"><p className="promotion-eyebrow">{l('Начало работы', 'Getting started')}</p><h2 id="process-title">{l('Как начнём работу', 'How we get started')}</h2>{home && <p>{l('Вы рассказываете о бизнесе и предоставляете доступы. Мы занимаемся продвижением и показываем результат.', 'You share business details and provide access. We handle marketing and report on the work.')}</p>}</div>
-        <ol className="promotion-process grid gap-5 md:grid-cols-2 lg:grid-cols-4">{promotionWorkSteps(english, direction).map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="text-xs font-medium text-muted-foreground">0{index + 1}</span><h3 className="mt-4 text-lg font-semibold text-primary">{step.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.text}</p></li>)}</ol>
+        <div className="promotion-section-heading"><p className="promotion-eyebrow">{workCopy?.eyebrow ?? l('Начало работы', 'Getting started')}</p><h2 id="process-title">{workCopy?.heading ?? l('Как начнём работу', 'How we get started')}</h2>{home && <p>{workCopy?.intro ?? l('Вы рассказываете о бизнесе и предоставляете доступы. Мы занимаемся продвижением и показываем результат.', 'You share business details and provide access. We handle marketing and report on the work.')}</p>}</div>
+        <ol className="promotion-process grid gap-5 md:grid-cols-2 lg:grid-cols-4">{(workCopy?.steps ?? promotionWorkSteps(english, direction)).map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="text-xs font-medium text-muted-foreground">0{index + 1}</span><h3 className="mt-4 text-lg font-semibold text-primary">{step.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.text}</p></li>)}</ol>
       </section>
 
       {(home || maps) && <section className="promotion-section promotion-cases-section" aria-labelledby="case-title">
@@ -112,14 +131,24 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <h3 className="mt-5 text-xl font-semibold leading-snug tracking-tight text-primary">{item.title}</h3>
           <p className="my-5 text-sm leading-7 text-muted-foreground">{item.excerpt}</p>
           <ul className="mb-6 space-y-2">{item.metrics.map((metric) => <li key={metric.label} className="flex items-baseline justify-between gap-3 border-t border-border pt-2 text-xs text-muted-foreground"><span>{metric.label}</span><strong className="whitespace-nowrap text-lg font-semibold tabular-nums text-primary">{metric.value}</strong></li>)}</ul>
-          <Link to={`/cases/${item.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">{l('Читать кейс', 'Read case (Russian)')}<MoveUpRight size={15} aria-hidden="true" /></Link>
+          <Link to={`/cases/${item.slug}`} className="mt-auto inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-primary hover:underline">{l('Читать кейс', 'Read case')}<MoveUpRight size={15} aria-hidden="true" /></Link>
         </article>)}</div>
-        {maps && <div className="promotion-more-cases">{publishedCases.slice(1, 3).map((item) => <Link key={item.slug} to={`/cases/${item.slug}`}><span>{item.industry}</span><strong>{item.title}</strong><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>}
+        {maps && <div className="promotion-more-cases">{(isLoadingCases ? [] : localizedCases.slice(1, 3)).map((item) => <Link key={item.slug} to={`/cases/${item.slug}`}><span>{item.industry}</span><strong>{item.title}</strong><ArrowRight size={18} aria-hidden="true" /></Link>)}</div>}
         {home && <Link to={`/cases${promotionLinkSearch(location.search)}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Все кейсы', 'All cases')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>}
 
       {home && <PromotionAuditForm english={english} />}
 
+      {direction === 'maps' && language === 'ru' ? (
+        <section className="promotion-section promotion-faq-section" aria-labelledby="maps-articles-title">
+          <h2 id="maps-articles-title">Практика работы с картами</h2>
+          <ul className="mt-4 space-y-3">
+            {mapArticleLinks.map(({ href, label }) => (
+              <li key={href}><Link className="underline underline-offset-4" to={href}>{label}</Link></li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
       <section className="promotion-final mb-4 text-center" aria-labelledby="final-title">
         <p className="promotion-eyebrow justify-center">{l('Связаться с нами', 'Contact us')}</p>
         <h2 id="final-title" className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{home ? l('Поможем выбрать способ продвижения', 'We can help you choose a marketing direction') : maps ? l('Обсудим продвижение на Картах', 'Let’s discuss map marketing') : direction === 'bloggers' ? l('Подберём блогеров для вашего бизнеса', 'Find creators for your business') : l('Найдём партнёров для совместной акции', 'Find partners for a joint offer')}</h2>

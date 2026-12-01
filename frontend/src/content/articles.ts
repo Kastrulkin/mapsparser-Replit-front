@@ -1,11 +1,21 @@
 import type { ArticleContent } from "./contentTypes";
 import { averageTicketArticle } from "./averageTicketArticle";
+import { salonReferralArticle } from "./salonReferralArticle";
+import { salonRaisePricesArticle } from "./salonRaisePricesArticle";
+import { salonCancellationArticle } from "./salonCancellationArticle";
+import { salonClientReturnArticle } from "./salonClientReturnArticle";
+import { mapsBookingArticle } from "./mapsBookingArticle";
 import { salonPriceListArticle } from "./salonPriceListArticle";
 import { videoArticles } from "./videoArticles";
 
 export const articleCategories = ["Карты", "Отзывы", "Клиенты", "Кафе", "Финансы", "Бизнес"];
 
 export const articles: ArticleContent[] = [
+  salonReferralArticle,
+  salonRaisePricesArticle,
+  salonCancellationArticle,
+  salonClientReturnArticle,
+  mapsBookingArticle,
   salonPriceListArticle,
   averageTicketArticle,
   ...videoArticles,

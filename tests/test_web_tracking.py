@@ -610,3 +610,22 @@ def test_tracker_supports_spa_beacon_and_never_reads_input_values():
     assert 'window.setInterval(function () { checkpointForeground("heartbeat"); }, 30000)' in source
     assert 'checkpointForeground("page_leave")' in source
     assert ".value" not in source
+
+
+@pytest.mark.parametrize("user,status", [(None, 401), ({"id": "user", "is_superadmin": False}, 403)])
+def test_article_views_requires_superadmin(monkeypatch, user, status):
+    monkeypatch.setattr(web_tracking_api, "require_auth_from_request", lambda: user)
+    with _app().test_client() as client:
+        assert client.get("/api/admin/web-tracking/article-views").status_code == status
+
+
+def test_article_views_returns_private_counts(monkeypatch):
+    cursor = _Cursor([[{"path": "/articles/example", "views": 7}]])
+    monkeypatch.setattr(web_tracking_api, "require_auth_from_request", lambda: {"is_superadmin": True})
+    monkeypatch.setattr(web_tracking_api, "DatabaseManager", _Database)
+    monkeypatch.setattr(_Database, "cursor", cursor)
+    with _app().test_client() as client:
+        response = client.get("/api/admin/web-tracking/article-views")
+    assert response.get_json() == {"success": True, "views": {"/articles/example": 7}}
+    assert response.headers["Cache-Control"] == "private, no-store"
+    assert not cursor.queries[0][0].count("?")

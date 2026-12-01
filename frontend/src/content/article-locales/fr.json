@@ -1,5 +1,1068 @@
 [
   {
+    "title": "Combien coûte un client à un salon sur la base d’une recommandation ?",
+    "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
+    "excerpt": "Le salon offre une remise de 500 ₽ à une nouvelle cliente et un bonus supplémentaire de 500 ₽ à celui qui l'a recommandée. Sur une manucure à 2 500 ₽ après avoir payé l'artiste, le matériel et les deux bonus, il ne vous restera peut-être que 200 ₽. Est-ce que ça vaut le coup de lancer « Bring a Friend » dans de telles conditions ? Comptez une visite, puis vérifiez dans le journal combien de nouveaux clients sont venus une deuxième fois.",
+    "category": "Clientèle",
+    "tags": [
+      "Instituts de beauté",
+      "Recommandations",
+      "Attirer des clients",
+      "Visites répétées"
+    ],
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-01",
+    "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
+    "coverAlt": "Une cliente présente son amie à l'administrateur du salon",
+    "seoTitle": "Combien coûte un client à un salon sur la base d'une recommandation - LocalOS",
+    "seoDescription": "Comment calculer la valeur d'un client sur la base d'une recommandation, prendre en compte les remises et bonus, et vérifier combien de nouveaux clients sont revenus au salon.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Étape 1. Calculez les deux bonus",
+        "body": "Disons qu'un maître reçoit 1 000 roubles pour une manucure, même si le client bénéficie d'une réduction. Les matériaux coûtent 300 ₽. Un nouveau client bénéficie immédiatement d'une remise de 500 ₽, et celui qui l'a invité peut dépenser son bonus lors de sa prochaine visite.",
+        "table": {
+          "caption": "Calcul à l'aide de l'exemple d'une manucure",
+          "headers": [
+            "Pour la première visite",
+            "Montant"
+          ],
+          "rows": [
+            [
+              "Prix selon le prix",
+              "2 500 ₽"
+            ],
+            [
+              "Remise nouveau client",
+              "−500 ₽"
+            ],
+            [
+              "Paiement du maître",
+              "−1 000 ₽"
+            ],
+            [
+              "Matériaux",
+              "−300 ₽"
+            ],
+            [
+              "Restant après dépenses directes",
+              "700 ₽"
+            ],
+            [
+              "Si le client invitant utilise son bonus",
+              "−500 ₽"
+            ],
+            [
+              "Reste à prendre en compte les deux bonus",
+              "200 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "Il s'agit d'une estimation avant loyer, taxes et autres dépenses. Si le maître reçoit un pourcentage du montant payé par le client après la remise, remplacez le paiement réel dans le calcul.",
+          "Au début, engagez les deux bonus. Lorsque vous résumez les résultats, comptez séparément ceux émis et ceux déjà utilisés."
+        ]
+      },
+      {
+        "title": "Étape 2. Notez qui a invité qui",
+        "body": "Lors de la première entrée, l'administrateur peut demander : « Dites-moi, comment nous avez-vous connu ? Si le client a reçu une recommandation, marquez la source dans le journal et précisez qui doit recevoir le bonus.",
+        "items": [
+          "Décidez à l’avance quand le recharger. Par exemple, après la première visite payante d'un nouveau client. Ainsi, un rendez-vous annulé ne sera pas compté comme une visite complétée."
+        ]
+      },
+      {
+        "title": "Étape 3. Répartissez les coûts entre ceux qui sont venus",
+        "body": "Disons que 12 personnes se sont inscrites sur la base d'une recommandation, mais que dix se sont présentées. Le salon a accordé dix réductions de 500 roubles chacune et, au moment du décompte, les clients invitants avaient utilisé six bonus de 500 roubles chacun.",
+        "items": [
+          "Il s'avère que 8 000 ₽ de remises et bonus utilisés. Nous divisons par dix visites effectuées et obtenons 800 ₽ par nouveau client. Si les quatre bonus restants sont également dépensés, le coût passera à 1 000 roubles.",
+          "En parallèle, comparez le nombre de visites en fonction des recommandations avant et pendant la promotion. Si auparavant environ les mêmes dix personnes venaient en un mois, cela vaut la peine de vérifier combien de visites supplémentaires vous ont donné des bonus."
+        ]
+      },
+      {
+        "title": "Étape 4. Voir qui s'est inscrit pour la deuxième fois",
+        "body": "Sélectionnez la durée du service. Si les clients reviennent habituellement pour une manucure après trois à quatre semaines, vérifiez le journal un mois après la première visite. Pour la coloration, le délai peut être plus long.",
+        "items": [
+          "Comparez combien de personnes sont revenues et combien sont restées après des visites répétées après avoir payé le spécialiste et le matériel. S'il y a peu de visites répétées et que les deux bonus engloutissent presque le reste du premier, cochez un bonus plus petit ou laissez-le uniquement à celui qui a amené un nouveau client."
+        ]
+      },
+      {
+        "title": "Quand suggérer une prochaine visite",
+        "body": "Si la cliente est déjà venue et a raté son heure de rendez-vous habituelle, consultez l'historique des visites et proposez une heure appropriée. Pour en savoir plus, consultez l'article « Comment faire revenir les clients au salon ».",
+        "bodyLinks": [
+          {
+            "text": "Comment faire revenir les clients au salon",
+            "href": "/articles/kak-vernut-klientov-v-salon"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Comment augmenter les prix en salon et avertir les clients",
+    "slug": "kak-podnyat-tseny-v-salone-krasoty",
+    "excerpt": "La coloration des racines coûte 4 000 RUB. Le salon va augmenter le prix à 4 500 ₽. Le maître reçoit 40% du chèque, donc sur les 500 ₽ supplémentaires, il restera au salon 300 ₽ si la consommation de matériaux ne change pas. Avant de mettre à jour la liste de prix, répondez à deux questions. De combien de visites avez-vous besoin au nouveau prix pour gagner le même montant ? Et quel montant l'administrateur indiquera-t-il à un client déjà inscrit ?",
+    "category": "Finances",
+    "tags": [
+      "Instituts de beauté",
+      "Tarifs",
+      "Liste de prix",
+      "Travailler avec les clients"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
+    "coverAlt": "Le coloriste pèse la teinture au salon",
+    "seoTitle": "Comment augmenter les prix dans un salon de beauté et avertir les clients - LocalOS",
+    "seoDescription": "Comment recalculer le prix d'une prestation, avertir les clients et mettre à jour la grille tarifaire. Exemple de calcul pour la coloration des racines.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Étape 1. Comptez un service",
+        "body": "Prenez les dernières taches de racines. Voyez combien de temps cela a pris, combien de colorant a été utilisé et combien vous avez payé le technicien. Si sous le même nom il y a des visites d'une heure et demie et deux heures et demie, comptez-les séparément. Cela vaut peut-être la peine de créer pour eux deux positions avec une nette différence de prix.",
+        "table": {
+          "caption": "Un exemple pour une coloration des racines de deux heures. Les matériaux coûtent 900 ₽, le maître reçoit 40 %.",
+          "headers": [
+            "En une seule visite",
+            "Ancien prix",
+            "Nouveau prix"
+          ],
+          "rows": [
+            [
+              "Le client paie",
+              "4 000 ₽",
+              "4 500 ₽"
+            ],
+            [
+              "Reçoit le maître",
+              "1 600 ₽",
+              "1 800 ₽"
+            ],
+            [
+              "Coût des matériaux",
+              "900 ₽",
+              "900 ₽"
+            ],
+            [
+              "Reste après paiement de l'artisan et des matériaux",
+              "1 500 ₽",
+              "1 800 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "A l'ancien prix, 30 visites repartaient du salon 45 000 roubles après ces dépenses. Dans le cadre du nouveau, 25 visites suffiront pour le même montant. Il s'agit d'un calcul basé sur des chiffres conditionnels avant loyer, taxes et autres dépenses. Remplacez vos données pour comprendre à quelle réduction d’enregistrements le nouveau prix résistera."
+        ]
+      },
+      {
+        "title": "Étape 2 : Décidez combien paieront ceux qui se sont déjà inscrits",
+        "body": "Ouvrez le journal et recherchez les entrées effectuées à l'ancien prix. Si la cliente a déjà reçu 4 000 ₽, réservez ce montant pour sa visite et indiquez-le dans le journal. Ensuite, l'administrateur de l'équipe verra ce qui a été convenu.",
+        "items": [
+          "\"Olga, bon après-midi ! À partir du 15 décembre, la coloration des racines coûtera 4 500 roubles. Pour votre rendez-vous le 19 décembre, nous gardons le prix convenu de 4 000 roubles.\"",
+          "Si le montant dépend de la longueur des cheveux ou de la consommation de teinture, écrivez combien coûte l'option habituelle et quand le spécialiste clarifiera le total. Par exemple, après consultation, avant le début de la coloration."
+        ]
+      },
+      {
+        "title": "Étape 3 : Mettre à jour le prix là où le client le voit",
+        "body": "Le jour du changement, consultez la grille de prix en salon, le formulaire d'inscription en ligne, le site Internet, Yandex Maps, 2GIS et la grille de prix fixe en VK. Si l'administrateur envoie les prix sous forme de message prêt à l'emploi, mettez-le également à jour. Après les modifications, ouvrez la carte depuis votre téléphone et accédez à l'écran de confirmation de saisie. S'il y a déjà 4 500 ₽ sur la carte et 4 000 ₽ supplémentaires sur le formulaire, le client découvrira l'écart au moment le plus gênant. Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps.",
+        "bodyLinks": [
+          {
+            "text": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps",
+            "href": "/articles/kak-vesti-prais-list-salona-krasoty"
+          }
+        ]
+      },
+      {
+        "title": "Étape 4. Après un mois, comparez les dossiers et l'argent",
+        "body": "Prenez deux périodes comparables et voyez combien d'entrées il y a eu, combien de visites ont eu lieu et combien d'argent il restait après avoir payé le technicien et le matériel. Si 26 personnes venaient au nouveau prix au lieu de 30, selon notre exemple, le salon recevait 46 800 roubles après ces dépenses. Si 23 sont arrivés, cela s'est avéré être 41 400 roubles. Une augmentation des prix en soi en dit peu sur le résultat.",
+        "items": [
+          "Lorsqu'il y a moins d'entrées, demandez à l'administrateur ce que disent les clients. Quelqu'un pouvait refuser à cause du prix, pour quelqu'un le moment n'était pas venu, et pour d'autres il restait encore quelques semaines avant la prochaine coloration. La fréquence des visites répétées doit être évaluée lorsque les clients réguliers atteignent leur date limite de rendez-vous habituelle."
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Travailler avec les services et les prix sur les cartes dans LocalOS",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Cartes"
+      }
+    ]
+  },
+  {
+    "title": "Le client a annulé le rendez-vous deux heures à l'avance. Comment remplir une fenêtre ?",
+    "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
+    "excerpt": "A 14h00 le client annule la manucure pour 16h00. La prochaine visite chez le maître est à 17h30. L'administrateur publie une histoire « La fenêtre est devenue disponible » et attend. Et dans la correspondance d’hier, il y a un message d’une cliente qui vient de demander à l’enregistrer après seize heures. La première chose à vérifier après l’annulation est de savoir qui a déjà demandé ce délai.",
+    "category": "Clientèle",
+    "tags": [
+      "Instituts de beauté",
+      "Annuler l'enregistrement",
+      "Liste d'attente",
+      "Travailler avec les clients"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-cancellation/cover.jpg",
+    "coverAlt": "Chaise gratuite à la table de manucure du salon",
+    "seoTitle": "Comment remplir la fenêtre après avoir annulé un rendez-vous au salon - LocalOS",
+    "seoDescription": "Quatre étapes pour le salon après annulation de rendez-vous. Comment sélectionner un service, offrir du temps aux clients sur liste d'attente et compter les heures disponibles.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Étape 1 : Calculez ce qui rentre dans la fenêtre",
+        "body": "Il y a 90 minutes entre 16h00 et 17h30. S'il faut 10 minutes pour nettoyer et préparer la table, il en reste 80 pour le service lui-même.",
+        "items": [
+          "Ouvrez le planning d'un maître spécifique et voyez ce qu'il a le temps de faire. Une manucure sans revêtement peut convenir, mais une manucure avec retrait et un nouveau revêtement peut occuper toute la fenêtre et retarder le prochain client. Vérifiez la durée avant d’offrir l’heure."
+        ]
+      },
+      {
+        "title": "Étape 2. Écrivez à ceux qui ont déjà demandé du temps",
+        "body": "Commencez évidemment par la liste d’attente. Si ce n'est pas encore le cas, ouvrez la correspondance récente. Quelqu'un a posé des questions sur la journée, quelqu'un s'est vu proposer une heure inopportune, quelqu'un a demandé d'appeler si une place se libérait chez son maître.",
+        "items": [
+          "Si le moment et le service vous conviennent, écrivez spécifiquement :",
+          "\"Olga, bon après-midi ! Vous avez posé des questions sur la manucure d'Anna après quatre heures. Elle avait du temps libre aujourd'hui à 16h00. Nous aurons le temps de faire une manucure sans revêtement. Est-ce que ça vous convient ? \"",
+          "Dès que le client confirme l'entrée, inscrivez-la immédiatement dans le journal. Si votre temps libre a déjà été publié dans votre story, mettez à jour la publication afin que l'administrateur ne continue pas à répondre à une fenêtre occupée."
+        ]
+      },
+      {
+        "title": "Étape 3 : Construisez une liste d’attente pour la prochaine annulation",
+        "body": "Lorsque l'heure suggérée ne convient pas à la personne, demandez-lui si elle souhaite recevoir un SMS si un autre devient disponible. Notez le service, le technicien, les jours opportuns et le temps dont une personne a besoin pour se rendre au salon.",
+        "items": [
+          "\"Manucure, en semaine à partir de 16h00, n'importe quel maître, donne un préavis d'au moins une heure\" - cela suffit à l'administrateur pour comprendre rapidement qui convient à la fenêtre à 16h00."
+        ]
+      },
+      {
+        "title": "Étape 4. À la fin de la semaine, comptez les heures.",
+        "body": "Disons qu’une semaine d’annulations et de non-présentations libère six heures dans le planning. Les visites qui ont eu lieu ont duré deux heures et demie. Trois heures et demie sont restées vides. Si après avoir annulé un rendez-vous d’une heure et demie, vous mettez en place un service d’une demi-heure, ne comptez que cette demi-heure.",
+        "items": [
+          "Voyez où il est le plus souvent laissé vide. Si les annulations arrivent plusieurs heures à l'avance et que vous devez à chaque fois rechercher des clients appropriés par correspondance, commencez par une liste d'attente. Si des fenêtres sont créées en raison de non-présentations, vérifiez comment vous confirmez les rendez-vous et si le client reçoit un rappel."
+        ]
+      },
+      {
+        "title": "Automatisation du travail avec les clients",
+        "body": "Si vous souhaitez effectuer ce genre de travail régulièrement, commencez par une règle pour l'administrateur. Par exemple, lors de l'annulation, vérifiez d'abord qui attend ce service de ce spécialiste. Automatisation du travail avec les clients dans LocalOS.",
+        "bodyLinks": [
+          {
+            "text": "Automatisation du travail avec les clients dans LocalOS",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Comment faire revenir les clients au salon. À qui est-il temps d’écrire ?",
+    "slug": "kak-vernut-klientov-v-salon",
+    "excerpt": "Olga et Marina étaient au salon il y a six semaines. Olga vient généralement pour une manucure une fois toutes les trois semaines. Marina renouvelle sa coloration tous les trois mois. Olga peut déjà se voir offrir du temps. Il est logique que Marina écrive plus près de sa date limite habituelle.",
+    "category": "Clientèle",
+    "tags": [
+      "Instituts de beauté",
+      "Visites répétées",
+      "Travailler avec les clients",
+      "Automatisation"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-return/cover.jpg",
+    "coverAlt": "L'administrateur d'un salon de manucure consulte l'horaire sur un ordinateur portable.",
+    "seoTitle": "Comment ramener les clients dans votre salon de beauté - LocalOS",
+    "seoDescription": "Comment trouver les clients qui doivent revenir, quoi leur écrire et comment vérifier combien de personnes sont revenues. Exemples de manucure et de coloration.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Étape 1 : Ouvrez vos trois dernières visites",
+        "body": "Si vous sélectionnez tous ceux qui ne sont pas venus depuis plus d'un mois, les deux seront inclus dans la liste. Commencez avec un service et voyez à quelle fréquence des clients spécifiques y reviennent.",
+        "items": [
+          "Disons qu'Olga est venue se faire une manucure les 4, 25 et 16 octobre. Les deux intervalles sont de trois semaines. S'il n'est toujours pas arrivé fin novembre, vérifiez s'il a une future entrée. Elle aurait pu déjà choisir un moment chez un autre maître ou dans une branche voisine. S'il n'y a pas d'entrée, ajoutez Olga à la liste."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-return/schedule.jpg",
+            "alt": "Carnet de bord sur le bureau de l'administrateur du salon",
+            "width": 1672,
+            "height": 941
+          }
+        ]
+      },
+      {
+        "title": "Étape 2. Offrez du temps avec son spécialiste",
+        "body": "Si Olga allait habituellement chez Anna après le travail, trouvez deux fenêtres de soirée dans l'emploi du temps d'Anna. Vérifiez-les avant d'envoyer votre message.",
+        "items": [
+          "\"Olga, bon après-midi ! Anna a le temps pour une manucure avec revêtement jeudi à 18h30 et vendredi à 19h00. Laquelle vous convient le mieux ? \"",
+          "Si la cliente prend habituellement rendez-vous elle-même, fournissez un lien vers l’horaire de son spécialiste. Voici ce que vous pourrez écrire à Marina lors de sa visite habituelle.",
+          "« Marina, bon après-midi ! Katya a rendez-vous pour décembre. Si vous envisagez de mettre à jour votre coloration, vous pouvez voir son temps libre ici : [lien].”",
+          "Le premier message peut être envoyé sans réduction. Vérifiez s'il suffit d'offrir un moment opportun à un maître familier."
+        ]
+      },
+      {
+        "title": "Étape 3. Discutez des réponses avec l'administrateur",
+        "body": "Si Olga écrit « Je ne peux le faire qu'après sept heures », voyez si Anna a une fenêtre plus tard la semaine prochaine. Si plusieurs clients demandent du temps après 19h00, tenez-en compte lors du choix des horaires du groupe suivant.",
+        "items": [
+          "Dans le tableau, notez séparément qui a répondu mais n'a pas choisi d'heure et qui n'a pas encore répondu. De cette façon, lors de l'analyse, vous pouvez revenir sur une correspondance spécifique."
+        ]
+      },
+      {
+        "title": "Étape 4. Comptez le nombre de clients venus",
+        "body": "Pour le premier test, prenez 15 clients d'un service. Notez à qui vous avez écrit, qui a répondu, qui s'est inscrit et qui est venu. Disons que sur 15 personnes, six ont répondu, quatre se sont inscrites et trois sont venues. Vérifiez ces trois visites par rapport au journal de bord.",
+        "items": [
+          "Si les gens répondent mais choisissent rarement une heure, regardez les heures que vous avez proposées. S'ils s'inscrivent mais ne se présentent pas, vérifiez s'ils ont reçu une confirmation avec la date, l'heure et l'adresse."
+        ]
+      },
+      {
+        "title": "Automatisation du travail avec les clients dans LocalOS",
+        "body": "Si vous souhaitez le faire régulièrement, dans LocalOS, vous pouvez personnaliser l'automatisation du travail avec les clients de votre salon. Commencez avec un seul service et définissez une règle indiquant quand proposer une nouvelle visite. Les messages sont envoyés après votre confirmation. Découvrez comment automatiser le service client dans LocalOS. comment automatiser le travail avec les clients dans LocalOS",
+        "bodyLinks": [
+          {
+            "text": "comment automatiser le travail avec les clients dans LocalOS",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "Sur Yandex Maps, cliquez sur « S'inscrire ». Pourquoi n'y a-t-il plus d'entrées ?",
+    "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
+    "excerpt": "Le client a trouvé une manucure enduite sur Yandex Maps pour 2 500 RUB. Dans le formulaire de rendez-vous, il a vu deux prestations distinctes : « Manucure combinée » et « Vernis gel ». Que choisir et combien cela coûte-t-il ?",
+    "category": "Cartes",
+    "tags": [
+      "Cartes Yandex",
+      "Entreprise Yandex",
+      "Inscription en ligne",
+      "Instituts de beauté",
+      "Prestations"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/maps-booking/cover.jpg",
+    "coverAlt": "Téléphone avec le bouton « Prendre rendez-vous » sur fond de salon de manucure",
+    "seoTitle": "Inscription en ligne sur Yandex Maps : pourquoi les clients ne se présentent pas à l'inscription - LocalOS",
+    "seoDescription": "Cinq étapes pour vérifier le rendez-vous en ligne du salon sur Yandex Maps : agence, services et prix, temps libre, confirmation et entrées de journal.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Comment vérifier un rendez-vous en ligne depuis votre téléphone",
+        "body": "Il est facile de passer à côté de tels écarts si vous travaillez quotidiennement dans un journal et savez comment s’appellent vos services. Pour le trouver, allez jusqu'au bout depuis votre téléphone. Vous trouverez ci-dessous cinq étapes utilisant une manucure comme exemple. Pour votre salon, choisissez un service auquel les nouveaux clients s'inscrivent souvent.",
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/steps.png",
+            "alt": "Cinq contrôles : succursale, service, heure, confirmation et écriture de journal",
+            "width": 2172,
+            "height": 724
+          }
+        ]
+      },
+      {
+        "title": "Étape 1 : Vérifiez quelle succursale ouvre",
+        "body": "Trouvez votre salon dans l'application Yandex Maps par nom et rue. Ouvrez la carte, cliquez sur « S'inscrire en ligne » et vérifiez l'adresse sur le formulaire d'inscription avec l'adresse indiquée sur la carte.",
+        "items": [
+          "Si une autre succursale ou liste générale de salons s'ouvre, vérifiez si vous pouvez obtenir un lien vers l'entrée à l'adresse souhaitée dans votre service. Après le remplacement, ouvrez à nouveau la carte et vérifiez le bouton de votre téléphone. Si vous avez plusieurs succursales, répétez la vérification pour chacune."
+        ]
+      },
+      {
+        "title": "Étape 2. Recherchez dans le formulaire le même service que sur Maps",
+        "body": "Ouvrez « Produits et services » sur la carte et mémorisez le nom et le prix. Cliquez ensuite à nouveau sur « S'inscrire en ligne » et retrouvez ce service dans le formulaire.",
+        "items": [
+          "Si la liste de prix indique « Manucure avec vernis gel » pour 2 500 ₽, et que sous la forme manucure et revêtement sont sélectionnés séparément, vérifiez si le prix total est visible avant de choisir une heure. S'il s'agit d'un service de salon standard, saisissez un article dans le formulaire avec le même nom et le même prix. Si le retrait est payé séparément, indiquez son coût à côté."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/price.png",
+            "alt": "Manucure avec vernis gel pour 2 500 roubles dans la liste de prix et deux éléments distincts dans le formulaire d'inscription",
+            "width": 1752,
+            "height": 897
+          }
+        ]
+      },
+      {
+        "title": "Étape 3. Vérifiez l'heure sur le formulaire avec l'horaire du technicien",
+        "body": "Sélectionnez un service et voyez les trois prochains jours. Si le formulaire vous invite à sélectionner un assistant, vérifiez si l'option « Tout assistant » est disponible. Un client qui vient vers vous pour la première fois ne connaît peut-être encore personne.",
+        "items": [
+          "Disons que jeudi le maître a une fenêtre de 16h00 à 17h30 et qu'une manucure prend une heure et demie. Le formulaire n'indique pas 16h00. Vérifiez si la prestation est associée à ce spécialiste, si son planning est ouvert à la réservation en ligne et s'il dispose de suffisamment de temps compte tenu de la pause entre les visites. Si seul un autre master dispose d'heures libres, vérifiez si elles sont visibles sur le formulaire."
+        ]
+      },
+      {
+        "title": "Étape 4 : Accédez au dernier écran",
+        "body": "Sélectionnez une heure et arrêtez-vous avant de soumettre votre candidature. Vérifiez si l'adresse, la date, l'heure, le service et le montant sont visibles sur le dernier écran. Est-il clair si l’heure sera attribuée immédiatement ou si l’administrateur devra encore la confirmer ?",
+        "items": [
+          "Si une correspondance s'ouvre à la place d'un formulaire, vérifiez si le client sait clairement quoi écrire et quand attendre une réponse. Par exemple, dans un message d'accueil, vous pouvez demander d'indiquer le service et le jour qui vous convient, puis nommer les heures auxquelles l'administrateur répond."
+        ]
+      },
+      {
+        "title": "Étape 5 : Comparez les clics et les entrées",
+        "body": "Prenez la dernière semaine complète. Si les deux événements sont disponibles dans les statistiques, notez combien de fois les clients ont ouvert le formulaire et combien de fois ils ont cliqué sur confirmation. Vérifiez ensuite combien d'entrées sont apparues dans le journal. Si le formulaire s'ouvre dans un service externe, vérifiez s'il affiche la source de la demande. L'aide Yandex décrit les actions prises en compte dans la carte. quelles actions sont prises en compte dans la carte",
+        "bodyLinks": [
+          {
+            "text": "quelles actions sont prises en compte dans la carte",
+            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
+          }
+        ],
+        "items": [
+          "Disons que le formulaire a été ouvert 80 fois et que la confirmation a été cliquée 12 fois. Ces chiffres indiquent combien de fois le dernier bouton a été atteint. Recherchez la raison dans le formulaire lui-même. Si vous constatez un écart de prix, corrigez-le, recommencez et regardez les mêmes chiffres pour la semaine complète suivante."
+        ]
+      },
+      {
+        "title": "Travailler avec des cartes dans LocalOS",
+        "body": "LocalOS permet de vérifier ce que le client voit sur la carte avant de prendre rendez-vous : services, prix, photos et contacts. Découvrez comment les cartes fonctionnent dans LocalOS. comment fonctionnent les cartes dans LocalOS",
+        "bodyLinks": [
+          {
+            "text": "comment fonctionnent les cartes dans LocalOS",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps",
+        "href": "/articles/kak-vesti-prais-list-salona-krasoty",
+        "label": "Cartes"
+      }
+    ]
+  },
+  {
+    "title": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps",
+    "slug": "kak-vesti-prais-list-salona-krasoty",
+    "excerpt": "Un client recherche une coloration pour racines et voit plusieurs noms similaires avec des prix différents. Quel service dois-je choisir ? Voyons comment supprimer les doublons, mettre les prix en ordre et rendre la liste de prix pratique pour l'enregistrement.",
+    "category": "Cartes",
+    "tags": [
+      "Cartes Yandex",
+      "Entreprise Yandex",
+      "Instituts de beauté",
+      "Liste de prix",
+      "Prestations",
+      "Services en double"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-price-list/cover.jpg",
+    "coverAlt": "Une visiteuse de salon consulte une liste de services sur son téléphone.",
+    "seoTitle": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps - LocalOS",
+    "seoDescription": "Comment tenir à jour une liste de prix pour un salon de beauté sur Yandex Maps : prix, doublons et regroupement de services. L'expérience « Bio » se compose de 340 lignes réparties en 240 positions réparties en 13 catégories.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Vérifiez quels services sont visibles sur la carte",
+        "body": "Ouvrez la carte depuis votre téléphone et recherchez l'un des services pour lesquels les gens viennent souvent vous consulter. Est-il possible de comprendre ce qu'il contient, combien cela coûte et comment s'inscrire ? Yandex Business ne publie pas de services sans prix ou avec un prix de 0 ₽ sur la carte. Si un service est disponible dans votre compte, mais ne figure pas dans la liste de prix publique, cochez le champ « Prix ». Pour plus de détails, consultez l'aide de Yandex Business. Aide Yandex Business",
+        "bodyLinks": [
+          {
+            "text": "Aide Yandex Business",
+            "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
+          }
+        ],
+        "items": [
+          "Si le prix dépend de la durée, indiquez-le séparément pour chaque séance. Par exemple, pour un massage de 60 et 90 minutes."
+        ]
+      },
+      {
+        "title": "Supprimez les doublons et collectez les options pour un service",
+        "body": "Dans la grille de prix Organika, un massage sportif de 60 minutes était indiqué deux fois. Le massage a également été répété pendant 90 minutes. Il suffit de laisser une ligne pour chaque durée. Lorsque vous trouvez deux titres identiques, comparez la composition, la durée et le prix. Si seul le prix diffère, vérifiez lequel est en vigueur actuellement.",
+        "items": [
+          "La bixiplastie pour cheveux courts, moyens et longs peut être présentée sous un seul nom si le client peut voir le prix pour chaque longueur.",
+          "Si les options ont des liens d'enregistrement différents, conservez les articles individuels et placez-les côte à côte afin que le client puisse comparer les prix."
+        ]
+      },
+      {
+        "title": "Vérifier les noms et catégories de services",
+        "body": "Une personne recherchant un balayage ouvrira probablement Coloriage. Pour une coupe de cheveux enfant, rendez-vous dans la rubrique « Pour les enfants ». Voyez si vous pouvez deviner, à partir des noms de vos catégories, où rechercher la procédure dont vous avez besoin. Les noms des services eux-mêmes doivent être comparés aux requêtes de recherche. Si les clients recherchent une « coloration des racines » et que vous fournissez ce service, appelez-le ainsi. Dans la description, indiquez la composition, la durée et de quoi dépend le prix."
+      },
+      {
+        "title": "Comment nous avons trié 340 lignes dans la liste de prix Bio",
+        "body": "Lors du premier passage, nous avons trouvé 107 doublons. Ensuite, nous avons regroupé certaines des positions restantes, clarifié les noms en tenant compte des requêtes de recherche et trié les services en catégories. Le résultat était de 240 services répartis en 13 catégories. Balayage et Air Touch peuvent être trouvés en couleur, et des séances de différentes durées peuvent être trouvées en massage.",
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/organika.png",
+            "alt": "340 lignes dans la grille tarifaire originale, 107 doublons trouvés, 240 prestations dans 13 catégories après analyse",
+            "width": 1200,
+            "height": 500
+          }
+        ]
+      },
+      {
+        "title": "Par quelle rubrique dois-je commencer ?",
+        "body": "Dans une longue liste de prix, la plupart du temps est consacré à comparer des lignes similaires. Si vous le démontez manuellement, commencez par la section dans laquelle vous connaissez bien les prestations et les tarifs. Après la mise à jour, ouvrez la carte publique et essayez de trouver le service, découvrez son coût et accédez au dossier."
+      },
+      {
+        "title": "Comment commencer l'analyse dans LocalOS",
+        "body": "Un brouillon de regroupement peut être créé en deux clics. Dans la section Cartes et avis → Services, cliquez sur Menu Affiner les services, puis Créer un brouillon de regroupement. Dans le compte web, le bouton apparaît s'il y a 80 services actifs ou plus dans le catalogue.",
+        "items": [
+          "Dans l'éditeur de groupe, examinez les associations, options et prix proposés. Cliquez ensuite sur Appliquer le regroupement. Veuillez mettre à jour séparément la liste de prix publique dans Yandex Business.",
+          "La deuxième capture d'écran montre un calcul préliminaire pour un groupe, l'épilation au laser."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/compression-button.jpg",
+            "alt": "Bouton « Raccourcir le menu des services » dans l'onglet « Services » de LocalOS",
+            "width": 947,
+            "height": 64
+          },
+          {
+            "src": "/images/articles/salon-price-list/group-proposal.jpg",
+            "alt": "LocalOS propose de regrouper les positions d'épilation laser par zone",
+            "width": 575,
+            "height": 132
+          }
+        ]
+      },
+      {
+        "title": "Travailler avec des cartes dans LocalOS",
+        "body": "Découvrez comment LocalOS vous aide à vérifier votre carte, à utiliser les services et les avis. Pour vous connecter, sélectionnez le tarif « Cartes ». comment LocalOS vous aide à vérifier votre carte, à travailler avec des services et des avis Tarif \"Cartes\"",
+        "bodyLinks": [
+          {
+            "text": "comment LocalOS vous aide à vérifier votre carte, à travailler avec des services et des avis",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          },
+          {
+            "text": "Tarif \"Cartes\"",
+            "href": "/pricing"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion et maintenance de Yandex Maps avec LocalOS",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Cartes"
+      },
+      {
+        "title": "Souscrivez au tarif \"Cartes\"",
+        "href": "/pricing",
+        "label": "Tarifs"
+      }
+    ]
+  },
+  {
+    "title": "Comment augmenter la facture moyenne : services, forfaits et ventes incitatives",
+    "slug": "kak-uvelichit-sredniy-chek",
+    "excerpt": "La facture moyenne augmente lorsque le client choisit une gamme de services qui lui est utile. Commencez par calculer votre chèque et votre marge actuels, puis vérifiez les packages et les ventes non difficiles.",
+    "category": "Finances",
+    "tags": [
+      "facture moyenne",
+      "services",
+      "salon de beauté"
+    ],
+    "publishedAt": "2026-10-05",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Comment augmenter le chèque moyen dans un salon de beauté - LocalOS",
+    "seoDescription": "Formule de facturation moyenne, calcul de formation, packages de services et upsells : comment évaluer le résultat sans perte de profit.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Formule de contrôle moyenne",
+        "body": "Recette moyenne = revenu des visites payantes / nombre de visites payantes pour la même période. Comptabilisez les retours de manière cohérente, conformément à la règle métier. Ne confondez pas le nombre de visites avec le nombre de services individuels."
+      },
+      {
+        "title": "Exemple de didacticiel",
+        "body": "Il s'agit d'un exemple de calcul, pas du résultat du client LocalOS. Le revenu pour 100 visites est de 200 000 roubles : le chèque moyen est de 2 000 roubles. Si 20 clients choisissent un service supplémentaire pour 500 roubles, les revenus seront de 210 000 roubles et la facture moyenne sera de 2 100 roubles. Des 10 000 ₽ supplémentaires, vous devez soustraire les matériaux, le paiement du maître et d'autres coûts variables."
+      },
+      {
+        "title": "Expliquez d'abord les services",
+        "body": "Indiquez le résultat, la composition, la durée et le prix. Exemple pédagogique : au lieu du « Complexe n°2 » - « Coupe de cheveux et coiffage : consultation, coupe de cheveux, coiffage ; 60 minutes ; 2 500 ₽. » Le prix et la composition doivent correspondre à votre offre."
+      },
+      {
+        "title": "Forfaits et ventes incitatives",
+        "body": "Regroupez des services compatibles autour de la tâche du client et laissez la possibilité d'acheter chacun séparément. Proposez des soins supplémentaires seulement après que le besoin a été identifié. Pour les services médicaux, les recommandations et restrictions sont déterminées par un spécialiste."
+      },
+      {
+        "title": "Pourquoi faut-il calculer une remise ?",
+        "body": "Une remise peut augmenter la demande mais réduire le profit par visite. Calculez les coûts variables et le temps de technicien disponible avant le lancement. Comparez non seulement le reçu, mais aussi la marge de contribution, la rentrée et les réclamations."
+      },
+      {
+        "title": "Vérifiez pendant deux semaines",
+        "body": "Sélectionnez un service et une option d’offre. Enregistrez le reçu original, le nombre de visites et les dépenses variables. Après la période, comparez les mêmes indicateurs et raisons d'échecs. Il s’agit d’une observation et non d’une preuve de l’influence d’un seul facteur."
+      },
+      {
+        "title": "Où LocalOS aide",
+        "body": "LocalOS vous aide à analyser le menu de services, à préparer des descriptions claires et à travailler avec des indicateurs financiers basés sur les données fournies. Le financement et le travail avec une facture moyenne sont disponibles dans le tarif « Gestion ». Les modifications de prix et les actions groupées nécessitent une vérification du propriétaire."
+      }
+    ],
+    "related": [
+      {
+        "title": "Bénéfice sur entrée complète",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Matériel"
+      },
+      {
+        "title": "Automatisation des affaires avec l'IA",
+        "href": "/solutions/business-automation",
+        "label": "Matériel"
+      },
+      {
+        "title": "Tarifs",
+        "href": "/pricing",
+        "label": "Matériel"
+      }
+    ]
+  },
+  {
+    "title": "Comment fonctionnaient les petites entreprises dans l'ancienne Novgorod",
+    "slug": "malyy-biznes-v-drevnem-novgorode",
+    "excerpt": "Les dettes, les accords rompus, les tribunaux et les dépenses constantes existaient bien avant CRM. Nous analysons une journée d'un entrepreneur de Novgorod du XIVe siècle.",
+    "category": "Affaires",
+    "tags": [
+      "histoire des affaires",
+      "entrepreneuriat",
+      "Novgorod",
+      "gestion"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Petite entreprise dans l'ancienne Novgorod : une journée en tant qu'entrepreneur",
+    "seoDescription": "À quoi ressemblait l'entrepreneuriat à Novgorod au 14ème siècle : transactions, transports, dettes, litiges et leçons qu'un propriétaire d'entreprise moderne apprendra.",
+    "draft": false,
+    "video": {
+      "youtubeId": "O10xMNs-HDw",
+      "title": "Une journée d'un entrepreneur dans l'ancienne Novgorod"
+    },
+    "body": [
+      {
+        "title": "Femme d'affaires sans ordinateur portable et application bancaire",
+        "body": "Imaginons Novgorod dans la seconde moitié du XIVe siècle. Les navires transportant des marchandises passent le long du Volkhov, les marchands négocient le transport, les clients retardent le paiement et tout dommage à la cargaison se transforme en différend pour savoir qui est à blâmer. Le propriétaire du bateau ne dispose pas d'un tableau de trésorerie, mais il dispose de tout ce qu'on appelle aujourd'hui le travail opérationnel : les personnes, les délais, les obligations, les dépenses et les risques."
+      },
+      {
+        "title": "La journée ne commence pas par les soldes.",
+        "body": "Il faut d’abord comprendre si le navire est prêt, si les ouvriers sont arrivés, si le niveau de l’eau a changé et s’il est possible de partir. Avant la première pièce gagnée, l’entrepreneur supporte déjà les coûts. Lodya doit être entretenue, les gens doivent être nourris et payés, les accords doivent être confirmés. Le propriétaire moderne reconnaît cela comme un loyer, une masse salariale et un équipement qui nécessitent de l'argent quel que soit le nombre de clients aujourd'hui."
+      },
+      {
+        "title": "Le capital principal est la confiance",
+        "body": "Dans une petite ville commerçante, la réputation fonctionnait plus vite que n'importe quelle publicité. Un commerçant a confié la marchandise au transporteur, un autre l'a conseillé à un ami, le troisième s'est souvenu d'un précédent litige. L'erreur subsistait rarement entre deux personnes. Par conséquent, l'accord ne concernait pas seulement le prix du voyage : il incluait la certitude que la cargaison arriverait, que le délai serait respecté et que l'entrepreneur ne disparaîtrait pas au premier problème."
+      },
+      {
+        "title": "Les comptes clients sont plus anciens que les programmes de comptabilité",
+        "body": "Le client pourrait recevoir le service et ne pas payer à temps. Ensuite, l'entrepreneur a dû rappeler, rechercher des témoins de l'accord et décider de poursuivre ou non la relation. Un dilemme familier : garder un client important ou arrêter de travailler jusqu'à ce que l'ancienne dette soit remboursée. Les technologies évoluent, mais le déficit de trésorerie apparaît toujours à un moment où les obligations de l’entreprise sont déjà arrivées, mais où l’argent du client n’est pas encore arrivé."
+      },
+      {
+        "title": "Que faire lorsque les choses ne se passent pas comme prévu",
+        "items": [
+          "discuter à l'avance de qui est responsable de la cargaison, du calendrier et des coûts supplémentaires",
+          "Ne gardez pas tous les accords dans la mémoire d’une seule personne",
+          "séparer les revenus des promesses de l'argent réellement reçu",
+          "Tenez compte du coût des temps d'arrêt et des réparations avant de fixer un prix.",
+          "protégez votre réputation avec des actions cohérentes plutôt que de belles déclarations"
+        ]
+      },
+      {
+        "title": "Pourquoi cette histoire semble-t-elle moderne ?",
+        "body": "L'entrepreneuriat ne commence pas par une application, un compte publicitaire ou un mot à la mode. Cela commence lorsqu’une personne s’engage et rassemble des ressources limitées dans l’intérêt d’un résultat pour une autre personne. Le batelier de Novgorod ne connaissait pas les mots « économie unitaire » et « expérience client », mais il gérait les deux au quotidien."
+      },
+      {
+        "title": "Les technologies changent, mais la boucle de contrôle demeure",
+        "body": "Aujourd'hui, une partie du risque peut être supprimée : enregistrer les accords, consulter les factures impayées, stocker l'historique des clients et détecter à l'avance les échecs récurrents. Mais le système n'est utile que lorsque le propriétaire répond honnêtement aux vieilles questions : qu'avons-nous promis, qui est responsable, combien cela coûte et si nous avons reçu le paiement. Ce sont eux qui relient la lodya de Novgorod et la petite entreprise moderne."
+      }
+    ],
+    "related": [
+      {
+        "title": "Histoire de la comptabilité : des tablettes d'argile à l'IA",
+        "href": "/articles/istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+        "label": "Articles"
+      },
+      {
+        "title": "Pourquoi un enregistrement complet n’est-il pas synonyme de profit ?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Articles"
+      }
+    ]
+  },
+  {
+    "title": "Comment conserver une carte de visite dans Yandex Maps et 2GIS",
+    "slug": "kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis",
+    "excerpt": "Une procédure pratique pour travailler avec des services, des actualités et des avis, afin que la carte aide le client à vous choisir et ne se transforme pas en un autre canal de contenu sans fin.",
+    "category": "Cartes",
+    "tags": [
+      "Cartes Yandex",
+      "2SIG",
+      "carte de visite",
+      "LocalOS"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Comment gérer Yandex Maps et 2GIS : une procédure simple",
+    "seoDescription": "Comment mettre à jour régulièrement votre carte de visite : services, actualités, avis et résultats de suivi. Processus pratique pour Yandex Maps et 2GIS.",
+    "draft": false,
+    "video": {
+      "youtubeId": "yE5yvdT_IhY",
+      "title": "Comment maintenir Yandex Maps, 2GIS : services, actualités et carte dans LocalOS"
+    },
+    "body": [
+      {
+        "title": "Réponse courte",
+        "body": "Maintenir une carte - vérifier régulièrement les services, les contacts, les avis et les mises à jour. Sélectionnez un cycle hebdomadaire et modifiez immédiatement l'adresse, les horaires et les prix. La fréquence dépend de l'évolution de l'activité."
+      },
+      {
+        "title": "Exemple de service : avant et après",
+        "body": "Etude de cas : « Forfait n°3 » → « Massage du dos : 30 minutes, 1 800 ₽. » Ajoutez la composition et les limitations du service. Ne copiez pas le prix s'il ne correspond pas à votre liste de prix."
+      },
+      {
+        "title": "Bon de travail hebdomadaire",
+        "body": "Découvrez les nouveaux avis ; préparer des réponses ; vérifier les services, les prix, les contacts et les photos ; ajouter des nouvelles s'il y a une raison utile ; enregistrer les changements et les taux de réussite. Ne promettez pas de résultats basés sur les positions."
+      },
+      {
+        "title": "Exemple d'actualité",
+        "body": "Étude de cas : \"A partir du 12 octobre, nous sommes ouverts le samedi jusqu'à 19h. Inscription par carte téléphonique.\" Ne publiez que des faits pertinents et vérifiés."
+      },
+      {
+        "title": "Comment LocalOS aide",
+        "body": "Recevez des audits, des propositions de services et des projets de réponses et d'actualités. Vérifiez chaque résultat. Les réponses aux cartes sont publiées manuellement ; les actions extérieures nécessitent la confirmation requise."
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion et maintenance de Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
+      },
+      {
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
+      }
+    ]
+  },
+  {
+    "title": "Le culte du « je peux » : pourquoi il est difficile pour un entrepreneur de se reposer",
+    "slug": "kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat",
+    "excerpt": "Nous sommes rarement obligés de travailler ; nous transformons nous-mêmes la liberté en une liste interminable de tâches. Pourquoi même le repos est devenu un projet et comment retrouver le droit à l'arrêt.",
+    "category": "Affaires",
+    "tags": [
+      "repos",
+      "entrepreneur",
+      "épuisement professionnel",
+      "Byung-Chol Han"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Le culte du « je peux » : pourquoi les entrepreneurs ne savent pas se reposer",
+    "seoDescription": "Pourquoi la liberté entrepreneuriale se transforme en auto-exploitation, le repos engendre la culpabilité et la productivité ne s’arrête jamais. Analyse des idées de Byong-Chol Han.",
+    "draft": false,
+    "video": {
+      "youtubeId": "HZdbh_NXbP4",
+      "title": "Le culte du « je peux » : comment on a oublié comment se reposer"
+    },
+    "body": [
+      {
+        "title": "Comment commencer à déléguer",
+        "body": "Choisissez une tâche sûre et reproductible, montrez un exemple du résultat, attribuez une révision et une date limite. Commencez par préparer un brouillon et laissez-vous guider par la publication. Mesurez le temps et les erreurs avant de prolonger une mission."
+      },
+      {
+        "title": "Personne n'est au-dessus de ton âme - et tu ne peux toujours pas t'arrêter",
+        "body": "L'entrepreneur choisit lui-même son entreprise, fixe ses propres objectifs et détermine souvent son propre calendrier. Il devrait y avoir de la liberté là-dedans. Mais dans la pratique, la journée de travail s'étend sur le soir, les notifications parviennent au lit et l'heure libre provoque de l'anxiété : et s'il était désormais possible de franchir une autre étape utile."
+      },
+      {
+        "title": "Du « tu dois » au « tu peux »",
+        "body": "Le philosophe Byung-Chol Han décrit une société dans laquelle le commandement externe a cédé la place aux possibilités internes. Nous sommes inspirés par les mots « vous pouvez tout faire », mais cette promesse n’a pas de fin naturelle. S’il est possible d’en faire plus, le résultat actuel n’est toujours pas suffisant. Une personne devient à la fois un patron et un interprète qui ne sait pas se laisser rentrer chez elle."
+      },
+      {
+        "title": "Le repos s'est aussi transformé en travail",
+        "body": "Nous comptons nos pas, améliorons notre sommeil, choisissons des vacances en fonction de leur efficacité réparatrice et écoutons un livre utile en marchant. Même une pause devrait nous ramener à la production plus forts. Dans ce mode, une personne se repose formellement, mais ne vit pas le temps comme libre : chaque heure a encore une tâche."
+      },
+      {
+        "title": "Pourquoi la culpabilité apparaît-elle ?",
+        "body": "Une interdiction externe a une source visible, mais il est plus difficile de contester sa propre exigence. Si personne n’intervient et que tous les outils sont disponibles, tout résultat non obtenu peut facilement être attribué à une faiblesse personnelle. Ainsi, la fatigue se mêle à la honte, et une pause n'est pas perçue comme un besoin, mais comme un signe d'une concentration insuffisante."
+      },
+      {
+        "title": "S'arrêter ne doit pas nécessairement être utile.",
+        "body": "Le vrai repos commence là où le temps n’a pas besoin d’être justifié par les résultats futurs. La marche peut ne mener à rien. La soirée peut ne pas améliorer le score. Une conversation peut rester juste une conversation. Ce n’est pas une récompense pour une liste de choses à faire fermée, car la liste de choses à faire d’un entrepreneur, par définition, n’est jamais complètement fermée."
+      },
+      {
+        "title": "Trois pratiques sans nouvelle course à l'efficacité",
+        "items": [
+          "congés pendant lesquels vous ne pouvez pas optimiser vous-même et votre entreprise",
+          "distinguer l’urgence réelle et l’anxiété de l’incomplétude",
+          "ne transformez pas le repos en un autre indicateur qui doit être parfaitement exécuté"
+        ]
+      },
+      {
+        "title": "Le droit de ne pas être une fonction",
+        "body": "Une entreprise a besoin d’un propriétaire impliqué, mais cette personne ne se limite pas à profiter à l’entreprise. La capacité de s'arrêter n'est pas une faiblesse du management, mais la frontière entre l'entreprise et le reste de la vie. Parfois, la réponse la plus honnête à l’interminable « Je peux faire plus » semble simple : je peux, mais je ne le ferai pas aujourd’hui."
+      }
+    ],
+    "related": [
+      {
+        "title": "Automatisation des affaires avec l'IA",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
+      },
+      {
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
+      }
+    ]
+  },
+  {
+    "title": "Pourquoi les clients choisissent les concurrents sur Yandex Maps",
+    "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
+    "excerpt": "Le client compare les cartes en quelques minutes. Nous analysons les signaux qui font perdre une bonne affaire avant même d'appeler ou de créer un itinéraire.",
+    "category": "Cartes",
+    "tags": [
+      "Cartes Yandex",
+      "concurrents",
+      "commercialisation locale",
+      "carte d'entreprise"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Pourquoi les clients choisissent les concurrents sur Yandex Maps",
+    "seoDescription": "Comment les clients comparent les entreprises sur Yandex Maps et pourquoi ils se tournent vers les concurrents : clarté, avis, photos, services, activité et confiance.",
+    "draft": false,
+    "video": {
+      "youtubeId": "r77B57K1et4",
+      "title": "Les clients choisissent vos concurrents sur Yandex Maps"
+    },
+    "body": [
+      {
+        "title": "Réponse courte",
+        "body": "Le visiteur a besoin d'un service clair, de conditions, de confiance et d'un moyen de contact simple. Comparez la commodité du choix, pas seulement la place dans les résultats de recherche."
+      },
+      {
+        "title": "Vérifier la sélection à travers les yeux du client",
+        "body": "Est-il possible de comprendre le résultat de la prestation et le prix ? Y a-t-il de vraies photos, des réponses aux questions et une entrée claire ? Le numéro de téléphone et le lien d'inscription fonctionnent-ils ?"
+      },
+      {
+        "title": "Exemple de didacticiel",
+        "body": "Remplacez le général « tous types de massages » par une description des procédures réellement disponibles, de leur durée et de leur prix. Supprimez les promesses de soins si elles ne correspondent pas à la prestation et aux qualifications."
+      },
+      {
+        "title": "Évaluer le résultat",
+        "body": "Voir les transitions, les appels, les itinéraires et les enregistrements séparément. Un appel ou un itinéraire n’équivaut pas à une visite. Comparez les périodes et tenez compte des changements de publicité, de saison et d'équipe."
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion et maintenance de Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
+      },
+      {
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
+      }
+    ]
+  },
+  {
+    "title": "Pourquoi le client retourne « chez lui »",
+    "slug": "pochemu-klient-vozvrashchaetsya-v-svoe-mesto",
+    "excerpt": "Un service techniquement bon ne suffit pas. Le client lit l'espace, le rythme, le discours et l'attitude face au prix - et décide s'il peut être lui-même ici.",
+    "category": "Clientèle",
+    "tags": [
+      "fidélité",
+      "expérience client",
+      "services",
+      "Pierre Bourdieu"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Pourquoi le client revient chez lui : signaux de service",
+    "seoDescription": "Comment l'atmosphère, le discours, le rythme et la confiance d'une entreprise fidélisent. Idées de Pierre Bourdieu à l'exemple des salons, cafés, studios et cliniques.",
+    "draft": false,
+    "video": {
+      "youtubeId": "-yr91HhX0GU",
+      "title": "Pourquoi les gens traversent-ils la ville pour rencontrer certains maîtres, mais ne reviennent-ils pas chez d’autres ?"
+    },
+    "body": [
+      {
+        "title": "Le résultat était bon, mais le client n'est pas revenu",
+        "body": "Le maître a fait le travail avec soin, l'administrateur n'a commis aucune erreur, le prix était le prix du marché. Formellement, tout est en ordre, mais il n'y a pas de prochaine entrée. Cela se produit parce que le client n'évalue pas seulement le service. Il vérifie à quel point il se sent naturellement dans cet endroit : s'il est compris sans explications inutiles, si le rythme de la communication correspond, s'il doit défendre ses goûts ou son budget."
+      },
+      {
+        "title": "Le goût est plus qu’une simple préférence personnelle",
+        "body": "Le sociologue Pierre Bourdieu a montré que le goût est lié à l'expérience, à l'environnement et au mode de vie habituel. Nous lisons l'espace presque automatiquement : la musique, la lumière, les paroles, la tenue de l'équipe, la manière d'offrir un service supplémentaire. Ces détails indiquent à qui est destiné le lieu et quelles règles sont considérées comme normales ici."
+      },
+      {
+        "title": "Le client comprend les règles dès l'entrée",
+        "body": "Est-il possible d'entrer sans gêne ? Est-il clair où mettre les choses ? Y a-t-il une explication au retard ? Ont-ils le choix ou subissent-ils immédiatement des pressions de la part des autorités ? Séparément, ce sont de petites choses. Ensemble, ils constituent la réponse à la question principale de la première visite : vais-je devoir constamment m'adapter ici ou ont-ils déjà pensé à moi ?"
+      },
+      {
+        "title": "Le capital symbolique ne peut pas être déclaré",
+        "body": "La réputation, le style reconnaissable et la confiance dans les prix créent le capital symbolique d'une entreprise. Il ne peut pas être obtenu avec une enseigne « premium » ou un intérieur cher. Cela apparaît lorsque les promesses sont cohérentes avec le comportement : le maître ne s'en prend pas à lui, l'équipe connaît les invités réguliers, le conflit se résout dans le calme et la qualité reste stable de visite en visite."
+      },
+      {
+        "title": "Cinq signaux qui maintiennent l'engagement des clients",
+        "items": [
+          "entrée claire et scénario prévisible pour la première visite",
+          "discours sans formules mémorisées et explications condescendantes",
+          "rythme auquel le client n'est pas bousculé ou obligé d'attendre sans raison",
+          "attitude calme envers le prix sans excuses ni pression cachée",
+          "des détails qui confirment le caractère du lieu à tous les points de contact"
+        ]
+      },
+      {
+        "title": "Tout le monde n’a pas besoin de devenir l’un des siens",
+        "body": "Un lieu fort a du caractère, ce qui fait qu’il ne convient pas à tout le monde. Essayer de faire apparaître à la fois la famille, le luxe, la jeunesse et les affaires rend l'impression floue. Il est plus utile de comprendre dans quel état votre client veut se trouver : respirer calmement, résoudre rapidement un problème, se sentir pris en charge ou avoir de l'espace pour expérimenter."
+      },
+      {
+        "title": "La fidélité commence par la permission d'être soi-même.",
+        "body": "Les gens sont prêts à voyager plus loin non seulement pour le plaisir d’un savoir-faire rare. Ils retournent dans un endroit où ils n’ont pas besoin de se réexpliquer et de deviner les règles. Pour un salon, un café, un studio ou une clinique, il s'agit d'une ligne directrice pratique : concevoir non pas un ensemble de détails spectaculaires, mais un état complet que le client reconnaît à chaque contact."
+      }
+    ],
+    "related": [
+      {
+        "title": "Comment les avis affectent le flux de clients",
+        "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov",
+        "label": "Articles"
+      },
+      {
+        "title": "Pourquoi un enregistrement complet n’est-il pas synonyme de profit ?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Articles"
+      }
+    ]
+  },
+  {
+    "title": "Histoire de la comptabilité : des tablettes d'argile à l'IA",
+    "slug": "istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+    "excerpt": "Lorsque la ferme ne rentre plus dans la mémoire d’une seule personne, la comptabilité apparaît. Pourquoi une entreprise a-t-elle besoin d'une mémoire externe et pourquoi les chiffres sont un moyen de s'accrocher à la réalité.",
+    "category": "Finances",
+    "tags": [
+      "comptabilité",
+      "KPI",
+      "histoire",
+      "finances",
+      "IA"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Histoire de la comptabilité : des tablettes d'argile et des KPI à l'IA",
+    "seoDescription": "Comment la comptabilité s'est développée depuis les premiers enregistrements commerciaux jusqu'aux KPI, OKR et analyses IA. Pourquoi les chiffres deviennent la mémoire externe des entreprises.",
+    "draft": false,
+    "video": {
+      "youtubeId": "1LyGJRVcmoY",
+      "title": "Les KPI ont commencé avec des tablettes d'argile : l'histoire de la comptabilité des Sumériens à l'IA"
+    },
+    "body": [
+      {
+        "title": "Les affaires sont d'abord placées dans la tête",
+        "body": "Bien qu'il y ait peu de commandes, le propriétaire se souvient des clients, des dettes, des soldes et des accords. Puis un deuxième employé apparaît, un autre canal de vente, plusieurs fournisseurs - et le tableau s'effondre. Le problème n’est pas un manque d’intelligence ou de discipline. Le volume des interconnexions dépasse tout simplement les capacités de la mémoire humaine."
+      },
+      {
+        "title": "Le dossier apparaît avant la théorie complexe",
+        "body": "Les ménages anciens devaient enregistrer la quantité de céréales reçue, qui recevait les marchandises et ce qui restait en stock. La tablette d'argile n'était pas un rapport pour le plaisir d'un rapport, mais un souvenir extérieur : une manière de maintenir un engagement après que les participants à la conversation se soient séparés. À partir de ce moment, la gestion ne dépend plus seulement de la mémoire personnelle."
+      },
+      {
+        "title": "La mesure transforme la nature en plan",
+        "body": "Lorsque les récoltes et les impôts dépendaient des crues du fleuve, la surveillance du niveau de l’eau permettait de préparer l’avenir. Un principe important demeure : une bonne mesure relie un changement observé à une décision. Le nombre est nécessaire non pas parce qu'il peut être compté, mais parce qu'après cela, l'entreprise fonctionne différemment."
+      },
+      {
+        "title": "Le double enregistrement montre l'image des deux côtés",
+        "body": "À mesure que les échanges devenaient plus complexes, la ligne « argent reçu » ne suffisait plus. Vous devez voir la source et la destination, la propriété et les obligations, le résultat et son prix. De cette façon, la comptabilité cesse d’être une liste d’événements et devient un modèle économique dans lequel les incohérences peuvent être remarquées avant qu’elles ne se transforment en perte d’argent."
+      },
+      {
+        "title": "Le KPI n'est utile qu'à côté de la solution",
+        "body": "Les entreprises modernes peuvent presque tout mesurer : les revenus, les téléchargements, les visites répétées, la vitesse de réponse, le coût d'acquisition. Mais un indicateur sans propriétaire ni action devient vite la décoration du rapport. Avant d'ajouter une nouvelle mesure, il convient de se demander : quelle décision prendrons-nous si le nombre augmente, diminue ou reste le même ?"
+      },
+      {
+        "title": "Qu’est-ce que l’IA change ?",
+        "body": "L'IA peut collecter des signaux provenant des avis, des finances, des services et des canaux d'acquisition, trouver des raisons récurrentes et préparer une explication dans un langage ordinaire. Mais cela n’annule pas les règles originelles : les données doivent être fiables, les limites de l’indicateur doivent être claires et l’action extérieure doit être confirmée par une personne. Une conclusion erronée et rapide reste fausse."
+      },
+      {
+        "title": "Mémoire externe minimale pour les petites entreprises",
+        "items": [
+          "l'argent qui est arrivé et est réellement disponible",
+          "obligations envers les clients, les employés et les fournisseurs",
+          "les services actifs et leur économie réelle",
+          "demandes répétées et raisons de perdre des clients",
+          "décisions prises en fonction des résultats de chaque indicateur"
+        ]
+      },
+      {
+        "title": "La comptabilité est un moyen de ne pas perdre la réalité",
+        "body": "L'intérêt du système n'est pas le nombre de tables. Cela évite au propriétaire de devoir se souvenir de tout et permet à l’équipe de voir la même image. De la tablette d'argile aux analyses LocalOS, la vitesse et la profondeur du traitement changent, mais la tâche reste la même : rendre la ferme visible tout en pouvant influencer le résultat en toute sécurité."
+      }
+    ],
+    "related": [
+      {
+        "title": "Pourquoi un enregistrement complet n’est-il pas synonyme de profit ?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Articles"
+      },
+      {
+        "title": "Comment fonctionnaient les petites entreprises dans l'ancienne Novgorod",
+        "href": "/articles/malyy-biznes-v-drevnem-novgorode",
+        "label": "Articles"
+      }
+    ]
+  },
+  {
+    "title": "Pourquoi les conseils contre le burn-out n'aident plus un entrepreneur",
+    "slug": "pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu",
+    "excerpt": "Le sommeil, l’exercice et la délégation sont importants, mais ne répondent pas à la question de savoir pourquoi continuer. Nous analysons la solitude du propriétaire et la crise du sens sans une énième liste d'habitudes utiles.",
+    "category": "Affaires",
+    "tags": [
+      "épuisement professionnel",
+      "solitude d'un entrepreneur",
+      "sens",
+      "petite entreprise"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Pourquoi les conseils sur le burn-out n'aident pas les entrepreneurs",
+    "seoDescription": "Pourquoi l'épuisement entrepreneurial ne se guérit pas toujours par le repos et la gestion du temps : solitude du propriétaire, perte de sens et surcharge de responsabilités.",
+    "draft": false,
+    "video": {
+      "youtubeId": "s0mECDv_65o",
+      "title": "Pourquoi les entrepreneurs s'épuisent et les conseils n'aident pas"
+    },
+    "body": [
+      {
+        "title": "Du conseil au changement de poste",
+        "body": "Si la tâche nécessite à nouveau votre participation après un repos, décrivez les données saisies, la procédure et qui en est responsable. Testez un scénario et son résultat. Si votre état de santé se détériore, demandez une aide qualifiée."
+      },
+      {
+        "title": "Vous connaissez déjà les bons conseils",
+        "body": "Dormez suffisamment, faites de l'exercice, déléguez, désactivez les notifications et prenez des jours de congé. Habituellement, l'entrepreneur a entendu tout cela à plusieurs reprises. Parfois, les recommandations aident vraiment à retrouver des forces. Mais cela se passe différemment : une personne se repose, retourne au travail et ressent presque immédiatement à nouveau le même vide. Cela signifie que le problème ne réside pas seulement dans le calendrier."
+      },
+      {
+        "title": "Le propriétaire n'a pas de fin de quart de travail",
+        "body": "L'employé peut transférer la tâche et rentrer chez lui. Pour le propriétaire, l'entreprise continue d'exister dans la tête : y aura-t-il assez d'argent, une personne clé partira-t-elle, que répondre à un client difficile, quelle décision sera une erreur. Même quand rien ne se passe, la responsabilité reste active. Cela crée une fatigue qui ne peut être complètement soulagée par une soirée libre."
+      },
+      {
+        "title": "La solitude n'est pas la même chose que l'absence de personnes",
+        "body": "Il peut y avoir une équipe, une famille et des partenaires autour, mais tous les doutes ne peuvent pas être partagés. On attend du propriétaire qu'il soit confiant, c'est pourquoi il montre souvent une décision déjà prise, et non un chemin semé d'anxiété et de contradictions. Plus longtemps on reste le seul lieu où se concentre toute la complexité de l’entreprise, plus grand est le sentiment d’isolement."
+      },
+      {
+        "title": "Les entreprises peuvent perdre le contact avec l'auteur",
+        "body": "Une petite entreprise commence souvent par un acte créatif : créer un espace, un produit ou une façon de travailler à votre manière. Ensuite, les obligations, les processus et le bruit numérique augmentent. À un moment donné, le propriétaire conserve le système créé, mais ne rencontre presque jamais la raison pour laquelle il l'a créé. La fatigue devient alors aussi une crise de paternité."
+      },
+      {
+        "title": "Pourquoi une autre méthode de productivité est ennuyeuse",
+        "body": "Si le problème est une perte de sens, le nouveau planificateur n’en sera que plus efficace pour organiser le mouvement dans une direction inconnue. De plus, les conseils peuvent augmenter la culpabilité : maintenant, la personne est censée non seulement être fatiguée, mais aussi ne pas récupérer correctement. Il est plus sain d'arrêter d'essayer de se réparer pendant un moment et d'examiner quelle part du stress est réellement créée par l'entreprise et quelle est l'attente d'être le propriétaire idéal."
+      },
+      {
+        "title": "Des questions qui redonnent du soutien",
+        "items": [
+          "quelles décisions dois-je prendre ?",
+          "ce qui dans les affaires me semble encore vivant et important",
+          "quel prix de la croissance ne suis-je plus prêt à payer ?",
+          "avec qui vous pouvez discuter du doute avant qu'il ne devienne une décision",
+          "qu'est-ce qui changera si mon objectif n'est pas l'échelle, mais la durabilité"
+        ]
+      },
+      {
+        "title": "Le système devrait réduire la solitude du propriétaire",
+        "body": "Une bonne comptabilité, des domaines de responsabilité clairs et des examens réguliers ne sont pas nécessaires pour la beauté de l’entreprise. Ils font sortir une partie de l’entreprise de la tête d’une personne vers un environnement visible commun. L'équipe commence à discuter des faits, les décisions reçoivent un historique et le propriétaire cesse d'être le seul souvenir et contrôleur. Cela ne remplace pas le repos ou l’aide d’un professionnel, mais supprime la surcharge constante en arrière-plan."
+      },
+      {
+        "title": "Tu n'es pas obligé de revenir pareil",
+        "body": "Sortir du burn-out ne signifie pas toujours travailler à nouveau à son ancien rythme. Parfois, le résultat sain consiste à remodeler le rôle, à abandonner certains objectifs ou à accepter que l’entreprise doit changer avec le propriétaire. Les conseils ne commencent à être utiles qu'après une réponse honnête : quel genre de vie essayons-nous de restaurer ?"
+      }
+    ],
+    "related": [
+      {
+        "title": "Automatisation des affaires avec l'IA",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
+      },
+      {
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
+      }
+    ]
+  },
+  {
     "title": "Compiled AI: pourquoi l'IA devrait penser une fois mais fonctionner des milliers de fois",
     "slug": "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz",
     "excerpt": "L'IA conçoit et teste le scénario de travail une fois. La tâche est ensuite exécutée par le programme - rapidement, de manière prévisible et sans nouvel appel au modèle à chaque étape.",
@@ -36,7 +1099,7 @@
       },
       {
         "title": "Recherche compilée sur l'IA",
-        "body": "Le 6 avril 2026, des auteurs des laboratoires XY.AI, de la faculté de médecine de l'université de Stanford, de l'université Cornell et du Brigham and Women's Hospital/Harvard Medical School ont présenté la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation ». Le 31 juillet, ils ont publié la version 2, qui décrit plus précisément un mode hybride : un plan déterministe contrôle le processus, tandis que le modèle ne peut être appelé que pour des sous-tâches sémantiques prédéfinies et limitées.",
+        "body": "Le 6 avril 2026, des auteurs des laboratoires XY.AI, de la faculté de médecine de l'université de Stanford, de l'université Cornell et du Brigham and Women's Hospital/Harvard Medical School ont présenté la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation ». Le 31 juillet, ils ont publié la version 2, qui décrit plus précisément un mode hybride : un plan déterministe contrôle le processus, tandis que le modèle ne peut être appelé que pour des sous-tâches sémantiques prédéfinies et limitées. IA compilée : génération de code déterministe pour l'automatisation des flux de travail basée sur LLM",
         "bodyLinks": [
           {
             "text": "IA compilée : génération de code déterministe pour l'automatisation des flux de travail basée sur LLM",
@@ -168,7 +1231,7 @@
       },
       {
         "title": "Origine",
-        "body": "Ce contenu a été mis à jour selon la version 2 de la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation », publiée le 31 juillet 2026. La version 2 conserve le principe central, mais précise la frontière d'exécution : le LLM ne contrôle pas le processus, tandis que des appels limités au modèle restent permis dans des étapes compilées à l'avance.",
+        "body": "Ce contenu a été mis à jour selon la version 2 de la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation », publiée le 31 juillet 2026. La version 2 conserve le principe central, mais précise la frontière d'exécution : le LLM ne contrôle pas le processus, tandis que des appels limités au modèle restent permis dans des étapes compilées à l'avance. version 2 de la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation »",
         "bodyLinks": [
           {
             "text": "version 2 de la prépublication « Compiled AI : Deterministic Code Generation for LLM-Based Workflow Automation »",
@@ -208,11 +1271,9 @@
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "coverImage": "/images/articles/pochemu-predprinimateli-vygorayut-cover.png",
     "coverAlt": "Femme d'affaires sur ordinateur portable, autour des notifications, des tâches et des indicateurs commerciaux",
-    "statsImage": "/images/articles/pochemu-predprinimateli-vygorayut-stats.png",
-    "statsImageAlt": "L'ampleur du problème : statistiques sur l'épuisement professionnel des entrepreneurs",
     "schemeImage": "/images/articles/pochemu-predprinimateli-vygorayut-scheme.png",
     "schemeImageAlt": "Comment une croissance sans système conduit à la surcharge et à l’épuisement professionnel des propriétaires",
     "seoTitle": "Pourquoi les entrepreneurs s'épuisent - LocalOS",
@@ -243,7 +1304,7 @@
       },
       {
         "title": "Ampleur du problème",
-        "body": "Selon diverses études, entre 40 % et 70 % des propriétaires de petites entreprises présentent des signes d’épuisement professionnel. Aux États-Unis, 72 % des entrepreneurs ont signalé des signes d’épuisement émotionnel après la pandémie. Au Royaume-Uni – environ 37 %. En Russie, selon des études menées auprès d'entrepreneurs, environ un propriétaire d'entreprise sur deux est victime d'épuisement professionnel."
+        "body": "L'ampleur et les symptômes de la surcharge dépendent de la situation du propriétaire. Ici, nous examinons les tâches de travail et les modalités de contrôle plutôt que d'évaluer la prévalence ou de poser un diagnostic. Commencez par surveiller votre charge de travail et vos tâches répétitives."
       },
       {
         "title": "Il ne s'agit pas de personnes faibles",
@@ -258,8 +1319,8 @@
         "body": "Ce n’est pas la quantité de travail qui épuise habituellement les entrepreneurs. Le plus dur est le sentiment constant que l’entreprise ne peut pas être abandonnée. Que tout repose sur toi. Que tout problème revient en fin de compte au propriétaire."
       },
       {
-        "title": "Au début, cela semble normal",
-        "body": "Lorsque l’entreprise est petite et au début de son parcours, le mode manuel semble normal. L’entrepreneur se vend, s’embauche, se gère lui-même, résout lui-même les conflits et bouche lui-même les trous. Mais ensuite, l’entreprise commence à se développer et les forces s’épuisent."
+        "title": "Au début ça semble normal",
+        "body": "Lorsque l’entreprise est petite et au début de son parcours, le mode manuel semble normal. L’entrepreneur se vend, s’embauche, se gère lui-même, résout lui-même les conflits et bouche lui-même les trous. Mais ensuite, l’entreprise commence à se développer et l’énergie s’épuise."
       },
       {
         "title": "Une croissance sans structure accroît le chaos",
@@ -271,7 +1332,7 @@
       },
       {
         "title": "Pourquoi les gens s’épuisent-ils pendant la phase de croissance ?",
-        "body": "De nombreux entrepreneurs s’épuisent non pas pendant une crise, mais pendant la phase de croissance. À un moment donné, les affaires se transforment en un flux incessant de décisions : argent, employés, clients, ventes, conflits, tâches, délais, caisses enregistreuses et systèmes d'exploitation. Tout cela passe par une seule personne."
+        "body": "De nombreux entrepreneurs s’épuisent non pas en période de crise, mais pendant la phase de croissance. À un moment donné, les affaires se transforment en un flux incessant de décisions : argent, employés, clients, ventes, conflits, tâches, délais, caisses enregistreuses et systèmes d'exploitation. Tout cela passe par une seule personne."
       },
       {
         "title": "Les conséquences économiques sont également énormes.",
@@ -279,7 +1340,7 @@
       },
       {
         "title": "Les raisons formelles ne donnent pas une vision globale",
-        "body": "Formellement, les raisons de la fermeture ressemblent généralement à des problèmes de trésorerie, d'inflation, de hausse des coûts ou de baisse de la demande. Mais l'épuisement émotionnel du propriétaire fait presque toujours partie de cette chaîne. Une entreprise sans contrôle commence progressivement à détruire la personne qui la gère."
+        "body": "Formellement, les raisons de la fermeture sont généralement évoquées comme des problèmes de trésorerie, d'inflation, de hausse des coûts ou de baisse de la demande. Mais l'épuisement émotionnel du propriétaire fait presque toujours partie de cette chaîne. Une entreprise sans contrôle commence progressivement à détruire la personne qui la gère."
       },
       {
         "title": "Souvent, le soulagement ne vient pas des revenus",
@@ -297,24 +1358,23 @@
       },
       {
         "title": "Le système ne simplifie pas les affaires",
-        "body": "La systématique ne simplifie pas les affaires. Mais elle rend les choses au moins gérables. Et c’est l’une des choses les plus sous-estimées dans les petites entreprises : l’épuisement professionnel ne commence souvent pas là où il y a trop de travail, mais là où il y a trop de chaos."
+        "body": "La systématique ne simplifie pas les affaires. Mais elle rend les choses au moins gérables. Et c’est l’un des aspects les plus sous-estimés des petites entreprises : l’épuisement professionnel ne commence souvent pas là où il y a trop de travail, mais là où il y a trop de chaos."
+      },
+      {
+        "title": "Que vérifier dans le chargement du propriétaire",
+        "body": "Notez les tâches qui se répètent, le temps passé dessus et les solutions qui vous reviennent. Sélectionnez une tâche à transférer, définissez le résultat et vérifiez. L’automatisation peut réduire la quantité de travail de routine, mais elle ne constitue pas un remède contre l’épuisement professionnel."
       }
     ],
     "related": [
       {
-        "title": "Pourquoi un enregistrement complet n’est-il pas synonyme de profit ?",
-        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
-        "label": "Articles"
+        "title": "Automatisation des affaires avec l'IA",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
       },
       {
-        "title": "Tableau de contrôle du marketing local",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tableau"
-      },
-      {
-        "title": "Comment demander une carte d'entreprise",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Articles"
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
       }
     ]
   },
@@ -331,211 +1391,42 @@
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Pourquoi un enregistrement complet n'équivaut pas à un profit - LocalOS",
     "seoDescription": "Pourquoi un rendez-vous complet dans un salon de beauté n'est pas synonyme de profit : économie des services, remises, visites répétées, revenu par heure de fauteuil et KPI de gestion.",
     "draft": false,
     "body": [
       {
-        "title": "Quand ton emploi du temps est chargé et que tu n’as toujours pas d’argent",
-        "body": "Parfois, le propriétaire du salon regarde l'horaire et pense : tout est emballé, les techniciens travaillent sans fenêtres, le téléphone sonne, les clients arrivent. Mais à la fin du mois, on a toujours le sentiment que, pour une raison quelconque, il n'y a pas d'argent."
+        "title": "Réponse courte",
+        "body": "Le dossier complet montre les téléchargements, mais pas les bénéfices. Vérifiez les revenus, les paiements des artisans, les matériaux, les loyers et autres dépenses pour la même période."
       },
       {
-        "title": "Une inscription complète ne signifie pas un salon rentable",
-        "body": "C’est l’un des pièges les plus désagréables du secteur de la beauté. Une inscription complète ne signifie pas un salon rentable. De plus, ce sont précisément ces salons qui tombent souvent dans le chaos : il semble que l'entreprise soit vivante et active, mais à l'intérieur tout est maintenu sous tension constante."
+        "title": "Calcul du bénéfice de la formation",
+        "body": "Il s'agit d'un exemple de didacticiel, pas d'un cas LocalOS. Revenus - 600 000 ₽, paiement des artisans - 240 000 ₽, matériaux - 60 000 ₽, loyer - 120 000 ₽, autres dépenses - 210 000 ₽. Le résultat est une perte de 30 000 roubles. Pour votre calcul, tenez compte des taxes et de la méthode comptable choisie ; ne mélangez pas le profit avec le solde monétaire."
       },
       {
-        "title": "A quoi ressemble un salon sans système ?",
-        "items": [
-          "stress constant",
-          "fatigue de l'équipe",
-          "réductions infinies",
-          "commande manuelle",
-          "épuisement professionnel du propriétaire",
-          "le sentiment que tout est tenu par l'effort"
-        ]
+        "title": "Services économiques",
+        "body": "Soustrayez les coûts variables associés du prix de la prestation. Divisez le revenu marginal obtenu par la durée du service en heures. Il doit couvrir les frais fixes ; Le revenu horaire ne constitue pas en soi un bénéfice."
       },
       {
-        "title": "Ce n'est pas un accident",
-        "body": "Voilà à quoi ressemble une entreprise sans système. Aujourd'hui, l'épuisement professionnel est devenu un problème majeur : selon diverses études, de 40 à 70 % des propriétaires de petites entreprises présentent des signes d'épuisement professionnel. En Russie, environ un entrepreneur sur deux est confronté à ce problème.",
-        "bodyLinks": [
-          {
-            "text": "épuisement professionnel",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
+        "title": "Facture moyenne et rentabilité",
+        "body": "Facture moyenne = chiffre d'affaires / visites payantes. Retour sur ventes = bénéfice / chiffre d'affaires × 100 %. Avec un bénéfice négatif, l'indicateur est également négatif. Évaluez les remises et les forfaits en fonction des coûts et du temps."
       },
       {
-        "title": "Le problème n'est pas seulement émotionnel",
-        "body": "Lorsque le propriétaire éteint les incendies tout le temps, l’entreprise cesse de se développer en tant que système. Il commence simplement à survivre."
-      },
-      {
-        "title": "Ce qui maintient habituellement le propriétaire en mode manuel",
-        "items": [
-          "il est responsable de l'enregistrement",
-          "pense à la publicité",
-          "ferme les problèmes d'administration",
-          "essayer d'augmenter les revenus",
-          "lance des actions chaotiques"
-        ]
-      },
-      {
-        "title": "Pourquoi les pertes sont difficiles à remarquer",
-        "body": "La plupart des propriétaires ne comprennent même pas exactement où ils perdent de l’argent. Il y a du mouvement dans le salon, les clients et les techniciens sont occupés et il semble que tout devrait bien fonctionner. Mais sans chiffres, il est impossible de se faire une idée réelle de la situation. Si vous ne savez pas ce que vous pensez, vous ne pouvez pas l’influencer."
-      },
-      {
-        "title": "Comment les salons se développent",
-        "items": [
-          "visites répétées",
-          "fidélisation de la clientèle",
-          "réenregistrement",
-          "économie de service claire",
-          "contrôle des bénéfices",
-          "téléchargement géré",
-          "des KPI clairs"
-        ]
-      },
-      {
-        "title": "Pourquoi beaucoup de clients ne signifie pas beaucoup de profits",
-        "body": "Dans le métier de salon, il est très facile de confondre activité et résultats. Par exemple, un maître peut être entièrement chargé toute la journée. De l'extérieur, cela semble : génial, la demande est forte."
-      },
-      {
-        "title": "Quand un service populaire va à l’encontre des profits",
-        "items": [
-          "le service dure quatre heures",
-          "nécessite des matériaux coûteux",
-          "vendu à rabais",
-          "ne ramène pas le client"
-        ]
-      },
-      {
-        "title": "Emploi sans revenu normal",
-        "body": "En fin de compte, il se peut que le salon n’ait presque rien gagné. De tels services semblent souvent populaires, mais en réalité ils ne font que créer des emplois sans profit normal. Jusqu'à ce que le propriétaire considère les aspects économiques de chaque service séparément, l'entreprise continue de renforcer son modèle faible."
-      },
-      {
-        "title": "Pourquoi les petits studios gagnent parfois plus",
-        "body": "C'est l'une des raisons pour lesquelles les petits studios gagnent parfois plus d'argent que les grands salons à temps plein. Ce n'est pas une question de nombre de clients. Le problème est de savoir dans quelle mesure le système au sein de l’entreprise est structuré."
-      },
-      {
-        "title": "Le système commence par des chiffres",
-        "body": "La plupart des salons sont gérés au ressenti. Il semble que le record ait chuté - la promotion commence. Il semble qu'il y ait peu de clients - la publicité est activée. Il semble que le maître soit faible - les plaintes commencent. Mais il semble que ce ne soit pas du management."
-      },
-      {
-        "title": "Pourquoi un salon fort se construit autour des chiffres",
-        "body": "Un salon fort se construit toujours autour des chiffres. Non pas parce que le propriétaire adore les tables, mais parce que seuls les chiffres montrent la véritable image de l'entreprise. L’une des mesures les plus importantes est le nombre de clients qui repartent avec leur prochain rendez-vous déjà attribué. Si le client partait sans réserver à nouveau, le salon perdait ses revenus futurs.",
-        "bodyLinks": [
-          {
-            "text": "seuls les chiffres montrent la véritable image de l'entreprise",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
-      },
-      {
-        "title": "Revenu par heure de chaise",
-        "body": "Un autre indicateur important est le montant que rapporte une heure de fonctionnement du fauteuil. La formule semble simple : revenu par heure de fauteuil = prix du service / durée du service en heures. Derrière cette formule se cache une idée importante : toutes les heures de travail ne sont pas également bénéfiques pour l’entreprise."
-      },
-      {
-        "title": "Le chargement et l'efficacité du chargement sont deux choses différentes",
-        "body": "Vous pouvez occuper un artisan pendant 10 heures et gagner moins qu’un autre artisan ne gagne en 6 heures. C'est pourquoi les salons forts s'intéressent depuis longtemps non seulement au chargement, mais également à l'efficacité de ce chargement."
-      },
-      {
-        "title": "Pourquoi les réductions aggravent presque toujours les choses",
-        "body": "Lorsqu'il n'y a pas de système dans le salon, on souhaite presque toujours stimuler le flux. Cela se termine généralement par des réductions. Au début, il semble que tout fonctionne : l'enregistrement prend vie, il y a plus de clients, il y a du mouvement."
-      },
-      {
-        "title": "Conséquences des réductions",
-        "items": [
-          "les clients s'habituent aux prix bon marché",
-          "les bénéfices chutent",
-          "l'équipe est de plus en plus fatiguée",
-          "il n'y a plus d'argent"
-        ]
-      },
-      {
-        "title": "Danger de mort d'action en action",
-        "body": "À un moment donné, le salon commence à vivre de promotion en promotion. C’est un modèle très dangereux : il détruit progressivement l’activité."
-      },
-      {
-        "title": "Sur quoi les salons forts s’appuient-ils pour se développer ?",
-        "items": [
-          "visites répétées",
-          "fidélisation de la clientèle",
-          "abonnements",
-          "forfaits",
-          "croissance moyenne des chèques",
-          "service de qualité"
-        ]
-      },
-      {
-        "title": "Où apparaît le bénéfice stable ?",
-        "body": "Des bénéfices stables n'apparaissent pas là où il y a de nombreux clients bon marché, mais là où le client revient régulièrement."
-      },
-      {
-        "title": "La pensée la plus importante pour le propriétaire",
-        "body": "À un moment donné, il faut cesser de considérer le salon comme un simple lieu proposant des services et commencer à le considérer comme un système."
-      },
-      {
-        "title": "Ce qui devrait être visible dans le système",
-        "items": [
-          "considéré comme un profit",
-          "les points faibles sont visibles",
-          "prévisions de revenus",
-          "le chargement est contrôlé",
-          "les retours des clients sont mesurés",
-          "Il est clair où l'argent est perdu"
-        ]
-      },
-      {
-        "title": "Pourquoi le système se transforme-t-il en profit ?",
-        "body": "Sans cela, les entreprises vivront toujours dans le chaos : soit des vitrines vides, soit une surcharge, soit des remises, soit une panique à cause de la caisse enregistreuse. Le système crée de la contrôlabilité. Et c’est la contrôlabilité qui se transforme ensuite en profit."
-      },
-      {
-        "title": "Conclusion",
-        "body": "La plupart des salons perdent de l'argent non pas parce qu'ils n'ont pas assez de clients, mais parce qu'ils ne voient pas ce qui se passe au sein de l'entreprise."
-      },
-      {
-        "title": "Ce dont vous avez besoin pour commencer à compter",
-        "items": [
-          "retours clients",
-          "entrées répétées",
-          "marge brute",
-          "rentabilité des services",
-          "revenu par heure de chaise",
-          "pertes sur annulations",
-          "visites répétées"
-        ]
-      },
-      {
-        "title": "Lorsque les chiffres apparaissent, le système apparaît",
-        "body": "Jusqu'à ce que le propriétaire commence à compter ces indicateurs, il ne gère pas véritablement le salon. Il surveille simplement le flux des clients. Mais dès que les chiffres apparaissent, un système apparaît. Et lorsqu’un système apparaît, il devient possible d’influencer le résultat. Parce que si vous ne savez pas ce que vous pensez, vous ne pouvez pas l’influencer."
-      },
-      {
-        "title": "Téléchargez le tableau de diagnostic intérieur",
-        "items": [
-          "KPI clés du salon",
-          "calcul de la rentabilité du service",
-          "revenu par heure de chaise",
-          "analyse de la marge brute",
-          "taux de retour des clients",
-          "table de gestion du propriétaire"
-        ]
+        "title": "Que vérifier pour le propriétaire",
+        "body": "Recueillir les indicateurs de la période ; trouver des services à faible marge ; vérifier les réductions, les annulations et le chargement ; sélectionnez un changement et comparez le résultat. LocalOS aide avec les métriques basées sur les données fournies, et le propriétaire prend des décisions."
       }
     ],
     "related": [
       {
-        "title": "Tableau de contrôle du marketing local",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tableau"
+        "title": "Comment augmenter votre chèque moyen",
+        "href": "/articles/kak-uvelichit-sredniy-chek",
+        "label": "Solution"
       },
       {
-        "title": "Comment demander une carte d'entreprise",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Articles"
-      },
-      {
-        "title": "Comment le salon a reçu de nouveaux enregistrements de cartes",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Cas"
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
       }
     ]
   },
@@ -627,7 +1518,7 @@
       },
       {
         "title": "Pourquoi les entreprises ont besoin d'une couche de gestion en plus des cartes",
-        "body": "Tant que l 'entreprise a un point, le chaos peut être masqué par le contrôle manuel. Mais dès l'apparition de succursales, d'un flot d'avis, de produits, de promotions, de changements d'horaire et de besoins d'analyse, le mode manuel commence à s'effondrer. C'est là qu'une couche de gestion au-dessus des cartes est nécessaire : pour voir où les appels sont perdus, quelles cartes sont sous-chargées, où le taux de réponse s'affaisse et quelles actions produisent réellement des résultats.",
+        "body": "Tant que l 'entreprise a un point, le chaos peut être masqué par le contrôle manuel. Mais dès l'apparition de succursales, d'un flot d'avis, de produits, de promotions, de changements d'horaire et de besoins d'analyse, le mode manuel commence à s'effondrer. C'est là qu'une couche de gestion au-dessus des cartes est nécessaire : pour voir où les appels sont perdus, quelles cartes sont sous-chargées, où le taux de réponse s'affaisse et quelles actions produisent réellement des résultats. le mode manuel commence à tomber en panne",
         "bodyLinks": [
           {
             "text": "le mode manuel commence à tomber en panne",
@@ -677,7 +1568,7 @@
   {
     "title": "Pourquoi votre concurrent est-il plus haut sur les cartes ?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Pourquoi une entreprise voisine peut être plus élevée dans Yandex Maps et Google Maps, même si votre note est identique ou supérieure.",
+    "excerpt": "Pourquoi une entreprise voisine peut-elle être plus élevée dans Yandex Maps et Google Maps, même si votre note est identique ou supérieure.",
     "category": "Cartes",
     "tags": [
       "Cartes Yandex",
@@ -685,139 +1576,38 @@
       "carte d'entreprise"
     ],
     "publishedAt": "2026-04-20",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Pourquoi un concurrent est-il plus haut sur les cartes même avec la même note - LocalOS",
     "seoDescription": "Pourquoi une note de 5,0 ne garantit pas des positions élevées dans Yandex Maps et Google Maps : avis récents, réponses, photos, activité de la carte et signaux comportementaux.",
     "draft": false,
     "body": [
       {
-        "title": "Pourquoi le commerce voisin est-il plus élevé ?",
-        "body": "Les propriétaires d’entreprises locales ont un problème commun. Presque tout le monde a ouvert au moins une fois Yandex Maps ou Google Maps et s'est demandé : pourquoi notre voisin est-il plus grand que nous si nous avons aussi de bonnes critiques ? À première vue, tout semble vraiment illogique. Votre note est de 5,0. Le concurrent en a 4,9. Vous avez un bel intérieur. Le sien est normal. Mais pour une raison quelconque, les candidatures lui sont adressées."
+        "title": "Réponse courte",
+        "body": "Les positions varient en fonction de la requête, de l'emplacement de recherche et d'autres facteurs de plate-forme. La même note ne signifie pas les mêmes postes. Il est impossible de déterminer la cause en observant un seul problème."
       },
       {
-        "title": "Les cartes ont depuis longtemps cessé d'être un ouvrage de référence",
-        "body": "À ce stade, nombreux sont ceux qui commencent à penser que les cartes sont truquées, que les concurrents gonflent les avis ou que les algorithmes fonctionnent par hasard. En fait, tout est généralement beaucoup plus prosaïque. Les cartes ont depuis longtemps cessé d’être un simple annuaire d’entreprises. Il s'agit aujourd'hui d'un système de classement local à part entière, dans lequel des algorithmes évaluent non seulement la note d'une entreprise, mais également son apparence générale."
+        "title": "Comparez des conditions identiques",
+        "body": "Enregistrez la demande, la date, la zone et l’appareil. Marquez séparément les emplacements publicitaires. Comparez plusieurs observations, pas seulement un seul instantané des résultats."
       },
       {
-        "title": "Une note élevée ne garantit plus rien",
-        "body": "Il y a quelques années, tout était relativement simple : plus d'étoiles - une position plus élevée. Aujourd’hui, les algorithmes fonctionnent différemment. Un salon conditionnel avec une note de 4,8 peut systématiquement être supérieur à un salon avec une note de 5,0 si sa carte semble plus active pour le système.",
-        "bodyLinks": [
-          {
-            "text": "si sa carte semble plus active",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "Que vérifier sur la carte",
+        "body": "Vérifiez l'exactitude des catégories et des contacts, la disponibilité du service que vous recherchez, les prix, les photos et la pertinence des informations. Comparez l'exhaustivité des données à celles de plusieurs concurrents ; Il s'agit d'un diagnostic et non d'une description de l'algorithme de classement."
       },
       {
-        "title": "Qu’analysent les cartes ?",
-        "items": [
-          "à quelle fréquence les nouveaux avis apparaissent-ils ?",
-          "L'entreprise est-elle réactive envers les clients ?",
-          "les photos sont-elles mises à jour ?",
-          "du nouveau contenu est-il publié ?",
-          "comment les utilisateurs interagissent avec la carte",
-          "Est-ce qu'ils construisent un itinéraire ?",
-          "est-ce qu'ils appellent",
-          "est-ce qu'ils reviennent ?"
-        ]
-      },
-      {
-        "title": "La question principale de l'algorithme",
-        "body": "Essentiellement, les algorithmes tentent de répondre à une question simple : quelle entreprise semble la plus utile et la plus dynamique en ce moment ? C'est pourquoi de nombreuses entreprises perdent leur carte avant même de commencer à faire de la promotion."
-      },
-      {
-        "title": "Les nouveaux avis sont plus importants que les anciens",
-        "body": "L’un des aspects les plus sous-estimés de la promotion locale est la vitesse à laquelle les avis sont mis à jour. Bien souvent une entreprise est fière d’avoir récolté par exemple 300 avis sur plusieurs années. Mais si les derniers nouveaux commentaires remontent à six mois, pour les algorithmes, cela ressemble déjà à une carte gelée.",
-        "bodyLinks": [
-          {
-            "text": "revoir la vitesse de mise à jour",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "Le rythme des avis est aussi important que la quantité",
-        "body": "Ceci est particulièrement visible dans Yandex Maps. Les entreprises qui reçoivent régulièrement de nouveaux avis gagnent presque toujours en visibilité. Même si leur note globale est inférieure. De plus, non seulement la quantité est importante, mais aussi le rythme. Si des avis apparaissent régulièrement chaque semaine, les algorithmes perçoivent cela comme un signal : l'entreprise est active, les clients continuent d'affluer, l'entreprise est vivante."
-      },
-      {
-        "title": "La plupart des entreprises ne fonctionnent pas avec les avis.",
-        "body": "Et cela est clairement visible dans presque toutes les niches. La carte ressemble à ceci : plusieurs vieilles photos, des avis sans réponse, le dernier message date d'il y a un an, la moitié des informations n'ont pas été mises à jour depuis des mois. Dans le même temps, le propriétaire peut simultanément dépenser beaucoup d'argent en publicité et se demander pourquoi les cartes ne reçoivent presque aucune demande."
-      },
-      {
-        "title": "La carte est devenue un canal de confiance incontournable",
-        "body": "Pour les entreprises locales, les cartes sont depuis longtemps devenues l’un des principaux canaux de confiance. Surtout dans des niches comme les salons de beauté, les dentistes, le fitness, les cafés et les cliniques. Les gens ne consultent pas le site Web en premier. Ils regardent la carte. Et si l’entreprise semble abandonnée, la confiance chute avant même le premier appel."
-      },
-      {
-        "title": "Les réponses aux avis ont plus d'impact que vous ne le pensez",
-        "body": "De nombreuses personnes perçoivent le fait de répondre aux avis comme un élément de politesse. C’est beaucoup plus important pour les algorithmes. Lorsqu'une entreprise répond rapidement et régulièrement, les cartes permettent une communication active avec les clients. De plus, les réponses à la négativité sont particulièrement importantes."
-      },
-      {
-        "title": "La vitesse de réaction distingue les cartes en direct",
-        "body": "Si une entreprise ignore les commentaires négatifs pendant des semaines, elle envoie un mauvais signal non seulement aux gens, mais aussi à la plateforme elle-même. Idéalement, vous devriez répondre aux avis dans les 24 heures. Maximum - deux à trois jours. C'est la rapidité de réaction qui distingue souvent les cartes actives de celles qui perdent progressivement leur visibilité."
-      },
-      {
-        "title": "Les cartes aiment l'activité",
-        "body": "C'est l'une des raisons pour lesquelles une entreprise voisine peut recevoir davantage de candidatures, même avec une note similaire. Parce qu'il entretient simplement la carte systématiquement. Yandex Maps, Google Maps et 2GIS disposent depuis longtemps de mécaniques très similaires à celles des réseaux sociaux : publications, mises à jour, photos, réponses, événements, promotions."
-      },
-      {
-        "title": "Le répertoire statique ne fonctionne plus",
-        "body": "La plupart des entreprises utilisent encore les cartes comme catalogue statique : remplissez votre profil une seule fois et oubliez-le. Bien que les algorithmes favorisent clairement ceux qui mettent à jour régulièrement. Pour une entreprise locale, une activité au moins plusieurs fois par semaine est considérée comme normale : nouvelles photos, publications, réponses aux clients, mises à jour des services."
-      },
-      {
-        "title": "Les plateformes veulent montrer les entreprises en direct",
-        "body": "Ce n’est pas important parce que le référencement l’aime tellement. Mais parce que les plateformes veulent montrer aux utilisateurs des entreprises pertinentes et vivantes."
-      },
-      {
-        "title": "Les photos d’aujourd’hui fonctionnent presque comme des critiques.",
-        "body": "Cela est particulièrement visible dans les secteurs de la beauté, de la médecine, du fitness et de la restauration. Une carte avec dix photographies anciennes perd presque toujours face à une carte où du nouveau contenu apparaît régulièrement : intérieur, équipe, travail, processus, atmosphère.",
-        "bodyLinks": [
-          {
-            "text": "Du nouveau contenu apparaît régulièrement",
-            "href": "/articles/kak-oformit-kartochku-kompanii"
-          }
-        ]
-      },
-      {
-        "title": "L'utilisateur prend une décision en quelques secondes",
-        "body": "L'utilisateur prend une décision très rapidement. Parfois, quelques secondes de visualisation d'une carte suffisent pour qu'une personne appuie sur un appel ou se rende chez un concurrent. Les algorithmes voient cela à travers des signaux comportementaux : combien de temps ils passent sur la carte, combien de personnes construisent un itinéraire, combien appuient sur l'appel."
-      },
-      {
-        "title": "Les cartes deviennent un système de confiance",
-        "body": "Et cela semble être le principal changement de ces dernières années. Auparavant, la promotion locale était similaire au SEO : mots-clés, catégories, optimisation technique. Aujourd'hui, les cartes évaluent de plus en plus le comportement des gens."
-      },
-      {
-        "title": "Pourquoi deux entreprises ayant la même note reçoivent-elles un trafic différent ?",
-        "body": "Si une carte renforce la confiance, retient l’attention, suscite des interactions et est mise à jour régulièrement, elle commencera progressivement à se développer d’elle-même. C’est pourquoi deux entreprises ayant la même note peuvent recevoir des volumes de trafic complètement différents. On ressemble à une entreprise vivante avec laquelle on travaille quotidiennement. L’autre est comme un profil oublié après l’inscription."
-      },
-      {
-        "title": "Pourquoi est-ce particulièrement important maintenant ?",
-        "body": "Pour les entreprises locales, les cartes deviennent ce qu’étaient Instagram ou un site Web. C'est le premier endroit où une personne fait connaissance avec l'entreprise. Et dans la plupart des niches, la victoire dépend désormais de plus en plus non pas de la taille du budget publicitaire, mais de la qualité du travail systémique."
-      },
-      {
-        "title": "Qu'est-ce qui détermine la victoire dans les cartes",
-        "items": [
-          "travailler avec des avis",
-          "contenu",
-          "vitesse de réponse",
-          "pertinence de la carte",
-          "comportement de l'utilisateur"
-        ]
-      },
-      {
-        "title": "Conclusion",
-        "body": "De nombreuses entreprises locales échouent non pas à cause d’un service médiocre. Et parce que leur activité semble morte aux yeux des algorithmes. Même si tout fonctionne bien à l'intérieur."
+        "title": "Sélectionnez un correctif",
+        "body": "Corrigez le service manquant ou les informations obsolètes. Enregistrez le changement, puis observez les impressions et les visites dans les statistiques du site. N'attribuez pas un résultat à une action sans vérifier les autres causes."
       }
     ],
     "related": [
       {
-        "title": "Liste de contrôle pour l'audit de la carte d'entreprise",
-        "href": "/documents/checklist-audita-kartochki-kompanii",
-        "label": "Documenter"
+        "title": "Promotion et maintenance de Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
       },
       {
-        "title": "Comment le salon a reçu de nouveaux enregistrements de cartes",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Cas"
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
       }
     ]
   },
@@ -828,157 +1618,46 @@
     "category": "Clientèle",
     "tags": [
       "carte d'entreprise",
-      "service",
+      "services",
       "prix"
     ],
     "publishedAt": "2026-04-18",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Comment demander une carte d'entreprise - LocalOS",
     "seoDescription": "Comment enregistrer une carte d'entreprise dans Yandex Maps, Google Maps et 2GIS : catégories, services, prix, photos, avis, activité et actions rapides.",
     "draft": false,
     "body": [
       {
-        "title": "La carte est devenue la première étape de sélection",
-        "body": "Les entreprises locales sont aujourd’hui confrontées à un paradoxe très étrange. Les entreprises peuvent dépenser des centaines de milliers de dollars en publicité, gérer des réseaux sociaux, investir dans un site Web - et en même temps perdre des clients directement dans Yandex Maps, Google Maps ou 2GIS. Car pour la plupart des utilisateurs, la carte d’entreprise est depuis longtemps devenue la première étape de sélection.",
-        "bodyLinks": [
-          {
-            "text": "perdre des clients directement dans Yandex Maps, Google Maps ou 2GIS",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "Réponse courte",
+        "body": "La conception d'une carte commence par des contacts précis, des catégories appropriées, des services clairs et de vraies photos. La maintenance post-lancement est une tâche régulière distincte."
       },
       {
-        "title": "La sélection locale se fait rapidement",
-        "body": "Surtout dans les entreprises locales. Lorsqu’une personne recherche un salon, un dentiste, un café ou un centre de remise en forme près de chez elle, elle ne commence presque jamais par le site Web. Il révèle les cartes. Et puis tout arrive très vite."
+        "title": "Vérifier les informations de base",
+        "body": "Vérifiez le nom, l'adresse, l'entrée, les horaires, le numéro de téléphone et le lien d'inscription. Indiquez les services et les prix disponibles de manière réaliste. La catégorie doit correspondre à l'activité et non à la demande souhaitée."
       },
       {
-        "title": "Que décide une personne en une minute ?",
-        "body": "L'utilisateur ouvre plusieurs cartes d'affilée et décide littéralement en une minute qui appeler ou où s'inscrire. De plus, à ce moment-là, il n'évalue pas seulement la note."
+        "title": "Avant et après : étude de cas",
+        "body": "Avant : « Services de beauté, approche individuelle. » Après : \"Coupes et colorations : consultation, tarif selon la longueur des cheveux, prise de rendez-vous par téléphone. Entrée par la cour.\" Utilisez uniquement les informations pertinentes pour votre entreprise."
       },
       {
-        "title": "Trois questions principales de la carte",
-        "items": [
-          "que pouvez-vous acheter ou commander ici ?",
-          "peut-on faire confiance à cette entreprise ?",
-          "comme il est désormais facile de contacter ou de s'inscrire"
-        ]
+        "title": "Photos et sélection de services",
+        "body": "Montrez l'entrée, l'espace et les œuvres réelles avec autorisation d'utilisation. Pour chaque prestation clé, indiquez la composition, la durée et le prix ou principe de calcul."
       },
       {
-        "title": "De nombreuses cartes ne répondent pas à ces questions",
-        "body": "Le problème est qu’un grand nombre de cartes ne répondent pas du tout à ces questions. Très souvent, une entreprise locale ressemble à un vieil annuaire sur des cartes : adresse, numéro de téléphone, quelques photos prises au hasard et une brève description dans l’esprit « nous fournissons une large gamme de services de qualité ». Pour l'utilisateur, il est presque vide."
-      },
-      {
-        "title": "Une carte est un mini-site à l'intérieur de la plateforme",
-        "body": "Les cartes ont depuis longtemps cessé d’être un simple catalogue d’entreprises. Aujourd’hui, une carte est un mini-site à l’intérieur de la plateforme. Et la concurrence n'existe plus seulement pour les audiences, mais aussi pour l'attention."
-      },
-      {
-        "title": "La formalité perd face à un outil de vente",
-        "body": "Cela est particulièrement évident dans le domaine de la beauté et des services de proximité. Deux salons peuvent se trouver dans le même bâtiment, avoir des notes similaires et les mêmes prix, mais l'un d'entre eux recevra systématiquement plus d'appels et de rendez-vous. Habituellement, la différence est assez simple : une entreprise délivre la carte comme outil de vente et la seconde comme formalité."
-      },
-      {
-        "title": "Commencez par les catégories",
-        "body": "Cela commence par les choses les plus élémentaires. Par exemple, les catégories. De nombreuses entreprises choisissent encore quelque chose d'aussi général que possible : « salon de beauté », « centre médical », « café ». Bien que les algorithmes cartographiques fonctionnent depuis longtemps avec beaucoup plus de précision. Plus une carte explique bien les services fournis par une entreprise, plus il est facile pour la plateforme de comprendre à qui la montrer."
-      },
-      {
-        "title": "Les services doivent être spécifiquement conçus",
-        "body": "C'est la même chose avec les services. L’utilisateur ne recherche presque jamais une bonne affaire abstraite. Il recherche une tâche précise : manucure à proximité, coloration des cheveux, dentisterie pédiatrique, massage, café petit-déjeuner. Et si la carte ne contient pas de services correctement conçus, l'entreprise commence à perdre avant même de consulter les avis.",
-        "bodyLinks": [
-          {
-            "text": "les affaires commencent à perdre avant même de consulter les avis",
-            "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
-          }
-        ]
-      },
-      {
-        "title": "Les prix augmentent la confiance",
-        "body": "Les prix sont une autre histoire. De nombreux propriétaires ont encore peur de les signaler. On a le sentiment qu'il vaut mieux les laisser appeler. Mais dans la pratique, les prix manquants réduisent presque toujours la confiance. La recherche locale est un choix rapide : l'utilisateur compare plusieurs entreprises en même temps. Et si un concurrent a au moins une compréhension de base du coût des services, mais pas vous, certains clients partiront simplement pour des raisons de transparence."
-      },
-      {
-        "title": "Vous n’avez pas besoin d’une liste de prix complète, vous avez besoin de lignes directrices",
-        "body": "Cela est particulièrement visible dans les domaines de la beauté, de la médecine et du service. Dans ce cas, nous ne parlons pas de la nécessité de publier une liste de prix complète. Mais les positions clés et les prix de départ devraient être immédiatement visibles."
-      },
-      {
-        "title": "Les photos ont un impact encore plus fort",
-        "body": "Les photos d’aujourd’hui ont un impact encore plus fort. De plus, le problème avec la plupart des cartes n'est même pas la qualité des photographies, mais leur caractère aléatoire. Très souvent, le profil ressemble à un ensemble d'images décousues : un vieux comptoir d'accueil, un bureau vide, un logo d'il y a cinq ans et plusieurs photos floues."
-      },
-      {
-        "title": "Que recherche un utilisateur dans les photos ?",
-        "items": [
-          "quel genre d'endroit est-ce",
-          "quelle est l'ambiance là-bas",
-          "qui y travaille",
-          "Dans quelle mesure pouvez-vous faire confiance à cet endroit ?"
-        ]
-      },
-      {
-        "title": "Montrer le processus et le résultat",
-        "body": "Les cartes fonctionnent particulièrement bien là où vous pouvez voir non seulement l'intérieur, mais aussi le processus lui-même : l'équipe, les détails du service, le travail réel, l'atmosphère, le résultat. Essentiellement, l'utilisateur veut essayer mentalement cette affaire par lui-même avant même l'appel."
-      },
-      {
-        "title": "Les bonnes cartes ont l'air vivantes",
-        "body": "C'est pourquoi les bonnes cartes semblent presque toujours vivantes. C’est une autre chose que beaucoup de gens sous-estiment."
-      },
-      {
-        "title": "Les cartes aiment l'activité",
-        "items": [
-          "nouvelles photos",
-          "mises à jour",
-          "réponses aux avis",
-          "prestations actuelles",
-          "publications"
-        ]
-      },
-      {
-        "title": "Une carte abandonnée perd sa crédibilité",
-        "body": "Lorsqu’une nouvelle activité apparaît régulièrement sur une carte, les algorithmes commencent à percevoir l’entreprise comme vivante. Et la plupart des entreprises mettent à jour la carte une fois, le jour de l'enregistrement. Après cela, le profil reste immobile pendant des années. Et cela commence progressivement à paraître abandonné, non seulement pour les gens, mais aussi pour les plateformes elles-mêmes."
-      },
-      {
-        "title": "Répondre aux avis fait partie du classement et de la confiance",
-        "body": "Cela est particulièrement visible dans les réponses aux avis. Pour les propriétaires, cela semble souvent une tâche mineure. Pour les algorithmes, il s’agit d’un indicateur de la mesure dans laquelle une entreprise interagit avec ses clients.",
-        "bodyLinks": [
-          {
-            "text": "réponses aux avis",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "La vitesse de réaction est importante",
-        "body": "Lorsqu’une entreprise répond rapidement aux avis, notamment négatifs, la carte commence à paraître proactive et gérable. Lorsque les avis restent sans réponse pendant des mois, le sentiment inverse surgit. Ce n’est pas seulement la présence d’une réponse qui est importante, mais aussi la rapidité de réaction. Dans le commerce local, une réponse dans les 24 heures est considérée comme idéale. Maximum - plusieurs jours."
-      },
-      {
-        "title": "Les cartes sont devenues un système de confiance",
-        "body": "Parce que les cartes sont depuis longtemps devenues un système de confiance. Et cela semble être le principal changement de ces dernières années. Auparavant, la promotion locale s’apparentait davantage à du référencement technique : catégories, mots-clés, optimisation. Aujourd’hui, les plateformes mesurent de plus en plus le comportement des utilisateurs."
-      },
-      {
-        "title": "Quels signaux les plateformes voient-elles ?",
-        "items": [
-          "est-ce qu'ils ouvrent la carte ?",
-          "est-ce qu'ils regardent les photos ?",
-          "lisent-ils les critiques ?",
-          "est-ce qu'ils appuient sur \"appeler\"",
-          "Est-ce qu'ils construisent un itinéraire ?"
-        ]
-      },
-      {
-        "title": "Une carte solide fait partie du système de vente",
-        "body": "Si les gens interagissent activement avec la carte, les algorithmes commencent à l’afficher plus souvent. Par conséquent, une carte d’entreprise solide n’est plus aujourd’hui une conception de profil. Cela fait partie du système de vente."
-      },
-      {
-        "title": "Conclusion",
-        "body": "De nombreuses entreprises locales perdent face à la concurrence avant même le premier contact avec le client, tout simplement parce que leur carte ne l'aide pas à prendre une décision."
+        "title": "Vérifier avant le lancement",
+        "body": "Ouvrez la carte sur votre téléphone : pouvez-vous trouver l'entrée, sélectionner un service et vous inscrire ? Corrigez tous les obstacles que vous rencontrez, puis passez à un entretien régulier."
       }
     ],
     "related": [
       {
-        "title": "Tableau de contrôle du marketing local",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Tableau"
+        "title": "Promotion et maintenance de Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
       },
       {
-        "title": "Diriger la croissance dans un studio de massage",
-        "href": "/cases/rost-lidov-v-massazhnoi-studii",
-        "label": "Cas"
+        "title": "Liste de contrôle pour l'audit des cartes",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Documenter"
       }
     ]
   },
@@ -993,148 +1672,38 @@
       "clients réguliers"
     ],
     "publishedAt": "2026-04-15",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Comment les avis affectent le flux de clients - LocalOS",
     "seoDescription": "Comment les avis affectent le flux de clients professionnels locaux : confiance, fraîcheur, réponses aux points négatifs, positions des cartes, conversion et visites répétées.",
     "draft": false,
     "body": [
       {
-        "title": "Les avis ne sont plus que des étoiles",
-        "body": "Les entreprises locales ont une caractéristique que beaucoup remarquent trop tard. Les avis ont depuis longtemps cessé d'être de simples astérisques à côté du nom de l'entreprise. Aujourd’hui, ils influencent directement les flux de clients."
+        "title": "Réponse courte",
+        "body": "Les avis et les réponses aident le visiteur à évaluer les expériences des autres clients et la réponse de l'entreprise. Cela ne garantit pas la croissance des postes ou des entrées."
       },
       {
-        "title": "Le comportement des gens a changé",
-        "body": "De plus, il ne s’agit pas uniquement des algorithmes de Yandex Maps, Google Maps ou 2GIS. Bien sûr, les plateformes adorent les cartes avec de bonnes notes et une bonne activité. Mais le principal changement s’est produit dans le comportement des gens eux-mêmes. Les clients sont devenus beaucoup plus prudents lorsqu’ils choisissent à qui faire confiance."
+        "title": "Répondre à la situation",
+        "body": "Mentionnez un détail spécifique fourni par le client. Pour une plainte, indiquez la prochaine étape de vérification, ne divulguez pas d'informations personnelles et ne promettez pas de compensation jusqu'à ce que le propriétaire l'ait résolu."
       },
       {
-        "title": "Les avis sont devenus une nouvelle forme de confiance",
-        "body": "Surtout dans le commerce local, où, extérieurement, presque toutes les entreprises se ressemblent. Un salon diffère peu d’un autre. Une clinique est la suivante. Ils ont tous de belles photographies, des promesses similaires et une approche individuelle. C'est pourquoi les avis sont devenus une nouvelle forme de confiance."
+        "title": "Que faire des commentaires négatifs",
+        "body": "Vérifiez d’abord les faits au sein de l’entreprise. Répondez publiquement calmement et proposez un canal privé pour plus de détails. Si un avis enfreint les règles du site, utilisez sa procédure de réclamation sans garantie de suppression."
       },
       {
-        "title": "Que recherche une personne dans les avis ?",
-        "items": [
-          "comment les gens sont traités ici",
-          "dans quelle mesure tout est-il adéquat ?",
-          "quelle est la qualité du service",
-          "ne sera-ce pas une expérience désagréable ?"
-        ]
-      },
-      {
-        "title": "Les gens lisent bien plus que de simples évaluations",
-        "body": "Lorsqu'une personne ouvre une carte d'entreprise, elle essaie non seulement de comprendre si la note est bonne. Cela ressort très clairement de la façon dont les gens lisent les critiques. Ils regardent rarement uniquement le nombre d’étoiles. Habituellement, une personne commence à chercher des détails : comment les employés communiquent, y a-t-il des problèmes d'enregistrement, les services sont-ils imposés, est-ce propre à l'intérieur, dans quelle mesure sont-ils attentifs aux clients."
-      },
-      {
-        "title": "L'utilisateur essaie l'entreprise par lui-même",
-        "body": "Essentiellement, l'utilisateur essaie de s'imaginer au sein de cette entreprise avant même le premier contact. C’est pourquoi une évaluation détaillée en direct est presque toujours plus efficace que n’importe quelle publicité."
-      },
-      {
-        "title": "La spécificité inspire la confiance",
-        "body": "Lorsqu'une personne écrit : « Le maître a expliqué calmement le processus et a aidé à choisir les soins sans imposition », cela inspire beaucoup plus de confiance que n'importe quelle formulation marketing du style « Le meilleur service de la ville ». Parce que les détails semblent réels."
-      },
-      {
-        "title": "Les gens font davantage confiance aux autres",
-        "body": "Et cela semble être le principal changement de ces dernières années : les gens font de moins en moins confiance à ce que les entreprises disent d'elles-mêmes, et de plus en plus à ce que les autres en disent."
-      },
-      {
-        "title": "Sentiments comparés dans la recherche locale",
-        "body": "Ceci est particulièrement visible dans la recherche locale. Très souvent, l'utilisateur ouvre plusieurs cartes d'affilée à la fois et compare non pas les entreprises, mais les sensations qui en découlent. Certains peuvent même avoir une note légèrement inférieure, mais les critiques semblent vivantes, fraîches et détaillées. Une autre entreprise a une note parfaite de 5,0, mais les derniers commentaires datent d’il y a six mois et les réponses de l’entreprise semblent sèches et formelles.",
-        "bodyLinks": [
-          {
-            "text": "l'utilisateur ouvre plusieurs cartes d'affilée à la fois",
-            "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
-          }
-        ]
-      },
-      {
-        "title": "Une carte live est plus fiable",
-        "body": "Et pour une raison quelconque, la première carte inspire plus de confiance. Parce qu'elle a l'air vivante."
-      },
-      {
-        "title": "La fraîcheur des avis est devenue un facteur important",
-        "body": "La fraîcheur des avis est généralement devenue un facteur très important. Et pas seulement pour les utilisateurs, mais aussi pour les plateformes elles-mêmes. Les cartes s’intéressent depuis longtemps non seulement aux notes, mais aussi à l’activité autour d’une entreprise.",
-        "bodyLinks": [
-          {
-            "text": "Les cartes ont longtemps été examinées pour bien plus que de simples évaluations.",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
-      },
-      {
-        "title": "Que voient les algorithmes ?",
-        "items": [
-          "l'entreprise fonctionne",
-          "les clients continuent d'arriver",
-          "sont engagés dans des affaires"
-        ]
-      },
-      {
-        "title": "Pourquoi 4,8 peut être supérieur à 5,0",
-        "body": "Si des avis apparaissent régulièrement, les algorithmes perçoivent cela comme un signal d'activité. Par conséquent, parfois, une entreprise avec une note de 4,8 s'avère supérieure à une entreprise avec une note de 5,0 - simplement parce qu'elle a un flux constant de nouveaux avis et une carte active."
-      },
-      {
-        "title": "Les réponses des entreprises sont également lues",
-        "body": "Mais les réponses des entreprises sont encore plus intéressantes. La plupart des entreprises soit ne répondent pas du tout aux clients, soit le font de manière très formelle : « Merci pour votre retour, nous serons heureux de vous revoir. » Le problème est que les gens lisent aussi les réponses."
-      },
-      {
-        "title": "L'attitude de l'entreprise ressort clairement des réponses",
-        "body": "Les réponses montrent très clairement à quel point l’entreprise s’en soucie réellement. Lorsqu’une entreprise répond de manière vivante, calme et précise, elle crée le sentiment d’une communication humaine normale. Surtout quand il s'agit de négativité."
-      },
-      {
-        "title": "La négativité peut accroître la confiance",
-        "body": "Paradoxalement, un avis négatif bien traité augmente parfois la confiance de plus d’une douzaine d’évaluations parfaites d’affilée. L'utilisateur voit : des problèmes surviennent, mais l'entreprise ne s'en cache pas et sait comment y répondre normalement."
-      },
-      {
-        "title": "Les cartes stériles éveillent les soupçons",
-        "body": "Mais aujourd’hui, les cartes parfaitement stériles commencent au contraire à éveiller les soupçons."
-      },
-      {
-        "title": "Les avis affectent bien plus que les nouveaux clients",
-        "body": "Il y a encore une chose que beaucoup de gens sous-estiment : les avis ne servent pas seulement à attirer de nouveaux clients. Ils affectent également les rendements."
-      },
-      {
-        "title": "La réponse aide à fidéliser le client",
-        "body": "Lorsqu'une personne reçoit une réponse attentive, où l'entreprise se souvient des détails de la visite, remercie pour les précisions et maintient le contact, il y a un sentiment de relation, et pas seulement de service rendu."
-      },
-      {
-        "title": "Ceci est particulièrement important pour les entreprises locales",
-        "body": "Surtout dans les domaines de la beauté, de la médecine, du fitness et du service, où les gens reviennent non seulement pour les résultats, mais aussi pour le sentiment qu'on se souvient d'eux et qu'on les apprécie."
-      },
-      {
-        "title": "Les avis font désormais partie du système de croissance",
-        "body": "C’est pourquoi les entreprises locales fortes ont depuis longtemps cessé de considérer les avis comme quelque chose d’importance secondaire. Aujourd’hui, cela fait déjà partie du système de croissance des entreprises.",
-        "bodyLinks": [
-          {
-            "text": "fait partie du système de croissance des entreprises",
-            "href": "/articles/kak-oformit-kartochku-kompanii"
-          }
-        ]
-      },
-      {
-        "title": "Qu'est-ce que les avis affectent en même temps ?",
-        "items": [
-          "en confiance",
-          "sur le flux des clients",
-          "sur la position dans les cartes",
-          "pour conversion",
-          "pour des visites répétées",
-          "sur la façon dont l'entreprise est perçue avant même le premier appel"
-        ]
-      },
-      {
-        "title": "Conclusion",
-        "body": "Et c’est peut-être là le principal changement de ces dernières années. Auparavant, les avis étaient simplement les opinions des clients. Désormais, ils influencent directement la venue de la prochaine personne."
+        "title": "Comment évaluer le travail",
+        "body": "Suivez les nouveaux avis, les files d’attente sans réponse et le temps de réponse. Analysez les changements dans les demandes séparément. LocalOS prépare les brouillons, le propriétaire les examine et les publie manuellement."
       }
     ],
     "related": [
       {
+        "title": "Réponses de l'IA aux avis",
+        "href": "/solutions/ai-review-replies",
+        "label": "Solution"
+      },
+      {
         "title": "Examiner les modèles de réponse",
         "href": "/documents/shablony-otvetov-na-otzyvy",
         "label": "Documenter"
-      },
-      {
-        "title": "Comment demander une carte d'entreprise",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Articles"
       }
     ]
   },
@@ -1164,7 +1733,7 @@
       },
       {
         "title": "La carte est devenue la première impression",
-        "body": "C’est pourquoi la carte des cafés est aujourd’hui devenue bien plus qu’une simple adresse sur une carte. C'est essentiellement la première impression de l'établissement. Et pour de nombreux invités, c'est la seule chose.",
+        "body": "C’est pourquoi la carte des cafés est aujourd’hui devenue bien plus qu’une simple adresse sur une carte. C'est essentiellement la première impression de l'établissement. Et pour de nombreux invités, c'est la seule chose. La carte du café est aujourd'hui devenue quelque chose de bien plus",
         "bodyLinks": [
           {
             "text": "La carte du café est aujourd'hui devenue quelque chose de bien plus",
@@ -1273,7 +1842,7 @@
       },
       {
         "title": "Les avis ont un impact énorme",
-        "body": "Les avis ont également une très forte influence. De plus, il est intéressant de noter que les utilisateurs ne les lisent pas eux-mêmes pour le bien des notes. Ils essaient de comprendre l’ambiance du lieu :",
+        "body": "Les avis ont également une très forte influence. De plus, il est intéressant de noter que les utilisateurs ne les lisent pas eux-mêmes pour le bien des notes. Ils essaient de comprendre l’ambiance du lieu : Les avis sont très influents",
         "bodyLinks": [
           {
             "text": "Les avis sont très influents",

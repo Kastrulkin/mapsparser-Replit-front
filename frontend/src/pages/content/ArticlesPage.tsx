@@ -1,3 +1,4 @@
+import { useArticleViewCounts } from "./useArticleViewCounts";
 import SeoMeta from "@/components/SeoMeta";
 import { contentCopy } from "@/content/contentCopy";
 import { useLocalizedArticles } from "@/content/useLocalizedArticles";
@@ -14,6 +15,8 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const ArticlesPage = () => {
   const { language } = useLanguage();
+  const articleLanguageQuery = language === "ru" ? "" : `?lang=${language}`;
+  const viewCountFor = useArticleViewCounts(language);
   const copy = contentCopy[language].articles;
   const { articles, isLoading } = useLocalizedArticles(language);
   const [activeCategory, setActiveCategory] = useState(copy.all);
@@ -37,7 +40,7 @@ const ArticlesPage = () => {
     <PageFrame>
       <SeoMeta
         description={copy.seoDescription}
-        path="/articles"
+        path={`/articles${articleLanguageQuery}`}
         schema={makeBreadcrumbSchema([
           { name: "LocalOS", path: "/" },
           { name: copy.latest, path: "/articles" },
@@ -64,11 +67,12 @@ const ArticlesPage = () => {
               <MaterialCard
                 date={article.publishedAt}
                 excerpt={article.excerpt}
-                href={`/articles/${article.slug}`}
+                href={`/articles/${article.slug}${articleLanguageQuery}`}
                 key={article.slug}
                 label={article.category}
                 tags={article.tags}
                 title={article.title}
+                viewCount={viewCountFor(article.slug)}
               />
             ))}
           </div>

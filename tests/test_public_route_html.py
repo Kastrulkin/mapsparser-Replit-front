@@ -19,7 +19,7 @@ from core.public_page_html import is_known_spa_route, should_noindex_spa_route, 
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SHELL = '''<!doctype html><html lang="ru"><head><title>Homepage</title>
+SHELL = '''<!doctype html><html lang="ru" translate="no" class="notranslate"><head><title>Homepage</title>
 <meta name="description" content="Homepage description">
 </head><body><div id="root"><main data-localos-static-fallback>
 <div><h1>Homepage fallback</h1></div></main></div>
@@ -104,6 +104,23 @@ def test_retired_yandex_maps_solution_redirects_permanently(renderer, method, su
     assert response.headers["Location"] == "/prodvizhenie-na-yandex-kartah" + query
     assert client.get(response.headers["Location"]).status_code == 200
     assert client.get("/solutions/ai-review-replies").status_code == 200
+
+
+def test_localized_article_keeps_canonical_language_and_shell_attributes(renderer):
+    client, dist, routes = renderer
+    route = "/articles/localized"
+    alternates = {"ru": route, "en": route + "?lang=en", "ar": route + "?lang=ar"}
+    for language, heading in (("ru", "Статья"), ("en", "Article"), ("ar", "مقال")):
+        routes[alternates[language]] = {**page_data(heading), "language": language, "alternates": alternates}
+    (dist / "public-page-fallbacks.json").write_text(json.dumps({"version": 1, "routes": routes}))
+    response = client.get(route + "?lang=ar&utm_source=search")
+    source = response.get_data(as_text=True)
+    assert response.status_code == 200
+    assert '<html lang="ar" dir="rtl" translate="no" class="notranslate">' in source
+    assert '<link rel="canonical" href="https://localos.pro/articles/localized?lang=ar"' in source
+    assert 'hreflang="en" href="https://localos.pro/articles/localized?lang=en"' in source
+    assert 'hreflang="x-default" href="https://localos.pro/articles/localized"' in source
+    assert '>Статья</h1>' in client.get(route + "?lang=unsupported").get_data(as_text=True)
 
 
 @pytest.mark.parametrize("route", ["/", "/about", "/pricing", "/cases", "/cases/example"])

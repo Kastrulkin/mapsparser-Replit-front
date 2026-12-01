@@ -315,6 +315,12 @@ def _render_spa_index(path: str = "", status_code: int = 200):
     route_path = _normalize_content_route(path)
     if route_path == "/docs/overview":
         route_path = "/docs"
+    if route_path == "/articles" or route_path.startswith("/articles/"):
+        language = request.args.get("lang", "")
+        if language in {"en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk"}:
+            candidate = f"{route_path}?lang={language}"
+            if load_public_page(FRONTEND_DIST_DIR, candidate) is not None:
+                route_path = candidate
     if route_path == "/growth":
         direction = request.args.get("direction", "")
         candidate = f"/growth?direction={direction}"
@@ -364,6 +370,28 @@ def _render_spa_index(path: str = "", status_code: int = 200):
     if noindex:
         index_html = _set_named_meta(index_html, "name", "robots", "noindex, follow")
     index_html = _set_canonical(index_html, canonical_url)
+    if public_page is not None and isinstance(public_page.get("alternates"), dict):
+        language = public_page.get("language", "ru")
+        if isinstance(language, str) and re.fullmatch(r"[a-z]{2}", language):
+            direction = "rtl" if language == "ar" else "ltr"
+            index_html = re.sub(
+                r"<html\b([^>]*)>",
+                lambda match: (
+                    '<html lang="' + language + '" dir="' + direction + '"'
+                    + re.sub(r"""\s+(?:lang|dir)\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)""", "", match.group(1), flags=re.IGNORECASE)
+                    + ">"
+                ),
+                index_html,
+                count=1,
+                flags=re.IGNORECASE,
+            )
+        alternates = public_page["alternates"]
+        tags = []
+        for lang, href in {**alternates, "x-default": alternates.get("ru")}.items():
+            if re.fullmatch(r"(?:[a-z]{2}|x-default)", lang) and isinstance(href, str) and href.startswith("/articles"):
+                tags.append(f'<link rel="alternate" hreflang="{lang}" href="{_escape_head_value(SITE_URL + href)}" />')
+        index_html = index_html.replace("</head>", "\n".join(tags) + "\n</head>", 1)
+
     index_html = _set_jsonld(index_html, public_page.get("schema") if public_page is not None and public_page.get("schema") else _schema_for_route(route_path, route_seo))
 
     response = Response(index_html, status=status_code, mimetype="text/html")
