@@ -1,3 +1,4 @@
+import { integrationSetupIntroductions } from '@/pages/dashboard/settings/integrationSetupIntroductions';
 import '@testing-library/jest-dom/vitest';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -187,7 +188,7 @@ describe('OutreachEmailSetup state lifecycle', () => {
     expect(tabs).toContain('<TabsContent value="setup" forceMount className="space-y-4 data-[state=inactive]:hidden"');
     expect(source).toContain('if (!open) setActiveServiceId(null)');
     expect(source).toContain('{selectedService ? (\n          <Tabs defaultValue="setup"');
-    expect(source).toContain('outreach_email: \'С этой почты LocalOS отправляет одобренные письма и проверяет ответы\'');
+    expect(integrationSetupIntroductions.ru.outreach_email).toBe('С этой почты LocalOS отправляет одобренные письма и проверяет ответы');
     expect(componentSource).not.toMatch(/localStorage|sessionStorage/);
   });
 });
