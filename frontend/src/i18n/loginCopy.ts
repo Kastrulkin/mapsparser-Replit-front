@@ -440,18 +440,121 @@ const ar: LoginCopy = {
   journeyResultText: "بعد التسجيل، سيفتح القسم المناسب في LocalOS.",
 };
 
-export const loginCopyFor = (language: Language): LoginCopy => {
-  if (language === 'fr') return fr;
-  if (language === 'de') return de;
-  if (language === 'tr') return tr;
-  if (language === 'el') return el;
-  if (language === 'ar') return ar;
-  if (language === 'hy') return hy;
-  if (language === 'kk') return kk;
-  if (language === 'ru') return ru;
-  if (language === 'es') return es;
-  return en;
+const ha: LoginCopy = {
+  loginTitle: "Shiga asusu",
+  registerTitle: "Buɗe asusu",
+  resetTitle: "Saita sabon kalmar sirri",
+  journeyTitle: "Kammala mataki na farko",
+  loginSubtitle: "Samo sababbin kwastomomi ga kasuwancinka",
+  loginTab: "Shiga",
+  registerTab: "Rajista",
+  resetTab: "Na manta kalmar sirri",
+  loginError: "An kasa shiga: ",
+  registerError: "An kasa yin rajista: ",
+  registrationFailed: "An kasa kammala rajista",
+  registerRequired: "Shigar da adireshin imel da kalmar sirri",
+  businessRequired: "Shigar da sunan kasuwanci, adireshinsa da garinsa",
+  consentRequired: "Sai ka amince a sarrafa bayananka na sirri",
+  consentText: "Na amince a sarrafa bayanana na sirri kuma na yarda da manufar sabis ɗin",
+  policyLabel: "Manufar sarrafa bayanan sirri",
+  registerSuccess: "An kusan kammala rajista. Tabbatar da adireshin imel ɗinka.",
+  registerPending: "Ana duba kasuwancinka. Tabbatar da adireshin imel ɗinka don ci gaba.",
+  resetSent: "Mun aika umarnin saita sabuwar kalmar sirri zuwa imel ɗinka.",
+  resetError: "An kasa saita sabuwar kalmar sirri: ",
+  resetFailed: "An kasa saita sabuwar kalmar sirri",
+  email: "Adireshin imel",
+  password: "Kalmar sirri",
+  personalData: "Bayanan sirri",
+  businessData: "Bayanan kasuwanci",
+  name: "Suna",
+  phone: "Lambar waya",
+  businessName: "Sunan kasuwanci *",
+  address: "Adireshi *",
+  addressPlaceholder: "Misali: Lamba 10, Titin Zoo",
+  city: "Gari *",
+  country: "Ƙasa",
+  countryPlaceholder: "Rubuta sunan ƙasa",
+  countryHint: "Zaɓi ƙasa daga jerin ko rubuta sunanta.",
+  signIn: "Shiga",
+  signingIn: "Ana shiga…",
+  signUp: "Buɗe asusu",
+  signingUp: "Ana buɗe asusu…",
+  postRegisterHint: "Bayan ka tabbatar da imel ɗinka, za ka iya cika bayananka da ƙara mahaɗin kasuwancinka. Ana kunna ayyukan da ake biya dabam.",
+  checkEmailHint: "Mun aika maka da mahaɗin tabbatarwa. Da zarar ka tabbatar da imel ɗinka, za ka shiga asusun kai tsaye.",
+  accountCreated: "An buɗe asusunka kuma an yi rajistar kasuwancinka",
+  emailDeliveryFailed: "An buɗe asusunka, amma an kasa aika imel ɗin tabbatarwa. Nemi a sake aikawa.",
+  journeyUnavailableHint: "Mahaɗinka na musamman ba ya aiki yanzu. Za ka iya ci gaba da rajista da bayanan da ka riga ka shigar.",
+  continueWithoutJourney: "Ci gaba ba tare da mahaɗin ba",
+  resendVerification: "Sake aika imel",
+  resendVerificationDone: "An sake aika imel ɗin tabbatarwa.",
+  resendVerificationFailed: "An kasa sake aika imel",
+  sendReset: "Aika mahaɗin saita sabuwar kalmar sirri",
+  sendingReset: "Ana aikawa…",
+  mapLinkAddressError: "Rubuta adireshin a maimakon mahaɗin taswira.",
+  mapLinkCityError: "Rubuta sunan gari a maimakon mahaɗin taswira.",
+  journeyResultTitle: "An adana zaɓinka",
+  journeyResultText: "Bayan rajista, LocalOS zai buɗe sashen da ka zaɓa.",
 };
+
+const th: LoginCopy = {
+  loginTitle: "เข้าสู่ระบบ",
+  registerTitle: "สร้างบัญชี",
+  resetTitle: "ตั้งรหัสผ่านใหม่",
+  journeyTitle: "ทำขั้นตอนแรกให้เสร็จ",
+  loginSubtitle: "หาลูกค้าใหม่ให้ธุรกิจของคุณ",
+  loginTab: "เข้าสู่ระบบ",
+  registerTab: "สมัครสมาชิก",
+  resetTab: "ลืมรหัสผ่าน",
+  loginError: "เข้าสู่ระบบไม่ได้: ",
+  registerError: "สมัครสมาชิกไม่ได้: ",
+  registrationFailed: "สมัครสมาชิกไม่สำเร็จ",
+  registerRequired: "กรอกอีเมลและรหัสผ่าน",
+  businessRequired: "กรอกชื่อธุรกิจ ที่อยู่ และเมือง",
+  consentRequired: "โปรดยินยอมให้ประมวลผลข้อมูลส่วนบุคคล",
+  consentText: "ฉันยินยอมให้ประมวลผลข้อมูลส่วนบุคคลและยอมรับนโยบายของบริการ",
+  policyLabel: "นโยบายการประมวลผลข้อมูลส่วนบุคคล",
+  registerSuccess: "อีกขั้นเดียวก็สมัครเสร็จ โปรดยืนยันอีเมลของคุณ",
+  registerPending: "ธุรกิจของคุณอยู่ระหว่างตรวจสอบ โปรดยืนยันอีเมลเพื่อดำเนินการต่อ",
+  resetSent: "เราได้ส่งวิธีตั้งรหัสผ่านใหม่ไปทางอีเมลแล้ว",
+  resetError: "ตั้งรหัสผ่านใหม่ไม่ได้: ",
+  resetFailed: "ตั้งรหัสผ่านใหม่ไม่สำเร็จ",
+  email: "อีเมล",
+  password: "รหัสผ่าน",
+  personalData: "ข้อมูลส่วนบุคคล",
+  businessData: "ข้อมูลธุรกิจ",
+  name: "ชื่อ",
+  phone: "เบอร์โทรศัพท์",
+  businessName: "ชื่อธุรกิจ *",
+  address: "ที่อยู่ *",
+  addressPlaceholder: "เช่น 10 ถนนสีลม",
+  city: "เมือง *",
+  country: "ประเทศ",
+  countryPlaceholder: "พิมพ์ชื่อประเทศ",
+  countryHint: "เลือกประเทศจากรายการหรือพิมพ์ชื่อประเทศเอง",
+  signIn: "เข้าสู่ระบบ",
+  signingIn: "กำลังเข้าสู่ระบบ…",
+  signUp: "สร้างบัญชี",
+  signingUp: "กำลังสร้างบัญชี…",
+  postRegisterHint: "เมื่อยืนยันอีเมลแล้ว คุณจะกรอกข้อมูลโปรไฟล์และเพิ่มลิงก์ธุรกิจได้ ฟีเจอร์แบบเสียเงินเปิดใช้งานแยกต่างหาก",
+  checkEmailHint: "เราส่งลิงก์ยืนยันให้แล้ว เมื่อยืนยันอีเมล ระบบจะพาคุณเข้าสู่บัญชีโดยอัตโนมัติ",
+  accountCreated: "สร้างบัญชีและเพิ่มธุรกิจแล้ว",
+  emailDeliveryFailed: "สร้างบัญชีแล้ว แต่ส่งอีเมลยืนยันไม่สำเร็จ โปรดขอให้ส่งอีกครั้ง",
+  journeyUnavailableHint: "ลิงก์ส่วนตัวนี้ใช้ไม่ได้แล้ว คุณยังสมัครต่อได้โดยใช้ข้อมูลที่กรอกไว้",
+  continueWithoutJourney: "ดำเนินการต่อโดยไม่ใช้ลิงก์ส่วนตัว",
+  resendVerification: "ส่งอีเมลอีกครั้ง",
+  resendVerificationDone: "ส่งอีเมลยืนยันอีกครั้งแล้ว",
+  resendVerificationFailed: "ส่งอีเมลอีกครั้งไม่สำเร็จ",
+  sendReset: "ส่งลิงก์ตั้งรหัสผ่านใหม่",
+  sendingReset: "กำลังส่ง…",
+  mapLinkAddressError: "กรอกที่อยู่แทนลิงก์แผนที่",
+  mapLinkCityError: "กรอกชื่อเมืองแทนลิงก์แผนที่",
+  journeyResultTitle: "บันทึกตัวเลือกของคุณแล้ว",
+  journeyResultText: "หลังสมัครเสร็จ ระบบจะเปิดส่วนที่คุณเลือกใน LocalOS",
+};
+
+const loginCopy: Record<Language, LoginCopy> = { ru, en, es, fr, de, kk, tr, el, ar, ha, hy, th };
+
+export const loginCopyFor = (language: Language): LoginCopy => loginCopy[language];
 
 export const countryOptionsFor = (language: Language): string[] => {
   if (language === 'es') return ['Rusia', 'España', 'Estados Unidos', 'Ucrania', 'Kazajistán', 'Bielorrusia', 'Alemania', 'Francia', 'Italia', 'Turquía', 'Emiratos Árabes Unidos', 'Israel', 'Polonia', 'Chequia', 'Letonia', 'Lituania', 'Estonia', 'Canadá', 'Reino Unido', 'Australia', 'Suiza', 'Serbia', 'Georgia', 'Armenia', 'Kirguistán', 'Uzbekistán', 'Tayikistán', 'Azerbaiyán'];
