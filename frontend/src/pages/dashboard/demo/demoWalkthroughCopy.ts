@@ -1,3 +1,5 @@
+import { demoProgressCopy } from './demoProgressCopy';
+import { progressResultsCopies } from '../progressResultsCopy';
 import { demoGrowthCopy } from './demoGrowthCopy';
 import { demoRoomCopy } from './demoRoomCopy';
 import { demoCreatorCopy } from './demoCreatorCopy';
@@ -25,10 +27,15 @@ export function demoWalkthroughCopy(language: Language) {
  const [creatorsHint, creatorName, creatorAudience, creatorOffer, offer] = demoCreatorCopy[language];
  const [roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus] = demoRoomCopy[language];
  const [growthHint, focus, chosen] = demoGrowthCopy[language];
+ const [contentFacts, partnerFacts, automationFacts, upsellFacts, source] = demoProgressCopy[language];
+ const results = progressResultsCopies[language];
  return {
   growthHint, focus, chosen,
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
+  summary: results.resultsIn30Days, active: results.activeAreas, attention: results.needAttention,
+  areas: results.growthAreas, recent: results.recentResults,
+  contentFacts, partnerFacts, automationFacts, upsellFacts, source,
   roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus,
   creatorsHint, creatorName, creatorAudience, creatorOffer, offer,
   chatHint, chatUser, chatReply, author,
@@ -36,16 +43,6 @@ export function demoWalkthroughCopy(language: Language) {
   mapsFacts: mapsSummary.replace("{rating}", (4.6).toLocaleString(language)), mapsEvidence, noAudit, mapConnected,
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
   snapshot: snapshotText.replace('{date}', snapshotDate),
-  summary: ru ? 'Подтверждено этапов за 30 дней' : 'Confirmed stages in 30 days',
-  active: ru ? 'Направлений в работе' : 'Areas in progress',
-  attention: ru ? 'Направлений требуют внимания' : 'Areas needing attention',
-  areas: ru ? 'Результаты по направлениям' : 'Results by area',
-  recent: ru ? 'Последние подтверждённые этапы' : 'Latest confirmed stages',
-  contentFacts: ru ? '1 черновик · 0 публикаций' : '1 draft · 0 publications',
-  partnerFacts: ru ? '1 предложение · отправка не выполнена' : '1 offer · not sent',
-  automationFacts: ru ? '3 учебные задачи · требуется проверка' : '3 sample tasks · needs review',
-  upsellFacts: ru ? '1 пример допродажи · эффект не измерен' : '1 upsell sample · effect not measured',
-  source: ru ? 'Источник: учебный пример LocalOS' : 'Source: LocalOS sample',
   assistant: 'LocalOS',
   reviewTitle: ru ? 'Проверка учебных черновиков' : 'Review sample drafts',
   approve: ru ? 'Подтвердить проверку в демо' : 'Confirm review in demo',

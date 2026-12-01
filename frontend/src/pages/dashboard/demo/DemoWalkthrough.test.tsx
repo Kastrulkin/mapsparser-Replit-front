@@ -74,6 +74,10 @@ describe('demo walkthrough promises',()=>{
   start('progress', true, language);
   const rating = await screen.findByText(copy.mapsFacts);
   expect(rating).toHaveTextContent((4.6).toLocaleString(language));
+  expect(screen.getByText(copy.contentFacts)).toBeInTheDocument();
+  expect(screen.getByText(copy.partnerFacts)).toBeInTheDocument();
+  expect(screen.getByText(copy.automationFacts)).toBeInTheDocument();
+  expect(screen.getByText(copy.upsellFacts)).toBeInTheDocument();
   expect(screen.getByText(copy.mapsEvidence)).toBeInTheDocument();
   expect(screen.getByText(copy.noAudit)).toBeInTheDocument();
   expect(screen.getByText(copy.mapConnected)).toBeInTheDocument();
