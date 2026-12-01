@@ -1,3 +1,4 @@
+import { publicServiceStart } from "@/i18n/publicServiceStart";
 import { publicServiceScope } from "@/i18n/publicServiceScope";
 import { publicServiceHero } from "@/i18n/publicServiceHero";
 import { publicFaqPageCopy } from "@/i18n/publicFaqPageCopy";
@@ -60,7 +61,12 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const scope = serviceScope && direction !== 'home' ? serviceScope[direction] : undefined;
   const scopeSteps = scope ? [scope[2], scope[3], scope[4]] : undefined;
 
-  const workCopy = home && language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
+  const workCopy = language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
+  const serviceStart = direction !== 'home' && language !== 'ru' && language !== 'en'
+    ? publicServiceStart[language][direction] : undefined;
+  const workSteps = workCopy
+    ? workCopy.steps.map((step, index) => index === 1 && serviceStart ? serviceStart : step)
+    : promotionWorkSteps(english, direction);
   const directionsCopy = home && language !== 'ru' && language !== 'en' ? publicDirectionsCopy[language] : undefined;
   const directionSections = directionsCopy ? [directionsCopy[6], directionsCopy[7], directionsCopy[8]] : undefined;
   const sectionLabels = publicMenuDetails[language];
@@ -160,7 +166,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
       <section id="how-it-works" className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="process-title">
         {home && <span id="agents" className="block scroll-mt-36" aria-hidden="true" />}
         <div className="promotion-section-heading"><p className="promotion-eyebrow">{workCopy?.eyebrow ?? l('Начало работы', 'Getting started')}</p><h2 id="process-title">{workCopy?.heading ?? l('Как начнём работу', 'How we get started')}</h2>{home && <p>{workCopy?.intro ?? l('Вы рассказываете о бизнесе и предоставляете доступы. Мы занимаемся продвижением и показываем результат.', 'You share business details and provide access. We handle marketing and report on the work.')}</p>}</div>
-        <ol className="promotion-process grid gap-5 md:grid-cols-2 lg:grid-cols-4">{(workCopy?.steps ?? promotionWorkSteps(english, direction)).map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="text-xs font-medium text-muted-foreground">0{index + 1}</span><h3 className="mt-4 text-lg font-semibold text-primary">{step.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.text}</p></li>)}</ol>
+        <ol className="promotion-process grid gap-5 md:grid-cols-2 lg:grid-cols-4">{workSteps.map((step, index) => <li key={step.title} className="border-t border-border pt-5"><span className="text-xs font-medium text-muted-foreground">0{index + 1}</span><h3 className="mt-4 text-lg font-semibold text-primary">{step.title}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{step.text}</p></li>)}</ol>
       </section>
 
       {(home || maps) && <section className="promotion-section promotion-cases-section" aria-labelledby="case-title">
