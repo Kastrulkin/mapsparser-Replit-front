@@ -1,3 +1,4 @@
+import { publicMapsFaq } from "@/i18n/publicMapsFaq";
 import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
 import { publicLandingFaq } from '@/i18n/publicLandingFaq';
 import { publicLandingLabels } from '@/i18n/publicLandingLabels';
@@ -32,11 +33,14 @@ export default function PromotionFaq() {
   const groups = promotionFaqGroups(english).map(group => {
     const { id } = group;
     const common = id === 'start' || id === 'access' || id === 'pricing';
+    const mapsQuestions = id === 'maps' && language !== 'ru' && language !== 'en'
+      ? publicMapsFaq[language].map(([question, answer]) => ({ question, answer }))
+      : undefined;
     return {
       ...group,
-      language: common || !sharedQuestions ? language : 'en',
+      language: common || mapsQuestions || !sharedQuestions ? language : 'en',
       title: groupTitles.get(id) ?? group.title,
-      questions: (common ? commonGroups[id] : undefined) ?? group.questions,
+      questions: (common ? commonGroups[id] : undefined) ?? mapsQuestions ?? group.questions,
     };
   });
   useEffect(() => {

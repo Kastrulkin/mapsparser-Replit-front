@@ -1,3 +1,4 @@
+import { publicMapsFaq } from "@/i18n/publicMapsFaq";
 import { publicLandingFaq } from "@/i18n/publicLandingFaq";
 import { landingTrustSeparator, publicLandingLabels } from "@/i18n/publicLandingLabels";
 import { localizedPricingSummary } from "@/i18n/publicPricingSummary";
@@ -51,9 +52,11 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const cases = isLoadingCases ? [] : localizedCases.slice(0, 1);
   const [trustBefore, trustEmphasis, trustAfter, faqHeading, faqLink] = publicLandingLabels[language];
   const pricing = language === 'ru' || language === 'en' ? promotionPricing(english) : localizedPricingSummary(language);
-  const questions = home && language !== 'ru' && language !== 'en'
-    ? publicLandingFaq[language].map(([question, answer]) => ({ question, answer }))
-    : promotionLandingQuestions(direction, english);
+  const translatedQuestions = language === 'ru' || language === 'en'
+    ? undefined
+    : home ? publicLandingFaq[language] : maps ? publicMapsFaq[language] : undefined;
+  const questions = translatedQuestions?.map(([question, answer]) => ({ question, answer }))
+    ?? promotionLandingQuestions(direction, english);
 
   useEffect(() => {
     if (!location.hash) { window.scrollTo(0, 0); return; }
