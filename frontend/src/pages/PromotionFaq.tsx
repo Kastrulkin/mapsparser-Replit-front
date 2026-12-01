@@ -1,3 +1,4 @@
+import { publicPartnersFaq } from "@/i18n/publicPartnersFaq";
 import { publicCreatorsFaq } from "@/i18n/publicCreatorsFaq";
 import { publicMapsFaq } from "@/i18n/publicMapsFaq";
 import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
@@ -31,16 +32,20 @@ export default function PromotionFaq() {
     ? undefined
     : publicLandingFaq[language].map(([question, answer]) => ({ question, answer }));
   const commonGroups = { start: sharedQuestions?.slice(0, 2), access: sharedQuestions?.slice(2, 4), pricing: sharedQuestions?.slice(4) };
+  const serviceFaqs = new Map<string, Record<Exclude<typeof language, 'ru' | 'en'>, ReadonlyArray<readonly [string, string]>>>([
+    ['maps', publicMapsFaq],
+    ['bloggers', publicCreatorsFaq],
+    ['partners', publicPartnersFaq],
+  ]);
   const groups = promotionFaqGroups(english).map(group => {
     const { id } = group;
     const common = id === 'start' || id === 'access' || id === 'pricing';
-    const serviceFaq = id === 'maps' ? publicMapsFaq : id === 'bloggers' ? publicCreatorsFaq : undefined;
+    const serviceFaq = serviceFaqs.get(id);
     const serviceQuestions = language === 'ru' || language === 'en'
       ? undefined
       : serviceFaq?.[language].map(([question, answer]) => ({ question, answer }));
     return {
       ...group,
-      language: common || serviceQuestions || !sharedQuestions ? language : 'en',
       title: groupTitles.get(id) ?? group.title,
       questions: (common ? commonGroups[id] : undefined) ?? serviceQuestions ?? group.questions,
     };
@@ -58,7 +63,7 @@ export default function PromotionFaq() {
       <header className="max-w-3xl py-8 sm:py-10"><p className="promotion-eyebrow">LocalOS</p><h1 className="text-4xl font-semibold tracking-tight text-primary sm:text-5xl">{heading}</h1><p className="mt-5 text-base leading-8 text-muted-foreground">{intro}</p></header>
       {direction !== 'home' && <div className="mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 border-s-2 border-warning ps-4"><span className="text-sm">{selected} <strong className="font-medium">{serviceLabels[direction]}</strong></span><Link to={page.path + context} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{back}</Link></div>}
       <nav aria-label={topics} className="promotion-faq-topics mb-8 flex flex-wrap gap-2">{groups.map((group) => <a href={`#${group.id}`} aria-current={location.hash === `#${group.id}` ? 'location' : undefined} key={group.id} className="inline-flex min-h-11 items-center rounded-full border border-border bg-card px-4 text-xs hover:bg-secondary">{group.title}</a>)}</nav>
-      <div className="max-w-4xl">{groups.map((group) => <section id={group.id} key={group.id} className="promotion-faq-section mb-8"><h2 className="mb-4 text-2xl font-semibold tracking-tight text-primary">{group.title}</h2><PromotionFaqItems questions={group.questions} language={group.language} /></section>)}</div>
+      <div className="max-w-4xl">{groups.map((group) => <section id={group.id} key={group.id} className="promotion-faq-section mb-8"><h2 className="mb-4 text-2xl font-semibold tracking-tight text-primary">{group.title}</h2><PromotionFaqItems questions={group.questions} language={language} /></section>)}</div>
       <div className="promotion-support-links border-t border-border pt-8"><div><h2 className="text-2xl font-semibold text-primary">{more}</h2><p className="mt-3 text-sm text-muted-foreground">{contact}</p></div><PromotionLeadDialog key={page.key} page={page} english={english} label={ask} /><Link to={`/pricing${context}`} className="inline-flex min-h-11 items-center text-sm underline underline-offset-4">{viewPrices}</Link></div>
     </main><Footer />
   </div>;

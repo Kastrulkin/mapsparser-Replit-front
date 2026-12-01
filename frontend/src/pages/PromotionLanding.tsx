@@ -1,3 +1,4 @@
+import { publicPartnersFaq } from "@/i18n/publicPartnersFaq";
 import { publicCreatorsFaq } from "@/i18n/publicCreatorsFaq";
 import { publicMapsFaq } from "@/i18n/publicMapsFaq";
 import { publicLandingFaq } from "@/i18n/publicLandingFaq";
@@ -53,10 +54,10 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const cases = isLoadingCases ? [] : localizedCases.slice(0, 1);
   const [trustBefore, trustEmphasis, trustAfter, faqHeading, faqLink] = publicLandingLabels[language];
   const pricing = language === 'ru' || language === 'en' ? promotionPricing(english) : localizedPricingSummary(language);
-  const faqCopy = home ? publicLandingFaq : maps ? publicMapsFaq : direction === 'bloggers' ? publicCreatorsFaq : undefined;
+  const faqCopy = { home: publicLandingFaq, maps: publicMapsFaq, bloggers: publicCreatorsFaq, partners: publicPartnersFaq }[direction];
   const translatedQuestions = language === 'ru' || language === 'en'
     ? undefined
-    : faqCopy?.[language];
+    : faqCopy[language];
   const questions = translatedQuestions?.map(([question, answer]) => ({ question, answer }))
     ?? promotionLandingQuestions(direction, english);
 
