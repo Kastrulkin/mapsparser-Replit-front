@@ -9,7 +9,8 @@ import type { ContentSection, RelatedLink } from "@/content/contentTypes";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { ArrowLeft, ArrowRight, CalendarDays, Check, CheckCircle2, Download, Loader2, Sparkles } from "lucide-react";
 import { useState, type FormEvent, type ReactNode } from "react";
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
+import { promotionLinkSearch } from "@/content/promotionContent";
 import { formatContentDate } from "./contentSeo";
 
 type PageFrameProps = {
@@ -204,23 +205,28 @@ export const MaterialCard = ({ href, label, title, excerpt, date, tags, accent =
   </Link>;
 };
 
-export const Breadcrumbs = ({ sectionTitle, sectionHref, current }: BreadcrumbsProps) => (
-  <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-    <Link className="hover:text-orange-600" to="/">
-      LocalOS
-    </Link>
-    <span>/</span>
-    <Link className="hover:text-orange-600" to={sectionHref}>
-      {sectionTitle}
-    </Link>
-    {current ? (
-      <>
-        <span>/</span>
-        <span className="text-gray-700">{current}</span>
-      </>
-    ) : null}
-  </nav>
-);
+export const Breadcrumbs = ({ sectionTitle, sectionHref, current }: BreadcrumbsProps) => {
+  const { language } = useLanguage();
+  const { search } = useLocation();
+  const query = promotionLinkSearch(search, language);
+  return (
+    <nav className="mb-8 flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
+      <Link className="hover:text-orange-600" to={`/${query}`}>
+        LocalOS
+      </Link>
+      <span>/</span>
+      <Link className="hover:text-orange-600" to={sectionHref + query}>
+        {sectionTitle}
+      </Link>
+      {current ? (
+        <>
+          <span>/</span>
+          <span className="text-gray-700">{current}</span>
+        </>
+      ) : null}
+    </nav>
+  );
+};
 
 export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date, tags, viewCount }: DetailHeaderProps) => {
   const { language } = useLanguage();

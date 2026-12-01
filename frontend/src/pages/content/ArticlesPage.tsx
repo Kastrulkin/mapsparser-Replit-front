@@ -1,3 +1,5 @@
+import { promotionLinkSearch } from "@/content/promotionContent";
+import { useLocation } from "react-router-dom";
 import { useArticleViewCounts } from "./useArticleViewCounts";
 import SeoMeta from "@/components/SeoMeta";
 import { contentCopy } from "@/content/contentCopy";
@@ -15,6 +17,8 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const ArticlesPage = () => {
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const articleLinkQuery = promotionLinkSearch(search, language);
   const articleLanguageQuery = language === "ru" ? "" : `?lang=${language}`;
   const viewCountFor = useArticleViewCounts(language);
   const copy = contentCopy[language].articles;
@@ -67,7 +71,7 @@ const ArticlesPage = () => {
               <MaterialCard
                 date={article.publishedAt}
                 excerpt={article.excerpt}
-                href={`/articles/${article.slug}${articleLanguageQuery}`}
+                href={`/articles/${article.slug}${articleLinkQuery}`}
                 key={article.slug}
                 label={article.category}
                 tags={article.tags}
