@@ -83,7 +83,7 @@ const Contact = () => {
                   <div>
                     <h3 className="font-semibold text-foreground">{t.contact.emailTitle}</h3>
                     <a href="mailto:info@localos.pro" className="text-muted-foreground hover:text-foreground transition-colors">
-                      info@localos.pro
+                      <bdi dir="ltr">info@localos.pro</bdi>
                     </a>
                   </div>
                 </div>
@@ -106,6 +106,7 @@ const Contact = () => {
                   <div>
                     <Input
                       name="name"
+                      autoComplete="name"
                       placeholder={t.contact.name}
                       aria-label={t.contact.name}
                       value={formData.name}
@@ -118,6 +119,8 @@ const Contact = () => {
                     <Input
                       name="email"
                       type="email"
+                      dir="ltr"
+                      autoComplete="email"
                       placeholder={t.contact.email}
                       aria-label={t.contact.email}
                       value={formData.email}
@@ -130,6 +133,8 @@ const Contact = () => {
                     <Input
                       name="phone"
                       type="tel"
+                      dir="ltr"
+                      autoComplete="tel"
                       placeholder={t.contact.phone}
                       aria-label={t.contact.phone}
                       value={formData.phone}
@@ -157,7 +162,7 @@ const Contact = () => {
                   >
                     {isSubmitting ? (
                       <>
-                        <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                        <Loader2 className="w-4 h-4 me-2 animate-spin" />
                         {t.contact.sending}
                       </>
                     ) : (
