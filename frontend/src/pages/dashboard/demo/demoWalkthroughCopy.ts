@@ -1,3 +1,4 @@
+import { demoCreatorCopy } from './demoCreatorCopy';
 import { demoJournalCopy } from './demoJournalCopy';
 import { demoChatCopy } from './demoChatCopy';
 import { demoFinanceCopy } from './demoFinanceCopy';
@@ -19,9 +20,11 @@ export function demoWalkthroughCopy(language: Language) {
  const [mapsSummary, mapsEvidence, noAudit, mapConnected] = demoMapsCopy[language];
  const [chatHint, chatUser, chatReply, author] = demoChatCopy[language];
  const [journalHint, observation, observationBody, decision, decisionBody, event, journalTitle] = demoJournalCopy[language];
+ const [creatorsHint, creatorName, creatorAudience, creatorOffer, offer] = demoCreatorCopy[language];
  return {
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
+  creatorsHint, creatorName, creatorAudience, creatorOffer, offer,
   chatHint, chatUser, chatReply, author,
   journalHint, observation, observationBody, decision, decisionBody, event, journalTitle,
   mapsFacts: mapsSummary.replace("{rating}", (4.6).toLocaleString(language)), mapsEvidence, noAudit, mapConnected,
@@ -37,11 +40,6 @@ export function demoWalkthroughCopy(language: Language) {
   automationFacts: ru ? '3 учебные задачи · требуется проверка' : '3 sample tasks · needs review',
   upsellFacts: ru ? '1 пример допродажи · эффект не измерен' : '1 upsell sample · effect not measured',
   source: ru ? 'Источник: учебный пример LocalOS' : 'Source: LocalOS sample',
-  creatorsHint: ru ? 'Учебный список локальных авторов. Откройте предложение и проверьте его; отправка недоступна.' : 'Sample local creators. Open and review the offer; sending is unavailable.',
-  creatorName: ru ? 'Анна · уход за питомцами' : 'Anna · pet care',
-  creatorAudience: ru ? 'Санкт-Петербург · Telegram · учебный автор' : 'Saint Petersburg · Telegram · sample creator',
-  creatorOffer: ru ? 'Предлагаем познакомить читателей с уходом за шерстью. Условия и текст согласуем до публикации. Это учебный черновик.' : 'We propose introducing readers to coat care. Terms and copy require review before publication. This is a sample draft.',
-  offer: ru ? 'Посмотреть предложение' : 'View offer',
   assistant: 'LocalOS',
   reviewTitle: ru ? 'Проверка учебных черновиков' : 'Review sample drafts',
   approve: ru ? 'Подтвердить проверку в демо' : 'Confirm review in demo',

@@ -21,6 +21,16 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('opens and closes the localized creator proposal in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  start('influencers', true, language);
+  expect(await screen.findByText(copy.creatorAudience)).toBeInTheDocument();
+  const offer = screen.getByRole('button', { name: copy.offer });
+  fireEvent.click(offer);
+  expect(screen.getByText(copy.creatorOffer)).toBeInTheDocument();
+  fireEvent.click(offer);
+  expect(screen.queryByText(copy.creatorOffer)).not.toBeInTheDocument();
+ });
  it.each(profileLanguages)('renders journal entries and their knowledge link in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('journal', true, language);
