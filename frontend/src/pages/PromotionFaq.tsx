@@ -1,3 +1,4 @@
+import { publicCreatorsFaq } from "@/i18n/publicCreatorsFaq";
 import { publicMapsFaq } from "@/i18n/publicMapsFaq";
 import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
 import { publicLandingFaq } from '@/i18n/publicLandingFaq';
@@ -33,14 +34,15 @@ export default function PromotionFaq() {
   const groups = promotionFaqGroups(english).map(group => {
     const { id } = group;
     const common = id === 'start' || id === 'access' || id === 'pricing';
-    const mapsQuestions = id === 'maps' && language !== 'ru' && language !== 'en'
-      ? publicMapsFaq[language].map(([question, answer]) => ({ question, answer }))
-      : undefined;
+    const serviceFaq = id === 'maps' ? publicMapsFaq : id === 'bloggers' ? publicCreatorsFaq : undefined;
+    const serviceQuestions = language === 'ru' || language === 'en'
+      ? undefined
+      : serviceFaq?.[language].map(([question, answer]) => ({ question, answer }));
     return {
       ...group,
-      language: common || mapsQuestions || !sharedQuestions ? language : 'en',
+      language: common || serviceQuestions || !sharedQuestions ? language : 'en',
       title: groupTitles.get(id) ?? group.title,
-      questions: (common ? commonGroups[id] : undefined) ?? mapsQuestions ?? group.questions,
+      questions: (common ? commonGroups[id] : undefined) ?? serviceQuestions ?? group.questions,
     };
   });
   useEffect(() => {
