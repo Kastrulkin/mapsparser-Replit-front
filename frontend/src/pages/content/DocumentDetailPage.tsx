@@ -20,6 +20,7 @@ const DocumentDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
   const { search } = useLocation();
+  const canonicalQuery = language === "ru" ? "" : `?lang=${language}`;
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
@@ -40,7 +41,7 @@ const DocumentDetailPage = () => {
     <PageFrame>
       <SeoMeta
         description={documentItem.seoDescription}
-        path={`/documents/${documentItem.slug}`}
+        path={`/documents/${documentItem.slug}${canonicalQuery}`}
         schema={schema}
         title={documentItem.seoTitle}
       />

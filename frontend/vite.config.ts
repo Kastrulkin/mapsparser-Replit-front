@@ -1,3 +1,4 @@
+import { addLocalizedCollectionPages } from "./src/content/localizedCollectionPages";
 import { addLocalizedArticlePages } from "./src/content/localizedArticlePages";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -24,12 +25,13 @@ const publicPageFallbacks = (): Plugin => {
   generateBundle() {
     const manifest = publicManifest;
     addLocalizedArticlePages(manifest, (language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/article-locales/${language}.json`), "utf8")));
+    addLocalizedCollectionPages(manifest, (collection, language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/collection-locales/${collection}-${language}.json`), "utf8")));
     const sitemap = readFileSync(path.resolve(__dirname, "public/sitemap.xml"), "utf8");
-    const missingArticles = Object.keys(manifest.routes)
-      .filter((route) => (route.startsWith("/articles/") || route.startsWith("/articles?lang=")) && !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
+    const missingMaterials = Object.keys(manifest.routes)
+      .filter((route) => (/^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route)) && !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
       .map((route) => `  <url><loc>https://localos.pro${route}</loc></url>\n`)
       .join("");
-    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.replace("</urlset>", `${missingArticles}</urlset>`) });
+    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.replace("</urlset>", `${missingMaterials}</urlset>`) });
     this.emitFile({ type: "asset", fileName: "public-page-fallbacks.json", source: JSON.stringify(manifest) });
     const seo = JSON.parse(readFileSync(path.resolve(__dirname, "public/content-seo.json"), "utf8"));
     for (const route of Object.keys(seo.routes)) if ((route.startsWith("/articles/") || route.startsWith("/documents/")) && !manifest.routes[route]) delete seo.routes[route];

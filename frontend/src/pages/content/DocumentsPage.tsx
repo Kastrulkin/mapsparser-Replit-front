@@ -18,6 +18,7 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 const DocumentsPage = () => {
   const { language } = useLanguage();
   const { search } = useLocation();
+  const canonicalQuery = language === "ru" ? "" : `?lang=${language}`;
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
@@ -42,7 +43,7 @@ const DocumentsPage = () => {
     <PageFrame>
       <SeoMeta
         description={copy.documents.seoDescription}
-        path="/documents"
+        path={`/documents${canonicalQuery}`}
         schema={makeBreadcrumbSchema([
           { name: "LocalOS", path: "/" },
           { name: navigationTitle, path: "/documents" },

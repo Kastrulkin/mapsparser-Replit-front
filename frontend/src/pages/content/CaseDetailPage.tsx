@@ -18,6 +18,7 @@ const CaseDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
   const { search } = useLocation();
+  const canonicalQuery = language === "ru" ? "" : `?lang=${language}`;
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.cases.name;
@@ -58,7 +59,7 @@ const CaseDetailPage = () => {
     <PageFrame>
       <SeoMeta
         description={caseItem.seoDescription}
-        path={`/cases/${caseItem.slug}`}
+        path={`/cases/${caseItem.slug}${canonicalQuery}`}
         schema={schema}
         title={caseItem.seoTitle}
       />
