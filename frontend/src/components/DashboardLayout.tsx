@@ -361,7 +361,9 @@ export const DashboardLayout = () => {
   }
 
   if (!user) {
-    return <Navigate to={location.pathname === "/dashboard/max" ? "/login?return_to=%2Fdashboard%2Fmax" : "/login"} replace />;
+    const loginParams = new URLSearchParams({ lang: language });
+    if (location.pathname === "/dashboard/max") loginParams.set("return_to", "/dashboard/max");
+    return <Navigate to={`/login?${loginParams}`} replace />;
   }
 
   const lockedPaidSection = paidDashboardSections.find((section) => (
