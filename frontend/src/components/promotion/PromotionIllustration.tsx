@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { publicExampleCopy } from "@/i18n/publicExampleCopy";
 import petersburgMap from '@/assets/promotion/petersburg-map-clean-v2.webp';
 import { Building2, Star } from 'lucide-react';
 import { promotionCreatorExamples, promotionExamples, type PromotionKey } from '@/content/promotionContent';
@@ -25,6 +27,8 @@ export function PromotionIllustration({ english = false, labels }: { direction: 
 }
 
 export function PromotionExample({ direction, english }: { direction: PromotionKey; english: boolean }) {
+  const { language } = useLanguage();
+  const copy = language === 'ru' || language === 'en' ? undefined : publicExampleCopy[language];
   const l = (ru: string, en: string) => english ? en : ru;
   if (direction === 'maps') {
     return <div className="promotion-example">
@@ -58,8 +62,8 @@ export function PromotionExample({ direction, english }: { direction: PromotionK
   return <div className="promotion-example">
 
     <div className="grid gap-6 md:grid-cols-2 md:gap-10">
-      <div><span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-secondary"><Building2 size={22} /></span><h3 className="text-2xl font-semibold tracking-tight">{l('Кофейня + студия рядом', 'A café + nearby studio')}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{l('Клиенты студии могут зайти за кофе после занятия. Гости кофейни могут заинтересоваться тренировкой поблизости.', 'Studio clients may enjoy a coffee after class. Café customers may be interested in a nearby workout.')}</p></div>
-      <div className="border-s-2 border-warning ps-6"><p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">{l('«Здравствуйте! Наша студия работает рядом с вашей кофейней. Предлагаем обсудить бонус на занятия для ваших гостей и предложение на кофе для наших клиентов. Вам это интересно?»', '“Let’s discuss mutual recommendations: an offer for café guests and a benefit for studio clients. We’ll agree each side’s contribution and terms.”')}</p></div>
+      <div><span className="mb-4 flex size-11 items-center justify-center rounded-xl bg-secondary"><Building2 size={22} /></span><h3 className="text-2xl font-semibold tracking-tight">{copy?.[5] ?? l('Кофейня + студия рядом', 'A café + nearby studio')}</h3><p className="mt-3 text-sm leading-7 text-muted-foreground">{copy?.[6] ?? l('Клиенты студии могут зайти за кофе после занятия. Гости кофейни могут заинтересоваться тренировкой поблизости.', 'Studio clients may enjoy a coffee after class. Café customers may be interested in a nearby workout.')}</p></div>
+      <div className="border-s-2 border-warning ps-6"><p className="mb-3 text-xs font-semibold uppercase tracking-widest text-muted-foreground">{copy?.[7] ?? l('«Здравствуйте! Наша студия работает рядом с вашей кофейней. Предлагаем обсудить бонус на занятия для ваших гостей и предложение на кофе для наших клиентов. Вам это интересно?»', '“Let’s discuss mutual recommendations: an offer for café guests and a benefit for studio clients. We’ll agree each side’s contribution and terms.”')}</p></div>
     </div>
 
   </div>;

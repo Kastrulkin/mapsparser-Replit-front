@@ -1,3 +1,4 @@
+import { publicExampleCopy } from "@/i18n/publicExampleCopy";
 import { publicServiceStart } from "@/i18n/publicServiceStart";
 import { publicServiceScope } from "@/i18n/publicServiceScope";
 import { publicServiceHero } from "@/i18n/publicServiceHero";
@@ -56,6 +57,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   } : content[direction];
   const [breadcrumbLabel, homeLabel] = publicFaqPageCopy[language];
   const home = direction === 'home';
+  const example = language === 'ru' || language === 'en' ? undefined : publicExampleCopy[language];
   const serviceScope = direction !== 'home' && language !== 'ru' && language !== 'en'
     ? publicServiceScope[language] : undefined;
   const scope = serviceScope && direction !== 'home' ? serviceScope[direction] : undefined;
@@ -149,7 +151,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
       </section>
 
       {!home && <section id="examples" className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="example-title">
-        <div className="promotion-section-heading"><p className="promotion-eyebrow">{l('Примеры', 'Examples')}</p><h2 id="example-title">{maps ? l('Что подготовим для карточки', 'What we prepare for your listing') : direction === 'bloggers' ? l('Пример подбора блогеров', 'A sample creator shortlist') : l('Пример совместной акции', 'A sample joint promotion')}</h2><p>{l('Тексты и условия подготовим с учётом ваших услуг и цен.', 'We prepare the text and terms using your services and prices.')}</p></div>
+        <div className="promotion-section-heading"><p className="promotion-eyebrow">{example?.[0] ?? l('Примеры', 'Examples')}</p><h2 id="example-title">{(example && { maps: example[1], bloggers: example[2], partners: example[3] }[direction]) ?? (maps ? l('Что подготовим для карточки', 'What we prepare for your listing') : direction === 'bloggers' ? l('Пример подбора блогеров', 'A sample creator shortlist') : l('Пример совместной акции', 'A sample joint promotion'))}</h2><p>{example?.[4] ?? l('Тексты и условия подготовим с учётом ваших услуг и цен.', 'We prepare the text and terms using your services and prices.')}</p></div>
         <PromotionExample direction={direction} english={english} />
       </section>}
 
