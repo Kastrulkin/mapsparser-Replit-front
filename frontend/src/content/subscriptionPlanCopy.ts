@@ -1,3 +1,4 @@
+import { additionalSubscriptionPlanCopy } from "./additionalSubscriptionPlanCopy";
 // Shared product copy for the public pricing page and account billing.
 // Access checks and prices remain owned by the billing backend.
 export const publicSubscriptionPrices = {
@@ -154,7 +155,7 @@ export const subscriptionPlanCopy = (language: string) => language === 'ru' ? {
     ],
   },
   approval: 'Sohbet üzerinden yönetim her planda kullanılabilir. Yapılabilecek işlemler aboneliğinize bağlıdır. Paylaşımlar ve mesajlar yalnızca onayınızdan sonra gönderilir.',
-} : {
+} : additionalSubscriptionPlanCopy.get(language) ?? {
   subtitle: 'Choose the business tasks you want LocalOS to help with',
   starter: {
     name: 'Maps',
