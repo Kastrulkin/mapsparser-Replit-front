@@ -1,4 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { checkoutReturnCopy } from "@/i18n/checkoutReturnCopy";
+import { loginCopyFor } from "@/i18n/loginCopy";
+import { urlWithLanguage } from "@/i18n/languagePreference";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { Button } from "@/components/ui/button";
 import { CheckCircle2, CircleAlert, ExternalLink, Loader2, Mail } from "lucide-react";
@@ -28,17 +32,17 @@ type CheckoutStatusPayload = {
 const terminalStatuses = new Set(["completed", "failed", "expired"]);
 
 const CheckoutReturn = () => {
+  const { language } = useLanguage();
+  const [cancelTitle, unavailable, waiting, paid, incomplete, retry, pending, plan, business, audit, password, task, pricing] = checkoutReturnCopy[language];
   const [searchParams] = useSearchParams();
   const sessionId = String(searchParams.get("session_id") || "").trim();
   const canceled = String(searchParams.get("status") || "").trim().toLowerCase() === "cancelled";
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState(false);
   const [checkout, setCheckout] = useState<CheckoutStatusPayload | null>(null);
 
   useEffect(() => {
     if (!sessionId) {
-      setLoading(false);
-      setError("Не найден session_id платежа.");
+      setError(true);
       return;
     }
 
@@ -51,22 +55,19 @@ const CheckoutReturn = () => {
         const data = await response.json();
         if (!alive) return;
         if (!response.ok) {
-          throw new Error(String(data?.error || "Не удалось получить статус оплаты"));
+          setError(true);
+          return;
         }
         const nextCheckout = data?.checkout as CheckoutStatusPayload;
         setCheckout(nextCheckout);
-        setError(null);
+        setError(false);
         const nextStatus = String(nextCheckout?.status || "").trim().toLowerCase();
         if (!terminalStatuses.has(nextStatus)) {
           timer = window.setTimeout(poll, 2500);
         }
-      } catch (err) {
+      } catch {
         if (!alive) return;
-        setError(err instanceof Error ? err.message : "Не удалось получить статус оплаты");
-      } finally {
-        if (alive) {
-          setLoading(false);
-        }
+        setError(true);
       }
     };
 
@@ -79,14 +80,13 @@ const CheckoutReturn = () => {
     };
   }, [sessionId]);
 
-  const title = useMemo(() => {
-    if (canceled) return "Оплата отменена";
-    if (error) return "Не удалось завершить оплату";
-    if (loading && !checkout) return "Проверяем оплату";
-    if (checkout?.status === "completed") return "Оплата подтверждена";
-    if (checkout?.status === "failed" || checkout?.status === "expired") return "Платёж не завершён";
-    return "Завершаем оформление";
-  }, [canceled, error, loading, checkout]);
+  const completed = checkout?.status === "completed";
+  const unsuccessful = checkout?.status === "failed" || checkout?.status === "expired";
+  const title = canceled ? cancelTitle : error ? unavailable : completed ? paid : unsuccessful ? incomplete : waiting;
+  const returnTo = checkout?.return_to?.startsWith("/dashboard/") && !checkout.return_to.startsWith("//")
+    ? new URL(checkout.return_to, window.location.origin)
+    : null;
+  const nextPath = returnTo ? urlWithLanguage(returnTo.pathname, returnTo.search, returnTo.hash, language) : urlWithLanguage("/login", "", "", language);
 
   return (
     <div className="min-h-screen bg-slate-50 px-4 py-12">
@@ -101,23 +101,15 @@ const CheckoutReturn = () => {
           )}
           <div className="min-w-0 flex-1">
             <h1 className="text-2xl font-semibold text-slate-900">{title}</h1>
-            <p className="mt-2 text-sm text-slate-600">
-              {checkout?.status === "completed"
-                ? "Мы сохранили контекст оплаты и подготовили доступ к платным функциям."
-                : canceled
-                  ? "Платёж был отменён. Вы можете вернуться к тарифам и попробовать снова."
-                  : error
-                    ? error
-                    : "Это может занять несколько секунд, пока провайдер подтвердит платёж."}
-            </p>
+            {!completed && <p className="mt-2 text-sm text-slate-600">{canceled || error || unsuccessful ? retry : pending}</p>}
           </div>
         </div>
 
         {checkout ? (
           <div className="mt-6 rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm text-slate-700">
-            <div>Тариф: <span className="font-medium text-slate-900">{checkout.tariff_id}</span></div>
-            {checkout.email ? <div className="mt-1">Email: <span className="font-medium text-slate-900">{checkout.email}</span></div> : null}
-            {checkout.business_name ? <div className="mt-1">Бизнес: <span className="font-medium text-slate-900">{checkout.business_name}</span></div> : null}
+            <div>{plan}: <span className="font-medium text-slate-900">{checkout.tariff_id}</span></div>
+            {checkout.email ? <div className="mt-1">{loginCopyFor(language).email}: <span className="font-medium text-slate-900">{checkout.email}</span></div> : null}
+            {checkout.business_name ? <div className="mt-1">{business}: <span className="font-medium text-slate-900">{checkout.business_name}</span></div> : null}
           </div>
         ) : null}
 
@@ -125,29 +117,29 @@ const CheckoutReturn = () => {
           {checkout?.audit_public_url ? (
             <a href={checkout.audit_public_url} target="_blank" rel="noreferrer">
               <Button className="bg-slate-900 text-white hover:bg-slate-800">
-                Открыть аудит
+                {audit}
                 <ExternalLink className="ml-2 h-4 w-4" />
               </Button>
             </a>
           ) : null}
 
           {checkout?.status === "completed" && checkout.requires_password_setup && checkout.email ? (
-            <Link to={`/set-password?email=${encodeURIComponent(checkout.email)}`}>
+            <Link to={urlWithLanguage("/set-password", new URLSearchParams({email: checkout.email}).toString(), "", language)}>
               <Button variant="outline">
                 <Mail className="mr-2 h-4 w-4" />
-                Установить пароль
+                {password}
               </Button>
             </Link>
           ) : null}
 
           {checkout?.status === "completed" ? (
-            <Link to={checkout.return_to?.startsWith('/dashboard/') && !checkout.return_to.startsWith('//') ? checkout.return_to : '/login'}>
-              <Button variant="outline">{checkout.return_to ? 'Вернуться к задаче' : 'Войти в LocalOS'}</Button>
+            <Link to={nextPath}>
+              <Button variant="outline">{returnTo ? task : loginCopyFor(language).signIn}</Button>
             </Link>
           ) : null}
 
-          <Link to="/about#pricing">
-            <Button variant="ghost">Назад к тарифам</Button>
+          <Link to={urlWithLanguage("/about", "", "#pricing", language)}>
+            <Button variant="ghost">{pricing}</Button>
           </Link>
         </div>
       </div>
