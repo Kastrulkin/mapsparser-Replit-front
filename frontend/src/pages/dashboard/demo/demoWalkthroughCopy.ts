@@ -1,3 +1,4 @@
+import { demoRoomCopy } from './demoRoomCopy';
 import { demoCreatorCopy } from './demoCreatorCopy';
 import { demoJournalCopy } from './demoJournalCopy';
 import { demoChatCopy } from './demoChatCopy';
@@ -21,9 +22,11 @@ export function demoWalkthroughCopy(language: Language) {
  const [chatHint, chatUser, chatReply, author] = demoChatCopy[language];
  const [journalHint, observation, observationBody, decision, decisionBody, event, journalTitle] = demoJournalCopy[language];
  const [creatorsHint, creatorName, creatorAudience, creatorOffer, offer] = demoCreatorCopy[language];
+ const [roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus] = demoRoomCopy[language];
  return {
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
+  roomTitle, roomHint, roomOffer, roomDiscussion, roomComment, back, roomStatus,
   creatorsHint, creatorName, creatorAudience, creatorOffer, offer,
   chatHint, chatUser, chatReply, author,
   journalHint, observation, observationBody, decision, decisionBody, event, journalTitle,
@@ -47,12 +50,6 @@ export function demoWalkthroughCopy(language: Language) {
   reviewed: ru ? 'Проверено владельцем · только в этой вкладке' : 'Reviewed by owner · in this tab only',
   preparedEvent: ru ? 'Подготовлены черновики · подтверждение не получено' : 'Drafts prepared · not approved',
   reviewTexts: ru ? ['Спасибо за отзыв! Рады, что питомцу было комфортно во время груминга.', 'Спасибо за замечание о времени ожидания. Проверим организацию записи.', 'Благодарим за доверие. Перед следующим визитом обсудим особенности ухода.', 'Спасибо за обратную связь. Свяжитесь с салоном, чтобы обсудить ваш вопрос.'] : ['Thank you! We are glad your pet felt comfortable during grooming.', 'Thank you for feedback about waiting. We will review booking.', 'Thank you for your trust. We can discuss care needs before the next visit.', 'Thank you for the feedback. Please contact the salon to discuss your question.'],
-  roomTitle: ru ? 'Учебная цифровая комната' : 'Sample digital room',
-  roomHint: ru ? 'Демо · только просмотр. Здесь нельзя отправить сообщение, изменить предложение или загрузить файл.' : 'Demo · read only. Messages, edits and uploads are unavailable here.',
-  roomOffer: ru ? 'Совместный клиентский день: груминг и уход за питомцами. Стороны проверяют предложение до подтверждения. Реальных обязательств в демо нет.' : 'Joint customer day: grooming and pet care. Both parties review the offer before approval. The demo creates no real commitments.',
-  roomDiscussion: ru ? 'Пример обсуждения' : 'Sample discussion',
-  roomComment: ru ? '«Ромашка»: давайте уточним дату и условия до запуска.' : 'Chamomile: let us clarify the date and terms before launch.',
-  back: ru ? 'Вернуться к партнёрствам' : 'Return to partnerships',
   saveTitle: ru ? 'Черновик в демо-календаре' : 'Draft in the demo calendar',
   saveHint: ru ? 'Черновик сохранён локально и ожидает проверки. Он не опубликован.' : 'The draft is saved locally and awaits review. It is not published.',
   groomingTables: ru ? 'Столы для груминга' : 'Grooming tables',
