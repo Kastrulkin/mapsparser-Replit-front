@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { isSupportedLanguage } from '@/i18n/languagePreference';
 import { loginCopyFor } from '@/i18n/loginCopy';
-import { passwordInviteCopy, passwordInviteResultCopy } from '@/i18n/passwordInviteCopy';
+import { passwordInviteAvailabilityCopy, passwordInviteCopy, passwordInviteResultCopy } from '@/i18n/passwordInviteCopy';
 import { PreparedCabinetInvite } from '@/components/PreparedCabinetInvite';
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -671,6 +671,7 @@ const AdminTabFallback = () => (
 export const AdminPage: React.FC = () => {
   const { language, t } = useLanguage();
   const [inviteTitle, inviteLanguage, sendInvite] = passwordInviteCopy[language];
+  const [passwordUnknown, passwordSet, accessPaused] = passwordInviteAvailabilityCopy[language];
   const [passwordInvite, setPasswordInvite] = useState<{ id: string; email: string; language: Language } | null>(null);
   const [sendingPasswordInvite, setSendingPasswordInvite] = useState(false);
   const [searchParams, setSearchParams] = useSearchParams();
@@ -2108,9 +2109,9 @@ export const AdminPage: React.FC = () => {
                 filteredUsers.map((user) => {
                   const userPaused = user.is_active === 0 || user.is_active === false;
                   const passwordActionTitle = user.password_setup_required === undefined
-                    ? 'Статус пароля неизвестен'
-                    : !user.password_setup_required ? 'Пароль уже установлен'
-                    : userPaused ? 'Пользователь приостановлен' : 'Отправить ссылку установки пароля';
+                    ? passwordUnknown
+                    : !user.password_setup_required ? passwordSet
+                    : userPaused ? accessPaused : inviteTitle;
                   const allBusinesses: BusinessListItem[] = [];
 
                   // Добавляем прямые бизнесы (включая заблокированные)
@@ -2334,6 +2335,7 @@ export const AdminPage: React.FC = () => {
                                 }}
                                 disabled={!user.password_setup_required || userPaused}
                                 title={passwordActionTitle}
+                                aria-label={passwordActionTitle}
                               >
                                 <KeyRound className="h-4 w-4" />
                               </Button>
