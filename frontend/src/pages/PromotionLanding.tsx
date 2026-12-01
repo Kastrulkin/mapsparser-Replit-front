@@ -141,7 +141,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         {home && <Link to={`/cases${promotionLinkSearch(location.search)}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Все кейсы', 'All cases')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>}
 
-      {home && <PromotionAuditForm english={english} />}
+      {home && <PromotionAuditForm />}
 
       <section className="promotion-final mb-4 text-center" aria-labelledby="final-title">
         <p className="promotion-eyebrow justify-center">{l('Связаться с нами', 'Contact us')}</p>
