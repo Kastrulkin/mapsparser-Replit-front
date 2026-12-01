@@ -1,3 +1,4 @@
+import { outreachResultsCopy } from '@/i18n/outreachResultsCopy';
 import { outreachStepCopy, outreachStepDetail } from '@/i18n/outreachStepCopy';
 import { outreachGroupOperationsCopy } from '@/i18n/outreachGroupOperationsCopy';
 import { outreachGroupCopy } from '@/i18n/outreachGroupCopy';
@@ -29,13 +30,22 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
   const [loading, , , , found, , , charged, pending, credits, search, contacts, checking] = outreachChatSummaryCopy[language];
   const [estimate, limit, automatic, manual, queued, syncOff, syncAttention, syncOn, lastCheck, updated] = outreachGroupOperationsCopy[language];
   const formatCredits = (amount: number) => `${amount.toLocaleString(language)} ${credits}`;
-  const [running, completed, queuedStep, paused, pendingStep] = outreachStepCopy[language];
+  const [running, completed, queuedStep, paused, pendingStep, , , , qualified] = outreachStepCopy[language];
   const stepStatuses: Record<string, string> = { running, completed, queued: queuedStep, paused };
   const stepLabels: Record<string, string> = { search, enrichment: contacts, qualification: checking };
   const stepLabel = (step: { id: string; label: string }) => language === 'ru' ? step.label : stepLabels[step.id] ?? step.label;
   if (!presentation) return <div role="status"><strong>{name}</strong><p className="text-sm text-muted-foreground">{loading}</p></div>;
   const p = presentation;
   const phases = [{ id: 'companies', label: businesses, Icon: Users }, { id: 'letters', label: emails, Icon: Mail }, { id: 'sending', label: sending, Icon: Send }, { id: 'replies', label: replies, Icon: MessageSquare }];
+  const [results, awaitingCheck, received, confirmedSent, review, prepared, enriched, duplicates] = outreachResultsCopy[language];
+  const achievementLabels: Record<string, string> = {
+    replies: received, sent: confirmedSent, letters: prepared, qualified, enriched, found: candidates, duplicates,
+  };
+  const achievementLabel = (item: { id: string; label: string }) => {
+    if (language === 'ru') return item.label;
+    if (item.id === 'letters' && item.label === 'Черновики требуют проверки') return review;
+    return achievementLabels[item.id] ?? item.label;
+  };
   const currentStep = p.phase === "companies" && p.status === "running" ? p.substeps?.find(step => step.status === "running") : undefined;
   const counters = p.phase === 'companies'
     ? [{ label: compact ? found : candidates, value: p.metrics.found, Icon: Search }, { label: compact ? suitable : confirmed, value: p.metrics.target == null ? String(p.metrics.eligible) : `${p.metrics.eligible} / ${p.metrics.target}`, Icon: BadgeCheck }, { label: decision, value: p.metrics.needs_decision, Icon: AlertCircle }]
@@ -50,11 +60,11 @@ export function OutreachGroupCard({ name, presentation, busy, onAction, compact 
       {step.detail && <p className="mt-1 text-xs text-muted-foreground">{outreachStepDetail(step.detail, language)}</p>}
     </li>)}</ol></details>}
     <dl className={compact ? "grid grid-cols-3 gap-3" : "grid grid-cols-1 gap-3 sm:grid-cols-3"}>{counters.map(({ label, value, Icon }) => <div key={label} className={compact ? "flex flex-col items-start gap-1 sm:flex-row sm:items-center sm:gap-3" : "flex items-center gap-3"}><Icon className="h-5 w-5 shrink-0 text-muted-foreground" aria-hidden="true" /><div><dt className="text-xs text-muted-foreground">{label}</dt><dd key={value} className="text-xl font-semibold tabular-nums motion-safe:animate-in motion-safe:fade-in">{value}</dd></div></div>)}</dl>
-    {!compact && !!p.achievements?.length && <ul aria-label="Результаты работы" className="space-y-1.5 border-t pt-3">{p.achievements.map(item => <li key={item.id} className="flex items-center gap-2 text-sm"><BadgeCheck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span>{item.label}</span><strong key={item.count} className="ml-auto font-medium tabular-nums motion-safe:animate-in motion-safe:fade-in">{item.count}</strong></li>)}</ul>}
-    {!compact && p.phase === 'companies' && !!p.metrics.awaiting_check && <p className="text-sm text-muted-foreground">Компания и контакт ещё не проверены: {p.metrics.awaiting_check}.</p>}
+    {!compact && !!p.achievements?.length && <ul aria-label={results} className="space-y-1.5 border-t pt-3">{p.achievements.map(item => <li key={item.id} className="flex items-center gap-2 text-sm"><BadgeCheck className="h-4 w-4 shrink-0 text-muted-foreground" aria-hidden="true" /><span>{achievementLabel(item)}</span><strong key={item.count} className="ml-auto font-medium tabular-nums motion-safe:animate-in motion-safe:fade-in">{item.count.toLocaleString(language)}</strong></li>)}</ul>}
+    {!compact && p.phase === 'companies' && !!p.metrics.awaiting_check && <p className="text-sm text-muted-foreground">{awaitingCheck}: {p.metrics.awaiting_check.toLocaleString(language)}.</p>}
     {compact && <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">{progressDetails}</summary><div className="space-y-2 py-2 text-sm text-muted-foreground">
       {p.substeps?.map(step => <p key={step.id}>{stepLabel(step)}: {stepStatuses[step.status] ?? pendingStep} · {step.processed}{step.total ? ` / ${step.total}` : ''}{step.detail ? ` · ${outreachStepDetail(step.detail, language)}` : ''}</p>)}
-      {p.achievements?.map(item => <p key={item.id}>{item.label}: {item.count}</p>)}
+      {p.achievements?.map(item => <p key={item.id}>{achievementLabel(item)}: {item.count.toLocaleString(language)}</p>)}
       {p.updated_at && <p>{updated}: {new Date(p.updated_at).toLocaleTimeString(language)}</p>}
     </div></details>}
     {p.reason && <p className="flex items-start gap-2 text-sm" role="note"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{p.reason}</p>}
