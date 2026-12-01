@@ -48,6 +48,17 @@ type IntegrationsOverviewCopy = {
     check: string;
     failed: string;
   };
+  googleSheets: {
+    description: string;
+    connected: string;
+    unknown: string;
+    reconnect: string;
+    change: string;
+    connect: string;
+    account: string;
+    docs: string;
+    error: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -74,6 +85,17 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    googleSheets: {
+      description: "LocalOS читает и изменяет таблицы. Перед записью он покажет изменения и попросит подтверждение.",
+      connected: "Аккаунт Google подключён",
+      unknown: "Доступ активен, адрес аккаунта пока неизвестен",
+      reconnect: "Подключите аккаунт заново, чтобы LocalOS сохранил подтверждённый адрес.",
+      change: "Сменить аккаунт Google",
+      connect: "Подключить Google Таблицы",
+      account: "Выберите аккаунт с доступом к данным. Нужную таблицу укажите в настройках агента.",
+      docs: "Google Документы пока не поддерживаются.",
+      error: "Не удалось начать подключение Google.",
+    },
     connectionCheck: {
       title: "Состояние подключения",
       description: "LocalOS заново считывает сохранённые настройки и проверяет, доступна ли информация о готовности канала. Во время проверки сервис ничего не публикует, не отправляет и не записывает.",
@@ -164,6 +186,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    googleSheets: {
+      description: "LocalOS can read and edit spreadsheets. It shows the changes for approval before writing.",
+      connected: "Google account connected",
+      unknown: "Access is active. The account email is unknown.",
+      reconnect: "Reconnect the account so LocalOS can save its verified email address.",
+      change: "Change Google account",
+      connect: "Connect Google Sheets",
+      account: "Choose an account with access to the data. Select the spreadsheet in the agent settings.",
+      docs: "Google Docs is not supported yet.",
+      error: "Could not start the Google connection.",
+    },
     connectionCheck: {
       title: "Connection status",
       description: "LocalOS reloads the saved settings and checks any available channel readiness data. This check does not publish, send messages or write data.",
@@ -254,6 +287,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    googleSheets: {
+      description: "LocalOS puede leer y editar hojas. Antes de aplicar cambios, los muestra para que los apruebes.",
+      connected: "Cuenta de Google conectada",
+      unknown: "El acceso está activo. Aún se desconoce el correo de la cuenta.",
+      reconnect: "Vuelve a conectar la cuenta para que LocalOS guarde la dirección de correo verificada.",
+      change: "Cambiar de cuenta de Google",
+      connect: "Conectar Hojas de cálculo de Google",
+      account: "Elige una cuenta con acceso a los datos. Selecciona la hoja en la configuración del agente.",
+      docs: "Documentos de Google aún no es compatible.",
+      error: "No se pudo iniciar la conexión con Google.",
+    },
     connectionCheck: {
       title: "Estado de la conexión",
       description: "LocalOS vuelve a leer los ajustes guardados y consulta el estado del canal si está disponible. Esta comprobación no publica contenido, envía mensajes ni guarda datos.",
@@ -344,6 +388,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    googleSheets: {
+      description: "LocalOS peut lire et modifier les feuilles. Il vous montre les modifications pour validation avant de les appliquer.",
+      connected: "Compte Google connecté",
+      unknown: "L’accès est actif. L’adresse e-mail du compte est encore inconnue.",
+      reconnect: "Reconnectez le compte pour que LocalOS enregistre l’adresse vérifiée.",
+      change: "Changer de compte Google",
+      connect: "Connecter Google Sheets",
+      account: "Choisissez un compte ayant accès aux données. Sélectionnez la feuille dans les paramètres de l’agent.",
+      docs: "Google Docs n’est pas encore pris en charge.",
+      error: "Impossible de démarrer la connexion à Google.",
+    },
     connectionCheck: {
       title: "État de la connexion",
       description: "LocalOS relit les paramètres enregistrés et consulte l’état du canal s’il est disponible. La vérification ne publie rien, n’envoie aucun message et n’écrit aucune donnée.",
@@ -434,6 +489,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    googleSheets: {
+      description: "LocalOS kann Tabellen lesen und bearbeiten. Änderungen werden vor dem Schreiben zur Freigabe angezeigt.",
+      connected: "Google-Konto verbunden",
+      unknown: "Der Zugriff ist aktiv. Die E-Mail-Adresse ist noch unbekannt.",
+      reconnect: "Verbinden Sie das Konto erneut, damit LocalOS die bestätigte E-Mail-Adresse speichern kann.",
+      change: "Google-Konto wechseln",
+      connect: "Google Tabellen verbinden",
+      account: "Wählen Sie ein Konto mit Zugriff auf die Daten. Wählen Sie die Tabelle in den Einstellungen des Agenten.",
+      docs: "Google Docs wird noch nicht unterstützt.",
+      error: "Die Verbindung zu Google konnte nicht gestartet werden.",
+    },
     connectionCheck: {
       title: "Verbindungsstatus",
       description: "LocalOS lädt die gespeicherten Einstellungen und prüft verfügbare Statusdaten des Kanals. Dabei werden keine Beiträge veröffentlicht, Nachrichten gesendet oder Daten geschrieben.",
@@ -524,6 +590,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    googleSheets: {
+      description: "LocalOS кестелерді оқып, өзгерте алады. Деректерді жазбас бұрын өзгерістерді көрсетіп, растауыңызды сұрайды.",
+      connected: "Google аккаунты қосылды",
+      unknown: "Рұқсат бар. Аккаунттың пошта мекенжайы әлі белгісіз.",
+      reconnect: "LocalOS расталған пошта мекенжайын сақтауы үшін аккаунтты қайта қосыңыз.",
+      change: "Google аккаунтын ауыстыру",
+      connect: "Google Кестелерді қосу",
+      account: "Деректерге рұқсаты бар аккаунтты таңдаңыз. Кестені агент баптауларында көрсетіңіз.",
+      docs: "Google Құжаттарға әзірге қолдау көрсетілмейді.",
+      error: "Google-ға қосылуды бастау мүмкін болмады.",
+    },
     connectionCheck: {
       title: "Қосылым күйі",
       description: "LocalOS сақталған баптауларды қайта оқып, арнаның дайындығы туралы қолжетімді ақпаратты тексереді. Тексеру кезінде жазбалар жарияланбайды, хабарламалар жіберілмейді, деректер жазылмайды.",
@@ -614,6 +691,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    googleSheets: {
+      description: "LocalOS tabloları okuyabilir ve düzenleyebilir. Yazmadan önce değişiklikleri onayınıza sunar.",
+      connected: "Google hesabı bağlı",
+      unknown: "Erişim etkin. Hesabın e-posta adresi henüz bilinmiyor.",
+      reconnect: "LocalOS’un doğrulanmış e-posta adresini kaydetmesi için hesabı yeniden bağlayın.",
+      change: "Google hesabını değiştir",
+      connect: "Google E-Tablolar’ı bağla",
+      account: "Verilere erişimi olan bir hesap seçin. Tabloyu ajan ayarlarından seçin.",
+      docs: "Google Dokümanlar henüz desteklenmiyor.",
+      error: "Google bağlantısı başlatılamadı.",
+    },
     connectionCheck: {
       title: "Bağlantı durumu",
       description: "LocalOS kayıtlı ayarları yeniden okur ve varsa kanalın hazır olup olmadığını kontrol eder. Bu işlem yayın yapmaz, mesaj göndermez veya veri yazmaz.",
@@ -704,6 +792,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    googleSheets: {
+      description: "Το LocalOS μπορεί να διαβάζει και να επεξεργάζεται φύλλα. Πριν γράψει δεδομένα, εμφανίζει τις αλλαγές για έγκριση.",
+      connected: "Συνδέθηκε ο λογαριασμός Google",
+      unknown: "Η πρόσβαση είναι ενεργή. Η διεύθυνση email του λογαριασμού παραμένει άγνωστη.",
+      reconnect: "Συνδέστε ξανά τον λογαριασμό για να αποθηκεύσει το LocalOS την επαληθευμένη διεύθυνση email.",
+      change: "Αλλαγή λογαριασμού Google",
+      connect: "Σύνδεση Υπολογιστικών φύλλων Google",
+      account: "Επιλέξτε λογαριασμό με πρόσβαση στα δεδομένα. Επιλέξτε το φύλλο στις ρυθμίσεις του πράκτορα.",
+      docs: "Τα Έγγραφα Google δεν υποστηρίζονται ακόμη.",
+      error: "Δεν ήταν δυνατή η έναρξη της σύνδεσης με το Google.",
+    },
     connectionCheck: {
       title: "Κατάσταση σύνδεσης",
       description: "Το LocalOS διαβάζει ξανά τις αποθηκευμένες ρυθμίσεις και ελέγχει τα διαθέσιμα στοιχεία για την ετοιμότητα του καναλιού. Ο έλεγχος δεν δημοσιεύει περιεχόμενο, δεν στέλνει μηνύματα και δεν γράφει δεδομένα.",
@@ -794,6 +893,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    googleSheets: {
+      description: "يمكن لـ LocalOS قراءة الجداول وتعديلها. يعرض التغييرات للموافقة عليها قبل الكتابة.",
+      connected: "تم ربط حساب Google",
+      unknown: "صلاحية الوصول مفعّلة، لكن عنوان البريد غير معروف بعد.",
+      reconnect: "أعد ربط الحساب ليحفظ LocalOS عنوان البريد الذي تم التحقّق منه.",
+      change: "تغيير حساب Google",
+      connect: "ربط جداول بيانات Google",
+      account: "اختر حسابًا يمكنه الوصول إلى البيانات، ثم حدّد الجدول في إعدادات الوكيل.",
+      docs: "مستندات Google غير مدعومة حاليًا.",
+      error: "تعذّر بدء الربط مع Google.",
+    },
     connectionCheck: {
       title: "حالة الربط",
       description: "يعيد LocalOS قراءة الإعدادات المحفوظة ويتحقّق من جاهزية القناة إذا توفّرت هذه المعلومات. لا ينشر الفحص محتوى ولا يرسل رسائل ولا يكتب بيانات.",
@@ -884,6 +994,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    googleSheets: {
+      description: "LocalOS na iya karanta tebur da gyara shi. Yana nuna gyare-gyaren don amincewa kafin ya rubuta su.",
+      connected: "An haɗa asusun Google",
+      unknown: "Ana da damar shiga, amma ba a gano imel ɗin asusun ba tukuna.",
+      reconnect: "Sake haɗa asusun don LocalOS ya adana adireshin imel da aka tabbatar.",
+      change: "Canja asusun Google",
+      connect: "Haɗa Google Sheets",
+      account: "Zaɓi asusun da ke da damar shiga bayanan. Zaɓi teburin a saitunan wakilin.",
+      docs: "Ba a tallafa wa Google Docs tukuna.",
+      error: "An kasa fara haɗa Google.",
+    },
     connectionCheck: {
       title: "Matsayin haɗi",
       description: "LocalOS yana sake karanta saitunan da aka adana ya duba shirye-shiryen tashar idan akwai bayani. Dubawar ba ta wallafa komai, ba ta aika saƙo, ba ta rubuta bayanai.",
@@ -974,6 +1095,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    googleSheets: {
+      description: "LocalOS-ը կարող է կարդալ և խմբագրել աղյուսակները։ Գրառումից առաջ այն ցույց է տալիս փոփոխությունները և խնդրում հաստատել դրանք։",
+      connected: "Google հաշիվը միացված է",
+      unknown: "Հասանելիությունն ակտիվ է։ Հաշվի էլ․ հասցեն դեռ հայտնի չէ։",
+      reconnect: "Կրկին միացրեք հաշիվը, որպեսզի LocalOS-ը պահպանի հաստատված էլ․ հասցեն։",
+      change: "Փոխել Google հաշիվը",
+      connect: "Միացնել Google Աղյուսակները",
+      account: "Ընտրեք տվյալներին հասանելիություն ունեցող հաշիվը։ Աղյուսակն ընտրեք գործակալի կարգավորումներում։",
+      docs: "Google Փաստաթղթերը դեռ չեն աջակցվում։",
+      error: "Չհաջողվեց սկսել Google-ի հետ կապի հաստատումը։",
+    },
     connectionCheck: {
       title: "Կապի վիճակը",
       description: "LocalOS-ը նորից կարդում է պահպանված կարգավորումները և ստուգում ալիքի պատրաստ լինելը, եթե այդ տվյալները հասանելի են։ Ստուգման ընթացքում հրապարակումներ, հաղորդագրությունների ուղարկում և տվյալների գրառում չեն կատարվում։",
@@ -1064,6 +1196,17 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    googleSheets: {
+      description: "LocalOS อ่านและแก้ไขสเปรดชีตได้ ระบบจะแสดงรายการแก้ไขให้อนุมัติก่อนเขียนข้อมูล",
+      connected: "เชื่อมบัญชี Google แล้ว",
+      unknown: "เข้าถึงได้แล้ว แต่ยังไม่ทราบอีเมลของบัญชี",
+      reconnect: "เชื่อมบัญชีใหม่เพื่อให้ LocalOS บันทึกอีเมลที่ยืนยันแล้ว",
+      change: "เปลี่ยนบัญชี Google",
+      connect: "เชื่อมต่อ Google ชีต",
+      account: "เลือกบัญชีที่มีสิทธิ์เข้าถึงข้อมูล แล้วเลือกสเปรดชีตในการตั้งค่าเอเจนต์",
+      docs: "ยังไม่รองรับ Google เอกสาร",
+      error: "เริ่มเชื่อมต่อ Google ไม่สำเร็จ",
+    },
     connectionCheck: {
       title: "สถานะการเชื่อมต่อ",
       description: "LocalOS โหลดการตั้งค่าที่บันทึกไว้อีกครั้งและตรวจข้อมูลความพร้อมของช่องทางที่มีอยู่ การตรวจสอบนี้จะไม่เผยแพร่โพสต์ ส่งข้อความ หรือเขียนข้อมูล",

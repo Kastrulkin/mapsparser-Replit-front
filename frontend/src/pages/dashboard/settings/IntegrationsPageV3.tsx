@@ -237,6 +237,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
+  const sheets = overview.googleSheets;
   const diagnostics = overview.diagnostics;
   const diagnosticStatus = (status?: string | null) => {
     switch (status) {
@@ -427,13 +428,13 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       });
       const data = await response.json();
       if (!response.ok || !data.success || !data.auth_url) {
-        throw new Error(data.error || 'Не удалось начать подключение Google');
+        throw new Error(data.error || sheets.error);
       }
       window.location.href = data.auth_url;
     } catch (error) {
       toast({
-        title: 'Ошибка',
-        description: error instanceof Error ? error.message : 'Ошибка подключения Google',
+        title: diagnostics.error,
+        description: error instanceof Error ? error.message : sheets.error,
         variant: 'destructive',
       });
       setGoogleBusy(false);
@@ -823,8 +824,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     if (service.id === 'google_sheets') {
       return (
         <SetupPanel
-          title="Google Таблицы"
-          description="Можно читать и изменять таблицы. Перед записью LocalOS покажет изменения и попросит подтверждение."
+          title={overview.serviceNames.google_sheets ?? service.name}
+          description={sheets.description}
         >
           {googleSheetsAccount ? (
             <div className="grid grid-cols-[40px_minmax(0,1fr)] gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-emerald-900 ring-1 ring-emerald-100">
@@ -832,23 +833,23 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                 <CheckCircle2 className="h-5 w-5" />
               </span>
               <span className="min-w-0">
-                <span className="block text-sm font-medium">Подключён Google-аккаунт</span>
+                <span className="block text-sm font-medium">{sheets.connected}</span>
                 <span className="block break-all text-base font-semibold">
-                  {googleSheetsIdentity || 'Доступ активен, адрес аккаунта пока не определён'}
+                  {googleSheetsIdentity || sheets.unknown}
                 </span>
                 {!googleSheetsIdentity ? (
                   <span className="mt-1 block text-sm leading-5 text-emerald-800">
-                    Переподключите доступ один раз, чтобы LocalOS сохранил подтверждённый адрес.
+                    {sheets.reconnect}
                   </span>
                 ) : null}
               </span>
             </div>
           ) : null}
           <Button onClick={() => handleGoogleConnect('google_sheets')} disabled={googleBusy || !currentBusinessId} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
-            {googleSheetsAccount ? 'Сменить Google-аккаунт' : 'Подключить Google Таблицы'}
+            {googleSheetsAccount ? sheets.change : sheets.connect}
           </Button>
-          <p className="text-sm text-slate-600">Google попросит выбрать аккаунт с доступом к данным. Конкретную таблицу вы укажете отдельно в настройке каждого агента.</p>
-          <p className="text-sm text-slate-600">Google Документы пока не подключаются.</p>
+          <p className="text-sm text-slate-600">{sheets.account}</p>
+          <p className="text-sm text-slate-600">{sheets.docs}</p>
         </SetupPanel>
       );
     }
