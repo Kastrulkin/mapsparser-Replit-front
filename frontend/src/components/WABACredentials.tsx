@@ -1,3 +1,4 @@
+import { whatsAppConnectionCopy } from './whatsAppConnectionCopy';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -16,7 +17,7 @@ interface WABACredentialsProps {
 }
 
 export const WABACredentials = ({ businessId, business }: WABACredentialsProps) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [phoneId, setPhoneId] = useState('');
   const [accessToken, setAccessToken] = useState('');
   const [showToken, setShowToken] = useState(false);
@@ -102,7 +103,7 @@ export const WABACredentials = ({ businessId, business }: WABACredentialsProps) 
         <CardDescription className="leading-6">
           {t.dashboard.settings.whatsapp.description}
           <br />
-          Подключение WABA выполняется через Maton.ai в разделе «Интеграции».
+          {whatsAppConnectionCopy[language].waba}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">

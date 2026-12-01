@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { whatsAppConnectionCopy } from './whatsAppConnectionCopy';
 import { useToast } from '@/hooks/use-toast';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import type { BusinessRecord } from '@/types/business';
@@ -14,6 +16,8 @@ interface WhatsAppConnectionProps {
 }
 
 const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusinessId, business }) => {
+  const { language, t } = useLanguage();
+  const copy = whatsAppConnectionCopy[language];
   const [whatsappPhone, setWhatsappPhone] = useState('');
   const [isVerified, setIsVerified] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -31,12 +35,12 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
 
   const handleSave = async () => {
     if (!currentBusinessId) {
-      setError('Сначала выберите бизнес');
+      setError(t.dashboard.settings.whatsapp.selectBusiness);
       return;
     }
 
     if (!whatsappPhone) {
-      setError('Введите номер WhatsApp');
+      setError(copy.enterPhone);
       return;
     }
 
@@ -61,26 +65,25 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
       const data = await response.json();
 
       if (response.ok) {
-        setSuccess('Номер WhatsApp сохранён!');
+        setSuccess(copy.saved);
         setIsVerified(data.verified || false);
         toast({
-          title: 'Успешно',
-          description: 'Номер WhatsApp сохранён. После верификации вы сможете получать уведомления.',
+          title: t.common.success,
+          description: copy.saved,
         });
       } else {
-        setError(data.error || 'Ошибка сохранения номера');
+        setError(data.error || copy.failed);
         toast({
-          title: 'Ошибка',
-          description: data.error || 'Не удалось сохранить номер WhatsApp',
+          title: t.common.error,
+          description: data.error || copy.failed,
           variant: 'destructive',
         });
       }
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'неизвестная ошибка';
-      const errorMsg = `Ошибка подключения к серверу: ${message}`;
+    } catch {
+      const errorMsg = copy.failed;
       setError(errorMsg);
       toast({
-        title: 'Ошибка',
+        title: t.common.error,
         description: errorMsg,
         variant: 'destructive',
       });
@@ -98,21 +101,21 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
               <span className="flex h-9 w-9 items-center justify-center rounded-2xl bg-slate-100 text-slate-700">
                 <MessageCircle className="h-4 w-4" />
               </span>
-              Подключение WhatsApp
+              {copy.title}
             </CardTitle>
             <CardDescription className="mt-2 leading-6">
-              Канал для уведомлений и будущей автоматической отправки сообщений клиентам.
+              {copy.description}
             </CardDescription>
           </div>
           <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-700 ring-1 ring-amber-200">
             <Clock3 className="h-3.5 w-3.5" />
-            Скоро
+            {copy.soon}
           </span>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
         <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4 text-sm leading-6 text-amber-900">
-          WhatsApp сейчас показан как будущий канал. Настройка номера сохранена в интерфейсе, но отправка будет доступна после подключения WABA/провайдера.
+          {copy.availability}
         </div>
 
         {error && (
@@ -129,7 +132,7 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
 
         <div className="space-y-2">
           <label htmlFor="whatsapp-phone" className="text-sm font-medium">
-            Номер WhatsApp
+            {copy.phone}
           </label>
           <Input
             id="whatsapp-phone"
@@ -140,14 +143,14 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
             disabled
           />
           <p className="text-xs text-slate-500">
-            Введите номер в международном формате (например, +1234567890)
+            {copy.phoneHint}
           </p>
         </div>
 
         {isVerified && (
           <div className="flex items-center gap-2 text-green-600">
             <CheckCircle2 className="h-4 w-4" />
-            <span className="text-sm">WhatsApp номер верифицирован</span>
+            <span className="text-sm">{copy.verified}</span>
           </div>
         )}
 
@@ -158,20 +161,20 @@ const WhatsAppConnection: React.FC<WhatsAppConnectionProps> = ({ currentBusiness
         >
           {saving ? (
             <>
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-              Сохранение...
+              <Loader2 className="me-2 h-4 w-4 animate-spin" />
+              {copy.saving}
             </>
           ) : (
-            'Сохранить номер'
+            copy.save
           )}
         </Button>
 
         <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-          <h4 className="mb-2 text-sm font-semibold text-slate-900">Что даст подключение</h4>
+          <h4 className="mb-2 text-sm font-semibold text-slate-900">{copy.benefits}</h4>
           <ul className="space-y-1 text-sm leading-6 text-slate-600">
-            <li>Уведомления о новых заявках из каналов LocalOS</li>
-            <li>Передача клиентского контекста в карточку бизнеса</li>
-            <li>Напоминания и последующие сообщения после записи</li>
+            <li>{copy.leads}</li>
+            <li>{copy.context}</li>
+            <li>{copy.reminders}</li>
           </ul>
         </div>
       </CardContent>
