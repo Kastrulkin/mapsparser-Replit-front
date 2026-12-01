@@ -1,3 +1,4 @@
+import { publicCreatorExamples } from "@/i18n/publicCreatorExamples";
 import { publicMapsExamples } from "@/i18n/publicMapsExamples";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { publicExampleCopy } from "@/i18n/publicExampleCopy";
@@ -47,18 +48,22 @@ export function PromotionExample({ direction, english }: { direction: PromotionK
     </div>;
   }
   if (direction === 'bloggers') {
+    const localized = language === 'ru' || language === 'en' ? undefined : publicCreatorExamples[language];
+    const examples = localized
+      ? [localized[0], localized[1], localized[2]].map(([title, text]) => ({ title, text }))
+      : promotionCreatorExamples(english);
     return <div className="promotion-example space-y-6">
       <ul className="grid gap-5 md:grid-cols-3">
-        {promotionCreatorExamples(english).map((example) => (
+        {examples.map((example) => (
           <li key={example.title} className="min-w-0 border-s-2 border-warning ps-4">
             <h3 className="text-base font-semibold text-primary">{example.title}</h3>
             <p className="mt-2 text-sm leading-7 text-muted-foreground">{example.text}</p>
           </li>
         ))}
       </ul>
-      <p className="text-sm leading-7 text-muted-foreground">{l('Перед размещением проверим географию аудитории выбранных авторов.', 'Before placement, we check where the shortlisted creators’ audiences are based.')}</p>
+      <p className="text-sm leading-7 text-muted-foreground">{localized?.[3] ?? l('Перед размещением проверим географию аудитории выбранных авторов.', 'Before placement, we check where the shortlisted creators’ audiences are based.')}</p>
       <blockquote className="border-t border-border pt-4 text-base leading-7">
-        {l('«Здравствуйте! В вашем путеводителе много мест рядом с нашей студией. Приглашаем вас на массаж спины: можно показать читателям, как проходит визит и как нас найти. Пришлите, пожалуйста, условия размещения и статистику аудитории по городам».', '“Hello! Your guide covers plenty of places near our studio. We’d like to invite you for a back massage so you can show readers what a visit is like and how to find us. Could you share your placement terms and audience statistics by city?”')}
+        {localized?.[4] ?? l('«Здравствуйте! В вашем путеводителе много мест рядом с нашей студией. Приглашаем вас на массаж спины: можно показать читателям, как проходит визит и как нас найти. Пришлите, пожалуйста, условия размещения и статистику аудитории по городам».', '“Hello! Your guide covers plenty of places near our studio. We’d like to invite you for a back massage so you can show readers what a visit is like and how to find us. Could you share your placement terms and audience statistics by city?”')}
       </blockquote>
     </div>;
   }
