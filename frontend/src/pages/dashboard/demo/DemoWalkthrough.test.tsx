@@ -2,7 +2,7 @@ import type { Language } from '@/i18n/LanguageContext.logic';
 import { demoProfileCopy } from './demoProfileCopy';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { demoWalkthroughCopy } from './demoWalkthroughCopy';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 import { LanguageProvider } from '@/i18n/LanguageContext';
@@ -118,5 +118,24 @@ describe('demo walkthrough promises',()=>{
   expect(screen.getByRole('link', { name: copy.back })).toHaveAttribute('href', '/dashboard/partnerships?demo=romashka');
  });
  it('shows a clearly read-only demo room',async()=>{window.localStorage.setItem('language','ru');const view=render(<MemoryRouter><LanguageProvider><DemoRoomPage/></LanguageProvider></MemoryRouter>);expect(await screen.findByRole('note')).toHaveTextContent(/демо/i);expect(view.container.querySelectorAll('input,textarea,form')).toHaveLength(0);});
+ it.each(profileLanguages)('reviews the localized reply drafts in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  window.localStorage.setItem('language', language);
+  const view = render(<LanguageProvider><DemoAgentsPage /></LanguageProvider>);
+  const run = await waitFor(() => {
+   const button = view.container.querySelector('[data-tour-target="agents-run"] button');
+   if (!button) throw new Error('Missing demo run button');
+   return button;
+  });
+  fireEvent.click(run);
+  const approvalPanel = view.container.querySelector('[data-tour-target="agents-review"]');
+  if (!(approvalPanel instanceof HTMLElement)) throw new Error('Missing review panel');
+  fireEvent.click(await within(approvalPanel).findByRole('button'));
+  const drafts = within(approvalPanel).getAllByRole('textbox');
+  expect(drafts).toHaveLength(copy.reviewTexts.length);
+  drafts.forEach((field, index) => expect(field).toHaveValue(copy.reviewTexts[index]));
+  fireEvent.click(within(approvalPanel).getByRole('button', { name: copy.approve }));
+  expect(within(approvalPanel).getByText(copy.reviewed)).toBeInTheDocument();
+ });
  it('inspects and edits before explicit automation confirmation',async()=>{window.localStorage.setItem('language','ru');render(<LanguageProvider><DemoAgentsPage/></LanguageProvider>);fireEvent.click(await screen.findByRole('button',{name:'Запустить на примере'}));fireEvent.click(await screen.findByRole('button',{name:'Проверить черновики'}));expect(screen.getAllByRole('textbox')).toHaveLength(4);expect(screen.queryByText('Проверено владельцем · только в этой вкладке')).not.toBeInTheDocument();fireEvent.change(screen.getAllByRole('textbox')[0],{target:{value:'Исправленный ответ'}});fireEvent.click(screen.getByRole('button',{name:'Подтвердить проверку в демо'}));expect(document.querySelectorAll('time')).toHaveLength(2);expect(screen.getAllByText('Проверено владельцем · только в этой вкладке')).toHaveLength(1);});
 });

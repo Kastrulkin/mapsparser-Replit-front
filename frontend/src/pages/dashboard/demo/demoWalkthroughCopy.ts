@@ -1,3 +1,4 @@
+import { demoReviewCopy } from './demoReviewCopy';
 import { demoProgressCopy } from './demoProgressCopy';
 import { progressResultsCopies } from '../progressResultsCopy';
 import { demoGrowthCopy } from './demoGrowthCopy';
@@ -29,7 +30,9 @@ export function demoWalkthroughCopy(language: Language) {
  const [growthHint, focus, chosen] = demoGrowthCopy[language];
  const [contentFacts, partnerFacts, automationFacts, upsellFacts, source] = demoProgressCopy[language];
  const results = progressResultsCopies[language];
+ const [reviewTitle, approve, approveNote, reviewed, preparedEvent, noData, ...reviewTexts] = demoReviewCopy[language];
  return {
+  reviewTitle, approve, approveNote, reviewed, preparedEvent, noData, reviewTexts,
   growthHint, focus, chosen,
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
@@ -44,15 +47,8 @@ export function demoWalkthroughCopy(language: Language) {
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
   snapshot: snapshotText.replace('{date}', snapshotDate),
   assistant: 'LocalOS',
-  reviewTitle: ru ? 'Проверка учебных черновиков' : 'Review sample drafts',
-  approve: ru ? 'Подтвердить проверку в демо' : 'Confirm review in demo',
-  approveNote: ru ? 'Это учебное решение. Материалы не публикуются.' : 'This is a sample decision. Materials are not published.',
-  reviewed: ru ? 'Проверено владельцем · только в этой вкладке' : 'Reviewed by owner · in this tab only',
-  preparedEvent: ru ? 'Подготовлены черновики · подтверждение не получено' : 'Drafts prepared · not approved',
-  reviewTexts: ru ? ['Спасибо за отзыв! Рады, что питомцу было комфортно во время груминга.', 'Спасибо за замечание о времени ожидания. Проверим организацию записи.', 'Благодарим за доверие. Перед следующим визитом обсудим особенности ухода.', 'Спасибо за обратную связь. Свяжитесь с салоном, чтобы обсудить ваш вопрос.'] : ['Thank you! We are glad your pet felt comfortable during grooming.', 'Thank you for feedback about waiting. We will review booking.', 'Thank you for your trust. We can discuss care needs before the next visit.', 'Thank you for the feedback. Please contact the salon to discuss your question.'],
   saveTitle: ru ? 'Черновик в демо-календаре' : 'Draft in the demo calendar',
   saveHint: ru ? 'Черновик сохранён локально и ожидает проверки. Он не опубликован.' : 'The draft is saved locally and awaits review. It is not published.',
   groomingTables: ru ? 'Столы для груминга' : 'Grooming tables',
-  noData: ru ? 'Запустите учебный пример, чтобы увидеть историю.' : 'Run a sample to see its history.',
  };
 }
