@@ -62,3 +62,127 @@ it('keeps the entered linking code after a rejected attempt', async () => {
   await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent('Код истёк'));
   expect(code).toHaveValue('synthetic-expired-code');
 });
+
+it('shows actual MAX delivery status and changes it only after the account confirms the update', async () => {
+  let updates = 0;
+  let connectionReads = 0;
+  let enabled = false;
+  const fetchMock = vi.fn((input: RequestInfo | URL, init?: RequestInit) => {
+    const url = String(input);
+    if (url === '/api/operator/max/bootstrap') return json({
+      ...bootstrap, navigation: [...bootstrap.navigation, { key: 'settings', label: 'Настройки', group: 'more', status: 'available' }],
+    });
+    if (url === '/api/max/connection') {
+      expect(init?.headers).toMatchObject({ Authorization: 'Bearer max-session' });
+      if (init?.method !== 'PATCH') {
+        connectionReads += 1;
+        return json({ connection: { notifications_enabled: enabled } });
+      }
+      expect(init.body).toBe(JSON.stringify({ notifications_enabled: true }));
+      updates += 1;
+      if (updates === 1) return json({ success: false }, 503);
+      enabled = true;
+      return json({ connection: { notifications_enabled: enabled } });
+    }
+    return json({ items: [], summary: { attention_items: [] } });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  const firstView = renderControl();
+  const user = userEvent.setup();
+  await user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+  await user.click(await screen.findByRole('button', { name: 'Настройки и подключения' }));
+  const delivery = within(await screen.findByRole('region', { name: 'Доставка в MAX' }));
+  await user.click(await delivery.findByRole('button', { name: 'Включить доставку' }));
+  expect(await delivery.findByRole('alert')).toHaveTextContent('Не удалось изменить доставку');
+  expect(delivery.getByRole('status')).toHaveTextContent('Доставка выключена');
+  await user.click(delivery.getByRole('button', { name: 'Включить доставку' }));
+  expect(await delivery.findByRole('button', { name: 'Выключить доставку' })).toBeVisible();
+  expect(delivery.getByRole('status')).toHaveTextContent('Доставка включена');
+  const readsBeforeReopen = connectionReads;
+  firstView.unmount();
+  renderControl();
+  await user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+  await user.click(await screen.findByRole('button', { name: 'Настройки и подключения' }));
+  expect(await screen.findByRole('button', { name: 'Выключить доставку' })).toBeInTheDocument();
+  expect(connectionReads).toBeGreaterThan(readsBeforeReopen);
+}, 10_000);
+
+it('keeps Telegram settings independent of the MAX account', async () => {
+  window.history.replaceState({}, '', '/telegram/control');
+  window.Telegram = { WebApp: { initData: 'signed-telegram-data' } };
+  try {
+    const fetchMock = vi.fn((input: RequestInfo | URL) => {
+      if (String(input) === '/api/operator/telegram/bootstrap') return json({
+        ...bootstrap, navigation: [...bootstrap.navigation, { key: 'settings', label: 'Настройки', group: 'more', status: 'available' }],
+      });
+      return json({ items: [], summary: { attention_items: [] }, preferences: { reviews: true } });
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    renderControl();
+    const user = userEvent.setup();
+    await user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+    await user.click(await screen.findByRole('button', { name: 'Настройки и подключения' }));
+    expect(await screen.findByRole('checkbox', { name: /Новые отзывы/ })).toBeChecked();
+    expect(fetchMock.mock.calls.some(([input]) => String(input) === '/api/max/connection')).toBe(false);
+  } finally {
+    delete window.Telegram;
+  }
+});
+
+it('does not show the previous business card when the selected business receives a 502', async () => {
+  const first = { ...bootstrap.selected_scope, can_switch: true };
+  const second = { ...first, id: 'business-2', name: 'Other business', business_ids: ['business-2'] };
+  const navigation = [...bootstrap.navigation, { key: 'cards', label: 'Карты и отзывы', group: 'more', status: 'available' }];
+  const catalog = { businesses: [first, second], total_choices: 2 };
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, selected_scope: first, navigation, catalog });
+    if (url === '/api/operator/max/scope') return json({ ...bootstrap, selected_scope: second, navigation });
+    if (url.startsWith('/api/operator/mobile/modules/cards')) {
+      if (url.includes('scope_id=business-2')) return Promise.resolve(new Response('Bad Gateway', { status: 502 }));
+      return json({ items: [{ id: 'private-card', title: 'Private card from business one' }] });
+    }
+    return json({ items: [], summary: { attention_items: [] } });
+  }));
+  renderControl();
+  const user = userEvent.setup();
+  const openCards = async () => {
+    await user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+    await user.click(await screen.findByRole('button', { name: 'Карты и отзывы' }));
+  };
+  await openCards();
+  expect(await screen.findByText('Private card from business one')).toBeInTheDocument();
+  await user.click(screen.getByRole('button', { name: /MAX Business/ }));
+  await user.click(await screen.findByRole('button', { name: /Other business/ }));
+  await waitFor(() => expect(screen.queryByRole('heading', { name: 'Где работаем?' })).not.toBeInTheDocument());
+  await openCards();
+  expect(await screen.findByText(/Сервис временно вернул некорректный ответ/)).toBeInTheDocument();
+  expect(screen.queryByText('Private card from business one')).not.toBeInTheDocument();
+});
+
+it('keeps content plan items out of cards when the cards request fails', async () => {
+  const navigation = [...bootstrap.navigation,
+    { key: 'content', label: 'Контент', group: 'more', status: 'available' },
+    { key: 'cards', label: 'Карты и отзывы', group: 'more', status: 'available' },
+  ];
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, navigation });
+    if (url.startsWith('/api/operator/mobile/modules/content')) return json({
+      items: [{ id: 'post-fixture', title: 'Post that is not a map card', plan_id: 'p1', plan_title: 'Fixture content plan', draft_text: 'Fixture text', scheduled_for: '2026-12-01' }],
+    });
+    if (url.startsWith('/api/operator/mobile/modules/cards')) return Promise.resolve(new Response('Bad Gateway', { status: 502 }));
+    return json({ items: [], summary: { attention_items: [] } });
+  }));
+  renderControl();
+  const user = userEvent.setup();
+  const menu = async () => user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+  await menu();
+  await user.click(await screen.findByRole('button', { name: 'Контент', exact: true }));
+  expect(await screen.findByText('Fixture content plan')).toBeInTheDocument();
+  await menu();
+  await user.click(await screen.findByRole('button', { name: 'Карты и отзывы', exact: true }));
+  await screen.findByRole('heading', { name: 'Карты и отзывы' });
+  expect(await screen.findByText(/Сервис временно вернул некорректный ответ/)).toBeInTheDocument();
+  expect(screen.queryByText('Post that is not a map card')).not.toBeInTheDocument();
+});
