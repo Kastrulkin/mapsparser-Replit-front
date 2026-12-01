@@ -1,3 +1,7 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { routeErrorCopy } from '@/i18n/routeErrorCopy';
+import { routeLoadingCopy } from '@/i18n/routeLoadingCopy';
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { AuditHowToRead } from '@/components/audit/AuditDisplayPrimitives';
 import {
 	PublicAuditExperience,
@@ -15,7 +19,7 @@ import {
 	supportedPublicAuditLanguages,
 	type PublicAuditLanguage,
 } from '@/components/audit/publicAuditCopy';
-import { newAuth } from '@/lib/auth_new';
+import { HttpError, newAuth } from '@/lib/auth_new';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
 	AlertCircle,
@@ -3610,8 +3614,9 @@ const PublicAuditProgress = () => {
 const PublicPartnershipOfferPage: React.FC = () => {
   const { offerSlug } = useParams<{ offerSlug: string }>();
   const [searchParams] = useSearchParams();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const { language } = useLanguage();
+  const [loading, setLoading] = useState(Boolean(offerSlug));
+  const [error, setError] = useState<"missing" | "unavailable" | null>(null);
   const [page, setPage] = useState<OfferPagePayload | null>(null);
 
   useEffect(() => {
@@ -3653,9 +3658,8 @@ const PublicPartnershipOfferPage: React.FC = () => {
         }
       } catch (requestError) {
         if (!cancelled) {
-          const message = requestError instanceof Error ? requestError.message : 'Не удалось загрузить страницу';
           if (initialLoad) {
-            setError(message);
+            setError(requestError instanceof HttpError && requestError.status === 404 ? "missing" : "unavailable");
             setPage(null);
           } else {
             pollTimer = window.setTimeout(() => {
@@ -3768,18 +3772,29 @@ const PublicPartnershipOfferPage: React.FC = () => {
   if (loading) {
     return (
       <div className="mx-auto max-w-5xl px-4 py-8">
-        <div className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">{text.loading}</div>
+        <div role="status" className="rounded-xl border bg-white p-6 text-sm text-muted-foreground">
+          {routeLoadingCopy[language].loading}
+        </div>
       </div>
     );
   }
 
   if (error || !page) {
+    const copy = routeErrorCopy[language];
+    const unavailable = error === "unavailable";
     return (
-      <div className="mx-auto max-w-5xl px-4 py-8">
-        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">
-          {error || text.notFound}
+      <main className="mx-auto max-w-5xl px-4 py-8">
+        <div className="rounded-xl border border-red-200 bg-red-50 p-6 text-red-700">
+          <h1 className="text-xl font-semibold">{unavailable ? copy.title : copy.notFound}</h1>
+          {unavailable && <p className="mt-2 text-sm">{copy.description}</p>}
+          <div className="mt-4 flex flex-wrap gap-3">
+            {unavailable && <button type="button" className="text-sm underline" onClick={() => window.location.reload()}>
+              {routeLoadingCopy[language].reload}
+            </button>}
+            <a className="text-sm underline" href={urlWithLanguage("/", "", "", language)}>{copy.home}</a>
+          </div>
         </div>
-      </div>
+      </main>
     );
   }
 
