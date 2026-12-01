@@ -1,3 +1,4 @@
+import { publicOfferTabsCopy } from '@/i18n/publicOfferTabsCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { routeErrorCopy } from '@/i18n/routeErrorCopy';
 import { routeLoadingCopy } from '@/i18n/routeLoadingCopy';
@@ -3725,6 +3726,7 @@ const PublicPartnershipOfferPage: React.FC = () => {
     return switchableLanguages[0] || enabledLanguages[0] || 'en';
   })();
   const lang: PageLang = autoLang;
+  const [auditTabLabel, contentTabLabel] = publicOfferTabsCopy[lang];
 
   const openDashboardRegistration = () => {
     const params = new URLSearchParams();
@@ -3739,7 +3741,7 @@ const PublicPartnershipOfferPage: React.FC = () => {
     if (companyAddress) params.set('business_address', companyAddress);
     if (companyCity) params.set('business_city', companyCity);
     params.set('business_country', lang === 'ru' ? 'Россия' : 'Russia');
-    window.location.assign(`/login?${params.toString()}`);
+    window.location.assign(urlWithLanguage("/login", params.toString(), "", lang));
   };
   const locale = lang === 'el' ? 'el-GR' : lang === 'tr' ? 'tr-TR' : lang === 'ar' ? 'ar-EG' : lang === 'hy' ? 'hy-AM' : lang === 'kk' ? 'kk-KZ' : lang === 'ru' ? 'ru-RU' : 'en-GB';
   const text = UI_TEXT[lang] || UI_TEXT.en;
@@ -4581,8 +4583,8 @@ const PublicPartnershipOfferPage: React.FC = () => {
       onPrepareWithLocalOS={openDashboardRegistration}
       fullPlan={fullPlan}
       contentPlan={contentPlan}
-      auditTabLabel="Аудит карточки"
-      contentTabLabel="Рекомендации и контент-план"
+      auditTabLabel={auditTabLabel}
+      contentTabLabel={contentTabLabel}
       initialView={contentPlan ? 'content' : 'audit'}
     />
   );
