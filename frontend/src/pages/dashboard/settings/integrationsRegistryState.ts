@@ -16,10 +16,12 @@ export type ConnectionStatus =
 
 export type IntegrationAction = 'open' | 'connect' | 'check' | 'setup' | 'sync' | 'renew' | 'finish' | 'details';
 
+export type IntegrationTag = 'tasks' | 'communication' | 'data' | 'maps' | 'publishing' | 'automation' | 'crm';
+
 export type ServiceConnection = {
   id: string;
   name: string;
-  tag?: string;
+  tag?: IntegrationTag;
   description: string;
   connectionType: ConnectionType;
   status: ConnectionStatus;
@@ -167,7 +169,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
 
   return [
     {
-      id: 'yougile', name: 'YouGile', tag: 'Задачи',
+      id: 'yougile', name: 'YouGile', tag: 'tasks',
       description: 'Задачи команды, исполнители и сроки. Создание и завершение после проверки.',
       connectionType: 'api_key',
       status: rawState.yougileStatus?.needs_reauthorization ? 'action_required' : rawState.yougileStatus?.configured ? 'connected' : rawState.yougileStatus?.connected ? 'action_required' : 'not_connected',
@@ -176,7 +178,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       hasLogs: false, hasHelp: true,
     },
     {
-      id: 'trello', name: 'Trello', tag: 'Задачи',
+      id: 'trello', name: 'Trello', tag: 'tasks',
       description: 'Чтение выбранных досок, карточек и сроков. Обновление по кнопке.',
       connectionType: 'oauth',
       status: rawState.trelloStatus?.needs_reauthorization ? 'action_required' : rawState.trelloStatus?.connected ? 'connected' : 'not_connected',
@@ -187,7 +189,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'telegram',
       name: 'Telegram',
-      tag: 'Коммуникации',
+      tag: 'communication',
       description: 'Бот LocalOS для управления и отдельный канал/чат для постов.',
       connectionType: 'credentials',
       status: telegramReady ? 'connected' : telegramPartial ? 'action_required' : 'not_connected',
@@ -199,7 +201,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'whatsapp',
       name: 'WhatsApp',
-      tag: 'Коммуникации',
+      tag: 'communication',
       description: 'Номер и WABA-доступ для сообщений клиентам.',
       connectionType: 'credentials',
       status: wabaConnected ? 'connected' : phoneAdded ? 'action_required' : 'not_connected',
@@ -211,7 +213,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'outreach_email',
       name: 'Email для аутрича',
-      tag: 'Коммуникации',
+      tag: 'communication',
       description: 'Личный или рабочий mailbox для одобренных цепочек и проверки ответов.',
       connectionType: 'credentials',
       status: emailReady ? 'connected' : emailSender ? 'action_required' : 'not_connected',
@@ -227,7 +229,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'outreach_vk',
       name: 'VK-сообщество для аутрича',
-      tag: 'Коммуникации',
+      tag: 'communication',
       description: 'Личный профиль для одобренных сообщений и проверки ответов.',
       connectionType: 'oauth',
       status: vkOutreachReady ? 'connected' : vkOutreachSender ? 'action_required' : 'not_connected',
@@ -243,7 +245,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'outreach_max',
       name: 'MAX для аутрича',
-      tag: 'Коммуникации',
+      tag: 'communication',
       description: 'Ручная отправка из личного MAX-аккаунта с черновиками и историей в LocalOS.',
       connectionType: 'manual',
       status: maxOutreachSender ? 'manual' : 'not_connected',
@@ -257,7 +259,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'google_sheets',
       name: 'Google Таблицы',
-      tag: 'Данные',
+      tag: 'data',
       description: 'Чтение строк и подтверждаемые изменения таблиц агентами.',
       connectionType: 'oauth',
       status: googleSheetsConnected ? 'connected' : 'not_connected',
@@ -273,7 +275,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'google_business',
       name: 'Google Business',
-      tag: 'Карты',
+      tag: 'maps',
       description: 'Карточка Google: чтение и правки через API после подтверждения.',
       connectionType: 'oauth',
       status: googleBusinessConnected ? 'connected' : googleBusinessAccount ? 'action_required' : 'not_connected',
@@ -285,7 +287,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'vk',
       name: 'VK',
-      tag: 'Публикации',
+      tag: 'publishing',
       description: 'Посты в сообщество после подтверждения.',
       connectionType: 'oauth',
       status: vkOauthConnected
@@ -303,7 +305,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'meta',
       name: 'Meta',
-      tag: 'Публикации',
+      tag: 'publishing',
       description: 'Посты в Facebook Page и Instagram Professional после подтверждения.',
       connectionType: 'oauth',
       status: metaReady ? 'connected' : metaAccount ? 'action_required' : 'not_connected',
@@ -321,7 +323,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'yandex_maps',
       name: 'Яндекс Карты',
-      tag: 'Карты',
+      tag: 'maps',
       description: 'Тексты для карт с ручным финальным шагом.',
       connectionType: 'manual',
       status: socialConnectionStatus(yandexReadiness, 'manual'),
@@ -333,7 +335,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: '2gis',
       name: '2ГИС',
-      tag: 'Карты',
+      tag: 'maps',
       description: 'Подготовка материалов для карточки 2GIS.',
       connectionType: 'manual',
       status: socialConnectionStatus(twoGisReadiness, 'manual'),
@@ -345,7 +347,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'yclients',
       name: 'YCLIENTS',
-      tag: 'CRM',
+      tag: 'crm',
       description: 'Записи, услуги и оплаты для финансов.',
       connectionType: 'credentials',
       status: crmProviderStatus(yclientsProvider),
@@ -357,7 +359,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'altegio',
       name: 'Altegio',
-      tag: 'CRM',
+      tag: 'crm',
       description: 'Записи и платежи филиала Altegio.',
       connectionType: 'credentials',
       status: crmProviderStatus(altegioProvider),
@@ -369,7 +371,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
     {
       id: 'maton',
       name: 'Maton.ai',
-      tag: 'Автоматизация',
+      tag: 'automation',
       description: 'API-ключ для внешних сервисов и агентов.',
       connectionType: 'api_key',
       status: matonAccount ? 'connected' : 'not_connected',

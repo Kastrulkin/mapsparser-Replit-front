@@ -383,16 +383,20 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const instagramReadiness = loadState.socialReadiness.find((item) => item.platform === 'instagram') || null;
   const selectedMetaAsset = metaAssets.find((item) => item.page_id === selectedMetaPageId) || null;
 
+  const normalizedQuery = query.trim().toLocaleLowerCase(language);
   const filteredServices = services.filter((service) => {
-    const matchesQuery = !query.trim()
-      || service.name.toLowerCase().includes(query.trim().toLowerCase())
-      || (integrationDescriptions[language][service.id] ?? service.description).toLocaleLowerCase(language).includes(query.trim().toLocaleLowerCase(language))
-      || service.description.toLowerCase().includes(query.trim().toLowerCase())
-      || String(service.tag || '').toLowerCase().includes(query.trim().toLowerCase());
+    const matchesQuery = !normalizedQuery || [
+      service.name,
+      overview.serviceNames[service.id],
+      service.description,
+      integrationDescriptions[language][service.id],
+      service.tag && overview.tags[service.tag],
+      service.tag && integrationsOverviewCopy.ru.tags[service.tag],
+    ].some(value => value?.toLocaleLowerCase(language).includes(normalizedQuery));
     const matchesStatus = statusFilter === 'all'
       || (statusFilter === 'needs_action' ? ['action_required', 'not_connected', 'error'].includes(service.status) : service.status === statusFilter);
     const matchesType = typeFilter === 'all'
-      || (typeFilter === 'crm' ? service.tag === 'CRM' : service.connectionType === typeFilter);
+      || (typeFilter === 'crm' ? service.tag === 'crm' : service.connectionType === typeFilter);
     return matchesQuery && matchesStatus && matchesType;
   });
 
@@ -1345,10 +1349,10 @@ const ServiceRow = ({
         </span>
         <span className="min-w-0">
           <span className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold text-slate-950">{service.name}</span>
+            <span className="font-semibold text-slate-950">{overview.serviceNames[service.id] ?? service.name}</span>
             {service.tag ? (
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
-                {service.tag}
+                {overview.tags[service.tag]}
               </span>
             ) : null}
           </span>

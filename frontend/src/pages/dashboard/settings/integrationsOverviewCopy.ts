@@ -1,8 +1,10 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
 
-import type { IntegrationAction, ServiceGroupKey } from './integrationsRegistryState';
+import type { IntegrationAction, IntegrationTag, ServiceGroupKey } from './integrationsRegistryState';
 
 type IntegrationsOverviewCopy = {
+  tags: Record<IntegrationTag, string>;
+  serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
   actions: Record<IntegrationAction, string>;
   settings: string;
@@ -27,6 +29,15 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    tags: { tasks: "Задачи", communication: "Коммуникации", data: "Данные", maps: "Карты", publishing: "Публикации", automation: "Автоматизация", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Email для аутрича",
+      "outreach_vk": "VK-сообщество для аутрича",
+      "outreach_max": "MAX для аутрича",
+      "google_sheets": "Google Таблицы",
+      "yandex_maps": "Яндекс Карты",
+      "2gis": "2ГИС",
+    },
     groups: {
       owner: { title: "Связь с владельцем", description: "Уведомления, команды и рабочие сообщения." },
       maps: { title: "Карты и справочники", description: "В Google правки отправляются после подтверждения. Для Яндекса и 2ГИС можно подготовить материалы и перенести их вручную." },
@@ -63,6 +74,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    tags: { tasks: "Tasks", communication: "Communication", data: "Data", maps: "Maps", publishing: "Publishing", automation: "Automation", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Outreach email",
+      "outreach_vk": "VK community for outreach",
+      "outreach_max": "MAX outreach",
+      "google_sheets": "Google Sheets",
+      "yandex_maps": "Yandex Maps",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Contact with the owner", description: "Notifications, commands and work messages." },
       maps: { title: "Maps and directories", description: "Approve changes before submitting them to Google. Prepare updates for Yandex and 2GIS and apply them manually." },
@@ -99,6 +119,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    tags: { tasks: "Tareas", communication: "Comunicación", data: "Datos", maps: "Mapas", publishing: "Publicaciones", automation: "Automatización", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Correo para prospección",
+      "outreach_vk": "Comunidad de VK para prospección",
+      "outreach_max": "MAX para prospección",
+      "google_sheets": "Hojas de cálculo de Google",
+      "yandex_maps": "Yandex Maps",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Comunicación con el propietario", description: "Avisos, comandos y mensajes de trabajo." },
       maps: { title: "Mapas y directorios", description: "Aprueba los cambios antes de enviarlos a Google. Prepara los cambios para Yandex y 2GIS y aplícalos manualmente." },
@@ -135,6 +164,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    tags: { tasks: "Tâches", communication: "Communication", data: "Données", maps: "Cartes", publishing: "Publications", automation: "Automatisation", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "E-mail de prospection",
+      "outreach_vk": "Communauté VK pour la prospection",
+      "outreach_max": "MAX pour la prospection",
+      "google_sheets": "Google Sheets",
+      "yandex_maps": "Yandex Maps",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Échanges avec le responsable", description: "Notifications, commandes et messages de travail." },
       maps: { title: "Cartes et annuaires", description: "Validez les modifications avant leur envoi à Google. Préparez celles pour Yandex et 2GIS, puis appliquez-les à la main." },
@@ -171,6 +209,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    tags: { tasks: "Aufgaben", communication: "Kommunikation", data: "Daten", maps: "Karten", publishing: "Veröffentlichungen", automation: "Automatisierung", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "E-Mail für die Akquise",
+      "outreach_vk": "VK-Community für die Akquise",
+      "outreach_max": "MAX für die Akquise",
+      "google_sheets": "Google Tabellen",
+      "yandex_maps": "Yandex Maps",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Kontakt zur Geschäftsleitung", description: "Benachrichtigungen, Befehle und geschäftliche Nachrichten." },
       maps: { title: "Karten und Verzeichnisse", description: "Geben Sie Änderungen frei, bevor Sie sie an Google senden. Bereiten Sie Änderungen für Yandex und 2GIS vor und übernehmen Sie sie manuell." },
@@ -207,6 +254,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    tags: { tasks: "Тапсырмалар", communication: "Байланыс", data: "Деректер", maps: "Карталар", publishing: "Жарияланымдар", automation: "Автоматтандыру", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Алғашқы байланысқа арналған пошта",
+      "outreach_vk": "Алғашқы байланысқа арналған VK қауымдастығы",
+      "outreach_max": "Алғашқы байланысқа арналған MAX",
+      "google_sheets": "Google Кестелер",
+      "yandex_maps": "Яндекс Карталар",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Иесімен байланыс", description: "Хабарландырулар, пәрмендер және жұмыс хаттары." },
       maps: { title: "Карталар мен анықтамалықтар", description: "Google-ға өзгерістер растаудан кейін жіберіледі. Яндекс пен 2GIS үшін материал дайындап, оны қолмен енгізуге болады." },
@@ -243,6 +299,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    tags: { tasks: "Görevler", communication: "İletişim", data: "Veriler", maps: "Haritalar", publishing: "Yayınlar", automation: "Otomasyon", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "İlk iletişim için e-posta",
+      "outreach_vk": "İlk iletişim için VK topluluğu",
+      "outreach_max": "İlk iletişim için MAX",
+      "google_sheets": "Google E-Tablolar",
+      "yandex_maps": "Yandex Haritalar",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "İşletme sahibiyle iletişim", description: "Bildirimler, komutlar ve işle ilgili mesajlar." },
       maps: { title: "Haritalar ve dizinler", description: "Değişiklikleri Google’a göndermeden önce onaylayın. Yandex ve 2GIS için değişiklikleri hazırlayıp elle uygulayın." },
@@ -279,6 +344,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    tags: { tasks: "Εργασίες", communication: "Επικοινωνία", data: "Δεδομένα", maps: "Χάρτες", publishing: "Δημοσιεύσεις", automation: "Αυτοματοποίηση", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Email για προσέγγιση επαφών",
+      "outreach_vk": "Κοινότητα VK για προσέγγιση επαφών",
+      "outreach_max": "MAX για προσέγγιση επαφών",
+      "google_sheets": "Υπολογιστικά φύλλα Google",
+      "yandex_maps": "Χάρτες Yandex",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Επικοινωνία με τον ιδιοκτήτη", description: "Ειδοποιήσεις, εντολές και μηνύματα εργασίας." },
       maps: { title: "Χάρτες και κατάλογοι", description: "Εγκρίνετε τις αλλαγές πριν σταλούν στην Google. Για το Yandex και το 2GIS, ετοιμάστε τις αλλαγές και περάστε τις χειροκίνητα." },
@@ -315,6 +389,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    tags: { tasks: "المهام", communication: "التواصل", data: "البيانات", maps: "الخرائط", publishing: "النشر", automation: "الأتمتة", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "البريد للتواصل الأولي",
+      "outreach_vk": "مجتمع VK للتواصل الأولي",
+      "outreach_max": "MAX للتواصل الأولي",
+      "google_sheets": "جداول بيانات Google",
+      "yandex_maps": "خرائط Yandex",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "التواصل مع المالك", description: "الإشعارات والأوامر ورسائل العمل." },
       maps: { title: "الخرائط والأدلة", description: "وافق على التغييرات قبل إرسالها إلى Google. جهّز التحديثات لـ Yandex و2GIS وأدخلها يدويًا." },
@@ -351,6 +434,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    tags: { tasks: "Ayyuka", communication: "Sadarwa", data: "Bayanai", maps: "Taswira", publishing: "Wallafe-wallafe", automation: "Aiki ta atomatik", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Imel don neman abokan hulɗa",
+      "outreach_vk": "Al’ummar VK don neman abokan hulɗa",
+      "outreach_max": "MAX don neman abokan hulɗa",
+      "google_sheets": "Google Sheets",
+      "yandex_maps": "Taswirar Yandex",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Sadarwa da mai kasuwanci", description: "Sanarwa, umarni da saƙonnin aiki." },
       maps: { title: "Taswira da kundin kasuwanci", description: "Amince da canje-canje kafin a aika su zuwa Google. Shirya gyare-gyaren Yandex da 2GIS sannan ka saka su da hannu." },
@@ -387,6 +479,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    tags: { tasks: "Առաջադրանքներ", communication: "Հաղորդակցություն", data: "Տվյալներ", maps: "Քարտեզներ", publishing: "Հրապարակումներ", automation: "Ավտոմատացում", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "Էլ․ փոստ առաջին կապի համար",
+      "outreach_vk": "VK համայնք առաջին կապի համար",
+      "outreach_max": "MAX առաջին կապի համար",
+      "google_sheets": "Google Աղյուսակներ",
+      "yandex_maps": "Yandex Քարտեզներ",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "Կապ սեփականատիրոջ հետ", description: "Ծանուցումներ, հրամաններ և աշխատանքային հաղորդագրություններ։" },
       maps: { title: "Քարտեզներ և տեղեկատուներ", description: "Հաստատեք փոփոխությունները Google-ին ուղարկելուց առաջ։ Yandex-ի և 2GIS-ի թարմացումները նախապատրաստեք ու մուտքագրեք ձեռքով։" },
@@ -423,6 +524,15 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    tags: { tasks: "งาน", communication: "การสื่อสาร", data: "ข้อมูล", maps: "แผนที่", publishing: "การเผยแพร่", automation: "ระบบอัตโนมัติ", crm: "CRM" },
+    serviceNames: {
+      "outreach_email": "อีเมลสำหรับติดต่อครั้งแรก",
+      "outreach_vk": "ชุมชน VK สำหรับติดต่อครั้งแรก",
+      "outreach_max": "MAX สำหรับติดต่อครั้งแรก",
+      "google_sheets": "Google ชีต",
+      "yandex_maps": "แผนที่ Yandex",
+      "2gis": "2GIS",
+    },
     groups: {
       owner: { title: "ติดต่อเจ้าของธุรกิจ", description: "การแจ้งเตือน คำสั่ง และข้อความเกี่ยวกับงาน" },
       maps: { title: "แผนที่และไดเรกทอรี", description: "อนุมัติการแก้ไขก่อนส่งไปยัง Google ส่วน Yandex และ 2GIS ให้เตรียมข้อมูลแล้วนำไปแก้ไขเอง" },
