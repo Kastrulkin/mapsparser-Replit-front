@@ -1,3 +1,4 @@
+import { landingTrustSeparator, publicLandingLabels } from "@/i18n/publicLandingLabels";
 import { localizedPricingSummary } from "@/i18n/publicPricingSummary";
 import { publicWorkCopy } from "@/i18n/publicWorkCopy";
 import { publicDirectionsCopy } from "@/i18n/publicDirectionsCopy";
@@ -20,7 +21,7 @@ import { PromotionLeadDialog } from '@/components/promotion/PromotionLeadDialog'
 import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
 import { PromotionIllustration, PromotionExample } from '@/components/promotion/PromotionIllustration';
 import { PromotionDirectionPreview } from '@/components/promotion/PromotionDirectionPreview';
-import { promotionContent, promotionTrust, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, promotionPricing, promotionLandingQuestions, type PromotionKey } from '@/content/promotionContent';
+import { promotionContent, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, promotionPricing, promotionLandingQuestions, type PromotionKey } from '@/content/promotionContent';
 import { useLocalizedCases } from '@/content/useLocalizedCollections';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { PromotionAuditForm } from '@/components/promotion/PromotionAuditForm';
@@ -47,7 +48,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   const context = promotionContextSearch(location.search, direction);
   const { cases: localizedCases, isLoading: isLoadingCases } = useLocalizedCases(language);
   const cases = isLoadingCases ? [] : localizedCases.slice(0, 1);
-  const trust = promotionTrust(english);
+  const [trustBefore, trustEmphasis, trustAfter, faqHeading, faqLink] = publicLandingLabels[language];
   const pricing = language === 'ru' || language === 'en' ? promotionPricing(english) : localizedPricingSummary(language);
   const questions = promotionLandingQuestions(direction, english);
 
@@ -86,7 +87,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         {home ? <PromotionIllustration direction="home" english={english} labels={hero ? [hero[4], hero[5], hero[6]] : undefined} /> : <PromotionDirectionPreview direction={direction} english={english} />}
       </section>
       <p className="mb-6 border-s-2 border-warning ps-4 text-sm leading-6 text-muted-foreground">
-        {trust.before} <strong className="font-semibold text-primary">{trust.emphasis}</strong> {trust.after}
+        {trustBefore} <strong className="font-semibold text-primary">{trustEmphasis}</strong>{landingTrustSeparator(language)}{trustAfter}
       </p>
 
       <section id={home ? 'directions' : 'work-scope'} className="promotion-section scroll-mt-24 sm:scroll-mt-36 xl:scroll-mt-24" aria-labelledby="direction-title">
@@ -174,10 +175,10 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
       ) : null}
       <section id="faq" className="promotion-section promotion-faq-section" aria-labelledby="landing-faq-title">
         <div className="promotion-section-heading">
-          <h2 id="landing-faq-title">{l('Вопросы и ответы', 'Questions and answers')}</h2>
+          <h2 id="landing-faq-title">{faqHeading}</h2>
         </div>
         <div className="max-w-4xl"><PromotionFaqItems questions={questions} /></div>
-        <Link to={`/faq${context}${home ? '' : `#${direction}`}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Все вопросы и ответы', 'All questions and answers')}<ArrowRight size={15} aria-hidden="true" /></Link>
+        <Link to={`/faq${context}${home ? '' : `#${direction}`}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{faqLink}<ArrowRight size={15} aria-hidden="true" /></Link>
       </section>
     </main><Footer />
   </div>;
