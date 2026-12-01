@@ -6,6 +6,7 @@ import logo from '@/assets/images/logo.png';
 import { guidedTourCopyForLanguage } from '@/components/guided-tour/guidedTourCopy';
 import { Button } from '@/components/ui/button';
 import { API_URL } from '@/config/api';
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { newAuth } from '@/lib/auth_new';
 
@@ -33,7 +34,7 @@ export default function DemoEntryPage() {
   const navigate = useNavigate();
   const { language } = useLanguage();
   const copy = guidedTourCopyForLanguage(language);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<'unavailable' | 'openFailed' | null>(null);
   const [attempt, setAttempt] = useState(0);
 
   const enterDemo = useCallback(async () => {
@@ -46,7 +47,7 @@ export default function DemoEntryPage() {
         if (existingUser?.demo_mode) {
           const scopeBusinessId = existingUser.demo_scope_business_id || existingUser.businesses?.[0]?.id;
           if (scopeBusinessId) window.localStorage.setItem('demo_selectedBusinessId', scopeBusinessId);
-          navigate('/dashboard/today', { replace: true });
+          navigate(urlWithLanguage('/dashboard/today', '', '', language), { replace: true });
           return;
         }
       }
@@ -58,16 +59,18 @@ export default function DemoEntryPage() {
       });
       const data: DemoSessionResponse = await response.json();
       if (!response.ok || !data.token || !data.business_id) {
-        throw new Error(copy.entry.unavailable);
+        newAuth.deactivateDemoSession(true);
+        setError('unavailable');
+        return;
       }
       newAuth.activateDemoSession(data.token);
       window.localStorage.setItem('demo_selectedBusinessId', data.business_id);
-      navigate('/dashboard/today', { replace: true });
-    } catch (requestError) {
+      navigate(urlWithLanguage('/dashboard/today', '', '', language), { replace: true });
+    } catch {
       newAuth.deactivateDemoSession(true);
-      setError(requestError instanceof Error ? requestError.message : copy.entry.openFailed);
+      setError('openFailed');
     }
-  }, [copy.entry.openFailed, copy.entry.unavailable, navigate]);
+  }, [language, navigate]);
 
   useEffect(() => {
     document.title = copy.entry.pageTitle;
@@ -95,8 +98,8 @@ export default function DemoEntryPage() {
           {copy.entry.preparing}
         </p>
         {error ? (
-          <div className="mt-6 rounded-lg border border-rose-200 bg-white p-4 text-left">
-            <p className="text-sm text-rose-700">{error}</p>
+          <div className="mt-6 rounded-lg border border-rose-200 bg-white p-4 text-start">
+            <p role="alert" className="text-sm text-rose-700">{copy.entry[error]}</p>
             <Button type="button" className="btn-iridescent mt-4 w-full gap-2" onClick={() => setAttempt((value) => value + 1)}>
               <RefreshCw className="h-4 w-4" />
               {copy.entry.retry}
@@ -106,7 +109,7 @@ export default function DemoEntryPage() {
           <div className="mt-6 inline-flex min-h-10 items-center gap-2 text-sm font-medium text-slate-700" aria-live="polite">
             <span className="h-2 w-2 animate-pulse rounded-full bg-orange-500 motion-reduce:animate-none" />
             {copy.entry.loading}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />
           </div>
         )}
       </div>
