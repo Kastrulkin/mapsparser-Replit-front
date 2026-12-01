@@ -1,3 +1,4 @@
+import { loginRecoveryCopy } from '@/i18n/loginRecoveryCopy';
 import { rememberMaxConnection, consumeMaxConnection } from "@/lib/maxAuthContinuation";
 import { featureFlags } from '@/config/featureFlags';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -13,6 +14,7 @@ const Login = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { language } = useLanguage();
   const copy = loginCopyFor(language);
+  const [unverifiedEmail, journeyUnavailable] = loginRecoveryCopy[language];
   const countryOptions = countryOptionsFor(language);
 
   const [tab, setTab] = useState<'login' | 'register' | 'reset'>('login');
@@ -129,7 +131,7 @@ const Login = () => {
           navigate('/set-password', { state: { email: loginForm.email } });
         } else if (error.includes('EMAIL_NOT_VERIFIED')) {
           setLoginVerificationEmail(loginForm.email);
-          setError(language === 'ru' ? 'Email не подтверждён. Проверьте почту или запросите письмо ещё раз.' : language === 'es' ? 'El email no está confirmado. Revisa tu bandeja o solicita otro mensaje.' : 'Email is not verified. Check your inbox or request another email.');
+          setError(unverifiedEmail);
         } else {
           setError(error);
         }
@@ -143,8 +145,8 @@ const Login = () => {
           try {
             const resolved = await resolveStoredLeadJourney();
             navigate(resolved?.route || '/dashboard/today');
-          } catch (journeyError) {
-            setError(language === 'ru' ? `Вход выполнен, но выбранное направление пока не открылось: ${journeyError instanceof Error ? journeyError.message : 'повторите попытку'}` : language === 'es' ? 'Has iniciado sesión, pero la dirección elegida no se ha podido abrir. Inténtalo de nuevo.' : 'Signed in, but the chosen direction could not be opened yet. Please retry.');
+          } catch {
+            setError(journeyUnavailable);
           }
         } else if (tierFromUrl && source === 'pricing') {
           localStorage.setItem('selectedTier', tierFromUrl);
