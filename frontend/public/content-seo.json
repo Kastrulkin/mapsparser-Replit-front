@@ -1,19 +1,319 @@
-{"siteUrl": "https://localos.pro", "image": "https://localos.pro/assets/hero-image-BXgvVNKj.jpg", "default": {"title": "LocalOS — меньше рутины для владельца локального бизнеса", "description": "LocalOS проверяет карты и отзывы, готовит публикации, анализирует услуги и показатели и выполняет регулярные задачи. Владелец подключается только там, где нужно решение.", "ogType": "website"}, "organization": {"@context": "https://schema.org", "@type": "Organization", "@id": "https://localos.pro/#organization", "name": "LocalOS", "url": "https://localos.pro/", "logo": "https://localos.pro/assets/logo-BY03Vnee.png", "description": "LocalOS берёт на себя регулярную работу по привлечению клиентов, репутации, услугам и контролю бизнеса."}, "routes": {
-    "/articles/skolko-salonu-stoit-klient-po-rekomendatsii": {
-      "ogType": "article",
-      "publishedAt": "2026-12-01",
-      "updatedAt": "2026-12-01",
-      "articleTitle": "Сколько салону стоит клиент по рекомендации"
+{
+  "siteUrl": "https://localos.pro",
+  "image": "https://localos.pro/images/articles/pochemu-predprinimateli-vygorayut-cover.png",
+  "default": {
+    "title": "LocalOS.pro - Локальное продвижение локального бизнеса",
+    "description": "Получите больше клиентов с карт и через партнёрства. Автоматизируйте свой бизнес с помощью AI-агентов.",
+    "ogType": "website"
+  },
+  "organization": {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "@id": "https://localos.pro/#organization",
+    "name": "LocalOS",
+    "url": "https://localos.pro/",
+    "logo": "https://localos.pro/assets/logo-BY03Vnee.png",
+    "description": "LocalOS помогает локальному бизнесу получать больше клиентов с карт и через партнёрства, работать с отзывами, контентом и AI-агентами."
+  },
+  "routes": {
+    "/": {
+      "title": "LocalOS — Яндекс Карты, 2ГИС и привлечение без рекламного бюджета",
+      "description": "LocalOS помогает локальному бизнесу работать с Яндекс Картами, 2ГИС, отзывами, контентом и органическими каналами привлечения без рекламного бюджета, сохраняя подтверждение владельца для важных действий.",
+      "ogType": "website",
+      "schema": [
+        {
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          "@id": "https://localos.pro/#organization",
+          "name": "LocalOS",
+          "url": "https://localos.pro/",
+          "logo": "https://localos.pro/assets/logo-BY03Vnee.png",
+          "description": "LocalOS помогает локальному бизнесу получать больше клиентов с карт и через партнёрства, работать с отзывами, контентом и AI-агентами."
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          "@id": "https://localos.pro/#website",
+          "name": "LocalOS.pro",
+          "url": "https://localos.pro/",
+          "publisher": {
+            "@id": "https://localos.pro/#organization"
+          },
+          "inLanguage": "ru-RU"
+        },
+        {
+          "@context": "https://schema.org",
+          "@type": "SoftwareApplication",
+          "@id": "https://localos.pro/#software",
+          "name": "LocalOS",
+          "applicationCategory": "BusinessApplication",
+          "operatingSystem": "Web",
+          "url": "https://localos.pro/",
+          "description": "Операционный слой для локального бизнеса: карты, отзывы, партнёрства, контент, заявки и supervised automation.",
+          "publisher": {
+            "@id": "https://localos.pro/#organization"
+          },
+          "offers": {
+            "@type": "Offer",
+            "availability": "https://schema.org/InStock",
+            "url": "https://localos.pro/"
+          }
+        }
+      ]
     },
-    "/articles/kak-podnyat-tseny-v-salone-krasoty": {
+    "/articles": {
+      "title": "Статьи для владельцев локального бизнеса — LocalOS",
+      "description": "Статьи LocalOS о картах, отзывах, клиентах, финансах и автоматизации регулярной работы локального бизнеса.",
+      "ogType": "website",
+      "schema": [
+        {
+          "@context": "https://schema.org",
+          "@type": "BreadcrumbList",
+          "itemListElement": [
+            {
+              "@type": "ListItem",
+              "position": 1,
+              "name": "LocalOS",
+              "item": "https://localos.pro/"
+            },
+            {
+              "@type": "ListItem",
+              "position": 2,
+              "name": "Статьи",
+              "item": "https://localos.pro/articles"
+            }
+          ]
+        }
+      ]
+    },
+    "/articles/pochemu-predprinimateli-vygorayut": {
+      "title": "Почему предприниматели выгорают — LocalOS",
+      "description": "Почему владельцы малого бизнеса выгорают: хроническая перегрузка, ручное управление, хаос, кассовые разрывы, рост без системы и отсутствие контроля.",
+      "ogType": "article",
+      "publishedAt": "2026-05-18",
+      "updatedAt": "2026-05-18",
+      "articleTitle": "Почему предприниматели выгорают"
+    },
+    "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus": {
+      "title": "Почему полная запись не равно прибыль — LocalOS",
+      "description": "Почему полная запись в салоне красоты не означает прибыль: экономика услуг, скидки, повторные визиты, выручка за час кресла и управленческие KPI.",
+      "ogType": "article",
+      "publishedAt": "2026-05-18",
+      "updatedAt": "2026-05-18",
+      "articleTitle": "Почему полная запись не равно прибыль"
+    },
+    "/articles/onlain-karty-stali-kanalom-prodazh": {
+      "title": "Онлайн-карты стали каналом продаж — почему бизнесу мало просто быть на карте | LocalOS",
+      "description": "Разбираем, почему Яндекс Карты, 2ГИС, Google и Apple уже работают как канал продаж для локального бизнеса и что именно влияет на заявки, звонки и визиты.",
+      "ogType": "article",
+      "publishedAt": "2026-04-23",
+      "updatedAt": "2026-05-19",
+      "articleTitle": "Онлайн-карты стали каналом продаж: почему уже недостаточно просто быть на карте"
+    },
+    "/articles/pochemu-konkurent-vyshe-na-kartah": {
+      "title": "Почему конкурент выше на картах даже при таком же рейтинге — LocalOS",
+      "description": "Почему рейтинг 5.0 не гарантирует высокие позиции в Яндекс Картах и Google Maps: свежие отзывы, ответы, фото, активность карточки и поведенческие сигналы.",
+      "ogType": "article",
+      "publishedAt": "2026-04-20",
+      "updatedAt": "2026-05-19",
+      "articleTitle": "Почему конкурент выше вас на картах?"
+    },
+    "/articles/kak-oformit-kartochku-kompanii": {
+      "title": "Как оформить карточку компании — LocalOS",
+      "description": "Как оформить карточку компании в Яндекс Картах, Google Maps и 2ГИС: категории, услуги, цены, фотографии, отзывы, активность и быстрые действия.",
+      "ogType": "article",
+      "publishedAt": "2026-04-18",
+      "updatedAt": "2026-05-19",
+      "articleTitle": "Как оформить карточку компании, чтобы она продавала"
+    },
+    "/articles/kak-otzyvy-vliyayut-na-potok-klientov": {
+      "title": "Как отзывы влияют на поток клиентов — LocalOS",
+      "description": "Как отзывы влияют на поток клиентов локального бизнеса: доверие, свежесть, ответы на негатив, позиции в картах, конверсия и повторные визиты.",
+      "ogType": "article",
+      "publishedAt": "2026-04-15",
+      "updatedAt": "2026-05-19",
+      "articleTitle": "Как отзывы влияют на поток клиентов"
+    },
+    "/articles/kak-kafe-poluchat-gostei-iz-kart": {
+      "title": "Как кафе получать больше гостей из карт — LocalOS",
+      "description": "Как кафе получать больше гостей из карт: карточка кафе как первое впечатление, витрина, источник доверия и главный вход в локальный бизнес.",
+      "ogType": "article",
+      "publishedAt": "2026-04-13",
+      "updatedAt": "2026-05-19",
+      "articleTitle": "Как кафе получать больше гостей из карт"
+    },
+    "/about": {
+      "title": "О команде LocalOS — 15 лет автоматизации бизнеса",
+      "description": "История команды LocalOS: 15 лет в бизнесе и автоматизации транспорта, ритейла, производства, логистики и услуг."
+    },
+    "/pricing": {
+      "title": "Тарифы LocalOS для локального бизнеса",
+      "description": "Тарифы LocalOS: Карты — 1 200 ₽, Привлечение — 5 000 ₽, Управление — 25 000 ₽ в месяц. Публикации и отправки выполняются после подтверждения."
+    },
+    "/cases": {
+      "title": "Кейсы локального бизнеса — LocalOS",
+      "description": "Кейсы LocalOS о росте заявок, отзывов, записей и повторных клиентов для салонов, кафе и локального бизнеса."
+    },
+    "/cases/rost-lidov-v-massazhnoi-studii": {
+      "title": "Рост лидов в массажной студии — кейс LocalOS",
+      "description": "Кейс локального бизнеса: как массажная студия усилила карточку на картах, отзывы и контент, чтобы получать больше заявок."
+    },
+    "/cases/kak-salon-poluchil-novye-zapisi-iz-kart": {
+      "title": "Как салон получил новые записи из карт — кейс LocalOS",
+      "description": "Кейс салона красоты: как карточка на картах начала лучше приводить записи после перепаковки услуг, отзывов и фото."
+    },
+    "/cases/kak-kafe-usililo-potok-gostei-v-budni": {
+      "title": "Кейс кафе: больше гостей в будни — LocalOS",
+      "description": "Кейс LocalOS для кафе: как обновление карточки, меню, фото и отзывов помогло усилить поток гостей в будние дни."
+    },
+    "/documents": {
+      "title": "Документы для локального маркетинга — LocalOS",
+      "description": "Прикладные документы LocalOS: чек-листы, шаблоны, таблицы и инструкции для управления локальным маркетингом."
+    },
+    "/articles/kak-vesti-prais-list-salona-krasoty": {
+      "title": "Как вести прайс-лист салона красоты на Яндекс Картах — LocalOS",
+      "description": "Как вести прайс-лист салона красоты на Яндекс Картах: цены, дубли и группировка услуг. Опыт «Органики» — из 340 строк в 240 позиций в 13 категориях."
+    },
+    "/articles/kak-uvelichit-sredniy-chek": {
+      "title": "Как увеличить средний чек в салоне красоты — LocalOS",
+      "description": "Формула среднего чека, учебный расчёт, пакеты услуг и допродажи: как оценить результат без потери прибыли."
+    },
+    "/articles/malyy-biznes-v-drevnem-novgorode": {
+      "title": "Малый бизнес в Древнем Новгороде: один день предпринимателя",
+      "description": "Как выглядело предпринимательство в Новгороде XIV века: сделки, перевозки, долги, споры и уроки, которые узнает современный владелец бизнеса."
+    },
+    "/articles/kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis": {
+      "title": "Как вести Яндекс Карты и 2ГИС: простой порядок работы",
+      "description": "Как регулярно обновлять карточку бизнеса: услуги, новости, отзывы и контроль результата. Практический процесс для Яндекс Карт и 2ГИС."
+    },
+    "/articles/kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat": {
+      "title": "Культ «могу»: почему предприниматели не умеют отдыхать",
+      "description": "Почему свобода предпринимателя превращается в самоэксплуатацию, отдых вызывает вину, а продуктивность не заканчивается. Разбор идей Бён-Чхоля Хана."
+    },
+    "/articles/pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah": {
+      "title": "Почему клиенты выбирают конкурентов на Яндекс Картах",
+      "description": "Как клиенты сравнивают компании на Яндекс Картах и почему уходят к конкурентам: понятность, отзывы, фото, услуги, активность и доверие."
+    },
+    "/articles/pochemu-klient-vozvrashchaetsya-v-svoe-mesto": {
+      "title": "Почему клиент возвращается в своё место: сигналы сервиса",
+      "description": "Как атмосфера, речь, темп и уверенность бизнеса формируют лояльность. Идеи Пьера Бурдьё на примере салонов, кафе, студий и клиник."
+    },
+    "/articles/istoriya-ucheta-ot-glinyanyh-tablichek-do-ii": {
+      "title": "История учёта: от глиняных табличек и KPI до ИИ",
+      "description": "Как развивался учёт от первых хозяйственных записей до KPI, OKR и ИИ-аналитики. Почему цифры становятся внешней памятью бизнеса."
+    },
+    "/articles/pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu": {
+      "title": "Почему советы от выгорания не помогают предпринимателю",
+      "description": "Почему предпринимательское выгорание не всегда лечится отдыхом и тайм-менеджментом: одиночество владельца, потеря смысла и перегрузка ответственностью."
+    },
+    "/articles/compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz": {
+      "title": "Compiled AI: ИИ думает один раз, скрипт работает тысячи раз — LocalOS",
+      "description": "Что такое Compiled AI: как ИИ создаёт проверяемый сценарий, программа выполняет его без повторных вызовов модели, а владелец сохраняет контроль."
+    },
+    "/documents/checklist-audita-kartochki-kompanii": {
+      "title": "Чек-лист аудита карточки компании — LocalOS",
+      "description": "Прикладной чек-лист для проверки карточки локального бизнеса: категории, услуги, фото, отзывы, цены и действия клиента."
+    },
+    "/documents/shablony-otvetov-na-otzyvy": {
+      "title": "Шаблоны ответов на отзывы — LocalOS",
+      "description": "Готовые структуры ответов на отзывы для локального бизнеса: благодарность, уточнение, повторная запись и работа с возражениями."
+    },
+    "/documents/tablica-kontrolya-lokalnogo-marketinga": {
+      "title": "Таблица контроля локального маркетинга — LocalOS",
+      "description": "Шаблон таблицы для регулярного контроля локального маркетинга: карты, отзывы, новости, партнёрства и результаты."
+    },
+    "/solutions/ai-review-replies": {
+      "title": "ИИ-ответы на отзывы: черновики под контролем владельца — LocalOS",
+      "description": "LocalOS помогает подготовить ответ на отзыв с учётом ситуации. Владелец проверяет факты, тон и обещания, затем вручную публикует ответ на карте."
+    },
+    "/solutions/business-automation": {
+      "title": "Автоматизация бизнеса с ИИ: задачи и результат LocalOS — LocalOS",
+      "description": "LocalOS помогает владельцу локального бизнеса готовить работу с картами, отзывами, контентом, финансами и партнёрами. Важные действия проходят проверку и подтверждение."
+    },
+    "/growth": {
+      "title": "Шесть направлений LocalOS для бизнеса",
+      "description": "Выберите одно из шести направлений: авторы, бизнесы рядом, карты, контент, средний чек или автоматизация."
+    },
+    "/growth?direction=content": {
+      "title": "Тема с понятной целью и следующим шагом — LocalOS",
+      "description": "LocalOS использует услуги, сезон, отзывы и контекст бизнеса, чтобы предложить не абстрактную идею, а материал для конкретной площадки."
+    },
+    "/growth?direction=average_ticket": {
+      "title": "Рост среднего чека без давления на клиента — LocalOS",
+      "description": "LocalOS сопоставляет услуги и цены, предлагает понятный пакет и показывает ожидаемый эффект до применения."
+    },
+    "/growth?direction=automation": {
+      "title": "Одна регулярная задача под контролем — LocalOS",
+      "description": "LocalOS помогает выбрать повторяющуюся работу, проверить источники данных и ограничения, а затем запустить ИИ-сотрудника через существующий preflight."
+    },
+    "/docs": {
+      "title": "LocalOS для людей и ИИ-агентов - Документация LocalOS",
+      "description": "LocalOS помогает локальному бизнесу становиться прибыльнее: привлекать клиентов, повышать средний чек, возвращать людей повторно и вести учёт, чтобы видеть путь к росту."
+    },
+    "/docs/capabilities": {
+      "title": "Возможности - Документация LocalOS",
+      "description": "Ниже перечислены возможности, которые агент может учитывать при планировании сценариев. Статусы показывают, что уже готово, что находится в бета-режиме, что доступно только внутри команды, а что ещё требует доработки."
+    },
+    "/docs/approval-policy": {
+      "title": "Подтверждение человеком - Документация LocalOS",
+      "description": "LocalOS полезен для автоматизации, но действия от имени бизнеса должны оставаться управляемыми человеком."
+    },
+    "/docs/security-model": {
+      "title": "Модель безопасности - Документация LocalOS",
+      "description": "Добронамеренность агента не угадывается по словам. LocalOS ограничивает риск через реестр клиентов, права доступа, песочницу, подтверждения, лимиты запросов, поиск злоупотреблений и журнал действий."
+    },
+    "/docs/api": {
+      "title": "API и интеграции - Документация LocalOS",
+      "description": "Внутренние API уже используются продуктом. Публичный стабильный контракт для внешних разработчиков и MCP пока требует отдельной стабилизации."
+    },
+    "/docs/agent-use-cases": {
+      "title": "10 сценариев для ИИ-агентов - Документация LocalOS",
+      "description": "Сценарии ниже можно использовать как безопасные заготовки. Где действие влияет на внешний мир, агент должен запрашивать подтверждение."
+    },
+    "/docs/gaps": {
+      "title": "Что нужно доработать для полноценного Agent API - Документация LocalOS",
+      "description": "Эти пункты не блокируют документацию на сайте, но важны, чтобы внешние агенты могли подключаться как к стабильной платформе."
+    },
+    "/articles/pochemu-na-yandeks-kartah-nazhimayut-zapisatsya": {
+      "ogType": "article",
+      "image": "https://localos.pro/images/articles/maps-booking/cover.jpg",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "На Яндекс Картах нажимают «Записаться». Почему записей больше не становится?",
+      "title": "Онлайн-запись на Яндекс Картах: почему клиенты не доходят до записи — LocalOS",
+      "description": "Пять шагов, чтобы проверить онлайн-запись салона на Яндекс Картах: филиал, услуги и цены, свободное время, подтверждение и записи в журнале."
+    },
+    "/articles/kak-vernut-klientov-v-salon": {
       "ogType": "article",
       "publishedAt": "2026-11-30",
       "updatedAt": "2026-11-30",
-      "articleTitle": "Как поднять цены в салоне и предупредить клиентов"
+      "articleTitle": "Как вернуть клиентов в салон. Кому уже пора написать",
+      "title": "Как вернуть клиентов в салон красоты — LocalOS",
+      "description": "Как найти клиентов, которым пора на повторный визит, что им написать и как проверить, сколько человек вернулись. Примеры для маникюра и окрашивания."
     },
     "/articles/kak-zapolnit-okno-posle-otmeny-zapisi": {
       "ogType": "article",
       "publishedAt": "2026-11-30",
       "updatedAt": "2026-11-30",
-      "articleTitle": "Клиент отменил запись за два часа. Как заполнить окно?"
-    },"/": {"title": "LocalOS — меньше рутины для владельца локального бизнеса", "description": "LocalOS проверяет карты и отзывы, готовит публикации, анализирует услуги и показатели и выполняет регулярные задачи. Владелец подключается только там, где нужно решение.", "ogType": "website", "schema": [{"@context": "https://schema.org", "@type": "Organization", "@id": "https://localos.pro/#organization", "name": "LocalOS", "url": "https://localos.pro/", "logo": "https://localos.pro/assets/logo-BY03Vnee.png", "description": "LocalOS берёт на себя регулярную работу по привлечению клиентов, репутации, услугам и контролю бизнеса."}, {"@context": "https://schema.org", "@type": "WebSite", "@id": "https://localos.pro/#website", "name": "LocalOS.pro", "url": "https://localos.pro/", "publisher": {"@id": "https://localos.pro/#organization"}, "inLanguage": "ru-RU"}, {"@context": "https://schema.org", "@type": "SoftwareApplication", "@id": "https://localos.pro/#software", "name": "LocalOS", "applicationCategory": "BusinessApplication", "operatingSystem": "Web", "url": "https://localos.pro/", "description": "LocalOS проверяет карты и отзывы, готовит публикации, анализирует услуги и показатели и выполняет регулярные задачи. Владелец подключается только там, где нужно решение.", "publisher": {"@id": "https://localos.pro/#organization"}, "offers": {"@type": "Offer", "availability": "https://schema.org/InStock", "url": "https://localos.pro/"}}]}, "/about": {"title": "О LocalOS — меньше рутины для владельца", "description": "LocalOS берёт на себя регулярную работу локального бизнеса. ИИ готовит сценарий, скрипт выполняет задачу, а владелец сохраняет контроль.", "ogType": "website"}, "/articles": {"title": "Статьи о малом бизнесе и локальном маркетинге — LocalOS", "description": "Статьи LocalOS о малом бизнесе, управлении, картах, отзывах, клиентах, финансах и автоматизации.", "ogType": "website", "schema": [{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "LocalOS", "item": "https://localos.pro/"}, {"@type": "ListItem", "position": 2, "name": "Статьи", "item": "https://localos.pro/articles"}]}]}, "/articles/malyy-biznes-v-drevnem-novgorode": {"title": "Малый бизнес в Древнем Новгороде: один день предпринимателя", "description": "Как выглядело предпринимательство в Новгороде XIV века: сделки, перевозки, долги, споры и уроки, которые узнает современный владелец бизнеса.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Как работал малый бизнес в Древнем Новгороде"}, "/articles/kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis": {"title": "Как вести Яндекс Карты и 2ГИС: простой порядок работы", "description": "Как регулярно обновлять карточку бизнеса: услуги, новости, отзывы и контроль результата. Практический процесс для Яндекс Карт и 2ГИС.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Как вести карточку бизнеса в Яндекс Картах и 2ГИС"}, "/articles/kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat": {"title": "Культ «могу»: почему предприниматели не умеют отдыхать", "description": "Почему свобода предпринимателя превращается в самоэксплуатацию, отдых вызывает вину, а продуктивность не заканчивается. Разбор идей Бён-Чхоля Хана.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Культ «могу»: почему предпринимателю трудно отдыхать"}, "/articles/pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah": {"title": "Почему клиенты выбирают конкурентов на Яндекс Картах", "description": "Как клиенты сравнивают компании на Яндекс Картах и почему уходят к конкурентам: понятность, отзывы, фото, услуги, активность и доверие.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Почему клиенты выбирают конкурентов на Яндекс Картах"}, "/articles/pochemu-klient-vozvrashchaetsya-v-svoe-mesto": {"title": "Почему клиент возвращается в своё место: сигналы сервиса", "description": "Как атмосфера, речь, темп и уверенность бизнеса формируют лояльность. Идеи Пьера Бурдьё на примере салонов, кафе, студий и клиник.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Почему клиент возвращается в «своё место»"}, "/articles/istoriya-ucheta-ot-glinyanyh-tablichek-do-ii": {"title": "История учёта: от глиняных табличек и KPI до ИИ", "description": "Как развивался учёт от первых хозяйственных записей до KPI, OKR и ИИ-аналитики. Почему цифры становятся внешней памятью бизнеса.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "История учёта: от глиняных табличек до ИИ"}, "/articles/pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu": {"title": "Почему советы от выгорания не помогают предпринимателю", "description": "Почему предпринимательское выгорание не всегда лечится отдыхом и тайм-менеджментом: одиночество владельца, потеря смысла и перегрузка ответственностью.", "ogType": "article", "publishedAt": "2026-08-13", "updatedAt": "2026-08-13", "articleTitle": "Почему советы от выгорания перестают помогать предпринимателю"}, "/articles/pochemu-predprinimateli-vygorayut": {"title": "Почему предприниматели выгорают — LocalOS", "description": "Почему владельцы малого бизнеса выгорают: хроническая перегрузка, ручное управление, хаос, кассовые разрывы, рост без системы и отсутствие контроля.", "ogType": "article", "publishedAt": "2026-05-18", "updatedAt": "2026-05-18", "articleTitle": "Почему предприниматели выгорают"}, "/articles/compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz": {"title": "Compiled AI: ИИ думает один раз, скрипт работает тысячи раз — LocalOS", "description": "Что такое Compiled AI: как ИИ создаёт проверяемый сценарий, программа выполняет его без повторных вызовов модели, а владелец сохраняет контроль.", "ogType": "article", "publishedAt": "2026-08-12", "updatedAt": "2026-08-12", "articleTitle": "Compiled AI: почему ИИ должен думать один раз, а работать тысячи раз"}, "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus": {"title": "Почему полная запись не равно прибыль — LocalOS", "description": "Почему полная запись в салоне красоты не означает прибыль: экономика услуг, скидки, повторные визиты, выручка за час кресла и управленческие KPI.", "ogType": "article", "publishedAt": "2026-05-18", "updatedAt": "2026-05-18", "articleTitle": "Почему полная запись не равно прибыль"}, "/articles/onlain-karty-stali-kanalom-prodazh": {"title": "Онлайн-карты стали каналом продаж — LocalOS", "description": "Почему карточка бизнеса в картах уже работает как нижняя часть воронки: влияет на звонки, маршруты, записи и выбор клиента прямо внутри платформы.", "ogType": "article", "publishedAt": "2026-04-23", "updatedAt": "2026-05-19", "articleTitle": "Онлайн-карты стали каналом продаж: почему уже недостаточно просто быть на карте"}, "/articles/pochemu-konkurent-vyshe-na-kartah": {"title": "Почему конкурент выше на картах даже при таком же рейтинге — LocalOS", "description": "Почему рейтинг 5.0 не гарантирует высокие позиции в Яндекс Картах и Google Maps: свежие отзывы, ответы, фото, активность карточки и поведенческие сигналы.", "ogType": "article", "publishedAt": "2026-04-20", "updatedAt": "2026-05-19", "articleTitle": "Почему конкурент выше вас на картах?"}, "/articles/kak-oformit-kartochku-kompanii": {"title": "Как оформить карточку компании — LocalOS", "description": "Как оформить карточку компании в Яндекс Картах, Google Maps и 2ГИС: категории, услуги, цены, фотографии, отзывы, активность и быстрые действия.", "ogType": "article", "publishedAt": "2026-04-18", "updatedAt": "2026-05-19", "articleTitle": "Как оформить карточку компании, чтобы она продавала"}, "/articles/kak-otzyvy-vliyayut-na-potok-klientov": {"title": "Как отзывы влияют на поток клиентов — LocalOS", "description": "Как отзывы влияют на поток клиентов локального бизнеса: доверие, свежесть, ответы на негатив, позиции в картах, конверсия и повторные визиты.", "ogType": "article", "publishedAt": "2026-04-15", "updatedAt": "2026-05-19", "articleTitle": "Как отзывы влияют на поток клиентов"}, "/articles/kak-kafe-poluchat-gostei-iz-kart": {"title": "Как кафе получать больше гостей из карт — LocalOS", "description": "Как кафе получать больше гостей из карт: карточка кафе как первое впечатление, витрина, источник доверия и главный вход в локальный бизнес.", "ogType": "article", "publishedAt": "2026-04-13", "updatedAt": "2026-05-19", "articleTitle": "Как кафе получать больше гостей из карт"}, "/articles/pochemu-na-yandeks-kartah-nazhimayut-zapisatsya": {"ogType": "article", "image": "https://localos.pro/images/articles/maps-booking/cover.jpg", "publishedAt": "2026-11-30", "updatedAt": "2026-11-30", "articleTitle": "На Яндекс Картах нажимают «Записаться». Почему записей больше не становится?"}, "/articles/kak-vernut-klientov-v-salon": {"ogType": "article", "publishedAt": "2026-11-30", "updatedAt": "2026-11-30", "articleTitle": "Как вернуть клиентов в салон. Кому уже пора написать"}}}
+      "articleTitle": "Клиент отменил запись за два часа. Как заполнить окно?",
+      "title": "Как заполнить окно после отмены записи в салоне — LocalOS",
+      "description": "Четыре шага для салона после отмены записи. Как подобрать услугу, предложить время клиентам из листа ожидания и посчитать свободные часы."
+    },
+    "/articles/kak-podnyat-tseny-v-salone-krasoty": {
+      "ogType": "article",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "Как поднять цены в салоне и предупредить клиентов",
+      "title": "Как поднять цены в салоне красоты и предупредить клиентов — LocalOS",
+      "description": "Как пересчитать цену услуги, предупредить клиентов и обновить прайс. Пример расчёта на окрашивании корней."
+    },
+    "/articles/skolko-salonu-stoit-klient-po-rekomendatsii": {
+      "ogType": "article",
+      "publishedAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "articleTitle": "Сколько салону стоит клиент по рекомендации",
+      "title": "Сколько салону стоит клиент по рекомендации — LocalOS",
+      "description": "Как посчитать стоимость клиента по рекомендации, учесть скидки и бонусы и проверить, сколько новых клиентов вернулись в салон."
+    }
+  }
+}
