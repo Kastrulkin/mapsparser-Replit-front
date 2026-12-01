@@ -210,7 +210,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
           <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12">{planCopy.subtitle}</p>
 
           <p className="text-sm text-muted-foreground mb-8">{planCopy.approval}</p>
-          <div className="grid lg:grid-cols-4 gap-8 mb-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 mb-8 items-stretch">
             {/* Starter */}
             <Card className="group p-8 flex flex-col h-full bg-white border-2 border-gray-200 hover:border-orange-300 hover:shadow-2xl hover:shadow-orange-500/10 transition-all duration-300 rounded-2xl">
               <CardContent className="p-0 flex flex-col flex-1">
@@ -227,7 +227,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                 <Button
                   variant="default"
                   size="lg"
-                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full"
+                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full h-auto whitespace-normal break-words"
                   onClick={() => handleSubscribeLanding("starter")}
                 >
                   {t.about.pricingStarterButton}
@@ -252,7 +252,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                 <Button
                   variant="default"
                   size="lg"
-                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full"
+                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full h-auto whitespace-normal break-words"
                   onClick={() => handleSubscribeLanding("professional")}
                 >
                   {t.about.pricingOption0Button}
@@ -276,7 +276,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                 <Button
                   variant="default"
                   size="lg"
-                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full"
+                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full h-auto whitespace-normal break-words"
                   onClick={() => handleSubscribeLanding("concierge")}
                 >
                   {t.about.pricingOption1Button}
@@ -307,7 +307,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                 <Button
                   variant="default"
                   size="lg"
-                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full"
+                  className="text-lg px-8 py-3 btn-iridescent mt-auto w-full h-auto whitespace-normal break-words"
                   onClick={() => navigate("/contact")}
                 >
                   {t.about.contactUs}
