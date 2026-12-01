@@ -3,7 +3,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { isSupportedLanguage } from '@/i18n/languagePreference';
 import { loginCopyFor } from '@/i18n/loginCopy';
-import { passwordInviteCopy } from '@/i18n/passwordInviteCopy';
+import { passwordInviteCopy, passwordInviteResultCopy } from '@/i18n/passwordInviteCopy';
 import { PreparedCabinetInvite } from '@/components/PreparedCabinetInvite';
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -1051,24 +1051,28 @@ export const AdminPage: React.FC = () => {
         method: 'POST',
         body: JSON.stringify({ language: recipientLanguage }),
       });
+      const [sent, copied, copyFailed, failed] = passwordInviteResultCopy[language];
       const setupUrl = typeof response?.setup_url === 'string' ? response.setup_url : '';
+      let linkCopied = false;
       if (setupUrl && navigator.clipboard) {
-        await navigator.clipboard.writeText(setupUrl);
+        try {
+          await navigator.clipboard.writeText(setupUrl);
+          linkCopied = true;
+        } catch {
+          // Clipboard failure does not change the result of sending the email.
+        }
       }
-      toast({
-        title: response?.email_sent ? 'Письмо отправлено' : 'Ссылка создана',
-        description: response?.email_sent
-          ? `Ссылка установки пароля отправлена на ${userEmail}`
-          : 'Письмо не отправилось, но ссылка скопирована в буфер обмена',
-      });
+      if (response?.email_sent) {
+        toast({ title: sent, description: userEmail });
+      } else if (setupUrl) {
+        toast({ title: linkCopied ? copied : copyFailed, variant: linkCopied ? 'default' : 'destructive' });
+      } else {
+        toast({ title: failed, variant: 'destructive' });
+      }
       setPasswordInvite(null);
       await loadUsers();
-    } catch (error: unknown) {
-      toast({
-        title: 'Ошибка',
-        description: getErrorMessage(error, 'Не удалось отправить ссылку установки пароля'),
-        variant: 'destructive',
-      });
+    } catch {
+      toast({ title: passwordInviteResultCopy[language][3], variant: 'destructive' });
     } finally {
       setSendingPasswordInvite(false);
     }
