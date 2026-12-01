@@ -1,3 +1,8 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { urlWithLanguage } from '@/i18n/languagePreference';
+import { loginCopyFor } from '@/i18n/loginCopy';
+import { routeLoadingCopy } from '@/i18n/routeLoadingCopy';
+import { setPasswordCopy } from '@/i18n/setPasswordCopy';
 import { consumeMaxConnection } from "@/lib/maxAuthContinuation";
 import { Button } from '@/components/ui/button';
 import React, { useEffect, useState } from 'react';
@@ -7,10 +12,15 @@ import { newAuth } from '../lib/auth_new';
 const SetPassword: React.FC = () => {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [info, setInfo] = useState<string | null>(null);
+  const [error, setError] = useState<'invalid' | 'minimum' | 'consent' | 'failed' | null>(null);
+  const [savedPassword, setSavedPassword] = useState(false);
   const [isAuthorized, setIsAuthorized] = useState(false);
-  const [showAlternativeReset, setShowAlternativeReset] = useState(false);
+  const { language } = useLanguage();
+  const copy = loginCopyFor(language);
+  const [title, newPassword, save, minimum, invalid, failed, saved, invite] = setPasswordCopy[language];
+  const errors = { invalid, minimum, consent: copy.consentRequired, failed };
+  const signIn = urlWithLanguage('/login', '', '', language);
+  const reset = urlWithLanguage('/login', 'tab=reset', '', language);
   const [personalDataConsent, setPersonalDataConsent] = useState(false);
   const navigate = useNavigate();
   const location = useLocation();
@@ -41,12 +51,12 @@ const SetPassword: React.FC = () => {
       }
 
       if (!userEmail) {
-        setError('Email не найден. Попробуйте войти заново.');
+        setError('invalid');
         return;
       }
 
       if (!isResetFlow && !userToken) {
-        setError('Ссылка установки пароля недействительна или устарела. Запросите новое письмо.');
+        setError('invalid');
         return;
       }
 
@@ -58,28 +68,28 @@ const SetPassword: React.FC = () => {
 
   const handleSetPassword = async () => {
     if (!email) {
-      setError('Email не найден.');
+      setError('invalid');
       return;
     }
 
     if (!password) {
-      setError('Введите пароль.');
+      setError('minimum');
       return;
     }
 
     if (password.length < 6) {
-      setError('Пароль должен содержать минимум 6 символов.');
+      setError('minimum');
       return;
     }
 
     if (!isResetFlow && !personalDataConsent) {
-      setError('Нужно согласие на обработку персональных данных.');
+      setError('consent');
       return;
     }
 
     setLoading(true);
     setError(null);
-    setInfo(null);
+    setSavedPassword(false);
 
     try {
       let result;
@@ -98,16 +108,14 @@ const SetPassword: React.FC = () => {
           })
         });
 
-        const data = await response.json();
-
         if (response.ok) {
-          setInfo('Пароль успешно изменен! Выполняется вход...');
+          setSavedPassword(true);
           setTimeout(() => {
-            navigate('/login');
+            navigate(signIn);
           }, 2000);
           return;
         } else {
-          setError(data.error || 'Ошибка сброса пароля');
+          setError('failed');
           return;
         }
       } else {
@@ -121,17 +129,17 @@ const SetPassword: React.FC = () => {
         );
 
         if (result.error) {
-          setError(result.error);
+          setError('failed');
         } else if (result.user) {
-          setInfo('Пароль успешно установлен! Выполняется вход...');
+          setSavedPassword(true);
           setTimeout(() => {
             const destination = result.initialSetup ? '/dashboard/operator?setup=1&business_id=' : '/dashboard/today?business_id=';
             navigate(result.businessId ? destination + encodeURIComponent(result.businessId) : consumeMaxConnection() ? '/dashboard/max' : '/dashboard', { replace: true });
           }, 2000);
         }
       }
-    } catch (error) {
-      setError('Ошибка установки пароля: ' + (error as Error).message);
+    } catch {
+      setError('failed');
     } finally {
       setLoading(false);
     }
@@ -147,13 +155,13 @@ const SetPassword: React.FC = () => {
   return (
     <div className="max-w-md mx-auto bg-white p-6 rounded-xl shadow-md flex flex-col gap-4 mt-12">
       <h2 className="text-2xl font-bold mb-2">
-        {isResetFlow ? 'Восстановление пароля' : 'Установите пароль для входа'}
+        {isResetFlow ? copy.resetTitle : title}
       </h2>
 
       {!isAuthorized && !error && (
         <div className="text-center py-4">
           <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-primary mx-auto mb-2"></div>
-          <p className="text-sm text-gray-600">Авторизация...</p>
+          <p className="text-sm text-gray-600">{routeLoadingCopy[language].loading}</p>
         </div>
       )}
 
@@ -165,8 +173,8 @@ const SetPassword: React.FC = () => {
             onChange={e => setPassword(e.target.value)}
             required
             className="border rounded px-3 py-2"
-            placeholder="Новый пароль"
-            aria-label="Новый пароль"
+            placeholder={newPassword}
+            aria-label={newPassword}
             autoComplete="new-password"
           />
           {!isResetFlow && (
@@ -178,9 +186,9 @@ const SetPassword: React.FC = () => {
                 className="mt-1 h-4 w-4"
               />
               <span>
-                Я согласен на обработку персональных данных и принимаю{' '}
-                <a href="/policy" target="_blank" rel="noreferrer" className="text-blue-600 underline">
-                  политику сервиса
+                {copy.consentText}{' '}
+                <a href={urlWithLanguage("/policy", "", "", language)} target="_blank" rel="noreferrer" className="text-blue-600 underline">
+                  {copy.policyLabel}
                 </a>
               </span>
             </label>
@@ -190,72 +198,34 @@ const SetPassword: React.FC = () => {
             disabled={loading || (!isResetFlow && !personalDataConsent)}
             className="w-full btn-iridescent"
           >
-            {loading ? 'Сохраняем...' : 'Установить пароль'}
+            {loading ? copy.sendingReset : save}
           </Button>
         </form>
       )}
 
       {error && (
         <div className="bg-red-50 border border-red-200 rounded p-3">
-          <p role="alert" className="text-red-600 text-sm mb-3">{error}</p>
+          <p role="alert" className="text-red-600 text-sm mb-3">{errors[error]}</p>
           {isPreparedInvite ? (
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" asChild><Link to="/login">Войти в LocalOS</Link></Button>
+              <Button variant="outline" asChild><Link to={signIn}>{copy.signIn}</Link></Button>
               <Button variant="outline" asChild>
-                <a href="mailto:info@localos.pro?subject=Новое%20приглашение%20в%20LocalOS">Запросить новую ссылку</a>
+                <a href={`mailto:info@localos.pro?subject=${encodeURIComponent(invite)}`}>{invite}</a>
               </Button>
             </div>
-          ) : <div className="flex flex-col gap-2">
-            <Button
-              type="button"
-              onClick={handleSetPassword}
-              disabled={loading}
-              className="w-full btn-iridescent"
-            >
-              {loading ? 'Отправляем...' : 'Восстановить пароль через email'}
-            </Button>
-            <Button
-              type="button"
-              variant="outline"
-              onClick={() => setShowAlternativeReset(true)}
-              disabled={loading}
-              className="w-full"
-            >
-              Альтернативное восстановление пароля
-            </Button>
-          </div>}
+          ) : (
+            <Button asChild variant="outline"><Link to={reset}>{copy.resetTitle}</Link></Button>
+          )}
         </div>
       )}
 
-      {info && (
+      {savedPassword && (
         <div className="bg-green-50 border border-green-200 rounded p-3">
-          <p className="text-green-600 text-sm">{info}</p>
+          <p className="text-green-600 text-sm">{saved}</p>
         </div>
       )}
 
-      {!error && !isAuthorized && (
-        <div className="border-t pt-4">
-          <p className="text-sm text-gray-600 mb-3">
-            Не получается установить пароль?
-          </p>
-          <div className="flex flex-col gap-2">
-            <button
-              onClick={handleSetPassword}
-              disabled={loading}
-              className="w-full text-sm text-blue-600 hover:text-blue-800 underline disabled:opacity-50"
-            >
-              Восстановить пароль через email
-            </button>
-            <button
-              onClick={() => setShowAlternativeReset(true)}
-              disabled={loading}
-              className="w-full text-sm text-green-600 hover:text-green-800 underline disabled:opacity-50"
-            >
-              Альтернативное восстановление пароля
-            </button>
-          </div>
-        </div>
-      )}
+
     </div>
   );
 };

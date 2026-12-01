@@ -79,8 +79,8 @@ const Login = () => {
     const tierFromUrl = searchParams.get('tier');
     const source = searchParams.get('source');
 
-    if (initialTab === 'register') {
-      setTab('register');
+    if (initialTab === 'register' || initialTab === 'reset') {
+      setTab(initialTab);
     }
 
     if (searchParams.get('return_to') === '/dashboard/max') rememberMaxConnection();
