@@ -1,3 +1,4 @@
+import { integrationsOverviewCopy } from './integrationsOverviewCopy';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import MaxChannelConnection from '@/components/MaxChannelConnection';
 import { maxChannelCopy } from '@/components/maxChannelCopy';
@@ -251,6 +252,7 @@ const safeDashboardReturnTo = (value?: string | null) => {
 export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMode = false, focus, returnTo, senderScope = 'business' }: IntegrationsPageV3Props) => {
   const { toast } = useToast();
   const { language } = useLanguage();
+  const overview = integrationsOverviewCopy[language];
   const maxCopy = maxChannelCopy[language];
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
@@ -1184,9 +1186,9 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10" data-settings-integrations-version="v3">
       <DashboardPageHeader
-        eyebrow="Настройки"
-        title="Подключения"
-        description="Подключите сервис, проверьте его состояние и посмотрите границы безопасных действий."
+        eyebrow={overview.settings}
+        title={overview.title}
+        description={overview.description}
         icon={ListFilter}
       />
 
@@ -1195,43 +1197,44 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       <section className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
         <div className="grid gap-3 lg:grid-cols-[1fr_220px_220px_auto] lg:items-center">
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <Search className="pointer-events-none absolute start-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
             <Input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Найти сервис"
-              className="min-h-10 pl-9"
+              placeholder={overview.search}
+              aria-label={overview.search}
+              className="min-h-10 ps-9"
             />
           </div>
           <Select value={statusFilter} onValueChange={(value) => setStatusFilter(toStatusFilter(value))}>
-            <SelectTrigger className="min-h-10">
-              <SelectValue placeholder="Статус" />
+            <SelectTrigger className="min-h-10" aria-label={overview.status}>
+              <SelectValue placeholder={overview.status} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Все</SelectItem>
-              <SelectItem value="needs_action">Нужно настроить</SelectItem>
-              <SelectItem value="connected">Подключены</SelectItem>
-              <SelectItem value="error">Ошибки</SelectItem>
-              <SelectItem value="manual">Ручной режим</SelectItem>
-              <SelectItem value="not_connected">Не подключены</SelectItem>
+              <SelectItem value="all">{overview.all}</SelectItem>
+              <SelectItem value="needs_action">{overview.needsSetup}</SelectItem>
+              <SelectItem value="connected">{overview.connected}</SelectItem>
+              <SelectItem value="error">{overview.errors}</SelectItem>
+              <SelectItem value="manual">{overview.manualMode}</SelectItem>
+              <SelectItem value="not_connected">{overview.disconnected}</SelectItem>
             </SelectContent>
           </Select>
           <Select value={typeFilter} onValueChange={(value) => setTypeFilter(toTypeFilter(value))}>
-            <SelectTrigger className="min-h-10">
-              <SelectValue placeholder="Тип" />
+            <SelectTrigger className="min-h-10" aria-label={overview.type}>
+              <SelectValue placeholder={overview.type} />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="all">Все типы</SelectItem>
+              <SelectItem value="all">{overview.allTypes}</SelectItem>
               <SelectItem value="oauth">OAuth</SelectItem>
-              <SelectItem value="api_key">API-ключ</SelectItem>
-              <SelectItem value="credentials">Доступы</SelectItem>
-              <SelectItem value="manual">Ручной</SelectItem>
+              <SelectItem value="api_key">{overview.apiKey}</SelectItem>
+              <SelectItem value="credentials">{overview.credentials}</SelectItem>
+              <SelectItem value="manual">{overview.manual}</SelectItem>
               <SelectItem value="crm">CRM</SelectItem>
             </SelectContent>
           </Select>
           <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-10 gap-2">
             <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
-            Обновить
+            {overview.refresh}
           </Button>
         </div>
       </section>
@@ -1255,7 +1258,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           );
         })}
         {!filteredServices.length ? (
-          <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-600 shadow-sm">Ничего не найдено. Сбросьте поиск или фильтр.</div>
+          <div className="rounded-3xl border border-slate-200 bg-white px-5 py-8 text-sm text-slate-600 shadow-sm">{overview.empty}</div>
         ) : null}
       </div>
 
