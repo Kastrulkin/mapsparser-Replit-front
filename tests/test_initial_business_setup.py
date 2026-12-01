@@ -337,6 +337,69 @@ def test_seo_reviews_large_existing_catalog_without_changing_services(pilot, mon
     assert cursor.fetchone()['total'] == 86
 
 
+def test_vk_link_runs_initial_setup_without_maps(pilot, monkeypatch):
+    client, conn = pilot
+    url = 'https://vk.ru/art_service_013'
+    canonical = 'https://vk.com/art_service_013'
+    html = '''
+        <meta property="og:url" content="https://vk.com/art_service_013">
+        <meta property="og:title" content="Альфа Моторс | ВКонтакте">
+        <meta property="og:description" content="Тестовое описание. Запись: +7 999 123-45-67.">
+        <script type="application/ld+json">
+          {"@type":"AutoRepair","address":{"addressLocality":"Тестовый город","streetAddress":"Тестовая улица, 7"}}
+        </script>
+    '''
+
+    def fetch(target, **_kwargs):
+        if target == url:
+            return initial_setup_sources.outbound_network.OutboundHttpFetchResponse(301, {'location': canonical}, b'')
+        assert target == canonical
+        return initial_setup_sources.outbound_network.OutboundHttpFetchResponse(
+            200, {'content-type': 'text/html; charset=utf-8'}, html.encode(),
+        )
+
+    monkeypatch.setattr(initial_setup_sources.outbound_network, 'public_pinned_get', fetch)
+    state = action(client, HAMIK, 'start')
+    state = action(client, HAMIK, 'message', state, message=url)
+    assert state['sources'][0]['status'] == 'queued'
+    assert process_next(conn)['state'] == 'ready'
+
+    state = client.get(SETUP + HAMIK).get_json()['setup']
+    assert state['sources'][0]['status'] == 'ready'
+    assert state['facts'][0]['url'] == canonical
+    choices = {row['field']: row for row in state['profile_choices']}
+    assert choices['name']['text'] == 'Альфа Моторс'
+    assert choices['city']['text'] == 'Тестовый город'
+    assert choices['address']['text'] == 'Тестовый город, Тестовая улица, 7'
+    assert choices['contact_phone']['text'] == '+79991234567'
+    assert state['profile']['name'] != 'Альфа Моторс'
+    state = action(client, HAMIK, 'profile', state, key=choices['name']['key'])
+    assert state['profile']['name'] == 'Альфа Моторс'
+
+
+@pytest.mark.parametrize('status, headers, body', [
+    (302, {'location': 'https://id.vk.com/login'}, b''),
+    (200, {'content-type': 'text/html'}, '<meta property="og:title" content="ВКонтакте">'.encode()),
+    (200, {'content-type': 'text/html'}, (
+        '<meta property="og:title" content="Другая компания">'
+        '<meta property="og:url" content="https://vk.ru/another_company">'
+    ).encode()),
+])
+def test_vk_gate_and_wrong_page_are_not_used_as_business_data(monkeypatch, status, headers, body):
+    calls = []
+
+    def fetch(url, **_kwargs):
+        calls.append(url)
+        return initial_setup_sources.outbound_network.OutboundHttpFetchResponse(status, headers, body)
+
+    monkeypatch.setattr(initial_setup_sources.outbound_network, 'public_pinned_get', fetch)
+    url = 'https://vk.ru/art_service_013'
+    result = initial_setup_sources.read_social('vk', url)
+    assert result['status'] == 'unavailable'
+    assert 'profile' not in result
+    assert calls == [url]
+
+
 def test_source_validation_and_website_social_discovery(monkeypatch):
     from services import contact_intelligence_service
     from services import website_seo_audit
@@ -350,7 +413,12 @@ def test_source_validation_and_website_social_discovery(monkeypatch):
         observe_page('https://another.example.com/', '<title>Another company</title>')
         observe_page(url, '''
             <meta name="description" content="Family-run vegan kitchen">
-            <script type="application/ld+json">{"@type":"Product","name":"Mango scoop"}</script>
+            <script type="application/ld+json">{"@graph":[
+                {"@type":"Product","name":"Mango scoop"},
+                {"@type":["Organization","LocalBusiness"],"name":"Vegan kitchen",
+                 "address":{"addressLocality":"Bangkok","streetAddress":"Main street 13"}},
+                {"@type":"Person","name":"Private person"}
+            ]}</script>
             <a href="https://t.me/fixture_channel">Official Telegram</a>
             <a href="https://www.instagram.com/fixture/">Official Instagram</a>
         ''')
@@ -365,6 +433,9 @@ def test_source_validation_and_website_social_discovery(monkeypatch):
     result = initial_setup_sources.read_website('https://example.com/')
     assert {link['provider'] for link in result['links']} == {'telegram', 'instagram'}
     assert result['catalog'][0]['name'] == 'Mango scoop'
+    assert {row['field']: row['text'] for row in result['profile']} == {
+        'name': 'Vegan kitchen', 'address': 'Bangkok, Main street 13', 'city': 'Bangkok',
+    }
     assert result['facts'][0]['url'] == 'https://example.com/'
     assert [page['url'] for page in result['website_audit']['pages']] == [
         'https://example.com/', 'https://example.com/contact',
