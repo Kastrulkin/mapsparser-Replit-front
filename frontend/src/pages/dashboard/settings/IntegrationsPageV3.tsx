@@ -366,7 +366,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     externalAccounts: loadState.externalAccounts,
     crmProviders: loadState.crmProviders,
     outreachSenders: loadState.outreachSenders,
-  }), [currentBusiness, loadState]);
+  }, language), [currentBusiness, loadState, language]);
 
   const selectedService = services.find((service) => service.id === activeServiceId) || null;
   const googleSheetsAccount = findAccount(loadState.externalAccounts, ['google_sheets']);

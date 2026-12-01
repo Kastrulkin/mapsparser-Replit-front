@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { integrationNextStepCopy } from './integrationNextStepCopy';
 import {
   SettingsHubBusiness,
   SettingsHubCrmProvider,
@@ -102,14 +104,15 @@ const crmProviderStatus = (provider: SettingsHubCrmProvider | null): ConnectionS
   return 'action_required';
 };
 
-const crmNextAction = (provider: SettingsHubCrmProvider | null, label: string) => {
-  if (!provider) return `${label} можно подключить через токены филиала.`;
-  if (provider.connection?.status === 'connected') return 'Подключение есть, можно проверить импорт в деталях.';
-  if (provider.connection?.status === 'error') return 'Проверьте токены и повторите подключение.';
-  return 'Заполните ID филиала и токены в настройке.';
+const crmNextAction = (provider: SettingsHubCrmProvider | null, label: string, next: (typeof integrationNextStepCopy)['ru']) => {
+  if (!provider) return next.crmConnect.replace('{value}', () => label);
+  if (provider.connection?.status === 'connected') return next.crmReady;
+  if (provider.connection?.status === 'error') return next.crmError;
+  return next.crmBranch;
 };
 
-export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): ServiceConnection[] => {
+export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState, language: Language = 'ru'): ServiceConnection[] => {
+  const next = integrationNextStepCopy[language];
   const business = rawState.business || {};
   const accounts = rawState.externalAccounts || [];
   const readiness = rawState.socialReadiness || [];
@@ -173,7 +176,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Задачи команды, исполнители и сроки. Создание и завершение после проверки.',
       connectionType: 'api_key',
       status: rawState.yougileStatus?.needs_reauthorization ? 'action_required' : rawState.yougileStatus?.configured ? 'connected' : rawState.yougileStatus?.connected ? 'action_required' : 'not_connected',
-      nextAction: rawState.yougileStatus?.configured ? 'Посмотрите задачи или подготовьте поручение.' : rawState.yougileStatus?.connected ? 'Выберите рабочую доску и колонку.' : 'Подключите свою команду YouGile.',
+      nextAction: rawState.yougileStatus?.configured ? next.yougileReady : rawState.yougileStatus?.connected ? next.yougileBoard : next.yougileConnect,
       primaryAction: { label: rawState.yougileStatus?.connected ? 'open' : 'connect', type: 'drawer', target: 'yougile' },
       hasLogs: false, hasHelp: true,
     },
@@ -182,7 +185,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Чтение выбранных досок, карточек и сроков. Обновление по кнопке.',
       connectionType: 'oauth',
       status: rawState.trelloStatus?.needs_reauthorization ? 'action_required' : rawState.trelloStatus?.connected ? 'connected' : 'not_connected',
-      nextAction: rawState.trelloStatus?.connected ? 'Выберите доску и загрузите карточки.' : 'Подключите Trello для чтения.',
+      nextAction: rawState.trelloStatus?.connected ? next.trelloBoard : next.trelloConnect,
       primaryAction: { label: rawState.trelloStatus?.connected ? 'open' : 'connect', type: 'drawer', target: 'trello' },
       hasLogs: false, hasHelp: true,
     },
@@ -193,7 +196,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Бот LocalOS для управления и отдельный канал/чат для постов.',
       connectionType: 'credentials',
       status: telegramReady ? 'connected' : telegramPartial ? 'action_required' : 'not_connected',
-      nextAction: telegramReady ? 'Готов к управлению и согласованным постам.' : !ownerBotConnected ? 'Привяжите бот LocalOS в Telegram.' : 'Выберите канал или чат для постов.',
+      nextAction: telegramReady ? next.telegramReady : !ownerBotConnected ? next.telegramBot : next.telegramTarget,
       primaryAction: { label: telegramReady ? 'check' : 'setup', type: 'drawer', target: 'telegram' },
       hasLogs: true,
       hasHelp: true,
@@ -205,7 +208,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Номер и WABA-доступ для сообщений клиентам.',
       connectionType: 'credentials',
       status: wabaConnected ? 'connected' : phoneAdded ? 'action_required' : 'not_connected',
-      nextAction: wabaConnected ? 'Отправка настроена.' : phoneAdded ? 'Добавьте WABA-доступ.' : 'Добавьте номер WhatsApp.',
+      nextAction: wabaConnected ? next.whatsappReady : phoneAdded ? next.whatsappAccess : next.whatsappNumber,
       primaryAction: { label: wabaConnected ? 'check' : 'setup', type: 'drawer', target: 'whatsapp' },
       hasLogs: true,
       hasHelp: true,
@@ -218,10 +221,10 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'credentials',
       status: emailReady ? 'connected' : emailSender ? 'action_required' : 'not_connected',
       nextAction: emailReady
-        ? 'Отправка и обязательная проверка ответов работают.'
+        ? next.outreachReady
         : emailSender
-          ? 'Разрешите отправку или восстановите проверку ответов.'
-          : 'Подключите SMTP и IMAP одного рабочего адреса.',
+          ? next.outreachRestore
+          : next.emailConnect,
       primaryAction: { label: emailReady ? 'check' : 'setup', type: 'drawer', target: 'outreach_email' },
       hasLogs: true,
       hasHelp: true,
@@ -234,10 +237,10 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'oauth',
       status: vkOutreachReady ? 'connected' : vkOutreachSender ? 'action_required' : 'not_connected',
       nextAction: vkOutreachReady
-        ? 'Отправка и обязательная проверка ответов работают.'
+        ? next.outreachReady
         : vkOutreachSender
-          ? 'Разрешите отправку или восстановите проверку ответов.'
-          : 'Подключите VK-сообщество ключом с правом на сообщения.',
+          ? next.outreachRestore
+          : next.vkOutreachConnect,
       primaryAction: { label: vkOutreachReady ? 'check' : 'setup', type: 'drawer', target: 'outreach_vk' },
       hasLogs: true,
       hasHelp: true,
@@ -250,8 +253,8 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'manual',
       status: maxOutreachSender ? 'manual' : 'not_connected',
       nextAction: maxOutreachSender
-        ? `Ручной канал добавлен: ${maxOutreachSender.sender_identity || 'MAX'}.`
-        : 'Добавьте номер MAX для ручных касаний.',
+        ? next.maxReady.replace('{value}', () => maxOutreachSender.sender_identity || 'MAX')
+        : next.maxConnect,
       primaryAction: { label: maxOutreachSender ? 'check' : 'setup', type: 'drawer', target: 'outreach_max' },
       hasLogs: true,
       hasHelp: true,
@@ -265,9 +268,9 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       status: googleSheetsConnected ? 'connected' : 'not_connected',
       nextAction: googleSheetsConnected
         ? googleSheetsIdentity
-          ? `Подключён аккаунт: ${googleSheetsIdentity}.`
-          : 'Доступ активен; адрес аккаунта ещё не определён.'
-        : 'Подключите отдельный доступ к Google Таблицам.',
+          ? next.sheetsReady.replace('{value}', () => googleSheetsIdentity)
+          : next.sheetsUnknown
+        : next.sheetsConnect,
       primaryAction: { label: googleSheetsConnected ? 'open' : 'connect', type: 'drawer', target: 'google_sheets' },
       hasLogs: true,
       hasHelp: true,
@@ -279,7 +282,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Карточка Google: чтение и правки через API после подтверждения.',
       connectionType: 'oauth',
       status: googleBusinessConnected ? 'connected' : googleBusinessAccount ? 'action_required' : 'not_connected',
-      nextAction: googleBusinessConnected ? 'Карточка выбрана.' : 'Подключите Google-аккаунт и выберите карточку компании.',
+      nextAction: googleBusinessConnected ? next.googleReady : next.googleConnect,
       primaryAction: { label: googleBusinessConnected ? 'sync' : 'setup', type: 'drawer', target: 'google_business' },
       hasLogs: true,
       hasHelp: true,
@@ -294,10 +297,10 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
         ? socialConnectionStatus(vkReadiness, 'action_required')
         : vkAccount ? 'action_required' : 'not_connected',
       nextAction: vkOauthConnected && vkReadiness?.ready
-        ? 'Сообщество готово к согласованным публикациям.'
+        ? next.vkReady
         : vkAccount
-          ? 'Обновите доступ через VK.'
-          : 'Укажите ID сообщества и подтвердите доступ через VK.',
+          ? next.vkRenew
+          : next.vkConnect,
       primaryAction: { label: vkOauthConnected && vkReadiness?.ready ? 'check' : vkAccount ? 'renew' : 'connect', type: 'drawer', target: 'vk' },
       hasLogs: true,
       hasHelp: true,
@@ -310,12 +313,12 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'oauth',
       status: metaReady ? 'connected' : metaAccount ? 'action_required' : 'not_connected',
       nextAction: metaReady
-        ? 'Facebook и Instagram готовы к согласованным публикациям.'
+        ? next.metaReady
         : metaBound
-          ? 'Проверьте связанный Instagram-аккаунт.'
+          ? next.metaInstagram
           : metaAccount
-            ? 'Выберите Facebook Page.'
-            : 'Войдите через Meta и выберите страницу.',
+            ? next.metaPage
+            : next.metaConnect,
       primaryAction: { label: metaReady ? 'check' : metaAccount ? 'finish' : 'connect', type: 'drawer', target: 'meta' },
       hasLogs: true,
       hasHelp: true,
@@ -327,7 +330,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Тексты для карт с ручным финальным шагом.',
       connectionType: 'manual',
       status: socialConnectionStatus(yandexReadiness, 'manual'),
-      nextAction: 'Публикации вручную.',
+      nextAction: next.manual,
       primaryAction: { label: 'details', type: 'drawer', target: 'yandex_maps' },
       hasLogs: true,
       hasHelp: true,
@@ -339,7 +342,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Подготовка материалов для карточки 2GIS.',
       connectionType: 'manual',
       status: socialConnectionStatus(twoGisReadiness, 'manual'),
-      nextAction: 'Публикации вручную.',
+      nextAction: next.manual,
       primaryAction: { label: 'details', type: 'drawer', target: '2gis' },
       hasLogs: true,
       hasHelp: true,
@@ -351,7 +354,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Записи, услуги и оплаты для финансов.',
       connectionType: 'credentials',
       status: crmProviderStatus(yclientsProvider),
-      nextAction: crmNextAction(yclientsProvider, 'YCLIENTS'),
+      nextAction: crmNextAction(yclientsProvider, 'YCLIENTS', next),
       primaryAction: { label: yclientsProvider?.connection?.status === 'connected' ? 'check' : 'connect', type: 'drawer', target: 'yclients' },
       hasLogs: true,
       hasHelp: true,
@@ -363,7 +366,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'Записи и платежи филиала Altegio.',
       connectionType: 'credentials',
       status: crmProviderStatus(altegioProvider),
-      nextAction: crmNextAction(altegioProvider, 'Altegio'),
+      nextAction: crmNextAction(altegioProvider, 'Altegio', next),
       primaryAction: { label: altegioProvider?.connection?.status === 'connected' ? 'check' : 'connect', type: 'drawer', target: 'altegio' },
       hasLogs: true,
       hasHelp: true,
@@ -375,7 +378,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       description: 'API-ключ для внешних сервисов и агентов.',
       connectionType: 'api_key',
       status: matonAccount ? 'connected' : 'not_connected',
-      nextAction: matonAccount ? 'Ключ сохранён.' : 'Добавьте API-ключ Maton.ai.',
+      nextAction: matonAccount ? next.matonReady : next.matonConnect,
       primaryAction: { label: matonAccount ? 'check' : 'connect', type: 'drawer', target: 'maton' },
       hasLogs: true,
       hasHelp: true,
