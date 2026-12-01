@@ -88,7 +88,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">{page.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
             {home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
-              : <PromotionLeadDialog key={page.key} page={page} english={english} className="min-h-12 px-7" />}
+              : <PromotionLeadDialog key={page.key} page={page} className="min-h-12 px-7" />}
             <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
           </div>
 
@@ -153,7 +153,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         <p className="promotion-eyebrow justify-center">{l('Связаться с нами', 'Contact us')}</p>
         <h2 id="final-title" className="mx-auto max-w-2xl text-balance text-3xl font-semibold tracking-tight text-primary sm:text-4xl">{home ? l('Поможем выбрать способ продвижения', 'We can help you choose a marketing direction') : maps ? l('Обсудим продвижение на Картах', 'Let’s discuss map marketing') : direction === 'bloggers' ? l('Подберём блогеров для вашего бизнеса', 'Find creators for your business') : l('Найдём партнёров для совместной акции', 'Find partners for a joint offer')}</h2>
         <p className="mx-auto mt-5 max-w-xl text-sm leading-7 text-muted-foreground">{home ? l('Оставьте заявку. Менеджер уточнит задачу и предложит, с чего начать.', 'Send a request. A manager will discuss your task and suggest where to start.') : l('Менеджер уточнит задачу, состав работ и стоимость.', 'A manager will discuss the task, scope and cost.')}</p>
-        <div className="mt-7"><PromotionLeadDialog key={page.key} page={page} english={english} /></div>
+        <div className="mt-7"><PromotionLeadDialog key={page.key} page={page} /></div>
         <nav aria-label={l('Направления продвижения', 'Marketing directions')} className="mt-8 flex flex-wrap justify-center gap-x-7 gap-y-3">{directions.filter((key) => key !== direction).map((key) => <Link key={key} to={`${content[key].path}${promotionLinkSearch(location.search)}`} className="inline-flex min-h-11 items-center gap-1 text-xs text-muted-foreground underline underline-offset-4">{content[key].label}<ArrowRight size={12} aria-hidden="true" /></Link>)}</nav>
       </section>
       <section id="pricing" className="promotion-section promotion-faq-section" aria-labelledby="landing-pricing-title">
