@@ -5,6 +5,8 @@ type IntegrationAccessCopy = {
   yandex_maps: readonly string[];
   '2gis': readonly string[];
   crm: readonly string[];
+  vk: readonly string[];
+  outreach_vk: readonly string[];
   whatsapp: readonly string[];
   maton: readonly string[];
   google_sheets: readonly string[];
@@ -13,6 +15,16 @@ type IntegrationAccessCopy = {
 
 export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
   ru: {
+    vk: [
+      "Откройте настройки сообщества VK и найдите ключи доступа.",
+      "Создайте ключ с доступом к стене. Введите ID сообщества и ключ в форму.",
+      "Проверьте подключение. Чтобы снять доступ, отзовите ключ в VK.",
+    ],
+    outreach_vk: [
+      "Создайте ключ сообщества VK с правом на отправку сообщений.",
+      "LocalOS покажет имя отправителя и проверит доступ без отправки сообщения.",
+      "Разрешите отправку отдельно. Вместе с ней включится проверка ответов.",
+    ],
     whatsapp: [
       "Добавьте номер компании.",
       "Введите WABA Phone ID и токен доступа.",
@@ -51,6 +63,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   en: {
+    vk: [
+      "Open the VK community settings and find its access keys.",
+      "Create a key with wall permissions. Enter the community ID and key in the form.",
+      "Check the connection. Revoke the key in VK to remove access.",
+    ],
+    outreach_vk: [
+      "Create a VK community key with permission to send messages.",
+      "LocalOS will show the sender name and check access without sending a message.",
+      "Enable sending separately. This also turns on reply checks.",
+    ],
     whatsapp: [
       "Add the business phone number.",
       "Enter the WABA Phone ID and access token.",
@@ -89,6 +111,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   es: {
+    vk: [
+      "Abre los ajustes de la comunidad de VK y busca las claves de acceso.",
+      "Crea una clave con permiso para el muro. Introduce el ID y la clave en el formulario.",
+      "Comprueba la conexión. Revoca la clave en VK para retirar el acceso.",
+    ],
+    outreach_vk: [
+      "Crea una clave de la comunidad de VK con permiso para enviar mensajes.",
+      "LocalOS mostrará el nombre del remitente y comprobará el acceso sin enviar mensajes.",
+      "Activa el envío por separado. Esto también activa la comprobación de respuestas.",
+    ],
     whatsapp: [
       "Añade el número de teléfono de la empresa.",
       "Introduce el WABA Phone ID y el token de acceso.",
@@ -127,6 +159,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   fr: {
+    vk: [
+      "Ouvrez les paramètres de la communauté VK et repérez les clés d’accès.",
+      "Créez une clé avec accès au mur. Saisissez l’identifiant et la clé dans le formulaire.",
+      "Vérifiez la connexion. Révoquez la clé dans VK pour retirer l’accès.",
+    ],
+    outreach_vk: [
+      "Créez une clé pour la communauté VK avec le droit d’envoyer des messages.",
+      "LocalOS affiche le nom de l’expéditeur et vérifie l’accès sans envoyer de message.",
+      "Activez l’envoi séparément. Cela active aussi la vérification des réponses.",
+    ],
     whatsapp: [
       "Ajoutez le numéro de téléphone de l’établissement.",
       "Saisissez le WABA Phone ID et le jeton d’accès.",
@@ -165,6 +207,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   de: {
+    vk: [
+      "Öffnen Sie die Einstellungen der VK-Community und suchen Sie die Zugriffsschlüssel.",
+      "Erstellen Sie einen Schlüssel mit Pinnwandzugriff. Geben Sie Community-ID und Schlüssel in das Formular ein.",
+      "Prüfen Sie die Verbindung. Widerrufen Sie den Schlüssel in VK, um den Zugriff zu entziehen.",
+    ],
+    outreach_vk: [
+      "Erstellen Sie einen Schlüssel für die VK-Community mit der Berechtigung zum Nachrichtenversand.",
+      "LocalOS zeigt den Absendernamen an und prüft den Zugriff, ohne eine Nachricht zu senden.",
+      "Aktivieren Sie den Versand separat. Dadurch wird auch die Antwortprüfung aktiviert.",
+    ],
     whatsapp: [
       "Fügen Sie die Telefonnummer des Betriebs hinzu.",
       "Geben Sie die WABA Phone ID und das Zugriffstoken ein.",
@@ -203,6 +255,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   kk: {
+    vk: [
+      "VK қауымдастығының баптауларын ашып, кіру кілттерін табыңыз.",
+      "Қабырғаға рұқсаты бар кілт жасаңыз. Қауымдастықтың ID нөмірі мен кілтін формаға енгізіңіз.",
+      "Қосылымды тексеріңіз. Рұқсатты алып тастау үшін VK ішінде кілтті қайтарып алыңыз.",
+    ],
+    outreach_vk: [
+      "VK қауымдастығына хабарлама жіберуге рұқсаты бар кілт жасаңыз.",
+      "LocalOS жіберушінің атын көрсетіп, хабарлама жібермей-ақ рұқсатты тексереді.",
+      "Жіберуді бөлек қосыңыз. Онымен бірге жауаптарды тексеру де қосылады.",
+    ],
     whatsapp: [
       "Компанияның телефон нөмірін қосыңыз.",
       "WABA Phone ID мен рұқсат токенін енгізіңіз.",
@@ -241,6 +303,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   tr: {
+    vk: [
+      "VK topluluğunun ayarlarını açıp erişim anahtarlarını bulun.",
+      "Duvar izni olan bir anahtar oluşturun. Formda topluluk kimliğini ve anahtarı girin.",
+      "Bağlantıyı kontrol edin. Erişimi kaldırmak için anahtarı VK’de iptal edin.",
+    ],
+    outreach_vk: [
+      "VK topluluğu için mesaj gönderme izni olan bir anahtar oluşturun.",
+      "LocalOS gönderenin adını gösterir ve mesaj göndermeden erişimi kontrol eder.",
+      "Gönderimi ayrıca etkinleştirin. Böylece yanıt kontrolü de açılır.",
+    ],
     whatsapp: [
       "İşletmenin telefon numarasını ekleyin.",
       "WABA Phone ID ve erişim anahtarını girin.",
@@ -279,6 +351,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   el: {
+    vk: [
+      "Ανοίξτε τις ρυθμίσεις της κοινότητας VK και βρείτε τα κλειδιά πρόσβασης.",
+      "Δημιουργήστε κλειδί με πρόσβαση στον τοίχο. Εισαγάγετε το ID και το κλειδί στη φόρμα.",
+      "Ελέγξτε τη σύνδεση. Για να αφαιρέσετε την πρόσβαση, ανακαλέστε το κλειδί στο VK.",
+    ],
+    outreach_vk: [
+      "Δημιουργήστε κλειδί κοινότητας VK με δικαίωμα αποστολής μηνυμάτων.",
+      "Το LocalOS εμφανίζει το όνομα του αποστολέα και ελέγχει την πρόσβαση χωρίς αποστολή μηνύματος.",
+      "Ενεργοποιήστε χωριστά την αποστολή. Έτσι ενεργοποιείται και ο έλεγχος απαντήσεων.",
+    ],
     whatsapp: [
       "Προσθέστε τον αριθμό τηλεφώνου της επιχείρησης.",
       "Εισαγάγετε το WABA Phone ID και το κλειδί πρόσβασης.",
@@ -317,6 +399,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ar: {
+    vk: [
+      "افتح إعدادات مجتمع VK وابحث عن مفاتيح الوصول.",
+      "أنشئ مفتاحًا يتيح الوصول إلى الحائط. أدخل معرّف المجتمع والمفتاح في النموذج.",
+      "تحقّق من الربط. لإزالة الصلاحية، ألغِ المفتاح في VK.",
+    ],
+    outreach_vk: [
+      "أنشئ مفتاحًا لمجتمع VK يسمح بإرسال الرسائل.",
+      "يعرض LocalOS اسم المُرسل ويتحقّق من الصلاحية دون إرسال رسالة.",
+      "فعّل الإرسال بشكل منفصل. يؤدي ذلك أيضًا إلى تفعيل فحص الردود.",
+    ],
     whatsapp: [
       "أضف رقم هاتف النشاط التجاري.",
       "أدخل معرّف الهاتف في WABA ورمز الوصول.",
@@ -355,6 +447,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ha: {
+    vk: [
+      "Buɗe saitunan al’ummar VK ka nemo maɓallan shiga.",
+      "Ƙirƙiri maɓalli da damar shiga bangon wallafa. Shigar da ID na al’umma da maɓallin a fom.",
+      "Duba haɗin. Don cire damar shiga, soke maɓallin a VK.",
+    ],
+    outreach_vk: [
+      "Ƙirƙiri maɓallin al’ummar VK da izinin aika saƙonni.",
+      "LocalOS zai nuna sunan mai aikawa ya duba damar ba tare da aika saƙo ba.",
+      "Kunna aikawa dabam. Hakan zai kunna duba amsoshi ma.",
+    ],
     whatsapp: [
       "Ƙara lambar wayar kasuwancin.",
       "Shigar da WABA Phone ID da maɓallin shiga.",
@@ -393,6 +495,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   hy: {
+    vk: [
+      "Բացեք VK համայնքի կարգավորումները և գտեք մուտքի բանալիները։",
+      "Ստեղծեք պատին հասանելիություն ունեցող բանալի։ Ձևում մուտքագրեք համայնքի ID-ն ու բանալին։",
+      "Ստուգեք կապը։ Հասանելիությունը հեռացնելու համար չեղարկեք բանալին VK-ում։",
+    ],
+    outreach_vk: [
+      "Ստեղծեք VK համայնքի բանալի՝ հաղորդագրություններ ուղարկելու իրավունքով։",
+      "LocalOS-ը ցույց կտա ուղարկողի անունը և կստուգի հասանելիությունը՝ առանց հաղորդագրություն ուղարկելու։",
+      "Ուղարկումն ակտիվացրեք առանձին։ Դրանով կակտիվանա նաև պատասխանների ստուգումը։",
+    ],
     whatsapp: [
       "Ավելացրեք բիզնեսի հեռախոսահամարը։",
       "Մուտքագրեք WABA Phone ID-ն և մուտքի թոքենը։",
@@ -431,6 +543,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   th: {
+    vk: [
+      "เปิดการตั้งค่าชุมชน VK แล้วไปที่คีย์เข้าถึง",
+      "สร้างคีย์ที่มีสิทธิ์เข้าถึงวอลล์ แล้วกรอก ID ชุมชนและคีย์ในแบบฟอร์ม",
+      "ตรวจสอบการเชื่อมต่อ หากต้องการถอนสิทธิ์ ให้เพิกถอนคีย์ใน VK",
+    ],
+    outreach_vk: [
+      "สร้างคีย์ของชุมชน VK ที่มีสิทธิ์ส่งข้อความ",
+      "LocalOS จะแสดงชื่อผู้ส่งและตรวจสอบสิทธิ์โดยไม่ส่งข้อความ",
+      "เปิดใช้การส่งแยกต่างหาก ระบบจะเปิดการตรวจสอบการตอบกลับด้วย",
+    ],
     whatsapp: [
       "เพิ่มเบอร์โทรศัพท์ของธุรกิจ",
       "กรอก WABA Phone ID และโทเค็นการเข้าถึง",
