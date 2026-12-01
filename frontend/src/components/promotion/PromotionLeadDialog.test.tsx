@@ -4,8 +4,10 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PromotionLeadDialog } from './PromotionLeadDialog';
 import { promotionContent, promotionLinkSearch, promotionAttribution } from '@/content/promotionContent';
 
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+
 const setup = () => {
-  render(<MemoryRouter initialEntries={['/lokalnye-blogery?utm_source=search&utm_campaign=local']}><PromotionLeadDialog page={promotionContent().bloggers} english={false} /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={['/lokalnye-blogery?utm_source=search&utm_campaign=local']}><PromotionLeadDialog page={promotionContent().bloggers} /></MemoryRouter>);
   fireEvent.click(screen.getByRole('button', { name: 'Хочу клиентов' }));
   fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Тест' } });
   fireEvent.change(screen.getByLabelText('Номер телефона'), { target: { value: '+79991234567' } });
