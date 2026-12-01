@@ -38,19 +38,28 @@ function isStage(value: unknown): value is Stage {
   return value === 'intro' || value === 'setup' || value === 'preview' || value === 'saved' || value === 'review';
 }
 
-function readStoredPlan(defaultDraft: string) {
+function readStoredPlan(itemId: string | null) {
   const saved = window.sessionStorage.getItem(STORAGE_KEY);
-  if (isStage(saved)) return { stage: saved, draft: defaultDraft };
-  if (!saved) return { stage: 'intro' satisfies Stage, draft: defaultDraft };
-  try {
-    const parsed = JSON.parse(saved);
-    if (parsed && isStage(parsed.stage) && typeof parsed.draft === 'string') {
-      return { stage: parsed.stage, draft: parsed.draft };
+  if (isStage(saved)) return { stage: saved };
+  if (saved) {
+    try {
+      const parsed = JSON.parse(saved);
+      if (parsed && isStage(parsed.stage)) {
+        const sameItem = (parsed.itemId ?? null) === itemId;
+        return {
+          stage: parsed.stage,
+          draft: sameItem && typeof parsed.draft === 'string' ? parsed.draft : undefined,
+          goal: typeof parsed.goal === 'string' ? parsed.goal : undefined,
+          period: typeof parsed.period === 'string' ? parsed.period : undefined,
+          frequency: typeof parsed.frequency === 'string' ? parsed.frequency : undefined,
+          channels: typeof parsed.channels === 'string' ? parsed.channels : undefined,
+        };
+      }
+    } catch {
+      // Ignore malformed state left by an earlier demo session.
     }
-  } catch {
-    // Ignore stale or malformed demo-session state and start with safe defaults.
   }
-  return { stage: 'intro' satisfies Stage, draft: defaultDraft };
+  return { stage: 'intro' satisfies Stage };
 }
 
 export function DemoContentPlanPage() {
@@ -59,21 +68,31 @@ export function DemoContentPlanPage() {
   const t = copy[language];
   const sample = demoWalkthroughCopy(language);
   const selectedItem = searchParams.get('item_id');
-  const [goal,setGoal] = useState(t.goalValue);
-  const [period,setPeriod] = useState(t.periodValue);
-  const [frequency,setFrequency] = useState(t.frequencyValue);
-  const [channels,setChannels] = useState('Telegram · VK · Google');
-  const [stage, setStage] = useState<Stage>(() => readStoredPlan(t.draftValue).stage);
-  const [draft, setDraft] = useState(() => selectedItem === DEMO_CARE_ITEM_ID ? sample.taskBody : readStoredPlan(sample.taskBody).draft);
+  const [storedPlan] = useState(() => readStoredPlan(selectedItem));
+  const [goalOverride, setGoal] = useState(storedPlan.goal);
+  const [periodOverride, setPeriod] = useState(storedPlan.period);
+  const [frequencyOverride, setFrequency] = useState(storedPlan.frequency);
+  const [channelsOverride, setChannels] = useState(storedPlan.channels);
+  const [stage, setStage] = useState<Stage>(storedPlan.stage);
+  const [draftOverride, setDraft] = useState(storedPlan.draft);
+
+  const goal = goalOverride ?? t.goalValue;
+  const period = periodOverride ?? t.periodValue;
+  const frequency = frequencyOverride ?? t.frequencyValue;
+  const channels = channelsOverride ?? 'Telegram · VK · Google';
+  const draft = draftOverride ?? sample.taskBody;
 
   useEffect(() => {
-    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({ version: 1, stage, draft }));
-  }, [draft, stage]);
+    window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify({
+      version: 1, stage, itemId: selectedItem, draft: draftOverride,
+      goal: goalOverride, period: periodOverride, frequency: frequencyOverride, channels: channelsOverride,
+    }));
+  }, [stage, selectedItem, draftOverride, goalOverride, periodOverride, frequencyOverride, channelsOverride]);
   useEffect(() => {
     const requestedStage = searchParams.get('demo_stage');
-    if (selectedItem === DEMO_CARE_ITEM_ID && !requestedStage) { setStage('review'); setDraft(sample.taskBody); return; }
+    if (selectedItem === DEMO_CARE_ITEM_ID && !requestedStage) { setStage('review'); return; }
     if (requestedStage === 'setup' || requestedStage === 'preview' || requestedStage === 'saved' || requestedStage === 'review') setStage(requestedStage);
-  }, [searchParams, selectedItem, sample.taskBody]);
+  }, [searchParams, selectedItem]);
 
   const advance = (nextStage: Stage) => {
     setStage(nextStage);
@@ -89,12 +108,12 @@ export function DemoContentPlanPage() {
       next.set('lang', language);
       return next;
     }, { replace: true });
-    setGoal(t.goalValue);
-    setPeriod(t.periodValue);
-    setFrequency(t.frequencyValue);
-    setChannels('Telegram · VK · Google');
+    setGoal(undefined);
+    setPeriod(undefined);
+    setFrequency(undefined);
+    setChannels(undefined);
     setStage('intro');
-    setDraft(sample.taskBody);
+    setDraft(undefined);
   };
 
   return <div className="space-y-5 pb-16" data-tour-target="content-calendar">

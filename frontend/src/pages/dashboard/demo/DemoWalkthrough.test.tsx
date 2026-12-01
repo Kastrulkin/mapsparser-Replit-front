@@ -1,4 +1,4 @@
-import type { Language } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { demoProfileCopy } from './demoProfileCopy';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { demoWalkthroughCopy } from './demoWalkthroughCopy';
@@ -18,6 +18,10 @@ function DemoLocation() {
  const { search } = useLocation();
  return <output data-testid="demo-location">{search}</output>;
 }
+function DemoLanguageToggle() {
+ const { language, setLanguage } = useLanguage();
+ return <button type="button" onClick={() => setLanguage(language === 'ar' ? 'fr' : 'ar')}>Switch locale</button>;
+}
 describe('demo walkthrough promises',()=>{
  it.each(['today','operator'] satisfies ('today'|'operator')[])('%s opens the promised coat-care draft',async area=>{start(area);fireEvent.click(await screen.findByRole('link',{name:'Проверить материал'}));expect(await screen.findByRole('textbox',{name:'Текст'})).toHaveValue(demoWalkthroughCopy('ru').taskBody);expect(screen.getByRole('heading',{name:'Совет по уходу за шерстью после SPA-процедур'})).toBeInTheDocument();});
  it('keeps normal business screens intact',async()=>{start('today',false);expect(await screen.findByText('Private page')).toBeInTheDocument();expect(screen.queryByText('Следующий шаг')).not.toBeInTheDocument();});
@@ -25,6 +29,23 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it('translates the untouched demo draft and preserves edits when the language changes', async () => {
+  const previousUrl = window.location.href;
+  try {
+   window.localStorage.setItem('language', 'fr');
+   render(<MemoryRouter initialEntries={['/dashboard/content?item_id=demo-coat-care']}>
+    <LanguageProvider><DemoContentPlanPage /><DemoLanguageToggle /></LanguageProvider>
+   </MemoryRouter>);
+   await screen.findByDisplayValue(demoWalkthroughCopy('fr').taskBody);
+   fireEvent.click(screen.getByRole('button', { name: 'Switch locale' }));
+   const draft = await screen.findByDisplayValue(demoWalkthroughCopy('ar').taskBody);
+   fireEvent.change(draft, { target: { value: 'My edited draft' } });
+   fireEvent.click(screen.getByRole('button', { name: 'Switch locale' }));
+   expect(await screen.findByDisplayValue('My edited draft')).toBeInTheDocument();
+  } finally {
+   window.history.replaceState(window.history.state, '', previousUrl);
+  }
+ });
  it.each(profileLanguages)('starts over without dropping the selected language in %s', async language => {
   window.localStorage.setItem('language', language);
   const view = render(<MemoryRouter initialEntries={['/dashboard/content?demo_stage=preview&item_id=demo-coat-care&lang=' + language]}>
