@@ -1,5 +1,7 @@
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import MaxChannelConnection from '@/components/MaxChannelConnection';
+import { maxChannelCopy } from '@/components/maxChannelCopy';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
 import {
   AlertCircle,
@@ -248,6 +250,8 @@ const safeDashboardReturnTo = (value?: string | null) => {
 
 export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMode = false, focus, returnTo, senderScope = 'business' }: IntegrationsPageV3Props) => {
   const { toast } = useToast();
+  const { language } = useLanguage();
+  const maxCopy = maxChannelCopy[language];
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
   const [lastCheckedAt, setLastCheckedAt] = useState<Date | null>(null);
@@ -1257,11 +1261,9 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
 
       {currentBusinessId && !demoMode && senderScope === 'business' && (
         <details className="space-y-4 rounded-2xl border bg-card p-5" onToggle={event => setMaxOpen(event.currentTarget.open)}>
-          <summary className="cursor-pointer font-semibold">MAX · Канал для публикаций (бета)</summary>
-          <ol className="list-decimal space-y-1 pl-5 text-sm">
-            <li>Выберите канал MAX, где вы можете назначать администраторов.</li>
-            <li>Добавьте бота канала с правом публикации и укажите данные в форме ниже.</li>
-            <li>Проверьте подключение. Пока публикации через бота недоступны, можно скопировать пост и разместить его вручную.</li>
+          <summary className="cursor-pointer font-semibold">{maxCopy.setupTitle}</summary>
+          <ol className="list-decimal space-y-1 ps-5 text-sm">
+            {maxCopy.setupSteps.map(step => <li key={step}>{step}</li>)}
           </ol>
           {maxOpen && <MaxChannelConnection key={currentBusinessId} businessId={currentBusinessId} />}
           {helpButton('MAX')}

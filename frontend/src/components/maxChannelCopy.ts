@@ -15,10 +15,18 @@ type MaxChannelCopy = {
   disconnect: string;
   failure: string;
   channelId: string;
+  setupTitle: string;
+  setupSteps: [string, string, string];
 };
 
 export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
   ru: {
+    setupTitle: "MAX · Канал для публикаций (бета)",
+    setupSteps: [
+      "Выберите канал MAX, в котором вы можете назначать администраторов.",
+      "Добавьте бота в канал, разрешите ему публиковать сообщения и заполните форму ниже.",
+      "Проверьте подключение. Если публикация через бота недоступна, скопируйте пост и разместите его вручную.",
+    ],
     title: "Публикации в канал MAX",
     instructions: "Добавьте бота в канал и разрешите ему публиковать сообщения. Каждый пост нужно отдельно подтвердить в разделе «Контент».",
     loading: "Проверяем подключение…",
@@ -35,6 +43,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "ID канала MAX",
   },
   en: {
+    setupTitle: "MAX · Publishing channel (beta)",
+    setupSteps: [
+      "Choose a MAX channel where you can appoint administrators.",
+      "Add the bot to the channel, give it permission to publish, and fill out the form below.",
+      "Check the connection. If the bot cannot publish, copy the post and publish it manually.",
+    ],
     title: "Publish to a MAX channel",
     instructions: "Add the bot to your channel and give it permission to publish. Approve each post separately in Content.",
     loading: "Checking the connection…",
@@ -51,6 +65,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "MAX channel ID",
   },
   es: {
+    setupTitle: "MAX · Canal de publicación (beta)",
+    setupSteps: [
+      "Elige un canal de MAX en el que puedas nombrar administradores.",
+      "Añade el bot al canal, dale permiso para publicar y rellena el formulario de abajo.",
+      "Comprueba la conexión. Si el bot no puede publicar, copia el contenido y publícalo manualmente.",
+    ],
     title: "Publicar en un canal de MAX",
     instructions: "Añade el bot al canal y dale permiso para publicar. Aprueba cada publicación por separado en Contenido.",
     loading: "Comprobando la conexión…",
@@ -67,6 +87,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "ID del canal de MAX",
   },
   fr: {
+    setupTitle: "MAX · Canal de publication (bêta)",
+    setupSteps: [
+      "Choisissez un canal MAX dans lequel vous pouvez nommer des administrateurs.",
+      "Ajoutez le bot au canal, autorisez-le à publier et remplissez le formulaire ci-dessous.",
+      "Vérifiez la connexion. Si le bot ne peut pas publier, copiez le contenu et publiez-le manuellement.",
+    ],
     title: "Publier sur un canal MAX",
     instructions: "Ajoutez le bot au canal et autorisez-le à publier. Validez chaque publication séparément dans Contenu.",
     loading: "Vérification de la connexion…",
@@ -83,6 +109,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "Identifiant du canal MAX",
   },
   de: {
+    setupTitle: "MAX · Kanal für Beiträge (Beta)",
+    setupSteps: [
+      "Wählen Sie einen MAX-Kanal, in dem Sie Administratoren ernennen können.",
+      "Fügen Sie den Bot zum Kanal hinzu, erteilen Sie ihm die Erlaubnis zum Veröffentlichen und füllen Sie das Formular unten aus.",
+      "Prüfen Sie die Verbindung. Falls der Bot nichts veröffentlichen kann, kopieren und veröffentlichen Sie den Beitrag manuell.",
+    ],
     title: "In einem MAX-Kanal veröffentlichen",
     instructions: "Fügen Sie den Bot zum Kanal hinzu und erlauben Sie ihm, Beiträge zu veröffentlichen. Geben Sie jeden Beitrag einzeln unter „Inhalte“ frei.",
     loading: "Verbindung wird geprüft…",
@@ -99,6 +131,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "MAX-Kanal-ID",
   },
   kk: {
+    setupTitle: "MAX · Жарияланым арнасы (бета)",
+    setupSteps: [
+      "Әкімші тағайындай алатын MAX арнасын таңдаңыз.",
+      "Ботты арнаға қосып, оған жариялау құқығын беріңіз де, төмендегі форманы толтырыңыз.",
+      "Байланысты тексеріңіз. Бот жариялай алмаса, жазбаны көшіріп, қолмен жариялаңыз.",
+    ],
     title: "MAX арнасында жариялау",
     instructions: "Ботты арнаға қосып, оған жариялау құқығын беріңіз. Әр жазбаны «Контент» бөлімінде бөлек растаңыз.",
     loading: "Байланыс тексеріліп жатыр…",
@@ -115,6 +153,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "MAX арнасының ID нөмірі",
   },
   tr: {
+    setupTitle: "MAX · Yayın kanalı (beta)",
+    setupSteps: [
+      "Yönetici atayabildiğiniz bir MAX kanalı seçin.",
+      "Botu kanala ekleyin, yayınlama izni verin ve aşağıdaki formu doldurun.",
+      "Bağlantıyı kontrol edin. Bot yayınlayamıyorsa gönderiyi kopyalayıp kendiniz yayınlayın.",
+    ],
     title: "MAX kanalında yayınla",
     instructions: "Botu kanalınıza ekleyin ve yayınlama izni verin. Her gönderiyi İçerik bölümünde ayrı ayrı onaylayın.",
     loading: "Bağlantı kontrol ediliyor…",
@@ -131,6 +175,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "MAX kanal kimliği",
   },
   el: {
+    setupTitle: "MAX · Κανάλι δημοσιεύσεων (beta)",
+    setupSteps: [
+      "Επιλέξτε ένα κανάλι MAX στο οποίο μπορείτε να ορίζετε διαχειριστές.",
+      "Προσθέστε το bot στο κανάλι, δώστε του δικαίωμα δημοσίευσης και συμπληρώστε την παρακάτω φόρμα.",
+      "Ελέγξτε τη σύνδεση. Αν το bot δεν μπορεί να δημοσιεύσει, αντιγράψτε την ανάρτηση και δημοσιεύστε την χειροκίνητα.",
+    ],
     title: "Δημοσίευση σε κανάλι MAX",
     instructions: "Προσθέστε το bot στο κανάλι και δώστε του δικαίωμα δημοσίευσης. Εγκρίνετε κάθε ανάρτηση ξεχωριστά στην ενότητα «Περιεχόμενο».",
     loading: "Έλεγχος σύνδεσης…",
@@ -147,6 +197,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "Αναγνωριστικό καναλιού MAX",
   },
   ar: {
+    setupTitle: "MAX · قناة النشر (تجريبية)",
+    setupSteps: [
+      "اختر قناة MAX يمكنك تعيين مشرفين فيها.",
+      "أضف البوت إلى القناة وامنحه صلاحية النشر، ثم املأ النموذج أدناه.",
+      "تحقّق من الربط. إذا تعذّر النشر عبر البوت، انسخ المنشور وانشره يدويًا.",
+    ],
     title: "النشر في قناة MAX",
     instructions: "أضف البوت إلى القناة وامنحه صلاحية النشر. وافق على كل منشور على حدة في قسم «المحتوى».",
     loading: "جارٍ التحقق من الاتصال…",
@@ -163,6 +219,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "معرّف قناة MAX",
   },
   ha: {
+    setupTitle: "MAX · Tashar wallafawa (beta)",
+    setupSteps: [
+      "Zaɓi tashar MAX da za ka iya naɗa masu gudanarwa.",
+      "Ƙara bot a tashar, ba shi izinin wallafawa, sannan ka cika fom ɗin da ke ƙasa.",
+      "Duba haɗin. Idan bot ɗin ba zai iya wallafawa ba, kwafi saƙon ka wallafa shi da kanka.",
+    ],
     title: "Wallafawa a tashar MAX",
     instructions: "Ƙara bot a tasharka kuma ba shi izinin wallafawa. Amince da kowane saƙo dabam a sashen Abun ciki.",
     loading: "Ana duba haɗin…",
@@ -179,6 +241,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "ID na tashar MAX",
   },
   hy: {
+    setupTitle: "MAX · Հրապարակումների ալիք (բետա)",
+    setupSteps: [
+      "Ընտրեք MAX-ի այն ալիքը, որտեղ կարող եք ադմինիստրատորներ նշանակել։",
+      "Ավելացրեք բոտն ալիքում, նրան տվեք հրապարակելու թույլտվություն և լրացրեք ստորև ներկայացված ձևը։",
+      "Ստուգեք կապը։ Եթե բոտով հրապարակել հնարավոր չէ, պատճենեք գրառումը և ինքներդ հրապարակեք այն։",
+    ],
     title: "Հրապարակումներ MAX-ի ալիքում",
     instructions: "Ավելացրեք բոտն ալիքում և տվեք հրապարակելու թույլտվություն։ Յուրաքանչյուր գրառում առանձին հաստատեք «Բովանդակություն» բաժնում։",
     loading: "Կապը ստուգվում է…",
@@ -195,6 +263,12 @@ export const maxChannelCopy: Record<Language, MaxChannelCopy> = {
     channelId: "MAX-ի ալիքի ID-ն",
   },
   th: {
+    setupTitle: "MAX · ช่องสำหรับเผยแพร่โพสต์ (เบต้า)",
+    setupSteps: [
+      "เลือกช่อง MAX ที่คุณแต่งตั้งผู้ดูแลได้",
+      "เพิ่มบอตในช่อง ให้สิทธิ์เผยแพร่ แล้วกรอกแบบฟอร์มด้านล่าง",
+      "ตรวจสอบการเชื่อมต่อ หากบอตเผยแพร่ไม่ได้ ให้คัดลอกโพสต์ไปเผยแพร่เอง",
+    ],
     title: "เผยแพร่โพสต์ในช่อง MAX",
     instructions: "เพิ่มบอตในช่องและให้สิทธิ์เผยแพร่ จากนั้นอนุมัติแต่ละโพสต์แยกกันในเมนูเนื้อหา",
     loading: "กำลังตรวจสอบการเชื่อมต่อ…",
