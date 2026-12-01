@@ -5,12 +5,24 @@ type IntegrationAccessCopy = {
   yandex_maps: readonly string[];
   '2gis': readonly string[];
   crm: readonly string[];
+  whatsapp: readonly string[];
+  maton: readonly string[];
   google_sheets: readonly string[];
   google_business: readonly string[];
 };
 
 export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
   ru: {
+    whatsapp: [
+      "Добавьте номер компании.",
+      "Введите WABA Phone ID и токен доступа.",
+      "Проверьте состояние подключения перед отправкой сообщений.",
+    ],
+    maton: [
+      "Скопируйте API-ключ Maton.ai.",
+      "Сохраните ключ в LocalOS.",
+      "Проверьте, что агент видит подключение.",
+    ],
     google_sheets: [
       "Нажмите кнопку подключения Google.",
       "Выберите аккаунт, в котором доступна нужная таблица.",
@@ -39,6 +51,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   en: {
+    whatsapp: [
+      "Add the business phone number.",
+      "Enter the WABA Phone ID and access token.",
+      "Check the connection status before sending messages.",
+    ],
+    maton: [
+      "Copy the Maton.ai API key.",
+      "Save the key in LocalOS.",
+      "Check that the agent can see the connection.",
+    ],
     google_sheets: [
       "Click the button to connect Google.",
       "Choose the account that has access to the spreadsheet.",
@@ -67,6 +89,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   es: {
+    whatsapp: [
+      "Añade el número de teléfono de la empresa.",
+      "Introduce el WABA Phone ID y el token de acceso.",
+      "Comprueba el estado de la conexión antes de enviar mensajes.",
+    ],
+    maton: [
+      "Copia la clave API de Maton.ai.",
+      "Guarda la clave en LocalOS.",
+      "Comprueba que el agente puede ver la conexión.",
+    ],
     google_sheets: [
       "Pulsa el botón para conectar Google.",
       "Elige la cuenta que tiene acceso a la hoja de cálculo.",
@@ -95,6 +127,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   fr: {
+    whatsapp: [
+      "Ajoutez le numéro de téléphone de l’établissement.",
+      "Saisissez le WABA Phone ID et le jeton d’accès.",
+      "Vérifiez l’état de la connexion avant d’envoyer des messages.",
+    ],
+    maton: [
+      "Copiez la clé API Maton.ai.",
+      "Enregistrez la clé dans LocalOS.",
+      "Vérifiez que l’agent voit la connexion.",
+    ],
     google_sheets: [
       "Cliquez sur le bouton de connexion à Google.",
       "Choisissez le compte qui a accès à la feuille de calcul.",
@@ -123,6 +165,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   de: {
+    whatsapp: [
+      "Fügen Sie die Telefonnummer des Betriebs hinzu.",
+      "Geben Sie die WABA Phone ID und das Zugriffstoken ein.",
+      "Prüfen Sie den Verbindungsstatus vor dem Senden von Nachrichten.",
+    ],
+    maton: [
+      "Kopieren Sie den Maton.ai-API-Schlüssel.",
+      "Speichern Sie den Schlüssel in LocalOS.",
+      "Prüfen Sie, ob der Agent die Verbindung sieht.",
+    ],
     google_sheets: [
       "Klicken Sie auf die Schaltfläche, um Google zu verbinden.",
       "Wählen Sie das Konto mit Zugriff auf die gewünschte Tabelle.",
@@ -151,6 +203,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   kk: {
+    whatsapp: [
+      "Компанияның телефон нөмірін қосыңыз.",
+      "WABA Phone ID мен рұқсат токенін енгізіңіз.",
+      "Хабарлама жібермес бұрын қосылым күйін тексеріңіз.",
+    ],
+    maton: [
+      "Maton.ai API кілтін көшіріңіз.",
+      "Кілтті LocalOS-та сақтаңыз.",
+      "Қосылым агентке көрінетінін тексеріңіз.",
+    ],
     google_sheets: [
       "Google-ды қосу түймесін басыңыз.",
       "Қажетті кестеге рұқсаты бар аккаунтты таңдаңыз.",
@@ -179,6 +241,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   tr: {
+    whatsapp: [
+      "İşletmenin telefon numarasını ekleyin.",
+      "WABA Phone ID ve erişim anahtarını girin.",
+      "Mesaj göndermeden önce bağlantı durumunu kontrol edin.",
+    ],
+    maton: [
+      "Maton.ai API anahtarını kopyalayın.",
+      "Anahtarı LocalOS’a kaydedin.",
+      "Ajanın bağlantıyı görebildiğini kontrol edin.",
+    ],
     google_sheets: [
       "Google’ı bağlama düğmesine tıklayın.",
       "İlgili tabloya erişebilen hesabı seçin.",
@@ -207,6 +279,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   el: {
+    whatsapp: [
+      "Προσθέστε τον αριθμό τηλεφώνου της επιχείρησης.",
+      "Εισαγάγετε το WABA Phone ID και το κλειδί πρόσβασης.",
+      "Ελέγξτε την κατάσταση της σύνδεσης πριν στείλετε μηνύματα.",
+    ],
+    maton: [
+      "Αντιγράψτε το κλειδί API του Maton.ai.",
+      "Αποθηκεύστε το κλειδί στο LocalOS.",
+      "Ελέγξτε ότι ο πράκτορας βλέπει τη σύνδεση.",
+    ],
     google_sheets: [
       "Πατήστε το κουμπί σύνδεσης με το Google.",
       "Επιλέξτε τον λογαριασμό με πρόσβαση στο υπολογιστικό φύλλο.",
@@ -235,6 +317,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ar: {
+    whatsapp: [
+      "أضف رقم هاتف النشاط التجاري.",
+      "أدخل معرّف الهاتف في WABA ورمز الوصول.",
+      "تحقّق من حالة الربط قبل إرسال الرسائل.",
+    ],
+    maton: [
+      "انسخ مفتاح API لخدمة Maton.ai.",
+      "احفظ المفتاح في LocalOS.",
+      "تحقّق من أن الاتصال ظاهر للوكيل.",
+    ],
     google_sheets: [
       "اضغط على زر الربط مع Google.",
       "اختر الحساب الذي يمكنه الوصول إلى جدول البيانات المطلوب.",
@@ -263,6 +355,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ha: {
+    whatsapp: [
+      "Ƙara lambar wayar kasuwancin.",
+      "Shigar da WABA Phone ID da maɓallin shiga.",
+      "Duba matsayin haɗin kafin aika saƙonni.",
+    ],
+    maton: [
+      "Kwafi maɓallin API na Maton.ai.",
+      "Adana maɓallin a LocalOS.",
+      "Duba ko wakilin yana ganin haɗin.",
+    ],
     google_sheets: [
       "Danna maɓallin haɗa Google.",
       "Zaɓi asusun da ke da damar shiga teburin bayanan da kake buƙata.",
@@ -291,6 +393,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   hy: {
+    whatsapp: [
+      "Ավելացրեք բիզնեսի հեռախոսահամարը։",
+      "Մուտքագրեք WABA Phone ID-ն և մուտքի թոքենը։",
+      "Հաղորդագրություններ ուղարկելուց առաջ ստուգեք կապի վիճակը։",
+    ],
+    maton: [
+      "Պատճենեք Maton.ai-ի API բանալին։",
+      "Պահպանեք բանալին LocalOS-ում։",
+      "Ստուգեք, որ գործակալը տեսնում է կապը։",
+    ],
     google_sheets: [
       "Սեղմեք Google-ը միացնելու կոճակը։",
       "Ընտրեք այն հաշիվը, որին հասանելի է անհրաժեշտ աղյուսակը։",
@@ -319,6 +431,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   th: {
+    whatsapp: [
+      "เพิ่มเบอร์โทรศัพท์ของธุรกิจ",
+      "กรอก WABA Phone ID และโทเค็นการเข้าถึง",
+      "ตรวจสถานะการเชื่อมต่อก่อนส่งข้อความ",
+    ],
+    maton: [
+      "คัดลอกคีย์ API ของ Maton.ai",
+      "บันทึกคีย์ใน LocalOS",
+      "ตรวจว่าเอเจนต์เห็นการเชื่อมต่อ",
+    ],
     google_sheets: [
       "กดปุ่มเชื่อมต่อ Google",
       "เลือกบัญชีที่มีสิทธิ์เข้าถึงสเปรดชีตที่ต้องการ",
