@@ -1,3 +1,4 @@
+import { integrationAccessCopy } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
 import { integrationDescriptions } from './integrationDescriptions';
@@ -156,10 +157,6 @@ const serviceHelp: Record<string, string[]> = {
   google_business: ['Подключите Google-доступ.', 'Загрузите список карточек.', 'Выберите карточку компании и синхронизируйте данные.'],
   vk: ['Откройте управление нужным сообществом ВКонтакте и найдите ключи доступа.', 'Создайте ключ с правом на стену. Введите ID сообщества и ключ в форму здесь.', 'Проверьте готовность подключения. Снять доступ можно, отозвав ключ в ВКонтакте.'],
   meta: ['Войдите через Meta.', 'Выберите Facebook Page.', 'Проверьте связанный Instagram Professional account.'],
-  yandex_maps: ['Откройте Яндекс Бизнес и выберите нужную организацию или филиал.', 'В разделе «Доступы» добавьте рабочий Яндекс ID команды LocalOS с ролью «Представитель». Если ID ещё не получили, напишите нам.', 'Сообщите нам, какой филиал подключили. Снять права можно в том же разделе.'],
-  '2gis': ['Откройте личный кабинет 2ГИС и выберите нужную компанию.', 'Пригласите рабочий аккаунт команды LocalOS. Если адрес для приглашения ещё не получили, напишите нам.', 'Сообщите нам, какую компанию подключили. Команда проверит доступ вместе с вами.'],
-  yclients: ['Возьмите ID филиала.', 'Заполните partner token и user token.', 'Сначала проверьте preview, потом подтверждайте импорт.'],
-  altegio: ['Возьмите ID филиала.', 'Заполните partner token и user token.', 'Сначала проверьте preview, потом подтверждайте импорт.'],
   maton: ['Скопируйте API-ключ Maton.ai.', 'Сохраните ключ в LocalOS.', 'Проверьте, что агент видит этот маршрут.'],
 };
 
@@ -1070,18 +1067,21 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     );
   };
 
+  const access = integrationAccessCopy[language];
   const renderHelp = (service: ServiceConnection) => (
     <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-base font-semibold text-slate-950">Как дать нам доступ</h3>
+      <h3 className="text-base font-semibold text-slate-950">{access.title}</h3>
       <ol className="mt-4 space-y-3">
         {(service.id === 'telegram' && senderScope === 'platform' ? [
           'Создайте Telegram API application на my.telegram.org.',
           'Введите номер, ID и ключ приложения, затем подтвердите вход кодом и 2FA при необходимости.',
           'Отдельно разрешите радар и сообщения от имени LocalOS. Отправка всё равно потребует approval кампании.',
-        ] : serviceHelp[service.id] || []).map((item, index) => (
+        ] : service.id === 'yandex_maps' || service.id === '2gis' ? access[service.id]
+          : service.id === 'yclients' || service.id === 'altegio' ? access.crm
+          : serviceHelp[service.id] || []).map((item, index) => (
           <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">
             <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white tabular-nums">
-              {index + 1}
+              {(index + 1).toLocaleString(language)}
             </span>
             <span>{item}</span>
           </li>

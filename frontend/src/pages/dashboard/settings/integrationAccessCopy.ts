@@ -1,0 +1,227 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+
+type IntegrationAccessCopy = {
+  title: string;
+  yandex_maps: readonly string[];
+  '2gis': readonly string[];
+  crm: readonly string[];
+};
+
+export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
+  ru: {
+    title: "Как дать нам доступ",
+    yandex_maps: [
+      "Откройте Яндекс Бизнес и выберите нужную организацию или филиал.",
+      "В разделе «Доступы» добавьте Яндекс ID команды LocalOS с ролью «Представитель». Если ID ещё не получили, напишите нам.",
+      "Сообщите нам, какой филиал подключили. Снять права можно в том же разделе.",
+    ],
+    "2gis": [
+      "Откройте личный кабинет 2ГИС и выберите компанию.",
+      "Пригласите аккаунт команды LocalOS. Если адрес для приглашения ещё не получили, напишите нам.",
+      "Сообщите нам, какую компанию подключили. Проверим доступ вместе с вами.",
+    ],
+    crm: [
+      "Найдите ID филиала.",
+      "Введите токен партнёра и токен пользователя.",
+      "Проверьте предварительный просмотр перед подтверждением импорта.",
+    ],
+  },
+  en: {
+    title: "How to grant access",
+    yandex_maps: [
+      "Open Yandex Business and select the organization or location.",
+      "In Access, add the LocalOS team’s Yandex ID with the Representative role. Contact us if you need the ID.",
+      "Tell us which location you connected. You can revoke access in the same section.",
+    ],
+    "2gis": [
+      "Open the 2GIS business dashboard and select the company.",
+      "Invite the LocalOS team’s account. Contact us if you need the email address for the invitation.",
+      "Tell us which company you connected. We’ll check access with you.",
+    ],
+    crm: [
+      "Find the location ID.",
+      "Enter the partner token and user token.",
+      "Review the preview before confirming the import.",
+    ],
+  },
+  es: {
+    title: "Cómo darnos acceso",
+    yandex_maps: [
+      "Abre Yandex Business y selecciona la empresa o sucursal.",
+      "En Accesos, añade el ID de Yandex del equipo de LocalOS con el rol de representante. Escríbenos si necesitas el ID.",
+      "Dinos qué sucursal has conectado. Puedes revocar el acceso en la misma sección.",
+    ],
+    "2gis": [
+      "Abre el panel de empresa de 2GIS y selecciona la compañía.",
+      "Invita a la cuenta del equipo de LocalOS. Escríbenos si necesitas la dirección de correo.",
+      "Dinos qué compañía has conectado. Comprobaremos el acceso contigo.",
+    ],
+    crm: [
+      "Busca el ID de la sucursal.",
+      "Introduce el token de socio y el token de usuario.",
+      "Revisa la vista previa antes de confirmar la importación.",
+    ],
+  },
+  fr: {
+    title: "Comment nous donner accès",
+    yandex_maps: [
+      "Ouvrez Yandex Business et sélectionnez l’entreprise ou l’établissement.",
+      "Dans Accès, ajoutez l’identifiant Yandex de l’équipe LocalOS avec le rôle de représentant. Contactez-nous si vous avez besoin de cet identifiant.",
+      "Dites-nous quel établissement vous avez connecté. Vous pouvez retirer l’accès dans la même rubrique.",
+    ],
+    "2gis": [
+      "Ouvrez l’espace professionnel 2GIS et sélectionnez l’entreprise.",
+      "Invitez le compte de l’équipe LocalOS. Contactez-nous si vous avez besoin de l’adresse e-mail.",
+      "Dites-nous quelle entreprise vous avez connectée. Nous vérifierons l’accès avec vous.",
+    ],
+    crm: [
+      "Repérez l’identifiant de l’établissement.",
+      "Saisissez le jeton partenaire et le jeton utilisateur.",
+      "Vérifiez l’aperçu avant de confirmer l’import.",
+    ],
+  },
+  de: {
+    title: "So erteilen Sie Zugriff",
+    yandex_maps: [
+      "Öffnen Sie Yandex Business und wählen Sie den Betrieb oder Standort aus.",
+      "Fügen Sie unter „Zugriff“ die Yandex-ID des LocalOS-Teams mit der Rolle „Vertreter“ hinzu. Melden Sie sich bei uns, wenn Sie die ID benötigen.",
+      "Teilen Sie uns mit, welchen Standort Sie verbunden haben. Den Zugriff können Sie im selben Bereich widerrufen.",
+    ],
+    "2gis": [
+      "Öffnen Sie das 2GIS-Geschäftskonto und wählen Sie das Unternehmen aus.",
+      "Laden Sie das Konto des LocalOS-Teams ein. Melden Sie sich bei uns, wenn Sie die E-Mail-Adresse benötigen.",
+      "Teilen Sie uns mit, welches Unternehmen Sie verbunden haben. Wir prüfen den Zugriff gemeinsam.",
+    ],
+    crm: [
+      "Suchen Sie die Standort-ID.",
+      "Geben Sie das Partner-Token und das Benutzer-Token ein.",
+      "Prüfen Sie die Vorschau, bevor Sie den Import bestätigen.",
+    ],
+  },
+  kk: {
+    title: "Бізге рұқсат беру жолы",
+    yandex_maps: [
+      "Яндекс Бизнесті ашып, ұйымды немесе филиалды таңдаңыз.",
+      "«Қолжетімділік» бөлімінде LocalOS командасының Яндекс ID нөмірін «Өкіл» рөлімен қосыңыз. ID керек болса, бізге жазыңыз.",
+      "Қай филиалды қосқаныңызды айтыңыз. Рұқсатты сол бөлімде алып тастауға болады.",
+    ],
+    "2gis": [
+      "2GIS бизнес кабинетін ашып, компанияны таңдаңыз.",
+      "LocalOS командасының аккаунтын шақырыңыз. Электрондық пошта мекенжайы керек болса, бізге жазыңыз.",
+      "Қай компанияны қосқаныңызды айтыңыз. Рұқсатты бірге тексереміз.",
+    ],
+    crm: [
+      "Филиалдың ID нөмірін табыңыз.",
+      "Серіктес токені мен пайдаланушы токенін енгізіңіз.",
+      "Импортты растамас бұрын алдын ала көріністі тексеріңіз.",
+    ],
+  },
+  tr: {
+    title: "Nasıl erişim verilir?",
+    yandex_maps: [
+      "Yandex Business’ı açın ve işletmeyi veya şubeyi seçin.",
+      "Erişim bölümünde LocalOS ekibinin Yandex kimliğini Temsilci rolüyle ekleyin. Kimliği bilmiyorsanız bize yazın.",
+      "Hangi şubeyi bağladığınızı bize bildirin. Erişimi aynı bölümden kaldırabilirsiniz.",
+    ],
+    "2gis": [
+      "2GIS işletme panelini açın ve şirketi seçin.",
+      "LocalOS ekibinin hesabını davet edin. Davet e-postasına ihtiyacınız varsa bize yazın.",
+      "Hangi şirketi bağladığınızı bize bildirin. Erişimi birlikte kontrol ederiz.",
+    ],
+    crm: [
+      "Şube kimliğini bulun.",
+      "İş ortağı ve kullanıcı erişim anahtarlarını girin.",
+      "İçe aktarmayı onaylamadan önce önizlemeyi inceleyin.",
+    ],
+  },
+  el: {
+    title: "Πώς να μας δώσετε πρόσβαση",
+    yandex_maps: [
+      "Ανοίξτε το Yandex Business και επιλέξτε επιχείρηση ή κατάστημα.",
+      "Στην ενότητα Πρόσβαση, προσθέστε το Yandex ID της ομάδας LocalOS με ρόλο Εκπροσώπου. Επικοινωνήστε μαζί μας αν χρειάζεστε το ID.",
+      "Πείτε μας ποιο κατάστημα συνδέσατε. Μπορείτε να ανακαλέσετε την πρόσβαση στην ίδια ενότητα.",
+    ],
+    "2gis": [
+      "Ανοίξτε τον πίνακα επιχειρήσεων του 2GIS και επιλέξτε την εταιρεία.",
+      "Προσκαλέστε τον λογαριασμό της ομάδας LocalOS. Επικοινωνήστε μαζί μας αν χρειάζεστε τη διεύθυνση email.",
+      "Πείτε μας ποια εταιρεία συνδέσατε. Θα ελέγξουμε μαζί την πρόσβαση.",
+    ],
+    crm: [
+      "Βρείτε το ID του καταστήματος.",
+      "Εισαγάγετε το κλειδί πρόσβασης συνεργάτη και το κλειδί χρήστη.",
+      "Ελέγξτε την προεπισκόπηση πριν επιβεβαιώσετε την εισαγωγή.",
+    ],
+  },
+  ar: {
+    title: "طريقة منحنا صلاحية الوصول",
+    yandex_maps: [
+      "افتح Yandex Business واختر النشاط التجاري أو الفرع.",
+      "في قسم الوصول، أضف معرّف Yandex لفريق LocalOS بدور الممثل. راسلنا إذا احتجت إلى المعرّف.",
+      "أخبرنا بالفرع الذي ربطته. يمكنك إلغاء الصلاحية من القسم نفسه.",
+    ],
+    "2gis": [
+      "افتح لوحة الأعمال في 2GIS واختر الشركة.",
+      "ادعُ حساب فريق LocalOS. راسلنا إذا احتجت إلى عنوان البريد الإلكتروني للدعوة.",
+      "أخبرنا بالشركة التي ربطتها. سنتحقّق من الوصول معك.",
+    ],
+    crm: [
+      "اعثر على معرّف الفرع.",
+      "أدخل رمز وصول الشريك ورمز وصول المستخدم.",
+      "راجع المعاينة قبل تأكيد الاستيراد.",
+    ],
+  },
+  ha: {
+    title: "Yadda za ka ba mu damar shiga",
+    yandex_maps: [
+      "Buɗe Yandex Business ka zaɓi kasuwanci ko reshe.",
+      "A sashen damar shiga, ƙara Yandex ID na ƙungiyar LocalOS da matsayin wakili. Tuntuɓe mu idan kana buƙatar ID ɗin.",
+      "Faɗa mana reshen da ka haɗa. Za ka iya cire damar a wannan sashe.",
+    ],
+    "2gis": [
+      "Buɗe shafin kasuwanci na 2GIS ka zaɓi kamfani.",
+      "Gayyaci asusun ƙungiyar LocalOS. Tuntuɓe mu idan kana buƙatar adireshin imel don gayyatar.",
+      "Faɗa mana kamfanin da ka haɗa. Za mu duba damar tare da kai.",
+    ],
+    crm: [
+      "Nemo ID na reshe.",
+      "Shigar da maɓallin shiga na abokin hulɗa da na mai amfani.",
+      "Duba bayanan kafin ka tabbatar da shigo da su.",
+    ],
+  },
+  hy: {
+    title: "Ինչպես մեզ հասանելիություն տալ",
+    yandex_maps: [
+      "Բացեք Yandex Business-ը և ընտրեք ընկերությունը կամ մասնաճյուղը։",
+      "Հասանելիության բաժնում ավելացրեք LocalOS թիմի Yandex ID-ն ներկայացուցչի դերով։ Գրեք մեզ, եթե ID-ն չունեք։",
+      "Հայտնեք՝ որ մասնաճյուղն եք միացրել։ Հասանելիությունը կարող եք չեղարկել նույն բաժնից։",
+    ],
+    "2gis": [
+      "Բացեք 2GIS-ի բիզնեսի էջը և ընտրեք ընկերությունը։",
+      "Հրավիրեք LocalOS թիմի հաշիվը։ Գրեք մեզ, եթե հրավերի համար էլ․ հասցեն չունեք։",
+      "Հայտնեք՝ որ ընկերությունն եք միացրել։ Հասանելիությունը միասին կստուգենք։",
+    ],
+    crm: [
+      "Գտեք մասնաճյուղի ID-ն։",
+      "Մուտքագրեք գործընկերոջ և օգտվողի թոքենները։",
+      "Դիտեք նախադիտումը՝ ներմուծումը հաստատելուց առաջ։",
+    ],
+  },
+  th: {
+    title: "วิธีให้สิทธิ์เข้าถึง",
+    yandex_maps: [
+      "เปิด Yandex Business แล้วเลือกธุรกิจหรือสาขา",
+      "ในส่วนการเข้าถึง ให้เพิ่ม Yandex ID ของทีม LocalOS ด้วยบทบาทตัวแทน ติดต่อเราหากยังไม่มี ID",
+      "บอกเราว่าเชื่อมสาขาไหน คุณยกเลิกสิทธิ์ได้ในส่วนเดิม",
+    ],
+    "2gis": [
+      "เปิดแดชบอร์ดธุรกิจของ 2GIS แล้วเลือกบริษัท",
+      "เชิญบัญชีของทีม LocalOS ติดต่อเราหากต้องการอีเมลสำหรับส่งคำเชิญ",
+      "บอกเราว่าเชื่อมบริษัทไหน เราจะตรวจสอบสิทธิ์ไปพร้อมกับคุณ",
+    ],
+    crm: [
+      "หา ID สาขา",
+      "กรอกโทเค็นพาร์ตเนอร์และโทเค็นผู้ใช้",
+      "ตรวจสอบตัวอย่างก่อนยืนยันการนำเข้า",
+    ],
+  },
+};
