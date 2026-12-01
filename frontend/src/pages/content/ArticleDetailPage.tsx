@@ -1,3 +1,4 @@
+import { promotionLinkSearch } from "@/content/promotionContent";
 import type { MouseEvent } from "react";
 import { useArticleViewCounts } from "./useArticleViewCounts";
 import { publicContentSchema } from "@/content/publicContentSchema";
@@ -8,7 +9,7 @@ import { contentCopy } from "@/content/contentCopy";
 import type { ArticleContent } from "@/content/contentTypes";
 import { useLocalizedArticles } from "@/content/useLocalizedArticles";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { Link, Navigate, useParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
 	DetailHeader,
 	PageFrame,
@@ -84,7 +85,16 @@ const reviewsCta = {
   href: "/solutions/ai-review-replies",
 };
 
-const ArticleAction = ({ article }: { article: ArticleContent }) => {
+const withArticleContext = (href: string, query: string) => {
+  if (!href.startsWith("/") || href.startsWith("//")) return href;
+  const url = new URL(href, "https://localos.pro");
+  new URLSearchParams(query).forEach((value, key) => {
+    if (key === "lang" || !url.searchParams.has(key)) url.searchParams.set(key, value);
+  });
+  return url.pathname + url.search + url.hash;
+};
+
+const ArticleAction = ({ article, query }: { article: ArticleContent; query: string }) => {
   const { language } = useLanguage();
   const copy = contentCopy[language].shared;
   const defaultCta = { title: copy.ctaTitle, description: copy.ctaDescription, label: copy.audit, href: "/login" };
@@ -105,7 +115,7 @@ const ArticleAction = ({ article }: { article: ArticleContent }) => {
         </h2>
         <p className="mt-3 leading-relaxed text-gray-950">{action.description}</p>
         <Button asChild className="mt-5 min-h-11 h-auto w-full justify-between whitespace-normal bg-gray-950 py-2.5 text-left text-white hover:bg-gray-800">
-          <Link to={action.href}>
+          <Link to={withArticleContext(action.href, query)}>
             {action.label}
             <ArrowUpRight aria-hidden="true" />
           </Link>
@@ -117,7 +127,9 @@ const ArticleAction = ({ article }: { article: ArticleContent }) => {
 
 const ArticleDetailPage = () => {
   const { slug } = useParams();
+  const { search } = useLocation();
   const { language } = useLanguage();
+  const navigationQuery = promotionLinkSearch(search, language);
   const viewCountFor = useArticleViewCounts(language);
   const { articles, isLoading } = useLocalizedArticles(language);
   const article = articles.find((item) => item.slug === slug?.trim().replace(/[\\/]+$/g, ""));
@@ -127,11 +139,11 @@ const ArticleDetailPage = () => {
   }
 
   if (!article) {
-    return <Navigate replace to="/articles" />;
+    return <Navigate replace to={`/articles${navigationQuery}`} />;
   }
 
   const trackMapsClick = (event: MouseEvent<HTMLElement>) => {
-    if (!(event.target instanceof Element) || !event.target.closest('a[href="/prodvizhenie-na-yandex-kartah"]')) return;
+    if (!(event.target instanceof Element) || !event.target.closest('a[href="/prodvizhenie-na-yandex-kartah"], a[href^="/prodvizhenie-na-yandex-kartah?"]')) return;
     if (window.localosMetrikaEnabled && typeof window.ym === "function") {
       try { window.ym(105600878, "reachGoal", "article_maps_service_click", { article: article.slug }); }
       catch { /* Analytics must not interrupt navigation. */ }
@@ -163,7 +175,7 @@ const ArticleDetailPage = () => {
         title={article.seoTitle}
       />
       <DetailHeader
-        backHref={`/articles${articleLanguageQuery}`}
+        backHref={`/articles${navigationQuery}`}
         backLabel={contentCopy[language].articles.back}
         date={article.publishedAt}
         excerpt={article.excerpt}
@@ -191,9 +203,9 @@ const ArticleDetailPage = () => {
               sections={article.body}
             />
           </article>
-          <ArticleAction article={article} />
+          <ArticleAction article={article} query={navigationQuery} />
           <div className="mx-auto w-full min-w-0 max-w-4xl lg:col-start-1 lg:mx-0">
-            <RelatedMaterials items={relatedItems.map((item) => item.href.startsWith("/articles/") ? { ...item, href: item.href + articleLanguageQuery } : item)} />
+            <RelatedMaterials items={relatedItems.map((item) => ({ ...item, href: withArticleContext(item.href, navigationQuery) }))} />
           </div>
         </div>
       </main>
