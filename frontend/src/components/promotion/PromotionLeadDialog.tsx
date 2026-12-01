@@ -1,3 +1,4 @@
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useLocation } from 'react-router-dom';
 import { CircleCheck, Loader2, Phone } from 'lucide-react';
@@ -87,7 +88,7 @@ export function PromotionLeadDialog({ page, label, className }: {
         <p className="text-sm text-muted-foreground">{service}: <strong className="font-medium text-foreground">{serviceLabel}</strong></p>
         <label className="block text-sm font-medium">{nameLabel}<Input className="mt-2 h-12 bg-card" name="name" autoComplete="name" required maxLength={100} value={name} onChange={(e) => setName(e.target.value)} disabled={status === 'sending'} /></label>
         <label className="block text-sm font-medium">{phoneLabel}<Input className="mt-2 h-12 bg-card" name="phone" type="tel" inputMode="tel" autoComplete="tel" dir="ltr" required minLength={7} maxLength={32} value={phone} onChange={(e) => setPhone(e.target.value)} disabled={status === 'sending'} /></label>
-        <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={status === 'sending'} className="mt-0.5 size-4 shrink-0 accent-primary" /><span>{consentLabel} <a className="underline underline-offset-2" href="/policy" target="_blank" rel="noreferrer">{privacy}</a></span></label>
+        <label className="flex cursor-pointer items-start gap-3 text-xs leading-relaxed text-muted-foreground"><input type="checkbox" required checked={consent} onChange={(e) => setConsent(e.target.checked)} disabled={status === 'sending'} className="mt-0.5 size-4 shrink-0 accent-primary" /><span>{consentLabel} <a className="underline underline-offset-2" href={urlWithLanguage("/policy", "", "", language)} target="_blank" rel="noreferrer">{privacy}</a></span></label>
         {validation && <p role="alert" className="text-sm text-destructive">{invalid}</p>}
         {status === 'error' && <p role="alert" className="text-sm text-destructive">{failed} <a href="/contact" className="underline">{contact}</a></p>}
         <Button variant="brand" size="lg" type="submit" disabled={status === 'sending'} className="w-full">{status === 'sending' && <Loader2 className="mr-2 size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" />}{status === 'sending' ? sending : submitLabel}</Button>

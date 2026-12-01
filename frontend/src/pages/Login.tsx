@@ -1,3 +1,4 @@
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { loginFailureCopy } from '@/i18n/loginFailureCopy';
 import { loginRecoveryCopy } from '@/i18n/loginRecoveryCopy';
 import { rememberMaxConnection, consumeMaxConnection } from "@/lib/maxAuthContinuation";
@@ -634,7 +635,7 @@ const Login = () => {
                 />
                 <span>
                   {copy.consentText}{' '}
-                  <a className="font-medium text-indigo-600 hover:text-indigo-700" href="/policy" target="_blank" rel="noreferrer">
+                  <a className="font-medium text-indigo-600 hover:text-indigo-700" href={urlWithLanguage("/policy", "", "", language)} target="_blank" rel="noreferrer">
                     {copy.policyLabel}
                   </a>
                 </span>

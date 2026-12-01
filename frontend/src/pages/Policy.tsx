@@ -51,12 +51,12 @@ const Policy = () => {
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <Card>
-          <CardHeader>
+          <CardHeader lang="ru" dir="ltr">
             <CardTitle className="text-3xl font-bold text-center">
               Политика обработки персональных данных
             </CardTitle>
           </CardHeader>
-          <CardContent className="prose prose-sm max-w-none">
+          <CardContent lang="ru" dir="ltr" className="prose prose-sm max-w-none">
             <div className="space-y-6 text-foreground">
               <section>
                 <h2 className="text-2xl font-semibold mb-4">1. Общие положения</h2>
