@@ -257,6 +257,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const { language } = useLanguage();
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
+  const detail = overview.details;
   const maxCopy = maxChannelCopy[language];
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
@@ -1096,7 +1097,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           <ServiceStatusBadge status={loadError ? 'error' : service.status} />
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
-          <LogRow label="Результат" value={loadError || service.nextAction} wide />
+          <LogRow label={detail.result} value={loadError || service.nextAction} wide />
           <LogRow label="Проверено" value={lastCheckedAt ? lastCheckedAt.toLocaleString('ru-RU') : 'Проверка ещё не выполнялась'} />
           <LogRow
             label="Проверка провайдера"
@@ -1147,17 +1148,17 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     return (
       <div className="space-y-4">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <h3 className="text-balance text-base font-semibold text-slate-950">Сведения для поддержки</h3>
-          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">Техническое состояние без токенов, ключей и других секретов.</p>
+          <h3 className="text-balance text-base font-semibold text-slate-950">{detail.supportTitle}</h3>
+          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{detail.supportDescription}</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <LogRow label={overview.status} value={labels.status[service.status]} />
             <LogRow label={overview.type} value={labels.type[service.connectionType]} />
-            <LogRow label="Следующий шаг" value={service.nextAction} wide />
-            {readiness ? <LogRow label="Проверка канала" value={String(readiness.status || (readiness.ready ? 'ready' : 'needs_action'))} /> : null}
+            <LogRow label={detail.nextStep} value={service.nextAction} wide />
+            {readiness ? <LogRow label={detail.channelCheck} value={String(readiness.status || (readiness.ready ? 'ready' : 'needs_action'))} /> : null}
           </div>
         </div>
         <details className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-          <summary className="min-h-10 cursor-pointer select-none text-base font-semibold leading-10 text-slate-950">Сохранённые записи подключения</summary>
+          <summary className="min-h-10 cursor-pointer select-none text-base font-semibold leading-10 text-slate-950">{detail.savedConnections}</summary>
           {senderAccounts.length ? (
             <div className="mt-4 space-y-2">
               {senderAccounts.map((sender) => (
@@ -1289,7 +1290,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           ? 'VK для аутрича LocalOS'
           : selectedService?.id === 'telegram' && senderScope === 'platform'
             ? 'Telegram-аккаунт LocalOS'
-            : selectedService?.name || 'Подключение'}
+            : selectedService ? overview.serviceNames[selectedService.id] ?? selectedService.name : detail.connection}
         description={selectedService?.id === 'outreach_vk' && senderScope === 'platform'
           ? 'Контур: LocalOS. Здесь настраивается платформенное VK-сообщество для одобренных сообщений. Выбранный клиентский бизнес и его подключения не используются.'
           : selectedService?.id === 'telegram' && senderScope === 'platform'
@@ -1302,10 +1303,10 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
         {selectedService ? (
           <Tabs defaultValue="setup" className="space-y-4">
             <TabsList className="grid h-auto w-full grid-cols-2 rounded-2xl bg-slate-200/70 p-1 sm:grid-cols-4">
-              <TabsTrigger value="setup" className="min-h-10 rounded-xl">Настройка</TabsTrigger>
-              <TabsTrigger value="check" className="min-h-10 rounded-xl">Проверка</TabsTrigger>
-              <TabsTrigger value="safety" className="min-h-10 rounded-xl">Безопасность</TabsTrigger>
-              <TabsTrigger value="support" className="min-h-10 rounded-xl">Для поддержки</TabsTrigger>
+              <TabsTrigger value="setup" className="min-h-10 rounded-xl">{detail.setup}</TabsTrigger>
+              <TabsTrigger value="check" className="min-h-10 rounded-xl">{detail.check}</TabsTrigger>
+              <TabsTrigger value="safety" className="min-h-10 rounded-xl">{detail.safety}</TabsTrigger>
+              <TabsTrigger value="support" className="min-h-10 rounded-xl">{detail.support}</TabsTrigger>
             </TabsList>
             <TabsContent value="setup" forceMount className="space-y-4 data-[state=inactive]:hidden">
               {renderSetup(selectedService)}

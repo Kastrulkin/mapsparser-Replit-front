@@ -3,6 +3,19 @@ import type { Language } from '@/i18n/LanguageContext.logic';
 import type { IntegrationAction, IntegrationTag, ServiceGroupKey } from './integrationsRegistryState';
 
 type IntegrationsOverviewCopy = {
+  details: {
+    connection: string;
+    setup: string;
+    check: string;
+    safety: string;
+    support: string;
+    supportTitle: string;
+    supportDescription: string;
+    nextStep: string;
+    channelCheck: string;
+    savedConnections: string;
+    result: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -29,6 +42,19 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    details: {
+      connection: "Подключение",
+      setup: "Настройка",
+      check: "Проверка",
+      safety: "Безопасность",
+      support: "Для поддержки",
+      supportTitle: "Сведения для поддержки",
+      supportDescription: "Техническое состояние подключения без токенов, ключей и других секретов.",
+      nextStep: "Следующий шаг",
+      channelCheck: "Проверка канала",
+      savedConnections: "Сохранённые подключения",
+      result: "Результат",
+    },
     tags: { tasks: "Задачи", communication: "Коммуникации", data: "Данные", maps: "Карты", publishing: "Публикации", automation: "Автоматизация", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Email для аутрича",
@@ -74,6 +100,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    details: {
+      connection: "Connection",
+      setup: "Setup",
+      check: "Check",
+      safety: "Safety",
+      support: "Support",
+      supportTitle: "Support details",
+      supportDescription: "Technical information about the connection, with tokens, keys and other secrets omitted.",
+      nextStep: "Next step",
+      channelCheck: "Channel check",
+      savedConnections: "Saved connections",
+      result: "Result",
+    },
     tags: { tasks: "Tasks", communication: "Communication", data: "Data", maps: "Maps", publishing: "Publishing", automation: "Automation", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Outreach email",
@@ -119,6 +158,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    details: {
+      connection: "Conexión",
+      setup: "Configuración",
+      check: "Comprobación",
+      safety: "Seguridad",
+      support: "Soporte",
+      supportTitle: "Detalles para soporte",
+      supportDescription: "Información técnica de la conexión, sin tokens, claves ni otros datos secretos.",
+      nextStep: "Siguiente paso",
+      channelCheck: "Comprobación del canal",
+      savedConnections: "Conexiones guardadas",
+      result: "Resultado",
+    },
     tags: { tasks: "Tareas", communication: "Comunicación", data: "Datos", maps: "Mapas", publishing: "Publicaciones", automation: "Automatización", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Correo para prospección",
@@ -164,6 +216,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    details: {
+      connection: "Connexion",
+      setup: "Configuration",
+      check: "Vérification",
+      safety: "Sécurité",
+      support: "Assistance",
+      supportTitle: "Détails pour l’assistance",
+      supportDescription: "Informations techniques sur la connexion, sans jetons, clés ni autres données secrètes.",
+      nextStep: "Étape suivante",
+      channelCheck: "Vérification du canal",
+      savedConnections: "Connexions enregistrées",
+      result: "Résultat",
+    },
     tags: { tasks: "Tâches", communication: "Communication", data: "Données", maps: "Cartes", publishing: "Publications", automation: "Automatisation", crm: "CRM" },
     serviceNames: {
       "outreach_email": "E-mail de prospection",
@@ -209,6 +274,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    details: {
+      connection: "Verbindung",
+      setup: "Einrichtung",
+      check: "Prüfung",
+      safety: "Sicherheit",
+      support: "Support",
+      supportTitle: "Details für den Support",
+      supportDescription: "Technische Verbindungsdaten ohne Tokens, Schlüssel oder andere vertrauliche Zugangsdaten.",
+      nextStep: "Nächster Schritt",
+      channelCheck: "Kanalprüfung",
+      savedConnections: "Gespeicherte Verbindungen",
+      result: "Ergebnis",
+    },
     tags: { tasks: "Aufgaben", communication: "Kommunikation", data: "Daten", maps: "Karten", publishing: "Veröffentlichungen", automation: "Automatisierung", crm: "CRM" },
     serviceNames: {
       "outreach_email": "E-Mail für die Akquise",
@@ -254,6 +332,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    details: {
+      connection: "Қосылым",
+      setup: "Баптау",
+      check: "Тексеру",
+      safety: "Қауіпсіздік",
+      support: "Қолдау",
+      supportTitle: "Қолдау қызметіне арналған мәліметтер",
+      supportDescription: "Қосылымның техникалық күйі. Токендер, кілттер және басқа құпия деректер көрсетілмейді.",
+      nextStep: "Келесі қадам",
+      channelCheck: "Арнаны тексеру",
+      savedConnections: "Сақталған қосылымдар",
+      result: "Нәтиже",
+    },
     tags: { tasks: "Тапсырмалар", communication: "Байланыс", data: "Деректер", maps: "Карталар", publishing: "Жарияланымдар", automation: "Автоматтандыру", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Алғашқы байланысқа арналған пошта",
@@ -299,6 +390,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    details: {
+      connection: "Bağlantı",
+      setup: "Kurulum",
+      check: "Kontrol",
+      safety: "Güvenlik",
+      support: "Destek",
+      supportTitle: "Destek bilgileri",
+      supportDescription: "Bağlantının teknik durumu. Erişim anahtarları ve diğer gizli bilgiler gösterilmez.",
+      nextStep: "Sonraki adım",
+      channelCheck: "Kanal kontrolü",
+      savedConnections: "Kayıtlı bağlantılar",
+      result: "Sonuç",
+    },
     tags: { tasks: "Görevler", communication: "İletişim", data: "Veriler", maps: "Haritalar", publishing: "Yayınlar", automation: "Otomasyon", crm: "CRM" },
     serviceNames: {
       "outreach_email": "İlk iletişim için e-posta",
@@ -344,6 +448,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    details: {
+      connection: "Σύνδεση",
+      setup: "Ρύθμιση",
+      check: "Έλεγχος",
+      safety: "Ασφάλεια",
+      support: "Υποστήριξη",
+      supportTitle: "Στοιχεία για την υποστήριξη",
+      supportDescription: "Τεχνικά στοιχεία σύνδεσης, χωρίς κλειδιά πρόσβασης ή άλλα απόρρητα στοιχεία.",
+      nextStep: "Επόμενο βήμα",
+      channelCheck: "Έλεγχος καναλιού",
+      savedConnections: "Αποθηκευμένες συνδέσεις",
+      result: "Αποτέλεσμα",
+    },
     tags: { tasks: "Εργασίες", communication: "Επικοινωνία", data: "Δεδομένα", maps: "Χάρτες", publishing: "Δημοσιεύσεις", automation: "Αυτοματοποίηση", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Email για προσέγγιση επαφών",
@@ -389,6 +506,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    details: {
+      connection: "الربط",
+      setup: "الإعداد",
+      check: "التحقق",
+      safety: "الأمان",
+      support: "الدعم",
+      supportTitle: "تفاصيل للدعم",
+      supportDescription: "معلومات فنية عن الاتصال دون عرض رموز الوصول أو المفاتيح أو أي بيانات سرية أخرى.",
+      nextStep: "الخطوة التالية",
+      channelCheck: "التحقق من القناة",
+      savedConnections: "عمليات الربط المحفوظة",
+      result: "النتيجة",
+    },
     tags: { tasks: "المهام", communication: "التواصل", data: "البيانات", maps: "الخرائط", publishing: "النشر", automation: "الأتمتة", crm: "CRM" },
     serviceNames: {
       "outreach_email": "البريد للتواصل الأولي",
@@ -434,6 +564,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    details: {
+      connection: "Haɗi",
+      setup: "Saitawa",
+      check: "Dubawa",
+      safety: "Tsaro",
+      support: "Tallafi",
+      supportTitle: "Bayanai don tallafi",
+      supportDescription: "Bayanan fasaha game da haɗin. Ba a nuna lambobin shiga, maɓallai ko wasu bayanan sirri.",
+      nextStep: "Mataki na gaba",
+      channelCheck: "Duba tasha",
+      savedConnections: "Haɗe-haɗen da aka adana",
+      result: "Sakamako",
+    },
     tags: { tasks: "Ayyuka", communication: "Sadarwa", data: "Bayanai", maps: "Taswira", publishing: "Wallafe-wallafe", automation: "Aiki ta atomatik", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Imel don neman abokan hulɗa",
@@ -479,6 +622,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    details: {
+      connection: "Միացում",
+      setup: "Կարգավորում",
+      check: "Ստուգում",
+      safety: "Անվտանգություն",
+      support: "Աջակցություն",
+      supportTitle: "Տվյալներ աջակցության համար",
+      supportDescription: "Կապի տեխնիկական տվյալները՝ առանց թոքենների, բանալիների և այլ գաղտնի տվյալների։",
+      nextStep: "Հաջորդ քայլը",
+      channelCheck: "Ալիքի ստուգում",
+      savedConnections: "Պահպանված կապեր",
+      result: "Արդյունք",
+    },
     tags: { tasks: "Առաջադրանքներ", communication: "Հաղորդակցություն", data: "Տվյալներ", maps: "Քարտեզներ", publishing: "Հրապարակումներ", automation: "Ավտոմատացում", crm: "CRM" },
     serviceNames: {
       "outreach_email": "Էլ․ փոստ առաջին կապի համար",
@@ -524,6 +680,19 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    details: {
+      connection: "การเชื่อมต่อ",
+      setup: "ตั้งค่า",
+      check: "ตรวจสอบ",
+      safety: "ความปลอดภัย",
+      support: "ฝ่ายช่วยเหลือ",
+      supportTitle: "ข้อมูลสำหรับฝ่ายช่วยเหลือ",
+      supportDescription: "ข้อมูลทางเทคนิคของการเชื่อมต่อ โดยไม่แสดงโทเค็น คีย์ หรือข้อมูลลับอื่น ๆ",
+      nextStep: "ขั้นตอนถัดไป",
+      channelCheck: "ตรวจสอบช่องทาง",
+      savedConnections: "การเชื่อมต่อที่บันทึกไว้",
+      result: "ผลลัพธ์",
+    },
     tags: { tasks: "งาน", communication: "การสื่อสาร", data: "ข้อมูล", maps: "แผนที่", publishing: "การเผยแพร่", automation: "ระบบอัตโนมัติ", crm: "CRM" },
     serviceNames: {
       "outreach_email": "อีเมลสำหรับติดต่อครั้งแรก",
