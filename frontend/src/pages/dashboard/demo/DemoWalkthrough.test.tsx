@@ -189,5 +189,23 @@ describe('demo walkthrough promises',()=>{
   fireEvent.click(within(approvalPanel).getByRole('button', { name: copy.approve }));
   expect(within(approvalPanel).getByText(copy.reviewed)).toBeInTheDocument();
  });
+ it('preserves an edited reply and translates untouched replies when switching languages', async () => {
+  const previousUrl = window.location.href;
+  try {
+   window.localStorage.setItem('language', 'fr');
+   render(<LanguageProvider><DemoAgentsPage /><DemoLanguageToggle /></LanguageProvider>);
+   fireEvent.click(await screen.findByRole('button', { name: 'Lancer un exemple' }));
+   fireEvent.click(await screen.findByRole('button', { name: 'Vérifier et approuver' }));
+   const reply = screen.getByDisplayValue(demoWalkthroughCopy('fr').reviewTexts[0]);
+   fireEvent.change(reply, { target: { value: 'Ma réponse' } });
+   fireEvent.click(screen.getByRole('button', { name: 'Switch locale' }));
+   expect(await screen.findByDisplayValue(demoWalkthroughCopy('ar').reviewTexts[1])).toBeInTheDocument();
+   expect(screen.getByDisplayValue('Ma réponse')).toBeInTheDocument();
+   fireEvent.click(screen.getByRole('button', { name: demoWalkthroughCopy('ar').approve }));
+   expect(screen.getByText(demoWalkthroughCopy('ar').reviewed)).toBeInTheDocument();
+  } finally {
+   window.history.replaceState(window.history.state, '', previousUrl);
+  }
+ });
  it('inspects and edits before explicit automation confirmation',async()=>{window.localStorage.setItem('language','ru');render(<LanguageProvider><DemoAgentsPage/></LanguageProvider>);fireEvent.click(await screen.findByRole('button',{name:'Запустить на примере'}));fireEvent.click(await screen.findByRole('button',{name:'Проверить черновики'}));expect(screen.getAllByRole('textbox')).toHaveLength(4);expect(screen.queryByText('Проверено владельцем · только в этой вкладке')).not.toBeInTheDocument();fireEvent.change(screen.getAllByRole('textbox')[0],{target:{value:'Исправленный ответ'}});fireEvent.click(screen.getByRole('button',{name:'Подтвердить проверку в демо'}));expect(document.querySelectorAll('time')).toHaveLength(2);expect(screen.getAllByText('Проверено владельцем · только в этой вкладке')).toHaveLength(1);});
 });

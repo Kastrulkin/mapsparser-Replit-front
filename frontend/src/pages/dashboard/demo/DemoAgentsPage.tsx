@@ -45,27 +45,71 @@ const clarityCopy: Record<Language, DemoAgentClarityCopy> = {
   ha: { eyebrow: 'SARRAFA AIKI TA ATOMATIK', title: 'Abin da LocalOS zai iya yi maka', description: 'LocalOS yana duba taswira, sharhi, Telegram da labarai akai-akai. Idan akwai aiki, yana shirya amsa, ra’ayin wallafa ko jerin gyare-gyare. Kai ne ke duba sakamakon kafin aikawa ko wallafawa.', flow: 'LocalOS ya gano aiki → ya shirya sakamako → ka duba → an adana shawarar a tarihi', employees: 'Ayyuka na atomatik', employeesHint: 'Zaɓi aiki don ganin bayanan da ake dubawa, lokacin da yake gudana da abin da aka riga aka shirya.', input: 'Abin da LocalOS ke dubawa', schedule: 'Lokacin da ake dubawa', result: 'Sakamakon da aka shirya', safety: 'Ba a wallafa ko aika komai ba sai da amincewarka.' },
   tr: { eyebrow: 'GÖREV OTOMASYONU', title: 'LocalOS sizin için ne yapabilir?', description: 'LocalOS haritaları, yorumları, Telegram’ı ve haberleri düzenli olarak kontrol eder. Bir iş gerektiğinde yanıt, yayın fikri veya değişiklik listesi hazırlar. Gönderim ya da yayın öncesinde sonucu siz kontrol edersiniz.', flow: 'LocalOS görevi bulur → sonucu hazırlar → siz kontrol edersiniz → karar geçmişe kaydedilir', employees: 'Otomatik görevler', employeesHint: 'Kontrol edilen verileri, çalışma zamanını ve hazırlanan sonucu görmek için bir görev seçin.', input: 'LocalOS neyi kontrol eder?', schedule: 'Kontrol ne zaman yapılır?', result: 'Hazırlanan sonuç', safety: 'Onayınız olmadan hiçbir şey yayınlanmaz veya gönderilmez.' },
 
-  hy: { eyebrow: 'TASK AUTOMATION', title: "Ինչ կարող է անել LocalOS-ը ձեզ համար", description: "LocalOS-ը ժամանակացույցով ստուգում է քարտեզները, ակնարկները, Telegram-ը և նորությունները: Աշխատանքի անհրաժեշտության դեպքում այն ​​պատրաստում է պատասխան, հրապարակման գաղափար կամ փոփոխությունների ցանկ: Դուք վերանայում եք արդյունքը նախքան որևէ բան ուղարկելը կամ հրապարակելը:", flow: "LocalOS-ը գտնում է առաջադրանքը → պատրաստում է արդյունքը → վերանայում եք այն → որոշումը պահվում է պատմության մեջ", employees: "Ավտոմատացված առաջադրանքներ", employeesHint: "Ընտրեք առաջադրանք՝ տեսնելու, թե ինչ տվյալներ են ստուգվում, երբ են այն աշխատում և ինչն արդեն պատրաստ է:", input: "Ինչ է ստուգում LocalOS-ը", schedule: "Երբ ստուգումն անցնում է", result: "Պատրաստված արդյունք", safety: "Առանց ձեր հաստատման ոչինչ չի հրապարակվում կամ ուղարկվում:" },
-  kk: { eyebrow: "ТАПСЫРМАЛАРДЫ АВТОМАТТАНДЫРУ", title: "LocalOS сіз үшін не істей алады", description: "LocalOS карталарды, шолуларды, Telegram мен жаңалықтарды үнемі тексереді. Тапсырма шықса, ол жауапты, жарияланым тақырыбын немесе өзгертулер тізімін дайындайды. Нәтижені жіберу немесе жариялау алдында тексересіз.", flow: "LocalOS мәселені табады → нәтижені дайындайды → сіз тексересіз → шешім тарихта сақталады", employees: "Автоматтандырылған тапсырмалар", employeesHint: "Қандай деректер сканерленіп жатқанын, сканерлеу қашан басталатынын және не дайындалғанын көру үшін тапсырманы таңдаңыз.", input: "LocalOS нені тексереді", schedule: "Тексеру қашан жүргізіледі?", result: "Дайын нәтиже", safety: "Сіздің растауыңызсыз ештеңе жарияланбайды немесе жіберілмейді." },};
+  hy: { eyebrow: 'ԱՌԱՋԱԴՐԱՆՔՆԵՐԻ ԱՎՏՈՄԱՏԱՑՈՒՄ', title: "Ինչ կարող է անել LocalOS-ը ձեզ համար", description: "LocalOS-ը ժամանակացույցով ստուգում է քարտեզները, ակնարկները, Telegram-ը և նորությունները: Աշխատանքի անհրաժեշտության դեպքում այն ​​պատրաստում է պատասխան, հրապարակման գաղափար կամ փոփոխությունների ցանկ: Դուք վերանայում եք արդյունքը նախքան որևէ բան ուղարկելը կամ հրապարակելը:", flow: "LocalOS-ը գտնում է առաջադրանքը → պատրաստում է արդյունքը → վերանայում եք այն → որոշումը պահվում է պատմության մեջ", employees: "Ավտոմատացված առաջադրանքներ", employeesHint: "Ընտրեք առաջադրանք՝ տեսնելու, թե ինչ տվյալներ են ստուգվում, երբ են այն աշխատում և ինչն արդեն պատրաստ է:", input: "Ինչ է ստուգում LocalOS-ը", schedule: "Երբ ստուգումն անցնում է", result: "Պատրաստված արդյունք", safety: "Առանց ձեր հաստատման ոչինչ չի հրապարակվում կամ ուղարկվում:" },
+  kk: { eyebrow: "ТАПСЫРМАЛАРДЫ АВТОМАТТАНДЫРУ", title: "LocalOS сіз үшін не істей алады", description: "LocalOS карталарды, шолуларды, Telegram мен жаңалықтарды үнемі тексереді. Тапсырма шықса, ол жауапты, жарияланым тақырыбын немесе өзгертулер тізімін дайындайды. Нәтижені жіберу немесе жариялау алдында тексересіз.", flow: "LocalOS мәселені табады → нәтижені дайындайды → сіз тексересіз → шешім тарихта сақталады", employees: "Автоматтандырылған тапсырмалар", employeesHint: "Қандай деректер тексерілетінін, тексеру қашан өтетінін және қандай нәтиже дайын екенін көру үшін тапсырманы таңдаңыз.", input: "LocalOS нені тексереді", schedule: "Тексеру қашан жүргізіледі?", result: "Дайын нәтиже", safety: "Сіздің растауыңызсыз ештеңе жарияланбайды немесе жіберілмейді." },};
+
+const RUN_KEY = 'localos.demo.agents.run';
+type DemoRun = {
+  selected: number;
+  stage: 'idle' | 'running' | 'review' | 'editing' | 'approved';
+  overrides: Record<number, string>;
+  preparedAt?: number;
+  confirmedAt?: number;
+};
+const initialRun: DemoRun = { selected: 0, stage: 'idle', overrides: {} };
+
+function readRun(): DemoRun {
+  try {
+    const saved = window.sessionStorage.getItem(RUN_KEY);
+    if (!saved) return initialRun;
+    const value = JSON.parse(saved);
+    const { selected, stage, overrides, preparedAt, confirmedAt } = value;
+    if (![0, 1, 2].includes(selected) ||
+        !['idle', 'running', 'review', 'editing', 'approved'].includes(stage) ||
+        !overrides || typeof overrides !== 'object' ||
+        !Object.values(overrides).every(text => typeof text === 'string')) return initialRun;
+    return {
+      selected,
+      stage,
+      overrides,
+      preparedAt: Number.isFinite(preparedAt) ? preparedAt : undefined,
+      confirmedAt: Number.isFinite(confirmedAt) ? confirmedAt : undefined,
+    };
+  } catch {
+    return initialRun;
+  }
+}
 
 export function DemoAgentsPage() {
   const { language } = useLanguage();
   const t = useMemo(() => ({ ...copy[language], ...clarityCopy[language] }), [language]);
-  const [selected, setSelected] = useState(0);
-  const [stage, setStage] = useState<'idle' | 'running' | 'review' | 'editing' | 'approved'>('idle');
+  const [runState, setRunState] = useState(readRun);
+  const { selected, stage, overrides, preparedAt, confirmedAt } = runState;
   const agent = t.cards[selected];
   const sample = demoWalkthroughCopy(language);
-  const [drafts,setDrafts] = useState(sample.reviewTexts);
-  const [preparedAt,setPreparedAt] = useState<string>();
-  const [confirmedAt,setConfirmedAt] = useState<string>();
+  const defaults = selected === 0 ? sample.reviewTexts : [selected === 1 ? sample.taskBody : sample.observationBody];
+  const drafts = defaults.map((value, index) => overrides[index] ?? value);
 
+  useEffect(() => {
+    try {
+      window.sessionStorage.setItem(RUN_KEY, JSON.stringify(runState));
+    } catch {
+      // The demo remains usable when session storage is disabled.
+    }
+  }, [runState]);
 
   useEffect(() => {
     if (stage !== 'running') return;
-    const timer = window.setTimeout(() => { setStage('review'); setPreparedAt(new Date().toLocaleString(language)); setConfirmedAt(undefined); }, 650);
+    const timer = window.setTimeout(() => {
+      setRunState(previous => ({ ...previous, stage: 'review', preparedAt: Date.now() }));
+    }, 650);
     return () => window.clearTimeout(timer);
-  }, [stage, selected, language]);
-  const run = () => { setDrafts(selected === 0 ? sample.reviewTexts : [selected === 1 ? sample.taskBody : sample.observationBody]); setStage('running'); };
+  }, [stage, selected]);
+
+  const setStage = (next: DemoRun['stage']) => {
+    setRunState(previous => ({ ...previous, stage: next }));
+  };
+  const run = () => setRunState({ ...initialRun, selected, stage: 'running' });
 
   return <div className="space-y-5 pb-16" data-tour-target="agents-workspace">
     <section className="rounded-2xl bg-gradient-to-br from-orange-50 to-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(249,115,22,0.16)]">
@@ -75,13 +119,13 @@ export function DemoAgentsPage() {
     <p role="note" className="rounded-lg border bg-muted p-4 text-sm">{demoNavigationCopy(language).example}</p>
     <section data-tour-target="agents-today" className="rounded-2xl bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600"><strong className="text-slate-950">{t.today}</strong><span><b className="tabular-nums text-slate-950">7</b> {t.completed}</span><span><b className="tabular-nums text-slate-950">3</b> {t.prepared}</span><span className="text-amber-800"><b className="tabular-nums">1</b> {t.decisions}</span></div></section>
     <div className="grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-      <section data-tour-target="agents-employees" className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{t.employees}</h2><p className="mt-1 text-pretty text-sm text-slate-500">{t.employeesHint}</p><div className="mt-4 space-y-2">{t.cards.map((card, index) => <button key={card.name} type="button" onClick={() => { setSelected(index); setStage('idle'); }} className={cn('min-h-20 w-full rounded-xl px-3 py-3 text-start transition-[background-color,box-shadow,scale] active:scale-[0.96]', selected === index ? 'bg-orange-50 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.35)]' : 'bg-slate-50 hover:bg-slate-100')}><span className="block text-sm font-semibold text-slate-950">{card.name}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{card.job}</span><span className="mt-2 inline-flex rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">{card.status}</span></button>)}</div></section>
+      <section data-tour-target="agents-employees" className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{t.employees}</h2><p className="mt-1 text-pretty text-sm text-slate-500">{t.employeesHint}</p><div className="mt-4 space-y-2">{t.cards.map((card, index) => <button key={card.name} type="button" onClick={() => { setRunState({ ...initialRun, selected: index }); }} className={cn('min-h-20 w-full rounded-xl px-3 py-3 text-start transition-[background-color,box-shadow,scale] active:scale-[0.96]', selected === index ? 'bg-orange-50 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.35)]' : 'bg-slate-50 hover:bg-slate-100')}><span className="block text-sm font-semibold text-slate-950">{card.name}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{card.job}</span><span className="mt-2 inline-flex rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">{card.status}</span></button>)}</div></section>
       <main data-tour-target="agents-control" className="min-w-0 space-y-4">
 
         <section className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><h2 className="text-balance text-xl font-semibold text-slate-950">{agent.name}</h2><p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{agent.job}</p></div><span className="inline-flex w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">{agent.status}</span></div><div className="mt-5 grid gap-3 sm:grid-cols-2"><Info icon={<MapPinned />} label={t.input} value={agent.sources} /><Info icon={<Clock3 />} label={t.schedule} value={agent.schedule} /></div></section>
         <section data-tour-target="agents-run" className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex items-start gap-3"><Play className="mt-0.5 h-5 w-5 text-orange-600" /><div className="flex-1"><h3 className="font-semibold text-slate-950">{t.result}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{stage === 'running' ? t.running : selected === 0 ? t.resultBody : selected === 1 ? sample.task : sample.observation}</p><Button type="button" onClick={run} disabled={stage === 'running'} className="mt-4 min-h-10 transition-transform active:scale-[0.96]">{t.run}</Button></div></div></section>
-        <section data-tour-target="agents-review" className="rounded-2xl bg-amber-50 p-5 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]"><div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-amber-700" /><div className="flex-1"><h3 className="font-semibold text-slate-950">{t.approvalTitle}</h3><p className="mt-1 text-sm leading-6 text-slate-700">{stage === 'approved' ? sample.reviewed : t.approvalBody}</p>{stage === 'review' ? <Button type="button" onClick={() => setStage('editing')} className="mt-4 min-h-10 transition-transform active:scale-[0.96]">{t.review}</Button> : null}{stage === 'editing' ? <div className="mt-4 space-y-4"><h4 className="font-medium">{sample.reviewTitle}</h4>{drafts.map((text,index)=><Textarea key={index} aria-label={`${sample.reviewTitle} ${index+1}`} value={text} onChange={event=>setDrafts(previous=>previous.map((value,position)=>position===index?event.target.value:value))} className="min-h-24 bg-background" />)}<p className="text-sm">{sample.approveNote}</p><Button onClick={()=>{setStage('approved');setConfirmedAt(new Date().toLocaleString(language));}}>{sample.approve}</Button></div>:null}</div></div></section>
-        <section data-tour-target="agents-history" className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex items-start gap-3"><FileCheck2 className="mt-0.5 h-5 w-5 text-emerald-600" /><div><h3 className="font-semibold text-slate-950">{language === 'ru' ? 'История учебных запусков' : t.historyTitle}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{t.historyBody}</p>{preparedAt?<ol className="mt-4 space-y-3 text-sm"><li>{sample.preparedEvent} · <time>{preparedAt}</time><p>{sample.assistant} · {agent.sources}</p></li>{confirmedAt?<li>{sample.reviewed} · <time>{confirmedAt}</time><p>{sample.author} · {sample.approveNote}</p></li>:null}</ol>:<p className="mt-3 text-sm">{sample.noData}</p>}<div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-slate-600"><span className="rounded-full bg-slate-100 px-3 py-1.5"><CheckCircle2 className="me-1 inline h-3.5 w-3.5 text-emerald-600" />{t.resultTitle}</span><span className="rounded-full bg-slate-100 px-3 py-1.5"><Newspaper className="me-1 inline h-3.5 w-3.5" />4</span><span className="rounded-full bg-slate-100 px-3 py-1.5"><MessageCircle className="me-1 inline h-3.5 w-3.5" />{t.sources}</span></div></div></div></section>
+        <section data-tour-target="agents-review" className="rounded-2xl bg-amber-50 p-5 shadow-[inset_0_0_0_1px_rgba(245,158,11,0.25)]"><div className="flex items-start gap-3"><ShieldCheck className="mt-0.5 h-5 w-5 text-amber-700" /><div className="flex-1"><h3 className="font-semibold text-slate-950">{t.approvalTitle}</h3><p className="mt-1 text-sm leading-6 text-slate-700">{stage === 'approved' ? sample.reviewed : t.approvalBody}</p>{stage === 'review' ? <Button type="button" onClick={() => setStage('editing')} className="mt-4 min-h-10 transition-transform active:scale-[0.96]">{t.review}</Button> : null}{stage === 'editing' ? <div className="mt-4 space-y-4"><h4 className="font-medium">{sample.reviewTitle}</h4>{drafts.map((text,index)=><Textarea key={index} aria-label={`${sample.reviewTitle} ${index+1}`} value={text} onChange={event => { const value = event.currentTarget.value; setRunState(previous => ({ ...previous, overrides: { ...previous.overrides, [index]: value } })); }} className="min-h-24 bg-background" />)}<p className="text-sm">{sample.approveNote}</p><Button onClick={()=>{setRunState(previous => ({ ...previous, stage: 'approved', confirmedAt: Date.now() }));}}>{sample.approve}</Button></div>:null}</div></div></section>
+        <section data-tour-target="agents-history" className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex items-start gap-3"><FileCheck2 className="mt-0.5 h-5 w-5 text-emerald-600" /><div><h3 className="font-semibold text-slate-950">{language === 'ru' ? 'История учебных запусков' : t.historyTitle}</h3><p className="mt-1 text-sm leading-6 text-slate-600">{t.historyBody}</p>{preparedAt?<ol className="mt-4 space-y-3 text-sm"><li>{sample.preparedEvent} · <time>{new Date(preparedAt).toLocaleString(language)}</time><p>{sample.assistant} · {agent.sources}</p></li>{confirmedAt?<li>{sample.reviewed} · <time>{new Date(confirmedAt).toLocaleString(language)}</time><p>{sample.author} · {sample.approveNote}</p></li>:null}</ol>:<p className="mt-3 text-sm">{sample.noData}</p>}<div className="mt-4 flex flex-wrap gap-2 text-xs font-medium text-slate-600"><span className="rounded-full bg-slate-100 px-3 py-1.5"><CheckCircle2 className="me-1 inline h-3.5 w-3.5 text-emerald-600" />{t.resultTitle}</span><span className="rounded-full bg-slate-100 px-3 py-1.5"><Newspaper className="me-1 inline h-3.5 w-3.5" />4</span><span className="rounded-full bg-slate-100 px-3 py-1.5"><MessageCircle className="me-1 inline h-3.5 w-3.5" />{t.sources}</span></div></div></div></section>
       </main>
     </div>
   </div>;
