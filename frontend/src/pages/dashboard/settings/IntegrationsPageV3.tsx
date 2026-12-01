@@ -153,8 +153,6 @@ const serviceHelp: Record<string, string[]> = {
   outreach_email: ['Возьмите SMTP, IMAP и пароль приложения у почтового провайдера.', 'Проверьте подключение без отправки письма.', 'Отдельно разрешите отправку; проверка ответов включится вместе с ней.'],
   outreach_vk: ['Создайте в VK-сообществе ключ доступа с правом на сообщения.', 'LocalOS покажет фактическое имя отправителя и проверит доступ без отправки.', 'Отдельно разрешите отправку; проверка ответов включится вместе с ней.'],
   outreach_max: ['Укажите номер личного MAX-аккаунта.', 'LocalOS добавит MAX в доступные ручные каналы и подготовит текст.', 'После отправки отметьте касание или ответ в LocalOS.'],
-  google_sheets: ['Нажмите подключение Google.', 'Выберите аккаунт, где есть нужная таблица.', 'Вернитесь к агенту и запустите безопасный тест.'],
-  google_business: ['Подключите Google-доступ.', 'Загрузите список карточек.', 'Выберите карточку компании и синхронизируйте данные.'],
   vk: ['Откройте управление нужным сообществом ВКонтакте и найдите ключи доступа.', 'Создайте ключ с правом на стену. Введите ID сообщества и ключ в форму здесь.', 'Проверьте готовность подключения. Снять доступ можно, отозвав ключ в ВКонтакте.'],
   meta: ['Войдите через Meta.', 'Выберите Facebook Page.', 'Проверьте связанный Instagram Professional account.'],
   maton: ['Скопируйте API-ключ Maton.ai.', 'Сохраните ключ в LocalOS.', 'Проверьте, что агент видит этот маршрут.'],
@@ -1076,7 +1074,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           'Создайте Telegram API application на my.telegram.org.',
           'Введите номер, ID и ключ приложения, затем подтвердите вход кодом и 2FA при необходимости.',
           'Отдельно разрешите радар и сообщения от имени LocalOS. Отправка всё равно потребует approval кампании.',
-        ] : service.id === 'yandex_maps' || service.id === '2gis' ? access[service.id]
+        ] : service.id === 'yandex_maps' || service.id === '2gis' || service.id === 'google_sheets' || service.id === 'google_business' ? access[service.id]
           : service.id === 'yclients' || service.id === 'altegio' ? access.crm
           : serviceHelp[service.id] || []).map((item, index) => (
           <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">

@@ -5,10 +5,22 @@ type IntegrationAccessCopy = {
   yandex_maps: readonly string[];
   '2gis': readonly string[];
   crm: readonly string[];
+  google_sheets: readonly string[];
+  google_business: readonly string[];
 };
 
 export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
   ru: {
+    google_sheets: [
+      "Нажмите кнопку подключения Google.",
+      "Выберите аккаунт, в котором доступна нужная таблица.",
+      "Вернитесь к агенту и запустите безопасный тест.",
+    ],
+    google_business: [
+      "Подключите аккаунт Google.",
+      "Загрузите список карточек.",
+      "Выберите карточку компании и синхронизируйте данные.",
+    ],
     title: "Как дать нам доступ",
     yandex_maps: [
       "Откройте Яндекс Бизнес и выберите нужную организацию или филиал.",
@@ -27,6 +39,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   en: {
+    google_sheets: [
+      "Click the button to connect Google.",
+      "Choose the account that has access to the spreadsheet.",
+      "Return to the agent and run a safe test.",
+    ],
+    google_business: [
+      "Connect your Google account.",
+      "Load the list of business profiles.",
+      "Select the business profile and sync its data.",
+    ],
     title: "How to grant access",
     yandex_maps: [
       "Open Yandex Business and select the organization or location.",
@@ -45,6 +67,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   es: {
+    google_sheets: [
+      "Pulsa el botón para conectar Google.",
+      "Elige la cuenta que tiene acceso a la hoja de cálculo.",
+      "Vuelve al agente y ejecuta una prueba segura.",
+    ],
+    google_business: [
+      "Conecta tu cuenta de Google.",
+      "Carga la lista de fichas de empresa.",
+      "Elige la ficha de empresa y sincroniza los datos.",
+    ],
     title: "Cómo darnos acceso",
     yandex_maps: [
       "Abre Yandex Business y selecciona la empresa o sucursal.",
@@ -63,6 +95,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   fr: {
+    google_sheets: [
+      "Cliquez sur le bouton de connexion à Google.",
+      "Choisissez le compte qui a accès à la feuille de calcul.",
+      "Revenez à l’agent et lancez un test sécurisé.",
+    ],
+    google_business: [
+      "Connectez votre compte Google.",
+      "Chargez la liste des fiches d’établissement.",
+      "Sélectionnez la fiche et synchronisez ses données.",
+    ],
     title: "Comment nous donner accès",
     yandex_maps: [
       "Ouvrez Yandex Business et sélectionnez l’entreprise ou l’établissement.",
@@ -81,6 +123,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   de: {
+    google_sheets: [
+      "Klicken Sie auf die Schaltfläche, um Google zu verbinden.",
+      "Wählen Sie das Konto mit Zugriff auf die gewünschte Tabelle.",
+      "Kehren Sie zum Agenten zurück und führen Sie einen sicheren Test aus.",
+    ],
+    google_business: [
+      "Verbinden Sie Ihr Google-Konto.",
+      "Laden Sie die Liste der Unternehmensprofile.",
+      "Wählen Sie das Unternehmensprofil und synchronisieren Sie die Daten.",
+    ],
     title: "So erteilen Sie Zugriff",
     yandex_maps: [
       "Öffnen Sie Yandex Business und wählen Sie den Betrieb oder Standort aus.",
@@ -99,6 +151,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   kk: {
+    google_sheets: [
+      "Google-ды қосу түймесін басыңыз.",
+      "Қажетті кестеге рұқсаты бар аккаунтты таңдаңыз.",
+      "Агентке оралып, қауіпсіз сынақты іске қосыңыз.",
+    ],
+    google_business: [
+      "Google аккаунтыңызды қосыңыз.",
+      "Бизнес карточкаларының тізімін жүктеңіз.",
+      "Компания карточкасын таңдап, деректерді синхрондаңыз.",
+    ],
     title: "Бізге рұқсат беру жолы",
     yandex_maps: [
       "Яндекс Бизнесті ашып, ұйымды немесе филиалды таңдаңыз.",
@@ -117,6 +179,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   tr: {
+    google_sheets: [
+      "Google’ı bağlama düğmesine tıklayın.",
+      "İlgili tabloya erişebilen hesabı seçin.",
+      "Ajana dönün ve güvenli bir test çalıştırın.",
+    ],
+    google_business: [
+      "Google hesabınızı bağlayın.",
+      "İşletme profillerini yükleyin.",
+      "İşletme profilini seçip verilerini eşitleyin.",
+    ],
     title: "Nasıl erişim verilir?",
     yandex_maps: [
       "Yandex Business’ı açın ve işletmeyi veya şubeyi seçin.",
@@ -135,6 +207,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   el: {
+    google_sheets: [
+      "Πατήστε το κουμπί σύνδεσης με το Google.",
+      "Επιλέξτε τον λογαριασμό με πρόσβαση στο υπολογιστικό φύλλο.",
+      "Επιστρέψτε στον πράκτορα και εκτελέστε μια ασφαλή δοκιμή.",
+    ],
+    google_business: [
+      "Συνδέστε τον λογαριασμό σας Google.",
+      "Φορτώστε τη λίστα των επιχειρηματικών προφίλ.",
+      "Επιλέξτε το επιχειρηματικό προφίλ και συγχρονίστε τα δεδομένα του.",
+    ],
     title: "Πώς να μας δώσετε πρόσβαση",
     yandex_maps: [
       "Ανοίξτε το Yandex Business και επιλέξτε επιχείρηση ή κατάστημα.",
@@ -153,6 +235,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ar: {
+    google_sheets: [
+      "اضغط على زر الربط مع Google.",
+      "اختر الحساب الذي يمكنه الوصول إلى جدول البيانات المطلوب.",
+      "ارجع إلى الوكيل وشغّل اختبارًا آمنًا.",
+    ],
+    google_business: [
+      "اربط حساب Google.",
+      "حمّل قائمة الملفات التجارية.",
+      "اختر ملف النشاط التجاري وزامن بياناته.",
+    ],
     title: "طريقة منحنا صلاحية الوصول",
     yandex_maps: [
       "افتح Yandex Business واختر النشاط التجاري أو الفرع.",
@@ -171,6 +263,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ha: {
+    google_sheets: [
+      "Danna maɓallin haɗa Google.",
+      "Zaɓi asusun da ke da damar shiga teburin bayanan da kake buƙata.",
+      "Koma wajen wakilin, ka gudanar da gwaji cikin aminci.",
+    ],
+    google_business: [
+      "Haɗa asusun Google ɗinka.",
+      "Loda jerin shafukan kasuwanci.",
+      "Zaɓi shafin kasuwancin, ka daidaita bayanansa.",
+    ],
     title: "Yadda za ka ba mu damar shiga",
     yandex_maps: [
       "Buɗe Yandex Business ka zaɓi kasuwanci ko reshe.",
@@ -189,6 +291,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   hy: {
+    google_sheets: [
+      "Սեղմեք Google-ը միացնելու կոճակը։",
+      "Ընտրեք այն հաշիվը, որին հասանելի է անհրաժեշտ աղյուսակը։",
+      "Վերադարձեք գործակալի մոտ և գործարկեք անվտանգ փորձարկում։",
+    ],
+    google_business: [
+      "Միացրեք ձեր Google հաշիվը։",
+      "Բեռնեք ընկերությունների էջերի ցանկը։",
+      "Ընտրեք ընկերության էջը և համաժամացրեք տվյալները։",
+    ],
     title: "Ինչպես մեզ հասանելիություն տալ",
     yandex_maps: [
       "Բացեք Yandex Business-ը և ընտրեք ընկերությունը կամ մասնաճյուղը։",
@@ -207,6 +319,16 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   th: {
+    google_sheets: [
+      "กดปุ่มเชื่อมต่อ Google",
+      "เลือกบัญชีที่มีสิทธิ์เข้าถึงสเปรดชีตที่ต้องการ",
+      "กลับไปที่เอเจนต์แล้วเริ่มการทดสอบแบบปลอดภัย",
+    ],
+    google_business: [
+      "เชื่อมบัญชี Google ของคุณ",
+      "โหลดรายชื่อโปรไฟล์ธุรกิจ",
+      "เลือกโปรไฟล์ธุรกิจแล้วซิงค์ข้อมูล",
+    ],
     title: "วิธีให้สิทธิ์เข้าถึง",
     yandex_maps: [
       "เปิด Yandex Business แล้วเลือกธุรกิจหรือสาขา",
