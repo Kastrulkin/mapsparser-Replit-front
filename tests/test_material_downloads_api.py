@@ -215,7 +215,7 @@ def test_signed_checklist_uses_recorded_language(monkeypatch, tmp_path):
         {"path": spanish, "download_name": "checklist-es.pdf", "mimetype": "application/pdf"},
     )
 
-    for recorded_language, expected in (("en", english), ("es", spanish), ("kk", russian)):
+    for recorded_language, expected in (("en", english), ("es", spanish), ("fr", russian)):
         connection = FakeConnection([{"id": request_id, "source_language": recorded_language}])
         monkeypatch.setattr(material_downloads_api, "get_db_connection", lambda: connection)
 
