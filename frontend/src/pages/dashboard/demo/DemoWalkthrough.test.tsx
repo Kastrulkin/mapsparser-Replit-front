@@ -1,3 +1,6 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { demoProfileCopy } from './demoProfileCopy';
+import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { demoWalkthroughCopy } from './demoWalkthroughCopy';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
@@ -17,6 +20,22 @@ describe('demo walkthrough promises',()=>{
  it('shows a creator offer without sending',async()=>{start('influencers');fireEvent.click(await screen.findByRole('button'));expect(screen.getByRole('button')).toHaveAttribute('aria-expanded','true');expect(screen.queryByText('demo_route_not_allowed')).not.toBeInTheDocument();});
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
+ const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('opens translated business knowledge from the demo profile in %s', async language => {
+  window.localStorage.setItem('language', language);
+  render(
+   <MemoryRouter initialEntries={['/dashboard/profile']}>
+    <LanguageProvider>
+     <Routes><Route element={<Outlet context={{ demoMode: true }} />}>
+      <Route path="/dashboard/profile" element={<DemoRoute area="profile"><p>Private page</p></DemoRoute>} />
+     </Route></Routes>
+    </LanguageProvider>
+   </MemoryRouter>
+  );
+  expect(await screen.findByText(demoProfileCopy[language][1])).toBeInTheDocument();
+  fireEvent.click(await screen.findByRole('link', { name: demoNavigationCopy(language).knowledgeTitle }));
+  expect(await screen.findByText(demoProfileCopy[language][2])).toBeInTheDocument();
+ });
  it('shows a clearly read-only demo room',async()=>{window.localStorage.setItem('language','ru');const view=render(<MemoryRouter><LanguageProvider><DemoRoomPage/></LanguageProvider></MemoryRouter>);expect(await screen.findByRole('note')).toHaveTextContent(/демо/i);expect(view.container.querySelectorAll('input,textarea,form')).toHaveLength(0);});
  it('inspects and edits before explicit automation confirmation',async()=>{window.localStorage.setItem('language','ru');render(<LanguageProvider><DemoAgentsPage/></LanguageProvider>);fireEvent.click(await screen.findByRole('button',{name:'Запустить на примере'}));fireEvent.click(await screen.findByRole('button',{name:'Проверить черновики'}));expect(screen.getAllByRole('textbox')).toHaveLength(4);expect(screen.queryByText('Проверено владельцем · только в этой вкладке')).not.toBeInTheDocument();fireEvent.change(screen.getAllByRole('textbox')[0],{target:{value:'Исправленный ответ'}});fireEvent.click(screen.getByRole('button',{name:'Подтвердить проверку в демо'}));expect(document.querySelectorAll('time')).toHaveLength(2);expect(screen.getAllByText('Проверено владельцем · только в этой вкладке')).toHaveLength(1);});
 });
