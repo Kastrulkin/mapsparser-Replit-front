@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { pathToFileURL } from "node:url";
 
 const sourcePath = process.argv[2];
@@ -12,8 +12,8 @@ const { publishedArticles } = await import(pathToFileURL(sourcePath).href);
 const requestedLanguages = process.argv.slice(4);
 const languages = requestedLanguages.length
   ? requestedLanguages
-  : ["en", "fr", "es", "el", "de", "th", "ar", "ha", "tr"];
-const skippedKeys = new Set(["slug", "publishedAt", "updatedAt", "coverImage", "statsImage", "schemeImage", "href"]);
+  : ["en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk"];
+const skippedKeys = new Set(["slug", "publishedAt", "updatedAt", "coverImage", "statsImage", "schemeImage", "href", "src", "youtubeId"]);
 
 const collectTextSlots = (value, key = "", slots = []) => {
   if (typeof value === "string") {
@@ -59,40 +59,6 @@ const replaceTextSlots = (value, translations, key = "", cursor = { index: 0 }) 
   }
 
   return value;
-};
-
-const replaceTerm = (value, from, to) => {
-  if (!from || from === to) return value;
-  if (typeof value === "string") return value.split(from).join(to);
-  if (Array.isArray(value)) return value.map((item) => replaceTerm(item, from, to));
-  if (value && typeof value === "object") {
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, replaceTerm(item, from, to)]));
-  }
-  return value;
-};
-
-const preserveProductTerms = (translatedArticles) => {
-  const translatedLocalOs = translatedArticles[0]?.tags?.[4] ?? "LocalOS";
-  const normalized = replaceTerm(translatedArticles, translatedLocalOs, "LocalOS");
-  const compiledArticle = normalized[0];
-
-  if (compiledArticle) {
-    compiledArticle.title = `Compiled AI:${compiledArticle.title.includes(":") ? compiledArticle.title.slice(compiledArticle.title.indexOf(":") + 1) : ` ${compiledArticle.title}`}`;
-    compiledArticle.seoTitle = `Compiled AI:${compiledArticle.seoTitle.includes(":") ? compiledArticle.seoTitle.slice(compiledArticle.seoTitle.indexOf(":") + 1) : ` ${compiledArticle.seoTitle}`}`;
-    compiledArticle.tags[0] = "Compiled AI";
-  }
-
-  normalized.forEach((article, articleIndex) => {
-    article.body.forEach((section, sectionIndex) => {
-      section.bodyLinks?.forEach((link, linkIndex) => {
-        if (link.href.includes("arxiv.org")) {
-          link.text = publishedArticles[articleIndex].body[sectionIndex].bodyLinks[linkIndex].text;
-        }
-      });
-    });
-  });
-
-  return normalized;
 };
 
 const makeBatches = (values) => {
@@ -169,21 +135,39 @@ const translateBatch = async (language, batch, attempt = 1) => {
 };
 
 await mkdir(outputDirectory, { recursive: true });
-const slots = collectTextSlots(publishedArticles);
-const values = slots.map((slot) => slot.value);
-const batches = makeBatches(values);
-
 for (const language of languages) {
+  const target = `${outputDirectory}/${language}.json`;
+  let existing = [];
+  try {
+    existing = JSON.parse(await readFile(target, "utf8"));
+  } catch (error) {
+    if (error.code !== "ENOENT") throw error;
+  }
+  const bySlug = new Map(existing.map((article) => [article.slug, article]));
+  const missing = publishedArticles.filter((article) => {
+    const translation = bySlug.get(article.slug);
+    return !translation?.seoTitle || !translation.seoDescription || translation.body.length !== article.body.length;
+  });
+  const values = collectTextSlots(missing).map((slot) => slot.value);
+  const batches = makeBatches(values);
   const translatedValues = new Array(values.length);
   for (let index = 0; index < batches.length; index += 3) {
     const group = batches.slice(index, index + 3);
     const translatedGroups = await Promise.all(group.map((batch) => translateBatch(language, batch)));
-    translatedGroups.flat().forEach((item) => {
-      translatedValues[item.index] = item.value;
+    translatedGroups.flat().forEach(({ index: position, value }) => {
+      if (!value) throw new Error(`Empty translation for ${language} at ${position}`);
+      translatedValues[position] = value;
     });
   }
-
-  const translatedArticles = preserveProductTerms(replaceTextSlots(publishedArticles, translatedValues));
-  await writeFile(`${outputDirectory}/${language}.json`, `${JSON.stringify(translatedArticles, null, 2)}\n`);
-  process.stdout.write(`${language}: ${translatedValues.length} strings\n`);
+  for (const article of replaceTextSlots(missing, translatedValues)) {
+    for (const section of article.body) {
+      for (const link of section.bodyLinks ?? []) {
+        if (section.body && !section.body.includes(link.text)) section.body += ` ${link.text}`;
+      }
+    }
+    bySlug.set(article.slug, article);
+  }
+  const translatedArticles = publishedArticles.map(({ slug }) => bySlug.get(slug));
+  await writeFile(target, `${JSON.stringify(translatedArticles, null, 2)}\n`);
+  process.stdout.write(`${language}: ${missing.length} articles translated\n`);
 }

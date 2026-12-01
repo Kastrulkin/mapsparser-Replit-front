@@ -1,5 +1,1068 @@
 [
   {
+    "title": "How much does a client cost a salon based on a recommendation?",
+    "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
+    "excerpt": "The salon gives a 500 ₽ discount to a new client and another 500 ₽ bonus to the one who recommended her. On a manicure for 2,500 ₽ after paying for the artist, materials and both bonuses, you may only have 200 ₽ left. Is it worth launching “Bring a friend” under such conditions? Count one visit, and then check in the log how many new clients came a second time.",
+    "category": "Clients",
+    "tags": [
+      "Beauty salons",
+      "Recommendations",
+      "Attracting clients",
+      "Repeat visits"
+    ],
+    "publishedAt": "2026-12-01",
+    "updatedAt": "2026-12-01",
+    "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
+    "coverAlt": "A client introduces her friend to the salon administrator",
+    "seoTitle": "How much does a client cost a salon based on a recommendation - LocalOS",
+    "seoDescription": "How to calculate the value of a client based on a recommendation, take into account discounts and bonuses, and check how many new clients have returned to the salon.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Step 1. Calculate both bonuses",
+        "body": "Let's say a master receives 1,000 rubles for a manicure, even if the client was given a discount. Materials cost 300 ₽. A new client immediately receives a 500 ₽ discount, and the one who invited her can spend her bonus on her next visit.",
+        "table": {
+          "caption": "Calculation using the example of manicure",
+          "headers": [
+            "For the first visit",
+            "Amount"
+          ],
+          "rows": [
+            [
+              "Price according to price",
+              "2 500 ₽"
+            ],
+            [
+              "New client discount",
+              "−500 ₽"
+            ],
+            [
+              "Master's payment",
+              "−1 000 ₽"
+            ],
+            [
+              "Materials",
+              "−300 ₽"
+            ],
+            [
+              "Remaining after direct expenses",
+              "700 ₽"
+            ],
+            [
+              "If the inviting client uses her bonus",
+              "−500 ₽"
+            ],
+            [
+              "Remains taking into account both bonuses",
+              "200 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "This is an estimate before rent, taxes and other expenses. If the master receives a percentage of the amount the client paid after the discount, substitute the actual payment into the calculation.",
+          "When starting, pledge both bonuses. When you sum up the results, separately count those issued and those already used."
+        ]
+      },
+      {
+        "title": "Step 2. Write down who invited whom",
+        "body": "At the first entry, the administrator may ask: “Tell me, how did you find out about us?” If the client came through a recommendation, mark the source in the journal and specify who should receive the bonus.",
+        "items": [
+          "Decide in advance when to charge it. For example, after the first paid visit of a new client. Thus, an appointment that has been canceled will not be counted as a completed visit."
+        ]
+      },
+      {
+        "title": "Step 3. Divide the costs among those who came",
+        "body": "Let’s say 12 people signed up based on a recommendation, but ten showed up. The salon gave ten discounts of 500 rubles each, and by the time of counting, the inviting clients had used six bonuses of 500 rubles each.",
+        "items": [
+          "It turns out 8,000 ₽ of used discounts and bonuses. We divide by ten completed visits and get 800 ₽ per new client. If the remaining four bonuses are also spent, the cost will increase to 1,000 rubles.",
+          "At the same time, compare the number of visits based on recommendations before and during the promotion. If previously approximately the same ten people came in a month, it’s worth checking how many additional visits gave you bonuses."
+        ]
+      },
+      {
+        "title": "Step 4. See who signed up for the second time",
+        "body": "Select the term for the service. If clients usually return for manicures after three to four weeks, check the log a month after the first visit. For coloring, the period may be longer.",
+        "items": [
+          "Compare how many people returned and how many remained from repeat visits after paying for the specialist and materials. If there are few repeat visits, and both bonuses almost eat up the remainder from the first, check a smaller bonus or leave it only for the one who brought a new client."
+        ]
+      },
+      {
+        "title": "When to suggest next visit",
+        "body": "If the client has already come and missed her usual appointment time, look at the visit history and suggest a suitable time. Read more in the article “How to bring clients back to the salon.”",
+        "bodyLinks": [
+          {
+            "text": "How to bring clients back to the salon",
+            "href": "/articles/kak-vernut-klientov-v-salon"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "How to raise prices in the salon and warn customers",
+    "slug": "kak-podnyat-tseny-v-salone-krasoty",
+    "excerpt": "Root coloring costs RUB 4,000. The salon is going to raise the price to 4,500 ₽. The master receives 40% of the check, so out of the additional 500 ₽, the salon will have 300 ₽ left if the consumption of materials does not change. Before updating the price list, answer two questions. How many visits do you need at the new price to earn the same amount? And what amount will the administrator tell a client who has already signed up?",
+    "category": "Finance",
+    "tags": [
+      "Beauty salons",
+      "Prices",
+      "Price list",
+      "Working with clients"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
+    "coverAlt": "Colorist weighs dye in salon",
+    "seoTitle": "How to raise prices in a beauty salon and warn customers - LocalOS",
+    "seoDescription": "How to recalculate the price of a service, warn clients and update the price list. Example of calculation for coloring roots.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Step 1. Count one service",
+        "body": "Take the last few root stains. See how long they took, how much dye was used, and how much you paid the technician. If under the same name there are visits for one and a half hours and two and a half, count them separately. Perhaps it is worth creating two positions for them with a clear difference in price.",
+        "table": {
+          "caption": "An example for a two-hour root coloring. The materials cost 900 ₽, the master receives 40%.",
+          "headers": [
+            "In one visit",
+            "Old price",
+            "New price"
+          ],
+          "rows": [
+            [
+              "Client pays",
+              "4 000 ₽",
+              "4 500 ₽"
+            ],
+            [
+              "Receives the master",
+              "1 600 ₽",
+              "1 800 ₽"
+            ],
+            [
+              "Cost of materials",
+              "900 ₽",
+              "900 ₽"
+            ],
+            [
+              "Remains after payment for the craftsman and materials",
+              "1 500 ₽",
+              "1 800 ₽"
+            ]
+          ]
+        },
+        "items": [
+          "At the old price, 30 visits left the salon 45,000 rubles after these expenses. Under the new one, 25 visits will be enough for the same amount. This is a calculation based on conditional figures before rent, taxes and other expenses. Substitute your data to understand what reduction in records the new price will withstand."
+        ]
+      },
+      {
+        "title": "Step 2: Decide how much those who have already signed up will pay",
+        "body": "Open the journal and look for entries made at the old price. If the client has already been told 4,000 ₽, save this amount for her visit and indicate it in the journal. Then the administrator on shift will see what was agreed upon.",
+        "items": [
+          "“Olga, good afternoon! From December 15, root coloring will cost RUB 4,500. For your appointment on December 19, we keep the agreed price of 4,000 rubles.”",
+          "If the amount depends on the length of the hair or the dye consumption, write how much the usual option costs and when the specialist will clarify the total. For example, after consultation, before coloring begins."
+        ]
+      },
+      {
+        "title": "Step 3: Update the price where the customer sees it",
+        "body": "On the day of the change, check the price list in the salon, the online registration form, the website, Yandex Maps, 2GIS and the fixed price list in VK. If the administrator sends prices as a ready-made message, update that too. After the edits, open the card from your phone and go to the entry confirmation screen. If there is already 4,500 ₽ in the card, and another 4,000 ₽ in the form, the client will find out about the discrepancy at the most inconvenient moment. How to maintain a price list for a beauty salon on Yandex Maps.",
+        "bodyLinks": [
+          {
+            "text": "How to maintain a price list for a beauty salon on Yandex Maps",
+            "href": "/articles/kak-vesti-prais-list-salona-krasoty"
+          }
+        ]
+      },
+      {
+        "title": "Step 4. After a month, compare records and money",
+        "body": "Take two comparable periods and see how many entries there were, how many visits took place, and how much money was left after paying for the technician and materials. If 26 people came at the new price instead of 30, according to our example, the salon received 46,800 rubles after these expenses. If 23 came, it turned out to be 41,400 rubles. A price increase in itself says little about the result.",
+        "items": [
+          "When there are fewer entries, ask the administrator what clients were saying. Someone could refuse because of the price, for someone the time was not right, and for others there were still a few weeks until the next coloring. The frequency of repeat visits should be assessed when regular clients reach their usual appointment deadline."
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Working with services and prices on maps in LocalOS",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Maps"
+      }
+    ]
+  },
+  {
+    "title": "The client canceled the appointment two hours in advance. How to fill a window?",
+    "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
+    "excerpt": "At 14:00 the client cancels the manicure for 16:00. The next visit to the master is at 17:30. The administrator posts a story “Window has become available” and waits. And in yesterday’s correspondence there is a message from a client who just asked to record her after four. The first thing to check after cancellation is who has already requested such time.",
+    "category": "Clients",
+    "tags": [
+      "Beauty salons",
+      "Cancel recording",
+      "Waiting list",
+      "Working with clients"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-cancellation/cover.jpg",
+    "coverAlt": "Free chair at the manicure table in the salon",
+    "seoTitle": "How to fill the window after canceling an appointment in the salon - LocalOS",
+    "seoDescription": "Four steps for the salon after canceling an appointment. How to select a service, offer time to clients on the waiting list and count available hours.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Step 1: Calculate what fits in the window",
+        "body": "There are 90 minutes between 16:00 and 17:30. If it takes 10 minutes to clean and prepare the table, that leaves 80 for the service itself.",
+        "items": [
+          "Open the schedule of a specific master and see what he has time to do. A manicure without a coating can fit, but a manicure with removal and a new coating can take up the entire window and delay the next client. Check the duration before you offer the time."
+        ]
+      },
+      {
+        "title": "Step 2. Write to those who have already asked for time",
+        "body": "Obviously, start with the waiting list. If it is not there yet, open recent correspondence. Someone asked about today, someone was offered an inconvenient hour, someone asked to call if a place became available with their master.",
+        "items": [
+          "If both the time and the service are suitable, write specifically:",
+          "“Olga, good afternoon! You asked about Anna's manicure after four. She had free time today at 16:00. We will have time to do a manicure without coating. Is it right for you?",
+          "As soon as the client confirms the entry, immediately put it in the journal. If your free time has already been posted in your story, update the post so that the administrator does not continue to respond to a busy window."
+        ]
+      },
+      {
+        "title": "Step 3: Build a waiting list for the next cancellation",
+        "body": "When the suggested time doesn't suit the person, ask if they'd like to be texted if another one becomes available. Write down the service, the technician, convenient days and how much time a person needs to get to the salon.",
+        "items": [
+          "“Manicure, weekdays from 16:00, any master, give at least an hour’s notice” - this is enough for the administrator to quickly understand who is suitable for the window at 16:00."
+        ]
+      },
+      {
+        "title": "Step 4. At the end of the week, count the hours.",
+        "body": "Let’s say a week of cancellations and no-shows frees up six hours in the schedule. The visits that took place took two and a half hours. Three and a half hours remained empty. If, after canceling an hour and a half appointment, you set up a half hour service, count only that half hour.",
+        "items": [
+          "See where it is most often left empty. If cancellations arrive several hours in advance, and you have to search for suitable clients every time in correspondence, start with a waiting list. If windows are created due to no-shows, check how you confirm appointments and whether the client receives a reminder."
+        ]
+      },
+      {
+        "title": "Automation of work with clients",
+        "body": "If you want to do this kind of work regularly, start with one rule for the administrator. For example, when canceling, first check who is waiting for this service from this specialist. Automation of work with clients in LocalOS.",
+        "bodyLinks": [
+          {
+            "text": "Automation of work with clients in LocalOS",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "How to bring clients back to the salon. To whom is it time to write?",
+    "slug": "kak-vernut-klientov-v-salon",
+    "excerpt": "Olga and Marina were at the salon six weeks ago. Olga usually comes for a manicure once every three weeks. Marina renews her coloring every three months. Olga can already be offered time. It makes sense for Marina to write closer to her usual deadline.",
+    "category": "Clients",
+    "tags": [
+      "Beauty salons",
+      "Repeat visits",
+      "Working with clients",
+      "Automation"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-return/cover.jpg",
+    "coverAlt": "The administrator of a nail salon looks at the schedule on a laptop.",
+    "seoTitle": "How to bring customers back to your beauty salon - LocalOS",
+    "seoDescription": "How to find clients who are due for a return visit, what to write to them and how to check how many people have returned. Examples for manicure and coloring.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Step 1: Open your last three visits",
+        "body": "If you select everyone who has not come for more than a month, both will be included in the list. Start with one service and see how often specific clients return to it.",
+        "items": [
+          "Let's say Olga came for a manicure on September 4, September 25 and October 16. Both intervals are three weeks. If it still hasn't arrived by the end of November, check to see if it has a future entry. She could have already chosen a time with another master or in a neighboring branch. If there is no entry, add Olga to the list."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-return/schedule.jpg",
+            "alt": "Log book on the salon administrator's desk",
+            "width": 1672,
+            "height": 941
+          }
+        ]
+      },
+      {
+        "title": "Step 2. Offer time with her specialist",
+        "body": "If Olga usually went to Anna after work, find two evening windows in Anna’s schedule. Check them before sending your message.",
+        "items": [
+          "“Olga, good afternoon! Anna has time for a manicure with coating on Thursday at 18:30 and Friday at 19:00. Which one is more convenient for you?",
+          "If the client usually makes an appointment herself, provide a link to her specialist’s schedule. Here's what you can write to Marina when her usual visit comes up.",
+          "“Marina, good afternoon! Katya has an appointment for December. If you are planning to update your coloring, you can see her free time here: [link].”",
+          "The first message can be sent without a discount. Check whether it is enough to offer a convenient time from a familiar master."
+        ]
+      },
+      {
+        "title": "Step 3. Discuss the answers with the administrator",
+        "body": "If Olga writes “I can only do it after seven,” see if Anna has a later window next week. If several clients request time after 19:00, take this into account when choosing hours for the next group.",
+        "items": [
+          "In the table, separately note who responded but did not choose a time, and who has not yet responded. This way, during analysis, you can return to specific correspondence."
+        ]
+      },
+      {
+        "title": "Step 4. Count how many clients came",
+        "body": "For the first test, take 15 clients of one service. Note who you wrote to, who responded, who signed up, and who came. Let’s say that out of 15 people, six responded, four signed up, and three came. Check these three visits against the log book.",
+        "items": [
+          "If people respond but rarely choose a time, look at what hours you offered. If they sign up but don't show up, check to see if they received confirmation with date, time and address."
+        ]
+      },
+      {
+        "title": "Automation of work with clients in LocalOS",
+        "body": "If you want to do this regularly, in LocalOS you can customize automation of work with clients for your salon. Start with one service and set a rule for when to offer a return visit. Messages are sent after your confirmation. Learn how to automate customer service in LocalOS. how to automate work with clients in LocalOS",
+        "bodyLinks": [
+          {
+            "text": "how to automate work with clients in LocalOS",
+            "href": "/"
+          }
+        ]
+      }
+    ],
+    "related": []
+  },
+  {
+    "title": "On Yandex Maps, click “Sign up”. Why are there no more entries?",
+    "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
+    "excerpt": "The client found a coated manicure on Yandex Maps for RUB 2,500. In the appointment form, he saw two separate services: “Combined manicure” and “Gel polish coating.” What to choose and how much will it cost?",
+    "category": "Maps",
+    "tags": [
+      "Yandex Maps",
+      "Yandex Business",
+      "Online registration",
+      "Beauty salons",
+      "Services"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/maps-booking/cover.jpg",
+    "coverAlt": "Phone with the “Make an appointment” button on the background of a nail salon",
+    "seoTitle": "Online registration on Yandex Maps: why clients don’t make it to the registration - LocalOS",
+    "seoDescription": "Five steps to check the salon’s online appointment on Yandex Maps: branch, services and prices, free time, confirmation and journal entries.",
+    "draft": false,
+    "body": [
+      {
+        "title": "How to check an online appointment from your phone",
+        "body": "It’s easy to miss such discrepancies if you work in a journal every day and know what your services are called. To find it, go all the way from your phone. Below are five steps using a manicure as an example. For your salon, choose a service that new clients often sign up for.",
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/steps.png",
+            "alt": "Five checks: branch, service, time, confirmation and journal entry",
+            "width": 2172,
+            "height": 724
+          }
+        ]
+      },
+      {
+        "title": "Step 1: Check which branch is opening",
+        "body": "Find your salon in the Yandex Maps application by name and street. Open the card, click “Register online” and check the address on the registration form with the address on the card.",
+        "items": [
+          "If another branch or general list of salons opens, check whether you can get a link to the entry at the desired address in your service. After replacing, open the card again and check the button from your phone. If you have several branches, repeat the check for each one."
+        ]
+      },
+      {
+        "title": "Step 2. Find in the form the same service as on Maps",
+        "body": "Open “Products and Services” in the card and remember the name and price. Then click “Sign up online” again and find this service in the form.",
+        "items": [
+          "If the price list indicates “Manicure with gel polish” for 2,500 ₽, and in the form manicure and coating are selected separately, check whether the full price is visible before choosing a time. If this is a standard salon service, enter one item in the form with the same name and price. If withdrawal is paid separately, indicate its cost next to it."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/maps-booking/price.png",
+            "alt": "Manicure with gel polish for 2,500 rubles in the price list and two separate items in the registration form",
+            "width": 1752,
+            "height": 897
+          }
+        ]
+      },
+      {
+        "title": "Step 3. Check the time on the form with the technician’s schedule",
+        "body": "Select a service and see the next three days. If the form prompts you to select a wizard, check to see if the \"Any Wizard\" option is available. A client who comes to you for the first time may not know anyone yet.",
+        "items": [
+          "Let's say on Thursday the master has a window from 16:00 to 17:30, and a manicure takes an hour and a half. The form does not show 16:00. Check whether the service is associated with this specialist, whether his schedule is open for online booking and whether there is enough time taking into account the break between visits. If only another master has free hours, check if they are visible on the form."
+        ]
+      },
+      {
+        "title": "Step 4: Get to the last screen",
+        "body": "Select a time and stop before submitting your application. Check if the address, date, time, service and amount are visible on the last screen. Is it clear whether the time will be assigned immediately or will the administrator still have to confirm it?",
+        "items": [
+          "If a correspondence opens instead of a form, check whether it is clear to the client what to write and when to expect a response. For example, in a greeting you can ask to indicate the service and a convenient day, and then name the hours when the administrator answers."
+        ]
+      },
+      {
+        "title": "Step 5: Compare clicks and entries",
+        "body": "Take the last full week. If both events are available in the statistics, write down how many times clients opened the form and how many times they clicked confirmation. Then check how many entries appeared in the log. If the form opens in an external service, see if it shows the source of the request. Yandex Help describes what actions are taken into account in the card.",
+        "bodyLinks": [
+          {
+            "text": "what actions are taken into account in the card",
+            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
+          }
+        ],
+        "items": [
+          "Let's say the form was opened 80 times and confirmation was clicked 12 times. These numbers show how many times the last button was reached. Look for the reason in the form itself. If you find a price discrepancy, correct it, go all the way again and look at the same numbers for the next full week."
+        ]
+      },
+      {
+        "title": "Working with maps in LocalOS",
+        "body": "LocalOS helps check what the client sees on the card before making an appointment: services, prices, photos and contacts. See how maps work in LocalOS.",
+        "bodyLinks": [
+          {
+            "text": "how maps work in LocalOS",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "How to maintain a price list for a beauty salon on Yandex Maps",
+        "href": "/articles/kak-vesti-prais-list-salona-krasoty",
+        "label": "Maps"
+      }
+    ]
+  },
+  {
+    "title": "How to maintain a price list for a beauty salon on Yandex Maps",
+    "slug": "kak-vesti-prais-list-salona-krasoty",
+    "excerpt": "A client is looking for root coloring and sees several similar names with different prices. Which service should I choose? Let's look at how to remove duplicates, put prices in order and make the price list convenient for recording.",
+    "category": "Maps",
+    "tags": [
+      "Yandex Maps",
+      "Yandex Business",
+      "Beauty salons",
+      "Price list",
+      "Services",
+      "Duplicate services"
+    ],
+    "publishedAt": "2026-11-30",
+    "updatedAt": "2026-11-30",
+    "coverImage": "/images/articles/salon-price-list/cover.jpg",
+    "coverAlt": "A salon visitor is looking at a list of services on her phone.",
+    "seoTitle": "How to maintain a price list for a beauty salon on Yandex Maps - LocalOS",
+    "seoDescription": "How to maintain a price list for a beauty salon on Yandex Maps: prices, duplicates and grouping of services. The “Organics” experience consists of 340 lines in 240 positions in 13 categories.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Check which services are visible on the card",
+        "body": "Open the card from your phone and find one of the services that people often come to you for. Is it possible to understand what is included in it, how much it costs and how to sign up? Yandex Business does not publish services without a price or with a price of 0 ₽ in the card. If a service is available in your account, but is not in the public price list, check the “Price” field. For more details, see the Yandex Business help.",
+        "bodyLinks": [
+          {
+            "text": "Yandex Business help",
+            "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
+          }
+        ],
+        "items": [
+          "If the price depends on the duration, indicate it separately for each session. For example, for a massage for 60 and 90 minutes."
+        ]
+      },
+      {
+        "title": "Remove duplicates and collect options for one service",
+        "body": "In the Organika price list, a sports massage for 60 minutes was listed twice. The massage was also repeated for 90 minutes. It is enough to leave one line for each duration. When you find two identical titles, compare the composition, duration and price. If only the price differs, check which one is in effect now.",
+        "items": [
+          "Bixiplasty for short, medium and long hair can be shown under one name if the client can see the price for each length.",
+          "If the options have different record links, keep the individual items and put them side by side so the client can compare prices."
+        ]
+      },
+      {
+        "title": "Check service names and categories",
+        "body": "A person looking for balayage will likely open Coloring. For a children's haircut, go to the \"For Children\" section. See if you can guess from the names of your categories where to look for the procedure you need. The names of the services themselves should be checked against search queries. If clients are searching for “root coloring” and you provide this service, call it that. In the description, indicate the composition, duration and what the price depends on."
+      },
+      {
+        "title": "How we sorted out 340 lines in the Organics price list",
+        "body": "On the first pass we found 107 duplicates. Then we grouped some of the remaining positions, clarified the names taking into account search queries, and sorted the services into categories. The result was 240 services in 13 categories. Balayage and Air Touch can be found in Color, and sessions of varying lengths can be found in Massage.",
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/organika.png",
+            "alt": "340 lines in the original price list, 107 duplicates found, 240 services in 13 categories after analysis",
+            "width": 1200,
+            "height": 500
+          }
+        ]
+      },
+      {
+        "title": "Which section should I start with?",
+        "body": "In a long price list, the most time is spent on comparing similar lines. If you are disassembling it manually, start with the section in which you know the services and prices well. After the update, open the public card and try to find the service, find out its cost and go to the record."
+      },
+      {
+        "title": "How to start parsing in LocalOS",
+        "body": "A draft grouping can be created in two clicks. In the Maps and Reviews → Services section, click Narrow Services Menu, then Create a Grouping Draft. In the web account, the button appears if there are 80 active services or more in the catalog.",
+        "items": [
+          "In the Group Editor, review the proposed associations, options, and prices. Then click Apply Grouping. Please update the public price list in Yandex Business separately.",
+          "The second screenshot shows a preliminary calculation for one group, laser hair removal."
+        ],
+        "images": [
+          {
+            "src": "/images/articles/salon-price-list/compression-button.jpg",
+            "alt": "“Shorten services menu” button in the “Services” tab in LocalOS",
+            "width": 947,
+            "height": 64
+          },
+          {
+            "src": "/images/articles/salon-price-list/group-proposal.jpg",
+            "alt": "LocalOS offers to combine laser hair removal positions by zone",
+            "width": 575,
+            "height": 132
+          }
+        ]
+      },
+      {
+        "title": "Working with maps in LocalOS",
+        "body": "See how LocalOS helps you check your card, work with services and reviews. To connect, select the “Cards” tariff. Tariff \"Cards\"",
+        "bodyLinks": [
+          {
+            "text": "how LocalOS helps you check your card, work with services and reviews",
+            "href": "/prodvizhenie-na-yandex-kartah"
+          },
+          {
+            "text": "Tariff \"Cards\"",
+            "href": "/pricing"
+          }
+        ]
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion and maintenance of Yandex Maps with LocalOS",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Maps"
+      },
+      {
+        "title": "Sign up for the \"Cards\" tariff",
+        "href": "/pricing",
+        "label": "Tariffs"
+      }
+    ]
+  },
+  {
+    "title": "How to increase the average bill: services, packages and upsells",
+    "slug": "kak-uvelichit-sredniy-chek",
+    "excerpt": "The average bill increases when the client chooses a range of services that is useful to him. Start by calculating your current check and margin, then check packages and non-hard sells.",
+    "category": "Finance",
+    "tags": [
+      "average bill",
+      "services",
+      "beauty salon"
+    ],
+    "publishedAt": "2026-10-05",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "How to increase the average check in a beauty salon - LocalOS",
+    "seoDescription": "Average bill formula, training calculation, service packages and upsells: how to evaluate the result without loss of profit.",
+    "draft": false,
+    "body": [
+      {
+        "title": "Average check formula",
+        "body": "Average receipt = revenue from paid visits / number of paid visits for the same period. Account for returns consistently, according to the business rule. Do not confuse the number of visits with the number of individual services."
+      },
+      {
+        "title": "Tutorial example",
+        "body": "This is an example calculation, not the result of the LocalOS client. Revenue for 100 visits is 200,000 rubles: the average check is 2,000 rubles. If 20 clients chose an additional service for 500 rubles, the revenue will be 210,000 rubles, and the average bill will be 2,100 rubles. From the additional 10,000 ₽ you need to subtract materials, payment for the master and other variable costs."
+      },
+      {
+        "title": "Make the services clear first",
+        "body": "Indicate the result, composition, duration and price. Teaching example: instead of “Complex No. 2” - “Haircut and styling: consultation, haircut, styling; 60 minutes; 2,500 ₽.” The price and composition must match your offer."
+      },
+      {
+        "title": "Packages and upsells",
+        "body": "Collect compatible services around the client's task and leave the option to buy each separately. Offer additional care only after the need has been identified. For medical services, recommendations and restrictions are determined by a specialist."
+      },
+      {
+        "title": "Why should a discount be calculated?",
+        "body": "A discount may increase demand but reduce profit per visit. Calculate variable costs and available technician time before launch. Compare not only the receipt, but also the contribution margin, re-entry and complaints."
+      },
+      {
+        "title": "Check for two weeks",
+        "body": "Select one service and one offer option. Record the original receipt, number of visits, and variable expenses. After the period, compare the same indicators and reasons for failures. This is an observation, not proof of the influence of a single factor."
+      },
+      {
+        "title": "Where LocalOS Helps",
+        "body": "LocalOS helps you parse the service menu, prepare clear descriptions, and work with financial indicators based on the data provided. Finance and work with the average bill are available in the “Management” tariff. Price changes and bulk actions require owner verification."
+      }
+    ],
+    "related": [
+      {
+        "title": "Profit on full entry",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Material"
+      },
+      {
+        "title": "Business automation with AI",
+        "href": "/solutions/business-automation",
+        "label": "Material"
+      },
+      {
+        "title": "Tariffs",
+        "href": "/pricing",
+        "label": "Material"
+      }
+    ]
+  },
+  {
+    "title": "How small businesses worked in Ancient Novgorod",
+    "slug": "malyy-biznes-v-drevnem-novgorode",
+    "excerpt": "Debts, broken agreements, courts and constant expenses existed long before CRM. We analyze one day of a Novgorod entrepreneur of the 14th century.",
+    "category": "Business",
+    "tags": [
+      "business history",
+      "entrepreneurship",
+      "Novgorod",
+      "management"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Small business in Ancient Novgorod: one day as an entrepreneur",
+    "seoDescription": "What entrepreneurship looked like in Novgorod in the 14th century: transactions, transportation, debts, disputes and lessons that a modern business owner will learn.",
+    "draft": false,
+    "video": {
+      "youtubeId": "O10xMNs-HDw",
+      "title": "One day of an entrepreneur in Ancient Novgorod"
+    },
+    "body": [
+      {
+        "title": "Businesswoman without laptop and banking app",
+        "body": "Let's imagine Novgorod in the second half of the 14th century. Ships with goods pass along the Volkhov, merchants negotiate transportation, customers delay payment, and any damage to the cargo turns into a dispute about who is to blame. The boat owner does not have a cash flow spreadsheet, but he does have everything that today is called operational work: people, deadlines, obligations, expenses and risk."
+      },
+      {
+        "title": "The day doesn't start with sales.",
+        "body": "First you need to understand whether the ship is ready, whether the workers have arrived, whether the water level has changed, and whether it is possible to set off at all. Before the first coin earned, the entrepreneur already bears costs. Lodya must be maintained, people must be fed and paid, agreements must be confirmed. The modern owner recognizes this as rent, payroll and equipment that require money regardless of the number of clients today."
+      },
+      {
+        "title": "The main capital is trust",
+        "body": "In a small trading city, reputation worked faster than any advertising. One merchant trusted the carrier with the goods, another advised him to a friend, the third remembered a previous dispute. Mistake rarely remained between two people. Therefore, the agreement was not only the price of the trip: it included the confidence that the cargo would arrive, the deadline would be met, and the contractor would not disappear at the first problem."
+      },
+      {
+        "title": "Accounts receivable is older than accounting programs",
+        "body": "The client could receive the service and not pay on time. Then the entrepreneur had to remind, look for witnesses to the agreement and decide whether to continue the relationship. A familiar dilemma: keep an important customer or stop work until the old debt is paid off. Technologies are changing, but the cash gap still arises at a time when the business’s obligations have already arrived, but the client’s money has not yet arrived."
+      },
+      {
+        "title": "What to do when things don't go according to plan",
+        "items": [
+          "discuss in advance who is responsible for the cargo, timing and additional costs",
+          "Don’t keep all agreements in just one person’s memory",
+          "separate revenue from promises from money actually received",
+          "consider the cost of downtime and repairs before setting a price",
+          "protect your reputation with consistent actions rather than beautiful statements"
+        ]
+      },
+      {
+        "title": "Why does this story seem modern?",
+        "body": "Entrepreneurship doesn't start with an app, an ad account, or a buzzword. It begins where a person makes a commitment and gathers limited resources for the sake of an outcome for another person. The Novgorod boatman did not know the words “unit economics” and “customer experience,” but every day he managed both."
+      },
+      {
+        "title": "Technologies change, but the control loop remains",
+        "body": "Today, part of the risk can be removed: recording agreements, seeing unpaid invoices, storing client history and noticing recurring failures in advance. But the system only helps when the owner honestly answers the old questions: what did we promise, who is responsible, how much does it cost and whether we received payment. They are the ones who connect the Novgorod lodya and modern small business."
+      }
+    ],
+    "related": [
+      {
+        "title": "History of accounting: from clay tablets to AI",
+        "href": "/articles/istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+        "label": "Article"
+      },
+      {
+        "title": "Why does a full record not equal profit?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Article"
+      }
+    ]
+  },
+  {
+    "title": "How to maintain a business card in Yandex Maps and 2GIS",
+    "slug": "kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis",
+    "excerpt": "A practical procedure for working with services, news and reviews, so that the card helps the client choose you, and does not turn into another endless content channel.",
+    "category": "Maps",
+    "tags": [
+      "Yandex Maps",
+      "2GIS",
+      "business card",
+      "LocalOS"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "How to manage Yandex Maps and 2GIS: a simple procedure",
+    "seoDescription": "How to regularly update your business card: services, news, reviews and monitoring results. Practical process for Yandex Maps and 2GIS.",
+    "draft": false,
+    "video": {
+      "youtubeId": "yE5yvdT_IhY",
+      "title": "How to maintain Yandex Maps, 2GIS: services, news and card in LocalOS"
+    },
+    "body": [
+      {
+        "title": "Short answer",
+        "body": "Maintaining a card - regularly checking services, contacts, reviews and updates. Select a weekly cycle and make changes to address, hours and prices immediately. Frequency depends on changes in business."
+      },
+      {
+        "title": "Service example: before and after",
+        "body": "Case study: “Package No. 3” → “Back massage: 30 minutes, 1,800 ₽.” Add the composition and limitations of the service. Do not copy the price if it does not match your price list."
+      },
+      {
+        "title": "Weekly work order",
+        "body": "Check out new reviews; prepare answers; check services, prices, contacts and photos; add news if there is a useful reason; record changes and hit rates. Don't promise results based on positions."
+      },
+      {
+        "title": "Example news",
+        "body": "Case study: “From October 12, we are open on Saturdays until 19:00. Sign up by phone card.\" Publish only relevant and verified facts."
+      },
+      {
+        "title": "How LocalOS helps",
+        "body": "Receive audits, service proposals and draft responses and news. Check each result. Card responses are posted manually; external actions require the required confirmation."
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion and maintenance of Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
+      },
+      {
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
+      }
+    ]
+  },
+  {
+    "title": "The cult of “I can”: why it is difficult for an entrepreneur to rest",
+    "slug": "kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat",
+    "excerpt": "We are rarely forced to work; we ourselves turn freedom into an endless list of tasks. Why even rest has become a project and how to regain the right to stop.",
+    "category": "Business",
+    "tags": [
+      "rest",
+      "entrepreneur",
+      "burnout",
+      "Byung-Chol Han"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "The cult of “I can”: why entrepreneurs don’t know how to rest",
+    "seoDescription": "Why entrepreneurial freedom turns into self-exploitation, rest causes guilt, and productivity never ends. Analysis of the ideas of Byong-Chol Han.",
+    "draft": false,
+    "video": {
+      "youtubeId": "HZdbh_NXbP4",
+      "title": "The cult of “I can”: how we forgot how to rest"
+    },
+    "body": [
+      {
+        "title": "How to start delegating",
+        "body": "Choose a safe, repeatable task, show an example of the result, assign a review and a deadline. Start by preparing a draft and leave the publication to yourself. Measure time and errors before extending an assignment."
+      },
+      {
+        "title": "No one stands above your soul - and still you can’t stop",
+        "body": "The entrepreneur himself chose his business, sets his own goals and often determines his own schedule. There should be freedom in this. But in practice, the working day spreads into the evening, notifications reach the bed, and the free hour causes anxiety: what if now it was possible to take another useful step."
+      },
+      {
+        "title": "From “you must” to “you can”",
+        "body": "Philosopher Byung-Chol Han describes a society where external command has given way to internal possibility. We are inspired by the words “you can do anything,” but this promise has no natural ending point. If more is possible, then the current result is always not enough. A person simultaneously becomes a boss and a performer who does not know how to let himself go home."
+      },
+      {
+        "title": "Rest has also turned into work",
+        "body": "We count our steps, improve our sleep, choose vacations based on their restorative effectiveness, and listen to a useful book while walking. Even a pause should return us to production stronger. In this mode, a person formally rests, but does not experience the time as free: every hour still has a task."
+      },
+      {
+        "title": "Why does guilt appear?",
+        "body": "An external ban has a visible source, but it is more difficult to argue with one’s own requirement. If no one interferes and all the tools are available, any unachieved result can easily be attributed to personal weakness. Thus, fatigue is mixed with shame, and a pause is perceived not as a need, but as evidence of insufficient concentration."
+      },
+      {
+        "title": "Stopping doesn't have to be useful.",
+        "body": "Real rest begins where time does not need to be justified by future results. The walk may lead to nothing. Evening may not improve the score. A conversation can remain just a conversation. This is not a reward for a closed to-do list, because an entrepreneur's to-do list, by definition, is never completely closed."
+      },
+      {
+        "title": "Three practices without a new race for efficiency",
+        "items": [
+          "leave periods in which you cannot optimize yourself and your business",
+          "distinguish real urgency and anxiety from incompleteness",
+          "do not turn rest into another indicator that needs to be performed perfectly"
+        ]
+      },
+      {
+        "title": "The right to be not a function",
+        "body": "A business needs an involved owner, but the person is not limited to benefiting the business. The ability to stop is not a weakness of management, but the boundary between business and the rest of life. Sometimes the most honest answer to the endless “I can do more” sounds simple: I can, but I won’t today."
+      }
+    ],
+    "related": [
+      {
+        "title": "Business automation with AI",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
+      },
+      {
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
+      }
+    ]
+  },
+  {
+    "title": "Why customers choose competitors on Yandex Maps",
+    "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
+    "excerpt": "The client compares cards in a few minutes. We analyze the signals that cause a good business to lose even before calling or creating a route.",
+    "category": "Maps",
+    "tags": [
+      "Yandex Maps",
+      "competitors",
+      "local marketing",
+      "company card"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Why customers choose competitors on Yandex Maps",
+    "seoDescription": "How clients compare companies on Yandex Maps and why they go to competitors: clarity, reviews, photos, services, activity and trust.",
+    "draft": false,
+    "video": {
+      "youtubeId": "r77B57K1et4",
+      "title": "Customers choose your competitors on Yandex Maps"
+    },
+    "body": [
+      {
+        "title": "Short answer",
+        "body": "The visitor needs a clear service, conditions, trust and an easy way to contact. Compare the convenience of choice, not just the place in the search results."
+      },
+      {
+        "title": "Check the selection through the eyes of the client",
+        "body": "Is it possible to understand the result of the service and the price? Are there real photos, answers to questions and a clear entrance? Does the phone number and registration link work?"
+      },
+      {
+        "title": "Tutorial example",
+        "body": "Replace the general “all types of massage” with a description of actually available procedures, duration and price. Remove promises of treatment if they do not correspond to the service and qualifications."
+      },
+      {
+        "title": "Evaluate the result",
+        "body": "See transitions, calls, routes and recordings separately. A call or route does not equal a visit. Compare periods and take into account advertising, season and team changes."
+      }
+    ],
+    "related": [
+      {
+        "title": "Promotion and maintenance of Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
+      },
+      {
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
+      }
+    ]
+  },
+  {
+    "title": "Why does the client return to “his place”",
+    "slug": "pochemu-klient-vozvrashchaetsya-v-svoe-mesto",
+    "excerpt": "A technically good service alone is not enough. The client reads the space, pace, speech and attitude to price - and decides whether he can be himself here.",
+    "category": "Clients",
+    "tags": [
+      "loyalty",
+      "customer experience",
+      "service",
+      "Pierre Bourdieu"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "Why the client returns to his place: service signals",
+    "seoDescription": "How atmosphere, speech, pace and confidence of a business build loyalty. Ideas of Pierre Bourdieu using the example of salons, cafes, studios and clinics.",
+    "draft": false,
+    "video": {
+      "youtubeId": "-yr91HhX0GU",
+      "title": "Why do people travel across the city to some masters, but don’t return to others?"
+    },
+    "body": [
+      {
+        "title": "The result was good, but the client did not return",
+        "body": "The master did the job carefully, the administrator made no mistakes, the price was market price. Formally everything is in order, but there is no next entry. This happens because the client evaluates not only the service. He checks how naturally he feels in this place: whether he is understood without unnecessary explanations, whether the pace of communication matches, whether he has to defend his taste or budget."
+      },
+      {
+        "title": "Taste is more than just a personal preference",
+        "body": "Sociologist Pierre Bourdieu showed that taste is related to experience, environment and habitual way of living. We read the space almost automatically: music, light, words, team clothing, the manner of offering an additional service. These details tell who the place is for and what rules are considered normal here."
+      },
+      {
+        "title": "The client understands the rules even at the entrance",
+        "body": "Is it possible to enter without awkwardness? Is it clear where to put things? Is there an explanation for the delay? Are they offered a choice or are they immediately pressured by authority? Separately, these are small things. Together they form the answer to the main question of the first visit: will I have to constantly adjust here or have they already thought about me?"
+      },
+      {
+        "title": "Symbolic capital cannot be declared",
+        "body": "Reputation, recognizable style and price confidence create the symbolic capital of a business. It cannot be obtained with a “premium” sign or an expensive interior. It appears when promises are consistent with behavior: the master does not fuss, the team knows the regular guests, the conflict is resolved calmly, and the quality remains stable from visit to visit."
+      },
+      {
+        "title": "Five signals that keep clients engaged",
+        "items": [
+          "clear entrance and predictable scenario for the first visit",
+          "speech without memorized formulas and condescending explanations",
+          "pace at which the customer is not rushed or kept waiting for no reason",
+          "calm attitude towards price without excuses and hidden pressure",
+          "details that confirm the character of the place at all points of contact"
+        ]
+      },
+      {
+        "title": "Not everyone needs to become one of their own",
+        "body": "A strong place has character, which means it is not suitable for everyone. Trying to appear family, luxury, youth and business at the same time makes the impression blurry. It is more useful to understand what state your client wants to be in: to breathe calmly, quickly solve a problem, feel cared for, or have space to experiment."
+      },
+      {
+        "title": "Loyalty begins with permission to be yourself.",
+        "body": "People are willing to travel further not only for the sake of rare craftsmanship. They return to a place where they don’t have to re-explain themselves and guess the rules. For a salon, cafe, studio or clinic, this is a practical guideline: to design not a set of spectacular details, but a complete state that the client recognizes at every contact."
+      }
+    ],
+    "related": [
+      {
+        "title": "How reviews affect customer flow",
+        "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov",
+        "label": "Article"
+      },
+      {
+        "title": "Why does a full record not equal profit?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Article"
+      }
+    ]
+  },
+  {
+    "title": "History of accounting: from clay tablets to AI",
+    "slug": "istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
+    "excerpt": "When the farm no longer fits in the memory of one person, accounting appears. Why does a business need external memory and why numbers are a way to hold onto reality.",
+    "category": "Finance",
+    "tags": [
+      "accounting",
+      "KPI",
+      "history",
+      "finance",
+      "AI"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-08-13",
+    "seoTitle": "History of accounting: from clay tablets and KPIs to AI",
+    "seoDescription": "How accounting developed from the first business records to KPIs, OKRs and AI analytics. Why numbers become the external memory of business.",
+    "draft": false,
+    "video": {
+      "youtubeId": "1LyGJRVcmoY",
+      "title": "KPIs began with clay tablets: the history of accounting from the Sumerians to AI"
+    },
+    "body": [
+      {
+        "title": "Business is first placed in the head",
+        "body": "While there are few orders, the owner remembers clients, debts, balances and agreements. Then a second employee appears, another sales channel, several suppliers - and the picture falls apart. The problem is not a lack of intelligence or discipline. The volume of interconnections simply exceeds the capabilities of human memory."
+      },
+      {
+        "title": "The record appears before the complex theory",
+        "body": "Ancient households needed to record how much grain was received, who received the goods, and what was left in storage. The clay tablet was not a report for the sake of a report, but an external memory: a way to maintain a commitment after the participants in the conversation had gone their separate ways. From this point on, management began to depend not only on personal memory."
+      },
+      {
+        "title": "Measurement turns nature into a plan",
+        "body": "When crops and taxes depended on the river flooding, monitoring the water level helped prepare for the future. An important principle remains: a good metric links an observed change to a decision. The number is needed not because it can be counted, but because after it the business operates differently."
+      },
+      {
+        "title": "Double recording shows the picture from both sides",
+        "body": "As trading became more complex, the line “received money” was no longer enough. You need to see the source and destination, property and obligations, the result and its price. This way, accounting ceases to be a list of events and becomes a business model in which inconsistencies can be noticed before they turn into loss of money."
+      },
+      {
+        "title": "KPI is only useful next to the solution",
+        "body": "Modern business can measure almost everything: revenue, downloads, repeat visits, response speed, cost of acquisition. But an indicator without an owner and action quickly becomes the decoration of the report. Before adding a new metric, it's worth asking: What decision will we make if the number goes up, down, or stays the same?"
+      },
+      {
+        "title": "What does AI change?",
+        "body": "AI can collect signals from reviews, finance, services and acquisition channels, find recurring reasons and prepare an explanation in ordinary language. But it does not cancel the original rules: the data must be reliable, the boundaries of the indicator must be clear, and the external action must be confirmed by a person. A quick wrong conclusion remains wrong."
+      },
+      {
+        "title": "Small Business Minimum External Memory",
+        "items": [
+          "money that has arrived and is actually available",
+          "obligations to customers, employees and suppliers",
+          "active services and their real economy",
+          "repeat requests and reasons for losing customers",
+          "decisions made based on the results of each indicator"
+        ]
+      },
+      {
+        "title": "Accounting is a way not to lose reality",
+        "body": "The point of the system is not the number of tables. It frees the owner from having to remember everything and allows the team to see the same picture. From the clay tablet to LocalOS analytics, the speed and depth of processing changes, but the task remains the same: to make the farm visible while you can still safely influence the result."
+      }
+    ],
+    "related": [
+      {
+        "title": "Why does a full record not equal profit?",
+        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+        "label": "Article"
+      },
+      {
+        "title": "How small businesses worked in Ancient Novgorod",
+        "href": "/articles/malyy-biznes-v-drevnem-novgorode",
+        "label": "Article"
+      }
+    ]
+  },
+  {
+    "title": "Why advice against burnout stops helping an entrepreneur",
+    "slug": "pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu",
+    "excerpt": "Sleep, exercise and delegation are important, but do not answer the question of why to continue. We analyze the loneliness of the owner and the crisis of meaning without yet another list of useful habits.",
+    "category": "Business",
+    "tags": [
+      "burnout",
+      "loneliness of an entrepreneur",
+      "meaning",
+      "small business"
+    ],
+    "publishedAt": "2026-08-13",
+    "updatedAt": "2026-10-05",
+    "seoTitle": "Why burnout tips don't help entrepreneurs",
+    "seoDescription": "Why entrepreneurial burnout is not always cured by rest and time management: loneliness of the owner, loss of meaning and overload of responsibility.",
+    "draft": false,
+    "video": {
+      "youtubeId": "s0mECDv_65o",
+      "title": "Why entrepreneurs burn out and advice doesn't help"
+    },
+    "body": [
+      {
+        "title": "From advice to job change",
+        "body": "If the task requires your participation again after a rest, describe the input data, the procedure and who is responsible. Test one scenario and its result. If your health worsens, seek qualified help."
+      },
+      {
+        "title": "You already know the right tips",
+        "body": "Get enough sleep, exercise, delegate, turn off notifications and take days off. Usually the entrepreneur has heard all this many times. Sometimes recommendations really help restore strength. But it happens differently: a person rests, returns to work and almost immediately feels the same emptiness again. This means that the problem is not only in the schedule."
+      },
+      {
+        "title": "The owner has no end of shift",
+        "body": "The employee can transfer the task and go home. For the owner, the business continues to exist in the head: will there be enough money, will a key person leave, what to answer to a difficult client, what decision will be a mistake. Even when nothing happens, responsibility remains active. It creates fatigue that cannot be completely relieved with one free evening."
+      },
+      {
+        "title": "Loneliness is not the same as the absence of people",
+        "body": "There may be a team, family and partners around, but not every doubt can be shared. The owner is expected to be confident, so he often shows a decision that has already been made, and not a path with anxiety and contradictions. The longer one remains the only place where all the complexity of the business gathers, the greater the feeling of isolation."
+      },
+      {
+        "title": "Business may lose contact with the author",
+        "body": "A small business often begins as a creative act: making a space, a product, or a way of working in your own way. Then obligations, processes and digital noise increase. At some point, the owner maintains the created system, but almost never encounters the reason why he created it. Fatigue then also becomes a crisis of authorship."
+      },
+      {
+        "title": "Why Another Productivity Method Is Annoying",
+        "body": "If the problem is loss of meaning, the new planner will only more effectively organize movement in an unknown direction. Moreover, the advice can increase guilt: now the person is supposedly not only tired, but also recovering incorrectly. It's healthier to stop trying to fix yourself for a while and examine how much of the stress is actually being created by the business and how much is the expectation of being the perfect owner."
+      },
+      {
+        "title": "Questions that give back support",
+        "items": [
+          "what decisions must I make?",
+          "what in business still seems alive and important to me",
+          "what price of growth am I no longer willing to pay?",
+          "with whom you can discuss doubt before it becomes a decision",
+          "what will change if my goal is not scale, but sustainability"
+        ]
+      },
+      {
+        "title": "The system should reduce the owner's loneliness",
+        "body": "Good accounting, clear areas of responsibility and regular reviews are not needed for the sake of corporate beauty. They take part of the business out of a person’s head into a common visible environment. The team begins to discuss facts, decisions receive a history, and the owner ceases to be the only memory and controller. This does not replace rest or professional help, but it does remove the constant background overload."
+      },
+      {
+        "title": "You don't have to come back the same",
+        "body": "Coming out of burnout doesn't always mean working at your old speed again. Sometimes the healthy outcome is to reshape the role, give up some of the goals, or accept that the business needs to change along with the owner. The advice begins to help only after an honest answer: what kind of life are we trying to restore?"
+      }
+    ],
+    "related": [
+      {
+        "title": "Business automation with AI",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
+      },
+      {
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
+      }
+    ]
+  },
+  {
     "title": "Compiled AI: why AI should think once but work thousands of times",
     "slug": "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz",
     "excerpt": "AI designs and tests the working scenario once. The task is then carried out by the program - quickly, predictably and without a new call to the model at each step.",
@@ -168,7 +1231,7 @@
       },
       {
         "title": "Source",
-        "body": "This material was updated for version 2 of the preprint “Compiled AI: Deterministic Code Generation for LLM-Based Workflow Automation,” published on July 31, 2026. Version 2 keeps the core principle but clarifies the runtime boundary: the LLM is excluded from workflow control, while bounded model calls are allowed inside predefined compiled steps.",
+        "body": "This material was updated for version 2 of the preprint “Compiled AI: Deterministic Code Generation for LLM-Based Workflow Automation,” published on July 31, 2026. Version 2 keeps the core principle but clarifies the runtime boundary: the LLM is excluded from workflow control, while bounded model calls are allowed inside predefined compiled steps. version 2 of the preprint “Compiled AI: Deterministic Code Generation for LLM-Based Workflow Automation”",
         "bodyLinks": [
           {
             "text": "version 2 of the preprint “Compiled AI: Deterministic Code Generation for LLM-Based Workflow Automation”",
@@ -208,11 +1271,9 @@
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "coverImage": "/images/articles/pochemu-predprinimateli-vygorayut-cover.png",
     "coverAlt": "Businesswoman at laptop, around notifications, tasks and business indicators",
-    "statsImage": "/images/articles/pochemu-predprinimateli-vygorayut-stats.png",
-    "statsImageAlt": "The scale of the problem: statistics on entrepreneur burnout",
     "schemeImage": "/images/articles/pochemu-predprinimateli-vygorayut-scheme.png",
     "schemeImageAlt": "How growth without a system leads to owner overload and burnout",
     "seoTitle": "Why entrepreneurs burn out - LocalOS",
@@ -243,7 +1304,7 @@
       },
       {
         "title": "Scale of the problem",
-        "body": "According to various studies, between 40% and 70% of small business owners experience signs of burnout. In the US, 72% of entrepreneurs reported signs of emotional exhaustion after the pandemic. In the UK - about 37%. In Russia, according to studies of entrepreneurs, approximately every second business owner experiences burnout."
+        "body": "The extent and symptoms of overload depend on the owner's situation. Here we look at work tasks and control arrangements rather than assessing prevalence or making a diagnosis. Start by monitoring your workload and repetitive tasks."
       },
       {
         "title": "It's not about weak people",
@@ -258,8 +1319,8 @@
         "body": "It's not the sheer amount of work that usually exhausts entrepreneurs. The hardest thing is the constant feeling that the business cannot be let go. That everything rests on you. That any problem ultimately comes to the owner."
       },
       {
-        "title": "At first it seems normal",
-        "body": "When the company is small and at the beginning of its journey, manual mode seems normal. The entrepreneur sells himself, hires himself, manages himself, resolves conflicts himself and closes holes himself. But then the business starts to grow, and the strength runs out."
+        "title": "At the start it seems normal",
+        "body": "When the company is small and at the beginning of its journey, manual mode seems normal. The entrepreneur sells himself, hires himself, manages himself, resolves conflicts himself and closes holes himself. But then the business starts to grow, and the energy runs out."
       },
       {
         "title": "Growth without structure increases chaos",
@@ -271,15 +1332,15 @@
       },
       {
         "title": "Why do people burn out during the growth stage?",
-        "body": "Many entrepreneurs burn out not during a crisis, but during the growth stage. At some point, business turns into an endless stream of decisions: money, employees, clients, sales, conflicts, tasks, deadlines, cash registers and operating systems. All this goes through one person."
+        "body": "Many entrepreneurs burn out not in a crisis, but during the growth stage. At some point, business turns into an endless stream of decisions: money, employees, clients, sales, conflicts, tasks, deadlines, cash registers and operating systems. All this goes through one person."
       },
       {
         "title": "The economic consequences are also huge.",
-        "body": "According to US data, about 20% of new companies close in the first year of operation. About 50% - during the first five years. By the tenth year, approximately 65% ​​of businesses cease to exist. In 2023-2024 alone, nearly 983,000 small businesses closed in the United States."
+        "body": "According to US data, about 20% of new companies close in the first year of operation. About 50% - during the first five years. By the tenth year, approximately 65% ​​of businesses cease to exist. In 2023–2024 alone, nearly 983,000 small businesses closed in the United States."
       },
       {
         "title": "Formal reasons do not show the whole picture",
-        "body": "Formally, the reasons for closure usually sound like problems with cash flow, inflation, rising costs or declining demand. But the owner's emotional exhaustion almost always becomes part of this chain. A business without control gradually begins to destroy the person who manages it."
+        "body": "Formally, the reasons for closure are usually stated as problems with cash flow, inflation, rising costs or declining demand. But the owner's emotional exhaustion almost always becomes part of this chain. A business without control gradually begins to destroy the person who manages it."
       },
       {
         "title": "Relief often comes not from revenue",
@@ -297,24 +1358,23 @@
       },
       {
         "title": "The system does not make business simple",
-        "body": "Systematicity does not make business simple. But she makes it at least manageable. And this is one of the most underrated things in small business: burnout often starts not where there is too much work, but where there is too much chaos."
+        "body": "Systematicity does not make business simple. But she makes it at least manageable. And this is one of the most underrated things about small business: burnout often starts not where there is too much work, but where there is too much chaos."
+      },
+      {
+        "title": "What to check in the owner's load",
+        "body": "Write down the tasks that are repeated, the time spent on them, and the solutions that come back to you. Select one task to transfer, define the outcome and check. Automation can reduce the amount of routine work, but it is not a cure for burnout."
       }
     ],
     "related": [
       {
-        "title": "Why does a full record not equal profit?",
-        "href": "/articles/pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
-        "label": "Article"
+        "title": "Business automation with AI",
+        "href": "/solutions/business-automation",
+        "label": "Solution"
       },
       {
-        "title": "Local marketing control table",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Table"
-      },
-      {
-        "title": "How to apply for a company card",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Article"
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
       }
     ]
   },
@@ -331,211 +1391,42 @@
       "KPI"
     ],
     "publishedAt": "2026-05-18",
-    "updatedAt": "2026-05-18",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Why a full record does not equal profit - LocalOS",
     "seoDescription": "Why a full appointment in a beauty salon does not mean profit: economics of services, discounts, repeat visits, revenue per chair hour and management KPIs.",
     "draft": false,
     "body": [
       {
-        "title": "When your schedule is full and you still have no money",
-        "body": "Sometimes the salon owner looks at the schedule and thinks: everything is packed, the technicians are working without windows, the phone is ringing, clients are coming. But at the end of the month there is still a feeling that for some reason there is no money."
+        "title": "Short answer",
+        "body": "The full record shows downloads, but not profits. Check revenue, payments for craftsmen, materials, rent and other expenses for the same period."
       },
       {
-        "title": "Full registration does not mean a profitable salon",
-        "body": "This is one of the most unpleasant pitfalls of the beauty business. Full registration does not mean a profitable salon. Moreover, it is precisely such salons that often fall into chaos: it seems that the business is alive and active, but inside everything is kept under constant tension."
+        "title": "Training profit calculation",
+        "body": "This is a tutorial example, not a LocalOS case. Revenue - 600,000 ₽, payment for craftsmen - 240,000 ₽, materials - 60,000 ₽, rent - 120,000 ₽, other expenses - 210,000 ₽. The result is a loss of 30,000 rubles. For your calculation, take into account taxes and the chosen accounting method; do not mix profit with the balance of money."
       },
       {
-        "title": "What does a salon look like without a system?",
-        "items": [
-          "constant stress",
-          "team fatigue",
-          "endless discounts",
-          "manual control",
-          "owner burnout",
-          "the feeling that everything is held together by effort"
-        ]
+        "title": "Economics services",
+        "body": "Subtract the associated variable costs from the price of the service. Divide the resulting marginal income by the duration of the service in hours. It must cover fixed costs; Revenue per hour does not in itself show profit."
       },
       {
-        "title": "This is not an accident",
-        "body": "This is what a business looks like without a system. Today, entrepreneurial burnout has become a big problem: according to various studies, from 40% to 70% of small business owners experience signs of burnout. In Russia, approximately every second entrepreneur faces this.",
-        "bodyLinks": [
-          {
-            "text": "entrepreneur burnout",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
+        "title": "Average bill and profitability",
+        "body": "Average bill = revenue / paid visits. Return on sales = profit / revenue × 100%. With a negative profit, the indicator is also negative. Evaluate discounts and packages based on costs and time."
       },
       {
-        "title": "The problem is not only emotional",
-        "body": "When the owner puts out fires all the time, the business stops developing as a system. He begins to simply survive."
-      },
-      {
-        "title": "What usually keeps the owner in manual mode",
-        "items": [
-          "he is responsible for recording",
-          "thinks about advertising",
-          "closes admin problems",
-          "trying to increase revenue",
-          "launches chaotic actions"
-        ]
-      },
-      {
-        "title": "Why losses are difficult to notice",
-        "body": "Most owners don't even understand where exactly they are losing money. There is movement in the salon, clients and technicians are busy, and it seems that everything should work fine. But without numbers it is impossible to see the real picture. If you don't know what you think, you can't influence it."
-      },
-      {
-        "title": "How strong salons grow",
-        "items": [
-          "repeat visits",
-          "customer retention",
-          "re-recording",
-          "clear service economy",
-          "profit control",
-          "managed download",
-          "clear KPIs"
-        ]
-      },
-      {
-        "title": "Why a lot of clients doesn't mean a lot of profit",
-        "body": "In the salon business, it is very easy to confuse activity with results. For example, a master may be fully loaded all day. From the outside it seems: great, demand is high."
-      },
-      {
-        "title": "When a popular service works against profits",
-        "items": [
-          "the service lasts four hours",
-          "requires expensive materials",
-          "sold at a discount",
-          "does not bring the client back"
-        ]
-      },
-      {
-        "title": "Employment without normal income",
-        "body": "At the end of the day, it may turn out that the salon has earned almost nothing. Such services often look popular, but in reality they only create employment without normal profit. Until the owner considers the economics of each service separately, the business continues to strengthen the weak model."
-      },
-      {
-        "title": "Why small studios sometimes earn more",
-        "body": "This is one of the reasons why small studios sometimes make more money than large full-time salons. It's not about the number of clients. The point is how well the system within the business is structured."
-      },
-      {
-        "title": "The system starts with numbers",
-        "body": "Most salons are run by feel. It seems that the record has sank - the promotion is starting. It seems that there are few customers - advertising is turned on. It seems that the master is weak - complaints begin. But it seems that this is not management."
-      },
-      {
-        "title": "Why a strong salon is built around numbers",
-        "body": "A strong salon is always built around numbers. Not because the owner loves tables, but because only numbers show the real picture of the business. One of the most important metrics is how many customers leave with their next appointment already assigned. If the client left without re-booking, the salon lost future revenue.",
-        "bodyLinks": [
-          {
-            "text": "only numbers show the real picture of business",
-            "href": "/articles/pochemu-predprinimateli-vygorayut"
-          }
-        ]
-      },
-      {
-        "title": "Revenue per chair hour",
-        "body": "Another important indicator is how much money one hour of operation of the chair brings in. The formula looks simple: revenue per chair hour = price of service / duration of service in hours. There is an important idea behind this formula: not all hours of work are equally beneficial for business."
-      },
-      {
-        "title": "Loading and loading efficiency are two different things",
-        "body": "You can keep a craftsman busy for 10 hours and earn less than another craftsman earns in 6 hours. That is why strong salons have long looked not only at loading, but also at the efficiency of this loading."
-      },
-      {
-        "title": "Why discounts almost always make things worse",
-        "body": "When there is no system in the salon, there is almost always a desire to stimulate the flow. This usually ends with discounts. At first it seems that everything is working: the recording comes to life, there are more clients, there is movement."
-      },
-      {
-        "title": "Consequences of discounts",
-        "items": [
-          "customers get used to cheap prices",
-          "profits fall",
-          "the team is getting more tired",
-          "there is no more money"
-        ]
-      },
-      {
-        "title": "Danger of life from action to action",
-        "body": "At some point, the salon begins to live from promotion to promotion. This is a very dangerous model: it destroys business gradually."
-      },
-      {
-        "title": "What do strong salons build on to grow?",
-        "items": [
-          "repeat visits",
-          "customer retention",
-          "season tickets",
-          "packages",
-          "average check growth",
-          "quality service"
-        ]
-      },
-      {
-        "title": "Where does stable profit appear?",
-        "body": "Stable profits appear not where there are many cheap clients, but where the client returns regularly."
-      },
-      {
-        "title": "The most important thought for the owner",
-        "body": "At some point, you need to stop looking at the salon as just a place with services and start looking at it as a system."
-      },
-      {
-        "title": "What should be visible in the system",
-        "items": [
-          "considered profit",
-          "weak points are visible",
-          "revenue forecast",
-          "loading is controlled",
-          "customer returns are measured",
-          "It's clear where money is lost"
-        ]
-      },
-      {
-        "title": "Why does the system turn into profit?",
-        "body": "Without this, business will always live in chaos: either empty windows, or overload, or discounts, or panic over the cash register. The system creates controllability. And it is controllability that then turns into profit."
-      },
-      {
-        "title": "Conclusion",
-        "body": "Most salons lose money not because they don't have enough clients, but because they don't see what's going on inside the business."
-      },
-      {
-        "title": "What you need to start counting",
-        "items": [
-          "customer returns",
-          "repeated entries",
-          "gross margin",
-          "profitability of services",
-          "revenue per hour of chair",
-          "losses on cancellations",
-          "repeat visits"
-        ]
-      },
-      {
-        "title": "When the numbers appear, the system appears",
-        "body": "Until the owner starts counting these indicators, he is not truly managing the salon. He simply watches the flow of customers. But as soon as the numbers appear, a system appears. And when a system appears, it becomes possible to influence the result. Because if you don't know what you think, you can't influence it."
-      },
-      {
-        "title": "Download the interior diagnostic table",
-        "items": [
-          "key salon KPIs",
-          "calculation of service profitability",
-          "revenue per hour of chair",
-          "gross margin analysis",
-          "customer return rates",
-          "owner management table"
-        ]
+        "title": "What to check for the owner",
+        "body": "Collect indicators for the period; find low-margin services; check discounts, cancellations and loading; select one change and compare the result. LocalOS helps with metrics based on the data provided, and the owner makes decisions."
       }
     ],
     "related": [
       {
-        "title": "Local marketing control table",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Table"
+        "title": "How to increase your average check",
+        "href": "/articles/kak-uvelichit-sredniy-chek",
+        "label": "Solution"
       },
       {
-        "title": "How to apply for a company card",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Article"
-      },
-      {
-        "title": "How the salon received new records from cards",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Case"
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
       }
     ]
   },
@@ -627,7 +1518,7 @@
       },
       {
         "title": "Why businesses need a management layer on top of maps",
-        "body": "As long as the business has one point, chaos can be hidden by manual control. But as soon as branches appear, a flood of reviews, products, promotions, schedule changes and the need for analytics, the manual mode begins to break down. This is where a management layer on top of the cards is needed: to see where calls are lost, which cards are underfilled, where the response rate sags and which actions actually produce results.",
+        "body": "As long as the business has one point, chaos can be hidden by manual control. But as soon as branches appear, a flood of reviews, products, promotions, schedule changes and the need for analytics, the manual mode begins to break down. This is where a management layer on top of the cards is needed: to see where calls are lost, which cards are underfilled, where the response rate sags and which actions actually produce results. manual mode starts to break down",
         "bodyLinks": [
           {
             "text": "manual mode starts to break down",
@@ -677,7 +1568,7 @@
   {
     "title": "Why is your competitor higher on the cards?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Why a neighboring business may be higher in Yandex Maps and Google Maps, even if your rating is the same or higher.",
+    "excerpt": "Why can a neighboring business be higher in Yandex Maps and Google Maps, even if your rating is the same or higher.",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
@@ -685,139 +1576,38 @@
       "company card"
     ],
     "publishedAt": "2026-04-20",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "Why is a competitor higher on the maps even with the same rating - LocalOS",
     "seoDescription": "Why a 5.0 rating does not guarantee high positions in Yandex Maps and Google Maps: recent reviews, answers, photos, card activity and behavioral signals.",
     "draft": false,
     "body": [
       {
-        "title": "Why is the neighboring business higher?",
-        "body": "Local business owners have one common pain. Almost everyone has at least once opened Yandex Maps or Google Maps and wondered: why is our neighbor taller than us if we also have good reviews? At first glance, everything really looks illogical. Your rating is 5.0. The competitor has 4.9. You have a beautiful interior. His is normal. But for some reason the applications go to him."
+        "title": "Short answer",
+        "body": "Positions vary based on query, search location, and other platform factors. The same rating does not mean the same positions. It is impossible to determine the cause by observing one issue."
       },
       {
-        "title": "Maps have long ceased to be a reference book",
-        "body": "At this point, many begin to think that the cards are rigged, that competitors are inflating reviews, or that the algorithms work by chance. In fact, everything is usually much more prosaic. Maps have long ceased to be just a directory of companies. Today it is a full-fledged local ranking system, where algorithms evaluate not only the rating of a business, but also how alive the company looks in general."
+        "title": "Compare identical conditions",
+        "body": "Record the request, date, area and device. Separately mark advertising placements. Compare multiple observations, not just a single snapshot of the results."
       },
       {
-        "title": "A high rating no longer guarantees anything",
-        "body": "A few years ago, everything was relatively simple: more stars - higher position. Today algorithms work differently. A conditional salon with a rating of 4.8 can consistently be higher than a salon with a 5.0 rating if its card looks more active for the system.",
-        "bodyLinks": [
-          {
-            "text": "if his card looks more active",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "What to check on the card",
+        "body": "Check the accuracy of the categories and contacts, the availability of the service you are looking for, prices, photos and the relevance of the information. Benchmark data completeness against multiple competitors; This is a diagnostic, not a description of the ranking algorithm."
       },
       {
-        "title": "What do the cards analyze?",
-        "items": [
-          "how often do new reviews appear?",
-          "Is the business responsive to customers?",
-          "are the photos updated?",
-          "is new content being published?",
-          "how users interact with the card",
-          "are they building a route?",
-          "are they calling",
-          "are they coming back?"
-        ]
-      },
-      {
-        "title": "The main question of the algorithm",
-        "body": "Essentially, algorithms are trying to answer a simple question: Which business looks more useful and vibrant right now? This is why many companies lose their cards before they even start promoting."
-      },
-      {
-        "title": "Fresh reviews are more important than old ones",
-        "body": "One of the most underrated things about local promotion is the speed at which reviews are updated. Very often a business is proud of having collected, for example, 300 reviews over several years. But if the last new comments were six months ago, for the algorithms it already looks like a frozen card.",
-        "bodyLinks": [
-          {
-            "text": "review update speed",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "The rhythm of reviews is as important as the quantity",
-        "body": "This is especially noticeable in Yandex Maps. Companies that regularly have new reviews almost always gain more visibility. Even if their overall rating is lower. Moreover, not only quantity is important, but also rhythm. If reviews appear consistently every week, the algorithms perceive this as a signal: the business is active, customers continue to come, the company is alive."
-      },
-      {
-        "title": "Most businesses don't work with reviews.",
-        "body": "And this is clearly visible in almost any niche. The card looks something like this: several old photos, unanswered reviews, the last post was a year ago, half the information has not been updated for months. At the same time, the owner can simultaneously spend a lot of money on advertising and wonder why the cards receive almost no applications."
-      },
-      {
-        "title": "The card has become a key channel of trust",
-        "body": "For local businesses, cards have long become one of the key channels of trust. Especially in niches like beauty salons, dentists, fitness, cafes and clinics. People don't look at the website first. They look at the card. And if it looks abandoned, trust drops even before the first call."
-      },
-      {
-        "title": "Replies to reviews have more impact than you think",
-        "body": "Many people perceive responding to reviews as an element of politeness. This is much more important for algorithms. When a company responds quickly and regularly, cards see active communication with customers. Moreover, responses to negativity are especially important."
-      },
-      {
-        "title": "Reaction speed distinguishes live cards",
-        "body": "If a business ignores negative comments for weeks, it sends a bad signal not only to people, but also to the platform itself. Ideally, you should respond to reviews within 24 hours. Maximum - two to three days. It is the speed of reaction that often distinguishes live cards from those that gradually lose visibility."
-      },
-      {
-        "title": "Cards love activity",
-        "body": "This is one reason why a neighboring business may receive more applications even with a similar rating. Because he simply maintains the card systematically. Yandex Maps, Google Maps and 2GIS have long had mechanics that are very similar to social networks: publications, updates, photos, replies, events, promotions."
-      },
-      {
-        "title": "Static directory no longer works",
-        "body": "Most companies still use cards as a static catalog: fill out your profile once and forget about it. Although the algorithms clearly promote those who update regularly. For a local business, activity at least several times a week is considered normal: new photos, publications, responses to clients, service updates."
-      },
-      {
-        "title": "Platforms want to show live companies",
-        "body": "This is important not because SEO loves it so much. But because the platforms want to show users relevant and live companies."
-      },
-      {
-        "title": "Photos today work almost like reviews.",
-        "body": "This is especially noticeable in beauty, medicine, fitness and the restaurant business. A card with ten old photographs almost always loses to a card where new content regularly appears: interior, team, work, process, atmosphere.",
-        "bodyLinks": [
-          {
-            "text": "New content appears regularly",
-            "href": "/articles/kak-oformit-kartochku-kompanii"
-          }
-        ]
-      },
-      {
-        "title": "The user makes a decision in seconds",
-        "body": "The user makes a decision very quickly. Sometimes a few seconds of viewing a card are enough for a person to either press call or go to a competitor. Algorithms see this through behavioral signals: how much time they spend in the card, how many people build a route, how many press the call."
-      },
-      {
-        "title": "Cards become a system of trust",
-        "body": "And this seems to be the main change in recent years. Previously, local promotion was similar to SEO: keywords, categories, technical optimization. Today, cards increasingly evaluate people's behavior."
-      },
-      {
-        "title": "Why do two businesses with the same rating receive different traffic?",
-        "body": "If a card builds trust, holds attention, gets interactions, and is updated regularly, it will gradually begin to grow on its own. This is why two businesses with the same rating can receive completely different amounts of traffic. One looks like a living company that is dealt with every day. The other is like a profile that was forgotten after registration."
-      },
-      {
-        "title": "Why is this especially important now?",
-        "body": "For local businesses, cards become what Instagram or a website used to be. This is the first place where a person gets to know the company. And in most niches, victory now increasingly depends not on the size of the advertising budget, but on the quality of systemic work."
-      },
-      {
-        "title": "What determines victory in cards",
-        "items": [
-          "working with reviews",
-          "content",
-          "response speed",
-          "relevance of the card",
-          "user behavior"
-        ]
-      },
-      {
-        "title": "Conclusion",
-        "body": "Many local companies fail not because of poor service. And because their business looks dead to algorithms. Even if everything works fine inside."
+        "title": "Select a fix",
+        "body": "Correct missing service or outdated information. Record the change and then observe impressions and hits in the site statistics. Don't attribute a result to one action without checking other causes."
       }
     ],
     "related": [
       {
-        "title": "Checklist for company card audit",
-        "href": "/documents/checklist-audita-kartochki-kompanii",
-        "label": "Document"
+        "title": "Promotion and maintenance of Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
       },
       {
-        "title": "How the salon received new records from cards",
-        "href": "/cases/kak-salon-poluchil-novye-zapisi-iz-kart",
-        "label": "Case"
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
       }
     ]
   },
@@ -832,153 +1622,42 @@
       "prices"
     ],
     "publishedAt": "2026-04-18",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "How to apply for a company card - LocalOS",
     "seoDescription": "How to register a company card in Yandex Maps, Google Maps and 2GIS: categories, services, prices, photos, reviews, activity and quick actions.",
     "draft": false,
     "body": [
       {
-        "title": "The card became the first stage of selection",
-        "body": "Local business today has a very strange paradox. Companies can spend hundreds of thousands on advertising, run social networks, invest in a website - and at the same time lose customers right inside Yandex Maps, Google Maps or 2GIS. Because for most users, a company card has long become the first stage of selection.",
-        "bodyLinks": [
-          {
-            "text": "lose customers right inside Yandex Maps, Google Maps or 2GIS",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
+        "title": "Short answer",
+        "body": "Designing a card begins with accurate contacts, suitable categories, clear services and real photos. Post-launch maintenance is a separate regular task."
       },
       {
-        "title": "Local selection happens quickly",
-        "body": "Especially in local business. When a person is looking for a salon, dentist, coffee shop or fitness center near their home, they almost never start with the website. He reveals the cards. And then everything happens very quickly."
+        "title": "Check basic information",
+        "body": "Check the name, address, entrance, hours, phone number and registration link. Indicate realistically available services and prices. The category should correspond to the activity, not the desired request."
       },
       {
-        "title": "What does a person decide in a minute?",
-        "body": "The user opens several cards in a row and literally in a minute decides who to call or where to sign up. Moreover, at this moment he evaluates not only the rating."
+        "title": "Before and After: Case Study",
+        "body": "Before: “Beauty services, individual approach.” After: “Haircuts and coloring: consultation, cost by hair length, make an appointment by phone. Entrance from the yard.\" Use only information that is relevant to your business."
       },
       {
-        "title": "Three main questions of the card",
-        "items": [
-          "what can you buy or order here?",
-          "can this business be trusted?",
-          "how easy it is now to contact or sign up"
-        ]
+        "title": "Photos and service selection",
+        "body": "Show the entrance, space and actual works with permission to use. For each key service, indicate the composition, duration and price or calculation principle."
       },
       {
-        "title": "Many cards do not answer these questions",
-        "body": "The problem is that a huge number of cards do not answer these questions at all. Very often, a local business looks like an old directory on maps: address, phone number, a couple of random photos and a short description in the spirit of “we provide a wide range of quality services.” For the user it is almost empty."
-      },
-      {
-        "title": "A card is a mini-site inside the platform",
-        "body": "Maps have long ceased to be just a catalog of companies. Today, a card is a mini-site inside the platform. And competition there is no longer only for ratings, but also for attention."
-      },
-      {
-        "title": "Formality loses to a sales tool",
-        "body": "This is especially evident in beauty and local services. Two salons may be in the same building, have similar ratings and the same prices, but one will consistently receive more calls and appointments. Usually the difference is quite simple: one business issues the card as a sales tool, and the second as a formality."
-      },
-      {
-        "title": "Start with categories",
-        "body": "It starts with the most basic things. For example, categories. Many companies still choose something as general as possible: “beauty salon”, “medical center”, “cafe”. Although map algorithms have been working much more accurately for a long time. The better a card explains what services a business provides, the easier it is for the platform to understand who to show it to."
-      },
-      {
-        "title": "Services must be specifically designed",
-        "body": "It's the same with services. The user almost never looks for an abstract good business. He is looking for a specific task: manicure nearby, hair coloring, pediatric dentistry, massage, breakfast coffee shop. And if the card does not contain properly designed services, the business begins to lose even before viewing the reviews.",
-        "bodyLinks": [
-          {
-            "text": "business begins to lose even before viewing reviews",
-            "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
-          }
-        ]
-      },
-      {
-        "title": "Prices increase confidence",
-        "body": "Prices are a different story. Many owners are still afraid to indicate them. There is a feeling that it is better to let them call. But in practice, missing prices almost always reduces trust. Local search is a quick choice: the user compares several companies at the same time. And if a competitor has at least a basic understanding of the cost of services, but you do not, some clients will leave simply because of transparency."
-      },
-      {
-        "title": "You don’t need a full price list, you need guidelines",
-        "body": "This is especially noticeable in beauty, medicine and service. In this case, we are not talking about the need to post a full price list. But key positions and starting prices should be immediately visible."
-      },
-      {
-        "title": "Photos have an even stronger impact",
-        "body": "Photos today have an even stronger impact. Moreover, the problem with most cards is not even the quality of the photographs, but their randomness. Very often the profile looks like a collection of disjointed pictures: an old reception desk, an empty office, a logo from five years ago and several blurry photos."
-      },
-      {
-        "title": "What does a user look for in photos?",
-        "items": [
-          "what kind of place is this",
-          "what's the atmosphere like there",
-          "who works there",
-          "How much can you trust this place?"
-        ]
-      },
-      {
-        "title": "Show the process and the result",
-        "body": "Cards work especially well where you can see not just the interior, but the process itself: the team, service details, real work, atmosphere, result. In essence, the user wants to mentally try on this business for themselves even before the call."
-      },
-      {
-        "title": "Good cards look alive",
-        "body": "This is why good cards almost always look alive. This is another thing that many people underestimate."
-      },
-      {
-        "title": "Cards love activity",
-        "items": [
-          "new photos",
-          "updates",
-          "responses to reviews",
-          "current services",
-          "publications"
-        ]
-      },
-      {
-        "title": "Abandoned card loses credibility",
-        "body": "When new activity regularly appears on a card, the algorithms begin to perceive the business as alive. And most companies update the card once - on the day of registration. After this, the profile remains motionless for years. And it is gradually starting to look abandoned not only for people, but also for the platforms themselves."
-      },
-      {
-        "title": "Replying to reviews is part of ranking and trust",
-        "body": "This is especially noticeable in responses to reviews. For owners, this often seems like a minor task. For algorithms, this is an indicator of how much a business interacts with customers.",
-        "bodyLinks": [
-          {
-            "text": "responses to reviews",
-            "href": "/articles/kak-otzyvy-vliyayut-na-potok-klientov"
-          }
-        ]
-      },
-      {
-        "title": "Reaction speed is important",
-        "body": "When a company quickly responds to reviews, especially negative ones, the card starts to look proactive and manageable. When reviews remain unanswered for months, the opposite feeling arises. It is not only the presence of an answer that is important, but also the speed of reaction. In local business, a response within 24 hours is considered ideal. Maximum - several days."
-      },
-      {
-        "title": "Cards have become a system of trust",
-        "body": "Because cards have long become a system of trust. And this seems to be the main change in recent years. Previously, local promotion was more like technical SEO: categories, keywords, optimization. Today, platforms increasingly measure user behavior."
-      },
-      {
-        "title": "What signals do platforms see?",
-        "items": [
-          "do they open the card?",
-          "do they look at the photos?",
-          "do they read reviews?",
-          "do they press “call”",
-          "are they building a route?"
-        ]
-      },
-      {
-        "title": "A strong card is part of the sales system",
-        "body": "If people actively interact with the card, the algorithms begin to show it more often. Therefore, a strong company card today is no longer a profile design. This is part of the sales system."
-      },
-      {
-        "title": "Conclusion",
-        "body": "Many local businesses lose out to competition even before the first contact with the client - simply because their card does not help the person make a decision."
+        "title": "Check before launch",
+        "body": "Open the card on your phone: can you find the entrance, select a service and sign up? Correct any obstacles you find, then move on to regular maintenance."
       }
     ],
     "related": [
       {
-        "title": "Local marketing control table",
-        "href": "/documents/tablica-kontrolya-lokalnogo-marketinga",
-        "label": "Table"
+        "title": "Promotion and maintenance of Yandex Maps",
+        "href": "/prodvizhenie-na-yandex-kartah",
+        "label": "Solution"
       },
       {
-        "title": "Lead growth in a massage studio",
-        "href": "/cases/rost-lidov-v-massazhnoi-studii",
-        "label": "Case"
+        "title": "Card audit checklist",
+        "href": "/documents/checklist-audita-kartochki-kompanii",
+        "label": "Document"
       }
     ]
   },
@@ -993,148 +1672,38 @@
       "repeat clients"
     ],
     "publishedAt": "2026-04-15",
-    "updatedAt": "2026-05-19",
+    "updatedAt": "2026-10-05",
     "seoTitle": "How reviews affect customer flow - LocalOS",
     "seoDescription": "How reviews affect the flow of local business customers: trust, freshness, responses to negativity, card positions, conversion and repeat visits.",
     "draft": false,
     "body": [
       {
-        "title": "Reviews are no longer just stars",
-        "body": "Local business has one feature that many notice too late. Reviews have long ceased to be just asterisks next to the company name. Today they directly influence the flow of customers."
+        "title": "Short answer",
+        "body": "Reviews and responses help the visitor evaluate the experiences of other customers and the response of the business. This does not guarantee growth in positions or entries."
       },
       {
-        "title": "People's behavior has changed",
-        "body": "Moreover, it’s not just about the algorithms of Yandex Maps, Google Maps or 2GIS. Of course, platforms love cards with good ratings and activity. But the main change occurred in the behavior of the people themselves. Clients have become much more careful in choosing whom to trust."
+        "title": "Respond to the situation",
+        "body": "Mention a specific detail that the client provided. For a complaint, show the next verification step, do not disclose personal information or promise compensation until the owner resolves it."
       },
       {
-        "title": "Reviews have become a new form of trust",
-        "body": "Especially in local business, where outwardly almost all companies look the same. One salon differs little from another. One clinic is from the next one. They all have beautiful photographs, similar promises and an individual approach. This is why reviews have become a new form of trust."
+        "title": "What to do with negative feedback",
+        "body": "Check the facts inside the business first. Publicly respond calmly and offer a private channel for details. If a review violates the site's rules, use its complaint procedure without a guarantee of removal."
       },
       {
-        "title": "What does a person look for in reviews?",
-        "items": [
-          "how people are treated here",
-          "how adequate is everything?",
-          "what is the quality of service",
-          "won't it be an unpleasant experience?"
-        ]
-      },
-      {
-        "title": "People read more than just ratings",
-        "body": "When a person opens a company card, he tries to understand not only whether the rating is good. This is very clear from the way people read reviews. They rarely look only at the number of stars. Usually a person starts looking for details: how employees communicate, are there any problems with recording, are services imposed, is it clean inside, how attentive are they to clients."
-      },
-      {
-        "title": "The user tries on the business for himself",
-        "body": "In essence, the user is trying to imagine himself inside this business even before the first contact. This is why a detailed live review almost always works stronger than any advertising."
-      },
-      {
-        "title": "Specificity inspires trust",
-        "body": "When a person writes: “The master calmly explained the process and helped choose care without imposition,” this inspires much more trust than any marketing formulations in the style of “The best service in the city.” Because the specifics look real."
-      },
-      {
-        "title": "People trust other people more",
-        "body": "And this seems to be the main change in recent years: people trust less and less what business says about itself, and more and more - what others say about it."
-      },
-      {
-        "title": "Feelings compared in local search",
-        "body": "This is especially noticeable in local search. Very often, the user opens several cards in a row at once and compares not the companies, but the sensations from them. Some may even have a slightly lower rating, but the reviews look lively, fresh and detailed. Another company has a perfect 5.0, but the last comments were left six months ago, and the business’s responses look dry and formulaic.",
-        "bodyLinks": [
-          {
-            "text": "the user opens several cards in a row at once",
-            "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
-          }
-        ]
-      },
-      {
-        "title": "A live card is more trustworthy",
-        "body": "And for some reason the first card inspires more confidence. Because she looks alive."
-      },
-      {
-        "title": "The freshness of reviews has become an important factor",
-        "body": "The freshness of reviews has generally become a very important factor. And not only for users, but also for the platforms themselves. Cards have long looked not just at ratings, but at activity around a business.",
-        "bodyLinks": [
-          {
-            "text": "Cards have long been looked at for more than just ratings",
-            "href": "/articles/onlain-karty-stali-kanalom-prodazh"
-          }
-        ]
-      },
-      {
-        "title": "What do algorithms see?",
-        "items": [
-          "the company works",
-          "clients keep coming",
-          "are engaged in business"
-        ]
-      },
-      {
-        "title": "Why 4.8 can be higher than 5.0",
-        "body": "If reviews appear regularly, the algorithms perceive this as a signal of activity. Therefore, sometimes a company with a rating of 4.8 turns out to be higher than a company with 5.0 - simply because it has a constant flow of new reviews and an active card."
-      },
-      {
-        "title": "Business responses are also read",
-        "body": "But business responses are even more interesting. Most companies either do not respond to customers at all, or do it very formally: “Thank you for your feedback, we will be glad to see you again.” The problem is that people read the answers too."
-      },
-      {
-        "title": "The company's attitude is clear from the responses",
-        "body": "The responses show very clearly how much the company really cares. When a business responds in a lively, calm and to-the-point manner, it creates the feeling of normal human communication. Especially when it comes to negativity."
-      },
-      {
-        "title": "Negativity can increase trust",
-        "body": "Paradoxically, a well-processed negative review sometimes increases trust more than a dozen perfect ratings in a row. The user sees: problems happen, but the company does not hide and knows how to respond to them normally."
-      },
-      {
-        "title": "Sterile cards raise suspicion",
-        "body": "But today, perfectly sterile cards, on the contrary, are beginning to arouse suspicion."
-      },
-      {
-        "title": "Reviews affect more than just new customers",
-        "body": "There is one more thing that many people underestimate: reviews work not only to attract new customers. They also affect returns."
-      },
-      {
-        "title": "The answer helps to retain the client",
-        "body": "When a person receives an attentive response, where the company remembers the details of the visit, thanks for the specifics and maintains contact, there is a feeling of a relationship, and not just a service provided."
-      },
-      {
-        "title": "This is especially important for local businesses",
-        "body": "Especially in beauty, medicine, fitness and service, where people return not only for results, but also for the feeling that they are remembered and appreciated."
-      },
-      {
-        "title": "Reviews have become part of the growth system",
-        "body": "This is why strong local companies have long ceased to perceive reviews as something of secondary importance. Today it is already part of the business growth system.",
-        "bodyLinks": [
-          {
-            "text": "part of the business growth system",
-            "href": "/articles/kak-oformit-kartochku-kompanii"
-          }
-        ]
-      },
-      {
-        "title": "What do reviews affect at the same time?",
-        "items": [
-          "on trust",
-          "on the flow of clients",
-          "on position in maps",
-          "for conversion",
-          "for repeat visits",
-          "on how the business is perceived even before the first call"
-        ]
-      },
-      {
-        "title": "Conclusion",
-        "body": "And perhaps this has been the main change in recent years. Previously, reviews were simply the opinions of customers. Now they directly influence whether the next person will come at all."
+        "title": "How to evaluate work",
+        "body": "Track new reviews, unanswered queues, and response time. Analyze changes in requests separately. LocalOS prepares drafts, and the owner reviews them and manually publishes them."
       }
     ],
     "related": [
       {
+        "title": "AI responses to reviews",
+        "href": "/solutions/ai-review-replies",
+        "label": "Solution"
+      },
+      {
         "title": "Review response templates",
         "href": "/documents/shablony-otvetov-na-otzyvy",
         "label": "Document"
-      },
-      {
-        "title": "How to apply for a company card",
-        "href": "/articles/kak-oformit-kartochku-kompanii",
-        "label": "Article"
       }
     ]
   },
@@ -1164,7 +1733,7 @@
       },
       {
         "title": "The card became the first impression",
-        "body": "That is why the cafe card today has become something much more than just an address on a map. Essentially, this is the first impression of the establishment. And for many guests it is the only thing.",
+        "body": "That is why the cafe card today has become something much more than just an address on a map. Essentially, this is the first impression of the establishment. And for many guests it is the only thing. The cafe card today has become something much more",
         "bodyLinks": [
           {
             "text": "The cafe card today has become something much more",
@@ -1273,7 +1842,7 @@
       },
       {
         "title": "Reviews have a huge impact",
-        "body": "Reviews also have a very strong influence. Moreover, it is interesting that users do not read them for the sake of the ratings themselves. They try to understand the mood of the place:",
+        "body": "Reviews also have a very strong influence. Moreover, it is interesting that users do not read them for the sake of the ratings themselves. They try to understand the mood of the place: Reviews are very influential",
         "bodyLinks": [
           {
             "text": "Reviews are very influential",

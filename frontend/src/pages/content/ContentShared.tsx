@@ -261,6 +261,30 @@ export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendere
             {renderLinkedText(section.body, section.bodyLinks)}
           </p>
         ) : null}
+        {section.table ? (
+          <div className="mt-5 overflow-x-auto">
+            <table className="w-full border-collapse text-left text-gray-700">
+              <caption className="mb-3 text-left">{section.table.caption}</caption>
+              <thead>
+                <tr className="border-b border-black/10">
+                  {section.table.headers.map((header) => (
+                    <th key={header} scope="col" className="p-2 text-gray-950">{header}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {section.table.rows.map(([label, ...values]) => (
+                  <tr key={label} className="border-b border-black/10">
+                    <th scope="row" className="p-2 font-medium">{label}</th>
+                    {values.map((value, column) => (
+                      <td key={column} className="whitespace-nowrap p-2">{value}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : null}
         {section.items ? (
           <ul className="mt-5 space-y-3">
             {section.items.map((item) => (

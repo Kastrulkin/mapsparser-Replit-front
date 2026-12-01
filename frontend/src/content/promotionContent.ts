@@ -1,3 +1,5 @@
+import { publicSubscriptionPrices, subscriptionPlanCopy } from './subscriptionPlanCopy';
+
 export type PromotionKey = 'home' | 'maps' | 'bloggers' | 'partners';
 export type PromotionSection = { title: string; text: string; items?: string[] };
 export type PromotionPage = {
@@ -6,6 +8,24 @@ export type PromotionPage = {
   questions: { question: string; answer: string }[];
 };
 export const promotionKeys: PromotionKey[] = ['home', 'maps', 'bloggers', 'partners'];
+const promotionPaths: Record<PromotionKey, string> = {
+  home: '/',
+  maps: '/prodvizhenie-na-yandex-kartah',
+  bloggers: '/lokalnye-blogery',
+  partners: '/lokalnye-partnery',
+};
+
+const growthPromotionKeys = new Map<string, PromotionKey>([
+  ['maps', 'maps'],
+  ['influencers', 'bloggers'],
+  ['partnerships', 'partners'],
+]);
+
+export const growthPromotionPath = (direction: string | null) => {
+  const key = direction === null ? undefined : growthPromotionKeys.get(direction);
+  return key === undefined ? undefined : promotionPaths[key];
+};
+
 export const promotionContent = (english = false): Record<PromotionKey, PromotionPage> => {
   const l = (ru: string, en: string) => english ? en : ru;
   const commonQuestions = [
@@ -16,7 +36,7 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
   ];
   return {
     home: {
-      key: 'home', path: '/', label: 'LocalOS', eyebrow: l('Продвижение локального бизнеса', 'Marketing for local businesses'),
+      key: 'home', path: promotionPaths.home, label: 'LocalOS', eyebrow: l('Продвижение локального бизнеса', 'Marketing for local businesses'),
       title: l("Привлекайте клиентов рядом, даже когда некогда заниматься продвижением", "Attract customers nearby, even when you have no time for marketing"),
       seoTitle: l('Продвижение локального бизнеса на Картах, у блогеров и партнёров — LocalOS', 'Local business marketing: maps, creators and partnerships — LocalOS'),
       description: l("Карты, локальные блогеры и партнёры по соседству — три способа познакомить с вашим бизнесом людей, которым удобно к вам прийти. LocalOS помогает готовить материалы и предложения для каждого из них", "Maps, local creators and neighbouring businesses are three ways to introduce your business to people who can conveniently visit. LocalOS helps prepare materials and proposals for each channel."),
@@ -28,7 +48,7 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
       ], questions: commonQuestions,
     },
     maps: {
-      key: 'maps', path: '/prodvizhenie-na-yandex-kartah', label: l('Карты', 'Maps'), eyebrow: l('Продвижение бизнеса на Яндекс Картах', 'Local business map marketing'),
+      key: 'maps', path: promotionPaths.maps, label: l('Карты', 'Maps'), eyebrow: l('Продвижение бизнеса на Яндекс Картах', 'Local business map marketing'),
       title: l("Увеличивайте поток клиентов с Карт — без ручной работы", "Increase customer traffic from maps — without manual work"),
       seoTitle: l('Продвижение на Яндекс Картах с сопровождением команды — LocalOS', 'Map marketing with team support — LocalOS'),
       description: l("LocalOS готовит оформление карточки, SEO-описания услуг, публикации и ответы на отзывы — чтобы повышать видимость на картах и привлекать клиентов рядом", "LocalOS prepares your business listing, SEO service descriptions, posts and review replies to improve map visibility and attract customers nearby."),
@@ -45,7 +65,7 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
       ],
     },
     bloggers: {
-      key: 'bloggers', path: '/lokalnye-blogery', label: l('Локальные блогеры', 'Local creators'), eyebrow: l('Реклама у локальных блогеров', 'Local creator marketing'),
+      key: 'bloggers', path: promotionPaths.bloggers, label: l('Локальные блогеры', 'Local creators'), eyebrow: l('Реклама у локальных блогеров', 'Local creator marketing'),
       title: l("Привлекайте внимание к бизнесу через локальных блогеров", "Attract attention to your business through local creators"),
       seoTitle: l('Локальные блогеры для рекламы бизнеса — подбор и сопровождение | LocalOS', 'Local creators for your business — selection and support | LocalOS'),
       description: l("LocalOS помогает найти местных авторов и подготовить предложение о сотрудничестве, чтобы познакомить с вашей точкой людей, которым удобно стать вашими клиентами", "LocalOS helps find local creators and prepare a collaboration proposal to introduce your location to people who can conveniently become your customers."),
@@ -62,7 +82,7 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
       ],
     },
     partners: {
-      key: 'partners', path: '/lokalnye-partnery', label: l('Локальные партнёры', 'Nearby partners'), eyebrow: l('Локальные партнёры для взаимопиара и совместных акций', 'Local partners for cross-promotion and joint offers'),
+      key: 'partners', path: promotionPaths.partners, label: l('Локальные партнёры', 'Nearby partners'), eyebrow: l('Локальные партнёры для взаимопиара и совместных акций', 'Local partners for cross-promotion and joint offers'),
       title: l("Привлекайте клиентов через рекомендации бизнесов по соседству", "Attract customers through recommendations from nearby businesses"),
       seoTitle: l('Локальные партнёры для взаимопиара и совместных акций — LocalOS', 'Nearby business partners for cross-promotion — LocalOS'),
       description: l("Найдите локальных партнёров рядом с вашей точкой на Яндекс Картах и предложите взаимные рекомендации или общую акцию. LocalOS помогает подобрать бизнес и подготовить предложение с выгодой для обеих сторон", "Find local partners near your location on Yandex Maps and propose mutual recommendations or a joint offer. LocalOS helps select businesses and prepare a proposal that benefits both sides."),
@@ -82,8 +102,33 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
   };
 };
 
-// No verified count is available in the supplied materials. Enable only with dated evidence.
-export const promotionTrust: { text: string; evidence: string } | null = null;
+export const promotionTrust = (english = false) => english ? {
+  before: 'LocalOS already works across',
+  emphasis: '240+ small-business locations',
+  after: '— from independent businesses to chains.',
+} : {
+  before: 'LocalOS уже работает в',
+  emphasis: '240+ точках малого бизнеса',
+  after: '— от отдельных компаний до сетей.',
+};
+
+export const promotionPricing = (english = false) => {
+  const copy = subscriptionPlanCopy(english ? 'en' : 'ru');
+  const planIds: Array<keyof typeof publicSubscriptionPrices> = ['starter', 'professional', 'concierge'];
+  return {
+    title: english ? 'Pricing' : 'Тарифы',
+    note: english
+      ? 'These are LocalOS subscription prices. We agree on team support and placement costs before work begins.'
+      : 'Это цены подписки LocalOS. Стоимость сопровождения и расходы на размещения обсуждаем до начала работы.',
+    link: english ? 'All plans and terms' : 'Все тарифы и условия',
+    plans: planIds.map((id) => ({
+      id,
+      name: copy[id].name,
+      lead: copy[id].lead,
+      price: english ? `$${publicSubscriptionPrices[id].usd} per month` : `${publicSubscriptionPrices[id].rub} ₽ в месяц`,
+    })),
+  };
+};
 
 export const promotionExamples = (english = false) => english ? [
   { title: 'Listing presentation', text: 'Massage studio · Massage category · Opening hours, entrance photo and booking contacts.' },
@@ -194,4 +239,11 @@ export const promotionFaqGroups = (english = false) => {
     { id: 'bloggers', title: pages.bloggers.label, questions: pages.bloggers.questions },
     { id: 'partners', title: pages.partners.label, questions: pages.partners.questions },
   ];
+};
+
+export const promotionLandingQuestions = (direction: PromotionKey, english = false) => {
+  const groups = promotionFaqGroups(english);
+  return direction === 'home'
+    ? groups.filter(({ id }) => id === 'start' || id === 'access' || id === 'pricing').flatMap(({ questions }) => questions)
+    : groups.find(({ id }) => id === direction)?.questions ?? [];
 };

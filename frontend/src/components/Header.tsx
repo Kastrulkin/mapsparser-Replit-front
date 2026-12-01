@@ -1,3 +1,4 @@
+import { publicMenuCopy, publicMenuDetails } from "@/i18n/publicMenuCopy";
 import logo from "@/assets/images/logo.png"; // Импортируем логотип
 import { contentCopy } from "@/content/contentCopy";
 import { ChevronDown, LogIn, Menu, X } from "lucide-react";
@@ -81,23 +82,25 @@ const Header = () => {
   const currentDirection = directions.find((page) => page.path === location.pathname)?.key;
   const selectedDirection = currentDirection || readPromotionDirection(location.search);
   const context = promotionContextSearch(location.search, selectedDirection);
-  const directionLabel = language === 'ru' ? 'Направления' : 'Directions';
+  const [directionLabel, processLabel, casesLabel, pricingLabel, questionsLabel, demoLabel] = publicMenuCopy[language];
+  const [mapsLabel, bloggersLabel, partnersLabel, aboutDescription, contactLabel, contactDescription, navigationLabel, openMenuLabel, closeMenuLabel] = publicMenuDetails[language];
+  const directionLabels = { home: "LocalOS", maps: mapsLabel, bloggers: bloggersLabel, partners: partnersLabel };
   const navigation = [
     { name: directionLabel, href: '#directions' },
-    { name: language === 'ru' ? 'Как работаем' : 'How we work', href: '/#how-it-works' },
-    { name: language === 'ru' ? 'Кейсы' : 'Cases', href: '/cases' + promotionLinkSearch(location.search) },
-    { name: language === 'ru' ? 'Тарифы' : 'Pricing', href: '/pricing' + context },
-    { name: language === 'ru' ? 'Вопросы' : 'Questions', href: '/faq' + context },
+    { name: processLabel, href: '/#how-it-works' },
+    { name: casesLabel, href: '/cases' + promotionLinkSearch(location.search) },
+    { name: pricingLabel, href: '/pricing' + context },
+    { name: questionsLabel, href: '/faq' + context },
   ];
 
   const materialsCopy = contentCopy[language];
   const materialsNavigation = [
-    { name: publicNavigationCopy[language].about, description: language === 'ru' ? 'Команда и история LocalOS' : 'The LocalOS team and story', href: '/about' },
+    { name: publicNavigationCopy[language].about, description: aboutDescription, href: '/about' },
     { ...materialsCopy.navigation.articles, href: "/articles" },
     { ...materialsCopy.navigation.documents, href: "/documents" },
     { ...materialsCopy.navigation.cases, href: "/cases" },
     { ...materialsCopy.navigation.documentation, href: "/docs" },
-    { name: language === 'ru' ? 'Контакты' : 'Contact', description: language === 'ru' ? 'Связаться с командой' : 'Contact the team', href: '/contact' },
+    { name: contactLabel, description: contactDescription, href: '/contact' },
   ];
 
   // Не показываем Header на страницах кабинета (/dashboard...)
@@ -134,11 +137,11 @@ const Header = () => {
             </div>
           </div>
 
-          <nav aria-label={language === 'ru' ? 'Основная навигация' : 'Main navigation'} className="order-3 mt-2 hidden w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-border pt-2 sm:flex xl:order-none xl:mt-0 xl:w-auto xl:gap-7 xl:border-0 xl:pt-0">
+          <nav aria-label={navigationLabel} className="order-3 mt-2 hidden w-full flex-wrap items-center justify-center gap-x-4 gap-y-1 border-t border-border pt-2 sm:flex xl:order-none xl:mt-0 xl:w-auto xl:gap-7 xl:border-0 xl:pt-0">
             {navigation.map((item) => item.href === '#directions' ? (
               <DropdownMenu key={item.href}>
                 <DropdownMenuTrigger aria-current={currentDirection ? 'true' : undefined} className={`inline-flex min-h-11 items-center gap-1 text-sm font-semibold ${currentDirection ? 'text-primary' : 'text-slate-600'} hover:text-slate-950`}>{directionLabel}<ChevronDown size={14} aria-hidden="true" /></DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-64 rounded-xl p-2">{directions.map((page) => <DropdownMenuItem key={page.key} asChild><Link className={`min-h-11 ${page.key === currentDirection ? 'bg-secondary font-semibold' : ''}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)}>{page.label}</Link></DropdownMenuItem>)}</DropdownMenuContent>
+                <DropdownMenuContent align="start" className="w-64 rounded-xl p-2">{directions.map((page) => <DropdownMenuItem key={page.key} asChild><Link className={`min-h-11 ${page.key === currentDirection ? 'bg-secondary font-semibold' : ''}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)}>{directionLabels[page.key]}</Link></DropdownMenuItem>)}</DropdownMenuContent>
               </DropdownMenu>
             ) : <Link key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className={`inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-slate-950 ${location.pathname === item.href.split('?')[0] ? 'text-primary underline underline-offset-8' : 'text-slate-600'}`}>{item.name}</Link>)}
             <DropdownMenu>
@@ -161,7 +164,7 @@ const Header = () => {
               </Link>
             </Button>
             <Button asChild variant="outline" className="min-h-10 rounded-xl px-4">
-              <a href="/demo" rel="noopener noreferrer" target="_blank">{language === 'ru' ? 'Посмотреть демо' : 'View demo'}</a>
+              <a href="/demo" rel="noopener noreferrer" target="_blank">{demoLabel}</a>
             </Button>
           </div>
 
@@ -169,7 +172,7 @@ const Header = () => {
             <Button
               aria-expanded={isMenuOpen}
               aria-controls="public-mobile-menu"
-              aria-label={isMenuOpen ? (language === 'ru' ? 'Закрыть меню' : 'Close menu') : (language === 'ru' ? 'Открыть меню' : 'Open menu')}
+              aria-label={isMenuOpen ? closeMenuLabel : openMenuLabel}
               variant="ghost"
               size="icon"
               className="min-h-11 min-w-11 rounded-xl transition-[background-color,scale] active:scale-[0.96]"
@@ -184,7 +187,7 @@ const Header = () => {
           <div id="public-mobile-menu" className="absolute left-0 right-0 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-black/5 bg-[#f7f7f5] shadow-[0_18px_45px_rgba(15,23,42,0.12)] sm:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               {navigation.map((item) => item.href === '#directions' ? (
-                <details key={item.href} className="px-3"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-muted-foreground">{directionLabel}<ChevronDown size={14} aria-hidden="true" /></summary><div className="border-s border-border ps-3">{directions.map((page) => <Link key={page.key} className={`flex min-h-11 items-center text-sm ${page.key === currentDirection ? 'font-semibold text-primary underline underline-offset-4' : 'text-foreground'}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)} onClick={() => setIsMenuOpen(false)}>{page.label}</Link>)}</div></details>
+                <details key={item.href} className="px-3"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-muted-foreground">{directionLabel}<ChevronDown size={14} aria-hidden="true" /></summary><div className="border-s border-border ps-3">{directions.map((page) => <Link key={page.key} className={`flex min-h-11 items-center text-sm ${page.key === currentDirection ? 'font-semibold text-primary underline underline-offset-4' : 'text-foreground'}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)} onClick={() => setIsMenuOpen(false)}>{directionLabels[page.key]}</Link>)}</div></details>
               ) : <Link key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className="flex min-h-11 items-center px-3 text-muted-foreground hover:text-foreground" onClick={() => setIsMenuOpen(false)}>{item.name}</Link>)}
               <div className="border-t border-border pt-3">
                 <div className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
@@ -217,7 +220,7 @@ const Header = () => {
                   </Link>
                 </Button>
                 <Button asChild variant="outline" className="mx-3 w-[calc(100%-1.5rem)] justify-start">
-                  <a href="/demo" onClick={() => setIsMenuOpen(false)} rel="noopener noreferrer" target="_blank">{language === 'ru' ? 'Посмотреть демо' : 'View demo'}</a>
+                  <a href="/demo" onClick={() => setIsMenuOpen(false)} rel="noopener noreferrer" target="_blank">{demoLabel}</a>
                 </Button>
               </div>
             </div>

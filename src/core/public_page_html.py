@@ -2,6 +2,7 @@
 
 import html
 import json
+from functools import lru_cache
 from pathlib import Path
 import re
 from urllib.parse import urlsplit
@@ -18,7 +19,7 @@ SPA_ENTRY_ROUTES = {
     "/articles", "/documents", "/cases", "/bazich", "/dashboard-old",
     "/wizard", "/sprint", "/phrases", "/card-recs", "/set-password",
     "/reset-password", "/verify-email", "/checkout/return", "/growth",
-    "/telegram/control", "/yclients/connect", "/veselaya-rascheska-hit",
+    "/telegram/control", "/max/control", "/yclients/connect", "/veselaya-rascheska-hit",
     "/web-analytics", "/creator", "/creator/login", "/creator/login/telegram",
     "/documents/checklist-audita-kartochki-kompanii",
     "/documents/shablony-otvetov-na-otzyvy",
@@ -42,7 +43,7 @@ def should_noindex_spa_route(route_path):
     return path in {
         "/login", "/set-password", "/reset-password", "/verify-email",
         "/checkout/return", "/wizard", "/sprint", "/phrases", "/card-recs",
-        "/dashboard-old", "/telegram/control", "/yclients/connect", "/web-analytics",
+        "/dashboard-old", "/telegram/control", "/max/control", "/yclients/connect", "/web-analytics",
     } or any(path == prefix or path.startswith(prefix + "/") for prefix in (
         "/dashboard", "/start", "/room", "/creator-room", "/creator",
     ))
@@ -103,10 +104,17 @@ def _valid_page(page):
     return True
 
 
+@lru_cache(maxsize=4)
+def _load_public_manifest(path, version):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
 def load_public_page(dist_dir, route_path):
     """Missing/old builds retain their existing HTML; never derive a file path from a URL."""
+    path = Path(dist_dir) / MANIFEST_NAME
     try:
-        manifest = json.loads((Path(dist_dir) / MANIFEST_NAME).read_text(encoding="utf-8"))
+        version = path.stat()
+        manifest = _load_public_manifest(path, (version.st_ino, version.st_mtime_ns, version.st_size))
     except (OSError, ValueError):
         return None
     if not isinstance(manifest, dict) or manifest.get("version") != 1:

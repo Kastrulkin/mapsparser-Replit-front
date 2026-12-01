@@ -1,3 +1,4 @@
+import { publicMenuCopy } from "@/i18n/publicMenuCopy";
 import { useLocation } from 'react-router-dom';
 import { promotionContent, promotionContextSearch, readPromotionDirection } from '@/content/promotionContent';
 import { contentCopy } from "@/content/contentCopy";
@@ -41,7 +42,7 @@ const Footer = () => {
   const footerLinks = {
     company: [
       { name: isRu ? 'Тарифы' : 'Pricing', href: '/pricing' + context },
-      { name: isRu ? 'Вопросы' : 'Questions', href: '/faq' + context },
+      { name: publicMenuCopy[language][4], href: '/faq' + context },
       { name: aboutLabels[language], href: '/about' },
       { name: t.footer.contacts, href: '/contact' },
       ...(isRu ? [{ name: t.footer.requisites ?? 'Реквизиты', href: '/requisites' }] : []),

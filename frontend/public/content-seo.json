@@ -1,6 +1,6 @@
 {
   "siteUrl": "https://localos.pro",
-  "image": "https://localos.pro/assets/hero-image-BXgvVNKj.jpg",
+  "image": "https://localos.pro/images/articles/pochemu-predprinimateli-vygorayut-cover.png",
   "default": {
     "title": "LocalOS — меньше рутины для владельца локального бизнеса",
     "description": "LocalOS проверяет карты и отзывы, готовит публикации, анализирует услуги и показатели и выполняет регулярные задачи. Владелец подключается только там, где нужно решение.",
@@ -16,6 +16,30 @@
     "description": "LocalOS берёт на себя регулярную работу по привлечению клиентов, репутации, услугам и контролю бизнеса."
   },
   "routes": {
+    "/articles/skolko-salonu-stoit-klient-po-rekomendatsii": {
+      "ogType": "article",
+      "publishedAt": "2026-12-01",
+      "updatedAt": "2026-12-01",
+      "articleTitle": "Сколько салону стоит клиент по рекомендации"
+    },
+    "/articles/kak-podnyat-tseny-v-salone-krasoty": {
+      "ogType": "article",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "Как поднять цены в салоне и предупредить клиентов"
+    },
+    "/articles/kak-zapolnit-okno-posle-otmeny-zapisi": {
+      "ogType": "article",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "Клиент отменил запись за два часа. Как заполнить окно?"
+    },
+    "/articles/kak-vernut-klientov-v-salon": {
+      "ogType": "article",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "Как вернуть клиентов в салон. Кому уже пора написать"
+    },
     "/": {
       "title": "LocalOS — меньше рутины для владельца локального бизнеса",
       "description": "LocalOS проверяет карты и отзывы, готовит публикации, анализирует услуги и показатели и выполняет регулярные задачи. Владелец подключается только там, где нужно решение.",
@@ -90,6 +114,13 @@
           ]
         }
       ]
+    },
+    "/articles/pochemu-na-yandeks-kartah-nazhimayut-zapisatsya": {
+      "ogType": "article",
+      "image": "https://localos.pro/images/articles/maps-booking/cover.jpg",
+      "publishedAt": "2026-11-30",
+      "updatedAt": "2026-11-30",
+      "articleTitle": "На Яндекс Картах нажимают «Записаться». Почему записей больше не становится?"
     },
     "/articles/malyy-biznes-v-drevnem-novgorode": {
       "title": "Малый бизнес в Древнем Новгороде: один день предпринимателя",

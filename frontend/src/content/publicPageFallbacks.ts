@@ -1,3 +1,4 @@
+import { mapArticleLinks } from "./mapArticleLinks";
 import { promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps } from './promotionContent';
 import { publicPlanPrice } from './publicSubscriptionPrices';
 import { ruSections, ruAgentQuickstart } from "./publicDocsContent";
@@ -26,6 +27,8 @@ export type PublicPageFallback = {
   intro: string[];
   sections: PublicPageSection[];
   schema?: unknown;
+  language?: string;
+  alternates?: Record<string, string>;
 };
 
 export type PublicPageFallbackManifest = {
@@ -136,6 +139,7 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         ...(key === 'bloggers' ? promotionCreatorExamples().map((item) => ({ heading: item.title, paragraphs: [item.text] })) : []),
         { heading: 'Как начнём работу', items: promotionWorkSteps(false, key).map((step) => `${step.title}. ${step.text}`) },
         ...routeCases.map((item) => ({ heading: item.title, paragraphs: [item.excerpt, 'Кейс по продвижению на Картах.'], items: item.metrics.map((metric) => `${metric.label}: ${metric.value}`), links: [{ href: `/cases/${item.slug}`, label: 'Читать кейс' }] })),
+        ...(key === 'maps' ? [{ heading: 'Практика работы с картами', links: mapArticleLinks }] : []),
         { heading: home ? 'Тарифы и ответы на вопросы' : 'Условия и стоимость', paragraphs: ['Тарифы подписки собраны на отдельной странице. Работу команды и расходы на размещения обсудим до начала.'], links: [{ href: `/pricing?direction=${key}`, label: 'Посмотреть тарифы' }, { href: `/faq?direction=${key}`, label: 'Вопросы и ответы' }] },
         { heading: home ? 'Поможем выбрать способ продвижения' : `Обсудим направление «${page.label}»`, paragraphs: ['Оставьте имя и телефон. Менеджер обсудит задачу, состав работ и стоимость.'], links: [{ href: '/contact', label: 'Контакты' }, ...(home ? promotionKeys.filter((direction) => direction !== 'home').map((direction) => ({ href: promotion[direction].path, label: promotion[direction].label })) : [])] },
       ],

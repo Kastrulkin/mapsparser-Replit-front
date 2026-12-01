@@ -1,3 +1,4 @@
+import type { MouseEvent } from "react";
 import { useArticleViewCounts } from "./useArticleViewCounts";
 import { publicContentSchema } from "@/content/publicContentSchema";
 import SeoMeta from "@/components/SeoMeta";
@@ -129,7 +130,16 @@ const ArticleDetailPage = () => {
     return <Navigate replace to="/articles" />;
   }
 
-  const schema = publicContentSchema(article, "articles", contentCopy[language].navigation.articles.name);
+  const trackMapsClick = (event: MouseEvent<HTMLElement>) => {
+    if (!(event.target instanceof Element) || !event.target.closest('a[href="/prodvizhenie-na-yandex-kartah"]')) return;
+    if (window.localosMetrikaEnabled && typeof window.ym === "function") {
+      try { window.ym(105600878, "reachGoal", "article_maps_service_click", { article: article.slug }); }
+      catch { /* Analytics must not interrupt navigation. */ }
+    }
+  };
+
+  const articleLanguageQuery = language === "ru" ? "" : `?lang=${language}`;
+  const schema = publicContentSchema(article, "articles", contentCopy[language].navigation.articles.name, language);
 
   const otherArticles = articles
     .filter((item) => item.slug !== article.slug && item.category === article.category && !article.related.some((link) => link.href === `/articles/${item.slug}`))
@@ -148,12 +158,12 @@ const ArticleDetailPage = () => {
       <SeoMeta
         description={article.seoDescription}
         ogType="article"
-        path={`/articles/${article.slug}`}
+        path={`/articles/${article.slug}${articleLanguageQuery}`}
         schema={schema}
         title={article.seoTitle}
       />
       <DetailHeader
-        backHref="/articles"
+        backHref={`/articles${articleLanguageQuery}`}
         backLabel={contentCopy[language].articles.back}
         date={article.publishedAt}
         excerpt={article.excerpt}
@@ -162,7 +172,7 @@ const ArticleDetailPage = () => {
         title={article.title}
         viewCount={viewCountFor(article.slug)}
       />
-      <main className={`px-4 pb-14 sm:px-6 lg:px-8 ${article.coverImage ? "pt-6" : "pt-14"}`}>
+      <main onClickCapture={trackMapsClick} className={`px-4 pb-14 sm:px-6 lg:px-8 ${article.coverImage ? "pt-6" : "pt-14"}`}>
         <div className="mx-auto grid max-w-7xl items-start lg:grid-cols-[minmax(0,1fr)_minmax(17rem,22rem)] lg:gap-x-10 xl:gap-x-14">
           <article className="mx-auto w-full min-w-0 max-w-4xl lg:mx-0">
             {article.coverImage ? (
@@ -183,7 +193,7 @@ const ArticleDetailPage = () => {
           </article>
           <ArticleAction article={article} />
           <div className="mx-auto w-full min-w-0 max-w-4xl lg:col-start-1 lg:mx-0">
-            <RelatedMaterials items={relatedItems} />
+            <RelatedMaterials items={relatedItems.map((item) => item.href.startsWith("/articles/") ? { ...item, href: item.href + articleLanguageQuery } : item)} />
           </div>
         </div>
       </main>

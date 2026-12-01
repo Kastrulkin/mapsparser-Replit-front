@@ -16,7 +16,7 @@ export const isSupportedLanguage = (value: string): value is Language => (
 );
 
 export const resolveInitialLanguage = (
-  _pathname: string,
+  pathname: string,
   search: string,
   savedLanguage: string | null,
   browserLanguage: string,
@@ -26,6 +26,8 @@ export const resolveInitialLanguage = (
   if (requestedLanguage && isSupportedLanguage(requestedLanguage)) {
     return requestedLanguage;
   }
+
+  if (pathname === "/articles" || pathname.startsWith("/articles/")) return "ru";
 
   if (savedLanguage && isSupportedLanguage(savedLanguage)) {
     return savedLanguage;

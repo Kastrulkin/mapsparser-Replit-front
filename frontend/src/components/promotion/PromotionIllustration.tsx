@@ -2,7 +2,7 @@ import petersburgMap from '@/assets/promotion/petersburg-map-clean-v2.webp';
 import { Building2, Star } from 'lucide-react';
 import { promotionCreatorExamples, promotionExamples, type PromotionKey } from '@/content/promotionContent';
 
-export function PromotionIllustration({ english = false }: { direction: PromotionKey; english?: boolean }) {
+export function PromotionIllustration({ english = false, labels }: { direction: PromotionKey; english?: boolean; labels?: readonly [string, string, string] }) {
   const l = (ru: string, en: string) => english ? en : ru;
   return <div className="promotion-visual" role="img" aria-label={l(
     'Объёмная карта квартала: ваш бизнес с пятью звёздами, партнёр и блогер.',
@@ -15,11 +15,11 @@ export function PromotionIllustration({ english = false }: { direction: Promotio
         <path d="M333 325C365 353 419 368 506 394" />
       </svg>
       <div className="promotion-map-node promotion-map-business">
-        <div className="promotion-map-tag"><strong>{l('Ваш бизнес', 'Your business')}</strong><span className="promotion-map-stars">{[1, 2, 3, 4, 5].map((star) => <Star key={star} size={11} strokeWidth={0} fill="currentColor" />)}</span></div>
+        <div className="promotion-map-tag"><strong>{labels?.[0] ?? l('Ваш бизнес', 'Your business')}</strong><span className="promotion-map-stars">{[1, 2, 3, 4, 5].map((star) => <Star key={star} size={11} strokeWidth={0} fill="currentColor" />)}</span></div>
         <span className="promotion-map-anchor" />
       </div>
-      <div className="promotion-map-node promotion-map-partner"><span className="promotion-map-tag">{l('Партнёр', 'Partner')}</span><span className="promotion-map-anchor" /></div>
-      <div className="promotion-map-node promotion-map-blogger"><span className="promotion-map-tag">{l('Блогер', 'Blogger')}</span><span className="promotion-map-anchor" /></div>
+      <div className="promotion-map-node promotion-map-partner"><span className="promotion-map-tag">{labels?.[1] ?? l('Партнёр', 'Partner')}</span><span className="promotion-map-anchor" /></div>
+      <div className="promotion-map-node promotion-map-blogger"><span className="promotion-map-tag">{labels?.[2] ?? l('Блогер', 'Blogger')}</span><span className="promotion-map-anchor" /></div>
     </div>
   </div>;
 }
