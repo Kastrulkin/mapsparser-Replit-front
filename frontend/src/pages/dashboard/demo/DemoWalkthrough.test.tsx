@@ -10,8 +10,8 @@ import { DemoRoomPage, DemoRoute } from './DemoWorkspaces';
 import { DemoContentPlanPage } from './DemoContentPlanPage';
 import { DemoAgentsPage } from './DemoAgentsPage';
 afterEach(()=>{window.localStorage.clear();window.sessionStorage.clear();});
-function start(area:'today'|'operator'|'influencers'|'journal'|'finance'|'progress',demo=true){
- window.localStorage.setItem('language','ru');
+function start(area:'today'|'operator'|'influencers'|'journal'|'finance'|'progress',demo=true,language:Language='ru'){
+ window.localStorage.setItem('language',language);
  return render(<MemoryRouter><LanguageProvider><Routes><Route element={<Outlet context={{demoMode:demo}}/>}><Route index element={<DemoRoute area={area}><p>Private page</p></DemoRoute>}/><Route path="/dashboard/content" element={<DemoContentPlanPage/>}/></Route></Routes></LanguageProvider></MemoryRouter>);
 }
 describe('demo walkthrough promises',()=>{
@@ -21,6 +21,13 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('opens the localized draft in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  start('today', true, language);
+  fireEvent.click(await screen.findByRole('link', { name: copy.review }));
+  expect(await screen.findByRole('heading', { name: copy.task })).toBeInTheDocument();
+  expect(screen.getByDisplayValue(copy.taskBody)).toBeInTheDocument();
+ });
  it.each(profileLanguages)('opens translated business knowledge from the demo profile in %s', async language => {
   window.localStorage.setItem('language', language);
   render(

@@ -1,20 +1,16 @@
+import { demoCareCopy } from './demoCareCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 
 export const DEMO_CARE_ITEM_ID = 'demo-coat-care';
 export const DEMO_CARE_ROUTE = '/dashboard/content?item_id=demo-coat-care';
 export const DEMO_ROOM_ROUTE = '/demo/room';
 
-// Additional synthetic sample prose has Russian and English variants.
-// Existing navigation, controls and screen labels retain the selected locale.
+// Sample sections without a dedicated translation use English outside Russian.
 export function demoWalkthroughCopy(language: Language) {
  const ru = language === 'ru';
+ const [task, taskBody, review, discuss, prepared, reason] = demoCareCopy[language];
  return {
-  task: ru ? 'Совет по уходу за шерстью после SPA-процедур' : 'Coat care after a grooming visit',
-  taskBody: ru ? 'После визита бережно расчёсывайте шерсть подходящей щёткой. Частоту мытья и средства уточните у грумера. Если кожа раздражена, обратитесь к ветеринару.' : 'After a visit, gently brush the coat with an appropriate brush. Ask your groomer about washing frequency and products. Consult a vet if the skin is irritated.',
-  review: ru ? 'Проверить материал' : 'Review material',
-  discuss: ru ? 'Обсудить в чате' : 'Discuss in chat',
-  prepared: ru ? 'Черновик · нужна проверка' : 'Draft · needs review',
-  reason: ru ? 'Текст готов. Проверьте советы и формулировки перед публикацией.' : 'The text is ready. Review its advice and wording before publishing.',
+  task, taskBody, review, discuss, prepared, reason,
   continueWork: ru ? 'Продолжить работу' : 'Continue work',
   decisions: ru ? 'Нужно ваше решение' : 'Needs your decision',
   completed: ru ? 'Завершено' : 'Completed',
