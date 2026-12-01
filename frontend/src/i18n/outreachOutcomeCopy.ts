@@ -1,3 +1,4 @@
+import { outreachWebSearchLabel } from './outreachWebSearchCopy';
 import type { Language } from './LanguageContext.logic';
 
 type OutcomeCopy = readonly [template: string, shortfall: string, interrupted: string, failed: string, reconciling: string];
@@ -28,5 +29,5 @@ export function outreachOutcomeLabel(reason: string | null | undefined, language
   if (shortfallMatch) return shortfall.replace('{count}', numberFormat.format(Number(shortfallMatch[1]))).replace('{target}', numberFormat.format(Number(shortfallMatch[2])));
 
   const failedMatch = /^Не удалось подготовить писем: (\d+)\. Остальные тексты сохранены\.$/.exec(reason);
-  return failedMatch ? failed.replace('{count}', numberFormat.format(Number(failedMatch[1]))) : reason;
+  return failedMatch ? failed.replace('{count}', numberFormat.format(Number(failedMatch[1]))) : outreachWebSearchLabel(reason, language);
 }
