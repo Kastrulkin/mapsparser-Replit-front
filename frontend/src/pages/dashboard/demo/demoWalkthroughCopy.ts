@@ -1,3 +1,4 @@
+import { demoJournalCopy } from './demoJournalCopy';
 import { demoChatCopy } from './demoChatCopy';
 import { demoFinanceCopy } from './demoFinanceCopy';
 import { demoMapsCopy } from './demoMapsCopy';
@@ -17,10 +18,12 @@ export function demoWalkthroughCopy(language: Language) {
  const snapshotDate = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z'));
  const [mapsSummary, mapsEvidence, noAudit, mapConnected] = demoMapsCopy[language];
  const [chatHint, chatUser, chatReply, author] = demoChatCopy[language];
+ const [journalHint, observation, observationBody, decision, decisionBody, event, journalTitle] = demoJournalCopy[language];
  return {
   ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
   chatHint, chatUser, chatReply, author,
+  journalHint, observation, observationBody, decision, decisionBody, event, journalTitle,
   mapsFacts: mapsSummary.replace("{rating}", (4.6).toLocaleString(language)), mapsEvidence, noAudit, mapConnected,
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
   snapshot: snapshotText.replace('{date}', snapshotDate),
@@ -39,12 +42,6 @@ export function demoWalkthroughCopy(language: Language) {
   creatorAudience: ru ? 'Санкт-Петербург · Telegram · учебный автор' : 'Saint Petersburg · Telegram · sample creator',
   creatorOffer: ru ? 'Предлагаем познакомить читателей с уходом за шерстью. Условия и текст согласуем до публикации. Это учебный черновик.' : 'We propose introducing readers to coat care. Terms and copy require review before publication. This is a sample draft.',
   offer: ru ? 'Посмотреть предложение' : 'View offer',
-  journalHint: ru ? 'Журнал хранит события и решения. Постоянные сведения находятся в «Знаниях о бизнесе».' : 'The journal stores events and decisions. Permanent facts belong in Business knowledge.',
-  observation: ru ? 'Один стол для груминга недоступен до пятницы' : 'One grooming table is unavailable until Friday',
-  observationBody: ru ? 'Временное ограничение. Общая вместимость не изменилась. Перед записью проверьте грумера и время.' : 'Temporary restriction. Total capacity is unchanged. Check groomer availability and time before booking.',
-  decision: ru ? 'Проверять специалиста и время перед записью' : 'Check the specialist and time before booking',
-  decisionBody: ru ? 'Решение команды связано с постоянным правилом записи. Свободный стол не означает свободного специалиста.' : 'The team decision links to the permanent booking rule. A free table does not mean a free specialist.',
-  event: ru ? 'Подготовлен черновик совета по уходу' : 'Care-advice draft prepared',
   assistant: 'LocalOS',
   reviewTitle: ru ? 'Проверка учебных черновиков' : 'Review sample drafts',
   approve: ru ? 'Подтвердить проверку в демо' : 'Confirm review in demo',
