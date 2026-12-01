@@ -147,11 +147,6 @@ const integrationLabels = (overview: (typeof integrationsOverviewCopy)['en']) =>
   },
 });
 
-const serviceHelp: Record<string, string[]> = {
-  telegram: ['В Telegram откройте нужный канал и список администраторов.', 'Добавьте бота LocalOS и разрешите ему публиковать сообщения.', 'Укажите канал здесь и проверьте права. Чтобы снять доступ, удалите бота из администраторов.'],
-  meta: ['Войдите через Meta.', 'Выберите Facebook Page.', 'Проверьте связанный Instagram Professional account.'],
-};
-
 const authHeaders = () => {
   const token = newAuth.getToken() || browserBearerToken();
   return token ? { Authorization: `Bearer ${token}` } : {};
@@ -1064,30 +1059,45 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   };
 
   const access = integrationAccessCopy[language];
-  const renderHelp = (service: ServiceConnection) => (
-    <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-base font-semibold text-slate-950">{access.title}</h3>
-      <ol className="mt-4 space-y-3">
-        {(service.id === 'telegram' && senderScope === 'platform' ? [
-          'Создайте Telegram API application на my.telegram.org.',
-          'Введите номер, ID и ключ приложения, затем подтвердите вход кодом и 2FA при необходимости.',
-          'Отдельно разрешите радар и сообщения от имени LocalOS. Отправка всё равно потребует approval кампании.',
-        ] : service.id === 'yandex_maps' || service.id === '2gis' || service.id === 'google_sheets' || service.id === 'google_business'
-          || service.id === 'whatsapp' || service.id === 'maton'
-          || service.id === 'vk' || service.id === 'outreach_vk'
-          || service.id === 'outreach_email' || service.id === 'outreach_max' ? access[service.id]
-          : service.id === 'yclients' || service.id === 'altegio' ? access.crm
-          : serviceHelp[service.id] || []).map((item, index) => (
-          <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white tabular-nums">
-              {(index + 1).toLocaleString(language)}
-            </span>
-            <span>{item}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+  const accessSteps = (serviceId: string): readonly string[] => {
+    switch (serviceId) {
+      case 'telegram': return senderScope === 'platform' ? access.telegramPlatform : access.telegram;
+      case 'yclients':
+      case 'altegio': return access.crm;
+      case 'yandex_maps':
+      case '2gis':
+      case 'google_sheets':
+      case 'google_business':
+      case 'whatsapp':
+      case 'maton':
+      case 'vk':
+      case 'outreach_vk':
+      case 'outreach_email':
+      case 'outreach_max':
+      case 'meta': return access[serviceId];
+      default: return [];
+    }
+  };
+
+  const renderHelp = (service: ServiceConnection) => {
+    const steps = accessSteps(service.id);
+    if (!steps.length) return null;
+    return (
+      <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-base font-semibold text-slate-950">{access.title}</h3>
+        <ol className="mt-4 space-y-3">
+          {steps.map((item, index) => (
+            <li key={item} className="flex gap-3 text-sm leading-6 text-slate-700">
+              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-slate-900 text-xs font-semibold text-white tabular-nums">
+                {(index + 1).toLocaleString(language)}
+              </span>
+              <span>{item}</span>
+            </li>
+          ))}
+        </ol>
+      </div>
+    );
+  };
 
   const renderCheck = (service: ServiceConnection) => {
     const check = overview.connectionCheck;

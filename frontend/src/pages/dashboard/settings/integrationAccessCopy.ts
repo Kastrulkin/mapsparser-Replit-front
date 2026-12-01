@@ -5,6 +5,9 @@ type IntegrationAccessCopy = {
   yandex_maps: readonly string[];
   '2gis': readonly string[];
   crm: readonly string[];
+  telegram: readonly string[];
+  telegramPlatform: readonly string[];
+  meta: readonly string[];
   outreach_email: readonly string[];
   outreach_max: readonly string[];
   vk: readonly string[];
@@ -17,6 +20,21 @@ type IntegrationAccessCopy = {
 
 export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
   ru: {
+    telegram: [
+      "Откройте настройки канала и список администраторов.",
+      "Добавьте бота LocalOS и дайте ему право публиковать сообщения.",
+      "Укажите канал в форме и проверьте доступ. Чтобы отключить бота, удалите его из администраторов.",
+    ],
+    telegramPlatform: [
+      "Создайте приложение Telegram API на my.telegram.org.",
+      "Введите номер телефона, ID и ключ приложения. Подтвердите вход кодом и, если нужно, паролем двухэтапной проверки.",
+      "Разрешите радар и сообщения от имени LocalOS отдельно. Для отправки нужно подтвердить кампанию.",
+    ],
+    meta: [
+      "Войдите через Meta.",
+      "Выберите страницу Facebook.",
+      "Проверьте связанный профессиональный аккаунт Instagram.",
+    ],
     outreach_email: [
       "Возьмите у почтового провайдера настройки SMTP и IMAP и пароль приложения.",
       "Проверьте подключение без отправки письма.",
@@ -75,6 +93,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   en: {
+    telegram: [
+      "Open the channel settings and the list of administrators.",
+      "Add the LocalOS bot and give it permission to publish messages.",
+      "Enter the channel in the form and check access. To disconnect the bot, remove it from the administrators.",
+    ],
+    telegramPlatform: [
+      "Create a Telegram API app at my.telegram.org.",
+      "Enter the phone number, app ID and key. Confirm sign-in with the code and, if required, your two-step verification password.",
+      "Enable radar and messaging on behalf of LocalOS separately. Sending requires campaign approval.",
+    ],
+    meta: [
+      "Sign in through Meta.",
+      "Select a Facebook Page.",
+      "Check the linked Instagram professional account.",
+    ],
     outreach_email: [
       "Get the SMTP and IMAP settings and an app password from your email provider.",
       "Check the connection without sending an email.",
@@ -133,6 +166,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   es: {
+    telegram: [
+      "Abre los ajustes del canal y la lista de administradores.",
+      "Añade el bot de LocalOS y dale permiso para publicar mensajes.",
+      "Indica el canal en el formulario y comprueba el acceso. Para desconectar el bot, quítalo de la lista de administradores.",
+    ],
+    telegramPlatform: [
+      "Crea una aplicación de la API de Telegram en my.telegram.org.",
+      "Introduce el teléfono, el ID y la clave de la aplicación. Confirma el acceso con el código y, si hace falta, con la contraseña de verificación en dos pasos.",
+      "Activa por separado el radar y los mensajes en nombre de LocalOS. Para enviar mensajes, aprueba la campaña.",
+    ],
+    meta: [
+      "Inicia sesión con Meta.",
+      "Elige una página de Facebook.",
+      "Comprueba la cuenta profesional de Instagram vinculada.",
+    ],
     outreach_email: [
       "Obtén los ajustes de SMTP e IMAP y una contraseña de aplicación de tu proveedor de correo.",
       "Comprueba la conexión sin enviar un correo.",
@@ -191,6 +239,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   fr: {
+    telegram: [
+      "Ouvrez les paramètres du canal et la liste des administrateurs.",
+      "Ajoutez le bot LocalOS et autorisez-le à publier des messages.",
+      "Indiquez le canal dans le formulaire et vérifiez l’accès. Pour déconnecter le bot, retirez-le des administrateurs.",
+    ],
+    telegramPlatform: [
+      "Créez une application API Telegram sur my.telegram.org.",
+      "Saisissez le numéro de téléphone, l’identifiant et la clé de l’application. Confirmez la connexion avec le code et, si nécessaire, le mot de passe de vérification en deux étapes.",
+      "Activez séparément le radar et les messages au nom de LocalOS. La campagne doit être validée avant l’envoi.",
+    ],
+    meta: [
+      "Connectez-vous via Meta.",
+      "Sélectionnez une page Facebook.",
+      "Vérifiez le compte professionnel Instagram associé.",
+    ],
     outreach_email: [
       "Récupérez les paramètres SMTP et IMAP ainsi qu’un mot de passe d’application auprès de votre fournisseur de messagerie.",
       "Vérifiez la connexion sans envoyer d’e-mail.",
@@ -249,6 +312,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   de: {
+    telegram: [
+      "Öffnen Sie die Kanaleinstellungen und die Liste der Administratoren.",
+      "Fügen Sie den LocalOS-Bot hinzu und erlauben Sie ihm, Nachrichten zu veröffentlichen.",
+      "Geben Sie den Kanal im Formular an und prüfen Sie den Zugriff. Entfernen Sie den Bot aus der Administratorenliste, um ihn zu trennen.",
+    ],
+    telegramPlatform: [
+      "Erstellen Sie auf my.telegram.org eine Anwendung für die Telegram-API.",
+      "Geben Sie Telefonnummer, App-ID und Schlüssel ein. Bestätigen Sie die Anmeldung mit dem Code und bei Bedarf mit dem Passwort für die Zwei-Schritt-Verifizierung.",
+      "Aktivieren Sie Radar und Nachrichten im Namen von LocalOS separat. Vor dem Versand muss die Kampagne freigegeben werden.",
+    ],
+    meta: [
+      "Melden Sie sich über Meta an.",
+      "Wählen Sie eine Facebook-Seite aus.",
+      "Prüfen Sie das verbundene professionelle Instagram-Konto.",
+    ],
     outreach_email: [
       "Holen Sie die SMTP- und IMAP-Einstellungen sowie ein App-Passwort bei Ihrem E-Mail-Anbieter.",
       "Prüfen Sie die Verbindung, ohne eine E-Mail zu senden.",
@@ -307,6 +385,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   kk: {
+    telegram: [
+      "Арна баптауларын және әкімшілер тізімін ашыңыз.",
+      "LocalOS ботын қосып, оған хабарлама жариялау құқығын беріңіз.",
+      "Арнаны формада көрсетіп, рұқсатты тексеріңіз. Ботты ажырату үшін оны әкімшілер тізімінен алып тастаңыз.",
+    ],
+    telegramPlatform: [
+      "my.telegram.org сайтында Telegram API қолданбасын жасаңыз.",
+      "Телефон нөмірін, қолданбаның ID нөмірі мен кілтін енгізіңіз. Кіруді кодпен және қажет болса, екі қадамдық тексеру құпиясөзімен растаңыз.",
+      "LocalOS атынан радар мен хабарлама жіберуге бөлек рұқсат беріңіз. Жіберу үшін науқанды растау қажет.",
+    ],
+    meta: [
+      "Meta арқылы кіріңіз.",
+      "Facebook парақшасын таңдаңыз.",
+      "Байланыстырылған Instagram кәсіби аккаунтын тексеріңіз.",
+    ],
     outreach_email: [
       "Пошта провайдерінен SMTP және IMAP баптауларын және қолданба құпиясөзін алыңыз.",
       "Хат жібермей-ақ қосылымды тексеріңіз.",
@@ -365,6 +458,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   tr: {
+    telegram: [
+      "Kanal ayarlarını ve yönetici listesini açın.",
+      "LocalOS botunu ekleyin ve mesaj yayınlama izni verin.",
+      "Kanalı forma girip erişimi kontrol edin. Botun bağlantısını kesmek için onu yönetici listesinden çıkarın.",
+    ],
+    telegramPlatform: [
+      "my.telegram.org adresinde bir Telegram API uygulaması oluşturun.",
+      "Telefon numarasını, uygulama kimliğini ve anahtarı girin. Girişi kodla ve gerekirse iki adımlı doğrulama parolasıyla onaylayın.",
+      "Radar ve LocalOS adına mesajlaşmayı ayrı ayrı etkinleştirin. Gönderim için kampanya onayı gerekir.",
+    ],
+    meta: [
+      "Meta ile giriş yapın.",
+      "Bir Facebook sayfası seçin.",
+      "Bağlı profesyonel Instagram hesabını kontrol edin.",
+    ],
     outreach_email: [
       "E-posta sağlayıcınızdan SMTP ve IMAP ayarlarını ve uygulama şifresini alın.",
       "E-posta göndermeden bağlantıyı kontrol edin.",
@@ -423,6 +531,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   el: {
+    telegram: [
+      "Ανοίξτε τις ρυθμίσεις του καναλιού και τη λίστα διαχειριστών.",
+      "Προσθέστε το bot του LocalOS και δώστε του άδεια να δημοσιεύει μηνύματα.",
+      "Δηλώστε το κανάλι στη φόρμα και ελέγξτε την πρόσβαση. Για αποσύνδεση, αφαιρέστε το bot από τους διαχειριστές.",
+    ],
+    telegramPlatform: [
+      "Δημιουργήστε εφαρμογή Telegram API στο my.telegram.org.",
+      "Εισαγάγετε τον αριθμό τηλεφώνου, το ID και το κλειδί εφαρμογής. Επιβεβαιώστε τη σύνδεση με τον κωδικό και, αν χρειάζεται, τον κωδικό πρόσβασης της επαλήθευσης δύο βημάτων.",
+      "Ενεργοποιήστε χωριστά το ραντάρ και τα μηνύματα εκ μέρους του LocalOS. Για αποστολή απαιτείται έγκριση της καμπάνιας.",
+    ],
+    meta: [
+      "Συνδεθείτε μέσω Meta.",
+      "Επιλέξτε σελίδα Facebook.",
+      "Ελέγξτε τον συνδεδεμένο επαγγελματικό λογαριασμό Instagram.",
+    ],
     outreach_email: [
       "Ζητήστε από τον πάροχο email τις ρυθμίσεις SMTP και IMAP και έναν κωδικό εφαρμογής.",
       "Ελέγξτε τη σύνδεση χωρίς να στείλετε email.",
@@ -481,6 +604,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ar: {
+    telegram: [
+      "افتح إعدادات القناة وقائمة المشرفين.",
+      "أضف بوت LocalOS وامنحه صلاحية نشر الرسائل.",
+      "أدخل القناة في النموذج وتحقّق من الوصول. لفصل البوت، أزله من قائمة المشرفين.",
+    ],
+    telegramPlatform: [
+      "أنشئ تطبيقًا لواجهة Telegram API على my.telegram.org.",
+      "أدخل رقم الهاتف ومعرّف التطبيق ومفتاحه. أكّد تسجيل الدخول بالرمز وبكلمة مرور التحقّق بخطوتين إذا لزم الأمر.",
+      "فعّل الرادار والمراسلة باسم LocalOS بشكل منفصل. يتطلّب الإرسال الموافقة على الحملة.",
+    ],
+    meta: [
+      "سجّل الدخول عبر Meta.",
+      "اختر صفحة Facebook.",
+      "تحقّق من حساب Instagram الاحترافي المرتبط.",
+    ],
     outreach_email: [
       "احصل من مزوّد البريد على إعدادات SMTP وIMAP وكلمة مرور التطبيق.",
       "تحقّق من الربط دون إرسال بريد إلكتروني.",
@@ -539,6 +677,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   ha: {
+    telegram: [
+      "Buɗe saitunan tashar da jerin masu gudanarwa.",
+      "Ƙara bot ɗin LocalOS kuma ba shi izinin wallafa saƙonni.",
+      "Shigar da tashar a fom, ka duba damar shiga. Don cire bot ɗin, cire shi daga jerin masu gudanarwa.",
+    ],
+    telegramPlatform: [
+      "Ƙirƙiri manhajar Telegram API a my.telegram.org.",
+      "Shigar da lambar waya, ID da maɓallin manhajar. Tabbatar da shiga da lambar tantancewa da kalmar sirrin tabbatarwa ta matakai biyu idan an buƙata.",
+      "Kunna radar da aika saƙonni da sunan LocalOS dabam. Sai an amince da kamfen kafin aikawa.",
+    ],
+    meta: [
+      "Shiga ta Meta.",
+      "Zaɓi shafin Facebook.",
+      "Duba asusun ƙwararru na Instagram da aka haɗa.",
+    ],
     outreach_email: [
       "Nemi saitunan SMTP da IMAP da kalmar sirrin manhaja daga mai ba ka sabis na imel.",
       "Duba haɗin ba tare da aika imel ba.",
@@ -597,6 +750,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   hy: {
+    telegram: [
+      "Բացեք ալիքի կարգավորումները և ադմինիստրատորների ցանկը։",
+      "Ավելացրեք LocalOS բոտը և թույլատրեք նրան հրապարակել հաղորդագրություններ։",
+      "Ձևում նշեք ալիքը և ստուգեք հասանելիությունը։ Բոտն անջատելու համար հեռացրեք այն ադմինիստրատորների ցանկից։",
+    ],
+    telegramPlatform: [
+      "Ստեղծեք Telegram API հավելված my.telegram.org կայքում։",
+      "Մուտքագրեք հեռախոսահամարը, հավելվածի ID-ն ու բանալին։ Հաստատեք մուտքը կոդով և անհրաժեշտության դեպքում՝ երկքայլ ստուգման գաղտնաբառով։",
+      "Առանձին թույլատրեք ռադարը և LocalOS-ի անունից հաղորդագրությունները։ Ուղարկելուց առաջ հաստատեք արշավը։",
+    ],
+    meta: [
+      "Մուտք գործեք Meta-ի միջոցով։",
+      "Ընտրեք Facebook-ի էջը։",
+      "Ստուգեք կապակցված մասնագիտական Instagram հաշիվը։",
+    ],
     outreach_email: [
       "Փոստի մատակարարից վերցրեք SMTP-ի և IMAP-ի կարգավորումներն ու հավելվածի գաղտնաբառը։",
       "Ստուգեք կապը՝ առանց նամակ ուղարկելու։",
@@ -655,6 +823,21 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
   th: {
+    telegram: [
+      "เปิดการตั้งค่าช่องและรายชื่อผู้ดูแล",
+      "เพิ่มบอต LocalOS แล้วให้สิทธิ์เผยแพร่ข้อความ",
+      "ระบุช่องในแบบฟอร์มแล้วตรวจสิทธิ์ หากต้องการยกเลิกการเชื่อมต่อ ให้นำบอตออกจากรายชื่อผู้ดูแล",
+    ],
+    telegramPlatform: [
+      "สร้างแอป Telegram API ที่ my.telegram.org",
+      "กรอกเบอร์โทร ID แอป และคีย์ ยืนยันการเข้าสู่ระบบด้วยรหัส และใช้รหัสผ่านการยืนยันสองขั้นตอนหากจำเป็น",
+      "เปิดใช้เรดาร์และการส่งข้อความในนาม LocalOS แยกกัน ต้องอนุมัติแคมเปญก่อนส่ง",
+    ],
+    meta: [
+      "เข้าสู่ระบบผ่าน Meta",
+      "เลือกเพจ Facebook",
+      "ตรวจสอบบัญชี Instagram แบบมืออาชีพที่เชื่อมไว้",
+    ],
     outreach_email: [
       "ขอการตั้งค่า SMTP และ IMAP รวมถึงรหัสผ่านแอปจากผู้ให้บริการอีเมล",
       "ตรวจสอบการเชื่อมต่อโดยไม่ส่งอีเมล",
