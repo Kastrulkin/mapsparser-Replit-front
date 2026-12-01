@@ -1,3 +1,4 @@
+import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
 import { integrationDescriptions } from './integrationDescriptions';
 import { integrationsOverviewCopy } from './integrationsOverviewCopy';
@@ -144,24 +145,6 @@ const integrationLabels = (overview: (typeof integrationsOverviewCopy)['en']) =>
     credentials: overview.credentials,
   },
 });
-
-const serviceDescriptions: Record<string, string> = {
-  yougile: 'Подключите команду, выберите доску и колонку для поручений. Перед изменением задачи LocalOS покажет результат на проверку.',
-  telegram: 'Привяжите бот LocalOS для управления аккаунтом и отдельно выберите канал/чат, куда будут уходить согласованные посты.',
-  whatsapp: 'Сохраните номер и WABA-доступ, когда канал готов к отправке сообщений клиентам.',
-  outreach_email: 'С этой почты LocalOS отправляет одобренные письма и проверяет ответы',
-  outreach_vk: 'VK-сообщество используется только для одобренных сообщений и проверки ответов по кампаниям LocalOS.',
-  outreach_max: 'LocalOS готовит MAX-сообщения, а владелец аккаунта отправляет их и отмечает ответы вручную.',
-  google_sheets: 'Агенты могут читать таблицы и готовить изменения. Запись выполняется только после вашего подтверждения.',
-  google_business: 'Подключите карточку Google для чтения данных и отправки поддерживаемых правок после вашего подтверждения. Отзывы и посты используют это же подключение.',
-  vk: 'Укажите ID и ключ сообщества. Текстовые публикации всё равно идут только после вашего подтверждения.',
-  meta: 'Войдите через Meta, выберите Facebook Page и связанный Instagram Professional account.',
-  yandex_maps: 'LocalOS готовит текст и задачу, финальный шаг в картах делает человек.',
-  '2gis': 'LocalOS готовит материалы для карточки 2GIS, публикация остаётся ручной.',
-  yclients: 'Подключите филиал YCLIENTS, затем проверьте preview импорта перед записью в финансы.',
-  altegio: 'Подключите филиал Altegio, затем проверьте preview импорта перед записью в финансы.',
-  maton: 'API-ключ хранится защищённо и используется как внешний маршрут для сервисов и агентов.',
-};
 
 const serviceHelp: Record<string, string[]> = {
   telegram: ['В Telegram откройте нужный канал и список администраторов.', 'Добавьте бота LocalOS и разрешите ему публиковать сообщения.', 'Укажите канал здесь и проверьте права. Чтобы снять доступ, удалите бота из администраторов.'],
@@ -1321,7 +1304,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           ? 'Контур: LocalOS. Здесь настраивается платформенное VK-сообщество для одобренных сообщений. Выбранный клиентский бизнес и его подключения не используются.'
           : selectedService?.id === 'telegram' && senderScope === 'platform'
             ? 'Общий аккаунт LocalOS для разрешённых обращений. В партнёрских цепочках он может доставлять подтверждённые сообщения от лица выбранного бизнеса через LocalOS; его права и разрешения проверяются отдельно.'
-            : selectedService ? serviceDescriptions[selectedService.id] || selectedService.description : ''}
+            : selectedService ? integrationSetupIntroductions[language][selectedService.id] ?? integrationDescriptions[language][selectedService.id] ?? selectedService.description : ''}
         onOpenChange={(open) => {
           if (!open) setActiveServiceId(null);
         }}
