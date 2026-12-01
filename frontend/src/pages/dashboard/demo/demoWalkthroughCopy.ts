@@ -16,10 +16,8 @@ export const DEMO_CARE_ITEM_ID = 'demo-coat-care';
 export const DEMO_CARE_ROUTE = '/dashboard/content?item_id=demo-coat-care';
 export const DEMO_ROOM_ROUTE = '/demo/room';
 
-// Sample sections without a dedicated translation use English outside Russian.
 export function demoWalkthroughCopy(language: Language) {
- const ru = language === 'ru';
- const [task, taskBody, review, discuss, prepared, reason] = demoCareCopy[language];
+ const [task, taskBody, review, discuss, prepared, reason, saveTitle, saveHint] = demoCareCopy[language];
  const [continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past, snapshotText] = demoTodayCopy[language];
  const snapshotDate = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z'));
  const [mapsSummary, mapsEvidence, noAudit, mapConnected] = demoMapsCopy[language];
@@ -35,7 +33,7 @@ export function demoWalkthroughCopy(language: Language) {
   reviewTitle, approve, approveNote, reviewed, preparedEvent, noData, reviewTexts,
   growthHint, focus, chosen,
   ...demoFinanceCopy(language),
-  task, taskBody, review, discuss, prepared, reason,
+  task, taskBody, review, discuss, prepared, reason, saveTitle, saveHint,
   summary: results.resultsIn30Days, active: results.activeAreas, attention: results.needAttention,
   areas: results.growthAreas, recent: results.recentResults,
   contentFacts, partnerFacts, automationFacts, upsellFacts, source,
@@ -47,8 +45,5 @@ export function demoWalkthroughCopy(language: Language) {
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
   snapshot: snapshotText.replace('{date}', snapshotDate),
   assistant: 'LocalOS',
-  saveTitle: ru ? 'Черновик в демо-календаре' : 'Draft in the demo calendar',
-  saveHint: ru ? 'Черновик сохранён локально и ожидает проверки. Он не опубликован.' : 'The draft is saved locally and awaits review. It is not published.',
-  groomingTables: ru ? 'Столы для груминга' : 'Grooming tables',
  };
 }

@@ -21,6 +21,19 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('confirms a draft save in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  window.localStorage.setItem('language', language);
+  const view = render(<MemoryRouter initialEntries={['/dashboard/content?demo_stage=preview']}>
+   <LanguageProvider><DemoContentPlanPage /></LanguageProvider>
+  </MemoryRouter>);
+  await screen.findByDisplayValue(copy.taskBody);
+  const preview = view.container.querySelector('[data-tour-target="content-plan-preview"]');
+  if (!(preview instanceof HTMLElement)) throw new Error('Missing draft preview');
+  fireEvent.click(within(preview).getByRole('button'));
+  expect(await screen.findByRole('heading', { name: copy.saveTitle })).toBeInTheDocument();
+  expect(screen.getByText(copy.saveHint)).toBeInTheDocument();
+ });
  it.each(profileLanguages)('selects a growth priority in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('growth', true, language);
