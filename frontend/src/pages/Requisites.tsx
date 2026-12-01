@@ -1,14 +1,12 @@
 import Footer from "@/components/Footer";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { Navigate } from "react-router-dom";
+import { requisitesCopy } from "@/i18n/requisitesCopy";
 
 const Requisites = () => {
   const { language } = useLanguage();
 
-  if (language !== "ru") {
-    return <Navigate to="/" replace />;
-  }
+  const [title, name, taxId, bank, bankCode, account] = requisitesCopy[language];
 
   return (
     <div className="min-h-screen bg-background">
@@ -16,31 +14,31 @@ const Requisites = () => {
         <Card>
           <CardHeader>
             <CardTitle className="text-3xl font-bold text-center">
-              Реквизиты
+              {title}
             </CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-6 text-foreground">
               <section className="space-y-3">
                 <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div className="font-semibold text-muted-foreground">Имя</div>
-                  <div>Демьянов Александр Петрович</div>
+                  <div className="font-semibold text-muted-foreground">{name}</div>
+                  <div><bdi lang="ru" dir="ltr">Демьянов Александр Петрович</bdi></div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div className="font-semibold text-muted-foreground">ИНН</div>
-                  <div>780224024640</div>
+                  <div className="font-semibold text-muted-foreground">{taxId}</div>
+                  <div><bdi dir="ltr">780224024640</bdi></div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div className="font-semibold text-muted-foreground">Банк</div>
-                  <div>Северо-Западный банк ПАО Сбербанк</div>
+                  <div className="font-semibold text-muted-foreground">{bank}</div>
+                  <div><bdi lang="ru" dir="ltr">Северо-Западный банк ПАО Сбербанк</bdi></div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div className="font-semibold text-muted-foreground">БИК</div>
-                  <div>044030653</div>
+                  <div className="font-semibold text-muted-foreground">{bankCode}</div>
+                  <div><bdi dir="ltr">044030653</bdi></div>
                 </div>
                 <div className="grid gap-3 sm:grid-cols-[220px_1fr]">
-                  <div className="font-semibold text-muted-foreground">Номер счёта</div>
-                  <div>40817810655192572704</div>
+                  <div className="font-semibold text-muted-foreground">{account}</div>
+                  <div><bdi dir="ltr">40817810655192572704</bdi></div>
                 </div>
               </section>
             </div>
