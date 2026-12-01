@@ -238,6 +238,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const labels = integrationLabels(overview);
   const detail = overview.details;
   const sheets = overview.googleSheets;
+  const google = overview.googleBusiness;
   const diagnostics = overview.diagnostics;
   const diagnosticStatus = (status?: string | null) => {
     switch (status) {
@@ -455,15 +456,15 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       const data = await response.json();
       if (!response.ok || !data.success) {
         setGoogleActionUrl(data.activation_url || null);
-        throw new Error(data.error || 'Не удалось получить карточки Google');
+        throw new Error(data.error || google.loadError);
       }
       const locations = firstArray(data.locations);
       setGoogleLocations(locations);
       if (locations.length === 1) setSelectedGoogleLocation(String(locations[0].name || ''));
-      setGoogleMessage(locations.length ? `Найдено карточек: ${locations.length}` : 'Google подключён, но карточки не найдены.');
+      setGoogleMessage(locations.length ? google.found.replace('{count}', locations.length.toLocaleString(language)) : google.empty);
     } catch (error) {
       setGoogleLocations([]);
-      setGoogleMessage(error instanceof Error ? error.message : 'Не удалось получить карточки Google');
+      setGoogleMessage(error instanceof Error ? error.message : google.loadError);
     } finally {
       setGoogleBusy(false);
     }
@@ -490,14 +491,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       });
       const data = await response.json();
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось выбрать карточку Google');
+        throw new Error(data.error || google.bindError);
       }
-      toast({ title: 'Готово', description: 'Карточка Google выбрана' });
+      toast({ title: diagnostics.ready, description: google.selected });
       refresh();
     } catch (error) {
       toast({
-        title: 'Ошибка',
-        description: error instanceof Error ? error.message : 'Ошибка выбора карточки Google',
+        title: diagnostics.error,
+        description: error instanceof Error ? error.message : google.bindError,
         variant: 'destructive',
       });
     } finally {
@@ -521,14 +522,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       });
       const data = await response.json();
       if (!response.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось синхронизировать Google');
+        throw new Error(data.error || google.syncError);
       }
-      toast({ title: 'Готово', description: 'Google синхронизирован' });
+      toast({ title: diagnostics.ready, description: google.synced });
       refresh();
     } catch (error) {
       toast({
-        title: 'Ошибка',
-        description: error instanceof Error ? error.message : 'Ошибка синхронизации Google',
+        title: diagnostics.error,
+        description: error instanceof Error ? error.message : google.syncError,
         variant: 'destructive',
       });
     } finally {
@@ -858,33 +859,33 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       return (
         <SetupPanel
           title="Google Business"
-          description="Подключите Google-аккаунт с доступом к карточке компании, затем выберите локацию для отзывов, статистики и постов."
+          description={google.description}
         >
           {!googleBusinessAccount ? (
             <Button onClick={() => handleGoogleConnect('google_business')} disabled={googleBusy || !currentBusinessId} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
-              Подключить Google Business
+              {google.connect}
             </Button>
           ) : googleBusinessAccount.external_id ? (
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">
-                {googleBusinessAccount.display_name || 'Карточка Google выбрана'}
+                {googleBusinessAccount.display_name || google.selected}
               </div>
               <Button variant="outline" onClick={handleSyncGoogle} disabled={googleBusy}>
-                Синхронизировать
+                {google.sync}
               </Button>
             </div>
           ) : (
             <div className="space-y-4">
               <div className="flex flex-wrap gap-2">
                 <Button variant="outline" onClick={handleLoadGoogleLocations} disabled={googleBusy}>
-                  Найти карточки
+                  {google.find}
                 </Button>
                 <Button onClick={handleBindGoogleLocation} disabled={googleBusy || !selectedGoogleLocation}>
-                  Выбрать карточку
+                  {google.select}
                 </Button>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="google-location">Карточка компании</Label>
+                <Label htmlFor="google-location">{google.label}</Label>
                 <select
                   id="google-location"
                   value={selectedGoogleLocation}
@@ -892,7 +893,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                   disabled={googleBusy || googleLocations.length === 0}
                   className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
                 >
-                  <option value="">Выберите карточку</option>
+                  <option value="">{google.placeholder}</option>
                   {googleLocations.map((location) => (
                     <option key={location.name} value={location.name}>
                       {[location.title, location.address || location.primary_category].filter(Boolean).join(' - ')}
@@ -904,8 +905,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                 <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">
                   {googleMessage}
                   {googleActionUrl ? (
-                    <a href={googleActionUrl} target="_blank" rel="noreferrer" className="ml-2 font-semibold underline underline-offset-4">
-                      Открыть Google Cloud
+                    <a href={googleActionUrl} target="_blank" rel="noreferrer" className="ms-2 font-semibold underline underline-offset-4">
+                      {google.cloud}
                     </a>
                   ) : null}
                 </div>

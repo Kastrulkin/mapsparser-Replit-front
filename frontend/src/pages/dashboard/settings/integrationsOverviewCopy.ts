@@ -59,6 +59,23 @@ type IntegrationsOverviewCopy = {
     docs: string;
     error: string;
   };
+  googleBusiness: {
+    description: string;
+    connect: string;
+    selected: string;
+    sync: string;
+    find: string;
+    select: string;
+    label: string;
+    placeholder: string;
+    cloud: string;
+    loadError: string;
+    found: string;
+    empty: string;
+    bindError: string;
+    synced: string;
+    syncError: string;
+  };
   tags: Record<IntegrationTag, string>;
   serviceNames: Readonly<Partial<Record<string, string>>>;
   groups: Record<ServiceGroupKey, { title: string; description: string }>;
@@ -85,6 +102,23 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    googleBusiness: {
+      description: "Подключите аккаунт Google с доступом к карточке компании. Выберите карточку, чтобы работать с отзывами, статистикой и постами.",
+      connect: "Подключить Google Business",
+      selected: "Карточка Google выбрана",
+      sync: "Синхронизировать",
+      find: "Найти карточки",
+      select: "Выбрать карточку",
+      label: "Карточка компании",
+      placeholder: "Выберите карточку",
+      cloud: "Открыть Google Cloud",
+      loadError: "Не удалось получить карточки Google.",
+      found: "Найдено карточек: {count}",
+      empty: "Google подключён, но карточки не найдены.",
+      bindError: "Не удалось выбрать карточку Google.",
+      synced: "Данные Google синхронизированы.",
+      syncError: "Не удалось синхронизировать данные Google.",
+    },
     googleSheets: {
       description: "LocalOS читает и изменяет таблицы. Перед записью он покажет изменения и попросит подтверждение.",
       connected: "Аккаунт Google подключён",
@@ -186,6 +220,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    googleBusiness: {
+      description: "Connect a Google account that has access to your business profile. Select the profile to work with reviews, statistics and posts.",
+      connect: "Connect Google Business",
+      selected: "Google profile selected",
+      sync: "Sync",
+      find: "Find profiles",
+      select: "Select profile",
+      label: "Business profile",
+      placeholder: "Choose a profile",
+      cloud: "Open Google Cloud",
+      loadError: "Could not load Google profiles.",
+      found: "Profiles found: {count}",
+      empty: "Google is connected, but no profiles were found.",
+      bindError: "Could not select the Google profile.",
+      synced: "Google data synced.",
+      syncError: "Could not sync Google data.",
+    },
     googleSheets: {
       description: "LocalOS can read and edit spreadsheets. It shows the changes for approval before writing.",
       connected: "Google account connected",
@@ -287,6 +338,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    googleBusiness: {
+      description: "Conecta una cuenta de Google con acceso a la ficha de tu empresa. Elige la ficha para gestionar reseñas, estadísticas y publicaciones.",
+      connect: "Conectar Google Business",
+      selected: "Ficha de Google seleccionada",
+      sync: "Sincronizar",
+      find: "Buscar fichas",
+      select: "Seleccionar ficha",
+      label: "Ficha de empresa",
+      placeholder: "Elige una ficha",
+      cloud: "Abrir Google Cloud",
+      loadError: "No se pudieron cargar las fichas de Google.",
+      found: "Fichas encontradas: {count}",
+      empty: "Google está conectado, pero no se encontraron fichas.",
+      bindError: "No se pudo seleccionar la ficha de Google.",
+      synced: "Datos de Google sincronizados.",
+      syncError: "No se pudieron sincronizar los datos de Google.",
+    },
     googleSheets: {
       description: "LocalOS puede leer y editar hojas. Antes de aplicar cambios, los muestra para que los apruebes.",
       connected: "Cuenta de Google conectada",
@@ -388,6 +456,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    googleBusiness: {
+      description: "Connectez un compte Google ayant accès à votre fiche. Sélectionnez la fiche pour gérer les avis, les statistiques et les publications.",
+      connect: "Connecter Google Business",
+      selected: "Fiche Google sélectionnée",
+      sync: "Synchroniser",
+      find: "Rechercher des fiches",
+      select: "Sélectionner la fiche",
+      label: "Fiche d’établissement",
+      placeholder: "Choisissez une fiche",
+      cloud: "Ouvrir Google Cloud",
+      loadError: "Impossible de charger les fiches Google.",
+      found: "Fiches trouvées : {count}",
+      empty: "Google est connecté, mais aucune fiche n’a été trouvée.",
+      bindError: "Impossible de sélectionner la fiche Google.",
+      synced: "Les données Google sont synchronisées.",
+      syncError: "Impossible de synchroniser les données Google.",
+    },
     googleSheets: {
       description: "LocalOS peut lire et modifier les feuilles. Il vous montre les modifications pour validation avant de les appliquer.",
       connected: "Compte Google connecté",
@@ -489,6 +574,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    googleBusiness: {
+      description: "Verbinden Sie ein Google-Konto mit Zugriff auf Ihr Unternehmensprofil. Wählen Sie das Profil für Bewertungen, Statistiken und Beiträge aus.",
+      connect: "Google Business verbinden",
+      selected: "Google-Profil ausgewählt",
+      sync: "Synchronisieren",
+      find: "Profile suchen",
+      select: "Profil auswählen",
+      label: "Unternehmensprofil",
+      placeholder: "Profil wählen",
+      cloud: "Google Cloud öffnen",
+      loadError: "Google-Profile konnten nicht geladen werden.",
+      found: "Gefundene Profile: {count}",
+      empty: "Google ist verbunden, aber es wurden keine Profile gefunden.",
+      bindError: "Das Google-Profil konnte nicht ausgewählt werden.",
+      synced: "Google-Daten synchronisiert.",
+      syncError: "Die Google-Daten konnten nicht synchronisiert werden.",
+    },
     googleSheets: {
       description: "LocalOS kann Tabellen lesen und bearbeiten. Änderungen werden vor dem Schreiben zur Freigabe angezeigt.",
       connected: "Google-Konto verbunden",
@@ -590,6 +692,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    googleBusiness: {
+      description: "Компания карточкасына рұқсаты бар Google аккаунтын қосыңыз. Пікірлермен, статистикамен және жазбалармен жұмыс істеу үшін карточканы таңдаңыз.",
+      connect: "Google Business-ті қосу",
+      selected: "Google карточкасы таңдалды",
+      sync: "Синхрондау",
+      find: "Карточкаларды іздеу",
+      select: "Карточканы таңдау",
+      label: "Компания карточкасы",
+      placeholder: "Карточканы таңдаңыз",
+      cloud: "Google Cloud-ты ашу",
+      loadError: "Google карточкаларын жүктеу мүмкін болмады.",
+      found: "Табылған карточкалар: {count}",
+      empty: "Google қосылды, бірақ карточкалар табылмады.",
+      bindError: "Google карточкасын таңдау мүмкін болмады.",
+      synced: "Google деректері синхрондалды.",
+      syncError: "Google деректерін синхрондау мүмкін болмады.",
+    },
     googleSheets: {
       description: "LocalOS кестелерді оқып, өзгерте алады. Деректерді жазбас бұрын өзгерістерді көрсетіп, растауыңызды сұрайды.",
       connected: "Google аккаунты қосылды",
@@ -691,6 +810,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    googleBusiness: {
+      description: "İşletme profiline erişimi olan bir Google hesabını bağlayın. Yorumlar, istatistikler ve gönderiler için profili seçin.",
+      connect: "Google Business’ı bağla",
+      selected: "Google profili seçildi",
+      sync: "Eşitle",
+      find: "Profilleri bul",
+      select: "Profili seç",
+      label: "İşletme profili",
+      placeholder: "Bir profil seçin",
+      cloud: "Google Cloud’u aç",
+      loadError: "Google profilleri yüklenemedi.",
+      found: "Bulunan profil sayısı: {count}",
+      empty: "Google bağlı ancak profil bulunamadı.",
+      bindError: "Google profili seçilemedi.",
+      synced: "Google verileri eşitlendi.",
+      syncError: "Google verileri eşitlenemedi.",
+    },
     googleSheets: {
       description: "LocalOS tabloları okuyabilir ve düzenleyebilir. Yazmadan önce değişiklikleri onayınıza sunar.",
       connected: "Google hesabı bağlı",
@@ -792,6 +928,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    googleBusiness: {
+      description: "Συνδέστε λογαριασμό Google που έχει πρόσβαση στο επιχειρηματικό προφίλ σας. Επιλέξτε το προφίλ για κριτικές, στατιστικά και αναρτήσεις.",
+      connect: "Σύνδεση Google Business",
+      selected: "Επιλέχθηκε προφίλ Google",
+      sync: "Συγχρονισμός",
+      find: "Εύρεση προφίλ",
+      select: "Επιλογή προφίλ",
+      label: "Επιχειρηματικό προφίλ",
+      placeholder: "Επιλέξτε προφίλ",
+      cloud: "Άνοιγμα Google Cloud",
+      loadError: "Δεν ήταν δυνατή η φόρτωση των προφίλ Google.",
+      found: "Προφίλ που βρέθηκαν: {count}",
+      empty: "Το Google συνδέθηκε, αλλά δεν βρέθηκαν προφίλ.",
+      bindError: "Δεν ήταν δυνατή η επιλογή του προφίλ Google.",
+      synced: "Τα δεδομένα Google συγχρονίστηκαν.",
+      syncError: "Δεν ήταν δυνατός ο συγχρονισμός των δεδομένων Google.",
+    },
     googleSheets: {
       description: "Το LocalOS μπορεί να διαβάζει και να επεξεργάζεται φύλλα. Πριν γράψει δεδομένα, εμφανίζει τις αλλαγές για έγκριση.",
       connected: "Συνδέθηκε ο λογαριασμός Google",
@@ -893,6 +1046,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    googleBusiness: {
+      description: "اربط حساب Google لديه صلاحية الوصول إلى ملف نشاطك التجاري. اختر الملف للعمل على المراجعات والإحصاءات والمنشورات.",
+      connect: "ربط Google Business",
+      selected: "تم اختيار ملف Google",
+      sync: "مزامنة",
+      find: "البحث عن الملفات",
+      select: "اختيار الملف",
+      label: "ملف النشاط التجاري",
+      placeholder: "اختر ملفًا",
+      cloud: "فتح Google Cloud",
+      loadError: "تعذّر تحميل ملفات Google.",
+      found: "عدد الملفات التي عُثر عليها: {count}",
+      empty: "تم ربط Google، لكن لم يُعثر على ملفات.",
+      bindError: "تعذّر اختيار ملف Google.",
+      synced: "تمت مزامنة بيانات Google.",
+      syncError: "تعذّرت مزامنة بيانات Google.",
+    },
     googleSheets: {
       description: "يمكن لـ LocalOS قراءة الجداول وتعديلها. يعرض التغييرات للموافقة عليها قبل الكتابة.",
       connected: "تم ربط حساب Google",
@@ -994,6 +1164,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    googleBusiness: {
+      description: "Haɗa asusun Google da ke da damar shiga shafin kasuwancinka. Zaɓi shafin don sarrafa sharhi, ƙididdiga da wallafe-wallafe.",
+      connect: "Haɗa Google Business",
+      selected: "An zaɓi shafin Google",
+      sync: "Daidaita bayanai",
+      find: "Nemo shafuka",
+      select: "Zaɓi shafi",
+      label: "Shafin kasuwanci",
+      placeholder: "Zaɓi shafi",
+      cloud: "Buɗe Google Cloud",
+      loadError: "An kasa loda shafukan Google.",
+      found: "Adadin shafukan da aka samu: {count}",
+      empty: "An haɗa Google, amma ba a sami shafuka ba.",
+      bindError: "An kasa zaɓar shafin Google.",
+      synced: "An daidaita bayanan Google.",
+      syncError: "An kasa daidaita bayanan Google.",
+    },
     googleSheets: {
       description: "LocalOS na iya karanta tebur da gyara shi. Yana nuna gyare-gyaren don amincewa kafin ya rubuta su.",
       connected: "An haɗa asusun Google",
@@ -1095,6 +1282,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    googleBusiness: {
+      description: "Միացրեք Google հաշիվը, որին հասանելի է ձեր ընկերության էջը։ Ընտրեք էջը՝ կարծիքների, վիճակագրության և հրապարակումների հետ աշխատելու համար։",
+      connect: "Միացնել Google Business-ը",
+      selected: "Google-ի էջն ընտրված է",
+      sync: "Համաժամացնել",
+      find: "Գտնել էջերը",
+      select: "Ընտրել էջը",
+      label: "Ընկերության էջ",
+      placeholder: "Ընտրեք էջը",
+      cloud: "Բացել Google Cloud-ը",
+      loadError: "Չհաջողվեց բեռնել Google-ի էջերը։",
+      found: "Գտնված էջերի թիվը՝ {count}",
+      empty: "Google-ը միացված է, սակայն էջեր չեն գտնվել։",
+      bindError: "Չհաջողվեց ընտրել Google-ի էջը։",
+      synced: "Google-ի տվյալները համաժամացվել են։",
+      syncError: "Չհաջողվեց համաժամացնել Google-ի տվյալները։",
+    },
     googleSheets: {
       description: "LocalOS-ը կարող է կարդալ և խմբագրել աղյուսակները։ Գրառումից առաջ այն ցույց է տալիս փոփոխությունները և խնդրում հաստատել դրանք։",
       connected: "Google հաշիվը միացված է",
@@ -1196,6 +1400,23 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    googleBusiness: {
+      description: "เชื่อมบัญชี Google ที่มีสิทธิ์เข้าถึงโปรไฟล์ธุรกิจ แล้วเลือกโปรไฟล์เพื่อจัดการรีวิว สถิติ และโพสต์",
+      connect: "เชื่อมต่อ Google Business",
+      selected: "เลือกโปรไฟล์ Google แล้ว",
+      sync: "ซิงค์",
+      find: "ค้นหาโปรไฟล์",
+      select: "เลือกโปรไฟล์",
+      label: "โปรไฟล์ธุรกิจ",
+      placeholder: "เลือกโปรไฟล์",
+      cloud: "เปิด Google Cloud",
+      loadError: "โหลดโปรไฟล์ Google ไม่สำเร็จ",
+      found: "พบโปรไฟล์ {count} รายการ",
+      empty: "เชื่อม Google แล้ว แต่ไม่พบโปรไฟล์",
+      bindError: "เลือกโปรไฟล์ Google ไม่สำเร็จ",
+      synced: "ซิงค์ข้อมูล Google แล้ว",
+      syncError: "ซิงค์ข้อมูล Google ไม่สำเร็จ",
+    },
     googleSheets: {
       description: "LocalOS อ่านและแก้ไขสเปรดชีตได้ ระบบจะแสดงรายการแก้ไขให้อนุมัติก่อนเขียนข้อมูล",
       connected: "เชื่อมบัญชี Google แล้ว",
