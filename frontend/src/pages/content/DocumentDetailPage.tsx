@@ -1,10 +1,11 @@
+import { promotionLinkSearch } from "@/content/promotionContent";
 import { publicContentSchema } from "@/content/publicContentSchema";
 import SeoMeta from "@/components/SeoMeta";
 import { collectionCopy } from "@/content/collectionCopy";
 import { contentCopy } from "@/content/contentCopy";
 import { useLocalizedDocuments } from "@/content/useLocalizedCollections";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import {
 	BottomCta,
 	DetailHeader,
@@ -18,6 +19,8 @@ import {
 const DocumentDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const navigationQuery = promotionLinkSearch(search, language);
   const languageQuery = language === "ru" ? "" : `?lang=${language}`;
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
@@ -29,7 +32,7 @@ const DocumentDetailPage = () => {
   }
 
   if (!documentItem) {
-    return <Navigate replace to={`/documents${languageQuery}`} />;
+    return <Navigate replace to={`/documents${navigationQuery}`} />;
   }
 
   const schema = publicContentSchema(documentItem, "documents", navigationTitle);
@@ -43,7 +46,7 @@ const DocumentDetailPage = () => {
         title={documentItem.seoTitle}
       />
       <DetailHeader
-        backHref={`/documents${languageQuery}`}
+        backHref={`/documents${navigationQuery}`}
         backLabel={copy.documents.back}
         date={documentItem.publishedAt}
         excerpt={documentItem.excerpt}

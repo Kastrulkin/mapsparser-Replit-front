@@ -215,7 +215,7 @@ const ArticleDetailPage = () => {
           </article>
           <ArticleAction article={article} query={navigationQuery} />
           <div className="mx-auto w-full min-w-0 max-w-4xl lg:col-start-1 lg:mx-0">
-            <RelatedMaterials items={relatedItems.map((item) => ({ ...item, href: withContentContext(item.href, navigationQuery) }))} />
+            <RelatedMaterials items={relatedItems} />
           </div>
         </div>
       </main>

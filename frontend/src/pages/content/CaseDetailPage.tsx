@@ -1,9 +1,10 @@
+import { promotionLinkSearch } from "@/content/promotionContent";
 import SeoMeta from "@/components/SeoMeta";
 import { collectionCopy } from "@/content/collectionCopy";
 import { contentCopy } from "@/content/contentCopy";
 import { useLocalizedCases } from "@/content/useLocalizedCollections";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { Navigate, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import {
 	BottomCta,
 	DetailHeader,
@@ -16,6 +17,8 @@ import { SITE_URL, makeBreadcrumbSchema } from "./contentSeo";
 const CaseDetailPage = () => {
   const { slug } = useParams();
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.cases.name;
   const { cases, isLoading } = useLocalizedCases(language);
@@ -26,7 +29,7 @@ const CaseDetailPage = () => {
   }
 
   if (!caseItem) {
-    return <Navigate replace to="/cases" />;
+    return <Navigate replace to={`/cases${navigationQuery}`} />;
   }
 
   const schema = [
@@ -60,7 +63,7 @@ const CaseDetailPage = () => {
         title={caseItem.seoTitle}
       />
       <DetailHeader
-        backHref="/cases"
+        backHref={`/cases${navigationQuery}`}
         backLabel={copy.cases.back}
         date={caseItem.publishedAt}
         excerpt={caseItem.excerpt}

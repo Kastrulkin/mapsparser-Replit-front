@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { promotionLinkSearch } from "@/content/promotionContent";
 import SeoMeta from "@/components/SeoMeta";
 import { collectionCopy } from "@/content/collectionCopy";
 import { contentCopy } from "@/content/contentCopy";
@@ -15,6 +17,8 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const CasesPage = () => {
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.cases.name;
   const { cases, isLoading } = useLocalizedCases(language);
@@ -66,7 +70,7 @@ const CasesPage = () => {
                 accent="slate"
                 date={caseItem.publishedAt}
                 excerpt={caseItem.excerpt}
-                href={`/cases/${caseItem.slug}`}
+                href={`/cases/${caseItem.slug}${navigationQuery}`}
                 key={caseItem.slug}
                 label={caseItem.industry}
                 tags={caseItem.tags}

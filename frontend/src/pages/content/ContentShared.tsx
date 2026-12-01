@@ -326,6 +326,8 @@ export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendere
 
 export const RelatedMaterials = ({ items }: RelatedMaterialsProps) => {
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const query = promotionLinkSearch(search, language);
   if (items.length === 0) {
     return null;
   }
@@ -341,7 +343,7 @@ export const RelatedMaterials = ({ items }: RelatedMaterialsProps) => {
           <Link
             className="rounded-2xl border border-orange-100 bg-orange-50/60 p-5 transition hover:border-orange-300 hover:bg-orange-50"
             key={item.href}
-            to={item.href}
+            to={withContentContext(item.href, query)}
           >
             <Badge className="mb-3 bg-white text-orange-700 hover:bg-white">{item.label}</Badge>
             <div className="font-semibold leading-6 text-gray-950">{item.title}</div>

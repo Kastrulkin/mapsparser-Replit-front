@@ -1,3 +1,5 @@
+import { useLocation } from "react-router-dom";
+import { promotionLinkSearch } from "@/content/promotionContent";
 import SeoMeta from "@/components/SeoMeta";
 import { collectionCopy } from "@/content/collectionCopy";
 import { contentCopy } from "@/content/contentCopy";
@@ -15,6 +17,8 @@ import { makeBreadcrumbSchema } from "./contentSeo";
 
 const DocumentsPage = () => {
   const { language } = useLanguage();
+  const { search } = useLocation();
+  const navigationQuery = promotionLinkSearch(search, language);
   const languageQuery = language === "ru" ? "" : `?lang=${language}`;
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
@@ -67,7 +71,7 @@ const DocumentsPage = () => {
                 accent="amber"
                 date={documentItem.publishedAt}
                 excerpt={documentItem.excerpt}
-                href={`/documents/${documentItem.slug}${languageQuery}`}
+                href={`/documents/${documentItem.slug}${navigationQuery}`}
                 key={documentItem.slug}
                 label={documentItem.documentType}
                 tags={documentItem.tags}
