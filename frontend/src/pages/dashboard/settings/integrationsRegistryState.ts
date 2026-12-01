@@ -14,6 +14,8 @@ export type ConnectionStatus =
   | 'manual'
   | 'error';
 
+export type IntegrationAction = 'open' | 'connect' | 'check' | 'setup' | 'sync' | 'renew' | 'finish' | 'details';
+
 export type ServiceConnection = {
   id: string;
   name: string;
@@ -23,7 +25,7 @@ export type ServiceConnection = {
   status: ConnectionStatus;
   nextAction: string;
   primaryAction: {
-    label: string;
+    label: IntegrationAction;
     type: 'button' | 'link' | 'drawer';
     target: string;
   };
@@ -170,7 +172,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'api_key',
       status: rawState.yougileStatus?.needs_reauthorization ? 'action_required' : rawState.yougileStatus?.configured ? 'connected' : rawState.yougileStatus?.connected ? 'action_required' : 'not_connected',
       nextAction: rawState.yougileStatus?.configured ? 'Посмотрите задачи или подготовьте поручение.' : rawState.yougileStatus?.connected ? 'Выберите рабочую доску и колонку.' : 'Подключите свою команду YouGile.',
-      primaryAction: { label: rawState.yougileStatus?.connected ? 'Открыть' : 'Подключить', type: 'drawer', target: 'yougile' },
+      primaryAction: { label: rawState.yougileStatus?.connected ? 'open' : 'connect', type: 'drawer', target: 'yougile' },
       hasLogs: false, hasHelp: true,
     },
     {
@@ -179,7 +181,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'oauth',
       status: rawState.trelloStatus?.needs_reauthorization ? 'action_required' : rawState.trelloStatus?.connected ? 'connected' : 'not_connected',
       nextAction: rawState.trelloStatus?.connected ? 'Выберите доску и загрузите карточки.' : 'Подключите Trello для чтения.',
-      primaryAction: { label: rawState.trelloStatus?.connected ? 'Открыть' : 'Подключить', type: 'drawer', target: 'trello' },
+      primaryAction: { label: rawState.trelloStatus?.connected ? 'open' : 'connect', type: 'drawer', target: 'trello' },
       hasLogs: false, hasHelp: true,
     },
     {
@@ -190,7 +192,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'credentials',
       status: telegramReady ? 'connected' : telegramPartial ? 'action_required' : 'not_connected',
       nextAction: telegramReady ? 'Готов к управлению и согласованным постам.' : !ownerBotConnected ? 'Привяжите бот LocalOS в Telegram.' : 'Выберите канал или чат для постов.',
-      primaryAction: { label: telegramReady ? 'Проверить' : 'Настроить', type: 'drawer', target: 'telegram' },
+      primaryAction: { label: telegramReady ? 'check' : 'setup', type: 'drawer', target: 'telegram' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -202,7 +204,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'credentials',
       status: wabaConnected ? 'connected' : phoneAdded ? 'action_required' : 'not_connected',
       nextAction: wabaConnected ? 'Отправка настроена.' : phoneAdded ? 'Добавьте WABA-доступ.' : 'Добавьте номер WhatsApp.',
-      primaryAction: { label: wabaConnected ? 'Проверить' : 'Настроить', type: 'drawer', target: 'whatsapp' },
+      primaryAction: { label: wabaConnected ? 'check' : 'setup', type: 'drawer', target: 'whatsapp' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -218,7 +220,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
         : emailSender
           ? 'Разрешите отправку или восстановите проверку ответов.'
           : 'Подключите SMTP и IMAP одного рабочего адреса.',
-      primaryAction: { label: emailReady ? 'Проверить' : 'Настроить', type: 'drawer', target: 'outreach_email' },
+      primaryAction: { label: emailReady ? 'check' : 'setup', type: 'drawer', target: 'outreach_email' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -234,7 +236,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
         : vkOutreachSender
           ? 'Разрешите отправку или восстановите проверку ответов.'
           : 'Подключите VK-сообщество ключом с правом на сообщения.',
-      primaryAction: { label: vkOutreachReady ? 'Проверить' : 'Настроить', type: 'drawer', target: 'outreach_vk' },
+      primaryAction: { label: vkOutreachReady ? 'check' : 'setup', type: 'drawer', target: 'outreach_vk' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -248,7 +250,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       nextAction: maxOutreachSender
         ? `Ручной канал добавлен: ${maxOutreachSender.sender_identity || 'MAX'}.`
         : 'Добавьте номер MAX для ручных касаний.',
-      primaryAction: { label: maxOutreachSender ? 'Проверить' : 'Настроить', type: 'drawer', target: 'outreach_max' },
+      primaryAction: { label: maxOutreachSender ? 'check' : 'setup', type: 'drawer', target: 'outreach_max' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -264,7 +266,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
           ? `Подключён аккаунт: ${googleSheetsIdentity}.`
           : 'Доступ активен; адрес аккаунта ещё не определён.'
         : 'Подключите отдельный доступ к Google Таблицам.',
-      primaryAction: { label: googleSheetsConnected ? 'Открыть' : 'Подключить', type: 'drawer', target: 'google_sheets' },
+      primaryAction: { label: googleSheetsConnected ? 'open' : 'connect', type: 'drawer', target: 'google_sheets' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -276,7 +278,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'oauth',
       status: googleBusinessConnected ? 'connected' : googleBusinessAccount ? 'action_required' : 'not_connected',
       nextAction: googleBusinessConnected ? 'Карточка выбрана.' : 'Подключите Google-аккаунт и выберите карточку компании.',
-      primaryAction: { label: googleBusinessConnected ? 'Синхронизировать' : 'Настроить', type: 'drawer', target: 'google_business' },
+      primaryAction: { label: googleBusinessConnected ? 'sync' : 'setup', type: 'drawer', target: 'google_business' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -294,7 +296,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
         : vkAccount
           ? 'Обновите доступ через VK.'
           : 'Укажите ID сообщества и подтвердите доступ через VK.',
-      primaryAction: { label: vkOauthConnected && vkReadiness?.ready ? 'Проверить' : vkAccount ? 'Обновить доступ' : 'Подключить', type: 'drawer', target: 'vk' },
+      primaryAction: { label: vkOauthConnected && vkReadiness?.ready ? 'check' : vkAccount ? 'renew' : 'connect', type: 'drawer', target: 'vk' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -312,7 +314,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
           : metaAccount
             ? 'Выберите Facebook Page.'
             : 'Войдите через Meta и выберите страницу.',
-      primaryAction: { label: metaReady ? 'Проверить' : metaAccount ? 'Завершить' : 'Подключить', type: 'drawer', target: 'meta' },
+      primaryAction: { label: metaReady ? 'check' : metaAccount ? 'finish' : 'connect', type: 'drawer', target: 'meta' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -324,7 +326,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'manual',
       status: socialConnectionStatus(yandexReadiness, 'manual'),
       nextAction: 'Публикации вручную.',
-      primaryAction: { label: 'Открыть детали', type: 'drawer', target: 'yandex_maps' },
+      primaryAction: { label: 'details', type: 'drawer', target: 'yandex_maps' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -336,7 +338,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'manual',
       status: socialConnectionStatus(twoGisReadiness, 'manual'),
       nextAction: 'Публикации вручную.',
-      primaryAction: { label: 'Открыть детали', type: 'drawer', target: '2gis' },
+      primaryAction: { label: 'details', type: 'drawer', target: '2gis' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -348,7 +350,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'credentials',
       status: crmProviderStatus(yclientsProvider),
       nextAction: crmNextAction(yclientsProvider, 'YCLIENTS'),
-      primaryAction: { label: yclientsProvider?.connection?.status === 'connected' ? 'Проверить' : 'Подключить', type: 'drawer', target: 'yclients' },
+      primaryAction: { label: yclientsProvider?.connection?.status === 'connected' ? 'check' : 'connect', type: 'drawer', target: 'yclients' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -360,7 +362,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'credentials',
       status: crmProviderStatus(altegioProvider),
       nextAction: crmNextAction(altegioProvider, 'Altegio'),
-      primaryAction: { label: altegioProvider?.connection?.status === 'connected' ? 'Проверить' : 'Подключить', type: 'drawer', target: 'altegio' },
+      primaryAction: { label: altegioProvider?.connection?.status === 'connected' ? 'check' : 'connect', type: 'drawer', target: 'altegio' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -372,7 +374,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
       connectionType: 'api_key',
       status: matonAccount ? 'connected' : 'not_connected',
       nextAction: matonAccount ? 'Ключ сохранён.' : 'Добавьте API-ключ Maton.ai.',
-      primaryAction: { label: matonAccount ? 'Проверить' : 'Подключить', type: 'drawer', target: 'maton' },
+      primaryAction: { label: matonAccount ? 'check' : 'connect', type: 'drawer', target: 'maton' },
       hasLogs: true,
       hasHelp: true,
     },
@@ -381,12 +383,7 @@ export const mapIntegrationsState = (rawState: IntegrationsRegistryRawState): Se
 
 export type ServiceGroupKey = 'owner' | 'maps' | 'publishing' | 'data';
 
-export const serviceGroups: Array<{ key: ServiceGroupKey; title: string; description: string }> = [
-  { key: 'owner', title: 'Связь с владельцем', description: 'Уведомления, команды и рабочие сообщения.' },
-  { key: 'maps', title: 'Карты и справочники', description: 'Google — правки через API после подтверждения. Яндекс и 2ГИС — подготовка материалов и ручной перенос.' },
-  { key: 'publishing', title: 'Публикации и сообщения', description: 'Каналы, где внешнее действие требует проверки и подтверждения.' },
-  { key: 'data', title: 'Данные и CRM', description: 'Источники данных для агентов, финансов и отчётности.' },
-];
+export const serviceGroups: ServiceGroupKey[] = ['owner', 'maps', 'publishing', 'data'];
 
 export const serviceGroup = (serviceId: string): ServiceGroupKey => {
   if (serviceId === 'telegram') return 'owner';

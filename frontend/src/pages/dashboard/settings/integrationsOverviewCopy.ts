@@ -1,6 +1,10 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
 
+import type { IntegrationAction, ServiceGroupKey } from './integrationsRegistryState';
+
 type IntegrationsOverviewCopy = {
+  groups: Record<ServiceGroupKey, { title: string; description: string }>;
+  actions: Record<IntegrationAction, string>;
   settings: string;
   title: string;
   description: string;
@@ -23,6 +27,22 @@ type IntegrationsOverviewCopy = {
 
 export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy> = {
   ru: {
+    groups: {
+      owner: { title: "Связь с владельцем", description: "Уведомления, команды и рабочие сообщения." },
+      maps: { title: "Карты и справочники", description: "В Google правки отправляются после подтверждения. Для Яндекса и 2ГИС можно подготовить материалы и перенести их вручную." },
+      publishing: { title: "Публикации и сообщения", description: "Проверьте и подтвердите действия перед отправкой или публикацией." },
+      data: { title: "Данные и CRM", description: "Источники данных для агентов, финансов и отчётов." },
+    },
+    actions: {
+      open: "Открыть",
+      connect: "Подключить",
+      check: "Проверить",
+      setup: "Настроить",
+      sync: "Синхронизировать",
+      renew: "Обновить доступ",
+      finish: "Завершить",
+      details: "Открыть детали",
+    },
     settings: "Настройки",
     title: "Подключения",
     description: "Подключайте сервисы и проверяйте их состояние и доступные действия.",
@@ -43,6 +63,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервисы не найдены. Измените запрос или сбросьте фильтры.",
   },
   en: {
+    groups: {
+      owner: { title: "Contact with the owner", description: "Notifications, commands and work messages." },
+      maps: { title: "Maps and directories", description: "Approve changes before submitting them to Google. Prepare updates for Yandex and 2GIS and apply them manually." },
+      publishing: { title: "Publishing and messaging", description: "Review and approve actions before sending or publishing." },
+      data: { title: "Data and CRM", description: "Data sources for agents, finance and reporting." },
+    },
+    actions: {
+      open: "Open",
+      connect: "Connect",
+      check: "Check",
+      setup: "Set up",
+      sync: "Sync",
+      renew: "Renew access",
+      finish: "Finish setup",
+      details: "View details",
+    },
     settings: "Settings",
     title: "Integrations",
     description: "Connect services and see their status and available actions.",
@@ -63,6 +99,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No services found. Change your search or clear the filters.",
   },
   es: {
+    groups: {
+      owner: { title: "Comunicación con el propietario", description: "Avisos, comandos y mensajes de trabajo." },
+      maps: { title: "Mapas y directorios", description: "Aprueba los cambios antes de enviarlos a Google. Prepara los cambios para Yandex y 2GIS y aplícalos manualmente." },
+      publishing: { title: "Publicaciones y mensajes", description: "Revisa y aprueba cada acción antes de enviar o publicar." },
+      data: { title: "Datos y CRM", description: "Fuentes de datos para agentes, finanzas e informes." },
+    },
+    actions: {
+      open: "Abrir",
+      connect: "Conectar",
+      check: "Comprobar",
+      setup: "Configurar",
+      sync: "Sincronizar",
+      renew: "Renovar acceso",
+      finish: "Completar configuración",
+      details: "Ver detalles",
+    },
     settings: "Ajustes",
     title: "Conexiones",
     description: "Conecta servicios y consulta su estado y las acciones disponibles.",
@@ -83,6 +135,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "No se encontraron servicios. Cambia la búsqueda o borra los filtros.",
   },
   fr: {
+    groups: {
+      owner: { title: "Échanges avec le responsable", description: "Notifications, commandes et messages de travail." },
+      maps: { title: "Cartes et annuaires", description: "Validez les modifications avant leur envoi à Google. Préparez celles pour Yandex et 2GIS, puis appliquez-les à la main." },
+      publishing: { title: "Publications et messages", description: "Vérifiez et validez les actions avant tout envoi ou publication." },
+      data: { title: "Données et CRM", description: "Sources de données pour les agents, les finances et les rapports." },
+    },
+    actions: {
+      open: "Ouvrir",
+      connect: "Connecter",
+      check: "Vérifier",
+      setup: "Configurer",
+      sync: "Synchroniser",
+      renew: "Renouveler l’accès",
+      finish: "Terminer la configuration",
+      details: "Voir les détails",
+    },
     settings: "Paramètres",
     title: "Connexions",
     description: "Connectez vos services et consultez leur état et les actions disponibles.",
@@ -103,6 +171,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Aucun service trouvé. Modifiez la recherche ou réinitialisez les filtres.",
   },
   de: {
+    groups: {
+      owner: { title: "Kontakt zur Geschäftsleitung", description: "Benachrichtigungen, Befehle und geschäftliche Nachrichten." },
+      maps: { title: "Karten und Verzeichnisse", description: "Geben Sie Änderungen frei, bevor Sie sie an Google senden. Bereiten Sie Änderungen für Yandex und 2GIS vor und übernehmen Sie sie manuell." },
+      publishing: { title: "Beiträge und Nachrichten", description: "Prüfen und bestätigen Sie Aktionen vor dem Senden oder Veröffentlichen." },
+      data: { title: "Daten und CRM", description: "Datenquellen für Agenten, Finanzen und Berichte." },
+    },
+    actions: {
+      open: "Öffnen",
+      connect: "Verbinden",
+      check: "Prüfen",
+      setup: "Einrichten",
+      sync: "Synchronisieren",
+      renew: "Zugriff erneuern",
+      finish: "Einrichtung abschließen",
+      details: "Details ansehen",
+    },
     settings: "Einstellungen",
     title: "Integrationen",
     description: "Verbinden Sie Dienste und prüfen Sie ihren Status und die verfügbaren Aktionen.",
@@ -123,6 +207,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Keine Dienste gefunden. Ändern Sie die Suche oder setzen Sie die Filter zurück.",
   },
   kk: {
+    groups: {
+      owner: { title: "Иесімен байланыс", description: "Хабарландырулар, пәрмендер және жұмыс хаттары." },
+      maps: { title: "Карталар мен анықтамалықтар", description: "Google-ға өзгерістер растаудан кейін жіберіледі. Яндекс пен 2GIS үшін материал дайындап, оны қолмен енгізуге болады." },
+      publishing: { title: "Жарияланымдар мен хабарламалар", description: "Жіберу немесе жариялау алдында әрекеттерді тексеріп, растаңыз." },
+      data: { title: "Деректер мен CRM", description: "Агенттерге, қаржыға және есептерге арналған дереккөздер." },
+    },
+    actions: {
+      open: "Ашу",
+      connect: "Қосу",
+      check: "Тексеру",
+      setup: "Баптау",
+      sync: "Синхрондау",
+      renew: "Қолжетімділікті жаңарту",
+      finish: "Баптауды аяқтау",
+      details: "Толығырақ",
+    },
     settings: "Баптаулар",
     title: "Қосылымдар",
     description: "Сервистерді қосып, күйін және қандай әрекеттер қолжетімді екенін көріңіз.",
@@ -143,6 +243,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Сервис табылмады. Іздеу сұрауын өзгертіңіз немесе сүзгілерді алып тастаңыз.",
   },
   tr: {
+    groups: {
+      owner: { title: "İşletme sahibiyle iletişim", description: "Bildirimler, komutlar ve işle ilgili mesajlar." },
+      maps: { title: "Haritalar ve dizinler", description: "Değişiklikleri Google’a göndermeden önce onaylayın. Yandex ve 2GIS için değişiklikleri hazırlayıp elle uygulayın." },
+      publishing: { title: "Yayın ve mesajlaşma", description: "Göndermeden veya yayınlamadan önce işlemleri inceleyip onaylayın." },
+      data: { title: "Veriler ve CRM", description: "Ajanlar, finans ve raporlar için veri kaynakları." },
+    },
+    actions: {
+      open: "Aç",
+      connect: "Bağla",
+      check: "Kontrol et",
+      setup: "Kur",
+      sync: "Eşitle",
+      renew: "Erişimi yenile",
+      finish: "Kurulumu tamamla",
+      details: "Ayrıntıları gör",
+    },
     settings: "Ayarlar",
     title: "Bağlantılar",
     description: "Hizmetleri bağlayın, durumlarını ve yapabileceklerinizi görün.",
@@ -163,6 +279,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Hizmet bulunamadı. Aramanızı değiştirin veya filtreleri temizleyin.",
   },
   el: {
+    groups: {
+      owner: { title: "Επικοινωνία με τον ιδιοκτήτη", description: "Ειδοποιήσεις, εντολές και μηνύματα εργασίας." },
+      maps: { title: "Χάρτες και κατάλογοι", description: "Εγκρίνετε τις αλλαγές πριν σταλούν στην Google. Για το Yandex και το 2GIS, ετοιμάστε τις αλλαγές και περάστε τις χειροκίνητα." },
+      publishing: { title: "Δημοσιεύσεις και μηνύματα", description: "Ελέγξτε και εγκρίνετε τις ενέργειες πριν από την αποστολή ή τη δημοσίευση." },
+      data: { title: "Δεδομένα και CRM", description: "Πηγές δεδομένων για πράκτορες, οικονομικά και αναφορές." },
+    },
+    actions: {
+      open: "Άνοιγμα",
+      connect: "Σύνδεση",
+      check: "Έλεγχος",
+      setup: "Ρύθμιση",
+      sync: "Συγχρονισμός",
+      renew: "Ανανέωση πρόσβασης",
+      finish: "Ολοκλήρωση ρύθμισης",
+      details: "Προβολή λεπτομερειών",
+    },
     settings: "Ρυθμίσεις",
     title: "Συνδέσεις",
     description: "Συνδέστε υπηρεσίες και δείτε την κατάστασή τους και τις διαθέσιμες ενέργειες.",
@@ -183,6 +315,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Δεν βρέθηκαν υπηρεσίες. Αλλάξτε την αναζήτηση ή καταργήστε τα φίλτρα.",
   },
   ar: {
+    groups: {
+      owner: { title: "التواصل مع المالك", description: "الإشعارات والأوامر ورسائل العمل." },
+      maps: { title: "الخرائط والأدلة", description: "وافق على التغييرات قبل إرسالها إلى Google. جهّز التحديثات لـ Yandex و2GIS وأدخلها يدويًا." },
+      publishing: { title: "النشر والرسائل", description: "راجع الإجراءات ووافق عليها قبل الإرسال أو النشر." },
+      data: { title: "البيانات وCRM", description: "مصادر بيانات للوكلاء والمالية والتقارير." },
+    },
+    actions: {
+      open: "فتح",
+      connect: "ربط",
+      check: "تحقّق",
+      setup: "إعداد",
+      sync: "مزامنة",
+      renew: "تجديد الوصول",
+      finish: "إكمال الإعداد",
+      details: "عرض التفاصيل",
+    },
     settings: "الإعدادات",
     title: "التكاملات",
     description: "اربط الخدمات وتعرّف على حالتها والإجراءات المتاحة لكل منها.",
@@ -203,6 +351,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "لم نعثر على أي خدمات. غيّر البحث أو امسح عوامل التصفية.",
   },
   ha: {
+    groups: {
+      owner: { title: "Sadarwa da mai kasuwanci", description: "Sanarwa, umarni da saƙonnin aiki." },
+      maps: { title: "Taswira da kundin kasuwanci", description: "Amince da canje-canje kafin a aika su zuwa Google. Shirya gyare-gyaren Yandex da 2GIS sannan ka saka su da hannu." },
+      publishing: { title: "Wallafawa da saƙonni", description: "Duba ayyukan kuma ka amince da su kafin aikawa ko wallafawa." },
+      data: { title: "Bayanai da CRM", description: "Tushen bayanai don wakilai, kuɗi da rahotanni." },
+    },
+    actions: {
+      open: "Buɗe",
+      connect: "Haɗa",
+      check: "Duba",
+      setup: "Saita",
+      sync: "Daidaita bayanai",
+      renew: "Sabunta damar shiga",
+      finish: "Kammala saitawa",
+      details: "Duba cikakkun bayanai",
+    },
     settings: "Saituna",
     title: "Haɗin ayyuka",
     description: "Haɗa ayyuka ka duba matsayinsu da abin da za ka iya yi.",
@@ -223,6 +387,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ba a sami wani sabis ba. Canja kalmar bincike ko cire matatun.",
   },
   hy: {
+    groups: {
+      owner: { title: "Կապ սեփականատիրոջ հետ", description: "Ծանուցումներ, հրամաններ և աշխատանքային հաղորդագրություններ։" },
+      maps: { title: "Քարտեզներ և տեղեկատուներ", description: "Հաստատեք փոփոխությունները Google-ին ուղարկելուց առաջ։ Yandex-ի և 2GIS-ի թարմացումները նախապատրաստեք ու մուտքագրեք ձեռքով։" },
+      publishing: { title: "Հրապարակումներ և հաղորդագրություններ", description: "Ստուգեք և հաստատեք գործողությունները ուղարկելուց կամ հրապարակելուց առաջ։" },
+      data: { title: "Տվյալներ և CRM", description: "Գործակալների, ֆինանսների և հաշվետվությունների տվյալների աղբյուրներ։" },
+    },
+    actions: {
+      open: "Բացել",
+      connect: "Միացնել",
+      check: "Ստուգել",
+      setup: "Կարգավորել",
+      sync: "Համաժամացնել",
+      renew: "Թարմացնել հասանելիությունը",
+      finish: "Ավարտել կարգավորումը",
+      details: "Դիտել մանրամասները",
+    },
     settings: "Կարգավորումներ",
     title: "Կապակցված ծառայություններ",
     description: "Միացրեք ծառայությունները և տեսեք դրանց վիճակն ու հասանելի գործողությունները։",
@@ -243,6 +423,22 @@ export const integrationsOverviewCopy: Record<Language, IntegrationsOverviewCopy
     empty: "Ծառայություններ չեն գտնվել։ Փոխեք որոնումը կամ հեռացրեք զտիչները։",
   },
   th: {
+    groups: {
+      owner: { title: "ติดต่อเจ้าของธุรกิจ", description: "การแจ้งเตือน คำสั่ง และข้อความเกี่ยวกับงาน" },
+      maps: { title: "แผนที่และไดเรกทอรี", description: "อนุมัติการแก้ไขก่อนส่งไปยัง Google ส่วน Yandex และ 2GIS ให้เตรียมข้อมูลแล้วนำไปแก้ไขเอง" },
+      publishing: { title: "การเผยแพร่และส่งข้อความ", description: "ตรวจสอบและอนุมัติก่อนส่งหรือเผยแพร่" },
+      data: { title: "ข้อมูลและ CRM", description: "แหล่งข้อมูลสำหรับเอเจนต์ การเงิน และรายงาน" },
+    },
+    actions: {
+      open: "เปิด",
+      connect: "เชื่อมต่อ",
+      check: "ตรวจสอบ",
+      setup: "ตั้งค่า",
+      sync: "ซิงค์",
+      renew: "ต่ออายุสิทธิ์เข้าถึง",
+      finish: "ตั้งค่าให้เสร็จ",
+      details: "ดูรายละเอียด",
+    },
     settings: "การตั้งค่า",
     title: "การเชื่อมต่อ",
     description: "เชื่อมต่อบริการและตรวจสอบสถานะกับสิ่งที่ทำได้",

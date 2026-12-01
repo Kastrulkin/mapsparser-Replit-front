@@ -127,20 +127,21 @@ const emptyLoadState: RegistryLoadState = {
   outreachSenders: [],
 };
 
-const statusCopy: Record<ConnectionStatus, string> = {
-  connected: 'Подключено',
-  action_required: 'Требует действия',
-  not_connected: 'Не подключено',
-  manual: 'Ручной режим',
-  error: 'Ошибка',
-};
-
-const typeCopy: Record<ConnectionType, string> = {
-  oauth: 'OAuth',
-  api_key: 'API-ключ',
-  manual: 'Ручной',
-  credentials: 'Доступы',
-};
+const integrationLabels = (overview: (typeof integrationsOverviewCopy)['en']) => ({
+  status: {
+    connected: overview.connected,
+    action_required: overview.needsSetup,
+    not_connected: overview.disconnected,
+    manual: overview.manualMode,
+    error: overview.errors,
+  },
+  type: {
+    oauth: 'OAuth',
+    api_key: overview.apiKey,
+    manual: overview.manual,
+    credentials: overview.credentials,
+  },
+});
 
 const serviceDescriptions: Record<string, string> = {
   yougile: 'Подключите команду, выберите доску и колонку для поручений. Перед изменением задачи LocalOS покажет результат на проверку.',
@@ -233,12 +234,13 @@ const statusView = (status: ConnectionStatus) => {
 };
 
 const ServiceStatusBadge = ({ status }: { status: ConnectionStatus }) => {
+  const { language } = useLanguage();
   const view = statusView(status);
   const Icon = view.icon;
   return (
     <span className={cn('inline-flex min-h-8 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold ring-1', view.className)}>
       <Icon className="h-3.5 w-3.5" />
-      {statusCopy[status]}
+      {integrationLabels(integrationsOverviewCopy[language]).status[status]}
     </span>
   );
 };
@@ -253,6 +255,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const { toast } = useToast();
   const { language } = useLanguage();
   const overview = integrationsOverviewCopy[language];
+  const labels = integrationLabels(overview);
   const maxCopy = maxChannelCopy[language];
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
@@ -1141,8 +1144,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           <h3 className="text-balance text-base font-semibold text-slate-950">Сведения для поддержки</h3>
           <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">Техническое состояние без токенов, ключей и других секретов.</p>
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <LogRow label="Статус" value={statusCopy[service.status]} />
-            <LogRow label="Тип подключения" value={typeCopy[service.connectionType]} />
+            <LogRow label={overview.status} value={labels.status[service.status]} />
+            <LogRow label={overview.type} value={labels.type[service.connectionType]} />
             <LogRow label="Следующий шаг" value={service.nextAction} wide />
             {readiness ? <LogRow label="Проверка канала" value={String(readiness.status || (readiness.ready ? 'ready' : 'needs_action'))} /> : null}
           </div>
@@ -1240,11 +1243,12 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       </section>
 
       <div className="space-y-5">
-        {serviceGroups.map((group) => {
-          const groupServices = filteredServices.filter((service) => serviceGroup(service.id) === group.key);
+        {serviceGroups.map((key) => {
+          const group = overview.groups[key];
+          const groupServices = filteredServices.filter((service) => serviceGroup(service.id) === key);
           if (!groupServices.length) return null;
           return (
-            <section key={group.key} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
+            <section key={key} className="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm">
               <div className="border-b border-slate-100 bg-slate-50/80 px-5 py-4">
                 <h2 className="text-balance text-base font-semibold text-slate-950">{group.title}</h2>
                 <p className="mt-1 text-pretty text-sm text-slate-600">{group.description}</p>
@@ -1323,6 +1327,8 @@ const ServiceRow = ({
   active: boolean;
   onOpen: (id: string) => void;
 }) => {
+  const { language } = useLanguage();
+  const overview = integrationsOverviewCopy[language];
   const Icon = serviceIcon(service.id);
   return (
     <article
@@ -1331,7 +1337,7 @@ const ServiceRow = ({
         active ? 'bg-sky-50 shadow-[inset_3px_0_0_rgb(2,132,199)]' : 'bg-white hover:bg-slate-50',
       )}
     >
-      <button type="button" onClick={() => onOpen(service.id)} className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)] gap-3 text-left">
+      <button type="button" onClick={() => onOpen(service.id)} className="grid min-w-0 grid-cols-[44px_minmax(0,1fr)] gap-3 text-start">
         <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-slate-100 text-slate-700 ring-1 ring-slate-200">
           <Icon className="h-5 w-5" />
         </span>
@@ -1347,12 +1353,12 @@ const ServiceRow = ({
           <span className="mt-1 block truncate text-sm text-slate-600">{service.description}</span>
         </span>
       </button>
-      <div className="text-sm text-slate-600">{typeCopy[service.connectionType]}</div>
+      <div className="text-sm text-slate-600">{integrationLabels(overview).type[service.connectionType]}</div>
       <ServiceStatusBadge status={service.status} />
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:flex-col md:items-stretch">
         <div className="truncate text-sm text-slate-600">{service.nextAction}</div>
         <Button type="button" onClick={() => onOpen(service.id)} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
-          {service.primaryAction.label}
+          {overview.actions[service.primaryAction.label]}
         </Button>
       </div>
     </article>
