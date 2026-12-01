@@ -106,9 +106,9 @@ def test_retired_yandex_maps_solution_redirects_permanently(renderer, method, su
     assert client.get("/solutions/ai-review-replies").status_code == 200
 
 
-def test_localized_article_keeps_canonical_language_and_shell_attributes(renderer):
+@pytest.mark.parametrize("route", ["/articles/localized", "/cases", "/cases/localized", "/documents", "/documents/localized"])
+def test_localized_material_keeps_canonical_language_and_shell_attributes(renderer, route):
     client, dist, routes = renderer
-    route = "/articles/localized"
     alternates = {"ru": route, "en": route + "?lang=en", "ar": route + "?lang=ar"}
     for language, heading in (("ru", "Статья"), ("en", "Article"), ("ar", "مقال")):
         routes[alternates[language]] = {**page_data(heading), "language": language, "alternates": alternates}
@@ -117,9 +117,11 @@ def test_localized_article_keeps_canonical_language_and_shell_attributes(rendere
     source = response.get_data(as_text=True)
     assert response.status_code == 200
     assert '<html lang="ar" dir="rtl" translate="no" class="notranslate">' in source
-    assert '<link rel="canonical" href="https://localos.pro/articles/localized?lang=ar"' in source
-    assert 'hreflang="en" href="https://localos.pro/articles/localized?lang=en"' in source
-    assert 'hreflang="x-default" href="https://localos.pro/articles/localized"' in source
+    assert f'<link rel="canonical" href="https://localos.pro{route}?lang=ar"' in source
+    assert f'hreflang="en" href="https://localos.pro{route}?lang=en"' in source
+    assert f'hreflang="x-default" href="https://localos.pro{route}"' in source
+    assert '>مقال</h1>' in source
+    assert 'noindex' not in response.headers.get('X-Robots-Tag', '')
     assert '>Статья</h1>' in client.get(route + "?lang=unsupported").get_data(as_text=True)
 
 
