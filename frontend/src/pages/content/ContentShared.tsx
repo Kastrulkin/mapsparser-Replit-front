@@ -1,3 +1,4 @@
+import { materialDownloadCopy } from "@/i18n/materialDownloadCopy";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -359,58 +360,11 @@ export const BottomCta = () => {
 };
 
 export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) => {
-  const { language } = useLanguage();
-  const isMarketingTable = materialSlug === "tablica-kontrolya-lokalnogo-marketinga";
-  const isReviewTemplates = materialSlug === "shablony-otvetov-na-otzyvy";
-  const downloadCopy = language === "ru" ? {
-    title: isMarketingTable ? "Скачать рабочую таблицу" : isReviewTemplates ? "Скачать шаблоны ответов" : "Скачать чек-лист",
-    description: isMarketingTable
-      ? "XLSX-таблица для еженедельного контроля карт, отзывов, публикаций, партнёрств и повторных касаний. Укажите email и подтвердите согласие — скачивание начнётся сразу."
-      : isReviewTemplates
-        ? "Word-документ с готовыми основами ответов на положительные, нейтральные и сложные отзывы. Укажите email и подтвердите согласие — скачивание начнётся сразу."
-      : "PDF с проверками карточки компании. Укажите email и подтвердите согласие — скачивание начнётся сразу.",
-    privacyNote: "Без подписки на рассылку. Email нужен для получения материала.",
-    consent: "Я согласен на обработку персональных данных и принимаю",
-    policy: "политику обработки персональных данных",
-    submit: isMarketingTable ? "Получить таблицу" : isReviewTemplates ? "Получить шаблоны" : "Получить чек-лист",
-    submitting: "Подготавливаем файл…",
-    repeat: "Скачать ещё раз",
-    success: "Скачивание началось. Если файл не открылся, нажмите кнопку ещё раз.",
-    unavailable: "Материал готовится. Мы добавим файл на эту страницу.",
-    error: "Не удалось подготовить скачивание. Попробуйте ещё раз.",
-  } : language === "tr" ? {
-    title: isMarketingTable ? "Çalışma tablosunu indirin" : isReviewTemplates ? "Yanıt şablonlarını indirin" : "Kontrol listesini indirin",
-    description: isMarketingTable
-      ? "Haritaları, yorumları, yayınları, iş birliklerini ve müşteri takibini haftalık olarak izleyebileceğiniz XLSX tablosu. E-posta adresinizi yazıp onay kutusunu işaretlediğinizde indirme başlar."
-      : isReviewTemplates
-        ? "Olumlu, nötr ve zor yorumlara yanıt vermek için hazırlanmış Word şablonları. E-posta adresinizi yazıp onay kutusunu işaretlediğinizde indirme başlar."
-        : "İşletme Profilinizi kontrol etmek için hazırlanmış PDF listesi. E-posta adresinizi yazıp onay kutusunu işaretlediğinizde indirme başlar.",
-    privacyNote: "Bülten aboneliği yoktur. E-posta adresiniz yalnızca materyali sunmak için kullanılır.",
-    consent: "Kişisel verilerimin işlenmesini kabul ediyor ve",
-    policy: "kişisel verilerin işlenmesi politikasını onaylıyorum",
-    submit: isMarketingTable ? "Tabloyu alın" : isReviewTemplates ? "Şablonları alın" : "Kontrol listesini alın",
-    submitting: "Dosya hazırlanıyor…",
-    repeat: "Tekrar indirin",
-    success: "İndirme başladı. Dosya açılmazsa düğmeye yeniden basın.",
-    unavailable: "Bu materyal hazırlanıyor. Dosyayı tamamlandığında bu sayfaya ekleyeceğiz.",
-    error: "Dosya hazırlanamadı. Lütfen tekrar deneyin.",
-  } : {
-    title: isMarketingTable ? "Download the working spreadsheet" : isReviewTemplates ? "Download the reply templates" : "Download the checklist",
-    description: isMarketingTable
-      ? "An XLSX spreadsheet for weekly tracking of maps, reviews, posts, partnerships, and customer follow-ups. Enter your email and confirm consent to start the download."
-      : isReviewTemplates
-        ? "A Word document with practical foundations for positive, neutral, and difficult review replies. Enter your email and confirm consent to start the download."
-      : "A PDF checklist for your business listing. Enter your email and confirm consent to start the download.",
-    privacyNote: "No newsletter subscription. Your email is used to provide the material.",
-    consent: "I consent to the processing of personal data and accept the",
-    policy: "personal data processing policy",
-    submit: isMarketingTable ? "Get the spreadsheet" : isReviewTemplates ? "Get the templates" : "Get the checklist",
-    submitting: "Preparing the file…",
-    repeat: "Download again",
-    success: "Your download has started. If the file did not open, use the button again.",
-    unavailable: "This material is being prepared. We will add the file to this page.",
-    error: "We could not prepare the download. Please try again.",
-  };
+  const { language, t } = useLanguage();
+  const [title, description, privacyNote, consentLabel, policy, submit, submitting, repeat,
+    success, unavailable, downloadError] = materialDownloadCopy[language];
+  const downloadCopy = { title, description, privacyNote, consent: consentLabel, policy, submit,
+    submitting, repeat, success, unavailable, error: downloadError };
   const [email, setEmail] = useState("");
   const [consent, setConsent] = useState(false);
   const [companySite, setCompanySite] = useState("");
@@ -455,13 +409,13 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
       });
       const payload = await response.json().catch(() => ({}));
       if (!response.ok || !payload.download_url) {
-        throw new Error(payload.message || downloadCopy.error);
+        throw new Error(downloadCopy.error);
       }
 
       setDownloadUrl(payload.download_url);
       startDownload(payload.download_url);
-    } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : downloadCopy.error);
+    } catch {
+      setError(downloadCopy.error);
     } finally {
       setIsSubmitting(false);
     }
@@ -483,7 +437,7 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
 
         <form className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(0,0,0,0.06),0_2px_4px_rgba(0,0,0,0.04)] sm:p-5" onSubmit={handleSubmit}>
           <label className="block text-sm font-semibold text-gray-950" htmlFor={`material-email-${materialSlug}`}>
-            {language === "tr" ? "E-posta" : "Email"}
+            {t.contact.emailTitle}
           </label>
           <Input
             autoComplete="email"
@@ -491,7 +445,7 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
             id={`material-email-${materialSlug}`}
             inputMode="email"
             onChange={(event) => setEmail(event.target.value)}
-            placeholder={language === "tr" ? "ornek@isletme.com" : "name@company.ru"}
+            placeholder="name@example.com"
             required
             type="email"
             value={email}
@@ -516,7 +470,7 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
             />
             <span>
               {downloadCopy.consent}{" "}
-              <Link className="font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800" target="_blank" to="/privacy">
+              <Link className="font-semibold text-orange-700 underline underline-offset-2 hover:text-orange-800" target="_blank" to={`/privacy?lang=${language}`}>
                 {downloadCopy.policy}
               </Link>
             </span>
