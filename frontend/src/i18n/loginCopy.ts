@@ -556,8 +556,15 @@ const loginCopy: Record<Language, LoginCopy> = { ru, en, es, fr, de, kk, tr, el,
 
 export const loginCopyFor = (language: Language): LoginCopy => loginCopy[language];
 
+const countryCodes = [
+  'RU', 'US', 'UA', 'KZ', 'BY', 'DE', 'FR', 'ES', 'IT', 'TR', 'AE', 'IL', 'PL', 'CZ',
+  'LV', 'LT', 'EE', 'CA', 'GB', 'AU', 'CH', 'RS', 'GE', 'AM', 'KG', 'UZ', 'TJ', 'AZ',
+];
+
 export const countryOptionsFor = (language: Language): string[] => {
-  if (language === 'es') return ['Rusia', 'España', 'Estados Unidos', 'Ucrania', 'Kazajistán', 'Bielorrusia', 'Alemania', 'Francia', 'Italia', 'Turquía', 'Emiratos Árabes Unidos', 'Israel', 'Polonia', 'Chequia', 'Letonia', 'Lituania', 'Estonia', 'Canadá', 'Reino Unido', 'Australia', 'Suiza', 'Serbia', 'Georgia', 'Armenia', 'Kirguistán', 'Uzbekistán', 'Tayikistán', 'Azerbaiyán'];
-  if (language === 'ru') return ['Россия', 'США', 'Украина', 'Казахстан', 'Беларусь', 'Германия', 'Франция', 'Испания', 'Италия', 'Турция', 'ОАЭ', 'Израиль', 'Польша', 'Чехия', 'Латвия', 'Литва', 'Эстония', 'Канада', 'Великобритания', 'Австралия', 'Швейцария', 'Сербия', 'Грузия', 'Армения', 'Кыргызстан', 'Узбекистан', 'Таджикистан', 'Азербайджан'];
-  return ['Russia', 'United States', 'Ukraine', 'Kazakhstan', 'Belarus', 'Germany', 'France', 'Spain', 'Italy', 'Türkiye', 'United Arab Emirates', 'Israel', 'Poland', 'Czechia', 'Latvia', 'Lithuania', 'Estonia', 'Canada', 'United Kingdom', 'Australia', 'Switzerland', 'Serbia', 'Georgia', 'Armenia', 'Kyrgyzstan', 'Uzbekistan', 'Tajikistan', 'Azerbaijan'];
+  const regions = new Intl.DisplayNames([language, 'en'], { type: 'region' });
+  const codes = language === 'es'
+    ? ['RU', 'ES', ...countryCodes.filter(code => code !== 'RU' && code !== 'ES')]
+    : countryCodes;
+  return codes.map(code => regions.of(code) ?? code);
 };

@@ -1,3 +1,4 @@
+import { countryOptionsFor } from '@/i18n/loginCopy';
 import { publicOfferTabsCopy } from '@/i18n/publicOfferTabsCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { routeErrorCopy } from '@/i18n/routeErrorCopy';
@@ -3740,7 +3741,7 @@ const PublicPartnershipOfferPage: React.FC = () => {
     if (companyName) params.set('business_name', companyName);
     if (companyAddress) params.set('business_address', companyAddress);
     if (companyCity) params.set('business_city', companyCity);
-    params.set('business_country', lang === 'ru' ? 'Россия' : 'Russia');
+    params.set('business_country', countryOptionsFor(lang)[0]);
     window.location.assign(urlWithLanguage("/login", params.toString(), "", lang));
   };
   const locale = lang === 'el' ? 'el-GR' : lang === 'tr' ? 'tr-TR' : lang === 'ar' ? 'ar-EG' : lang === 'hy' ? 'hy-AM' : lang === 'kk' ? 'kk-KZ' : lang === 'ru' ? 'ru-RU' : 'en-GB';
