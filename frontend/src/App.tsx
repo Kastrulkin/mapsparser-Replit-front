@@ -1,3 +1,4 @@
+import { routeLoadingCopy } from "@/i18n/routeLoadingCopy";
 import { DemoRoute, DemoRoomPage } from './pages/dashboard/demo/DemoWorkspaces';
 import { WorkRouteAlias } from '@/components/WorkRouteAlias';
 import SolutionPage from "./pages/content/SolutionPage";
@@ -241,9 +242,7 @@ const queryClient = new QueryClient();
 const RouteFallback = () => {
   const [takingLong, setTakingLong] = useState(false);
   const { language } = useLanguage();
-  const fallbackCopy = language === "tr"
-    ? { loading: "Ekran yükleniyor…", slow: "Ekranın yüklenmesi beklenenden uzun sürüyor.", reload: "Sayfayı yenileyin" }
-    : { loading: "Загружаем экран...", slow: "Экран загружается дольше обычного.", reload: "Обновить экран" };
+  const fallbackCopy = routeLoadingCopy[language];
 
   useEffect(() => {
     const timeoutId = window.setTimeout(() => setTakingLong(true), 5_000);
