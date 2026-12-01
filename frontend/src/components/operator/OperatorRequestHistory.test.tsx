@@ -47,10 +47,13 @@ it('localizes the empty request history in Greek', async () => {
 });
 
 it('uses the same Spanish status in the filter and the request list', async () => {
-  vi.stubGlobal('fetch', vi.fn(() => response({ items: [entry], next_offset: null })));
+  vi.stubGlobal('fetch', vi.fn((url: string) => String(url).includes('/requests/one') ? response(entry) : response({ items: [entry], next_offset: null })));
   render(<OperatorRequestHistory businessId="b" language="es" initiallyOpen />);
   expect(await screen.findByText(entry.input_summary)).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Error' })).toHaveValue('failed');
   expect(screen.getByRole('option', { name: 'Pendiente de aprobación' })).toHaveValue('approval_required');
-  expect(screen.getByRole('button', { name: /Bot de Telegram.*Error/i })).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: /Bot de Telegram.*Error/i }));
+  expect(await screen.findByRole('region', { name: 'Detalles de la solicitud' })).toBeInTheDocument();
+  expect(screen.getByLabelText('El asistente entendió mal la solicitud')).toBeInTheDocument();
+  expect(screen.getByText(entry.input_summary)).toBeInTheDocument();
 });

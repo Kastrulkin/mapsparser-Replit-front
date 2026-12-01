@@ -1,3 +1,4 @@
+import { historyDetailKeys, operatorHistoryDetailCopy } from "@/i18n/operatorHistoryDetailCopy";
 import { isSupportedLanguage } from "@/i18n/languagePreference";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
 import { operatorHistoryListCopy, operatorHistoryStatusCopy } from "@/i18n/operatorHistoryListCopy";
@@ -99,6 +100,8 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
         if (index >= 0) return operatorHistoryListCopy[language][index] ?? english[text] ?? text;
         const statusIndex = statusKeys.indexOf(text);
         if (statusIndex >= 0) return operatorHistoryStatusCopy[language][statusIndex] ?? english[text] ?? text;
+        const detailIndex = historyDetailKeys.indexOf(text);
+        if (detailIndex >= 0) return operatorHistoryDetailCopy[language][detailIndex] ?? english[text] ?? text;
       }
     }
     return english[text] ?? text;
@@ -134,9 +137,9 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
     if (!selectedId) return;
     const controller = new AbortController();
     void fetch(`/api/operator/requests/${selectedId}?business_id=${encodeURIComponent(businessId)}`, { headers: voiceHeaders(), signal: controller.signal })
-      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(data.error || t("Обращение недоступно")); return data; })
+      .then(async (response) => { const data = await response.json(); if (!response.ok) throw new Error(language === "ru" && typeof data.error === "string" ? data.error : t("Обращение недоступно")); return data; })
       .then((data) => { if (!controller.signal.aborted) setSelected(data); })
-      .catch((failure) => { if (!controller.signal.aborted) { setSelected(null); setItems([]); setError(failure instanceof Error ? failure.message : t("Ошибка")); } });
+      .catch((failure) => { if (!controller.signal.aborted) { setSelected(null); setItems([]); setError(language === "ru" && failure instanceof Error ? failure.message : t("Обращение недоступно")); } });
     return () => controller.abort();
   }, [businessId, selectedId, t]);
   const sendFeedback = async () => {
@@ -147,7 +150,7 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
         headers: { ...voiceHeaders(), 'Content-Type': 'application/json' }, body: JSON.stringify({ business_id: businessId, comment }) });
       if (!response.ok) throw new Error(t("Не удалось сохранить замечание"));
       setNotice(t("Замечание сохранено для разбора. Команда повторно не выполнялась.")); setComment('');
-    } catch (failure) { setNotice(failure instanceof Error ? failure.message : t("Ошибка")); }
+    } catch { setNotice(t("Не удалось сохранить замечание")); }
     finally { setBusy(false); }
   };
   return <details open={open} className="rounded-xl border bg-card p-4" onToggle={(event) => setOpen(event.currentTarget.open)}>
@@ -165,7 +168,7 @@ export function OperatorRequestHistory({ businessId, language = 'ru', initiallyO
       {error && <p role="alert">{error}</p>}
       {busy && <p role="status">{t("Загружаю…")}</p>}
       {!busy && !error && !items.length && <p>{t("Обращений пока нет. Отправьте Оператору текст или голосовую команду, затем обновите историю.")}</p>}
-      <ul className="space-y-2">{items.map((entry) => <li key={entry.id}><button className="w-full rounded-md border p-3 text-left hover:bg-muted focus-visible:outline" onClick={() => { setSelected(entry); setNotice(''); setComment(''); }}>
+      <ul className="space-y-2">{items.map((entry) => <li key={entry.id}><button className="w-full rounded-md border p-3 text-start hover:bg-muted focus-visible:outline" onClick={() => { setSelected(entry); setNotice(''); setComment(''); }}>
         <span className="block text-xs text-muted-foreground">{new Date(entry.created_at).toLocaleString(isSupportedLanguage(language) ? language : undefined)} · {t(channels[entry.metadata_json.operator_channel || ''] || '') || t("Другой канал")} · {entry.metadata_json.input_type === 'voice' ? t("Голос") : t("Текст")}</span>
         <span className="block break-words">{entry.input_summary}</span><span className="text-sm">{t(labels[entry.status] || entry.status)}</span>
         {entry.metadata_json.input_origin === 'settings_resume' && <span className="block text-xs text-muted-foreground">{t("Продолжение после настройки бизнеса")}</span>}
