@@ -1,3 +1,4 @@
+import { demoFinanceCopy } from './demoFinanceCopy';
 import { demoMapsCopy } from './demoMapsCopy';
 import { demoTodayCopy } from './demoTodayCopy';
 import { demoCareCopy } from './demoCareCopy';
@@ -15,6 +16,7 @@ export function demoWalkthroughCopy(language: Language) {
  const snapshotDate = new Intl.DateTimeFormat(language, { dateStyle: 'long', timeZone: 'UTC' }).format(new Date('2026-10-12T00:00:00Z'));
  const [mapsSummary, mapsEvidence, noAudit, mapConnected] = demoMapsCopy[language];
  return {
+  ...demoFinanceCopy(language),
   task, taskBody, review, discuss, prepared, reason,
   mapsFacts: mapsSummary.replace("{rating}", (4.6).toLocaleString(language)), mapsEvidence, noAudit, mapConnected,
   continueWork, decisions, completed, next, result, open, waiting, planned, partnerTask, past,
@@ -29,13 +31,6 @@ export function demoWalkthroughCopy(language: Language) {
   automationFacts: ru ? '3 учебные задачи · требуется проверка' : '3 sample tasks · needs review',
   upsellFacts: ru ? '1 пример допродажи · эффект не измерен' : '1 upsell sample · effect not measured',
   source: ru ? 'Источник: учебный пример LocalOS' : 'Source: LocalOS sample',
-  financeHint: ru ? 'Учебный пример финансовой сводки. Реальные операции и импорт здесь недоступны.' : 'Sample financial summary. Real transactions and imports are unavailable here.',
-  revenue: ru ? 'Выручка за учебный день' : 'Sample-day revenue',
-  sales: ru ? 'Продаж за учебный день' : 'Sample-day sales',
-  ticket: ru ? 'Средний чек' : 'Average ticket',
-  financeWhy: ru ? '10 продаж × 1 800 ₽ = 18 000 ₽. Расходы не указаны, поэтому прибыль не рассчитана.' : '10 sales × 1,800 ₽ = 18,000 ₽. Expenses are not provided, so profit is not calculated.',
-  financeEntry: ru ? 'Как передать данные' : 'How to provide data',
-  financeExample: ru ? 'Пример: «За 12 октября: выручка 18 000 ₽, 10 продаж». В своём бизнесе отправьте сводку через чат или откройте импорт. В демо данные не сохраняются.' : 'Example: “October 12: revenue 18,000 ₽, 10 sales.” For your business, use chat or import. The demo saves no financial data.',
   creatorsHint: ru ? 'Учебный список локальных авторов. Откройте предложение и проверьте его; отправка недоступна.' : 'Sample local creators. Open and review the offer; sending is unavailable.',
   creatorName: ru ? 'Анна · уход за питомцами' : 'Anna · pet care',
   creatorAudience: ru ? 'Санкт-Петербург · Telegram · учебный автор' : 'Saint Petersburg · Telegram · sample creator',

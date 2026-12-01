@@ -21,6 +21,16 @@ describe('demo walkthrough promises',()=>{
  it('links dated observations to permanent knowledge',async()=>{start('journal');expect(await screen.findByRole('link',{name:'Знания о бизнесе'})).toHaveAttribute('href','/dashboard/profile?section=knowledge');expect(screen.getByText(/недоступен до пятницы/)).toBeInTheDocument();});
  it('shows finance without contradictory error states',async()=>{start('finance');expect(await screen.findByText('18 000 ₽')).toBeInTheDocument();expect(screen.queryByRole('alert')).not.toBeInTheDocument();expect(screen.queryByRole('link',{name:/чат/i})).not.toBeInTheDocument();});
  const profileLanguages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'kk', 'tr', 'el', 'ar', 'ha', 'hy', 'th'];
+ it.each(profileLanguages)('renders the localized financial sample in %s', async language => {
+  const copy = demoWalkthroughCopy(language);
+  start('finance', true, language);
+  expect(await screen.findByText(copy.revenue)).toBeInTheDocument();
+  const values = Array.from(document.querySelectorAll('dd'), element => element.textContent);
+  const currency = new Intl.NumberFormat(language, { style: 'currency', currency: 'RUB', currencyDisplay: 'narrowSymbol', maximumFractionDigits: 0 });
+  expect(values).toEqual([currency.format(18000), (10).toLocaleString(language), currency.format(1800)]);
+  fireEvent.click(screen.getByText(copy.financeEntry));
+  expect(screen.getByText(copy.financeExample)).toBeInTheDocument();
+ });
  it.each(profileLanguages)('renders the localized map sample in %s', async language => {
   const copy = demoWalkthroughCopy(language);
   start('progress', true, language);
