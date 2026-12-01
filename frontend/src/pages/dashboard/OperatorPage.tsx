@@ -1,4 +1,4 @@
-import { operatorTaskPickerCopy } from "@/i18n/operatorTaskPickerCopy";
+import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
@@ -935,7 +935,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                 {!searchTasks.length && <p className="text-sm text-muted-foreground">{noSearches}</p>}
                 {searchTasks.map(task => <button key={task.id} type="button" aria-pressed={selectedSearchId === task.id} className="w-full rounded-lg border border-input p-3 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
                   selectSearch(task.id); setTasksOpen(false);
-                }}><span className="block break-words font-medium">{task.display_name || searchLabel}</span><span className="mt-1 block text-xs text-muted-foreground">{task.presentation?.label || searchStatus}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString(language)}`}</span></button>)}
+                }}><span className="block break-words font-medium">{task.display_name || searchLabel}</span><span className="mt-1 block text-xs text-muted-foreground">{operatorTaskStatusLabel(task.presentation?.label, language) ?? searchStatus}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString(language)}`}</span></button>)}
               </div>
             </SheetContent>
           </Sheet>
