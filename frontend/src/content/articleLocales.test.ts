@@ -29,6 +29,21 @@ const localizedArticles = [
 const compiledAiSlug = "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz";
 const cyrillic = /[А-Яа-яЁё]/;
 
+const localCurrency: Record<string, RegExp> = {
+  en: /\$\s*\d/u, es: /€/u, fr: /€/u, el: /€/u, de: /€/u,
+  tr: /\b(?:TL|lira)/iu, ar: /درهم|د\.إ/u, th: /฿/u,
+  hy: /֏|դրամ/u, ha: /₦/u, kk: /₸|теңге/u,
+};
+const articlesWithPriceExamples = [
+  "skolko-salonu-stoit-klient-po-rekomendatsii",
+  "kak-podnyat-tseny-v-salone-krasoty",
+  "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
+  "kak-vesti-prais-list-salona-krasoty",
+  "kak-uvelichit-sredniy-chek",
+  "kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis",
+  "pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
+];
+
 describe("article translations", () => {
   localizedArticles.forEach(({ language, articles, copy }) => {
     it(`provides complete localized article cards in ${language}`, () => {
@@ -43,6 +58,17 @@ describe("article translations", () => {
         expect(article.tags, article.slug).not.toEqual(original?.tags);
       }
       if (language !== "kk") expect(JSON.stringify(articles)).not.toMatch(cyrillic);
+    });
+
+    it(`uses the local currency in business examples in ${language}`, () => {
+      for (const slug of articlesWithPriceExamples) {
+        const article = articles.find((item) => item.slug === slug);
+        expect(article, slug).toBeDefined();
+        const example = JSON.stringify(article?.body);
+        expect(example, slug).toMatch(localCurrency[language]);
+        expect(example, slug).not.toMatch(/₽|\brubles?\b|\broubles?\b/iu);
+        if (language !== "en") expect(example, slug).not.toMatch(/\$\s*\d/u);
+      }
     });
 
     it(`contains translated resource navigation in ${language}`, () => {
