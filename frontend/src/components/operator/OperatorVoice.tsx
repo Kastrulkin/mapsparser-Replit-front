@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { operatorVoiceCopy } from './operatorVoiceCopy';
 import { requestMiniAppMicrophone } from "@/lib/miniAppPlatform";
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -174,13 +176,15 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
     finally { if (!signal.aborted) setBusy(false); }
   };
   if (!available) return null;
-  return <div className="space-y-2" aria-label="Голосовая команда">
+  const { language } = useLanguage();
+  const [voiceRegion, recordAudio, stopRecording, startingMicrophone, uploadAudio, cancelRecording, recordingHint] = operatorVoiceCopy[language];
+  return <div className="space-y-2" aria-label={voiceRegion}>
     {!clip && !source && !queuedJob && <div className="flex flex-wrap items-center gap-2">
-      <Button type="button" variant="ghost" size={compact && !recording ? "icon" : "default"} aria-label={starting ? "Включаем микрофон" : recording ? "Остановить запись" : "Записать голосом"} title="Записать голосом" disabled={disabled || busy || starting} onClick={() => recording ? recorder.current?.stop() : void start()}>
-        {recording ? <Square className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}{recording ? `Остановить · ${seconds} с` : starting ? 'Включаем микрофон…' : compact ? null : 'Записать голосом'}
+      <Button type="button" variant="ghost" size={compact && !recording ? "icon" : "default"} aria-label={starting ? startingMicrophone : recording ? stopRecording : recordAudio} title={recordAudio} disabled={disabled || busy || starting} onClick={() => recording ? recorder.current?.stop() : void start()}>
+        {recording ? <Square className="mr-2 h-4 w-4" /> : <Mic className="mr-2 h-4 w-4" />}{recording ? `${stopRecording} · ${new Intl.NumberFormat(language, { style: 'unit', unit: 'second', unitDisplay: 'short' }).format(seconds)}` : starting ? `${startingMicrophone}…` : compact ? null : recordAudio}
       </Button>
-      <Button type="button" variant="ghost" className={compact ? "px-2" : undefined} disabled={disabled || busy || starting || recording} onClick={() => fileInput.current?.click()}>Загрузить аудио</Button>
-      <input ref={fileInput} className="sr-only" aria-label="Загрузить аудио" type="file" accept="audio/*,.webm,.m4a" disabled={disabled || busy || starting || recording} onChange={(event) => { setSource(null); setClip(event.target.files?.[0] || null); }} />
+      <Button type="button" variant="ghost" className={compact ? "px-2" : undefined} disabled={disabled || busy || starting || recording} onClick={() => fileInput.current?.click()}>{uploadAudio}</Button>
+      <input ref={fileInput} className="sr-only" aria-label={uploadAudio} type="file" accept="audio/*,.webm,.m4a" disabled={disabled || busy || starting || recording} onChange={(event) => { setSource(null); setClip(event.target.files?.[0] || null); }} />
     </div>}
     {clipUrl && <audio controls src={clipUrl} preload="metadata" />}
     {(clip || queuedJob) && !source && <Button type="button" disabled={busy || disabled} onClick={() => void transcribe()}>{busy ? 'Распознаю…' : queuedJob ? 'Проверить распознавание' : 'Распознать запись'}</Button>}
@@ -188,9 +192,9 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
     {source && <div className="space-y-2"><label className="block text-sm">{busy ? 'Распознано' : draftLabel}<textarea disabled={busy} className="block w-full rounded-md border bg-background p-2 text-foreground" value={text} onChange={(event) => setText(event.target.value)} /></label>
       {!busy && <Button type="button" disabled={disabled || !text.trim()} onClick={async () => { setBusy(true); try { await onSubmit(text, source); sessionStorage.removeItem(pendingKey); setSource(null); setClip(null); setQueuedJob(null); uploadRequest.current=''; asset.current = ''; } catch { setError('Не удалось отправить. Повторите с тем же текстом.'); } finally { setBusy(false); } }}>{submitLabel}</Button>}</div>}
     {starting && <p role="status" className="text-sm">Разрешите доступ к микрофону в приложении или браузере. Запись ещё не началась.</p>}
-    {(clip || starting || recording || busy || source || queuedJob) && !(busy && source) && <Button type="button" variant="ghost" className="!bg-transparent !text-muted-foreground hover:!bg-muted" onClick={cancel}>Отменить запись</Button>}
+    {(clip || starting || recording || busy || source || queuedJob) && !(busy && source) && <Button type="button" variant="ghost" className="!bg-transparent !text-muted-foreground hover:!bg-muted" onClick={cancel}>{cancelRecording}</Button>}
     {error && <p role="alert" className="text-sm">{error}</p>}
-    {(!compact || recording || clip || busy || source) && <p className="text-xs text-muted-foreground">Запись до 2 минут. Перед отправкой можно проверить распознанный текст.</p>}
+    {(!compact || recording || clip || busy || source) && <p className="text-xs text-muted-foreground">{recordingHint}</p>}
   </div>;
 }
 
