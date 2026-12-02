@@ -74,3 +74,20 @@ export const workJournalDecisionCopy: Record<Language, readonly [
   ha: ["Duba", "Shawara kan bayanin", "Shawara", "Fara aiki a kai", "Nemi ƙarin bayani", "Sa ido", "Ƙi", "Rufe tare da sakamako", "Mai alhaki", "Ba a ware kowa ba", "Bayanin manaja", "Dalilin shawarar ko sakamakon da aka tabbatar", "Adana shawarar", "Soke"],
   kk: ["Қарау", "Бақылау жазбасы бойынша шешім", "Шешім", "Жұмысқа қабылдау", "Нақтылау сұрау", "Бақылау", "Қабылдамау", "Нәтижемен жабу", "Жауапты", "Тағайындалмаған", "Басшының түсініктемесі", "Шешімнің себебі немесе расталған нәтиже", "Шешімді сақтау", "Бас тарту"],
 };
+
+export const workJournalNotices: Record<Language, readonly [
+  canceled: string, corrected: string, accepted: string, saved: string, searchStarted: string,
+]> = {
+  ru: ["Запись отменена. Она останется в истории.", "Исправление сохранено.", "Запись принята в работу. Теперь можно назначить задачу.", "Решение сохранено.", "Поиск запущен. Найденные компании и черновики будут в «Партнёрствах». Обращения не отправляются."],
+  en: ["Entry canceled. It will stay in the history.", "Correction saved.", "Entry taken into work. You can now assign a task.", "Decision saved.", "Search started. Companies and drafts will appear in Partnerships. No messages will be sent."],
+  es: ["Nota anulada. Seguirá en el historial.", "Corrección guardada.", "La nota está en curso. Ya puedes asignar una tarea.", "Decisión guardada.", "Búsqueda iniciada. Las empresas y los borradores aparecerán en Colaboraciones. No se enviará ningún mensaje."],
+  fr: ["Note annulée. Elle restera dans l’historique.", "Correction enregistrée.", "Note prise en charge. Vous pouvez maintenant attribuer une tâche.", "Décision enregistrée.", "La recherche a commencé. Les entreprises et les brouillons apparaîtront dans Partenariats. Aucun message ne sera envoyé."],
+  de: ["Eintrag storniert. Er bleibt im Verlauf.", "Korrektur gespeichert.", "Der Eintrag ist in Arbeit. Sie können jetzt eine Aufgabe zuweisen.", "Entscheidung gespeichert.", "Die Suche läuft. Betriebe und Entwürfe erscheinen unter Partnerschaften. Es werden keine Nachrichten gesendet."],
+  el: ["Η σημείωση ακυρώθηκε. Θα παραμείνει στο ιστορικό.", "Η διόρθωση αποθηκεύτηκε.", "Η σημείωση είναι σε εξέλιξη. Μπορείτε τώρα να αναθέσετε εργασία.", "Η απόφαση αποθηκεύτηκε.", "Η αναζήτηση ξεκίνησε. Οι επιχειρήσεις και τα προσχέδια θα εμφανιστούν στις Συνεργασίες. Δεν θα σταλούν μηνύματα."],
+  ar: ["أُلغيت الملاحظة وستبقى في السجل.", "تم حفظ التصحيح.", "بدأ العمل على الملاحظة. يمكنك الآن تعيين مهمة.", "تم حفظ القرار.", "بدأ البحث. ستظهر الشركات والمسودات في قسم الشراكات. لن تُرسل أي رسائل."],
+  th: ["ยกเลิกบันทึกแล้ว แต่ยังดูได้ในประวัติ", "บันทึกการแก้ไขแล้ว", "รับบันทึกไปดำเนินการแล้ว ตอนนี้มอบหมายงานได้", "บันทึกผลการตัดสินใจแล้ว", "เริ่มค้นหาแล้ว บริษัทและร่างข้อความจะอยู่ในหน้าพันธมิตร ระบบจะไม่ส่งข้อความ"],
+  tr: ["Kayıt iptal edildi. Geçmişte görünmeye devam edecek.", "Düzeltme kaydedildi.", "Kayıt işleme alındı. Artık görev atayabilirsiniz.", "Karar kaydedildi.", "Arama başladı. İşletmeler ve taslaklar Ortaklıklar bölümünde görünecek. Mesaj gönderilmeyecek."],
+  hy: ["Գրառումը չեղարկվել է։ Այն կմնա պատմության մեջ։", "Ուղղումը պահպանվել է։", "Գրառումն ընդունվել է աշխատանքի։ Այժմ կարող եք հանձնարարություն տալ։", "Որոշումը պահպանվել է։", "Որոնումը սկսվել է։ Ընկերություններն ու սևագրերը կհայտնվեն «Գործընկերություններ» բաժնում։ Հաղորդագրություններ չեն ուղարկվի։"],
+  ha: ["An soke bayanin. Zai kasance a tarihi.", "An adana gyaran.", "An fara aiki kan bayanin. Yanzu za ka iya ba da aiki.", "An adana shawarar.", "An fara bincike. Kamfanoni da rubutun farko za su bayyana a Haɗin gwiwa. Ba za a aika saƙonni ba."],
+  kk: ["Жазбаның күші жойылды. Ол тарихта қалады.", "Түзету сақталды.", "Жазба жұмысқа қабылданды. Енді тапсырма тағайындай аласыз.", "Шешім сақталды.", "Іздеу басталды. Компаниялар мен нобайлар «Серіктестік» бөлімінде көрінеді. Хабарламалар жіберілмейді."],
+};

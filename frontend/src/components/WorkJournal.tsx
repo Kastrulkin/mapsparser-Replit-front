@@ -1,4 +1,4 @@
-import { workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalReviewCopy } from './workJournalCopy';
+import { workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalNotices, workJournalReviewCopy } from './workJournalCopy';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -29,6 +29,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   const [entryPrompt, entryPlaceholder, examples, exampleOne, exampleTwo, exampleThree, entryHint, sendEntry, saveEntry, reviewDraft] = workJournalEntryCopy[language];
   const [reviewRegion, allEntries, toReview, reviewIntro, statusLabel, newEntries, clarification, observing, inProgress, rejected, completed, allLabel, categoryLabel, complaints, wishes, ideas, operations, other, showResults, emptyReview] = workJournalReviewCopy[language];
   const [reviewEntry, decisionRegion, decisionLabel, takeEntry, clarifyEntry, monitorEntry, rejectEntry, closeEntry, assigneeLabel, unassigned, managerNote, decisionPlaceholder, saveDecision, cancelDecision] = workJournalDecisionCopy[language];
+  const [entryCanceled, correctionSaved, reviewAccepted, reviewSaved, searchStarted] = workJournalNotices[language];
   const [data, setData] = useState<Data | null>(null); const [text, setText] = useState('');
   const [query, setQuery] = useState(''); const [day, setDay] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null); const [conversation, setConversation] = useState<string>();
@@ -98,7 +99,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   const change = async (entry: Entry, voided: boolean) => {
     const business = businessId;
     await request(`/work-journal/${entry.id}`, { method: 'PATCH', body: JSON.stringify({ business_id: business, version: entry.version, void: voided, text: voided ? '' : correction, channel:headers === defaultHeaders ? 'web' : miniAppChannel(), request_id: crypto.randomUUID() }) });
-    if (scope.current === business) { setEditing(null); setAnswer({ status: 'completed', chat_response: voided ? 'Запись отменена. Она останется в истории.' : 'Исправление сохранено.' }); await load(); }
+    if (scope.current === business) { setEditing(null); setAnswer({ status: 'completed', chat_response: voided ? entryCanceled : correctionSaved }); await load(); }
   };
   const decision = async (approve: boolean) => {
     const business = businessId; const id = answer?.approval?.action_id; if (!id) return;
@@ -112,7 +113,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   const saveReview=async () => {
     if(!reviewing)return; const business=businessId;
     await request(`/work-journal/${reviewing.id}/decision`,{method:'POST',body:JSON.stringify({business_id:business,version:reviewing.version,status:resolution,decision:reason,assigned_to:assignee || null,request_id:crypto.randomUUID()})});
-    if(scope.current===business){setReviewing(null);setReviewStatus(resolution);setReviewNotice(resolution==='in_progress'?'Запись принята в работу. Теперь можно назначить задачу.':'Решение сохранено.');await loadInbox(resolution);await load();}
+    if(scope.current===business){setReviewing(null);setReviewStatus(resolution);setReviewNotice(resolution==='in_progress'?reviewAccepted:reviewSaved);await loadInbox(resolution);await load();}
   };
   if (!businessId) return <p>{chooseBusiness}</p>;
   return <div className="space-y-5">
@@ -158,7 +159,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
           <div className="flex flex-wrap gap-2"><Button disabled={busy || !taskTitle.trim()} onClick={()=>void run(async()=>{const business=businessId; const value=await request(`/work-journal/${taskEntry.id}/actions`,{method:'POST',body:JSON.stringify({business_id:business,version:taskEntry.version,request_id:taskRequest.current,kind:'task',title:taskTitle,text:taskText,assigned_to:taskAssignee || undefined})});if(scope.current===business){setLinked(previous=>({...previous,[entry.id]:[...(previous[entry.id] || []).filter(item=>item.id!==value.action.id),value.action]}));setTaskEntry(null);}})}>Создать задачу</Button><Button variant="outline" disabled={busy} onClick={()=>setTaskEntry(null)}>Отмена</Button></div>
         </section>}
         {entry.review_status==='in_progress' && <Button variant="outline" disabled={busy || data.can_decide===false} onClick={()=>{setTaskEntry(null);setSearchEntryId(entry.id);}}>Найти исполнителя</Button>}
-        {searchEntryId===entry.id && <JournalServiceSearch key={businessId+':'+entry.id+':'+entry.version} businessId={businessId || ''} entryId={entry.id} version={entry.version} quote={entry.facts_json.quote || entry.original_text} city={data.business_city} channel={headers===defaultHeaders?'web':miniAppChannel()} request={request} onCancel={()=>setSearchEntryId('')} onStarted={async()=>{const business=businessId;const value=await request(`/work-journal/${entry.id}/actions?business_id=${business}`);if(scope.current===business){setLinked(previous=>({...previous,[entry.id]:value.items}));setSearchEntryId('');setReviewNotice('Поиск запущен. Найденные компании и черновики будут в «Партнёрствах». Обращения не отправляются.');}}}/>}
+        {searchEntryId===entry.id && <JournalServiceSearch key={businessId+':'+entry.id+':'+entry.version} businessId={businessId || ''} entryId={entry.id} version={entry.version} quote={entry.facts_json.quote || entry.original_text} city={data.business_city} channel={headers===defaultHeaders?'web':miniAppChannel()} request={request} onCancel={()=>setSearchEntryId('')} onStarted={async()=>{const business=businessId;const value=await request(`/work-journal/${entry.id}/actions?business_id=${business}`);if(scope.current===business){setLinked(previous=>({...previous,[entry.id]:value.items}));setSearchEntryId('');setReviewNotice(searchStarted);}}}/>}
         <Button variant="ghost" disabled={busy} onClick={()=>void run(async()=>{const business=businessId;const value=await request(`/work-journal/${entry.id}/actions?business_id=${business}`);if(scope.current===business)setLinked(previous=>({...previous,[entry.id]:value.items}));})}>Задачи и результаты</Button>
         {linked[entry.id]?.map(action=><div key={action.id} className="rounded-md border p-3"><p>{action.title} · {workStatusLabel(action.status, language)}</p><p className="whitespace-pre-wrap">{action.description}</p>{action.payload_json?.search_task_id ? <Link className="underline" to={embedded?`${miniAppPath()}?screen=partnerships&scope_type=business&scope_id=${encodeURIComponent(businessId || '')}&filter_search_task_id=${encodeURIComponent(action.payload_json.search_task_id)}&filter_section=leads`:`/dashboard/partnerships?business_id=${encodeURIComponent(businessId || '')}&search_task_id=${encodeURIComponent(action.payload_json.search_task_id)}&section=companies`}>Открыть поиск исполнителя</Link> : action.material_href ? <a className="underline" href={action.material_href}>Открыть сохранённый черновик</a> : action.payload_json?.draft_id ? <p className="text-sm">Ссылка на материал недоступна. Откройте связанную задачу для проверки.</p> : null}{action.status!=='completed' && <Button variant="outline" onClick={()=>{setSelectedObservation(entry);setSelectedTask(action);setText('Выбранная задача выполнена. Результат: ');document.querySelector<HTMLTextAreaElement>('textarea')?.focus();}}>Сообщить результат</Button>}</div>)}
       </article>)}
