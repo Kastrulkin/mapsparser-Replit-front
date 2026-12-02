@@ -544,3 +544,23 @@ export const creatorRegistryResponses: Record<Language, readonly [
   ha: ['Waɗanda suka dace', 'Asusu masu aiki', 'Ana jiran kunna asusu', 'Waɗanda aka cire', 'Amince kuma raba wa duk masu ƙirƙirar abun ciki da suka dace', 'LocalOS na amincewa da tayin kuma ya rarraba shi.', 'Haɗin gwiwa', 'Ana tattauna sharuɗɗa', 'Abubuwan da za a miƙa', 'Ana dubawa', 'An tabbatar', 'Zaɓa don haɗin gwiwa', 'Amsa a madadin LocalOS', 'Aika'],
   kk: ['Сәйкес келеді', 'Аккаунты белсенді', 'Белсендіруді күтуде', 'Алып тасталды', 'Мақұлдап, сәйкес келетін барлық авторға жіберу', 'LocalOS ұсыныстарды мақұлдап, таратады.', 'Серіктестік', 'Шарттар келісіліп жатыр', 'Материалдар', 'Тексеріліп жатыр', 'Тексерілді', 'Серіктестікке таңдау', 'LocalOS атынан жауап беру', 'Жіберу'],
 };
+
+export const creatorRegistryWorkflowStatuses: Record<Language, readonly [
+  available: string, selected: string, notSelected: string, expired: string,
+  draft: string, invited: string, agreed: string, visitScheduled: string,
+  awaitingContent: string, published: string, measuring: string, noReply: string,
+  rescheduled: string, overdue: string, disputed: string, stopped: string, cancelled: string,
+]> = {
+  ru: ["Доступно", "Выбран", "Не выбран", "Срок истёк", "Черновик", "Приглашён", "Условия согласованы", "Визит запланирован", "Ждём публикацию", "Опубликовано", "Оцениваем результаты", "Нет ответа", "Визит перенесён", "Срок просрочен", "Есть спор", "Остановлено", "Отменено"],
+  en: ["Available", "Selected", "Not selected", "Expired", "Draft", "Invited", "Terms agreed", "Visit scheduled", "Awaiting content", "Published", "Measuring results", "No response", "Rescheduled", "Overdue", "Disputed", "Stopped", "Cancelled"],
+  es: ["Disponible", "Seleccionado", "No seleccionado", "Caducado", "Borrador", "Invitado", "Condiciones acordadas", "Visita programada", "Contenido pendiente", "Publicado", "Midiendo resultados", "Sin respuesta", "Reprogramado", "Fuera de plazo", "En disputa", "Detenido", "Cancelada"],
+  fr: ["Disponible", "Sélectionné", "Non retenu", "Expiré", "Brouillon", "Invité", "Conditions convenues", "Visite planifiée", "En attente de contenu", "Publié", "Mesure des résultats", "Sans réponse", "Reporté", "En retard", "En litige", "Arrêté", "Annulée"],
+  de: ["Verfügbar", "Ausgewählt", "Nicht ausgewählt", "Abgelaufen", "Entwurf", "Eingeladen", "Konditionen vereinbart", "Besuch geplant", "Inhalte stehen aus", "Veröffentlicht", "Ergebnisse werden gemessen", "Keine Antwort", "Termin verschoben", "Überfällig", "Strittig", "Gestoppt", "Abgebrochen"],
+  el: ["Διαθέσιμο", "Επιλέχθηκε", "Δεν επιλέχθηκε", "Έληξε", "Πρόχειρο", "Προσκλήθηκε", "Οι όροι συμφωνήθηκαν", "Προγραμματισμένη επίσκεψη", "Αναμονή περιεχομένου", "Δημοσιεύτηκε", "Μέτρηση αποτελεσμάτων", "Χωρίς απάντηση", "Άλλαξε η ημερομηνία", "Εκπρόθεσμο", "Σε διαφωνία", "Διακόπηκε", "Ακυρώθηκε"],
+  tr: ["Açık", "Seçildi", "Seçilmedi", "Süresi doldu", "Taslak", "Davet edildi", "Koşullarda anlaşıldı", "Ziyaret planlandı", "İçerik bekleniyor", "Yayımlandı", "Sonuçlar ölçülüyor", "Yanıt yok", "Yeniden planlandı", "Gecikti", "Anlaşmazlık var", "Durduruldu", "İptal edildi"],
+  ar: ["متاح", "تم الاختيار", "لم يُختر", "انتهت الصلاحية", "مسودة", "تمت الدعوة", "تم الاتفاق على الشروط", "تم تحديد موعد الزيارة", "بانتظار المحتوى", "تم النشر", "جارٍ قياس النتائج", "لا يوجد رد", "أُعيدت الجدولة", "متأخر", "محل خلاف", "متوقف", "ملغى"],
+  th: ["เปิดรับ", "ได้รับเลือก", "ไม่ได้รับเลือก", "หมดอายุ", "ฉบับร่าง", "ส่งคำเชิญแล้ว", "ตกลงเงื่อนไขแล้ว", "นัดหมายแล้ว", "รอคอนเทนต์", "เผยแพร่แล้ว", "กำลังวัดผล", "ยังไม่มีคำตอบ", "เลื่อนนัดแล้ว", "เลยกำหนด", "มีข้อโต้แย้ง", "หยุดแล้ว", "ยกเลิกแล้ว"],
+  hy: ["Հասանելի է", "Ընտրվել է", "Չի ընտրվել", "Ժամկետը լրացել է", "Սևագիր", "Հրավիրվել է", "Պայմանները համաձայնեցված են", "Այցը պլանավորված է", "Սպասում է բովանդակությանը", "Հրապարակված է", "Չափվում են արդյունքները", "Պատասխան չկա", "Ժամկետը փոխվել է", "Ժամկետանց է", "Վիճարկվում է", "Դադարեցված է", "Չեղարկված է"],
+  ha: ["Akwai", "An zaɓa", "Ba a zaɓa ba", "Wa’adi ya cika", "Daftari", "An gayyata", "An amince da sharuɗɗa", "An tsara ziyarar", "Ana jiran abun ciki", "An wallafa", "Ana auna sakamako", "Babu amsa", "An canja ranar ziyara", "An wuce wa’adi", "Akwai saɓani", "An dakatar", "An soke"],
+  kk: ["Қолжетімді", "Таңдалды", "Таңдалмады", "Мерзімі аяқталды", "Нобай", "Шақырылды", "Шарттар келісілді", "Баруы жоспарланды", "Контент күтілуде", "Жарияланды", "Нәтижелер бағаланып жатыр", "Жауап жоқ", "Кездесу кейінге ауыстырылды", "Мерзімі өтіп кетті", "Дау туындады", "Тоқтатылды", "Күші жойылды"],
+};
