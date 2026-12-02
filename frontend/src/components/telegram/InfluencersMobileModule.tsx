@@ -1,7 +1,7 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
-import { creatorCatalogLabels, creatorNextAction, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorIntro, mobileCreatorMessages, mobileCreatorOffer, mobileCreatorPreview } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogLabels, creatorNextAction, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorErrors, mobileCreatorIntro, mobileCreatorMessages, mobileCreatorOffer, mobileCreatorPreview } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -48,12 +48,12 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
   const [filters, setFilters] = useState<InfluencerWorkspaceFilters>({});
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'load' | 'update' | null>(null);
 
   const load = useCallback(async () => {
     if (!businessId) return;
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const params = influencerWorkspaceQuery(businessId, filters);
       const [workspaceResponse, actionResponse] = await Promise.all([
@@ -64,8 +64,8 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
       ]);
       setWorkspace(workspaceResponse.workspace || null);
       setJourneyActions((actionResponse.actions || []).filter((action) => action.flow_type === 'influencer'));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить авторов.');
+    } catch {
+      setError('load');
     } finally {
       setLoading(false);
     }
@@ -83,7 +83,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
   const updateShortlist = async (creator: InfluencerCreator) => {
     if (!businessId || !creator.result_id || workspace?.preview?.limited) return;
     setBusy(creator.result_id);
-    setError('');
+    setError(null);
     try {
       const catalogCreator = creator.result_id.startsWith('catalog:');
       const endpoint = catalogCreator
@@ -98,8 +98,8 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
         body: JSON.stringify(body),
       }).then(readMobileJson);
       await load();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось изменить выбор.');
+    } catch {
+      setError('update');
     } finally {
       setBusy('');
     }
@@ -124,7 +124,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
       <label className="flex min-h-11 items-center gap-2 rounded-[14px] bg-white/[0.05] px-3 text-xs text-zinc-400 ring-1 ring-inset ring-white/[0.07]"><input type="checkbox" checked={Boolean(filters.barter)} onChange={(event) => setFilters((current) => ({ ...current, barter: event.target.checked }))} className="h-4 w-4" />{barterLabel}</label>
     </div> : <div className="mt-4 rounded-[18px] bg-white/[0.04] p-4 text-xs leading-5 text-zinc-500 ring-1 ring-inset ring-white/[0.07]">{previewHint}</div>}
 
-    {error ? <div role="alert" className="mt-4 flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 ring-1 ring-inset ring-rose-400/20"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
+    {error ? <div role="alert" className="mt-4 flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 ring-1 ring-inset ring-rose-400/20"><CircleAlert className="h-4 w-4 shrink-0" />{mobileCreatorErrors[language][error]}</div> : null}
     {loading && !workspace ? <div className="grid min-h-52 place-items-center"><span className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="h-4 w-4 animate-spin text-primary" />{t.common.loading}</span></div> : null}
 
     <div className={`mt-4 space-y-3 ${workspace?.preview?.limited ? 'pointer-events-none select-none' : ''}`} role="group" aria-label={workspace?.preview?.limited ? previewLabel : catalogLabel}>{(workspace?.creators || []).map((creator) => <div key={creator.result_id} id={`mobile-influencer-${creator.id}`}><InfluencerCreatorCard creator={creator} dark busy={busy === creator.result_id} onToggleShortlist={(item) => void updateShortlist(item)} /></div>)}</div>

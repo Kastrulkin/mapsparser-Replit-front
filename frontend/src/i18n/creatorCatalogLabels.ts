@@ -189,3 +189,18 @@ export const mobileCreatorPreview: Record<Language, readonly [
   ha: ['Samfurin yana nuna bayanan martaba har guda goma. Ana samun matatun bincike a cikakken kundi.', 'Sauran masu ƙirƙirar abun ciki a wannan zaɓin: {count}', 'Tsarin {plan} ya haɗa da cikakken kundi, jerin zaɓaɓɓu da saƙonni na musamman.', 'Buɗe cikakken kundi'],
   kk: ['Алдын ала қарауда онға дейін профиль көрсетіледі. Сүзгілер толық каталогта қолжетімді.', 'Іріктеудегі басқа авторлар саны: {count}', 'Толық каталог, іріктелгендер тізімі және жеке хабарламалар «{plan}» тарифіне кіреді.', 'Толық каталогты ашу'],
 };
+
+export const mobileCreatorErrors: Record<Language, Record<'load' | 'update', string>> = {
+  ru: { load: 'Не удалось загрузить авторов. Обновите список.', update: 'Не удалось изменить подборку. Попробуйте ещё раз.' },
+  en: { load: 'Could not load creators. Refresh the list.', update: 'Could not update your shortlist. Try again.' },
+  es: { load: 'No se pudieron cargar los creadores. Actualiza la lista.', update: 'No se pudo actualizar tu selección. Inténtalo de nuevo.' },
+  fr: { load: 'Impossible de charger les créateurs. Actualisez la liste.', update: 'Impossible de modifier la présélection. Réessayez.' },
+  de: { load: 'Die Creator konnten nicht geladen werden. Aktualisieren Sie die Liste.', update: 'Die Merkliste konnte nicht aktualisiert werden. Versuchen Sie es erneut.' },
+  el: { load: 'Δεν ήταν δυνατή η φόρτωση των δημιουργών. Ανανεώστε τη λίστα.', update: 'Δεν ήταν δυνατή η αλλαγή της επιλογής σας. Δοκιμάστε ξανά.' },
+  tr: { load: 'İçerik üreticileri yüklenemedi. Listeyi yenileyin.', update: 'Kısa liste güncellenemedi. Tekrar deneyin.' },
+  ar: { load: 'تعذّر تحميل صنّاع المحتوى. حدّث القائمة.', update: 'تعذّر تحديث القائمة المختصرة. حاول مرة أخرى.' },
+  th: { load: 'โหลดรายชื่อครีเอเตอร์ไม่สำเร็จ โปรดรีเฟรชรายการ', update: 'อัปเดตรายการคัดเลือกไม่สำเร็จ โปรดลองอีกครั้ง' },
+  hy: { load: 'Չհաջողվեց բեռնել հեղինակների ցանկը։ Թարմացրեք ցանկը։', update: 'Չհաջողվեց փոխել ընտրյալների ցանկը։ Փորձեք կրկին։' },
+  ha: { load: 'An kasa loda jerin masu ƙirƙirar abun ciki. Sabunta jerin.', update: 'An kasa sabunta jerin zaɓaɓɓu. Sake gwadawa.' },
+  kk: { load: 'Авторлар тізімін жүктеу мүмкін болмады. Тізімді жаңартыңыз.', update: 'Іріктелгендер тізімін өзгерту мүмкін болмады. Қайталап көріңіз.' },
+};
