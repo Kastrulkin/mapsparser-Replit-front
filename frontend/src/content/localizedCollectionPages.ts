@@ -78,3 +78,20 @@ export function addLocalizedCollectionPages(
     }
   }
 }
+
+export function localizePublicMaterialLinks(manifest: PublicPageFallbackManifest) {
+  const { routes } = manifest;
+  for (const page of Object.values(routes)) {
+    if (!page.language || page.language === "ru" || !page.alternates) continue;
+    for (const section of page.sections) {
+      for (const link of section.links ?? []) {
+        if (!link.href.startsWith("/") || link.href.startsWith("//")) continue;
+        const url = new URL(link.href, "https://localos.pro");
+        const alternate = routes[url.pathname]?.alternates?.[page.language];
+        if (!alternate || !routes[alternate]) continue;
+        url.searchParams.set("lang", page.language);
+        link.href = url.pathname + url.search + url.hash;
+      }
+    }
+  }
+}

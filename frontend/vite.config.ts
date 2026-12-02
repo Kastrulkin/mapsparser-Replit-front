@@ -1,4 +1,4 @@
-import { addLocalizedCollectionPages } from "./src/content/localizedCollectionPages";
+import { addLocalizedCollectionPages, localizePublicMaterialLinks } from "./src/content/localizedCollectionPages";
 import { addLocalizedArticlePages } from "./src/content/localizedArticlePages";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react-swc";
@@ -26,6 +26,7 @@ const publicPageFallbacks = (): Plugin => {
     const manifest = publicManifest;
     addLocalizedArticlePages(manifest, (language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/article-locales/${language}.json`), "utf8")));
     addLocalizedCollectionPages(manifest, (collection, language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/collection-locales/${collection}-${language}.json`), "utf8")));
+    localizePublicMaterialLinks(manifest);
     const sitemap = readFileSync(path.resolve(__dirname, "public/sitemap.xml"), "utf8");
     const missingMaterials = Object.keys(manifest.routes)
       .filter((route) => (/^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route)) && !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
