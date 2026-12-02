@@ -66,6 +66,31 @@ def verify_sitemap(source):
         if f"https://localos.pro{route}" not in locations:
             raise ValueError(f"Sitemap is missing {route}")
 
+    return locations
+
+
+def verify_localized_materials(routes, locations):
+    languages = ("ru", "en", "es", "fr", "de", "kk", "tr", "el", "ar", "ha", "hy", "th")
+    collections = ("/articles", "/documents", "/cases")
+    required = (*collections, "/solutions/ai-review-replies")
+    for route in required:
+        if route not in routes:
+            raise ValueError(f"Missing localized material route {route}")
+    paths = [
+        route for route in routes
+        if "?" not in route and (route in required or route.startswith(tuple(path + "/" for path in collections)))
+    ]
+    for route in paths:
+        expected = {language: route if language == "ru" else f"{route}?lang={language}" for language in languages}
+        for language, url in expected.items():
+            page = routes.get(url, {})
+            if page.get("language") != language or page.get("alternates") != expected:
+                raise ValueError(f"Missing or inconsistent language metadata for {url}")
+            if not all(page.get(key) for key in ("heading", "title", "description", "sections")):
+                raise ValueError(f"Missing localized content for {url}")
+            if f"https://localos.pro{url}" not in locations:
+                raise ValueError(f"Sitemap is missing {url}")
+
 
 def verify_dist(dist):
     manifest = json.loads((dist / "public-page-fallbacks.json").read_text(encoding="utf-8"))
@@ -77,7 +102,8 @@ def verify_dist(dist):
     entry = Page((dist / "public-seo-index.html").read_text(encoding="utf-8")).entry()
     if not (dist / entry.removeprefix("/")).is_file():
         raise ValueError(f"Missing public asset {entry}")
-    verify_sitemap((dist / "sitemap.xml").read_bytes())
+    locations = verify_sitemap((dist / "sitemap.xml").read_bytes())
+    verify_localized_materials(manifest["routes"], locations)
 
 
 def verify_live(domain, isolated):
