@@ -1,6 +1,6 @@
 import { influencerPlatformLabel, influencerProfileTypeLabel } from '@/features/influencers/influencerWorkspace';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRegistryOptionCopy, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
+import { creatorRegistryCount, creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRegistryOptionCopy, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -43,13 +43,13 @@ const profileTypeLabels: Record<string, string> = {
   author: 'Автор', channel: 'Канал', community: 'Сообщество', media: 'Медиа', aggregator: 'Агрегатор',
 };
 
-const audience = (channels: Channel[] = []) => {
+const audienceTotal = (channels: Channel[] = []) => {
   let total = 0;
   for (const channel of channels) {
     const metrics = channel.metrics || {};
     total += Number(metrics.followers || metrics.subscribers || metrics.members || metrics.audience_count || 0);
   }
-  return total ? new Intl.NumberFormat('ru-RU').format(total) : 'не указана';
+  return total;
 };
 
 export const InfluencerRegistryPage = () => {
@@ -72,6 +72,10 @@ export const InfluencerRegistryPage = () => {
     { key: 'collaboration', label: collaboration, hint: collaborationHint, icon: Users },
   ];
   const numberFormat = localizedNumberFormat(language);
+  const audience = (channels?: Channel[]) => {
+    const total = audienceTotal(channels);
+    return total ? numberFormat.format(total) : unknownOption;
+  };
   const [independent, agency, manager, unknownOption, atMost, atLeast] = creatorRegistryOptionCopy[language];
   const representationLabels: Record<string, string> = { independent, agency, manager, unknown: unknownOption };
   const audienceBandLabels: Record<string, string> = {
@@ -232,7 +236,7 @@ export const InfluencerRegistryPage = () => {
         <label className="text-xs font-semibold text-slate-600">{representationLabel}<select value={filters.representation} onChange={(event) => updateFilter('representation', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{(registry?.filters?.representation_types || []).map((value) => <option key={value} value={value}>{representationLabels[value] || value}</option>)}</select></label>
         <label className="text-xs font-semibold text-slate-600">{profileTypeLabel}<select value={filters.profile_type} onChange={(event) => updateFilter('profile_type', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{Object.keys(profileTypeLabels).map((value) => <option key={value} value={value}>{influencerProfileTypeLabel(value, undefined, language)}</option>)}</select></label>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Показано {items.length} из {filteredTotal.toLocaleString('ru-RU')}. Город учитывает варианты названия, например «Питер» и «Санкт-Петербург».</span>{Object.values(filters).some(Boolean) ? <Button type="button" variant="ghost" onClick={() => { setOffset(0); setFilters({ query: '', city: '', topic: '', platform: '', audience_size_band: '', barter: '', representation: '', profile_type: '' }); }} className="h-8 px-2 text-xs">{resetFilters}</Button> : null}</div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>{creatorRegistryCount[language].replace('{shown}', numberFormat.format(items.length)).replace('{total}', numberFormat.format(filteredTotal))}</span>{Object.values(filters).some(Boolean) ? <Button type="button" variant="ghost" onClick={() => { setOffset(0); setFilters({ query: '', city: '', topic: '', platform: '', audience_size_band: '', barter: '', representation: '', profile_type: '' }); }} className="h-8 px-2 text-xs">{resetFilters}</Button> : null}</div>
     </section>
     {error ? <div role="alert" className="flex gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
     {invite ? <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex flex-wrap items-center gap-3"><Check className="h-5 w-5 text-emerald-700" /><div className="min-w-0 flex-1"><strong className="text-sm text-emerald-950">Приглашение для {invite.name}</strong><p className="mt-1 break-all text-xs text-emerald-800">{invite.url}</p></div><Button type="button" variant="outline" onClick={() => void navigator.clipboard.writeText(invite.url)} className="gap-2"><Copy className="h-4 w-4" />Скопировать</Button></div><p className="mt-3 text-xs text-emerald-800">LocalOS ничего не отправлял: ссылку нужно передать автору вручную.</p></section> : null}

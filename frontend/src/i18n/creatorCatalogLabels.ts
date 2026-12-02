@@ -437,3 +437,18 @@ export const creatorRegistryOptionCopy: Record<Language, readonly [
   ha: ['Mai zaman kansa', 'Ta hannun hukuma', 'Ta hannun manaja', 'Ba a bayyana ba', 'Har {n}', '{n} ko fiye'],
   kk: ['Өз бетінше', 'Агенттік арқылы', 'Менеджер арқылы', 'Көрсетілмеген', '{n} дейін', '{n} бастап'],
 };
+
+export const creatorRegistryCount: Record<Language, string> = {
+  ru: 'Показано {shown} из {total}. Город можно искать и по сокращённому названию.',
+  en: 'Showing {shown} of {total}. You can also search by a city’s short name.',
+  es: 'Se muestran {shown} de {total}. También puedes buscar por un nombre abreviado de la ciudad.',
+  fr: '{shown} sur {total}. Vous pouvez aussi rechercher une ville par son nom abrégé.',
+  de: '{shown} von {total} angezeigt. Sie können auch nach einem abgekürzten Stadtnamen suchen.',
+  el: 'Εμφανίζονται {shown} από {total}. Μπορείτε να αναζητήσετε μια πόλη και με τη σύντομη ονομασία της.',
+  tr: '{total} kayıttan {shown} tanesi gösteriliyor. Şehri kısa adıyla da arayabilirsiniz.',
+  ar: 'عرض {shown} من أصل {total}. يمكنك البحث عن المدينة باسمها المختصر أيضًا.',
+  th: 'แสดง {shown} จาก {total} รายการ ค้นหาด้วยชื่อย่อของเมืองได้ด้วย',
+  hy: 'Ցուցադրվում է {shown} գրառում՝ {total}-ից։ Քաղաքը կարող եք որոնել նաև կրճատ անվանումով։',
+  ha: 'Ana nuna {shown} daga {total}. Za ka iya nemo birni da gajeren sunansa.',
+  kk: '{total} жазбаның {shown}-і көрсетілді. Қаланы қысқартылған атауымен де іздеуге болады.',
+};
