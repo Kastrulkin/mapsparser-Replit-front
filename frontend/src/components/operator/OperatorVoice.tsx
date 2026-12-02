@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { microphoneCopy, operatorTranscriptCopy, operatorVoiceCopy } from './operatorVoiceCopy';
+import { audioProcessingCopy, microphoneCopy, operatorTranscriptCopy, operatorVoiceCopy } from './operatorVoiceCopy';
 import { requestMiniAppMicrophone } from "@/lib/miniAppPlatform";
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -8,16 +8,16 @@ import { useEffect, useRef, useState } from 'react';
 import { jsonRequest, voiceHeaders, type HeadersProvider } from './OperatorVoice.logic';
 
 export type VoiceSubmission = { transcription_id: string; conversation_id: string; request_id: string };
-async function waitJob(jobId: string, businessId: string, headers: HeadersProvider, signal: AbortSignal) {
+async function waitJob(jobId: string, businessId: string, headers: HeadersProvider, signal: AbortSignal, stopped: string, delayed: string) {
   const query = new URLSearchParams({ scope_type: 'business', scope_id: businessId });
   for (let attempt = 0; attempt < 150; attempt++) {
     signal.throwIfAborted();
     const body = await jsonRequest(`/api/operator/mobile/jobs/${jobId}?${query}`, { headers: headers(), signal });
     if (body.job?.status === 'completed') return body.job.result;
-    if (['failed', 'cancelled'].includes(body.job?.status)) throw new Error(body.job.error || 'Обработка остановлена');
+    if (['failed', 'cancelled'].includes(body.job?.status)) throw new Error(body.job.error || stopped);
     await new Promise<void>((resolve) => window.setTimeout(resolve, 2000));
   }
-  throw new Error('Обработка занимает больше времени. Результат доступен в заданиях.');
+  throw new Error(delayed);
 }
 
 function microphoneStream(signal: AbortSignal): Promise<MediaStream> {
@@ -40,6 +40,8 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
   contextKey?: string; businessId: string; channel: string; conversationId?: string | null; disabled?: boolean; directSubmit?: boolean; compact?: boolean;
   onSubmit: (text: string, source: VoiceSubmission) => Promise<void>; headers?: HeadersProvider; submitLabel?: string; draftLabel?: string;
 }) {
+  const { language } = useLanguage();
+  const [processingStopped, processingDelayed, restoreFailed, sizeLimit, retryBlocked, saveFailed, transcriptionFailed] = audioProcessingCopy[language];
   const [available, setAvailable] = useState(false);
   const [recording, setRecording] = useState(false);
   const [starting, setStarting] = useState(false);
@@ -83,7 +85,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
         const pending = JSON.parse(saved || '{}');
         if (!pending.job_id || !pending.asset_id || !pending.conversation_id) { sessionStorage.removeItem(pendingKey); return; }
         setBusy(true); asset.current=pending.asset_id; setQueuedJob(pending);
-        const result=await waitJob(pending.job_id,businessId,headers,signal);
+        const result=await waitJob(pending.job_id, businessId, headers, signal, processingStopped, processingDelayed);
         if(signal.aborted)return;
         const submission={transcription_id:pending.asset_id,conversation_id:pending.conversation_id,request_id:`voice:${pending.asset_id}`};
         setText(result.transcript);setSource(submission);
@@ -91,7 +93,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
           await onSubmitRef.current(result.transcript,submission);
           if(!signal.aborted){sessionStorage.removeItem(pendingKey);setSource(null);setQueuedJob(null);asset.current='';}
         }
-      } catch(failure) { if(!signal.aborted)setError(failure instanceof Error ? failure.message:'Не удалось восстановить задание'); }
+      } catch(failure) { if(!signal.aborted)setError(failure instanceof Error ? failure.message:restoreFailed); }
       finally { if(!signal.aborted)setBusy(false); }
     }
     void restore();
@@ -110,7 +112,6 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
     sessionStorage.removeItem(pendingKey);
     asset.current = ''; setQueuedJob(null); uploadRequest.current=''; setClip(null); setSource(null); setText(''); setError(''); setBusy(false); setStarting(false); setRecording(false);
   };
-  const { language } = useLanguage();
   const [microphoneTimeout, microphoneUnavailable, recordingInterrupted, microphoneDenied, microphoneMissing, microphoneBusy, microphoneFailed] = microphoneCopy[language];
   const start = async () => {
     setError(''); setStarting(true); const signal = lifetime.current.signal;
@@ -144,7 +145,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
   };
   const transcribe = async () => {
     if ((!clip && !queuedJob) || busy) return;
-    if (clip && clip.size > 10 * 1024 * 1024) { setError('Максимальный размер — 10 МБ'); return; }
+    if (clip && clip.size > 10 * 1024 * 1024) { setError(sizeLimit); return; }
     setBusy(true); setError(''); const signal = lifetime.current.signal;
     try {
       let queued = queuedJob;
@@ -153,7 +154,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
         const current=await jsonRequest(`/api/operator/mobile/jobs/${queued.job_id}?${query}`,{headers:headers(),signal});
         if(current.job?.status==='failed') {
           const retried=await jsonRequest(`/api/operator/mobile/jobs/${queued.job_id}/retry`,{method:'POST',headers:{...headers(),'Content-Type':'application/json'},body:JSON.stringify({scope_type:'business',scope_id:businessId}),signal});
-          if(retried.job?.blocked_reason || retried.job?.status==='failed') throw new Error('Повторная проверка недоступна. Отмените запись, чтобы загрузить новую, или напишите текст.');
+          if(retried.job?.blocked_reason || retried.job?.status==='failed') throw new Error(retryBlocked);
         }
       } else {
         if(!clip)return;
@@ -162,11 +163,11 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
         form.append('channel', channel); form.append('request_id', uploadRequest.current);
         if (conversationId) form.append('conversation_id', conversationId);
         queued = await jsonRequest('/api/operator/audio/transcriptions', { method: 'POST', headers: headers(), body: form, signal });
-        if(!queued)throw new Error('Не удалось сохранить запись. Повторите загрузку.');
+        if(!queued)throw new Error(saveFailed);
         setQueuedJob(queued); asset.current = queued.asset_id;
         sessionStorage.setItem(pendingKey,JSON.stringify({job_id:queued.job_id,asset_id:queued.asset_id,conversation_id:queued.conversation_id}));
       }
-      const result = await waitJob(queued.job_id, businessId, headers, signal);
+      const result = await waitJob(queued.job_id, businessId, headers, signal, processingStopped, processingDelayed);
       if (signal.aborted) return;
       const submission = { transcription_id: queued.asset_id, conversation_id: queued.conversation_id, request_id: `voice:${queued.asset_id}` };
       setText(result.transcript); setSource(submission);
@@ -174,7 +175,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
         await onSubmit(result.transcript, submission);
         if (!signal.aborted) { sessionStorage.removeItem(pendingKey); setSource(null); setClip(null); setQueuedJob(null); uploadRequest.current=''; asset.current = ''; }
       }
-    } catch (failure) { if (!signal.aborted) setError(failure instanceof Error ? failure.message : 'Ошибка распознавания'); }
+    } catch (failure) { if (!signal.aborted) setError(failure instanceof Error ? failure.message : transcriptionFailed); }
     finally { if (!signal.aborted) setBusy(false); }
   };
   if (!available) return null;
@@ -203,6 +204,8 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
 export function OperatorSpeech({ messageId, businessId, prepare = false, headers = voiceHeaders, compact = false }: {
   messageId: string; businessId: string; prepare?: boolean; headers?: HeadersProvider; compact?: boolean;
 }) {
+  const { language } = useLanguage();
+  const [processingStopped, processingDelayed, , , , , , audioUnavailable, spokenReply] = audioProcessingCopy[language];
   const [available, setAvailable] = useState(false); const [url, setUrl] = useState('');
   const [busy, setBusy] = useState(false);
   const controller = useRef(new AbortController()); const objectUrl = useRef(''); const started = useRef(false);
@@ -215,9 +218,9 @@ export function OperatorSpeech({ messageId, businessId, prepare = false, headers
     if (busy || url) return; setBusy(true); const signal = controller.current.signal;
     try {
       const queued = await jsonRequest(`/api/operator/messages/${messageId}/speech`, { method: 'POST', headers: headers(), signal });
-      const result = await waitJob(queued.job_id, businessId, headers, signal);
+      const result = await waitJob(queued.job_id, businessId, headers, signal, processingStopped, processingDelayed);
       const response = await fetch(result.audio_url, { headers: headers(), signal });
-      if (!response.ok) throw new Error('Аудио недоступно');
+      if (!response.ok) throw new Error(audioUnavailable);
       const blob = await response.blob(); if (signal.aborted) return;
       objectUrl.current = URL.createObjectURL(blob); setUrl(objectUrl.current);
     } catch { /* Keep the text reply and allow retry with the listen button. */ }
@@ -225,5 +228,5 @@ export function OperatorSpeech({ messageId, businessId, prepare = false, headers
   });
   useEffect(() => { if (available && prepare && !started.current) { started.current = true; void load(); } }, [available, prepare, load]);
   if (!available || !url) return null;
-  return <div className="mt-2"><audio aria-label="Озвученный ответ" controls src={url} /></div>;
+  return <div className="mt-2"><audio aria-label={spokenReply} controls src={url} /></div>;
 }
