@@ -75,6 +75,7 @@ const renderLayout = (path = '/dashboard') => render(
         <Route index element={<ScopeProbe />} />
         <Route path="card" element={<ScopeProbe />} />
         <Route path="progress" element={<ScopeProbe />} />
+        <Route path="finance" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -200,6 +201,7 @@ describe('DashboardLayout membership scope', () => {
   });
 
   it.each([
+    ['es', '/dashboard/finance', 'Gestiona tus finanzas con el plan Gestión', 'Elegir un plan'],
     ['ar', '/dashboard/card', 'إدارة ملفات الأنشطة ضمن خطة الخرائط', 'اختر خطة'],
     ['kk', '/dashboard/progress', '«Карталар» тарифімен ілгерілеуді бақылаңыз', 'Тарифті таңдау'],
   ])('shows the localized paywall in %s for %s', async (language, path, title, choosePlan) => {

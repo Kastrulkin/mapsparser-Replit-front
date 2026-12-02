@@ -1,3 +1,4 @@
+import { dashboardFinancePlanCopy } from "@/i18n/dashboardFinancePlanCopy";
 import { dashboardProgressPlanCopy } from "@/i18n/dashboardProgressPlanCopy";
 import { dashboardMapsPlanCopy } from "@/i18n/dashboardMapsPlanCopy";
 import { dashboardPlanCopy } from "@/i18n/dashboardPlanCopy";
@@ -53,7 +54,7 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/progress', capability: 'progress', title: dashboardProgressPlanCopy.ru[0], hint: dashboardProgressPlanCopy.ru[1], previewItems: dashboardProgressPlanCopy.ru.slice(2, 5), nextAction: dashboardProgressPlanCopy.ru[5] },
   { path: '/dashboard/card', capability: 'maps', title: dashboardMapsPlanCopy.ru[0], hint: dashboardMapsPlanCopy.ru[1], previewItems: dashboardMapsPlanCopy.ru.slice(2, 5), nextAction: dashboardMapsPlanCopy.ru[5] },
   { path: '/dashboard/web-analytics', capability: 'web_analytics', title: 'Аналитика сайта входит в тариф «Карты»', hint: 'Установите tracker-скрипт и получите первые события поведения пользователей.', previewItems: ['Посещения и источники трафика', 'Звонки, формы и переходы в мессенджеры', 'Статус подключения tracker-скрипта'], nextAction: 'После подключения главным шагом будет установка скрипта на сайт.' },
-  { path: '/dashboard/finance', capability: 'finance', title: 'Финансы входят в тариф «Управление»', hint: 'Импорт, показатели и рекомендации по выручке доступны на старшем тарифе.', previewItems: ['Выручка, расходы и маржа', 'Динамика по периодам', 'Точки, где бизнес теряет деньги'], nextAction: 'После оплаты вы вернётесь сюда и загрузите первые продажи.' },
+  { path: '/dashboard/finance', capability: 'finance', title: dashboardFinancePlanCopy.ru[0], hint: dashboardFinancePlanCopy.ru[1], previewItems: dashboardFinancePlanCopy.ru.slice(2, 5), nextAction: dashboardFinancePlanCopy.ru[5] },
   { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', hint: 'Работа команды через Оператора', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'], nextAction: 'Выберите доступный тариф управления.' },
   { path: '/dashboard/average-ticket', capability: 'average_ticket', title: 'Средний чек входит в тариф «Управление»', hint: 'Пакеты услуг и сценарии допродажи доступны на старшем тарифе.', previewItems: ['Пары основных и дополнительных услуг', 'Пакеты с прозрачной выгодой', 'Метрики роста среднего чека'], nextAction: 'После оплаты LocalOS соберёт первую матрицу из текущих услуг.' },
   { path: '/dashboard/content', capability: 'social_content', title: 'Контент для соцсетей входит в тариф «Управление»', hint: 'Контент-планы, адаптация под каналы и контролируемое размещение доступны на тарифе «Управление». Новости для карточек входят в тариф «Карты» и открываются в разделе «Карты и отзывы».', previewItems: ['Календарь публикаций по каналам', 'Черновики в формате каждой площадки', 'Проверка и ручное подтверждение размещения'], nextAction: 'После оплаты вы вернётесь к контент-плану и выберете первый канал.' },
@@ -379,7 +380,8 @@ export const DashboardLayout = () => {
     || location.pathname === '/dashboard/promotion/partnerships'
     || location.pathname === '/dashboard/promotion';
   const sectionCopy = lockedPaidSection?.capability === 'maps' ? dashboardMapsPlanCopy[language]
-    : lockedPaidSection?.capability === 'progress' ? dashboardProgressPlanCopy[language] : undefined;
+    : lockedPaidSection?.capability === 'progress' ? dashboardProgressPlanCopy[language]
+    : lockedPaidSection?.capability === 'finance' ? dashboardFinancePlanCopy[language] : undefined;
   const localizedPaidSection = lockedPaidSection && sectionCopy ? {
     ...lockedPaidSection, title: sectionCopy[0], hint: sectionCopy[1],
     previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],
