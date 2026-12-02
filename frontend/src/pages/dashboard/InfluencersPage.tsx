@@ -232,7 +232,7 @@ export const InfluencersPage = () => {
         {!readOnlyPreview && workspace?.cursor ? <Button type="button" variant="outline" onClick={() => void loadMore()} disabled={loadingMore} className="min-h-11 w-full">{loadingMore ? t.common.loading : loadMoreLabel}</Button> : null}
       </> : null}
 
-      {visibleSection === 'messages' ? (workspace?.feature_state?.offer_distribution === true || messageAccess?.status === 'available' ? <CreatorOfferBuilder businessId={currentBusinessId} businessCity={currentBusiness?.city} cityOptions={workspace?.filters?.cities || []} onSubmitted={load} /> : messageAccess ? <AccessPreview access={messageAccess} /> : null) : null}
+      {visibleSection === 'messages' ? (workspace?.feature_state?.offer_distribution === true || messageAccess?.status === 'available' ? <CreatorOfferBuilder language={language} businessId={currentBusinessId} businessCity={currentBusiness?.city} cityOptions={workspace?.filters?.cities || []} onSubmitted={load} /> : messageAccess ? <AccessPreview access={messageAccess} /> : null) : null}
 
       {visibleSection === 'results' ? <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm"><Sparkles className="h-6 w-6 text-orange-600" /><h2 className="mt-4 text-xl font-semibold text-slate-950">{resultsTitle}</h2><p className="mt-2 max-w-2xl text-pretty text-sm leading-6 text-slate-600">{resultsDescription}</p><Link to="/dashboard/influencers/operations" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-700">{openReports}<ArrowRight className="h-4 w-4" /></Link></section> : null}
     </div>
