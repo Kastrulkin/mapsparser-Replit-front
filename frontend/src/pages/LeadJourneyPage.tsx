@@ -87,7 +87,7 @@ function LeadJourneyContent({ token }: { token: string }) {
   const [prepared, setPrepared] = useState(searchParams.get('step') === 'result' && isLeadJourneyKey(initialKey));
   const [journey, setJourney] = useState<PublicLeadJourney | null>(null);
   const [journeyLoading, setJourneyLoading] = useState(Boolean(token));
-  const [journeyError, setJourneyError] = useState('');
+  const [journeyError, setJourneyError] = useState(false);
   const [preparing, setPreparing] = useState(false);
   const [partialPreview, setPartialPreview] = useState<{ mechanic?: string; message_excerpt?: string } | null>(null);
   const selected = useMemo(() => localizedDirections.find((direction) => direction.key === selectedKey) || null, [localizedDirections, selectedKey]);
@@ -103,7 +103,7 @@ function LeadJourneyContent({ token }: { token: string }) {
       .then((value) => {
         if (!active) return;
         setJourney(value);
-        setJourneyError('');
+        setJourneyError(false);
         const selectedFromJourney = leadJourneyKeyForFlow(value.selected_flow);
         if (selectedFromJourney) {
           setSelectedKey(selectedFromJourney);
@@ -111,7 +111,7 @@ function LeadJourneyContent({ token }: { token: string }) {
         }
         void trackPublicJourneyEvent(token, 'lead_link_opened');
       })
-      .catch((error: Error) => { if (active) setJourneyError(error.message); })
+      .catch(() => { if (active) setJourneyError(true); })
       .finally(() => { if (active) setJourneyLoading(false); });
     return () => {
       active = false;
@@ -125,6 +125,7 @@ function LeadJourneyContent({ token }: { token: string }) {
     setSelectedKey(key);
     setPrepared(false);
     setPartialPreview(null);
+    setJourneyError(false);
     updateJourneyStep(key, 'detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const opportunity = opportunityForKey(key);
@@ -137,6 +138,7 @@ function LeadJourneyContent({ token }: { token: string }) {
     setSelectedKey(null);
     setPrepared(false);
     setPartialPreview(null);
+    setJourneyError(false);
     updateJourneyStep();
   };
 
@@ -145,14 +147,15 @@ function LeadJourneyContent({ token }: { token: string }) {
     const revision = ++preparationRevision.current;
     if (token && selectedOpportunity) {
       setPreparing(true);
+      setJourneyError(false);
       try {
         const value = await preparePublicOpportunity(token, selectedOpportunity);
         if (revision !== preparationRevision.current) return;
         setPartialPreview(value.partial_result || null);
         void trackPublicJourneyEvent(token, 'partial_result_viewed', selectedOpportunity);
-      } catch (error) {
+      } catch {
         if (revision !== preparationRevision.current) return;
-        setJourneyError(error instanceof Error ? error.message : copy.prepareError);
+        setJourneyError(true);
         setPreparing(false);
         return;
       }
@@ -170,8 +173,10 @@ function LeadJourneyContent({ token }: { token: string }) {
   if (journey?.business?.address) registrationParams.set('business_address', journey.business.address);
   const registrationUrl = `/login?${registrationParams.toString()}`;
 
+  const homeUrl = `/${promotionLinkSearch(searchParams.toString(), language)}`;
+
   if (journeyLoading) return <main className="relative isolate grid min-h-screen overflow-hidden bg-[#f7f7f5]"><PublicBrandBackdrop fullHeight /><div className="place-self-center text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin text-amber-600" /><p className="mt-3 text-sm text-slate-600">{copy.loading}</p></div></main>;
-  if (journeyError && !journey) return <main className="relative isolate grid min-h-screen overflow-hidden bg-[#f7f7f5] px-4"><PublicBrandBackdrop fullHeight /><section className="max-w-xl place-self-center rounded-[28px] bg-white p-8 text-center shadow-[0_20px_60px_rgba(15,23,42,0.10)]"><h1 className="text-balance text-2xl font-semibold">{copy.unavailableTitle}</h1><p className="mt-3 text-pretty text-sm leading-6 text-slate-600">{journeyError}</p><Button asChild className="mt-6 min-h-11"><Link to="/">{copy.unavailableBack}</Link></Button></section></main>;
+  if (journeyError && !journey) return <main className="relative isolate grid min-h-screen overflow-hidden bg-[#f7f7f5] px-4"><PublicBrandBackdrop fullHeight /><section className="max-w-xl place-self-center rounded-[28px] bg-white p-8 text-center shadow-[0_20px_60px_rgba(15,23,42,0.10)]"><h1 className="text-balance text-2xl font-semibold">{copy.unavailableTitle}</h1><Button asChild className="mt-6 min-h-11"><Link to={homeUrl}>{copy.unavailableBack}</Link></Button></section></main>;
 
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#f7f7f5] px-4 py-10 text-slate-950 sm:px-6 sm:py-16 lg:px-8">
@@ -179,8 +184,8 @@ function LeadJourneyContent({ token }: { token: string }) {
       <SeoMeta title={selected && !token ? `${selected.detailTitle} — LocalOS` : copy.seoTitle} description={selected && !token ? selected.detail : copy.seoDescription} path={token ? `/start/${token}` : selected ? `/growth?direction=${selected.key}` : '/growth'} />
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-4">
-          {selected && !journeySelectedKey ? <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"><ArrowLeft className="h-4 w-4" />{copy.allDirections}</button> : <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950"><ArrowLeft className="h-4 w-4" />{copy.home}</Link>}
-          <Link to="/" className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl transition-[opacity,scale] hover:opacity-75 active:scale-[0.96]">
+          {selected && !journeySelectedKey ? <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"><ArrowLeft className="h-4 w-4" />{copy.allDirections}</button> : <Link to={homeUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950"><ArrowLeft className="h-4 w-4" />{copy.home}</Link>}
+          <Link to={homeUrl} className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl transition-[opacity,scale] hover:opacity-75 active:scale-[0.96]">
             <LocalOSLogo compact />
           </Link>
         </div>
@@ -211,9 +216,9 @@ function LeadJourneyContent({ token }: { token: string }) {
                 <div className="overflow-hidden rounded-2xl shadow-[0_0_0_1px_rgba(15,23,42,0.10)]">{selected.resultPreview.map((item) => <div key={item} className="flex min-h-16 items-start gap-3 px-4 py-4 shadow-[inset_0_-1px_rgba(15,23,42,0.06)] last:shadow-none sm:px-5"><span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-emerald-100 text-emerald-700"><Check className="h-4 w-4" /></span><span className="text-pretty text-sm leading-6 text-slate-700">{item}</span></div>)}</div>
                 {partialPreview?.mechanic || selectedOpportunity?.mechanic ? <div className="mt-5 rounded-2xl bg-emerald-50 p-5 text-sm leading-6 text-emerald-950"><strong className="block">{copy.recommendedMechanic}</strong><span className="mt-1 block">{partialPreview?.mechanic || selectedOpportunity?.mechanic}</span>{partialPreview?.message_excerpt || selectedOpportunity?.message_excerpt ? <span className="mt-3 block italic">«{partialPreview?.message_excerpt || selectedOpportunity?.message_excerpt}…»</span> : null}</div> : null}
                 <div className="relative mt-5 overflow-hidden rounded-2xl bg-slate-100 p-5"><div className="select-none space-y-2 opacity-30 blur-[3px]" aria-hidden="true"><div className="h-3 w-4/5 rounded bg-slate-500" /><div className="h-3 w-full rounded bg-slate-400" /><div className="h-3 w-2/3 rounded bg-slate-500" /></div><div className="absolute inset-0 grid place-items-center p-5 text-center text-sm font-semibold text-slate-800">{selected.lockedResult}</div></div>
-                {journeyError ? <p className="mt-4 text-sm text-red-700">{journeyError}</p> : null}
                 <div className="mt-7 grid gap-5 rounded-2xl bg-amber-100 p-5 shadow-[0_0_0_1px_rgba(217,164,6,0.24)] sm:grid-cols-[1fr_auto] sm:items-center"><div><strong className="text-lg">{copy.openDirection}</strong><p className="mt-1 text-pretty text-sm leading-6 text-slate-700">{copy.openDirectionText}</p></div><Button asChild className="min-h-12 rounded-xl bg-slate-950 px-5 text-white transition-[background-color,scale] hover:bg-slate-800 active:scale-[0.96]"><Link to={registrationUrl} onClick={() => { saveLeadJourneyIntent(selected.key); if (token) { saveLeadJourneyToken(token); void trackPublicJourneyEvent(token, 'registration_started', selectedOpportunity); } }}>{copy.continueButton}<ArrowRight className="h-5 w-5" /></Link></Button></div>
               </>}
+              {journeyError ? <p role="alert" className="mt-4 text-sm text-red-700">{copy.prepareError}</p> : null}
             </div>
           </div>
           <p className="mt-5 flex items-start gap-2 text-pretty text-xs leading-5 text-slate-700"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" />{copy.approvalNote}</p>
