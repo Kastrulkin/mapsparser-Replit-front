@@ -1,6 +1,6 @@
 import { influencerPlatformLabel, influencerProfileTypeLabel } from '@/features/influencers/influencerWorkspace';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
+import { creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRegistryOptionCopy, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -39,12 +39,6 @@ const phaseStages: Record<Phase, string[]> = {
   communication: ['contacted', 'replied', 'interested', 'needs_details', 'declined', 'paid_only', 'invalid_contact', 'paused'],
   collaboration: ['interested', 'needs_details'],
 };
-const representationLabels: Record<string, string> = {
-  independent: 'Самостоятельно', agency: 'Через агентство', manager: 'Через менеджера', unknown: 'Не указано',
-};
-const audienceBandLabels: Record<string, string> = {
-  nano: 'Нано - до 1 тыс.', micro: 'Микро - 1-10 тыс.', mid: 'Средняя - 10-100 тыс.', macro: 'Крупная - 100 тыс.+', unknown: 'Не указан',
-};
 const profileTypeLabels: Record<string, string> = {
   author: 'Автор', channel: 'Канал', community: 'Сообщество', media: 'Медиа', aggregator: 'Агрегатор',
 };
@@ -78,6 +72,15 @@ export const InfluencerRegistryPage = () => {
     { key: 'collaboration', label: collaboration, hint: collaborationHint, icon: Users },
   ];
   const numberFormat = localizedNumberFormat(language);
+  const [independent, agency, manager, unknownOption, atMost, atLeast] = creatorRegistryOptionCopy[language];
+  const representationLabels: Record<string, string> = { independent, agency, manager, unknown: unknownOption };
+  const audienceBandLabels: Record<string, string> = {
+    nano: atMost.replace('{n}', numberFormat.format(1000)),
+    micro: `${numberFormat.format(1000)}–${numberFormat.format(10000)}`,
+    mid: `${numberFormat.format(10000)}–${numberFormat.format(100000)}`,
+    macro: atLeast.replace('{n}', numberFormat.format(100000)),
+    unknown: unknownOption,
+  };
   const [eyebrow, , , , title] = creatorWorkspaceHeader[language];
   const { currentBusinessId, user } = useOutletContext<Context>();
   const [registry, setRegistry] = useState<Registry | null>(null);

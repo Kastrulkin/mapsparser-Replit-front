@@ -420,3 +420,20 @@ export const creatorRegistryFilters: Record<Language, readonly [search: string, 
   ha: ['Bincike', 'Birni', 'Duk birane', 'Wakilci', 'Nau’in shafi'],
   kk: ['Іздеу', 'Қала', 'Барлық қалалар', 'Өкілдік', 'Профиль түрі'],
 };
+
+export const creatorRegistryOptionCopy: Record<Language, readonly [
+  independent: string, agency: string, manager: string, unknown: string, atMost: string, atLeast: string,
+]> = {
+  ru: ['Самостоятельно', 'Через агентство', 'Через менеджера', 'Не указано', 'До {n}', 'От {n}'],
+  en: ['Independent', 'Through an agency', 'Through a manager', 'Not specified', 'Up to {n}', '{n} or more'],
+  es: ['Independiente', 'A través de una agencia', 'A través de un representante', 'Sin especificar', 'Hasta {n}', '{n} o más'],
+  fr: ['Indépendant', 'Par une agence', 'Par un agent', 'Non renseigné', 'Jusqu’à {n}', '{n} ou plus'],
+  de: ['Eigenständig', 'Über eine Agentur', 'Über ein Management', 'Nicht angegeben', 'Bis {n}', 'Ab {n}'],
+  el: ['Ανεξάρτητος', 'Μέσω πρακτορείου', 'Μέσω εκπροσώπου', 'Δεν προσδιορίζεται', 'Έως {n}', '{n} και άνω'],
+  tr: ['Bağımsız', 'Ajans aracılığıyla', 'Menajer aracılığıyla', 'Belirtilmemiş', '{n} ve altı', '{n} ve üzeri'],
+  ar: ['مستقل', 'عبر وكالة', 'عبر مدير أعمال', 'غير محدّد', 'حتى {n}', '{n} فأكثر'],
+  th: ['ติดต่อเอง', 'ผ่านเอเจนซี', 'ผ่านผู้จัดการ', 'ไม่ระบุ', 'ไม่เกิน {n}', 'ตั้งแต่ {n} ขึ้นไป'],
+  hy: ['Անկախ', 'Գործակալության միջոցով', 'Մենեջերի միջոցով', 'Նշված չէ', 'Մինչև {n}', '{n} և ավելի'],
+  ha: ['Mai zaman kansa', 'Ta hannun hukuma', 'Ta hannun manaja', 'Ba a bayyana ba', 'Har {n}', '{n} ko fiye'],
+  kk: ['Өз бетінше', 'Агенттік арқылы', 'Менеджер арқылы', 'Көрсетілмеген', '{n} дейін', '{n} бастап'],
+};
