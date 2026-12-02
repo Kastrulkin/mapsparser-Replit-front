@@ -982,14 +982,14 @@ export const ha = {
       ]
     },
     3: {
-      title: "Process Automation",
-      description: "Implementing CRM and basic client communication automation",
-      goal: "Centralize client database, automate booking and reminders",
-      expectedResult: "20% reduction in no-shows, improved client database management",
-      duration: "2-3 weeks",
+      title: "Tsara alƙawura da CRM",
+      description: "Tattara bayananka a CRM ka sa tsarin ya riƙa aika saƙonnin yau da kullum ga abokan ciniki.",
+      goal: "Tattara bayanan abokan ciniki wuri ɗaya ka sa tsarin ya kula da alƙawura da tunatarwa.",
+      expectedResult: "Manufar gwaji: rage rashin zuwa alƙawari da 20% da sauƙaƙa kula da bayanan abokan ciniki.",
+      duration: "Mako 2–3",
       tasks: [
-        "Implement CRM system (e.g., Yclients, EasyWeek, or spreadsheet database)",
-        "Fill database: clients, appointments, services, masters",
+        "Zaɓi CRM kamar Yclients ko EasyWeek, ko ka fara da teburin bayanai.",
+        "Rijista abokan ciniki, alƙawura, ayyuka da ma’aikata.",
       ]
     },
     4: {

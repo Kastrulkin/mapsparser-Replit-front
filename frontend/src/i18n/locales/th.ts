@@ -995,14 +995,14 @@ export const th = {
       ]
     },
     3: {
-      title: "Process Automation",
-      description: "Implementing CRM and basic client communication automation",
-      goal: "Centralize client database, automate booking and reminders",
-      expectedResult: "20% reduction in no-shows, improved client database management",
-      duration: "2-3 weeks",
+      title: "จัดการนัดหมายด้วย CRM",
+      description: "รวมข้อมูลไว้ใน CRM แล้วตั้งค่าการสื่อสารกับลูกค้าที่ต้องทำเป็นประจำให้เป็นอัตโนมัติ",
+      goal: "รวมข้อมูลลูกค้าไว้ที่เดียวและทำให้การจองและการแจ้งเตือนเป็นอัตโนมัติ",
+      expectedResult: "เป้าหมายเบื้องต้นคือลดการไม่มาตามนัดลง 20% และดูแลข้อมูลลูกค้าได้ง่ายขึ้น",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Implement CRM system (e.g., Yclients, EasyWeek, or spreadsheet database)",
-        "Fill database: clients, appointments, services, masters",
+        "เลือก CRM เช่น Yclients หรือ EasyWeek หรือเริ่มจากสเปรดชีต",
+        "บันทึกข้อมูลลูกค้า นัดหมาย บริการ และพนักงาน",
       ]
     },
     4: {

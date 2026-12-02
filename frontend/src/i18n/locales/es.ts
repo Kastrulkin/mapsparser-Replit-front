@@ -985,14 +985,14 @@ export const es = {
       ]
     },
     3: {
-      title: "Process Automation",
-      description: "Implementing CRM and basic client communication automation",
-      goal: "Centralize client database, automate booking and reminders",
-      expectedResult: "20% reduction in no-shows, improved client database management",
-      duration: "2-3 weeks",
+      title: "Organiza las citas con un CRM",
+      description: "Reúne tus datos en un CRM y automatiza las comunicaciones básicas con tus clientes.",
+      goal: "Centraliza los datos de clientes y automatiza las reservas y los recordatorios.",
+      expectedResult: "Objetivo orientativo: un 20 % menos de ausencias y una base de clientes más fácil de mantener.",
+      duration: "2–3 semanas",
       tasks: [
-        "Implement CRM system (e.g., Yclients, EasyWeek, or spreadsheet database)",
-        "Fill database: clients, appointments, services, masters",
+        "Elige un CRM como Yclients o EasyWeek, o empieza con una hoja de cálculo.",
+        "Registra los clientes, las citas, los servicios y los profesionales.",
       ]
     },
     4: {

@@ -1033,14 +1033,14 @@ export const el = {
       ]
     },
     3: {
-      title: "Process Automation",
-      description: "Implementing CRM and basic client communication automation",
-      goal: "Centralize client database, automate booking and reminders",
-      expectedResult: "20% reduction in no-shows, improved client database management",
-      duration: "2-3 weeks",
+      title: "Οργανώστε τα ραντεβού με CRM",
+      description: "Συγκεντρώστε τα στοιχεία σας σε CRM και αυτοματοποιήστε τα συνηθισμένα μηνύματα προς τους πελάτες.",
+      goal: "Συγκεντρώστε τα στοιχεία των πελατών και αυτοματοποιήστε τις κρατήσεις και τις υπενθυμίσεις.",
+      expectedResult: "Ενδεικτικός στόχος: 20% λιγότερα χαμένα ραντεβού και ευκολότερη διαχείριση των στοιχείων πελατών.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Implement CRM system (e.g., Yclients, EasyWeek, or spreadsheet database)",
-        "Fill database: clients, appointments, services, masters",
+        "Επιλέξτε CRM, όπως το Yclients ή το EasyWeek, ή ξεκινήστε με ένα υπολογιστικό φύλλο.",
+        "Καταχωρίστε πελάτες, ραντεβού, υπηρεσίες και προσωπικό.",
       ]
     },
     4: {
