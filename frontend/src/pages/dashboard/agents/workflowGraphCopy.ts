@@ -16,3 +16,20 @@ export const workflowGraphCopy: Record<Language, readonly [
   ha: ["Maɓallan sarrafa zane", "Ƙara girma", "Rage girma", "Nuna zanen gaba ɗaya", "Ja bayan zanen don motsawa a cikinsa", "Yi amfani da ƙafafun linzamin kwamfuta don canja girma"],
   kk: ["Сызбаны басқару", "Үлкейту", "Кішірейту", "Сызбаны толық көрсету", "Сызбада жылжу үшін фонды сүйреңіз", "Масштабты тінтуір дөңгелегімен өзгертіңіз"],
 };
+
+export const workflowStepCopy: Record<Language, readonly [
+  step: string, approval: string, action: string, preparation: string,
+]> = {
+  ru: ["Шаг {n}", "Решение человека", "Действие", "Подготовка результата"],
+  en: ["Step {n}", "Human approval", "Action", "Prepare result"],
+  es: ["Paso {n}", "Aprobación manual", "Acción", "Preparar el resultado"],
+  fr: ["Étape {n}", "Validation manuelle", "Action", "Préparer le résultat"],
+  de: ["Schritt {n}", "Manuelle Freigabe", "Aktion", "Ergebnis vorbereiten"],
+  el: ["Βήμα {n}", "Έγκριση από χρήστη", "Ενέργεια", "Προετοιμασία αποτελέσματος"],
+  tr: ["{n}. adım", "Manuel onay", "İşlem", "Sonucu hazırlama"],
+  ar: ["الخطوة {n}", "موافقة يدوية", "إجراء", "إعداد النتيجة"],
+  th: ["ขั้นตอนที่ {n}", "รอคนอนุมัติ", "ดำเนินการ", "เตรียมผลลัพธ์"],
+  hy: ["Քայլ {n}", "Ձեռքով հաստատում", "Գործողություն", "Արդյունքի պատրաստում"],
+  ha: ["Mataki na {n}", "Amincewar mutum", "Aiki", "Shirya sakamako"],
+  kk: ["{n}-қадам", "Қолмен мақұлдау", "Әрекет", "Нәтижені дайындау"],
+};

@@ -32,3 +32,14 @@ describe('AgentWorkflowGraph status labels', () => {
     expect(screen.getByText('Действие')).toBeVisible();
   });
 });
+
+it('uses the selected language for the step number and action badge', () => {
+  const steps = [{ key: 'run', title: 'Run', step_type: 'capability' }];
+  const { rerender } = render(<AgentWorkflowGraph steps={steps} language="es" />);
+  expect(screen.getByText('Paso 1')).toBeVisible();
+  expect(screen.getByText('Acción')).toBeVisible();
+
+  rerender(<AgentWorkflowGraph steps={steps} language="kk" />);
+  expect(screen.getByText('1-қадам')).toBeVisible();
+  expect(screen.getByText('Әрекет')).toBeVisible();
+});

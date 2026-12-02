@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { workflowGraphCopy } from './workflowGraphCopy';
+import { workflowGraphCopy, workflowStepCopy } from './workflowGraphCopy';
 import { useEffect, useMemo } from 'react';
 import {
   Background,
@@ -44,23 +44,29 @@ const stepTone = (step: AgentExecutionContractStep) => {
   return 'bg-white text-slate-950 ring-slate-200';
 };
 
-const stepKind = (step: AgentExecutionContractStep) => {
-  if (step.requires_approval || step.step_type === 'approval') return 'Решение человека';
-  if (step.step_type === 'capability') return 'Действие';
-  return 'Подготовка результата';
-};
+const WorkflowStepNode = ({ step, index, language }: {
+  step: AgentExecutionContractStep;
+  index: number;
+  language: Language;
+}) => {
+  const [stepTemplate, approval, action, preparation] = workflowStepCopy[language];
+  const stepNumber = stepTemplate.replace('{n}', new Intl.NumberFormat(language).format(index + 1));
+  const kind = step.requires_approval || step.step_type === 'approval'
+    ? approval
+    : step.step_type === 'capability' ? action : preparation;
 
-const WorkflowStepNode = ({ step, index }: { step: AgentExecutionContractStep; index: number }) => (
-  <div className={cn('w-56 rounded-2xl p-3 shadow-[0_12px_28px_rgba(15,23,42,0.08)] ring-1', stepTone(step))}>
-    <div className="flex items-center justify-between gap-3">
-      <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">Шаг {index + 1}</span>
-      <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-medium ring-1 ring-current/10">
-        {stepKind(step)}
-      </span>
+  return (
+    <div className={cn('w-56 rounded-2xl p-3 shadow-[0_12px_28px_rgba(15,23,42,0.08)] ring-1', stepTone(step))}>
+      <div className="flex items-center justify-between gap-3">
+        <span className="text-[11px] font-semibold uppercase tracking-wide opacity-80">{stepNumber}</span>
+        <span className="rounded-full bg-white/80 px-2 py-0.5 text-[10px] font-medium ring-1 ring-current/10">
+          {kind}
+        </span>
+      </div>
+      <div className="mt-2 text-sm font-semibold leading-5 [text-wrap:pretty]">{step.title || stepNumber}</div>
     </div>
-    <div className="mt-2 text-sm font-semibold leading-5 [text-wrap:pretty]">{step.title || `Шаг ${index + 1}`}</div>
-  </div>
-);
+  );
+};
 
 export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds, language = 'ru' }: WorkflowGraphProps) => {
   const [controls, zoomIn, zoomOut, fitView, panHint, zoomHint] = workflowGraphCopy[language];
@@ -68,12 +74,12 @@ export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds
     () => steps.map((step, index) => ({
       id: step.key || `step-${index}`,
       position: { x: index * 280, y: index % 2 === 0 ? 24 : 138 },
-      data: { label: <WorkflowStepNode step={step} index={index} /> },
+      data: { label: <WorkflowStepNode step={step} index={index} language={language} /> },
       style: { width: 224, border: 0, padding: 0, background: 'transparent' },
       draggable: false,
       selectable: true,
     })),
-    [steps],
+    [steps, language],
   );
   const edges = useMemo<Edge[]>(
     () => steps.slice(0, -1).map((step, index) => ({
