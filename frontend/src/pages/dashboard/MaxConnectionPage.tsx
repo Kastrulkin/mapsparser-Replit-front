@@ -42,7 +42,7 @@ export default function MaxConnectionPage() {
       const result = await newAuth.makeRequest('/max/link-code', { method: 'POST' });
       setCode(result.code); setExpired(false); setExpiresAt(Date.now() + result.expires_in * 1000);
     })}>{code ? t.renew : t.getCode}</Button>
-    {code ? <div className="space-y-2"><Input aria-label={t.codeLabel} readOnly value={code} /><p className="text-sm text-muted-foreground">Скопируйте код в мини-приложение {t.title}. Код действует 10 минут. Новый код отменяет предыдущий.</p></div> : null}
+    {code ? <div className="space-y-2"><Input aria-label={t.codeLabel} readOnly value={code} /><p className="text-sm text-muted-foreground">{t.codeHint}</p></div> : null}
     {expired ? <p role="status">{t.expired}</p> : null}
     {connected ? <div className="space-y-4"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={notifications} disabled={busy} onChange={(event) => { const enabled = event.target.checked; void act(async () => { await newAuth.makeRequest('/max/connection', { method: 'PATCH', body: JSON.stringify({ notifications_enabled: enabled }) }); setNotifications(enabled); }); }} />{t.notifications}</label>
       <Button variant="outline" disabled={busy} onClick={() => void act(async () => { await newAuth.makeRequest('/max/connection', { method: 'DELETE' }); setConnected(false); setNotifications(false); setCode(''); })}>{t.disconnect}</Button></div> : null}
