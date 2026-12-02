@@ -1,4 +1,4 @@
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: mocks.language }) }));
 import '@testing-library/jest-dom/vitest';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useState, type ReactNode } from 'react';
@@ -18,6 +18,7 @@ const mocks = vi.hoisted(() => {
   }
 
   return {
+    language: "ru",
     HttpError: TestHttpError,
     auth: {
       getCurrentUser: vi.fn(),
@@ -67,11 +68,13 @@ const ScopeProbe = () => {
   );
 };
 
-const renderLayout = () => render(
-  <MemoryRouter initialEntries={['/dashboard']}>
+const renderLayout = (path = '/dashboard') => render(
+  <MemoryRouter initialEntries={[path]}>
     <Routes>
       <Route path="/dashboard" element={<DashboardLayout />}>
         <Route index element={<ScopeProbe />} />
+        <Route path="card" element={<ScopeProbe />} />
+        <Route path="progress" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -95,6 +98,7 @@ const deferredResponse = () => {
 
 describe('DashboardLayout membership scope', () => {
   beforeEach(() => {
+    mocks.language = 'ru';
     auth.getCurrentUser.mockReset();
     auth.makeRequest.mockReset();
     window.localStorage.clear();
@@ -193,5 +197,22 @@ describe('DashboardLayout membership scope', () => {
     await waitFor(() => expect(screen.getByTestId('current-business')).toHaveTextContent('business-b'));
     expect(screen.getByTestId('control-scope')).toHaveTextContent('business:business-b');
     expect(window.localStorage.getItem('selectedBusinessId')).toBe('business-b');
+  });
+
+  it.each([
+    ['ar', '/dashboard/card', 'إدارة ملفات الأنشطة ضمن خطة الخرائط', 'اختر خطة'],
+    ['kk', '/dashboard/progress', '«Карталар» тарифімен ілгерілеуді бақылаңыз', 'Тарифті таңдау'],
+  ])('shows the localized paywall in %s for %s', async (language, path, title, choosePlan) => {
+    mocks.language = language;
+    configureInitialUser();
+    auth.makeRequest.mockResolvedValue({ businesses: [businessA, businessB] });
+    renderLayout(path);
+
+    expect(await screen.findByRole('heading', { name: title })).toBeVisible();
+    expect(screen.queryByTestId('current-business')).not.toBeInTheDocument();
+    const href = screen.getByRole('link', { name: choosePlan }).getAttribute('href');
+    const target = new URL(href || '', 'https://localos.pro');
+    expect(target.pathname).toBe('/dashboard/profile');
+    expect(target.searchParams.get('return_to')).toBe(path);
   });
 });
