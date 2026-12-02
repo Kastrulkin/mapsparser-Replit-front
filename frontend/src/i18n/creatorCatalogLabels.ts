@@ -286,3 +286,18 @@ export const creatorCatalogTabs: Record<Language, Record<CreatorCatalogTab, stri
   ha: { all: 'Kundi', shortlisted: 'Jerin zaɓaɓɓu', excluded: 'Waɗanda aka cire', messages: 'Tayin haɗin gwiwa', results: 'Sakamako' },
   kk: { all: 'Каталог', shortlisted: 'Іріктелгендер', excluded: 'Алып тасталғандар', messages: 'Ұсыныс', results: 'Нәтижелер' },
 };
+
+export const creatorWorkspacePreviewNote: Record<Language, readonly [access: string, businessCity: string, searchArea: string]> = {
+  ru: ['В предпросмотре можно читать карточки и пользоваться фильтрами. Контакты и действия доступны в полном каталоге.', 'Город бизнеса', 'Текущий подбор'],
+  en: ['Browse profiles and use filters in the preview. Contacts and creator actions are available in the full catalog.', 'Business city', 'Current search area'],
+  es: ['Consulta perfiles y usa los filtros en la vista previa. Los contactos y las acciones están disponibles en el catálogo completo.', 'Ciudad del negocio', 'Zona de búsqueda actual'],
+  fr: ['Consultez les profils et utilisez les filtres dans l’aperçu. Les contacts et les actions sont accessibles dans le catalogue complet.', 'Ville de l’établissement', 'Zone de recherche actuelle'],
+  de: ['In der Vorschau können Sie Profile ansehen und filtern. Kontaktdaten und Aktionen gibt es im vollständigen Katalog.', 'Ort des Betriebs', 'Aktuelles Suchgebiet'],
+  el: ['Στην προεπισκόπηση μπορείτε να δείτε προφίλ και να χρησιμοποιήσετε φίλτρα. Τα στοιχεία επικοινωνίας και οι ενέργειες είναι διαθέσιμα στον πλήρη κατάλογο.', 'Πόλη επιχείρησης', 'Τρέχουσα περιοχή αναζήτησης'],
+  tr: ['Önizlemede profilleri inceleyebilir ve filtreleri kullanabilirsiniz. İletişim bilgileri ve işlemler tam katalogda yer alır.', 'İşletmenin şehri', 'Mevcut arama bölgesi'],
+  ar: ['يمكنك تصفّح الملفات واستخدام عوامل التصفية في المعاينة. تتوفر بيانات التواصل والإجراءات في الدليل الكامل.', 'مدينة النشاط التجاري', 'منطقة البحث الحالية'],
+  th: ['ดูโปรไฟล์และใช้ตัวกรองได้ในรายการตัวอย่าง ข้อมูลติดต่อและการดำเนินการอยู่ในรายชื่อฉบับเต็ม', 'เมืองของธุรกิจ', 'พื้นที่ค้นหาปัจจุบัน'],
+  hy: ['Նախադիտման մեջ կարող եք դիտել էջերն ու օգտվել զտիչներից։ Կոնտակտներն ու գործողությունները հասանելի են ամբողջական կատալոգում։', 'Բիզնեսի քաղաքը', 'Որոնման ընթացիկ տարածքը'],
+  ha: ['Za ka iya duba bayanan martaba da amfani da matatun bincike a samfurin. Bayanan tuntuɓa da sauran ayyuka suna cikin cikakken kundi.', 'Birnin kasuwanci', 'Yankin bincike na yanzu'],
+  kk: ['Алдын ала қарауда профильдерді қарап, сүзгілерді қолдана аласыз. Байланыс деректері мен авторларға қатысты әрекеттер толық каталогта қолжетімді.', 'Компания орналасқан қала', 'Қазіргі іздеу аймағы'],
+};

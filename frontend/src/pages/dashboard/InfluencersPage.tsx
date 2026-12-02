@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -70,6 +70,7 @@ const creatorConfirmationLabel = (creator: InfluencerCreator, language: Language
 export const InfluencersPage = () => {
   const { language, t } = useLanguage();
   const [workspaceEyebrow, workspaceTitle, workspacePreview, workspaceDescription, collaborationsLabel] = creatorWorkspaceHeader[language];
+  const [previewAccessNote, businessCityLabel, searchAreaLabel] = creatorWorkspacePreviewNote[language];
   const [platformFilter, , topicFilter, formatFilter, allFilter, , , refreshLabel, filtersLabel] = creatorFilterLabels[language];
   const [resetFilters, creatorNameFilter, creatorQueryFilter, districtFilter, metroFilter, geographyFilter, audienceSizeFilter, barterFilter, contactableFilter] = creatorAdvancedFilters[language];
   const [previewFilterNote, catalogFilterNote, staleCatalogNote] = creatorFilterNotes[language];
@@ -179,7 +180,7 @@ export const InfluencersPage = () => {
 
       <section className="rounded-[28px] bg-slate-950 p-5 text-white shadow-[0_18px_50px_-30px_rgba(15,23,42,0.8)] sm:p-6">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">{mobileCreatorIntro[language][1]}</p><h2 className="mt-2 text-balance text-2xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-300">{readOnlyPreview ? 'Можно читать карточки и фильтровать эту выборку. Контакты и действия с авторами здесь недоступны.' : offerText(workspace)}</p>{location ? <p className="mt-3 text-xs text-slate-400">{readOnlyPreview ? 'Город бизнеса: ' : 'Текущий подбор: '}{location}</p> : null}</div>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">{mobileCreatorIntro[language][1]}</p><h2 className="mt-2 text-balance text-2xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-300">{readOnlyPreview ? previewAccessNote : offerText(workspace)}</p>{location ? <p className="mt-3 text-xs text-slate-400">{readOnlyPreview ? businessCityLabel : searchAreaLabel}: {location}</p> : null}</div>
           <div className={cn('grid gap-3 text-center', !readOnlyPreview && 'grid-cols-2')}><div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.total || 0}</strong><span className="text-xs text-slate-400">{readOnlyPreview ? previewLabel : mobileCreatorIntro[language][3]}</span></div>{!readOnlyPreview && <div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.shortlisted || 0}</strong><span className="text-xs text-slate-400">{mobileCreatorIntro[language][4]}</span></div>}</div>
         </div>
       </section>
