@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { dayBriefingCopy, dayBriefingDeliveryCopy } from './dayBriefingCopy';
+import { dayBriefingApprovalCopy, dayBriefingCopy, dayBriefingDeliveryCopy } from './dayBriefingCopy';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
@@ -25,6 +25,11 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
   ] = dayBriefingCopy[language];
   const [sent, queued, failed, stopped, unknown, checkDelivery] = dayBriefingDeliveryCopy[language];
   const deliveryLabels: Record<string, string> = { sent, queued, failed, stopped, unknown };
+  const [
+    reviewAssignment, saveDraft, draftSaved, reviewRegion, reviewHeading, dashboardLabel,
+    notificationsLabel, noNotifications, queuedNotice, dashboardOnly, assignmentFailed, checkAssignment,
+    confirmAssignment, cancelAssignment, assignmentCanceled,
+  ] = dayBriefingApprovalCopy[language];
   const launch = miniAppLaunchParams();
   const itemId = launch.get('item_type') === 'day_brief' ? launch.get('item_id') || '' : '';
   const [data, setData] = useState<Overview | null>(null);
@@ -125,17 +130,17 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
         {!data.delivery_enabled && <p className="text-sm text-muted-foreground">Уведомления в мессенджеры пока выключены. После подтверждения задачи появятся в кабинетах сотрудников.</p>}
         <div className="flex flex-wrap gap-2">{!preview && <Button disabled={busy || !focus.trim() || !recipientsReady} onClick={() => void perform(async () => {
           const value = await save(); setPreview(await request<Preview>('day-brief/preview', { business_id: businessId, record_id: value.id, version: value.version }));
-        })}>Проверить перед передачей</Button>}<Button variant="outline" disabled={busy || !focus.trim()} onClick={() => void perform(async () => { await save(); setNotice('Черновик сохранён. Сотрудникам ничего не передано.'); })}>Сохранить черновик</Button></div>
+        })}>{reviewAssignment}</Button>}<Button variant="outline" disabled={busy || !focus.trim()} onClick={() => void perform(async () => { await save(); setNotice(draftSaved); })}>{saveDraft}</Button></div>
         {saved && <WorkDiscussion businessId={businessId} itemId={saved.id} updatedAt={String(saved.version)} itemType="day_brief" disabled={dirty || busy} />}
-        {preview && <div className="space-y-4 border-t pt-4" aria-label="Проверка планёрки" role="region" ref={previewFocus} tabIndex={-1}>
-          <h3 className="font-semibold">3. Проверьте точный текст и получателей</h3>
-          {preview.day_brief_preview.messages.map(message => <div key={message.user_id}><p className="font-medium">{message.name} · Кабинет LocalOS{message.platforms.length ? ' · уведомления: ' + message.platforms.map(p => p === 'max' ? 'MAX' : 'Telegram').join(', ') : ' · без уведомлений'}</p><p className="whitespace-pre-wrap break-words text-sm">{message.text}</p></div>)}
-          <p className="text-sm">{preview.day_brief_preview.delivery_enabled && preview.day_brief_preview.messages.some(message => message.platforms.length) ? 'Выбранные уведомления будут поставлены в очередь. Статус очереди не подтверждает доставку.' : 'Задачи появятся в кабинетах. Уведомлений в мессенджеры не будет.'}</p>
+        {preview && <div className="space-y-4 border-t pt-4" aria-label={reviewRegion} role="region" ref={previewFocus} tabIndex={-1}>
+          <h3 className="font-semibold">{reviewHeading}</h3>
+          {preview.day_brief_preview.messages.map(message => <div key={message.user_id}><p className="font-medium">{message.name} · {dashboardLabel}{message.platforms.length ? ` · ${notificationsLabel}: ` + message.platforms.map(p => p === 'max' ? 'MAX' : 'Telegram').join(', ') : ` · ${noNotifications}`}</p><p className="whitespace-pre-wrap break-words text-sm">{message.text}</p></div>)}
+          <p className="text-sm">{preview.day_brief_preview.delivery_enabled && preview.day_brief_preview.messages.some(message => message.platforms.length) ? queuedNotice : dashboardOnly}</p>
           <div className="flex flex-wrap gap-2"><Button disabled={busy || dirty} onClick={() => void perform(async () => {
             const result = await request<{ operator_result?: { chat_response?: string; status?: string }; chat_response?: string }>('actions/' + preview.approval.action_id + '/confirm', { business_id: businessId });
-            if (result.operator_result?.status && result.operator_result.status !== 'completed') throw new Error(result.operator_result.chat_response || 'Передача не подтверждена. Обновите планёрку.');
-            setNotice(result.operator_result?.chat_response || result.chat_response || 'Проверьте результат передачи.'); setPreview(null); await reload(true);
-          })}>Подтвердить передачу задач</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice('Передача отменена. Черновик сохранён.'); })}>Отмена</Button></div>
+            if (result.operator_result?.status && result.operator_result.status !== 'completed') throw new Error(result.operator_result.chat_response || assignmentFailed);
+            setNotice(result.operator_result?.chat_response || result.chat_response || checkAssignment); setPreview(null); await reload(true);
+          })}>{confirmAssignment}</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice(assignmentCanceled); })}>{cancelAssignment}</Button></div>
         </div>}
       </>}
       <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? teamTasks : tasksAndTips}</h3>
