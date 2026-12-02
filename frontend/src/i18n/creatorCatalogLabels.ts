@@ -405,3 +405,18 @@ export const creatorRegistryStatuses: Record<Language, readonly [
   ha: ['An samu', 'A shirye a tuntuɓe shi', 'An tuntuɓe shi', 'Ya amsa', 'Yana da sha’awa', 'Yana buƙatar ƙarin bayani', 'Ya ƙi', 'Na biya kawai', 'Bayanan tuntuɓa ba su aiki', 'An dakatar', 'Matsayi', 'Duka a wannan mataki'],
   kk: ['Табылды', 'Хабарласуға болады', 'Хабарлама жіберілді', 'Жауап берді', 'Қызығушылық танытты', 'Толығырақ ақпарат қажет', 'Бас тартты', 'Тек ақылы', 'Байланыс дерегі жарамсыз', 'Кідіртілді', 'Күйі', 'Осы кезеңдегілердің барлығы'],
 };
+
+export const creatorRegistryFilters: Record<Language, readonly [search: string, city: string, cities: string, representation: string, profileType: string]> = {
+  ru: ['Поиск', 'Город', 'Все города', 'Представительство', 'Тип профиля'],
+  en: ['Search', 'City', 'All cities', 'Representation', 'Profile type'],
+  es: ['Buscar', 'Ciudad', 'Todas las ciudades', 'Representación', 'Tipo de perfil'],
+  fr: ['Rechercher', 'Ville', 'Toutes les villes', 'Représentation', 'Type de profil'],
+  de: ['Suche', 'Stadt', 'Alle Städte', 'Vertretung', 'Profiltyp'],
+  el: ['Αναζήτηση', 'Πόλη', 'Όλες οι πόλεις', 'Εκπροσώπηση', 'Τύπος προφίλ'],
+  tr: ['Ara', 'Şehir', 'Tüm şehirler', 'Temsil', 'Profil türü'],
+  ar: ['البحث', 'المدينة', 'كل المدن', 'التمثيل', 'نوع الملف'],
+  th: ['ค้นหา', 'เมือง', 'ทุกเมือง', 'ผู้ดูแลการติดต่อ', 'ประเภทโปรไฟล์'],
+  hy: ['Որոնում', 'Քաղաք', 'Բոլոր քաղաքները', 'Ներկայացուցչություն', 'Էջի տեսակը'],
+  ha: ['Bincike', 'Birni', 'Duk birane', 'Wakilci', 'Nau’in shafi'],
+  kk: ['Іздеу', 'Қала', 'Барлық қалалар', 'Өкілдік', 'Профиль түрі'],
+};

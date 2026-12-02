@@ -1,5 +1,6 @@
+import { influencerPlatformLabel, influencerProfileTypeLabel } from '@/features/influencers/influencerWorkspace';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
+import { creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -59,6 +60,11 @@ const audience = (channels: Channel[] = []) => {
 
 export const InfluencerRegistryPage = () => {
   const { language, t } = useLanguage();
+  const [searchLabel, cityLabel, allCities, representationLabel, profileTypeLabel] = creatorRegistryFilters[language];
+  const [platformLabel, , topicLabel, , allLabel, , barterLabel] = creatorFilterLabels[language];
+  const [resetFilters, , nameOrDescription] = creatorAdvancedFilters[language];
+  const [, , , openToBarter, paidOnlyLabel, unknownTerms] = creatorRowLabels[language];
+  const [, , , audienceLabel] = creatorCatalogLabels[language];
   const [discovered, contactReady, contacted, replied, interested, needsDetails, declined, paidOnly, invalidContact, paused, statusLabel, allStatuses] = creatorRegistryStatuses[language];
   const labels: Record<string, string> = {
     discovered, contact_ready: contactReady, contacted, replied, interested, needs_details: needsDetails,
@@ -202,28 +208,28 @@ export const InfluencerRegistryPage = () => {
 
     <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label="Фильтры авторов">
       <div className="flex flex-wrap items-end gap-3">
-        <label className="min-w-52 flex-1 text-xs font-semibold text-slate-600">Поиск
-          <Input value={filters.query} onChange={(event) => updateFilter('query', event.target.value)} className="mt-2" placeholder="Имя или описание" />
+        <label className="min-w-52 flex-1 text-xs font-semibold text-slate-600">{searchLabel}
+          <Input value={filters.query} onChange={(event) => updateFilter('query', event.target.value)} className="mt-2" placeholder={nameOrDescription} />
         </label>
         <label className="min-w-48 flex-1 text-xs font-semibold text-slate-600">{statusLabel}
           <select value={stage} onChange={(event) => { setOffset(0); setStage(event.target.value); }} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allStatuses}</option>{phaseStages[phase].map((value) => <option key={value} value={value}>{labels[value]}</option>)}</select>
         </label>
-        <label className="min-w-48 flex-1 text-xs font-semibold text-slate-600">Город
-          <Input list="creator-registry-cities" value={filters.city} onChange={(event) => updateFilter('city', event.target.value)} className="mt-2" placeholder="Все города" />
+        <label className="min-w-48 flex-1 text-xs font-semibold text-slate-600">{cityLabel}
+          <Input list="creator-registry-cities" value={filters.city} onChange={(event) => updateFilter('city', event.target.value)} className="mt-2" placeholder={allCities} />
           <datalist id="creator-registry-cities">{(registry?.filters?.cities || []).map((city) => <option key={city} value={city} />)}</datalist>
         </label>
-        <label className="min-w-48 flex-1 text-xs font-semibold text-slate-600">Тематика
-          <Input value={filters.topic} onChange={(event) => updateFilter('topic', event.target.value)} className="mt-2" placeholder="Например, семья" />
+        <label className="min-w-48 flex-1 text-xs font-semibold text-slate-600">{topicLabel}
+          <Input value={filters.topic} onChange={(event) => updateFilter('topic', event.target.value)} className="mt-2" />
         </label>
       </div>
       <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        <label className="text-xs font-semibold text-slate-600">Площадка<select value={filters.platform} onChange={(event) => updateFilter('platform', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">Все</option>{(registry?.filters?.platforms || []).map((platform) => <option key={platform} value={platform}>{platform}</option>)}</select></label>
-        <label className="text-xs font-semibold text-slate-600">Аудитория<select value={filters.audience_size_band} onChange={(event) => updateFilter('audience_size_band', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">Любой размер</option>{(registry?.filters?.audience_size_bands || []).map((band) => <option key={band} value={band}>{audienceBandLabels[band] || band}</option>)}</select></label>
-        <label className="text-xs font-semibold text-slate-600">Бартер<select value={filters.barter} onChange={(event) => updateFilter('barter', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">Не важно</option><option value="yes">Готов к бартеру</option><option value="no">Только оплата</option><option value="unknown">Не уточнено</option></select></label>
-        <label className="text-xs font-semibold text-slate-600">Представительство<select value={filters.representation} onChange={(event) => updateFilter('representation', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">Любое</option>{(registry?.filters?.representation_types || []).map((value) => <option key={value} value={value}>{representationLabels[value] || value}</option>)}</select></label>
-        <label className="text-xs font-semibold text-slate-600">Тип<select value={filters.profile_type} onChange={(event) => updateFilter('profile_type', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">Все</option>{Object.entries(profileTypeLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
+        <label className="text-xs font-semibold text-slate-600">{platformLabel}<select value={filters.platform} onChange={(event) => updateFilter('platform', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{(registry?.filters?.platforms || []).map((platform) => <option key={platform} value={platform}>{influencerPlatformLabel(platform, language)}</option>)}</select></label>
+        <label className="text-xs font-semibold text-slate-600">{audienceLabel}<select value={filters.audience_size_band} onChange={(event) => updateFilter('audience_size_band', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{(registry?.filters?.audience_size_bands || []).map((band) => <option key={band} value={band}>{audienceBandLabels[band] || band}</option>)}</select></label>
+        <label className="text-xs font-semibold text-slate-600">{barterLabel}<select value={filters.barter} onChange={(event) => updateFilter('barter', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option><option value="yes">{openToBarter}</option><option value="no">{paidOnlyLabel}</option><option value="unknown">{unknownTerms}</option></select></label>
+        <label className="text-xs font-semibold text-slate-600">{representationLabel}<select value={filters.representation} onChange={(event) => updateFilter('representation', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{(registry?.filters?.representation_types || []).map((value) => <option key={value} value={value}>{representationLabels[value] || value}</option>)}</select></label>
+        <label className="text-xs font-semibold text-slate-600">{profileTypeLabel}<select value={filters.profile_type} onChange={(event) => updateFilter('profile_type', event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm"><option value="">{allLabel}</option>{Object.keys(profileTypeLabels).map((value) => <option key={value} value={value}>{influencerProfileTypeLabel(value, undefined, language)}</option>)}</select></label>
       </div>
-      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Показано {items.length} из {filteredTotal.toLocaleString('ru-RU')}. Город учитывает варианты названия, например «Питер» и «Санкт-Петербург».</span>{Object.values(filters).some(Boolean) ? <Button type="button" variant="ghost" onClick={() => { setOffset(0); setFilters({ query: '', city: '', topic: '', platform: '', audience_size_band: '', barter: '', representation: '', profile_type: '' }); }} className="h-8 px-2 text-xs">Сбросить фильтры</Button> : null}</div>
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>Показано {items.length} из {filteredTotal.toLocaleString('ru-RU')}. Город учитывает варианты названия, например «Питер» и «Санкт-Петербург».</span>{Object.values(filters).some(Boolean) ? <Button type="button" variant="ghost" onClick={() => { setOffset(0); setFilters({ query: '', city: '', topic: '', platform: '', audience_size_band: '', barter: '', representation: '', profile_type: '' }); }} className="h-8 px-2 text-xs">{resetFilters}</Button> : null}</div>
     </section>
     {error ? <div role="alert" className="flex gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
     {invite ? <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex flex-wrap items-center gap-3"><Check className="h-5 w-5 text-emerald-700" /><div className="min-w-0 flex-1"><strong className="text-sm text-emerald-950">Приглашение для {invite.name}</strong><p className="mt-1 break-all text-xs text-emerald-800">{invite.url}</p></div><Button type="button" variant="outline" onClick={() => void navigator.clipboard.writeText(invite.url)} className="gap-2"><Copy className="h-4 w-4" />Скопировать</Button></div><p className="mt-3 text-xs text-emerald-800">LocalOS ничего не отправлял: ссылку нужно передать автору вручную.</p></section> : null}
