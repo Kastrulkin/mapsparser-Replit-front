@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
-import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import TelegramControlPage from './TelegramControlPage';
 
 const json = (payload: unknown, status = 200) => Promise.resolve(new Response(JSON.stringify(payload), { status, headers: { 'Content-Type': 'application/json' } }));
@@ -34,7 +33,7 @@ it('uses MAX bootstrap and shared mobile APIs, with a separate Operator channel'
   }));
   renderControl();
   const navigation = await screen.findByRole('navigation', { name: 'Главное меню' });
-  await userEvent.click(within(navigation).getByRole('button', { name: workCoherenceCopy('ru').chat }));
+  await userEvent.click(within(navigation).getByRole('button', { name: 'Чат' }));
   expect(await screen.findByText('История MAX')).toBeInTheDocument();
   expect(calls.some(call => call.url === '/api/operator/max/bootstrap' && call.body?.includes('signed-max-data'))).toBe(true);
   expect(calls.some(call => call.url.includes('/api/operator/telegram/'))).toBe(false);
@@ -148,7 +147,7 @@ it('does not show the previous business card when the selected business receives
   const user = userEvent.setup();
   const openCards = async () => {
     await user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
-    await user.click(await screen.findByRole('button', { name: 'Карты и отзывы' }));
+    await user.click(await screen.findByRole('button', { name: 'Карты' }));
   };
   await openCards();
   expect(await screen.findByText('Private card from business one')).toBeInTheDocument();
@@ -181,8 +180,8 @@ it('keeps content plan items out of cards when the cards request fails', async (
   await user.click(await screen.findByRole('button', { name: 'Контент', exact: true }));
   expect(await screen.findByText('Fixture content plan')).toBeInTheDocument();
   await menu();
-  await user.click(await screen.findByRole('button', { name: 'Карты и отзывы', exact: true }));
-  await screen.findByRole('heading', { name: 'Карты и отзывы' });
+  await user.click(await screen.findByRole('button', { name: 'Карты', exact: true }));
+  await screen.findByRole('heading', { name: 'Карты' });
   expect(await screen.findByText(/Сервис временно вернул некорректный ответ/)).toBeInTheDocument();
   expect(screen.queryByText('Post that is not a map card')).not.toBeInTheDocument();
 });

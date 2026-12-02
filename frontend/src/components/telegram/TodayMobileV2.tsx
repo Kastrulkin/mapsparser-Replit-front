@@ -1,3 +1,4 @@
+import { TodayChatEntry } from './TodayChatEntry';
 import { miniAppChannel } from "@/lib/miniAppPlatform";
 import { FormEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -8,7 +9,6 @@ import {
   ChevronRight,
   Clock3,
   Radio,
-  Send,
   Sparkles,
 } from 'lucide-react';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
@@ -248,13 +248,8 @@ export const TodayMobileV2 = ({
             </h2>
             {focus?.reason && <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">{focus.reason}</p>}
           </div>
-          {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : !focus ? <Check aria-hidden="true" className="h-8 w-8 shrink-0 text-emerald-400" /> : null}
+          {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-zinc-200">{focus.count}</b> : !focus ? <Check aria-hidden="true" className="h-8 w-8 shrink-0 text-emerald-400" /> : null}
         </div>
-        {focus?.expected_outcome ? (
-          <div className="mt-4 rounded-[16px] bg-black/20 px-3 py-2.5 text-pretty text-xs leading-5 text-zinc-400">
-            <b className="text-zinc-200">После этого:</b> {focus.expected_outcome}
-          </div>
-        ) : null}
         <button
           type="button"
           onClick={() => {
@@ -263,7 +258,7 @@ export const TodayMobileV2 = ({
             if (focus) openTarget(focus.screen, focus.target_scope);
             else openProgress();
           }}
-          className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
+          className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
         >
           {focus?.cta_label || (isPlatform ? 'Открыть очередь платформы' : 'Открыть план роста')}
           <ChevronRight className="h-4 w-4" />
@@ -276,25 +271,7 @@ export const TodayMobileV2 = ({
         <button type="button" onClick={() => openTarget(personalizedFocus.screen, personalizedFocus.target_scope)} className="mt-3 min-h-11 rounded-xl bg-white/[0.08] px-4 text-sm font-semibold active:scale-[0.96]">{personalizedFocus.cta_label}</button>
       </section> : null}
 
-      <div className="mt-3 grid grid-cols-3 gap-1.5 rounded-[18px] bg-white/[0.025] p-2 text-center text-[10px] leading-4 text-zinc-600 shadow-[0_0_0_1px_rgba(255,255,255,0.055)]" aria-label="Рабочий цикл LocalOS">
-        <span className="rounded-[12px] bg-white/[0.035] px-2 py-2"><b className="block text-zinc-300">Действие</b>готовый шаг</span>
-        <span className="rounded-[12px] bg-white/[0.035] px-2 py-2"><b className="block text-zinc-300">Статус</b>что произошло</span>
-        <span className="rounded-[12px] bg-white/[0.035] px-2 py-2"><b className="block text-zinc-300">Дальше</b>новый шаг</span>
-      </div>
-
-      <section className="mt-3 overflow-hidden rounded-[22px] bg-white/[0.035] shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
-        <div className="flex min-h-14 items-center gap-3 px-4">
-          <Sparkles className="h-4 w-4 text-primary" />
-          <h2 className="min-w-0 flex-1 text-balance text-sm font-semibold">Поручить ЛокалОС</h2>
-        </div>
-        <form onSubmit={ask} className="border-t border-white/[0.055] p-3">
-          <div className="flex gap-2">
-            <input onFocus={() => track('today_delegate_focus')} value={command} onChange={(event) => setCommand(event.target.value)} placeholder="Например: подготовь ответы" className="min-h-12 min-w-0 flex-1 rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] placeholder:text-zinc-700 focus:ring-primary/50" />
-            <button aria-label="Отправить поручение" className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white transition-transform active:scale-[0.96]"><Send className="h-4 w-4" /></button>
-          </div>
-          <p className="px-1 pt-2 text-pretty text-[11px] leading-4 text-zinc-600">Опишите результат обычными словами. Перед публикацией, отправкой или оплатой ЛокалОС попросит подтверждение.</p>
-        </form>
-      </section>
+      <TodayChatEntry command={command} setCommand={setCommand} ask={ask} openChat={() => openTarget('operator')} onFocus={() => track('today_delegate_focus')} />
 
       {activeWork.length ? (
         <motion.section layout className="mt-4 rounded-[22px] bg-sky-400/[0.055] p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.12)]">
@@ -320,10 +297,10 @@ export const TodayMobileV2 = ({
         </motion.section>
       ) : null}
 
-      <GrowthLoopPanel growthLoop={data?.growth_loop} dataHealth={data?.data_health} analyticsLevel={data?.analytics_level} rhythm={data?.rhythm} scopeKind={data?.scope?.kind} analyticsModules={data?.analytics_modules} networkSummary={data?.network_summary} problemLocations={data?.problem_locations} locationBreakdown={data?.location_breakdown} onOpenImport={() => { trackProduct?.('statistics_flow_opened', 'finance_import'); openFinanceImport?.(); }} onOpenLocation={(businessId, screen) => { trackProduct?.('statistics_flow_opened', businessId); openTarget(screen, { kind: 'business', id: businessId }); }} />
+      <GrowthLoopPanel growthLoop={data?.growth_loop} dataHealth={data?.data_health} analyticsLevel={data?.analytics_level} rhythm={data?.rhythm} scopeKind={data?.scope?.kind} analyticsModules={data?.analytics_modules} networkSummary={data?.network_summary} problemLocations={data?.problem_locations} locationBreakdown={data?.location_breakdown} onOpenDetails={() => openTarget(isNetwork ? 'progress' : 'finance')} onOpenImport={() => { trackProduct?.('statistics_flow_opened', 'finance_import'); openFinanceImport?.(); }} onOpenLocation={(businessId, screen) => { trackProduct?.('statistics_flow_opened', businessId); openTarget(screen, { kind: 'business', id: businessId }); }} />
 
       {profileReminders.length ? (
-        <Section title="Сделайте ЛокалОС точнее" subtitle="Один раз расскажите о бизнесе — дальше эти факты будут использоваться в работе.">
+        <Section title="Профиль бизнеса">
           {profileReminders.slice(0, 3).map((item) => (
             <button
               key={item.id}
@@ -331,7 +308,7 @@ export const TodayMobileV2 = ({
               onClick={() => openTarget(item.screen || 'partnerships', item.target_scope)}
               className="flex min-h-20 w-full items-start gap-3 py-4 text-left transition-transform active:scale-[0.96]"
             >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-primary/15 text-primary"><Sparkles className="h-4 w-4" /></span>
+              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-primary/15 text-zinc-200"><Sparkles className="h-4 w-4" /></span>
               <span className="min-w-0 flex-1">
                 <b className="block text-balance text-sm leading-5">{item.title}</b>
                 <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
@@ -343,14 +320,14 @@ export const TodayMobileV2 = ({
         </Section>
       ) : null}
 
-      <Section title="Что изменилось" subtitle="Отзывы, продажи и другие события за последние 24 часа.">
+      <Section title="Что изменилось">
         {changes.length ? changes.slice(0, 3).map((item) => <ActivityRow key={item.id} item={item} icon={Clock3} onClick={() => openTarget(item.screen, item.business_id ? { kind: 'business', id: item.business_id } : undefined)} />) : (
           <div className="flex min-h-16 items-center gap-3 py-3 text-sm text-zinc-600"><Check className="h-5 w-5 text-emerald-400" />За последние сутки ничего нового.</div>
         )}
       </Section>
 
       {pulse.length || openSources ? (
-        <Section title="Пульс сообщества" subtitle="Что обсуждали и публиковали в отраслевых источниках за последние сутки." action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
+        <Section title="Пульс сообщества" action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
           {pulse.length ? pulse.map((item, index) => (
             <a
               key={item.id}
@@ -360,20 +337,20 @@ export const TodayMobileV2 = ({
               onClick={() => track('today_pulse_open', item.id)}
               className="flex min-h-20 items-start gap-3 py-4 transition-transform active:scale-[0.96]"
             >
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${index === 0 ? 'bg-primary/15 text-primary' : 'bg-white/[0.045] text-zinc-500'}`}><Radio className="h-4 w-4" /></span>
+              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${index === 0 ? 'bg-primary/15 text-zinc-200' : 'bg-white/[0.045] text-zinc-500'}`}><Radio className="h-4 w-4" /></span>
               <span className="min-w-0 flex-1">
-                {item.eyebrow ? <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-primary/80">{item.eyebrow}</small> : null}
+                {item.eyebrow ? <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200">{item.eyebrow}</small> : null}
                 <b className="block text-balance text-sm leading-5">{item.title}</b>
                 <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
                 <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, item.message_count ? ruCountLabel(item.message_count, 'сообщение', 'сообщения', 'сообщений') : '', timeLabel(item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-700" />
             </a>
-          )) : <button type="button" onClick={openSources} className="flex min-h-16 w-full items-center gap-3 py-3 text-left text-sm text-zinc-600"><Radio className="h-5 w-5 text-primary" /><span>За последние сутки заметных обсуждений не было. Можно добавить каналы, за которыми вы хотите следить.</span><ChevronRight className="ml-auto h-4 w-4" /></button>}
+          )) : <button type="button" onClick={openSources} className="flex min-h-16 w-full items-center gap-3 py-3 text-left text-sm text-muted-foreground"><Radio className="h-5 w-5 text-zinc-200" /><span>Настроить источники</span><ChevronRight aria-hidden="true" className="ml-auto h-4 w-4" /></button>}
         </Section>
       ) : null}
 
-      <Section title="Готово в ЛокалОС" subtitle="Черновики, планы и отчёты, которые уже можно открыть и проверить.">
+      <Section title="Готово в ЛокалОС">
         {results.length ? (
           <AnimatePresence initial={false}>
             {results.slice(0, 3).map((item) => (
@@ -389,12 +366,11 @@ export const TodayMobileV2 = ({
         <section className="mt-7 rounded-[24px] bg-gradient-to-br from-primary/[0.1] to-white/[0.035] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]">
           <div className="flex items-end justify-between gap-3">
             <div>
-              <small className="text-zinc-600">План роста</small>
-              <b className="mt-1 block text-lg">Что уже сделано</b>
+              <h2 className="text-lg font-semibold">План роста</h2>
             </div>
-            <b className="text-2xl tabular-nums text-primary">{progress.percent || 0}%</b>
+            <b className="text-2xl tabular-nums text-zinc-200">{progress.percent || 0}%</b>
           </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-black/20"><motion.div className="h-full rounded-full bg-primary" initial={false} animate={{ width: `${progress.percent || 0}%` }} transition={spring} /></div>
+          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-zinc-300" initial={false} animate={{ width: `${progress.percent || 0}%` }} transition={spring} /></div>
           <p className="mt-3 text-pretty text-xs leading-5 text-zinc-500">Выполнено <span className="tabular-nums">{progress.completed_milestones || 0}</span> из <span className="tabular-nums">{progress.total_milestones || 0}</span> шагов.</p>
           <button type="button" onClick={() => { track('today_progress_open', 'progress'); openProgress(); }} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.07] pl-4 pr-3.5 text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-transform active:scale-[0.96]">Открыть план роста<ChevronRight className="h-4 w-4" /></button>
         </section>

@@ -80,7 +80,7 @@ export default function DiagnosticsMobileModule({ items, scope, reload }: { item
   useMobileJobPolling({ job, scope, onJob: setJob, onComplete: () => void reload() });
 
   if (!items.length) {
-    return <section className="rounded-[24px] bg-emerald-500/[0.045] p-5 ring-1 ring-inset ring-emerald-400/10"><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-emerald-400/10 text-emerald-300"><CheckCircle2 className="h-5 w-5" /></span><div><h2 className="text-balance text-base font-semibold">Критичных ошибок нет</h2><p className="mt-1 text-pretty text-sm leading-6 text-zinc-500">Очередь показывает только реальные сбои парсеров и интеграций, которые требуют вмешательства.</p></div></div></section>;
+    return <section className="rounded-[24px] bg-emerald-500/[0.045] p-5 ring-1 ring-inset ring-emerald-400/10"><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-emerald-400/10 text-emerald-300"><CheckCircle2 className="h-5 w-5" /></span><div><h2 className="text-balance text-base font-semibold">Критичных ошибок нет</h2></div></div></section>;
   }
 
   return <div>

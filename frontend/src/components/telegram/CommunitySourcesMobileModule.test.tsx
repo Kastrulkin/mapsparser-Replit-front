@@ -16,13 +16,10 @@ describe('CommunitySourcesMobileModule destructive actions', () => {
   it('shows the included industry pulse before asking for personal sources', async () => {
     render(<CommunitySourcesMobileModule businessId="preview" />);
 
-    expect(await screen.findByText('Бьюти-источники уже в Ленте')).toBeInTheDocument();
-    expect(screen.getByText(/^18$/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Добавить свои источники' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Добавленные вами' })).toBeInTheDocument();
-    expect(screen.getByText('Радар следит за новыми сообщениями')).toBeInTheDocument();
-    expect(screen.getByText('Главные темы попадают в «Сегодня»')).toBeInTheDocument();
-    expect(screen.getByText('Подходящие темы используются для публикаций')).toBeInTheDocument();
+    expect(await screen.findByText('В ленте 18 отраслевых источников')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Добавить источник' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Добавленные вами' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Ссылка на публичный канал или группу' })).toBeVisible();
   });
 
   it('connects a public source to the personal pulse and content selection', async () => {

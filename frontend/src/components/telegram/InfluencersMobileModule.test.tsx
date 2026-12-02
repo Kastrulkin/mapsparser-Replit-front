@@ -30,9 +30,20 @@ describe('InfluencersMobileModule', () => {
 
     expect(await screen.findByRole('heading', { name: 'Анна про Петербург' })).toBeInTheDocument();
     expect(screen.getByText('4 200')).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Выбрать тариф' })).toHaveAttribute('href', expect.stringContaining('screen%3Dinfluencers'));
+    expect(screen.queryByRole('link', { name: 'Выбрать тариф' })).not.toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Подходит' }));
     expect(fetch).toHaveBeenCalledWith('/api/promotion/influencers/search-results/result-1', expect.objectContaining({ method: 'PATCH' }));
+  });
+
+  it('labels sample authors without claiming additional results', async () => {
+    const limited = { ...responseBody, workspace: { ...responseBody.workspace, preview: { limited: true, hidden_count: 0 } } };
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(limited), { status: 200, headers: { 'Content-Type': 'application/json' } }))));
+
+    render(<InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} />);
+
+    expect(await screen.findByRole('heading', { name: 'Примеры из каталога' })).toBeVisible();
+    expect(screen.queryByText(/Ещё 0/)).not.toBeInTheDocument();
+    expect(screen.getAllByRole('link', { name: 'Посмотреть тариф' })).toHaveLength(1);
   });
 
   it('shortlists a shared catalog creator through the profile disposition endpoint', async () => {

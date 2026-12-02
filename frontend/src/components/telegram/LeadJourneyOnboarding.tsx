@@ -60,23 +60,22 @@ export default function LeadJourneyOnboarding({ onFinish }: LeadJourneyOnboardin
         >
           <div className="min-h-0 overflow-y-auto overscroll-contain pr-1">
             <div className="flex items-center justify-between gap-3">
-              <span className="grid h-12 w-12 place-items-center rounded-[17px] bg-primary/[0.14] text-primary shadow-[0_0_0_1px_rgba(255,92,51,0.18)]"><Sparkles className="h-6 w-6" /></span>
-              <span className="text-xs tabular-nums text-zinc-600">{step === 'choose' ? '1' : step === 'detail' ? '2' : '3'} / 3</span>
+              <span className="grid h-12 w-12 place-items-center rounded-[17px] bg-white/[0.06] text-zinc-200 shadow-[0_0_0_1px_rgba(255,92,51,0.18)]"><Sparkles className="h-6 w-6" /></span>
+              <span className="text-xs tabular-nums text-muted-foreground">{step === 'choose' ? '1' : step === 'detail' ? '2' : '3'} / 3</span>
             </div>
 
             {step === 'choose' ? (
               <>
-                <small className="mt-6 block font-semibold uppercase tracking-[0.14em] text-primary">Первое полезное действие</small>
-                <h1 id="localos-onboarding-title" className="mt-2 text-balance text-[28px] font-semibold leading-[1.08] tracking-[-0.045em]">Откуда привести следующего клиента?</h1>
-                <p className="mt-4 text-pretty text-sm leading-6 text-zinc-400">Выберите направление. Сначала покажем конкретную возможность и часть готового результата.</p>
+                <h1 id="localos-onboarding-title" className="mt-4 text-balance text-2xl font-semibold">С чего начнём?</h1>
+                <p className="mt-1 text-sm text-muted-foreground">Выберите направление, чтобы посмотреть пример.</p>
                 <div className="mt-5 space-y-2">
                   {leadJourneyDirections.map((direction) => {
                     const Icon = directionIcon(direction.key);
                     return (
-                      <button key={direction.key} type="button" onClick={() => choose(direction.key)} className="flex min-h-20 w-full items-center gap-3 rounded-[20px] bg-black/[0.18] p-3 text-left shadow-[0_0_0_1px_rgba(255,255,255,0.065)] transition-transform active:scale-[0.96]">
-                        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-primary/[0.12] text-primary"><Icon className="h-5 w-5" /></span>
-                        <span className="min-w-0 flex-1"><b className="block text-sm">{direction.eyebrow}</b><small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-500">{direction.preview}</small></span>
-                        <ChevronRight className="h-4 w-4 shrink-0 text-zinc-700" />
+                      <button key={direction.key} type="button" onClick={() => choose(direction.key)} className="flex min-h-12 w-full items-center gap-3 rounded-[20px] bg-black/[0.18] p-3 text-left shadow-[0_0_0_1px_rgba(255,255,255,0.065)] transition-transform active:scale-[0.96]">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-[15px] bg-white/[0.06] text-zinc-200"><Icon className="h-5 w-5" /></span>
+                        <span className="min-w-0 flex-1"><b className="block text-sm">{direction.eyebrow}</b></span>
+                        <ChevronRight className="h-4 w-4 shrink-0 text-muted-foreground" />
                       </button>
                     );
                   })}
@@ -84,9 +83,9 @@ export default function LeadJourneyOnboarding({ onFinish }: LeadJourneyOnboardin
               </>
             ) : selected ? (
               <>
-                <small className="mt-6 block font-semibold uppercase tracking-[0.14em] text-primary">{selected.eyebrow}</small>
+                <small className="mt-6 block font-semibold uppercase tracking-[0.14em] text-muted-foreground">{selected.eyebrow}</small>
                 <h1 id="localos-onboarding-title" className="mt-2 text-balance text-[28px] font-semibold leading-[1.08] tracking-[-0.045em]">{step === 'result' ? selected.resultTitle : selected.detailTitle}</h1>
-                <p className="mt-4 text-pretty text-sm leading-6 text-zinc-400">{step === 'result' ? 'Вот из чего будет состоять первый рабочий результат. Ничего не отправляется и не изменяется без вашего подтверждения.' : selected.detail}</p>
+                <p className="mt-4 text-pretty text-sm leading-6 text-zinc-400">{step === 'result' ? 'Пример результата' : selected.detail}</p>
                 {step === 'detail' ? (
                   <div className="mt-6 rounded-[22px] bg-black/20 p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
                     <b className="block text-sm text-zinc-200">Следующий конкретный шаг</b>
@@ -97,11 +96,6 @@ export default function LeadJourneyOnboarding({ onFinish }: LeadJourneyOnboardin
                     <div className="mt-5 divide-y divide-white/[0.06] rounded-[20px] bg-black/[0.18] px-4 shadow-[0_0_0_1px_rgba(255,255,255,0.055)]">
                       {selected.resultPreview.map((item) => <div key={item} className="flex min-h-12 items-center gap-3 py-2.5 text-sm text-zinc-300"><Check className="h-4 w-4 shrink-0 text-emerald-300" /><span className="text-pretty">{item}</span></div>)}
                     </div>
-                    <div className="mt-4 grid grid-cols-3 gap-1.5 text-center text-[10px] leading-4 text-zinc-600">
-                      <span className="rounded-[12px] bg-white/[0.04] px-2 py-2"><b className="block text-zinc-300">Действие</b>первый шаг</span>
-                      <span className="rounded-[12px] bg-white/[0.04] px-2 py-2"><b className="block text-zinc-300">Статус</b>что вышло</span>
-                      <span className="rounded-[12px] bg-white/[0.04] px-2 py-2"><b className="block text-zinc-300">Дальше</b>по результату</span>
-                    </div>
                   </>
                 )}
               </>
@@ -109,10 +103,10 @@ export default function LeadJourneyOnboarding({ onFinish }: LeadJourneyOnboardin
           </div>
 
           <div className="mt-4 flex shrink-0 gap-2 border-t border-white/[0.055] pt-4">
+            {step === 'choose' && <button type="button" onClick={() => onFinish()} className="min-h-12 w-full rounded-2xl bg-primary px-4 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 focus-visible:ring-2 focus-visible:ring-ring">Перейти к работе</button>}
             {step !== 'choose' ? <button type="button" aria-label="Назад" onClick={back} className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/[0.055] text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-transform active:scale-[0.96]"><ArrowLeft className="h-4 w-4" /></button> : null}
             {selected && step !== 'choose' ? <button type="button" onClick={() => { if (step === 'detail') setStep('result'); else finish(); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white shadow-[0_14px_38px_rgba(255,92,51,0.26)] transition-transform active:scale-[0.96]">{step === 'detail' ? selected.prepareLabel : 'Открыть рабочий шаг'}<ChevronRight className="h-4 w-4" /></button> : null}
           </div>
-          {step === 'choose' ? <button type="button" onClick={() => onFinish()} className="mt-3 min-h-11 w-full text-xs font-medium text-zinc-600 transition-[color,transform] active:scale-[0.96]">Открыть текущие задачи</button> : null}
         </motion.section>
       </AnimatePresence>
     </div>

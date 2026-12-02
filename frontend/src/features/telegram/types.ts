@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { ProgressPayload } from '@/components/telegram/ProgressMobileModule';
 import type { MobileScope } from '@/components/telegram/ScopeProvider.logic';
 import type { MobileJob } from '@/lib/mobileDataClient';
@@ -182,6 +183,7 @@ export type ReviewsProps = {
 };
 
 export type ModuleScreenProps = {
+  settingsConnections?: ReactNode;
   handoffReopenRevision?: number;
   focusNewsDraftId?: string;
   onContentEditingChange?: (editing: boolean) => void;

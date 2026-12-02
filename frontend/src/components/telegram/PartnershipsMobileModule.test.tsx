@@ -67,8 +67,8 @@ describe('PartnershipsMobileModule destructive actions', () => {
     expect(await screen.findByText('Выберите партнёров с похожей аудиторией')).toBeInTheDocument();
     expect(screen.getByText('Публичный партнёр')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Подготовить сообщения/ })).toHaveAttribute('href', expect.stringContaining('screen%3Dpartnerships'));
-    await user.click(screen.getByRole('button', { name: 'Добавить' }));
-    expect(await screen.findByRole('button', { name: 'В shortlist' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'В избранное' }));
+    expect(await screen.findByRole('button', { name: 'В избранном' })).toBeInTheDocument();
     expect(calls).toEqual(expect.arrayContaining(['/api/partnership/leads/lead-preview-1/shortlist']));
     expect(calls.filter((url) => !url.includes('/shortlist'))).toHaveLength(1);
   });

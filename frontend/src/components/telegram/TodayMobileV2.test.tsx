@@ -53,7 +53,8 @@ describe('TodayMobileV2', () => {
     expect(screen.getByRole('heading', { name: 'Контент-план', level: 2 })).toBeVisible();
   });
 
-  it('keeps the ЛокалОС assignment field visible in Russian', () => {
+  it('links the quick composer on Today to the same chat', async () => {
+    const openTarget = vi.fn();
     renderToday(
       <TodayMobileV2
         data={{ scope: { kind: 'business', id: 'business-1', name: 'Тестовый бизнес' } }}
@@ -62,18 +63,20 @@ describe('TodayMobileV2', () => {
         command=""
         setCommand={vi.fn()}
         ask={vi.fn()}
-        openTarget={vi.fn()}
+        openTarget={openTarget}
         openProgress={vi.fn()}
         track={vi.fn()}
       />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Поручить ЛокалОС' })).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Например: подготовь ответы')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Поручить ЛокалОС' })).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Чат с ЛокалОС' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Сообщение в чат' })).toBeVisible();
+    expect(screen.queryByLabelText('Рабочий цикл LocalOS')).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Открыть чат' }));
+    expect(openTarget).toHaveBeenCalledWith('operator');
   });
 
-  it('opens a network card problem directly in the card screen for that location', async () => {
+  it('opens network metric details from a compact summary', async () => {
     const openTarget = vi.fn();
     renderToday(
       <TodayMobileV2
@@ -98,9 +101,9 @@ describe('TodayMobileV2', () => {
     );
 
     expect(screen.getByText('Следующий шаг')).toBeInTheDocument();
-    expect(screen.getByText('Данные по точкам')).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: /Север/ }));
-    expect(openTarget).toHaveBeenCalledWith('cards', { kind: 'business', id: 'business-2' });
+    expect(screen.getByText(/Актуальные данные по .* точек/)).toBeVisible();
+    await userEvent.click(screen.getByRole('button', { name: 'Показатели по точкам' }));
+    expect(openTarget).toHaveBeenCalledWith('progress');
   });
 
   it('uses natural Russian declension for community message counts', () => {
@@ -150,7 +153,7 @@ describe('TodayMobileV2', () => {
       />,
     );
 
-    expect(screen.getByRole('heading', { name: 'Сделайте ЛокалОС точнее' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Профиль бизнеса' })).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /Расскажите о бизнесе/ }));
     expect(openTarget).toHaveBeenCalledWith('partnerships', { kind: 'business', id: 'business-1' });
   });

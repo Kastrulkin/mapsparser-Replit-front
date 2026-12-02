@@ -25,10 +25,25 @@ describe('ProgressMobileModule network scope', () => {
       track={vi.fn()}
     />);
 
-    expect(screen.getByText('План роста сети')).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Прогресс по всем точкам' })).toBeVisible();
-    expect(screen.getAllByText(/3 точек/)).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'План роста сети' })).toBeVisible();
+    expect(screen.getByText('Точек в сети: 3')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /Запад/ }));
     expect(openTarget).toHaveBeenCalledWith('finance', { kind: 'business', id: 'business-3' });
   });
+});
+
+it('opens the actual maps goal editor for the selected business', () => {
+  render(<ProgressMobileModule
+    data={{ scope: { kind: 'business', id: 'alpha' }, goal: { label: 'Больше обращений', status: 'recommended' }, card_state: { locations: [{ business_id: 'alpha', business_name: 'Альфа Моторс', providers: [] }] } }}
+    loading={false}
+    openTarget={vi.fn()}
+    track={vi.fn()}
+  />);
+
+  expect(screen.getByRole('link', { name: 'Выбрать цель в кабинете' })).toHaveAttribute(
+    'href',
+    '/dashboard/progress?section=maps&business_id=alpha&scope_type=business',
+  );
+  expect(screen.getByText('Карточки не подключены')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть профиль' })).toHaveAttribute('href', '/dashboard/profile?business_id=alpha&scope_type=business');
 });

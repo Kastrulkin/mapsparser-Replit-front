@@ -12,6 +12,7 @@ for (const platform of ['telegram', 'max']) {
     await page.route('https://telegram.org/js/telegram-web-app.js*', route => route.fulfill({ body: '' }));
     await page.route('https://st.max.ru/js/max-web-app.js*', route => route.fulfill({ body: '' }));
     await page.addInitScript(({ platform }) => {
+      localStorage.setItem('language', 'ru');
       localStorage.setItem('localos-mini-onboarding-v3:partner-owner', 'completed');
       const open = (url: string) => document.documentElement.setAttribute('data-opened-bot', url);
       const bridge = { initData:'fixture', ready() {}, expand() {}, openLink:open, openMaxLink:open, openTelegramLink:open };
@@ -55,9 +56,10 @@ for (const platform of ['telegram', 'max']) {
     await page.goto(`/${platform}/control?${platform === 'max'?'WebAppStartParam':'tgWebAppStartParam'}=nav_${nav}`);
     await page.getByRole('button',{name:'Обсудить партнёра',exact:true}).click();
     await expect(page.getByText('Обсуждаем партнёра: Детская студия')).toBeVisible();
-    await page.getByPlaceholder('Напишите задачу').fill('Покажи письмо');
-    await page.getByPlaceholder('Напишите задачу').press('Enter');
+    await page.getByRole('textbox', { name: 'Сообщение в чат' }).fill('Покажи письмо');
+    await page.getByRole('textbox', { name: 'Сообщение в чат' }).press('Enter');
     await expect(page.getByText('Письмо для Детской студии: проверенный текст предложения.')).toBeVisible();
+    await page.getByText('Голос и файлы', { exact: true }).click();
     await page.getByLabel('Загрузить аудио',{exact:true}).setInputFiles({name:'voice.ogg',mimeType:'audio/ogg',buffer:Buffer.from('fixture transport')});
     await page.getByRole('button',{name:'Распознать запись',exact:true}).click();
     await expect(page.getByRole('button',{name:'Подтвердить',exact:true})).toBeVisible();
@@ -66,6 +68,7 @@ for (const platform of ['telegram', 'max']) {
     await expect(page.getByText('Подготовка поставлена в очередь. Письмо не отправлено.')).toBeVisible();
     expect(confirmations).toBe(1);expect(chats).toHaveLength(2);
     await page.getByRole('button',{name:'Вернуться к партнёру',exact:true}).click();
+    await page.getByRole('button', { name: 'Изменить партнёра', exact: true }).click();
     await page.getByRole('button',{name:`Продолжить в боте ${platform === 'max'?'MAX':'Telegram'}`,exact:true}).click();
     await expect(page.locator('html')).toHaveAttribute('data-opened-bot',/fixture_bot/);
     expect(mutations.some(path=>path.includes('send-batches')||path.endsWith('/manual-contact')||path.endsWith('/draft-offer'))).toBe(false);
