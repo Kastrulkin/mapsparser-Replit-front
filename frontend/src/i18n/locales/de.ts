@@ -1078,17 +1078,17 @@ export const de = {
       ]
     },
     9: {
-      title: "Product Add-on Sales and FMCG",
-      description: "Starting cosmetic product sales, creating additional income",
-      goal: "Generate additional 10-20% revenue from main income through products",
-      expectedResult: "Additional margin, improved client experience",
-      duration: "2-3 weeks",
+      title: "Pflegeprodukte für zu Hause verkaufen",
+      description: "Bieten Sie Produkte an, die Ihre Kunden zwischen den Terminen nutzen können.",
+      goal: "Richtwert: 10–20 % zusätzlichen Umsatz gegenüber dem bisherigen Umsatz erzielen.",
+      expectedResult: "Zusätzliche Marge und passende Pflege für zu Hause.",
+      duration: "2–3 Wochen",
       tasks: [
-        "Determine TOP-5 products for sale: professional shampoos, masks, creams, polish, tools (files, brushes)",
-        "Find SUPPLIER with low prices (wholesale): Beauty Market, cosmetic distributors, manufacturers",
-        "Buy starter batch (~$500-750): 20-30 top product names with 50-70% margin",
-        "Display products VISUALLY: showcase at entrance, at admin desk, at master mirrors",
-        "Train staff to sell: 'After procedure recommend this cream for home care', 10% discount when buying 2+ products",
+        "Wählen Sie fünf Produkte zum Einstieg aus, etwa Shampoo, Masken, Cremes, Nagellack oder Feilen.",
+        "Vergleichen Sie Großhandelspreise von Händlern und Herstellern.",
+        "Setzen Sie für eine Beispielrechnung 500–750 € für 20–30 Artikelvarianten mit einer Zielmarge von 50–70 % an.",
+        "Platzieren Sie die Produkte sichtbar am Eingang, am Empfang oder bei den Spiegeln.",
+        "Üben Sie mit dem Team, nach einer Behandlung ein passendes Produkt zu empfehlen. Beispiel: 10 % Rabatt ab zwei Produkten.",
       ]
     },
     10: {

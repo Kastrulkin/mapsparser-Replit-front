@@ -1112,17 +1112,17 @@ export const el = {
       ]
     },
     9: {
-      title: "Product Add-on Sales and FMCG",
-      description: "Starting cosmetic product sales, creating additional income",
-      goal: "Generate additional 10-20% revenue from main income through products",
-      expectedResult: "Additional margin, improved client experience",
-      duration: "2-3 weeks",
+      title: "Πώληση προϊόντων για περιποίηση στο σπίτι",
+      description: "Προσφέρετε προϊόντα που μπορούν να χρησιμοποιούν οι πελάτες ανάμεσα στις επισκέψεις τους.",
+      goal: "Ενδεικτικός στόχος: τα προϊόντα να προσθέτουν 10–20% στα συνήθη έσοδα.",
+      expectedResult: "Πρόσθετο περιθώριο και φροντίδα που συνεχίζεται στο σπίτι.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Determine TOP-5 products for sale: professional shampoos, masks, creams, polish, tools (files, brushes)",
-        "Find SUPPLIER with low prices (wholesale): Beauty Market, cosmetic distributors, manufacturers",
-        "Buy starter batch (~$500-750): 20-30 top product names with 50-70% margin",
-        "Display products VISUALLY: showcase at entrance, at admin desk, at master mirrors",
-        "Train staff to sell: 'After procedure recommend this cream for home care', 10% discount when buying 2+ products",
+        "Επιλέξτε πέντε προϊόντα για αρχή, όπως σαμπουάν, μάσκες, κρέμες, βερνίκια ή λίμες.",
+        "Συγκρίνετε τιμές χονδρικής από διανομείς και κατασκευαστές.",
+        "Για έναν ενδεικτικό υπολογισμό, βάλτε 500–750 € για 20–30 κωδικούς με στόχο περιθωρίου 50–70%.",
+        "Τοποθετήστε τα προϊόντα σε εμφανή σημεία, όπως στην είσοδο, στην υποδοχή ή δίπλα στους καθρέφτες.",
+        "Εξασκηθείτε στο πώς να προτείνετε προϊόν μετά την υπηρεσία. Δοκιμάστε, για παράδειγμα, έκπτωση 10% για δύο ή περισσότερα προϊόντα.",
       ]
     },
     10: {

@@ -1074,17 +1074,17 @@ export const th = {
       ]
     },
     9: {
-      title: "Product Add-on Sales and FMCG",
-      description: "Starting cosmetic product sales, creating additional income",
-      goal: "Generate additional 10-20% revenue from main income through products",
-      expectedResult: "Additional margin, improved client experience",
-      duration: "2-3 weeks",
+      title: "ขายผลิตภัณฑ์สำหรับดูแลตัวเองที่บ้าน",
+      description: "เลือกผลิตภัณฑ์ที่ลูกค้าใช้ต่อได้ระหว่างการเข้าร้านแต่ละครั้ง",
+      goal: "เป้าหมายเบื้องต้นคือเพิ่มรายได้จากยอดปกติ 10–20% ด้วยการขายสินค้า",
+      expectedResult: "เพิ่มกำไรและช่วยให้ลูกค้าดูแลตัวเองต่อที่บ้านได้",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Determine TOP-5 products for sale: professional shampoos, masks, creams, polish, tools (files, brushes)",
-        "Find SUPPLIER with low prices (wholesale): Beauty Market, cosmetic distributors, manufacturers",
-        "Buy starter batch (~$500-750): 20-30 top product names with 50-70% margin",
-        "Display products VISUALLY: showcase at entrance, at admin desk, at master mirrors",
-        "Train staff to sell: 'After procedure recommend this cream for home care', 10% discount when buying 2+ products",
+        "เลือกสินค้าห้าชนิดสำหรับเริ่มต้น เช่น แชมพู มาสก์ ครีม ยาทาเล็บ หรือตะไบ",
+        "เทียบราคาขายส่งจากตัวแทนจำหน่ายและผู้ผลิต",
+        "ใช้ ฿12,500–18,750 เป็นงบสมมติสำหรับสินค้าชุดแรก 20–30 รายการ โดยตั้งเป้าอัตรากำไร 50–70%",
+        "วางสินค้าในจุดที่เห็นง่าย เช่น ทางเข้า เคาน์เตอร์ต้อนรับ หรือข้างกระจก",
+        "ฝึกทีมให้แนะนำผลิตภัณฑ์ที่เหมาะหลังบริการ เช่น เสนอส่วนลด 10% เมื่อซื้อสองชิ้นขึ้นไป",
       ]
     },
     10: {

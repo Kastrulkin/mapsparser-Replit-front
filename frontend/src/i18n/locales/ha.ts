@@ -1061,17 +1061,17 @@ export const ha = {
       ]
     },
     9: {
-      title: "Product Add-on Sales and FMCG",
-      description: "Starting cosmetic product sales, creating additional income",
-      goal: "Generate additional 10-20% revenue from main income through products",
-      expectedResult: "Additional margin, improved client experience",
-      duration: "2-3 weeks",
+      title: "Sayar da kayan kulawa na gida",
+      description: "Ba abokan ciniki kayan da za su iya amfani da su a gida tsakanin ziyara da ziyara.",
+      goal: "Manufar gwaji: sayar da kaya ya ƙara kuɗin shiga na yau da kullum da 10–20%.",
+      expectedResult: "Ƙarin riba da sauƙin ci gaba da kulawa a gida.",
+      duration: "Mako 2–3",
       tasks: [
-        "Determine TOP-5 products for sale: professional shampoos, masks, creams, polish, tools (files, brushes)",
-        "Find SUPPLIER with low prices (wholesale): Beauty Market, cosmetic distributors, manufacturers",
-        "Buy starter batch (~$500-750): 20-30 top product names with 50-70% margin",
-        "Display products VISUALLY: showcase at entrance, at admin desk, at master mirrors",
-        "Train staff to sell: 'After procedure recommend this cream for home care', 10% discount when buying 2+ products",
+        "Zaɓi kaya biyar na farko, kamar shamfu, abin shafa wa gashi, kirim, fentin farce ko abin goge farce.",
+        "Kwatanta farashin jumla na masu rarrabawa da masana’antun da ke ƙera kayan.",
+        "A lissafin gwaji, ware ₦250,000–375,000 don nau’ikan kaya 20–30, da burin samun riba ta 50–70%.",
+        "Ajiye kayan inda ake iya ganinsu, kamar ƙofar shiga, teburin karɓar baƙi ko kusa da madubai.",
+        "Horar da ma’aikata su ba da shawarar kayan da suka dace bayan aiki. Misali, ba da rangwamen 10% idan an sayi kaya biyu ko fiye.",
       ]
     },
     10: {
