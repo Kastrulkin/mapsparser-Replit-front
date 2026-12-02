@@ -67,10 +67,43 @@ const platformTasks = [
   ['pending_posts', 'content'],
 ];
 
+const businessTaskCopy: Record<Language, readonly [
+  unanswered: string, unansweredHint: string, replyDrafts: string, replyDraftsHint: string,
+  newsDrafts: string, newsDraftsHint: string,
+  staleMaps: string, staleMapsHint: string, partners: string, partnersHint: string,
+]> = {
+  ru: ["Отзывы без ответа", "Показаны сохранённые отзывы. Для обновления данных карт нужны кредиты.", "Черновики ответов готовы", "Проверьте ответы и опубликуйте их вручную на картах.", "Черновики новостей ждут проверки", "Проверьте сохранённые материалы перед публикацией.", "Данные карт устарели", "Показаны сохранённые данные. Обновление карт расходует кредиты.", "Подборка партнёров готова", "Просмотрите подборку, выберите канал связи и подготовьте черновик сообщения."],
+  en: ["Unanswered reviews", "These are saved reviews. Refreshing map data uses credits.", "Reply drafts are ready", "Review the replies and publish them manually on the map platform.", "News drafts ready for review", "Check your saved drafts before publishing.", "Map data is out of date", "You’re seeing saved data. Refreshing map data uses credits.", "Partner shortlist is ready", "Review your shortlist, choose a contact channel and draft a message."],
+  es: ["Reseñas sin responder", "Se muestran las reseñas guardadas. Actualizar los datos de mapas consume créditos.", "Respuestas listas para revisar", "Revisa las respuestas y publícalas manualmente en la plataforma de mapas.", "Borradores de noticias por revisar", "Revisa los borradores guardados antes de publicarlos.", "Datos de mapas desactualizados", "Estás viendo datos guardados. Actualizar los mapas consume créditos.", "Lista de socios lista para revisar", "Revisa la lista, elige un canal de contacto y redacta un mensaje."],
+  fr: ["Avis sans réponse", "Les avis affichés sont ceux déjà enregistrés. L’actualisation des données cartographiques utilise des crédits.", "Brouillons de réponse prêts", "Relisez les réponses et publiez-les manuellement sur la plateforme cartographique.", "Brouillons d’actualités à vérifier", "Vérifiez les brouillons enregistrés avant de les publier.", "Données cartographiques à actualiser", "Les données affichées sont celles déjà enregistrées. Leur actualisation utilise des crédits.", "Sélection de partenaires prête", "Consultez la sélection, choisissez un canal de contact et préparez un message."],
+  de: ["Unbeantwortete Bewertungen", "Hier sehen Sie gespeicherte Bewertungen. Die Aktualisierung der Kartendaten kostet Credits.", "Antwortentwürfe sind fertig", "Prüfen Sie die Antworten und veröffentlichen Sie sie manuell auf der Kartenplattform.", "Entwürfe für Neuigkeiten prüfen", "Prüfen Sie die gespeicherten Entwürfe vor der Veröffentlichung.", "Kartendaten sind veraltet", "Sie sehen gespeicherte Daten. Die Aktualisierung der Kartendaten kostet Credits.", "Partnerauswahl ist fertig", "Prüfen Sie die Auswahl, wählen Sie einen Kontaktkanal und entwerfen Sie eine Nachricht."],
+  el: ["Κριτικές χωρίς απάντηση", "Εμφανίζονται οι αποθηκευμένες κριτικές. Η ενημέρωση των δεδομένων χάρτη χρησιμοποιεί πιστώσεις.", "Έτοιμα προσχέδια απαντήσεων", "Ελέγξτε τις απαντήσεις και δημοσιεύστε τις χειροκίνητα στην πλατφόρμα χαρτών.", "Πρόχειρες ενημερώσεις για έλεγχο", "Ελέγξτε τα αποθηκευμένα πρόχειρα πριν τα δημοσιεύσετε.", "Τα δεδομένα χάρτη χρειάζονται ενημέρωση", "Βλέπετε αποθηκευμένα δεδομένα. Η ενημέρωσή τους χρησιμοποιεί πιστώσεις.", "Η λίστα συνεργατών είναι έτοιμη", "Ελέγξτε τη λίστα, επιλέξτε κανάλι επικοινωνίας και ετοιμάστε ένα μήνυμα."],
+  tr: ["Yanıtlanmamış yorumlar", "Kayıtlı yorumlar gösteriliyor. Harita verilerini yenilemek kredi kullanır.", "Yanıt taslakları hazır", "Yanıtları kontrol edin ve harita platformunda kendiniz yayımlayın.", "Haber taslakları inceleme bekliyor", "Kayıtlı taslakları yayımlamadan önce inceleyin.", "Harita verileri güncel değil", "Kayıtlı verileri görüyorsunuz. Harita verilerini yenilemek kredi kullanır.", "İş ortağı listesi hazır", "Listeyi gözden geçirin, iletişim kanalını seçin ve bir mesaj taslağı hazırlayın."],
+  ar: ["تقييمات بلا رد", "تظهر التقييمات المحفوظة. تحديث بيانات الخرائط يستهلك أرصدة.", "مسودات الردود جاهزة", "راجع الردود وانشرها يدويًا على منصة الخرائط.", "مسودات الأخبار جاهزة للمراجعة", "راجع المسودات المحفوظة قبل النشر.", "بيانات الخرائط قديمة", "تظهر البيانات المحفوظة. تحديث بيانات الخرائط يستهلك أرصدة.", "قائمة الشركاء المختصرة جاهزة", "راجع القائمة واختر قناة للتواصل وجهّز مسودة رسالة."],
+  th: ["รีวิวที่ยังไม่ได้ตอบ", "ระบบแสดงรีวิวที่บันทึกไว้ การรีเฟรชข้อมูลแผนที่ใช้เครดิต", "ร่างคำตอบพร้อมแล้ว", "ตรวจสอบคำตอบแล้วนำไปโพสต์ด้วยตนเองบนแพลตฟอร์มแผนที่", "ร่างข่าวรอตรวจสอบ", "ตรวจสอบร่างข่าวที่บันทึกไว้ก่อนเผยแพร่", "ข้อมูลแผนที่ยังไม่เป็นปัจจุบัน", "ระบบแสดงข้อมูลที่บันทึกไว้ การอัปเดตข้อมูลแผนที่ใช้เครดิต", "รายชื่อพาร์ตเนอร์พร้อมแล้ว", "ตรวจสอบรายชื่อ เลือกช่องทางติดต่อ แล้วร่างข้อความ"],
+  hy: ["Անպատասխան կարծիքներ", "Ցուցադրվում են պահպանված կարծիքները։ Քարտեզի տվյալները թարմացնելու համար վարկեր են օգտագործվում։", "Պատասխանների սևագրերը պատրաստ են", "Ստուգեք պատասխանները և ձեռքով հրապարակեք դրանք քարտեզային հարթակում։", "Նորությունների սևագրերը ստուգման են սպասում", "Ստուգեք պահպանված սևագրերը հրապարակելուց առաջ։", "Քարտեզի տվյալները հնացել են", "Ցուցադրվում են պահպանված տվյալները։ Թարմացման համար վարկեր են օգտագործվում։", "Գործընկերների ընտրանին պատրաստ է", "Դիտեք ընտրանին, ընտրեք կապի միջոցը և պատրաստեք հաղորդագրության սևագիր։"],
+  ha: ["Ra’ayoyin da ba a amsa ba", "Ana nuna ra’ayoyin da aka adana. Sabunta bayanan taswira na amfani da kiredit.", "Daftarin amsoshi sun shirya", "Duba amsoshin ka wallafa su da hannu a dandalin taswira.", "Daftarin labarai na jiran dubawa", "Duba daftarin da aka adana kafin ka wallafa su.", "Bayanan taswira sun tsufa", "Kana ganin bayanan da aka adana. Sabunta bayanan taswira na amfani da kiredit.", "Jerin abokan haɗin gwiwa ya shirya", "Duba jerin, zaɓi hanyar tuntuɓa sannan ka shirya daftarin saƙo."],
+  kk: ["Жауапсыз пікірлер", "Сақталған пікірлер көрсетілген. Карта деректерін жаңарту үшін кредиттер қажет.", "Жауап нобайлары дайын", "Жауаптарды тексеріп, карта платформасында қолмен жариялаңыз.", "Жаңалық нобайлары тексеруді күтіп тұр", "Сақталған нобайларды жарияламас бұрын тексеріңіз.", "Карта деректері ескірген", "Сақталған деректер көрсетіліп тұр. Карта деректерін жаңарту үшін кредиттер жұмсалады.", "Серіктестер тізімі дайын", "Тізімді қарап, байланыс арнасын таңдаңыз да, хабарлама нобайын дайындаңыз."],
+};
+
+const businessTasks = [
+  ['reviews_without_response', 'reviews'],
+  ['review_reply_drafts', 'reviews'],
+  ['pending_news', 'tasks'],
+  ['map_data_stale', 'cards'],
+  ['partnership_leads_ready', 'partnerships'],
+];
+
 export function todaySystemTaskCopy(language: Language, id?: string, screen?: string) {
   if (id === 'reviews_unanswered' && screen === 'reviews') {
     const [title, reason, open] = unansweredReviewsCopy[language];
     return { title, reason, open };
+  }
+  const businessIndex = businessTasks.findIndex(([task, destination]) => task === id && destination === screen);
+  if (businessIndex >= 0) {
+    const labels = businessTaskCopy[language];
+    const open = screen === 'reviews' ? unansweredReviewsCopy[language][2] : taskCopy[language][3];
+    return { title: labels[businessIndex * 2], reason: labels[businessIndex * 2 + 1], open };
   }
   const index = platformTasks.findIndex(([task, destination]) => task === id && destination === screen);
   if (index < 0) return undefined;
