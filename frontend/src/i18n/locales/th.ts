@@ -1102,17 +1102,17 @@ export const th = {
       ]
     },
     11: {
-      title: "Reputation and Review Management",
-      description: "Automating review collection, reputation management, bot integration",
-      goal: "Increase review count by 50-100%, maintain 4.5+ rating",
-      expectedResult: "Rating growth, improved map positions, attracting clients through social proof",
-      duration: "2-3 weeks",
+      title: "จัดการรีวิวและชื่อเสียงร้าน",
+      description: "ทำให้ลูกค้าเขียนรีวิวได้ง่าย และกำหนดให้ชัดว่าใครในทีมจะตอบ",
+      goal: "เป้าหมายเบื้องต้นคือมีรีวิวเพิ่มขึ้น 50–100% และรักษาคะแนนเฉลี่ยอย่างน้อย 4.5",
+      expectedResult: "มีรีวิวล่าสุดให้ลูกค้าใหม่ใช้ประกอบการตัดสินใจ",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Set up AUTOMATIC REVIEW COLLECTION via CRM: after each visit send SMS/Telegram with request to leave review on maps",
-        "Motivate clients: 5-10% discount on next visit for review with photo",
-        "Create QR CODE for quick transition to review page on Yandex.Maps/Google",
-        "Integrate with bots: bot tracks new reviews and notifies admin for quick response",
-        "Respond to ALL reviews within 24 hours (improves map visibility by 20-30%)",
+        "ตั้งค่าใน CRM ให้ส่ง SMS หรือข้อความ Telegram หลังเข้ารับบริการ พร้อมลิงก์โปรไฟล์ร้าน",
+        "ชวนลูกค้าเล่าประสบการณ์ด้วยคำพูดของตัวเอง",
+        "สร้างคิวอาร์โค้ดที่พาไปยังหน้ารีวิวโดยตรง",
+        "ตั้งแจ้งเตือนรีวิวใหม่ให้ทีมหน้าร้าน",
+        "พยายามตอบทุกรีวิวภายใน 24 ชั่วโมง",
       ]
     },
     12: {

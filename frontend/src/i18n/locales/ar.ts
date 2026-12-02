@@ -1089,17 +1089,17 @@ export const ar = {
       ]
     },
     11: {
-      title: "Reputation and Review Management",
-      description: "Automating review collection, reputation management, bot integration",
-      goal: "Increase review count by 50-100%, maintain 4.5+ rating",
-      expectedResult: "Rating growth, improved map positions, attracting clients through social proof",
-      duration: "2-3 weeks",
+      title: "إدارة المراجعات والسمعة",
+      description: "سهّل على العملاء كتابة مراجعة ونظّم طريقة رد الفريق عليها.",
+      goal: "هدف استرشادي: زيادة عدد المراجعات 50–100٪ والحفاظ على تقييم 4.5 على الأقل.",
+      expectedResult: "مراجعات حديثة تساعد العملاء الجدد على الاختيار.",
+      duration: "أسبوعان إلى ثلاثة أسابيع",
       tasks: [
-        "Set up AUTOMATIC REVIEW COLLECTION via CRM: after each visit send SMS/Telegram with request to leave review on maps",
-        "Motivate clients: 5-10% discount on next visit for review with photo",
-        "Create QR CODE for quick transition to review page on Yandex.Maps/Google",
-        "Integrate with bots: bot tracks new reviews and notifies admin for quick response",
-        "Respond to ALL reviews within 24 hours (improves map visibility by 20-30%)",
+        "اضبط في نظام إدارة العملاء رسالة نصية أو رسالة تيليغرام بعد كل زيارة تتضمن رابط ملف النشاط.",
+        "ادعُ العملاء إلى وصف تجربتهم بكلماتهم الخاصة.",
+        "أنشئ رمز QR ينقل العملاء مباشرةً إلى صفحة المراجعات.",
+        "فعّل التنبيهات بالمراجعات الجديدة لفريق الاستقبال.",
+        "حاول الرد على كل مراجعة خلال 24 ساعة.",
       ]
     },
     12: {

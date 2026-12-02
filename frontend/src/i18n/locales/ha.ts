@@ -1089,17 +1089,17 @@ export const ha = {
       ]
     },
     11: {
-      title: "Reputation and Review Management",
-      description: "Automating review collection, reputation management, bot integration",
-      goal: "Increase review count by 50-100%, maintain 4.5+ rating",
-      expectedResult: "Rating growth, improved map positions, attracting clients through social proof",
-      duration: "2-3 weeks",
+      title: "Kula da ra’ayoyin abokan ciniki",
+      description: "Sauƙaƙa wa abokan ciniki rubuta ra’ayi, sannan ka tsara yadda ma’aikata za su ba da amsa.",
+      goal: "Manufar gwaji: ƙara yawan ra’ayoyi da 50–100% tare da riƙe matsakaicin ƙima na aƙalla 4.5.",
+      expectedResult: "Sabbin ra’ayoyi da za su taimaka wa sababbin abokan ciniki su zaɓi kasuwancinka.",
+      duration: "Mako 2–3",
       tasks: [
-        "Set up AUTOMATIC REVIEW COLLECTION via CRM: after each visit send SMS/Telegram with request to leave review on maps",
-        "Motivate clients: 5-10% discount on next visit for review with photo",
-        "Create QR CODE for quick transition to review page on Yandex.Maps/Google",
-        "Integrate with bots: bot tracks new reviews and notifies admin for quick response",
-        "Respond to ALL reviews within 24 hours (improves map visibility by 20-30%)",
+        "Saita a CRM a aika SMS ko saƙon Telegram bayan kowace ziyara tare da mahaɗin shafin kasuwancin.",
+        "Gayyaci abokan ciniki su bayyana yadda aka yi musu hidima da nasu kalmomin.",
+        "Ƙirƙiri lambar QR da take kai mutum kai tsaye zuwa shafin ra’ayoyi.",
+        "Kunna sanarwa ga ma’aikatan karɓar baƙi idan an samu sabon ra’ayi.",
+        "Yi ƙoƙarin amsa kowane ra’ayi cikin awa 24.",
       ]
     },
     12: {

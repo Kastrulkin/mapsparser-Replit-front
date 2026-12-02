@@ -1140,17 +1140,17 @@ export const el = {
       ]
     },
     11: {
-      title: "Reputation and Review Management",
-      description: "Automating review collection, reputation management, bot integration",
-      goal: "Increase review count by 50-100%, maintain 4.5+ rating",
-      expectedResult: "Rating growth, improved map positions, attracting clients through social proof",
-      duration: "2-3 weeks",
+      title: "Κριτικές και φήμη",
+      description: "Κάντε εύκολη την υποβολή κριτικής και οργανώστε τις απαντήσεις της ομάδας.",
+      goal: "Ενδεικτικός στόχος: 50–100% περισσότερες κριτικές και βαθμολογία τουλάχιστον 4,5.",
+      expectedResult: "Πρόσφατες κριτικές που βοηθούν τους νέους πελάτες να επιλέξουν.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Set up AUTOMATIC REVIEW COLLECTION via CRM: after each visit send SMS/Telegram with request to leave review on maps",
-        "Motivate clients: 5-10% discount on next visit for review with photo",
-        "Create QR CODE for quick transition to review page on Yandex.Maps/Google",
-        "Integrate with bots: bot tracks new reviews and notifies admin for quick response",
-        "Respond to ALL reviews within 24 hours (improves map visibility by 20-30%)",
+        "Ορίστε στο CRM ένα SMS ή μήνυμα Telegram μετά από κάθε επίσκεψη με σύνδεσμο προς την καταχώριση.",
+        "Προσκαλέστε τους πελάτες να περιγράψουν την εμπειρία τους με δικά τους λόγια.",
+        "Δημιουργήστε κωδικό QR που οδηγεί απευθείας στη σελίδα κριτικών.",
+        "Ρυθμίστε ειδοποιήσεις για νέες κριτικές ώστε να ενημερώνεται η υποδοχή.",
+        "Προσπαθήστε να απαντάτε σε κάθε κριτική μέσα σε 24 ώρες.",
       ]
     },
     12: {

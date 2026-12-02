@@ -1092,17 +1092,17 @@ export const es = {
       ]
     },
     11: {
-      title: "Reputation and Review Management",
-      description: "Automating review collection, reputation management, bot integration",
-      goal: "Increase review count by 50-100%, maintain 4.5+ rating",
-      expectedResult: "Rating growth, improved map positions, attracting clients through social proof",
-      duration: "2-3 weeks",
+      title: "Reseñas y reputación",
+      description: "Facilita que los clientes dejen una reseña y organiza las respuestas del equipo.",
+      goal: "Objetivo orientativo: conseguir un 50–100 % más de reseñas y mantener una valoración de al menos 4,5.",
+      expectedResult: "Reseñas recientes que ayudan a los nuevos clientes a elegir.",
+      duration: "2–3 semanas",
       tasks: [
-        "Set up AUTOMATIC REVIEW COLLECTION via CRM: after each visit send SMS/Telegram with request to leave review on maps",
-        "Motivate clients: 5-10% discount on next visit for review with photo",
-        "Create QR CODE for quick transition to review page on Yandex.Maps/Google",
-        "Integrate with bots: bot tracks new reviews and notifies admin for quick response",
-        "Respond to ALL reviews within 24 hours (improves map visibility by 20-30%)",
+        "Configura en el CRM un SMS o mensaje de Telegram después de cada visita con el enlace a la ficha.",
+        "Invita a los clientes a contar su experiencia con sus propias palabras.",
+        "Crea un código QR que lleve directamente a la página de reseñas.",
+        "Configura avisos de nuevas reseñas para el equipo de recepción.",
+        "Procura responder a cada reseña en un plazo de 24 horas.",
       ]
     },
     12: {
