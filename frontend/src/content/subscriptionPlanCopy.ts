@@ -7,7 +7,7 @@ export const publicSubscriptionPrices = {
   concierge: { rub: '25 000', usd: '310' },
 };
 
-const baseSubscriptionPlanCopy = (language: string) => language === 'ru' ? {
+export const subscriptionPlanCopy = (language: string) => language === 'ru' ? {
   subtitle: 'Выберите задачи, с которыми LocalOS будет помогать вашему бизнесу',
   starter: {
     name: 'Карты',
@@ -192,27 +192,4 @@ const baseSubscriptionPlanCopy = (language: string) => language === 'ru' ? {
     ],
   },
   approval: 'Chat control is available on every plan. Actions depend on your subscription. Posts and messages require your approval.',
-};
-
-const translatedPlanNames: Partial<Record<string, readonly [string, string, string]>> = {
-  es: ['Mapas', 'Captación', 'Gestión'],
-  fr: ['Cartes', 'Acquisition', 'Gestion'],
-  de: ['Karten', 'Kundengewinnung', 'Verwaltung'],
-  el: ['Χάρτες', 'Προσέλκυση', 'Διαχείριση'],
-  th: ['แผนที่', 'หาลูกค้า', 'จัดการ'],
-  ar: ['الخرائط', 'جذب العملاء', 'الإدارة'],
-  ha: ['Taswirori', 'Jawo abokan ciniki', 'Gudanarwa'],
-};
-
-export const subscriptionPlanCopy = (language: string) => {
-  const copy = baseSubscriptionPlanCopy(language);
-  const names = translatedPlanNames[language];
-  if (!names) return copy;
-  const [starter, professional, concierge] = names;
-  return {
-    ...copy,
-    starter: { ...copy.starter, name: starter },
-    professional: { ...copy.professional, name: professional },
-    concierge: { ...copy.concierge, name: concierge },
-  };
 };
