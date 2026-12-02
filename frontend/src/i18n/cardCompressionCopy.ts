@@ -106,3 +106,20 @@ export const cardCompressionStatus: Record<Language, readonly [
   ha: ["Daftari", "An aiwatar", "An soke", "Ba a san matsayin ba", "Aiwatar da haɗawar", "Ana aiwatarwa…", "Soke haɗawar", "Aiwatar da daftarin da hannu. Idan ka soke haɗawar, hidimomin asali za su koma cikin jerin da ake amfani da shi."],
   kk: ["Нобай", "Қолданылды", "Кері қайтарылды", "Күйі белгісіз", "Топтауды қолдану", "Қолданылып жатыр…", "Топтауды кері қайтару", "Нобайды қолмен қолданыңыз. Топтауды кері қайтарсаңыз, бастапқы қызметтер белсенді тізімге оралады."],
 };
+
+export const cardCompressionStart: Record<Language, readonly [
+  create: string, creating: string, recreate: string, comparison: string,
+]> = {
+  ru: ['Создать черновик группировки', 'Готовим черновик…', 'Пересоздать черновик', 'Позиций в группе: {before} → {after}'],
+  en: ['Create a grouping draft', 'Creating draft…', 'Recreate draft', 'Items in this group: {before} → {after}'],
+  es: ['Crear borrador de agrupación', 'Creando borrador…', 'Volver a crear el borrador', 'Elementos del grupo: {before} → {after}'],
+  fr: ['Créer un brouillon de regroupement', 'Création du brouillon…', 'Recréer le brouillon', 'Éléments du groupe : {before} → {after}'],
+  de: ['Entwurf für die Gruppierung erstellen', 'Entwurf wird erstellt…', 'Entwurf neu erstellen', 'Einträge in dieser Gruppe: {before} → {after}'],
+  el: ['Δημιουργία προσχεδίου ομαδοποίησης', 'Δημιουργία προσχεδίου…', 'Δημιουργία νέου προσχεδίου', 'Καταχωρίσεις στην ομάδα: {before} → {after}'],
+  tr: ['Gruplandırma taslağı oluştur', 'Taslak oluşturuluyor…', 'Taslağı yeniden oluştur', 'Gruptaki öğe sayısı: {before} → {after}'],
+  ar: ['إنشاء مسودة تجميع', 'جارٍ إنشاء المسودة…', 'إعادة إنشاء المسودة', 'عدد العناصر في المجموعة: من {before} إلى {after}'],
+  th: ['สร้างฉบับร่างการจัดกลุ่ม', 'กำลังสร้างฉบับร่าง…', 'สร้างฉบับร่างใหม่', 'จำนวนรายการในกลุ่ม: {before} → {after}'],
+  hy: ['Ստեղծել խմբավորման սևագիր', 'Սևագիրը պատրաստվում է…', 'Ստեղծել նոր սևագիր', 'Դիրքեր խմբում՝ {before} → {after}'],
+  ha: ['Ƙirƙiri daftarin haɗa hidimomi', 'Ana ƙirƙirar daftari…', 'Sake ƙirƙirar daftari', 'Yawan abubuwa a rukunin: {before} → {after}'],
+  kk: ['Топтау нобайын жасау', 'Нобай жасалып жатыр…', 'Нобайды қайта жасау', 'Топтағы позициялар саны: {before} → {after}'],
+};
