@@ -1036,17 +1036,17 @@ export const es = {
       ]
     },
     7: {
-      title: "Local Partnerships and Cold Outreach",
-      description: "Building mutually beneficial partnership network through cold emails and meetings",
-      goal: "Get 3-5 partners with mutual traffic (wedding agencies, photographers, yoga studios, fitness)",
-      expectedResult: "10-15 new clients per month through partners, service exchange, co-promotion",
-      duration: "3-4 weeks",
+      title: "Colaboraciones con negocios cercanos",
+      description: "Busca negocios que atiendan a clientes parecidos a los tuyos. Preséntate por correo o en persona.",
+      goal: "Encuentra entre tres y cinco socios con los que puedas intercambiar recomendaciones.",
+      expectedResult: "Como referencia, conseguir entre 10 y 15 clientes nuevos al mes, intercambiar servicios y promocionaros juntos.",
+      duration: "3–4 semanas",
       tasks: [
-        "Identify potential partners in area: wedding agencies, makeup artists, fitness clubs, children's studios, spas",
-        "Prepare PARTNERSHIP OFFER: mutual 10-15% discounts, joint promotions, social media ad exchange",
-        "Write cold email: short, personalized, with specific offer and contacts",
-        "Meet IN PERSON with 5-10 local entrepreneurs, exchange cards, establish long-term relationships",
-        "Launch JOINT PROMOTION: 'Fitness membership = manicure discount', 'After cosmetology — photo session discount'",
+        "Busca agencias de bodas, maquilladores, gimnasios, centros infantiles y spas en tu zona.",
+        "Prepara una propuesta concreta, como descuentos mutuos del 10–15 %, una promoción conjunta o menciones en redes.",
+        "Escribe un correo breve que explique por qué les contactas, qué propones y cómo responderte.",
+        "Reúnete con entre cinco y diez negocios de la zona e intercambiad datos de contacto.",
+        "Prueba una promoción conjunta, por ejemplo un descuento en manicura para socios de un gimnasio.",
       ]
     },
     8: {

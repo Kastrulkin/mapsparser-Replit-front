@@ -1033,17 +1033,17 @@ export const ha = {
       ]
     },
     7: {
-      title: "Local Partnerships and Cold Outreach",
-      description: "Building mutually beneficial partnership network through cold emails and meetings",
-      goal: "Get 3-5 partners with mutual traffic (wedding agencies, photographers, yoga studios, fitness)",
-      expectedResult: "10-15 new clients per month through partners, service exchange, co-promotion",
-      duration: "3-4 weeks",
+      title: "Haɗin gwiwa da kasuwancin kusa",
+      description: "Nemo kasuwancin da abokan cinikinsu suka yi kama da naka. Gabatar da kanka ta imel ko a ganawa.",
+      goal: "Nemo abokan hulɗa uku zuwa biyar da za ku iya tura wa juna abokan ciniki.",
+      expectedResult: "Manufar gwaji: sabbin abokan ciniki 10–15 a wata, musayar ayyuka da tallatawa tare.",
+      duration: "Mako 3–4",
       tasks: [
-        "Identify potential partners in area: wedding agencies, makeup artists, fitness clubs, children's studios, spas",
-        "Prepare PARTNERSHIP OFFER: mutual 10-15% discounts, joint promotions, social media ad exchange",
-        "Write cold email: short, personalized, with specific offer and contacts",
-        "Meet IN PERSON with 5-10 local entrepreneurs, exchange cards, establish long-term relationships",
-        "Launch JOINT PROMOTION: 'Fitness membership = manicure discount', 'After cosmetology — photo session discount'",
+        "Nemo masu shirya bikin aure, masu kwalliya, wuraren motsa jiki, cibiyoyin yara da wuraren spa a yankinku.",
+        "Shirya tayin da ya bayyana abin da kowa zai samu, kamar rangwamen 10–15%, tayi tare ko ambaton juna a shafukan sada zumunta.",
+        "Rubuta gajeren imel ga kowane kasuwanci, ka bayyana tayin da yadda za a tuntube ka.",
+        "Haɗu da ’yan kasuwa biyar zuwa goma a yankinku ku musanya bayanan tuntuɓa.",
+        "Gwada tayin haɗin gwiwa, kamar rangwamen gyaran farce ga membobin wurin motsa jiki.",
       ]
     },
     8: {

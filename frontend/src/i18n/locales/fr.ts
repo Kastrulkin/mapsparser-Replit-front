@@ -1036,17 +1036,17 @@ export const fr = {
       ]
     },
     7: {
-      title: "Local Partnerships and Cold Outreach",
-      description: "Building mutually beneficial partnership network through cold emails and meetings",
-      goal: "Get 3-5 partners with mutual traffic (wedding agencies, photographers, yoga studios, fitness)",
-      expectedResult: "10-15 new clients per month through partners, service exchange, co-promotion",
-      duration: "3-4 weeks",
+      title: "Partenariats avec les commerces voisins",
+      description: "Repérez les établissements dont la clientèle ressemble à la vôtre. Présentez-vous par e-mail ou en personne.",
+      goal: "Trouver trois à cinq partenaires avec qui échanger des recommandations.",
+      expectedResult: "Objectif indicatif : 10 à 15 nouveaux clients par mois, des échanges de prestations et des actions communes.",
+      duration: "3 à 4 semaines",
       tasks: [
-        "Identify potential partners in area: wedding agencies, makeup artists, fitness clubs, children's studios, spas",
-        "Prepare PARTNERSHIP OFFER: mutual 10-15% discounts, joint promotions, social media ad exchange",
-        "Write cold email: short, personalized, with specific offer and contacts",
-        "Meet IN PERSON with 5-10 local entrepreneurs, exchange cards, establish long-term relationships",
-        "Launch JOINT PROMOTION: 'Fitness membership = manicure discount', 'After cosmetology — photo session discount'",
+        "Repérez les agences de mariage, maquilleurs, salles de sport, ateliers pour enfants et spas du quartier.",
+        "Préparez une proposition précise, comme des remises réciproques de 10 à 15 %, une offre commune ou des mentions sur les réseaux sociaux.",
+        "Rédigez un e-mail court et personnalisé qui présente votre proposition et vos coordonnées.",
+        "Rencontrez cinq à dix professionnels du quartier et échangez vos coordonnées.",
+        "Testez une offre commune, par exemple une remise sur une manucure pour les membres d’une salle de sport.",
       ]
     },
     8: {
