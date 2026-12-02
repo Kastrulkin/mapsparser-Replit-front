@@ -55,6 +55,11 @@ export const CompetitorsTab = ({
 }: CompetitorsTabProps) => {
   const { language } = useLanguage();
   const copy = getDemoWorkspaceCopy(language).competitors;
+  const numberFormat = new Intl.NumberFormat(language);
+  const formatMetric = (value: string | number) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? numberFormat.format(number) : value;
+  };
 
   return <DashboardSection
     title={copy.title}
@@ -128,10 +133,10 @@ export const CompetitorsTab = ({
               {competitor.rating ? (
                 <div className="flex items-center gap-1 rounded-md bg-amber-50 px-2 py-1 text-amber-600">
                   <Star className="h-3 w-3 fill-amber-600" />
-                  <span className="font-medium">{competitor.rating}</span>
+                  <span className="font-medium">{formatMetric(competitor.rating)}</span>
                 </div>
               ) : null}
-              {competitor.reviews ? <div className="text-gray-500">{competitor.reviews}</div> : null}
+              {competitor.reviews ? <div className="text-gray-500">{formatMetric(competitor.reviews)}</div> : null}
             </div>
             {competitor.url ? (
               <a href={competitor.url} target="_blank" rel="noreferrer" className="mt-4 block w-full rounded-lg bg-blue-50 py-2 text-center text-sm font-medium text-blue-600 transition-colors hover:bg-blue-100">
