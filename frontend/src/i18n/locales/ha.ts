@@ -1075,17 +1075,17 @@ export const ha = {
       ]
     },
     10: {
-      title: "Social Media and Content Marketing",
-      description: "Creating organic traffic and community through regular content",
-      goal: "Get 500-1000 followers, regular organic inquiries from Instagram/VK/Telegram",
-      expectedResult: "Stable client flow from social media, brand awareness",
-      duration: "4-8 weeks",
+      title: "Kafofin sada zumunta da wallafa abun ciki",
+      description: "Rika wallafawa akai-akai don ƙarin mutane a yankinka su san kasuwancin kuma su tuntube ka.",
+      goal: "Manufar gwaji: mabiya 500–1,000 da samun tambayoyi akai-akai daga Instagram, VK ko Telegram.",
+      expectedResult: "Ƙarin tambayoyi a kai a kai da kuma ƙarin sanin kasuwancin.",
+      duration: "Mako 4–8",
       tasks: [
-        "Choose MAIN PLATFORM: Instagram (visual) OR VK (local traffic) OR Telegram channel (automation)",
-        "Create CONTENT PLAN for month: 3-4 posts per week (master's work, behind scenes, reviews, promotions, educational content)",
-        "Shoot STORIES every day: processes, masters, happy clients, daily promotions",
-        "Launch TARGETED advertising: budget $8-12/day, geo-target 3-5 km radius, audience — women 25-45 years",
-        "Engage with followers: answer comments, conduct polls, contests, giveaways (prize = free service)",
+        "Zaɓi kafar da abokan cinikinka ke amfani da ita, inda za ka iya wallafawa akai-akai.",
+        "Shirya jadawalin wallafa na wata ɗaya, sau uku ko huɗu a mako. Nuna ayyuka, ra’ayoyin abokan ciniki, tayi da shawarwari.",
+        "Wallafa labaran yau da kullum game da yadda ake aiki, ma’aikata da tayin yanzu.",
+        "Don gwajin talla, yi amfani da ₦4,000–6,000 a rana a matsayin misali, cikin kilomita 3–5, ga mata masu shekaru 25–45. Daidaita misalin da irin abokan cinikinka.",
+        "Amsa sharhi, gwada tambayoyin zaɓe ko gasa da ɗaya daga cikin ayyukanka a matsayin kyauta.",
       ]
     },
     11: {

@@ -1092,17 +1092,17 @@ export const de = {
       ]
     },
     10: {
-      title: "Social Media and Content Marketing",
-      description: "Creating organic traffic and community through regular content",
-      goal: "Get 500-1000 followers, regular organic inquiries from Instagram/VK/Telegram",
-      expectedResult: "Stable client flow from social media, brand awareness",
-      duration: "4-8 weeks",
+      title: "Soziale Medien und Inhalte",
+      description: "Veröffentlichen Sie regelmäßig Beiträge, damit mehr Menschen in Ihrer Nähe Ihren Betrieb kennenlernen und Ihnen schreiben.",
+      goal: "Richtwert: 500–1.000 Follower und regelmäßige organische Anfragen über Instagram, VK oder Telegram.",
+      expectedResult: "Regelmäßigere Anfragen aus sozialen Medien und mehr Bekanntheit.",
+      duration: "4–8 Wochen",
       tasks: [
-        "Choose MAIN PLATFORM: Instagram (visual) OR VK (local traffic) OR Telegram channel (automation)",
-        "Create CONTENT PLAN for month: 3-4 posts per week (master's work, behind scenes, reviews, promotions, educational content)",
-        "Shoot STORIES every day: processes, masters, happy clients, daily promotions",
-        "Launch TARGETED advertising: budget $8-12/day, geo-target 3-5 km radius, audience — women 25-45 years",
-        "Engage with followers: answer comments, conduct polls, contests, giveaways (prize = free service)",
+        "Wählen Sie die Plattform, die Ihre Kunden nutzen und auf der Sie regelmäßig Beiträge veröffentlichen können.",
+        "Planen Sie für einen Monat drei bis vier Beiträge pro Woche. Zeigen Sie Arbeiten, Bewertungen, Angebote und Tipps.",
+        "Zeigen Sie in Stories den Alltag, das Team und aktuelle Angebote.",
+        "Für eine Testanzeige sind 8–12 € pro Tag, ein Radius von 3–5 km und Frauen von 25 bis 45 Jahren ein Beispiel. Passen Sie die Angaben an Ihre Kundschaft an.",
+        "Antworten Sie auf Kommentare und testen Sie Umfragen oder ein Gewinnspiel mit einer Ihrer Leistungen als Preis.",
       ]
     },
     11: {

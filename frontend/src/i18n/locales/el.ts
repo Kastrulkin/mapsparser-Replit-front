@@ -1126,17 +1126,17 @@ export const el = {
       ]
     },
     10: {
-      title: "Social Media and Content Marketing",
-      description: "Creating organic traffic and community through regular content",
-      goal: "Get 500-1000 followers, regular organic inquiries from Instagram/VK/Telegram",
-      expectedResult: "Stable client flow from social media, brand awareness",
-      duration: "4-8 weeks",
+      title: "Κοινωνικά δίκτυα και περιεχόμενο",
+      description: "Δημοσιεύστε τακτικά για να σας γνωρίσουν περισσότεροι στην περιοχή και να επικοινωνήσουν μαζί σας.",
+      goal: "Ενδεικτικός στόχος: 500–1.000 ακόλουθοι και τακτικά αιτήματα από Instagram, VK ή Telegram.",
+      expectedResult: "Πιο σταθερή ροή αιτημάτων και μεγαλύτερη αναγνωρισιμότητα.",
+      duration: "4–8 εβδομάδες",
       tasks: [
-        "Choose MAIN PLATFORM: Instagram (visual) OR VK (local traffic) OR Telegram channel (automation)",
-        "Create CONTENT PLAN for month: 3-4 posts per week (master's work, behind scenes, reviews, promotions, educational content)",
-        "Shoot STORIES every day: processes, masters, happy clients, daily promotions",
-        "Launch TARGETED advertising: budget $8-12/day, geo-target 3-5 km radius, audience — women 25-45 years",
-        "Engage with followers: answer comments, conduct polls, contests, giveaways (prize = free service)",
+        "Επιλέξτε την πλατφόρμα που χρησιμοποιούν οι πελάτες σας και όπου μπορείτε να δημοσιεύετε τακτικά.",
+        "Φτιάξτε μηνιαίο πρόγραμμα με τρεις έως τέσσερις αναρτήσεις την εβδομάδα. Εναλλάξτε δουλειές, κριτικές, προσφορές και συμβουλές.",
+        "Δημοσιεύστε stories από την καθημερινότητα, την ομάδα και τις τρέχουσες προσφορές.",
+        "Για μια δοκιμαστική διαφήμιση, χρησιμοποιήστε ενδεικτικά 8–12 € την ημέρα, ακτίνα 3–5 χλμ. και κοινό γυναικών 25–45 ετών. Προσαρμόστε τα στοιχεία στο πελατολόγιό σας.",
+        "Απαντήστε στα σχόλια και δοκιμάστε δημοσκοπήσεις ή κλήρωση με έπαθλο μια υπηρεσία σας.",
       ]
     },
     11: {

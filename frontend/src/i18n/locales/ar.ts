@@ -1075,17 +1075,17 @@ export const ar = {
       ]
     },
     10: {
-      title: "Social Media and Content Marketing",
-      description: "Creating organic traffic and community through regular content",
-      goal: "Get 500-1000 followers, regular organic inquiries from Instagram/VK/Telegram",
-      expectedResult: "Stable client flow from social media, brand awareness",
-      duration: "4-8 weeks",
+      title: "وسائل التواصل والمحتوى",
+      description: "انشر بانتظام كي يتعرّف المزيد من سكان المنطقة على نشاطك ويتواصلوا معك.",
+      goal: "هدف استرشادي: 500–1,000 متابع واستفسارات منتظمة من إنستغرام أو VK أو تيليغرام.",
+      expectedResult: "استفسارات أكثر انتظامًا ومعرفة أوسع بنشاطك.",
+      duration: "أربعة إلى ثمانية أسابيع",
       tasks: [
-        "Choose MAIN PLATFORM: Instagram (visual) OR VK (local traffic) OR Telegram channel (automation)",
-        "Create CONTENT PLAN for month: 3-4 posts per week (master's work, behind scenes, reviews, promotions, educational content)",
-        "Shoot STORIES every day: processes, masters, happy clients, daily promotions",
-        "Launch TARGETED advertising: budget $8-12/day, geo-target 3-5 km radius, audience — women 25-45 years",
-        "Engage with followers: answer comments, conduct polls, contests, giveaways (prize = free service)",
+        "اختر المنصة التي يستخدمها عملاؤك ويمكنك الاستمرار بالنشر فيها.",
+        "أعدّ خطة شهرية من ثلاثة إلى أربعة منشورات أسبوعيًا. نوّع بين أعمالك والمراجعات والعروض والنصائح.",
+        "انشر قصصًا عن يوم العمل والفريق والعروض الحالية.",
+        "لحملة إعلانية تجريبية، استخدم مثلًا 40–60 درهمًا يوميًا ونطاقًا من 3 إلى 5 كم، مع استهداف النساء من 25 إلى 45 عامًا. عدّل المعايير لتلائم عملاءك.",
+        "أجب عن التعليقات وجرّب الاستطلاعات أو سحبًا تكون جائزته إحدى خدماتك.",
       ]
     },
     11: {
