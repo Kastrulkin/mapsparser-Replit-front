@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -413,7 +413,8 @@ export const CardServiceCatalogCompressionDialog = ({
   onApplied,
   onClose,
 }: CardServiceCatalogCompressionDialogProps) => {
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
+  const [fieldPrice, fieldName, fieldDescription, fieldKeywords, originals, originalsHint, addToGroup, saveChanges, savingChanges, reviewChanges, noGroups] = cardCompressionFields[language];
   const [menu, title, intro, close, suggestions, editor, review, apply, skip, promotion, createFirst] = cardCompressionCopy[language];
   const [confirmApply, confirmRollback, applied, restored] = cardCompressionConfirmation[language];
   const [noBusiness, draftCreated, draftSaved, createFailed, saveFailed, applyFailed, rollbackFailed] = cardCompressionDraftCopy[language];
@@ -718,7 +719,7 @@ export const CardServiceCatalogCompressionDialog = ({
                     {selectedGroup.action === 'apply' ? (
                       <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                         <label className="text-sm font-medium text-slate-700">
-                          Категория
+                          {t.dashboard.card.placeholders.category}
                           <input
                             list="service-compression-categories"
                             value={selectedGroup.target?.category || ''}
@@ -727,7 +728,7 @@ export const CardServiceCatalogCompressionDialog = ({
                           />
                         </label>
                         <label className="text-sm font-medium text-slate-700">
-                          Цена или диапазон
+                          {fieldPrice}
                           <input
                             value={selectedGroup.target?.price || ''}
                             onChange={(event) => updateGroupTarget(selectedGroup.id, { price: event.target.value })}
@@ -735,7 +736,7 @@ export const CardServiceCatalogCompressionDialog = ({
                           />
                         </label>
                         <label className="text-sm font-medium text-slate-700 md:col-span-2">
-                          Итоговое название
+                          {fieldName}
                           <input
                             value={selectedGroup.target?.name || ''}
                             onChange={(event) => updateGroupTarget(selectedGroup.id, { name: event.target.value })}
@@ -743,7 +744,7 @@ export const CardServiceCatalogCompressionDialog = ({
                           />
                         </label>
                         <label className="text-sm font-medium text-slate-700 md:col-span-2">
-                          Описание с вариантами
+                          {fieldDescription}
                           <textarea
                             value={selectedGroup.target?.description || ''}
                             onChange={(event) => updateGroupTarget(selectedGroup.id, { description: event.target.value })}
@@ -752,7 +753,7 @@ export const CardServiceCatalogCompressionDialog = ({
                           />
                         </label>
                         <label className="text-sm font-medium text-slate-700 md:col-span-2">
-                          Ключевые слова через запятую
+                          {fieldKeywords}
                           <input
                             value={(selectedGroup.target?.keywords || []).join(', ')}
                             onChange={(event) => updateGroupTarget(selectedGroup.id, { keywords: event.target.value.split(',').map((item) => item.trim()).filter(Boolean) })}
@@ -767,9 +768,9 @@ export const CardServiceCatalogCompressionDialog = ({
                     </datalist>
 
                     <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200/70">
-                      <div className="mb-3 text-sm font-semibold text-slate-950">Исходные услуги в группе</div>
+                      <div className="mb-3 text-sm font-semibold text-slate-950">{originals}</div>
                       <div className="mb-3 text-xs leading-5 text-slate-500">
-                        Снимите чекбокс, если услугу нельзя объединять с этой группой.
+                        {originalsHint}
                       </div>
                       <div className="max-h-[min(52dvh,520px)] space-y-2 overflow-y-auto pr-1">
                         {selectedServices.map((service) => (
@@ -801,7 +802,7 @@ export const CardServiceCatalogCompressionDialog = ({
                             });
                           }}
                         >
-                          <option value="">Добавить услугу в группу</option>
+                          <option value="">{addToGroup}</option>
                           {addableServices.map((service) => (
                             <option key={service.id} value={service.id}>{service.name || 'Без названия'}</option>
                           ))}
@@ -811,16 +812,16 @@ export const CardServiceCatalogCompressionDialog = ({
 
                     <div className="flex justify-end gap-2">
                       <Button type="button" variant="outline" onClick={saveDraft} disabled={pending}>
-                        {pending ? 'Сохраняем...' : 'Сохранить правки'}
+                        {pending ? savingChanges : saveChanges}
                       </Button>
                       <Button type="button" onClick={() => setActiveTab('review')} className="bg-slate-950 text-white hover:bg-slate-800">
-                        Перейти к проверке
+                        {reviewChanges}
                       </Button>
                     </div>
                   </div>
                 ) : (
                   <div className="rounded-2xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
-                    Нет групп для редактирования. Можно создать обычные категории вручную в списке услуг.
+                    {noGroups}
                   </div>
                 )}
               </div>
