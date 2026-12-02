@@ -1,3 +1,4 @@
+import { metaConnectionCopy } from "./metaConnectionCopy";
 import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
@@ -951,16 +952,17 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     }
 
     if (service.id === 'meta') {
+      const [title, setup, permission, granted, waiting, renew, connect, choose, noInstagram, find, linkInstagram, chooseForBusiness, save, disconnect] = metaConnectionCopy[language];
       return (
-        <SetupPanel title="Facebook и Instagram" description="Подключите аккаунт Meta один раз, затем выберите страницу этого бизнеса.">
+        <SetupPanel title={title} description={setup}>
           <div className="flex flex-col gap-3 border-b border-slate-200 pb-5 sm:flex-row sm:items-center sm:justify-between">
             <div className="text-sm leading-6 text-slate-600">
               {metaAccount
-                ? `Доступ получен${metaAccount.display_name ? `: ${metaAccount.display_name}` : ''}.`
-                : 'LocalOS запросит доступ только к страницам и профессиональным Instagram-аккаунтам, которыми вы управляете.'}
+                ? `${granted}${metaAccount.display_name ? `: ${metaAccount.display_name}` : ''}.`
+                : permission}
             </div>
             <Button type="button" onClick={handleMetaConnect} disabled={metaBusy || !currentBusinessId} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800 sm:min-w-[190px]">
-              {metaBusy ? 'Подождите…' : metaAccount ? 'Обновить доступ' : 'Подключить Meta'}
+              {metaBusy ? waiting : metaAccount ? renew : connect}
             </Button>
           </div>
 
@@ -971,12 +973,12 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                   <Label htmlFor="meta-page-select">{facebookPage}</Label>
                   <Select value={selectedMetaPageId} onValueChange={setSelectedMetaPageId} disabled={metaBusy || metaAssets.length === 0}>
                     <SelectTrigger id="meta-page-select" className="min-h-11 bg-white">
-                      <SelectValue placeholder="Выберите страницу" />
+                      <SelectValue placeholder={choose} />
                     </SelectTrigger>
                     <SelectContent>
                       {metaAssets.map((asset) => (
                         <SelectItem key={asset.page_id} value={asset.page_id}>
-                          {asset.page_name}{asset.ig_username ? ` · Instagram @${asset.ig_username}` : ' · без Instagram'}
+                          {asset.page_name}{asset.ig_username ? ` · Instagram @${asset.ig_username}` : ` · ${noInstagram}`}
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -984,7 +986,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                 </div>
                 <Button type="button" variant="outline" onClick={handleLoadMetaAssets} disabled={metaBusy || !currentBusinessId} className="min-h-10 sm:min-w-[160px]">
                   <RefreshCw className={cn('mr-2 h-4 w-4', metaBusy ? 'animate-spin' : '')} />
-                  Найти страницы
+                  {find}
                 </Button>
               </div>
 
@@ -993,7 +995,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                   <div className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-200">
                     <CheckCircle2 className="mt-0.5 h-5 w-5 text-emerald-600" />
                     <div>
-                      <div className="font-semibold text-slate-950">Facebook Page</div>
+                      <div className="font-semibold text-slate-950">{facebookPage}</div>
                       <div className="mt-1 text-sm text-slate-600">{selectedMetaAsset.page_name}</div>
                     </div>
                   </div>
@@ -1004,7 +1006,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
                       <div className="mt-1 text-sm text-slate-600">
                         {selectedMetaAsset.ig_username
                           ? `@${selectedMetaAsset.ig_username}`
-                          : 'Свяжите с этой Page профессиональный Instagram-аккаунт.'}
+                          : linkInstagram}
                       </div>
                     </div>
                   </div>
@@ -1013,10 +1015,10 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
 
               <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="text-sm leading-6 text-slate-600">
-                  {metaMessage || 'Найдите доступные страницы и выберите нужную для этого бизнеса.'}
+                  {metaMessage || chooseForBusiness}
                 </div>
                 <Button type="button" onClick={handleBindMetaAsset} disabled={metaBusy || !selectedMetaPageId} className="min-h-10 bg-emerald-600 text-white hover:bg-emerald-700 sm:min-w-[190px]">
-                  Сохранить страницу
+                  {save}
                 </Button>
               </div>
             </div>
@@ -1043,7 +1045,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           {metaAccount ? (
             <div className="border-t border-slate-200 pt-4">
               <Button type="button" variant="ghost" onClick={handleMetaDisconnect} disabled={metaBusy} className="text-slate-600 hover:bg-red-50 hover:text-red-700">
-                Отключить Facebook и Instagram
+                {disconnect}
               </Button>
             </div>
           ) : null}
