@@ -1,5 +1,5 @@
+import { LocalOSLogo } from './LocalOSLogo';
 import { publicMenuCopy, publicMenuDetails } from "@/i18n/publicMenuCopy";
-import logo from "@/assets/images/logo.png"; // Импортируем логотип
 import { contentCopy } from "@/content/contentCopy";
 import { ChevronDown, LogIn, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -9,7 +9,6 @@ import { LanguageSwitcher } from "./LanguageSwitcher";
 import { Button } from "./ui/button";
 import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem } from './ui/dropdown-menu';
 import { promotionContent, promotionLinkSearch, promotionContextSearch, readPromotionDirection } from '@/content/promotionContent';
-import './publicHeader.css';
 
 const Header = () => {
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -89,24 +88,12 @@ const Header = () => {
         : "border-transparent bg-[#f7f7f5]/72"
         }`}
     >
-      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="public-logo-clear-background" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 3" />
-            <feComponentTransfer><feFuncA type="linear" slope="1.2" intercept="-0.12" /></feComponentTransfer>
-          </filter>
-        </defs>
-      </svg>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-[4.5rem] flex-wrap justify-between items-center py-2.5">
           <div className="flex items-center">
             <div className="flex-shrink-0">
               <Link to={`/${promotionLinkSearch(location.search, language)}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-h-11 items-center rounded-lg pr-2 transition-opacity hover:opacity-75" style={{ textDecoration: 'none' }}>
-                <span className="public-logo-crop"><img
-                  src={logo}
-                  alt="Local OS"
-                  className="public-logo-image"
-                /></span>
+                <LocalOSLogo />
               </Link>
             </div>
           </div>

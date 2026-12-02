@@ -2,7 +2,7 @@ import { ArrowRight, RefreshCw } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 
-import logo from '@/assets/images/logo.png';
+import { LocalOSLogo } from '@/components/LocalOSLogo';
 import { guidedTourCopyForLanguage } from '@/components/guided-tour/guidedTourCopy';
 import { Button } from '@/components/ui/button';
 import { API_URL } from '@/config/api';
@@ -86,12 +86,8 @@ export default function DemoEntryPage() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
       <div className="w-full max-w-md text-center">
-        <div className="mx-auto h-28 w-28 overflow-hidden rounded-full border border-slate-200 bg-white shadow-sm">
-          <img
-            src={logo}
-            alt={copy.entry.robotAlt}
-            className="h-40 w-40 -translate-x-6 -translate-y-2 scale-125 object-cover object-top"
-          />
+        <div className="mx-auto flex justify-center">
+          <LocalOSLogo alt={copy.entry.robotAlt} />
         </div>
         <h1 className="mt-6 text-balance text-2xl font-semibold text-slate-950">{copy.entry.openingTitle}</h1>
         <p className="mt-2 text-sm leading-6 text-slate-600">

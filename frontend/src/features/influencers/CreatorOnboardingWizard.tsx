@@ -1,7 +1,7 @@
 import { ArrowLeft, ArrowRight, Check, Link2, Loader2, MapPin, Sparkles, UserRound } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import logo from '@/assets/images/logo.png';
+import { LocalOSLogo } from '@/components/LocalOSLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -136,7 +136,7 @@ export const CreatorOnboardingWizard = ({ profile, cityOptions, onComplete }: Cr
 
   return <main className="min-h-screen bg-slate-50 px-4 py-6 text-slate-950 antialiased sm:py-10">
     <section className="mx-auto w-full max-w-3xl rounded-[32px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_28px_80px_-42px_rgba(15,23,42,0.42)] sm:p-9">
-      <header className="flex items-center justify-between gap-4"><div className="flex items-center gap-3"><img src={logo} alt="LocalOS" className="h-10 w-10 rounded-xl object-cover outline outline-1 -outline-offset-1 outline-black/10" /><div><strong className="block text-sm">LocalOS</strong><span className="text-xs text-slate-500">регистрация автора</span></div></div><span className="text-sm font-semibold tabular-nums text-slate-500">{step} из 4</span></header>
+      <header className="flex items-center justify-between gap-4"><div className="flex items-center gap-3"><LocalOSLogo compact /><div><strong className="block text-sm">LocalOS</strong><span className="text-xs text-slate-500">регистрация автора</span></div></div><span className="text-sm font-semibold tabular-nums text-slate-500">{step} из 4</span></header>
       <div className="mt-7 grid grid-cols-4 gap-2" aria-label={`Шаг ${step} из 4`}>{[1, 2, 3, 4].map((item) => <span key={item} className={cn('h-1.5 rounded-full transition-colors', item <= step ? 'bg-orange-500' : 'bg-slate-200')} />)}</div>
       <div className="mt-8 flex items-start gap-4"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-orange-50 font-bold text-orange-700 tabular-nums">{step}</span><div><h1 className="text-balance text-2xl font-semibold tracking-tight sm:text-3xl">{heading}</h1><p className="mt-2 text-pretty text-sm leading-6 text-slate-500">{descriptionText}</p></div></div>
 

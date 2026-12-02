@@ -2,7 +2,7 @@ import { ArrowLeft, ArrowRight, BadgeDollarSign, Bot, Check, FilePenLine, Handsh
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 
-import logo from '@/assets/images/logo.png';
+import { LocalOSLogo } from '@/components/LocalOSLogo';
 import { PublicBrandBackdrop } from '@/components/PublicBrandBackdrop';
 import SeoMeta from '@/components/SeoMeta';
 import { Button } from '@/components/ui/button';
@@ -167,7 +167,7 @@ function LeadJourneyContent({ token }: { token: string }) {
         <div className="flex items-center justify-between gap-4">
           {selected && !journeySelectedKey ? <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"><ArrowLeft className="h-4 w-4" />{copy.allDirections}</button> : <Link to="/" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950"><ArrowLeft className="h-4 w-4" />{copy.home}</Link>}
           <Link to="/" className="inline-flex min-h-12 min-w-12 items-center justify-center rounded-xl transition-[opacity,scale] hover:opacity-75 active:scale-[0.96]">
-            <img src={logo} alt="LocalOS" className="h-12 w-12 object-contain" />
+            <LocalOSLogo compact />
           </Link>
         </div>
 
