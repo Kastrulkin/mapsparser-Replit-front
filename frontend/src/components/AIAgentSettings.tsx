@@ -47,7 +47,7 @@ const EMPTY_AGENT_FORM = {
 
 export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettingsProps) => {
   const { language: interfaceLanguage, t } = useLanguage();
-  const [required, signIn, saveFailed, updated, created, confirmDelete, deleteFailed, deleted] = clientAgentActionsCopy[interfaceLanguage];
+  const [required, signIn, saveFailed, updated, created, confirmDelete, deleteFailed, deleted, automationPlan] = clientAgentActionsCopy[interfaceLanguage];
   const automationAccess = getAutomationAccessForBusiness(business);
   const [agentsConfig, setAgentsConfig] = useState<Record<string, AgentConfig>>({});
   const [expandedAgents, setExpandedAgents] = useState<Set<string>>(new Set());
@@ -355,7 +355,7 @@ export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettin
   if (!automationAccess.automationAllowed) {
     return (
       <div className="rounded-2xl border border-amber-200 bg-amber-50 px-5 py-4 text-sm text-amber-900">
-        {automationAccess.message || 'Автоматизация доступна только после оплаты тарифа.'}
+        {automationPlan}
       </div>
     );
   }
