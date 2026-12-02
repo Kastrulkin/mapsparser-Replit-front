@@ -55,3 +55,22 @@ export const workJournalReviewCopy: Record<Language, readonly [
   ha: ["Sassan kundin aiki", "Duk bayanan da ake da su", "A duba", "Zaɓi bayanin ma’aikaci, yanke shawara, sannan ka ba da mataki na gaba.", "Matsayi", "Sabbi", "Ana buƙatar ƙarin bayani", "Ana sa ido", "Ana aiki", "An ƙi", "An kammala", "Duka", "Rukuni", "Ƙorafe-ƙorafe", "Buƙatu", "Ra’ayoyi", "Matsalolin aiki", "Sauran", "Nuna sakamako", "Babu bayanin da ya dace da waɗannan matatun."],
   kk: ["Журнал бөлімдері", "Барлық қолжетімді жазба", "Қарауға", "Қызметкердің жазбасын таңдап, шешім қабылдаңыз және келесі қадамды тапсырыңыз.", "Күйі", "Жаңа", "Нақтылау қажет", "Бақылауда", "Орындалуда", "Қабылданбаған", "Аяқталған", "Барлығы", "Санат", "Шағымдар", "Өтініштер", "Идеялар", "Ұйымдастыру мәселелері", "Басқа", "Нәтижелерді көрсету", "Бұл сүзгілерге сай жазба жоқ."],
 };
+
+export const workJournalDecisionCopy: Record<Language, readonly [
+  review: string, region: string, decision: string, take: string, clarify: string, monitor: string,
+  reject: string, close: string, assignee: string, unassigned: string, note: string,
+  placeholder: string, save: string, cancel: string,
+]> = {
+  ru: ["Разобрать", "Решение по наблюдению", "Решение", "Принять в работу", "Уточнить", "Наблюдать", "Отклонить", "Закрыть с результатом", "Ответственный", "Не назначен", "Комментарий руководства", "Причина решения или подтверждённый результат", "Сохранить решение", "Отмена"],
+  en: ["Review", "Decision on observation", "Decision", "Take into work", "Request clarification", "Monitor", "Reject", "Close with a result", "Assignee", "Unassigned", "Manager’s note", "Reason for the decision or confirmed result", "Save decision", "Cancel"],
+  es: ["Revisar", "Decisión sobre la observación", "Decisión", "Empezar a trabajar", "Pedir aclaración", "Hacer seguimiento", "Rechazar", "Cerrar con un resultado", "Responsable", "Sin asignar", "Nota de la persona responsable", "Motivo de la decisión o resultado confirmado", "Guardar decisión", "Cancelar"],
+  fr: ["Examiner", "Décision sur la note", "Décision", "Prendre en charge", "Demander des précisions", "Suivre", "Refuser", "Clôturer avec un résultat", "Responsable", "Non attribué", "Note du responsable", "Motif de la décision ou résultat confirmé", "Enregistrer la décision", "Annuler"],
+  de: ["Prüfen", "Entscheidung zum Eintrag", "Entscheidung", "In Arbeit nehmen", "Klärung anfordern", "Beobachten", "Ablehnen", "Mit Ergebnis abschließen", "Verantwortliche Person", "Nicht zugewiesen", "Notiz der Leitung", "Grund für die Entscheidung oder bestätigtes Ergebnis", "Entscheidung speichern", "Abbrechen"],
+  el: ["Έλεγχος", "Απόφαση για τη σημείωση", "Απόφαση", "Ανάληψη εργασίας", "Ζητήστε διευκρινίσεις", "Παρακολούθηση", "Απόρριψη", "Κλείσιμο με αποτέλεσμα", "Υπεύθυνος", "Χωρίς ανάθεση", "Σχόλιο υπευθύνου", "Λόγος απόφασης ή επιβεβαιωμένο αποτέλεσμα", "Αποθήκευση απόφασης", "Ακύρωση"],
+  ar: ["مراجعة", "القرار بشأن الملاحظة", "القرار", "بدء العمل عليها", "طلب توضيح", "متابعة", "رفض", "إغلاق مع تسجيل النتيجة", "المسؤول", "غير معيّن", "ملاحظة المسؤول", "سبب القرار أو النتيجة المؤكدة", "حفظ القرار", "إلغاء"],
+  th: ["ตรวจสอบ", "ตัดสินใจเกี่ยวกับบันทึก", "ผลการตัดสินใจ", "รับไปดำเนินการ", "ขอรายละเอียดเพิ่ม", "ติดตาม", "ปฏิเสธ", "ปิดพร้อมบันทึกผล", "ผู้รับผิดชอบ", "ยังไม่มอบหมาย", "หมายเหตุจากผู้จัดการ", "เหตุผลประกอบการตัดสินใจหรือผลที่ยืนยันแล้ว", "บันทึกผลการตัดสินใจ", "ยกเลิก"],
+  tr: ["İncele", "Gözlem hakkında karar", "Karar", "İşleme al", "Açıklama iste", "Takip et", "Reddet", "Sonuçla kapat", "Sorumlu", "Atanmadı", "Yönetici notu", "Kararın gerekçesi veya doğrulanan sonuç", "Kararı kaydet", "İptal"],
+  hy: ["Դիտարկել", "Դիտարկման վերաբերյալ որոշում", "Որոշում", "Ընդունել աշխատանքի", "Լրացուցիչ պարզաբանում խնդրել", "Հետևել", "Մերժել", "Փակել՝ նշելով արդյունքը", "Պատասխանատու", "Նշանակված չէ", "Ղեկավարի մեկնաբանություն", "Որոշման պատճառը կամ հաստատված արդյունքը", "Պահպանել որոշումը", "Չեղարկել"],
+  ha: ["Duba", "Shawara kan bayanin", "Shawara", "Fara aiki a kai", "Nemi ƙarin bayani", "Sa ido", "Ƙi", "Rufe tare da sakamako", "Mai alhaki", "Ba a ware kowa ba", "Bayanin manaja", "Dalilin shawarar ko sakamakon da aka tabbatar", "Adana shawarar", "Soke"],
+  kk: ["Қарау", "Бақылау жазбасы бойынша шешім", "Шешім", "Жұмысқа қабылдау", "Нақтылау сұрау", "Бақылау", "Қабылдамау", "Нәтижемен жабу", "Жауапты", "Тағайындалмаған", "Басшының түсініктемесі", "Шешімнің себебі немесе расталған нәтиже", "Шешімді сақтау", "Бас тарту"],
+};
