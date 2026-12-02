@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { operatorVoiceCopy } from './operatorVoiceCopy';
+import { operatorTranscriptCopy, operatorVoiceCopy } from './operatorVoiceCopy';
 import { requestMiniAppMicrophone } from "@/lib/miniAppPlatform";
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -36,7 +36,7 @@ function microphoneStream(signal: AbortSignal): Promise<MediaStream> {
   });
 }
 
-export function OperatorVoiceInput({ businessId, channel, conversationId, disabled, directSubmit = true, onSubmit, headers = voiceHeaders, compact = false, submitLabel = 'Повторить отправку', draftLabel = 'Команда', contextKey }: {
+export function OperatorVoiceInput({ businessId, channel, conversationId, disabled, directSubmit = true, onSubmit, headers = voiceHeaders, compact = false, submitLabel, draftLabel, contextKey }: {
   contextKey?: string; businessId: string; channel: string; conversationId?: string | null; disabled?: boolean; directSubmit?: boolean; compact?: boolean;
   onSubmit: (text: string, source: VoiceSubmission) => Promise<void>; headers?: HeadersProvider; submitLabel?: string; draftLabel?: string;
 }) {
@@ -177,6 +177,7 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
   };
   if (!available) return null;
   const { language } = useLanguage();
+  const [transcribing, checkTranscript, transcribeAudio, transcript, retrySubmit, command, submitFailed, permissionHint] = operatorTranscriptCopy[language];
   const [voiceRegion, recordAudio, stopRecording, startingMicrophone, uploadAudio, cancelRecording, recordingHint] = operatorVoiceCopy[language];
   return <div className="space-y-2" aria-label={voiceRegion}>
     {!clip && !source && !queuedJob && <div className="flex flex-wrap items-center gap-2">
@@ -187,11 +188,11 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
       <input ref={fileInput} className="sr-only" aria-label={uploadAudio} type="file" accept="audio/*,.webm,.m4a" disabled={disabled || busy || starting || recording} onChange={(event) => { setSource(null); setClip(event.target.files?.[0] || null); }} />
     </div>}
     {clipUrl && <audio controls src={clipUrl} preload="metadata" />}
-    {(clip || queuedJob) && !source && <Button type="button" disabled={busy || disabled} onClick={() => void transcribe()}>{busy ? 'Распознаю…' : queuedJob ? 'Проверить распознавание' : 'Распознать запись'}</Button>}
-    {text && !source && <p role="status" className="text-sm">Распознано: {text}</p>}
-    {source && <div className="space-y-2"><label className="block text-sm">{busy ? 'Распознано' : draftLabel}<textarea disabled={busy} className="block w-full rounded-md border bg-background p-2 text-foreground" value={text} onChange={(event) => setText(event.target.value)} /></label>
-      {!busy && <Button type="button" disabled={disabled || !text.trim()} onClick={async () => { setBusy(true); try { await onSubmit(text, source); sessionStorage.removeItem(pendingKey); setSource(null); setClip(null); setQueuedJob(null); uploadRequest.current=''; asset.current = ''; } catch { setError('Не удалось отправить. Повторите с тем же текстом.'); } finally { setBusy(false); } }}>{submitLabel}</Button>}</div>}
-    {starting && <p role="status" className="text-sm">Разрешите доступ к микрофону в приложении или браузере. Запись ещё не началась.</p>}
+    {(clip || queuedJob) && !source && <Button type="button" disabled={busy || disabled} onClick={() => void transcribe()}>{busy ? transcribing : queuedJob ? checkTranscript : transcribeAudio}</Button>}
+    {text && !source && <p role="status" className="text-sm">{transcript}: {text}</p>}
+    {source && <div className="space-y-2"><label className="block text-sm">{busy ? transcript : draftLabel ?? command}<textarea disabled={busy} className="block w-full rounded-md border bg-background p-2 text-foreground" value={text} onChange={(event) => setText(event.target.value)} /></label>
+      {!busy && <Button type="button" disabled={disabled || !text.trim()} onClick={async () => { setBusy(true); try { await onSubmit(text, source); sessionStorage.removeItem(pendingKey); setSource(null); setClip(null); setQueuedJob(null); uploadRequest.current=''; asset.current = ''; } catch { setError(submitFailed); } finally { setBusy(false); } }}>{submitLabel ?? retrySubmit}</Button>}</div>}
+    {starting && <p role="status" className="text-sm">{permissionHint}</p>}
     {(clip || starting || recording || busy || source || queuedJob) && !(busy && source) && <Button type="button" variant="ghost" className="!bg-transparent !text-muted-foreground hover:!bg-muted" onClick={cancel}>{cancelRecording}</Button>}
     {error && <p role="alert" className="text-sm">{error}</p>}
     {(!compact || recording || clip || busy || source) && <p className="text-xs text-muted-foreground">{recordingHint}</p>}

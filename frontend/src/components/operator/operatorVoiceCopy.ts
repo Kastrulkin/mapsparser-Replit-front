@@ -16,3 +16,20 @@ export const operatorVoiceCopy: Record<Language, readonly [
   ha: ["Shigar da murya", "Yi rikodin murya", "Dakatar da rikodi", "Ana kunna makirufo", "Loda fayil ɗin sauti", "Soke rikodi", "Za ka iya yin rikodi na minti biyu. Duba rubutun kafin ka aika."],
   kk: ["Дауыспен енгізу", "Дауыс жазу", "Жазуды тоқтату", "Микрофон қосылып жатыр", "Аудио жүктеу", "Жазбадан бас тарту", "Екі минутқа дейін дауыс жаза аласыз. Жібермес бұрын танылған мәтінді тексеруге болады."],
 };
+
+export const operatorTranscriptCopy: Record<Language, readonly [
+  processing: string, check: string, transcribe: string, transcript: string, retry: string, command: string, failed: string, permission: string,
+]> = {
+  ru: ["Распознаю…", "Проверить распознавание", "Распознать запись", "Распознано", "Повторить отправку", "Команда", "Не удалось отправить. Повторите с тем же текстом.", "Разрешите доступ к микрофону в приложении или браузере. Запись ещё не началась."],
+  en: ["Transcribing…", "Check transcription", "Transcribe recording", "Transcript", "Retry sending", "Command", "Couldn't send. Try again with the same text.", "Allow microphone access in the app or browser. Recording hasn’t started yet."],
+  es: ["Transcribiendo…", "Comprobar la transcripción", "Transcribir grabación", "Transcripción", "Volver a enviar", "Instrucción", "No se pudo enviar. Inténtalo de nuevo con el mismo texto.", "Permite el acceso al micrófono en la app o el navegador. La grabación aún no ha empezado."],
+  fr: ["Transcription en cours…", "Vérifier la transcription", "Transcrire l’enregistrement", "Transcription", "Relancer l’envoi", "Instruction", "L’envoi a échoué. Réessayez avec le même texte.", "Autorisez l’accès au micro dans l’application ou le navigateur. L’enregistrement n’a pas encore commencé."],
+  de: ["Wird transkribiert…", "Transkription prüfen", "Aufnahme transkribieren", "Transkription", "Erneut senden", "Anweisung", "Senden fehlgeschlagen. Versuchen Sie es mit demselben Text erneut.", "Erlauben Sie den Mikrofonzugriff in der App oder im Browser. Die Aufnahme hat noch nicht begonnen."],
+  el: ["Απομαγνητοφώνηση…", "Έλεγχος απομαγνητοφώνησης", "Απομαγνητοφώνηση εγγραφής", "Κείμενο ηχογράφησης", "Επανάληψη αποστολής", "Οδηγία", "Η αποστολή απέτυχε. Δοκιμάστε ξανά με το ίδιο κείμενο.", "Επιτρέψτε την πρόσβαση στο μικρόφωνο στην εφαρμογή ή στο πρόγραμμα περιήγησης. Η εγγραφή δεν έχει ακόμη ξεκινήσει."],
+  ar: ["جارٍ تحويل الصوت إلى نص…", "التحقق من حالة التحويل", "تحويل التسجيل إلى نص", "النص المستخرج", "إعادة الإرسال", "التعليمات", "تعذّر الإرسال. حاول مجددًا بالنص نفسه.", "اسمح بالوصول إلى الميكروفون في التطبيق أو المتصفح. التسجيل لم يبدأ بعد."],
+  th: ["กำลังถอดเสียง…", "ตรวจสถานะการถอดเสียง", "ถอดเสียงจากไฟล์บันทึก", "ข้อความถอดเสียง", "ลองส่งอีกครั้ง", "คำสั่ง", "ส่งไม่สำเร็จ ลองส่งข้อความเดิมอีกครั้ง", "อนุญาตให้แอปหรือเบราว์เซอร์ใช้ไมโครโฟน การอัดเสียงยังไม่เริ่ม"],
+  tr: ["Yazıya dökülüyor…", "Yazıya dökme durumunu kontrol et", "Kaydı yazıya dök", "Yazıya dökülen metin", "Tekrar gönder", "Komut", "Gönderilemedi. Aynı metinle tekrar deneyin.", "Uygulamada veya tarayıcıda mikrofon erişimine izin verin. Kayıt henüz başlamadı."],
+  hy: ["Փոխարկվում է տեքստի…", "Ստուգել փոխարկման վիճակը", "Փոխարկել ձայնագրությունը տեքստի", "Ձայնագրության տեքստը", "Կրկին ուղարկել", "Հրահանգ", "Չհաջողվեց ուղարկել։ Նորից փորձեք նույն տեքստով։", "Թույլատրեք խոսափողի օգտագործումը հավելվածում կամ դիտարկիչում։ Ձայնագրությունը դեռ չի սկսվել։"],
+  ha: ["Ana mayar da murya zuwa rubutu…", "Duba matsayin rubutawa", "Mayar da rikodi zuwa rubutu", "Rubutun rikodi", "Sake aikawa", "Umarni", "An kasa aikawa. Sake gwadawa da rubutun nan.", "Ba manhajar ko burauzar izinin amfani da makirufo. Ba a fara rikodi ba tukuna."],
+  kk: ["Дауыс мәтінге айналып жатыр…", "Мәтінге айналдыру күйін тексеру", "Дауыс жазбасын мәтінге айналдыру", "Танылған мәтін", "Қайта жіберу", "Пәрмен", "Жіберілмеді. Сол мәтінді қайта жіберіп көріңіз.", "Қолданбада немесе браузерде микрофонға рұқсат беріңіз. Жазу әлі басталған жоқ."],
+};
