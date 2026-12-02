@@ -1,3 +1,4 @@
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { creatorAuthHeaderCopy, creatorJoinCopy, creatorLoginCopy } from '@/i18n/creatorLoginCopy';
 import { loginCopyFor } from '@/i18n/loginCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -114,7 +115,7 @@ const LoginView = () => {
       } else {
         const result = await request('/login/email', { method: 'POST', body: JSON.stringify({ email, password }) });
         window.localStorage.setItem(TOKEN_KEY, result.token);
-        navigate('/creator');
+        navigate(urlWithLanguage('/creator', '', '', language));
       }
     } catch (reason) {
       setError(resetMode ? copy.resetFailed : language === 'ru' && reason instanceof Error ? reason.message : copy.loginError.trim());
@@ -237,20 +238,20 @@ const TokenView = ({ mode, token }: { mode: 'verify' | 'telegram' | 'reset'; tok
         body: JSON.stringify(mode === 'reset' ? { token, password } : { token }),
       });
       window.localStorage.setItem(TOKEN_KEY, result.token);
-      navigate('/creator');
-    } catch (reason) {
-      setError(mode === 'reset' ? resetFailed : reason instanceof Error ? reason.message : invalidLink);
+      navigate(urlWithLanguage('/creator', '', '', language));
+    } catch {
+      setError(mode === 'reset' ? resetFailed : invalidLink);
     } finally {
       setBusy(false);
     }
-  }, [invalidLink, mode, navigate, password, resetFailed, token]);
+  }, [invalidLink, language, mode, navigate, password, resetFailed, token]);
   useEffect(() => {
     if (mode === 'verify') void finish();
     if (mode === 'telegram') {
       window.localStorage.setItem(TOKEN_KEY, token);
-      navigate('/creator');
+      navigate(urlWithLanguage('/creator', '', '', language));
     }
-  }, [finish, mode, navigate, token]);
+  }, [finish, language, mode, navigate, token]);
   if (mode === 'reset') {
     return (
       <AuthCard>
