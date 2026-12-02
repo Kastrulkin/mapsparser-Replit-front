@@ -322,28 +322,28 @@
     "related": []
   },
   {
-    "title": "On Yandex Maps, click “Sign up”. Why are there no more entries?",
+    "title": "People tap “Book online” on Yandex Maps. Why don’t they book?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "The client found a coated manicure on Yandex Maps for $50. In the appointment form, he saw two separate services: “Combined manicure” and “Gel polish coating.” What to choose and how much will it cost?",
+    "excerpt": "A client sees a gel manicure for $50 on Yandex Maps. The booking form lists “Combined manicure” and “Gel polish” separately. Which should they choose, and what will they pay?",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
       "Yandex Business",
-      "Online registration",
+      "Online booking",
       "Beauty salons",
       "Services"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/maps-booking/cover.jpg",
-    "coverAlt": "Phone with the “Make an appointment” button on the background of a nail salon",
-    "seoTitle": "Online registration on Yandex Maps: why clients don’t make it to the registration - LocalOS",
-    "seoDescription": "Five steps to check the salon’s online appointment on Yandex Maps: branch, services and prices, free time, confirmation and journal entries.",
+    "coverAlt": "Phone displaying a booking button in a nail salon",
+    "seoTitle": "Why people tap Book online on Yandex Maps without booking | LocalOS",
+    "seoDescription": "Check five points in your salon’s booking flow: location, service and price, availability, confirmation, and the appointment in your diary.",
     "draft": false,
     "body": [
       {
-        "title": "How to check an online appointment from your phone",
-        "body": "It’s easy to miss such discrepancies if you work in a journal every day and know what your services are called. To find it, go all the way from your phone. Below are five steps using a manicure as an example. For your salon, choose a service that new clients often sign up for.",
+        "title": "Test your booking flow on a phone",
+        "body": "When you work with the same booking system every day, you already know which options to pick. A new client has to work it out from what they see. Pick a service that new clients often book and follow these five steps on your phone.",
         "items": [
           "Check the branch address",
           "Find the service and its price",
@@ -353,17 +353,17 @@
         ]
       },
       {
-        "title": "Step 1: Check which branch is opening",
-        "body": "Find your salon in the Yandex Maps application by name and street. Open the card, click “Register online” and check the address on the registration form with the address on the card.",
+        "title": "Step 1. Check which location opens",
+        "body": "Find your salon by name and street in Yandex Maps. Open its listing, tap “Book online” and compare the address in the booking form with the address on Maps.",
         "items": [
-          "If another branch or general list of salons opens, check whether you can get a link to the entry at the desired address in your service. After replacing, open the card again and check the button from your phone. If you have several branches, repeat the check for each one."
+          "If the button opens the wrong branch or a list of locations, check whether your booking system can link directly to the right branch. After updating the link, test it again on your phone. Repeat for each location."
         ]
       },
       {
-        "title": "Step 2. Find in the form the same service as on Maps",
-        "body": "Open “Products and Services” in the card and remember the name and price. Then click “Sign up online” again and find this service in the form.",
+        "title": "Step 2. Find the same service in the booking form",
+        "body": "In the listing’s services section, note the name and price. Then open the booking form and look for the same service.",
         "items": [
-          "If the price list indicates “Manicure with gel polish” for $50, and in the form manicure and coating are selected separately, check whether the full price is visible before choosing a time. If this is a standard salon service, enter one item in the form with the same name and price. If withdrawal is paid separately, indicate its cost next to it."
+          "If Maps shows a gel manicure for $50 but the form lists the manicure and polish separately, check whether clients can see the total before choosing a time. If you normally book them together, list them as one service with the same name and price. Show any separate charge for removing old polish."
         ],
         "table": {
           "caption": "The same manicure appears under different names",
@@ -380,38 +380,32 @@
         }
       },
       {
-        "title": "Step 3. Check the time on the form with the technician’s schedule",
-        "body": "Select a service and see the next three days. If the form prompts you to select a wizard, check to see if the \"Any Wizard\" option is available. A client who comes to you for the first time may not know anyone yet.",
+        "title": "Step 3. Compare available times with the salon diary",
+        "body": "Select the service and look at the next three days. If the form asks clients to choose a technician, check whether it offers an “Any technician” option.",
         "items": [
-          "Let's say on Thursday the master has a window from 16:00 to 17:30, and a manicure takes an hour and a half. The form does not show 16:00. Check whether the service is associated with this specialist, whether his schedule is open for online booking and whether there is enough time taking into account the break between visits. If only another master has free hours, check if they are visible on the form."
+          "Say a technician is free on Thursday from 4:00 to 5:30 p.m. and the manicure takes 90 minutes. If 4:00 p.m. is missing, check that the technician offers the service, is available for online booking, and has enough time once any buffer between appointments is included. Check whether other technicians’ openings are visible too."
         ]
       },
       {
-        "title": "Step 4: Get to the last screen",
-        "body": "Select a time and stop before submitting your application. Check if the address, date, time, service and amount are visible on the last screen. Is it clear whether the time will be assigned immediately or will the administrator still have to confirm it?",
+        "title": "Step 4. Review the final screen",
+        "body": "Pick a time and stop before sending the request. Check that the final screen shows the address, date, time, service and total. Can the client tell whether the appointment is confirmed immediately or the receptionist still needs to confirm it?",
         "items": [
-          "If a correspondence opens instead of a form, check whether it is clear to the client what to write and when to expect a response. For example, in a greeting you can ask to indicate the service and a convenient day, and then name the hours when the administrator answers."
+          "If the button opens a chat, check whether the client knows what to write and when to expect a reply. The greeting can ask for the service and preferred day, then state when the receptionist answers."
         ]
       },
       {
-        "title": "Step 5: Compare clicks and entries",
-        "body": "Take the last full week. If both events are available in the statistics, write down how many times clients opened the form and how many times they clicked confirmation. Then check how many entries appeared in the log. If the form opens in an external service, see if it shows the source of the request. Yandex Help describes what actions are taken into account in the card.",
-        "bodyLinks": [
-          {
-            "text": "what actions are taken into account in the card",
-            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
-          }
-        ],
+        "title": "Step 5. Compare clicks with appointments in the diary",
+        "body": "Use the last full week. If your analytics track both events, count how often people opened the form and how often they tapped the confirmation button. Then check how many appointments reached the diary. If you use an external booking service, check whether it records the booking source.",
         "items": [
-          "Let's say the form was opened 80 times and confirmation was clicked 12 times. These numbers show how many times the last button was reached. Look for the reason in the form itself. If you find a price discrepancy, correct it, go all the way again and look at the same numbers for the next full week."
+          "Say the form was opened 80 times and the confirmation button was tapped 12 times. Compare those 12 taps with appointments in the diary. If you find a mismatch in the price or service name, fix it, test the flow again and compare the same counts over the next full week."
         ]
       },
       {
         "title": "Working with maps in LocalOS",
-        "body": "LocalOS helps check what the client sees on the card before making an appointment: services, prices, photos and contacts. See how maps work in LocalOS.",
+        "body": "With LocalOS, you can review what clients see on your listing before they book: services, prices, photos and contact details. See how LocalOS helps you manage map listings.",
         "bodyLinks": [
           {
-            "text": "how maps work in LocalOS",
+            "text": "how LocalOS helps you manage map listings",
             "href": "/prodvizhenie-na-yandex-kartah"
           }
         ]
