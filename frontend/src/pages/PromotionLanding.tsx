@@ -100,7 +100,7 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
   }, [location.pathname, location.hash]);
 
   return <div className="promotion-page relative isolate bg-background text-foreground" dir={language === "ar" ? "rtl" : "ltr"} data-promotion-page={direction}>
-    <SeoMeta title={page.seoTitle} description={page.description} path={home && language !== "ru" ? `/?lang=${language}` : page.path} />
+    <SeoMeta title={page.seoTitle} description={page.description} path={language === "ru" ? page.path : `${page.path}?lang=${language}`} />
     <PublicBrandBackdrop />
     <main id="main-content" className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
       {!home && <nav aria-label={breadcrumbLabel} className="promotion-breadcrumbs">

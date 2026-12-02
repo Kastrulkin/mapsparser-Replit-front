@@ -315,7 +315,7 @@ def _render_spa_index(path: str = "", status_code: int = 200):
     route_path = _normalize_content_route(path)
     if route_path == "/docs/overview":
         route_path = "/docs"
-    if route_path in {"/", "/solutions/ai-review-replies"} or re.match(r"^/(?:articles|cases|documents)(?:/|$)", route_path):
+    if route_path in PROMOTION_PAGES.values() or route_path in {"/", "/solutions/ai-review-replies"} or re.match(r"^/(?:articles|cases|documents)(?:/|$)", route_path):
         language = request.args.get("lang", "")
         if language in {"en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk"}:
             candidate = f"{route_path}?lang={language}"
@@ -394,7 +394,7 @@ def _render_spa_index(path: str = "", status_code: int = 200):
         alternates = public_page["alternates"]
         tags = []
         for lang, href in {**alternates, "x-default": alternates.get("ru")}.items():
-            if re.fullmatch(r"(?:[a-z]{2}|x-default)", lang) and isinstance(href, str) and re.match(r"^/(?:(?:articles|cases|documents|growth|solutions/ai-review-replies)(?:/|\?|$)|\?lang=[a-z]{2}$|$)", href):
+            if re.fullmatch(r"(?:[a-z]{2}|x-default)", lang) and isinstance(href, str) and (re.match(r"^/(?:(?:articles|cases|documents|growth|solutions/ai-review-replies)(?:/|\?|$)|\?lang=[a-z]{2}$|$)", href) or href.split("?", 1)[0] in PROMOTION_PAGES.values()):
                 tags.append(f'<link rel="alternate" hreflang="{lang}" href="{_escape_head_value(SITE_URL + href)}" />')
         index_html = index_html.replace("</head>", "\n".join(tags) + "\n</head>", 1)
 

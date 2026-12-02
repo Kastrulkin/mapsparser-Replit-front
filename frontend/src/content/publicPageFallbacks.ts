@@ -5,6 +5,9 @@ import { localizePublicLeadJourneyDirections, publicLeadJourneyCopyFor } from ".
 import { publicHeroCopy } from "../i18n/publicHeroCopy";
 import { publicDirectionsCopy } from "../i18n/publicDirectionsCopy";
 import { publicWorkCopy } from "../i18n/publicWorkCopy";
+import { publicServiceHero } from "../i18n/publicServiceHero";
+import { publicServiceScope } from "../i18n/publicServiceScope";
+import { publicServiceStart } from "../i18n/publicServiceStart";
 import { publicMenuCopy, publicMenuDetails } from "../i18n/publicMenuCopy";
 import type { Language } from "../i18n/LanguageContext.logic";
 import { publicContentSchema } from "./publicContentSchema";
@@ -14,7 +17,7 @@ import { solutions } from "./solutions";
 import { aboutStoryCopy } from "./aboutStoryCopy";
 import { publishedCases } from "./cases";
 import { collectionCopy } from "./collectionCopy";
-import { growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps, promotionPricing, promotionLandingQuestions } from "./promotionContent";
+import { type PromotionKey, growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps, promotionPricing, promotionLandingQuestions } from "./promotionContent";
 import { publicSubscriptionPrices, subscriptionPlanCopy } from "./subscriptionPlanCopy";
 
 const isMenuLanguage = (language: string): language is Language => Object.prototype.hasOwnProperty.call(publicMenuCopy, language);
@@ -218,6 +221,43 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         },
       ],
     };
+  }
+  const services: Exclude<PromotionKey, "home">[] = ["maps", "bloggers", "partners"];
+  for (const service of services) {
+    const page = englishPromotion[service];
+    const alternates = alternatesFor(page.path);
+    routes[page.path] = { ...routes[page.path], language: "ru", alternates };
+    for (const language of languages) {
+      if (!isMenuLanguage(language) || language === "ru") continue;
+      const hero = language === "en" ? undefined : publicServiceHero[language][service];
+      const scope = language === "en" ? undefined : publicServiceScope[language][service];
+      const work = language === "en" ? undefined : publicWorkCopy[language];
+      const start = language === "en" ? undefined : publicServiceStart[language][service];
+      const description = hero?.[2] ?? page.description;
+      const steps = work?.steps.map((step, index) => index === 1 && start ? start : step) ?? promotionWorkSteps(true, service);
+      routes[localizePath(page.path, language)] = {
+        language, alternates,
+        title: hero ? `${hero[0]} — LocalOS` : page.seoTitle,
+        heading: hero?.[1] ?? page.title,
+        description,
+        intro: [description],
+        sections: [
+          ...(scope ? [{
+            heading: scope[0], paragraphs: [scope[1]],
+            items: [scope[2], scope[3], scope[4]].map(([title, text]) => `${title}. ${text}`),
+          }] : page.sections.map((section) => ({ heading: section.title, paragraphs: [section.text], items: section.items ?? [] }))),
+          {
+            heading: work?.heading ?? publicMenuCopy[language][1],
+            paragraphs: work ? [work.intro] : [],
+            items: steps.map(({ title, text }) => `${title}. ${text}`),
+          },
+          {
+            heading: publicMenuDetails[language][6],
+            links: [{ href: localizePath("/growth", language), label: publicLeadJourneyCopyFor(language).allDirections }],
+          },
+        ],
+      };
+    }
   }
   return { version: 1, publicShell: "public-seo-index.html", routes };
 };
