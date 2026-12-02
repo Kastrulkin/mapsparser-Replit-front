@@ -1205,7 +1205,7 @@ const CardOverviewWorkspace = () => {
                 automationLockedMessage={mapsLockedMessage}
                 optimizingServiceId={optimizingServiceId}
                 enrichingServiceId={enrichingServiceId}
-                formatServiceSource={formatServiceSource}
+                formatServiceSource={(service) => formatServiceSource(service, language)}
                 getOptimizedNameValue={getOptimizedNameValue}
                 getOptimizedDescriptionValue={getOptimizedDescriptionValue}
                 getKeywordScore={getKeywordScore}

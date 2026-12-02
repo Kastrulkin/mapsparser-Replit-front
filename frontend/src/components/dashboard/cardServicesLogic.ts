@@ -1,3 +1,4 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
 import type { ServiceProposal } from '@/components/initial-setup/ServiceProposals';
 
 export type ServiceLike = {
@@ -573,17 +574,32 @@ export const buildServiceCatalogCompressionSuggestion = (
   };
 };
 
-export const formatServiceSource = (service: ServiceLike) => {
+const serviceSourceLabels: Record<Language, readonly [external: string, file: string]> = {
+  ru: ['Внешний источник', 'Из файла'],
+  en: ['External source', 'From file'],
+  es: ['Fuente externa', 'Desde un archivo'],
+  fr: ['Source externe', 'Depuis un fichier'],
+  de: ['Externe Quelle', 'Aus einer Datei'],
+  el: ['Εξωτερική πηγή', 'Από αρχείο'],
+  tr: ['Harici kaynak', 'Dosyadan'],
+  ar: ['مصدر خارجي', 'من ملف'],
+  th: ['แหล่งข้อมูลภายนอก', 'จากไฟล์'],
+  hy: ['Արտաքին աղբյուր', 'Ֆայլից'],
+  ha: ['Tushen waje', 'Daga fayil'],
+  kk: ['Сыртқы дереккөз', 'Файлдан'],
+};
+
+export const formatServiceSource = (service: ServiceLike, language: Language = 'ru') => {
   const source = String(service?.source || '').trim().toLowerCase();
   if (!source) return 'LocalOS';
   if (source === 'manual' || source === 'localos' || source === 'initial_setup') return 'LocalOS';
-  if (source === 'yandex_maps') return 'Яндекс Карты';
-  if (source === 'yandex_business') return 'Яндекс Бизнес';
-  if (source === '2gis') return '2ГИС';
+  if (source === 'yandex_maps') return language === 'ru' ? 'Яндекс Карты' : 'Yandex Maps';
+  if (source === 'yandex_business') return language === 'ru' ? 'Яндекс Бизнес' : 'Yandex Business';
+  if (source === '2gis') return language === 'ru' ? '2ГИС' : '2GIS';
   if (source === 'google_maps' || source === 'google_business') return 'Google Maps';
   if (source === 'apple_maps' || source === 'apple_business') return 'Apple Maps';
-  if (source === 'external') return 'Внешняя';
-  if (source === 'file_import') return 'Из файла';
+  if (source === 'external') return serviceSourceLabels[language][0];
+  if (source === 'file_import') return serviceSourceLabels[language][1];
   return source.replace(/_/g, ' ');
 };
 
