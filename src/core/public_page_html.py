@@ -163,7 +163,8 @@ def render_public_page(page):
         '<main data-localos-static-fallback class="min-h-screen bg-background px-5 py-10 text-foreground sm:px-8">',
         '<div class="mx-auto max-w-5xl">',
         f'<nav aria-label="{escape(nav_label)}" class="flex flex-wrap gap-6 text-sm font-semibold">',
-        f'<a href="/{query}"><img src="/localos-logo.png" alt="LocalOS" class="h-10 w-auto" /></a>',
+        f'<a href="/{query}" class="public-logo-crop public-logo-crop--compact">'
+        '<img src="/localos-logo.png" alt="LocalOS" class="public-logo-image" /></a>',
         nav_links,
         '</nav><header class="py-12">',
         f'<h1 class="text-balance text-4xl font-bold sm:text-5xl">{escape(page["heading"])}</h1>',
