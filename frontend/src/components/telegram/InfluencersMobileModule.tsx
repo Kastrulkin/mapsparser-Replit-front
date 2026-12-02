@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { creatorCatalogLabels, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorMessages } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogLabels, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorIntro, mobileCreatorMessages } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -21,14 +21,14 @@ type InfluencersMobileModuleProps = {
   focusItemId?: string;
 };
 
-const mobileOfferText = (workspace?: InfluencerWorkspaceData | null) => {
+const mobileOfferText = (workspace: InfluencerWorkspaceData | null | undefined, offerHint: string) => {
   const offer = workspace?.offer || {};
   const service = typeof offer.service === 'string' ? offer.service : '';
   const reward = typeof offer.reward === 'string' ? offer.reward : service ? `${service} в подарок` : 'услуга в подарок';
   const threshold = typeof offer.threshold === 'number' || typeof offer.threshold === 'string' ? String(offer.threshold) : '3';
   return service || Object.keys(offer).length
     ? `Автор получает ${reward}, если приводит ${threshold} новых клиента.`
-    : 'Выберите услугу для бартера — LocalOS подготовит механику до персональных сообщений.';
+    : offerHint;
 };
 
 export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobileModuleProps) => {
@@ -36,6 +36,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
   const [previewLabel, catalogLabel] = creatorCatalogLabels[language];
   const [platformLabel, areaLabel, topicLabel, formatLabel, allLabel, shortlistLabel, barterLabel, refreshLabel] = creatorFilterLabels[language];
   const [emptyTitle, emptyDescription] = mobileCreatorEmpty[language];
+  const [chooseBusiness, nextStep, chooseCreators, matches, selected, offerHint] = mobileCreatorIntro[language];
   const [messagesTitle, messagesDescription, prepareMessages, choosePlan] = mobileCreatorMessages[language];
   const businessId = scope?.kind === 'business' ? scope.id || '' : '';
   const [workspace, setWorkspace] = useState<InfluencerWorkspaceData | null>(null);
@@ -100,12 +101,12 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
     }
   };
 
-  if (!businessId) return <div className="rounded-[22px] bg-white/[0.04] p-5 text-sm leading-6 text-zinc-500 ring-1 ring-inset ring-white/[0.07]">Выберите конкретный бизнес, чтобы работать с локальными авторами.</div>;
+  if (!businessId) return <div className="rounded-[22px] bg-white/[0.04] p-5 text-sm leading-6 text-zinc-500 ring-1 ring-inset ring-white/[0.07]">{chooseBusiness}</div>;
 
   return <div>
     <section className="rounded-[26px] bg-gradient-to-b from-primary/[0.14] to-white/[0.035] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.15)]">
-      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-primary/15 text-primary"><Megaphone className="h-5 w-5" /></span><div><small className="font-semibold uppercase tracking-[0.12em] text-primary/80">Следующий шаг</small><h2 className="mt-1 text-balance text-xl font-semibold">{workspace?.next_action || 'Выберите подходящих авторов'}</h2><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">{mobileOfferText(workspace)}</p></div></div>
-      <div className="mt-4 grid grid-cols-2 gap-2 text-center"><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.total || 0}</b><small className="text-zinc-600">подходят</small></div><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.shortlisted || 0}</b><small className="text-zinc-600">выбрано</small></div></div>
+      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-primary/15 text-primary"><Megaphone className="h-5 w-5" /></span><div><small className="font-semibold uppercase tracking-[0.12em] text-primary/80">{nextStep}</small><h2 className="mt-1 text-balance text-xl font-semibold">{workspace?.next_action || chooseCreators}</h2><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">{mobileOfferText(workspace, offerHint)}</p></div></div>
+      <div className="mt-4 grid grid-cols-2 gap-2 text-center"><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.total || 0}</b><small className="text-zinc-600">{matches}</small></div><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.shortlisted || 0}</b><small className="text-zinc-600">{selected}</small></div></div>
     </section>
 
     {journeyActions.length ? <section aria-label="Текущий шаг по инфлюенсерам" className="mt-4 space-y-3">{journeyActions.slice(0, 1).map((action) => <JourneyActionCard key={action.id} action={action} businessId={businessId} surface={miniAppChannel()} dark onUpdated={() => void load()} />)}</section> : null}

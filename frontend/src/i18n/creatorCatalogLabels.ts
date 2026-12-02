@@ -120,3 +120,20 @@ export const mobileCreatorMessages: Record<Language, readonly [
   ha: ['Saƙonni na musamman', 'Za ka iya zaɓar masu ƙirƙirar abun ciki kyauta. Tsarin biyan kuɗi yana ba ka damar shirya saƙo ga kowane mutum, haɗa Telegram da imel, sannan aika saƙonnin.', 'Shirya saƙonni', 'Zaɓi tsarin biyan kuɗi'],
   kk: ['Жекелендірілген хабарламалар', 'Авторларды тегін іріктей аласыз. Ақылы тариф әр авторға жеке хабарлама дайындауға, Telegram мен электрондық поштаны қосуға және хабарлама жіберуге мүмкіндік береді.', 'Хабарламаларды дайындау', 'Тарифті таңдау'],
 };
+
+export const mobileCreatorIntro: Record<Language, readonly [
+  business: string, next: string, title: string, matches: string, selected: string, offerHint: string,
+]> = {
+  ru: ['Выберите бизнес, чтобы работать с местными авторами.', 'Следующий шаг', 'Выберите подходящих авторов', 'подходят', 'выбрано', 'Выберите услугу для бартера. LocalOS поможет уточнить условия до подготовки сообщений.'],
+  en: ['Select a business to work with local creators.', 'Next step', 'Choose creators for your business', 'Matches', 'Selected', 'Choose a service to offer in exchange. LocalOS will help you define the terms before drafting messages.'],
+  es: ['Selecciona un negocio para trabajar con creadores locales.', 'Siguiente paso', 'Elige creadores para tu negocio', 'Coincidencias', 'Seleccionados', 'Elige un servicio para ofrecer a cambio. LocalOS te ayudará a definir las condiciones antes de redactar mensajes.'],
+  fr: ['Sélectionnez un établissement pour travailler avec des créateurs locaux.', 'Étape suivante', 'Choisissez des créateurs pour votre établissement', 'Résultats', 'Sélectionnés', 'Choisissez un service à proposer en échange. LocalOS vous aide à définir les conditions avant de rédiger les messages.'],
+  de: ['Wählen Sie einen Betrieb aus, um mit lokalen Creatorn zu arbeiten.', 'Nächster Schritt', 'Wählen Sie passende Creator aus', 'Treffer', 'Ausgewählt', 'Wählen Sie eine Gegenleistung aus. LocalOS hilft Ihnen, die Bedingungen vor dem Verfassen der Nachrichten festzulegen.'],
+  el: ['Επιλέξτε επιχείρηση για να συνεργαστείτε με τοπικούς δημιουργούς.', 'Επόμενο βήμα', 'Επιλέξτε κατάλληλους δημιουργούς', 'Αποτελέσματα', 'Επιλεγμένοι', 'Επιλέξτε μια υπηρεσία ως αντάλλαγμα. Το LocalOS σας βοηθά να ορίσετε τους όρους πριν συντάξετε μηνύματα.'],
+  tr: ['Yerel içerik üreticileriyle çalışmak için bir işletme seçin.', 'Sonraki adım', 'Uygun içerik üreticilerini seçin', 'Eşleşen', 'Seçilen', 'Takas için sunabileceğiniz bir hizmet seçin. LocalOS, mesajları hazırlamadan önce koşulları belirlemenize yardımcı olur.'],
+  ar: ['اختر نشاطًا تجاريًا للعمل مع صنّاع المحتوى المحليين.', 'الخطوة التالية', 'اختر صنّاع محتوى مناسبين لنشاطك', 'النتائج', 'المختارون', 'اختر خدمة لتقديمها مقابل التعاون. يساعدك LocalOS في تحديد الشروط قبل إعداد الرسائل.'],
+  th: ['เลือกธุรกิจเพื่อร่วมงานกับครีเอเตอร์ในพื้นที่', 'ขั้นตอนถัดไป', 'เลือกครีเอเตอร์ที่เหมาะกับธุรกิจคุณ', 'ตรงเงื่อนไข', 'เลือกแล้ว', 'เลือกบริการที่เสนอแลกได้ LocalOS จะช่วยกำหนดเงื่อนไขก่อนร่างข้อความ'],
+  hy: ['Ընտրեք բիզնեսը՝ տեղացի հեղինակների հետ աշխատելու համար։', 'Հաջորդ քայլը', 'Ընտրեք համապատասխան հեղինակների', 'Համապատասխան', 'Ընտրված', 'Ընտրեք ծառայություն, որը կարող եք առաջարկել փոխանակման դիմաց։ LocalOS-ը կօգնի հստակեցնել պայմանները մինչև հաղորդագրությունները կազմելը։'],
+  ha: ['Zaɓi kasuwanci don yin aiki da masu ƙirƙirar abun ciki na yankinku.', 'Mataki na gaba', 'Zaɓi waɗanda suka dace da kasuwancinka', 'Masu dacewa', 'Zaɓaɓɓu', 'Zaɓi sabis da za ka bayar a musaya. LocalOS zai taimaka maka ka tsara sharuɗɗa kafin ka rubuta saƙonni.'],
+  kk: ['Жергілікті авторлармен жұмыс істеу үшін компанияны таңдаңыз.', 'Келесі қадам', 'Лайықты авторларды таңдаңыз', 'Сәйкес келгені', 'Таңдалғаны', 'Бартерге ұсына алатын қызметті таңдаңыз. LocalOS хабарламаларды дайындамас бұрын шарттарды нақтылауға көмектеседі.'],
+};
