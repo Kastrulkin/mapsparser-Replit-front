@@ -1,6 +1,7 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { JournalServiceSearch } from './JournalServiceSearch';
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
 afterEach(cleanup);
 const props={businessId:'b',entryId:'entry',version:2,quote:'Грязные окна',city:'Москва',channel:'max_mini_app'};
 const preview={status:'approval_required',chat_response:'Найти мойщика. До 20 кредитов. Ничего не отправляется.',approval:{action_id:'approval',status:'pending'}};

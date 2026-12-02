@@ -1,3 +1,6 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { workJournalInboxCopy } from '../workJournalCopy';
+import { journalServiceSearchCopy } from './journalServiceSearchCopy';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -8,6 +11,9 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
   businessId: string; entryId: string; version: number; quote: string; city?: string; channel: string;
   request: (path: string, init?: RequestInit) => Promise<Answer>; onStarted: () => Promise<void>; onCancel: () => void;
 }) {
+  const { language: interfaceLanguage } = useLanguage();
+  const [region, source, reviewCost, reviewBeforeStart, confirmSearch, closeSearch] = journalServiceSearchCopy[interfaceLanguage];
+  const [, , , , , , , , findProvider] = workJournalInboxCopy[interfaceLanguage];
   const [audience,setAudience]=useState(''); const [geography,setGeography]=useState(city || '');
   const [requirements,setRequirements]=useState(''); const [count,setCount]=useState(3);
   const [mode,setMode]=useState('find_only'); const [offer,setOffer]=useState(''); const [language,setLanguage]=useState('ru');
@@ -23,8 +29,8 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
     try{await action();}catch(reason){if(!signal.aborted)setError(reason instanceof Error?reason.message:'Не удалось подготовить поиск.');}
     finally{if(!signal.aborted)setBusy(false);}
   }
-  return <section className="space-y-3 rounded-md border p-3" aria-label="Поиск исполнителя по записи">
-    <h3 className="font-semibold">Найти исполнителя</h3><p className="text-sm text-muted-foreground">По записи сотрудника: {quote}</p>
+  return <section className="space-y-3 rounded-md border p-3" aria-label={region}>
+    <h3 className="font-semibold">{findProvider}</h3><p className="text-sm text-muted-foreground">{source}: {quote}</p>
     <fieldset disabled={busy} className="space-y-3">
       <label className="block">Кого найти?<Input autoFocus maxLength={500} value={audience} onChange={event=>{edited();setAudience(event.target.value);}} placeholder="Например: компании по мойке окон с выездом в салон"/></label>
       <label className="block">Город, район или адрес<Input maxLength={120} value={geography} onChange={event=>{edited();setGeography(event.target.value);}}/></label>
@@ -39,14 +45,14 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
       if(lifetime.current.signal.aborted)return;
       if(value.status!=='approval_required' || !value.approval?.action_id)throw new Error(value.chat_response || 'Поиск недоступен. Ничего не запущено.');
       pendingId.current=value.approval.status==='pending'?value.approval.action_id:'';setPreview(value);
-    })}>Проверить условия и расходы</Button>}
-    {preview && <div className="space-y-3 border-t pt-3"><h4 className="font-semibold">Проверьте перед запуском</h4><p className="whitespace-pre-wrap text-sm">{preview.chat_response}</p><Button disabled={busy || preview.approval?.status!=='pending'} onClick={()=>void perform(async()=>{
+    })}>{reviewCost}</Button>}
+    {preview && <div className="space-y-3 border-t pt-3"><h4 className="font-semibold">{reviewBeforeStart}</h4><p className="whitespace-pre-wrap text-sm">{preview.chat_response}</p><Button disabled={busy || preview.approval?.status!=='pending'} onClick={()=>void perform(async()=>{
       const value=await request(`/operator/actions/${preview.approval?.action_id}/confirm`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId})});
       if(lifetime.current.signal.aborted)return;
       const result=value.operator_result || value;
       if(result.status!=='completed')throw new Error(result.chat_response || 'Поиск не запущен. Проверьте условия заново.');
       pendingId.current='';await onStarted();
-    })}>Подтвердить запуск поиска</Button></div>}
-    <Button variant="outline" disabled={busy} onClick={()=>void perform(async()=>{if(pendingId.current)await request(`/operator/actions/${pendingId.current}/reject`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId})});if(!lifetime.current.signal.aborted)onCancel();})}>Закрыть без запуска</Button>
+    })}>{confirmSearch}</Button></div>}
+    <Button variant="outline" disabled={busy} onClick={()=>void perform(async()=>{if(pendingId.current)await request(`/operator/actions/${pendingId.current}/reject`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId})});if(!lifetime.current.signal.aborted)onCancel();})}>{closeSearch}</Button>
   </section>;
 }
