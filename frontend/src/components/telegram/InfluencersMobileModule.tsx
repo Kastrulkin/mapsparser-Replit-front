@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { creatorCatalogLabels } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -30,6 +32,8 @@ const mobileOfferText = (workspace?: InfluencerWorkspaceData | null) => {
 };
 
 export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobileModuleProps) => {
+  const { language, t } = useLanguage();
+  const [previewLabel, catalogLabel] = creatorCatalogLabels[language];
   const businessId = scope?.kind === 'business' ? scope.id || '' : '';
   const [workspace, setWorkspace] = useState<InfluencerWorkspaceData | null>(null);
   const [journeyActions, setJourneyActions] = useState<JourneyAction[]>([]);
@@ -113,9 +117,9 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
     </div> : <div className="mt-4 rounded-[18px] bg-white/[0.04] p-4 text-xs leading-5 text-zinc-500 ring-1 ring-inset ring-white/[0.07]">Это стабильное превью каталога. Фильтры откроются вместе с полным подбором и не меняют показанные 10 карточек.</div>}
 
     {error ? <div role="alert" className="mt-4 flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 ring-1 ring-inset ring-rose-400/20"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
-    {loading && !workspace ? <div className="grid min-h-52 place-items-center"><span className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="h-4 w-4 animate-spin text-primary" />Загружаем авторов</span></div> : null}
+    {loading && !workspace ? <div className="grid min-h-52 place-items-center"><span className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="h-4 w-4 animate-spin text-primary" />{t.common.loading}</span></div> : null}
 
-    <div className={`mt-4 space-y-3 ${workspace?.preview?.limited ? 'pointer-events-none select-none' : ''}`} aria-label={workspace?.preview?.limited ? 'Превью каталога инфлюенсеров' : 'Каталог инфлюенсеров'}>{(workspace?.creators || []).map((creator) => <div key={creator.result_id} id={`mobile-influencer-${creator.id}`}><InfluencerCreatorCard creator={creator} dark busy={busy === creator.result_id} onToggleShortlist={(item) => void updateShortlist(item)} /></div>)}</div>
+    <div className={`mt-4 space-y-3 ${workspace?.preview?.limited ? 'pointer-events-none select-none' : ''}`} role="group" aria-label={workspace?.preview?.limited ? previewLabel : catalogLabel}>{(workspace?.creators || []).map((creator) => <div key={creator.result_id} id={`mobile-influencer-${creator.id}`}><InfluencerCreatorCard creator={creator} dark busy={busy === creator.result_id} onToggleShortlist={(item) => void updateShortlist(item)} /></div>)}</div>
     {workspace?.preview?.limited ? <section className="mt-4 overflow-hidden rounded-[24px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]" aria-labelledby="mobile-influencer-preview-title"><div className="relative h-24 overflow-hidden rounded-[18px] bg-white/[0.05]" aria-hidden="true"><div className="absolute inset-0 grid grid-cols-2 gap-2 p-3 blur-md"><span className="rounded-[15px] bg-white/[0.09]" /><span className="rounded-[15px] bg-white/[0.09]" /></div><div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-950/80" /></div><div className="relative -mt-3 rounded-[18px] bg-zinc-900 p-4 text-center ring-1 ring-inset ring-white/[0.07]"><h3 id="mobile-influencer-preview-title" className="text-balance font-semibold">Ещё {workspace.preview.hidden_count || 0} авторов в подборе</h3><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">Полный каталог, shortlist и персональные сообщения входят в тариф «Привлечение».</p><a href={`/dashboard/profile?focus=subscription&return_to=${encodeURIComponent(`${miniAppPath()}?screen=influencers`)}#subscription`} className="mt-4 flex min-h-12 items-center justify-center rounded-[15px] bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">Открыть полный подбор</a></div></section> : null}
     {!loading && !(workspace?.creators || []).length ? <div className="mt-4 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center ring-1 ring-inset ring-white/[0.06]"><Megaphone className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">Авторы пока не подобраны</h3><p className="mt-2 text-pretty text-sm leading-6 text-zinc-600">Откройте web-версию, чтобы уточнить город, аудиторию и запустить новый поиск.</p></div> : null}
 
