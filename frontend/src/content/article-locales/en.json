@@ -366,14 +366,19 @@
         "items": [
           "If the price list indicates “Manicure with gel polish” for $50, and in the form manicure and coating are selected separately, check whether the full price is visible before choosing a time. If this is a standard salon service, enter one item in the form with the same name and price. If withdrawal is paid separately, indicate its cost next to it."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Price list showing a gel manicure and a booking form listing the manicure and gel polish separately",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "The same manicure appears under different names",
+          "headers": [
+            "Price list",
+            "Booking form"
+          ],
+          "rows": [
+            [
+              "Gel manicure · $50",
+              "Combined manicure + Gel polish"
+            ]
+          ]
+        }
       },
       {
         "title": "Step 3. Check the time on the form with the technician’s schedule",

@@ -366,14 +366,19 @@
         "items": [
           "Wenn in der Preisliste „Maniküre mit Gellack“ für 50 € angegeben ist und in der Form Maniküre und Lackierung separat ausgewählt werden, prüfen Sie vor der Terminauswahl, ob der volle Preis ersichtlich ist. Wenn es sich um einen Standard-Salonservice handelt, geben Sie im Formular einen Artikel mit demselben Namen und Preis ein. Wenn die Auszahlung separat bezahlt wird, geben Sie die Kosten daneben an."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Maniküre mit Gellack für 50 € in der Preisliste und zwei separate Artikel im Anmeldeformular",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "Dieselbe Maniküre steht unter verschiedenen Namen",
+          "headers": [
+            "Preisliste",
+            "Buchungsformular"
+          ],
+          "rows": [
+            [
+              "Maniküre mit Gellack · 50 €",
+              "Kombinierte Maniküre + Gellack auftragen"
+            ]
+          ]
+        }
       },
       {
         "title": "Schritt 3. Überprüfen Sie die Zeit auf dem Formular mit dem Zeitplan des Technikers",

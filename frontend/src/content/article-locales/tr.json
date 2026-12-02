@@ -366,14 +366,19 @@
         "items": [
           "Fiyat listesinde 1.250 TL için “Jel cilalı manikür” belirtiliyorsa ve manikür ve kaplama formunda ayrı ayrı seçilmişse, bir zaman seçmeden önce tam fiyatın görünüp görünmediğini kontrol edin. Bu standart bir salon hizmeti ise forma aynı isim ve fiyata sahip bir ürün girin. Para çekme ayrı olarak ödeniyorsa, maliyetini yanında belirtin."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Fiyat listesinde 1.250 TL için jel cilalı manikür ve kayıt formunda iki ayrı öğe",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "Aynı manikür farklı adlarla listeleniyor",
+          "headers": [
+            "Fiyat listesi",
+            "Randevu formu"
+          ],
+          "rows": [
+            [
+              "Jel ojeli manikür · 1.250 TL",
+              "Kombine manikür + Jel oje uygulaması"
+            ]
+          ]
+        }
       },
       {
         "title": "3. Adım. Teknisyenin programıyla formdaki saati kontrol edin",

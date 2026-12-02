@@ -366,14 +366,19 @@
         "items": [
           "Si en la lista de precios se indica \"Manicura con esmalte en gel\" por 50 €, y en el formulario la manicura y el recubrimiento se seleccionan por separado, verifique si el precio completo es visible antes de elegir el horario. Si se trata de un servicio de salón estándar, ingrese un artículo en el formulario con el mismo nombre y precio. Si el retiro se paga por separado, indique su costo al lado."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manicura con esmalte en gel por 50 € en la lista de precios y dos artículos separados en el formulario de registro.",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "La misma manicura aparece con nombres distintos",
+          "headers": [
+            "Lista de precios",
+            "Formulario de reserva"
+          ],
+          "rows": [
+            [
+              "Manicura con esmalte en gel · 50 €",
+              "Manicura combinada + Esmaltado en gel"
+            ]
+          ]
+        }
       },
       {
         "title": "Paso 3. Consulta la hora en el formulario con el horario del técnico.",

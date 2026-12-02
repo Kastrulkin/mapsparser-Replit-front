@@ -366,14 +366,19 @@
         "items": [
           "Si la liste de prix indique « Manucure avec vernis gel » pour 50 €, et que sous la forme manucure et revêtement sont sélectionnés séparément, vérifiez si le prix total est visible avant de choisir une heure. S'il s'agit d'un service de salon standard, saisissez un article dans le formulaire avec le même nom et le même prix. Si le retrait est payé séparément, indiquez son coût à côté."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manucure avec vernis gel pour 50 € dans la liste de prix et deux éléments distincts dans le formulaire d'inscription",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "La même manucure apparaît sous des noms différents",
+          "headers": [
+            "Tarifs",
+            "Formulaire de réservation"
+          ],
+          "rows": [
+            [
+              "Manucure avec vernis gel · 50 €",
+              "Manucure combinée + Pose de vernis gel"
+            ]
+          ]
+        }
       },
       {
         "title": "Étape 3. Vérifiez l'heure sur le formulaire avec l'horaire du technicien",

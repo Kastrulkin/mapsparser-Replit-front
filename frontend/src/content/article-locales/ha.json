@@ -366,14 +366,19 @@
         "items": [
           "Idan lissafin farashin ya nuna \"Manicure tare da goge gel\" don ₦25,000, kuma a cikin nau'in manicure da shafi an zaɓi daban, bincika ko ana iya ganin cikakken farashin kafin zaɓar lokaci. Idan wannan sabis ɗin salon daidai ne, shigar da abu ɗaya a cikin fom tare da suna iri ɗaya da farashi. Idan an biya cirewa daban, nuna farashinsa kusa da shi."
         ],
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manicure tare da goge gel don ₦25,000 a cikin jerin farashin da abubuwa guda biyu daban a cikin takardar rajista",
-            "width": 1752,
-            "height": 897
-          }
-        ]
+        "table": {
+          "caption": "An nuna gyaran farce iri ɗaya da sunaye daban-daban",
+          "headers": [
+            "Jerin farashi",
+            "Fom ɗin yin alƙawari"
+          ],
+          "rows": [
+            [
+              "Gyaran farce da fentin gel · ₦25,000",
+              "Haɗaɗɗen gyaran farce + Shafa fentin gel"
+            ]
+          ]
+        }
       },
       {
         "title": "Mataki 3. Bincika lokaci akan fom tare da jadawali na mai fasaha",
