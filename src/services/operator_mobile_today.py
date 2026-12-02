@@ -179,6 +179,7 @@ def select_daily_focus(
             "priority": attention_score,
             "count": int(attention.get("count") or 0),
             "target_scope": attention.get("target_scope"),
+            **({"location_attention": attention["location_attention"]} if attention.get("location_attention") else {}),
             "affected_business_ids": affected_ids,
             "source": "operator",
         }

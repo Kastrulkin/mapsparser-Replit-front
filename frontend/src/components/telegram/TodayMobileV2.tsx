@@ -1,3 +1,4 @@
+import { describeTodayLocation, type TodayLocationAttention } from '@/i18n/todayLocationAttention';
 import { todaySystemTaskCopy, todayTaskCopy } from '@/i18n/todayTaskCopy';
 import { todayActivityCopy, todayActivityTime } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
@@ -23,6 +24,7 @@ import type { JourneyAction } from '@/lib/leadJourney';
 
 export type TodayFocusAction = {
   priority?: number;
+  location_attention?: TodayLocationAttention;
   id?: string;
   title?: string;
   reason?: string;
@@ -207,6 +209,7 @@ export const TodayMobileV2 = ({
     target_scope: urgent.business_id ? { kind: 'business', id: urgent.business_id } : undefined,
   } : null;
   const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
+  const locationReason = describeTodayLocation(language, focus?.location_attention);
   const systemTask = todaySystemTaskCopy(language, focus?.id, focus?.screen);
   const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
   const changes = data?.changes_24h || [];
@@ -236,7 +239,7 @@ export const TodayMobileV2 = ({
               {systemTask?.title || focus?.title || copy.noWork}
             </h2>
             <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">
-              {systemTask?.reason || focus?.reason || copy.noUrgent}
+              {locationReason || systemTask?.reason || focus?.reason || copy.noUrgent}
             </p>
           </div>
           {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : <Check className="h-8 w-8 shrink-0 text-emerald-400" />}

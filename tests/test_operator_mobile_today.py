@@ -241,6 +241,29 @@ def test_pulse_cluster_links_only_to_primary_source():
     assert len(pulse[0]["source_links"]) == 1
 
 
+def test_network_focus_preserves_location_name_and_attention_facts():
+    facts = {"unanswered_reviews": 3, "map_age_days": 8, "rating": 4.2}
+    location = {"kind": "business", "id": "location-1"}
+    focus = mobile_today.select_daily_focus(
+        {"primary_action": {
+            "id": "location-1",
+            "title": "Салон Север",
+            "description": "без ответа: 3, данные старше 8 дн., рейтинг 4.2",
+            "severity": "high",
+            "count": 3,
+            "target_scope": location,
+            "location_attention": facts,
+        }},
+        None,
+        {"kind": "network"},
+    )
+
+    assert focus["title"] == "Салон Север"
+    assert focus["target_scope"] == location
+    assert focus["location_attention"] == facts
+    assert focus["reason"] == "без ответа: 3, данные старше 8 дн., рейтинг 4.2"
+
+
 def test_growth_focus_wins_when_operator_item_has_lower_effect():
     focus = mobile_today.select_daily_focus(
         {"primary_action": {"id": "minor", "title": "Проверить", "severity": "low", "count": 1}},

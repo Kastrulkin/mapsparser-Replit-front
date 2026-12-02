@@ -283,15 +283,20 @@ def _network_summary(cursor: Any, scope: dict[str, Any]) -> dict[str, Any]:
     needing_attention = []
     for item in rows:
         reasons = []
+        facts = {}
         if int(item.get("unanswered") or 0) > 0:
+            facts["unanswered_reviews"] = int(item.get("unanswered") or 0)
             reasons.append(f"без ответа: {int(item.get('unanswered') or 0)}")
         age = _age_days(item.get("card_updated_at"))
         if age is None:
+            facts["missing_map_data"] = True
             reasons.append("нет данных карты")
         elif age > STALE_DAYS:
+            facts["map_age_days"] = age
             reasons.append(f"данные старше {age} дн.")
         rating = item.get("rating")
         if rating is not None and float(rating) < 4.3:
+            facts["rating"] = float(rating)
             reasons.append(f"рейтинг {rating}")
         if reasons:
             needing_attention.append(
@@ -299,6 +304,7 @@ def _network_summary(cursor: Any, scope: dict[str, Any]) -> dict[str, Any]:
                     "id": str(item.get("id") or ""),
                     "title": str(item.get("name") or "Точка"),
                     "description": ", ".join(reasons),
+                    "location_attention": facts,
                     "severity": "high" if int(item.get("unanswered") or 0) > 0 else "medium",
                     "count": int(item.get("unanswered") or 0),
                     "target_scope": {"kind": "business", "id": str(item.get("id") or "")},
