@@ -1,3 +1,4 @@
+import { accessPreviewCopy } from './accessPreviewCopy';
 import { LockKeyhole } from 'lucide-react';
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -34,6 +35,7 @@ export const AccessPreview = ({ access, className, title, businessId }: { access
   const targetValue = targetForAccess(access, location.pathname + location.search);
   const target = targetValue && businessId ? (() => { const url = new URL(targetValue, 'https://localos.pro'); url.searchParams.set('business_id', businessId); url.searchParams.set('scope_type', 'business'); return url.pathname + url.search + url.hash; })() : targetValue;
   if (access.status === 'available') return null;
+  const localized = accessPreviewCopy(language, access.status);
   return (
     <div className={cn('rounded-2xl border border-amber-200/80 bg-amber-50/80 p-4', className)} role="note">
       <div className="flex items-start gap-3">
@@ -42,12 +44,12 @@ export const AccessPreview = ({ access, className, title, businessId }: { access
         </span>
         <div className="min-w-0 flex-1">
           <p className="text-sm font-semibold text-amber-950">{title || todayClarityCopy(language).details}</p>
-          <p className="mt-1 text-pretty text-sm leading-5 text-amber-900/75">{access.reason}</p>
+          <p className="mt-1 text-pretty text-sm leading-5 text-amber-900/75">{localized?.[0] ?? access.reason}</p>
           {target ? <Link
             to={target}
             className="mt-3 inline-flex min-h-10 items-center justify-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white transition-[background-color,transform] duration-150 hover:bg-slate-800 active:scale-[0.96] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-950 focus-visible:ring-offset-2"
           >
-            {access.cta_label}
+            {localized?.[1] ?? access.cta_label}
           </Link> : null}
         </div>
       </div>
