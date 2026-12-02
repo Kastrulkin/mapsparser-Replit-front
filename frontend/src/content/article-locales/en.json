@@ -59,8 +59,8 @@
           ]
         },
         "items": [
-          "This is an estimate before rent, taxes and other expenses. If the master receives a percentage of the amount the client paid after the discount, substitute the actual payment into the calculation.",
-          "When starting, pledge both bonuses. When you sum up the results, separately count those issued and those already used."
+          "This estimate excludes rent, taxes, and other overhead. If the nail technician earns a percentage of what the client pays after the discount, use that amount in your calculation.",
+          "Budget for both discounts when you start. When you review the programme, track how many credits you issued and how many clients redeemed."
         ]
       },
       {
@@ -151,7 +151,7 @@
           ]
         },
         "items": [
-          "At the old price, 30 visits left the salon $900 after these expenses. Under the new one, 25 visits will be enough for the same amount. This is a calculation based on conditional figures before rent, taxes and other expenses. Substitute your data to understand what reduction in records the new price will withstand."
+          "At the old price, 30 appointments left the salon $900 after paying for labour and supplies. At the new price, 25 appointments would leave the same amount. Use your own figures to see how many fewer bookings you could take without reducing the amount left after these costs."
         ]
       },
       {
