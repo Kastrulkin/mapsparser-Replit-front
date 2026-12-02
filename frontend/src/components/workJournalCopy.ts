@@ -127,3 +127,20 @@ export const workJournalSearchCopy: Record<Language, readonly [
   ha: ["Bincika", "Ranar yankinku", "Sabunta", "Babu bayanin da ya dace. Canja kalmar bincike ko ranar.", "Goge matatu", "Babu bayani tukuna. Misali: “Yau abokan ciniki sun tambayi sabon sabis.”"],
   kk: ["Іздеу", "Жергілікті күн", "Жаңарту", "Сәйкес жазба жоқ. Іздеу сөзін немесе күнді өзгертіңіз.", "Сүзгілерді тазалау", "Әзірге жазба жоқ. Мысалы: «Бүгін клиенттер жаңа қызмет туралы сұрады»."],
 };
+
+export const workJournalCardCopy: Record<Language, readonly [
+  original: string, corrected: string, save: string, close: string, edit: string, voidEntry: string, history: string, voided: string, updated: string,
+]> = {
+  ru: ["Исходное сообщение", "Исправленный текст", "Сохранить исправление", "Закрыть", "Исправить", "Отменить запись", "История", "Отменено", "Решение обновлено"],
+  en: ["Original message", "Corrected text", "Save correction", "Close", "Edit entry", "Void entry", "History", "Voided", "Decision updated"],
+  es: ["Mensaje original", "Texto corregido", "Guardar corrección", "Cerrar", "Editar nota", "Anular nota", "Historial", "Anulada", "Decisión actualizada"],
+  fr: ["Message d’origine", "Texte corrigé", "Enregistrer la correction", "Fermer", "Modifier la note", "Annuler la note", "Historique", "Annulée", "Décision mise à jour"],
+  de: ["Ursprüngliche Nachricht", "Korrigierter Text", "Korrektur speichern", "Schließen", "Eintrag bearbeiten", "Eintrag zurücknehmen", "Verlauf", "Zurückgenommen", "Entscheidung aktualisiert"],
+  el: ["Αρχικό μήνυμα", "Διορθωμένο κείμενο", "Αποθήκευση διόρθωσης", "Κλείσιμο", "Επεξεργασία σημείωσης", "Ακύρωση σημείωσης", "Ιστορικό", "Ακυρώθηκε", "Η απόφαση ενημερώθηκε"],
+  ar: ["الرسالة الأصلية", "النص المصحح", "حفظ التصحيح", "إغلاق", "تعديل الملاحظة", "إلغاء الملاحظة", "السجل", "أُلغيت", "تم تحديث القرار"],
+  th: ["ข้อความเดิม", "ข้อความที่แก้ไข", "บันทึกการแก้ไข", "ปิด", "แก้ไขบันทึก", "ยกเลิกบันทึก", "ประวัติ", "ยกเลิกแล้ว", "อัปเดตผลการพิจารณาแล้ว"],
+  tr: ["Orijinal mesaj", "Düzeltilmiş metin", "Düzeltmeyi kaydet", "Kapat", "Kaydı düzenle", "Kaydı iptal et", "Geçmiş", "İptal edildi", "Karar güncellendi"],
+  hy: ["Սկզբնական հաղորդագրություն", "Ուղղված տեքստ", "Պահպանել ուղղումը", "Փակել", "Խմբագրել գրառումը", "Չեղարկել գրառումը", "Պատմություն", "Չեղարկված է", "Որոշումը թարմացվել է"],
+  ha: ["Saƙon asali", "Rubutun da aka gyara", "Ajiye gyara", "Rufe", "Gyara bayanin", "Soke bayanin", "Tarihi", "An soke", "An sabunta shawarar"],
+  kk: ["Бастапқы хабарлама", "Түзетілген мәтін", "Түзетуді сақтау", "Жабу", "Жазбаны өңдеу", "Жазбаның күшін жою", "Өзгерістер тарихы", "Күші жойылды", "Шешім жаңартылды"],
+};
