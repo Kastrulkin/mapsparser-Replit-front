@@ -1,7 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DayBriefing } from './DayBriefing';
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+const locale = vi.hoisted(() => ({ language: 'ru' }));
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => locale }));
 vi.mock('./OperatorVoice', () => ({ OperatorVoiceInput: ({ onSubmit }: { onSubmit: (text: string, source: object) => void }) => <button onClick={() => onSubmit('Голосовой фокус дня', { transcription_id: 'voice', conversation_id: 'audio-conversation', request_id: 'voice-request' })}>Надиктовать фокус</button> }));
 vi.mock('@/components/telegram/WorkDiscussion', () => ({ WorkDiscussion: () => <p>Продолжить в боте</p> }));
 const headers = () => ({ Authorization: 'Bearer fixture' });
@@ -10,6 +11,7 @@ let current = { id: 'record', focus: '', date: '2026-10-17', version: 0, status:
 const overview = { date: '2026-10-17', user_id: 'owner', can_manage: true, can_complete: true, delivery_enabled: false, draft: null,
   members: [{ id: 'employee', name: 'Анна', platforms: ['telegram', 'max'] }], assignments: [] };
 beforeEach(() => {
+  locale.language = 'ru';
   calls = []; current = { id: 'record', focus: '', date: '2026-10-17', version: 0, status: 'draft', recipients: [] };
   vi.stubGlobal('fetch', vi.fn(async (input: string, init?: RequestInit) => {
     const path = String(input); const body = init?.body ? JSON.parse(String(init.body)) : {};
@@ -20,6 +22,23 @@ beforeEach(() => {
     if (path.endsWith('/confirm')) value = { operator_result: { status: 'completed', chat_response: 'Задачи доступны в кабинете. Уведомления выключены.' } };
     return new Response(JSON.stringify(value), { status: 200 });
   }));
+});
+
+it('switches the briefing to Spanish without losing the draft or sending the preview', async () => {
+  const view = render(<DayBriefing businessId="business" channel="web" headers={headers} />);
+  await screen.findByText('Анна');
+  fireEvent.change(screen.getByLabelText('Фокус дня'), { target: { value: 'Revisar el expositor' } });
+  fireEvent.click(screen.getByRole('checkbox', { name: 'Анна' }));
+
+  locale.language = 'es';
+  view.rerender(<DayBriefing businessId="business" channel="web" headers={headers} />);
+  expect(screen.getByLabelText('Prioridad del día')).toHaveValue('Revisar el expositor');
+  expect(screen.getByRole('checkbox', { name: 'Анна' })).toBeChecked();
+  fireEvent.click(screen.getByRole('button', { name: 'Revisar antes de asignar' }));
+
+  expect(await screen.findByRole('region', { name: 'Revisar el plan' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Confirmar asignación' })).toBeEnabled();
+  expect(calls.map(({ path }) => path)).toEqual(['/api/operator/day-brief', '/api/operator/day-brief/preview']);
 });
 
 describe('DayBriefing', () => {
