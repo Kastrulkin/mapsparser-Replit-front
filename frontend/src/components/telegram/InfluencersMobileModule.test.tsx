@@ -36,6 +36,26 @@ describe('InfluencersMobileModule', () => {
     expect(fetch).toHaveBeenCalledWith('/api/promotion/influencers/search-results/result-1', expect.objectContaining({ method: 'PATCH' }));
   });
 
+  it('shows the localized preview without filters or messaging controls', async () => {
+    const previewResponse = {
+      ...responseBody,
+      workspace: { ...responseBody.workspace, preview: { limited: true, hidden_count: 7 } },
+    };
+    vi.stubGlobal('fetch', vi.fn(async () => Response.json(previewResponse)));
+    window.history.replaceState({}, '', '/?lang=kk');
+    try {
+      render(<LanguageProvider><InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} /></LanguageProvider>);
+
+      expect(await screen.findByRole('group', { name: 'Авторлар каталогының алдын ала көрінісі' })).toBeVisible();
+      expect(screen.getByText(/«Клиент тарту» тарифіне кіреді/)).toBeVisible();
+      expect(screen.queryByText('Сүзгілер')).not.toBeInTheDocument();
+      expect(screen.queryByRole('heading', { name: 'Жекелендірілген хабарламалар' })).not.toBeInTheDocument();
+    } finally {
+      window.history.replaceState({}, '', '/');
+      window.localStorage.removeItem('language');
+    }
+  });
+
   it('shortlists a shared catalog creator through the profile disposition endpoint', async () => {
     const catalogResponse = {
       ...responseBody,
