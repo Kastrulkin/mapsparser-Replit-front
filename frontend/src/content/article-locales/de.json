@@ -322,28 +322,28 @@
     "related": []
   },
   {
-    "title": "Klicken Sie auf Yandex Maps auf „Anmelden“. Warum gibt es keine Einträge mehr?",
+    "title": "Kunden tippen auf „Termin buchen“ in Yandex Maps. Warum buchen sie am Ende doch nicht?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "Der Kunde fand auf Yandex Maps eine beschichtete Maniküre für 50 €. Im Terminformular sah er zwei getrennte Leistungen: „Kombinierte Maniküre“ und „Gellackbeschichtung“. Was soll man wählen und wie viel wird es kosten?",
+    "excerpt": "Eine Kundin sieht in Yandex Maps eine Maniküre mit Gellack für 50 €. Im Buchungsformular findet sie zwei getrennte Leistungen: „Kombinierte Maniküre“ und „Gellack auftragen“. Was soll sie auswählen, und was kostet der Termin insgesamt?",
     "category": "Karten",
     "tags": [
-      "Yandex-Karten",
-      "Yandex-Geschäft",
-      "Online-Registrierung",
+      "Yandex Maps",
+      "Yandex Business",
+      "Online-Terminbuchung",
       "Schönheitssalons",
       "Dienstleistungen"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/maps-booking/cover.jpg",
-    "coverAlt": "Telefon mit der Schaltfläche „Termin vereinbaren“ vor dem Hintergrund eines Nagelstudios",
-    "seoTitle": "Online-Registrierung auf Yandex Maps: Warum Kunden es nicht zur Registrierung schaffen – LocalOS",
-    "seoDescription": "Fünf Schritte, um den Online-Termin des Salons auf Yandex Maps zu überprüfen: Filiale, Dienstleistungen und Preise, freie Zeit, Bestätigung und Tagebucheinträge.",
+    "coverAlt": "Smartphone mit einer Buchungsschaltfläche in einem Nagelstudio",
+    "seoTitle": "Warum Kunden die Terminbuchung über Yandex Maps abbrechen | LocalOS",
+    "seoDescription": "Prüfen Sie die Online-Terminbuchung Ihres Salons in fünf Schritten: Standort, Leistung und Preis, freie Termine, Bestätigung und Eintrag im Kalender.",
     "draft": false,
     "body": [
       {
-        "title": "So überprüfen Sie einen Online-Termin von Ihrem Telefon aus",
-        "body": "Solche Unstimmigkeiten kann man leicht übersehen, wenn man jeden Tag in einer Zeitschrift arbeitet und weiß, wie die Dienste heißen. Um es zu finden, gehen Sie von Ihrem Telefon aus den gesamten Weg. Nachfolgend finden Sie fünf Schritte am Beispiel einer Maniküre. Wählen Sie für Ihren Salon einen Service, für den sich häufig neue Kunden anmelden.",
+        "title": "Testen Sie die Terminbuchung am Smartphone",
+        "body": "Wer täglich mit demselben Buchungssystem arbeitet, weiß, welche Optionen zusammengehören. Eine neue Kundin kennt nur das, was sie auf dem Bildschirm sieht. Wählen Sie eine Leistung, die Neukunden häufig buchen, und gehen Sie diese fünf Schritte am Smartphone durch.",
         "items": [
           "Adresse des Standorts prüfen",
           "Leistung und Preis finden",
@@ -353,17 +353,17 @@
         ]
       },
       {
-        "title": "Schritt 1: Prüfen Sie, welche Filiale eröffnet wird",
-        "body": "Finden Sie Ihren Salon in der Yandex Maps-Anwendung anhand des Namens und der Straße. Öffnen Sie die Karte, klicken Sie auf „Online registrieren“ und vergleichen Sie die Adresse auf dem Registrierungsformular mit der Adresse auf der Karte.",
+        "title": "Schritt 1. Prüfen Sie, welcher Standort geöffnet wird",
+        "body": "Suchen Sie Ihren Salon in Yandex Maps nach Namen und Straße. Öffnen Sie den Eintrag, tippen Sie auf „Termin buchen“ und vergleichen Sie die Adresse im Buchungsformular mit der Adresse im Karteneintrag.",
         "items": [
-          "Wenn eine andere Filiale oder ein allgemeines Salonverzeichnis eröffnet wird, prüfen Sie, ob Sie in Ihrem Service einen Link zum Eintrag an der gewünschten Adresse erhalten. Öffnen Sie nach dem Ersetzen die Karte erneut und überprüfen Sie die Schaltfläche Ihres Telefons. Wenn Sie mehrere Filialen haben, wiederholen Sie die Prüfung für jede einzelne."
+          "Wenn der Link zur falschen Filiale oder zur Standortübersicht führt, prüfen Sie, ob Ihr Buchungssystem einen direkten Link zur richtigen Filiale anbietet. Testen Sie den neuen Link am Smartphone. Wiederholen Sie die Prüfung für jeden Standort."
         ]
       },
       {
-        "title": "Schritt 2. Suchen Sie im Formular den gleichen Dienst wie auf Maps",
-        "body": "Öffnen Sie „Produkte und Dienstleistungen“ in der Karte und merken Sie sich den Namen und den Preis. Klicken Sie dann erneut auf „Online anmelden“ und finden Sie diesen Service im Formular.",
+        "title": "Schritt 2. Suchen Sie dieselbe Leistung im Buchungsformular",
+        "body": "Notieren Sie Namen und Preis der Leistung aus dem Karteneintrag. Öffnen Sie das Buchungsformular und suchen Sie dort dieselbe Leistung.",
         "items": [
-          "Wenn in der Preisliste „Maniküre mit Gellack“ für 50 € angegeben ist und in der Form Maniküre und Lackierung separat ausgewählt werden, prüfen Sie vor der Terminauswahl, ob der volle Preis ersichtlich ist. Wenn es sich um einen Standard-Salonservice handelt, geben Sie im Formular einen Artikel mit demselben Namen und Preis ein. Wenn die Auszahlung separat bezahlt wird, geben Sie die Kosten daneben an."
+          "Kostet die Maniküre mit Gellack im Eintrag 50 €, während das Formular Maniküre und Lack getrennt aufführt, prüfen Sie, ob der Gesamtpreis vor der Terminauswahl sichtbar ist. Wenn Sie beides gewöhnlich zusammen buchen, legen Sie dafür eine Leistung mit demselben Namen und Preis an. Falls das Entfernen des alten Lacks extra kostet, geben Sie den Preis an."
         ],
         "table": {
           "caption": "Dieselbe Maniküre steht unter verschiedenen Namen",
@@ -380,38 +380,32 @@
         }
       },
       {
-        "title": "Schritt 3. Überprüfen Sie die Zeit auf dem Formular mit dem Zeitplan des Technikers",
-        "body": "Wählen Sie einen Dienst aus und sehen Sie sich die nächsten drei Tage an. Wenn Sie im Formular aufgefordert werden, einen Assistenten auszuwählen, prüfen Sie, ob die Option „Beliebiger Assistent“ verfügbar ist. Ein Kunde, der zum ersten Mal zu Ihnen kommt, kennt möglicherweise noch niemanden.",
+        "title": "Schritt 3. Vergleichen Sie die freien Termine mit dem Salonkalender",
+        "body": "Wählen Sie die Leistung und sehen Sie sich die nächsten drei Tage an. Falls das Formular nach einer bestimmten Person fragt, prüfen Sie, ob auch die erste verfügbare Person ausgewählt werden kann.",
         "items": [
-          "Nehmen wir an, der Meister hat am Donnerstag von 16:00 bis 17:30 Uhr ein Fenster und eine Maniküre dauert anderthalb Stunden. Das Formular zeigt nicht 16:00 an. Prüfen Sie, ob die Dienstleistung mit diesem Spezialisten verbunden ist, ob sein Zeitplan für Online-Buchungen geöffnet ist und ob unter Berücksichtigung der Pausen zwischen den Besuchen genügend Zeit zur Verfügung steht. Wenn nur ein anderer Master freie Stunden hat, prüfen Sie, ob diese auf dem Formular sichtbar sind."
+          "Beispiel: Am Donnerstag ist von 16 bis 17:30 Uhr ein Termin frei, und die Maniküre dauert 90 Minuten. Wird 16 Uhr nicht angeboten, prüfen Sie, ob die verfügbare Person die Leistung anbietet, für Online-Buchungen freigeschaltet ist und der Termin mit dem nötigen Zeitpuffer in den Kalender passt. Prüfen Sie auch die freien Termine im übrigen Team."
         ]
       },
       {
-        "title": "Schritt 4: Gehen Sie zum letzten Bildschirm",
-        "body": "Wählen Sie einen Zeitpunkt aus und halten Sie inne, bevor Sie Ihre Bewerbung einreichen. Überprüfen Sie, ob Adresse, Datum, Uhrzeit, Leistung und Betrag auf dem letzten Bildschirm sichtbar sind. Ist klar, ob die Zeitvergabe sofort erfolgt oder muss der Administrator dies noch bestätigen?",
+        "title": "Schritt 4. Prüfen Sie den letzten Bildschirm",
+        "body": "Wählen Sie eine Uhrzeit und halten Sie an, bevor Sie die Anfrage abschicken. Sind Adresse, Datum, Uhrzeit, Leistung und Gesamtpreis sichtbar? Ist klar, ob der Termin sofort feststeht oder erst vom Empfang bestätigt wird?",
         "items": [
-          "Wenn anstelle eines Formulars eine Korrespondenz geöffnet wird, prüfen Sie, ob für den Kunden klar ist, was er schreiben soll und wann er mit einer Antwort rechnen muss. Beispielsweise können Sie in einer Begrüßung darum bitten, den Dienst und einen geeigneten Tag anzugeben und dann die Stunden zu nennen, zu denen der Administrator antwortet."
+          "Wenn sich ein Chat öffnet, prüfen Sie, ob die Kundin weiß, was sie schreiben soll und wann sie eine Antwort bekommt. Fragen Sie in der Begrüßung nach der gewünschten Leistung und dem passenden Tag und nennen Sie Ihre Antwortzeiten."
         ]
       },
       {
-        "title": "Schritt 5: Vergleichen Sie Klicks und Einträge",
-        "body": "Nehmen Sie sich die letzte volle Woche Zeit. Wenn beide Ereignisse in den Statistiken verfügbar sind, notieren Sie, wie oft Kunden das Formular geöffnet und wie oft sie auf die Bestätigung geklickt haben. Überprüfen Sie dann, wie viele Einträge im Protokoll erschienen sind. Wenn das Formular in einem externen Dienst geöffnet wird, prüfen Sie, ob dort die Quelle der Anfrage angezeigt wird. Die Yandex-Hilfe beschreibt, welche Aktionen in der Karte berücksichtigt werden. Welche Aktionen werden in der Karte berücksichtigt?",
+        "title": "Schritt 5. Vergleichen Sie Klicks mit Terminen im Kalender",
+        "body": "Betrachten Sie die letzte vollständige Woche. Wenn Ihre Statistik beide Schritte erfasst, zählen Sie die Aufrufe des Formulars und die Klicks auf die Bestätigung. Sehen Sie dann nach, wie viele Termine im Kalender angekommen sind. Prüfen Sie bei einem externen Buchungsdienst, ob er die Herkunft der Buchung erfasst.",
+        "items": [
+          "Angenommen, das Formular wurde 80-mal geöffnet, und 12-mal wurde auf die Bestätigung getippt. Vergleichen Sie diese 12 Klicks mit den Terminen im Kalender. Wenn Preis oder Leistungsname voneinander abweichen, korrigieren Sie den Eintrag, testen Sie die Buchung erneut und vergleichen Sie dieselben Zahlen in der nächsten vollständigen Woche."
+        ]
+      },
+      {
+        "title": "Karteneinträge mit LocalOS pflegen",
+        "body": "Mit LocalOS prüfen Sie, was Kunden vor der Buchung in Ihrem Karteneintrag sehen: Leistungen, Preise, Fotos und Kontaktdaten. Erfahren Sie, wie Sie Ihre Karteneinträge mit LocalOS pflegen.",
         "bodyLinks": [
           {
-            "text": "Welche Aktionen werden in der Karte berücksichtigt?",
-            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
-          }
-        ],
-        "items": [
-          "Nehmen wir an, das Formular wurde 80 Mal geöffnet und 12 Mal auf die Bestätigung geklickt. Diese Zahlen geben an, wie oft die letzte Taste erreicht wurde. Suchen Sie nach dem Grund im Formular selbst. Wenn Sie eine Preisdiskrepanz feststellen, korrigieren Sie diese, gehen Sie noch einmal ganz durch und sehen Sie sich die gleichen Zahlen für die nächste volle Woche an."
-        ]
-      },
-      {
-        "title": "Arbeiten mit Karten in LocalOS",
-        "body": "LocalOS hilft dabei, vor der Terminvereinbarung zu überprüfen, was der Kunde auf der Karte sieht: Dienstleistungen, Preise, Fotos und Kontakte. Sehen Sie, wie Karten in LocalOS funktionieren.",
-        "bodyLinks": [
-          {
-            "text": "wie Karten in LocalOS funktionieren",
+            "text": "wie Sie Ihre Karteneinträge mit LocalOS pflegen",
             "href": "/prodvizhenie-na-yandex-kartah"
           }
         ]
