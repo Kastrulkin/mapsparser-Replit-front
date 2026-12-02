@@ -3,7 +3,7 @@ import { creatorCardDetails, creatorRowLabels } from '@/i18n/creatorCatalogLabel
 import { ArrowUpRight, Bookmark, Check, MapPin, Users } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
-import { influencerAudienceLabel, influencerPlatformLabel, type InfluencerCreator } from './influencerWorkspace';
+import { influencerAudienceLabel, influencerPlatformLabel, influencerTopicLabel, type InfluencerCreator } from './influencerWorkspace';
 
 type InfluencerCreatorCardProps = {
   creator: InfluencerCreator;
@@ -33,7 +33,7 @@ export const InfluencerCreatorCard = ({ creator, dark = false, busy = false, onT
         </div>
       </div>
       {creator.description ? <p className={cn('mt-4 line-clamp-3 text-pretty text-sm leading-6', dark ? 'text-zinc-400' : 'text-slate-600')}>{creator.description}</p> : null}
-      {topics.length ? <div className="mt-3 flex flex-wrap gap-2">{topics.map((topic) => <span key={topic} className={cn('rounded-full px-2.5 py-1 text-[11px]', dark ? 'bg-white/[0.05] text-zinc-400' : 'bg-slate-100 text-slate-600')}>{topic}</span>)}</div> : null}
+      {topics.length ? <div className="mt-3 flex flex-wrap gap-2">{topics.map((topic) => <span key={topic} className={cn('rounded-full px-2.5 py-1 text-[11px]', dark ? 'bg-white/[0.05] text-zinc-400' : 'bg-slate-100 text-slate-600')}>{influencerTopicLabel(topic, language)}</span>)}</div> : null}
       {(creator.fit_reasons || []).length ? <div className={cn('mt-4 rounded-xl p-3 text-xs leading-5', dark ? 'bg-black/20 text-zinc-400' : 'bg-orange-50 text-orange-950')}><strong className="font-semibold">{fitLabel}</strong> {creator.fit_reasons?.[0]}</div> : null}
       {evidence ? <p className={cn('mt-3 text-xs leading-5', dark ? 'text-zinc-500' : 'text-slate-500')}><strong className={cn('font-semibold', dark ? 'text-zinc-300' : 'text-slate-700')}>{postsLabel}</strong> {evidence.summary}</p> : null}
       <div className="mt-4 grid grid-cols-2 gap-2">

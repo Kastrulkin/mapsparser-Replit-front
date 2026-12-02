@@ -1,4 +1,4 @@
-import { creatorFilterLabels, mobileCreatorIntro, mobileCreatorOffer, offerServiceSuggestion } from '@/i18n/creatorCatalogLabels';
+import { creatorRowLabels, creatorFilterLabels, mobileCreatorIntro, mobileCreatorOffer, offerServiceSuggestion } from '@/i18n/creatorCatalogLabels';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 
@@ -176,7 +176,28 @@ const influencerTopicLabels: Record<string, string> = {
   urbanism: 'Городская среда',
 };
 
-export const influencerTopicLabel = (topic?: string) => influencerTopicLabels[topic || ''] || topic || 'Не указана';
+const translatedTopics: Record<Exclude<Language, 'ru'>, string[]> = {
+  en: ['Local places', 'Guides and lists', 'Food and dining', 'Family and parenting', 'Beauty and wellness', 'Lifestyle', 'Visual content', 'Reviews', 'Events and entertainment', 'Travel', 'Expert advice', 'Education', 'Style and fashion', 'Home and interiors', 'Sports and fitness', 'Business', 'Cars and transport', 'Deals and discounts', 'News and analysis', 'Dance', 'Urban life'],
+  es: ['Lugares cercanos', 'Guías y selecciones', 'Comida y restaurantes', 'Familia y crianza', 'Belleza y bienestar', 'Estilo de vida', 'Contenido visual', 'Reseñas', 'Eventos y ocio', 'Viajes', 'Consejos de expertos', 'Educación', 'Estilo y moda', 'Hogar y decoración', 'Deporte y fitness', 'Negocios', 'Coches y transporte', 'Ofertas y descuentos', 'Noticias y análisis', 'Baile', 'Vida urbana'],
+  fr: ['Adresses locales', 'Guides et sélections', 'Cuisine et restaurants', 'Famille et parentalité', 'Beauté et bien-être', 'Art de vivre', 'Contenu visuel', 'Avis', 'Événements et loisirs', 'Voyages', 'Conseils d’experts', 'Éducation', 'Style et mode', 'Maison et décoration', 'Sport et forme', 'Entrepreneuriat', 'Auto et transports', 'Offres et réductions', 'Actualités et analyses', 'Danse', 'Vie urbaine'],
+  de: ['Orte in der Nähe', 'Tipps und Guides', 'Essen und Restaurants', 'Familie und Kinder', 'Beauty und Wellness', 'Lifestyle', 'Visuelle Inhalte', 'Rezensionen', 'Veranstaltungen und Freizeit', 'Reisen', 'Fachtipps', 'Bildung', 'Stil und Mode', 'Wohnen und Einrichtung', 'Sport und Fitness', 'Wirtschaft', 'Autos und Verkehr', 'Angebote und Rabatte', 'Nachrichten und Analysen', 'Tanz', 'Stadtleben'],
+  el: ['Μέρη στη γειτονιά', 'Οδηγοί και επιλογές', 'Φαγητό και εστιατόρια', 'Οικογένεια και παιδιά', 'Ομορφιά και ευεξία', 'Τρόπος ζωής', 'Οπτικό περιεχόμενο', 'Κριτικές', 'Εκδηλώσεις και ψυχαγωγία', 'Ταξίδια', 'Συμβουλές ειδικών', 'Εκπαίδευση', 'Στιλ και μόδα', 'Σπίτι και διακόσμηση', 'Άθληση και γυμναστική', 'Επιχειρήσεις', 'Αυτοκίνητα και μεταφορές', 'Προσφορές και εκπτώσεις', 'Ειδήσεις και αναλύσεις', 'Χορός', 'Ζωή στην πόλη'],
+  tr: ['Yakındaki yerler', 'Rehberler ve seçkiler', 'Yemek ve restoranlar', 'Aile ve çocuklar', 'Güzellik ve sağlıklı yaşam', 'Yaşam tarzı', 'Görsel içerik', 'İncelemeler', 'Etkinlikler ve eğlence', 'Seyahat', 'Uzman tavsiyeleri', 'Eğitim', 'Stil ve moda', 'Ev ve dekorasyon', 'Spor ve fitness', 'İş dünyası', 'Otomobil ve ulaşım', 'Fırsatlar ve indirimler', 'Haber ve analiz', 'Dans', 'Şehir yaşamı'],
+  ar: ['أماكن قريبة', 'أدلة ومختارات', 'الطعام والمطاعم', 'الأسرة وتربية الأطفال', 'الجمال والعافية', 'أسلوب الحياة', 'المحتوى المرئي', 'المراجعات', 'الفعاليات والترفيه', 'السفر', 'نصائح الخبراء', 'التعليم', 'الأناقة والموضة', 'المنزل والديكور', 'الرياضة واللياقة', 'الأعمال', 'السيارات والنقل', 'العروض والخصومات', 'الأخبار والتحليلات', 'الرقص', 'الحياة في المدينة'],
+  th: ['สถานที่ใกล้เคียง', 'คู่มือและรายการแนะนำ', 'อาหารและร้านอาหาร', 'ครอบครัวและการเลี้ยงลูก', 'ความงามและสุขภาพ', 'ไลฟ์สไตล์', 'คอนเทนต์ภาพ', 'รีวิว', 'กิจกรรมและความบันเทิง', 'ท่องเที่ยว', 'คำแนะนำจากผู้เชี่ยวชาญ', 'การศึกษา', 'สไตล์และแฟชั่น', 'บ้านและการตกแต่ง', 'กีฬาและฟิตเนส', 'ธุรกิจ', 'รถยนต์และการเดินทาง', 'โปรโมชันและส่วนลด', 'ข่าวและบทวิเคราะห์', 'การเต้น', 'ชีวิตในเมือง'],
+  hy: ['Մոտակա վայրեր', 'Ուղեցույցներ և ընտրանիներ', 'Սնունդ և ռեստորաններ', 'Ընտանիք և երեխաներ', 'Գեղեցկություն և առողջություն', 'Ապրելակերպ', 'Տեսողական բովանդակություն', 'Կարծիքներ', 'Միջոցառումներ և ժամանց', 'Ճամփորդություն', 'Մասնագետների խորհուրդներ', 'Կրթություն', 'Ոճ և նորաձևություն', 'Տուն և ինտերիեր', 'Սպորտ և ֆիթնես', 'Բիզնես', 'Մեքենաներ և տրանսպորտ', 'Առաջարկներ և զեղչեր', 'Լուրեր և վերլուծություն', 'Պար', 'Քաղաքային կյանք'],
+  ha: ['Wuraren kusa', 'Jagorori da jerin shawarwari', 'Abinci da gidajen cin abinci', 'Iyali da tarbiyyar yara', 'Kyau da walwala', 'Salon rayuwa', 'Abun ciki na gani', 'Sharhi', 'Bukukuwa da nishaɗi', 'Tafiye-tafiye', 'Shawarwarin ƙwararru', 'Ilimi', 'Salo da kwalliya', 'Gida da ƙawata ciki', 'Wasanni da motsa jiki', 'Kasuwanci', 'Motoci da sufuri', 'Tayi da rangwame', 'Labarai da nazari', 'Rawa', 'Rayuwar birni'],
+  kk: ['Маңайдағы орындар', 'Нұсқаулықтар мен топтамалар', 'Тағам және мейрамханалар', 'Отбасы және бала тәрбиесі', 'Сұлулық пен денсаулық', 'Өмір салты', 'Визуалды контент', 'Шолулар', 'Іс-шаралар мен ойын-сауық', 'Саяхат', 'Сарапшылар кеңесі', 'Білім', 'Стиль және сән', 'Үй және интерьер', 'Спорт және фитнес', 'Бизнес', 'Автокөлік және көлік', 'Акциялар мен жеңілдіктер', 'Жаңалықтар мен талдау', 'Би', 'Қала өмірі'],
+};
+
+const topicKeys = Object.keys(influencerTopicLabels);
+
+export const influencerTopicLabel = (topic?: string, language: Language = 'ru') => {
+  if (!topic) return creatorRowLabels[language][2];
+  const key = topicKeys.find((key) => key === topic || influencerTopicLabels[key] === topic);
+  if (!key) return topic;
+  return language === 'ru' ? influencerTopicLabels[key] : translatedTopics[language][topicKeys.indexOf(key)] ?? topic;
+};
 
 const profileTypeLabels: Record<Language, readonly [string, string, string, string, string, string]> = {
   ru: ['Автор', 'Канал', 'Сообщество', 'СМИ', 'Подборки', 'Тип требует проверки'],
