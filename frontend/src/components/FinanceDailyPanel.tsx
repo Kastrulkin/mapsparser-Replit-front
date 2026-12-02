@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { financeDailyHeaderCopy } from '@/i18n/financeDailyHeaderCopy';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
@@ -19,6 +21,8 @@ const channelLabel = (value: string) => channelNames[value] || 'LocalOS';
 const valueText = (value: number | null | undefined) => value === null || value === undefined ? 'Не указано' : new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
 
 export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOperator }: { businessId?: string | null; onActive: (active: boolean) => void; requestHeaders?: () => Record<string,string>; openOperator?: () => void }) {
+  const { language } = useLanguage();
+  const [region, title, intro, refreshLabel, currency, timezone, unset, setup, openChat, from, to] = financeDailyHeaderCopy[language];
   const [report, setReport] = useState<Report | null>(null);
   const [start, setStart] = useState(''); const [end, setEnd] = useState('');
   const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
@@ -45,15 +49,15 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
     } catch { if (scope.current === business) setError('Не удалось загрузить историю изменений.'); }
   };
   if (!businessId || (!report?.enabled && !report?.days.length && !report?.reported_period_totals?.length && !report?.voided_summaries?.length && !error)) return null;
-  return <section className="space-y-4 rounded-xl border bg-card p-4 text-card-foreground" aria-label="Финансовые итоги">
-    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">Показатели за день, неделю или месяц</h2>
-      <p className="text-sm text-muted-foreground">Напишите или надиктуйте период и показатели в чат с LocalOS. Проверьте распознанные даты, валюту и суммы перед сохранением.</p></div>
-      <Button type="button" variant="outline" onClick={() => setRefresh((value) => value + 1)} disabled={loading}>Обновить</Button></div>
-    <p className="text-sm">Валюта: {report?.settings?.currency || 'не задана'} · Часовой пояс: {report?.settings?.timezone || 'не задан'}.</p>
-    {!report?.settings?.timezone && <p className="text-sm">Сообщите в чат с LocalOS часовой пояс и валюту бизнеса, например: «Сохрани настройки финансов: EUR, Europe/Tallinn». Настройка сохранится после подтверждения.</p>}
-    {openOperator ? <Button variant="outline" onClick={openOperator}>Внести показатели в чате</Button> : <Button variant="outline" asChild><Link to="/dashboard/operator">Внести показатели в чате</Link></Button>}
-    <div className="flex flex-wrap gap-3"><label className="text-sm">С даты<Input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
-      <label className="text-sm">По дату<Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label></div>
+  return <section className="space-y-4 rounded-xl border bg-card p-4 text-card-foreground" aria-label={region}>
+    <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-lg font-semibold">{title}</h2>
+      <p className="text-sm text-muted-foreground">{intro}</p></div>
+      <Button type="button" variant="outline" onClick={() => setRefresh((value) => value + 1)} disabled={loading}>{refreshLabel}</Button></div>
+    <p className="text-sm">{currency}: {report?.settings?.currency || unset} · {timezone}: {report?.settings?.timezone || unset}</p>
+    {!report?.settings?.timezone && <p className="text-sm">{setup}</p>}
+    {openOperator ? <Button variant="outline" onClick={openOperator}>{openChat}</Button> : <Button variant="outline" asChild><Link to="/dashboard/operator">{openChat}</Link></Button>}
+    <div className="flex flex-wrap gap-3"><label className="text-sm">{from}<Input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
+      <label className="text-sm">{to}<Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label></div>
     {loading && <p role="status">Загружаю итоги…</p>}{error && <p role="alert">{error}</p>}
     {report?.coverage && <p className="text-sm text-muted-foreground">Данные есть за {report.coverage.observed_days} из {report.coverage.requested_days} дней. Отсутствующие дни не считаются нулевыми.</p>}
     {Object.entries(report?.currencies || {}).map(([currency, values]) => <div key={currency} className="space-y-2"><h3 className="font-medium">По дневным данным · {currency === 'UNKNOWN' ? 'валюта записей не указана' : currency}</h3>
