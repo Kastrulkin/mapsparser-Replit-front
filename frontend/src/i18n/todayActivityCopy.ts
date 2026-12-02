@@ -66,3 +66,20 @@ export const todayPulseCopy: Record<Language, readonly [sources: string, feed: s
   ha: ['Tushe', 'Buɗe jerin labarai', 'Babu sabbin batutuwa tukuna.'],
   kk: ['Дереккөздер', 'Лентаны ашу', 'Әзірге жаңа тақырып жоқ.'],
 };
+
+export const todayWorkCopy: Record<Language, readonly [
+  partialData: string, recent: string, otherTasks: string, inProgress: string,
+]> = {
+  ru: ['Часть данных пока недоступна.', 'Недавние результаты', 'Другие задачи', 'Работа идёт'],
+  en: ['Some data is temporarily unavailable.', 'Recent results', 'Other tasks', 'Work in progress'],
+  es: ['Algunos datos no están disponibles por el momento.', 'Resultados recientes', 'Otras tareas', 'Trabajo en curso'],
+  fr: ['Certaines données sont temporairement indisponibles.', 'Résultats récents', 'Autres tâches', 'Travail en cours'],
+  de: ['Einige Daten sind vorübergehend nicht verfügbar.', 'Neueste Ergebnisse', 'Weitere Aufgaben', 'Laufende Arbeiten'],
+  el: ['Ορισμένα δεδομένα δεν είναι προσωρινά διαθέσιμα.', 'Πρόσφατα αποτελέσματα', 'Άλλες εργασίες', 'Εργασίες σε εξέλιξη'],
+  tr: ['Bazı veriler şu anda kullanılamıyor.', 'Son sonuçlar', 'Diğer görevler', 'Devam eden işler'],
+  ar: ['بعض البيانات غير متاحة مؤقتًا.', 'أحدث النتائج', 'مهام أخرى', 'أعمال قيد التنفيذ'],
+  th: ['ข้อมูลบางส่วนยังไม่พร้อมใช้งาน', 'ผลลัพธ์ล่าสุด', 'งานอื่น ๆ', 'งานที่กำลังดำเนินการ'],
+  hy: ['Որոշ տվյալներ ժամանակավորապես անհասանելի են։', 'Վերջին արդյունքները', 'Այլ առաջադրանքներ', 'Ընթացիկ աշխատանքներ'],
+  ha: ['Wasu bayanai ba sa samuwa a yanzu.', 'Sakamakon baya-bayan nan', 'Sauran ayyuka', 'Ayyukan da ake yi'],
+  kk: ['Кейбір деректер әзірге қолжетімсіз.', 'Соңғы нәтижелер', 'Басқа тапсырмалар', 'Орындалып жатқан жұмыс'],
+};

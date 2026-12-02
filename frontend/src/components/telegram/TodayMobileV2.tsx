@@ -1,6 +1,6 @@
 import { describeTodayLocation, type TodayLocationAttention } from '@/i18n/todayLocationAttention';
 import { todaySystemTaskCopy, todayTaskCopy } from '@/i18n/todayTaskCopy';
-import { todayActivityCopy, todayActivityTime, todayMessageCount, todayPulseCopy } from '@/i18n/todayActivityCopy';
+import { todayActivityCopy, todayActivityTime, todayMessageCount, todayPulseCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -210,6 +210,7 @@ export const TodayMobileV2 = ({
   const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
   const locationReason = describeTodayLocation(language, focus?.location_attention);
   const systemTask = todaySystemTaskCopy(language, focus?.id, focus?.screen);
+  const [partialData, , , inProgress] = todayWorkCopy[language];
   const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
   const changes = data?.changes_24h || [];
   const pulse = data?.community_pulse || [];
@@ -222,6 +223,7 @@ export const TodayMobileV2 = ({
 
   return (
     <div className="px-4">
+      {data?.data_warnings?.length ? <p role="status" className="mb-3 text-sm text-muted-foreground">{partialData}</p> : null}
       {journeyActions.length && !personalizedFocus ? <section className="space-y-3">{journeyActions.slice(0, 3).map((action) => action.business_id ? <JourneyActionCard key={action.id} action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} /> : null)}</section> : <motion.section
         initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
         animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
@@ -284,7 +286,7 @@ export const TodayMobileV2 = ({
         <motion.section layout className="mt-4 rounded-[22px] bg-sky-400/[0.055] p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.12)]">
           <div className="flex items-center gap-2">
             <Activity className="h-4 w-4 text-sky-300" />
-            <h2 className="text-sm font-semibold">ЛокалОС сейчас</h2>
+            <h2 className="text-sm font-semibold">{inProgress}</h2>
             <span className="ml-auto h-2 w-2 rounded-full bg-sky-300 motion-safe:animate-pulse" />
           </div>
           <div className="mt-3 space-y-3">
