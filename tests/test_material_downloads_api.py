@@ -233,3 +233,23 @@ def test_signed_checklist_uses_recorded_language(monkeypatch, tmp_path):
         assert response.data == expected.read_bytes()
         assert expected.name in response.headers["Content-Disposition"]
         assert connection.committed
+
+
+def test_release_material_downloads_serve_the_files_in_the_repository(monkeypatch):
+    client = build_app().test_client()
+    request_id = "4fef1143-e2ea-40ea-8acd-816a16e1b8a8"
+    materials = {
+        **{(slug, "ru"): data for slug, data in material_downloads_api.MATERIAL_DOWNLOADS.items()},
+        **material_downloads_api.MATERIAL_VARIANTS,
+    }
+    for (slug, language), material in materials.items():
+        connection = FakeConnection([{"id": request_id, "source_language": language}])
+        monkeypatch.setattr(material_downloads_api, "get_db_connection", lambda: connection)
+        token = material_downloads_api._download_serializer().dumps(
+            {"request_id": request_id, "material_slug": slug}
+        )
+        response = client.get(f"/api/public/material-downloads/{token}")
+        assert response.status_code == 200, (slug, language)
+        assert response.data == material["path"].read_bytes(), (slug, language)
+        assert response.mimetype == material["mimetype"]
+        assert material["download_name"] in response.headers["Content-Disposition"]
