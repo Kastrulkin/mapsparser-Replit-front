@@ -322,28 +322,28 @@
     "related": []
   },
   {
-    "title": "Sur Yandex Maps, cliquez sur « S'inscrire ». Pourquoi n'y a-t-il plus d'entrées ?",
+    "title": "Vos clients cliquent sur « Prendre rendez-vous » dans Yandex Maps. Pourquoi ne réservent-ils pas ?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "Le client a trouvé une manucure enduite sur Yandex Maps pour 50 €. Dans le formulaire de rendez-vous, il a vu deux prestations distinctes : « Manucure combinée » et « Vernis gel ». Que choisir et combien cela coûte-t-il ?",
+    "excerpt": "Une cliente voit une manucure avec vernis gel à 50 € sur Yandex Maps. Dans le formulaire de réservation, elle trouve deux prestations distinctes, « Manucure combinée » et « Pose de vernis gel ». Laquelle choisir et combien va-t-elle payer ?",
     "category": "Cartes",
     "tags": [
-      "Cartes Yandex",
-      "Entreprise Yandex",
-      "Inscription en ligne",
+      "Yandex Maps",
+      "Yandex Business",
+      "Réservation en ligne",
       "Instituts de beauté",
       "Prestations"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/maps-booking/cover.jpg",
-    "coverAlt": "Téléphone avec le bouton « Prendre rendez-vous » sur fond de salon de manucure",
-    "seoTitle": "Inscription en ligne sur Yandex Maps : pourquoi les clients ne se présentent pas à l'inscription - LocalOS",
-    "seoDescription": "Cinq étapes pour vérifier le rendez-vous en ligne du salon sur Yandex Maps : agence, services et prix, temps libre, confirmation et entrées de journal.",
+    "coverAlt": "Téléphone affichant un bouton de réservation dans un salon de manucure",
+    "seoTitle": "Pourquoi les clients abandonnent leur réservation sur Yandex Maps | LocalOS",
+    "seoDescription": "Vérifiez en cinq étapes le parcours de réservation de votre salon, de l’adresse de l’établissement à l’inscription du rendez-vous dans l’agenda.",
     "draft": false,
     "body": [
       {
-        "title": "Comment vérifier un rendez-vous en ligne depuis votre téléphone",
-        "body": "Il est facile de passer à côté de tels écarts si vous travaillez quotidiennement dans un journal et savez comment s’appellent vos services. Pour le trouver, allez jusqu'au bout depuis votre téléphone. Vous trouverez ci-dessous cinq étapes utilisant une manucure comme exemple. Pour votre salon, choisissez un service auquel les nouveaux clients s'inscrivent souvent.",
+        "title": "Testez la réservation depuis votre téléphone",
+        "body": "Si vous utilisez le même agenda tous les jours, vous savez déjà quelles options choisir. Une nouvelle cliente doit se débrouiller avec ce qu’elle voit à l’écran. Choisissez une prestation souvent demandée par de nouveaux clients et suivez ces cinq étapes sur votre téléphone.",
         "items": [
           "Vérifiez l’adresse de l’établissement",
           "Trouvez la prestation et son tarif",
@@ -353,17 +353,17 @@
         ]
       },
       {
-        "title": "Étape 1 : Vérifiez quelle succursale ouvre",
-        "body": "Trouvez votre salon dans l'application Yandex Maps par nom et rue. Ouvrez la carte, cliquez sur « S'inscrire en ligne » et vérifiez l'adresse sur le formulaire d'inscription avec l'adresse indiquée sur la carte.",
+        "title": "Étape 1. Vérifiez quel établissement s’ouvre",
+        "body": "Cherchez votre salon dans Yandex Maps par son nom et sa rue. Ouvrez la fiche, appuyez sur « Prendre rendez-vous » et comparez l’adresse du formulaire à celle de la fiche.",
         "items": [
-          "Si une autre succursale ou liste générale de salons s'ouvre, vérifiez si vous pouvez obtenir un lien vers l'entrée à l'adresse souhaitée dans votre service. Après le remplacement, ouvrez à nouveau la carte et vérifiez le bouton de votre téléphone. Si vous avez plusieurs succursales, répétez la vérification pour chacune."
+          "Si le lien ouvre un autre salon ou la liste de vos établissements, vérifiez si votre outil de réservation permet de créer un lien direct vers le bon salon. Après la modification, testez le bouton sur votre téléphone. Répétez la vérification pour chaque établissement."
         ]
       },
       {
-        "title": "Étape 2. Recherchez dans le formulaire le même service que sur Maps",
-        "body": "Ouvrez « Produits et services » sur la carte et mémorisez le nom et le prix. Cliquez ensuite à nouveau sur « S'inscrire en ligne » et retrouvez ce service dans le formulaire.",
+        "title": "Étape 2. Retrouvez la même prestation dans le formulaire",
+        "body": "Sur la fiche, relevez le nom et le tarif de la prestation. Ouvrez le formulaire de réservation et cherchez cette même prestation.",
         "items": [
-          "Si la liste de prix indique « Manucure avec vernis gel » pour 50 €, et que sous la forme manucure et revêtement sont sélectionnés séparément, vérifiez si le prix total est visible avant de choisir une heure. S'il s'agit d'un service de salon standard, saisissez un article dans le formulaire avec le même nom et le même prix. Si le retrait est payé séparément, indiquez son coût à côté."
+          "Si la fiche affiche une manucure avec vernis gel à 50 € et que le formulaire sépare la manucure de la pose de vernis, vérifiez que le prix total apparaît avant le choix du créneau. Si vous réservez habituellement ces deux prestations ensemble, proposez une seule option avec le même nom et le même tarif que sur la fiche. Si la dépose est facturée à part, affichez son prix."
         ],
         "table": {
           "caption": "La même manucure apparaît sous des noms différents",
@@ -380,38 +380,32 @@
         }
       },
       {
-        "title": "Étape 3. Vérifiez l'heure sur le formulaire avec l'horaire du technicien",
-        "body": "Sélectionnez un service et voyez les trois prochains jours. Si le formulaire vous invite à sélectionner un assistant, vérifiez si l'option « Tout assistant » est disponible. Un client qui vient vers vous pour la première fois ne connaît peut-être encore personne.",
+        "title": "Étape 3. Comparez les créneaux proposés à l’agenda du salon",
+        "body": "Sélectionnez la prestation et regardez les trois prochains jours. Si le formulaire demande de choisir un membre de l’équipe, vérifiez qu’il est possible de réserver avec la première personne disponible.",
         "items": [
-          "Disons que jeudi le maître a une fenêtre de 16h00 à 17h30 et qu'une manucure prend une heure et demie. Le formulaire n'indique pas 16h00. Vérifiez si la prestation est associée à ce spécialiste, si son planning est ouvert à la réservation en ligne et s'il dispose de suffisamment de temps compte tenu de la pause entre les visites. Si seul un autre master dispose d'heures libres, vérifiez si elles sont visibles sur le formulaire."
+          "Prenons une manucure de 90 minutes et un créneau libre le jeudi de 16 h à 17 h 30. Si 16 h n’apparaît pas, vérifiez que la personne disponible propose cette prestation, que son agenda est ouvert à la réservation en ligne et que le créneau tient compte de la pause entre deux rendez-vous. Vérifiez aussi que les disponibilités du reste de l’équipe s’affichent."
         ]
       },
       {
-        "title": "Étape 4 : Accédez au dernier écran",
-        "body": "Sélectionnez une heure et arrêtez-vous avant de soumettre votre candidature. Vérifiez si l'adresse, la date, l'heure, le service et le montant sont visibles sur le dernier écran. Est-il clair si l’heure sera attribuée immédiatement ou si l’administrateur devra encore la confirmer ?",
+        "title": "Étape 4. Vérifiez le dernier écran",
+        "body": "Sélectionnez un créneau et arrêtez-vous avant d’envoyer la demande. Vérifiez que le dernier écran affiche l’adresse, la date, l’heure, la prestation et le montant total. La cliente peut-elle savoir si le rendez-vous est confirmé immédiatement ou si l’accueil doit encore le valider ?",
         "items": [
-          "Si une correspondance s'ouvre à la place d'un formulaire, vérifiez si le client sait clairement quoi écrire et quand attendre une réponse. Par exemple, dans un message d'accueil, vous pouvez demander d'indiquer le service et le jour qui vous convient, puis nommer les heures auxquelles l'administrateur répond."
+          "Si le bouton ouvre une messagerie, vérifiez que la cliente sait quoi écrire et quand elle recevra une réponse. Dans le message d’accueil, vous pouvez lui demander la prestation et le jour souhaités, puis indiquer les heures auxquelles vous répondez."
         ]
       },
       {
-        "title": "Étape 5 : Comparez les clics et les entrées",
-        "body": "Prenez la dernière semaine complète. Si les deux événements sont disponibles dans les statistiques, notez combien de fois les clients ont ouvert le formulaire et combien de fois ils ont cliqué sur confirmation. Vérifiez ensuite combien d'entrées sont apparues dans le journal. Si le formulaire s'ouvre dans un service externe, vérifiez s'il affiche la source de la demande. L'aide Yandex décrit les actions prises en compte dans la carte. quelles actions sont prises en compte dans la carte",
+        "title": "Étape 5. Comparez les clics aux rendez-vous dans l’agenda",
+        "body": "Prenez la dernière semaine complète. Si votre outil de mesure suit les deux étapes, comptez les ouvertures du formulaire et les clics sur le bouton de confirmation. Vérifiez ensuite combien de rendez-vous ont été inscrits dans l’agenda. Si vous utilisez un service de réservation externe, regardez s’il indique l’origine des rendez-vous.",
+        "items": [
+          "Le formulaire a par exemple été ouvert 80 fois et le bouton de confirmation a reçu 12 clics. Comparez ces 12 clics au nombre de rendez-vous dans l’agenda. Si vous repérez un écart de prix ou de nom entre la fiche et le formulaire, corrigez-le, refaites le parcours et comparez les mêmes chiffres sur la semaine complète suivante."
+        ]
+      },
+      {
+        "title": "Gérer vos fiches avec LocalOS",
+        "body": "Avec LocalOS, vous pouvez vérifier ce que voient vos clients avant de réserver, des prestations et tarifs aux photos et coordonnées. Découvrez comment gérer vos fiches sur les cartes avec LocalOS.",
         "bodyLinks": [
           {
-            "text": "quelles actions sont prises en compte dans la carte",
-            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
-          }
-        ],
-        "items": [
-          "Disons que le formulaire a été ouvert 80 fois et que la confirmation a été cliquée 12 fois. Ces chiffres indiquent combien de fois le dernier bouton a été atteint. Recherchez la raison dans le formulaire lui-même. Si vous constatez un écart de prix, corrigez-le, recommencez et regardez les mêmes chiffres pour la semaine complète suivante."
-        ]
-      },
-      {
-        "title": "Travailler avec des cartes dans LocalOS",
-        "body": "LocalOS permet de vérifier ce que le client voit sur la carte avant de prendre rendez-vous : services, prix, photos et contacts. Découvrez comment les cartes fonctionnent dans LocalOS. comment fonctionnent les cartes dans LocalOS",
-        "bodyLinks": [
-          {
-            "text": "comment fonctionnent les cartes dans LocalOS",
+            "text": "comment gérer vos fiches sur les cartes avec LocalOS",
             "href": "/prodvizhenie-na-yandex-kartah"
           }
         ]
