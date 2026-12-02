@@ -983,15 +983,15 @@ export const th = {
       ]
     },
     2: {
-      title: "Visibility Optimization",
-      description: "Optimizing geo-listings, launching booking widgets, managing reviews",
-      goal: "Reach Top-3 local search, get 20+ map clicks",
-      expectedResult: "+40% visibility growth, first inquiries via booking widget",
-      duration: "1-2 weeks",
+      title: "เพิ่มโอกาสให้ลูกค้าเห็นธุรกิจบนแผนที่",
+      description: "อัปเดตโปรไฟล์ เปิดรับการจองออนไลน์ และจัดการรีวิว",
+      goal: "ตั้งเป้าติดสามอันดับแรกในการค้นหาในพื้นที่ และได้มากกว่า 20 คลิกจากแผนที่",
+      expectedResult: "เป้าหมายเบื้องต้นคือการมองเห็นเพิ่มขึ้น 40% และได้รับคำขอจองชุดแรก",
+      duration: "1–2 สัปดาห์",
       tasks: [
-        "Add PRICE LIST to maps with descriptions and prices",
-        "Connect ONLINE BOOKING widget (built-in or external)",
-        "Set up AUTO-COLLECTION of reviews: SMS/Telegram after service with review request",
+        "เพิ่มรายการบริการพร้อมรายละเอียดและราคาในโปรไฟล์บนแผนที่",
+        "เปิดการจองออนไลน์ผ่านระบบในตัวหรือระบบภายนอก",
+        "ตั้งเวลาส่ง SMS หรือข้อความ Telegram หลังเข้ารับบริการเพื่อขอรีวิว",
       ]
     },
     3: {

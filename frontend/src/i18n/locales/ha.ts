@@ -970,15 +970,15 @@ export const ha = {
       ]
     },
     2: {
-      title: "Visibility Optimization",
-      description: "Optimizing geo-listings, launching booking widgets, managing reviews",
-      goal: "Reach Top-3 local search, get 20+ map clicks",
-      expectedResult: "+40% visibility growth, first inquiries via booking widget",
-      duration: "1-2 weeks",
+      title: "Inganta yadda ake ganin kasuwancinka a taswira",
+      description: "Sabunta bayananka a taswira, kunna yin alƙawari ta yanar gizo, sannan ka kula da ra’ayoyin abokan ciniki.",
+      goal: "Yi ƙoƙarin shiga sakamako uku na farko a binciken yankin da samun dannawa sama da 20 daga taswira.",
+      expectedResult: "Manufar gwaji: ƙarin gani da 40% da samun buƙatun alƙawari na farko.",
+      duration: "Mako 1–2",
       tasks: [
-        "Add PRICE LIST to maps with descriptions and prices",
-        "Connect ONLINE BOOKING widget (built-in or external)",
-        "Set up AUTO-COLLECTION of reviews: SMS/Telegram after service with review request",
+        "Saka jerin ayyuka a bayanan taswira tare da bayani da farashin kowanne.",
+        "Kunna tsarin yin alƙawari ta yanar gizo, na cikin manhajar ko na waje.",
+        "Saita SMS ko saƙon Telegram bayan ziyara don neman ra’ayin abokin ciniki.",
       ]
     },
     3: {

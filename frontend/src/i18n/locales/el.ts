@@ -1021,15 +1021,15 @@ export const el = {
       ]
     },
     2: {
-      title: "Visibility Optimization",
-      description: "Optimizing geo-listings, launching booking widgets, managing reviews",
-      goal: "Reach Top-3 local search, get 20+ map clicks",
-      expectedResult: "+40% visibility growth, first inquiries via booking widget",
-      duration: "1-2 weeks",
+      title: "Βελτιώστε την παρουσία σας στους χάρτες",
+      description: "Ενημερώστε τις καταχωρίσεις σας, ενεργοποιήστε τις ηλεκτρονικές κρατήσεις και διαχειριστείτε τις κριτικές.",
+      goal: "Στόχος είναι οι τρεις πρώτες θέσεις στην τοπική αναζήτηση και πάνω από 20 κλικ από τους χάρτες.",
+      expectedResult: "Ενδεικτικός στόχος: 40% μεγαλύτερη προβολή και τα πρώτα αιτήματα κράτησης.",
+      duration: "1–2 εβδομάδες",
       tasks: [
-        "Add PRICE LIST to maps with descriptions and prices",
-        "Connect ONLINE BOOKING widget (built-in or external)",
-        "Set up AUTO-COLLECTION of reviews: SMS/Telegram after service with review request",
+        "Προσθέστε στις καταχωρίσεις υπηρεσίες με περιγραφές και τιμές.",
+        "Ενεργοποιήστε τις ηλεκτρονικές κρατήσεις με ενσωματωμένο ή εξωτερικό εργαλείο.",
+        "Προγραμματίστε SMS ή μήνυμα στο Telegram μετά την επίσκεψη για να ζητήσετε κριτική.",
       ]
     },
     3: {
