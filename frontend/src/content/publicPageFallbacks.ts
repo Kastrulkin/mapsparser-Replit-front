@@ -1,3 +1,15 @@
+import { ru } from "../i18n/locales/ru";
+import { en } from "../i18n/locales/en";
+import { ar } from "../i18n/locales/ar";
+import { de } from "../i18n/locales/de";
+import { el } from "../i18n/locales/el";
+import { es } from "../i18n/locales/es";
+import { fr } from "../i18n/locales/fr";
+import { ha } from "../i18n/locales/ha";
+import { hy } from "../i18n/locales/hy";
+import { kk } from "../i18n/locales/kk";
+import { th } from "../i18n/locales/th";
+import { tr } from "../i18n/locales/tr";
 import { mapArticleLinks } from "./mapArticleLinks";
 import { ruSections, ruAgentQuickstart } from "./publicDocsContent";
 import { leadJourneyDirections } from "./growthDirections";
@@ -319,6 +331,21 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
           { href: localizePath("/contact", language), label: ask },
           { href: localizePath("/pricing", language), label: viewPrices },
         ] },
+      ],
+    };
+  }
+  const contactLocales = { ru, en, ar, de, el, es, fr, ha, hy, kk, th, tr };
+  const contactAlternates = alternatesFor("/contact");
+  for (const language of languages) {
+    if (!isMenuLanguage(language)) continue;
+    const contact = contactLocales[language].contact;
+    routes[localizePath("/contact", language)] = {
+      language, alternates: contactAlternates,
+      title: `${contact.title} — LocalOS`, heading: contact.title,
+      description: contact.subtitle, intro: [contact.subtitle],
+      sections: [
+        { heading: contact.contactsTitle, paragraphs: [`${contact.emailTitle} · info@localos.pro`] },
+        { heading: contact.workingHoursTitle, paragraphs: [contact.workingDays1, contact.workingDays2] },
       ],
     };
   }

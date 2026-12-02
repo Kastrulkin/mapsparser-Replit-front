@@ -17,7 +17,7 @@ const Contact = () => {
     phone: '',
     message: ''
   });
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,7 +54,7 @@ const Contact = () => {
 
   return (
     <div className="min-h-screen bg-background">
-      <SeoMeta path="/contact" title={`${t.contact.title} — LocalOS`} description={t.contact.subtitle} />
+      <SeoMeta path={language === "ru" ? "/contact" : `/contact?lang=${language}`} title={`${t.contact.title} — LocalOS`} description={t.contact.subtitle} />
       {/* Hero Section */}
       <section className="py-20 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center">
