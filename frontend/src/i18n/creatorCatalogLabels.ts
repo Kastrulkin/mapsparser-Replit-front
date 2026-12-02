@@ -316,3 +316,18 @@ export const offerServiceSuggestion: Record<Language, string> = {
   ha: 'Bayar da “{service}” a madadin sakamakon da aka tabbatar. Tsara sharuɗɗan kafin rubuta saƙonni.',
   kk: 'Расталған нәтиже үшін авторға «{service}» қызметін ұсыныңыз. Хабарлама дайындамас бұрын шарттарды нақтылаңыз.',
 };
+
+export const creatorResultsCopy: Record<Language, readonly [title: string, description: string, open: string]> = {
+  ru: ['Результаты сотрудничества', 'Здесь собраны размещения, охват, обращения, записи, промокоды и подтверждённая выручка.', 'Открыть отчёты'],
+  en: ['Collaboration results', 'Track placements, reach, inquiries, bookings, promo codes and confirmed revenue.', 'Open reports'],
+  es: ['Resultados de las colaboraciones', 'Consulta las publicaciones, el alcance, las consultas, las reservas, los códigos promocionales y los ingresos confirmados.', 'Abrir informes'],
+  fr: ['Résultats des collaborations', 'Suivez les publications, la portée, les demandes, les réservations, les codes promo et le chiffre d’affaires confirmé.', 'Ouvrir les rapports'],
+  de: ['Ergebnisse der Kooperationen', 'Verfolgen Sie Veröffentlichungen, Reichweite, Anfragen, Buchungen, Aktionscodes und bestätigte Umsätze.', 'Berichte öffnen'],
+  el: ['Αποτελέσματα συνεργασιών', 'Δείτε δημοσιεύσεις, απήχηση, αιτήματα, κρατήσεις, κωδικούς προσφοράς και επιβεβαιωμένα έσοδα.', 'Άνοιγμα αναφορών'],
+  tr: ['İş birliği sonuçları', 'Yayınları, erişimi, talepleri, rezervasyonları, promosyon kodlarını ve doğrulanmış geliri takip edin.', 'Raporları aç'],
+  ar: ['نتائج التعاون', 'تابع المنشورات والوصول والاستفسارات والحجوزات والرموز الترويجية والإيرادات المؤكدة.', 'فتح التقارير'],
+  th: ['ผลการร่วมงาน', 'ติดตามโพสต์ การเข้าถึง ข้อสอบถาม การจอง โค้ดส่วนลด และรายได้ที่ยืนยันแล้ว', 'เปิดรายงาน'],
+  hy: ['Համագործակցության արդյունքները', 'Հետևեք հրապարակումներին, հասանելիությանը, հարցումներին, ամրագրումներին, զեղչի կոդերին և հաստատված եկամտին։', 'Բացել հաշվետվությունները'],
+  ha: ['Sakamakon haɗin gwiwa', 'Duba wallafe-wallafe, yawan waɗanda aka isa gare su, tambayoyi, ajiyar lokaci, lambobin talla da kudin shiga da aka tabbatar.', 'Buɗe rahotanni'],
+  kk: ['Серіктестік нәтижелері', 'Жарияланымдарды, қамтуды, өтініштерді, жазылуларды, промокодтарды және расталған түсімді қадағалаңыз.', 'Есептерді ашу'],
+};
