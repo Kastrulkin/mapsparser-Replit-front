@@ -24,7 +24,7 @@ import {
 	SettingsDetailSheet,
 	SettingsModuleCard,
 } from './SettingsHubComponents';
-import { SettingsHubCopy, getSettingsHubCopy } from './settingsHubCopy';
+import { SettingsHubCopy, getSettingsHubCopy, telegramPublishingGuide } from './settingsHubCopy';
 import {
 	SettingsHubBusiness,
 	SettingsHubCrmProvider,
@@ -260,6 +260,7 @@ export const SettingsHubPage = () => {
 export const SettingsPublicationsPage = () => {
   const { language } = useLanguage();
   const copy = useMemo(() => getSettingsHubCopy(language), [language]);
+  const [heading, ownerBot, ownerBotDescription, channel, channelDescription, otherHeading, otherDescription, openIntegrations] = telegramPublishingGuide[language];
   const { currentBusinessId, currentBusiness } = useOutletContext<SettingsHubOutletContext>();
 
   return (
@@ -278,25 +279,25 @@ export const SettingsPublicationsPage = () => {
         </div>
         <div className="space-y-4">
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">Сначала бот, потом канал</h3>
+            <h3 className="text-base font-semibold text-slate-950">{heading}</h3>
             <div className="mt-4 space-y-3 text-sm leading-6 text-slate-600">
               <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <div className="font-semibold text-slate-950">1. Бот LocalOS</div>
-                <div>Привязывает Telegram владельца к аккаунту LocalOS: уведомления, результаты работы, команды и действия из Telegram.</div>
+                <div className="font-semibold text-slate-950">1. {ownerBot}</div>
+                <div>{ownerBotDescription}</div>
               </div>
               <div className="rounded-2xl bg-slate-50 px-4 py-3">
-                <div className="font-semibold text-slate-950">2. Канал для постов</div>
-                <div>Отдельный канал или чат, куда LocalOS отправляет только подтвержденные публикации из контент-плана.</div>
+                <div className="font-semibold text-slate-950">2. {channel}</div>
+                <div>{channelDescription}</div>
               </div>
             </div>
           </div>
           <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
-            <h3 className="text-base font-semibold text-slate-950">Остальные каналы</h3>
+            <h3 className="text-base font-semibold text-slate-950">{otherHeading}</h3>
             <p className="mt-2 text-sm leading-6 text-slate-600">
-              Google, VK, Meta, CRM и технические проверки вынесены в общий раздел подключений, чтобы не мешать настройке Telegram.
+              {otherDescription}
             </p>
             <Button type="button" variant="outline" className="mt-4" asChild>
-              <Link to="/dashboard/settings/integrations">Открыть подключения</Link>
+              <Link to="/dashboard/settings/integrations">{openIntegrations}</Link>
             </Button>
           </div>
         </div>
