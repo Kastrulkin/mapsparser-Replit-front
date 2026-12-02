@@ -28,7 +28,7 @@ describe("About pricing heading hierarchy", () => {
     about.unmount();
     const pricing = renderAbout(true);
     await screen.findByRole("button", { name: "Start" });
-    expect(pricing.container.querySelector("#pricing h1")?.textContent).toBe("Тарифы LocalOS");
+    expect(pricing.container.querySelector("#pricing h1")?.textContent).toBe("LocalOS pricing");
     expect(pricing.container.querySelector("#pricing h2")).toBeNull();
   });
 
@@ -59,7 +59,7 @@ describe("About pricing heading hierarchy", () => {
     window.history.replaceState({}, '', '/pricing?lang=tr');
     const pricing = renderAbout(true);
 
-    expect(await screen.findByRole("heading", { level: 1, name: "LocalOS Fiyatları" })).toBeInTheDocument();
+    expect(await screen.findByRole("heading", { level: 1, name: "LocalOS fiyatları" })).toBeInTheDocument();
     expect(screen.getByText('LocalOS’un işletmenize hangi konularda yardımcı olacağını seçin')).toBeInTheDocument();
     expect(screen.getByText('Haritalar')).toBeInTheDocument();
     expect(screen.getByText('Müşteri Kazanımı')).toBeInTheDocument();

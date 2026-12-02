@@ -1,3 +1,4 @@
+import { pricingCheckoutError } from "@/i18n/pricingCheckoutCopy";
 import { pricingPageCopy } from "@/i18n/pricingPageCopy";
 import Footer from "@/components/Footer";
 import SeoMeta from "@/components/SeoMeta";
@@ -59,11 +60,12 @@ const About = ({ pricingOnly = false }: AboutProps) => {
       const data = await response.json();
       const redirectUrl = String(data?.confirmation_url || data?.url || "").trim();
       if (!response.ok || !redirectUrl) {
-        throw new Error(String(data?.error || "Не удалось создать сессию оплаты"));
+        alert(pricingCheckoutError[language]);
+        return;
       }
       window.location.href = redirectUrl;
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Не удалось перейти к оплате");
+    } catch {
+      alert(pricingCheckoutError[language]);
     }
   };
 
