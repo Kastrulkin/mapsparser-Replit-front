@@ -1,4 +1,4 @@
-import { workJournalCardCopy, workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalMetadataCopy, workJournalNotices, workJournalReviewCopy, workJournalRulesCopy, workJournalSearchCopy, workJournalSettingsCopy, workJournalTaskCopy } from './workJournalCopy';
+import { workJournalCardCopy, workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalInteractionCopy, workJournalMetadataCopy, workJournalNotices, workJournalReviewCopy, workJournalRulesCopy, workJournalSearchCopy, workJournalSettingsCopy, workJournalTaskCopy } from './workJournalCopy';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -29,6 +29,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   const [entryPrompt, entryPlaceholder, examples, exampleOne, exampleTwo, exampleThree, entryHint, sendEntry, saveEntry, reviewDraft] = workJournalEntryCopy[language];
   const [reviewRegion, allEntries, toReview, reviewIntro, statusLabel, newEntries, clarification, observing, inProgress, rejected, completed, allLabel, categoryLabel, complaints, wishes, ideas, operations, other, showResults, emptyReview] = workJournalReviewCopy[language];
   const [reviewEntry, decisionRegion, decisionLabel, takeEntry, clarifyEntry, monitorEntry, rejectEntry, closeEntry, assigneeLabel, unassigned, managerNote, decisionPlaceholder, saveDecision, cancelDecision] = workJournalDecisionCopy[language];
+  const [requestFailed, retryRequest, linkedEntryLabel, unlinkEntry, approveChange, rejectChange] = workJournalInteractionCopy[language];
   const [entryCanceled, correctionSaved, reviewAccepted, reviewSaved, searchStarted] = workJournalNotices[language];
   const [assignTask, taskRegion, taskHeading, taskSource, taskLabel, taskPlaceholder, taskDetails, taskDetailsPlaceholder, assignSelf, taskHint, createTask] = workJournalTaskCopy[language];
   const [
@@ -62,10 +63,10 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     const { response, body } = await teamWorkJson(`/api${path}`, { ...init, headers: { ...headers(), 'Content-Type': 'application/json' } });
     if (!response.ok) {
       if ([401,403].includes(response.status) && scope.current===requestedBusiness) {setData(null);setAnswer(null);setHistory({});setEditing(null);setConversation(undefined);setInbox([]);setReviewing(null);setLinked({});setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}
-      throw new Error(body.error || 'Не удалось выполнить запрос.');
+      throw new Error(body.error || requestFailed);
     }
     return body;
-  }, [headers]);
+  }, [headers, requestFailed]);
   const load = useCallback(async (signal?: AbortSignal) => {
     const business = businessId; if (!business) return;
     const params = new URLSearchParams({ business_id: business });
@@ -94,7 +95,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   },[data,businessId]);
   const run = async (action: () => Promise<void>) => {
     const business = businessId; setBusy(true); setError('');
-    try { await action(); } catch (failure) { if (scope.current === business) setError(failure instanceof Error ? failure.message : 'Повторите запрос.'); }
+    try { await action(); } catch (failure) { if (scope.current === business) setError(failure instanceof Error ? failure.message : retryRequest); }
     finally { if (scope.current === business) setBusy(false); }
   };
   const submit = async (message: string, source?: { transcription_id: string; conversation_id: string; request_id: string }) => {
@@ -142,14 +143,14 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     {data && !data.enabled && <p role="status">{entryDisabled}</p>}
     {data?.role==='viewer' && <p role="status">{viewer}</p>}
     {data?.enabled && data.role!=='viewer' && <section className="space-y-3 rounded-xl border bg-card p-4 text-card-foreground">
-      {selectedObservation && <p className="text-sm">По записи: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>Убрать привязку</Button></p>}
+      {selectedObservation && <p className="text-sm">{linkedEntryLabel}: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>{unlinkEntry}</Button></p>}
       <label className="block">{entryPrompt}<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} placeholder={entryPlaceholder} /></label>
       <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">{examples}</summary><ul className="list-disc space-y-1 pl-5"><li>{exampleOne}</li><li>{exampleTwo}</li><li>{exampleThree}</li></ul></details>
       <p className="text-sm text-muted-foreground">{entryHint}</p>
       <Button disabled={busy || !text.trim()} onClick={() => void run(() => submit(text))}>{sendEntry}</Button>
       <OperatorVoiceInput contextKey="work_journal" directSubmit={false} submitLabel={saveEntry} draftLabel={reviewDraft} disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
       {answer?.chat_response && <p className="whitespace-pre-wrap" role="status">{answer.chat_response}</p>}
-      {answer?.approval?.action_id && answer.approval.status === 'pending' && <div className="flex gap-2"><Button disabled={busy} onClick={() => void run(() => decision(true))}>Подтвердить изменение</Button><Button variant="outline" disabled={busy} onClick={() => void run(() => decision(false))}>Отклонить</Button></div>}
+      {answer?.approval?.action_id && answer.approval.status === 'pending' && <div className="flex gap-2"><Button disabled={busy} onClick={() => void run(() => decision(true))}>{approveChange}</Button><Button variant="outline" disabled={busy} onClick={() => void run(() => decision(false))}>{rejectChange}</Button></div>}
     </section>}
     {data?.can_review && <div className="flex gap-2" aria-label={reviewRegion}><Button variant={tab==='journal'?'default':'outline'} onClick={()=>setTab('journal')}>{allEntries}</Button><Button variant={tab==='review'?'default':'outline'} onClick={()=>void run(async()=>{setTab('review');await loadInbox();})}>{toReview}</Button></div>}
     {tab==='review' && data?.can_review && <section className="space-y-3">

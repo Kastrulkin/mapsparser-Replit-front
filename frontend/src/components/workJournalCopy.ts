@@ -197,3 +197,20 @@ export const workJournalRulesCopy: Record<Language, readonly [
   ha: ["Dokokin ƙarin tallace-tallace", "Tabbatar da canje-canjen don amfani da su a reshen da aka zaɓa.", "Babu ƙarin dokoki tukuna.", "Ba tare da ranar ƙarewa ba", "Nan take", "Shirya canjin doka", "Shirya dawo da wannan siga", "Canja dokokin ba da shawarwari: "],
   kk: ["Қосымша сату ережелері", "Өзгерістерді таңдалған филиалда қолдану үшін растаңыз.", "Әзірге қосымша ережелер жоқ.", "Мерзімсіз", "Бірден", "Ереже өзгерісін дайындау", "Осы нұсқаны қалпына келтіруге дайындау", "Ұсыным ережелерін өзгерт: "],
 };
+
+export const workJournalInteractionCopy: Record<Language, readonly [
+  failed: string, retry: string, linkedEntry: string, unlink: string, approve: string, reject: string,
+]> = {
+  ru: ["Не удалось выполнить запрос.", "Повторите запрос.", "По записи", "Убрать привязку", "Подтвердить изменение", "Отклонить"],
+  en: ["The request failed.", "Try again.", "Linked entry", "Unlink entry", "Confirm change", "Reject"],
+  es: ["No se pudo completar la solicitud.", "Inténtalo de nuevo.", "Nota vinculada", "Desvincular nota", "Confirmar cambio", "Rechazar"],
+  fr: ["La demande a échoué.", "Réessayez.", "Note associée", "Dissocier la note", "Confirmer la modification", "Refuser"],
+  de: ["Die Anfrage ist fehlgeschlagen.", "Versuchen Sie es erneut.", "Verknüpfter Eintrag", "Verknüpfung aufheben", "Änderung bestätigen", "Ablehnen"],
+  el: ["Το αίτημα απέτυχε.", "Δοκιμάστε ξανά.", "Συνδεδεμένη σημείωση", "Αποσύνδεση σημείωσης", "Επιβεβαίωση αλλαγής", "Απόρριψη"],
+  ar: ["تعذّر تنفيذ الطلب.", "حاول مرة أخرى.", "الملاحظة المرتبطة", "إلغاء ربط الملاحظة", "تأكيد التغيير", "رفض"],
+  th: ["ดำเนินการไม่สำเร็จ", "ลองอีกครั้ง", "บันทึกที่เชื่อมไว้", "ยกเลิกการเชื่อมโยง", "ยืนยันการเปลี่ยนแปลง", "ปฏิเสธ"],
+  tr: ["İstek tamamlanamadı.", "Tekrar deneyin.", "Bağlı kayıt", "Bağlantıyı kaldır", "Değişikliği onayla", "Reddet"],
+  hy: ["Հարցումը չհաջողվեց։", "Փորձեք նորից։", "Կապված գրառում", "Հեռացնել կապը", "Հաստատել փոփոխությունը", "Մերժել"],
+  ha: ["An kasa kammala buƙatar.", "Sake gwadawa.", "Bayanin da aka haɗa", "Cire alaƙar", "Tabbatar da canjin", "Ƙi amincewa"],
+  kk: ["Сұрауды орындау мүмкін болмады.", "Қайталап көріңіз.", "Байланыстырылған жазба", "Байланысты алып тастау", "Өзгерісті растау", "Қабылдамау"],
+};
