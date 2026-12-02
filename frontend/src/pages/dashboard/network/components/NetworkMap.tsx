@@ -1,3 +1,8 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { networkMapCopy } from "./networkMapCopy";
+import { salonTableCopy } from "./salonTableCopy";
+import { salonDetailsCopy } from "./salonDetailsCopy";
+import { networkKpiCopy } from "./kpi/networkKpiCopy";
 import React, { useMemo, useRef, useState } from 'react';
 import { YMaps, Map, Placemark, ZoomControl } from '@pbe/react-yandex-maps';
 import { AlertTriangle, Expand, ExternalLink, MapPin, MessageSquare, Reply } from 'lucide-react';
@@ -36,17 +41,17 @@ const DEFAULT_CENTER: [number, number] = [59.9343, 30.3351];
 const RATING_MARKER_SIZE: [number, number] = [54, 62];
 const RATING_MARKER_OFFSET: [number, number] = [-27, -62];
 
-const formatRating = (value: number) => {
+const formatRating = (value: number, number: Intl.NumberFormat) => {
     if (!Number.isFinite(value) || value <= 0) {
         return '—';
     }
-    return Number(value.toFixed(2)).toString();
+    return number.format(value);
 };
 
 const getRatingTone = (rating: number) => {
     if (!Number.isFinite(rating) || rating <= 0) {
         return {
-            label: 'Нет рейтинга',
+            level: 0,
             marker: '#64748b',
             markerDark: '#334155',
             surface: 'bg-slate-100 text-slate-700 border-slate-200',
@@ -54,7 +59,7 @@ const getRatingTone = (rating: number) => {
     }
     if (rating >= 4.5) {
         return {
-            label: 'Сильный рейтинг',
+            level: 1,
             marker: '#10b981',
             markerDark: '#047857',
             surface: 'bg-emerald-50 text-emerald-700 border-emerald-200',
@@ -62,7 +67,7 @@ const getRatingTone = (rating: number) => {
     }
     if (rating >= 4) {
         return {
-            label: 'Норма',
+            level: 2,
             marker: '#3b82f6',
             markerDark: '#1d4ed8',
             surface: 'bg-blue-50 text-blue-700 border-blue-200',
@@ -70,23 +75,23 @@ const getRatingTone = (rating: number) => {
     }
     if (rating >= 3.5) {
         return {
-            label: 'Нужен контроль',
+            level: 3,
             marker: '#f59e0b',
             markerDark: '#b45309',
             surface: 'bg-amber-50 text-amber-700 border-amber-200',
         };
     }
     return {
-        label: 'Риск',
+        level: 4,
         marker: '#ef4444',
         markerDark: '#b91c1c',
         surface: 'bg-rose-50 text-rose-700 border-rose-200',
     };
 };
 
-const buildRatingMarkerSvg = (rating: number) => {
+const buildRatingMarkerSvg = (rating: number, number: Intl.NumberFormat) => {
     const tone = getRatingTone(rating);
-    const ratingLabel = formatRating(rating);
+    const ratingLabel = formatRating(rating, number);
     const svg = `
         <svg width="54" height="62" viewBox="0 0 54 62" fill="none" xmlns="http://www.w3.org/2000/svg">
             <filter id="shadow" x="0" y="0" width="54" height="62" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
@@ -157,6 +162,12 @@ const NetworkMapCanvas: React.FC<{
     locations: SalonData[];
     heightClassName: string;
 }> = ({ locations, heightClassName }) => {
+    const { language } = useLanguage();
+    const [,,,,,, strong, normal, watch, risk] = networkMapCopy[language];
+    const [,,,, status, rating, reviews] = salonTableCopy[language];
+    const noRating = salonTableCopy[language][8];
+    const tones = [noRating, strong, normal, watch, risk];
+    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
     const viewport = useMemo(() => buildViewport(locations), [locations]);
     const fittedLocationsKeyRef = useRef<string | null>(null);
     const locationsKey = useMemo(
@@ -206,21 +217,21 @@ const NetworkMapCanvas: React.FC<{
                                 geometry={[location.lat, location.lon]}
                                 properties={{
                                     hintContent: location.rating > 0
-                                        ? `${location.name} • ${formatRating(location.rating)}★`
-                                        : `${location.name} • нет оценки`,
+                                        ? `${location.name} • ${formatRating(location.rating, number)}★`
+                                        : `${location.name} • ${noRating}`,
                                     balloonContentHeader: location.name,
                                     balloonContentBody: `
                                         <div style="min-width: 220px">
                                             <div style="font-size: 14px; margin-bottom: 6px;">${location.address}</div>
-                                            <div style="font-size: 14px;"><strong>Рейтинг:</strong> ${location.rating > 0 ? `${formatRating(location.rating)} / 5` : 'Нет оценки'}</div>
-                                            <div style="font-size: 14px;"><strong>Статус:</strong> ${tone.label}</div>
-                                            <div style="font-size: 14px;"><strong>Отзывов:</strong> ${location.reviews}</div>
+                                            <div style="font-size: 14px;"><strong>${rating}:</strong> ${location.rating > 0 ? `${formatRating(location.rating, number)} / 5` : noRating}</div>
+                                            <div style="font-size: 14px;"><strong>${status}:</strong> ${tones[tone.level]}</div>
+                                            <div style="font-size: 14px;"><strong>${reviews}:</strong> ${number.format(location.reviews)}</div>
                                         </div>
                                     `,
                                 }}
                                 options={{
                                     iconLayout: 'default#image',
-                                    iconImageHref: buildRatingMarkerSvg(location.rating),
+                                    iconImageHref: buildRatingMarkerSvg(location.rating, number),
                                     iconImageSize: RATING_MARKER_SIZE,
                                     iconImageOffset: RATING_MARKER_OFFSET,
                                     hideIconOnBalloonOpen: false,
@@ -235,6 +246,13 @@ const NetworkMapCanvas: React.FC<{
 };
 
 export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboard, onOpenReviewDrilldown }) => {
+    const { language } = useLanguage();
+    const [title, intro, expand, noCoordinates, expandedIntro, allLocations, strong, normal, watch, risk] = networkMapCopy[language];
+    const [,,,,,, reviews,, noRating] = salonTableCopy[language];
+    const [, openLocalos, openMap, needsReply] = salonDetailsCopy[language];
+    const negative = networkKpiCopy[language][7];
+    const tones = [noRating, strong, normal, watch, risk];
+    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
     const [isExpanded, setIsExpanded] = useState(false);
     const validLocations = useMemo(
         () => locations.filter((location) => Number.isFinite(location.lat) && Number.isFinite(location.lon)),
@@ -251,9 +269,9 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
             <Card className="col-span-3">
                 <CardHeader className="flex flex-row items-start justify-between gap-3">
                     <div className="space-y-1">
-                        <CardTitle>Точки на карте</CardTitle>
+                        <CardTitle>{title}</CardTitle>
                         <p className="text-sm text-muted-foreground">
-                            Видно, где реально расположены точки сети и как они распределены по городу.
+                            {intro}
                         </p>
                     </div>
                     {hasGeo && (
@@ -264,7 +282,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                             onClick={() => setIsExpanded(true)}
                         >
                             <Expand className="mr-2 h-4 w-4" />
-                            Открыть большую карту
+                            {expand}
                         </Button>
                     )}
                 </CardHeader>
@@ -272,7 +290,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                     <div className="px-6">
                         {!hasGeo ? (
                             <div className="flex h-[420px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-sm text-muted-foreground">
-                                Нет координат для отображения карты
+                                {noCoordinates}
                             </div>
                         ) : (
                             <NetworkMapCanvas locations={validLocations} heightClassName="h-[420px]" />
@@ -285,7 +303,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                 <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="flex items-center gap-2 text-sm font-semibold text-slate-900">
                                         <MapPin className="h-4 w-4 text-slate-700" />
-                                        Точки на карте
+                                        {title}
                                     </div>
                                     <div className="flex flex-wrap gap-1.5 text-[11px] font-semibold">
                                         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-emerald-700">4.5+</span>
@@ -308,7 +326,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         <span className="block truncate text-xs text-slate-500">{location.address}</span>
                                                     </span>
                                                     <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${tone.surface}`}>
-                                                        {location.rating > 0 ? `${formatRating(location.rating)}★` : 'Нет оценки'}
+                                                        {location.rating > 0 ? `${formatRating(location.rating, number)}★` : noRating}
                                                     </span>
                                                 </div>
                                                 <div className="mt-2 flex flex-wrap gap-2">
@@ -320,7 +338,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => openLocationOnMap(location)}
                                                     >
                                                         <MapPin className="mr-1.5 h-3.5 w-3.5" />
-                                                        На карте
+                                                        {openMap}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -330,7 +348,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenDashboard && onOpenDashboard(location.id)}
                                                     >
                                                         <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                                                        В LocalOS
+                                                        {openLocalos}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -340,7 +358,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'all')}
                                                     >
                                                         <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
-                                                        Отзывы
+                                                        {reviews}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -350,7 +368,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'negative')}
                                                     >
                                                         <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
-                                                        Негатив
+                                                        {negative}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -360,7 +378,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'needs_reply')}
                                                     >
                                                         <Reply className="mr-1.5 h-3.5 w-3.5" />
-                                                        Нужны ответы
+                                                        {needsReply}
                                                     </Button>
                                                 </div>
                                             </div>
@@ -378,9 +396,9 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                     <DialogOverlay className="bg-slate-950/35 backdrop-blur-sm" />
                     <DialogContent className="max-w-6xl border-slate-200 bg-white/96 p-0 shadow-2xl">
                         <DialogHeader className="border-b border-slate-200 px-6 py-5">
-                            <DialogTitle>Точки на карте</DialogTitle>
+                            <DialogTitle>{title}</DialogTitle>
                             <DialogDescription>
-                                Широкий режим для просмотра всех точек сети на одной карте.
+                                {expandedIntro}
                             </DialogDescription>
                         </DialogHeader>
                         <div className="grid gap-0 lg:grid-cols-[minmax(0,1fr)_320px]">
@@ -389,14 +407,14 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                     <NetworkMapCanvas locations={validLocations} heightClassName="h-[72vh] min-h-[560px]" />
                                 ) : (
                                     <div className="flex h-[72vh] min-h-[560px] items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 text-sm text-muted-foreground">
-                                        Нет координат для отображения карты
+                                        {noCoordinates}
                                     </div>
                                 )}
                             </div>
                             <div className="border-t border-slate-200 bg-slate-50/80 p-6 lg:border-l lg:border-t-0">
                                 <div className="mb-4 space-y-3">
                                     <div className="text-sm font-semibold text-slate-900">
-                                        Все точки сети
+                                        {allLocations}
                                     </div>
                                     <div className="grid grid-cols-2 gap-1.5 text-[11px] font-semibold">
                                         <span className="rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-center text-emerald-700">4.5+</span>
@@ -419,11 +437,11 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         <div className="mt-1 line-clamp-2 text-sm text-slate-500">{location.address}</div>
                                                     </div>
                                                     <span className={`shrink-0 rounded-full border px-2.5 py-1 text-xs font-semibold ${tone.surface}`}>
-                                                        {location.rating > 0 ? formatRating(location.rating) : 'Нет оценки'}
+                                                        {location.rating > 0 ? formatRating(location.rating, number) : noRating}
                                                     </span>
                                                 </div>
                                                 <div className="mt-2 text-sm text-slate-700">
-                                                    {tone.label} · {location.reviews} отзывов
+                                                    {tones[tone.level]} · {reviews} · {number.format(location.reviews)}
                                                 </div>
                                                 <div className="mt-3 flex flex-wrap gap-2">
                                                     <Button
@@ -434,7 +452,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => openLocationOnMap(location)}
                                                     >
                                                         <MapPin className="mr-1.5 h-3.5 w-3.5" />
-                                                        Открыть на карте
+                                                        {openMap}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -444,7 +462,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenDashboard && onOpenDashboard(location.id)}
                                                     >
                                                         <ExternalLink className="mr-1.5 h-3.5 w-3.5" />
-                                                        Открыть в LocalOS
+                                                        {openLocalos}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -454,7 +472,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'all')}
                                                     >
                                                         <MessageSquare className="mr-1.5 h-3.5 w-3.5" />
-                                                        Отзывы
+                                                        {reviews}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -464,7 +482,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'negative')}
                                                     >
                                                         <AlertTriangle className="mr-1.5 h-3.5 w-3.5" />
-                                                        Негатив
+                                                        {negative}
                                                     </Button>
                                                     <Button
                                                         type="button"
@@ -474,7 +492,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
                                                         onClick={() => onOpenReviewDrilldown && onOpenReviewDrilldown(location.id, 'needs_reply')}
                                                     >
                                                         <Reply className="mr-1.5 h-3.5 w-3.5" />
-                                                        Нужны ответы
+                                                        {needsReply}
                                                     </Button>
                                                 </div>
                                             </div>
