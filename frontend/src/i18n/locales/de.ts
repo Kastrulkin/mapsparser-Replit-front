@@ -1120,17 +1120,17 @@ export const de = {
       ]
     },
     12: {
-      title: "Loyalty Program and Retention",
-      description: "Creating client retention system, referral discounts, regular client program",
-      goal: "60%+ client repeat visit, +40% average lifetime value",
-      expectedResult: "Stable income from regular clients, 30% revenue growth",
-      duration: "2-3 weeks",
+      title: "Kundenbindung und Wiederbesuche",
+      description: "Planen Sie Treueangebote, Empfehlungsrabatte und Terminerinnerungen für Stammkunden.",
+      goal: "Richtwert: Über 60 % kommen wieder und die Ausgaben über die gesamte Kundenbeziehung steigen um 40 %.",
+      expectedResult: "Regelmäßigerer Umsatz durch Stammkunden und ein Wachstumsziel von 30 %.",
+      duration: "2–3 Wochen",
       tasks: [
-        "Develop loyalty program: 'Every 10th visit - 30% discount' OR 'Points system: 1₽ = 1 point, 100 points = 500₽'",
-        "Create REFERRAL program: 'Bring a friend - get 20% discount + friend gets 30% on first visit'",
-        "Automate REMINDERS in CRM: send SMS/Telegram week before next scheduled visit",
-        "Create VIP program for top-30% clients: birthday gifts, first access to new services, closed parties",
-        "Integrate everything in CRM with tracking: who's active, who hasn't come for 2+ months, who to 'wake up'",
+        "Testen Sie 30 % Rabatt beim zehnten Besuch. Bei einem Punktesystem erklären Sie, wie man Punkte sammelt und welchen Rabatt sie bringen.",
+        "Testen Sie eine Empfehlung mit 20 % Rabatt für den Stammkunden und 30 % für den neuen Kunden beim ersten Besuch.",
+        "Planen Sie im CRM eine SMS oder Telegram-Nachricht eine Woche vor dem Termin.",
+        "Bieten Sie den aktivsten 30 % Ihrer Kunden ein Geburtstagsgeschenk oder frühen Zugang zu neuen Leistungen.",
+        "Halten Sie im CRM fest, wer regelmäßig kommt und wer länger als zwei Monate ausgeblieben ist. Prüfen Sie vor der Nachricht, ob bereits ein Termin vorliegt.",
       ]
     },
     13: {

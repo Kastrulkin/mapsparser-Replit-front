@@ -1103,17 +1103,17 @@ export const ha = {
       ]
     },
     12: {
-      title: "Loyalty Program and Retention",
-      description: "Creating client retention system, referral discounts, regular client program",
-      goal: "60%+ client repeat visit, +40% average lifetime value",
-      expectedResult: "Stable income from regular clients, 30% revenue growth",
-      duration: "2-3 weeks",
+      title: "Ladan aminci da dawowar abokan ciniki",
+      description: "Shirya tayin aminci, rangwamen turo aboki da tunatarwar alƙawari.",
+      goal: "Manufar gwaji: sama da 60% su dawo, kuma jimillar kuɗin da kowane abokin ciniki ke kashewa ta ƙaru da 40%.",
+      expectedResult: "Kuɗin shiga daga abokan ciniki na yau da kullum ya fi daidaito, da burin ƙaruwa 30%.",
+      duration: "Mako 2–3",
       tasks: [
-        "Develop loyalty program: 'Every 10th visit - 30% discount' OR 'Points system: 1₽ = 1 point, 100 points = 500₽'",
-        "Create REFERRAL program: 'Bring a friend - get 20% discount + friend gets 30% on first visit'",
-        "Automate REMINDERS in CRM: send SMS/Telegram week before next scheduled visit",
-        "Create VIP program for top-30% clients: birthday gifts, first access to new services, closed parties",
-        "Integrate everything in CRM with tracking: who's active, who hasn't come for 2+ months, who to 'wake up'",
+        "Gwada rangwamen 30% a ziyara ta goma. Idan kana amfani da maki, bayyana yadda ake tarawa da rangwamen da za a samu.",
+        "Gwada rangwamen 20% ga wanda ya turo aboki, da 30% ga abokin a ziyara ta farko.",
+        "Saita CRM ya aika SMS ko saƙon Telegram mako ɗaya kafin alƙawari.",
+        "Ba kashi 30% na abokan ciniki masu yawan zuwa kyautar ranar haihuwa ko damar gwada sabon aiki da wuri.",
+        "Duba a CRM waɗanda ke zuwa akai-akai da waɗanda suka shafe fiye da wata biyu ba su zo ba. Bincika ko sun riga sun yi alƙawari kafin saƙo.",
       ]
     },
     13: {

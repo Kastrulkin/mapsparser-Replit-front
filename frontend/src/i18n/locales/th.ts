@@ -1116,17 +1116,17 @@ export const th = {
       ]
     },
     12: {
-      title: "Loyalty Program and Retention",
-      description: "Creating client retention system, referral discounts, regular client program",
-      goal: "60%+ client repeat visit, +40% average lifetime value",
-      expectedResult: "Stable income from regular clients, 30% revenue growth",
-      duration: "2-3 weeks",
+      title: "โปรแกรมสะสมสิทธิ์และการกลับมาใช้บริการ",
+      description: "วางแผนสิทธิ์สำหรับลูกค้าประจำ ส่วนลดจากการแนะนำเพื่อน และข้อความเตือนนัด",
+      goal: "เป้าหมายเบื้องต้นคือให้ลูกค้ามากกว่า 60% กลับมาใช้บริการ และเพิ่มยอดใช้จ่ายตลอดช่วงที่เป็นลูกค้า 40%",
+      expectedResult: "รายได้จากลูกค้าประจำสม่ำเสมอขึ้น โดยตั้งเป้าเติบโต 30%",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Develop loyalty program: 'Every 10th visit - 30% discount' OR 'Points system: 1₽ = 1 point, 100 points = 500₽'",
-        "Create REFERRAL program: 'Bring a friend - get 20% discount + friend gets 30% on first visit'",
-        "Automate REMINDERS in CRM: send SMS/Telegram week before next scheduled visit",
-        "Create VIP program for top-30% clients: birthday gifts, first access to new services, closed parties",
-        "Integrate everything in CRM with tracking: who's active, who hasn't come for 2+ months, who to 'wake up'",
+        "ลองให้ส่วนลด 30% ในการเข้าร้านครั้งที่สิบ ถ้าใช้ระบบแต้ม ให้อธิบายวิธีสะสมและส่วนลดที่แลกได้",
+        "ลองให้ส่วนลด 20% กับผู้แนะนำ และให้เพื่อนส่วนลด 30% ในครั้งแรก",
+        "ตั้งเวลาใน CRM ให้ส่ง SMS หรือข้อความ Telegram ก่อนนัดหนึ่งสัปดาห์",
+        "ให้ของขวัญวันเกิดหรือสิทธิ์ลองบริการใหม่ก่อนแก่ลูกค้ากลุ่มที่มาใช้บริการบ่อยที่สุด 30%",
+        "ดูใน CRM ว่าใครมาเป็นประจำและใครไม่ได้มานานเกินสองเดือน ตรวจว่ามีนัดในอนาคตหรือยัง ก่อนส่งข้อความ",
       ]
     },
     13: {

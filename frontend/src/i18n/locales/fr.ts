@@ -1106,17 +1106,17 @@ export const fr = {
       ]
     },
     12: {
-      title: "Loyalty Program and Retention",
-      description: "Creating client retention system, referral discounts, regular client program",
-      goal: "60%+ client repeat visit, +40% average lifetime value",
-      expectedResult: "Stable income from regular clients, 30% revenue growth",
-      duration: "2-3 weeks",
+      title: "Fidélité et visites régulières",
+      description: "Préparez des offres de fidélité, des avantages de parrainage et des rappels de rendez-vous.",
+      goal: "Objectif indicatif : plus de 60 % de clients qui reviennent et une hausse de 40 % des dépenses sur la durée de la relation.",
+      expectedResult: "Des recettes plus régulières grâce aux clients fidèles et un objectif de croissance de 30 %.",
+      duration: "2 à 3 semaines",
       tasks: [
-        "Develop loyalty program: 'Every 10th visit - 30% discount' OR 'Points system: 1₽ = 1 point, 100 points = 500₽'",
-        "Create REFERRAL program: 'Bring a friend - get 20% discount + friend gets 30% on first visit'",
-        "Automate REMINDERS in CRM: send SMS/Telegram week before next scheduled visit",
-        "Create VIP program for top-30% clients: birthday gifts, first access to new services, closed parties",
-        "Integrate everything in CRM with tracking: who's active, who hasn't come for 2+ months, who to 'wake up'",
+        "Essayez 30 % de remise à la dixième visite. Si vous choisissez des points, précisez comment les cumuler et quelle remise ils donnent.",
+        "Testez un parrainage avec 20 % de remise pour la personne qui recommande et 30 % pour son proche à la première visite.",
+        "Programmez un SMS ou un message Telegram une semaine avant le rendez-vous.",
+        "Proposez aux 30 % de clients les plus actifs un cadeau d’anniversaire ou un accès anticipé aux nouvelles prestations.",
+        "Suivez dans le CRM les visites régulières et les absences de plus de deux mois. Vérifiez les prochains rendez-vous avant de relancer.",
       ]
     },
     13: {

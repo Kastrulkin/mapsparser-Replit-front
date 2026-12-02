@@ -1154,17 +1154,17 @@ export const el = {
       ]
     },
     12: {
-      title: "Loyalty Program and Retention",
-      description: "Creating client retention system, referral discounts, regular client program",
-      goal: "60%+ client repeat visit, +40% average lifetime value",
-      expectedResult: "Stable income from regular clients, 30% revenue growth",
-      duration: "2-3 weeks",
+      title: "Επιβράβευση και επαναλαμβανόμενες επισκέψεις",
+      description: "Σχεδιάστε προσφορές επιβράβευσης, εκπτώσεις για συστάσεις και υπενθυμίσεις ραντεβού.",
+      goal: "Ενδεικτικός στόχος: επιστρέφει πάνω από το 60% των πελατών και η συνολική δαπάνη ανά πελάτη αυξάνεται κατά 40%.",
+      expectedResult: "Πιο σταθερά έσοδα από τακτικούς πελάτες και στόχος αύξησης 30%.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Develop loyalty program: 'Every 10th visit - 30% discount' OR 'Points system: 1₽ = 1 point, 100 points = 500₽'",
-        "Create REFERRAL program: 'Bring a friend - get 20% discount + friend gets 30% on first visit'",
-        "Automate REMINDERS in CRM: send SMS/Telegram week before next scheduled visit",
-        "Create VIP program for top-30% clients: birthday gifts, first access to new services, closed parties",
-        "Integrate everything in CRM with tracking: who's active, who hasn't come for 2+ months, who to 'wake up'",
+        "Δοκιμάστε έκπτωση 30% στη δέκατη επίσκεψη. Αν χρησιμοποιείτε πόντους, εξηγήστε πώς κερδίζονται και ποια έκπτωση δίνουν.",
+        "Δοκιμάστε έκπτωση 20% για όποιον κάνει σύσταση και 30% στον φίλο του κατά την πρώτη επίσκεψη.",
+        "Προγραμματίστε στο CRM SMS ή μήνυμα Telegram μία εβδομάδα πριν από το ραντεβού.",
+        "Προσφέρετε στο πιο ενεργό 30% των πελατών ένα δώρο γενεθλίων ή πρόσβαση νωρίτερα σε νέες υπηρεσίες.",
+        "Δείτε στο CRM ποιοι έρχονται τακτικά και ποιοι λείπουν πάνω από δύο μήνες. Πριν στείλετε μήνυμα, ελέγξτε αν υπάρχει ήδη ραντεβού.",
       ]
     },
     13: {
