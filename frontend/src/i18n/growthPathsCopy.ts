@@ -104,7 +104,7 @@ const es: GrowthPathsCopy = {
   },
 };
 
-const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 'directions'>>> = {
+const additionalGrowthPathsCopy: Partial<Record<Language, GrowthPathsCopy>> = {
   fr: {
     eyebrow: "Pistes de développement",
     title: "Choisissez par où commencer",
@@ -120,6 +120,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "Voir les offres",
     obstacle: "Point à résoudre",
     statuses: { payment: "Autre offre requise", blocked: "À vérifier", action: "Prochaine étape disponible", available: "Prêt à démarrer" },
+    directions: {
+      maps: { title: "Mettre vos fiches à jour", description: "Vérifiez les tarifs, les photos, les avis et les liens de réservation. Voyez quoi corriger en premier.", cta: "Vérifier une fiche" },
+      influencer: { title: "Trouver des créateurs du quartier", description: "Repérez les créateurs proches, convenez des conditions et suivez les visites et les publications.", cta: "Voir les créateurs" },
+      partnership: { title: "Trouver des partenaires de proximité", description: "Repérez les commerces avec lesquels échanger des recommandations et préparez une proposition.", cta: "Voir les commerces" },
+      content: { title: "Préparer vos publications", description: "Trouvez des idées et des brouillons à partir de vos prestations, avis et actualités.", cta: "Ouvrir les contenus" },
+      average_ticket: { title: "Proposer une prestation complémentaire", description: "Trouvez des compléments utiles et vérifiez si l’équipe les propose et prépare la prochaine visite.", cta: "Voir les options" },
+      automation: { title: "Déléguer les tâches répétitives", description: "Choisissez les tâches récurrentes et voyez lesquelles sont terminées ou attendent votre décision.", cta: "Voir les tâches" },
+      maps_content: { title: "Mettre vos fiches à jour", description: "Vérifiez les tarifs, les photos, les avis et les liens de réservation. Voyez quoi corriger en premier.", cta: "Vérifier une fiche" },
+    },
   },
   de: {
     eyebrow: "Wachstumsmöglichkeiten",
@@ -136,6 +145,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "Tarife ansehen",
     obstacle: "Was noch fehlt",
     statuses: { payment: "Anderer Tarif nötig", blocked: "Handlungsbedarf", action: "Nächster Schritt verfügbar", available: "Bereit zum Start" },
+    directions: {
+      maps: { title: "Karteneinträge aktualisieren", description: "Prüfen Sie Preise, Fotos, Bewertungen und Buchungslinks. Sehen Sie, was zuerst zu korrigieren ist.", cta: "Eintrag prüfen" },
+      influencer: { title: "Lokale Creator finden", description: "Finden Sie passende Creator in der Nähe, vereinbaren Sie die Bedingungen und verfolgen Sie Besuche und Beiträge.", cta: "Creator ansehen" },
+      partnership: { title: "Partner für Empfehlungen finden", description: "Sehen Sie, welche Betriebe in der Nähe Kunden empfehlen können und was Sie ihnen anbieten können.", cta: "Betriebe ansehen" },
+      content: { title: "Beiträge vorbereiten", description: "Erhalten Sie Ideen und Entwürfe aus Ihren Leistungen, Bewertungen und Neuigkeiten.", cta: "Inhalte öffnen" },
+      average_ticket: { title: "Passende Zusatzleistungen finden", description: "Sehen Sie, welche Extras passen und ob das Team sie anbietet und Folgetermine vereinbart.", cta: "Optionen ansehen" },
+      automation: { title: "Wiederkehrende Aufgaben abgeben", description: "Wählen Sie wiederkehrende Aufgaben und sehen Sie, was erledigt ist oder Ihre Entscheidung braucht.", cta: "Aufgaben ansehen" },
+      maps_content: { title: "Karteneinträge aktualisieren", description: "Prüfen Sie Preise, Fotos, Bewertungen und Buchungslinks. Sehen Sie, was zuerst zu korrigieren ist.", cta: "Eintrag prüfen" },
+    },
   },
   el: {
     eyebrow: "Επιλογές ανάπτυξης",
@@ -152,6 +170,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "Δείτε τα προγράμματα",
     obstacle: "Τι εκκρεμεί",
     statuses: { payment: "Απαιτείται άλλο πρόγραμμα", blocked: "Χρειάζεται προσοχή", action: "Υπάρχει επόμενο βήμα", available: "Έτοιμο για έναρξη" },
+    directions: {
+      maps: { title: "Ενημερώστε τις καταχωρίσεις σας", description: "Ελέγξτε τιμές, φωτογραφίες, κριτικές και συνδέσμους κρατήσεων. Δείτε τι να διορθώσετε πρώτα.", cta: "Ελέγξτε μια καταχώριση" },
+      influencer: { title: "Βρείτε τοπικούς δημιουργούς", description: "Βρείτε δημιουργούς στην περιοχή, συμφωνήστε τους όρους και παρακολουθήστε επισκέψεις και αναρτήσεις.", cta: "Δείτε τους δημιουργούς" },
+      partnership: { title: "Βρείτε γειτονικές επιχειρήσεις για συστάσεις", description: "Δείτε με ποιες επιχειρήσεις μπορείτε να ανταλλάσσετε συστάσεις και τι να τους προτείνετε.", cta: "Δείτε τις επιχειρήσεις" },
+      content: { title: "Ετοιμάστε αναρτήσεις", description: "Βρείτε ιδέες και προσχέδια με βάση τις υπηρεσίες, τις κριτικές και τα νέα σας.", cta: "Ανοίξτε το περιεχόμενο" },
+      average_ticket: { title: "Βρείτε χρήσιμες πρόσθετες υπηρεσίες", description: "Δείτε τι ταιριάζει σε κάθε πελάτη και αν η ομάδα το προτείνει και κλείνει επόμενο ραντεβού.", cta: "Δείτε τις επιλογές" },
+      automation: { title: "Αναθέστε επαναλαμβανόμενες εργασίες", description: "Επιλέξτε τακτικές εργασίες και δείτε τι ολοκληρώθηκε και πού χρειάζεται η απόφασή σας.", cta: "Δείτε τις εργασίες" },
+      maps_content: { title: "Ενημερώστε τις καταχωρίσεις σας", description: "Ελέγξτε τιμές, φωτογραφίες, κριτικές και συνδέσμους κρατήσεων. Δείτε τι να διορθώσετε πρώτα.", cta: "Ελέγξτε μια καταχώριση" },
+    },
   },
   ar: {
     eyebrow: "خيارات النمو",
@@ -168,6 +195,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "عرض الباقات",
     obstacle: "ما الذي يلزم إكماله",
     statuses: { payment: "يلزم اشتراك في باقة أخرى", blocked: "يحتاج إلى مراجعة", action: "الخطوة التالية متاحة", available: "جاهز للبدء" },
+    directions: {
+      maps: { title: "تحديث ملفات النشاط على الخرائط", description: "راجع الأسعار والصور والمراجعات وروابط الحجز، واعرف ما الذي ينبغي إصلاحه أولًا.", cta: "مراجعة ملف النشاط" },
+      influencer: { title: "العثور على صنّاع محتوى محليين", description: "ابحث عن صنّاع محتوى قريبين، واتفق معهم على الشروط وتابع الزيارات والمنشورات.", cta: "عرض صنّاع المحتوى" },
+      partnership: { title: "العثور على شركاء لتبادل التوصيات", description: "اعرف الأنشطة القريبة التي يمكنك تبادل إحالات العملاء معها وما الذي يمكنك عرضه عليها.", cta: "عرض الأنشطة" },
+      content: { title: "إعداد المنشورات", description: "احصل على أفكار ومسودات مبنية على خدماتك ومراجعاتك وأخبار نشاطك.", cta: "فتح المحتوى" },
+      average_ticket: { title: "اختيار خدمات إضافية مناسبة", description: "اعرف ما يناسب كل عميل، وتابع هل يعرضه الفريق ويحجز الموعد التالي.", cta: "عرض الخيارات" },
+      automation: { title: "تفويض المهام المتكررة", description: "اختر المهام الدورية وتابع ما أُنجز وما يحتاج إلى قرار منك.", cta: "عرض المهام" },
+      maps_content: { title: "تحديث ملفات النشاط على الخرائط", description: "راجع الأسعار والصور والمراجعات وروابط الحجز، واعرف ما الذي ينبغي إصلاحه أولًا.", cta: "مراجعة ملف النشاط" },
+    },
   },
   th: {
     eyebrow: "ทางเลือกในการเติบโต",
@@ -184,6 +220,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "ดูแพ็กเกจ",
     obstacle: "สิ่งที่ต้องแก้ไข",
     statuses: { payment: "ต้องใช้แพ็กเกจอื่น", blocked: "ต้องตรวจสอบ", action: "มีขั้นตอนถัดไป", available: "พร้อมเริ่ม" },
+    directions: {
+      maps: { title: "อัปเดตโปรไฟล์บนแผนที่", description: "ตรวจราคา รูป รีวิว และลิงก์จอง แล้วดูว่าควรแก้อะไรก่อน", cta: "ตรวจโปรไฟล์" },
+      influencer: { title: "หาครีเอเตอร์ในพื้นที่", description: "หาครีเอเตอร์ใกล้ร้าน ตกลงเงื่อนไข และติดตามการเข้าร้านกับโพสต์", cta: "ดูครีเอเตอร์" },
+      partnership: { title: "หาธุรกิจที่แนะนำลูกค้าให้กันได้", description: "ดูว่าธุรกิจใกล้ร้านรายไหนส่งลูกค้าให้กันได้และควรเสนออะไร", cta: "ดูธุรกิจ" },
+      content: { title: "เตรียมโพสต์", description: "รับไอเดียและร่างโพสต์จากบริการ รีวิว และข่าวของร้าน", cta: "เปิดหน้าคอนเทนต์" },
+      average_ticket: { title: "หาบริการเสริมให้เหมาะกับลูกค้า", description: "ดูว่าควรเสนออะไรเพิ่ม แล้วติดตามว่าทีมเสนอและจองคิวครั้งถัดไปหรือยัง", cta: "ดูทางเลือก" },
+      automation: { title: "แบ่งเบางานที่ต้องทำซ้ำ", description: "เลือกงานประจำแล้วดูว่างานไหนเสร็จแล้วและงานไหนรอคุณตัดสินใจ", cta: "ดูงาน" },
+      maps_content: { title: "อัปเดตโปรไฟล์บนแผนที่", description: "ตรวจราคา รูป รีวิว และลิงก์จอง แล้วดูว่าควรแก้อะไรก่อน", cta: "ตรวจโปรไฟล์" },
+    },
   },
   tr: {
     eyebrow: "Büyüme seçenekleri",
@@ -200,6 +245,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "Paketleri görüntüle",
     obstacle: "Tamamlanması gerekenler",
     statuses: { payment: "Farklı paket gerekiyor", blocked: "İnceleme gerekiyor", action: "Sonraki adım hazır", available: "Başlamaya hazır" },
+    directions: {
+      maps: { title: "Harita profillerinizi güncelleyin", description: "Fiyatları, fotoğrafları, yorumları ve randevu bağlantılarını kontrol edin. Önce neyi düzelteceğinizi görün.", cta: "Profili kontrol et" },
+      influencer: { title: "Yerel içerik üreticileri bulun", description: "Yakındaki üreticileri bulun, koşulları belirleyin ve ziyaretlerle paylaşımları takip edin.", cta: "Üreticileri gör" },
+      partnership: { title: "Karşılıklı tavsiye için işletmeler bulun", description: "Hangi işletmelerle müşteri yönlendirebileceğinizi ve onlara ne önerebileceğinizi görün.", cta: "İşletmeleri gör" },
+      content: { title: "Gönderilerinizi hazırlayın", description: "Hizmetlerinizden, yorumlardan ve işletme haberlerinden konu ve taslaklar çıkarın.", cta: "İçeriği aç" },
+      average_ticket: { title: "Müşteriye uygun ek hizmeti bulun", description: "Ekibin hangi ek hizmetleri sunduğunu ve sonraki randevuyu alıp almadığını takip edin.", cta: "Seçenekleri gör" },
+      automation: { title: "Tekrarlanan işleri devredin", description: "Düzenli işleri seçin. Hangilerinin bittiğini ve hangilerinin kararınızı beklediğini görün.", cta: "Görevleri gör" },
+      maps_content: { title: "Harita profillerinizi güncelleyin", description: "Fiyatları, fotoğrafları, yorumları ve randevu bağlantılarını kontrol edin. Önce neyi düzelteceğinizi görün.", cta: "Profili kontrol et" },
+    },
   },
   ha: {
     eyebrow: "Hanyoyin bunƙasa",
@@ -216,6 +270,15 @@ const additionalGrowthPathsCopy: Partial<Record<Language, Omit<GrowthPathsCopy, 
     lockedCta: "Duba tsare-tsaren biyan kuɗi",
     obstacle: "Abin da ya rage",
     statuses: { payment: "Ana buƙatar wani tsari", blocked: "Ana buƙatar dubawa", action: "Akwai mataki na gaba", available: "A shirye a fara" },
+    directions: {
+      maps: { title: "Sabunta bayananka a taswira", description: "Duba farashi, hotuna, ra’ayoyi da hanyoyin yin alƙawari. Gano abin da ya kamata ka fara gyarawa.", cta: "Duba bayanan taswira" },
+      influencer: { title: "Nemo masu wallafa abun ciki na kusa", description: "Nemo masu wallafa abun ciki a yankin, ku amince da sharuɗɗa, ka bi diddigin ziyara da wallafe-wallafe.", cta: "Duba masu wallafa" },
+      partnership: { title: "Nemo kasuwancin da za ku tura wa juna abokan ciniki", description: "Gano kasuwancin kusa da za ku iya tura wa juna abokan ciniki da irin tayin da za ka yi musu.", cta: "Duba kasuwanci" },
+      content: { title: "Shirya abubuwan da za ka wallafa", description: "Samu ra’ayoyi da rubutun farko daga ayyukanka, ra’ayoyin abokan ciniki da labaran kasuwanci.", cta: "Buɗe abubuwan wallafawa" },
+      average_ticket: { title: "Nemo ƙarin aikin da ya dace da abokin ciniki", description: "Gano ƙarin ayyukan da suka dace. Duba ko ma’aikata sun gabatar da su kuma sun tsara ziyara ta gaba.", cta: "Duba zaɓuɓɓuka" },
+      automation: { title: "Miƙa ayyukan da ake maimaitawa", description: "Zaɓi ayyukan yau da kullum ka ga waɗanda aka kammala da waɗanda ke jiran shawararka.", cta: "Duba ayyuka" },
+      maps_content: { title: "Sabunta bayananka a taswira", description: "Duba farashi, hotuna, ra’ayoyi da hanyoyin yin alƙawari. Gano abin da ya kamata ka fara gyarawa.", cta: "Duba bayanan taswira" },
+    },
   },
 };
 
@@ -224,6 +287,5 @@ export const growthPathsCopyFor = (language: Language): GrowthPathsCopy => {
   if (language === 'kk') return kk;
   if (language === 'ru') return ru;
   if (language === 'es') return es;
-  const localized = additionalGrowthPathsCopy[language];
-  return localized ? { ...localized, directions: en.directions } : en;
+  return additionalGrowthPathsCopy[language] ?? en;
 };
