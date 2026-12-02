@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WorkDiscussion } from './WorkDiscussion';
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
 afterEach(() => {vi.unstubAllGlobals(); delete window.WebApp; delete window.Telegram; window.history.replaceState({}, '', '/');});
 it.each(['telegram','max'])('opens only an authorized %s handoff without sending a command', async platform => {
   window.history.replaceState({}, '', `/${platform}/control`);

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WorkDiscussion } from './WorkDiscussion';
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
 afterEach(()=>{vi.unstubAllGlobals();delete window.Telegram;delete window.WebApp;window.history.replaceState({},'','/');});
 it('opens the authorized bot first, then closes the Telegram miniapp',async()=>{
  window.history.replaceState({},'','/telegram/control');

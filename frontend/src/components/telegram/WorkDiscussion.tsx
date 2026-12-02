@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { workDiscussionCopy } from './workDiscussionCopy';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { closeMiniAppForBotHandoff, miniAppLabel, miniAppPlatform, openMiniAppLink } from '@/lib/miniAppPlatform';
@@ -6,6 +8,8 @@ import { mobileJsonHeaders, readMobileJson } from '@/lib/mobileDataClient';
 export function WorkDiscussion({ businessId, itemId, updatedAt, onDiscuss, disabled, itemType = 'content_item' }: {
   itemType?: 'content_item' | 'partner' | 'day_brief' | 'finance_input'; businessId: string; itemId: string; updatedAt?: string; onDiscuss?: () => void; disabled?: boolean;
 }) {
+  const { language } = useLanguage();
+  const [financeInline, discussPartner, discussPost, opening, financeBot, continueBot, saveFirst, opened, failed, retry] = workDiscussionCopy[language];
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [handoffNotice, setHandoffNotice] = useState('');
@@ -21,18 +25,18 @@ export function WorkDiscussion({ businessId, itemId, updatedAt, onDiscuss, disab
       }).then(readMobileJson<{ url: string }>);
       if (!active.current) return;
       const url = new URL(result.url);
-      if (url.protocol !== 'https:' || url.hostname !== (miniAppPlatform() === 'max' ? 'max.ru' : 't.me')) throw new Error('Не удалось открыть бота.');
+      if (url.protocol !== 'https:' || url.hostname !== (miniAppPlatform() === 'max' ? 'max.ru' : 't.me')) throw new Error(failed);
       openMiniAppLink(result.url);
-      if (!closeMiniAppForBotHandoff()) setHandoffNotice('Переход в бота выполнен. Если чат не виден, сверните мини-приложение.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось открыть бота. Повторите.'); }
+      if (!closeMiniAppForBotHandoff()) setHandoffNotice(opened);
+    } catch (reason) { setError(reason instanceof Error ? reason.message : retry); }
     finally { setBusy(false); }
   };
   return <div className="space-y-2 border-t pt-3">
     <div className="flex flex-wrap gap-2">
-      {onDiscuss && <Button variant="outline" disabled={disabled || busy} onClick={onDiscuss}>{itemType === 'finance_input' ? 'Текст, голос или фото в миниаппе' : itemType === 'partner' ? 'Обсудить партнёра' : 'Обсудить этот пост'}</Button>}
-      <Button variant="ghost" disabled={disabled || busy} onClick={() => void openBot()}>{busy ? 'Открываем…' : `${itemType === 'finance_input' ? 'Текст, голос или фото боту' : 'Продолжить в боте'} ${miniAppLabel()}`}</Button>
+      {onDiscuss && <Button variant="outline" disabled={disabled || busy} onClick={onDiscuss}>{itemType === 'finance_input' ? financeInline : itemType === 'partner' ? discussPartner : discussPost}</Button>}
+      <Button variant="ghost" disabled={disabled || busy} onClick={() => void openBot()}>{busy ? opening : `${itemType === 'finance_input' ? financeBot : continueBot} ${miniAppLabel()}`}</Button>
     </div>
-    {disabled && <p className="text-sm text-muted-foreground">Сохраните правки или закройте редактор перед переходом.</p>}
+    {disabled && <p className="text-sm text-muted-foreground">{saveFirst}</p>}
     {handoffNotice && <p role="status" className="text-sm text-muted-foreground">{handoffNotice}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </div>;
