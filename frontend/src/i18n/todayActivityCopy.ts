@@ -1,4 +1,6 @@
+import { ruCountLabel } from '@/lib/ruPlural';
 import type { Language } from './LanguageContext.logic';
+import { localizedNumberFormat } from './localizedNumberFormat';
 
 export const todayActivityCopy: Record<Language, readonly [
   event: string, unread: string, read: string, postApproved: string, approved: string,
@@ -28,4 +30,24 @@ export function todayActivityTime(language: Language, value?: string) {
     hour: '2-digit',
     minute: '2-digit',
   });
+}
+
+const messageCountCopy: Record<Exclude<Language, 'ru'>, string> = {
+  en: 'Messages: {count}',
+  es: 'Mensajes: {count}',
+  fr: 'Messages : {count}',
+  de: 'Nachrichten: {count}',
+  el: 'Μηνύματα: {count}',
+  tr: 'Mesaj sayısı: {count}',
+  ar: 'عدد الرسائل: {count}',
+  th: 'จำนวนข้อความ: {count}',
+  hy: 'Հաղորդագրությունների քանակը՝ {count}',
+  ha: 'Yawan saƙonni: {count}',
+  kk: 'Хабарлама саны: {count}',
+};
+
+export function todayMessageCount(language: Language, count?: number) {
+  if (!count) return '';
+  if (language === 'ru') return ruCountLabel(count, 'сообщение', 'сообщения', 'сообщений');
+  return messageCountCopy[language].replace('{count}', localizedNumberFormat(language).format(count));
 }

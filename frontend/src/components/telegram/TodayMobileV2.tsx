@@ -1,6 +1,6 @@
 import { describeTodayLocation, type TodayLocationAttention } from '@/i18n/todayLocationAttention';
 import { todaySystemTaskCopy, todayTaskCopy } from '@/i18n/todayTaskCopy';
-import { todayActivityCopy, todayActivityTime } from '@/i18n/todayActivityCopy';
+import { todayActivityCopy, todayActivityTime, todayMessageCount } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -18,7 +18,6 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
-import { ruCountLabel } from '@/lib/ruPlural';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
 import type { JourneyAction } from '@/lib/leadJourney';
 
@@ -350,7 +349,7 @@ export const TodayMobileV2 = ({
                 {item.eyebrow ? <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-primary/80">{item.eyebrow}</small> : null}
                 <b className="block text-balance text-sm leading-5">{item.title}</b>
                 <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
-                <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, item.message_count ? ruCountLabel(item.message_count, 'сообщение', 'сообщения', 'сообщений') : '', todayActivityTime(language, item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
+                <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, todayMessageCount(language, item.message_count), todayActivityTime(language, item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-700" />
             </a>
