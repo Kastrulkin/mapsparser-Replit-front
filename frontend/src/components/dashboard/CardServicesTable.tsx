@@ -1,5 +1,5 @@
 import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
+import { cardKeywordScoreCopy, cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -162,23 +162,20 @@ function getServiceStatus(service: ServiceTableItem, language: Language) {
   };
 }
 
-const keywordLevelCopy: Record<KeywordMatchLevel, string> = {
-  exact: 'точное',
-  normalized: 'словоформа',
-  close: 'близкое',
-};
-
 const keywordLevelClasses: Record<KeywordMatchLevel, string> = {
   exact: 'border-emerald-200 bg-emerald-50 text-emerald-700',
   normalized: 'border-sky-200 bg-sky-50 text-sky-700',
   close: 'border-amber-200 bg-amber-50 text-amber-700',
 };
 
-function KeywordScoreBadges({ score }: { score: KeywordScore }) {
+function KeywordScoreBadges({ score, language }: { score: KeywordScore; language: Language }) {
+  const [exact, normalized, close, empty, found, missing] = cardKeywordScoreCopy[language];
+  const keywordLevelCopy = { exact, normalized, close };
+  const numberFormat = new Intl.NumberFormat(language);
   if (score.total === 0) {
     return (
       <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-        запросы не найдены
+        {empty}
       </span>
     );
   }
@@ -186,7 +183,7 @@ function KeywordScoreBadges({ score }: { score: KeywordScore }) {
   return (
     <div className="flex flex-wrap gap-1">
       <span className={`inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-medium ${score.missingCount > 0 ? 'border-amber-200 bg-amber-50 text-amber-700' : 'border-emerald-200 bg-emerald-50 text-emerald-700'}`}>
-        Найдено {score.found}/{score.total}
+        {found.replace('{found}', numberFormat.format(score.found)).replace('{total}', numberFormat.format(score.total))}
       </span>
       {score.matches.slice(0, 4).map((match) => (
         <span
@@ -195,12 +192,12 @@ function KeywordScoreBadges({ score }: { score: KeywordScore }) {
           title={`${match.keyword}: ${keywordLevelCopy[match.level]}`}
         >
           <span className="truncate">{match.keyword}</span>
-          <span className="ml-1 opacity-80">· {keywordLevelCopy[match.level]}</span>
+          <span className="ms-1 opacity-80">· {keywordLevelCopy[match.level]}</span>
         </span>
       ))}
       {score.missing.length > 0 ? (
         <span className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 text-[10px] font-medium text-slate-600">
-          не хватает: {score.missing.slice(0, 2).join(', ')}
+          {missing}: {score.missing.slice(0, 2).join(', ')}
         </span>
       ) : null}
     </div>
@@ -526,7 +523,7 @@ export function CardServicesTable({
                               похоже на текущее
                             </span>
                           ) : null}
-                          {selectedNameScore ? <KeywordScoreBadges score={selectedNameScore} /> : null}
+                          {selectedNameScore ? <KeywordScoreBadges score={selectedNameScore} language={language} /> : null}
                         </div>
                         <textarea
                           value={selectedOptimizedName}
@@ -570,7 +567,7 @@ export function CardServicesTable({
                               похоже на текущее
                             </span>
                           ) : null}
-                          {selectedDescriptionScore ? <KeywordScoreBadges score={selectedDescriptionScore} /> : null}
+                          {selectedDescriptionScore ? <KeywordScoreBadges score={selectedDescriptionScore} language={language} /> : null}
                         </div>
                         <textarea
                           value={selectedOptimizedDescription}

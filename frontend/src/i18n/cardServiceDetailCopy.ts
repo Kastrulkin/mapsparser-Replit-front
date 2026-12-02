@@ -31,3 +31,20 @@ export const cardServiceListCopy: Record<Language, readonly [title: string, revi
   ha: ['Hidimomi', 'Zaɓi hidimar da za ka duba', 'Zaɓi hidima don buɗe wurin gyarawa'],
   kk: ['Қызметтер тізімі', 'Тексеретін қызметті таңдаңыз', 'Өңдеу терезесін ашу үшін қызметті таңдаңыз'],
 };
+
+export const cardKeywordScoreCopy: Record<Language, readonly [
+  exact: string, normalized: string, close: string, empty: string, found: string, missing: string,
+]> = {
+  ru: ['точное', 'словоформа', 'близкое', 'Запросы не найдены', 'Найдено {found} из {total}', 'Не хватает'],
+  en: ['exact match', 'word form', 'close match', 'No search terms found', 'Found {found} of {total}', 'Missing'],
+  es: ['coincidencia exacta', 'variante de la palabra', 'coincidencia aproximada', 'No se encontraron términos', 'Encontrados {found} de {total}', 'Faltan'],
+  fr: ['correspondance exacte', 'variante du mot', 'correspondance proche', 'Aucun terme de recherche trouvé', '{found} sur {total} trouvés', 'Manquants'],
+  de: ['exakte Übereinstimmung', 'Wortform', 'ähnliche Übereinstimmung', 'Keine Suchbegriffe gefunden', '{found} von {total} gefunden', 'Fehlend'],
+  el: ['ακριβής αντιστοίχιση', 'μορφή της λέξης', 'παρόμοια αντιστοίχιση', 'Δεν βρέθηκαν όροι αναζήτησης', 'Βρέθηκαν {found} από {total}', 'Λείπουν'],
+  tr: ['tam eşleşme', 'sözcük biçimi', 'yakın eşleşme', 'Arama terimi bulunamadı', '{total} terimin {found} tanesi bulundu', 'Eksik'],
+  ar: ['تطابق تام', 'صيغة أخرى للكلمة', 'تطابق قريب', 'لم يُعثر على عبارات بحث', 'تم العثور على {found} من {total}', 'العبارات الناقصة'],
+  th: ['ตรงกันทุกคำ', 'รูปคำอื่น', 'ใกล้เคียง', 'ไม่พบคำค้นหา', 'พบ {found} จาก {total} คำ', 'คำที่ขาด'],
+  hy: ['Ճշգրիտ համընկնում', 'Բառաձև', 'Մոտ համընկնում', 'Որոնման արտահայտություններ չեն գտնվել', 'Գտնվել է {found}՝ {total}-ից', 'Բացակայում է'],
+  ha: ['Daidaito cikakke', 'Wani nau’in kalmar', 'Daidaito na kusa', 'Ba a sami kalmomin bincike ba', 'An sami {found} cikin {total}', 'Waɗanda suka ɓace'],
+  kk: ['Дәл сәйкестік', 'Сөздің басқа түрі', 'Жақын сәйкестік', 'Іздеу сұраулары табылмады', '{total} сұраудың {found} табылды', 'Жетіспейтін сұраулар'],
+};
