@@ -123,3 +123,18 @@ export const cardCompressionStart: Record<Language, readonly [
   ha: ['Ƙirƙiri daftarin haɗa hidimomi', 'Ana ƙirƙirar daftari…', 'Sake ƙirƙirar daftari', 'Yawan abubuwa a rukunin: {before} → {after}'],
   kk: ['Топтау нобайын жасау', 'Нобай жасалып жатыр…', 'Нобайды қайта жасау', 'Топтағы позициялар саны: {before} → {after}'],
 };
+
+export const cardCompressionRecommendationIntro: Record<Language, readonly [short: string, long: string]> = {
+  ru: ['В меню {before} услуг. Похожие позиции можно объединить в одну услугу с вариантами.', 'В меню {before} услуг. Если оставить около {after} позиций, клиентам будет проще найти нужную услугу. Варианты можно указать внутри каждой позиции.'],
+  en: ['Your menu has {before} services. Combine similar entries into a single service with options.', 'Your menu has {before} services. With about {after} entries, customers can find what they need more easily. List the options within each entry.'],
+  es: ['Tu menú tiene {before} servicios. Puedes reunir los servicios parecidos en una sola ficha con opciones.', 'Tu menú tiene {before} servicios. Con unas {after} fichas será más fácil encontrar el servicio adecuado. Indica las opciones dentro de cada ficha.'],
+  fr: ['Votre menu compte {before} services. Vous pouvez réunir les services similaires dans une même fiche, avec leurs variantes.', 'Votre menu compte {before} services. Avec environ {after} fiches, vos clients trouveront plus facilement ce qu’ils cherchent. Indiquez les variantes dans chaque fiche.'],
+  de: ['Ihre Übersicht enthält {before} Leistungen. Ähnliche Einträge können Sie zu einer Leistung mit Varianten zusammenfassen.', 'Ihre Übersicht enthält {before} Leistungen. Bei etwa {after} Einträgen finden Kunden leichter die passende Leistung. Führen Sie die Varianten im jeweiligen Eintrag auf.'],
+  el: ['Το μενού σας έχει {before} υπηρεσίες. Μπορείτε να ενώσετε παρόμοιες καταχωρίσεις σε μία υπηρεσία με επιλογές.', 'Το μενού σας έχει {before} υπηρεσίες. Με περίπου {after} καταχωρίσεις, οι πελάτες θα βρίσκουν πιο εύκολα αυτό που χρειάζονται. Βάλτε τις επιλογές μέσα σε κάθε καταχώριση.'],
+  tr: ['Menünüzde {before} hizmet var. Benzer kayıtları seçenekleri olan tek bir hizmette birleştirebilirsiniz.', 'Menünüzde {before} hizmet var. Liste yaklaşık {after} kayda indiğinde müşteriler aradıklarını daha kolay bulur. Seçenekleri ilgili hizmetin altında gösterin.'],
+  ar: ['تضم قائمتك {before} خدمة. يمكنك دمج الخدمات المتشابهة في بند واحد يضم عدة خيارات.', 'تضم قائمتك {before} خدمة. إذا اختصرتها إلى نحو {after} بندًا، فسيجد العملاء ما يحتاجون إليه بسهولة أكبر. اعرض الخيارات داخل كل بند.'],
+  th: ['เมนูมีบริการ {before} รายการ คุณรวมบริการที่คล้ายกันเป็นรายการเดียวพร้อมตัวเลือกได้', 'เมนูมีบริการ {before} รายการ ถ้าลดเหลือประมาณ {after} รายการ ลูกค้าจะหาบริการที่ต้องการได้ง่ายขึ้น ใส่ตัวเลือกไว้ในแต่ละรายการ'],
+  hy: ['Ցանկում կա {before} ծառայություն։ Նման ծառայությունները կարող եք միավորել մեկ գրառման մեջ՝ տարբերակներով։', 'Ցանկում կա {before} ծառայություն։ Եթե ցանկում մնա մոտ {after} դիրք, հաճախորդներն ավելի հեշտ կգտնեն իրենց ուզածը։ Տարբերակները նշեք համապատասխան ծառայության մեջ։'],
+  ha: ['Akwai hidimomi {before} a jerin. Za ka iya haɗa hidimomi masu kama da juna cikin hidima ɗaya mai zaɓuɓɓuka.', 'Akwai hidimomi {before} a jerin. Idan ka rage jerin zuwa kusan {after}, kwastomomi za su fi samun abin da suke nema. Saka zaɓuɓɓuka a ƙarƙashin kowace hidima.'],
+  kk: ['Тізімде {before} қызмет бар. Ұқсас қызметтерді нұсқалары бар бір қызметке біріктіруге болады.', 'Тізімде {before} қызмет бар. Оны шамамен {after} позицияға ықшамдасаңыз, клиенттер керегін оңай табады. Нұсқаларды әр қызметтің ішінде көрсетіңіз.'],
+};

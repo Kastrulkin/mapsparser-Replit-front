@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -639,7 +639,9 @@ export const CardServiceCatalogCompressionDialog = ({
             <div className="space-y-5">
               <div className="rounded-2xl bg-slate-50 p-5 ring-1 ring-slate-200/70">
                 <div className="text-sm font-semibold text-slate-950">{createGroupingDraft}</div>
-                <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{suggestion.summary}</p>
+                <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{cardCompressionRecommendationIntro[language][suggestion.beforeCount >= 80 ? 1 : 0]
+                    .replace('{before}', formatCount.format(suggestion.beforeCount))
+                    .replace('{after}', formatCount.format(suggestion.estimatedAfterCount))}</p>
                 <Button type="button" onClick={createDraft} disabled={pending || !businessId} className="mt-4 bg-slate-950 text-white hover:bg-slate-800">
                   {pending ? creatingDraft : draft ? recreateDraft : createGroupingDraft}
                 </Button>
