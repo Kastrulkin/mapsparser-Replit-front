@@ -1,3 +1,4 @@
+import { cardCompressionCopy } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -375,19 +376,7 @@ type CompressionDraft = {
   archived_service_ids?: string[];
 };
 
-const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
-  { id: 'suggestions', label: 'Предложения' },
-  { id: 'editor', label: 'Редактор групп' },
-  { id: 'review', label: 'Проверка и применение' },
-];
-
 const compressionGroupActions: Array<'apply' | 'skip' | 'promotion'> = ['apply', 'skip', 'promotion'];
-
-const groupActionLabels: Record<string, string> = {
-  apply: 'Применить',
-  skip: 'Оставить как есть',
-  promotion: 'Вынести в акции',
-};
 
 const normalizeDraftGroups = (value: unknown): CompressionGroup[] => {
   if (!Array.isArray(value)) return [];
@@ -424,6 +413,15 @@ export const CardServiceCatalogCompressionDialog = ({
   onApplied,
   onClose,
 }: CardServiceCatalogCompressionDialogProps) => {
+  const { language } = useLanguage();
+  const [menu, title, intro, close, suggestions, editor, review, apply, skip, promotion, createFirst] = cardCompressionCopy[language];
+  const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
+    { id: 'suggestions', label: suggestions },
+    { id: 'editor', label: editor },
+    { id: 'review', label: review },
+  ];
+  const groupActionLabels = { apply, skip, promotion };
+
   const [activeTab, setActiveTab] = useState<CompressionDialogTab>('suggestions');
   const [draft, setDraft] = useState<CompressionDraft | null>(null);
   const [groups, setGroups] = useState<CompressionGroup[]>([]);
@@ -518,7 +516,7 @@ export const CardServiceCatalogCompressionDialog = ({
       if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось применить группировку');
       setDraft(data.draft);
       setStatusMessage(`Меню сокращено: было ${saved.before_count}, стало ${data.draft?.after_count ?? estimatedAfterCount}. Откат доступен в этом черновике.`);
-      await onApplied('Меню услуг сгруппировано. Исходные строки скрыты из активного списка.');
+      await onApplied('{menu} сгруппировано. Исходные строки скрыты из активного списка.');
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Не удалось применить группировку');
     } finally {
@@ -559,11 +557,11 @@ export const CardServiceCatalogCompressionDialog = ({
             <div className="min-w-0">
               <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-slate-600">
                 <LayoutGrid className="h-3.5 w-3.5" />
-                Меню услуг
+                {menu}
               </div>
-              <h3 className="text-balance text-xl font-semibold text-slate-950">Сократить и сгруппировать услуги</h3>
+              <h3 className="text-balance text-xl font-semibold text-slate-950">{title}</h3>
               <p className="mt-2 max-w-4xl text-pretty text-sm leading-6 text-slate-600">
-                Рабочий редактор: создайте черновик, объедините похожие услуги, назначьте категории и примените только после проверки.
+                {intro}
               </p>
             </div>
             <Button
@@ -571,7 +569,7 @@ export const CardServiceCatalogCompressionDialog = ({
               variant="ghost"
               onClick={onClose}
               className="h-10 w-10 shrink-0 p-0 text-slate-500 transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-slate-100 hover:text-slate-950"
-              aria-label="Закрыть"
+              aria-label={close}
             >
               <X className="h-5 w-5" />
             </Button>
@@ -653,7 +651,7 @@ export const CardServiceCatalogCompressionDialog = ({
           {activeTab === 'editor' ? (
             !draft ? (
               <div className="rounded-2xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
-                Сначала создайте черновик на вкладке “Предложения”.
+                {createFirst}
               </div>
             ) : (
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(320px,0.75fr)_minmax(640px,1.25fr)]">
@@ -825,7 +823,7 @@ export const CardServiceCatalogCompressionDialog = ({
           {activeTab === 'review' ? (
             !draft ? (
               <div className="rounded-2xl bg-slate-50 p-5 text-sm text-slate-600 ring-1 ring-slate-200">
-                Сначала создайте черновик на вкладке “Предложения”.
+                {createFirst}
               </div>
             ) : (
               <div className="space-y-4">
@@ -890,7 +888,7 @@ export const CardServiceCatalogCompressionDialog = ({
               onClick={onClose}
               className="border-slate-200 bg-white text-slate-700 transition-[background-color,color,transform] duration-150 ease-out active:scale-[0.96] hover:bg-slate-100"
             >
-              Закрыть
+              {close}
             </Button>
           </div>
         </div>
