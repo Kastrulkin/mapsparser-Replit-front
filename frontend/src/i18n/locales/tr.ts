@@ -617,7 +617,7 @@ export const tr = {
         name: "Örnek: Kadın Saç Kesimi",
         desc: "Kısa hizmet açıklaması",
         keywords: "saç kesimi, şekillendirme, boya",
-        price: "Örnek: $30"
+        price: "Örnek: ₺750"
       },
       reviewReply: {
         title: "Yorum Yanıtları",

@@ -637,15 +637,15 @@ export const th = {
       reviews: "reviews",
       services: "Services",
       servicesSubtitle: "Current service breakdown on maps. Data is added automatically if parser is connected.",
-      addService: "Add New Service",
-      category: "Category",
-      serviceName: "Name *",
-      description: "Description",
-      keywords: "Keywords",
-      price: "Price",
-      add: "Add",
-      cancel: "Cancel",
-      deleteConfirm: "Are you sure you want to delete this service?",
+      addService: "เพิ่มบริการ",
+      category: "หมวดหมู่",
+      serviceName: "ชื่อบริการ *",
+      description: "คำอธิบาย",
+      keywords: "คีย์เวิร์ด",
+      price: "ราคา",
+      add: "เพิ่ม",
+      cancel: "ยกเลิก",
+      deleteConfirm: "ต้องการลบบริการนี้หรือไม่",
       optimizeAll: "ปรับปรุงบริการทั้งหมด",
       optimize: "ปรับปรุง",
       table: {
@@ -666,11 +666,11 @@ export const th = {
         desc4: "Copy the text and add it to your organization card on maps."
       },
       placeholders: {
-        category: "Example: Haircuts",
-        name: "Example: Womens Haircut",
-        desc: "Short service description",
-        keywords: "haircut, styling, coloring",
-        price: "Example: $30"
+        category: "ตัวอย่าง: ตัดผม",
+        name: "ตัวอย่าง: ตัดผมผู้หญิง",
+        desc: "คำอธิบายบริการสั้น ๆ",
+        keywords: "ตัดผม, จัดแต่งทรงผม, ทำสี",
+        price: "ตัวอย่าง: 500 บาท"
       },
       reviewReply: {
         manualPublicationHint: "เผยแพร่ใน Maps ด้วยตนเอง: คัดลอกคำตอบแล้ววางในแดชบอร์ดของแพลตฟอร์ม",

@@ -633,15 +633,15 @@ export const fr = {
       reviews: "reviews",
       services: "Services",
       servicesSubtitle: "Current service breakdown on maps. Data is added automatically if parser is connected.",
-      addService: "Add New Service",
-      category: "Category",
-      serviceName: "Name *",
+      addService: "Ajouter un service",
+      category: "Catégorie",
+      serviceName: "Nom du service *",
       description: "Description",
-      keywords: "Keywords",
-      price: "Price",
-      add: "Add",
-      cancel: "Cancel",
-      deleteConfirm: "Are you sure you want to delete this service?",
+      keywords: "Mots-clés",
+      price: "Prix",
+      add: "Ajouter",
+      cancel: "Annuler",
+      deleteConfirm: "Supprimer ce service ?",
       optimizeAll: "Optimiser tous les services",
       optimize: "Optimiser",
       table: {
@@ -662,11 +662,11 @@ export const fr = {
         desc4: "Copy the text and add it to your organization card on maps."
       },
       placeholders: {
-        category: "Example: Haircuts",
-        name: "Example: Womens Haircut",
-        desc: "Short service description",
-        keywords: "haircut, styling, coloring",
-        price: "Example: $30"
+        category: "Exemple : Coiffure",
+        name: "Exemple : Coupe femme",
+        desc: "Brève description du service",
+        keywords: "coupe, coiffage, coloration",
+        price: "Exemple : 30 €"
       },
       newsGenerator: {
         title: "Générateur de nouvelles",

@@ -635,13 +635,13 @@ export const el = {
       servicesSubtitle: "Current service breakdown on maps. Data is added automatically if parser is connected.",
       addService: "Προσθήκη υπηρεσίας",
       category: "Κατηγορία",
-      serviceName: "Όνομα *",
+      serviceName: "Όνομα υπηρεσίας *",
       description: "Περιγραφή",
       keywords: "Λέξεις-κλειδιά",
       price: "Τιμή",
       add: "Προσθήκη",
       cancel: "Ακύρωση",
-      deleteConfirm: "Are you sure you want to delete this service?",
+      deleteConfirm: "Θέλετε να διαγράψετε αυτή την υπηρεσία;",
       optimizeAll: "Βελτιστοποίηση όλων",
       optimize: "Βελτιστοποίηση",
       table: {
@@ -662,11 +662,11 @@ export const el = {
         desc4: "Copy the text and add it to your organization card on maps."
       },
       placeholders: {
-        category: "Example: Haircuts",
-        name: "Example: Womens Haircut",
-        desc: "Short service description",
-        keywords: "haircut, styling, coloring",
-        price: "Example: $30"
+        category: "Παράδειγμα: Κουρέματα",
+        name: "Παράδειγμα: Γυναικείο κούρεμα",
+        desc: "Σύντομη περιγραφή υπηρεσίας",
+        keywords: "κούρεμα, χτένισμα, βαφή",
+        price: "Παράδειγμα: 30 €"
       },
       reviewReply: {
         title: "Απαντήσεις σε κριτικές",

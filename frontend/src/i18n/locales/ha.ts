@@ -625,15 +625,15 @@ export const ha = {
       reviews: "reviews",
       services: "Services",
       servicesSubtitle: "Current service breakdown on maps. Data is added automatically if parser is connected.",
-      addService: "Add New Service",
-      category: "Category",
-      serviceName: "Name *",
-      description: "Description",
-      keywords: "Keywords",
-      price: "Price",
-      add: "Add",
-      cancel: "Cancel",
-      deleteConfirm: "Are you sure you want to delete this service?",
+      addService: "Ƙara hidima",
+      category: "Rukuni",
+      serviceName: "Sunan hidima *",
+      description: "Bayani",
+      keywords: "Muhimman kalmomi",
+      price: "Farashi",
+      add: "Ƙara",
+      cancel: "Soke",
+      deleteConfirm: "Kana son goge wannan hidimar?",
       optimizeAll: "Inganta duk hidimomi",
       optimize: "Inganta",
       table: {
@@ -654,11 +654,11 @@ export const ha = {
         desc4: "Copy the text and add it to your organization card on maps."
       },
       placeholders: {
-        category: "Example: Haircuts",
-        name: "Example: Womens Haircut",
-        desc: "Short service description",
-        keywords: "haircut, styling, coloring",
-        price: "Example: $30"
+        category: "Misali: Aski",
+        name: "Misali: Askin mata",
+        desc: "Taƙaitaccen bayanin hidima",
+        keywords: "aski, gyaran gashi, rina gashi",
+        price: "Misali: ₦5,000"
       },
       reviewReply: {
         manualPublicationHint: "Buga a Maps da hannu: kwafi amsar sannan ka manna ta a allon kula na dandali.",

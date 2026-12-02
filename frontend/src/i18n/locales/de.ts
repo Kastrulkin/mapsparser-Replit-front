@@ -642,15 +642,15 @@ export const de = {
       reviews: "reviews",
       services: "Services",
       servicesSubtitle: "Current service breakdown on maps. Data is added automatically if parser is connected.",
-      addService: "Add New Service",
-      category: "Category",
-      serviceName: "Name *",
-      description: "Description",
-      keywords: "Keywords",
-      price: "Price",
-      add: "Add",
-      cancel: "Cancel",
-      deleteConfirm: "Are you sure you want to delete this service?",
+      addService: "Leistung hinzufügen",
+      category: "Kategorie",
+      serviceName: "Name der Leistung *",
+      description: "Beschreibung",
+      keywords: "Suchbegriffe",
+      price: "Preis",
+      add: "Hinzufügen",
+      cancel: "Abbrechen",
+      deleteConfirm: "Diese Leistung löschen?",
       optimizeAll: "Alle Leistungen optimieren",
       optimize: "Optimieren",
       table: {
@@ -671,11 +671,11 @@ export const de = {
         desc4: "Copy the text and add it to your organization card on maps."
       },
       placeholders: {
-        category: "Example: Haircuts",
-        name: "Example: Womens Haircut",
-        desc: "Short service description",
-        keywords: "haircut, styling, coloring",
-        price: "Example: $30"
+        category: "Beispiel: Haarschnitte",
+        name: "Beispiel: Damenhaarschnitt",
+        desc: "Kurze Beschreibung der Leistung",
+        keywords: "Haarschnitt, Styling, Färben",
+        price: "Beispiel: 30 €"
       },
       reviewReply: {
         manualPublicationHint: "Manuell in Maps veröffentlichen: Kopieren Sie die Antwort und fügen Sie sie im Dashboard der Plattform ein.",
