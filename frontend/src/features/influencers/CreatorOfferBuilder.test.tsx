@@ -5,6 +5,9 @@ import { describe, expect, it, vi } from 'vitest';
 import { CreatorOfferBuilder } from './CreatorOfferBuilder';
 
 
+const { makeRequest } = vi.hoisted(() => ({ makeRequest: vi.fn() }));
+vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest } }));
+
 describe('CreatorOfferBuilder', () => {
   it('explains mass distribution and requires a recipient preview before submission', () => {
     render(<CreatorOfferBuilder businessId="business-1" businessCity="Санкт-Петербург" onSubmitted={vi.fn()} />);
@@ -31,5 +34,32 @@ describe('CreatorOfferBuilder', () => {
     expect(screen.getByLabelText('Сколько публикаций нужно')).toHaveValue(1);
     expect(screen.queryByLabelText('Способ учёта')).not.toBeInTheDocument();
     expect(screen.getByText(/Учитываются проверенные публикации/)).toBeInTheDocument();
+  });
+
+  it('saves Armenian defaults and renders the recipient preview before enabling review', async () => {
+    makeRequest.mockReset();
+    makeRequest.mockResolvedValueOnce({ campaign: { id: 'draft-1' } });
+    makeRequest.mockResolvedValueOnce({ preview: {
+      eligible: 3, active_accounts: 2, pending_accounts: 1, shortlisted: 1,
+      excluded: 1, excluded_reasons: { geography_mismatch: 1 },
+    } });
+    const user = userEvent.setup();
+    render(<CreatorOfferBuilder language="hy" businessId="business-1" businessCity="Երևան" onSubmitted={vi.fn()} />);
+
+    const submit = screen.getByRole('button', { name: 'Ուղարկել ստուգման' });
+    expect(submit).toBeDisabled();
+    await user.type(screen.getByLabelText('Գովազդվող ծառայությունը'), 'Սանրվածք');
+    await user.click(screen.getByRole('button', { name: 'Դիտել ստացողներին' }));
+
+    expect(await screen.findByRole('heading', { name: 'Ո՞վ կստանա առաջարկը ստուգումից հետո' })).toBeVisible();
+    expect(screen.getByText(/Տեղադրությունը չի համապատասխանում/)).toBeVisible();
+    const [url, options] = makeRequest.mock.calls[0];
+    expect(url).toBe('/promotion/influencers/campaigns');
+    expect(JSON.parse(options.body)).toMatchObject({
+      title: 'Առաջարկ՝ Սանրվածք',
+      goal: 'Ստանալ պատասխաններ տեղացի հեղինակներից',
+      geography: { city: 'Երևան' },
+    });
+    expect(submit).toBeEnabled();
   });
 });
