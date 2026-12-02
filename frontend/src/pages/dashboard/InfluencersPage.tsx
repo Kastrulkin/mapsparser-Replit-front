@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { creatorPriceUnknown, creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { mobileCreatorMessages, creatorPriceUnknown, creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -156,7 +156,11 @@ export const InfluencersPage = () => {
   const readOnlyPreview = Boolean(workspace?.preview?.limited && workspace?.feature_state?.promotion_hub === false);
   const visibleSection = readOnlyPreview && section !== 'messages' ? 'all' : section;
   const discoverySection = visibleSection === 'all' || visibleSection === 'shortlisted' || visibleSection === 'excluded';
-  const messageAccess = workspace?.access?.message_generation;
+  const rawMessageAccess = workspace?.access?.message_generation;
+  const [, messagePlanDescription, , chooseMessagePlan] = mobileCreatorMessages[language];
+  const messageAccess = rawMessageAccess?.status === 'payment_required'
+    ? { ...rawMessageAccess, reason: messagePlanDescription, cta_label: chooseMessagePlan }
+    : rawMessageAccess;
   const location = [currentBusiness?.city, workspace?.latest_search?.brief?.area].filter((value) => typeof value === 'string' && value.trim()).join(' · ');
 
   const [, remainingPreview, previewPlanCopy, openCatalogCopy] = mobileCreatorPreview[language];

@@ -55,7 +55,7 @@ describe('InfluencersPage', () => {
     expect(screen.getByRole('button', { name: 'Не подходит' })).toBeEnabled();
 
     await user.click(screen.getByRole('tab', { name: 'Предложение' }));
-    expect(await screen.findByText('Подготовка сообщений доступна после оплаты.')).toBeVisible();
+    expect(await screen.findByText(/Подготовка сообщений.*доступны на платном тарифе/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Выбрать тариф' })).toHaveAttribute('href', '/dashboard/profile?focus=subscription&return_to=%2Fdashboard%2Finfluencers#subscription');
   });
 
