@@ -1,3 +1,4 @@
+import type { LocationAlert } from "../components/locationAlertCopy";
 export interface NetworkStats {
     totalSalons: number;
     activeSalons: number;
@@ -72,7 +73,7 @@ export interface SalonData {
     reviews: number;
     newsCount?: number;
     unansweredReviews?: number;
-    attentionLabels?: string[];
+    attentionAlerts?: LocationAlert[];
     negativePercent: number;
     recentReviews: Review[];
 }

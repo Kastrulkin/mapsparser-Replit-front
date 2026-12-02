@@ -1,3 +1,4 @@
+import { locationAlertLabel } from "./locationAlertCopy";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkKpiCopy } from "./kpi/networkKpiCopy";
 import { salonTableCopy } from "./salonTableCopy";
@@ -73,7 +74,10 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
         if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
         if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
         return 0;
-    }).filter(s => s.name.toLowerCase().includes(filter.toLowerCase()));
+    }).filter(s => s.name.toLowerCase().includes(filter.toLowerCase())).map(salon => ({
+        ...salon,
+        attentionLabels: [...new Set(salon.attentionAlerts?.map(alert => locationAlertLabel(alert, language)).filter(Boolean))],
+    }));
 
     const getStatusBadge = (status: SalonData['status']) => {
         switch (status) {

@@ -1,3 +1,4 @@
+import type { LocationAlert } from "./components/locationAlertCopy";
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useEffect, useMemo, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
@@ -70,7 +71,7 @@ interface LocationAlertsResponse {
             business_id: string;
             news_count?: number;
             unanswered_reviews_count?: number;
-            alerts?: Array<{ type?: string; message?: string }>;
+            alerts?: LocationAlert[];
         }>;
     };
 }
@@ -197,15 +198,13 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
 
                 const salonsWithAttention = mappedSalons.map((salon) => {
                     const attention = attentionByBusiness.get(salon.id);
-                    const attentionLabels = (attention?.alerts || [])
-                        .map((alert) => String(alert.message || '').trim())
-                        .filter(Boolean);
+                    const attentionAlerts = attention?.alerts || [];
                     return {
                         ...salon,
-                        status: attentionLabels.length > 0 ? 'problem' : salon.status,
+                        status: attentionAlerts.length > 0 ? 'problem' : salon.status,
                         newsCount: Number(attention?.news_count || 0),
                         unansweredReviews: Number(attention?.unanswered_reviews_count || 0),
-                        attentionLabels,
+                        attentionAlerts,
                     } satisfies SalonData;
                 });
 
