@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice, cardCompressionDecisionHints } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice, cardCompressionDecisionHints, cardCompressionReview } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -446,6 +446,7 @@ export const CardServiceCatalogCompressionDialog = ({
     { id: 'review', label: review },
   ];
   const [decisionTitle, selectionHint, applyHint, promotionHint, skipHint] = cardCompressionDecisionHints[language];
+  const [unnamedService, noCategory, noPrice, originalsCount, mapsNotice, archiveNotice] = cardCompressionReview[language];
   const groupActionLabels = { apply, skip, promotion };
 
   const [activeTab, setActiveTab] = useState<CompressionDialogTab>('suggestions');
@@ -809,8 +810,8 @@ export const CardServiceCatalogCompressionDialog = ({
                               className="mt-1"
                             />
                             <span className="min-w-0">
-                              <span className="block truncate font-medium text-slate-950">{service?.name || 'Без названия'}</span>
-                              <span className="block truncate text-xs text-slate-500">{service?.category || 'Без категории'} · {service?.price || 'без цены'}</span>
+                              <span className="block truncate font-medium text-slate-950">{service?.name || unnamedService}</span>
+                              <span className="block truncate text-xs text-slate-500">{service?.category || noCategory} · {service?.price || noPrice}</span>
                             </span>
                           </label>
                         ))}
@@ -829,7 +830,7 @@ export const CardServiceCatalogCompressionDialog = ({
                         >
                           <option value="">{addToGroup}</option>
                           {addableServices.map((service) => (
-                            <option key={service.id} value={service.id}>{service.name || 'Без названия'}</option>
+                            <option key={service.id} value={service.id}>{service.name || unnamedService}</option>
                           ))}
                         </select>
                       ) : null}
@@ -884,7 +885,7 @@ export const CardServiceCatalogCompressionDialog = ({
                           {group.action === 'apply' ? group.target?.name || group.title : group.title}
                         </div>
                         <div className="mt-1 text-slate-600">
-                          {groupActionLabels[group.action || 'apply']} · {(group.source_service_ids || []).length} исходных услуг
+                          {groupActionLabels[group.action || 'apply']} · {originalsCount.replace('{n}', formatCount.format((group.source_service_ids || []).length))}
                         </div>
                       </div>
                     ))}
@@ -892,8 +893,8 @@ export const CardServiceCatalogCompressionDialog = ({
                 </div>
 
                 <div className="flex flex-col gap-2 rounded-2xl bg-amber-50 p-4 text-sm text-amber-900 ring-1 ring-amber-100">
-                  <div className="font-semibold">Внешние карты не изменятся.</div>
-                  <div>LocalOS создаст новые активные услуги и скроет исходные строки через мягкий архив. Удаления не будет.</div>
+                  <div className="font-semibold">{mapsNotice}</div>
+                  <div>{archiveNotice}</div>
                 </div>
               </div>
             )

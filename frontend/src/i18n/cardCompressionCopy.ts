@@ -191,3 +191,20 @@ export const cardCompressionDecisionHints: Record<Language, readonly [
   ha: ["Zaɓi hidimomin da za a haɗa", "Don tsallake rukuni gaba ɗaya, zaɓi “Bar yadda yake”. Don barin hidima ɗaya a jerin, cire alamarta.", "LocalOS zai ƙirƙiri hidima ɗaya ta haɗin gwiwa kuma ya ɓoye hidimomin asali da aka zaɓa.", "Bayan tabbatarwa, za a matsar da zaɓaɓɓun hidimomin daga jerin da ake amfani da shi zuwa rangwame. Ba za a ƙirƙiri sabuwar hidima ba.", "Hidimomin wannan rukuni za su ci gaba da kasancewa a jerin da ake amfani da shi."],
   kk: ["Топтауға кіретін қызметтерді таңдаңыз", "Топты түгел өткізіп жіберу үшін «Сол күйінде қалдыру» пәрменін таңдаңыз. Жеке қызметті тізімде қалдыру үшін белгісін алып тастаңыз.", "LocalOS бір біріктірілген қызмет жасап, таңдалған бастапқы позицияларды жасырады.", "Растағаннан кейін таңдалған позициялар белсенді тізімнен акциялар бөліміне көшіріледі. Жаңа қызмет жасалмайды.", "Бұл топтағы қызметтер белсенді тізімде қалады."],
 };
+
+export const cardCompressionReview: Record<Language, readonly [
+  unnamed: string, noCategory: string, noPrice: string, originalsCount: string, maps: string, archive: string,
+]> = {
+  ru: ["Без названия", "Без категории", "Цена не указана", "Исходных услуг: {n}", "Карточки на картах не изменятся.", "Исходные услуги будут скрыты из активного меню. Их можно вернуть, отменив группировку."],
+  en: ["Untitled", "No category", "No price listed", "Original services: {n}", "Your map listings will stay the same.", "The original services will be hidden from the active menu. Undo the grouping to bring them back."],
+  es: ["Sin nombre", "Sin categoría", "Sin precio indicado", "Servicios originales: {n}", "Tus fichas en los mapas seguirán igual.", "Los servicios originales se ocultarán del menú activo. Deshaz la agrupación para recuperarlos."],
+  fr: ["Sans nom", "Sans catégorie", "Prix non renseigné", "Services d’origine : {n}", "Vos fiches sur les cartes resteront inchangées.", "Les services d’origine seront masqués dans le menu actif. Annulez le regroupement pour les rétablir."],
+  de: ["Ohne Namen", "Ohne Kategorie", "Kein Preis angegeben", "Ursprüngliche Leistungen: {n}", "Ihre Karteneinträge bleiben unverändert.", "Die ursprünglichen Leistungen werden im aktiven Menü ausgeblendet. Wenn Sie die Gruppierung rückgängig machen, erscheinen sie wieder."],
+  el: ["Χωρίς όνομα", "Χωρίς κατηγορία", "Δεν έχει οριστεί τιμή", "Αρχικές υπηρεσίες: {n}", "Οι καταχωρίσεις σας στους χάρτες θα μείνουν ίδιες.", "Οι αρχικές υπηρεσίες θα αποκρυφτούν από το ενεργό μενού. Μπορείτε να τις επαναφέρετε αν αναιρέσετε την ομαδοποίηση."],
+  tr: ["Adsız", "Kategori yok", "Fiyat belirtilmemiş", "Eski hizmetler: {n}", "Harita kayıtlarınız aynı kalacak.", "Eski hizmetler etkin menüden gizlenir. Geri getirmek için gruplandırmayı geri alın."],
+  ar: ["بلا اسم", "بلا فئة", "السعر غير محدد", "الخدمات الأصلية: {n}", "ستبقى بطاقات نشاطك على الخرائط كما هي.", "ستُخفى الخدمات الأصلية من القائمة النشطة. يمكنك استعادتها بالتراجع عن التجميع."],
+  th: ["ไม่มีชื่อ", "ไม่มีหมวดหมู่", "ไม่ได้ระบุราคา", "บริการเดิม: {n} รายการ", "ข้อมูลธุรกิจบนแผนที่จะยังเหมือนเดิม", "บริการเดิมจะถูกซ่อนจากเมนูที่ใช้งานอยู่ หากต้องการนำกลับมา ให้ย้อนการจัดกลุ่ม"],
+  hy: ["Առանց անվան", "Առանց կատեգորիայի", "Գինը նշված չէ", "Սկզբնական ծառայություններ՝ {n}", "Քարտեզներում ձեր գրանցումները կմնան անփոփոխ։", "Սկզբնական ծառայությունները կթաքցվեն գործող ցանկից։ Դրանք վերականգնելու համար չեղարկեք խմբավորումը։"],
+  ha: ["Babu suna", "Babu rukuni", "Ba a saka farashi ba", "Hidimomin asali: {n}", "Bayanan kasuwancinku a taswira za su kasance yadda suke.", "Za a ɓoye hidimomin asali daga jerin da ake amfani da shi. Soke haɗawar don dawo da su."],
+  kk: ["Атауы жоқ", "Санаты жоқ", "Бағасы көрсетілмеген", "Бастапқы қызметтер: {n}", "Картадағы карточкаларыңыз сол күйінде қалады.", "Бастапқы қызметтер белсенді тізімнен жасырылады. Оларды қайтару үшін топтауды кері қайтарыңыз."],
+};
