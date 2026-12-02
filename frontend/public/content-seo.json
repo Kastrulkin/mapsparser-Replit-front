@@ -12,7 +12,7 @@
     "@id": "https://localos.pro/#organization",
     "name": "LocalOS",
     "url": "https://localos.pro/",
-    "logo": "https://localos.pro/assets/logo-BY03Vnee.png",
+    "logo": "https://localos.pro/localos-logo.png",
     "description": "LocalOS помогает локальному бизнесу получать больше клиентов с карт и через партнёрства, работать с отзывами, контентом и AI-агентами."
   },
   "routes": {
@@ -27,7 +27,7 @@
           "@id": "https://localos.pro/#organization",
           "name": "LocalOS",
           "url": "https://localos.pro/",
-          "logo": "https://localos.pro/assets/logo-BY03Vnee.png",
+          "logo": "https://localos.pro/localos-logo.png",
           "description": "LocalOS помогает локальному бизнесу получать больше клиентов с карт и через партнёрства, работать с отзывами, контентом и AI-агентами."
         },
         {

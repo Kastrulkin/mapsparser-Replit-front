@@ -190,7 +190,7 @@ const enCopy: LandingCopy = {
   title: "Your business needs you for decisions, not routine work",
   intro: "LocalOS watches the work owners usually keep in their heads: listings, reviews, content, services, numbers, and partnerships. The system handles recurring tasks. You step in when something needs a choice, a review, or approval.",
   seeTasks: "See what LocalOS can take over",
-  freeAudit: "Choose from 6 directions",
+  freeAudit: "Explore all 6 features",
   formTitle: "Start with a listings audit",
   formDescription: "See how customers find your business and what should be fixed first.",
   emailLabel: "Email",
