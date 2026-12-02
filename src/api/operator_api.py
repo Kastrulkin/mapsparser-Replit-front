@@ -53,7 +53,7 @@ from services.operator_async_jobs import (
     retry_operator_async_job,
 )
 from services.operator_mobile_modules import list_operator_mobile_module
-from services.operator_mobile_today import build_mobile_feed, build_mobile_progress, build_mobile_today
+from services.operator_mobile_today import build_mobile_feed, build_mobile_progress, build_mobile_today, list_mobile_result_history
 from services.operator_mobile_jobs import load_mobile_job
 from services.operator_mobile_deep_links import resolve_mobile_deep_link
 from services.product_telemetry_service import record_product_event, validate_product_event
@@ -2847,6 +2847,11 @@ def operator_mobile_progress():
         payload = build_mobile_progress(cursor, scope=scope, user_id=user_id)
         if payload.get("status") == "hidden":
             return jsonify({"success": False, "error": "Прогресс доступен после выбора бизнеса или сети"}), 409
+        subscription_access = _scope_subscription_access(cursor, scope, bool(user_data.get("is_superadmin")))
+        payload["recent_results"] = _mobile_filter_payload_items(
+            list_mobile_result_history(cursor, scope, {"recent_achievements": payload.get("recent_results") or []}),
+            subscription_access,
+        )
         return jsonify({"success": True, **payload})
     finally:
         db.close()

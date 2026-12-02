@@ -208,3 +208,22 @@ it('does not show the previous business on Today when the new summary fails', as
   expect(screen.queryByText('Private task from business one')).not.toBeInTheDocument();
   expect(screen.queryByText('На сегодня всё')).not.toBeInTheDocument();
 });
+
+it('opens Today directly on a first MAX launch and keeps the tour in the menu', async () => {
+  window.localStorage.removeItem('localos-mini-onboarding-v3:max-user');
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, today_v2_enabled: true });
+    if (url.startsWith('/api/operator/mobile/today')) return json({ scope: bootstrap.selected_scope });
+    return json({ items: [], summary: { attention_items: [] } });
+  }));
+  renderControl();
+  const user = userEvent.setup();
+  await waitFor(() => expect(screen.getByPlaceholderText('Что поручить?')).toBeVisible());
+  expect(screen.queryByRole('dialog', { name: 'С чего начнём?' })).not.toBeInTheDocument();
+
+  await user.click(within(screen.getByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
+  await user.click(await screen.findByRole('button', { name: 'Ещё', exact: true }));
+  await user.click(await screen.findByRole('button', { name: 'Как пользоваться LocalOS', exact: true }));
+  await waitFor(() => expect(screen.getByRole('dialog', { name: 'С чего начнём?' })).toBeVisible());
+});

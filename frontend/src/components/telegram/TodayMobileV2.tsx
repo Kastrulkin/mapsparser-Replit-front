@@ -1,6 +1,6 @@
 import { TodayChatEntry } from './TodayChatEntry';
 import { miniAppChannel } from "@/lib/miniAppPlatform";
-import type { FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Activity,
   ChevronDown,
@@ -34,6 +34,7 @@ export type TodayActivityItem = {
   flow?: string;
   urgency?: string;
   preview?: string | null;
+  due_at?: string;
   id?: string;
   title?: string;
   description?: string;
@@ -94,6 +95,8 @@ export type TodayPayload = {
 
 type TodayMobileV2Props = {
   data?: TodayPayload | null;
+  viewerId?: string;
+  pulseAvailable?: boolean;
   loading: boolean;
   slowLoading: boolean;
   command: string;
@@ -135,20 +138,26 @@ const TodaySkeleton = ({ slow }: { slow: boolean }) => (
 
 const flowScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
 
-const activityTarget = (item: TodayActivityItem) => {
+export const activityTarget = (item: TodayActivityItem) => {
   const post = item.entity_type === 'content_item' || item.id?.startsWith('content_item:');
   const screen = post ? 'content' : item.screen || flowScreens[item.flow || ''] || 'tasks';
   const itemId = post ? item.entity_id || item.id?.split(':')[1] : undefined;
   return { screen, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
 };
 
-const ActivityRow = ({ item, onClick, icon: Icon }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check }) => {
-  const meta = [item.business_name, item.stage || item.source, timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
+const activityIdentity = (item: TodayActivityItem) => item.id || item.entity_id;
+const activityVersion = (item: TodayActivityItem) => [activityIdentity(item), item.occurred_at, item.status].join(':');
+const isInternalCreatorGap = (item?: { title?: string; description?: string; reason?: string } | null) =>
+  Boolean(item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки'));
+
+export const miniPanel = 'rounded-2xl border border-white/10 bg-black/10';
+const ActivityRow = ({ item, onClick, icon: Icon, fresh = false }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check; fresh?: boolean }) => {
+  const meta = [item.business_name, item.stage || item.description || timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
   return <button type="button" onClick={onClick} className="flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring">
-    <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+    {fresh ? <><span aria-hidden="true" className="mx-1.5 size-2 shrink-0 rounded-full bg-emerald-300" /><span className="sr-only">Не просмотрено</span></> : <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium leading-5">{item.title || 'Новое событие'}</span>
-      {meta && <span className="mt-0.5 block text-xs text-muted-foreground">{meta}</span>}
+      {meta && <span className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{meta}</span>}
     </span>
     {item.progress != null && <span className="shrink-0 text-xs tabular-nums text-sky-300">{item.progress}%</span>}
     <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -168,6 +177,8 @@ const focusLabels: Record<string, string> = {
 
 export const TodayMobileV2 = ({
   data,
+  viewerId,
+  pulseAvailable = true,
   loading,
   slowLoading,
   command,
@@ -181,11 +192,31 @@ export const TodayMobileV2 = ({
   trackProduct,
   refresh,
 }: TodayMobileV2Props) => {
+  const storageKey = viewerId && data?.scope?.id ? 'localos:today-seen:' + JSON.stringify([viewerId, data.scope.kind, data.scope.id]) : '';
+  const [readState, setReadState] = useState<{ key: string; versions: string[] }>({ key: '', versions: [] });
+  useEffect(() => {
+    let versions: string[] = [];
+    if (storageKey) {
+      try {
+        const saved: unknown = JSON.parse(localStorage.getItem(storageKey) || '[]');
+        if (Array.isArray(saved)) versions = saved.filter((value): value is string => typeof value === 'string').slice(-80);
+      } catch { /* The current session still tracks viewed items. */ }
+    }
+    setReadState({ key: storageKey, versions });
+  }, [storageKey]);
+
+  const seen = readState.key === storageKey ? readState.versions : [];
+  const markRead = (item: TodayActivityItem) => {
+    const version = activityVersion(item);
+    const versions = [...seen.filter(value => value !== version), version].slice(-80);
+    setReadState({ key: storageKey, versions });
+    try { if (storageKey) localStorage.setItem(storageKey, JSON.stringify(versions)); } catch { /* Storage is optional. */ }
+  };
   if (loading && !data) return <TodaySkeleton slow={slowLoading} />;
 
   const preferredFlow = data?.preference?.primary_flow;
   const preferredLabels: Record<string, string> = { content: 'Контент-план', maps: 'Карты и отзывы', influencers: 'Работа с авторами', partnerships: 'Партнёрства', upsells: 'Продажи и средний чек', automation: 'ИИ-сотрудники' };
-  const decisions = data?.work_sections?.needs_decision || [];
+  const decisions = (data?.work_sections?.needs_decision || []).filter(item => !isInternalCreatorGap(item));
   const urgent = decisions.find((item) => item.urgency === 'urgent');
   const decision = urgent || decisions[0];
   const decisionPost = decision?.entity_type === 'content_item' || decision?.id?.startsWith('content_item:');
@@ -209,29 +240,35 @@ export const TodayMobileV2 = ({
     cta_label: decisionPost ? 'Открыть пост' : focusLabels[decisionTarget.screen],
     target_scope: decisionTarget.scope,
   } : null;
-  const serverFocus = data?.focus_action;
+  const serverFocus = isInternalCreatorGap(data?.focus_action) ? null : data?.focus_action;
   const sameAttention = decision?.entity_type === 'attention' && decision.title === serverFocus?.title;
   const focus = urgent && !sameAttention ? decisionFocus : (serverFocus?.priority || 0) >= 100 ? serverFocus : decisionFocus || personalizedFocus || serverFocus;
   const shownDecision = (decisionFocus && focus === decisionFocus) || sameAttention ? decision : undefined;
-  const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
-  const changes = data?.changes_24h || [];
+  const activeWork = (data?.work_sections?.continue_work || data?.active_work || []).filter(item => !isInternalCreatorGap(item));
   const pulse = data?.community_pulse?.[0];
-  const results = data?.work_sections?.results || data?.completed_results || [];
-  const otherDecisions = decisions.filter(item => item !== shownDecision);
+  const todayCutoff = Date.parse(data?.as_of || '') - 24 * 60 * 60 * 1000;
+  const activity = new Map<string, TodayActivityItem>();
+  for (const item of [...(data?.completed_results || []), ...(data?.work_sections?.results || []), ...(data?.changes_24h || [])]) {
+    const identity = activityIdentity(item);
+    if (!identity || activity.has(identity) || item.title === focus?.title || (Number.isFinite(todayCutoff) && !(Date.parse(item.occurred_at || '') >= todayCutoff))) continue;
+    activity.set(identity, item);
+  }
+  const updates = Array.from(activity.values()).sort((first, second) => (second.occurred_at || '').localeCompare(first.occurred_at || ''));
+  const otherDecisions = decisions.filter(item => item !== shownDecision && item.title !== focus?.title);
   const isPlatform = data?.scope?.kind === 'platform';
   const isNetwork = data?.scope?.kind === 'network';
   const health = data?.data_health;
   const finance = data?.network_summary?.finance;
   const hasMetrics = Boolean(isNetwork ? (finance?.fresh || finance?.stale || finance?.due) : health?.status && health.status !== 'missing');
-  const journeys = (data?.journey_actions || []).filter(action => action.business_id && action.id !== linkedJourney?.id);
-  const groups = [
-    { label: 'В работе', items: activeWork, icon: Activity },
-    { label: 'Готово', items: results, icon: Check },
-    { label: 'Что изменилось', items: changes, icon: Clock3 },
-  ].filter(group => group.items.length > 0);
-  const renderEvent = (item: TodayActivityItem, icon: typeof Check) => {
+  const journeys = (data?.journey_actions || []).filter(action => action.business_id && action.id !== linkedJourney?.id && !isInternalCreatorGap(action));
+  const focusJourney = focus?.screen === 'journey_action' ? [linkedJourney, ...journeys].find(action => action?.id === focus.id) : undefined;
+  const showFocus = Boolean(focusJourney || (focus && focus.screen !== 'journey_action'));
+  const renderEvent = (item: TodayActivityItem, icon: typeof Check, canMarkRead = false) => {
     const target = activityTarget(item);
-    return <ActivityRow key={item.id} item={item} icon={icon} onClick={() => openTarget(target.screen, target.scope)} />;
+    return <ActivityRow key={item.id} item={item} icon={icon} fresh={canMarkRead && !seen.includes(activityVersion(item))} onClick={() => {
+      if (canMarkRead) markRead(item);
+      openTarget(target.screen, target.scope);
+    }} />;
   };
 
   return (
@@ -240,59 +277,68 @@ export const TodayMobileV2 = ({
         Сводка недоступна{refresh && <Button variant="ghost" onClick={refresh} className="min-h-11">Повторить</Button>}
       </div>}
       {data?.data_warnings?.length ? <p role="status" className="text-sm text-muted-foreground">Часть данных пока недоступна.</p> : null}
-      {focus ? <section aria-label="Следующий шаг" className="rounded-[22px] border border-white/15 bg-card p-4 text-card-foreground">
-        <p className="text-xs font-medium text-muted-foreground">{statusLabel(shownDecision)}</p>
-        <h2 className="mt-1.5 text-pretty text-[22px] font-semibold leading-7 tracking-tight">{focus.title || 'Следующий шаг'}</h2>
-        {focus.reason && <p className="mt-1.5 text-sm leading-5 text-muted-foreground">{focus.reason}</p>}
-        <Button type="button" onClick={() => {
-          track('today_focus_open', focus.screen);
-          trackProduct?.('mission_open', data?.growth_loop?.mission_id || focus.id || focus.screen);
-          openTarget(focus.screen, focus.target_scope);
-        }} className="mt-3 min-h-11 w-full justify-between rounded-xl px-3 text-left ring-1 ring-inset ring-white/15">
-          {focus.cta_label || focusLabels[focus.screen || ''] || 'Открыть задачу'}<ChevronRight aria-hidden="true" className="size-4" />
-        </Button>
-      </section> : data && !data.data_warnings?.length && !linkedJourney && !journeys.length ? <div className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
-        <Check aria-hidden="true" className="size-4 text-emerald-300" />На сегодня всё
-      </div> : null}
+      {urgent?.due_at && timeLabel(urgent.due_at) && <p className="border-l border-amber-300/60 pl-3 text-sm text-muted-foreground">Срок · {timeLabel(urgent.due_at)}</p>}
 
-      <TodayChatEntry command={command} setCommand={setCommand} ask={ask} openChat={() => openTarget('operator')} onFocus={() => track('today_delegate_focus')} />
+      {data && <section aria-labelledby="today-activity-title">
+        <h2 id="today-activity-title" className="mb-2 text-base font-semibold">Что сделали</h2>
+        <div className={miniPanel + ' divide-y divide-white/10 px-4'}>
+          {updates.length ? updates.slice(0, 3).map(item => renderEvent(item, Check, true)) : <p className="py-3 text-sm text-muted-foreground">За сутки новых результатов нет</p>}
+          {updates.length > 3 && <button type="button" className="min-h-11 w-full text-left text-sm text-muted-foreground" onClick={openProgress}>Все результаты<ChevronRight aria-hidden="true" className="ml-1 inline size-4" /></button>}
+        </div>
+      </section>}
 
-      {linkedJourney?.business_id && <JourneyActionCard action={linkedJourney} businessId={linkedJourney.business_id} surface={miniAppChannel()} dark onUpdated={updateLinkedJourney || (() => refresh?.())} />}
-      {journeys.slice(0, 3).map(action => action.business_id && <details key={action.id} className="rounded-2xl border border-border bg-card px-4">
+      {(showFocus || otherDecisions.length > 0) ? <section aria-label="Требует внимания">
+        <h2 className="mb-2 text-base font-semibold">Требует внимания</h2>
+        <div className={miniPanel + ' p-4'}>
+          {focusJourney?.business_id ? <JourneyActionCard action={focusJourney} businessId={focusJourney.business_id} surface={miniAppChannel()} dark onUpdated={focusJourney.id === linkedJourney?.id ? updateLinkedJourney || (() => refresh?.()) : () => refresh?.()} /> : focus?.screen !== 'journey_action' && focus && <>
+            <p className="text-xs text-muted-foreground">{statusLabel(shownDecision)}</p>
+            <h3 className="mt-1 text-pretty text-lg font-semibold leading-6">{focus.title || 'Следующий шаг'}</h3>
+            {focus.reason && <p className="mt-1 text-sm leading-5 text-muted-foreground">{focus.reason}</p>}
+            <Button type="button" onClick={() => {
+              track('today_focus_open', focus.screen);
+              trackProduct?.('mission_open', data?.growth_loop?.mission_id || focus.id || focus.screen);
+              openTarget(focus.screen, focus.target_scope);
+            }} className="mt-3 min-h-11 w-full justify-between rounded-xl bg-zinc-100 px-3 text-left text-zinc-950 hover:bg-zinc-200">
+              {focus.cta_label || focusLabels[focus.screen || ''] || 'Открыть задачу'}<ChevronRight aria-hidden="true" className="size-4" />
+            </Button>
+          </>}
+          {otherDecisions.length > 0 && <details className="mt-2 border-t border-white/10">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm text-muted-foreground">Другие задачи · {otherDecisions.length}<ChevronDown aria-hidden="true" className="size-4" /></summary>
+            <div className="divide-y divide-white/10">{otherDecisions.map(item => renderEvent(item, Clock3))}</div>
+          </details>}
+        </div>
+      </section> : data && !data.data_warnings?.length && !linkedJourney && !journeys.length ? <p className="flex items-center gap-2 px-1 text-sm text-muted-foreground">
+        <Check aria-hidden="true" className="size-4 shrink-0 text-emerald-300" />Сегодня ничего не ждёт вашего решения
+      </p> : null}
+
+      {linkedJourney?.business_id && linkedJourney.id !== focusJourney?.id && <JourneyActionCard action={linkedJourney} businessId={linkedJourney.business_id} surface={miniAppChannel()} dark onUpdated={updateLinkedJourney || (() => refresh?.())} />}
+      {journeys.filter(action => action.id !== focusJourney?.id).slice(0, 3).map(action => action.business_id && <details key={action.id} className={miniPanel + ' px-4'}>
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium">{action.title}<ChevronDown aria-hidden="true" className="size-4 shrink-0" /></summary>
         <JourneyActionCard action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} />
       </details>)}
 
-      {groups.length > 0 || otherDecisions.length > 0 ? <section aria-labelledby="today-activity-title" className="rounded-[22px] border border-border bg-card/60 px-4 py-3 text-card-foreground">
-        <h2 id="today-activity-title" className="mb-1 text-base font-semibold">За сегодня</h2>
-        <div className="divide-y divide-border">
-          {groups.map(({ label, items, icon }) => <div key={label} className="pt-2">
-            <h3 className="text-xs font-medium text-muted-foreground">{label}</h3>
-            {renderEvent(items[0], icon)}
-            {items.length > 1 && <details className="mb-1">
-              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground">Ещё {items.length - 1}<ChevronDown aria-hidden="true" className="size-4" /></summary>
-              <div className="divide-y divide-border">{items.slice(1).map(item => renderEvent(item, icon))}</div>
-            </details>}
-          </div>)}
-          {otherDecisions.length > 0 && <details className="pt-1">
-            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium">
-              Другие задачи<span className="ml-auto text-xs tabular-nums text-muted-foreground">{otherDecisions.length}</span><ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
-            </summary>
-            <div className="divide-y divide-border">{otherDecisions.map(item => renderEvent(item, Clock3))}</div>
-          </details>}
+      {pulseAvailable && <section aria-label="Пульс сообщества">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-base font-semibold">Пульс сообщества</h2>
+          <button type="button" onClick={() => openTarget('feed')} className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">Вся лента</button>
         </div>
-      </section> : data && focus && !data.data_warnings?.length ? <p className="px-1 text-sm text-muted-foreground">Новых событий нет</p> : null}
+        <div className={miniPanel + ' px-4 py-2'}>
+          {pulse ? <>
+            {pulse.source_url ? <a href={pulse.source_url} target="_blank" rel="noreferrer" onClick={() => track('today_pulse_open', pulse.id)} className="flex min-h-11 items-center justify-between gap-3 rounded-lg text-sm focus-visible:outline focus-visible:outline-ring">
+              <span>{pulse.title}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+            </a> : <button type="button" onClick={() => openTarget('feed')} className="min-h-11 w-full text-left text-sm">{pulse.title}</button>}
+            <p className="pb-1 text-xs text-muted-foreground">{[pulse.source_name, timeLabel(pulse.last_discussed_at), pulse.message_count ? ruCountLabel(pulse.message_count, 'сообщение', 'сообщения', 'сообщений') : ''].filter(Boolean).join(' · ')}</p>
+          </> : <p className="py-1.5 text-sm text-muted-foreground">Свежих тем пока нет</p>}
+        </div>
+      </section>}
+
+      {activeWork.length > 0 && <details className={miniPanel + ' px-4'}>
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium">Работа идёт · {activeWork.length}<ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" /></summary>
+        <div className="divide-y divide-white/10">{activeWork.map(item => renderEvent(item, Activity))}</div>
+      </details>}
 
       {hasMetrics && <GrowthLoopPanel growthLoop={data?.growth_loop} dataHealth={health} analyticsLevel={data?.analytics_level} rhythm={data?.rhythm} scopeKind={data?.scope?.kind} analyticsModules={data?.analytics_modules} networkSummary={data?.network_summary} onOpenDetails={() => openTarget(isNetwork ? 'progress' : 'finance')} onOpenImport={() => openTarget('finance_import')} showImportAction={false} />}
-
-      {pulse && <section aria-label="Пульс сообщества" className="rounded-[22px] border border-border bg-card/60 px-4 py-3">
-        <h2 className="text-sm font-semibold">Пульс сообщества</h2>
-        {pulse.source_url ? <a href={pulse.source_url} target="_blank" rel="noreferrer" onClick={() => track('today_pulse_open', pulse.id)} className="mt-1 flex min-h-12 items-center justify-between gap-3 rounded-lg focus-visible:outline focus-visible:outline-ring">
-          <span className="min-w-0 text-sm">{pulse.title}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-        </a> : <p className="mt-2 text-sm">{pulse.title}</p>}
-        <p className="text-xs text-muted-foreground">{[pulse.source_name, pulse.message_count ? ruCountLabel(pulse.message_count, 'сообщение', 'сообщения', 'сообщений') : ''].filter(Boolean).join(' · ')}</p>
-        <button type="button" onClick={() => openTarget('feed')} className="min-h-11 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">Открыть ленту</button>
-      </section>}
+      <TodayChatEntry command={command} setCommand={setCommand} ask={ask} openChat={() => openTarget('operator')} onFocus={() => track('today_delegate_focus')} />
 
       {(personalizedFocus && focus !== personalizedFocus) || isPlatform ? <div className="flex flex-wrap gap-x-4">
         {personalizedFocus && focus !== personalizedFocus && <button type="button" onClick={() => openTarget(personalizedFocus.screen, personalizedFocus.target_scope)} className="min-h-11 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">{personalizedFocus.cta_label}</button>}

@@ -1079,7 +1079,7 @@ def _load_community_pulse(cursor: Any, scope: dict[str, Any], cutoff: datetime) 
     return clustered or _pulse_overview(relevant_knowledge_rows, industry_keys)
 
 
-def _load_completed_results(
+def list_mobile_result_history(
     cursor: Any,
     scope: dict[str, Any],
     progress: dict[str, Any] | None,
@@ -1131,6 +1131,43 @@ def _load_completed_results(
                 "screen": screen,
                 "business_id": item.get("business_id"),
                 "business_name": item.get("business_name"),
+            })
+    if not platform and business_ids and _table_exists(cursor, "contentplanitems") and _table_exists(cursor, "contentplans"):
+        cursor.execute("""
+            SELECT i.id, i.business_id, i.theme, i.status, i.updated_at, b.name AS business_name
+            FROM contentplanitems i
+            JOIN contentplans p ON p.id=i.plan_id AND p.business_id=i.business_id
+            JOIN businesses b ON b.id=i.business_id
+            WHERE i.business_id=ANY(%s) AND COALESCE(p.plan_status,'') <> 'archived'
+              AND i.status IN ('draft_generated','edited','approved','published')
+              AND NULLIF(TRIM(i.draft_text),'') IS NOT NULL
+              AND i.updated_at >= NOW() - INTERVAL '30 days'
+            ORDER BY i.updated_at DESC, i.id LIMIT 6
+        """, (business_ids,))
+        for row in cursor.fetchall() or []:
+            item = _row(cursor, row)
+            results.append({
+                "id": f"content_item:{item['id']}", "entity_type": "content_item", "entity_id": str(item["id"]),
+                "title": item["theme"] or "Пост из контент-плана",
+                "description": {"published": "Пост опубликован", "approved": "Пост согласован"}.get(item["status"], "Пост подготовлен"),
+                "occurred_at": _iso(item["updated_at"]), "screen": "content", "business_id": item["business_id"],
+                "business_name": item["business_name"],
+            })
+    if not platform and business_ids and _table_exists(cursor, "prospectingleads"):
+        cursor.execute("""
+            SELECT l.business_id, MAX(l.created_at) AS occurred_at, b.name AS business_name
+            FROM prospectingleads l JOIN businesses b ON b.id=l.business_id
+            WHERE l.business_id=ANY(%s) AND COALESCE(l.disqualification_reason,'')=''
+              AND COALESCE(l.status,'') NOT IN ('excluded','rejected','archived')
+              AND l.created_at >= NOW() - INTERVAL '30 days'
+            GROUP BY l.business_id, b.name
+        """, (business_ids,))
+        for row in cursor.fetchall() or []:
+            item = _row(cursor, row)
+            results.append({
+                "id": f"partners:{item['business_id']}", "title": "Подобрали потенциальных партнёров",
+                "occurred_at": _iso(item["occurred_at"]), "screen": "partnerships",
+                "business_id": item["business_id"], "business_name": item["business_name"],
             })
     results.sort(key=lambda item: str(item.get("occurred_at") or ""), reverse=True)
     unique = []
@@ -1184,6 +1221,7 @@ def _load_journey_actions(cursor: Any, scope: dict[str, Any]) -> list[dict[str, 
         SELECT * FROM journey_actions
         WHERE business_id = ANY(%s)
           AND status IN ('ready', 'in_progress', 'waiting', 'blocked')
+          AND COALESCE(dedupe_key, '') NOT LIKE 'initial-setup-creator-gap:%%'
           AND NOT (entity_type='operator_colleague' AND action_type='day_brief')
         ORDER BY CASE WHEN due_at IS NOT NULL AND due_at <= NOW() THEN 0 ELSE 1 END,
                  priority DESC, due_at NULLS LAST, created_at
@@ -1233,6 +1271,10 @@ def build_mobile_today(
     content_action = _load_story_facts_action(cursor, scope, observed_at)
     journey_actions = _load_journey_actions(cursor, scope)
     focus = _journey_focus(journey_actions[0] if journey_actions else None) or select_daily_focus(summary, progress, scope, content_action)
+    pulse = _load_community_pulse(cursor, scope, cutoff)
+    if not pulse:
+        recent_pulse = _load_community_pulse(cursor, scope, cutoff - timedelta(days=6))
+        pulse = sorted(recent_pulse, key=lambda item: str(item.get("last_discussed_at") or ""), reverse=True)[:1]
     payload = {
         "scope": scope,
         "as_of": observed_at.astimezone(timezone.utc).isoformat(),
@@ -1256,9 +1298,9 @@ def build_mobile_today(
         "policy_version": progress.get("policy_version") if isinstance(progress, dict) else None,
         "active_work": _load_active_work(cursor, scope),
         "changes_24h": _load_changes(cursor, scope, cutoff),
-        "community_pulse": _load_community_pulse(cursor, scope, cutoff),
+        "community_pulse": pulse,
         "profile_reminders": _load_business_history_reminders(cursor, scope),
-        "completed_results": _load_completed_results(cursor, scope, progress),
+        "completed_results": list_mobile_result_history(cursor, scope, progress),
         "progress_summary": _progress_summary(progress),
         "freshness": summary.get("freshness") or {"status": "live"},
         "data_warnings": summary.get("data_warnings") or [],

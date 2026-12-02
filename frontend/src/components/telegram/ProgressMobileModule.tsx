@@ -12,7 +12,7 @@ import {
   Clock3,
 } from 'lucide-react';
 
-import type { TodayFocusAction } from '@/components/telegram/TodayMobileV2';
+import { activityTarget, miniPanel, type TodayActivityItem, type TodayFocusAction } from '@/components/telegram/TodayMobileV2';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type LocationSummary, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
 
 type ProgressMilestone = {
@@ -50,7 +50,7 @@ export type ProgressPayload = {
     finance_location_summary?: LocationSummary | null;
   } | null;
   areas?: ProgressArea[];
-  recent_results?: Array<{ key?: string; title?: string; description?: string; occurred_at?: string }>;
+  recent_results?: Array<TodayActivityItem & { key?: string }>;
   data_warnings?: string[];
   growth_loop?: GrowthLoop | null;
   data_health?: DataHealth | null;
@@ -88,7 +88,7 @@ export type ProgressPayload = {
 type ProgressMobileModuleProps = {
   data?: ProgressPayload | null;
   loading: boolean;
-  openTarget: (screen?: string, targetScope?: { kind?: string; id?: string }) => void;
+  openTarget: (screen?: string, targetScope?: TodayFocusAction['target_scope']) => void;
   track: (eventName: string, target?: string) => void;
   trackProduct?: (eventName: 'mission_open' | 'statistics_flow_opened', objectId?: string) => void;
 };
@@ -124,17 +124,30 @@ const dateLabel = (value?: string) => {
   return new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'long' }).format(date);
 };
 
-export const ProgressMobileModule = ({ data, loading, openTarget, track, trackProduct }: ProgressMobileModuleProps) => {
+export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }: ProgressMobileModuleProps) => {
   const [expanded, setExpanded] = useState('');
   if (loading && !data) {
     return <div className="space-y-3" aria-busy="true"><div className="h-52 animate-pulse rounded-[24px] bg-white/[0.045] motion-reduce:animate-none" /><div className="h-24 animate-pulse rounded-[22px] bg-white/[0.035] motion-reduce:animate-none" /><div className="h-24 animate-pulse rounded-[22px] bg-white/[0.035] motion-reduce:animate-none" /></div>;
   }
-  if (!data?.summary && !data?.card_state) {
-    return <div className="rounded-[22px] bg-white/[0.035] p-6 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.07)]"><Circle className="mx-auto h-6 w-6 text-muted-foreground" /><b className="mt-3 block text-sm">Нет данных для плана</b><p className="mt-1 text-pretty text-xs leading-5 text-muted-foreground">Выберите бизнес или сеть. Здесь появятся выполненные шаги, проблемы и следующее действие.</p></div>;
+  if (!data) {
+    return <div className="rounded-[22px] bg-white/[0.035] p-6 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.07)]"><Circle className="mx-auto h-6 w-6 text-muted-foreground" /><b className="mt-3 block text-sm">Результаты недоступны</b><p className="mt-1 text-pretty text-xs leading-5 text-muted-foreground">Откройте раздел ещё раз или выберите бизнес.</p></div>;
   }
 
   const summary = data.summary || {};
-  const focus = data.focus_action;
+  const history = <section aria-labelledby="mobile-result-history">
+    <h2 id="mobile-result-history" className="mb-2 text-base font-semibold">Что сделали</h2>
+    <div className={miniPanel + ' divide-y divide-white/10 px-4'}>
+      {data.recent_results?.length ? data.recent_results.map((item, index) => {
+        const target = activityTarget(item);
+        const description = [item.description, item.occurred_at && dateLabel(item.occurred_at)].filter(Boolean).join(' · ');
+        const text = <span className="min-w-0 flex-1"><span className="block font-medium">{item.title || 'Работа завершена'}</span>{description && <span className="mt-1 block text-xs text-muted-foreground">{description}</span>}</span>;
+        const key = item.id || item.key || index;
+        return item.screen && item.screen !== 'progress'
+          ? <button key={key} type="button" className="flex min-h-12 w-full items-center gap-3 py-3 text-left text-sm focus-visible:outline focus-visible:outline-ring" onClick={() => openTarget(target.screen, target.scope)}>{text}<ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /></button>
+          : <div key={key} className="py-3 text-sm">{text}</div>;
+      }) : <p className="py-4 text-sm text-muted-foreground">Завершённых работ пока нет</p>}
+    </div>
+  </section>;
   const isNetwork = data.scope?.kind === 'network' || Number(data.network_summary?.locations_count || summary.locations_count || 0) > 1;
   const nextCheckpoint = data.measurement?.checkpoints?.find((checkpoint) => checkpoint.status === 'waiting' || checkpoint.status === 'due');
 
@@ -147,15 +160,12 @@ export const ProgressMobileModule = ({ data, loading, openTarget, track, trackPr
     const goalConfirmed = data.goal?.status === 'confirmed';
 
     return (
-      <div>
-        <section className="rounded-[24px] bg-white/[0.04] p-5 ring-1 ring-inset ring-white/[0.08]">
-          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><MapPinned aria-hidden="true" className="h-4 w-4" />Цель для карт</div>
-          <h2 className="mt-2 text-balance text-lg font-semibold">{data.goal?.label || 'Выберите цель'}</h2>
-          <a href={`/dashboard/progress?${planParams}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">
-            {goalConfirmed ? 'Открыть план в кабинете' : 'Выбрать цель в кабинете'}<ChevronRight aria-hidden="true" className="h-4 w-4" />
-          </a>
+      <div className="space-y-5">
+        {history}
+        <section aria-labelledby="mobile-measurement">
+          <h2 id="mobile-measurement" className="mb-2 text-base font-semibold">Что изменилось на картах</h2>
+          {!(data.measurement?.status === 'waiting_for_measurement' && nextCheckpoint) && !data.measurement?.result?.deltas && <p className={miniPanel + ' px-4 py-3 text-sm text-muted-foreground'}>Сравнения пока нет. Оно появится, когда будут данные до и после изменений.</p>}
         </section>
-
         {data.measurement?.status === 'waiting_for_measurement' && nextCheckpoint ? (
           <section className="mt-3 flex gap-3 rounded-[22px] bg-sky-400/10 p-4 text-sky-100 shadow-[0_0_0_1px_rgba(56,189,248,0.16)]">
             <Clock3 className="mt-0.5 h-5 w-5 shrink-0" />
@@ -188,17 +198,15 @@ export const ProgressMobileModule = ({ data, loading, openTarget, track, trackPr
           </section>
         ) : null}
 
-        {focus && (
-          <section aria-labelledby="maps-next-title" className="mt-3 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.08]">
-            <h2 id="maps-next-title" className="text-xs font-medium text-muted-foreground">Следующий шаг</h2>
-            <p className="mt-1 text-sm font-semibold">{focus.title}</p>
-            {focus.reason && <p className="mt-1 text-sm text-muted-foreground">{focus.reason}</p>}
-            {focus.screen && focus.screen !== 'progress' && <button type="button" onClick={() => openTarget(focus.screen, focus.target_scope)} className="mt-2 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">{focus.cta_label || 'Открыть задачу'}<ChevronRight aria-hidden="true" className="h-4 w-4" /></button>}
-          </section>
-        )}
-
-        <section className="mt-7">
-          <h2 className="text-lg font-semibold">Состояние площадок</h2>
+        <details className={miniPanel + ' px-4 pb-2'}>
+          <summary className="flex min-h-12 cursor-pointer items-center text-sm font-semibold">Цель и состояние площадок</summary>
+          <div className="border-t border-white/10 py-3">
+            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><MapPinned aria-hidden="true" className="h-4 w-4" />Цель для карт</div>
+          <h2 className="mt-2 text-balance text-lg font-semibold">{data.goal?.label || 'Выберите цель'}</h2>
+          <a href={`/dashboard/progress?${planParams}`} className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-medium underline underline-offset-4 focus-visible:ring-2 focus-visible:ring-ring">
+            {goalConfirmed ? 'Открыть план в кабинете' : 'Выбрать цель в кабинете'}<ChevronRight aria-hidden="true" className="h-4 w-4" />
+          </a>
+          </div>
           <div className="mt-3 space-y-2">
             {(data.card_state.locations || []).map((location) => (
               <article key={location.business_id} className="rounded-[22px] bg-white/[0.035] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
@@ -209,15 +217,14 @@ export const ProgressMobileModule = ({ data, loading, openTarget, track, trackPr
               </article>
             ))}
           </div>
-        </section>
-
-        {data.next_actions?.length ? <section className="mt-7"><h2 className="text-lg font-semibold">Следом</h2><div className="mt-3 divide-y divide-white/[0.055]">{data.next_actions.slice(0, 3).map((action, index) => <div key={action.id || action.title} className="flex gap-3 py-3"><span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/[0.06] text-xs text-zinc-400">{index + 1}</span><div><b className="block text-xs text-zinc-300">{action.title}</b><small className="mt-1 block text-muted-foreground">{[action.business_name, action.gate_label].filter(Boolean).join(' · ')}</small></div></div>)}</div></section> : null}
+        </details>
       </div>
     );
   }
   return (
-    <div>
-      <section className="rounded-[24px] bg-gradient-to-b from-primary/[0.11] to-white/[0.035] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.15)]">
+    <div className="space-y-5">
+      {history}
+      {data.summary && <section className={miniPanel + ' p-4'}>
         <h2 className="text-balance text-lg font-semibold">{isNetwork ? 'План роста сети' : 'План роста'}</h2>
         {isNetwork && <p className="mt-1 text-xs text-muted-foreground">Точек в сети: {data.network_summary?.locations_count || summary.locations_count || 0}</p>}
         <div className="mt-5 flex items-end justify-between gap-4">
@@ -226,17 +233,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, track, trackPr
         </div>
         <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><motion.div initial={false} animate={{ width: `${summary.percent || 0}%` }} transition={spring} className="h-full rounded-full bg-zinc-300" /></div>
         <div className="mt-4 grid grid-cols-3 gap-2 text-center"><div><b className="block tabular-nums">{summary.active_areas || 0}</b><small className="text-xs text-muted-foreground">направлений</small></div><div><b className="block tabular-nums">{summary.needs_attention || 0}</b><small className="text-xs text-muted-foreground">ждут решения</small></div><div><b className="block tabular-nums">{summary.completed_last_30_days || 0}</b><small className="text-xs text-muted-foreground">за 30 дней</small></div></div>
-      </section>
-
-      {focus && (
-        <button type="button" onClick={() => { track('progress_action_open', focus.screen); trackProduct?.('mission_open', data.growth_loop?.mission_id || focus.id || focus.screen); openTarget(focus.screen, focus.target_scope); }} className="mt-3 flex min-h-14 w-full items-center gap-3 rounded-2xl bg-white/[0.04] p-4 text-left ring-1 ring-inset ring-white/[0.08] focus-visible:ring-2 focus-visible:ring-ring">
-          <span className="min-w-0 flex-1">
-            <span className="block text-xs text-muted-foreground">Следующий шаг</span>
-            <span className="mt-1 block text-sm font-medium">{focus.title}</span>
-          </span>
-          <ChevronRight aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground" />
-        </button>
-      )}
+      </section>}
 
       <GrowthLoopPanel growthLoop={data.growth_loop} dataHealth={data.data_health} analyticsLevel={data.analytics_level} rhythm={data.rhythm} scopeKind={data.scope?.kind} analyticsModules={data.analytics_modules} networkSummary={data.network_summary || (summary.finance_location_summary ? { locations_count: summary.locations_count, finance: summary.finance_location_summary } : null)} problemLocations={data.problem_locations} locationBreakdown={data.location_breakdown} showImportAction={!['finance', 'finance_import'].includes(focus?.screen || '')} onOpenImport={() => { trackProduct?.('statistics_flow_opened', 'finance_import'); openTarget('finance_import'); }} onOpenLocation={(businessId, screen) => { trackProduct?.('statistics_flow_opened', businessId); openTarget(screen, { kind: 'business', id: businessId }); }} />
 

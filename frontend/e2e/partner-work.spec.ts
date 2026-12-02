@@ -59,7 +59,7 @@ for (const platform of ['telegram', 'max']) {
     await page.getByRole('textbox', { name: 'Сообщение в чат' }).fill('Покажи письмо');
     await page.getByRole('textbox', { name: 'Сообщение в чат' }).press('Enter');
     await expect(page.getByText('Письмо для Детской студии: проверенный текст предложения.')).toBeVisible();
-    await page.getByText('Голос и файлы', { exact: true }).click();
+    await page.locator('summary[aria-label="Голос и файлы"]').click();
     await page.getByLabel('Загрузить аудио',{exact:true}).setInputFiles({name:'voice.ogg',mimeType:'audio/ogg',buffer:Buffer.from('fixture transport')});
     await page.getByRole('button',{name:'Распознать запись',exact:true}).click();
     await expect(page.getByRole('button',{name:'Подтвердить',exact:true})).toBeVisible();

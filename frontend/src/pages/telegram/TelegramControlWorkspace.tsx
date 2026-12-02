@@ -321,7 +321,7 @@ export const TelegramControlWorkspace = () => {
   useEffect(() => {
     if (!onboardingKey) return;
     const forced = new URLSearchParams(window.location.search).get('onboarding') === '1';
-    if (preview && !forced) return;
+    if (!forced && (preview || miniAppPlatform() === 'max')) return;
     let completed = false;
     try { completed = window.localStorage.getItem(onboardingKey) === 'completed'; } catch { completed = false; }
     const destination = miniAppLaunchParams().get('screen');
@@ -655,7 +655,7 @@ export const TelegramControlWorkspace = () => {
         setFinanceChatFor(scope.id); setSelectedContent(null); setClearWorkSelection(true); setCommand(''); setModule(''); setTab('operator'); return;
       }
       if (screen === 'work_journal') setJournalInitialView(journalView);
-      if (screen === 'content') setDeepLinkItemId(targetScope?.itemId || '');
+      if (screen === 'content' || screen === 'partnerships') setDeepLinkItemId(targetScope?.itemId || '');
       if (isTab(screen)) { setModule(''); setTab(screen); return; }
       const moduleTarget = screen === 'analytics' ? 'finance' : screen;
       if (!module) moduleReturnTab.current = tab;
@@ -844,7 +844,7 @@ export const TelegramControlWorkspace = () => {
         header={<TopBar />}
         error={error}
         overlay={<><ActionPreviewSheet preview={actionPreview} busy={reviewActionBusy === 'bulk'} confirmLabel="Подготовить ответы" onConfirm={() => void confirmSelectedReviews()} onCancel={() => setActionPreview(null)} /><JobProgressSheet job={restoredJob} busy={restoredJobBusy} onClose={() => setRestoredJob(null)} onRetry={() => void retryRestoredJob()} onCancel={() => void cancelRestoredJob()} />{paywall ? <SubscriptionPaywall item={paywall} close={() => setPaywall(null)} /> : null}{showOnboarding ? <LeadJourneyOnboarding onFinish={completeLeadJourneyOnboarding} /> : null}</>}
-        quiet={tab === 'today'}
+        quiet={tab === 'today' || tab === 'operator' || tab === 'progress'}
         navigation={!picker && !showOnboarding ? <BottomNav current={tab} setCurrent={(next) => openMobileTarget(next)} /> : null}
       >
         <AnimatePresence initial={false} mode="wait">
@@ -854,7 +854,7 @@ export const TelegramControlWorkspace = () => {
             {!picker && tab === 'today' && <>
               <TodayEntry openBriefing={scope?.kind === 'business' && bootstrap?.navigation?.some(item => item.key === 'work_journal' && item.status === 'available') ? () => openMobileTarget('work_journal', undefined, 'day_brief') : undefined} />
               {bootstrap?.today_v2_enabled !== false ? <TodayMobileV2
-                data={todayData} loading={todayLoading} slowLoading={todaySlowLoading}
+                data={todayData} viewerId={bootstrap?.user?.id} pulseAvailable={preview || visibleNavigation.some(item => item.key === 'feed')} loading={todayLoading} slowLoading={todaySlowLoading}
                 command={command} setCommand={setCommand} ask={askOperator} openTarget={openMobileTarget}
                 openProgress={() => openMobileTarget(scope?.kind === 'platform' ? 'tasks' : 'progress')}
                 linkedJourney={linkedJourney} updateLinkedJourney={updateLinkedJourney}
@@ -966,55 +966,69 @@ const Operator = ({ workContext, financeInput = false, businessId, conversationI
   resolveAction: (actionId: string, decision: OperatorActionDecision) => void;
   openScreen: (screen: string) => void;
 }) => {
+  const attachmentMenu = useRef<HTMLDetailsElement>(null);
+  const messageList = useRef<HTMLDivElement>(null);
+  const closeAttachments = () => {
+    if (attachmentMenu.current) attachmentMenu.current.open = false;
+  };
+  const lastMessage = messages.at(-1);
+  useEffect(() => {
+    const list = messageList.current;
+    if (list) list.scrollTop = list.scrollHeight;
+  }, [messages.length, lastMessage?.id, lastMessage?.text, busy]);
+
   const suggestions = workContext === 'content_item' ? ['Покажи текст этого поста', 'Сделай этот пост короче']
     : workContext === 'partner' ? ['Покажи письмо этому партнёру', 'Подготовь первое письмо']
     : ['Подготовь ответы на отзывы', 'Проверь данные на картах'];
 
   return <Screen title="Чат с ЛокалОС" subtitle={financeInput ? 'Внести итоги дня' : ''}>
+  <div className="flex h-[calc(100dvh-14rem)] min-h-56 flex-col">
   {financeInput && <button type="button" className="mb-3 min-h-11 text-sm font-medium underline underline-offset-4" onClick={() => openScreen('finance_import')}>Другие способы ввода показателей</button>}
-  <div className="min-h-[28vh] space-y-3">
+  <div ref={messageList} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]" role="log" aria-label="Переписка">
+    <div className="flex min-h-full flex-col justify-end gap-3 pb-3">
     {messages.length ? messages.map((message, index) => {
       const resolving = Boolean(message.action_id && actionBusy?.actionId === message.action_id);
-      return <div key={message.id || `${message.role}-${index}`} className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === 'user' ? 'ml-auto rounded-br-md bg-secondary text-secondary-foreground' : 'rounded-bl-md border border-border bg-card text-card-foreground'}`}>
+      return <div key={message.id || `${message.role}-${index}`} className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === 'user' ? 'ml-auto self-end rounded-br-md bg-zinc-800 text-zinc-100' : 'self-start rounded-bl-md border border-white/10 bg-black/10 text-zinc-100'}`}>
         <p className="whitespace-pre-wrap break-words">{message.text}</p>
         {businessId && message.role === 'operator' && message.id && <OperatorSpeech key={`${businessId}:${message.id}`} businessId={businessId} messageId={message.id} prepare={message.input_type === 'voice'} headers={authOnlyHeaders} />}
-        {message.role === 'operator' && message.status === 'completed' ? <small className="mt-2 flex items-center gap-1 text-[10px] text-emerald-400"><Check className="h-3 w-3" />Готово</small> : null}
-        {message.role === 'operator' && message.status === 'rejected' ? <small className="mt-2 flex items-center gap-1 text-[10px] text-zinc-500"><X className="h-3 w-3" />Отклонено</small> : null}
+        {message.role === 'operator' && message.status === 'rejected' ? <small className="mt-2 flex items-center gap-1 text-[10px] text-zinc-400"><X className="h-3 w-3" />Отклонено</small> : null}
         {message.role === 'operator' && message.status === 'approval_required' && message.action_id ? <div className="mt-3 rounded-[18px] bg-black/20 p-2 ring-1 ring-inset ring-amber-300/15">
           <div className="flex items-center gap-2 px-1 pb-2 text-[11px] leading-4 text-amber-200/80"><ShieldCheck className="h-4 w-4 shrink-0" />Нужно подтверждение</div>
           <div className="grid grid-cols-2 gap-2">
             <button type="button" disabled={Boolean(actionBusy)} onClick={() => resolveAction(message.action_id || '', 'reject')} className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-white/[0.055] px-3 text-xs font-semibold text-zinc-300 ring-1 ring-inset ring-white/[0.08] transition-[background-color,transform] active:scale-[0.96] disabled:opacity-50 disabled:active:scale-100">{resolving && actionBusy?.decision === 'reject' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <X className="h-4 w-4" />}Отклонить</button>
-            <button type="button" disabled={Boolean(actionBusy)} onClick={() => resolveAction(message.action_id || '', 'confirm')} className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-primary px-3 text-xs font-semibold text-white shadow-[0_10px_30px_rgba(255,92,51,0.2)] transition-[filter,transform] active:scale-[0.96] disabled:opacity-50 disabled:active:scale-100">{resolving && actionBusy?.decision === 'confirm' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}Подтвердить</button>
+            <button type="button" disabled={Boolean(actionBusy)} onClick={() => resolveAction(message.action_id || '', 'confirm')} className="flex min-h-11 items-center justify-center gap-2 rounded-[14px] bg-primary px-3 text-xs font-semibold text-white transition-[filter,transform] active:scale-[0.96] disabled:opacity-50 disabled:active:scale-100">{resolving && actionBusy?.decision === 'confirm' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}Подтвердить</button>
           </div>
           {message.action_error ? <p role="alert" className="mt-2 px-1 text-pretty text-[11px] leading-4 text-red-300">{message.action_error}</p> : null}
         </div> : null}
         {message.role === 'operator' && message.screen ? <button type="button" onClick={() => openScreen(message.screen || 'tasks')} className="mt-3 min-h-11 w-full rounded-[14px] bg-white/[0.05] text-xs font-semibold text-zinc-200 ring-1 ring-inset ring-white/[0.07] transition-[background-color,transform] active:scale-[0.96]">Открыть результат</button> : null}
       </div>;
-    }) : <section className="rounded-2xl border border-dashed border-border px-4 py-5 text-sm" aria-label="Начать чат">
-      <h2 className="font-semibold">{financeInput ? 'Итоги дня' : 'С чего начнём?'}</h2>
-      {financeInput ? <p className="mt-2 text-muted-foreground">Например, вчера выручка 50 000 ₽, 20 чеков.</p> :
-        <div className="mt-3 flex flex-wrap gap-2">{suggestions.map((suggestion) =>
-          <Button key={suggestion} type="button" variant="outline" className="h-auto min-h-11 whitespace-normal text-left" onClick={() => {
-            setCommand(suggestion);
-            document.getElementById('miniapp-chat-input')?.focus();
-          }}>{suggestion}</Button>)}</div>}
-    </section>}
+    }) : null}
     {busy && <div role="status" className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 aria-hidden="true" className="size-4 animate-spin motion-reduce:animate-none" />Готовлю ответ…</div>}
+    </div>
   </div>
-  <div className="sticky bottom-24 z-10 mt-4 rounded-2xl border border-border bg-card p-2 text-card-foreground shadow-sm">
-    <form onSubmit={ask} className="flex gap-2">
-      <input id="miniapp-chat-input" aria-label="Сообщение в чат" value={command} onChange={(event) => setCommand(event.target.value)} placeholder={financeInput ? 'Дата, выручка, чеки' : 'Сообщение'} className="min-h-12 min-w-0 flex-1 rounded-xl bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-ring" />
-      <button aria-label={financeInput ? 'Проверить показатели' : 'Отправить в чат'} disabled={busy || !command.trim()} className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground ring-1 ring-inset ring-zinc-500 disabled:opacity-50 focus-visible:outline focus-visible:outline-ring"><Send aria-hidden="true" className="size-4" /></button>
-    </form>
-    {businessId && <details className="group mt-1 border-t border-border pt-1">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 px-2 text-xs font-medium text-card-foreground focus-visible:outline focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
-        Голос и файлы <ChevronRight aria-hidden="true" className="size-4 group-open:rotate-90" />
-      </summary>
-      <div className="space-y-2 px-2 pb-2">
-        <OperatorVoiceInput key={businessId} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} onSubmit={sendVoice} disabled={busy} headers={authOnlyHeaders} />
-        <OperatorWorkdayInput key={`inputs:${businessId}`} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} disabled={busy} headers={authOnlyHeaders} onConversation={id => { onConversation(id); if (financeInput && !command.trim()) setCommand('Разбери финансовые итоги на фото за указанный день'); }} />
-      </div>
-    </details>}
+  <div className="z-10 shrink-0 bg-zinc-950 pb-1 pt-2">
+    <div className="relative flex items-center gap-1 rounded-2xl border border-white/15 bg-black/10 p-1">
+      {businessId && <details ref={attachmentMenu} className="group">
+        <summary aria-label="Голос и файлы" className="grid size-11 cursor-pointer list-none place-items-center rounded-xl text-muted-foreground hover:bg-white/10 focus-visible:outline focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          <span className="sr-only">Голос и файлы</span><span className="grid size-6 place-items-center rounded-full border border-current text-lg leading-none group-open:rotate-45" aria-hidden="true">+</span>
+        </summary>
+        <div className="absolute inset-x-0 bottom-full mb-2 max-h-[45dvh] space-y-2 overflow-auto rounded-2xl border border-white/15 bg-zinc-950 p-3 shadow-xl">
+        <OperatorVoiceInput key={businessId} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} onSubmit={(text, source) => { closeAttachments(); return sendVoice(text, source); }} disabled={busy} headers={authOnlyHeaders} />
+        <OperatorWorkdayInput key={`inputs:${businessId}`} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} disabled={busy} headers={authOnlyHeaders} onConversation={id => { closeAttachments(); onConversation(id); if (financeInput && !command.trim()) setCommand('Разбери финансовые итоги на фото за указанный день'); }} />
+        </div>
+      </details>}
+      <form onSubmit={event => { closeAttachments(); ask(event); }} className="flex min-w-0 flex-1 gap-1">
+        <input id="miniapp-chat-input" aria-label="Сообщение в чат" value={command} onChange={(event) => setCommand(event.target.value)} placeholder={financeInput ? 'Дата, выручка, чеки' : 'Сообщение'} className="min-h-11 min-w-0 flex-1 rounded-xl bg-transparent px-2 text-base text-zinc-100 placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-ring" />
+        <button aria-label={financeInput ? 'Проверить показатели' : 'Отправить в чат'} disabled={busy || !command.trim()} className="grid size-11 shrink-0 place-items-center rounded-xl text-zinc-100 hover:bg-white/10 disabled:opacity-40 focus-visible:outline focus-visible:outline-ring"><Send aria-hidden="true" className="size-4" /></button>
+      </form>
+    </div>
+    {!messages.length && !busy && (financeInput ? <p className="px-2 pt-2 text-xs text-muted-foreground">Например, вчера выручка 50 000 ₽, 20 чеков.</p> :
+      <div aria-label="Начать чат" role="region" className="flex flex-wrap gap-x-3 px-2">{suggestions.map(suggestion =>
+        <button key={suggestion} type="button" className="min-h-11 text-left text-xs text-muted-foreground hover:underline focus-visible:outline focus-visible:outline-ring" onClick={() => {
+          setCommand(suggestion);
+          document.getElementById('miniapp-chat-input')?.focus();
+        }}>{suggestion}</button>)}</div>)}
+  </div>
   </div>
   </Screen>;
 };

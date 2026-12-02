@@ -32,14 +32,18 @@ describe('ProgressMobileModule network scope', () => {
   });
 });
 
-it('opens the actual maps goal editor for the selected business', () => {
+it('shows the saved partnership result before the collapsed maps plan', async () => {
+  const openTarget = vi.fn();
   render(<ProgressMobileModule
-    data={{ scope: { kind: 'business', id: 'alpha' }, goal: { label: 'Больше обращений', status: 'recommended' }, card_state: { locations: [{ business_id: 'alpha', business_name: 'Альфа Моторс', providers: [] }] } }}
+    data={{ recent_results: [{ id: 'partners', screen: 'partnerships', business_id: 'alpha', title: 'Подобрали потенциальных партнёров' }], scope: { kind: 'business', id: 'alpha' }, goal: { label: 'Больше обращений', status: 'recommended' }, card_state: { locations: [{ business_id: 'alpha', business_name: 'Альфа Моторс', providers: [] }] } }}
     loading={false}
-    openTarget={vi.fn()}
+    openTarget={openTarget}
     track={vi.fn()}
   />);
 
+  await userEvent.click(screen.getByRole('button', { name: /Подобрали потенциальных партнёров/ }));
+  expect(openTarget).toHaveBeenCalledWith('partnerships', { kind: 'business', id: 'alpha' });
+  await userEvent.click(screen.getByText('Цель и состояние площадок'));
   expect(screen.getByRole('link', { name: 'Выбрать цель в кабинете' })).toHaveAttribute(
     'href',
     '/dashboard/progress?section=maps&business_id=alpha&scope_type=business',

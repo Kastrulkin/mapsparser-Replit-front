@@ -36,7 +36,7 @@ describe('TodayMobileV2', () => {
       }] } }}
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
-    expect(screen.getByRole('region', { name: 'Следующий шаг' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Требует внимания' })).toBeVisible();
     expect(screen.getByText(/Пост согласован/)).toBeVisible();
     expect(screen.queryByText(/нет задач|ничего не требуется/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Открыть пост', exact: true }));
@@ -135,15 +135,15 @@ describe('TodayMobileV2', () => {
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
 
-    expect(screen.getByText('На сегодня всё')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'За сегодня' })).not.toBeInTheDocument();
+    expect(screen.getByText('Сегодня ничего не ждёт вашего решения')).toBeVisible();
+    expect(screen.getByText('За сутки новых результатов нет')).toBeVisible();
     expect(screen.queryByText('Расскажите о бизнесе')).not.toBeInTheDocument();
     expect(screen.queryByText('Показатели бизнеса')).not.toBeInTheDocument();
-    expect(screen.queryByRole('region', { name: 'Пульс сообщества' })).not.toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Пульс сообщества' })).toBeVisible();
     expect(screen.getByRole('textbox', { name: 'Сообщение в чат' })).toBeVisible();
   });
 
-  it('shows non-empty groups, keeps additional results one tap away, and opens an exact post', async () => {
+  it('opens an exact post and clears only its unread marker', async () => {
     const openTarget = vi.fn();
     const user = userEvent.setup();
     renderToday(<TodayMobileV2
@@ -153,12 +153,10 @@ describe('TodayMobileV2', () => {
       ], continue_work: [{ id: 'maps', screen: 'cards', title: 'Карты обновляются' }] } }}
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
-    const summary = screen.getByRole('region', { name: 'За сегодня' });
-    expect(within(summary).getByRole('heading', { name: 'В работе' })).toBeVisible();
-    expect(within(summary).getByRole('heading', { name: 'Готово' })).toBeVisible();
-    expect(within(summary).queryByRole('heading', { name: 'Что изменилось' })).not.toBeInTheDocument();
-    await user.click(within(summary).getByText('Ещё 1'));
-    await user.click(within(summary).getByRole('button', { name: 'Второй пост' }));
+    const summary = screen.getByRole('region', { name: 'Что сделали' });
+    expect(within(summary).getAllByText('Не просмотрено')).toHaveLength(2);
+    await user.click(within(summary).getByRole('button', { name: /Второй пост/ }));
+    expect(within(summary).getAllByText('Не просмотрено')).toHaveLength(1);
     expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: 'location', itemId: 'next' });
   });
 });
