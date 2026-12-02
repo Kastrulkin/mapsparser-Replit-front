@@ -1,3 +1,4 @@
+import { timelineCopy } from "./timelineCopy";
 import { Button } from "@/components/ui/button";
 import { Calendar } from "@/components/ui/calendar";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -5,8 +6,6 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from "@/lib/utils";
-import { format } from "date-fns";
-import { enUS, ru } from "date-fns/locale";
 import { CalendarIcon } from 'lucide-react';
 import React from 'react';
 import { DateRange } from "react-day-picker";
@@ -38,36 +37,11 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
     onCustomRangeChange,
 }) => {
     const { t, language } = useLanguage();
-    const isRu = language === 'ru';
-    const dateLocale = isRu ? ru : enUS;
-    const timelineData = data.length > 0
-        ? data
-        : [{ date: '—', rating: 0, reviews: 0 }];
-    const subtitle = (() => {
-        if (periodPreset === 'month') {
-            return isRu
-                ? 'Динамика среднего рейтинга и количества отзывов за последний месяц.'
-                : 'Average rating and review count for the last month.';
-        }
-        if (periodPreset === 'quarter') {
-            return isRu
-                ? 'Динамика среднего рейтинга и количества отзывов за последний квартал.'
-                : 'Average rating and review count for the last quarter.';
-        }
-        if (periodPreset === 'custom') {
-            if (customRange?.from && customRange?.to) {
-                return isRu
-                    ? `Динамика среднего рейтинга и количества отзывов за период ${format(customRange.from, "dd.MM.yyyy")} - ${format(customRange.to, "dd.MM.yyyy")}.`
-                    : `Average rating and review count for ${format(customRange.from, "dd.MM.yyyy")} - ${format(customRange.to, "dd.MM.yyyy")}.`;
-            }
-            return isRu
-                ? 'Динамика среднего рейтинга и количества отзывов за произвольный период.'
-                : 'Average rating and review count for a custom period.';
-        }
-        return isRu
-            ? 'Динамика среднего рейтинга и количества отзывов за всё время.'
-            : 'Average rating and review count for the full period.';
-    })();
+    const [,, summary, period, all, month, quarter, custom, pick, previousMonth, nextMonth] = timelineCopy[language];
+    const dateFormat = new Intl.DateTimeFormat(language, { day: 'numeric', month: 'short', year: 'numeric' });
+    const monthFormat = new Intl.DateTimeFormat(language, { month: 'long', year: 'numeric' });
+    const weekdayFormat = new Intl.DateTimeFormat(language, { weekday: 'short' });
+    const timelineData = data.length > 0 ? data : [{ date: '—', rating: 0, reviews: 0 }];
 
     return (
         <Card className="col-span-4">
@@ -75,18 +49,18 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                     <div>
                         <CardTitle>{t.networkOverview?.performanceHistory || 'История показателей сети'}</CardTitle>
-                        <CardDescription>{subtitle}</CardDescription>
+                        <CardDescription>{summary}</CardDescription>
                     </div>
                     <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
                         <Select value={periodPreset} onValueChange={(value) => onPeriodPresetChange(isTimelinePeriodPreset(value) ? value : 'all')}>
-                            <SelectTrigger className="w-full sm:w-[220px]">
+                            <SelectTrigger aria-label={period} className="w-full sm:w-[220px]">
                                 <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">{isRu ? 'За всё время' : 'All time'}</SelectItem>
-                                <SelectItem value="month">{isRu ? 'За месяц' : 'Last month'}</SelectItem>
-                                <SelectItem value="quarter">{isRu ? 'За квартал' : 'Last quarter'}</SelectItem>
-                                <SelectItem value="custom">{isRu ? 'Произвольный период' : 'Custom period'}</SelectItem>
+                                <SelectItem value="all">{all}</SelectItem>
+                                <SelectItem value="month">{month}</SelectItem>
+                                <SelectItem value="quarter">{quarter}</SelectItem>
+                                <SelectItem value="custom">{custom}</SelectItem>
                             </SelectContent>
                         </Select>
                         {periodPreset === 'custom' ? (
@@ -103,20 +77,26 @@ export const AnalyticsTimeline: React.FC<AnalyticsTimelineProps> = ({
                                         {customRange?.from ? (
                                             customRange.to ? (
                                                 <>
-                                                    {format(customRange.from, "dd LLL yyyy", { locale: dateLocale })} -{" "}
-                                                    {format(customRange.to, "dd LLL yyyy", { locale: dateLocale })}
+                                                    {dateFormat.format(customRange.from)} -{" "}
+                                                    {dateFormat.format(customRange.to)}
                                                 </>
                                             ) : (
-                                                format(customRange.from, "dd LLL yyyy", { locale: dateLocale })
+                                                dateFormat.format(customRange.from)
                                             )
                                         ) : (
-                                            <span>{isRu ? 'Выберите даты' : 'Pick dates'}</span>
+                                            <span>{pick}</span>
                                         )}
                                     </Button>
                                 </PopoverTrigger>
                                 <PopoverContent className="w-auto p-0" align="end">
                                     <Calendar
                                         initialFocus
+                                        dir={language === 'ar' ? 'rtl' : 'ltr'}
+                                        formatters={{
+                                            formatCaption: date => monthFormat.format(date),
+                                            formatWeekdayName: date => weekdayFormat.format(date),
+                                        }}
+                                        labels={{ labelPrevious: () => previousMonth, labelNext: () => nextMonth }}
                                         mode="range"
                                         defaultMonth={customRange?.from}
                                         selected={customRange}

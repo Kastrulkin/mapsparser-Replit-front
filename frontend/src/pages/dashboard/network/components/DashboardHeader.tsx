@@ -1,3 +1,4 @@
+import { timelineCopy } from "./timelineCopy";
 import { useTheme } from '@/components/theme-provider.logic';
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -17,7 +18,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     isSingleBusiness = false
 }) => {
     const { theme, setTheme } = useTheme();
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
+    const [business, monitoring] = timelineCopy[language];
 
     return (
         <div className="flex flex-col space-y-4 md:flex-row md:items-center md:justify-between space-y-0 pb-6 sticky top-0 z-10 bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 py-4 border-b">
@@ -25,10 +27,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
             {/* Metrics & Title */}
             <div>
                 <h2 className="text-3xl font-bold tracking-tight">
-                    {isSingleBusiness ? 'Обзор бизнеса' : (t.networkOverview?.title || 'Обзор сети')}
+                    {isSingleBusiness ? business : (t.networkOverview?.title || 'Обзор сети')}
                 </h2>
                 <p className="text-muted-foreground">
-                    {isSingleBusiness ? 'Мониторинг показателей' : (t.networkOverview?.subtitle || 'Мониторинг показателей по всем точкам')}
+                    {isSingleBusiness ? monitoring : (t.networkOverview?.subtitle || 'Мониторинг показателей по всем точкам')}
                 </p>
             </div>
 
