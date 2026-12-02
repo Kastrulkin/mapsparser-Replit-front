@@ -37,3 +37,20 @@ export const networkRetentionCopy: Record<Language, RetentionCopy> = {
   ha: ['Yiwuwar dawowar abokan ciniki', 'Haɗa CRM don ganin wannan ma’auni', 'Haɗa CRM', 'abokan ciniki masu dawowa', 'Ma’aunin kwatance'],
   kk: ['Клиенттердің қайта келу әлеуеті', 'Бұл көрсеткішті көру үшін CRM қосыңыз', 'CRM қосу', 'қайта келген клиенттер', 'Бағдар'],
 };
+
+type RatingDistributionCopy = readonly [title: string, median: string, explanation: string];
+
+export const ratingDistributionCopy: Record<Language, RatingDistributionCopy> = {
+  ru: ['Распределение рейтингов', 'P50 (медиана)', 'P50 — середина распределения. P90 и P99 показывают верхнюю часть диапазона рейтингов.'],
+  en: ['Rating distribution', 'P50 (median)', 'P50 is the midpoint. P90 and P99 show the upper end of the rating range.'],
+  es: ['Distribución de valoraciones', 'P50 (mediana)', 'P50 es el punto medio. P90 y P99 muestran la parte alta del rango de valoraciones.'],
+  fr: ['Répartition des notes', 'P50 (médiane)', 'P50 est la valeur centrale. P90 et P99 se situent dans le haut de la distribution.'],
+  de: ['Verteilung der Bewertungen', 'P50 (Median)', 'P50 ist der mittlere Wert. P90 und P99 zeigen den oberen Bewertungsbereich.'],
+  el: ['Κατανομή βαθμολογιών', 'P50 (διάμεσος)', 'Το P50 είναι η διάμεσος. Τα P90 και P99 βρίσκονται στο πάνω μέρος της κατανομής.'],
+  tr: ['Puan dağılımı', 'P50 (medyan)', 'P50 ortanca değerdir. P90 ve P99, puan dağılımının üst bölümünü gösterir.'],
+  ar: ['توزيع التقييمات', 'P50 (الوسيط)', 'يمثل P50 وسيط التقييمات. ويشير P90 وP99 إلى الجزء الأعلى من التوزيع.'],
+  th: ['การกระจายของคะแนน', 'P50 (มัธยฐาน)', 'P50 คือค่ากลางของคะแนน ส่วน P90 และ P99 อยู่ในช่วงคะแนนสูง'],
+  hy: ['Գնահատականների բաշխումը', 'P50 (մեդիան)', 'P50-ը միջնարժեքն է։ P90-ը և P99-ը ցույց են տալիս գնահատականների վերին հատվածը։'],
+  ha: ['Rarrabuwar ƙimomi', 'P50 (ƙimar tsakiya)', 'P50 ita ce ƙimar tsakiya. P90 da P99 suna nuna ɓangaren da ƙimomi suka fi girma.'],
+  kk: ['Рейтингтердің таралуы', 'P50 (медиана)', 'P50 — таралудың ортасы. P90 пен P99 рейтингтердің жоғарғы бөлігін көрсетеді.'],
+};
