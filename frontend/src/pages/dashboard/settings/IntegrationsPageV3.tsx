@@ -1,3 +1,4 @@
+import { platformSenderCopy } from "./platformSenderCopy";
 import { metaConnectionCopy, metaFeedbackCopy, metaPublicationCopy } from "./metaConnectionCopy";
 import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
@@ -226,6 +227,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   const { language } = useLanguage();
   const [metaConnectFailed, metaSearchFailed, metaFound, metaNone, metaSaveFailed, metaSaved, metaDisconnectFailed, metaDisconnected, metaSelectPage, metaCancelled] = metaFeedbackCopy[language];
   const [facebookReadyText, facebookMissingText, instagramReadyText, instagramMissingText, metaApprovalText, confirmMetaDisconnect] = metaPublicationCopy[language];
+  const [platformVkTitle, platformVkDescription, platformTelegramTitle, platformTelegramDescription] = platformSenderCopy[language];
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
@@ -1307,14 +1309,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       <SettingsDetailSheet
         open={Boolean(selectedService)}
         title={selectedService?.id === 'outreach_vk' && senderScope === 'platform'
-          ? 'VK для аутрича LocalOS'
+          ? platformVkTitle
           : selectedService?.id === 'telegram' && senderScope === 'platform'
-            ? 'Telegram-аккаунт LocalOS'
+            ? platformTelegramTitle
             : selectedService ? overview.serviceNames[selectedService.id] ?? selectedService.name : detail.connection}
         description={selectedService?.id === 'outreach_vk' && senderScope === 'platform'
-          ? 'Контур: LocalOS. Здесь настраивается платформенное VK-сообщество для одобренных сообщений. Выбранный клиентский бизнес и его подключения не используются.'
+          ? platformVkDescription
           : selectedService?.id === 'telegram' && senderScope === 'platform'
-            ? 'Общий аккаунт LocalOS для разрешённых обращений. В партнёрских цепочках он может доставлять подтверждённые сообщения от лица выбранного бизнеса через LocalOS; его права и разрешения проверяются отдельно.'
+            ? platformTelegramDescription
             : selectedService ? integrationSetupIntroductions[language][selectedService.id] ?? integrationDescriptions[language][selectedService.id] ?? selectedService.description : ''}
         onOpenChange={(open) => {
           if (!open) setActiveServiceId(null);
