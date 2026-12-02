@@ -1,4 +1,4 @@
-import { creatorCatalogLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogLabels, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -63,11 +63,12 @@ const creatorPriceLabel = (creator: InfluencerCreator, language: Language) => {
   return creator.accepts_barter === true ? 'Бартер' : 'Не указана';
 };
 
-const creatorConfirmationLabel = (creator: InfluencerCreator) => {
-  if (creator.confirmation_status === 'creator_confirmed') return 'Автор подтвердил';
-  if (creator.confirmation_status === 'business_confirmed') return 'Проверено LocalOS';
-  if (creator.confirmation_status === 'expired') return 'Нужно обновить';
-  return 'Нужно уточнить';
+const creatorConfirmationLabel = (creator: InfluencerCreator, language: Language) => {
+  const [creatorConfirmed, businessConfirmed, expired, unconfirmed] = creatorConfirmationLabels[language];
+  if (creator.confirmation_status === 'creator_confirmed') return creatorConfirmed;
+  if (creator.confirmation_status === 'business_confirmed') return businessConfirmed;
+  if (creator.confirmation_status === 'expired') return expired;
+  return unconfirmed;
 };
 
 export const InfluencersPage = () => {
@@ -217,7 +218,7 @@ export const InfluencersPage = () => {
                   {!readOnlyPreview && <td className="max-w-80 px-4 py-4 text-sm leading-5 text-slate-600"><p className="line-clamp-3">{creator.description || evidence?.summary || noDescription}</p></td>}<td role="cell" className={cn('w-56 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}><div className="flex flex-wrap gap-1.5">{topics.length ? topics.map((topic) => <span key={topic} className="max-w-full break-words rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{influencerTopicLabel(topic)}</span>) : <span className="text-xs text-slate-500">{noTopics}</span>}</div><p className="mt-2 text-xs text-slate-500">{(creator.platforms || []).map(influencerPlatformLabel).join(' · ') || influencerPlatformLabel(creator.platform)}</p></td>
                   {!readOnlyPreview && <td className="w-44 px-4 py-4 text-sm text-slate-700"><p>{creator.accepts_barter === true ? barter : creator.accepts_barter === false ? paidOnly : termsUnknown}</p>{creator.formats?.length ? <p className="mt-1 text-xs text-slate-500">{creator.formats.slice(0, 3).join(' · ')}</p> : null}{creator.availability_text ? <p className="mt-1 text-xs text-slate-500">{creator.availability_text}</p> : null}</td>}
                   {!readOnlyPreview && <td className="w-32 px-4 py-4 font-medium text-slate-950">{creatorPriceLabel(creator, language)}</td>}
-                  {!readOnlyPreview && <td className="w-44 px-4 py-4"><span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', creator.confirmation_status === 'creator_confirmed' || creator.confirmation_status === 'business_confirmed' ? 'text-emerald-700' : 'text-slate-500')}><CheckCircle2 className="h-4 w-4" />{creatorConfirmationLabel(creator)}</span>{creator.confirmed_at ? <p className="mt-1 text-xs text-slate-500">{new Date(creator.confirmed_at).toLocaleDateString(chatDateLocale[language])}</p> : null}</td>}<td role="cell" className={cn('w-44 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}>
+                  {!readOnlyPreview && <td className="w-44 px-4 py-4"><span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', creator.confirmation_status === 'creator_confirmed' || creator.confirmation_status === 'business_confirmed' ? 'text-emerald-700' : 'text-slate-500')}><CheckCircle2 className="h-4 w-4" />{creatorConfirmationLabel(creator, language)}</span>{creator.confirmed_at ? <p className="mt-1 text-xs text-slate-500">{new Date(creator.confirmed_at).toLocaleDateString(chatDateLocale[language])}</p> : null}</td>}<td role="cell" className={cn('w-44 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}>
                     <div className="flex flex-col gap-2">{creator.public_url ? <a href={creator.public_url} target="_blank" rel="noreferrer" className={cn(
                           'inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 text-xs font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                           readOnlyPreview && 'max-sm:min-h-11',

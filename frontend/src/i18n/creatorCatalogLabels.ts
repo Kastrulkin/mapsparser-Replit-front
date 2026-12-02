@@ -36,3 +36,20 @@ export const creatorRowLabels: Record<Language, readonly [
   ha: ['Ana tantance wurin', 'Babu bayani tukuna', 'Ba a ambaci batutuwa ba', 'Yana karɓar musaya', 'Haɗin gwiwa na biya kawai', 'Ana tantance sharuɗɗa', 'Duba shafi', 'Mayar', 'Saka a jerin zaɓaɓɓu', 'Cire', 'Nuna ƙari'],
   kk: ['Орналасқан жері нақтылануда', 'Сипаттама қосылмаған', 'Тақырыптар көрсетілмеген', 'Бартерге келіседі', 'Тек ақылы серіктестік', 'Шарттары нақтылануда', 'Профильді көру', 'Қайтару', 'Іріктелгендерге қосу', 'Алып тастау', 'Тағы көрсету'],
 };
+
+export const creatorConfirmationLabels: Record<Language, readonly [
+  creatorConfirmed: string, businessConfirmed: string, expired: string, unconfirmed: string,
+]> = {
+  ru: ['Автор подтвердил', 'Проверено LocalOS', 'Нужно обновить', 'Нужно уточнить'],
+  en: ['Confirmed by the creator', 'Verified by LocalOS', 'Needs updating', 'Needs confirmation'],
+  es: ['Confirmado por el creador', 'Verificado por LocalOS', 'Hay que actualizarlo', 'Pendiente de confirmación'],
+  fr: ['Confirmé par le créateur', 'Vérifié par LocalOS', 'À mettre à jour', 'À confirmer'],
+  de: ['Vom Creator bestätigt', 'Von LocalOS geprüft', 'Aktualisierung nötig', 'Bestätigung ausstehend'],
+  el: ['Επιβεβαιώθηκε από τον δημιουργό', 'Ελέγχθηκε από το LocalOS', 'Χρειάζεται ενημέρωση', 'Εκκρεμεί επιβεβαίωση'],
+  tr: ['İçerik üreticisi onayladı', 'LocalOS doğruladı', 'Güncellenmesi gerekiyor', 'Onay bekliyor'],
+  ar: ['أكّد صانع المحتوى البيانات', 'تحقّق LocalOS من البيانات', 'تحتاج البيانات إلى تحديث', 'بانتظار التأكيد'],
+  th: ['ครีเอเตอร์ยืนยันแล้ว', 'LocalOS ตรวจสอบแล้ว', 'ต้องอัปเดตข้อมูล', 'รอการยืนยัน'],
+  hy: ['Հեղինակը հաստատել է', 'Ստուգվել է LocalOS-ի կողմից', 'Պետք է թարմացնել', 'Պետք է հաստատել'],
+  ha: ['Mai ƙirƙirar abun ciki ya tabbatar', 'LocalOS ya tantance', 'Ana buƙatar sabuntawa', 'Ana jiran tabbatarwa'],
+  kk: ['Автор растады', 'LocalOS тексерді', 'Жаңарту қажет', 'Растау қажет'],
+};
