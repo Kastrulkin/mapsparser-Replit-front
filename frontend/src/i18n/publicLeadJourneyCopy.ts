@@ -264,12 +264,99 @@ const publicFeatureActions: Partial<Record<Language, Pick<PublicLeadJourneyCopy,
   },
 };
 
+const publicFeatureSteps: Partial<Record<Language, Pick<PublicLeadJourneyCopy, "processRoles" | "businessRoleTitle" | "localosRoleTitle" | "businessRole" | "localosRole" | "genericSteps">>> = {
+  fr: {
+    processRoles: "Qui fait quoi",
+    businessRoleTitle: "Votre rôle",
+    localosRoleTitle: "Le rôle de LocalOS",
+    businessRole: "Vous choisissez une fonctionnalité, relisez le résultat et validez les actions externes.",
+    localosRole: "LocalOS vérifie les données disponibles et prépare la prochaine étape.",
+    genericSteps: [
+      { title: "Renseigner votre établissement", description: "Ajoutez les informations nécessaires pour commencer." },
+      { title: "Relire le résultat", description: "LocalOS vous montre la sélection, la vérification ou le brouillon." },
+      { title: "Valider la suite", description: "Les envois et les publications attendent votre accord." },
+    ],
+  },
+  de: {
+    processRoles: "Wer macht was?",
+    businessRoleTitle: "Ihre Aufgabe",
+    localosRoleTitle: "Die Aufgabe von LocalOS",
+    businessRole: "Sie wählen eine Funktion, prüfen das Ergebnis und geben externe Aktionen frei.",
+    localosRole: "LocalOS prüft die verfügbaren Daten und bereitet den nächsten Schritt vor.",
+    genericSteps: [
+      { title: "Unternehmensdaten ergänzen", description: "Geben Sie die Informationen ein, die für den Start nötig sind." },
+      { title: "Ergebnis prüfen", description: "LocalOS zeigt Ihnen die Auswahl, die Prüfung oder den Entwurf." },
+      { title: "Nächsten Schritt freigeben", description: "Nachrichten und Veröffentlichungen warten auf Ihre Freigabe." },
+    ],
+  },
+  el: {
+    processRoles: "Ποιος αναλαμβάνει τι",
+    businessRoleTitle: "Ο δικός σας ρόλος",
+    localosRoleTitle: "Ο ρόλος του LocalOS",
+    businessRole: "Επιλέγετε λειτουργία, ελέγχετε το αποτέλεσμα και εγκρίνετε τις εξωτερικές ενέργειες.",
+    localosRole: "Το LocalOS ελέγχει τα διαθέσιμα στοιχεία και ετοιμάζει το επόμενο βήμα.",
+    genericSteps: [
+      { title: "Προσθήκη στοιχείων επιχείρησης", description: "Συμπληρώστε τα στοιχεία που χρειάζονται για να ξεκινήσετε." },
+      { title: "Έλεγχος αποτελέσματος", description: "Το LocalOS σάς δείχνει τις επιλογές, τον έλεγχο ή το προσχέδιο." },
+      { title: "Έγκριση επόμενου βήματος", description: "Η αποστολή και η δημοσίευση περιμένουν την έγκρισή σας." },
+    ],
+  },
+  ar: {
+    processRoles: "الأدوار في كل خطوة",
+    businessRoleTitle: "دورك",
+    localosRoleTitle: "دور LocalOS",
+    businessRole: "تختار الميزة وتراجع النتيجة وتوافق على الإجراءات الخارجية.",
+    localosRole: "يتحقق LocalOS من البيانات المتاحة ويجهّز الخطوة التالية.",
+    genericSteps: [
+      { title: "إضافة بيانات النشاط", description: "أضف المعلومات اللازمة للبدء." },
+      { title: "مراجعة النتيجة", description: "يعرض لك LocalOS الخيارات أو نتائج الفحص أو المسودة." },
+      { title: "الموافقة على الخطوة التالية", description: "ينتظر الإرسال والنشر موافقتك." },
+    ],
+  },
+  th: {
+    processRoles: "ใครทำอะไร",
+    businessRoleTitle: "สิ่งที่คุณทำ",
+    localosRoleTitle: "สิ่งที่ LocalOS ทำ",
+    businessRole: "คุณเลือกฟีเจอร์ ตรวจผล และอนุมัติการดำเนินการภายนอก",
+    localosRole: "LocalOS ตรวจข้อมูลที่มีและเตรียมขั้นตอนถัดไปให้",
+    genericSteps: [
+      { title: "เพิ่มข้อมูลธุรกิจ", description: "ใส่ข้อมูลที่จำเป็นต่อการเริ่มต้น" },
+      { title: "ตรวจผลที่เตรียมไว้", description: "LocalOS แสดงตัวเลือก ผลตรวจ หรือร่างให้คุณดู" },
+      { title: "อนุมัติขั้นตอนถัดไป", description: "การส่งข้อความและเผยแพร่จะรอคุณอนุมัติ" },
+    ],
+  },
+  tr: {
+    processRoles: "Kim ne yapar?",
+    businessRoleTitle: "Sizin göreviniz",
+    localosRoleTitle: "LocalOS’un görevi",
+    businessRole: "Özelliği seçer, sonucu inceler ve harici işlemleri onaylarsınız.",
+    localosRole: "LocalOS mevcut verileri kontrol eder ve sonraki adımı hazırlar.",
+    genericSteps: [
+      { title: "İşletme bilgilerini ekleyin", description: "Başlamak için gereken bilgileri girin." },
+      { title: "Sonucu inceleyin", description: "LocalOS size seçenekleri, kontrol sonucunu veya taslağı gösterir." },
+      { title: "Sonraki adımı onaylayın", description: "Gönderim ve yayın için onayınız beklenir." },
+    ],
+  },
+  ha: {
+    processRoles: "Wa ke yin me?",
+    businessRoleTitle: "Abin da za ka yi",
+    localosRoleTitle: "Abin da LocalOS zai yi",
+    businessRole: "Ka zaɓi fasali, ka duba sakamakon, sannan ka amince da ayyukan da za a yi a waje.",
+    localosRole: "LocalOS yana duba bayanan da ake da su ya shirya mataki na gaba.",
+    genericSteps: [
+      { title: "Ƙara bayanan kasuwanci", description: "Shigar da bayanan da ake buƙata don farawa." },
+      { title: "Duba sakamakon", description: "LocalOS zai nuna maka zaɓuɓɓuka, sakamakon bincike ko rubutun farko." },
+      { title: "Amince da mataki na gaba", description: "Aikawa da wallafawa suna jiran izininka." },
+    ],
+  },
+};
+
 export const publicLeadJourneyCopyFor = (language: Language): PublicLeadJourneyCopy => {
   if (language === 'hy') return hy;
   if (language === 'kk') return kk;
   if (language === 'ru') return ru;
   if (language === 'es') return es;
-  return { ...en, ...publicFeatureHeadings[language], ...publicFeatureActions[language] };
+  return { ...en, ...publicFeatureHeadings[language], ...publicFeatureActions[language], ...publicFeatureSteps[language] };
 };
 
 export const localizePublicLeadJourneyDirections = (
