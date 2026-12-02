@@ -1098,17 +1098,17 @@ export const el = {
       ]
     },
     8: {
-      title: "Creative Flyers and Street Marketing",
-      description: "Creating creative flyers with salon story and mass distribution in target locations",
-      goal: "Reach 5000-10000 people within 1-3 km radius, attract 20-30 new clients",
-      expectedResult: "New clients from nearby residential complexes, brand awareness in area",
-      duration: "2-3 weeks",
+      title: "Φυλλάδια και προβολή στη γειτονιά",
+      description: "Σχεδιάστε ένα φυλλάδιο για την επιχείρησή σας και μοιράστε το στα σημεία που επισκέπτονται οι πελάτες σας.",
+      goal: "Ενδεικτικός στόχος: να προσεγγίσετε 5.000–10.000 άτομα σε ακτίνα 1–3 χλμ. και να προσελκύσετε 20–30 νέους πελάτες.",
+      expectedResult: "Περισσότερες επισκέψεις από κατοίκους και μεγαλύτερη αναγνωρισιμότητα στη γειτονιά.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Create CREATIVE flyers: not template, but salon story, master photos, unique offer (first haircut -50%)",
-        "Print 5000-10000 flyers (price ~$50 for 10k flyers)",
-        "Distribution in TARGET LOCATIONS: nearby residential complexes, business centers, fitness clubs, shopping centers",
-        "Hire PROMOTERS for weekend distribution at metro/park (2-3 people = ~$100/day)",
-        "Track conversion: ask new clients 'How did you hear about us?'",
+        "Παρουσιάστε την επιχείρησή σας με φωτογραφίες της ομάδας και μια σαφή προσφορά, όπως έκπτωση 50% στο πρώτο κούρεμα.",
+        "Ζητήστε προσφορά για 5.000–10.000 φυλλάδια. Χρησιμοποιήστε ενδεικτικά 50 € για 10.000 αντίτυπα στον υπολογισμό.",
+        "Συνεννοηθείτε για τη διανομή με κοντινά συγκροτήματα κατοικιών, γραφεία, γυμναστήρια και εμπορικά κέντρα.",
+        "Υπολογίστε το κόστος για δύο ή τρία άτομα το Σαββατοκύριακο. Χρησιμοποιήστε ενδεικτικά 100 € την ημέρα.",
+        "Ρωτήστε τους νέους πελάτες πώς σας βρήκαν και σημειώστε τις απαντήσεις.",
       ]
     },
     9: {

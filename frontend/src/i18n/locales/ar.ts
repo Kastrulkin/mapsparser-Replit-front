@@ -1047,17 +1047,17 @@ export const ar = {
       ]
     },
     8: {
-      title: "Creative Flyers and Street Marketing",
-      description: "Creating creative flyers with salon story and mass distribution in target locations",
-      goal: "Reach 5000-10000 people within 1-3 km radius, attract 20-30 new clients",
-      expectedResult: "New clients from nearby residential complexes, brand awareness in area",
-      duration: "2-3 weeks",
+      title: "المنشورات الورقية والترويج في الحي",
+      description: "صمّم منشورًا يعرّف بنشاطك ووزّعه في الأماكن التي يرتادها عملاؤك.",
+      goal: "هدف استرشادي: الوصول إلى 5,000–10,000 شخص ضمن نطاق 1–3 كم وجذب 20–30 عميلًا جديدًا.",
+      expectedResult: "زيارات أكثر من سكان المنطقة وانتشار اسم النشاط في الحي.",
+      duration: "أسبوعان إلى ثلاثة أسابيع",
       tasks: [
-        "Create CREATIVE flyers: not template, but salon story, master photos, unique offer (first haircut -50%)",
-        "Print 5000-10000 flyers (price ~$50 for 10k flyers)",
-        "Distribution in TARGET LOCATIONS: nearby residential complexes, business centers, fitness clubs, shopping centers",
-        "Hire PROMOTERS for weekend distribution at metro/park (2-3 people = ~$100/day)",
-        "Track conversion: ask new clients 'How did you hear about us?'",
+        "عرّف بنشاطك وأضف صورًا للفريق وعرضًا واضحًا مثل خصم 50٪ على أول قصّة شعر.",
+        "اطلب عرض سعر لطباعة 5,000–10,000 نسخة. استخدم 250 درهمًا مثالًا حسابيًا لتكلفة 10,000 نسخة.",
+        "نسّق التوزيع مع المجمعات السكنية والمكاتب والنوادي الرياضية ومراكز التسوق القريبة.",
+        "قدّر تكلفة شخصين أو ثلاثة للتوزيع في عطلة نهاية الأسبوع. استخدم 500 درهم في اليوم مثالًا حسابيًا.",
+        "اسأل العملاء الجدد كيف عرفوا بنشاطك وسجّل الإجابات.",
       ]
     },
     9: {

@@ -1047,17 +1047,17 @@ export const ha = {
       ]
     },
     8: {
-      title: "Creative Flyers and Street Marketing",
-      description: "Creating creative flyers with salon story and mass distribution in target locations",
-      goal: "Reach 5000-10000 people within 1-3 km radius, attract 20-30 new clients",
-      expectedResult: "New clients from nearby residential complexes, brand awareness in area",
-      duration: "2-3 weeks",
+      title: "Takardun talla a unguwa",
+      description: "Ƙera takardar da za ta gabatar da kasuwancinka. Raba ta a wuraren da abokan cinikinka ke yawan zuwa.",
+      goal: "Manufar gwaji: kai ga mutane 5,000–10,000 cikin kilomita 1–3 da samun sabbin abokan ciniki 20–30.",
+      expectedResult: "Ƙarin ziyarar mazauna kusa da kuma ƙarin sanin kasuwancin a unguwa.",
+      duration: "Mako 2–3",
       tasks: [
-        "Create CREATIVE flyers: not template, but salon story, master photos, unique offer (first haircut -50%)",
-        "Print 5000-10000 flyers (price ~$50 for 10k flyers)",
-        "Distribution in TARGET LOCATIONS: nearby residential complexes, business centers, fitness clubs, shopping centers",
-        "Hire PROMOTERS for weekend distribution at metro/park (2-3 people = ~$100/day)",
-        "Track conversion: ask new clients 'How did you hear about us?'",
+        "Gabatar da kasuwancinka da hotunan ma’aikata da takamaiman tayi, kamar rangwamen 50% kan aski na farko.",
+        "Nemi farashin buga takardu 5,000–10,000. Yi amfani da ₦25,000 kan takardu 10,000 a lissafin gwaji.",
+        "Shirya rabawa tare da gidajen zama, ofisoshi, wuraren motsa jiki da cibiyoyin sayayya na kusa.",
+        "Ƙiyasta kuɗin ma’aikata biyu ko uku na ƙarshen mako. Yi amfani da ₦50,000 a rana a matsayin misali.",
+        "Tambayi sabbin abokan ciniki yadda suka ji labarinka ka rubuta amsoshinsu.",
       ]
     },
     9: {

@@ -1050,17 +1050,17 @@ export const fr = {
       ]
     },
     8: {
-      title: "Creative Flyers and Street Marketing",
-      description: "Creating creative flyers with salon story and mass distribution in target locations",
-      goal: "Reach 5000-10000 people within 1-3 km radius, attract 20-30 new clients",
-      expectedResult: "New clients from nearby residential complexes, brand awareness in area",
-      duration: "2-3 weeks",
+      title: "Flyers et promotion dans le quartier",
+      description: "Créez un flyer qui présente votre établissement et distribuez-le dans les lieux fréquentés par votre clientèle.",
+      goal: "Objectif indicatif : toucher 5 000 à 10 000 personnes dans un rayon de 1 à 3 km et attirer 20 à 30 nouveaux clients.",
+      expectedResult: "Plus de visites des habitants du quartier et un établissement mieux connu localement.",
+      duration: "2 à 3 semaines",
       tasks: [
-        "Create CREATIVE flyers: not template, but salon story, master photos, unique offer (first haircut -50%)",
-        "Print 5000-10000 flyers (price ~$50 for 10k flyers)",
-        "Distribution in TARGET LOCATIONS: nearby residential complexes, business centers, fitness clubs, shopping centers",
-        "Hire PROMOTERS for weekend distribution at metro/park (2-3 people = ~$100/day)",
-        "Track conversion: ask new clients 'How did you hear about us?'",
+        "Présentez votre établissement, ajoutez des photos de l’équipe et proposez une offre précise, comme 50 % de remise sur une première coupe.",
+        "Demandez un devis pour 5 000 à 10 000 flyers. Pour le calcul, prenez 50 € comme exemple pour 10 000 exemplaires.",
+        "Organisez la distribution avec les résidences, bureaux, salles de sport et centres commerciaux voisins.",
+        "Estimez le coût de deux ou trois personnes pour le week-end. Prenez 100 € par jour comme chiffre d’exemple.",
+        "Demandez aux nouveaux clients comment ils vous ont connu et notez leurs réponses.",
       ]
     },
     9: {

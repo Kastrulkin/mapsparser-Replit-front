@@ -1060,17 +1060,17 @@ export const th = {
       ]
     },
     8: {
-      title: "Creative Flyers and Street Marketing",
-      description: "Creating creative flyers with salon story and mass distribution in target locations",
-      goal: "Reach 5000-10000 people within 1-3 km radius, attract 20-30 new clients",
-      expectedResult: "New clients from nearby residential complexes, brand awareness in area",
-      duration: "2-3 weeks",
+      title: "แจกใบปลิวและโปรโมตในย่าน",
+      description: "ออกแบบใบปลิวแนะนำร้าน แล้วแจกในจุดที่กลุ่มลูกค้าไปเป็นประจำ",
+      goal: "เป้าหมายเบื้องต้นคือเข้าถึง 5,000–10,000 คนในรัศมี 1–3 กม. และได้ลูกค้าใหม่ 20–30 คน",
+      expectedResult: "คนในย่านรู้จักร้านมากขึ้นและแวะมาใช้บริการ",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Create CREATIVE flyers: not template, but salon story, master photos, unique offer (first haircut -50%)",
-        "Print 5000-10000 flyers (price ~$50 for 10k flyers)",
-        "Distribution in TARGET LOCATIONS: nearby residential complexes, business centers, fitness clubs, shopping centers",
-        "Hire PROMOTERS for weekend distribution at metro/park (2-3 people = ~$100/day)",
-        "Track conversion: ask new clients 'How did you hear about us?'",
+        "เล่าเรื่องร้าน ใส่รูปทีม และระบุข้อเสนอให้ชัด เช่น ลด 50% สำหรับการตัดผมครั้งแรก",
+        "ขอใบเสนอราคาสำหรับใบปลิว 5,000–10,000 ใบ ใช้ ฿1,250 สำหรับ 10,000 ใบเป็นตัวเลขสมมติในการคำนวณ",
+        "ประสานงานกับโครงการที่พักอาศัย อาคารสำนักงาน ฟิตเนส และศูนย์การค้าใกล้ร้านเพื่อจัดจุดแจก",
+        "ประเมินค่าแรงคนแจก 2–3 คนช่วงสุดสัปดาห์ ใช้ ฿2,500 ต่อวันเป็นตัวเลขสมมติ",
+        "ถามลูกค้าใหม่ว่ารู้จักร้านจากไหนแล้วบันทึกคำตอบ",
       ]
     },
     9: {
