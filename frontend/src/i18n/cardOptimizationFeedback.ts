@@ -31,3 +31,20 @@ export const cardRegenerationFeedback: Record<Language, readonly [
   ha: ["An sake ingantawa", "Ya rage a duba", "Sai an duba da hannu", "An tsaya saboda an kai iyakar buƙatun GigaChat.", "Sake gwadawa bayan {time}.", "Ba a sani ba"],
   kk: ["Қайта оңтайландырылды", "Тексеруге қалды", "Қолмен тексеру қажет", "GigaChat сұрау шегіне жеткендіктен тоқтады.", "{time} уақытынан кейін қайта көріңіз.", "Белгісіз"],
 };
+
+export const cardRegenerationProgress: Record<Language, readonly [
+  business: string, searching: string, empty: string, confirm: string, started: string, processed: string,
+]> = {
+  ru: ['Выберите компанию, чтобы повторить оптимизацию.', 'Ищем до 10 услуг, которые можно улучшить…', 'Нет услуг для повторной оптимизации.', 'Найдено услуг для улучшения: {total}. Обработать до {limit}?', 'Оптимизация запущена.', 'Обработано {done} из {total}'],
+  en: ['Select a business to run optimization again.', 'Looking for up to 10 services to improve…', 'No services need another round of optimization.', 'Services that could be improved: {total}. Process up to {limit}?', 'Optimization started.', 'Processed {done} of {total}'],
+  es: ['Selecciona un negocio para volver a optimizar.', 'Buscando hasta 10 servicios que se puedan mejorar…', 'Ningún servicio necesita otra optimización.', 'Servicios que se pueden mejorar: {total}. ¿Procesar hasta {limit}?', 'Optimización iniciada.', 'Procesados {done} de {total}'],
+  fr: ['Sélectionnez un établissement pour relancer l’optimisation.', 'Recherche de 10 services à améliorer au maximum…', 'Aucun service à optimiser de nouveau.', 'Services à améliorer : {total}. En traiter jusqu’à {limit} ?', 'Optimisation lancée.', '{done} sur {total} traités'],
+  de: ['Wählen Sie ein Unternehmen aus, um die Optimierung erneut zu starten.', 'Wir suchen bis zu 10 Leistungen, die sich verbessern lassen…', 'Keine Leistungen müssen erneut optimiert werden.', 'Leistungen mit Verbesserungspotenzial: {total}. Bis zu {limit} bearbeiten?', 'Optimierung gestartet.', '{done} von {total} bearbeitet'],
+  el: ['Επιλέξτε επιχείρηση για νέα βελτιστοποίηση.', 'Αναζήτηση έως 10 υπηρεσιών για βελτίωση…', 'Καμία υπηρεσία δεν χρειάζεται νέα βελτιστοποίηση.', 'Υπηρεσίες προς βελτίωση: {total}. Να γίνει επεξεργασία έως {limit};', 'Η βελτιστοποίηση ξεκίνησε.', 'Ολοκληρώθηκαν {done} από {total}'],
+  tr: ['Yeniden iyileştirmek için bir işletme seçin.', 'İyileştirilebilecek en fazla 10 hizmet aranıyor…', 'Yeniden iyileştirme gerektiren hizmet yok.', 'İyileştirilebilecek hizmet sayısı: {total}. En fazla {limit} hizmet işlensin mi?', 'İyileştirme başladı.', '{total} hizmetin {done} tanesi işlendi'],
+  ar: ['اختر نشاطًا تجاريًا لإعادة التحسين.', 'نبحث عن خدمات قابلة للتحسين، بحد أقصى 10 خدمات…', 'لا توجد خدمات تحتاج إلى إعادة التحسين.', 'الخدمات القابلة للتحسين: {total}. هل تريد معالجة ما يصل إلى {limit}؟', 'بدأ التحسين.', 'تمت معالجة {done} من {total}'],
+  th: ['เลือกธุรกิจก่อนเริ่มปรับปรุงอีกครั้ง', 'กำลังค้นหาบริการที่ควรปรับปรุงสูงสุด 10 รายการ…', 'ไม่มีบริการที่ต้องปรับปรุงอีกครั้ง', 'พบบริการที่ควรปรับปรุง {total} รายการ ดำเนินการสูงสุด {limit} รายการหรือไม่', 'เริ่มปรับปรุงแล้ว', 'ดำเนินการแล้ว {done} จาก {total} รายการ'],
+  hy: ['Կրկին բարելավելու համար ընտրեք բիզնեսը։', 'Փնտրում ենք բարելավման ենթակա մինչև 10 ծառայություն…', 'Կրկին բարելավման ենթակա ծառայություններ չկան։', 'Բարելավման ենթակա ծառայություններ՝ {total}։ Մշակե՞լ մինչև {limit} ծառայություն։', 'Բարելավումը սկսվել է։', 'Մշակվել է {done}՝ {total}-ից'],
+  ha: ['Zaɓi kasuwanci don sake inganta hidimomi.', 'Ana neman hidimomi har 10 da za a inganta…', 'Babu hidimar da take buƙatar sake ingantawa.', 'Hidimomin da za a iya ingantawa: {total}. A sarrafa har {limit}?', 'An fara ingantawa.', 'An sarrafa {done} cikin {total}'],
+  kk: ['Қайта оңтайландыру үшін компанияны таңдаңыз.', 'Жақсартуға болатын 10 қызметке дейін іздеп жатырмыз…', 'Қайта оңтайландыруды қажет ететін қызметтер жоқ.', 'Жақсартуға болатын қызметтер саны: {total}. {limit} қызметке дейін өңдейміз бе?', 'Оңтайландыру басталды.', '{total} қызметтің {done} өңделді'],
+};

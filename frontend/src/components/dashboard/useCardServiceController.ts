@@ -1,4 +1,4 @@
-import { cardOptimizationFeedback, cardRegenerationFeedback } from '@/i18n/cardOptimizationFeedback';
+import { cardOptimizationFeedback, cardRegenerationFeedback, cardRegenerationProgress } from '@/i18n/cardOptimizationFeedback';
 import { serviceNameRequired } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
@@ -387,23 +387,25 @@ export function useCardServiceController({
 
   const regenerateProblematicServices = async () => {
     if (!userServices.length) return;
+    const [businessRequired, searching, empty, confirm, started, processed] = cardRegenerationProgress[language];
+    const format = new Intl.NumberFormat(language);
     if (!automationAllowed) {
       setError(automationLockedMessage);
       return;
     }
     if (!currentBusinessId) {
-      setError('Не выбран бизнес для повторной генерации');
+      setError(businessRequired);
       return;
     }
 
     setRegeneratingProblematic(true);
     setError(null);
     setSuccess(null);
-    setProblemRegenerationStatus('Ищем до 10 услуг, которые стоит переписать сильнее');
+    setProblemRegenerationStatus(searching);
 
     const targetServices = userServices.filter(serviceNeedsRegeneration);
     if (targetServices.length === 0) {
-      setSuccess('Нет плохих предложений для повторной генерации');
+      setSuccess(empty);
       setProblemRegenerationStatus(null);
       setRegeneratingProblematic(false);
       return;
@@ -423,7 +425,8 @@ export function useCardServiceController({
       let latestJob = data.job;
       if (String(latestJob.status || '') === 'awaiting_confirmation') {
         const ok = window.confirm(
-          `Найдено проблемных услуг: ${latestJob.total_problem_count || targetServices.length}. Запустить перегенерацию до ${latestJob.limit || 10} услуг?`
+          confirm.replace('{total}', format.format(latestJob.total_problem_count || targetServices.length))
+            .replace('{limit}', format.format(latestJob.limit || 10))
         );
         if (!ok) {
           setProblemRegenerationStatus(null);
@@ -442,7 +445,7 @@ export function useCardServiceController({
         }
         latestJob = confirmed.data.job;
       }
-      setProblemRegenerationStatus(latestJob.message || 'Job запущен');
+      setProblemRegenerationStatus(started);
 
       for (let attempt = 0; attempt < 60; attempt += 1) {
         if (['completed', 'rate_limited', 'failed', 'cancelled'].includes(String(latestJob.status || ''))) {
@@ -453,7 +456,8 @@ export function useCardServiceController({
         if (statusResult.response.ok && statusResult.data.success) {
           latestJob = statusResult.data.job;
           const processedCount = Array.isArray(latestJob.processed) ? latestJob.processed.length : 0;
-          setProblemRegenerationStatus(`Job ${latestJob.status}: обработано ${processedCount}/${latestJob.selected || 0}`);
+          setProblemRegenerationStatus(processed.replace('{done}', format.format(processedCount))
+            .replace('{total}', format.format(latestJob.selected || 0)));
         }
       }
 
@@ -463,7 +467,6 @@ export function useCardServiceController({
       const failed = Number(latestJob.failed || 0);
       const manual = Number(latestJob.manual_review || 0);
       const [fixedLabel, remainingLabel, manualLabel, stopped, retry, unknown] = cardRegenerationFeedback[language];
-      const format = new Intl.NumberFormat(language);
       const fixedSummary = `${fixedLabel}: ${format.format(fixed)}`;
       const remainingCount = latestJob.remaining == null ? unknown : format.format(Number(latestJob.remaining));
       const remainingSummary = `${remainingLabel}: ${remainingCount}`;
@@ -481,7 +484,7 @@ export function useCardServiceController({
       }
       setProblemRegenerationStatus(null);
     } catch (error: unknown) {
-      setError(`${copy.error}: ${errorMessage(error)}`);
+      setError(language === 'ru' ? `${copy.error}: ${errorMessage(error)}` : copy.error);
       setProblemRegenerationStatus(null);
     }
     setRegeneratingProblematic(false);
