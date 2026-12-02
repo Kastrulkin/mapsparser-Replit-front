@@ -322,28 +322,28 @@
     "related": []
   },
   {
-    "title": "Yandex Haritalar'da “Kaydol”a tıklayın. Neden başka giriş yok?",
+    "title": "Müşteriler Yandex Haritalar’da “Randevu al”a dokunuyor. Neden randevu almıyorlar?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "Müşteri, Yandex Haritalar'da 1.250 TL karşılığında kaplamalı bir manikür buldu. Randevu formunda iki ayrı hizmet gördü: “Kombine manikür” ve “Jel cila kaplama”. Ne seçilir ve maliyeti ne kadardır?",
+    "excerpt": "Bir müşteri Yandex Haritalar’da 1.250 TL’ye jel ojeli manikür görüyor. Randevu formunda ise “Kombine manikür” ve “Jel oje uygulaması” ayrı ayrı listeleniyor. Hangisini seçmeli ve toplam ne kadar ödeyecek?",
     "category": "Haritalar",
     "tags": [
       "Yandex Haritaları",
       "Yandex İşletme",
-      "Çevrimiçi kayıt",
+      "Online randevu",
       "Güzellik salonları",
       "Hizmetler"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/maps-booking/cover.jpg",
-    "coverAlt": "Bir manikür salonunun arka planında \"Randevu al\" düğmesinin bulunduğu telefon",
-    "seoTitle": "Yandex Haritalar'a çevrimiçi kayıt: müşteriler neden kayıt yaptırmıyor - LocalOS",
-    "seoDescription": "Salonun çevrimiçi randevusunu Yandex Haritalar'da kontrol etmek için beş adım: şube, hizmetler ve fiyatlar, boş zaman, onay ve günlük girişleri.",
+    "coverAlt": "Bir tırnak salonunda randevu düğmesini gösteren telefon",
+    "seoTitle": "Yandex Haritalar’da müşteriler randevuyu neden tamamlamıyor? | LocalOS",
+    "seoDescription": "Salonunuzun online randevu sürecini beş adımda kontrol edin: şube, hizmet ve fiyat, müsait saatler, onay ve takvimdeki kayıt.",
     "draft": false,
     "body": [
       {
-        "title": "Telefonunuzdan çevrimiçi randevuyu nasıl kontrol edebilirsiniz?",
-        "body": "Her gün bir dergide çalışıyorsanız ve hizmetlerinizin adını biliyorsanız bu tür tutarsızlıkları gözden kaçırmak kolaydır. Bunu bulmak için telefonunuzdan sonuna kadar gidin. Aşağıda örnek olarak manikür kullanan beş adım verilmiştir. Salonunuz için yeni müşterilerin sıklıkla kaydolduğu bir hizmeti seçin.",
+        "title": "Randevu sürecini telefonunuzdan deneyin",
+        "body": "Her gün aynı randevu sistemini kullandığınızda hangi seçenekleri işaretleyeceğinizi bilirsiniz. Yeni bir müşteri ise ekranda gördükleriyle karar verir. Yeni müşterilerin sıkça seçtiği bir hizmeti alın ve telefonunuzdan şu beş adımı izleyin.",
         "items": [
           "Şubenin adresini kontrol edin",
           "Hizmeti ve fiyatını bulun",
@@ -353,17 +353,17 @@
         ]
       },
       {
-        "title": "Adım 1: Hangi şubenin açıldığını kontrol edin",
-        "body": "Salonunuzu Yandex Haritalar uygulamasında ada ve sokağa göre bulun. Kartı açın, “Çevrimiçi kayıt ol”a tıklayın ve kayıt formundaki adresi karttaki adresle kontrol edin.",
+        "title": "1. Adım. Hangi şubenin açıldığını kontrol edin",
+        "body": "Yandex Haritalar’da salonunuzu adı ve sokağıyla arayın. İşletme profilini açın, “Randevu al”a dokunun ve formdaki adresi profildeki adresle karşılaştırın.",
         "items": [
-          "Başka bir şube veya salonların genel listesi açılırsa, hizmetinizde istediğiniz adresteki girişe bağlantı alıp alamayacağınızı kontrol edin. Değiştirdikten sonra kartı tekrar açın ve telefonunuzdan düğmeyi kontrol edin. Birden fazla şubeniz varsa her biri için kontrolü tekrarlayın."
+          "Bağlantı yanlış şubeyi ya da tüm şubelerin listesini açıyorsa randevu sisteminizin doğru şubeye doğrudan bağlantı verip vermediğini kontrol edin. Bağlantıyı güncelledikten sonra düğmeyi telefonunuzdan yeniden deneyin. Her şube için aynı kontrolü yapın."
         ]
       },
       {
-        "title": "2. Adım. Formda Haritalar'dakiyle aynı hizmeti bulun",
-        "body": "Kartta \"Ürün ve Hizmetler\"i açın ve adı ve fiyatı unutmayın. Daha sonra tekrar “Çevrimiçi kayıt ol”a tıklayın ve bu hizmeti formda bulun.",
+        "title": "2. Adım. Formda aynı hizmeti bulun",
+        "body": "İşletme profilindeki hizmetin adını ve fiyatını not edin. Randevu formunu açıp aynı hizmeti arayın.",
         "items": [
-          "Fiyat listesinde 1.250 TL için “Jel cilalı manikür” belirtiliyorsa ve manikür ve kaplama formunda ayrı ayrı seçilmişse, bir zaman seçmeden önce tam fiyatın görünüp görünmediğini kontrol edin. Bu standart bir salon hizmeti ise forma aynı isim ve fiyata sahip bir ürün girin. Para çekme ayrı olarak ödeniyorsa, maliyetini yanında belirtin."
+          "Profilde jel ojeli manikür 1.250 TL, formda ise manikür ve jel oje ayrı seçeneklerse müşteri saat seçmeden önce toplam fiyatı görebiliyor mu? İki işlemi genellikle birlikte yapıyorsanız formda aynı ad ve fiyatla tek bir hizmet olarak gösterin. Eski ojenin çıkarılması ayrıca ücretliyse fiyatını belirtin."
         ],
         "table": {
           "caption": "Aynı manikür farklı adlarla listeleniyor",
@@ -380,38 +380,32 @@
         }
       },
       {
-        "title": "3. Adım. Teknisyenin programıyla formdaki saati kontrol edin",
-        "body": "Bir hizmet seçin ve sonraki üç günü görün. Form sizden bir sihirbaz seçmenizi isterse \"Herhangi Bir Sihirbaz\" seçeneğinin mevcut olup olmadığını kontrol edin. Size ilk kez gelen bir müşteri henüz kimseyi tanımıyor olabilir.",
+        "title": "3. Adım. Formdaki saatleri salonun takvimiyle karşılaştırın",
+        "body": "Hizmeti seçip önümüzdeki üç güne bakın. Form çalışan seçmenizi istiyorsa ilk müsait uzmandan randevu alma seçeneği olup olmadığını kontrol edin.",
         "items": [
-          "Diyelim ki perşembe günü ustanın 16:00'dan 17:30'a kadar bir penceresi var ve manikür bir buçuk saat sürüyor. Formda saat 16:00 görünmüyor. Hizmetin bu uzmanla ilişkili olup olmadığını, programının çevrimiçi rezervasyona açık olup olmadığını ve ziyaretler arasındaki molayı dikkate alarak yeterli zaman olup olmadığını kontrol edin. Yalnızca başka bir ustanın boş saatleri varsa, bunların formda görünür olup olmadığını kontrol edin."
+          "Diyelim ki perşembe günü 16.00 ile 17.30 arası boş ve manikür 90 dakika sürüyor. Formda 16.00 görünmüyorsa o uzmanın bu hizmeti verip vermediğine, online randevuya açık olup olmadığına ve iki randevu arasındaki hazırlık süresiyle birlikte işlemin takvime sığıp sığmadığına bakın. Ekibin diğer üyelerinin boş saatlerinin de göründüğünü kontrol edin."
         ]
       },
       {
-        "title": "Adım 4: Son ekrana geçin",
-        "body": "Başvurunuzu göndermeden önce bir zaman seçin ve durun. Son ekranda adres, tarih, saat, hizmet ve tutarın görünüp görünmediğini kontrol edin. Zamanın hemen mi atanacağı açık mı yoksa yöneticinin bunu yine de onaylaması mı gerekecek?",
+        "title": "4. Adım. Son ekranı kontrol edin",
+        "body": "Bir saat seçin ve talebi göndermeden durun. Son ekranda adres, tarih, saat, hizmet ve toplam ücret görünüyor mu? Müşteri randevunun hemen kesinleşeceğini mi, yoksa salonun onayını mı bekleyeceğini anlayabiliyor mu?",
         "items": [
-          "Form yerine bir yazışma açılırsa, müşterinin ne yazacağını ve ne zaman yanıt bekleyeceğini açık bir şekilde anlayıp anlamadığını kontrol edin. Örneğin, bir selamlamada hizmeti ve uygun bir günü belirtmenizi isteyebilir ve ardından yöneticinin yanıt vereceği saatleri adlandırabilirsiniz."
+          "Düğme bir sohbet açıyorsa müşterinin ne yazacağını ve ne zaman yanıt alacağını anlayıp anlamadığını kontrol edin. Karşılama mesajında istediği hizmeti ve uygun olduğu günü sorabilir, hangi saatlerde yanıt verdiğinizi belirtebilirsiniz."
         ]
       },
       {
-        "title": "5. Adım: Tıklamaları ve girişleri karşılaştırın",
-        "body": "Son haftayı alın. İstatistiklerde her iki olay da mevcutsa, müşterilerin formu kaç kez açtığını ve onayı kaç kez tıkladıklarını yazın. Daha sonra günlükte kaç girişin göründüğünü kontrol edin. Form harici bir hizmette açılırsa isteğin kaynağını gösterip göstermediğine bakın. Yandex Yardım, kartta hangi eylemlerin dikkate alındığını açıklar. kartta hangi işlemler dikkate alınır?",
+        "title": "5. Adım. Tıklamaları takvimdeki randevularla karşılaştırın",
+        "body": "Son tamamlanan haftaya bakın. Sisteminiz iki adımı da ölçüyorsa formun kaç kez açıldığını ve onay düğmesine kaç kez basıldığını not edin. Ardından takvime kaç randevu düştüğüne bakın. Harici bir randevu sistemi kullanıyorsanız randevunun nereden geldiğini gösterip göstermediğini kontrol edin.",
+        "items": [
+          "Örneğin form 80 kez açılmış, onay düğmesine 12 kez basılmış olabilir. Bu 12 tıklamayı takvimdeki randevularla karşılaştırın. Fiyat ya da hizmet adında bir fark bulursanız düzeltin, randevu sürecini yeniden deneyin ve sonraki tam haftada aynı sayılara bakın."
+        ]
+      },
+      {
+        "title": "LocalOS ile harita profillerinizi yönetin",
+        "body": "LocalOS ile müşterilerin randevu almadan önce haritada gördüğü hizmetleri, fiyatları, fotoğrafları ve iletişim bilgilerini kontrol edebilirsiniz. Harita profillerinizi LocalOS ile nasıl yöneteceğinizi öğrenin.",
         "bodyLinks": [
           {
-            "text": "kartta hangi işlemler dikkate alınır?",
-            "href": "https://www.yandex.ru/support/metrica/ru/general/events"
-          }
-        ],
-        "items": [
-          "Diyelim ki form 80 kez açıldı ve 12 kez onaya tıklandı. Bu sayılar son butona kaç kez ulaşıldığını gösterir. Sebebini formun kendisinde arayın. Fiyat tutarsızlığı bulursanız düzeltin, tekrar sonuna kadar gidin ve bir sonraki hafta boyunca aynı rakamlara bakın."
-        ]
-      },
-      {
-        "title": "LocalOS'ta haritalarla çalışma",
-        "body": "LocalOS, randevu almadan önce müşterinin kartta ne gördüğünü kontrol etmeye yardımcı olur: hizmetler, fiyatlar, fotoğraflar ve kişiler. Haritaların LocalOS'ta nasıl çalıştığını görün. LocalOS'ta haritalar nasıl çalışır?",
-        "bodyLinks": [
-          {
-            "text": "LocalOS'ta haritalar nasıl çalışır?",
+            "text": "Harita profillerinizi LocalOS ile nasıl yöneteceğinizi öğrenin",
             "href": "/prodvizhenie-na-yandex-kartah"
           }
         ]
