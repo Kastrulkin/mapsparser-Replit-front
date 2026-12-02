@@ -53,3 +53,20 @@ export const creatorConfirmationLabels: Record<Language, readonly [
   ha: ['Mai ƙirƙirar abun ciki ya tabbatar', 'LocalOS ya tantance', 'Ana buƙatar sabuntawa', 'Ana jiran tabbatarwa'],
   kk: ['Автор растады', 'LocalOS тексерді', 'Жаңарту қажет', 'Растау қажет'],
 };
+
+export const creatorCatalogStates: Record<Language, readonly [
+  empty: string, previewEmpty: string, catalogEmpty: string, previewTitle: string, previewDetail: string,
+]> = {
+  ru: ['Подходящих авторов пока нет', 'В пробной выборке нет совпадений. Измените или сбросьте фильтры.', 'Измените фильтры. Новые авторы появятся в этом же каталоге.', 'Пробный просмотр', 'Доступно до десяти публичных карточек. Фильтры работают внутри этой выборки.'],
+  en: ['No matching creators yet', 'No matches in the preview. Change or clear your filters.', 'Try different filters. New creators will appear in this catalog.', 'Catalog preview', 'Browse up to ten public profiles. Filters apply to this selection.'],
+  es: ['Aún no hay creadores que coincidan', 'No hay coincidencias en la vista previa. Cambia o borra los filtros.', 'Prueba con otros filtros. Los nuevos creadores aparecerán en este catálogo.', 'Vista previa del catálogo', 'Puedes consultar hasta diez perfiles públicos. Los filtros se aplican a esta selección.'],
+  fr: ['Aucun créateur correspondant pour le moment', 'Aucun résultat dans l’aperçu. Modifiez ou réinitialisez les filtres.', 'Essayez d’autres filtres. Les nouveaux créateurs apparaîtront dans ce catalogue.', 'Aperçu du catalogue', 'Consultez jusqu’à dix profils publics. Les filtres s’appliquent à cette sélection.'],
+  de: ['Noch keine passenden Creator', 'Keine Treffer in der Vorschau. Ändern Sie die Filter oder setzen Sie sie zurück.', 'Probieren Sie andere Filter aus. Neue Creator erscheinen in diesem Katalog.', 'Katalogvorschau', 'Sie können bis zu zehn öffentliche Profile ansehen. Die Filter gelten für diese Auswahl.'],
+  el: ['Δεν βρέθηκαν ακόμη κατάλληλοι δημιουργοί', 'Δεν υπάρχουν αποτελέσματα στην προεπισκόπηση. Αλλάξτε ή καθαρίστε τα φίλτρα.', 'Δοκιμάστε άλλα φίλτρα. Οι νέοι δημιουργοί θα εμφανίζονται σε αυτόν τον κατάλογο.', 'Προεπισκόπηση καταλόγου', 'Μπορείτε να δείτε έως δέκα δημόσια προφίλ. Τα φίλτρα εφαρμόζονται σε αυτή την επιλογή.'],
+  tr: ['Henüz uygun içerik üreticisi yok', 'Önizlemede eşleşme bulunamadı. Filtreleri değiştirin veya temizleyin.', 'Farklı filtreler deneyin. Yeni içerik üreticileri bu katalogda görünecek.', 'Katalog önizlemesi', 'Herkese açık en fazla on profili inceleyebilirsiniz. Filtreler bu profillere uygulanır.'],
+  ar: ['لا يوجد صنّاع محتوى مطابقون بعد', 'لا توجد نتائج مطابقة في المعاينة. غيّر عوامل التصفية أو امسحها.', 'جرّب عوامل تصفية أخرى. سيظهر صنّاع المحتوى الجدد في هذا الدليل.', 'معاينة الدليل', 'يمكنك تصفّح ما يصل إلى عشرة ملفات عامة. تُطبّق عوامل التصفية على هذه المجموعة.'],
+  th: ['ยังไม่พบครีเอเตอร์ที่ตรงเงื่อนไข', 'ไม่พบผลลัพธ์ในรายการตัวอย่าง ลองเปลี่ยนหรือล้างตัวกรอง', 'ลองใช้ตัวกรองอื่น ครีเอเตอร์รายใหม่จะแสดงในรายการนี้', 'ตัวอย่างรายชื่อครีเอเตอร์', 'ดูโปรไฟล์สาธารณะได้สูงสุดสิบรายการ ตัวกรองจะใช้กับรายการตัวอย่างนี้'],
+  hy: ['Համապատասխան հեղինակներ դեռ չկան', 'Նախադիտման մեջ համընկնումներ չկան։ Փոխեք կամ մաքրեք զտիչները։', 'Փորձեք այլ զտիչներ։ Նոր հեղինակները կհայտնվեն այս կատալոգում։', 'Կատալոգի նախադիտում', 'Կարող եք դիտել մինչև տասը հանրային էջ։ Զտիչները կիրառվում են այս ընտրանու նկատմամբ։'],
+  ha: ['Ba a sami masu ƙirƙirar abun ciki da suka dace ba tukuna', 'Babu sakamakon da ya dace a samfurin. Sauya ko cire matatun bincike.', 'Gwada wasu matatun bincike. Sabbin masu ƙirƙirar abun ciki za su bayyana a wannan kundi.', 'Samfurin kundi', 'Za ka iya duba bayanan martaba na jama’a har guda goma. Matatun bincike suna aiki a kan wannan zaɓin.'],
+  kk: ['Әзірге сәйкес авторлар табылмады', 'Сынақ нұсқасында сәйкес авторлар жоқ. Сүзгілерді өзгертіңіз немесе тазалаңыз.', 'Басқа сүзгілерді қолданып көріңіз. Жаңа авторлар осы каталогта пайда болады.', 'Каталогты алдын ала көру', 'Онға дейін ашық профильді көре аласыз. Сүзгілер осы профильдерге қолданылады.'],
+};
