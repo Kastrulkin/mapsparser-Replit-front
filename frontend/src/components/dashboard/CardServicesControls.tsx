@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
 import { Filter, LayoutGrid, Plus, Search, Sparkles, Wand2, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -252,65 +254,75 @@ export const CardServicesFilterBar = ({
   categories,
   sort,
   onSortChange,
-}: CardServicesFilterBarProps) => (
-  <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
-    <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Поиск и фильтры</div>
-    <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
-      <div className="relative">
-        <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          type="text"
-          value={search}
-          onChange={(event) => onSearchChange(event.target.value)}
-          placeholder={copy.search}
-          className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
-        />
+}: CardServicesFilterBarProps) => {
+  const { language } = useLanguage();
+  const [
+    heading, allCategories, anyQuality, needsReview, manualReview, ready, missingQueries, weakMatches,
+    templates, noKeywords, defaultOrder, nameAsc, nameDesc, newest, oldest, priceAsc, priceDesc, alphabet,
+  ] = cardServiceFilterCopy[language];
+  return (
+      <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
+        <div className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{heading}</div>
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-4">
+          <div className="relative">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <input
+              type="text"
+              value={search}
+              onChange={(event) => onSearchChange(event.target.value)}
+              placeholder={copy.search}
+              aria-label={copy.search}
+              className="w-full rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
+            />
+          </div>
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <select
+              aria-label={copy.category}
+              value={categoryFilter}
+              onChange={(event) => onCategoryFilterChange(event.target.value)}
+              className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
+            >
+              <option value="all">{allCategories}</option>
+              {categories.map((category) => <option key={category} value={category}>{category}</option>)}
+            </select>
+          </div>
+          <div className="relative">
+            <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+            <select
+              aria-label={anyQuality}
+              value={qualityFilter}
+              onChange={(event) => onQualityFilterChange(event.target.value)}
+              className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
+            >
+              <option value="all">{anyQuality}</option>
+              <option value="needs_review">{needsReview}</option>
+              <option value="manual_review">{manualReview}</option>
+              <option value="good">{ready}</option>
+              <option value="missing_keywords">{missingQueries}</option>
+              <option value="weak_matches_only">{weakMatches}</option>
+              <option value="fallback">{templates}</option>
+              <option value="no_keywords">{noKeywords}</option>
+            </select>
+          </div>
+          <div className="flex gap-2">
+            <select aria-label={defaultOrder} value={sort} onChange={(event) => onSortChange(event.target.value)} className="min-w-0 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
+              <option value="default">{defaultOrder}</option>
+              <option value="name_asc">{nameAsc}</option>
+              <option value="name_desc">{nameDesc}</option>
+              <option value="updated_desc">{newest}</option>
+              <option value="updated_asc">{oldest}</option>
+              <option value="price_asc">{priceAsc}</option>
+              <option value="price_desc">{priceDesc}</option>
+            </select>
+            <Button type="button" variant={sort === 'name_asc' ? 'default' : 'outline'} onClick={() => onSortChange(sort === 'name_asc' ? 'default' : 'name_asc')} className="h-10 shrink-0 px-3" title={nameAsc} aria-label={nameAsc} aria-pressed={sort === 'name_asc'}>
+              {alphabet}
+            </Button>
+          </div>
+        </div>
       </div>
-      <div className="relative">
-        <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <select
-          value={categoryFilter}
-          onChange={(event) => onCategoryFilterChange(event.target.value)}
-          className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
-        >
-          <option value="all">Все категории</option>
-          {categories.map((category) => <option key={category} value={category}>{category}</option>)}
-        </select>
-      </div>
-      <div className="relative">
-        <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <select
-          value={qualityFilter}
-          onChange={(event) => onQualityFilterChange(event.target.value)}
-          className="w-full appearance-none rounded-lg border border-slate-200 bg-white py-2 pl-9 pr-3 text-sm"
-        >
-          <option value="all">Все по качеству</option>
-          <option value="needs_review">Требуют доработки</option>
-          <option value="manual_review">Нужна ручная проверка</option>
-          <option value="good">ОК</option>
-          <option value="missing_keywords">Не хватает запросов</option>
-          <option value="weak_matches_only">Слабое совпадение</option>
-          <option value="fallback">Шаблонные описания</option>
-          <option value="no_keywords">Нет ключей</option>
-        </select>
-      </div>
-      <div className="flex gap-2">
-        <select value={sort} onChange={(event) => onSortChange(event.target.value)} className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm">
-          <option value="default">Порядок по умолчанию</option>
-          <option value="name_asc">Название: А-Я</option>
-          <option value="name_desc">Название: Я-А</option>
-          <option value="updated_desc">Обновлено: новые</option>
-          <option value="updated_asc">Обновлено: старые</option>
-          <option value="price_asc">Цена: по возрастанию</option>
-          <option value="price_desc">Цена: по убыванию</option>
-        </select>
-        <Button type="button" variant={sort === 'name_asc' ? 'default' : 'outline'} onClick={() => onSortChange(sort === 'name_asc' ? 'default' : 'name_asc')} className="h-10 shrink-0 px-3" title="Сортировка по алфавиту">
-          А-Я
-        </Button>
-      </div>
-    </div>
-  </div>
-);
+  );
+};
 
 type CardServiceCatalogCompressionDialogProps = {
   suggestion: ServiceCatalogCompressionSuggestion;

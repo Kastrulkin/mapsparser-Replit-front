@@ -552,7 +552,7 @@ const CardOverviewWorkspace = () => {
       const category = (service?.category || '').toString().trim();
       if (category) set.add(category);
     }
-    return Array.from(set).sort((a, b) => a.localeCompare(b, language === 'ru' ? 'ru' : 'en'));
+    return Array.from(set).sort((a, b) => a.localeCompare(b, language));
   }, [reviewableServices, language]);
 
   const filteredServices = useMemo(() => {
@@ -618,9 +618,9 @@ const CardOverviewWorkspace = () => {
     sorted.sort((a, b) => {
       switch (servicesSort) {
         case 'name_asc':
-          return String(a?.name || '').localeCompare(String(b?.name || ''), language === 'ru' ? 'ru' : 'en');
+          return String(a?.name || '').localeCompare(String(b?.name || ''), language);
         case 'name_desc':
-          return String(b?.name || '').localeCompare(String(a?.name || ''), language === 'ru' ? 'ru' : 'en');
+          return String(b?.name || '').localeCompare(String(a?.name || ''), language);
         case 'updated_asc':
           return new Date(a?.updated_at || 0).getTime() - new Date(b?.updated_at || 0).getTime();
         case 'updated_desc':
