@@ -44,9 +44,9 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
   const senderLabels = (channel: string) => Array.from(new Set((preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].sender_label))).join(', ') || 'Нет получателей';
   const firstRange = (channel: string) => { const dates = (preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].scheduled_at).sort(); return dates.length ? `${moment(dates[0])} — ${moment(dates[dates.length - 1])} МСК` : 'Нет получателей'; };
   if (receipt) return <section aria-label="Статус запуска группы" className="space-y-2 rounded-xl border border-border p-4"><h2 className="text-xl font-semibold">Расписание подтверждено</h2><p>Компаний: {receipt.company_count} · касаний в очереди: {receipt.touch_count}. Отправка начнётся по расписанию после штатных проверок. Постановка в очередь не означает доставку.</p></section>;
-  return <section aria-label="Запуск подборки партнёров" className="space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground">
-    <h2 className="text-xl font-semibold">Запустить эту подборку</h2>
-    <p className="text-sm text-muted-foreground">Сначала компании с выбранным Telegram-контактом, затем остальные по почте. Одной компании — один канал. Готовые тексты сохранятся.</p>
+  return <section aria-label="Запуск подборки партнёров" className={mobile ? "space-y-3 border-b border-white/10 pb-3" : "space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground"}>
+    <h2 className={mobile ? "font-semibold" : "text-xl font-semibold"}>{mobile ? "Расписание отправки" : "Запустить эту подборку"}</h2>
+    <p className="text-sm text-muted-foreground">{mobile ? 'Сначала Telegram, затем почта. Для каждой компании один канал.' : 'Сначала компании с выбранным Telegram-контактом, затем остальные по почте. Одной компании — один канал. Готовые тексты сохранятся.'}</p>
     <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={firstOnly} disabled={busy || confirmation} onChange={event => { setFirstOnly(event.target.checked); epoch.current++; setPreview(null); setReviewed(false); setConfirmed(false); }} />Только первые обращения. Повторные касания останутся черновиками.</label>
     {!opened ? <Button onClick={() => void check()}>Проверить запуск группы</Button> : <>
       {busy && <p role="status">Проверяем получателей, историю LocalOS, отправителей и даты… Ничего не отправляем.</p>}

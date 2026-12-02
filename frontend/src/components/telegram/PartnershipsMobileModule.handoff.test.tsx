@@ -37,13 +37,13 @@ it('opens a new focused partner in the same business and keeps native preparatio
   const card = heading.closest('article');
   if (!card) throw new Error('Missing focused partner card');
   fireEvent.click(within(card).getByRole('button', { name: 'Изменить партнёра' }));
-  await screen.findByRole('button',{name:'Обсудить партнёра'});
+  expect(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Обсудить партнёра' })).toBeVisible();
   await act(async () => view.rerender(<PartnershipsMobileModule scope={{kind:'business',id:'business'}} focusItemId={second.id} onDiscuss={discuss} />));
-  expect(screen.queryByRole('button', { name: 'Обсудить партнёра' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
   const nextHeading = await screen.findByRole('heading', { name: second.name });
   const nextCard = nextHeading.closest('article');
   if (!nextCard) throw new Error('Missing newly focused partner card');
   fireEvent.click(within(nextCard).getByRole('button', { name: 'Изменить партнёра' }));
-  fireEvent.click(await screen.findByRole('button',{name:'Обсудить партнёра'}));
+  fireEvent.click(within(await screen.findByRole('dialog')).getByRole('button', { name: 'Обсудить партнёра' }));
   expect(discuss).toHaveBeenLastCalledWith(expect.objectContaining(second));
 });

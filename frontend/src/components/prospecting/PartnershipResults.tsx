@@ -68,7 +68,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
   const confirmed = matching.filter(isPartner);
   const pending = matching.filter(item => !isPartner(item));
   const stale = agreement.status !== 'confirmed' || agreement.instruction_terms_version !== agreement.terms_version;
-  return <section className="space-y-4 rounded-2xl bg-background p-4 text-foreground shadow-sm" aria-label="Результаты партнёрств">
+  return <section className={mobile ? "miniapp-panel space-y-4 p-4" : "space-y-4 rounded-2xl bg-background p-4 text-foreground shadow-sm"} aria-label="Результаты партнёрств">
     {error ? <div role="alert">{error}<Button variant="outline" onClick={() => void load()}>Повторить</Button></div> : null}
     {loading ? <p role="status">Загружаем договорённости…</p> : null}
     {!scope.id ? <p>Выберите бизнес или сеть.</p> : null}

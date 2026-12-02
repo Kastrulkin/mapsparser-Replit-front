@@ -37,3 +37,22 @@ it('reads miniapp messages using its own session instead of web authentication',
  }finally{vi.unstubAllGlobals();sessionStorage.clear();}
 });
 it('does not claim there are no letters when loading failed',async()=>{request.mockRejectedValue(new Error('Сессия истекла'));render(<MemoryRouter><PreparedPartnershipMessages businessId="one"/></MemoryRouter>);expect(await screen.findByRole('alert')).toHaveTextContent('Сессия истекла');expect(screen.queryByText(/Готовых обращений пока нет/)).toBeNull();});
+
+it('keeps the mobile list compact and opens the saved copy for review', async () => {
+  const fetchMock = vi.fn(async () => new Response(JSON.stringify({ items: [entry] }), { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
+  try {
+    render(<MemoryRouter><PreparedPartnershipMessages businessId="one" mobile /></MemoryRouter>);
+    const user = userEvent.setup();
+    const disclosure = screen.getByText('Письма партнёрам').closest('details');
+    expect(disclosure).not.toHaveAttribute('open');
+    await user.click(screen.getByText('Письма партнёрам'));
+    expect(disclosure).toHaveAttribute('open');
+    await user.click(await screen.findByRole('button', { name: 'Открыть письма (1)' }));
+    expect(await screen.findByText('Здравствуйте! Готовый текст владельца.')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Подтвердить только тексты' })).toBeDisabled();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

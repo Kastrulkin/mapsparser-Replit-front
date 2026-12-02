@@ -1,4 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
+import { ruCountLabel } from '@/lib/ruPlural';
 import { Button } from '@/components/ui/button';
 import { newAuth } from '@/lib/auth_new';
 import { mobileJsonHeaders, readMobileJson } from '@/lib/mobileDataClient';
@@ -21,6 +22,9 @@ export function PartnershipCollections({ collections, businessId, mobile = false
     return () => { active = false; };
   }, [collections, businessId, mobile, retry]);
   const items = collections || loaded;
+  const count = (item: PartnershipCollection) => mobile
+    ? `${ruCountLabel(item.company_count, 'компания', 'компании', 'компаний')} · ${ruCountLabel(item.touch_count, 'письмо', 'письма', 'писем')}`
+    : `Компаний: ${item.company_count} · Касаний: ${item.touch_count}`;
   const current = items?.find(item => item.id === selected);
   if (error) return <div role="alert">{error}<Button variant="outline" onClick={() => setRetry(retry + 1)}>Повторить загрузку подборок</Button></div>;
   if (!items) return <p role="status">Загружаем сохранённые подборки…</p>;
@@ -28,16 +32,16 @@ export function PartnershipCollections({ collections, businessId, mobile = false
   return <section aria-label="Подборки новых партнёров" className="space-y-4">
     {current ? <>
       <Button variant="outline" onClick={() => setSelected('')}>Все подборки по точкам</Button>
-      <header className="space-y-1"><h2 className="text-xl font-semibold">{current.business_address || current.business_name}</h2><p className="text-sm text-muted-foreground">{current.business_name} · Компаний: {current.company_count} · Касаний: {current.touch_count}</p></header>
+      <header className={mobile ? 'miniapp-panel space-y-1 p-4' : 'space-y-1'}><h2 className="text-xl font-semibold">{current.business_address || current.business_name}</h2><p className="text-sm text-muted-foreground">{current.business_name} · {count(current)}</p></header>
       <PreparedPartnershipMessages key={`${current.business_id}:${current.id}`} businessId={current.business_id} searchTaskId={current.id} mobile={mobile} />
     </> : <>
       <h2 className="text-xl font-semibold">Новые партнёры по точкам</h2>
-      <p className="text-sm text-muted-foreground">Выберите адрес, чтобы посмотреть компании и готовые сообщения. Просмотр ничего не отправляет.</p>
-      <div className="grid gap-3 sm:grid-cols-2">{items.map((item, index) => <article key={item.id} className="space-y-3 rounded-xl border border-border p-4">
+      <p className="text-sm text-muted-foreground">{mobile ? 'Выберите точку.' : 'Выберите адрес, чтобы посмотреть компании и готовые сообщения. Просмотр ничего не отправляет.'}</p>
+      <div className="grid gap-3 sm:grid-cols-2">{items.map((item, index) => <article key={item.id} className={mobile ? "miniapp-panel space-y-2 p-4" : "space-y-3 rounded-xl border border-border p-4"}>
         <h3 className="font-semibold">{item.business_address || item.business_name}</h3><p className="text-sm text-muted-foreground">{item.business_name}</p>
-        <p>Компаний: {item.company_count} · Касаний: {item.touch_count}</p>
+        <p>{count(item)}</p>
         {item.created_at && <p className="text-xs text-muted-foreground">Сохранено {new Date(item.created_at).toLocaleDateString('ru-RU')}{items.findIndex(other => other.business_id === item.business_id) === index ? ' · Последняя подборка точки' : ' · Из истории'}</p>}
-        <Button variant="outline" className="h-auto min-h-11 w-full whitespace-normal text-left" onClick={() => setSelected(item.id)}>Открыть подборку · {item.business_address || item.business_name}</Button>
+        <Button variant={mobile ? "ghost" : "outline"} className="h-auto min-h-11 w-full whitespace-normal text-left" onClick={() => setSelected(item.id)}>Открыть подборку · {item.business_address || item.business_name}</Button>
       </article>)}</div>
     </>}
   </section>;

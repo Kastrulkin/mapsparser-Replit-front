@@ -268,12 +268,12 @@ it.each([
  const field=await screen.findByRole('textbox',{name:'Текст письма: Партнёр отмены'});
  const original=saved.approved_text || saved.edited_text || saved.generated_text;
  await user.clear(field);await user.type(field,'Нежелательная правка');
- expect(screen.getByRole('button',{name:'Вернуться к готовому результату'})).toBeDisabled();
+ expect(screen.getByRole('button',{name:'К подборке'})).toBeDisabled();
  await user.click(screen.getByRole('button',{name:'Отменить правки'}));
  expect(field).toHaveValue(original);
- expect(screen.getByRole('button',{name:'Вернуться к готовому результату'})).toBeEnabled();
- await user.click(screen.getByRole('button',{name:'Вернуться к готовому результату'}));
- expect(screen.getByRole('heading',{name:'Актуальная подборка партнёров'})).toBeVisible();
+ expect(screen.getByRole('button',{name:'К подборке'})).toBeEnabled();
+ await user.click(screen.getByRole('button',{name:'К подборке'}));
+ expect(screen.getByRole('heading',{name:'Подборка партнёров'})).toBeVisible();
  expect(calls).toEqual([]);
  vi.unstubAllGlobals();
 });
