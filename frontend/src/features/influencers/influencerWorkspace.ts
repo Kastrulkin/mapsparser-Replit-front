@@ -1,3 +1,6 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+
 export type InfluencerAccess = {
   status: 'available' | 'registration_required' | 'payment_required' | 'setup_required' | 'approval_required' | 'unavailable';
   reason: string;
@@ -101,8 +104,8 @@ export const influencerWorkspaceQuery = (businessId: string, filters: Influencer
   return params;
 };
 
-export const influencerAudienceLabel = (creator: InfluencerCreator) => {
-  if (creator.audience_count) return new Intl.NumberFormat('ru-RU').format(creator.audience_count);
+export const influencerAudienceLabel = (creator: InfluencerCreator, language: Language = 'ru') => {
+  if (creator.audience_count) return localizedNumberFormat(language).format(creator.audience_count);
   const labels: Record<string, string> = {
     nano: 'до 10 тыс.',
     micro: '10–100 тыс.',

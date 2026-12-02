@@ -1,5 +1,7 @@
 import { creatorCatalogLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, CircleAlert, Loader2, Megaphone, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -50,11 +52,12 @@ const offerText = (workspace?: InfluencerWorkspaceData | null) => {
   return 'Выберите услугу, которую можно предложить автору за подтверждённый результат. LocalOS подготовит понятную механику бартера.';
 };
 
-const creatorPriceLabel = (creator: InfluencerCreator) => {
+const creatorPriceLabel = (creator: InfluencerCreator, language: Language) => {
+  const number = localizedNumberFormat(language);
   if (creator.price_min || creator.price_max) {
     const amount = creator.price_min && creator.price_max && creator.price_min !== creator.price_max
-      ? `${creator.price_min.toLocaleString('ru-RU')}–${creator.price_max.toLocaleString('ru-RU')}`
-      : (creator.price_min || creator.price_max || 0).toLocaleString('ru-RU');
+      ? `${number.format(creator.price_min)}–${number.format(creator.price_max)}`
+      : number.format(creator.price_min || creator.price_max || 0);
     return `${amount} ${creator.currency || '₽'}`;
   }
   return creator.accepts_barter === true ? 'Бартер' : 'Не указана';
@@ -209,12 +212,12 @@ export const InfluencersPage = () => {
                   <td role="cell" className={cn('w-52 px-4 py-4', readOnlyPreview && 'max-sm:min-w-0 max-sm:w-auto max-sm:break-words max-sm:p-0')}><h3 className="text-sm font-semibold text-slate-950">{creator.display_name}</h3><span className="mt-1 block text-xs font-medium text-slate-600">{influencerProfileTypeLabel(creator.profile_type, creator.identity_status)}</span><span className="mt-1 block text-xs text-slate-500">{influencerPlatformLabel(creator.platform)} · {[creator.city, creator.area].filter(Boolean).join(' · ') || locationUnknown}</span></td>
                   <td role="cell" className={cn('w-28 px-4 py-4 font-semibold tabular-nums text-slate-950', readOnlyPreview && 'max-sm:w-auto max-sm:p-0 max-sm:text-right')}>
                     {readOnlyPreview && <span className="mb-1 block text-xs font-medium text-slate-500 sm:hidden">{audienceLabel}</span>}
-                    {influencerAudienceLabel(creator)}
+                    {influencerAudienceLabel(creator, language)}
                   </td>
                   {!readOnlyPreview && <td className="max-w-80 px-4 py-4 text-sm leading-5 text-slate-600"><p className="line-clamp-3">{creator.description || evidence?.summary || noDescription}</p></td>}<td role="cell" className={cn('w-56 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}><div className="flex flex-wrap gap-1.5">{topics.length ? topics.map((topic) => <span key={topic} className="max-w-full break-words rounded-full bg-slate-100 px-2 py-1 text-xs text-slate-600">{influencerTopicLabel(topic)}</span>) : <span className="text-xs text-slate-500">{noTopics}</span>}</div><p className="mt-2 text-xs text-slate-500">{(creator.platforms || []).map(influencerPlatformLabel).join(' · ') || influencerPlatformLabel(creator.platform)}</p></td>
                   {!readOnlyPreview && <td className="w-44 px-4 py-4 text-sm text-slate-700"><p>{creator.accepts_barter === true ? barter : creator.accepts_barter === false ? paidOnly : termsUnknown}</p>{creator.formats?.length ? <p className="mt-1 text-xs text-slate-500">{creator.formats.slice(0, 3).join(' · ')}</p> : null}{creator.availability_text ? <p className="mt-1 text-xs text-slate-500">{creator.availability_text}</p> : null}</td>}
-                  {!readOnlyPreview && <td className="w-32 px-4 py-4 font-medium text-slate-950">{creatorPriceLabel(creator)}</td>}
-                  {!readOnlyPreview && <td className="w-44 px-4 py-4"><span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', creator.confirmation_status === 'creator_confirmed' || creator.confirmation_status === 'business_confirmed' ? 'text-emerald-700' : 'text-slate-500')}><CheckCircle2 className="h-4 w-4" />{creatorConfirmationLabel(creator)}</span>{creator.confirmed_at ? <p className="mt-1 text-xs text-slate-500">{new Date(creator.confirmed_at).toLocaleDateString('ru-RU')}</p> : null}</td>}<td role="cell" className={cn('w-44 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}>
+                  {!readOnlyPreview && <td className="w-32 px-4 py-4 font-medium text-slate-950">{creatorPriceLabel(creator, language)}</td>}
+                  {!readOnlyPreview && <td className="w-44 px-4 py-4"><span className={cn('inline-flex items-center gap-1.5 text-xs font-semibold', creator.confirmation_status === 'creator_confirmed' || creator.confirmation_status === 'business_confirmed' ? 'text-emerald-700' : 'text-slate-500')}><CheckCircle2 className="h-4 w-4" />{creatorConfirmationLabel(creator)}</span>{creator.confirmed_at ? <p className="mt-1 text-xs text-slate-500">{new Date(creator.confirmed_at).toLocaleDateString(chatDateLocale[language])}</p> : null}</td>}<td role="cell" className={cn('w-44 px-4 py-4', readOnlyPreview && 'max-sm:col-span-2 max-sm:min-w-0 max-sm:w-auto max-sm:p-0')}>
                     <div className="flex flex-col gap-2">{creator.public_url ? <a href={creator.public_url} target="_blank" rel="noreferrer" className={cn(
                           'inline-flex min-h-10 items-center justify-center gap-1 rounded-lg border border-slate-200 px-2 text-xs font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2',
                           readOnlyPreview && 'max-sm:min-h-11',
