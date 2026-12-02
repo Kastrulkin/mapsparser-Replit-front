@@ -39,8 +39,8 @@ const hy: PublicLeadJourneyCopy = {
   intro: "Տեսեք՝ ինչ կարող եք անել յուրաքանչյուր գործիքով և ինչից սկսել։", customers: "Հաճախորդներ", customersIntro: "Տեղական հեղինակներ, մոտակա ձեռնարկություններ և ցանկեր:", work: "Բովանդակություն և ավտոմատացում",
   moreOptions: "Լրացուցիչ ընտրանքներ.", secondary: "Հասանելի է ուսումնասիրել գրանցումից հետո", defaultChoice: "Դիտեք հնարավորությունը", resultPreview: "Սա նախադիտում է, թե ինչ է պարունակում արդյունքը, այլ ոչ թե ավարտված աշխատանք:",
   howItWorks: "Ինչպես է այն աշխատում", processRoles: "Դերերը գործընթացում", businessRoleTitle: "Ինչ է անում ձեր բիզնեսը", localosRoleTitle: "Ինչ է անում LocalOS-ը", publicExample: "Դիտեք հանրային օրինակ",
-  continueTitle: "Շարունակեք այս ուղղությամբ", continueText: "Գրանցվելուց հետո LocalOS-ը բացում է համապատասխան աշխատանքային տարածքը։ Ոչինչ ինքնաբերաբար չի ուղարկվում կամ հրապարակվում:", continueButton: "Շարունակեք LocalOS-ում",
-  recommendedMechanic: "Առաջարկվող մոտեցում", openDirection: "Բացեք ընտրված ուղղությունը", openDirectionText: "Ստեղծեք բիզնեսի պրոֆիլ: LocalOS-ը կպահի ձեր ընտրությունը և կբացի ճիշտ աշխատանքային տարածքը:",
+  continueTitle: "Շարունակեք այս գործիքով", continueText: "Գրանցվելուց հետո LocalOS-ը բացում է համապատասխան աշխատանքային տարածքը։ Ոչինչ ինքնաբերաբար չի ուղարկվում կամ հրապարակվում:", continueButton: "Շարունակեք LocalOS-ում",
+  recommendedMechanic: "Առաջարկվող մոտեցում", openDirection: "Բացել ընտրված գործիքը", openDirectionText: "Ստեղծեք բիզնեսի պրոֆիլ: LocalOS-ը կպահի ձեր ընտրությունը և կբացի ճիշտ աշխատանքային տարածքը:",
   approvalNote: "Արտաքին հաղորդագրություններն ու փոփոխությունները դեռ պահանջում են ձեր հաստատումը:", otherTitle: "Էլ ինչ կարող եք բարելավել", otherText: "Դուք կարող եք ավելի ուշ վերանայել այլ ոլորտներ: Ձեր ընտրած գործողությունը կպահպանվի:", prepareError: "Չհաջողվեց պատրաստել արդյունքը",
   genericSteps: [
     { title: "Ավելացրեք բիզնեսի համատեքստը", description: "Տրամադրեք միայն այս ուղղությունը վերանայելու համար անհրաժեշտ մանրամասները:" },
@@ -61,8 +61,8 @@ const kk: PublicLeadJourneyCopy = {
   intro: "Әр мүмкіндік не үшін қажет екенін және неден бастауға болатынын біліңіз.", customers: "Клиенттер", customersIntro: "Авторлар, жақын маңдағы кәсіпорындар және карталар.", work: "Мазмұн және автоматтандыру",
   moreOptions: "Қосымша опциялар:", secondary: "Тіркелгеннен кейін зерттеуге болады", defaultChoice: "Мүмкіндік көру", resultPreview: "Бұл аяқталмаған жұмыс емес, нәтиже құрамының алдын ала көрінісі.",
   howItWorks: "Бұл қалай жұмыс істейді", processRoles: "Процесстегі рөлдер", businessRoleTitle: "Бизнес не істейді", localosRoleTitle: "LocalOS не істейді?", publicExample: "Жалпыға ортақ мысалды қараңыз",
-  continueTitle: "Осы бағытты жалғастырыңыз", continueText: "Тіркелгеннен кейін қажетті бөлім ашылады. Біріншіден, сіз бизнес мәліметтерін толтырып, кандидаттарды немесе шолуларды көресіз - автоматты түрде жіберу немесе жариялау жоқ.", continueButton: "LocalOS жүйесіне өтіңіз",
-  recommendedMechanic: "Ұсынылатын механика", openDirection: "Таңдалған бағытты ашыңыз", openDirectionText: "Бизнес профилін жасаңыз. Таңдау сақталады, ал тіркелгі қажетті бөлімді ашады.",
+  continueTitle: "Осы мүмкіндікті пайдалану", continueText: "Тіркелгеннен кейін қажетті бөлім ашылады. Біріншіден, сіз бизнес мәліметтерін толтырып, кандидаттарды немесе шолуларды көресіз - автоматты түрде жіберу немесе жариялау жоқ.", continueButton: "LocalOS жүйесіне өтіңіз",
+  recommendedMechanic: "Ұсынылатын механика", openDirection: "Таңдалған мүмкіндікті ашу", openDirectionText: "Бизнес профилін жасаңыз. Таңдау сақталады, ал тіркелгі қажетті бөлімді ашады.",
   approvalNote: "Сыртқы жіберулер мен өзгертулер қолмен растауға жатады.", otherTitle: "Тағы нені жақсартуға болады", otherText: "Басқа аймақтарды кейінірек көруге болады - таңдалған әрекет сақталады.", prepareError: "Нәтижені дайындау мүмкін болмады",
   genericSteps: [], businessRole: '', localosRole: '', prepareLabel: '', directionResultTitle: '', directionResultPreview: [], lockedResult: '',
 };
@@ -75,8 +75,8 @@ const es: PublicLeadJourneyCopy = {
   intro: 'Descubre para qué sirve cada función y cómo empezar.', customers: 'Clientes', customersIntro: 'Creadores locales, negocios cercanos y fichas.', work: 'Contenido y automatización',
   moreOptions: 'Más opciones:', secondary: 'Disponible para explorar después de registrarte', defaultChoice: 'Ver oportunidad', resultPreview: 'Esta es una vista previa del resultado, no un trabajo ya realizado.',
   howItWorks: 'Cómo funciona', processRoles: 'Funciones en el proceso', businessRoleTitle: 'Qué hace tu negocio', localosRoleTitle: 'Qué hace LocalOS', publicExample: 'Ver un ejemplo público',
-  continueTitle: 'Continuar con esta dirección', continueText: 'Después del registro, LocalOS abrirá el espacio adecuado. Nada se envía ni se publica automáticamente.', continueButton: 'Continuar en LocalOS',
-  recommendedMechanic: 'Enfoque recomendado', openDirection: 'Abrir la dirección elegida', openDirectionText: 'Crea un perfil de negocio. LocalOS guardará tu elección y abrirá el espacio adecuado.',
+  continueTitle: 'Continuar con esta función', continueText: 'Después del registro, LocalOS abrirá el espacio adecuado. Nada se envía ni se publica automáticamente.', continueButton: 'Continuar en LocalOS',
+  recommendedMechanic: 'Enfoque recomendado', openDirection: 'Abrir esta función', openDirectionText: 'Crea un perfil de negocio. LocalOS guardará tu elección y abrirá el espacio adecuado.',
   approvalNote: 'Los mensajes externos y los cambios siguen requiriendo tu aprobación.', otherTitle: 'Qué más puedes mejorar', otherText: 'Puedes revisar otras áreas más tarde. La acción elegida quedará guardada.', prepareError: 'No se pudo preparar el resultado',
   genericSteps: [
     { title: 'Añade el contexto del negocio', description: 'Indica solo los datos necesarios para revisar esta dirección.' },
