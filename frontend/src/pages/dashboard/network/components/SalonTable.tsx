@@ -1,3 +1,6 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { networkKpiCopy } from "./kpi/networkKpiCopy";
+import { salonTableCopy } from "./salonTableCopy";
 import React, { useState } from 'react';
 import {
     Table,
@@ -30,6 +33,10 @@ interface SalonTableProps {
 }
 
 export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard, onOpenReviewDrilldown }) => {
+    const { language } = useLanguage();
+    const [title, search, empty, location, status, rating, reviews, attention, noRating, good] = salonTableCopy[language];
+    const [, active, needsReview, offline] = networkKpiCopy[language];
+    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
     const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
     const [sortConfig, setSortConfig] = useState<{ key: keyof SalonData; direction: 'asc' | 'desc' } | null>(null);
     const [filter, setFilter] = useState("");
@@ -38,7 +45,7 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
         if (!Number.isFinite(value) || value <= 0) {
             return null;
         }
-        return Number(value.toFixed(2)).toString();
+        return number.format(value);
     };
 
     const toggleRow = (id: string) => {
@@ -71,22 +78,23 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
     const getStatusBadge = (status: SalonData['status']) => {
         switch (status) {
             case 'active':
-                return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20"><CheckCircle2 className="w-3 h-3 mr-1" /> Активна</Badge>;
+                return <Badge variant="outline" className="bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20"><CheckCircle2 className="w-3 h-3 mr-1" /> {active}</Badge>;
             case 'problem':
-                return <Badge variant="destructive" className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-red-500/20"><AlertTriangle className="w-3 h-3 mr-1" /> Нужна проверка</Badge>;
+                return <Badge variant="destructive" className="bg-red-500/10 text-red-600 hover:bg-red-500/20 border-red-500/20"><AlertTriangle className="w-3 h-3 mr-1" /> {needsReview}</Badge>;
             case 'offline':
-                return <Badge variant="secondary" className="text-muted-foreground"><WifiOff className="w-3 h-3 mr-1" /> Оффлайн</Badge>;
+                return <Badge variant="secondary" className="text-muted-foreground"><WifiOff className="w-3 h-3 mr-1" /> {offline}</Badge>;
         }
     };
 
     return (
         <div className="space-y-4">
             <div className="flex items-center justify-between">
-                <h3 className="text-xl font-semibold tracking-tight">Список точек</h3>
+                <h3 className="text-xl font-semibold tracking-tight">{title}</h3>
                 <div className="relative w-[250px]">
                     <Search className="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                     <Input
-                        placeholder="Поиск по точкам..."
+                        placeholder={search}
+                        aria-label={search}
                         className="pl-8"
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
@@ -96,7 +104,7 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
 
             <div className="rounded-md border">
                 {sortedData.length === 0 && (
-                    <div className="p-6 text-sm text-muted-foreground">Нет данных по точкам</div>
+                    <div className="p-6 text-sm text-muted-foreground">{empty}</div>
                 )}
                 <Table>
                     <TableHeader>
@@ -104,21 +112,21 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
                             <TableHead className="w-[50px]"></TableHead>
                             <TableHead className="w-[250px]">
                                 <Button variant="ghost" className="-ml-4 h-8 text-xs font-semibold" onClick={() => handleSort('name')}>
-                                    Точка <ArrowUpDown className="ml-2 h-3 w-3" />
+                                    {location} <ArrowUpDown className="ml-2 h-3 w-3" />
                                 </Button>
                             </TableHead>
                             <TableHead>
                                 <Button variant="ghost" className="-ml-4 h-8 text-xs font-semibold" onClick={() => handleSort('status')}>
-                                    Статус <ArrowUpDown className="ml-2 h-3 w-3" />
+                                    {status} <ArrowUpDown className="ml-2 h-3 w-3" />
                                 </Button>
                             </TableHead>
                             <TableHead className="text-right">
                                 <Button variant="ghost" className="-mr-4 h-8 text-xs font-semibold" onClick={() => handleSort('rating')}>
-                                    Рейтинг <ArrowUpDown className="ml-2 h-3 w-3" />
+                                    {rating} <ArrowUpDown className="ml-2 h-3 w-3" />
                                 </Button>
                             </TableHead>
-                            <TableHead className="text-right">Отзывы</TableHead>
-                            <TableHead>Что требует внимания</TableHead>
+                            <TableHead className="text-right">{reviews}</TableHead>
+                            <TableHead>{attention}</TableHead>
                             <TableHead className="w-[50px]"></TableHead>
                         </TableRow>
                     </TableHeader>
@@ -141,10 +149,10 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
                                         {formatRating(salon.rating) ? (
                                             <>{formatRating(salon.rating)} <span className="text-muted-foreground text-xs font-normal">/ 5</span></>
                                         ) : (
-                                            <span className="text-muted-foreground text-sm font-normal">Нет оценки</span>
+                                            <span className="text-muted-foreground text-sm font-normal">{noRating}</span>
                                         )}
                                     </TableCell>
-                                    <TableCell className="text-right">{salon.reviews}</TableCell>
+                                    <TableCell className="text-right">{number.format(salon.reviews)}</TableCell>
                                     <TableCell>
                                         {salon.attentionLabels?.length ? (
                                             <div className="flex max-w-[360px] flex-wrap gap-1.5">
@@ -155,7 +163,7 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
                                                 ))}
                                             </div>
                                         ) : (
-                                            <span className="text-sm text-emerald-700">Всё в порядке</span>
+                                            <span className="text-sm text-emerald-700">{good}</span>
                                         )}
                                     </TableCell>
                                     <TableCell>
