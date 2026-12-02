@@ -113,7 +113,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
       <div className="mt-4 grid grid-cols-2 gap-2 text-center"><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.total || 0}</b><small className="text-zinc-600">{matches}</small></div><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.shortlisted || 0}</b><small className="text-zinc-600">{selected}</small></div></div>
     </section>
 
-    {journeyActions.length ? <section aria-label="Текущий шаг по инфлюенсерам" className="mt-4 space-y-3">{journeyActions.slice(0, 1).map((action) => <JourneyActionCard key={action.id} action={action} businessId={businessId} surface={miniAppChannel()} dark onUpdated={() => void load()} />)}</section> : null}
+    {journeyActions.length ? <section aria-label={nextStep} className="mt-4 space-y-3">{journeyActions.slice(0, 1).map((action) => <JourneyActionCard key={action.id} action={action} businessId={businessId} surface={miniAppChannel()} dark onUpdated={() => void load()} />)}</section> : null}
 
     {!workspace?.preview?.limited ? <div className="mt-4 grid grid-cols-2 gap-2">
       <label className="text-[11px] text-zinc-500">{platformLabel}<select value={filters.platform || ''} onChange={(event) => setFilters((current) => ({ ...current, platform: event.target.value }))} className="mt-2 min-h-11 w-full rounded-[14px] bg-white/[0.05] px-3 text-sm text-zinc-200 ring-1 ring-inset ring-white/[0.07]"><option value="">{allLabel}</option>{(workspace?.filters?.platforms || []).map((platform) => <option key={platform} value={platform}>{platform}</option>)}</select></label>
