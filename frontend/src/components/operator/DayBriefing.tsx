@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { dayBriefingApprovalCopy, dayBriefingCopy, dayBriefingDeliveryCopy, dayBriefingFormCopy } from './dayBriefingCopy';
+import { dayBriefingApprovalCopy, dayBriefingCopy, dayBriefingDeliveryCopy, dayBriefingFormCopy, dayBriefingRecoveryCopy } from './dayBriefingCopy';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
@@ -34,6 +34,10 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     exampleTitle, focusExample, focusField, focusPlaceholder, useTranscript, transcriptLabel, voiceHint,
     recipientsLabel, noMembers, connectMessenger, alsoNotify, tasksFor, onePerLine, missingTasks, deliveryOff,
   ] = dayBriefingFormCopy[language];
+  const recovery = dayBriefingRecoveryCopy[language];
+  const currentRecovery = useRef(recovery);
+  currentRecovery.current = recovery;
+  const [, , , , recoveryTitle, recoveryWarning, loadSaved, savedLoaded] = recovery;
   const launch = miniAppLaunchParams();
   const itemId = launch.get('item_type') === 'day_brief' ? launch.get('item_id') || '' : '';
   const [data, setData] = useState<Overview | null>(null);
@@ -64,7 +68,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     if (scope.current !== expectedScope) throw new DOMException('Context changed', 'AbortError');
     if (!response.ok) {
       if ([401, 403].includes(response.status)) { setData(null); setSaved(null); setTargets([]); setFocus(''); setVoice(null); setPreview(null); }
-      throw new Error(response.status >= 500 ? (value.message || 'Не удалось выполнить действие. Проверьте соединение и повторите попытку.') : (value.error || value.message || 'Не удалось открыть планёрку. Повторите.'));
+      throw new Error(response.status >= 500 ? (value.message || currentRecovery.current[0]) : (value.error || value.message || currentRecovery.current[1]));
     }
     return value;
   }
@@ -77,7 +81,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     const controller = new AbortController(); lifetime.current = controller;
     setData(null); setSaved(null); setFocus(''); setTargets([]); setDirty(false); setPreview(null); setVoice(null); setError(''); setNotice(''); setBusy(false); setPendingCompletion(null);
     requestId.current = crypto.randomUUID();
-    void reload(true).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить планёрку.'); });
+    void reload(true).catch(reason => { if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : currentRecovery.current[2]); });
     return () => controller.abort();
     // Form edits must not reload the business or replace unsaved dictation.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -85,7 +89,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
   function edited() { setDirty(true); setPreview(null); setNotice(''); requestId.current = crypto.randomUUID(); }
   async function perform(action: () => Promise<void>) {
     const signal = lifetime.current.signal; setBusy(true); setError('');
-    try { await action(); } catch (reason) { if (!signal.aborted) setError(reason instanceof Error ? reason.message : 'Не удалось выполнить действие.'); }
+    try { await action(); } catch (reason) { if (!signal.aborted) setError(reason instanceof Error ? reason.message : currentRecovery.current[3]); }
     finally { if (!signal.aborted) setBusy(false); }
   }
   async function save() {
@@ -102,7 +106,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
   return <section className="space-y-4" aria-label={title}>
     <div><h2 className="text-xl font-semibold">{!data ? title : data.can_manage === false ? personalTitle : teamTitle}</h2><p className="text-sm text-muted-foreground">{!data ? loadingTasks : data.can_manage === false ? personalIntro : teamIntro}</p></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">Если планёрка изменена в другом окне</summary><p className="text-muted-foreground">Можно загрузить сохранённую версию. Это заменит фокус и задачи в форме; сначала скопируйте несохранённые правки, если они нужны.</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice('Загружена сохранённая версия планёрки.'); })}>Загрузить сохранённую версию</Button></details>}
+    {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">{recoveryTitle}</summary><p className="text-muted-foreground">{recoveryWarning}</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice(savedLoaded); })}>{loadSaved}</Button></details>}
     {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? retryLoading : loadingBrief}</Button>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {data && <>
