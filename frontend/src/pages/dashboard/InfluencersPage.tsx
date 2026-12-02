@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -75,6 +75,7 @@ const creatorConfirmationLabel = (creator: InfluencerCreator, language: Language
 
 export const InfluencersPage = () => {
   const { language, t } = useLanguage();
+  const [workspaceEyebrow, workspaceTitle, workspacePreview, workspaceDescription, collaborationsLabel] = creatorWorkspaceHeader[language];
   const [platformFilter, , topicFilter, formatFilter, allFilter, , , refreshLabel, filtersLabel] = creatorFilterLabels[language];
   const [resetFilters, creatorNameFilter, creatorQueryFilter, districtFilter, metroFilter, geographyFilter, audienceSizeFilter, barterFilter, contactableFilter] = creatorAdvancedFilters[language];
   const [previewFilterNote, catalogFilterNote, staleCatalogNote] = creatorFilterNotes[language];
@@ -174,18 +175,18 @@ export const InfluencersPage = () => {
   const location = [currentBusiness?.city, workspace?.latest_search?.brief?.area].filter((value) => typeof value === 'string' && value.trim()).join(' · ');
 
   const filterCount = useMemo(() => Object.values(filters).filter(Boolean).length, [filters]);
-  if (!currentBusinessId) return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Выберите бизнес, чтобы открыть подбор авторов.</div>;
+  if (!currentBusinessId) return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">{mobileCreatorIntro[language][0]}</div>;
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-12">
-      <DashboardPageHeader eyebrow="Путь роста" title="Локальные авторы" description={readOnlyPreview ? 'Посмотрите примеры публичных авторов из общей базы. Это пробная выборка, а не подбор для вашего бизнеса.' : 'Изучите общую базу, уберите неподходящих и сформулируйте одно понятное предложение. LocalOS проверит его и покажет всем подходящим авторам.'} icon={Megaphone} actions={<div className="flex flex-wrap gap-2">{!readOnlyPreview && <Link to="/dashboard/influencers/registry" className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white">Отклики и сотрудничества</Link>}<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />{refreshLabel}</Button></div>} />
+      <DashboardPageHeader eyebrow={workspaceEyebrow} title={workspaceTitle} description={readOnlyPreview ? workspacePreview : workspaceDescription} icon={Megaphone} actions={<div className="flex flex-wrap gap-2">{!readOnlyPreview && <Link to="/dashboard/influencers/registry" className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white">{collaborationsLabel}</Link>}<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />{refreshLabel}</Button></div>} />
 
-      {journeyActions.length ? <section aria-label="Текущий шаг по инфлюенсерам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={load} />)}</section> : null}
+      {journeyActions.length ? <section aria-label={mobileCreatorIntro[language][1]} className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={load} />)}</section> : null}
 
       <section className="rounded-[28px] bg-slate-950 p-5 text-white shadow-[0_18px_50px_-30px_rgba(15,23,42,0.8)] sm:p-6">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
           <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">{mobileCreatorIntro[language][1]}</p><h2 className="mt-2 text-balance text-2xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-300">{readOnlyPreview ? 'Можно читать карточки и фильтровать эту выборку. Контакты и действия с авторами здесь недоступны.' : offerText(workspace)}</p>{location ? <p className="mt-3 text-xs text-slate-400">{readOnlyPreview ? 'Город бизнеса: ' : 'Текущий подбор: '}{location}</p> : null}</div>
-          <div className={cn('grid gap-3 text-center', !readOnlyPreview && 'grid-cols-2')}><div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.total || 0}</strong><span className="text-xs text-slate-400">{readOnlyPreview ? 'в пробном просмотре' : 'подходят'}</span></div>{!readOnlyPreview && <div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.shortlisted || 0}</strong><span className="text-xs text-slate-400">{mobileCreatorIntro[language][4]}</span></div>}</div>
+          <div className={cn('grid gap-3 text-center', !readOnlyPreview && 'grid-cols-2')}><div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.total || 0}</strong><span className="text-xs text-slate-400">{readOnlyPreview ? previewLabel : mobileCreatorIntro[language][3]}</span></div>{!readOnlyPreview && <div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.shortlisted || 0}</strong><span className="text-xs text-slate-400">{mobileCreatorIntro[language][4]}</span></div>}</div>
         </div>
       </section>
 

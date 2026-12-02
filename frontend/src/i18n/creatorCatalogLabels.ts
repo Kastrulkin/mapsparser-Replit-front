@@ -252,3 +252,20 @@ export const creatorFilterNotes: Record<Language, readonly [preview: string, ful
   ha: ['Samfurin yana amfani da bayanan jama’a. Duba ko bayanan da sharuɗɗan haɗin gwiwa suna nan yadda suke.', 'Kundin yana nuna bayanan jama’a da aka tabbatar.', 'Kana ganin jerin da aka loda na ƙarshe. Wataƙila sabbin matatun ba su yi aiki ba.'],
   kk: ['Алдын ала қарауда ашық деректер көрсетіледі. Ақпарат пен серіктестік шарттарының әлі де өзекті екенін тексеріңіз.', 'Каталогта ашық әрі расталған деректер көрсетіледі.', 'Соңғы жүктелген тізім көрсетіліп тұр. Жаңа сүзгілер қолданылмаған болуы мүмкін.'],
 };
+
+export const creatorWorkspaceHeader: Record<Language, readonly [
+  eyebrow: string, title: string, preview: string, description: string, collaborations: string,
+]> = {
+  ru: ['Путь роста', 'Локальные авторы', 'Посмотрите примеры публичных профилей из общего каталога.', 'Изучите каталог, отметьте подходящих авторов и подготовьте предложение о сотрудничестве.', 'Отклики и сотрудничества'],
+  en: ['Growth', 'Local creators', 'Browse a sample of public profiles from the catalog.', 'Browse the catalog, shortlist relevant creators and prepare a collaboration offer.', 'Replies and collaborations'],
+  es: ['Crecimiento', 'Creadores locales', 'Consulta una muestra de perfiles públicos del catálogo.', 'Explora el catálogo, selecciona a los creadores adecuados y prepara una propuesta de colaboración.', 'Respuestas y colaboraciones'],
+  fr: ['Développement', 'Créateurs locaux', 'Consultez un échantillon de profils publics du catalogue.', 'Parcourez le catalogue, présélectionnez les créateurs pertinents et préparez une offre de collaboration.', 'Réponses et collaborations'],
+  de: ['Wachstum', 'Lokale Creator', 'Sehen Sie sich eine Auswahl öffentlicher Profile aus dem Katalog an.', 'Durchsuchen Sie den Katalog, merken Sie passende Creator vor und bereiten Sie ein Kooperationsangebot vor.', 'Antworten und Kooperationen'],
+  el: ['Ανάπτυξη', 'Τοπικοί δημιουργοί', 'Δείτε ένα δείγμα δημόσιων προφίλ από τον κατάλογο.', 'Περιηγηθείτε στον κατάλογο, επιλέξτε κατάλληλους δημιουργούς και ετοιμάστε μια πρόταση συνεργασίας.', 'Απαντήσεις και συνεργασίες'],
+  tr: ['Büyüme', 'Yerel içerik üreticileri', 'Katalogdaki herkese açık profil örneklerine göz atın.', 'Kataloğu inceleyin, uygun içerik üreticilerini seçin ve bir iş birliği teklifi hazırlayın.', 'Yanıtlar ve iş birlikleri'],
+  ar: ['النمو', 'صنّاع المحتوى المحليون', 'تصفّح عيّنة من الملفات العامة في الدليل.', 'تصفّح الدليل واختر صنّاع المحتوى المناسبين وأعدّ عرضًا للتعاون.', 'الردود والتعاون'],
+  th: ['การเติบโต', 'ครีเอเตอร์ในพื้นที่', 'ดูตัวอย่างโปรไฟล์สาธารณะจากรายชื่อครีเอเตอร์', 'ดูรายชื่อ เลือกครีเอเตอร์ที่เหมาะกับธุรกิจ แล้วเตรียมข้อเสนอร่วมงาน', 'การตอบกลับและการร่วมงาน'],
+  hy: ['Աճ', 'Տեղացի հեղինակներ', 'Դիտեք կատալոգի հանրային էջերի օրինակները։', 'Դիտեք կատալոգը, ընտրեք համապատասխան հեղինակներին և պատրաստեք համագործակցության առաջարկ։', 'Արձագանքներ և համագործակցություն'],
+  ha: ['Ci gaba', 'Masu ƙirƙirar abun ciki na gida', 'Duba wasu bayanan martaba na jama’a daga kundin.', 'Duba kundin, zaɓi waɗanda suka dace, sannan ka shirya tayin haɗin gwiwa.', 'Amsoshi da haɗin gwiwa'],
+  kk: ['Өсу', 'Жергілікті авторлар', 'Жалпы каталогтағы ашық профильдердің үлгілерін қараңыз.', 'Каталогты қарап, лайықты авторларды іріктеңіз және серіктестік ұсынысын дайындаңыз.', 'Жауаптар мен серіктестік'],
+};
