@@ -993,15 +993,15 @@ export const ha = {
       ]
     },
     4: {
-      title: "Communication Automation and Bots",
-      description: "Launching chatbots, voice robots, automated campaigns via LocalOS.pro",
-      goal: "Reduce no-shows from 30-40% to 10-15%, automate 60% of incoming requests",
-      expectedResult: "Staff time savings, increased client loyalty",
-      duration: "1-2 weeks",
+      title: "Sarrafa hulɗa da abokan ciniki ta atomatik",
+      description: "Saita bot ɗin hira, mataimakan murya da kamfen a LocalOS.",
+      goal: "Rage rashin zuwa alƙawari daga 30–40% zuwa 10–15%, sannan a sarrafa 60% na buƙatun da ke shigowa ta atomatik.",
+      expectedResult: "Rage ayyukan maimaitawa ga ma’aikata da ƙara yawan abokan cinikin da ke dawowa.",
+      duration: "Mako 1–2",
       tasks: [
-        "Set up CHATBOTS on Telegram/WhatsApp: auto-responses, booking, service menu",
-        "Connect CAMPAIGNS in CRM: reminders day before visit, promotion invitations",
-        "Integrate with CRM for history tracking",
+        "Saita amsoshi na atomatik, yin alƙawari da jerin ayyuka a Telegram ko WhatsApp.",
+        "Saita tunatarwa a CRM kwana ɗaya kafin alƙawari da gayyata zuwa tallace-tallace.",
+        "Haɗa CRM don adana tarihin hira.",
       ]
     },
     5: {

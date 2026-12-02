@@ -1044,15 +1044,15 @@ export const el = {
       ]
     },
     4: {
-      title: "Communication Automation and Bots",
-      description: "Launching chatbots, voice robots, automated campaigns via LocalOS.pro",
-      goal: "Reduce no-shows from 30-40% to 10-15%, automate 60% of incoming requests",
-      expectedResult: "Staff time savings, increased client loyalty",
-      duration: "1-2 weeks",
+      title: "Αυτοματοποίηση της επικοινωνίας με πελάτες",
+      description: "Ρυθμίστε chatbot, φωνητικούς βοηθούς και καμπάνιες στο LocalOS.",
+      goal: "Μειώστε τα χαμένα ραντεβού από 30–40% σε 10–15% και αυτοματοποιήστε το 60% των εισερχόμενων αιτημάτων.",
+      expectedResult: "Λιγότερες επαναλαμβανόμενες εργασίες για την ομάδα και περισσότεροι πελάτες που επιστρέφουν.",
+      duration: "1–2 εβδομάδες",
       tasks: [
-        "Set up CHATBOTS on Telegram/WhatsApp: auto-responses, booking, service menu",
-        "Connect CAMPAIGNS in CRM: reminders day before visit, promotion invitations",
-        "Integrate with CRM for history tracking",
+        "Ρυθμίστε αυτόματες απαντήσεις, κρατήσεις και κατάλογο υπηρεσιών στο Telegram ή στο WhatsApp.",
+        "Προγραμματίστε στο CRM υπενθυμίσεις την προηγουμένη του ραντεβού και προσκλήσεις σε προσφορές.",
+        "Συνδέστε το CRM για να διατηρείτε το ιστορικό συνομιλιών.",
       ]
     },
     5: {
