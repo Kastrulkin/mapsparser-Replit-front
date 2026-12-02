@@ -130,16 +130,41 @@ def load_public_page(dist_dir, route_path):
     return page if _valid_page(page) else None
 
 
+# Static navigation remains usable before the client loads or with scripts disabled.
+_PUBLIC_NAVIGATION = {
+    "ru": ("Основная навигация", "О продукте", "Тарифы", "Кейсы", "Контакты"),
+    "en": ("Main navigation", "About", "Pricing", "Case studies", "Contact"),
+    "es": ("Navegación principal", "Acerca de LocalOS", "Precios", "Casos de éxito", "Contacto"),
+    "fr": ("Navigation principale", "À propos", "Tarifs", "Études de cas", "Contact"),
+    "de": ("Hauptnavigation", "Über LocalOS", "Preise", "Fallstudien", "Kontakt"),
+    "el": ("Κύρια πλοήγηση", "Σχετικά με το LocalOS", "Τιμές", "Μελέτες περίπτωσης", "Επικοινωνία"),
+    "tr": ("Ana menü", "LocalOS hakkında", "Fiyatlar", "Başarı hikâyeleri", "İletişim"),
+    "ar": ("التنقل الرئيسي", "نبذة عن LocalOS", "الأسعار", "دراسات الحالة", "اتصل بنا"),
+    "th": ("เมนูหลัก", "เกี่ยวกับ LocalOS", "ราคา", "กรณีศึกษา", "ติดต่อ"),
+    "hy": ("Հիմնական ընտրացանկ", "LocalOS-ի մասին", "Գներ", "Հաճախորդների օրինակներ", "Կապ"),
+    "ha": ("Babban menu", "Game da LocalOS", "Farashi", "Misalan abokan ciniki", "Tuntuɓe mu"),
+    "kk": ("Негізгі мәзір", "LocalOS туралы", "Тарифтер", "Клиент мысалдары", "Байланыс"),
+}
+
+
 def render_public_page(page):
     """The same visible body goes to people and crawlers; no user-agent branching."""
     escape = html.escape
+    language = page.get("language")
+    if not isinstance(language, str) or language not in _PUBLIC_NAVIGATION:
+        language = "ru"
+    nav_label, *labels = _PUBLIC_NAVIGATION[language]
+    query = f"?lang={language}" if language != "ru" else ""
+    nav_links = "".join(
+        f'<a href="{path}{query}">{escape(label)}</a>'
+        for path, label in zip(("/about", "/pricing", "/cases", "/contact"), labels)
+    )
     fragments = [
         '<main data-localos-static-fallback class="min-h-screen bg-background px-5 py-10 text-foreground sm:px-8">',
         '<div class="mx-auto max-w-5xl">',
-        '<nav aria-label="Основная навигация" class="flex flex-wrap gap-6 text-sm font-semibold">',
-        '<a href="/" aria-label="LocalOS — главная"><img src="/localos-logo.png" alt="LocalOS" class="h-10 w-auto" /></a>',
-        '<a href="/about">О продукте</a>',
-        '<a href="/pricing">Тарифы</a><a href="/cases">Кейсы</a><a href="/contact">Контакты</a>',
+        f'<nav aria-label="{escape(nav_label)}" class="flex flex-wrap gap-6 text-sm font-semibold">',
+        f'<a href="/{query}"><img src="/localos-logo.png" alt="LocalOS" class="h-10 w-auto" /></a>',
+        nav_links,
         '</nav><header class="py-12">',
         f'<h1 class="text-balance text-4xl font-bold sm:text-5xl">{escape(page["heading"])}</h1>',
     ]

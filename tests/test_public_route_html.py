@@ -121,6 +121,9 @@ def test_localized_material_keeps_canonical_language_and_shell_attributes(render
     assert f'hreflang="en" href="https://localos.pro{route}?lang=en"' in source
     assert f'hreflang="x-default" href="https://localos.pro{route}"' in source
     assert '>مقال</h1>' in source
+    assert 'aria-label="التنقل الرئيسي"' in source
+    assert '<a href="/pricing?lang=ar">الأسعار</a>' in source
+    assert '<a href="/contact?lang=ar">اتصل بنا</a>' in source
     assert 'noindex' not in response.headers.get('X-Robots-Tag', '')
     assert '>Статья</h1>' in client.get(route + "?lang=unsupported").get_data(as_text=True)
 
