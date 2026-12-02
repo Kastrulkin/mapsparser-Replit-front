@@ -88,3 +88,21 @@ export const cardCompressionSummary: Record<Language, readonly [
   ha: ['Yanzu', 'Hidimomi a jerin', 'Bayan haɗawa', 'Bisa rukunin da aka zaɓa', 'Muhimmanci', 'Babba', 'Matsakaici', 'Babu daftari tukuna', 'Sabbin hidimomin da aka haɗa', 'Za a ɓoye daga jerin da ake amfani da shi', 'Jimillar ƙarshe', 'Rukunin da za a yi amfani da su'],
   kk: ['Қазір', 'Тізімдегі қызметтер', 'Топтаудан кейін', 'Таңдалған топтар бойынша', 'Басымдық', 'Жоғары', 'Орташа', 'Әзірге нобай жоқ', 'Жаңа біріктірілген қызметтер', 'Белсенді тізімнен жасырылады', 'Қорытынды саны', 'Қолданылатын топтар'],
 };
+
+export const cardCompressionStatus: Record<Language, readonly [
+  draft: string, applied: string, undone: string, unknown: string,
+  apply: string, applying: string, rollback: string, hint: string,
+]> = {
+  ru: ["Черновик", "Применено", "Отменено", "Статус неизвестен", "Применить группировку", "Применяем…", "Отменить группировку", "Группировка применяется вручную. При отмене исходные услуги вернутся в активное меню."],
+  en: ["Draft", "Applied", "Undone", "Unknown status", "Apply grouping", "Applying…", "Undo grouping", "Apply the draft manually. Undoing the grouping restores the original services to the active menu."],
+  es: ["Borrador", "Aplicada", "Deshecha", "Estado desconocido", "Aplicar agrupación", "Aplicando…", "Deshacer agrupación", "Aplica el borrador manualmente. Si deshaces la agrupación, los servicios originales volverán al menú activo."],
+  fr: ["Brouillon", "Appliqué", "Annulé", "Statut inconnu", "Appliquer le regroupement", "Application…", "Annuler le regroupement", "Appliquez le brouillon manuellement. L’annulation rétablit les services d’origine dans le menu actif."],
+  de: ["Entwurf", "Übernommen", "Rückgängig gemacht", "Unbekannter Status", "Gruppierung übernehmen", "Wird übernommen…", "Gruppierung rückgängig machen", "Übernehmen Sie den Entwurf manuell. Beim Rückgängigmachen erscheinen die ursprünglichen Leistungen wieder im aktiven Menü."],
+  el: ["Προσχέδιο", "Εφαρμόστηκε", "Αναιρέθηκε", "Άγνωστη κατάσταση", "Εφαρμογή ομαδοποίησης", "Γίνεται εφαρμογή…", "Αναίρεση ομαδοποίησης", "Εφαρμόστε το προσχέδιο χειροκίνητα. Η αναίρεση επαναφέρει τις αρχικές υπηρεσίες στο ενεργό μενού."],
+  tr: ["Taslak", "Uygulandı", "Geri alındı", "Durum bilinmiyor", "Gruplandırmayı uygula", "Uygulanıyor…", "Gruplandırmayı geri al", "Taslağı elle uygulayın. Geri aldığınızda eski hizmetler etkin menüye döner."],
+  ar: ["مسودة", "تم التطبيق", "تم التراجع", "الحالة غير معروفة", "تطبيق التجميع", "جارٍ التطبيق…", "التراجع عن التجميع", "طبّق المسودة يدويًا. عند التراجع، تعود الخدمات الأصلية إلى القائمة النشطة."],
+  th: ["ฉบับร่าง", "นำไปใช้แล้ว", "ย้อนกลับแล้ว", "ไม่ทราบสถานะ", "นำการจัดกลุ่มไปใช้", "กำลังนำไปใช้…", "ย้อนการจัดกลุ่ม", "คุณต้องกดนำฉบับร่างไปใช้เอง หากย้อนการจัดกลุ่ม บริการเดิมจะกลับเข้าเมนูที่ใช้งานอยู่"],
+  hy: ["Սևագիր", "Կիրառված է", "Չեղարկված է", "Անհայտ կարգավիճակ", "Կիրառել խմբավորումը", "Կիրառվում է…", "Չեղարկել խմբավորումը", "Սևագիրը կիրառեք ձեռքով։ Չեղարկման դեպքում սկզբնական ծառայությունները կվերադառնան գործող ցանկ։"],
+  ha: ["Daftari", "An aiwatar", "An soke", "Ba a san matsayin ba", "Aiwatar da haɗawar", "Ana aiwatarwa…", "Soke haɗawar", "Aiwatar da daftarin da hannu. Idan ka soke haɗawar, hidimomin asali za su koma cikin jerin da ake amfani da shi."],
+  kk: ["Нобай", "Қолданылды", "Кері қайтарылды", "Күйі белгісіз", "Топтауды қолдану", "Қолданылып жатыр…", "Топтауды кері қайтару", "Нобайды қолмен қолданыңыз. Топтауды кері қайтарсаңыз, бастапқы қызметтер белсенді тізімге оралады."],
+};

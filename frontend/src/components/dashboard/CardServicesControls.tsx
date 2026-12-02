@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -422,6 +422,10 @@ export const CardServiceCatalogCompressionDialog = ({
     summaryNow, currentServices, afterGrouping, groupingEstimate, priority,
     highPriority, mediumPriority, noDraft, newServices, hiddenServices, finalTotal, groupsToApply,
   ] = cardCompressionSummary[language];
+  const [draftLabel, appliedLabel, undoneLabel, unknownStatus, applyGrouping, applyingGrouping, undoGrouping, manualApplyHint] = cardCompressionStatus[language];
+  const statusLabels = new Map([
+    ['draft', draftLabel], ['applied', appliedLabel], ['rolled_back', undoneLabel],
+  ]);
   const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
@@ -602,7 +606,7 @@ export const CardServiceCatalogCompressionDialog = ({
               <div className="mt-1 text-lg font-semibold text-amber-950">
                 {suggestion.highPriority ? highPriority : mediumPriority}
               </div>
-              <div className="text-xs text-amber-700/80">{draft ? draft.status : noDraft}</div>
+              <div className="text-xs text-amber-700/80">{draft ? (statusLabels.get(draft.status) ?? unknownStatus) : noDraft}</div>
             </div>
           </div>
         </div>
@@ -881,17 +885,17 @@ export const CardServiceCatalogCompressionDialog = ({
 
         <div className="flex flex-col gap-3 border-t border-slate-100 bg-slate-50/80 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-pretty text-xs leading-5 text-slate-500">
-            Черновик можно применить только вручную. Откат возвращает исходные услуги в активное меню.
+            {manualApplyHint}
           </div>
           <div className="flex flex-wrap justify-end gap-2">
             {draft?.status === 'applied' ? (
               <Button type="button" variant="outline" onClick={rollbackDraft} disabled={pending} className="border-amber-200 bg-white text-amber-800 hover:bg-amber-50">
-                Откатить группировку
+                {undoGrouping}
               </Button>
             ) : null}
             {draft && draft.status !== 'applied' ? (
               <Button type="button" onClick={applyDraft} disabled={pending || activeGroups.length === 0} className="bg-emerald-700 text-white hover:bg-emerald-800">
-                {pending ? 'Применяем...' : 'Применить группировку'}
+                {pending ? applyingGrouping : applyGrouping}
               </Button>
             ) : null}
             <Button
