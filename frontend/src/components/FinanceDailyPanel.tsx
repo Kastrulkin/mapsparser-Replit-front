@@ -1,3 +1,5 @@
+import { financeDailyMetricsCopy, financeMetricKeys } from '@/i18n/financeDailyMetricsCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { financeDailyHeaderCopy } from '@/i18n/financeDailyHeaderCopy';
 import { useEffect, useRef, useState } from 'react';
@@ -14,15 +16,16 @@ type PeriodTotal = { id: string; period_start: string; period_end: string; curre
 type Report = { reported_period_totals?: PeriodTotal[]; enabled: boolean; settings?: { currency?: string; timezone?: string; today?: string }; days: Daily[];
   voided_summaries?: { id: string; date: string; currency: string }[]; currencies: Record<string, Values>; period_aggregates?: unknown[]; coverage?: { observed_days: number; requested_days: number } };
 type Event = { kind: string; created_at: string; channel: string; after_json: { values_json?: Record<string, string>; amount?: string; currency?: string; is_voided?: boolean } };
-const labels: Record<string, string> = { revenue: 'Выручка до возвратов', refunds: 'Возвраты', net_revenue: 'После возвратов',
-  checks: 'Всего чеков', upsell_checks: 'Чеки с допродажей', average_check: 'Средний чек', upsell_share: 'Доля чеков с допом, %', expenses: 'Расходы' };
 const channelNames: Record<string,string> = {telegram:'Telegram',telegram_mini_app:'Telegram',max_bot:'MAX',max_mini_app:'MAX',web:'Кабинет'};
 const channelLabel = (value: string) => channelNames[value] || 'LocalOS';
-const valueText = (value: number | null | undefined) => value === null || value === undefined ? 'Не указано' : new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value);
-
 export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOperator }: { businessId?: string | null; onActive: (active: boolean) => void; requestHeaders?: () => Record<string,string>; openOperator?: () => void }) {
   const { language } = useLanguage();
   const [region, title, intro, refreshLabel, currency, timezone, unset, setup, openChat, from, to] = financeDailyHeaderCopy[language];
+  const metrics = financeDailyMetricsCopy[language];
+  const [, , , , , , , , daily, unknownCurrency, missing, noDailyData] = metrics;
+  const labels = Object.fromEntries(financeMetricKeys.map((key, index) => [key, metrics[index]]));
+  const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
+  const valueText = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? number.format(value) : missing;
   const [report, setReport] = useState<Report | null>(null);
   const [start, setStart] = useState(''); const [end, setEnd] = useState('');
   const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
@@ -60,11 +63,11 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
       <label className="text-sm">{to}<Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label></div>
     {loading && <p role="status">Загружаю итоги…</p>}{error && <p role="alert">{error}</p>}
     {report?.coverage && <p className="text-sm text-muted-foreground">Данные есть за {report.coverage.observed_days} из {report.coverage.requested_days} дней. Отсутствующие дни не считаются нулевыми.</p>}
-    {Object.entries(report?.currencies || {}).map(([currency, values]) => <div key={currency} className="space-y-2"><h3 className="font-medium">По дневным данным · {currency === 'UNKNOWN' ? 'валюта записей не указана' : currency}</h3>
+    {Object.entries(report?.currencies || {}).map(([currency, values]) => <div key={currency} className="space-y-2"><h3 className="font-medium">{daily} · {currency === 'UNKNOWN' ? unknownCurrency : currency}</h3>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">{Object.entries(labels).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="font-medium">{valueText(values[key])}</dd></div>)}</dl></div>)}
-    {!report?.days.length && <p>Дневных данных пока нет. Например: «Сегодня 10 продаж, 2 допа, выручка 350 евро, возвраты 20 евро».</p>}
+    {!report?.days.length && <p>{noDailyData}</p>}
     {!!report?.period_aggregates?.length && <p role="status">Есть импортированные итоги за несколько дней. Они не распределены по дням и требуют сверки.</p>}
-    {!!report?.reported_period_totals?.length && <section className="space-y-3" aria-label="Общие итоги за периоды"><h3 className="font-medium">Сохранённые итоги за периоды</h3><p className="text-sm text-muted-foreground">Это общие суммы за указанные даты. Они не распределены по дням и не прибавляются к дневным данным. Пересекающиеся периоды показаны отдельно.</p>{report.reported_period_totals.map((period) => <details key={period.id} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{period.period_start} — {period.period_end} · {period.currency}</summary><dl className="mt-3 grid grid-cols-2 gap-3">{Object.entries(labels).filter(([key]) => key in period.values_json).map(([key,label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{period.values_json[key] === null ? 'Не указано' : valueText(Number(period.values_json[key]))}</dd></div>)}</dl><Button type="button" variant="outline" className="mt-3" onClick={() => void loadHistory(period.id)}>История итога за период</Button>{history[period.id]?.map((event,index) => <p key={index} className="text-sm">{event.created_at} · {channelLabel(event.channel)} · {Object.entries(event.after_json.values_json || {}).map(([key,value]) => `${labels[key] || key}: ${value}`).join('; ')}</p>)}</details>)}</section>}
+    {!!report?.reported_period_totals?.length && <section className="space-y-3" aria-label="Общие итоги за периоды"><h3 className="font-medium">Сохранённые итоги за периоды</h3><p className="text-sm text-muted-foreground">Это общие суммы за указанные даты. Они не распределены по дням и не прибавляются к дневным данным. Пересекающиеся периоды показаны отдельно.</p>{report.reported_period_totals.map((period) => <details key={period.id} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{period.period_start} — {period.period_end} · {period.currency}</summary><dl className="mt-3 grid grid-cols-2 gap-3">{Object.entries(labels).filter(([key]) => key in period.values_json).map(([key,label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{period.values_json[key] === null ? missing : valueText(Number(period.values_json[key]))}</dd></div>)}</dl><Button type="button" variant="outline" className="mt-3" onClick={() => void loadHistory(period.id)}>История итога за период</Button>{history[period.id]?.map((event,index) => <p key={index} className="text-sm">{event.created_at} · {channelLabel(event.channel)} · {Object.entries(event.after_json.values_json || {}).map(([key,value]) => `${labels[key] || key}: ${value}`).join('; ')}</p>)}</details>)}</section>}
     {report?.days.map((day) => <details key={`${day.date}:${day.currency}`} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{day.date} · {day.currency} · {day.summary_id ? 'Подтверждённый итог' : 'По операциям'}{day.reconciliation_status === 'needs_review' ? ' · Требуется сверка' : ''}</summary>
       <div className="mt-3 space-y-3"><dl className="grid grid-cols-2 gap-3">{Object.entries(labels).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{valueText(day.values[key])}{day.sources[key] === 'daily_summary' ? ' · со слов пользователя' : day.sources[key] === 'operations' ? ' · операции' : ''}</dd></div>)}</dl>
         {day.notes && <p>{day.notes}</p>}
