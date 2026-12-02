@@ -11,6 +11,7 @@ const LanguageControl = () => {
   return (
     <div>
       <span data-testid="current-language">{language}</span>
+      <input aria-label="Draft" defaultValue="" />
       <button type="button" onClick={() => setLanguage('fr')}>Français</button>
     </div>
   );
@@ -27,13 +28,17 @@ describe('shareable language links', () => {
     window.history.replaceState({ from: 'test' }, '', '/pricing?ref=partner#plans');
 
     render(<LanguageProvider><LanguageControl /></LanguageProvider>);
-    fireEvent.click(await screen.findByRole('button', { name: 'Français' }));
+    const draft = await screen.findByRole('textbox', { name: 'Draft' });
+    fireEvent.change(draft, { target: { value: 'Unsaved text' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Français' }));
 
     expect(window.location.pathname).toBe('/pricing');
     expect(window.location.search).toBe('?ref=partner&lang=fr');
     expect(window.location.hash).toBe('#plans');
     expect(window.history.state).toEqual({ from: 'test' });
     await waitFor(() => expect(screen.getByTestId('current-language')).toHaveTextContent('fr'));
+    expect(screen.getByRole('textbox', { name: 'Draft' })).toBe(draft);
+    expect(draft).toHaveValue('Unsaved text');
   });
 
   it('uses the language in a shared homepage URL over a saved preference', async () => {

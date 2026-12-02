@@ -72,13 +72,15 @@ const LanguageLoadingFallback = () => (
 
 export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) => {
   const [language, setLanguageState] = useState<Language>(detectInitialLanguage);
-  const [translations, setTranslations] = useState<Translations | null>(null);
+  const [translations, setTranslations] = useState<{ language: Language; t: Translations } | null>(null);
+
+  const displayedLanguage = translations?.language ?? language;
 
   useEffect(() => {
     localStorage.setItem("language", language);
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === "ar" ? "rtl" : "ltr";
-  }, [language]);
+    document.documentElement.lang = displayedLanguage;
+    document.documentElement.dir = displayedLanguage === "ar" ? "rtl" : "ltr";
+  }, [language, displayedLanguage]);
 
   useEffect(() => {
     let active = true;
@@ -89,7 +91,7 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         const fallbackTranslations = (await import('./locales/en')).en;
 
         if (active) {
-          setTranslations(mergeTranslations(fallbackTranslations, loadedTranslations));
+          setTranslations({ language, t: mergeTranslations(fallbackTranslations, loadedTranslations) });
         }
       } catch (error) {
         console.error("Failed to load translations:", error);
@@ -101,12 +103,11 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
         const fallbackTranslations = (await import('./locales/en')).en;
 
         if (active) {
-          setTranslations(fallbackTranslations);
+          setTranslations({ language, t: fallbackTranslations });
         }
       }
     };
 
-    setTranslations(null);
     void applyTranslations();
 
     return () => {
@@ -126,11 +127,10 @@ export const LanguageProvider: React.FC<LanguageProviderProps> = ({ children }) 
     }
 
     return {
-      language,
+      ...translations,
       setLanguage,
-      t: translations,
     };
-  }, [language, translations]);
+  }, [translations]);
 
   if (!value) {
     return <LanguageLoadingFallback />;
