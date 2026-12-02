@@ -806,7 +806,6 @@ const CardOverviewWorkspace = () => {
     setError,
     setSuccess,
     copy: {
-      serviceName: t.dashboard.card.serviceName,
       deleteConfirm: t.dashboard.card.deleteConfirm,
       success: t.common.success || 'Success',
       error: t.common.error || 'Error',

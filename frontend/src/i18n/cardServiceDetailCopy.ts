@@ -66,3 +66,18 @@ export const cardServiceDraftCopy: Record<Language, readonly [
   ha: ['Nemo kalmomin bincike', 'LocalOS zai nemo kalmomi a Wordstat ya adana su a bayanan hidimar. Bayanan kasuwancinku a taswira za su kasance yadda suke.', 'Sunan da aka ba da shawara', 'Ya yi kama da na yanzu', 'Shawara za ta bayyana bayan ka inganta wannan hidimar.', 'Abin da ya kamata a duba', 'Bayanin da aka ba da shawara', 'Shawara za ta bayyana bayan ka inganta wannan hidimar.'],
   kk: ['Іздеу сұрауларын табу', 'LocalOS сұрауларды Wordstat арқылы тауып, қызметке сақтайды. Картадағы карточка сол күйінде қалады.', 'Ұсынылған атау', 'Қазіргі нұсқаға ұқсас', 'Қызметті оңтайландырғаннан кейін ұсыныс пайда болады.', 'Нені тексеру керек', 'Ұсынылған сипаттама', 'Қызметті оңтайландырғаннан кейін ұсыныс пайда болады.'],
 };
+
+export const serviceNameRequired: Record<Language, string> = {
+  ru: 'Введите название услуги.',
+  en: 'Enter a service name.',
+  es: 'Introduce el nombre del servicio.',
+  fr: 'Saisissez le nom du service.',
+  de: 'Geben Sie einen Namen für die Leistung ein.',
+  el: 'Εισαγάγετε το όνομα της υπηρεσίας.',
+  tr: 'Hizmet adını girin.',
+  ar: 'أدخل اسم الخدمة.',
+  th: 'กรอกชื่อบริการ',
+  hy: 'Մուտքագրեք ծառայության անվանումը։',
+  ha: 'Shigar da sunan hidimar.',
+  kk: 'Қызметтің атауын енгізіңіз.',
+};

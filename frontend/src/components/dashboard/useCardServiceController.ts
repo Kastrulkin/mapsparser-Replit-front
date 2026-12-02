@@ -1,3 +1,4 @@
+import { serviceNameRequired } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
 import type { ServiceTableItem } from '@/components/dashboard/CardServicesTable';
@@ -35,7 +36,6 @@ type CardServiceControllerArgs = {
   setError: (value: string | null) => void;
   setSuccess: (value: string | null) => void;
   copy: {
-    serviceName: string;
     deleteConfirm: string;
     success: string;
     error: string;
@@ -216,7 +216,7 @@ export function useCardServiceController({
 
   const addService = async () => {
     if (!newService.name.trim()) {
-      setError(`${copy.serviceName} required`);
+      setError(serviceNameRequired[language]);
       return;
     }
 
