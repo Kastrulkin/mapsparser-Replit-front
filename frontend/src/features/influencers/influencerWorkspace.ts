@@ -1,3 +1,4 @@
+import { creatorFilterLabels } from '@/i18n/creatorCatalogLabels';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 
@@ -138,10 +139,18 @@ const influencerPlatformLabels: Record<string, string> = {
   threads: 'Threads',
   tiktok: 'TikTok',
   youtube: 'YouTube',
-  website: 'Сайт',
 };
 
-export const influencerPlatformLabel = (platform?: string) => influencerPlatformLabels[platform || ''] || platform || 'Площадка';
+const websiteLabels: Record<Language, string> = {
+  ru: 'Сайт', en: 'Website', es: 'Sitio web', fr: 'Site web', de: 'Website',
+  el: 'Ιστότοπος', tr: 'Web sitesi', ar: 'موقع إلكتروني', th: 'เว็บไซต์',
+  hy: 'Կայք', ha: 'Shafin yanar gizo', kk: 'Веб-сайт',
+};
+
+export const influencerPlatformLabel = (platform?: string, language: Language = 'ru') => {
+  if (platform === 'website') return websiteLabels[language];
+  return influencerPlatformLabels[platform || ''] || platform || creatorFilterLabels[language][0];
+};
 
 const influencerTopicLabels: Record<string, string> = {
   local_places: 'Места рядом',
