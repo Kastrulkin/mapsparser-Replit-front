@@ -380,11 +380,12 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
     success, unavailable, downloadError] = materialDownloadCopy[language];
   const checklistInstruction = {
     en: "Enter your email address and confirm consent to download the English PDF.",
+    fr: "Saisissez votre adresse e-mail et donnez votre accord pour télécharger le PDF en français.",
     es: "Introduce tu correo electrónico y confirma el consentimiento para descargar el PDF en español.",
     kk: "Қазақша PDF файлын жүктеу үшін электрондық поштаңызды енгізіп, келісім беріңіз.",
   };
   const hasLocalizedChecklist = materialSlug === "checklist-audita-kartochki-kompanii"
-    && (language === "en" || language === "es" || language === "kk");
+    && (language === "en" || language === "es" || language === "kk" || language === "fr");
   const downloadCopy = { title, description: hasLocalizedChecklist ? checklistInstruction[language] : description, privacyNote, consent: consentLabel, policy, submit,
     submitting, repeat, success, unavailable, error: downloadError };
   const [email, setEmail] = useState("");

@@ -49,6 +49,11 @@ MATERIAL_VARIANTS = {
         "download_name": "localos-lista-de-comprobacion-de-la-ficha-es.pdf",
         "mimetype": "application/pdf",
     },
+    ("checklist-audita-kartochki-kompanii", "fr"): {
+        "path": Path(__file__).resolve().parents[2] / "output" / "pdf" / "localos-checklist-audita-kartochki-fr.pdf",
+        "download_name": "localos-audit-fiche-etablissement-fr.pdf",
+        "mimetype": "application/pdf",
+    },
     ("checklist-audita-kartochki-kompanii", "kk"): {
         "path": Path(__file__).resolve().parents[2] / "output" / "pdf" / "localos-checklist-audita-kartochki-kk.pdf",
         "download_name": "localos-karta-parakshasyn-tekseru-kk.pdf",
