@@ -1,3 +1,4 @@
+import { workJournalCopy } from './workJournalCopy';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -24,6 +25,7 @@ type Answer = { async_job_id?: string; chat_response?: string; conversation_id?:
 
 export function WorkJournal({ businessId, headers = defaultHeaders, embedded = false, initialView = 'journal' }: { initialView?: 'journal' | 'day_brief'; embedded?: boolean; businessId?: string | null; headers?: () => Record<string, string> }) {
   const { language } = useLanguage();
+  const [chooseBusiness, title, intro, briefingLabel, journalLabel, entryHeading, entryIntro, entryDisabled, viewer] = workJournalCopy[language];
   const [data, setData] = useState<Data | null>(null); const [text, setText] = useState('');
   const [query, setQuery] = useState(''); const [day, setDay] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null); const [conversation, setConversation] = useState<string>();
@@ -109,23 +111,23 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     await request(`/work-journal/${reviewing.id}/decision`,{method:'POST',body:JSON.stringify({business_id:business,version:reviewing.version,status:resolution,decision:reason,assigned_to:assignee || null,request_id:crypto.randomUUID()})});
     if(scope.current===business){setReviewing(null);setReviewStatus(resolution);setReviewNotice(resolution==='in_progress'?'Запись принята в работу. Теперь можно назначить задачу.':'Решение сохранено.');await loadInbox(resolution);await load();}
   };
-  if (!businessId) return <p>Выберите бизнес, чтобы открыть планёрку и журнал.</p>;
+  if (!businessId) return <p>{chooseBusiness}</p>;
   return <div className="space-y-5">
-    {!embedded && <h1 className="text-2xl font-semibold">Планёрка и журнал</h1>}
-    <p className="text-sm text-muted-foreground">Планёрка — что делаем сегодня. Журнал — что произошло в работе.</p>
+    {!embedded && <h1 className="text-2xl font-semibold">{title}</h1>}
+    <p className="text-sm text-muted-foreground">{intro}</p>
     <Tabs value={briefingOpen ? 'briefing' : 'journal'} onValueChange={value => { setBriefingOpen(value === 'briefing'); if (value === 'briefing') setBriefingVisited(true); }}>
-      <TabsList className="grid h-auto min-h-11 w-full grid-cols-2" aria-label="Планёрка и журнал">
-        <TabsTrigger className="min-h-11" value="briefing">Планёрка</TabsTrigger>
-        <TabsTrigger className="min-h-11" value="journal">Журнал</TabsTrigger>
+      <TabsList className="grid h-auto min-h-11 w-full grid-cols-2" aria-label={title}>
+        <TabsTrigger className="min-h-11" value="briefing">{briefingLabel}</TabsTrigger>
+        <TabsTrigger className="min-h-11" value="journal">{journalLabel}</TabsTrigger>
       </TabsList>
       <TabsContent forceMount value="briefing" hidden={!briefingOpen} className="space-y-4 data-[state=inactive]:hidden">
         {briefingVisited && <DayBriefing key={businessId} businessId={businessId} headers={headers} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} />}
       </TabsContent>
       <TabsContent forceMount value="journal" hidden={briefingOpen} className="space-y-4 data-[state=inactive]:hidden">
-    <div><h2 className="text-xl font-semibold">Что произошло на работе?</h2><p className="text-sm text-muted-foreground">Запишите наблюдение: что заметили, что сказал клиент или что нужно исправить. Руководитель сможет разобрать запись и выбрать следующий шаг.</p></div>
+    <div><h2 className="text-xl font-semibold">{entryHeading}</h2><p className="text-sm text-muted-foreground">{entryIntro}</p></div>
     {error && <p role="alert">{error}</p>}
-    {data && !data.enabled && <p role="status">Новый ввод пока отключён. Сохранённая история доступна.</p>}
-    {data?.role==='viewer' && <p role="status">У вас доступ для просмотра. Для записи наблюдений попросите владельца предоставить право сотрудника.</p>}
+    {data && !data.enabled && <p role="status">{entryDisabled}</p>}
+    {data?.role==='viewer' && <p role="status">{viewer}</p>}
     {data?.enabled && data.role!=='viewer' && <section className="space-y-3 rounded-xl border bg-card p-4 text-card-foreground">
       {selectedObservation && <p className="text-sm">По записи: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>Убрать привязку</Button></p>}
       <label className="block">Что вы заметили?<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} placeholder="Например: клиент отказался от ухода — сказал, что дорого." /></label>
