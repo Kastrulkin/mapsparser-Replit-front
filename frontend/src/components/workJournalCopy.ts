@@ -144,3 +144,20 @@ export const workJournalCardCopy: Record<Language, readonly [
   ha: ["Saƙon asali", "Rubutun da aka gyara", "Ajiye gyara", "Rufe", "Gyara bayanin", "Soke bayanin", "Tarihi", "An soke", "An sabunta shawarar"],
   kk: ["Бастапқы хабарлама", "Түзетілген мәтін", "Түзетуді сақтау", "Жабу", "Жазбаны өңдеу", "Жазбаның күшін жою", "Өзгерістер тарихы", "Күші жойылды", "Шешім жаңартылды"],
 };
+
+export const workJournalMetadataCopy: Record<Language, readonly [
+  author: string, unknownAuthor: string, dashboard: string, linked: string, unlinked: string, version: string, proposeChange: string,
+]> = {
+  ru: ["Автор", "не указан", "Кабинет", "Связано с визитом", "Без привязки к визиту", "версия", "Предложить изменение сведений"],
+  en: ["Author", "Unknown", "Dashboard", "Linked to a visit", "No linked visit", "Version", "Suggest a change to business details"],
+  es: ["Autor", "Sin indicar", "Panel", "Vinculada a una cita", "Sin cita vinculada", "Versión", "Proponer un cambio en los datos del negocio"],
+  fr: ["Auteur", "Non renseigné", "Tableau de bord", "Liée à un rendez-vous", "Aucun rendez-vous associé", "Version", "Proposer une modification des informations de l’établissement"],
+  de: ["Verfasst von", "Nicht angegeben", "Dashboard", "Mit einem Termin verknüpft", "Kein Termin verknüpft", "Version", "Änderung der Unternehmensdaten vorschlagen"],
+  el: ["Συντάκτης", "Δεν έχει δηλωθεί", "Πίνακας ελέγχου", "Συνδέεται με ραντεβού", "Χωρίς συνδεδεμένο ραντεβού", "Έκδοση", "Πρόταση αλλαγής στα στοιχεία της επιχείρησης"],
+  ar: ["الكاتب", "غير محدد", "لوحة التحكم", "مرتبطة بزيارة", "لا توجد زيارة مرتبطة", "الإصدار", "اقتراح تعديل بيانات النشاط التجاري"],
+  th: ["ผู้เขียน", "ไม่ระบุ", "แดชบอร์ด", "เชื่อมกับการเข้ารับบริการ", "ไม่มีการเข้ารับบริการที่เชื่อมไว้", "เวอร์ชัน", "เสนอให้แก้ไขข้อมูลธุรกิจ"],
+  tr: ["Yazan", "Belirtilmedi", "Panel", "Bir ziyarete bağlı", "Bağlı ziyaret yok", "Sürüm", "İşletme bilgileri için değişiklik öner"],
+  hy: ["Հեղինակ", "Նշված չէ", "Կառավարման վահանակ", "Կապված է այցի հետ", "Կապված այց չկա", "Տարբերակ", "Առաջարկել փոխել բիզնեսի տվյալները"],
+  ha: ["Marubuci", "Ba a bayyana ba", "Allon gudanarwa", "An haɗa da ziyara", "Ba a haɗa da ziyara ba", "Siga", "Ba da shawarar gyara bayanan kasuwanci"],
+  kk: ["Авторы", "Көрсетілмеген", "Жеке кабинет", "Визитпен байланыстырылған", "Визитпен байланыстырылмаған", "Нұсқа", "Бизнес деректерін өзгертуді ұсыну"],
+};
