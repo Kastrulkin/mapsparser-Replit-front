@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { operatorTranscriptCopy, operatorVoiceCopy } from './operatorVoiceCopy';
+import { microphoneCopy, operatorTranscriptCopy, operatorVoiceCopy } from './operatorVoiceCopy';
 import { requestMiniAppMicrophone } from "@/lib/miniAppPlatform";
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -26,7 +26,7 @@ function microphoneStream(signal: AbortSignal): Promise<MediaStream> {
     const finish = () => { waiting = false; window.clearTimeout(timer); signal.removeEventListener('abort', abort); };
     const fail = (error: unknown) => { if (waiting) { finish(); reject(error); } };
     const abort = () => fail(new DOMException('Recording cancelled', 'AbortError'));
-    const timer = window.setTimeout(() => fail(new Error('Микрофон не ответил. Проверьте разрешение в приложении или браузере, повторите запись или загрузите аудиофайл.')), 15000);
+    const timer = window.setTimeout(() => fail(new DOMException('Microphone timeout', 'TimeoutError')), 15000);
     signal.addEventListener('abort', abort, { once: true });
     if (signal.aborted) { abort(); return; }
     navigator.mediaDevices.getUserMedia({ audio: true }).then(media => {
@@ -110,10 +110,12 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
     sessionStorage.removeItem(pendingKey);
     asset.current = ''; setQueuedJob(null); uploadRequest.current=''; setClip(null); setSource(null); setText(''); setError(''); setBusy(false); setStarting(false); setRecording(false);
   };
+  const { language } = useLanguage();
+  const [microphoneTimeout, microphoneUnavailable, recordingInterrupted, microphoneDenied, microphoneMissing, microphoneBusy, microphoneFailed] = microphoneCopy[language];
   const start = async () => {
     setError(''); setStarting(true); const signal = lifetime.current.signal;
     try {
-      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') throw new Error('Микрофон недоступен. Загрузите аудиофайл или напишите текст.');
+      if (!navigator.mediaDevices?.getUserMedia || typeof MediaRecorder === 'undefined') { setError(microphoneUnavailable); return; }
       await requestMiniAppMicrophone();
       signal.throwIfAborted();
       const media = await microphoneStream(signal);
@@ -123,20 +125,20 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
       const next = mimeType ? new MediaRecorder(media, { mimeType }) : new MediaRecorder(media);
       const chunks: Blob[] = []; next.ondataavailable = (event) => { if (event.data.size) chunks.push(event.data); };
       next.onstop = () => { if (signal.aborted) return; clearStream(); setClip(new Blob(chunks, { type: next.mimeType })); setRecording(false); };
-      next.onerror = () => { if (signal.aborted) return; clearStream(); setRecording(false); setError('Запись прервалась. Попробуйте ещё раз.'); };
+      next.onerror = () => { if (signal.aborted) return; clearStream(); setRecording(false); setError(recordingInterrupted); };
       recorder.current = next; setSeconds(0); setSource(null); setText(''); setClip(null); next.start(); setRecording(true);
     } catch (failure) {
       if (signal.aborted) return;
       clearStream();
       const name = failure && typeof failure === 'object' && 'name' in failure ? failure.name : '';
       if (typeof name === 'string' && ['NotAllowedError', 'PermissionDeniedError', 'SecurityError'].includes(name)) {
-        setError('Нет доступа к микрофону. Разрешите его в настройках приложения или браузера, загрузите аудиофайл или напишите текст.');
+        setError(microphoneDenied);
       } else if (typeof name === 'string' && ['NotFoundError', 'DevicesNotFoundError'].includes(name)) {
-        setError('Микрофон не найден. Подключите его, загрузите аудиофайл или напишите текст.');
+        setError(microphoneMissing);
       } else if (typeof name === 'string' && ['NotReadableError', 'TrackStartError'].includes(name)) {
-        setError('Не удалось включить микрофон. Закройте другие приложения, которые его используют, или загрузите аудиофайл.');
+        setError(microphoneBusy);
       } else {
-        setError(failure instanceof Error && /[а-яё]/i.test(failure.message) ? failure.message : 'Не удалось включить микрофон. Загрузите аудиофайл или напишите текст.');
+        setError(name === 'TimeoutError' ? microphoneTimeout : microphoneFailed);
       }
     } finally { if (!signal.aborted) setStarting(false); }
   };
@@ -176,7 +178,6 @@ export function OperatorVoiceInput({ businessId, channel, conversationId, disabl
     finally { if (!signal.aborted) setBusy(false); }
   };
   if (!available) return null;
-  const { language } = useLanguage();
   const [transcribing, checkTranscript, transcribeAudio, transcript, retrySubmit, command, submitFailed, permissionHint] = operatorTranscriptCopy[language];
   const [voiceRegion, recordAudio, stopRecording, startingMicrophone, uploadAudio, cancelRecording, recordingHint] = operatorVoiceCopy[language];
   return <div className="space-y-2" aria-label={voiceRegion}>
