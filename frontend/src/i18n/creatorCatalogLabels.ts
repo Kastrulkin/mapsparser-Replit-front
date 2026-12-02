@@ -353,3 +353,18 @@ export const creatorExclusionReason: Record<Language, string> = {
   ha: 'Bai dace da wannan kasuwancin ba',
   kk: 'Бұл компанияға сәйкес келмейді',
 };
+
+export const creatorRegistryHeader: Record<Language, readonly [description: string, stages: string]> = {
+  ru: ['Следите за работой с авторами от подбора до согласованного размещения. Контакты и переписка собраны в LocalOS.', 'Этапы работы с авторами'],
+  en: ['Track creator collaborations from discovery to an agreed placement. Contacts and conversations are organized in LocalOS.', 'Collaboration stages'],
+  es: ['Sigue las colaboraciones desde la búsqueda hasta la publicación acordada. Los contactos y las conversaciones se guardan en LocalOS.', 'Etapas de colaboración'],
+  fr: ['Suivez les collaborations, de la recherche d’un profil à la publication convenue. Retrouvez les contacts et les échanges dans LocalOS.', 'Étapes de collaboration'],
+  de: ['Verfolgen Sie Kooperationen von der Suche bis zur vereinbarten Veröffentlichung. Kontakte und Unterhaltungen finden Sie in LocalOS.', 'Phasen der Zusammenarbeit'],
+  el: ['Παρακολουθήστε τις συνεργασίες από την αναζήτηση έως τη συμφωνία για δημοσίευση. Οι επαφές και οι συνομιλίες βρίσκονται στο LocalOS.', 'Στάδια συνεργασίας'],
+  tr: ['İş birliklerini profil aramasından paylaşım anlaşmasına kadar takip edin. İletişim bilgileri ve konuşmalar LocalOS’ta bir arada.', 'İş birliği aşamaları'],
+  ar: ['تابع التعاون مع صنّاع المحتوى من البحث عنهم حتى الاتفاق على النشر. تجد بيانات التواصل والمحادثات في LocalOS.', 'مراحل التعاون'],
+  th: ['ติดตามการร่วมงานตั้งแต่ค้นหาโปรไฟล์จนตกลงเผยแพร่โพสต์ ข้อมูลติดต่อและบทสนทนาอยู่ใน LocalOS', 'ขั้นตอนการร่วมงาน'],
+  hy: ['Հետևեք համագործակցությանը՝ հեղինակի որոնումից մինչև հրապարակման համաձայնեցում։ Կոնտակտներն ու զրույցները հավաքված են LocalOS-ում։', 'Համագործակցության փուլերը'],
+  ha: ['Bi diddigin haɗin gwiwa tun daga neman masu ƙirƙira har zuwa amincewa da wallafawa. Bayanan tuntuɓa da tattaunawa suna cikin LocalOS.', 'Matakan haɗin gwiwa'],
+  kk: ['Авторларды іздеуден бастап жарияланымды келісуге дейінгі жұмысты қадағалаңыз. Байланыс деректері мен хат алмасу LocalOS жүйесінде сақталады.', 'Серіктестік кезеңдері'],
+};

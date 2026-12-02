@@ -1,3 +1,4 @@
+import { creatorCatalogLabels, creatorRegistryHeader, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -66,7 +67,9 @@ const audience = (channels: Channel[] = []) => {
 };
 
 export const InfluencerRegistryPage = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const [registryDescription, stagesLabel] = creatorRegistryHeader[language];
+  const [eyebrow, , , , title] = creatorWorkspaceHeader[language];
   const { currentBusinessId, user } = useOutletContext<Context>();
   const [registry, setRegistry] = useState<Registry | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
@@ -186,11 +189,11 @@ export const InfluencerRegistryPage = () => {
     } finally { setBusy(''); }
   };
 
-  if (!currentBusinessId) return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Выберите бизнес.</div>;
+  if (!currentBusinessId) return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">{mobileCreatorIntro[language][0]}</div>;
   return <div className="mx-auto max-w-7xl space-y-6 pb-12">
-    <DashboardPageHeader eyebrow="Продвижение" title="Работа с авторами" description="Единый реестр: от найденного профиля до согласованного размещения. Контакты и переписку ведёт LocalOS." icon={Users} actions={<Link to="/dashboard/influencers" className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold">К подбору</Link>} />
+    <DashboardPageHeader eyebrow={eyebrow} title={title} description={registryDescription} icon={Users} actions={<Link to="/dashboard/influencers" className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold">{creatorCatalogLabels[language][1]}</Link>} />
 
-    <nav className="grid gap-2 rounded-[24px] bg-slate-100 p-1.5 md:grid-cols-3" aria-label="Этап работы">
+    <nav className="grid gap-2 rounded-[24px] bg-slate-100 p-1.5 md:grid-cols-3" aria-label={stagesLabel}>
       {phases.map((item) => { const Icon = item.icon; const count = phaseStages[item.key].reduce((sum, key) => sum + Number(registry?.counts?.[key] || 0), 0); return <button key={item.key} type="button" onClick={() => setPhase(item.key)} className={cn('flex min-h-16 items-center gap-3 rounded-[18px] px-4 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]', phase === item.key ? 'bg-white shadow-sm' : 'hover:bg-white/60')}><Icon className="h-5 w-5 text-orange-600" /><span className="min-w-0 flex-1"><strong className="block text-sm text-slate-950">{item.label}</strong><span className="block truncate text-xs text-slate-500">{item.hint}</span></span><span className="tabular-nums text-sm font-semibold text-slate-500">{count}</span></button>; })}
     </nav>
 
