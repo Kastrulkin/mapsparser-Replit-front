@@ -1,5 +1,5 @@
 import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { cardKeywordScoreCopy, cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
+import { cardKeywordScoreCopy, cardServiceDraftCopy, cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -267,6 +267,7 @@ export function CardServicesTable({
   const locale = language;
   const [backToService, duplicateLabel, updatedLabel, noDescription, reviewSuggestion] = cardServiceDetailCopy[language];
   const [listTitle, reviewServiceHint, openEditorHint] = cardServiceListCopy[language];
+  const [findQueries, queryHint, suggestedName, similarDraft, namePending, issues, suggestedDescription, descriptionPending] = cardServiceDraftCopy[language];
   const [untitled] = cardCompressionReview[language];
   const numberFormat = new Intl.NumberFormat(language);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
@@ -499,12 +500,12 @@ export function CardServicesTable({
                               ) : (
                                 <Search className="mr-2 h-4 w-4" />
                               )}
-                              Подобрать SEO-запросы
+                              {findQueries}
                             </Button>
                           </span>
                         </TooltipTrigger>
                         <TooltipContent side="bottom" className="max-w-xs text-xs leading-5">
-                          Найдёт безопасные Wordstat-запросы для этой услуги и сохранит их в блок «Запросы для поиска». Карточки на картах не меняет.
+                          {queryHint}
                         </TooltipContent>
                       </Tooltip>
                     </TooltipProvider>
@@ -514,13 +515,13 @@ export function CardServicesTable({
             </>}
           >
                 <div className="space-y-3">
-                  <CardServiceDraft title="Предложенное название">
+                  <CardServiceDraft title={suggestedName}>
                     {selectedService.optimized_name ? (
                       <>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {isDraftSimilarToCurrent(selectedOptimizedName, selectedService.name || '') ? (
                             <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                              похоже на текущее
+                              {similarDraft}
                             </span>
                           ) : null}
                           {selectedNameScore ? <KeywordScoreBadges score={selectedNameScore} language={language} /> : null}
@@ -541,13 +542,13 @@ export function CardServicesTable({
                         </div>
                       </>
                     ) : (
-                      <p className="mt-3 text-sm leading-6 text-slate-500">SEO-вариант появится после оптимизации.</p>
+                      <p className="mt-3 text-sm leading-6 text-slate-500">{namePending}</p>
                     )}
                   </CardServiceDraft>
 
                   {selectedQuality.needsReview || selectedQuality.manualReview ? (
                     <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3">
-                      <div className="text-sm font-semibold text-amber-900">Что требует внимания</div>
+                      <div className="text-sm font-semibold text-amber-900">{issues}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {selectedQuality.issueLabels.slice(0, 5).map((label) => (
                           <span key={label} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
@@ -558,13 +559,13 @@ export function CardServicesTable({
                     </div>
                   ) : null}
 
-                  <CardServiceDraft title="Предложенное описание">
+                  <CardServiceDraft title={suggestedDescription}>
                     {selectedService.optimized_description ? (
                       <>
                         <div className="mt-2 flex flex-wrap gap-1.5">
                           {isDraftSimilarToCurrent(selectedOptimizedDescription, selectedService.description || '') ? (
                             <span className="rounded-full border border-amber-200 bg-amber-50 px-2 py-0.5 text-[10px] font-medium text-amber-700">
-                              похоже на текущее
+                              {similarDraft}
                             </span>
                           ) : null}
                           {selectedDescriptionScore ? <KeywordScoreBadges score={selectedDescriptionScore} language={language} /> : null}
@@ -585,7 +586,7 @@ export function CardServicesTable({
                         </div>
                       </>
                     ) : (
-                      <p className="mt-3 text-sm leading-6 text-slate-500">Описание появится после оптимизации выбранной услуги.</p>
+                      <p className="mt-3 text-sm leading-6 text-slate-500">{descriptionPending}</p>
                     )}
                   </CardServiceDraft>
                 </div>
