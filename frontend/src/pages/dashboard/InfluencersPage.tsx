@@ -1,4 +1,5 @@
-import { creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
+import { mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -91,12 +92,13 @@ export const InfluencersPage = () => {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState<'load' | 'update' | 'plan' | null>(null);
+  const errorCopy = mobileCreatorErrors[language];
 
   const load = useCallback(async () => {
     if (!currentBusinessId) return;
     setLoading(true);
-    setError('');
+    setError(null);
     try {
       const queryFilters = { ...filters, disposition: section === 'shortlisted' ? 'shortlisted' : section === 'excluded' ? 'excluded' : filters.disposition };
       const [response, actions] = await Promise.all([
@@ -106,7 +108,7 @@ export const InfluencersPage = () => {
       setWorkspace(response.workspace || null);
       setJourneyActions(actions.filter((action) => action.flow_type === 'influencer'));
     } catch (requestError) {
-      setError('Не удалось обновить список авторов. Проверьте соединение и нажмите «Обновить».');
+      setError('load');
     } finally {
       setLoading(false);
     }
@@ -117,11 +119,11 @@ export const InfluencersPage = () => {
   const updateShortlist = async (creator: InfluencerCreator) => {
     if (!currentBusinessId || !creator.id) return;
     if (workspace?.preview?.limited) {
-      setError('Shortlist и полный каталог входят в тариф «Привлечение».');
+      setError('plan');
       return;
     }
     setBusy(creator.id);
-    setError('');
+    setError(null);
     try {
       const disposition = creator.disposition === 'shortlisted' || creator.disposition === 'excluded' ? 'available' : 'shortlisted';
       await newAuth.makeRequest(`/promotion/influencers/catalog/${encodeURIComponent(creator.id)}/disposition`, {
@@ -129,8 +131,8 @@ export const InfluencersPage = () => {
         body: JSON.stringify({ business_id: currentBusinessId, disposition }),
       });
       await load();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось изменить выбор.');
+    } catch {
+      setError('update');
     } finally {
       setBusy('');
     }
@@ -138,15 +140,15 @@ export const InfluencersPage = () => {
 
   const excludeCreator = async (creator: InfluencerCreator) => {
     if (!currentBusinessId || !creator.id) return;
-    setBusy(creator.id); setError('');
+    setBusy(creator.id); setError(null);
     try {
       await newAuth.makeRequest(`/promotion/influencers/catalog/${encodeURIComponent(creator.id)}/disposition`, {
         method: 'PATCH',
         body: JSON.stringify({ business_id: currentBusinessId, disposition: 'excluded', reason: 'Не подходит этому бизнесу' }),
       });
       await load();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось исключить автора.');
+    } catch {
+      setError('update');
     } finally { setBusy(''); }
   };
 
@@ -157,8 +159,8 @@ export const InfluencersPage = () => {
       const queryFilters = { ...filters, disposition: section === 'shortlisted' ? 'shortlisted' : section === 'excluded' ? 'excluded' : filters.disposition };
       const response = await newAuth.makeRequest(`/promotion/influencers/catalog?${influencerWorkspaceQuery(currentBusinessId, queryFilters, workspace.cursor).toString()}`);
       setWorkspace((current) => current ? { ...response.workspace, creators: [...(current.creators || []), ...(response.workspace?.creators || [])] } : response.workspace || null);
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить ещё авторов.');
+    } catch {
+      setError('load');
     } finally {
       setLoadingMore(false);
     }
@@ -189,7 +191,7 @@ export const InfluencersPage = () => {
 
       <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Работа с инфлюенсерами">{sections.filter((item) => !readOnlyPreview || item.key === 'all' || item.key === 'messages').map((item) => <button key={item.key} type="button" role="tab" aria-selected={visibleSection === item.key} onClick={() => setSection(item.key)} className={cn('min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-[background-color,box-shadow,color,transform] active:scale-[0.96] lg:flex-1', visibleSection === item.key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600')}>{item.label}</button>)}</nav>
 
-      {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error}{workspace ? <p className="mt-1">{staleCatalogNote}</p> : null}</div></div> : null}
+      {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error === 'plan' ? mobileCreatorPreview[language][2].replace('{plan}', subscriptionPlanCopy(language).professional.name) : errorCopy[error]}{error === 'load' && workspace ? <p className="mt-1">{staleCatalogNote}</p> : null}</div></div> : null}
 
       {discoverySection ? <>
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
