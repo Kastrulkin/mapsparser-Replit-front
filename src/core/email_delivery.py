@@ -82,9 +82,19 @@ def render_password_reset_email(email, token, *, language=None):
     return _render_account_email(RESET_COPY, link, language)
 
 
-def render_creator_password_reset_email(base_url, token, *, language=None):
+def _creator_account_email_link(base_url, path, token, language):
     locale = language if isinstance(language, str) and language in EMAIL_LINK_LANGUAGES else "ru"
-    link = f"{base_url.rstrip('/')}/creator/reset-password/{quote(str(token), safe='')}?{urlencode({'lang': locale})}"
+    link = f"{base_url.rstrip('/')}/creator/{path}/{quote(str(token), safe='')}?{urlencode({'lang': locale})}"
+    return link, locale
+
+
+def render_creator_verification_email(base_url, token, *, language=None):
+    link, locale = _creator_account_email_link(base_url, "verify-email", token, language)
+    return _render_account_email(VERIFICATION_COPY, link, locale)
+
+
+def render_creator_password_reset_email(base_url, token, *, language=None):
+    link, locale = _creator_account_email_link(base_url, "reset-password", token, language)
     subject, _, unsolicited = RESET_COPY[locale]
     _, action, _ = SETUP_COPY[locale]
     return subject, f"{action}\n{link}\n\n{unsolicited}\n\nLocalOS"

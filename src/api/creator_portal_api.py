@@ -120,9 +120,10 @@ def invite_claim_email(token: str):
     if gate:
         return gate
     payload = request.get_json(silent=True) or {}
-    return _with_db(lambda cursor: claim_email(cursor, invite_token=token,
-                                                email=str(payload.get("email") or ""),
-                                                password=str(payload.get("password") or "")))
+    return _with_db(lambda cursor: claim_email(
+        cursor, invite_token=token, email=str(payload.get("email") or ""),
+        password=str(payload.get("password") or ""), language=payload.get("language"),
+    ))
 
 
 @creator_portal_bp.post("/email/verify")

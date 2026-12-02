@@ -14,7 +14,7 @@ import requests
 from psycopg2.extras import Json
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from core.email_delivery import render_creator_password_reset_email, send_email
+from core.email_delivery import render_creator_password_reset_email, render_creator_verification_email, send_email
 from services.creator_city_service import available_creator_cities, canonicalize_city, city_search_terms
 from services.creator_offer_distribution_service import activate_pending_offers, update_offer_preferences
 from services.creator_promotion_service import add_metric_snapshot
@@ -500,7 +500,7 @@ def _session(cursor: Any, account_id: str, hours: int = 24 * 30) -> str:
     return token
 
 
-def claim_email(cursor: Any, *, invite_token: str, email: str, password: str) -> dict[str, Any]:
+def claim_email(cursor: Any, *, invite_token: str, email: str, password: str, language: str | None = None) -> dict[str, Any]:
     email = str(email or "").strip().lower()
     if "@" not in email:
         raise ValueError("Укажите корректный email")
@@ -522,9 +522,8 @@ def claim_email(cursor: Any, *, invite_token: str, email: str, password: str) ->
     cursor.execute("UPDATE creator_invites SET claimed_at = NOW(), claimed_account_id = %s WHERE id = %s", (account_id, invite["id"]))
     verify_token = _new_token(cursor, profile_id=str(invite["creator_profile_id"]), purpose="email_verify",
                               email=email, created_by=None, hours=24)
-    link = f"{_base_url()}/creator/verify-email/{verify_token}"
-    sent = send_email(email, "Подтвердите email автора в LocalOS",
-                      f"Здравствуйте, {invite['display_name']}!\n\nПодтвердите email: {link}\n\nLocalOS")
+    subject, body = render_creator_verification_email(_base_url(), verify_token, language=language)
+    sent = send_email(email, subject, body)
     return {"verification_required": True, "email_sent": bool(sent), "email": email}
 
 

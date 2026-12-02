@@ -160,7 +160,7 @@ const JoinView = ({ token }: { token: string }) => {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<'unavailable' | 'claim' | null>(null);
-  const [notice, setNotice] = useState(false);
+  const [notice, setNotice] = useState<'sent' | 'delivery_failed' | null>(null);
   const [busy, setBusy] = useState(false);
   const invitePath = `/invites/${encodeURIComponent(token)}`;
 
@@ -168,7 +168,7 @@ const JoinView = ({ token }: { token: string }) => {
     let active = true;
     setInvite(null);
     setError(null);
-    setNotice(false);
+    setNotice(null);
     void request(invitePath)
       .then((result) => { if (active) setInvite(result.invite); })
       .catch(() => { if (active) setError('unavailable'); });
@@ -179,11 +179,11 @@ const JoinView = ({ token }: { token: string }) => {
     setBusy(true);
     setError(null);
     try {
-      await request(`${invitePath}/claim-email`, {
+      const result = await request(`${invitePath}/claim-email`, {
         method: 'POST',
-        body: JSON.stringify({ email, password }),
+        body: JSON.stringify({ email, password, language }),
       });
-      setNotice(true);
+      setNotice(result.email_sent === false ? 'delivery_failed' : 'sent');
     } catch {
       setError('claim');
     } finally {
@@ -201,7 +201,7 @@ const JoinView = ({ token }: { token: string }) => {
         {error === 'unavailable' ? unavailable : failed}
       </p>}
       {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
-        {copy.registerSuccess}
+        {notice === 'sent' ? copy.registerSuccess : copy.emailDeliveryFailed}
       </p>}
       {invite && !notice ? (
         <div className="mt-6 space-y-3">
