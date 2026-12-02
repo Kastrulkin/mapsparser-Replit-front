@@ -37,4 +37,16 @@ describe("article view counts", () => {
     await waitFor(() => expect(result.current("example")).toBe("Просмотры за 30 дней · 7"));
     expect(result.current("another")).toBe("Просмотры за 30 дней · 0");
   });
+
+  it("uses Armenian digit grouping when the browser lacks the Armenian locale", async () => {
+    const localeSupport = vi.spyOn(Intl.NumberFormat, "supportedLocalesOf").mockReturnValue([]);
+    try {
+      auth.browserCookieValue.mockReturnValue("test-cookie");
+      auth.makeRequest.mockResolvedValue({ success: true, views: { "/articles/example": 12500 } });
+      const { result } = renderHook(() => useArticleViewCounts("hy"));
+      await waitFor(() => expect(result.current("example")).toBe("Դիտումներ 30 օրում · 12\u00a0500"));
+    } finally {
+      localeSupport.mockRestore();
+    }
+  });
 });
