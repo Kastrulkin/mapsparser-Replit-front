@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { platformSenderCopy } from "./platformSenderCopy";
 import { metaConnectionCopy, metaFeedbackCopy, metaPublicationCopy } from "./metaConnectionCopy";
 import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
@@ -623,7 +624,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       setMetaAssets(assets);
       const selectedPageId = String(data.selected_page_id || '');
       setSelectedMetaPageId(selectedPageId || (assets.length === 1 ? assets[0].page_id : ''));
-      setMetaMessage(assets.length ? metaFound.replace('{count}', new Intl.NumberFormat(language).format(assets.length)) : metaNone);
+      setMetaMessage(assets.length ? metaFound.replace('{count}', localizedNumberFormat(language).format(assets.length)) : metaNone);
     } catch {
       setMetaAssets([]);
       setMetaMessage(metaSearchFailed);

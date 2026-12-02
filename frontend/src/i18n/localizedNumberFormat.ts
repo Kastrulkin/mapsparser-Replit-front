@@ -1,6 +1,6 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
 
-export function networkNumberFormat(language: Language, options?: Intl.NumberFormatOptions): Pick<Intl.NumberFormat, 'format'> {
+export function localizedNumberFormat(language: Language, options?: Intl.NumberFormatOptions): Pick<Intl.NumberFormat, 'format'> {
     if (language === 'ha' && !Intl.NumberFormat.supportedLocalesOf('ha').length) {
         return new Intl.NumberFormat('en-US', options);
     }

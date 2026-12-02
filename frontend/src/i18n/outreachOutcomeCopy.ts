@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { outreachReviewFailureLabel } from './outreachReviewFailureCopy';
 import { outreachAccessAndLimitsLabel } from './outreachAccessAndLimitsCopy';
 import { outreachSearchFailureLabel } from './outreachSearchFailureCopy';
@@ -28,7 +29,7 @@ export function outreachOutcomeLabel(reason: string | null | undefined, language
   if (reason === 'Уточняем результат выполненного действия. Повтор не запустит новое действие до сверки.') return reconciling;
 
   const shortfallMatch = /^Подходящих компаний: (\d+) из (\d+)\. Доступные источники или согласованные ограничения исчерпаны\.$/.exec(reason);
-  const numberFormat = new Intl.NumberFormat(language);
+  const numberFormat = localizedNumberFormat(language);
   if (shortfallMatch) return shortfall.replace('{count}', numberFormat.format(Number(shortfallMatch[1]))).replace('{target}', numberFormat.format(Number(shortfallMatch[2])));
 
   const failedMatch = /^Не удалось подготовить писем: (\d+)\. Остальные тексты сохранены\.$/.exec(reason);

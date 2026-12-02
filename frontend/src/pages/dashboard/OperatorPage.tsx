@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
@@ -1172,7 +1173,7 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
     [candidates, task.config?.max_candidates],
     [searches, task.config?.max_search_calls],
   ];
-  const numberFormat = new Intl.NumberFormat(language);
+  const numberFormat = localizedNumberFormat(language);
   return <div className="space-y-2">
     {onContinue ? <OutreachChatSummary language={language} name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;

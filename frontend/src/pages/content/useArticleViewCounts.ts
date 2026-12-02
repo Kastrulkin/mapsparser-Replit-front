@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import type { Language } from "@/i18n/LanguageContext.logic";
 import { useEffect, useState } from "react";
 import { newAuth } from "@/lib/auth_new";
@@ -40,7 +41,7 @@ export const useArticleViewCounts = (language: Language) => {
 
   return (slug: string) => {
     if (!views) return undefined;
-    const count = new Intl.NumberFormat(language).format(views[`/articles/${slug}`] ?? 0);
+    const count = localizedNumberFormat(language).format(views[`/articles/${slug}`] ?? 0);
     return `${articleViewsLabels[language]} · ${count}`;
   };
 };

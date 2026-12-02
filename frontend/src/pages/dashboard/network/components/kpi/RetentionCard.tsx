@@ -1,4 +1,4 @@
-import { networkNumberFormat } from "../networkNumberFormat";
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkRetentionCopy } from "./networkKpiCopy";
 import React from 'react';
@@ -14,7 +14,7 @@ interface RetentionCardProps {
 export const RetentionCard: React.FC<RetentionCardProps> = ({ stats }) => {
     const { language } = useLanguage();
     const [title, requiresCrm, connectCrm, returning, benchmark] = networkRetentionCopy[language];
-    const percent = networkNumberFormat(language, { style: 'percent', maximumFractionDigits: 2 });
+    const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 2 });
     const { retentionRate, retentionTrend } = stats;
     const hasData = retentionRate !== undefined;
 

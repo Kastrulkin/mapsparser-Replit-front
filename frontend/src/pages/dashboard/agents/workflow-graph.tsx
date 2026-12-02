@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { workflowGraphCopy, workflowStepCopy } from './workflowGraphCopy';
 import { useEffect, useMemo } from 'react';
@@ -50,7 +51,7 @@ const WorkflowStepNode = ({ step, index, language }: {
   language: Language;
 }) => {
   const [stepTemplate, approval, action, preparation] = workflowStepCopy[language];
-  const stepNumber = stepTemplate.replace('{n}', new Intl.NumberFormat(language).format(index + 1));
+  const stepNumber = stepTemplate.replace('{n}', localizedNumberFormat(language).format(index + 1));
   const kind = step.requires_approval || step.step_type === 'approval'
     ? approval
     : step.step_type === 'capability' ? action : preparation;

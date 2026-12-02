@@ -1,4 +1,4 @@
-import { networkNumberFormat } from "../networkNumberFormat";
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkKpiCopy } from "./networkKpiCopy";
 import React from 'react';
@@ -13,7 +13,7 @@ interface NegativeFeedbackCardProps {
 export const NegativeFeedbackCard: React.FC<NegativeFeedbackCardProps> = ({ stats }) => {
     const { language } = useLanguage();
     const [,,,,,,, negativeTitle, previous, negativeTarget] = networkKpiCopy[language];
-    const percent = networkNumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
+    const percent = localizedNumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
     const { negativeFeedbackRatio, negativeFeedbackTrend } = stats;
 
     const isGood = negativeFeedbackRatio < 5;

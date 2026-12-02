@@ -1,4 +1,4 @@
-import { networkNumberFormat } from "./networkNumberFormat";
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkMapCopy } from "./networkMapCopy";
 import { salonTableCopy } from "./salonTableCopy";
@@ -168,7 +168,7 @@ const NetworkMapCanvas: React.FC<{
     const [,,,, status, rating, reviews] = salonTableCopy[language];
     const noRating = salonTableCopy[language][8];
     const tones = [noRating, strong, normal, watch, risk];
-    const number = networkNumberFormat(language, { maximumFractionDigits: 2 });
+    const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
     const viewport = useMemo(() => buildViewport(locations), [locations]);
     const fittedLocationsKeyRef = useRef<string | null>(null);
     const locationsKey = useMemo(
@@ -253,7 +253,7 @@ export const NetworkMap: React.FC<NetworkMapProps> = ({ locations, onOpenDashboa
     const [, openLocalos, openMap, needsReply] = salonDetailsCopy[language];
     const negative = networkKpiCopy[language][7];
     const tones = [noRating, strong, normal, watch, risk];
-    const number = networkNumberFormat(language, { maximumFractionDigits: 2 });
+    const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
     const [isExpanded, setIsExpanded] = useState(false);
     const validLocations = useMemo(
         () => locations.filter((location) => Number.isFinite(location.lat) && Number.isFinite(location.lon)),

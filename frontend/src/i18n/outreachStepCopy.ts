@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import type { Language } from './LanguageContext.logic';
 
 type StepCopy = readonly [
@@ -25,7 +26,7 @@ export function outreachStepDetail(detail: string | undefined, language: Languag
   const [, , , , , candidates, collected, contacts, qualified] = outreachStepCopy[language];
   if (detail === 'Найденные кандидаты') return candidates;
   const enrichment = /^Сведения собраны: (\d+); контакт выбран: (\d+)$/.exec(detail);
-  const numberFormat = new Intl.NumberFormat(language);
+  const numberFormat = localizedNumberFormat(language);
   if (enrichment) return `${collected}: ${numberFormat.format(Number(enrichment[1]))} · ${contacts}: ${numberFormat.format(Number(enrichment[2]))}`;
   const qualification = /^Подходят с подтверждённым контактом: (\d+)$/.exec(detail);
   return qualification ? `${qualified}: ${numberFormat.format(Number(qualification[1]))}` : detail;
