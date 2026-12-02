@@ -1,3 +1,5 @@
+import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
+import { cardServiceDetailCopy } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -266,6 +268,9 @@ export function CardServicesTable({
   onDeleteService,
 }: CardServicesTableProps) {
   const locale = language;
+  const [backToService, duplicateLabel, updatedLabel, noDescription, reviewSuggestion] = cardServiceDetailCopy[language];
+  const [untitled] = cardCompressionReview[language];
+  const numberFormat = new Intl.NumberFormat(language);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(true);
   const [proposalReviewId, setProposalReviewId] = useState<string | null>(null);
@@ -388,7 +393,7 @@ export function CardServicesTable({
                 return (
                   <CardServiceRow
                     key={item.serviceId}
-                    title={service.name || 'Без названия'}
+                    title={service.name || untitled}
                     status={status}
                     selected={isSelected}
                     dimmed={isDimmed}
@@ -412,7 +417,7 @@ export function CardServicesTable({
                         </span>
                         {item.duplicateCount > 1 ? (
                           <span className={`rounded-full px-2 py-0.5 ${isSelected ? 'bg-white/10 text-slate-200' : 'bg-amber-50 text-amber-700 ring-1 ring-amber-200'}`}>
-                            дубликат ×{item.duplicateCount}
+                            {duplicateLabel} ×{numberFormat.format(item.duplicateCount)}
                           </span>
                         ) : null}
                       </div>
@@ -433,11 +438,11 @@ export function CardServicesTable({
             disabled={setupProposalDisabled}
             error={setupProposalError}
             onClose={closeProposal}
-            backAction={!isNewProposal ? <Button size="sm" variant="ghost" onClick={closeProposal}>К услуге</Button> : undefined}
+            backAction={!isNewProposal ? <Button size="sm" variant="ghost" onClick={closeProposal}>{backToService}</Button> : undefined}
           />
         ) : isDetailVisible && selectedGroup ? (
           <CardServiceDetail
-            title={selectedService.name || 'Без названия'}
+            title={selectedService.name || untitled}
             status={selectedStatus}
             badges={<>
               <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
@@ -445,21 +450,21 @@ export function CardServicesTable({
               </span>
               {selectedGroup.duplicateCount > 1 && (
                 <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-700 ring-1 ring-amber-200">
-                  дубликатов: {selectedGroup.duplicateCount}
+                  {duplicateLabel}: {numberFormat.format(selectedGroup.duplicateCount)}
                 </span>
               )}
             </>}
             metadata={<>
               {selectedService.category && <span>{selectedService.category}</span>}
               {selectedService.price ? <span>{formatPrice(selectedService.price)}</span> : null}
-              {selectedUpdatedAt && <span>Обновлено {formatDate(selectedUpdatedAt, locale)}</span>}
+              {selectedUpdatedAt && <span>{updatedLabel} {formatDate(selectedUpdatedAt, locale)}</span>}
             </>}
-            description={selectedService.description || 'Описание пока не заполнено.'}
+            description={selectedService.description || noDescription}
             keywords={selectedKeywords}
             onClose={() => setIsDetailOpen(false)}
             actions={<>
                     {selectedProposal && <Button size="sm" onClick={() => setProposalReviewId(selectedId)}>
-                      Проверить предложение
+                      {reviewSuggestion}
                     </Button>}
                     <Button
                       onClick={() => onOptimizeService(selectedId)}
@@ -467,7 +472,7 @@ export function CardServicesTable({
                       size="sm"
                       variant={selectedProposal ? 'outline' : 'default'}
                       className={selectedProposal ? 'h-9' : 'h-9 bg-slate-950 text-white hover:bg-slate-800'}
-                      title={selectedQuality.manualReview ? 'Нужна ручная проверка' : !automationAllowed ? automationLockedMessage : copy.optimize}
+                      title={selectedQuality.manualReview ? cardServiceFilterCopy[language][4] : !automationAllowed ? automationLockedMessage : copy.optimize}
                     >
                       {optimizingServiceId === selectedId ? (
                         <div className="mr-2 h-4 w-4 animate-spin rounded-full border-2 border-white/60 border-t-white" />
