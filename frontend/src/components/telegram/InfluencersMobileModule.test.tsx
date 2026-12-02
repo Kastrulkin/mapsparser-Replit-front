@@ -11,7 +11,7 @@ const responseBody = {
     next_action: 'Выберите подходящих авторов',
     offer: { service: 'Стрижка', reward: 'стрижку в подарок', threshold: 3 },
     creators: [{ id: 'creator-1', result_id: 'result-1', display_name: 'Анна про Петербург', platform: 'telegram', public_url: 'https://t.me/anna', city: 'Санкт-Петербург', audience_count: 4200, accepts_barter: true, fit_reasons: ['Локальная аудитория'], shortlist_status: 'suggested' }],
-    counts: { total: 1, returned: 1, shortlisted: 0 },
+    counts: { total: 1, returned: 1, shortlisted: 1 },
     filters: { platforms: ['telegram'] },
     access: { message_generation: { status: 'payment_required', reason: 'После оплаты', cta_label: 'Выбрать тариф', cta_target: { screen: 'settings' } } },
   },

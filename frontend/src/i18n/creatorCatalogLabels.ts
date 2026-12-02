@@ -73,20 +73,20 @@ export const creatorCatalogStates: Record<Language, readonly [
 
 export const creatorFilterLabels: Record<Language, readonly [
   platform: string, area: string, topic: string, format: string, any: string,
-  shortlisted: string, barter: string, refresh: string,
+  shortlisted: string, barter: string, refresh: string, filters: string,
 ]> = {
-  ru: ['Площадка', 'Город и район', 'Тема', 'Формат', 'Все', 'Избранные', 'Бартер', 'Обновить'],
-  en: ['Platform', 'City and district', 'Topic', 'Format', 'All', 'Shortlisted', 'Barter', 'Refresh'],
-  es: ['Plataforma', 'Ciudad y barrio', 'Tema', 'Formato', 'Todos', 'Seleccionados', 'Intercambio', 'Actualizar'],
-  fr: ['Plateforme', 'Ville et quartier', 'Thème', 'Format', 'Tous', 'Présélectionnés', 'Échange', 'Actualiser'],
-  de: ['Plattform', 'Stadt und Stadtteil', 'Thema', 'Format', 'Alle', 'Vorgemerkt', 'Tauschgeschäft', 'Aktualisieren'],
-  el: ['Πλατφόρμα', 'Πόλη και γειτονιά', 'Θέμα', 'Μορφή', 'Όλα', 'Στη λίστα επιλογής', 'Ανταλλαγή', 'Ανανέωση'],
-  tr: ['Platform', 'Şehir ve semt', 'Konu', 'Biçim', 'Tümü', 'Kısa listedekiler', 'Takas', 'Yenile'],
-  ar: ['المنصة', 'المدينة والحي', 'الموضوع', 'الصيغة', 'الكل', 'في القائمة المختصرة', 'المقايضة', 'تحديث'],
-  th: ['แพลตฟอร์ม', 'เมืองและย่าน', 'หัวข้อ', 'รูปแบบ', 'ทั้งหมด', 'อยู่ในรายการคัดเลือก', 'แลกสินค้า', 'รีเฟรช'],
-  hy: ['Հարթակ', 'Քաղաք և թաղամաս', 'Թեմա', 'Ձևաչափ', 'Բոլորը', 'Ընտրյալներ', 'Փոխանակում', 'Թարմացնել'],
-  ha: ['Dandamali', 'Birni da unguwa', 'Maudu’i', 'Tsari', 'Duka', 'Waɗanda aka zaɓa', 'Musaya', 'Sabunta'],
-  kk: ['Платформа', 'Қала мен аудан', 'Тақырып', 'Формат', 'Барлығы', 'Іріктелгендер', 'Бартер', 'Жаңарту'],
+  ru: ['Площадка', 'Город и район', 'Тема', 'Формат', 'Все', 'Избранные', 'Бартер', 'Обновить', 'Фильтры'],
+  en: ['Platform', 'City and district', 'Topic', 'Format', 'All', 'Shortlisted', 'Barter', 'Refresh', 'Filters'],
+  es: ['Plataforma', 'Ciudad y barrio', 'Tema', 'Formato', 'Todos', 'Seleccionados', 'Intercambio', 'Actualizar', 'Filtros'],
+  fr: ['Plateforme', 'Ville et quartier', 'Thème', 'Format', 'Tous', 'Présélectionnés', 'Échange', 'Actualiser', 'Filtres'],
+  de: ['Plattform', 'Stadt und Stadtteil', 'Thema', 'Format', 'Alle', 'Vorgemerkt', 'Tauschgeschäft', 'Aktualisieren', 'Filter'],
+  el: ['Πλατφόρμα', 'Πόλη και γειτονιά', 'Θέμα', 'Μορφή', 'Όλα', 'Στη λίστα επιλογής', 'Ανταλλαγή', 'Ανανέωση', 'Φίλτρα'],
+  tr: ['Platform', 'Şehir ve semt', 'Konu', 'Biçim', 'Tümü', 'Kısa listedekiler', 'Takas', 'Yenile', 'Filtreler'],
+  ar: ['المنصة', 'المدينة والحي', 'الموضوع', 'الصيغة', 'الكل', 'في القائمة المختصرة', 'المقايضة', 'تحديث', 'عوامل التصفية'],
+  th: ['แพลตฟอร์ม', 'เมืองและย่าน', 'หัวข้อ', 'รูปแบบ', 'ทั้งหมด', 'อยู่ในรายการคัดเลือก', 'แลกสินค้า', 'รีเฟรช', 'ตัวกรอง'],
+  hy: ['Հարթակ', 'Քաղաք և թաղամաս', 'Թեմա', 'Ձևաչափ', 'Բոլորը', 'Ընտրյալներ', 'Փոխանակում', 'Թարմացնել', 'Զտիչներ'],
+  ha: ['Dandamali', 'Birni da unguwa', 'Maudu’i', 'Tsari', 'Duka', 'Waɗanda aka zaɓa', 'Musaya', 'Sabunta', 'Matatun bincike'],
+  kk: ['Платформа', 'Қала мен аудан', 'Тақырып', 'Формат', 'Барлығы', 'Іріктелгендер', 'Бартер', 'Жаңарту', 'Сүзгілер'],
 };
 
 export const mobileCreatorEmpty: Record<Language, readonly [title: string, description: string]> = {
