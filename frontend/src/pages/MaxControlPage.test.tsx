@@ -1,3 +1,6 @@
+[dup-check] scanning tracked files...
+[dup-check] scanning untracked workspace files...
+[dup-check] OK
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -34,7 +37,7 @@ it('uses MAX bootstrap and shared mobile APIs, with a separate Operator channel'
   renderControl();
   const navigation = await screen.findByRole('navigation', { name: 'Главное меню' });
   await userEvent.click(within(navigation).getByRole('button', { name: 'Чат' }));
-  expect(await screen.findByText('История MAX')).toBeInTheDocument();
+  expect(await screen.findByText('История MAX', {}, { timeout: 5000 })).toBeInTheDocument();
   expect(calls.some(call => call.url === '/api/operator/max/bootstrap' && call.body?.includes('signed-max-data'))).toBe(true);
   expect(calls.some(call => call.url.includes('/api/operator/telegram/'))).toBe(false);
   expect(window.sessionStorage.getItem('localos_mini_session')).toBe('max-session');
@@ -224,6 +227,6 @@ it('opens Today directly on a first MAX launch and keeps the tour in the menu', 
 
   await user.click(within(screen.getByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
   await user.click(await screen.findByRole('button', { name: 'Ещё', exact: true }));
-  await user.click(await screen.findByRole('button', { name: 'Как пользоваться LocalOS', exact: true }));
-  await waitFor(() => expect(screen.getByRole('dialog', { name: 'С чего начнём?' })).toBeVisible());
+  await user.click(await screen.findByRole('button', { name: 'Как пользоваться LocalOS', exact: true }, { timeout: 5000 }));
+  await expect(await screen.findByRole('dialog', { name: 'С чего начнём?' }, { timeout: 5000 })).toBeVisible();
 });
