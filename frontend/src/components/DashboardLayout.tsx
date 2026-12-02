@@ -1,3 +1,4 @@
+import { dashboardProgressPlanCopy } from "@/i18n/dashboardProgressPlanCopy";
 import { dashboardMapsPlanCopy } from "@/i18n/dashboardMapsPlanCopy";
 import { dashboardPlanCopy } from "@/i18n/dashboardPlanCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
@@ -49,7 +50,7 @@ export type ControlScope = {
 type PaidDashboardSection = { path: string; capability: SubscriptionCapability; title: string; hint: string; previewItems: string[]; nextAction: string };
 
 const paidDashboardSections: PaidDashboardSection[] = [
-  { path: '/dashboard/progress', capability: 'progress', title: 'Прогресс входит в тариф «Карты»', hint: 'Недельные задачи, повторная проверка и сравнение результата открываются на тарифе «Карты».', previewItems: ['Одна приоритетная задача', 'Прогресс недели', 'Сравнение до и после'], nextAction: 'После оплаты вы вернётесь к текущей задаче.' },
+  { path: '/dashboard/progress', capability: 'progress', title: dashboardProgressPlanCopy.ru[0], hint: dashboardProgressPlanCopy.ru[1], previewItems: dashboardProgressPlanCopy.ru.slice(2, 5), nextAction: dashboardProgressPlanCopy.ru[5] },
   { path: '/dashboard/card', capability: 'maps', title: dashboardMapsPlanCopy.ru[0], hint: dashboardMapsPlanCopy.ru[1], previewItems: dashboardMapsPlanCopy.ru.slice(2, 5), nextAction: dashboardMapsPlanCopy.ru[5] },
   { path: '/dashboard/web-analytics', capability: 'web_analytics', title: 'Аналитика сайта входит в тариф «Карты»', hint: 'Установите tracker-скрипт и получите первые события поведения пользователей.', previewItems: ['Посещения и источники трафика', 'Звонки, формы и переходы в мессенджеры', 'Статус подключения tracker-скрипта'], nextAction: 'После подключения главным шагом будет установка скрипта на сайт.' },
   { path: '/dashboard/finance', capability: 'finance', title: 'Финансы входят в тариф «Управление»', hint: 'Импорт, показатели и рекомендации по выручке доступны на старшем тарифе.', previewItems: ['Выручка, расходы и маржа', 'Динамика по периодам', 'Точки, где бизнес теряет деньги'], nextAction: 'После оплаты вы вернётесь сюда и загрузите первые продажи.' },
@@ -110,7 +111,6 @@ export const DashboardLayout = () => {
   const chatRoute = Boolean(useMatch('/dashboard/operator'));
   const { language } = useLanguage();
   const planCopy = dashboardPlanCopy[language];
-  const [mapsTitle, mapsHint, mapsListing, mapsReviews, mapsImprovements, mapsNext] = dashboardMapsPlanCopy[language];
   const [loadingLabel, chatLauncherLabel, chatPanel, chatError, collapseChat, openingChat] = dashboardShellCopy[language];
   const [chatOpen, setChatOpen] = useState(false);
   const [chatStarted, setChatStarted] = useState(false);
@@ -378,6 +378,12 @@ export const DashboardLayout = () => {
     || location.pathname === '/dashboard/partnerships'
     || location.pathname === '/dashboard/promotion/partnerships'
     || location.pathname === '/dashboard/promotion';
+  const sectionCopy = lockedPaidSection?.capability === 'maps' ? dashboardMapsPlanCopy[language]
+    : lockedPaidSection?.capability === 'progress' ? dashboardProgressPlanCopy[language] : undefined;
+  const localizedPaidSection = lockedPaidSection && sectionCopy ? {
+    ...lockedPaidSection, title: sectionCopy[0], hint: sectionCopy[1],
+    previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],
+  } : lockedPaidSection;
   const sectionAccess = lockedPaidSection ? getCapabilityAccessForBusiness(currentBusiness, lockedPaidSection.capability) : null;
   const shouldLockPaidSection = Boolean(lockedPaidSection && !ownsBlockAccess && !user.demo_mode && !user.is_superadmin && !sectionAccess?.allowed);
   const canOpenChat = canUseOperator && Boolean(currentBusinessId || controlScope?.kind === 'platform');
@@ -428,12 +434,9 @@ export const DashboardLayout = () => {
               {(prepared.active || location.pathname === '/dashboard/today') && (
                 <PreparedCabinetPanel businessId={currentBusinessId} sections={prepared.sections} active={prepared.active} />
               )}
-              {shouldLockPaidSection && prepared.active ? null : shouldLockPaidSection && lockedPaidSection ? (
+              {shouldLockPaidSection && prepared.active ? null : shouldLockPaidSection && localizedPaidSection ? (
                 <LockedSectionPreview
-                  section={lockedPaidSection.capability === 'maps' ? {
-                    ...lockedPaidSection, title: mapsTitle, hint: mapsHint,
-                    previewItems: [mapsListing, mapsReviews, mapsImprovements], nextAction: mapsNext,
-                  } : lockedPaidSection}
+                  section={localizedPaidSection}
                   currentTierName={sectionAccess?.tierName || planCopy[5]}
                   copy={planCopy}
                   paywallHref={paywallHref}
