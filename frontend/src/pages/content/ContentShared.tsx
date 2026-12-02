@@ -374,6 +374,20 @@ export const BottomCta = () => {
   </section>;
 };
 
+const russianDownloadNotice = {
+  en: "The downloadable file is currently available in Russian.",
+  es: "Por ahora, el archivo descargable está disponible en ruso.",
+  fr: "Le fichier à télécharger est actuellement disponible en russe.",
+  de: "Die Datei steht derzeit auf Russisch zum Download bereit.",
+  kk: "Жүктеп алуға болатын файл әзірге орыс тілінде.",
+  tr: "İndirilebilir dosya şu anda Rusça olarak sunuluyor.",
+  el: "Το αρχείο είναι προς το παρόν διαθέσιμο για λήψη στα ρωσικά.",
+  ar: "الملف القابل للتنزيل متاح حاليًا باللغة الروسية.",
+  ha: "A halin yanzu, fayil ɗin da za ka sauke yana cikin harshen Rashanci.",
+  hy: "Ներբեռնվող ֆայլն առայժմ հասանելի է ռուսերենով։",
+  th: "ไฟล์สำหรับดาวน์โหลดมีให้บริการเป็นภาษารัสเซียในขณะนี้",
+};
+
 export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) => {
   const { language, t } = useLanguage();
   const [title, description, privacyNote, consentLabel, policy, submit, submitting, repeat,
@@ -386,6 +400,9 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
   };
   const hasLocalizedChecklist = materialSlug === "checklist-audita-kartochki-kompanii"
     && (language === "en" || language === "es" || language === "kk" || language === "fr");
+  const fileLanguageNotice = language !== "ru" && !hasLocalizedChecklist
+    ? russianDownloadNotice[language]
+    : null;
   const downloadCopy = { title, description: hasLocalizedChecklist ? checklistInstruction[language] : description, privacyNote, consent: consentLabel, policy, submit,
     submitting, repeat, success, unavailable, error: downloadError };
   const [email, setEmail] = useState("");
@@ -455,6 +472,7 @@ export const DownloadBlock = ({ available, materialSlug }: DownloadBlockProps) =
           <p className="mt-3 max-w-lg text-pretty leading-7 text-gray-700">
             {downloadCopy.description}
           </p>
+          {fileLanguageNotice && <p className="mt-3 text-sm font-medium text-gray-700">{fileLanguageNotice}</p>}
           <p className="mt-4 text-sm text-gray-500">{downloadCopy.privacyNote}</p>
         </div>
 
