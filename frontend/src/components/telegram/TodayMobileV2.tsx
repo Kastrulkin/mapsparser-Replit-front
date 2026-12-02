@@ -1,3 +1,7 @@
+import { TodayChatEntry } from './TodayChatEntry';
+import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { getTodayPageCopy } from '@/i18n/todayPageCopy';
 import { miniAppChannel } from "@/lib/miniAppPlatform";
 import { FormEvent, ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -8,7 +12,6 @@ import {
   ChevronRight,
   Clock3,
   Radio,
-  Send,
   Sparkles,
 } from 'lucide-react';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
@@ -120,7 +123,7 @@ const timeLabel = (value?: string) => {
   });
 };
 
-const TodaySkeleton = ({ slow }: { slow: boolean }) => (
+const TodaySkeleton = ({ slow, label }: { slow: boolean; label: string }) => (
   <div className="space-y-3 px-4" aria-busy="true">
     <div className="h-60 animate-pulse rounded-[28px] bg-white/[0.045] motion-reduce:animate-none" />
     <div className="h-20 animate-pulse rounded-[22px] bg-white/[0.035] motion-reduce:animate-none" />
@@ -129,7 +132,7 @@ const TodaySkeleton = ({ slow }: { slow: boolean }) => (
       <div className="h-16 animate-pulse rounded-[18px] bg-white/[0.035] motion-reduce:animate-none" />
       <div className="h-16 animate-pulse rounded-[18px] bg-white/[0.035] motion-reduce:animate-none" />
     </div>
-    {slow ? <p className="text-center text-xs text-zinc-600">Сверяем свежие события и результаты бизнеса…</p> : null}
+    {slow ? <p className="text-center text-xs text-zinc-600">{label}</p> : null}
   </div>
 );
 
@@ -186,7 +189,10 @@ export const TodayMobileV2 = ({
   openFinanceImport,
   refresh,
 }: TodayMobileV2Props) => {
-  if (loading && !data) return <TodaySkeleton slow={slowLoading} />;
+  const { language } = useLanguage();
+  const copy = getTodayPageCopy(language);
+  const [, , , chatReview] = todayMobileChatCopy[language];
+  if (loading && !data) return <TodaySkeleton slow={slowLoading} label={copy.loading} />;
 
   const preferredFlow = data?.preference?.primary_flow;
   const preferredScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
@@ -230,22 +236,22 @@ export const TodayMobileV2 = ({
       >
         <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
           <Sparkles className="h-4 w-4" />
-          {focus ? 'Что сделать сейчас' : 'Новых задач нет'}
+          {focus ? copy.now : copy.title}
         </div>
         <div className="mt-4 flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-balance text-[26px] font-semibold leading-8 tracking-[-0.045em]">
-              {focus?.title || 'Сегодня от вас ничего не требуется'}
+              {focus?.title || copy.noWork}
             </h2>
             <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">
-              {focus?.reason || (isNetwork ? 'По точкам сети нет задач, которые сейчас требуют вашего решения.' : 'По последним загруженным данным новых задач для вас нет.')}
+              {focus?.reason || copy.noUrgent}
             </p>
           </div>
           {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : <Check className="h-8 w-8 shrink-0 text-emerald-400" />}
         </div>
         {focus?.expected_outcome ? (
           <div className="mt-4 rounded-[16px] bg-black/20 px-3 py-2.5 text-pretty text-xs leading-5 text-zinc-400">
-            <b className="text-zinc-200">После этого:</b> {focus.expected_outcome}
+            <b className="text-zinc-200">{copy.after}</b> {focus.expected_outcome}
           </div>
         ) : null}
         <button
@@ -258,7 +264,7 @@ export const TodayMobileV2 = ({
           }}
           className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
         >
-          {focus?.cta_label || (isPlatform ? 'Открыть очередь платформы' : 'Открыть план роста')}
+          {focus?.cta_label || (isPlatform ? copy.openTasks : copy.openProgress)}
           <ChevronRight className="h-4 w-4" />
         </button>
       </motion.section>}
@@ -275,19 +281,10 @@ export const TodayMobileV2 = ({
         <span className="rounded-[12px] bg-white/[0.035] px-2 py-2"><b className="block text-zinc-300">Дальше</b>новый шаг</span>
       </div>
 
-      <section className="mt-3 overflow-hidden rounded-[22px] bg-white/[0.035] shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
-        <div className="flex min-h-14 items-center gap-3 px-4">
-          <Sparkles className="h-4 w-4 text-primary" />
-          <h2 className="min-w-0 flex-1 text-balance text-sm font-semibold">Поручить ЛокалОС</h2>
-        </div>
-        <form onSubmit={ask} className="border-t border-white/[0.055] p-3">
-          <div className="flex gap-2">
-            <input onFocus={() => track('today_delegate_focus')} value={command} onChange={(event) => setCommand(event.target.value)} placeholder="Например: подготовь ответы" className="min-h-12 min-w-0 flex-1 rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] placeholder:text-zinc-700 focus:ring-primary/50" />
-            <button aria-label="Отправить поручение" className="grid h-12 w-12 place-items-center rounded-2xl bg-primary text-white transition-transform active:scale-[0.96]"><Send className="h-4 w-4" /></button>
-          </div>
-          <p className="px-1 pt-2 text-pretty text-[11px] leading-4 text-zinc-600">Опишите результат обычными словами. Перед публикацией, отправкой или оплатой ЛокалОС попросит подтверждение.</p>
-        </form>
-      </section>
+      <div className="mt-3 rounded-[22px] bg-white/[0.035]">
+        <TodayChatEntry command={command} setCommand={setCommand} ask={ask} openChat={() => openTarget('operator')} onFocus={() => track('today_delegate_focus')} />
+        <p className="px-4 pb-3 text-pretty text-xs leading-4 text-zinc-400">{chatReview}</p>
+      </div>
 
       {activeWork.length ? (
         <motion.section layout className="mt-4 rounded-[22px] bg-sky-400/[0.055] p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.12)]">
@@ -336,14 +333,14 @@ export const TodayMobileV2 = ({
         </Section>
       ) : null}
 
-      <Section title="Что изменилось" subtitle="Отзывы, продажи и другие события за последние 24 часа.">
+      <Section title={copy.changesTitle} subtitle={copy.changesHint}>
         {changes.length ? changes.slice(0, 3).map((item) => <ActivityRow key={item.id} item={item} icon={Clock3} onClick={() => openTarget(item.screen, item.business_id ? { kind: 'business', id: item.business_id } : undefined)} />) : (
-          <div className="flex min-h-16 items-center gap-3 py-3 text-sm text-zinc-600"><Check className="h-5 w-5 text-emerald-400" />За последние сутки ничего нового.</div>
+          <div className="flex min-h-16 items-center gap-3 py-3 text-sm text-zinc-600"><Check className="h-5 w-5 text-emerald-400" />{copy.noChanges}</div>
         )}
       </Section>
 
       {pulse.length || openSources ? (
-        <Section title="Пульс сообщества" subtitle="Что обсуждали и публиковали в отраслевых источниках за последние сутки." action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
+        <Section title={copy.pulseTitle} subtitle={copy.pulseHint} action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
           {pulse.length ? pulse.map((item, index) => (
             <a
               key={item.id}
@@ -366,7 +363,7 @@ export const TodayMobileV2 = ({
         </Section>
       ) : null}
 
-      <Section title="Готово в ЛокалОС" subtitle="Черновики, планы и отчёты, которые уже можно открыть и проверить.">
+      <Section title={copy.readyTitle} subtitle={copy.readyHint}>
         {results.length ? (
           <AnimatePresence initial={false}>
             {results.slice(0, 3).map((item) => (

@@ -6,6 +6,8 @@ import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { TodayMobileV2 } from './TodayMobileV2';
 
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+
 // Navigation and scope assertions use real final styles without a wall-clock entrance animation.
 // Browser checks retain the normal animation; no visibility assertion is replaced here.
 function renderToday(ui: ReactElement) {
