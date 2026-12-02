@@ -204,11 +204,11 @@ function KeywordScoreBadges({ score, language }: { score: KeywordScore; language
   );
 }
 
-function formatPrice(value: unknown) {
+function formatPrice(value: unknown, locale: Language) {
   if (value === null || value === undefined || value === '') return '—';
   const numberValue = Number(value);
   if (!Number.isFinite(numberValue)) return String(value);
-  return `${numberValue.toLocaleString('ru-RU')} ₽`;
+  return `${numberValue.toLocaleString(locale)} ₽`;
 }
 
 function formatDate(value: string | null | undefined, locale: string) {
@@ -422,7 +422,7 @@ export function CardServicesTable({
                     subtitle={(service.category || service.price) ? <>
                       {service.category ? <span className="truncate">{service.category}</span> : null}
                       {service.category && service.price ? <span>·</span> : null}
-                      {service.price ? <span>{formatPrice(service.price)}</span> : null}
+                      {service.price ? <span>{formatPrice(service.price, language)}</span> : null}
                     </> : undefined}
                     footer={service.setupProposal && !service.setupProposal.service_id ? undefined : <>
                       <div className="flex min-w-0 items-center gap-1.5">
@@ -470,7 +470,7 @@ export function CardServicesTable({
             </>}
             metadata={<>
               {selectedService.category && <span>{selectedService.category}</span>}
-              {selectedService.price ? <span>{formatPrice(selectedService.price)}</span> : null}
+              {selectedService.price ? <span>{formatPrice(selectedService.price, language)}</span> : null}
               {selectedUpdatedAt && <span>{updatedLabel} {formatDate(selectedUpdatedAt, locale)}</span>}
             </>}
             description={selectedService.description || noDescription}
