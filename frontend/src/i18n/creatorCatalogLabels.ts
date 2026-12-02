@@ -452,3 +452,20 @@ export const creatorRegistryCount: Record<Language, string> = {
   ha: 'Ana nuna {shown} daga {total}. Za ka iya nemo birni da gajeren sunansa.',
   kk: '{total} жазбаның {shown}-і көрсетілді. Қаланы қысқартылған атауымен де іздеуге болады.',
 };
+
+export const creatorRegistryActivity: Record<Language, readonly [
+  latest: string, reply: string, contact: string, noContact: string,
+]> = {
+  ru: ['Последняя активность', 'Ответ', 'Контакт', 'Ещё не связывались'],
+  en: ['Latest activity', 'Reply', 'Contacted', 'No contact yet'],
+  es: ['Última actividad', 'Respuesta', 'Contacto', 'Sin contacto todavía'],
+  fr: ['Dernière activité', 'Réponse', 'Contact', 'Pas encore contacté'],
+  de: ['Letzte Aktivität', 'Antwort', 'Kontaktiert', 'Noch kein Kontakt'],
+  el: ['Τελευταία ενέργεια', 'Απάντηση', 'Επικοινωνία', 'Δεν έχει γίνει επικοινωνία'],
+  tr: ['Son etkinlik', 'Yanıt', 'İletişim', 'Henüz iletişime geçilmedi'],
+  ar: ['آخر نشاط', 'رد', 'تواصل', 'لم يتم التواصل بعد'],
+  th: ['กิจกรรมล่าสุด', 'ตอบกลับ', 'ติดต่อแล้ว', 'ยังไม่ได้ติดต่อ'],
+  hy: ['Վերջին ակտիվությունը', 'Պատասխան', 'Կապ', 'Դեռ կապ չեն հաստատել'],
+  ha: ['Aiki na ƙarshe', 'Amsa', 'An tuntuɓa', 'Ba a tuntuɓa ba tukuna'],
+  kk: ['Соңғы әрекет', 'Жауап', 'Байланыс', 'Әлі хабарласпаған'],
+};
