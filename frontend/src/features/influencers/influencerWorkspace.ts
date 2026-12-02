@@ -178,8 +178,30 @@ const influencerTopicLabels: Record<string, string> = {
 
 export const influencerTopicLabel = (topic?: string) => influencerTopicLabels[topic || ''] || topic || 'Не указана';
 
-export const influencerProfileTypeLabel = (profileType?: string, identityStatus?: string) => {
-  if (identityStatus === 'needs_review') return 'Тип требует проверки';
-  const labels: Record<string, string> = { author: 'Автор', channel: 'Канал', community: 'Сообщество', media: 'СМИ', aggregator: 'Подборки' };
-  return labels[profileType || ''] || 'Площадка';
+const profileTypeLabels: Record<Language, readonly [string, string, string, string, string, string]> = {
+  ru: ['Автор', 'Канал', 'Сообщество', 'СМИ', 'Подборки', 'Тип требует проверки'],
+  en: ['Creator', 'Channel', 'Community', 'Media outlet', 'Curated listings', 'Profile type needs review'],
+  es: ['Creador', 'Canal', 'Comunidad', 'Medio', 'Selecciones', 'Tipo de perfil pendiente de revisión'],
+  fr: ['Créateur', 'Chaîne', 'Communauté', 'Média', 'Sélections', 'Type de profil à vérifier'],
+  de: ['Creator', 'Kanal', 'Community', 'Medium', 'Sammlungen', 'Profiltyp prüfen'],
+  el: ['Δημιουργός', 'Κανάλι', 'Κοινότητα', 'Μέσο ενημέρωσης', 'Συλλογές', 'Ο τύπος προφίλ χρειάζεται έλεγχο'],
+  tr: ['İçerik üreticisi', 'Kanal', 'Topluluk', 'Medya kuruluşu', 'Derlemeler', 'Profil türü kontrol edilmeli'],
+  ar: ['صانع محتوى', 'قناة', 'مجتمع', 'وسيلة إعلام', 'مختارات', 'نوع الملف يحتاج إلى مراجعة'],
+  th: ['ครีเอเตอร์', 'ช่อง', 'ชุมชน', 'สื่อ', 'รายการแนะนำ', 'ต้องตรวจสอบประเภทโปรไฟล์'],
+  hy: ['Հեղինակ', 'Ալիք', 'Համայնք', 'Լրատվամիջոց', 'Ընտրանիներ', 'Էջի տեսակը պետք է ստուգել'],
+  ha: ['Mai ƙirƙirar abun ciki', 'Tasha', 'Al’umma', 'Kafar watsa labarai', 'Tarukan zaɓaɓɓu', 'A duba nau’in shafin'],
+  kk: ['Автор', 'Арна', 'Қауымдастық', 'БАҚ', 'Топтамалар', 'Профиль түрін тексеру қажет'],
+};
+
+export const influencerProfileTypeLabel = (profileType?: string, identityStatus?: string, language: Language = 'ru') => {
+  const [author, channel, community, media, aggregator, needsReview] = profileTypeLabels[language];
+  if (identityStatus === 'needs_review') return needsReview;
+  switch (profileType) {
+    case 'author': return author;
+    case 'channel': return channel;
+    case 'community': return community;
+    case 'media': return media;
+    case 'aggregator': return aggregator;
+    default: return creatorFilterLabels[language][0];
+  }
 };
