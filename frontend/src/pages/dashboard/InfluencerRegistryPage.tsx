@@ -1,4 +1,5 @@
-import { creatorCatalogLabels, creatorRegistryHeader, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -42,11 +43,6 @@ const phaseStages: Record<Phase, string[]> = {
   communication: ['contacted', 'replied', 'interested', 'needs_details', 'declined', 'paid_only', 'invalid_contact', 'paused'],
   collaboration: ['interested', 'needs_details'],
 };
-const phases: Array<{ key: Phase; label: string; hint: string; icon: typeof Users }> = [
-  { key: 'base', label: 'База', hint: 'найти и проверить', icon: UserRoundSearch },
-  { key: 'communication', label: 'Общение', hint: 'ответы и условия', icon: Mail },
-  { key: 'collaboration', label: 'Сотрудничество', hint: 'офферы и результат', icon: Users },
-];
 const representationLabels: Record<string, string> = {
   independent: 'Самостоятельно', agency: 'Через агентство', manager: 'Через менеджера', unknown: 'Не указано',
 };
@@ -69,6 +65,13 @@ const audience = (channels: Channel[] = []) => {
 export const InfluencerRegistryPage = () => {
   const { language, t } = useLanguage();
   const [registryDescription, stagesLabel] = creatorRegistryHeader[language];
+  const [base, baseHint, communication, communicationHint, collaboration, collaborationHint] = creatorRegistryPhases[language];
+  const phases: Array<{ key: Phase; label: string; hint: string; icon: typeof Users }> = [
+    { key: 'base', label: base, hint: baseHint, icon: UserRoundSearch },
+    { key: 'communication', label: communication, hint: communicationHint, icon: Mail },
+    { key: 'collaboration', label: collaboration, hint: collaborationHint, icon: Users },
+  ];
+  const numberFormat = localizedNumberFormat(language);
   const [eyebrow, , , , title] = creatorWorkspaceHeader[language];
   const { currentBusinessId, user } = useOutletContext<Context>();
   const [registry, setRegistry] = useState<Registry | null>(null);
@@ -194,7 +197,7 @@ export const InfluencerRegistryPage = () => {
     <DashboardPageHeader eyebrow={eyebrow} title={title} description={registryDescription} icon={Users} actions={<Link to="/dashboard/influencers" className="inline-flex min-h-11 items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-semibold">{creatorCatalogLabels[language][1]}</Link>} />
 
     <nav className="grid gap-2 rounded-[24px] bg-slate-100 p-1.5 md:grid-cols-3" aria-label={stagesLabel}>
-      {phases.map((item) => { const Icon = item.icon; const count = phaseStages[item.key].reduce((sum, key) => sum + Number(registry?.counts?.[key] || 0), 0); return <button key={item.key} type="button" onClick={() => setPhase(item.key)} className={cn('flex min-h-16 items-center gap-3 rounded-[18px] px-4 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]', phase === item.key ? 'bg-white shadow-sm' : 'hover:bg-white/60')}><Icon className="h-5 w-5 text-orange-600" /><span className="min-w-0 flex-1"><strong className="block text-sm text-slate-950">{item.label}</strong><span className="block truncate text-xs text-slate-500">{item.hint}</span></span><span className="tabular-nums text-sm font-semibold text-slate-500">{count}</span></button>; })}
+      {phases.map((item) => { const Icon = item.icon; const count = phaseStages[item.key].reduce((sum, key) => sum + Number(registry?.counts?.[key] || 0), 0); return <button key={item.key} type="button" onClick={() => setPhase(item.key)} className={cn('flex min-h-16 items-center gap-3 rounded-[18px] px-4 text-left transition-[background-color,box-shadow,transform] active:scale-[0.98]', phase === item.key ? 'bg-white shadow-sm' : 'hover:bg-white/60')}><Icon className="h-5 w-5 text-orange-600" /><span className="min-w-0 flex-1"><strong className="block text-sm text-slate-950">{item.label}</strong><span className="block truncate text-xs text-slate-500">{item.hint}</span></span><span className="tabular-nums text-sm font-semibold text-slate-500">{numberFormat.format(count)}</span></button>; })}
     </nav>
 
     <section className="rounded-2xl border border-slate-200 bg-white p-4" aria-label="Фильтры авторов">

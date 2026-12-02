@@ -368,3 +368,21 @@ export const creatorRegistryHeader: Record<Language, readonly [description: stri
   ha: ['Bi diddigin haɗin gwiwa tun daga neman masu ƙirƙira har zuwa amincewa da wallafawa. Bayanan tuntuɓa da tattaunawa suna cikin LocalOS.', 'Matakan haɗin gwiwa'],
   kk: ['Авторларды іздеуден бастап жарияланымды келісуге дейінгі жұмысты қадағалаңыз. Байланыс деректері мен хат алмасу LocalOS жүйесінде сақталады.', 'Серіктестік кезеңдері'],
 };
+
+export const creatorRegistryPhases: Record<Language, readonly [
+  base: string, baseHint: string, communication: string, communicationHint: string,
+  collaboration: string, collaborationHint: string,
+]> = {
+  ru: ['База', 'Найти и проверить', 'Общение', 'Ответы и условия', 'Сотрудничество', 'Предложения и результаты'],
+  en: ['Catalog', 'Find and verify creators', 'Conversations', 'Replies and terms', 'Collaborations', 'Offers and results'],
+  es: ['Catálogo', 'Buscar y verificar creadores', 'Conversaciones', 'Respuestas y condiciones', 'Colaboraciones', 'Propuestas y resultados'],
+  fr: ['Catalogue', 'Trouver et vérifier les profils', 'Échanges', 'Réponses et conditions', 'Collaborations', 'Offres et résultats'],
+  de: ['Katalog', 'Creator finden und prüfen', 'Unterhaltungen', 'Antworten und Konditionen', 'Kooperationen', 'Angebote und Ergebnisse'],
+  el: ['Κατάλογος', 'Εύρεση και έλεγχος δημιουργών', 'Συνομιλίες', 'Απαντήσεις και όροι', 'Συνεργασίες', 'Προτάσεις και αποτελέσματα'],
+  tr: ['Katalog', 'İçerik üreticilerini bul ve doğrula', 'Görüşmeler', 'Yanıtlar ve koşullar', 'İş birlikleri', 'Teklifler ve sonuçlar'],
+  ar: ['الدليل', 'البحث عن صنّاع المحتوى والتحقّق منهم', 'المحادثات', 'الردود والشروط', 'التعاون', 'العروض والنتائج'],
+  th: ['รายชื่อครีเอเตอร์', 'ค้นหาและตรวจสอบครีเอเตอร์', 'บทสนทนา', 'การตอบกลับและเงื่อนไข', 'การร่วมงาน', 'ข้อเสนอและผลลัพธ์'],
+  hy: ['Կատալոգ', 'Գտնել ու ստուգել հեղինակներին', 'Զրույցներ', 'Պատասխաններ և պայմաններ', 'Համագործակցություն', 'Առաջարկներ և արդյունքներ'],
+  ha: ['Kundi', 'Nemo masu ƙirƙira ka tantance su', 'Tattaunawa', 'Amsoshi da sharuɗɗa', 'Haɗin gwiwa', 'Tayi da sakamako'],
+  kk: ['Каталог', 'Авторларды табу және тексеру', 'Хат алмасу', 'Жауаптар мен шарттар', 'Серіктестік', 'Ұсыныстар мен нәтижелер'],
+};
