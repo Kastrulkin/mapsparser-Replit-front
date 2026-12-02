@@ -1,3 +1,4 @@
+import { dashboardPlanCopy } from "@/i18n/dashboardPlanCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { PreparedCabinetPanel } from './PreparedCabinet';
 import { usePreparedCabinet } from './usePreparedCabinet';
@@ -62,17 +63,17 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты входят в тариф «Управление»', hint: 'Подключение и обработка сообщений доступны на старшем тарифе.', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'], nextAction: 'После оплаты подключите первый канал и проверьте тестовый диалог.' },
 ];
 
-const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string }) => (
+const LockedSectionPreview = ({ section, currentTierName, paywallHref, copy }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string; copy: (typeof dashboardPlanCopy)[keyof typeof dashboardPlanCopy] }) => (
   <section className="mx-auto max-w-4xl py-4 sm:py-8" aria-labelledby="locked-section-title">
     <div className="rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_2px_5px_rgba(15,23,42,0.05),0_18px_48px_rgba(15,23,42,0.08)] sm:p-8">
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-        <span className="rounded-full bg-slate-100 px-3 py-1.5">Сейчас: {currentTierName}</span>
-        <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-800">Откроется после повышения</span>
+        <span className="rounded-full bg-slate-100 px-3 py-1.5">{copy[0]} · {currentTierName}</span>
+        <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-800">{copy[1]}</span>
       </div>
       <h1 id="locked-section-title" className="mt-5 max-w-2xl text-balance text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl">{section.title}</h1>
       <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">{section.hint}</p>
 
-      <div className="mt-7 grid gap-3 sm:grid-cols-3" aria-label="Пример результата">
+      <div className="mt-7 grid gap-3 sm:grid-cols-3" aria-label={copy[2]}>
         {section.previewItems.map((item, index) => (
           <div key={item} className="rounded-2xl bg-slate-50 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.05)]">
             <span className="tabular-nums text-xs font-bold text-slate-400">0{index + 1}</span>
@@ -92,11 +93,11 @@ const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { secti
 
       <div className="mt-6 rounded-2xl bg-slate-950 p-5 text-white sm:flex sm:items-center sm:justify-between sm:gap-6">
         <div>
-          <p className="text-sm font-semibold">Следующий шаг</p>
+          <p className="text-sm font-semibold">{copy[3]}</p>
           <p className="mt-1 max-w-xl text-pretty text-sm leading-6 text-slate-300">{section.nextAction}</p>
         </div>
         <a href={paywallHref} className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-4 text-sm font-bold text-slate-950 transition-[background-color,scale] duration-150 hover:bg-slate-100 active:scale-[0.96] sm:mt-0">
-          Выбрать подходящий тариф
+          {copy[4]}
         </a>
       </div>
     </div>
@@ -107,6 +108,7 @@ export const DashboardLayout = () => {
   const location = useLocation();
   const chatRoute = Boolean(useMatch('/dashboard/operator'));
   const { language } = useLanguage();
+  const planCopy = dashboardPlanCopy[language];
   const [loadingLabel, chatLauncherLabel, chatPanel, chatError, collapseChat, openingChat] = dashboardShellCopy[language];
   const [chatOpen, setChatOpen] = useState(false);
   const [chatStarted, setChatStarted] = useState(false);
@@ -412,14 +414,14 @@ export const DashboardLayout = () => {
             <div className="relative min-h-[60vh]">
               {membershipReloadError ? (
                 <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950" role="status">
-                  <span>Не удалось обновить доступ. Текущий бизнес сохранён — повторите попытку.</span>
+                  <span>{planCopy[6]}</span>
                   <button type="button" onClick={() => void reloadBusinesses()} className="min-h-10 rounded-lg border border-amber-300 bg-white px-3 font-semibold transition-[background-color] hover:bg-amber-100">
-                    Повторить
+                    {planCopy[8]}
                   </button>
                 </div>
               ) : null}
               {prepared.failed && <div role="status" className="mb-4 text-sm">
-                Не удалось обновить подготовленные материалы. <button className="underline" onClick={prepared.retry}>Повторить</button>
+                {planCopy[7]} <button className="underline" onClick={prepared.retry}>{planCopy[8]}</button>
               </div>}
               {(prepared.active || location.pathname === '/dashboard/today') && (
                 <PreparedCabinetPanel businessId={currentBusinessId} sections={prepared.sections} active={prepared.active} />
@@ -427,7 +429,8 @@ export const DashboardLayout = () => {
               {shouldLockPaidSection && prepared.active ? null : shouldLockPaidSection && lockedPaidSection ? (
                 <LockedSectionPreview
                   section={lockedPaidSection}
-                  currentTierName={sectionAccess?.tierName || 'Без тарифа'}
+                  currentTierName={sectionAccess?.tierName || planCopy[5]}
+                  copy={planCopy}
                   paywallHref={paywallHref}
                 />
               ) : (
