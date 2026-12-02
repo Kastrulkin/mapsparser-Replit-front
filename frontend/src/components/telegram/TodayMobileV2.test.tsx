@@ -161,6 +161,34 @@ describe('TodayMobileV2', () => {
     expect(attention.queryByText('Готовый черновик')).not.toBeInTheDocument();
   });
 
+  it('keeps the quantified results visible before individual posts and opens the actual plan', async () => {
+    const openTarget = vi.fn();
+    const occurred_at = '2026-12-02T10:00:00Z';
+    const business_id = 'shop';
+    const posts = Array.from({ length: 5 }, (_, index) => ({
+      id: `content_item:post-${index}`, kind: 'post_result', title: `Черновик ${index}`, occurred_at: '2026-12-02T11:00:00Z', business_id,
+    }));
+    renderToday(<TodayMobileV2 data={{ as_of: '2026-12-02T12:00:00Z', scope: { kind: 'business', id: business_id }, completed_results: [...posts,
+      { id: 'partners:shop', kind: 'partners_found', screen: 'partnerships', title: 'Подобрали 11 потенциальных партнёров', occurred_at, business_id },
+      { id: 'content_plan:plan', kind: 'content_plan_prepared', entity_type: 'content_plan', entity_id: 'plan', title: 'Собрали контент-план на 30 дней', description: '13 публикаций', occurred_at, business_id },
+      { id: 'search-queries:shop', kind: 'search_queries_collected', title: 'Собрали 25 поисковых запросов', description: 'Кузовной ремонт', occurred_at, business_id },
+    ] }} loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()} openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
+    expect(screen.getByText('Подобрали 11 потенциальных партнёров')).toBeVisible();
+    expect(screen.getByText('13 публикаций')).toBeVisible();
+    expect(screen.getByRole('link', { name: /Собрали 25 поисковых запросов/ })).toHaveAttribute('href', '/dashboard/card?tab=keywords&business_id=shop');
+    await userEvent.click(screen.getByRole('button', { name: /Собрали контент-план/ }));
+    expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: business_id, itemId: 'plan' });
+  });
+
+  it('labels older work with its date when there is no new result', () => {
+    renderToday(<TodayMobileV2 data={{ as_of: '2026-12-02T12:00:00Z', recent_completed_results: [
+      { id: 'services-prepared:shop', kind: 'services_prepared', title: 'Добавили в каталог 4 услуги', occurred_at: '2026-11-25T10:00:00Z' },
+    ] }} loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()} openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
+    expect(screen.getByText('Недавние результаты')).toBeVisible();
+    expect(screen.getByText('Добавили в каталог 4 услуги')).toBeVisible();
+    expect(screen.getByText(/25 нояб/)).toBeVisible();
+  });
+
   it('opens an exact post and clears only its unread marker', async () => {
     const openTarget = vi.fn();
     const user = userEvent.setup();

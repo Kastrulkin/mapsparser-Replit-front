@@ -14,6 +14,16 @@ it('opens selected archived plan without replacing current choice',async()=>{
  vi.stubGlobal('fetch',vi.fn((url:string)=>url.includes('?')?response({plans}):response({plan:{...plans[2],items:[{id:'archived-post',business_id:'business',theme:'Прежний пост',draft_text:'Прежний текст'}]}})));
  const {result}=renderHook(()=>useContentResult('business',items,'history'));await waitFor(()=>expect(result.current.activeId).toBe('history'));await waitFor(()=>expect(result.current.items[0]?.id).toBe('archived-post'));expect(result.current.currentId).toBe('ready');
 });
+it('opens the plan linked from a result even when a different plan is current', async () => {
+ const fetch = vi.fn((url: string) => url.includes('?')
+   ? response({ plans })
+   : response({ plan: { ...plans.find(plan => url.endsWith('/' + plan.id)), items: [] } }));
+ vi.stubGlobal('fetch', fetch);
+ const { result } = renderHook(() => useContentResult('business', items, '', 'history'));
+ await waitFor(() => expect(result.current.activeId).toBe('history'));
+ await waitFor(() => expect(fetch.mock.calls.some(([url]) => url.endsWith('/history'))).toBe(true));
+ expect(result.current.currentId).toBe('ready');
+});
 it('clears private content when the plan read is forbidden',async()=>{
  vi.stubGlobal('fetch',vi.fn((url:string)=>url.includes('?')?response({plans}):response({error:'Нет доступа'},403)));
  const {result}=renderHook(()=>useContentResult('business',items,''));await waitFor(()=>expect(result.current.denied).toBe(true));expect(result.current.items).toEqual([]);expect(result.current.plans).toEqual([]);

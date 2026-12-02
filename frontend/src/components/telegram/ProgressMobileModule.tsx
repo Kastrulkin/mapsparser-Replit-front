@@ -142,6 +142,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }
         const description = [item.description, item.occurred_at && dateLabel(item.occurred_at)].filter(Boolean).join(' · ');
         const text = <span className="min-w-0 flex-1"><span className="block font-medium">{item.title || 'Работа завершена'}</span>{description && <span className="mt-1 block text-xs text-muted-foreground">{description}</span>}</span>;
         const key = item.id || item.key || index;
+        if (target.href) return <a key={key} href={target.href} target="_blank" rel="noreferrer" className="flex min-h-12 items-center gap-3 py-3 text-sm focus-visible:outline focus-visible:outline-ring">{text}<ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /></a>;
         return item.screen && item.screen !== 'progress'
           ? <button key={key} type="button" className="flex min-h-12 w-full items-center gap-3 py-3 text-left text-sm focus-visible:outline focus-visible:outline-ring" onClick={() => openTarget(target.screen, target.scope)}>{text}<ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" /></button>
           : <div key={key} className="py-3 text-sm">{text}</div>;

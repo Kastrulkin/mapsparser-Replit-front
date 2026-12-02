@@ -1079,106 +1079,195 @@ def _load_community_pulse(cursor: Any, scope: dict[str, Any], cutoff: datetime) 
     return clustered or _pulse_overview(relevant_knowledge_rows, industry_keys)
 
 
+def _count_label(count: int, one: str, few: str, many: str) -> str:
+    number = count % 100
+    unit = count % 10
+    noun = many if 11 <= number <= 14 else one if unit == 1 else few if 2 <= unit <= 4 else many
+    return f"{count} {noun}"
+
+
+def _scoped_result(item: dict[str, Any], *, item_id: str, kind: str, title: str, screen: str,
+                   description: str = "", **details: Any) -> dict[str, Any]:
+    return {
+        "id": item_id, "kind": kind, "title": title, "description": description,
+        "occurred_at": _iso(item.get("occurred_at")), "screen": screen,
+        "business_id": item.get("business_id"), "business_name": item.get("business_name"), **details,
+    }
+
+
 def list_mobile_result_history(
     cursor: Any,
     scope: dict[str, Any],
     progress: dict[str, Any] | None,
+    *,
+    since: datetime | None = None,
 ) -> list[dict[str, Any]]:
     platform, business_ids = _business_filter(scope)
+    cutoff = since or datetime.now(timezone.utc) - timedelta(days=30)
     results: list[dict[str, Any]] = []
-    if isinstance(progress, dict):
-        for item in progress.get("recent_achievements") or []:
-            if not isinstance(item, dict):
-                continue
-            results.append({
-                "id": str(item.get("key") or "achievement"),
-                "kind": "growth_achievement",
-                "title": str(item.get("title") or "Получен результат"),
-                "description": str(item.get("description") or "Результат подтверждён данными LocalOS."),
-                "source": "Прогресс LocalOS",
-                "occurred_at": _iso(item.get("occurred_at")),
-                "screen": "progress",
-                "area": item.get("area"),
-            })
     if _table_exists(cursor, "business_action_events"):
-        cursor.execute(
-            """
+        cursor.execute("""
             SELECT e.id, e.business_id, b.name AS business_name, e.action_type,
-                   e.source_type, e.occurred_at
+                   e.source_type, e.occurred_at, e.after_json, e.before_json, e.metadata_json
             FROM business_action_events e
             LEFT JOIN businesses b ON b.id = e.business_id
-            WHERE (%s OR e.business_id = ANY(%s)) AND e.status = 'confirmed'
+            WHERE (%s OR e.business_id = ANY(%s)) AND e.status = 'confirmed' AND e.occurred_at >= %s
             ORDER BY e.occurred_at DESC
             LIMIT 12
-            """,
-            (platform, business_ids),
-        )
+        """, (platform, business_ids, cutoff))
         labels = {
-            "service_optimization_applied": ("Услуги обновлены", "services"),
+            "service_optimization_applied": ("Обновили услуги", "services"),
             "content_published": ("Публикация подтверждена", "content"),
             "map_change_confirmed": ("Изменение карточки подтверждено", "cards"),
         }
         for value in cursor.fetchall() or []:
             item = _row(cursor, value)
-            label, screen = labels.get(str(item.get("action_type") or ""), ("Подтверждённое действие завершено", "tasks"))
+            title, screen = labels.get(str(item.get("action_type") or ""), ("Завершили задачу", "tasks"))
+            description = ""
+            kind = "confirmed_action"
+            if screen == "services":
+                kind = "services_updated"
+                before = _parse_json(item.get("before_json"))
+                after = _parse_json(item.get("after_json"))
+                applied = _parse_json(item.get("metadata_json")).get("applied_count")
+                if isinstance(applied, int) and applied > 0:
+                    title = f"Оптимизировали {_count_label(applied, 'услугу', 'услуги', 'услуг')}"
+                if item.get("source_type") == "service_catalog_compression_request":
+                    title = "Упорядочили каталог услуг"
+                    counts = before.get("services_count"), after.get("services_count")
+                    if all(isinstance(count, int) for count in counts):
+                        description = f"Было {counts[0]}, стало {counts[1]}"
+                elif isinstance(after.get("items"), list):
+                    description = " · ".join(str(name) for name in after["items"][:2] if name)
+            results.append(_scoped_result(item, item_id=f"action:{item.get('id')}", kind=kind,
+                                          title=title, description=description, screen=screen))
+
+    if not platform and business_ids:
+        if _table_exists(cursor, "userservices"):
+            cursor.execute("""
+                SELECT s.business_id, b.name AS business_name, COUNT(*) AS count,
+                       MAX(s.created_at) AS occurred_at,
+                       (array_agg(COALESCE(NULLIF(s.optimized_name, ''), s.name)
+                                  ORDER BY s.created_at DESC, s.id))[1:2] AS examples
+                FROM userservices s JOIN businesses b ON b.id=s.business_id
+                WHERE s.business_id=ANY(%s) AND s.source='initial_setup'
+                  AND s.is_active IS NOT FALSE AND s.created_at >= %s
+                GROUP BY s.business_id, b.name
+            """, (business_ids, cutoff))
+            for row in cursor.fetchall() or []:
+                item = _row(cursor, row)
+                count = int(item["count"])
+                results.append(_scoped_result(
+                    item, item_id=f"services-prepared:{item['business_id']}", kind="services_prepared", screen="services",
+                    title=f"Добавили в каталог {_count_label(count, 'услугу', 'услуги', 'услуг')}",
+                    description=" · ".join(name for name in item.get("examples", []) if name),
+                ))
+        if _table_exists(cursor, "wordstatkeywordscustom"):
+            cursor.execute("""
+                WITH saved AS (
+                    SELECT business_id, LOWER(BTRIM(keyword)) AS phrase, created_at,
+                           NULLIF(BTRIM(SPLIT_PART(COALESCE(category, ''), ' · ', 1)), '') AS topic
+                    FROM wordstatkeywordscustom
+                    WHERE business_id=ANY(%s) AND created_at >= %s AND NULLIF(BTRIM(keyword), '') IS NOT NULL
+                ), topics AS (
+                    SELECT business_id, topic, COUNT(DISTINCT phrase) AS count
+                    FROM saved WHERE topic IS NOT NULL AND LOWER(topic) <> 'wordstat'
+                    GROUP BY business_id, topic
+                )
+                SELECT s.business_id, b.name AS business_name, COUNT(DISTINCT s.phrase) AS count,
+                       MAX(s.created_at) AS occurred_at,
+                       ARRAY(SELECT t.topic FROM topics t WHERE t.business_id=s.business_id
+                             ORDER BY t.count DESC, t.topic LIMIT 2) AS topics
+                FROM saved s JOIN businesses b ON b.id=s.business_id
+                GROUP BY s.business_id, b.name
+            """, (business_ids, cutoff))
+            for row in cursor.fetchall() or []:
+                item = _row(cursor, row)
+                count = int(item["count"])
+                results.append(_scoped_result(
+                    item, item_id=f"search-queries:{item['business_id']}", kind="search_queries_collected", screen="cards",
+                    title=f"Собрали {_count_label(count, 'поисковый запрос', 'поисковых запроса', 'поисковых запросов')}",
+                    description=" · ".join(item["topics"]),
+                ))
+        if _table_exists(cursor, "contentplanitems") and _table_exists(cursor, "contentplans"):
+            cursor.execute("""
+                SELECT p.id, p.business_id, p.period_days, p.period_start, p.period_end,
+                       p.created_at AS occurred_at, b.name AS business_name, COUNT(i.id) AS count
+                FROM contentplans p
+                JOIN contentplanitems i ON i.plan_id=p.id AND i.business_id=p.business_id
+                JOIN businesses b ON b.id=p.business_id
+                WHERE p.business_id=ANY(%s) AND p.plan_status <> 'archived' AND p.created_at >= %s
+                  AND i.status NOT IN ('archived', 'skipped')
+                GROUP BY p.id, b.name ORDER BY p.created_at DESC LIMIT 6
+            """, (business_ids, cutoff))
+            for row in cursor.fetchall() or []:
+                item = _row(cursor, row)
+                count = _count_label(int(item["count"]), "публикация", "публикации", "публикаций")
+                start, end = item["period_start"], item["period_end"]
+                if (start.year, start.month) == (end.year, end.month):
+                    period = f"{start.day}–{_short_ru_date(end)}"
+                else:
+                    period = f"{_short_ru_date(start)} – {_short_ru_date(end)}"
+                results.append(_scoped_result(
+                    item, item_id=f"content_plan:{item['id']}", kind="content_plan_prepared", screen="content",
+                    title=f"Собрали контент-план на {item['period_days']} дней", description=f"{count} · {period}",
+                    entity_type="content_plan", entity_id=str(item["id"]),
+                ))
+            cursor.execute("""
+                SELECT i.id, i.business_id, i.theme, i.status, i.updated_at AS occurred_at, b.name AS business_name
+                FROM contentplanitems i
+                JOIN contentplans p ON p.id=i.plan_id AND p.business_id=i.business_id
+                JOIN businesses b ON b.id=i.business_id
+                WHERE i.business_id=ANY(%s) AND COALESCE(p.plan_status,'') <> 'archived'
+                  AND i.status IN ('draft_generated','edited','approved','published')
+                  AND NULLIF(TRIM(i.draft_text),'') IS NOT NULL AND i.updated_at >= %s
+                ORDER BY i.updated_at DESC, i.id LIMIT 8
+            """, (business_ids, cutoff))
+            for row in cursor.fetchall() or []:
+                item = _row(cursor, row)
+                results.append(_scoped_result(
+                    item, item_id=f"content_item:{item['id']}", kind="post_result", screen="content",
+                    title=item["theme"] or "Пост из контент-плана",
+                    description={"published": "Пост опубликован", "approved": "Пост согласован"}.get(item["status"], "Пост подготовлен"),
+                    entity_type="content_item", entity_id=str(item["id"]),
+                ))
+        if _table_exists(cursor, "prospectingleads"):
+            cursor.execute("""
+                SELECT l.business_id, MAX(l.created_at) AS occurred_at, b.name AS business_name,
+                       COUNT(DISTINCT COALESCE(l.company_id::text, l.id::text)) AS count, MIN(NULLIF(l.name, '')) AS example
+                FROM prospectingleads l JOIN businesses b ON b.id=l.business_id
+                WHERE l.business_id=ANY(%s) AND l.intent='partnership_outreach'
+                  AND COALESCE(l.disqualification_reason,'')='' AND COALESCE(l.status,'') NOT IN ('excluded','rejected','archived')
+                  AND l.created_at >= %s
+                GROUP BY l.business_id, b.name
+            """, (business_ids, cutoff))
+            for row in cursor.fetchall() or []:
+                item = _row(cursor, row)
+                count = _count_label(int(item["count"]), "потенциального партнёра", "потенциальных партнёра", "потенциальных партнёров")
+                results.append(_scoped_result(
+                    item, item_id=f"partners:{item['business_id']}", kind="partners_found", screen="partnerships",
+                    title=f"Подобрали {count}", description=f"Среди них {item['example']}" if item.get("example") else "",
+                ))
+    if isinstance(progress, dict):
+        for item in progress.get("recent_achievements") or []:
+            if not isinstance(item, dict):
+                continue
+            area = item.get("area")
+            if area == "partnerships" and any(row["kind"] == "partners_found" for row in results):
+                continue
+            if (_iso(item.get("occurred_at")) or "") < cutoff.isoformat():
+                continue
             results.append({
-                "id": f"action:{item.get('id')}",
-                "kind": "confirmed_action",
-                "title": label,
-                "description": "Результат сохранён с источником и историей изменений.",
-                "source": str(item.get("source_type") or "LocalOS"),
-                "occurred_at": _iso(item.get("occurred_at")),
-                "screen": screen,
-                "business_id": item.get("business_id"),
-                "business_name": item.get("business_name"),
+                "id": str(item.get("key") or "achievement"), "kind": "growth_achievement",
+                "title": str(item.get("title") or "Получен результат"), "description": str(item.get("description") or ""),
+                "occurred_at": _iso(item.get("occurred_at")), "screen": "progress", "area": area,
             })
-    if not platform and business_ids and _table_exists(cursor, "contentplanitems") and _table_exists(cursor, "contentplans"):
-        cursor.execute("""
-            SELECT i.id, i.business_id, i.theme, i.status, i.updated_at, b.name AS business_name
-            FROM contentplanitems i
-            JOIN contentplans p ON p.id=i.plan_id AND p.business_id=i.business_id
-            JOIN businesses b ON b.id=i.business_id
-            WHERE i.business_id=ANY(%s) AND COALESCE(p.plan_status,'') <> 'archived'
-              AND i.status IN ('draft_generated','edited','approved','published')
-              AND NULLIF(TRIM(i.draft_text),'') IS NOT NULL
-              AND i.updated_at >= NOW() - INTERVAL '30 days'
-            ORDER BY i.updated_at DESC, i.id LIMIT 6
-        """, (business_ids,))
-        for row in cursor.fetchall() or []:
-            item = _row(cursor, row)
-            results.append({
-                "id": f"content_item:{item['id']}", "entity_type": "content_item", "entity_id": str(item["id"]),
-                "title": item["theme"] or "Пост из контент-плана",
-                "description": {"published": "Пост опубликован", "approved": "Пост согласован"}.get(item["status"], "Пост подготовлен"),
-                "occurred_at": _iso(item["updated_at"]), "screen": "content", "business_id": item["business_id"],
-                "business_name": item["business_name"],
-            })
-    if not platform and business_ids and _table_exists(cursor, "prospectingleads"):
-        cursor.execute("""
-            SELECT l.business_id, MAX(l.created_at) AS occurred_at, b.name AS business_name
-            FROM prospectingleads l JOIN businesses b ON b.id=l.business_id
-            WHERE l.business_id=ANY(%s) AND COALESCE(l.disqualification_reason,'')=''
-              AND COALESCE(l.status,'') NOT IN ('excluded','rejected','archived')
-              AND l.created_at >= NOW() - INTERVAL '30 days'
-            GROUP BY l.business_id, b.name
-        """, (business_ids,))
-        for row in cursor.fetchall() or []:
-            item = _row(cursor, row)
-            results.append({
-                "id": f"partners:{item['business_id']}", "title": "Подобрали потенциальных партнёров",
-                "occurred_at": _iso(item["occurred_at"]), "screen": "partnerships",
-                "business_id": item["business_id"], "business_name": item["business_name"],
-            })
-    results.sort(key=lambda item: str(item.get("occurred_at") or ""), reverse=True)
-    unique = []
-    seen: set[str] = set()
+    priority_kinds = {"partners_found", "search_queries_collected", "services_prepared", "services_updated", "content_plan_prepared"}
+    results.sort(key=lambda item: (item["kind"] in priority_kinds, str(item.get("occurred_at") or "")), reverse=True)
+    unique: dict[str, dict[str, Any]] = {}
     for item in results:
-        item_id = str(item.get("id") or "")
-        if not item_id or item_id in seen:
-            continue
-        seen.add(item_id)
-        unique.append(item)
-    return unique[:6]
+        unique.setdefault(item["id"], item)
+    return list(unique.values())[:14]
 
 
 def _progress_summary(progress: dict[str, Any] | None) -> dict[str, Any] | None:
@@ -1275,6 +1364,9 @@ def build_mobile_today(
     if not pulse:
         recent_pulse = _load_community_pulse(cursor, scope, cutoff - timedelta(days=6))
         pulse = sorted(recent_pulse, key=lambda item: str(item.get("last_discussed_at") or ""), reverse=True)[:1]
+    completed = list_mobile_result_history(cursor, scope, progress, since=cutoff)
+    has_detailed_work = any(item["kind"] != "growth_achievement" for item in completed)
+    recent = [] if has_detailed_work or scope.get("kind") == "platform" else list_mobile_result_history(cursor, scope, progress)
     payload = {
         "scope": scope,
         "as_of": observed_at.astimezone(timezone.utc).isoformat(),
@@ -1300,7 +1392,8 @@ def build_mobile_today(
         "changes_24h": _load_changes(cursor, scope, cutoff),
         "community_pulse": pulse,
         "profile_reminders": _load_business_history_reminders(cursor, scope),
-        "completed_results": list_mobile_result_history(cursor, scope, progress),
+        "completed_results": completed,
+        "recent_completed_results": recent,
         "progress_summary": _progress_summary(progress),
         "freshness": summary.get("freshness") or {"status": "live"},
         "data_warnings": summary.get("data_warnings") or [],

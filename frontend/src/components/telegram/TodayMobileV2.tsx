@@ -67,6 +67,7 @@ export type TodayPayload = {
   changes_24h?: TodayActivityItem[];
   community_pulse?: CommunityPulseItem[];
   completed_results?: TodayActivityItem[];
+  recent_completed_results?: TodayActivityItem[];
   profile_reminders?: Array<{
     id: string;
     title: string;
@@ -141,11 +142,16 @@ const TodaySkeleton = ({ slow }: { slow: boolean }) => (
 const flowScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
 
 export const activityTarget = (item: TodayActivityItem) => {
-  const post = item.entity_type === 'content_item' || item.id?.startsWith('content_item:');
-  const screen = post ? 'content' : item.screen || flowScreens[item.flow || ''] || 'tasks';
-  const itemId = post ? item.entity_id || item.id?.split(':')[1] : undefined;
-  return { screen, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
+  const content = item.entity_type === 'content_item' || item.entity_type === 'content_plan'
+    || item.id?.startsWith('content_item:') || item.id?.startsWith('content_plan:');
+  const screen = content ? 'content' : item.screen || flowScreens[item.flow || ''] || 'tasks';
+  const itemId = content ? item.entity_id || item.id?.split(':')[1] : undefined;
+  const href = item.kind === 'search_queries_collected' && item.business_id
+    ? `/dashboard/card?${new URLSearchParams({ tab: 'keywords', business_id: item.business_id })}` : undefined;
+  return { screen, href, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
 };
+
+const summaryKinds = new Set(['partners_found', 'search_queries_collected', 'services_prepared', 'services_updated', 'content_plan_prepared']);
 
 const activityIdentity = (item: TodayActivityItem) => item.id?.replace(/^canonical_work:/, '') || item.entity_id;
 const isPreparedPost = (item: TodayActivityItem) =>
@@ -155,10 +161,15 @@ const isInternalCreatorGap = (item?: { title?: string; description?: string; rea
   Boolean(item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки'));
 
 export const miniPanel = 'rounded-2xl border border-white/10 bg-black/10';
-const ActivityRow = ({ item, onClick, icon: Icon, readStatus }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check; readStatus?: 'unread' | 'read' }) => {
+const ActivityRow = ({ item, onClick, icon: Icon, readStatus, href, showBusiness, showDate }: {
+  item: TodayActivityItem; onClick: () => void; icon: typeof Check; readStatus?: 'unread' | 'read'; href?: string;
+  showBusiness: boolean; showDate?: boolean;
+}) => {
   const readStatusId = useId();
-  const meta = [item.business_name, item.stage || item.description || timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
-  return <button type="button" aria-describedby={readStatus ? readStatusId : undefined} onClick={onClick} className="flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring">
+  const detail = item.stage || item.description;
+  const meta = [showBusiness && item.business_name, detail, (showDate || !detail) && timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
+  const rowClass = 'flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring';
+  const content = <>
     {readStatus ? <>
       <span aria-hidden="true" className={`mx-1 size-2 shrink-0 rounded-full ${readStatus === 'unread' ? 'bg-amber-300 ring-2 ring-amber-300/15' : 'bg-amber-700'}`} />
       <span id={readStatusId} hidden>{readStatus === 'unread' ? 'Не просмотрено' : 'Просмотрено'}</span>
@@ -169,7 +180,11 @@ const ActivityRow = ({ item, onClick, icon: Icon, readStatus }: { item: TodayAct
     </span>
     {item.progress != null && <span className="shrink-0 text-xs tabular-nums text-sky-300">{item.progress}%</span>}
     <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
-  </button>;
+  </>;
+  const descriptionId = readStatus ? readStatusId : undefined;
+  return href
+    ? <a href={href} target="_blank" rel="noreferrer" aria-describedby={descriptionId} onClick={onClick} className={rowClass}>{content}</a>
+    : <button type="button" aria-describedby={descriptionId} onClick={onClick} className={rowClass}>{content}</button>;
 };
 
 const statusLabel = (item?: TodayActivityItem) => {
@@ -267,7 +282,13 @@ export const TodayMobileV2 = ({
     if (!identity || activity.has(identity) || item.title === focus?.title || (Number.isFinite(todayCutoff) && !(Date.parse(item.occurred_at || '') >= todayCutoff))) continue;
     activity.set(identity, item);
   }
-  const updates = Array.from(activity.values()).sort((first, second) => (second.occurred_at || '').localeCompare(first.occurred_at || ''));
+  const dailyUpdates = Array.from(activity.values());
+  const recent = data?.recent_completed_results || [];
+  const showRecent = recent.length > 0 && !dailyUpdates.some(item => item.kind !== 'growth_achievement');
+  const updates = (showRecent ? recent.filter(item => item.title !== focus?.title) : dailyUpdates).slice().sort((first, second) =>
+    Number(summaryKinds.has(second.kind || '')) - Number(summaryKinds.has(first.kind || ''))
+    || (second.occurred_at || '').localeCompare(first.occurred_at || ''));
+  const visibleUpdateLimit = 5;
   const otherDecisions = [...decisions, ...profileReminders].filter(item => item !== shownDecision && item.title !== focus?.title);
   const isPlatform = data?.scope?.kind === 'platform';
   const isNetwork = data?.scope?.kind === 'network';
@@ -280,9 +301,10 @@ export const TodayMobileV2 = ({
   const renderEvent = (item: TodayActivityItem, icon: typeof Check, canMarkRead = false) => {
     const target = activityTarget(item);
     const readStatus = canMarkRead ? (seen.includes(activityVersion(item)) ? 'read' : 'unread') : undefined;
-    return <ActivityRow key={item.id} item={item} icon={icon} readStatus={readStatus} onClick={() => {
+    return <ActivityRow key={item.id} item={item} icon={icon} readStatus={readStatus} href={target.href}
+      showBusiness={data?.scope?.kind !== 'business'} showDate={canMarkRead && showRecent} onClick={() => {
       if (canMarkRead) markRead(item);
-      openTarget(target.screen, target.scope);
+      if (!target.href) openTarget(target.screen, target.scope);
     }} />;
   };
 
@@ -295,10 +317,13 @@ export const TodayMobileV2 = ({
       {urgent?.due_at && timeLabel(urgent.due_at) && <p className="border-l border-amber-300/60 pl-3 text-sm text-muted-foreground">Срок · {timeLabel(urgent.due_at)}</p>}
 
       {data && <section aria-labelledby="today-activity-title">
-        <h2 id="today-activity-title" className="mb-2 text-base font-semibold">Что сделали</h2>
+        <div className="mb-2 flex items-baseline justify-between gap-2">
+          <h2 id="today-activity-title" className="text-base font-semibold">Что сделали</h2>
+          {showRecent && <span className="text-xs text-muted-foreground">Недавние результаты</span>}
+        </div>
         <div className={miniPanel + ' divide-y divide-white/10 px-4'}>
-          {updates.length ? updates.slice(0, 3).map(item => renderEvent(item, Check, true)) : <p className="py-3 text-sm text-muted-foreground">За сутки новых результатов нет</p>}
-          {updates.length > 3 && <button type="button" className="min-h-11 w-full text-left text-sm text-muted-foreground" onClick={openProgress}>Все результаты<ChevronRight aria-hidden="true" className="ml-1 inline size-4" /></button>}
+          {updates.length ? updates.slice(0, visibleUpdateLimit).map(item => renderEvent(item, Check, true)) : <p className="py-3 text-sm text-muted-foreground">За сутки новых результатов нет</p>}
+          {(updates.length > visibleUpdateLimit || showRecent) && <button type="button" className="min-h-11 w-full text-left text-sm text-muted-foreground" onClick={openProgress}>Все результаты<ChevronRight aria-hidden="true" className="ml-1 inline size-4" /></button>}
         </div>
       </section>}
 
