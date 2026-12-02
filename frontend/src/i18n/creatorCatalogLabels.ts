@@ -137,3 +137,18 @@ export const mobileCreatorIntro: Record<Language, readonly [
   ha: ['Zaɓi kasuwanci don yin aiki da masu ƙirƙirar abun ciki na yankinku.', 'Mataki na gaba', 'Zaɓi waɗanda suka dace da kasuwancinka', 'Masu dacewa', 'Zaɓaɓɓu', 'Zaɓi sabis da za ka bayar a musaya. LocalOS zai taimaka maka ka tsara sharuɗɗa kafin ka rubuta saƙonni.'],
   kk: ['Жергілікті авторлармен жұмыс істеу үшін компанияны таңдаңыз.', 'Келесі қадам', 'Лайықты авторларды таңдаңыз', 'Сәйкес келгені', 'Таңдалғаны', 'Бартерге ұсына алатын қызметті таңдаңыз. LocalOS хабарламаларды дайындамас бұрын шарттарды нақтылауға көмектеседі.'],
 };
+
+export const mobileCreatorOffer: Record<Language, readonly [defaultReward: string, terms: string]> = {
+  ru: ['бесплатная услуга', 'За новых клиентов автор получает «{reward}». Нужно привести: {count}.'],
+  en: ['a complimentary service', 'The creator receives “{reward}” for referring {count} new customers.'],
+  es: ['un servicio gratuito', 'El creador recibe «{reward}» por recomendar el negocio a {count} clientes nuevos.'],
+  fr: ['une prestation offerte', 'Le créateur reçoit « {reward} » s’il apporte {count} nouveaux clients.'],
+  de: ['eine kostenlose Leistung', 'Der Creator erhält „{reward}“, wenn er {count} neue Kunden vermittelt.'],
+  el: ['μια δωρεάν υπηρεσία', 'Ο δημιουργός λαμβάνει «{reward}» αν φέρει {count} νέους πελάτες.'],
+  tr: ['ücretsiz bir hizmet', 'İçerik üreticisi {count} yeni müşteri getirirse “{reward}” kazanır.'],
+  ar: ['خدمة مجانية', 'مكافأة صانع المحتوى: «{reward}». عدد العملاء الجدد المطلوب: {count}.'],
+  th: ['บริการฟรี', 'ครีเอเตอร์จะได้รับ “{reward}” เมื่อแนะนำลูกค้าใหม่ครบ {count} คน'],
+  hy: ['անվճար ծառայություն', 'Հեղինակը կստանա «{reward}», եթե բերի {count} նոր հաճախորդ։'],
+  ha: ['sabis kyauta', 'Mai ƙirƙirar abun ciki zai samu “{reward}” idan ya kawo sababbin kwastomomi {count}.'],
+  kk: ['тегін қызмет', 'Автор {count} жаңа клиент әкелсе, «{reward}» алады.'],
+};
