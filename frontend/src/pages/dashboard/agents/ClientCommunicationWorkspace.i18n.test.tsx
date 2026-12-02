@@ -78,3 +78,18 @@ it('shows Spanish handoff states and actions as a staff member takes a conversat
   expect(await screen.findByRole('button', { name: 'Cerrar sin reactivar el agente' })).toBeVisible();
   expect(screen.getByRole('status')).toHaveTextContent('Un miembro del equipo se ha unido');
 });
+
+it('shows a localized queue error and clears it when refresh succeeds', async () => {
+  localStorage.setItem('language', 'es');
+  const fetchRequests = vi.fn()
+    .mockResolvedValueOnce(Response.json({ error: 'Ошибка сервера' }, { status: 500 }))
+    .mockResolvedValueOnce(Response.json({ conversations: [] }));
+  vi.stubGlobal('fetch', fetchRequests);
+  renderWorkspace({ currentBusinessId: 'salon', currentBusiness: { id: 'salon' } });
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Derivadas al equipo' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar la cola. Pulsa Actualizar para volver a intentarlo.');
+  fireEvent.click(screen.getByRole('button', { name: 'Actualizar' }));
+  expect(fetchRequests).toHaveBeenCalledTimes(2);
+  expect(screen.queryByRole('alert')).not.toBeInTheDocument();
+});

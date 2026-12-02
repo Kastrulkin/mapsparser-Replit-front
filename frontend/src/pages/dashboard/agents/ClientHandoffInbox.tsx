@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { clientHandoffActions, clientHandoffCopy } from './clientHandoffCopy';
+import { clientHandoffActions, clientHandoffCopy, clientHandoffErrors } from './clientHandoffCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ClientDialogueGraph } from './ClientDialogueGraph';
 import { useEffect, useRef, useState } from 'react';
@@ -25,7 +25,9 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   const [selected,setSelected]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]);
   const [reply,setReply]=useState('');
-  const [error,setError]=useState('');
+  const [error,setError]=useState<'unavailable' | 'queue' | 'messages' | 'action' | ''>('');
+  const [unavailable, queueError, messagesError, actionError] = clientHandoffErrors[language];
+  const errorLabels = { unavailable, queue: queueError, messages: messagesError, action: actionError };
   const [busy,setBusy]=useState(false);
   const [showGraph,setShowGraph]=useState(false);
   const [messagesLoading,setMessagesLoading]=useState(false);
@@ -39,7 +41,7 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   const request=async(path:string,body?:object) => {
     const response=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{...headers(),'Content-Type':'application/json'},...(body?{body:JSON.stringify(body)}:{})});
     const result=await response.json();
-    if(!response.ok) throw new Error(result.error || 'Не удалось выполнить действие.');
+    if(!response.ok) throw new Error(`Request failed (${response.status})`);
     return result;
   };
   const load = useLatestCallback(async () => {
@@ -52,10 +54,10 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
       setItems(rows);
       if(initialConversationId&&!selection.current&&!followedLink.current) {
         if(rows.some((item:Conversation)=>item.id===initialConversationId)){followedLink.current=true;selection.current=initialConversationId;setSelected(initialConversationId);}
-        else setError('Обращение из ссылки недоступно в выбранном бизнесе.');
+        else setError('unavailable');
       }
      }
-    } catch(reason) {if(scope.active)setError(reason instanceof Error?reason.message:'Не удалось загрузить очередь.');}
+    } catch {if(scope.active)setError('queue');}
   });
   const loadMessages = useLatestCallback(async (id: string) => {
     const scope=lifetime.current;
@@ -68,10 +70,10 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   useEffect(()=>{
     const scope={active:true};lifetime.current=scope;
     setItems([]);setMessages([]);setSelected(null);selection.current=null;followedLink.current=false;setShowGraph(false);setError('');
-    void load();const timer=setInterval(()=>{void load();if(selection.current)void loadMessages(selection.current).catch(()=>{if(scope.active)setError('Не удалось обновить сообщения. Обновите очередь.');});},15000);
+    void load();const timer=setInterval(()=>{void load();if(selection.current)void loadMessages(selection.current).catch(()=>{if(scope.active)setError('messages');});},15000);
     return ()=>{scope.active=false;clearInterval(timer);};
   },[businessId,initialConversationId,headers,load,loadMessages]);
-  useEffect(()=>{setMessages([]);setReply('');setShowGraph(false);setMessagesLoading(Boolean(selected));heading.current?.focus();if(selected)void loadMessages(selected).catch(reason=>{if(lifetime.current.active&&selection.current===selected)setError(String(reason.message || reason));});},[selected,loadMessages]);
+  useEffect(()=>{setMessages([]);setReply('');setShowGraph(false);setMessagesLoading(Boolean(selected));heading.current?.focus();if(selected)void loadMessages(selected).catch(()=>{if(lifetime.current.active&&selection.current===selected)setError('messages');});},[selected,loadMessages]);
   const action=async(kind:string) => {
     const scope=lifetime.current;
     setBusy(true);setError('');
@@ -87,7 +89,7 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
         if(scope.active){setReply('');await loadMessages(selected);}
       }
       if(scope.active)await load();
-    } catch(reason) {if(scope.active)setError(reason instanceof Error?reason.message:'Не удалось выполнить действие.');}
+    } catch {if(scope.active)setError('action');}
     finally{if(scope.active)setBusy(false);}
   };
   useEffect(()=>{
@@ -101,13 +103,13 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   },[reopenRevision]);
   const visibleMessages=messages.filter(message=>message.message_type==='text');
   const auditMessages=messages.filter(message=>Boolean(events[message.message_type])||message.message_type==='handoff_notification');
-  const refresh=()=>{setError('');void load();if(selected)void loadMessages(selected).catch(()=>setError('Не удалось обновить переписку. Попробуйте ещё раз.'));};
+  const refresh=()=>{setError('');void load();if(selected)void loadMessages(selected).catch(()=>setError('messages'));};
   return <section aria-label={region} className="space-y-4">
     <div className="flex items-center justify-between gap-3">
       {current?<Button variant="ghost" disabled={busy} onClick={()=>{selection.current=null;setSelected(null);setMessages([]);setError('');}}>{back}</Button>:<h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{title}</h2>}
       <Button variant="ghost" disabled={busy} onClick={refresh}>{refreshLabel}</Button>
     </div>
-    {error&&<p role="alert" className="text-destructive">{error}</p>}
+    {error&&<p role="alert" className="text-destructive">{errorLabels[error]}</p>}
     {current?<article className="space-y-4" aria-label={selectedLabel}>
       <header className="space-y-1">
         <h3 ref={heading} tabIndex={-1} className="break-words text-lg font-semibold outline-none">{current.client_name || current.client_phone}</h3>
