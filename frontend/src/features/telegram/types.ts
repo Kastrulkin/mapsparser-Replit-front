@@ -1,3 +1,4 @@
+import type { TodayLocationAttention } from '@/i18n/todayLocationAttention';
 import type { ProgressPayload } from '@/components/telegram/ProgressMobileModule';
 import type { MobileScope } from '@/components/telegram/ScopeProvider.logic';
 import type { MobileJob } from '@/lib/mobileDataClient';
@@ -6,6 +7,7 @@ export type AttentionItem = {
   id?: string;
   title?: string;
   description?: string;
+  location_attention?: TodayLocationAttention;
   count?: number;
   status?: string;
   severity?: string;

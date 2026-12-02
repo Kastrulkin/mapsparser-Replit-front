@@ -60,8 +60,8 @@ const platformTaskCopy: Record<Language, readonly [
 };
 
 const platformTasks = [
-  ['failed_jobs', 'tasks'],
-  ['pending_approvals', 'tasks'],
+  ['failed_jobs', 'tasks', 'diagnostics'],
+  ['pending_approvals', 'tasks', 'settings'],
   ['outreach_replies', 'partnerships'],
   ['outreach_attention', 'partnerships'],
   ['pending_posts', 'content'],
@@ -89,7 +89,7 @@ const businessTaskCopy: Record<Language, readonly [
 const businessTasks = [
   ['reviews_without_response', 'reviews'],
   ['review_reply_drafts', 'reviews'],
-  ['pending_news', 'tasks'],
+  ['pending_news', 'tasks', 'content'],
   ['map_data_stale', 'cards'],
   ['partnership_leads_ready', 'partnerships'],
 ];
@@ -99,13 +99,13 @@ export function todaySystemTaskCopy(language: Language, id?: string, screen?: st
     const [title, reason, open] = unansweredReviewsCopy[language];
     return { title, reason, open };
   }
-  const businessIndex = businessTasks.findIndex(([task, destination]) => task === id && destination === screen);
+  const businessIndex = businessTasks.findIndex(([task, ...destinations]) => task === id && screen !== undefined && destinations.includes(screen));
   if (businessIndex >= 0) {
     const labels = businessTaskCopy[language];
     const open = screen === 'reviews' ? unansweredReviewsCopy[language][2] : taskCopy[language][3];
     return { title: labels[businessIndex * 2], reason: labels[businessIndex * 2 + 1], open };
   }
-  const index = platformTasks.findIndex(([task, destination]) => task === id && destination === screen);
+  const index = platformTasks.findIndex(([task, ...destinations]) => task === id && screen !== undefined && destinations.includes(screen));
   if (index < 0) return undefined;
   const labels = platformTaskCopy[language];
   return { title: labels[index * 2], reason: labels[index * 2 + 1], open: taskCopy[language][3] };
