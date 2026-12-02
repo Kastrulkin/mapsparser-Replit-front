@@ -70,3 +70,21 @@ export const creatorCatalogStates: Record<Language, readonly [
   ha: ['Ba a sami masu ƙirƙirar abun ciki da suka dace ba tukuna', 'Babu sakamakon da ya dace a samfurin. Sauya ko cire matatun bincike.', 'Gwada wasu matatun bincike. Sabbin masu ƙirƙirar abun ciki za su bayyana a wannan kundi.', 'Samfurin kundi', 'Za ka iya duba bayanan martaba na jama’a har guda goma. Matatun bincike suna aiki a kan wannan zaɓin.'],
   kk: ['Әзірге сәйкес авторлар табылмады', 'Сынақ нұсқасында сәйкес авторлар жоқ. Сүзгілерді өзгертіңіз немесе тазалаңыз.', 'Басқа сүзгілерді қолданып көріңіз. Жаңа авторлар осы каталогта пайда болады.', 'Каталогты алдын ала көру', 'Онға дейін ашық профильді көре аласыз. Сүзгілер осы профильдерге қолданылады.'],
 };
+
+export const creatorFilterLabels: Record<Language, readonly [
+  platform: string, area: string, topic: string, format: string, any: string,
+  shortlisted: string, barter: string, refresh: string,
+]> = {
+  ru: ['Площадка', 'Город и район', 'Тема', 'Формат', 'Все', 'Избранные', 'Бартер', 'Обновить'],
+  en: ['Platform', 'City and district', 'Topic', 'Format', 'All', 'Shortlisted', 'Barter', 'Refresh'],
+  es: ['Plataforma', 'Ciudad y barrio', 'Tema', 'Formato', 'Todos', 'Seleccionados', 'Intercambio', 'Actualizar'],
+  fr: ['Plateforme', 'Ville et quartier', 'Thème', 'Format', 'Tous', 'Présélectionnés', 'Échange', 'Actualiser'],
+  de: ['Plattform', 'Stadt und Stadtteil', 'Thema', 'Format', 'Alle', 'Vorgemerkt', 'Tauschgeschäft', 'Aktualisieren'],
+  el: ['Πλατφόρμα', 'Πόλη και γειτονιά', 'Θέμα', 'Μορφή', 'Όλα', 'Στη λίστα επιλογής', 'Ανταλλαγή', 'Ανανέωση'],
+  tr: ['Platform', 'Şehir ve semt', 'Konu', 'Biçim', 'Tümü', 'Kısa listedekiler', 'Takas', 'Yenile'],
+  ar: ['المنصة', 'المدينة والحي', 'الموضوع', 'الصيغة', 'الكل', 'في القائمة المختصرة', 'المقايضة', 'تحديث'],
+  th: ['แพลตฟอร์ม', 'เมืองและย่าน', 'หัวข้อ', 'รูปแบบ', 'ทั้งหมด', 'อยู่ในรายการคัดเลือก', 'แลกสินค้า', 'รีเฟรช'],
+  hy: ['Հարթակ', 'Քաղաք և թաղամաս', 'Թեմա', 'Ձևաչափ', 'Բոլորը', 'Ընտրյալներ', 'Փոխանակում', 'Թարմացնել'],
+  ha: ['Dandamali', 'Birni da unguwa', 'Maudu’i', 'Tsari', 'Duka', 'Waɗanda aka zaɓa', 'Musaya', 'Sabunta'],
+  kk: ['Платформа', 'Қала мен аудан', 'Тақырып', 'Формат', 'Барлығы', 'Іріктелгендер', 'Бартер', 'Жаңарту'],
+};
