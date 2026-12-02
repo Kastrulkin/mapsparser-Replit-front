@@ -10,7 +10,7 @@ describe('CreatorOfferBuilder', () => {
     render(<CreatorOfferBuilder businessId="business-1" businessCity="Санкт-Петербург" onSubmitted={vi.fn()} />);
 
     expect(screen.getByRole('heading', { name: 'Что получит автор и за что?' })).toBeInTheDocument();
-    expect(screen.getByText(/Отметка «Подходит» влияет на приоритет/)).toBeInTheDocument();
+    expect(screen.getByText(/Авторы из подборки получат приоритет/)).toBeInTheDocument();
     expect(screen.getByLabelText('Город')).toHaveValue('Санкт-Петербург');
     expect(screen.getByRole('button', { name: 'Услугу' })).toHaveAttribute('aria-pressed', 'true');
     expect(screen.getByRole('button', { name: 'За результат' })).toHaveAttribute('aria-pressed', 'true');

@@ -1,6 +1,6 @@
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { creatorExclusionLabel, creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferTerms, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
+import { creatorExclusionLabel, creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferReview, creatorOfferTerms, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
 import { useState } from 'react';
 import { Check, Loader2, Send } from 'lucide-react';
 
@@ -34,6 +34,7 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
   const [trackingTitle, trackingHint, trackingMethod, creatorCode, bookingQuestion, trackedLink, manualTracking, trackingDays, promoCode, bookingLink] = creatorOfferTracking[language];
   const [recipientsTitle, eligibleLabel, activeLabel, pendingLabel, shortlistedLabel, excludedLabel] = creatorOfferRecipients[language];
   const [offerHeading, offerTitle, conditionLabel, targetLabel, postCountLabel, districtsLabel, metroLabel, topicsLabel, formatsLabel, capacityLabel, deadlineLabel, verificationHint, requirementsLabel, restrictionsLabel] = creatorOfferTerms[language];
+  const [reviewHint, previewButton, submitButton, previewError, staleError, reviewSuccess, submitError] = creatorOfferReview[language];
   const numbers = localizedNumberFormat(language);
   const [campaignId, setCampaignId] = useState('');
   const [preview, setPreview] = useState<DistributionPreview | null>(null);
@@ -95,8 +96,8 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(id)}/distribution-preview?business_id=${encodeURIComponent(businessId)}`);
       setPreview(response.preview || null);
       setPreviewFingerprint(JSON.stringify(payload()));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось рассчитать получателей.');
+    } catch {
+      setError(previewError);
     } finally { setBusy(''); }
   };
 
@@ -104,21 +105,21 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
     setBusy('submit'); setError('');
     try {
       if (!campaignId || previewFingerprint !== JSON.stringify(payload())) {
-        setError('Условия изменились. Пересчитайте получателей перед отправкой.');
+        setError(staleError);
         return;
       }
       const id = campaignId;
       await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(id)}/submit`, { method: 'POST', body: JSON.stringify({ business_id: businessId }) });
-      setNotice('Предложение передано LocalOS. До проверки авторы его не увидят.');
+      setNotice(reviewSuccess);
       setSubmitted(true);
       await onSubmitted();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось передать предложение.');
+    } catch {
+      setError(submitError);
     } finally { setBusy(''); }
   };
 
   return <section className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
-    <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-600">{offerHeading}</p><h2 className="mt-2 text-balance text-2xl font-semibold text-slate-950">{offerTitle}</h2><p className="mt-2 text-pretty text-sm leading-6 text-slate-600">LocalOS проверит условия и выдаст их всем подходящим авторам. Отметка «Подходит» влияет на приоритет, но не ограничивает охват.</p></div>
+    <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-600">{offerHeading}</p><h2 className="mt-2 text-balance text-2xl font-semibold text-slate-950">{offerTitle}</h2><p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{reviewHint}</p></div>
     {error ? <div role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</div> : null}{notice ? <div className="mt-4 flex gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><Check className="h-4 w-4 shrink-0" />{notice}</div> : null}
     <div className="mt-6 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold text-slate-700">{titleLabel}<Input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder={titleExample} className="mt-2" /></label>
@@ -141,7 +142,7 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
       <label className="text-sm font-semibold text-slate-700 sm:col-span-2">{requirementsLabel}<Textarea value={form.requirements} onChange={(event) => setForm({ ...form, requirements: event.target.value })} className="mt-2" /></label>
       <label className="text-sm font-semibold text-slate-700 sm:col-span-2">{restrictionsLabel}<Textarea value={form.restrictions} onChange={(event) => setForm({ ...form, restrictions: event.target.value })} className="mt-2" /></label>
     </div>
-    <div className="mt-6 flex flex-wrap gap-3"><Button type="button" variant="outline" onClick={() => void calculate()} disabled={Boolean(busy) || submitted}>{busy === 'preview' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Рассчитать получателей</Button><Button type="button" onClick={() => void submit()} disabled={Boolean(busy) || !preview || submitted} className="bg-slate-950">{busy === 'submit' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Передать LocalOS</Button></div>
+    <div className="mt-6 flex flex-wrap gap-3"><Button type="button" variant="outline" onClick={() => void calculate()} disabled={Boolean(busy) || submitted}>{busy === 'preview' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{previewButton}</Button><Button type="button" onClick={() => void submit()} disabled={Boolean(busy) || !preview || submitted} className="bg-slate-950">{busy === 'submit' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}{submitButton}</Button></div>
     {preview ? <div className="mt-6 rounded-2xl bg-slate-50 p-4"><h3 className="font-semibold text-slate-950">{recipientsTitle}</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">{[[eligibleLabel, preview.eligible], [activeLabel, preview.active_accounts], [pendingLabel, preview.pending_accounts], [shortlistedLabel, preview.shortlisted], [excludedLabel, preview.excluded]].map(([label, value]) => <div key={String(label)}><strong className="block text-xl tabular-nums">{numbers.format(Number(value))}</strong><span className="text-xs text-slate-500">{label}</span></div>)}</div>{preview.excluded_reasons ? <div className="mt-4 flex flex-wrap gap-2">{Object.entries(preview.excluded_reasons).map(([reason, count]) => <span key={reason} className="rounded-full bg-white px-3 py-1 text-xs text-slate-600">{creatorExclusionLabel(language, reason)}: <span className="tabular-nums">{numbers.format(count)}</span></span>)}</div> : null}</div> : null}
   </section>;
 };
