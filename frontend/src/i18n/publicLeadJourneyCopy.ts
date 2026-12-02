@@ -90,12 +90,99 @@ const es: PublicLeadJourneyCopy = {
   lockedResult: 'Crea un perfil de negocio para abrir el resultado completo.',
 };
 
+const publicFeatureHeadings: Partial<Record<Language, Pick<PublicLeadJourneyCopy, "seoTitle" | "seoDescription" | "allDirections" | "home" | "eyebrow" | "title" | "intro" | "customers" | "customersIntro" | "work">>> = {
+  fr: {
+    seoTitle: "Les fonctionnalités de LocalOS",
+    seoDescription: "Découvrez six fonctionnalités pour attirer des clients, préparer vos contenus et automatiser vos tâches.",
+    allDirections: "Toutes les fonctionnalités",
+    home: "Retour à l’accueil",
+    eyebrow: "6 fonctionnalités",
+    title: "Découvrez les fonctionnalités de LocalOS",
+    intro: "Voyez à quoi sert chaque fonctionnalité et comment démarrer.",
+    customers: "Attirer des clients",
+    customersIntro: "Créateurs locaux, commerces voisins et fiches sur les cartes.",
+    work: "Contenu et automatisation",
+  },
+  de: {
+    seoTitle: "Funktionen von LocalOS",
+    seoDescription: "Entdecken Sie sechs Funktionen für Kundengewinnung, Inhalte und wiederkehrende Aufgaben.",
+    allDirections: "Alle Funktionen",
+    home: "Zur Startseite",
+    eyebrow: "6 Funktionen",
+    title: "Entdecken Sie die Funktionen von LocalOS",
+    intro: "Sehen Sie, was jede Funktion bietet und wie Sie starten.",
+    customers: "Kunden gewinnen",
+    customersIntro: "Lokale Creator, Betriebe in der Nähe und Karteneinträge.",
+    work: "Inhalte und Automatisierung",
+  },
+  el: {
+    seoTitle: "Λειτουργίες του LocalOS",
+    seoDescription: "Δείτε έξι λειτουργίες για προσέλκυση πελατών, περιεχόμενο και αυτοματοποίηση.",
+    allDirections: "Όλες οι λειτουργίες",
+    home: "Στην αρχική",
+    eyebrow: "6 λειτουργίες",
+    title: "Γνωρίστε τις λειτουργίες του LocalOS",
+    intro: "Δείτε τι προσφέρει κάθε λειτουργία και πώς να ξεκινήσετε.",
+    customers: "Προσέλκυση πελατών",
+    customersIntro: "Τοπικοί δημιουργοί, γειτονικές επιχειρήσεις και καταχωρίσεις σε χάρτες.",
+    work: "Περιεχόμενο και αυτοματοποίηση",
+  },
+  ar: {
+    seoTitle: "ميزات LocalOS",
+    seoDescription: "تعرّف على ست ميزات لجذب العملاء وإعداد المحتوى وأتمتة المهام.",
+    allDirections: "كل الميزات",
+    home: "العودة إلى الرئيسية",
+    eyebrow: "6 ميزات",
+    title: "استكشف ميزات LocalOS",
+    intro: "تعرّف على ما تتيحه كل ميزة وكيف تبدأ باستخدامها.",
+    customers: "جذب العملاء",
+    customersIntro: "صنّاع محتوى محليون وأنشطة قريبة وملفات على الخرائط.",
+    work: "المحتوى والأتمتة",
+  },
+  th: {
+    seoTitle: "ฟีเจอร์ของ LocalOS",
+    seoDescription: "สำรวจหกฟีเจอร์สำหรับหาลูกค้า เตรียมคอนเทนต์ และจัดการงานซ้ำ ๆ",
+    allDirections: "ฟีเจอร์ทั้งหมด",
+    home: "กลับหน้าแรก",
+    eyebrow: "6 ฟีเจอร์",
+    title: "สำรวจฟีเจอร์ของ LocalOS",
+    intro: "ดูว่าแต่ละฟีเจอร์ช่วยอะไรและเริ่มใช้ได้อย่างไร",
+    customers: "หาลูกค้า",
+    customersIntro: "ครีเอเตอร์ในพื้นที่ ธุรกิจใกล้เคียง และโปรไฟล์บนแผนที่",
+    work: "คอนเทนต์และระบบอัตโนมัติ",
+  },
+  tr: {
+    seoTitle: "LocalOS özellikleri",
+    seoDescription: "Müşteri bulmak, içerik hazırlamak ve tekrarlanan işleri otomatikleştirmek için altı özelliği keşfedin.",
+    allDirections: "Tüm özellikler",
+    home: "Ana sayfaya dön",
+    eyebrow: "6 özellik",
+    title: "LocalOS özelliklerini keşfedin",
+    intro: "Her özelliğin ne işe yaradığını ve nasıl başlayacağınızı görün.",
+    customers: "Müşteri kazanma",
+    customersIntro: "Yerel içerik üreticileri, yakındaki işletmeler ve harita profilleri.",
+    work: "İçerik ve otomasyon",
+  },
+  ha: {
+    seoTitle: "Fasalolin LocalOS",
+    seoDescription: "Gano fasali shida don samun abokan ciniki, shirya wallafe-wallafe da sauƙaƙa ayyuka.",
+    allDirections: "Duk fasaloli",
+    home: "Komawa shafin farko",
+    eyebrow: "Fasali 6",
+    title: "Gano fasalolin LocalOS",
+    intro: "Duba abin da kowane fasali yake yi da yadda za ka fara.",
+    customers: "Samun abokan ciniki",
+    customersIntro: "Masu wallafawa na kusa, kasuwancin yankinku da bayanai a taswira.",
+    work: "Wallafa abun ciki da sarrafa aiki ta atomatik",
+  },
+};
+
 export const publicLeadJourneyCopyFor = (language: Language): PublicLeadJourneyCopy => {
   if (language === 'hy') return hy;
   if (language === 'kk') return kk;
   if (language === 'ru') return ru;
   if (language === 'es') return es;
-  return en;
+  return { ...en, ...publicFeatureHeadings[language] };
 };
 
 export const localizePublicLeadJourneyDirections = (
