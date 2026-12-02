@@ -652,14 +652,14 @@ export const fr = {
         actions: "Actions"
       },
       seo: {
-        proposal: "SEO Proposal",
-        accept: "Accept",
-        reject: "Reject",
-        title: "Setup service descriptions for maps business card",
-        desc1: "🔎 Maps and local SEO are one of the most effective sales channels.",
-        desc2: "Correct service names and descriptions improve search visibility, card clicks, and ranking.",
-        desc3: "Upload a price list — AI will return concise SEO formulations in strict format considering query frequency, your wording, and location.",
-        desc4: "Copy the text and add it to your organization card on maps."
+        proposal: "Suggestion SEO",
+        accept: "Accepter",
+        reject: "Refuser",
+        title: "Améliorez les textes de vos services",
+        desc1: "Aidez vos clients à trouver votre fiche sur les cartes.",
+        desc2: "Choisissez des noms clairs et décrivez ce que comprend chaque service.",
+        desc3: "Importez votre grille tarifaire pour obtenir des suggestions adaptées à vos services et à votre secteur.",
+        desc4: "Relisez les textes, puis ajoutez-les à votre fiche sur les cartes."
       },
       placeholders: {
         category: "Exemple : Coiffure",

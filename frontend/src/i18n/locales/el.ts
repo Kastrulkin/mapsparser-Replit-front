@@ -652,14 +652,14 @@ export const el = {
         actions: "Actions"
       },
       seo: {
-        proposal: "SEO Proposal",
-        accept: "Accept",
-        reject: "Reject",
-        title: "Setup service descriptions for maps business card",
-        desc1: "🔎 Maps and local SEO are one of the most effective sales channels.",
-        desc2: "Correct service names and descriptions improve search visibility, card clicks, and ranking.",
-        desc3: "Upload a price list — AI will return concise SEO formulations in strict format considering query frequency, your wording, and location.",
-        desc4: "Copy the text and add it to your organization card on maps."
+        proposal: "Πρόταση SEO",
+        accept: "Αποδοχή",
+        reject: "Απόρριψη",
+        title: "Βελτιώστε τα κείμενα των υπηρεσιών σας",
+        desc1: "Βοηθήστε τους πελάτες να βρουν την καταχώρισή σας στους χάρτες.",
+        desc2: "Χρησιμοποιήστε σαφή ονόματα και εξηγήστε τι περιλαμβάνει κάθε υπηρεσία.",
+        desc3: "Ανεβάστε τον τιμοκατάλογό σας για προτάσεις προσαρμοσμένες στις υπηρεσίες και την περιοχή σας.",
+        desc4: "Ελέγξτε τα κείμενα και προσθέστε τα στην καταχώρισή σας."
       },
       placeholders: {
         category: "Παράδειγμα: Κουρέματα",

@@ -656,14 +656,14 @@ export const th = {
         actions: "Actions"
       },
       seo: {
-        proposal: "SEO Proposal",
-        accept: "Accept",
-        reject: "Reject",
-        title: "Setup service descriptions for maps business card",
-        desc1: "🔎 Maps and local SEO are one of the most effective sales channels.",
-        desc2: "Correct service names and descriptions improve search visibility, card clicks, and ranking.",
-        desc3: "Upload a price list — AI will return concise SEO formulations in strict format considering query frequency, your wording, and location.",
-        desc4: "Copy the text and add it to your organization card on maps."
+        proposal: "คำแนะนำ SEO",
+        accept: "ยอมรับ",
+        reject: "ปฏิเสธ",
+        title: "ปรับข้อความในรายการบริการ",
+        desc1: "ช่วยให้ลูกค้าพบธุรกิจของคุณบนแผนที่",
+        desc2: "ตั้งชื่อให้ชัดและอธิบายว่าแต่ละบริการรวมอะไรบ้าง",
+        desc3: "อัปโหลดรายการราคาเพื่อรับคำแนะนำที่เหมาะกับบริการและพื้นที่ของคุณ",
+        desc4: "ตรวจสอบข้อความก่อนนำไปใส่ในข้อมูลธุรกิจบนแผนที่"
       },
       placeholders: {
         category: "ตัวอย่าง: ตัดผม",

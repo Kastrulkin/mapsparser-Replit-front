@@ -644,14 +644,14 @@ export const ha = {
         actions: "Actions"
       },
       seo: {
-        proposal: "SEO Proposal",
-        accept: "Accept",
-        reject: "Reject",
-        title: "Setup service descriptions for maps business card",
-        desc1: "🔎 Maps and local SEO are one of the most effective sales channels.",
-        desc2: "Correct service names and descriptions improve search visibility, card clicks, and ranking.",
-        desc3: "Upload a price list — AI will return concise SEO formulations in strict format considering query frequency, your wording, and location.",
-        desc4: "Copy the text and add it to your organization card on maps."
+        proposal: "Shawarar SEO",
+        accept: "Karɓa",
+        reject: "Ƙi",
+        title: "Inganta rubutun hidimominku",
+        desc1: "Taimaka wa kwastomomi su sami kasuwancinku a taswira.",
+        desc2: "Yi amfani da sunaye masu sauƙin fahimta kuma bayyana abin da kowace hidima ta ƙunsa.",
+        desc3: "Loda jerin farashi don samun shawarwarin da suka dace da hidimominku da yankinku.",
+        desc4: "Duba rubutun kafin ƙara shi a bayanan kasuwancinku a taswira."
       },
       placeholders: {
         category: "Misali: Aski",

@@ -644,14 +644,14 @@ export const ar = {
         actions: "Actions"
       },
       seo: {
-        proposal: "SEO Proposal",
-        accept: "Accept",
-        reject: "Reject",
-        title: "Setup service descriptions for maps business card",
-        desc1: "🔎 Maps and local SEO are one of the most effective sales channels.",
-        desc2: "Correct service names and descriptions improve search visibility, card clicks, and ranking.",
-        desc3: "Upload a price list — AI will return concise SEO formulations in strict format considering query frequency, your wording, and location.",
-        desc4: "Copy the text and add it to your organization card on maps."
+        proposal: "اقتراح لتحسين الظهور في البحث",
+        accept: "قبول",
+        reject: "رفض",
+        title: "حسّن نصوص خدماتك",
+        desc1: "ساعد العملاء في العثور على نشاطك على الخرائط.",
+        desc2: "استخدم أسماء واضحة وبيّن ما تتضمنه كل خدمة.",
+        desc3: "ارفع قائمة الأسعار لتحصل على اقتراحات تناسب خدماتك ومنطقتك.",
+        desc4: "راجع النصوص وأضفها إلى بطاقة نشاطك على الخرائط."
       },
       placeholders: {
         category: "مثال: قص الشعر",
