@@ -28,10 +28,30 @@ export const creatorOfferCopy: Record<Language, OfferCopy> = {
   kk: ['Шарттарын көріп, жауап беру үшін ұсынысты ашыңыз.', 'Мекенжайы шарттарда көрсетілген', 'Жаңа', 'Сіз қызығушылық білдірдіңіз', 'Толық ақпарат сұралды', 'LocalOS сізді таңдады', 'Өтінім қабылдау аяқталды', 'Мерзімі өтті', 'Жауап күтілуде', 'Келіссөз жүріп жатыр', 'Келісілді', 'Орындалып жатыр', 'Жарияланды', 'Нәтижелер өлшеніп жатыр', 'Аяқталды', 'Қабылданбады'],
 };
 
+const collaborationStatusKeys = ['draft', 'replied', 'visit_scheduled', 'no_reply', 'rescheduled', 'overdue', 'disputed', 'stopped'];
+const collaborationStatusCopy: Record<Language, readonly [
+  draft: string, replied: string, visitScheduled: string, noReply: string,
+  rescheduled: string, overdue: string, disputed: string, stopped: string,
+]> = {
+  ru: ["Готовится", "Ответ получен", "Визит назначен", "Ответа нет", "Перенесено", "Срок прошёл", "Есть разногласия", "Остановлено"],
+  en: ["Draft", "Reply received", "Visit scheduled", "No reply", "Rescheduled", "Overdue", "In dispute", "Stopped"],
+  es: ["Borrador", "Respuesta recibida", "Visita programada", "Sin respuesta", "Reprogramada", "Fuera de plazo", "En disputa", "Detenida"],
+  fr: ["Brouillon", "Réponse reçue", "Visite programmée", "Sans réponse", "Reportée", "En retard", "En litige", "Arrêtée"],
+  de: ["Entwurf", "Antwort erhalten", "Besuch geplant", "Keine Antwort", "Termin verschoben", "Überfällig", "Unstimmigkeiten", "Gestoppt"],
+  el: ["Πρόχειρο", "Λήφθηκε απάντηση", "Προγραμματίστηκε επίσκεψη", "Χωρίς απάντηση", "Άλλαξε ημερομηνία", "Εκπρόθεσμη", "Σε διαφωνία", "Διακόπηκε"],
+  tr: ["Taslak", "Yanıt alındı", "Ziyaret planlandı", "Yanıt yok", "Yeniden planlandı", "Süresi geçti", "Anlaşmazlık var", "Durduruldu"],
+  ar: ["مسودة", "تم استلام الرد", "تم تحديد موعد الزيارة", "لا رد", "أُعيدت الجدولة", "تجاوز الموعد", "قيد النزاع", "متوقف"],
+  th: ["ฉบับร่าง", "ได้รับคำตอบแล้ว", "นัดหมายแล้ว", "ยังไม่มีคำตอบ", "เลื่อนนัดแล้ว", "เลยกำหนด", "มีข้อโต้แย้ง", "หยุดแล้ว"],
+  hy: ["Սևագիր", "Պատասխան է ստացվել", "Այցը նշանակված է", "Պատասխան չկա", "Ժամկետը փոխվել է", "Ժամկետն անցել է", "Կա տարաձայնություն", "Դադարեցված է"],
+  ha: ["Daftari", "An karɓi amsa", "An tsara ziyarar", "Babu amsa", "An sauya lokaci", "Lokaci ya wuce", "Ana saɓani", "An dakatar"],
+  kk: ["Дайындалып жатыр", "Жауап келді", "Баруға уақыт белгіленді", "Жауап жоқ", "Кейінге ауыстырылды", "Мерзімі өтті", "Келіспеушілік бар", "Тоқтатылды"],
+};
+
 export function creatorOfferStatusLabel(language: Language, status: string) {
   const [, , ...labels] = creatorOfferCopy[language];
-  const index = statusKeys.indexOf(status === 'draft' ? 'available' : status);
-  return labels[index] ?? status;
+  return labels[statusKeys.indexOf(status)]
+    ?? collaborationStatusCopy[language][collaborationStatusKeys.indexOf(status)]
+    ?? status;
 }
 
 export const creatorOfferActions: Record<Language, readonly [
