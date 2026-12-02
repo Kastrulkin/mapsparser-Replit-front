@@ -14,3 +14,18 @@ export const creatorLoginCopy: Record<Language, readonly [title: string, intro: 
   ha: ['Shiga don masu ƙirƙirar abun ciki', 'A nan za ka ga tayin, sharuɗɗa da saƙonninka da LocalOS.', 'Sai kana da gayyatar kai tsaye daga LocalOS kafin shiga a karon farko.'],
   kk: ['Авторларға арналған кіру', 'Ұсыныстарды, шарттарды және LocalOS-пен хат алмасуды осы жерден көресіз.', 'Алғаш кіру үшін LocalOS-тың жеке шақыруы қажет.'],
 };
+
+export const creatorAuthHeaderCopy: Record<Language, readonly [eyebrow: string, opening: string]> = {
+  ru: ['Для авторов', 'Открываем кабинет…'],
+  en: ['For creators', 'Opening your workspace…'],
+  es: ['Para creadores', 'Abriendo tu espacio…'],
+  fr: ['Pour les créateurs', 'Ouverture de votre espace…'],
+  de: ['Für Creator', 'Ihr Bereich wird geöffnet…'],
+  el: ['Για δημιουργούς', 'Ανοίγει ο χώρος εργασίας σας…'],
+  tr: ['İçerik üreticileri için', 'Hesabınız açılıyor…'],
+  ar: ['لصنّاع المحتوى', 'جارٍ فتح مساحتك…'],
+  th: ['สำหรับครีเอเตอร์', 'กำลังเปิดพื้นที่ทำงานของคุณ…'],
+  hy: ['Հեղինակների համար', 'Ձեր աշխատատարածքը բացվում է…'],
+  ha: ['Don masu ƙirƙirar abun ciki', 'Ana buɗe filin aikinka…'],
+  kk: ['Авторларға арналған', 'Кабинетіңіз ашылып жатыр…'],
+};

@@ -1,4 +1,4 @@
-import { creatorLoginCopy } from '@/i18n/creatorLoginCopy';
+import { creatorAuthHeaderCopy, creatorLoginCopy } from '@/i18n/creatorLoginCopy';
 import { loginCopyFor } from '@/i18n/loginCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { setPasswordCopy } from '@/i18n/setPasswordCopy';
@@ -38,7 +38,10 @@ type Tab = 'new' | 'active' | 'finished' | 'profile' | 'notifications';
 
 const offerStatus: Record<string, string> = { available: 'Новое', interested: 'Вы откликнулись', needs_details: 'Детали запрошены', selected: 'Вас выбрал LocalOS', not_selected: 'Набор закрыт', expired: 'Истекло', draft: 'Новое', invited: 'Ждёт ответа', negotiating: 'Переговоры', agreed: 'Согласовано', awaiting_content: 'В работе', published: 'Опубликовано', measuring: 'Собираем результат', completed: 'Завершено', declined: 'Отклонено' };
 
-const AuthCard = ({ children }: { children: React.ReactNode }) => <main className="grid min-h-screen place-items-center bg-slate-50 p-4 antialiased"><section className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_24px_70px_-38px_rgba(15,23,42,0.45)] sm:p-8"><div className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">LocalOS · для авторов</div>{children}</section></main>;
+const AuthCard = ({ children }: { children: React.ReactNode }) => {
+  const { language } = useLanguage();
+  return <main className="grid min-h-screen place-items-center bg-slate-50 p-4 antialiased"><section className="w-full max-w-md rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_24px_70px_-38px_rgba(15,23,42,0.45)] sm:p-8"><div className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">LocalOS · {creatorAuthHeaderCopy[language][0]}</div>{children}</section></main>;
+};
 
 const OfferTerms = ({ offer }: { offer: OfferDetail }) => { const terms = offer.offer || offer.agreed_terms || {}; const geography = offer.geography || {}; const attribution = offer.constraints?.attribution || {}; const rewardType = terms.reward_type || (terms.barter === true || terms.benefit || terms.reward ? 'service' : 'money'); const rewardTrigger = terms.reward_trigger || 'result'; const methods: Record<string, string> = { promo_code: 'промокод', booking_question: 'вопрос при записи', tracked_link: 'отслеживаемая ссылка', manual: 'ручное подтверждение', publication_count: 'проверенные публикации' }; const attributionText = attribution.method ? [methods[attribution.method] || attribution.method, attribution.window_days ? `${attribution.window_days} дн.` : '', attribution.promo_code || ''].filter(Boolean).join(' · ') : ''; const rewardText = rewardType === 'money' ? [terms.money_amount, terms.currency || 'RUB'].filter(Boolean).join(' ') : terms.benefit || terms.reward; const conditionText = rewardTrigger === 'content' ? `Публикаций: ${terms.required_deliverables_count || 1}` : terms.result_condition; const rows = [['Что продвигаем', terms.service], ['Что получит автор', rewardText], ['За что', conditionText], ['Целевое количество', rewardTrigger === 'result' ? terms.result_target : null], ['Как считаем', attributionText], ['География', geography.city || offer.city], ['Форматы', (offer.formats || []).join(', ')]].filter((item) => item[1]); return <dl className="mt-3 grid gap-3 sm:grid-cols-2">{rows.map(([label, value]) => <div key={String(label)}><dt className="text-xs text-slate-500">{String(label)}</dt><dd className="mt-1 text-sm font-medium text-slate-800">{String(value)}</dd></div>)}</dl>; };
 
@@ -210,7 +213,7 @@ const TokenView = ({ mode, token }: { mode: 'verify' | 'telegram' | 'reset'; tok
       </AuthCard>
     );
   }
-  return <AuthCard>{error ? <CircleAlert className="mt-6 h-8 w-8 text-rose-600" /> : <Loader2 className="mt-6 h-8 w-8 animate-spin" />}<h1 className="mt-4 text-xl font-semibold">{error || 'Открываем кабинет…'}</h1></AuthCard>;
+  return <AuthCard>{error ? <CircleAlert className="mt-6 h-8 w-8 text-rose-600" /> : <Loader2 className="mt-6 h-8 w-8 animate-spin" />}<h1 className="mt-4 text-xl font-semibold">{error || creatorAuthHeaderCopy[language][1]}</h1></AuthCard>;
 };
 
 const openTelegramConnection = async () => {
