@@ -16,6 +16,7 @@ import { Link, Navigate, useLocation, useParams } from "react-router-dom";
 import {
 	DetailHeader,
 	PageFrame,
+	MaterialLoadError,
 	RelatedMaterials,
 	SectionRenderer,
 } from "./ContentShared";
@@ -126,8 +127,10 @@ const ArticleDetailPage = () => {
   const { language } = useLanguage();
   const navigationQuery = promotionLinkSearch(search, language);
   const viewCountFor = useArticleViewCounts(language);
-  const { articles, isLoading } = useLocalizedArticles(language);
+  const { articles, isLoading, loadFailed } = useLocalizedArticles(language);
   const article = articles.find((item) => item.slug === slug?.trim().replace(/[\\/]+$/g, ""));
+
+  if (loadFailed) return <PageFrame><main><MaterialLoadError /></main></PageFrame>;
 
   if (isLoading) {
     return <PageFrame><main className="flex min-h-[55vh] items-center justify-center px-4 text-muted-foreground">{contentCopy[language].shared.loading}</main></PageFrame>;

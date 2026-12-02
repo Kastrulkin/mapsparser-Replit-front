@@ -12,6 +12,7 @@ import {
 	ListHero,
 	MaterialCard,
 	PageFrame,
+	MaterialLoadError,
 } from "./ContentShared";
 import { makeBreadcrumbSchema } from "./contentSeo";
 
@@ -22,7 +23,7 @@ const CasesPage = () => {
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.cases.name;
-  const { cases, isLoading } = useLocalizedCases(language);
+  const { cases, isLoading, loadFailed } = useLocalizedCases(language);
   const [activeIndustry, setActiveIndustry] = useState(copy.all);
 
   useEffect(() => {
@@ -65,20 +66,22 @@ const CasesPage = () => {
             </div>
             <FilterPills activeValue={activeIndustry} onChange={setActiveIndustry} values={filters} />
           </div>
-          <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2">
-            {filteredCases.map((caseItem) => (
-              <MaterialCard
-                accent="slate"
-                date={caseItem.publishedAt}
-                excerpt={caseItem.excerpt}
-                href={`/cases/${caseItem.slug}${navigationQuery}`}
-                key={caseItem.slug}
-                label={caseItem.industry}
-                tags={caseItem.tags}
-                title={caseItem.title}
-              />
-            ))}
-          </div>
+          {loadFailed ? <MaterialLoadError /> : (
+            <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2">
+              {filteredCases.map((caseItem) => (
+                <MaterialCard
+                  accent="slate"
+                  date={caseItem.publishedAt}
+                  excerpt={caseItem.excerpt}
+                  href={`/cases/${caseItem.slug}${navigationQuery}`}
+                  key={caseItem.slug}
+                  label={caseItem.industry}
+                  tags={caseItem.tags}
+                  title={caseItem.title}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </PageFrame>

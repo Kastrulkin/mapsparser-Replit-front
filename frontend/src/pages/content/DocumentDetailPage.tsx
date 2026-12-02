@@ -11,6 +11,7 @@ import {
 	DetailHeader,
 	DownloadBlock,
 	PageFrame,
+	MaterialLoadError,
 	RelatedMaterials,
 	SectionRenderer,
 } from "./ContentShared";
@@ -24,8 +25,10 @@ const DocumentDetailPage = () => {
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
-  const { documents, isLoading } = useLocalizedDocuments(language);
+  const { documents, isLoading, loadFailed } = useLocalizedDocuments(language);
   const documentItem = documents.find((item) => item.slug === slug?.trim().replace(/[\\/]+$/g, ""));
+
+  if (loadFailed) return <PageFrame><main><MaterialLoadError /></main></PageFrame>;
 
   if (isLoading) {
     return <PageFrame><main className="flex min-h-[55vh] items-center justify-center px-4 text-muted-foreground">{contentCopy[language].shared.loading}</main></PageFrame>;

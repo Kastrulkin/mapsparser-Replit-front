@@ -31,15 +31,22 @@ export const mergeLocalizedArticles = (localizedArticles: ArticleContent[]) => {
 export const useLocalizedArticles = (language: Language) => {
   const [articles, setArticles] = useState<ArticleContent[]>(language === "ru" ? publishedArticles : []);
   const [isLoading, setIsLoading] = useState(language !== "ru");
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     setIsLoading(language !== "ru");
+    setLoadFailed(false);
     setArticles(language === "ru" ? publishedArticles : []);
 
     void loadArticles(language).then((loaded) => {
       if (active) {
         setArticles(language === "ru" ? loaded : mergeLocalizedArticles(loaded));
+        setIsLoading(false);
+      }
+    }).catch(() => {
+      if (active) {
+        setLoadFailed(true);
         setIsLoading(false);
       }
     });
@@ -49,5 +56,5 @@ export const useLocalizedArticles = (language: Language) => {
     };
   }, [language]);
 
-  return { articles, isLoading };
+  return { articles, isLoading, loadFailed };
 };

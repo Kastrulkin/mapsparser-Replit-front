@@ -41,39 +41,53 @@ const loadCases = async (language: Language): Promise<CaseContent[]> => {
 export const useLocalizedDocuments = (language: Language) => {
   const [documents, setDocuments] = useState<DocumentContent[]>(language === "ru" ? publishedDocuments : []);
   const [isLoading, setIsLoading] = useState(language !== "ru");
+  const [loadFailed, setLoadFailed] = useState(false);
 
   useEffect(() => {
     let active = true;
     setIsLoading(language !== "ru");
+    setLoadFailed(false);
     setDocuments(language === "ru" ? publishedDocuments : []);
     void loadDocuments(language).then((loaded) => {
       if (active) {
         setDocuments(loaded);
         setIsLoading(false);
       }
-    });
-    return () => { active = false; };
-  }, [language]);
-
-  return { documents, isLoading };
-};
-
-export const useLocalizedCases = (language: Language) => {
-  const [cases, setCases] = useState<CaseContent[]>(language === "ru" ? publishedCases : []);
-  const [isLoading, setIsLoading] = useState(language !== "ru");
-
-  useEffect(() => {
-    let active = true;
-    setIsLoading(language !== "ru");
-    setCases(language === "ru" ? publishedCases : []);
-    void loadCases(language).then((loaded) => {
+    }).catch(() => {
       if (active) {
-        setCases(loaded);
+        setLoadFailed(true);
         setIsLoading(false);
       }
     });
     return () => { active = false; };
   }, [language]);
 
-  return { cases, isLoading };
+  return { documents, isLoading, loadFailed };
+};
+
+export const useLocalizedCases = (language: Language) => {
+  const [cases, setCases] = useState<CaseContent[]>(language === "ru" ? publishedCases : []);
+  const [isLoading, setIsLoading] = useState(language !== "ru");
+  const [loadFailed, setLoadFailed] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    setIsLoading(language !== "ru");
+    setLoadFailed(false);
+    setCases(language === "ru" ? publishedCases : []);
+    void loadCases(language).then((loaded) => {
+      if (active) {
+        setCases(loaded);
+        setIsLoading(false);
+      }
+    }).catch(() => {
+      if (active) {
+        setLoadFailed(true);
+        setIsLoading(false);
+      }
+    });
+    return () => { active = false; };
+  }, [language]);
+
+  return { cases, isLoading, loadFailed };
 };

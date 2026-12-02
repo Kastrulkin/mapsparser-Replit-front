@@ -12,6 +12,7 @@ import {
 	ListHero,
 	MaterialCard,
 	PageFrame,
+	MaterialLoadError,
 } from "./ContentShared";
 import { makeBreadcrumbSchema } from "./contentSeo";
 
@@ -22,7 +23,7 @@ const DocumentsPage = () => {
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.documents.name;
-  const { documents, isLoading } = useLocalizedDocuments(language);
+  const { documents, isLoading, loadFailed } = useLocalizedDocuments(language);
   const [activeType, setActiveType] = useState(copy.all);
 
   useEffect(() => {
@@ -65,20 +66,22 @@ const DocumentsPage = () => {
             </div>
             <FilterPills activeValue={activeType} onChange={setActiveType} values={filters} />
           </div>
-          <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredDocuments.map((documentItem) => (
-              <MaterialCard
-                accent="amber"
-                date={documentItem.publishedAt}
-                excerpt={documentItem.excerpt}
-                href={`/documents/${documentItem.slug}${navigationQuery}`}
-                key={documentItem.slug}
-                label={documentItem.documentType}
-                tags={documentItem.tags}
-                title={documentItem.title}
-              />
-            ))}
-          </div>
+          {loadFailed ? <MaterialLoadError /> : (
+            <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredDocuments.map((documentItem) => (
+                <MaterialCard
+                  accent="amber"
+                  date={documentItem.publishedAt}
+                  excerpt={documentItem.excerpt}
+                  href={`/documents/${documentItem.slug}${navigationQuery}`}
+                  key={documentItem.slug}
+                  label={documentItem.documentType}
+                  tags={documentItem.tags}
+                  title={documentItem.title}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </PageFrame>

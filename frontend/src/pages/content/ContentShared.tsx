@@ -1,3 +1,4 @@
+import { routeErrorCopy } from "@/i18n/routeErrorCopy";
 import { materialDownloadCopy } from "@/i18n/materialDownloadCopy";
 import Footer from "@/components/Footer";
 import { Badge } from "@/components/ui/badge";
@@ -256,6 +257,21 @@ export const DetailHeader = ({ backHref, backLabel, label, title, excerpt, date,
       </div>
     </div>
   </section>;
+};
+
+export const MaterialLoadError = () => {
+  const { language } = useLanguage();
+  const { search } = useLocation();
+  const copy = routeErrorCopy[language];
+  return (
+    <section role="alert" className="mx-auto max-w-3xl space-y-3 px-4 py-12">
+      <h2 className="text-xl font-semibold">{copy.title}</h2>
+      <p className="text-muted-foreground">{copy.description}</p>
+      <Button asChild variant="outline">
+        <Link to={`/${promotionLinkSearch(search, language)}`}>{copy.home}</Link>
+      </Button>
+    </section>
+  );
 };
 
 export const SectionRenderer = ({ sections, renderAfterSection }: SectionRendererProps) => {

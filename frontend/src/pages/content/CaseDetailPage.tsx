@@ -9,6 +9,7 @@ import {
 	BottomCta,
 	DetailHeader,
 	PageFrame,
+	MaterialLoadError,
 	RelatedMaterials,
 	SectionRenderer,
 } from "./ContentShared";
@@ -22,8 +23,10 @@ const CaseDetailPage = () => {
   const navigationQuery = promotionLinkSearch(search, language);
   const copy = collectionCopy[language];
   const navigationTitle = contentCopy[language].navigation.cases.name;
-  const { cases, isLoading } = useLocalizedCases(language);
+  const { cases, isLoading, loadFailed } = useLocalizedCases(language);
   const caseItem = cases.find((item) => item.slug === slug?.trim().replace(/[\\/]+$/g, ""));
+
+  if (loadFailed) return <PageFrame><main><MaterialLoadError /></main></PageFrame>;
 
   if (isLoading) {
     return <PageFrame><main className="flex min-h-[55vh] items-center justify-center px-4 text-muted-foreground">{contentCopy[language].shared.loading}</main></PageFrame>;

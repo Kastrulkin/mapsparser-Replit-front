@@ -12,6 +12,7 @@ import {
 	ListHero,
 	MaterialCard,
 	PageFrame,
+	MaterialLoadError,
 } from "./ContentShared";
 import { makeBreadcrumbSchema } from "./contentSeo";
 
@@ -22,7 +23,7 @@ const ArticlesPage = () => {
   const articleLanguageQuery = language === "ru" ? "" : `?lang=${language}`;
   const viewCountFor = useArticleViewCounts(language);
   const copy = contentCopy[language].articles;
-  const { articles, isLoading } = useLocalizedArticles(language);
+  const { articles, isLoading, loadFailed } = useLocalizedArticles(language);
   const [activeCategory, setActiveCategory] = useState(copy.all);
 
   useEffect(() => {
@@ -66,20 +67,22 @@ const ArticlesPage = () => {
             </div>
             <FilterPills activeValue={activeCategory} onChange={setActiveCategory} values={filters} />
           </div>
-          <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredArticles.map((article) => (
-              <MaterialCard
-                date={article.publishedAt}
-                excerpt={article.excerpt}
-                href={`/articles/${article.slug}${articleLinkQuery}`}
-                key={article.slug}
-                label={article.category}
-                tags={article.tags}
-                title={article.title}
-                viewCount={viewCountFor(article.slug)}
-              />
-            ))}
-          </div>
+          {loadFailed ? <MaterialLoadError /> : (
+            <div aria-busy={isLoading} className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {filteredArticles.map((article) => (
+                <MaterialCard
+                  date={article.publishedAt}
+                  excerpt={article.excerpt}
+                  href={`/articles/${article.slug}${articleLinkQuery}`}
+                  key={article.slug}
+                  label={article.category}
+                  tags={article.tags}
+                  title={article.title}
+                  viewCount={viewCountFor(article.slug)}
+                />
+              ))}
+            </div>
+          )}
         </div>
       </main>
     </PageFrame>
