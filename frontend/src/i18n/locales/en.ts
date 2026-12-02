@@ -1264,17 +1264,17 @@ export const en = {
       ]
     },
     6: {
-      title: "Upsell and Cross-sell Services",
-      description: "Creating additional sales matrix for each service, staff training",
-      goal: "Raise AVERAGE CHECK by 20-30% through additional services",
-      expectedResult: "Every second client takes additional service, 15-20% revenue growth",
-      duration: "1-2 weeks",
+      title: "Add-ons and service pairings",
+      description: "Build an add-on matrix for your services and review it with your team.",
+      goal: "Aim to raise the average sale by 20–30% through add-ons.",
+      expectedResult: "A planning target is for half of customers to choose an add-on and for revenue to rise by 15–20%.",
+      duration: "1–2 weeks",
       tasks: [
-        "Create ADDITIONAL SALES MATRIX: manicure → pedicure, haircut → mask/styling, cosmetology → care procedure",
-        "Train staff on SALES SCRIPT: 'Would you like to add...?', 'Clients often take this together...'",
-        "Create TIERED PRICING: basic manicure 1000₽, + design 300₽, + strengthening 500₽",
-        "Introduce combo-service PROMOTIONS: 'Manicure + pedicure = -15%', 'Cut + color = -20%'",
-        "Motivate masters: % of upsells",
+        "Match each service with a useful add-on. Offer a pedicure with a manicure or a treatment or styling with a haircut.",
+        "Practice how to offer an add-on and state its price up front.",
+        "Sample prices: $20 for a manicure, $6 extra for nail art, or $10 extra for strengthening.",
+        "Test bundles, such as 15% off a manicure and pedicure or 20% off a cut and color.",
+        "Discuss an add-on commission with your team.",
       ]
     },
     7: {

@@ -1070,17 +1070,17 @@ export const el = {
       ]
     },
     6: {
-      title: "Upsell and Cross-sell Services",
-      description: "Creating additional sales matrix for each service, staff training",
-      goal: "Raise AVERAGE CHECK by 20-30% through additional services",
-      expectedResult: "Every second client takes additional service, 15-20% revenue growth",
-      duration: "1-2 weeks",
+      title: "Πρόσθετες υπηρεσίες και συνδυασμοί",
+      description: "Καταγράψτε ποιες υπηρεσίες ταιριάζουν μεταξύ τους και συζητήστε τον πίνακα με την ομάδα.",
+      goal: "Στόχος είναι να αυξηθεί η μέση απόδειξη κατά 20–30% χάρη στις πρόσθετες υπηρεσίες.",
+      expectedResult: "Ενδεικτικά, οι μισοί πελάτες επιλέγουν μια πρόσθετη υπηρεσία και τα έσοδα αυξάνονται κατά 15–20%.",
+      duration: "1–2 εβδομάδες",
       tasks: [
-        "Create ADDITIONAL SALES MATRIX: manicure → pedicure, haircut → mask/styling, cosmetology → care procedure",
-        "Train staff on SALES SCRIPT: 'Would you like to add...?', 'Clients often take this together...'",
-        "Create TIERED PRICING: basic manicure 1000₽, + design 300₽, + strengthening 500₽",
-        "Introduce combo-service PROMOTIONS: 'Manicure + pedicure = -15%', 'Cut + color = -20%'",
-        "Motivate masters: % of upsells",
+        "Αντιστοιχίστε κάθε υπηρεσία με μια χρήσιμη προσθήκη, όπως πεντικιούρ με μανικιούρ ή περιποίηση με κούρεμα.",
+        "Εξασκηθείτε στο πώς να προτείνετε την προσθήκη και να λέτε εξαρχής την τιμή της.",
+        "Ενδεικτικές τιμές: μανικιούρ 20 €, σχέδιο με 6 € επιπλέον ή ενίσχυση με 10 € επιπλέον.",
+        "Δοκιμάστε πακέτα, όπως έκπτωση 15% σε μανικιούρ και πεντικιούρ ή 20% σε κούρεμα και βαφή.",
+        "Συζητήστε με την ομάδα μια προμήθεια για τις πρόσθετες υπηρεσίες.",
       ]
     },
     7: {

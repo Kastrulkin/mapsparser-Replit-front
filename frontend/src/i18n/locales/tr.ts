@@ -1201,17 +1201,17 @@ export const tr = {
       ]
     },
     6: {
-      title: "Upsell ve Cross-sell Hizmetleri",
-      description: "Her hizmet için ek satış matrisi oluşturma ve ekip eğitimi",
-      goal: "Ek hizmetlerle ORTALAMA SEPETİ %20-30 artırmak",
-      expectedResult: "Her ikinci müşteri ek hizmet alır, gelir %15-20 büyür",
-      duration: "1-2 hafta",
+      title: "Ek hizmetler ve hizmet paketleri",
+      description: "Hangi hizmetlerin birlikte sunulabileceğini listeleyin ve ekiple gözden geçirin.",
+      goal: "Ek hizmetlerle ortalama harcamayı %20–30 artırmayı hedefleyin.",
+      expectedResult: "Örnek hedef: müşterilerin yarısı bir ek hizmet seçer ve gelir %15–20 artar.",
+      duration: "1–2 hafta",
       tasks: [
-        "EK SATIŞ MATRİSİ oluşturun: manikür → pedikür, kesim → maske/şekillendirme, kozmetoloji → bakım işlemi",
-        "Ekibi şu satış senaryoları için eğitin: 'Buna ek olarak ister misiniz?', 'Müşteriler bunu da birlikte alıyor...'",
-        "KADEMELİ FİYATLANDIRMA oluşturun: temel manikür 1000₽, + tasarım 300₽, + güçlendirme 500₽",
-        "Paket hizmet KAMPANYALARI başlatın: 'Manikür + pedikür = -%15', 'Kesim + boya = -%20'",
-        "Uzmanları motive edin: upsell üzerinden pay"
+        "Her hizmeti uygun bir ek hizmetle eşleştirin. Örneğin manikürle pedikür, saç kesimiyle bakım sunun.",
+        "Ek hizmeti sunmayı ve fiyatını en başta söylemeyi ekiple çalışın.",
+        "Örnek fiyatlar: manikür 500 TL, tırnak tasarımı 150 TL veya güçlendirme 250 TL ek ücret.",
+        "Manikür ve pedikürde %15, kesim ve boyada %20 indirim gibi paketleri deneyin.",
+        "Satılan ek hizmetler için ekiple prim oranını konuşun.",
       ]
     },
     7: {

@@ -1019,17 +1019,17 @@ export const ha = {
       ]
     },
     6: {
-      title: "Upsell and Cross-sell Services",
-      description: "Creating additional sales matrix for each service, staff training",
-      goal: "Raise AVERAGE CHECK by 20-30% through additional services",
-      expectedResult: "Every second client takes additional service, 15-20% revenue growth",
-      duration: "1-2 weeks",
+      title: "Ƙarin ayyuka da haɗa ayyuka",
+      description: "Yi jadawalin ayyukan da suka dace da juna ka duba shi tare da ma’aikata.",
+      goal: "Yi niyyar ƙara matsakaicin kuɗin da abokin ciniki ke biya da 20–30% ta ƙarin ayyuka.",
+      expectedResult: "Manufar gwaji ita ce rabin abokan ciniki su zaɓi ƙarin aiki, kuɗin shiga kuma ya ƙaru da 15–20%.",
+      duration: "Mako 1–2",
       tasks: [
-        "Create ADDITIONAL SALES MATRIX: manicure → pedicure, haircut → mask/styling, cosmetology → care procedure",
-        "Train staff on SALES SCRIPT: 'Would you like to add...?', 'Clients often take this together...'",
-        "Create TIERED PRICING: basic manicure 1000₽, + design 300₽, + strengthening 500₽",
-        "Introduce combo-service PROMOTIONS: 'Manicure + pedicure = -15%', 'Cut + color = -20%'",
-        "Motivate masters: % of upsells",
+        "Haɗa kowane aiki da wani da ya dace, kamar gyaran farcen ƙafa tare da na hannu ko kula da gashi bayan aski.",
+        "Yi atisaye da ma’aikata kan yadda za su gabatar da ƙarin aiki su faɗi farashinsa tun farko.",
+        "Misalin farashi: gyaran farce ₦10,000, ƙarin kwalliya ₦3,000 ko ƙarfafa farce ₦5,000.",
+        "Gwada fakiti kamar rangwamen 15% kan gyaran farcen hannu da ƙafa ko 20% kan aski da rini.",
+        "Tattauna da ma’aikata kan kaso daga ƙarin ayyukan da suka sayar.",
       ]
     },
     7: {

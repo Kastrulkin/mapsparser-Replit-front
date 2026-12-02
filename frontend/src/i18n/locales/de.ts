@@ -1036,17 +1036,17 @@ export const de = {
       ]
     },
     6: {
-      title: "Upsell and Cross-sell Services",
-      description: "Creating additional sales matrix for each service, staff training",
-      goal: "Raise AVERAGE CHECK by 20-30% through additional services",
-      expectedResult: "Every second client takes additional service, 15-20% revenue growth",
-      duration: "1-2 weeks",
+      title: "Zusatzleistungen und Kombinationen",
+      description: "Erstellen Sie eine Übersicht passender Zusatzleistungen und besprechen Sie sie im Team.",
+      goal: "Ziel ist ein 20–30 % höherer Durchschnittsbon durch Zusatzleistungen.",
+      expectedResult: "Richtwert: Die Hälfte der Kunden wählt eine Zusatzleistung, der Umsatz steigt um 15–20 %.",
+      duration: "1–2 Wochen",
       tasks: [
-        "Create ADDITIONAL SALES MATRIX: manicure → pedicure, haircut → mask/styling, cosmetology → care procedure",
-        "Train staff on SALES SCRIPT: 'Would you like to add...?', 'Clients often take this together...'",
-        "Create TIERED PRICING: basic manicure 1000₽, + design 300₽, + strengthening 500₽",
-        "Introduce combo-service PROMOTIONS: 'Manicure + pedicure = -15%', 'Cut + color = -20%'",
-        "Motivate masters: % of upsells",
+        "Ordnen Sie jeder Leistung passende Extras zu, etwa eine Pediküre zur Maniküre oder eine Pflege zum Haarschnitt.",
+        "Üben Sie im Team, ein Extra anzubieten und den Preis direkt zu nennen.",
+        "Beispielpreise: 20 € für eine Maniküre, 6 € Aufpreis für Nageldesign oder 10 € für eine Verstärkung.",
+        "Testen Sie Pakete, etwa 15 % Rabatt auf Maniküre und Pediküre oder 20 % auf Schnitt und Farbe.",
+        "Besprechen Sie mit dem Team eine Provision auf verkaufte Zusatzleistungen.",
       ]
     },
     7: {
