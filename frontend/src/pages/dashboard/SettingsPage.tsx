@@ -24,6 +24,7 @@ import {
 	SettingsIntegrationsPage,
 	SettingsPublicationsPage,
 } from './settings/SettingsHubPage';
+import { legacySettingsLinks } from './settings/settingsHubCopy';
 
 type SettingsBusiness = {
   name?: string | null;
@@ -47,7 +48,8 @@ const LegacySettingsPage = () => {
     currentBusinessId?: string | null;
     currentBusiness?: SettingsBusiness | null;
   }>();
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const [backToContentPlan, openAgents] = legacySettingsLinks[language];
 
   const hasNetwork = Boolean(currentBusiness?.network_id);
   const hasTelegramBot = Boolean(String(currentBusiness?.telegram_bot_token || '').trim());
@@ -141,7 +143,7 @@ const LegacySettingsPage = () => {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button type="button" size="sm" asChild>
-                <Link to="/dashboard/content?section=calendar">Вернуться в контент-план</Link>
+                <Link to="/dashboard/content?section=calendar">{backToContentPlan}</Link>
               </Button>
               <span className="text-xs font-medium text-sky-800">
                 Следующий безопасный шаг: предпросмотр → подтверждение → расписание.
@@ -187,7 +189,7 @@ const LegacySettingsPage = () => {
             </div>
             <div className="mt-3 flex flex-wrap items-center gap-2">
               <Button type="button" size="sm" asChild>
-                <Link to="/dashboard/content?section=calendar">Вернуться в контент-план</Link>
+                <Link to="/dashboard/content?section=calendar">{backToContentPlan}</Link>
               </Button>
               <span className="text-xs font-medium text-sky-800">
                 После подключения проверьте готовность API-каналов без публикации.
@@ -221,7 +223,7 @@ const LegacySettingsPage = () => {
           )}
           actions={(
             <Button type="button" asChild>
-              <Link to="/dashboard/agents">Открыть агентов</Link>
+              <Link to="/dashboard/agents">{openAgents}</Link>
             </Button>
           )}
         />

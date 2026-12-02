@@ -322,3 +322,20 @@ export const telegramPublishingGuide: Record<Language, readonly [
   ha: ["Haɗa bot ɗin kafin tashar", "Bot ɗin LocalOS", "Haɗa asusun Telegram na mai kasuwancin don samun sanarwa da sakamako, da ba da umarni a Telegram.", "Tashar wallafa saƙonni", "Zaɓi wata tasha ko hira dabam. LocalOS zai aika wurin saƙonnin da aka amince da su a tsarin wallafa kawai.", "Sauran haɗe-haɗe", "Za ka ga Google, VK, Meta, CRM da binciken fasaha a sashen Haɗe-haɗe.", "Buɗe sashen haɗe-haɗe"],
   kk: ["Алдымен ботты, содан кейін арнаны қосыңыз", "LocalOS боты", "Хабарландырулар мен нәтижелерді алу және пәрмендерді Telegram-да орындау үшін иесінің Telegram аккаунтын байланыстырыңыз.", "Жазба жариялайтын арна", "Бөлек арнаны немесе чатты таңдаңыз. LocalOS оған контент-жоспардағы мақұлданған жазбаларды ғана жібереді.", "Басқа қосылымдар", "Google, VK, Meta, CRM және техникалық тексерулер «Қосылымдар» бөлімінде орналасқан.", "Қосылымдарды ашу"],
 };
+
+export const legacySettingsLinks: Record<Language, readonly [
+  backToContentPlan: string, openAgents: string,
+]> = {
+  ru: ["Вернуться в контент-план", "Открыть агентов"],
+  en: ["Back to the content calendar", "Open Agents"],
+  es: ["Volver al calendario de contenidos", "Abrir Agentes"],
+  fr: ["Revenir au calendrier éditorial", "Ouvrir la rubrique Agents"],
+  de: ["Zurück zum Redaktionsplan", "Agenten öffnen"],
+  el: ["Επιστροφή στο ημερολόγιο περιεχομένου", "Άνοιγμα βοηθών"],
+  tr: ["İçerik takvimine dön", "Ajanları aç"],
+  ar: ["العودة إلى تقويم المحتوى", "فتح قسم الوكلاء"],
+  th: ["กลับไปที่ปฏิทินเนื้อหา", "เปิดหน้าผู้ช่วย AI"],
+  hy: ["Վերադառնալ բովանդակության օրացույցին", "Բացել օգնականների բաժինը"],
+  ha: ["Komawa kalandar wallafa", "Buɗe sashen mataimaka"],
+  kk: ["Контент күнтізбесіне оралу", "Агенттер бөлімін ашу"],
+};
