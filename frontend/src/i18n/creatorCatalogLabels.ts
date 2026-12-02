@@ -152,3 +152,23 @@ export const mobileCreatorOffer: Record<Language, readonly [defaultReward: strin
   ha: ['sabis kyauta', 'Mai ƙirƙirar abun ciki zai samu “{reward}” idan ya kawo sababbin kwastomomi {count}.'],
   kk: ['тегін қызмет', 'Автор {count} жаңа клиент әкелсе, «{reward}» алады.'],
 };
+
+export const creatorNextAction = (language: Language, action?: string) => {
+  const index = creatorActions.ru.findIndex((label) => label === action);
+  return creatorActions[language][index] ?? mobileCreatorIntro[language][2];
+};
+
+const creatorActions: Record<Language, readonly [string, string, string, string]> = {
+  ru: ['Выберите 2–5 подходящих авторов', 'Проверьте выбранных авторов', 'Запустите подбор локальных авторов', 'Отметьте приоритетных авторов или создайте предложение'],
+  en: ['Choose 2–5 suitable creators', 'Review your selected creators', 'Start a search for local creators', 'Shortlist creators or create an offer'],
+  es: ['Elige entre 2 y 5 creadores adecuados', 'Revisa los creadores seleccionados', 'Inicia una búsqueda de creadores locales', 'Selecciona creadores o crea una propuesta'],
+  fr: ['Choisissez de 2 à 5 créateurs adaptés', 'Vérifiez les créateurs sélectionnés', 'Lancez une recherche de créateurs locaux', 'Présélectionnez des créateurs ou créez une offre'],
+  de: ['Wählen Sie 2–5 passende Creator aus', 'Prüfen Sie die ausgewählten Creator', 'Starten Sie die Suche nach lokalen Creatorn', 'Merken Sie Creator vor oder erstellen Sie ein Angebot'],
+  el: ['Επιλέξτε 2–5 κατάλληλους δημιουργούς', 'Ελέγξτε τους δημιουργούς που επιλέξατε', 'Ξεκινήστε αναζήτηση για τοπικούς δημιουργούς', 'Επιλέξτε δημιουργούς ή δημιουργήστε μια πρόταση'],
+  tr: ['Uygun 2–5 içerik üreticisi seçin', 'Seçtiğiniz içerik üreticilerini gözden geçirin', 'Yerel içerik üreticileri için arama başlatın', 'İçerik üreticilerini kısa listeye ekleyin veya teklif oluşturun'],
+  ar: ['اختر من ٢ إلى ٥ صنّاع محتوى مناسبين', 'راجع صنّاع المحتوى الذين اخترتهم', 'ابدأ البحث عن صنّاع محتوى محليين', 'أضف صنّاع المحتوى إلى القائمة المختصرة أو أنشئ عرضًا'],
+  th: ['เลือกครีเอเตอร์ที่เหมาะสม 2–5 คน', 'ตรวจสอบครีเอเตอร์ที่เลือกไว้', 'เริ่มค้นหาครีเอเตอร์ในพื้นที่', 'คัดเลือกครีเอเตอร์หรือสร้างข้อเสนอ'],
+  hy: ['Ընտրեք 2–5 համապատասխան հեղինակների', 'Ստուգեք ընտրված հեղինակներին', 'Սկսեք տեղացի հեղինակների որոնումը', 'Ընտրեք հեղինակների կամ ստեղծեք առաջարկ'],
+  ha: ['Zaɓi masu ƙirƙirar abun ciki 2–5 da suka dace', 'Duba waɗanda ka zaɓa', 'Fara neman masu ƙirƙirar abun ciki a yankinka', 'Saka masu ƙirƙira a jerin zaɓaɓɓu ko ƙirƙiri tayin haɗin gwiwa'],
+  kk: ['Сәйкес келетін 2–5 авторды таңдаңыз', 'Таңдалған авторларды қарап шығыңыз', 'Жергілікті авторларды іздеуді бастаңыз', 'Авторларды іріктеңіз немесе ұсыныс дайындаңыз'],
+};
