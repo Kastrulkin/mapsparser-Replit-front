@@ -8,6 +8,9 @@ import { publicWorkCopy } from "../i18n/publicWorkCopy";
 import { publicServiceHero } from "../i18n/publicServiceHero";
 import { publicServiceScope } from "../i18n/publicServiceScope";
 import { publicServiceStart } from "../i18n/publicServiceStart";
+import { localizedPromotionFaq } from "./localizedPromotionFaq";
+import { publicFaqPageCopy } from "../i18n/publicFaqPageCopy";
+import { publicLandingLabels } from "../i18n/publicLandingLabels";
 import { pricingPageCopy } from "../i18n/pricingPageCopy";
 import { publicMenuCopy, publicMenuDetails } from "../i18n/publicMenuCopy";
 import type { Language } from "../i18n/LanguageContext.logic";
@@ -25,6 +28,7 @@ const isMenuLanguage = (language: string): language is Language => Object.protot
 
 export type PublicPageSection = {
   heading: string;
+  id?: string;
   paragraphs?: string[];
   items?: string[];
   links?: Array<{ href: string; label: string }>;
@@ -178,7 +182,7 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
     heading: 'Вопросы и ответы', intro: ['Как начинаем работу, какие доступы нужны и что входит в продвижение.'],
     sections: [
       ...promotionFaqGroups().flatMap((group) => [
-        { heading: group.title, paragraphs: [] },
+        { id: group.id, heading: group.title, paragraphs: [] },
         ...group.questions.map((item) => ({ heading: item.question, paragraphs: [item.answer] })),
       ]),
       { heading: 'Не нашли ответ?', paragraphs: ['Оставьте заявку. Менеджер свяжется с вами и ответит на вопросы.'], links: [{ href: '/contact', label: 'Контакты' }, { href: '/pricing', label: 'Посмотреть тарифы' }] },
@@ -295,6 +299,26 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         { heading: story.chapterThreeTitle, paragraphs: paragraphs(story.chapterThreeText) },
         { heading: story.channelTitle, paragraphs: [story.channelText], links: [{ href: "https://t.me/meowandco", label: story.channelButton }] },
         { heading, links: [{ href: localizePath("/pricing", language), label: publicMenuCopy[language][3] }] },
+      ],
+    };
+  }
+  const faqAlternates = alternatesFor("/faq");
+  routes["/faq"] = { ...routes["/faq"], language: "ru", alternates: faqAlternates };
+  for (const language of languages) {
+    if (!isMenuLanguage(language) || language === "ru") continue;
+    const [,,, intro,,,,,,, more, contact, ask, viewPrices] = publicFaqPageCopy[language];
+    const heading = publicLandingLabels[language][3];
+    routes[localizePath("/faq", language)] = {
+      language, alternates: faqAlternates, title: `${heading} — LocalOS`, heading, description: intro, intro: [intro],
+      sections: [
+        ...localizedPromotionFaq(language).flatMap((group) => [
+          { id: group.id, heading: group.title },
+          ...group.questions.map(({ question, answer }) => ({ heading: question, paragraphs: [answer] })),
+        ]),
+        { heading: more, paragraphs: [contact], links: [
+          { href: localizePath("/contact", language), label: ask },
+          { href: localizePath("/pricing", language), label: viewPrices },
+        ] },
       ],
     };
   }

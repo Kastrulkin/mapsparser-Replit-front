@@ -172,7 +172,9 @@ def render_public_page(page):
         fragments.append(f'<p class="mt-6 text-lg leading-8 text-muted-foreground">{escape(paragraph)}</p>')
     fragments.append('</header>')
     for section in page["sections"]:
-        fragments.append('<section class="border-t border-border py-8">')
+        section_id = section.get("id")
+        anchor = f' id="{escape(section_id)}"' if isinstance(section_id, str) else ""
+        fragments.append(f'<section{anchor} class="border-t border-border py-8">')
         fragments.append(f'<h2 class="text-2xl font-bold">{escape(section["heading"])}</h2>')
         for paragraph in section.get("paragraphs", []):
             fragments.append(f'<p class="mt-4 leading-7 text-muted-foreground">{escape(paragraph)}</p>')

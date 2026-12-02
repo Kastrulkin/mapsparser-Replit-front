@@ -1,8 +1,5 @@
-import { publicPartnersFaq } from "@/i18n/publicPartnersFaq";
-import { publicCreatorsFaq } from "@/i18n/publicCreatorsFaq";
-import { publicMapsFaq } from "@/i18n/publicMapsFaq";
+import { localizedPromotionFaq } from "@/content/localizedPromotionFaq";
 import { PromotionFaqItems } from '@/components/promotion/PromotionFaqItems';
-import { publicLandingFaq } from '@/i18n/publicLandingFaq';
 import { publicLandingLabels } from '@/i18n/publicLandingLabels';
 import { publicFaqPageCopy } from '@/i18n/publicFaqPageCopy';
 import { publicMenuDetails } from '@/i18n/publicMenuCopy';
@@ -12,7 +9,7 @@ import Footer from '@/components/Footer';
 import SeoMeta from '@/components/SeoMeta';
 import { PublicBrandBackdrop } from '@/components/PublicBrandBackdrop';
 import { PromotionLeadDialog } from '@/components/promotion/PromotionLeadDialog';
-import { promotionContent, promotionContextSearch, promotionFaqGroups, promotionLinkSearch, readPromotionDirection } from '@/content/promotionContent';
+import { promotionContent, promotionContextSearch, promotionLinkSearch, readPromotionDirection } from '@/content/promotionContent';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import '@/components/promotion/promotion.css';
 
@@ -20,43 +17,21 @@ export default function PromotionFaq() {
   const { language } = useLanguage();
   const location = useLocation();
   const english = language !== 'ru';
-  const [breadcrumb, home, current, intro, topics, start, access, prices, selected, back, more, contact, ask, viewPrices] = publicFaqPageCopy[language];
+  const [breadcrumb, home, current, intro, topics,,,, selected, back, more, contact, ask, viewPrices] = publicFaqPageCopy[language];
   const heading = publicLandingLabels[language][3];
   const [maps, bloggers, partners] = publicMenuDetails[language];
   const serviceLabels = { home: 'LocalOS', maps, bloggers, partners };
-  const groupTitles = new Map(Object.entries({ start, access, pricing: prices, maps, bloggers, partners }));
   const direction = readPromotionDirection(location.search) || 'home';
   const page = promotionContent(english)[direction];
   const context = promotionContextSearch(location.search, direction, language);
-  const sharedQuestions = language === 'ru' || language === 'en'
-    ? undefined
-    : publicLandingFaq[language].map(([question, answer]) => ({ question, answer }));
-  const commonGroups = { start: sharedQuestions?.slice(0, 2), access: sharedQuestions?.slice(2, 4), pricing: sharedQuestions?.slice(4) };
-  const serviceFaqs = new Map<string, Record<Exclude<typeof language, 'ru' | 'en'>, ReadonlyArray<readonly [string, string]>>>([
-    ['maps', publicMapsFaq],
-    ['bloggers', publicCreatorsFaq],
-    ['partners', publicPartnersFaq],
-  ]);
-  const groups = promotionFaqGroups(english).map(group => {
-    const { id } = group;
-    const common = id === 'start' || id === 'access' || id === 'pricing';
-    const serviceFaq = serviceFaqs.get(id);
-    const serviceQuestions = language === 'ru' || language === 'en'
-      ? undefined
-      : serviceFaq?.[language].map(([question, answer]) => ({ question, answer }));
-    return {
-      ...group,
-      title: groupTitles.get(id) ?? group.title,
-      questions: (common ? commonGroups[id] : undefined) ?? serviceQuestions ?? group.questions,
-    };
-  });
+  const groups = localizedPromotionFaq(language);
   useEffect(() => {
     if (!location.hash) { window.scrollTo(0, 0); return; }
     const timer = window.setTimeout(() => document.getElementById(location.hash.slice(1))?.scrollIntoView(), 100);
     return () => window.clearTimeout(timer);
   }, [location.hash]);
   return <div className="promotion-page relative isolate bg-background" lang={language} dir={language === 'ar' ? 'rtl' : 'ltr'}>
-    <SeoMeta path="/faq" title={`${heading} — LocalOS`} description={intro} />
+    <SeoMeta path={language === "ru" ? "/faq" : `/faq?lang=${language}`} title={`${heading} — LocalOS`} description={intro} />
     <PublicBrandBackdrop />
     <main className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
       <nav aria-label={breadcrumb} className="promotion-breadcrumbs"><Link to={`/${promotionLinkSearch(location.search, language)}`}>{home}</Link><span aria-hidden="true">/</span><span aria-current="page">{current}</span></nav>

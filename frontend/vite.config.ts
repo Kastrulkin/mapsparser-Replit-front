@@ -31,7 +31,7 @@ const publicPageFallbacks = (): Plugin => {
     localizePublicMaterialLinks(manifest);
     const sitemap = readFileSync(path.resolve(__dirname, "public/sitemap.xml"), "utf8");
     const missingPages = Object.keys(manifest.routes)
-      .filter((route) => /^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || route.startsWith("/solutions/ai-review-replies?lang=") || route.startsWith("/growth?") || route.startsWith("/?lang=") || /^\/(?:about|pricing)\?lang=/.test(route) || /^\/(?:prodvizhenie-na-yandex-kartah|lokalnye-blogery|lokalnye-partnery)\?lang=/.test(route))
+      .filter((route) => /^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || route.startsWith("/solutions/ai-review-replies?lang=") || route.startsWith("/growth?") || route.startsWith("/?lang=") || /^\/(?:about|pricing|faq)\?lang=/.test(route) || /^\/(?:prodvizhenie-na-yandex-kartah|lokalnye-blogery|lokalnye-partnery)\?lang=/.test(route))
       .map((route) => route.replaceAll("&", "&amp;"))
       .filter((route) => !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
       .map((route) => `  <url><loc>https://localos.pro${route}</loc></url>\n`)
