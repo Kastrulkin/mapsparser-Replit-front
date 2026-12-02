@@ -24,3 +24,56 @@ export function todayTaskCopy(language: Language) {
     flowTitle: (flow: string) => flow === 'content' ? plan : navigation.label(flow),
   };
 }
+
+const unansweredReviewsCopy: Record<Language, readonly [title: string, reason: string, open: string]> = {
+  ru: ['Отзывы без ответа', 'Подготовьте ответы и проверьте их перед публикацией.', 'Открыть отзывы'],
+  en: ['Unanswered reviews', 'Draft replies and review them before publishing.', 'Open reviews'],
+  es: ['Reseñas sin responder', 'Prepara las respuestas y revísalas antes de publicarlas.', 'Abrir reseñas'],
+  fr: ['Avis sans réponse', 'Préparez vos réponses et relisez-les avant de les publier.', 'Ouvrir les avis'],
+  de: ['Unbeantwortete Bewertungen', 'Entwerfen Sie Antworten und prüfen Sie sie vor der Veröffentlichung.', 'Bewertungen öffnen'],
+  el: ['Κριτικές χωρίς απάντηση', 'Ετοιμάστε απαντήσεις και ελέγξτε τες πριν τις δημοσιεύσετε.', 'Άνοιγμα κριτικών'],
+  tr: ['Yanıtlanmamış yorumlar', 'Yanıt taslakları hazırlayın ve yayımlamadan önce gözden geçirin.', 'Yorumları aç'],
+  ar: ['تقييمات بلا رد', 'جهّز مسودات الردود وراجعها قبل النشر.', 'فتح التقييمات'],
+  th: ['รีวิวที่ยังไม่ได้ตอบ', 'ร่างคำตอบและตรวจสอบก่อนเผยแพร่', 'เปิดรีวิว'],
+  hy: ['Անպատասխան կարծիքներ', 'Պատրաստեք պատասխանները և ստուգեք դրանք հրապարակելուց առաջ։', 'Բացել կարծիքները'],
+  ha: ['Ra’ayoyin da ba a amsa ba', 'Shirya amsoshi ka duba su kafin wallafawa.', 'Buɗe ra’ayoyi'],
+  kk: ['Жауапсыз пікірлер', 'Жауап нобайларын дайындап, жариялар алдында тексеріңіз.', 'Пікірлерді ашу'],
+};
+
+const platformTaskCopy: Record<Language, readonly [
+  failedJobs: string, failedJobsHint: string, approvals: string, approvalsHint: string,
+  replies: string, repliesHint: string, delivery: string, deliveryHint: string,
+  publications: string, publicationsHint: string,
+]> = {
+  ru: ["Ошибки обновлений", "Проверьте сбои обновления и задачи, остановленные CAPTCHA.", "Действия ждут решения", "Проверьте действия, которым нужно ваше подтверждение.", "Ответы на предложения", "Просмотрите новые ответы перед продолжением переписки.", "Проблемы с отправкой", "Проверьте ошибки доставки и просроченные ручные действия.", "Публикации требуют внимания", "Проверьте черновики и ошибки публикации."],
+  en: ["Update errors", "Check failed updates and jobs stopped by a CAPTCHA.", "Actions awaiting approval", "Review the actions that need your approval.", "Replies to outreach", "Read new replies before following up.", "Sending issues", "Check delivery failures and overdue manual steps.", "Publications need attention", "Review drafts and publication errors."],
+  es: ["Errores de actualización", "Revisa las actualizaciones fallidas y las tareas bloqueadas por un CAPTCHA.", "Acciones pendientes de aprobación", "Revisa las acciones que requieren tu aprobación.", "Respuestas a propuestas", "Lee las nuevas respuestas antes de continuar la conversación.", "Problemas de envío", "Revisa los fallos de entrega y las acciones manuales vencidas.", "Publicaciones que requieren atención", "Revisa los borradores y los errores de publicación."],
+  fr: ["Erreurs de mise à jour", "Vérifiez les mises à jour en échec et les tâches bloquées par un CAPTCHA.", "Actions en attente de validation", "Vérifiez les actions qui nécessitent votre accord.", "Réponses aux propositions", "Lisez les nouvelles réponses avant de reprendre les échanges.", "Problèmes d’envoi", "Vérifiez les échecs de livraison et les actions manuelles en retard.", "Publications à vérifier", "Vérifiez les brouillons et les erreurs de publication."],
+  de: ["Fehler bei Aktualisierungen", "Prüfen Sie fehlgeschlagene Aktualisierungen und durch CAPTCHA blockierte Aufgaben.", "Aktionen warten auf Freigabe", "Prüfen Sie die Aktionen, die Ihre Freigabe benötigen.", "Antworten auf Anfragen", "Lesen Sie neue Antworten, bevor Sie nachfassen.", "Probleme beim Versand", "Prüfen Sie Zustellfehler und überfällige manuelle Schritte.", "Veröffentlichungen prüfen", "Prüfen Sie Entwürfe und Veröffentlichungsfehler."],
+  el: ["Σφάλματα ενημέρωσης", "Ελέγξτε τις αποτυχημένες ενημερώσεις και τις εργασίες που σταμάτησαν λόγω CAPTCHA.", "Ενέργειες σε αναμονή έγκρισης", "Ελέγξτε τις ενέργειες που χρειάζονται την έγκρισή σας.", "Απαντήσεις σε προτάσεις", "Διαβάστε τις νέες απαντήσεις πριν συνεχίσετε την επικοινωνία.", "Προβλήματα αποστολής", "Ελέγξτε τις αποτυχίες παράδοσης και τις εκπρόθεσμες μη αυτόματες ενέργειες.", "Δημοσιεύσεις προς έλεγχο", "Ελέγξτε τα πρόχειρα και τα σφάλματα δημοσίευσης."],
+  tr: ["Güncelleme hataları", "Başarısız güncellemeleri ve CAPTCHA nedeniyle duran görevleri kontrol edin.", "Onay bekleyen işlemler", "Onayınızı gerektiren işlemleri inceleyin.", "Tekliflere gelen yanıtlar", "Yeniden iletişime geçmeden önce yeni yanıtları okuyun.", "Gönderim sorunları", "Teslimat hatalarını ve süresi geçen manuel adımları kontrol edin.", "Paylaşımlar kontrol bekliyor", "Taslakları ve yayınlama hatalarını inceleyin."],
+  ar: ["أخطاء التحديث", "راجع التحديثات التي فشلت والمهام التي أوقفها اختبار CAPTCHA.", "إجراءات بانتظار الموافقة", "راجع الإجراءات التي تتطلب موافقتك.", "ردود على عروض التواصل", "اقرأ الردود الجديدة قبل إرسال متابعة.", "مشكلات الإرسال", "راجع حالات فشل التسليم والخطوات اليدوية المتأخرة.", "منشورات تحتاج إلى مراجعة", "راجع المسودات وأخطاء النشر."],
+  th: ["ข้อผิดพลาดในการอัปเดต", "ตรวจสอบการอัปเดตที่ไม่สำเร็จและงานที่หยุดเพราะ CAPTCHA", "การดำเนินการที่รออนุมัติ", "ตรวจสอบรายการที่ต้องให้คุณอนุมัติ", "คำตอบจากผู้ที่ติดต่อ", "อ่านคำตอบใหม่ก่อนส่งข้อความติดตาม", "ปัญหาการส่ง", "ตรวจสอบรายการที่ส่งไม่สำเร็จและขั้นตอนที่เลยกำหนด", "โพสต์ที่ต้องตรวจสอบ", "ตรวจสอบฉบับร่างและข้อผิดพลาดในการเผยแพร่"],
+  hy: ["Թարմացման սխալներ", "Ստուգեք ձախողված թարմացումներն ու CAPTCHA-ի պատճառով կանգ առած առաջադրանքները։", "Գործողություններ, որոնք սպասում են հաստատման", "Ստուգեք ձեր հաստատումը պահանջող գործողությունները։", "Առաջարկների պատասխաններ", "Կարդացեք նոր պատասխանները, նախքան նորից կապ հաստատելը։", "Ուղարկման խնդիրներ", "Ստուգեք առաքման սխալներն ու ժամկետանց ձեռքով քայլերը։", "Ստուգման ենթակա հրապարակումներ", "Ստուգեք սևագրերն ու հրապարակման սխալները։"],
+  ha: ["Kurakuran sabuntawa", "Duba sabuntawar da ta gaza da ayyukan da CAPTCHA ya tsayar.", "Ayyukan da ke jiran amincewa", "Duba ayyukan da ke buƙatar amincewarka.", "Amsoshin tayin haɗin gwiwa", "Karanta sababbin amsoshi kafin ka sake tuntuɓa.", "Matsalolin aikawa", "Duba saƙonnin da ba su isa ba da matakan da wa’adinsu ya wuce.", "Wallafe-wallafe na buƙatar dubawa", "Duba daftari da kurakuran wallafawa."],
+  kk: ["Жаңарту қателері", "Сәтсіз жаңартуларды және CAPTCHA тоқтатқан тапсырмаларды тексеріңіз.", "Әрекеттер мақұлдауды күтіп тұр", "Мақұлдауыңызды қажет ететін әрекеттерді тексеріңіз.", "Ұсыныстарға келген жауаптар", "Қайта хабарласпас бұрын жаңа жауаптарды оқыңыз.", "Жіберу мәселелері", "Жеткізу қателерін және мерзімі өткен қолмен орындалатын әрекеттерді тексеріңіз.", "Жарияланымдарды тексеру керек", "Нобайлар мен жариялау қателерін тексеріңіз."],
+};
+
+const platformTasks = [
+  ['failed_jobs', 'tasks'],
+  ['pending_approvals', 'tasks'],
+  ['outreach_replies', 'partnerships'],
+  ['outreach_attention', 'partnerships'],
+  ['pending_posts', 'content'],
+];
+
+export function todaySystemTaskCopy(language: Language, id?: string, screen?: string) {
+  if (id === 'reviews_unanswered' && screen === 'reviews') {
+    const [title, reason, open] = unansweredReviewsCopy[language];
+    return { title, reason, open };
+  }
+  const index = platformTasks.findIndex(([task, destination]) => task === id && destination === screen);
+  if (index < 0) return undefined;
+  const labels = platformTaskCopy[language];
+  return { title: labels[index * 2], reason: labels[index * 2 + 1], open: taskCopy[language][3] };
+}

@@ -1,4 +1,4 @@
-import { todayTaskCopy } from '@/i18n/todayTaskCopy';
+import { todaySystemTaskCopy, todayTaskCopy } from '@/i18n/todayTaskCopy';
 import { todayActivityCopy, todayActivityTime } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
@@ -207,6 +207,7 @@ export const TodayMobileV2 = ({
     target_scope: urgent.business_id ? { kind: 'business', id: urgent.business_id } : undefined,
   } : null;
   const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
+  const systemTask = todaySystemTaskCopy(language, focus?.id, focus?.screen);
   const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
   const changes = data?.changes_24h || [];
   const pulse = data?.community_pulse || [];
@@ -232,10 +233,10 @@ export const TodayMobileV2 = ({
         <div className="mt-4 flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-balance text-[26px] font-semibold leading-8 tracking-[-0.045em]">
-              {focus?.title || copy.noWork}
+              {systemTask?.title || focus?.title || copy.noWork}
             </h2>
             <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">
-              {focus?.reason || copy.noUrgent}
+              {systemTask?.reason || focus?.reason || copy.noUrgent}
             </p>
           </div>
           {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : <Check className="h-8 w-8 shrink-0 text-emerald-400" />}
@@ -255,7 +256,7 @@ export const TodayMobileV2 = ({
           }}
           className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
         >
-          {focus ? (focus === personalizedFocus || language === 'ru' ? focus.cta_label || taskCopy.openTask : taskCopy.openTask) : (isPlatform ? copy.openTasks : copy.openProgress)}
+          {focus ? (systemTask?.open || (focus === personalizedFocus || language === 'ru' ? focus.cta_label || taskCopy.openTask : taskCopy.openTask)) : (isPlatform ? copy.openTasks : copy.openProgress)}
           <ChevronRight className="h-4 w-4" />
         </button>
       </motion.section>}
