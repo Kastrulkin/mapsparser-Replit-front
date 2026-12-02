@@ -18,3 +18,26 @@ export const clientDialogueCopy: Record<Language, readonly [
   ha: ["Ana loda zanen hirar…", "An kasa loda zanen. Gwada sabunta shafin.", "Matsayin hira", "Matsayi da sauye-sauye", "Matakin yanzu", "Zaɓi hira don ganin matakinta na yanzu da tarihinta.", "Nuna sauye-sauye daga", "Matakin da aka zaɓa", "Cikakken zane", "Tarihin matakai", "Ba a rubuta wani sauyi ba tukuna."],
   kk: ["Диалог сызбасы жүктелуде…", "Сызбаны жүктеу мүмкін болмады. Бетті жаңартып көріңіз.", "Диалог күйлері", "Күйлер мен ауысулар", "Ағымдағы кезең", "Ағымдағы кезеңі мен тарихын көру үшін диалогты таңдаңыз.", "Кезеңнен басталатын ауысуларды көрсету", "Таңдалған кезең", "Толық сызба", "Кезеңдер тарихы", "Әзірге ауысулар тіркелмеген."],
 };
+
+export const clientDialogueStages = [
+  'greeting', 'clarify_need', 'service_selection', 'answer_question', 'booking_request',
+  'waiting_for_staff', 'human_active', 'closing', 'needs_attention',
+];
+
+export const clientDialogueStageLabels: Record<Language, readonly [
+  greeting: string, clarify: string, service: string, answer: string, booking: string,
+  waiting: string, active: string, closing: string, attention: string,
+]> = {
+  ru: ["Начало", "Уточнение", "Подбор услуги", "Ответ на вопрос", "Запрос на запись", "Ожидает сотрудника", "Сотрудник подключился", "Завершение", "Требует внимания"],
+  en: ["Start", "Clarify the request", "Choose a service", "Answer a question", "Booking request", "Waiting for staff", "Staff member joined", "Closing", "Needs attention"],
+  es: ["Inicio", "Aclarar la solicitud", "Elegir servicio", "Responder una pregunta", "Solicitud de cita", "En espera del equipo", "El equipo tomó el relevo", "Cierre", "Requiere atención"],
+  fr: ["Début", "Préciser la demande", "Choisir une prestation", "Répondre à une question", "Demande de rendez-vous", "En attente de l’équipe", "L’équipe a pris le relais", "Clôture", "Demande d’attention"],
+  de: ["Beginn", "Anliegen klären", "Leistung auswählen", "Frage beantworten", "Terminanfrage", "Wartet auf das Team", "Teammitglied hat übernommen", "Abschluss", "Erfordert Aufmerksamkeit"],
+  el: ["Έναρξη", "Διευκρίνιση αιτήματος", "Επιλογή υπηρεσίας", "Απάντηση σε ερώτηση", "Αίτημα ραντεβού", "Αναμονή για την ομάδα", "Η ομάδα ανέλαβε", "Κλείσιμο", "Χρειάζεται προσοχή"],
+  tr: ["Başlangıç", "Talebi netleştirme", "Hizmet seçimi", "Soruyu yanıtlama", "Randevu talebi", "Ekip bekleniyor", "Ekip üyesi devraldı", "Kapanış", "İlgilenilmesi gerekiyor"],
+  ar: ["البداية", "توضيح الطلب", "اختيار الخدمة", "الإجابة عن سؤال", "طلب موعد", "بانتظار الفريق", "تولّى الفريق المحادثة", "الإغلاق", "يتطلب الانتباه"],
+  th: ["เริ่มต้น", "สอบถามรายละเอียด", "เลือกบริการ", "ตอบคำถาม", "ขอนัดหมาย", "รอเจ้าหน้าที่", "เจ้าหน้าที่รับช่วงแล้ว", "ปิดบทสนทนา", "ต้องตรวจสอบ"],
+  hy: ["Սկիզբ", "Հարցման հստակեցում", "Ծառայության ընտրություն", "Հարցի պատասխան", "Ամրագրման հարցում", "Սպասում է աշխատակցի", "Աշխատակիցը ստանձնել է զրույցը", "Ավարտ", "Ուշադրություն է պահանջում"],
+  ha: ["Farawa", "Fayyace buƙata", "Zaɓin sabis", "Amsa tambaya", "Buƙatar alƙawari", "Ana jiran ma’aikaci", "Ma’aikaci ya karɓi hirar", "Rufewa", "Yana buƙatar kulawa"],
+  kk: ["Басталуы", "Өтінішті нақтылау", "Қызмет таңдау", "Сұраққа жауап", "Жазылу туралы өтініш", "Қызметкерді күтіп тұр", "Қызметкер диалогты қабылдады", "Аяқталуы", "Назар аудару қажет"],
+};

@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { clientDialogueCopy } from './clientDialogueCopy';
+import { clientDialogueCopy, clientDialogueStageLabels, clientDialogueStages } from './clientDialogueCopy';
 import { Button } from '@/components/ui/button';
 import { useEffect, useRef, useState } from 'react';
 import { AgentWorkflowGraph } from './workflow-graph';
@@ -27,7 +27,8 @@ export function ClientDialogueGraph({businessId,conversationId,headers=defaultHe
  },[businessId,conversationId,headers]);
  if(error)return <p role="alert" className="text-destructive">{errorLabel}</p>;
  if(!snapshot)return <p role="status">{loadingLabel}</p>;
- const name=(id:string)=>snapshot.graph.nodes.find(node=>node.id===id)?.label || id;
+ const stageLabels = clientDialogueStageLabels[language];
+ const name = (id: string) => stageLabels[clientDialogueStages.indexOf(id)] ?? snapshot.graph.nodes.find(node => node.id === id)?.label ?? id;
  const selected=focus || snapshot.current_state || 'greeting';
  const visited=new Set(snapshot.history.flatMap(item=>[item.from,item.to]));
  const edges=snapshot.graph.edges.filter(edge=>(edge.source===selected && !(snapshot.is_agent_paused && selected===snapshot.current_state && !['waiting_for_staff','human_active'].includes(selected))) || ['booking_request','waiting_for_staff','human_active'].includes(edge.source) || snapshot.history.some(item=>item.from===edge.source&&item.to===edge.target));
@@ -35,9 +36,9 @@ export function ClientDialogueGraph({businessId,conversationId,headers=defaultHe
   <h3 className="font-semibold">{heading}</h3>
   {snapshot.is_agent_paused&&<p className="text-sm">Автоответы на паузе. Переходы агента не выполняются; действия сотрудника доступны по состоянию обращения.</p>}
   <p>{snapshot.current_state?`${current}: ${name(snapshot.current_state)}`:overviewHint}</p>
-  <label className="block text-sm">{showTransitions}<select className="ml-2 rounded-md border bg-background p-2" value={selected} onChange={event=>{setFocus(event.target.value);setOverview(false);}}>{snapshot.graph.nodes.map(node=><option key={node.id} value={node.id}>{node.label}</option>)}</select></label>
+  <label className="block text-sm">{showTransitions}<select className="ml-2 rounded-md border bg-background p-2" value={selected} onChange={event=>{setFocus(event.target.value);setOverview(false);}}>{snapshot.graph.nodes.map(node=><option key={node.id} value={node.id}>{name(node.id)}</option>)}</select></label>
   <div className="flex gap-2"><Button variant={overview?'outline':'default'} onClick={()=>setOverview(false)}>{focused}</Button><Button variant={overview?'default':'outline'} onClick={()=>setOverview(true)}>{overviewLabel}</Button></div>
-  <AgentWorkflowGraph key={selected+':'+overview} focusNodeIds={overview?undefined:[selected]} steps={[]} graphNodes={snapshot.graph.nodes.map(node=>({id:node.id,position:{x:node.x,y:node.y},data:{label:<div className={'rounded-lg border p-3 '+(node.id===snapshot.current_state?'bg-primary text-primary-foreground':visited.has(node.id)?'bg-accent text-accent-foreground':'bg-background text-foreground')}><strong>{node.label}</strong><div className="text-xs">{node.id===snapshot.current_state?'Текущий этап':visited.has(node.id)?'Пройден':!node.reachable?'Зарезервирован':''}</div></div>},style:{width:220,border:0,padding:0,background:'transparent'},draggable:false}))} graphEdges={edges.map(edge=>({id:edge.id,source:edge.source,target:edge.target,label:edge.label,animated:edge.source===snapshot.current_state,style:{strokeWidth:snapshot.history.some(item=>item.from===edge.source&&item.to===edge.target)?3:1}}))}/>
+  <AgentWorkflowGraph key={selected+':'+overview} focusNodeIds={overview?undefined:[selected]} steps={[]} graphNodes={snapshot.graph.nodes.map(node=>({id:node.id,position:{x:node.x,y:node.y},data:{label:<div className={'rounded-lg border p-3 '+(node.id===snapshot.current_state?'bg-primary text-primary-foreground':visited.has(node.id)?'bg-accent text-accent-foreground':'bg-background text-foreground')}><strong>{name(node.id)}</strong><div className="text-xs">{node.id===snapshot.current_state?'Текущий этап':visited.has(node.id)?'Пройден':!node.reachable?'Зарезервирован':''}</div></div>},style:{width:220,border:0,padding:0,background:'transparent'},draggable:false}))} graphEdges={edges.map(edge=>({id:edge.id,source:edge.source,target:edge.target,label:edge.label,animated:edge.source===snapshot.current_state,style:{strokeWidth:snapshot.history.some(item=>item.from===edge.source&&item.to===edge.target)?3:1}}))}/>
   <p className="text-sm text-muted-foreground">Показаны переходы выбранного этапа, записанный путь и ветка сотрудника. {snapshot.graph.note}</p>
   <details><summary className="cursor-pointer text-sm">Условия переходов и приоритет</summary><ol className="list-decimal space-y-1 pl-5 text-sm">{snapshot.graph.rules?.map(rule=><li key={rule.id}>{rule.label} → {name(rule.target)}</li>)}</ol></details>
   <h4 className="font-medium">{history}</h4>
