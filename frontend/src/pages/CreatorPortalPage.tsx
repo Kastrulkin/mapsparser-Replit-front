@@ -1,4 +1,4 @@
-import { creatorAuthHeaderCopy, creatorLoginCopy } from '@/i18n/creatorLoginCopy';
+import { creatorAuthHeaderCopy, creatorJoinCopy, creatorLoginCopy } from '@/i18n/creatorLoginCopy';
 import { loginCopyFor } from '@/i18n/loginCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { setPasswordCopy } from '@/i18n/setPasswordCopy';
@@ -153,10 +153,72 @@ const LoginView = () => {
 };
 
 const JoinView = ({ token }: { token: string }) => {
-  const [invite, setInvite] = useState<{ display_name: string } | null>(null); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [notice, setNotice] = useState(''); const [busy, setBusy] = useState(false);
-  useEffect(() => { void request(`/invites/${encodeURIComponent(token)}`).then((result) => setInvite(result.invite)).catch((reason) => setError(reason instanceof Error ? reason.message : 'Приглашение недоступно.')); }, [token]);
-  const claim = async () => { setBusy(true); setError(''); try { await request(`/invites/${encodeURIComponent(token)}/claim-email`, { method: 'POST', body: JSON.stringify({ email, password }) }); setNotice('Мы отправили ссылку подтверждения на email.'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось принять приглашение.'); } finally { setBusy(false); } };
-  return <AuthCard><h1 className="mt-6 text-balance text-2xl font-semibold">{invite ? `${invite.display_name}, добро пожаловать` : 'Проверяем приглашение'}</h1><p className="mt-2 text-pretty text-sm leading-6 text-slate-500">Создайте кабинет по email. После регистрации можно будет подключить Telegram для уведомлений.</p>{error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p> : null}{notice ? <p className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p> : null}{invite ? <div className="mt-6 space-y-3"><Input value={email} onChange={(event) => setEmail(event.target.value)} type="email" placeholder="Email" className="min-h-12 rounded-xl" /><Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" placeholder="Пароль не короче 10 символов" className="min-h-12 rounded-xl" /><Button type="button" onClick={() => void claim()} disabled={busy || !email || password.length < 10} className="min-h-12 w-full rounded-xl bg-slate-950 transition-transform active:scale-[0.96]">{busy ? 'Создаём…' : 'Создать кабинет'}</Button><p className="text-pretty text-xs leading-5 text-slate-500">Мы отправим на этот адрес ссылку для подтверждения.</p></div> : <Loader2 className="mt-6 h-6 w-6 animate-spin text-slate-400" />}</AuthCard>;
+  const { language } = useLanguage();
+  const copy = loginCopyFor(language);
+  const [welcome, checking, intro, unavailable, failed] = creatorJoinCopy[language];
+  const [invite, setInvite] = useState<{ display_name: string } | null>(null);
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState<'unavailable' | 'claim' | null>(null);
+  const [notice, setNotice] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const invitePath = `/invites/${encodeURIComponent(token)}`;
+
+  useEffect(() => {
+    let active = true;
+    setInvite(null);
+    setError(null);
+    setNotice(false);
+    void request(invitePath)
+      .then((result) => { if (active) setInvite(result.invite); })
+      .catch(() => { if (active) setError('unavailable'); });
+    return () => { active = false; };
+  }, [invitePath]);
+
+  const claim = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await request(`${invitePath}/claim-email`, {
+        method: 'POST',
+        body: JSON.stringify({ email, password }),
+      });
+      setNotice(true);
+    } catch {
+      setError('claim');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthCard>
+      <h1 className="mt-6 text-balance text-2xl font-semibold">
+        {invite ? welcome.replace('{name}', () => invite.display_name) : error ? unavailable : checking}
+      </h1>
+      <p className="mt-2 text-pretty text-sm leading-6 text-slate-500">{intro}</p>
+      {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">
+        {error === 'unavailable' ? unavailable : failed}
+      </p>}
+      {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">
+        {copy.registerSuccess}
+      </p>}
+      {invite && !notice ? (
+        <div className="mt-6 space-y-3">
+          <Input value={email} onChange={(event) => setEmail(event.target.value)} type="email"
+            autoComplete="email" aria-label={copy.email} placeholder={copy.email} className="min-h-12 rounded-xl" />
+          <Input value={password} onChange={(event) => setPassword(event.target.value)} type="password"
+            autoComplete="new-password" aria-label={copy.password}
+            placeholder={setPasswordCopy[language][3].replace('6', new Intl.NumberFormat(language).format(10))}
+            className="min-h-12 rounded-xl" />
+          <Button type="button" onClick={() => void claim()} disabled={busy || !email || password.length < 10}
+            className="h-auto min-h-12 w-full whitespace-normal rounded-xl bg-slate-950 transition-transform active:scale-[0.96]">
+            {busy ? copy.signingUp : copy.signUp}
+          </Button>
+        </div>
+      ) : !invite && !error ? <Loader2 className="mt-6 h-6 w-6 animate-spin text-slate-400" /> : null}
+    </AuthCard>
+  );
 };
 
 const TokenView = ({ mode, token }: { mode: 'verify' | 'telegram' | 'reset'; token: string }) => {
