@@ -62,4 +62,21 @@ describe('CreatorOfferBuilder', () => {
     });
     expect(submit).toBeEnabled();
   });
+
+  it('updates a visible error when the language changes and keeps the entered service', async () => {
+    makeRequest.mockReset();
+    makeRequest.mockRejectedValueOnce(new Error('Network failure'));
+    const user = userEvent.setup();
+    const props = { businessId: 'business-1', businessCity: 'Երևան', onSubmitted: vi.fn() };
+    const { rerender } = render(<CreatorOfferBuilder {...props} language="en" />);
+
+    await user.type(screen.getByLabelText('Service to promote'), 'Haircut');
+    await user.click(screen.getByRole('button', { name: 'Preview recipients' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Could not preview recipients.');
+
+    rerender(<CreatorOfferBuilder {...props} language="hy" />);
+    expect(screen.getByRole('alert')).toHaveTextContent('Չհաջողվեց որոշել ստացողներին։');
+    expect(screen.getByLabelText('Գովազդվող ծառայությունը')).toHaveValue('Haircut');
+    expect(screen.getByRole('button', { name: 'Ուղարկել ստուգման' })).toBeDisabled();
+  });
 });
