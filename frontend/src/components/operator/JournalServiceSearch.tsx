@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { workJournalInboxCopy } from '../workJournalCopy';
-import { journalServiceSearchCopy, journalServiceSearchFormCopy } from './journalServiceSearchCopy';
+import { journalServiceSearchCopy, journalServiceSearchFormCopy, journalServiceSearchNoticeCopy } from './journalServiceSearchCopy';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -15,6 +15,7 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
   const [region, source, reviewCost, reviewBeforeStart, confirmSearch, closeSearch] = journalServiceSearchCopy[interfaceLanguage];
   const [, , , , , , , , findProvider] = workJournalInboxCopy[interfaceLanguage];
   const [who, example, location, criteria, criteriaExample, providerCount, resultLabel, contacts, drafts, message, messageExample, messageLanguage] = journalServiceSearchFormCopy[interfaceLanguage];
+  const [guidance, prepareFailed, searchUnavailable, startFailed] = journalServiceSearchNoticeCopy[interfaceLanguage];
   const [audience,setAudience]=useState(''); const [geography,setGeography]=useState(city || '');
   const [requirements,setRequirements]=useState(''); const [count,setCount]=useState(3);
   const [mode,setMode]=useState('find_only'); const [offer,setOffer]=useState(''); const [language,setLanguage]=useState('ru');
@@ -27,7 +28,7 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
   const edited=()=>{setPreview(null);setError('');requestId.current=crypto.randomUUID();};
   async function perform(action:()=>Promise<void>) {
     const signal=lifetime.current.signal;setBusy(true);setError('');
-    try{await action();}catch(reason){if(!signal.aborted)setError(reason instanceof Error?reason.message:'Не удалось подготовить поиск.');}
+    try{await action();}catch(reason){if(!signal.aborted)setError(reason instanceof Error?reason.message:prepareFailed);}
     finally{if(!signal.aborted)setBusy(false);}
   }
   return <section className="space-y-3 rounded-md border p-3" aria-label={region}>
@@ -39,19 +40,19 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
       <div className="flex flex-wrap gap-3"><label>{providerCount}<Input type="number" min={1} max={10} value={count} onChange={event=>{edited();setCount(Number(event.target.value));}}/></label><label>{resultLabel}<select className="block min-h-11 rounded-md border bg-background p-2" value={mode} onChange={event=>{edited();setMode(event.target.value);}}><option value="find_only">{contacts}</option><option value="prepare_only">{drafts}</option></select></label></div>
       {mode==='prepare_only' && <><label className="block">{message}<Textarea maxLength={2000} value={offer} onChange={event=>{edited();setOffer(event.target.value);}} placeholder={messageExample}/></label><label>{messageLanguage}<select className="block min-h-11 rounded-md border bg-background p-2" value={language} onChange={event=>{edited();setLanguage(event.target.value);}}><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label></>}
     </fieldset>
-    <p className="text-sm text-muted-foreground">Ищем в интернете. Условия выезда и близость проверяем по адресу; точное расстояние может быть неизвестно. До подтверждения поиск не запускается. Отправка обращений и договорённости требуют отдельного решения.</p>
+    <p className="text-sm text-muted-foreground">{guidance}</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!preview && <Button disabled={busy || !audience.trim() || !geography.trim() || !Number.isInteger(count) || count<1 || count>10 || (mode==='prepare_only'&&!offer.trim())} onClick={()=>void perform(async()=>{
       const value=await request(`/work-journal/${entryId}/service-search/preview`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId,version,audience,geography,requirements:requirements.split('\n').map(value=>value.trim()).filter(Boolean),target_count:count,mode,offer,language,channel,request_id:requestId.current})});
       if(lifetime.current.signal.aborted)return;
-      if(value.status!=='approval_required' || !value.approval?.action_id)throw new Error(value.chat_response || 'Поиск недоступен. Ничего не запущено.');
+      if(value.status!=='approval_required' || !value.approval?.action_id)throw new Error(value.chat_response || searchUnavailable);
       pendingId.current=value.approval.status==='pending'?value.approval.action_id:'';setPreview(value);
     })}>{reviewCost}</Button>}
     {preview && <div className="space-y-3 border-t pt-3"><h4 className="font-semibold">{reviewBeforeStart}</h4><p className="whitespace-pre-wrap text-sm">{preview.chat_response}</p><Button disabled={busy || preview.approval?.status!=='pending'} onClick={()=>void perform(async()=>{
       const value=await request(`/operator/actions/${preview.approval?.action_id}/confirm`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId})});
       if(lifetime.current.signal.aborted)return;
       const result=value.operator_result || value;
-      if(result.status!=='completed')throw new Error(result.chat_response || 'Поиск не запущен. Проверьте условия заново.');
+      if(result.status!=='completed')throw new Error(result.chat_response || startFailed);
       pendingId.current='';await onStarted();
     })}>{confirmSearch}</Button></div>}
     <Button variant="outline" disabled={busy} onClick={()=>void perform(async()=>{if(pendingId.current)await request(`/operator/actions/${pendingId.current}/reject`,{method:'POST',signal:lifetime.current.signal,body:JSON.stringify({business_id:businessId})});if(!lifetime.current.signal.aborted)onCancel();})}>{closeSearch}</Button>
