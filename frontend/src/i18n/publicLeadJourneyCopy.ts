@@ -32,11 +32,11 @@ const en: PublicLeadJourneyCopy = {
 };
 
 const hy: PublicLeadJourneyCopy = {
-  seoTitle: "Վեց LocalOS ուղղություններ ձեր բիզնեսի համար",
-  seoDescription: "Ընտրեք վեց ուղղություններից մեկը՝ տեղական ստեղծողներ, մոտակա ձեռնարկություններ, ցուցակներ, բովանդակություն, միջին տոմս կամ ավտոմատացում:",
+  seoTitle: "LocalOS-ի հնարավորությունները ձեր բիզնեսի համար",
+  seoDescription: "Բացահայտեք LocalOS-ի վեց հնարավորությունները՝ տեղական հեղինակներ, մոտակա բիզնեսներ, քարտեզներում բիզնեսի էջեր, բովանդակություն, միջին կտրոն և ավտոմատացում։",
   loading: "Ձեր հնարավորությունները բեռնվում են…", unavailableTitle: "Այս անձնական հղումն անհասանելի է", unavailableBack: "Վերադարձ դեպի LocalOS",
-  allDirections: "Բոլոր ուղղությունները", home: "Վերադարձ դեպի տուն", eyebrow: "6 ուղղություն", title: "Ընտրեք ուղղություն",
-  intro: "Բացեք ուղղություն՝ տեսնելու, թե ինչպես է այն աշխատում և որտեղից սկսել:", customers: "Հաճախորդներ", customersIntro: "Տեղական հեղինակներ, մոտակա ձեռնարկություններ և ցանկեր:", work: "Բովանդակություն և ավտոմատացում",
+  allDirections: "Բոլոր հնարավորությունները", home: "Գլխավոր էջ", eyebrow: "6 հնարավորություն", title: "Բացահայտեք LocalOS-ի հնարավորությունները",
+  intro: "Տեսեք՝ ինչ կարող եք անել յուրաքանչյուր գործիքով և ինչից սկսել։", customers: "Հաճախորդներ", customersIntro: "Տեղական հեղինակներ, մոտակա ձեռնարկություններ և ցանկեր:", work: "Բովանդակություն և ավտոմատացում",
   moreOptions: "Լրացուցիչ ընտրանքներ.", secondary: "Հասանելի է ուսումնասիրել գրանցումից հետո", defaultChoice: "Դիտեք հնարավորությունը", resultPreview: "Սա նախադիտում է, թե ինչ է պարունակում արդյունքը, այլ ոչ թե ավարտված աշխատանք:",
   howItWorks: "Ինչպես է այն աշխատում", processRoles: "Դերերը գործընթացում", businessRoleTitle: "Ինչ է անում ձեր բիզնեսը", localosRoleTitle: "Ինչ է անում LocalOS-ը", publicExample: "Դիտեք հանրային օրինակ",
   continueTitle: "Շարունակեք այս ուղղությամբ", continueText: "Գրանցվելուց հետո LocalOS-ը բացում է համապատասխան աշխատանքային տարածքը։ Ոչինչ ինքնաբերաբար չի ուղարկվում կամ հրապարակվում:", continueButton: "Շարունակեք LocalOS-ում",
@@ -54,11 +54,11 @@ const hy: PublicLeadJourneyCopy = {
   lockedResult: "Ստեղծեք բիզնեսի պրոֆիլ՝ ամբողջական արդյունքը բացելու համար:",
 };
 const kk: PublicLeadJourneyCopy = {
-  seoTitle: "Бизнеске арналған LocalOS алты бағыты",
-  seoDescription: "Алты аймақтың бірін таңдаңыз: авторлар, жақын маңдағы кәсіпорындар, карталар, мазмұн, орташа есепшот немесе автоматтандыру.",
+  seoTitle: "Бизнесіңізге арналған LocalOS мүмкіндіктері",
+  seoDescription: "LocalOS-тың алты мүмкіндігімен танысыңыз: жергілікті авторлар, жақын маңдағы бизнес, карталар, контент, орташа чек және автоматтандыру.",
   loading: "Жеке мүмкіндіктер жүктелуде...", unavailableTitle: "Жеке сілтеме қолжетімді емес", unavailableBack: "LocalOS дегенге қайта келу",
-  allDirections: "Барлық бағыттар", home: "Үй", eyebrow: "6 бағыт", title: "Бағытты таңдаңыз",
-  intro: "Оның қалай жұмыс істейтінін және неден бастау керектігін көру үшін бағытты ашыңыз.", customers: "Клиенттер", customersIntro: "Авторлар, жақын маңдағы кәсіпорындар және карталар.", work: "Мазмұн және автоматтандыру",
+  allDirections: "Барлық мүмкіндіктер", home: "Басты бетке қайту", eyebrow: "6 мүмкіндік", title: "LocalOS мүмкіндіктерімен танысыңыз",
+  intro: "Әр мүмкіндік не үшін қажет екенін және неден бастауға болатынын біліңіз.", customers: "Клиенттер", customersIntro: "Авторлар, жақын маңдағы кәсіпорындар және карталар.", work: "Мазмұн және автоматтандыру",
   moreOptions: "Қосымша опциялар:", secondary: "Тіркелгеннен кейін зерттеуге болады", defaultChoice: "Мүмкіндік көру", resultPreview: "Бұл аяқталмаған жұмыс емес, нәтиже құрамының алдын ала көрінісі.",
   howItWorks: "Бұл қалай жұмыс істейді", processRoles: "Процесстегі рөлдер", businessRoleTitle: "Бизнес не істейді", localosRoleTitle: "LocalOS не істейді?", publicExample: "Жалпыға ортақ мысалды қараңыз",
   continueTitle: "Осы бағытты жалғастырыңыз", continueText: "Тіркелгеннен кейін қажетті бөлім ашылады. Біріншіден, сіз бизнес мәліметтерін толтырып, кандидаттарды немесе шолуларды көресіз - автоматты түрде жіберу немесе жариялау жоқ.", continueButton: "LocalOS жүйесіне өтіңіз",
@@ -68,11 +68,11 @@ const kk: PublicLeadJourneyCopy = {
 };
 
 const es: PublicLeadJourneyCopy = {
-  seoTitle: 'Seis direcciones de LocalOS para tu negocio',
-  seoDescription: 'Elige una de seis direcciones: creadores locales, negocios cercanos, fichas, contenido, ticket medio o automatización.',
+  seoTitle: 'Funciones de LocalOS para tu negocio',
+  seoDescription: 'Descubre seis funciones de LocalOS: creadores locales, negocios cercanos, fichas en mapas, contenido, ticket medio y automatización.',
   loading: 'Cargando tus oportunidades…', unavailableTitle: 'Este enlace personal no está disponible', unavailableBack: 'Volver a LocalOS',
-  allDirections: 'Todas las direcciones', home: 'Volver al inicio', eyebrow: '6 direcciones', title: 'Elige una dirección',
-  intro: 'Abre una dirección para ver cómo funciona y por dónde empezar.', customers: 'Clientes', customersIntro: 'Creadores locales, negocios cercanos y fichas.', work: 'Contenido y automatización',
+  allDirections: 'Todas las funciones', home: 'Volver al inicio', eyebrow: '6 funciones', title: 'Descubre las funciones de LocalOS',
+  intro: 'Descubre para qué sirve cada función y cómo empezar.', customers: 'Clientes', customersIntro: 'Creadores locales, negocios cercanos y fichas.', work: 'Contenido y automatización',
   moreOptions: 'Más opciones:', secondary: 'Disponible para explorar después de registrarte', defaultChoice: 'Ver oportunidad', resultPreview: 'Esta es una vista previa del resultado, no un trabajo ya realizado.',
   howItWorks: 'Cómo funciona', processRoles: 'Funciones en el proceso', businessRoleTitle: 'Qué hace tu negocio', localosRoleTitle: 'Qué hace LocalOS', publicExample: 'Ver un ejemplo público',
   continueTitle: 'Continuar con esta dirección', continueText: 'Después del registro, LocalOS abrirá el espacio adecuado. Nada se envía ni se publica automáticamente.', continueButton: 'Continuar en LocalOS',

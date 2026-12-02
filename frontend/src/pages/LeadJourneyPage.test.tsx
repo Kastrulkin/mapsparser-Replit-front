@@ -65,7 +65,7 @@ describe('LeadJourneyPage', () => {
     expect(screen.queryByText('Что произойдёт после нажатия')).not.toBeInTheDocument();
 
     const registrationLink = screen.getByRole('link', { name: /Продолжить в LocalOS/ });
-    expect(registrationLink).toHaveAttribute('href', '/login?tab=register&source=lead_journey&journey=content');
+    expect(registrationLink).toHaveAttribute('href', '/login?tab=register&source=lead_journey&lang=ru&journey=content');
     await user.click(registrationLink);
     expect(window.localStorage.getItem(LEAD_JOURNEY_STORAGE_KEY)).toBe('content');
   }, 15_000);
@@ -75,8 +75,8 @@ describe('LeadJourneyPage', () => {
     const user = userEvent.setup();
     render(<MemoryRouter initialEntries={['/growth']}><LeadJourneyPage /></MemoryRouter>);
 
-    expect(screen.getByText('6 direcciones')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Elige una dirección' })).toBeInTheDocument();
+    expect(screen.getByText('6 funciones')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Descubre las funciones de LocalOS' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Pon tus fichas al día/ })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: /Deja de pensar cada vez qué publicar/ }));
