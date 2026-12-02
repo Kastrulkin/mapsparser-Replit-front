@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -416,6 +416,7 @@ export const CardServiceCatalogCompressionDialog = ({
   const { language } = useLanguage();
   const [menu, title, intro, close, suggestions, editor, review, apply, skip, promotion, createFirst] = cardCompressionCopy[language];
   const [confirmApply, confirmRollback, applied, restored] = cardCompressionConfirmation[language];
+  const [noBusiness, draftCreated, draftSaved, createFailed, saveFailed, applyFailed, rollbackFailed] = cardCompressionDraftCopy[language];
   const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
@@ -463,7 +464,7 @@ export const CardServiceCatalogCompressionDialog = ({
 
   const createDraft = async () => {
     if (!businessId) {
-      setErrorMessage('Не выбран бизнес для группировки услуг');
+      setErrorMessage(noBusiness);
       return;
     }
     setPending(true);
@@ -471,16 +472,16 @@ export const CardServiceCatalogCompressionDialog = ({
     setStatusMessage(null);
     try {
       const { response, data } = await createServiceCompressionDraft({ business_id: businessId });
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось создать черновик');
+      if (!response.ok || !data.success) throw new Error(data.error || createFailed);
       const nextDraft: CompressionDraft = data.draft;
       const nextGroups = normalizeDraftGroups(nextDraft.groups_json);
       setDraft(nextDraft);
       setGroups(nextGroups);
       setSelectedGroupId(nextGroups[0]?.id || null);
       setActiveTab('editor');
-      setStatusMessage('Черновик создан. Проверьте группы и отредактируйте итоговые услуги.');
+      setStatusMessage(draftCreated);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Не удалось создать черновик');
+      setErrorMessage(language === 'ru' && error instanceof Error ? error.message : createFailed);
     } finally {
       setPending(false);
     }
@@ -492,13 +493,13 @@ export const CardServiceCatalogCompressionDialog = ({
     setErrorMessage(null);
     try {
       const { response, data } = await updateServiceCompressionDraft(draft.id, { groups });
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось сохранить черновик');
+      if (!response.ok || !data.success) throw new Error(data.error || saveFailed);
       const nextDraft: CompressionDraft = data.draft;
       setDraft(nextDraft);
-      setStatusMessage('Черновик сохранён.');
+      setStatusMessage(draftSaved);
       return nextDraft;
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Не удалось сохранить черновик');
+      setErrorMessage(language === 'ru' && error instanceof Error ? error.message : saveFailed);
       return null;
     } finally {
       setPending(false);
@@ -517,14 +518,14 @@ export const CardServiceCatalogCompressionDialog = ({
     setErrorMessage(null);
     try {
       const { response, data } = await applyServiceCompressionDraft(saved.id);
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось применить группировку');
+      if (!response.ok || !data.success) throw new Error(data.error || applyFailed);
       setDraft(data.draft);
       const before = formatCount.format(saved.before_count);
       const after = formatCount.format(data.draft?.after_count ?? estimatedAfterCount);
       setStatusMessage(`${before} → ${after}. ${applied}`);
       await onApplied(applied);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Не удалось применить группировку');
+      setErrorMessage(language === 'ru' && error instanceof Error ? error.message : applyFailed);
     } finally {
       setPending(false);
     }
@@ -538,12 +539,12 @@ export const CardServiceCatalogCompressionDialog = ({
     setErrorMessage(null);
     try {
       const { response, data } = await rollbackServiceCompressionDraft(draft.id);
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось откатить группировку');
+      if (!response.ok || !data.success) throw new Error(data.error || rollbackFailed);
       setDraft(data.draft);
       setStatusMessage(restored);
       await onApplied(restored);
     } catch (error) {
-      setErrorMessage(error instanceof Error ? error.message : 'Не удалось откатить группировку');
+      setErrorMessage(language === 'ru' && error instanceof Error ? error.message : rollbackFailed);
     } finally {
       setPending(false);
     }
