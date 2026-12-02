@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorPriceUnknown, creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -46,7 +46,7 @@ const creatorPriceLabel = (creator: InfluencerCreator, language: Language) => {
       : number.format(creator.price_min || creator.price_max || 0);
     return `${amount} ${creator.currency || '₽'}`;
   }
-  return creator.accepts_barter === true ? 'Бартер' : 'Не указана';
+  return creator.accepts_barter === true ? creatorFilterLabels[language][6] : creatorPriceUnknown[language];
 };
 
 const creatorConfirmationLabel = (creator: InfluencerCreator, language: Language) => {

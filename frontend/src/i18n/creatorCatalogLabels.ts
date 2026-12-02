@@ -331,3 +331,10 @@ export const creatorResultsCopy: Record<Language, readonly [title: string, descr
   ha: ['Sakamakon haɗin gwiwa', 'Duba wallafe-wallafe, yawan waɗanda aka isa gare su, tambayoyi, ajiyar lokaci, lambobin talla da kudin shiga da aka tabbatar.', 'Buɗe rahotanni'],
   kk: ['Серіктестік нәтижелері', 'Жарияланымдарды, қамтуды, өтініштерді, жазылуларды, промокодтарды және расталған түсімді қадағалаңыз.', 'Есептерді ашу'],
 };
+
+export const creatorPriceUnknown: Record<Language, string> = {
+  ru: 'Цена не указана', en: 'Price not listed', es: 'Precio sin indicar', fr: 'Tarif non indiqué',
+  de: 'Kein Preis angegeben', el: 'Δεν αναφέρεται τιμή', tr: 'Ücret belirtilmemiş',
+  ar: 'السعر غير مذكور', th: 'ไม่ได้ระบุค่าบริการ', hy: 'Գինը նշված չէ',
+  ha: 'Ba a bayyana farashi ba', kk: 'Бағасы көрсетілмеген',
+};
