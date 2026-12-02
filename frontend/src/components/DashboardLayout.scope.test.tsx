@@ -76,6 +76,7 @@ const renderLayout = (path = '/dashboard') => render(
         <Route path="card" element={<ScopeProbe />} />
         <Route path="progress" element={<ScopeProbe />} />
         <Route path="finance" element={<ScopeProbe />} />
+        <Route path="average-ticket" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -201,6 +202,7 @@ describe('DashboardLayout membership scope', () => {
   });
 
   it.each([
+    ['fr', '/dashboard/average-ticket', 'Augmentez le panier moyen avec l’offre Gestion', 'Choisir une offre'],
     ['es', '/dashboard/finance', 'Gestiona tus finanzas con el plan Gestión', 'Elegir un plan'],
     ['ar', '/dashboard/card', 'إدارة ملفات الأنشطة ضمن خطة الخرائط', 'اختر خطة'],
     ['kk', '/dashboard/progress', '«Карталар» тарифімен ілгерілеуді бақылаңыз', 'Тарифті таңдау'],
