@@ -219,3 +219,21 @@ export const creatorCardDetails: Record<Language, readonly [fit: string, posts: 
   ha: ['Dalilin da ya sa ya dace', 'Abin da ya wallafa a baya'],
   kk: ['Неге сәйкес келеді?', 'Бұрын не жариялаған?'],
 };
+
+export const creatorAdvancedFilters: Record<Language, readonly [
+  reset: string, name: string, query: string, district: string, metro: string,
+  geography: string, audienceSize: string, barter: string, contactable: string,
+]> = {
+  ru: ['Сбросить', 'Имя автора', 'Имя или описание', 'Район', 'Метро', 'География аудитории', 'Размер аудитории', 'Подходит для бартера', 'Есть подтверждённый способ связи'],
+  en: ['Clear filters', 'Creator name', 'Name or description', 'District', 'Metro station', 'Audience location', 'Audience size', 'Open to barter', 'Has a verified contact method'],
+  es: ['Borrar filtros', 'Nombre del creador', 'Nombre o descripción', 'Barrio', 'Estación de metro', 'Ubicación de la audiencia', 'Tamaño de la audiencia', 'Acepta intercambios', 'Tiene un medio de contacto verificado'],
+  fr: ['Réinitialiser les filtres', 'Nom du créateur', 'Nom ou description', 'Quartier', 'Station de métro', 'Localisation du public', 'Taille du public', 'Accepte les échanges', 'Dispose d’un contact vérifié'],
+  de: ['Filter zurücksetzen', 'Name des Creators', 'Name oder Beschreibung', 'Stadtteil', 'U-Bahn-Station', 'Region der Zielgruppe', 'Größe der Zielgruppe', 'Offen für Tauschgeschäfte', 'Bestätigter Kontaktweg vorhanden'],
+  el: ['Καθαρισμός φίλτρων', 'Όνομα δημιουργού', 'Όνομα ή περιγραφή', 'Γειτονιά', 'Σταθμός μετρό', 'Τοποθεσία κοινού', 'Μέγεθος κοινού', 'Δέχεται ανταλλαγές', 'Έχει επαληθευμένο τρόπο επικοινωνίας'],
+  tr: ['Filtreleri temizle', 'İçerik üreticisinin adı', 'Ad veya açıklama', 'Semt', 'Metro istasyonu', 'Kitlenin konumu', 'Kitle büyüklüğü', 'Takasa açık', 'Doğrulanmış iletişim kanalı var'],
+  ar: ['مسح عوامل التصفية', 'اسم صانع المحتوى', 'الاسم أو الوصف', 'الحي', 'محطة المترو', 'موقع الجمهور', 'حجم الجمهور', 'يقبل المقايضة', 'لديه وسيلة تواصل موثّقة'],
+  th: ['ล้างตัวกรอง', 'ชื่อครีเอเตอร์', 'ชื่อหรือรายละเอียด', 'ย่าน', 'สถานีรถไฟฟ้า', 'พื้นที่ของกลุ่มผู้ติดตาม', 'จำนวนผู้ติดตาม', 'รับงานแลกสินค้า', 'มีช่องทางติดต่อที่ยืนยันแล้ว'],
+  hy: ['Մաքրել զտիչները', 'Հեղինակի անունը', 'Անուն կամ նկարագրություն', 'Թաղամաս', 'Մետրոյի կայարան', 'Լսարանի աշխարհագրությունը', 'Լսարանի չափը', 'Համաձայն է փոխանակման', 'Կապի հաստատված միջոց ունի'],
+  ha: ['Cire matatun bincike', 'Sunan mai ƙirƙira', 'Suna ko bayani', 'Unguwa', 'Tashar metro', 'Wurin masu bibiyar sa', 'Yawan masu bibiyar sa', 'Yana karɓar musaya', 'Yana da hanyar tuntuɓa da aka tabbatar'],
+  kk: ['Сүзгілерді тазалау', 'Автордың аты', 'Аты немесе сипаттамасы', 'Аудан', 'Метро бекеті', 'Аудиторияның орналасуы', 'Аудитория саны', 'Бартерге келіседі', 'Расталған байланыс арнасы бар'],
+};

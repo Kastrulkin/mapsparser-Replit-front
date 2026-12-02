@@ -105,7 +105,7 @@ export const influencerWorkspaceQuery = (businessId: string, filters: Influencer
   return params;
 };
 
-const audienceBands: Record<Language, readonly [string, string, string, string, string]> = {
+export const creatorAudienceBands: Record<Language, readonly [string, string, string, string, string]> = {
   ru: ['до 10 тыс.', '10–100 тыс.', '100–500 тыс.', 'от 500 тыс.', 'не подтверждена'],
   en: ['Up to 10,000', '10,000–100,000', '100,000–500,000', '500,000 or more', 'Unverified'],
   es: ['Hasta 10 mil', '10–100 mil', '100–500 mil', '500 mil o más', 'Sin verificar'],
@@ -122,7 +122,7 @@ const audienceBands: Record<Language, readonly [string, string, string, string, 
 
 export const influencerAudienceLabel = (creator: InfluencerCreator, language: Language = 'ru') => {
   if (creator.audience_count) return localizedNumberFormat(language).format(creator.audience_count);
-  const [nano, micro, mid, macro, unverified] = audienceBands[language];
+  const [nano, micro, mid, macro, unverified] = creatorAudienceBands[language];
   switch (creator.audience_size_band) {
     case 'nano': return nano;
     case 'micro': return micro;
