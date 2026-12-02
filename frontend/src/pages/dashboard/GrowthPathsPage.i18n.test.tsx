@@ -16,10 +16,10 @@ afterEach(() => {
 function renderPaths() {
   render(
     <LanguageProvider>
-      <MemoryRouter>
+      <MemoryRouter initialEntries={["/dashboard/growth-paths"]}>
         <Routes>
           <Route element={<Outlet context={{ currentBusinessId: 'salon' }} />}>
-            <Route index element={<GrowthPathsPage />} />
+            <Route path="/dashboard/growth-paths" element={<GrowthPathsPage />} />
           </Route>
         </Routes>
       </MemoryRouter>
@@ -84,3 +84,30 @@ it('renders six human-language directions in Spanish without a separate map-cont
     expect(screen.queryByRole('heading', { name: 'Контент для карточек' })).not.toBeInTheDocument();
     expect(screen.getAllByText('Sin iniciar')).toHaveLength(6);
   });
+
+it('shows a German tariff restriction and keeps the return link', async () => {
+  localStorage.setItem('language', 'de');
+  vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+    if (!path.startsWith('/growth-paths?')) return {};
+    return { paths: [{
+      flow_type: 'automation',
+      status: 'payment_required',
+      access: {
+        status: 'payment_required',
+        reason: 'Нужен другой тариф',
+        cta_label: 'Посмотреть тарифы',
+        cta_target: {},
+      },
+    }] };
+  });
+
+  renderPaths();
+  const note = await screen.findByRole('note');
+  expect(note).toHaveTextContent('Diese Funktion ist in einem anderen Tarif enthalten.');
+  const link = screen.getByRole('link', { name: 'Tarife ansehen' });
+  const target = new URL(link.getAttribute('href') ?? '', 'https://localos.pro');
+  expect(target.pathname).toBe('/dashboard/profile');
+  expect(target.searchParams.get('focus')).toBe('subscription');
+  expect(target.hash).toBe('#subscription');
+  expect(target.searchParams.get('return_to')).toBe('/dashboard/growth-paths');
+});
