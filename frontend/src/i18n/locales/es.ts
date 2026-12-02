@@ -1008,17 +1008,17 @@ export const es = {
       ]
     },
     5: {
-      title: "Monetization Optimization",
-      description: "Service analysis, price list revision, identifying margin points",
-      goal: "Increase average check by 15-25%, margin on key services by 10-15%",
-      expectedResult: "Profitability growth, increased average check",
-      duration: "2-3 weeks",
+      title: "Mejora el margen de tus servicios",
+      description: "Revisa los servicios, sus precios y lo que deja cada uno.",
+      goal: "Objetivo: subir el ticket medio un 15–25 % y el margen de los servicios clave un 10–15 %.",
+      expectedResult: "Mayor rentabilidad y un ticket medio más alto.",
+      duration: "2–3 semanas",
       tasks: [
-        "Conduct ABC analysis of pricing: top-5 services by revenue, top-5 by margin",
-        "Review PRICES on inefficient services: increase by 10-15% OR remove",
-        "Package services: 'Manicure+Pedicure combo', 'Cut+Color', 'SPA day'",
-        "Create high-margin PROMOTIONS: 'Bring a friend - 30% off second service'",
-        "Optimize master working hours: redistribute workload, reduce downtime",
+        "Identifica los cinco servicios con más ingresos y los cinco con más margen.",
+        "Valora si conviene subir un 10–15 % el precio de los servicios poco rentables o retirarlos.",
+        "Crea paquetes como manicura y pedicura, corte y color o un día de spa.",
+        "Calcula el margen antes de lanzar una oferta, como un 30 % de descuento en un segundo servicio al venir con un amigo.",
+        "Reparte mejor las citas entre profesionales para reducir las horas vacías.",
       ]
     },
     6: {

@@ -1018,17 +1018,17 @@ export const th = {
       ]
     },
     5: {
-      title: "Monetization Optimization",
-      description: "Service analysis, price list revision, identifying margin points",
-      goal: "Increase average check by 15-25%, margin on key services by 10-15%",
-      expectedResult: "Profitability growth, increased average check",
-      duration: "2-3 weeks",
+      title: "เพิ่มกำไรจากบริการ",
+      description: "ทบทวนรายการบริการ ราคา และกำไรที่เหลือจากแต่ละบริการ",
+      goal: "ตั้งเป้าเพิ่มยอดต่อบิล 15–25% และเพิ่มอัตรากำไรของบริการหลัก 10–15%",
+      expectedResult: "กำไรและยอดเฉลี่ยต่อบิลสูงขึ้น",
+      duration: "2–3 สัปดาห์",
       tasks: [
-        "Conduct ABC analysis of pricing: top-5 services by revenue, top-5 by margin",
-        "Review PRICES on inefficient services: increase by 10-15% OR remove",
-        "Package services: 'Manicure+Pedicure combo', 'Cut+Color', 'SPA day'",
-        "Create high-margin PROMOTIONS: 'Bring a friend - 30% off second service'",
-        "Optimize master working hours: redistribute workload, reduce downtime",
+        "หาบริการห้าอันดับแรกตามรายได้ และอีกห้าอันดับตามอัตรากำไร",
+        "พิจารณาขึ้นราคาบริการที่ทำกำไรน้อย 10–15% หรือนำออกจากรายการ",
+        "จัดแพ็กเกจ เช่น ทำเล็บมือและเท้า ตัดและทำสีผม หรือสปาหนึ่งวัน",
+        "คำนวณกำไรก่อนออกโปรโมชัน เช่น ชวนเพื่อนมารับบริการแล้วลด 30% สำหรับบริการที่สอง",
+        "จัดคิวนัดให้เหมาะกับทีมเพื่อลดเวลาว่างระหว่างงาน",
       ]
     },
     6: {

@@ -1056,17 +1056,17 @@ export const el = {
       ]
     },
     5: {
-      title: "Monetization Optimization",
-      description: "Service analysis, price list revision, identifying margin points",
-      goal: "Increase average check by 15-25%, margin on key services by 10-15%",
-      expectedResult: "Profitability growth, increased average check",
-      duration: "2-3 weeks",
+      title: "Βελτιώστε το περιθώριο κέρδους των υπηρεσιών σας",
+      description: "Εξετάστε τις υπηρεσίες, τις τιμές και το περιθώριο κέρδους κάθε υπηρεσίας.",
+      goal: "Στόχος είναι αύξηση της μέσης απόδειξης κατά 15–25% και του περιθωρίου στις βασικές υπηρεσίες κατά 10–15%.",
+      expectedResult: "Μεγαλύτερη κερδοφορία και υψηλότερη μέση απόδειξη.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Conduct ABC analysis of pricing: top-5 services by revenue, top-5 by margin",
-        "Review PRICES on inefficient services: increase by 10-15% OR remove",
-        "Package services: 'Manicure+Pedicure combo', 'Cut+Color', 'SPA day'",
-        "Create high-margin PROMOTIONS: 'Bring a friend - 30% off second service'",
-        "Optimize master working hours: redistribute workload, reduce downtime",
+        "Βρείτε τις πέντε υπηρεσίες με τα μεγαλύτερα έσοδα και τις πέντε με το υψηλότερο περιθώριο.",
+        "Για υπηρεσίες χαμηλής κερδοφορίας, εξετάστε αύξηση τιμής κατά 10–15% ή αφαίρεση από τον κατάλογο.",
+        "Δημιουργήστε πακέτα, όπως μανικιούρ και πεντικιούρ, κούρεμα και βαφή ή ημέρα σπα.",
+        "Υπολογίστε το περιθώριο πριν από μια προσφορά, όπως έκπτωση 30% στη δεύτερη υπηρεσία για επίσκεψη με φίλο.",
+        "Μοιράστε καλύτερα τα ραντεβού στην ομάδα για να μειώσετε τα κενά.",
       ]
     },
     6: {

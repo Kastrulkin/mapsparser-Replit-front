@@ -1005,17 +1005,17 @@ export const ar = {
       ]
     },
     5: {
-      title: "Monetization Optimization",
-      description: "Service analysis, price list revision, identifying margin points",
-      goal: "Increase average check by 15-25%, margin on key services by 10-15%",
-      expectedResult: "Profitability growth, increased average check",
-      duration: "2-3 weeks",
+      title: "تحسين هامش الربح من الخدمات",
+      description: "راجع خدماتك وأسعارها وهامش الربح من كل خدمة.",
+      goal: "الهدف هو زيادة متوسط الفاتورة 15–25٪ ورفع هامش الخدمات الرئيسية 10–15٪.",
+      expectedResult: "ربحية أعلى ومتوسط فاتورة أكبر.",
+      duration: "أسبوعان إلى ثلاثة أسابيع",
       tasks: [
-        "Conduct ABC analysis of pricing: top-5 services by revenue, top-5 by margin",
-        "Review PRICES on inefficient services: increase by 10-15% OR remove",
-        "Package services: 'Manicure+Pedicure combo', 'Cut+Color', 'SPA day'",
-        "Create high-margin PROMOTIONS: 'Bring a friend - 30% off second service'",
-        "Optimize master working hours: redistribute workload, reduce downtime",
+        "حدّد أعلى خمس خدمات من حيث الإيرادات وأعلى خمس خدمات من حيث هامش الربح.",
+        "راجع الخدمات الضعيفة الربحية وفكّر في رفع أسعارها 10–15٪ أو إزالتها من القائمة.",
+        "قدّم باقات مثل العناية بأظافر اليدين والقدمين أو قص الشعر وصبغه أو يوم في السبا.",
+        "احسب الهامش قبل إطلاق عرض مثل خصم 30٪ على الخدمة الثانية عند الحضور مع صديق.",
+        "وزّع المواعيد على الفريق لتقليل الأوقات الشاغرة.",
       ]
     },
     6: {

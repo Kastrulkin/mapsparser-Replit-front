@@ -1005,17 +1005,17 @@ export const ha = {
       ]
     },
     5: {
-      title: "Monetization Optimization",
-      description: "Service analysis, price list revision, identifying margin points",
-      goal: "Increase average check by 15-25%, margin on key services by 10-15%",
-      expectedResult: "Profitability growth, increased average check",
-      duration: "2-3 weeks",
+      title: "Inganta ribar da ake samu daga ayyuka",
+      description: "Duba ayyukanka, farashinsu da ribar da kowanne ke bari.",
+      goal: "Manufa ita ce ƙara matsakaicin kuɗin da ake biya da 15–25% da ribar muhimman ayyuka da 10–15%.",
+      expectedResult: "Riba mafi yawa da ƙarin matsakaicin kuɗin da ake biya.",
+      duration: "Mako 2–3",
       tasks: [
-        "Conduct ABC analysis of pricing: top-5 services by revenue, top-5 by margin",
-        "Review PRICES on inefficient services: increase by 10-15% OR remove",
-        "Package services: 'Manicure+Pedicure combo', 'Cut+Color', 'SPA day'",
-        "Create high-margin PROMOTIONS: 'Bring a friend - 30% off second service'",
-        "Optimize master working hours: redistribute workload, reduce downtime",
+        "Gano ayyuka biyar da suka fi kawo kuɗi da biyar da suka fi kawo riba.",
+        "Duba ko ya dace a ƙara farashin ayyukan da ba su da riba sosai da 10–15% ko a cire su.",
+        "Haɗa ayyuka a fakiti, kamar gyaran farcen hannu da ƙafa, aski da rini, ko yini a wurin spa.",
+        "Lissafa riba kafin bayar da tayi, kamar rangwamen 30% kan aiki na biyu idan mutum ya zo da aboki.",
+        "Raba alƙawura tsakanin ma’aikata don rage lokutan da babu aiki.",
       ]
     },
     6: {
