@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { clientHandoffCopy } from './clientHandoffCopy';
+import { clientHandoffActions, clientHandoffCopy } from './clientHandoffCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ClientDialogueGraph } from './ClientDialogueGraph';
 import { useEffect, useRef, useState } from 'react';
@@ -9,7 +9,6 @@ import { newAuth } from '@/lib/auth_new';
 
 type Conversation = { id: string; client_name?: string; client_phone: string; current_state: string };
 type Message = { id: string; content: string; sender: string; message_type: string };
-const labels: Record<string,string> = { waiting_for_staff:'Ожидает сотрудника', human_active:'Сотрудник подключился', closing:'Завершён' };
 const events: Record<string,string> = { handoff_requested:'Обращение добавлено в очередь сотрудников.',handoff_accept:'Сотрудник принял диалог.',handoff_close:'Сотрудник завершил диалог.',handoff_reply:'Сотрудник подготовил ответ.' };
 
 function notificationLabel(content:string) {
@@ -20,6 +19,8 @@ const defaultHeaders=():Record<string,string>=>{const token=newAuth.getToken();r
 
 export function ClientHandoffInbox({businessId,initialConversationId=null,reopenRevision=0,headers=defaultHeaders,language='ru'}:{businessId:string;initialConversationId?:string|null;reopenRevision?:number;headers?:()=>Record<string,string>;language?:Language}) {
   const [region, title, list, empty, refreshLabel, back, selectedLabel, messagesLabel, loadingMessages, noMessages] = clientHandoffCopy[language];
+  const [waiting, active, closed, paused, accept, close, customer, employee, assistant, sendingUnavailable] = clientHandoffActions[language];
+  const labels: Record<string, string> = { waiting_for_staff: waiting, human_active: active, closing: closed };
   const [items,setItems]=useState<Conversation[]>([]);
   const [selected,setSelected]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]);
@@ -47,7 +48,7 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
     try {
       const result=await request('business/'+businessId+'/conversations?agent_id=all');
       if(scope.active&&revision===listRevision.current) {
-      const rows=(result.conversations || []).filter((item:Conversation)=>labels[item.current_state]);
+      const rows=(result.conversations || []).filter((item:Conversation)=>Object.prototype.hasOwnProperty.call(labels, item.current_state));
       setItems(rows);
       if(initialConversationId&&!selection.current&&!followedLink.current) {
         if(rows.some((item:Conversation)=>item.id===initialConversationId)){followedLink.current=true;selection.current=initialConversationId;setSelected(initialConversationId);}
@@ -110,12 +111,12 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
     {current?<article className="space-y-4" aria-label={selectedLabel}>
       <header className="space-y-1">
         <h3 ref={heading} tabIndex={-1} className="break-words text-lg font-semibold outline-none">{current.client_name || current.client_phone}</h3>
-        <p role="status" className="text-sm text-muted-foreground">{labels[current.current_state]} · Автоответы на паузе</p>
+        <p role="status" className="text-sm text-muted-foreground">{labels[current.current_state]} · {paused}</p>
       </header>
-      {current.current_state==='waiting_for_staff'&&<Button className="w-full sm:w-auto" disabled={busy} onClick={()=>void action('accept')}>Взять диалог</Button>}
+      {current.current_state==='waiting_for_staff'&&<Button className="w-full sm:w-auto" disabled={busy} onClick={()=>void action('accept')}>{accept}</Button>}
       <div className="space-y-3" aria-label={messagesLabel}>
         {messagesLoading?<p className="text-sm text-muted-foreground">{loadingMessages}</p>:visibleMessages.length===0?<p className="text-sm text-muted-foreground">{noMessages}</p>:visibleMessages.map(message=><div key={message.id} className={'max-w-full rounded-lg p-3 '+(message.sender==='client'?'bg-muted':'border bg-background')}>
-          <p className="mb-1 text-xs text-muted-foreground">{message.sender==='client'?'Клиент':message.sender==='operator'?'Сотрудник':'Помощник'}</p>
+          <p className="mb-1 text-xs text-muted-foreground">{message.sender==='client'?customer:message.sender==='operator'?employee:assistant}</p>
           <p className="whitespace-pre-wrap break-words text-sm">{message.content}</p>
         </div>)}
       </div>
@@ -124,8 +125,8 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
           <label className="text-sm font-medium" htmlFor="staff-test-reply">{current.client_phone.startsWith('tg-ras-pilot:')?'Ответ клиенту в Telegram':'Ответ в тестовый диалог'}</label>
           <Textarea id="staff-test-reply" value={reply} onChange={event=>setReply(event.target.value)} maxLength={4000}/>
           <Button className="w-full sm:w-auto" disabled={busy||!reply.trim()} onClick={()=>void action('reply')}>{current.client_phone.startsWith('tg-ras-pilot:')?'Отправить клиенту в Telegram':'Добавить тестовый ответ'}</Button>
-        </>:<p className="text-sm text-muted-foreground">Отправка клиенту станет доступна после подключения и проверки клиентского канала.</p>}
-        <Button className="w-full sm:w-auto" variant="outline" disabled={busy} onClick={()=>void action('close')}>Завершить диалог без включения агента</Button>
+        </>:<p className="text-sm text-muted-foreground">{sendingUnavailable}</p>}
+        <Button className="w-full sm:w-auto" variant="outline" disabled={busy} onClick={()=>void action('close')}>{close}</Button>
       </div>}
       <div className="divide-y rounded-lg border px-3">
         <details className="py-3" key={'audit:'+current.id}><summary className="cursor-pointer text-sm font-medium">История действий</summary><div className="mt-3 space-y-2 text-sm text-muted-foreground">{auditMessages.length?auditMessages.map(message=><p key={message.id}>{message.message_type==='handoff_notification'?notificationLabel(message.content):events[message.message_type]}</p>):<p>Действий пока нет.</p>}</div></details>

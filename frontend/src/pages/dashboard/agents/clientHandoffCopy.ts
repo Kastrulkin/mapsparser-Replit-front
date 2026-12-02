@@ -17,3 +17,21 @@ export const clientHandoffCopy: Record<Language, readonly [
   ha: ["Miƙa wa ma’aikata", "Buƙatun da aka miƙa wa ma’aikata", "Jerin buƙatu", "Babu buƙata tukuna. Idan abokin ciniki ya nemi taimako, hirarsa za ta bayyana a nan.", "Sabunta", "Duk buƙatu", "Hirar da aka zaɓa", "Saƙonni", "Ana loda saƙonni…", "Babu saƙonni tukuna."],
   kk: ["Қызметкерге беру", "Қызметкерлерге берілген өтініштер", "Өтініштер тізімі", "Әзірге өтініш жоқ. Клиент көмек сұраса, оның диалогы осында шығады.", "Жаңарту", "Барлық өтініштер", "Таңдалған диалог", "Хабарламалар", "Хабарламалар жүктелуде…", "Әзірге хабарлама жоқ."],
 };
+
+export const clientHandoffActions: Record<Language, readonly [
+  waiting: string, active: string, closed: string, paused: string, accept: string,
+  close: string, customer: string, employee: string, assistant: string, sendingUnavailable: string,
+]> = {
+  ru: ["Ожидает сотрудника", "Сотрудник подключился", "Завершён", "Автоответы на паузе", "Взять диалог", "Завершить диалог без включения агента", "Клиент", "Сотрудник", "Помощник", "Вы сможете ответить клиенту после подключения и проверки канала связи."],
+  en: ["Waiting for staff", "Staff member joined", "Closed", "Auto-replies paused", "Take conversation", "Close without turning the agent back on", "Customer", "Staff member", "Assistant", "You can reply to the customer once their messaging channel is connected and verified."],
+  es: ["En espera del equipo", "Un miembro del equipo se ha unido", "Cerrada", "Respuestas automáticas en pausa", "Atender la conversación", "Cerrar sin reactivar el agente", "Cliente", "Equipo", "Asistente", "Podrás responder al cliente cuando conectes y verifiques su canal de comunicación."],
+  fr: ["En attente de l’équipe", "Un membre de l’équipe a pris le relais", "Clôturée", "Réponses automatiques en pause", "Prendre en charge", "Clôturer sans réactiver l’agent", "Client", "Équipe", "Assistant", "Vous pourrez répondre au client après avoir connecté et vérifié son canal de messagerie."],
+  de: ["Wartet auf das Team", "Teammitglied hat übernommen", "Abgeschlossen", "Automatische Antworten pausiert", "Gespräch übernehmen", "Abschließen, ohne den Agenten zu reaktivieren", "Kunde", "Teammitglied", "Assistent", "Sie können dem Kunden antworten, sobald sein Nachrichtenkanal verbunden und geprüft ist."],
+  el: ["Αναμονή για την ομάδα", "Μέλος της ομάδας ανέλαβε", "Έκλεισε", "Οι αυτόματες απαντήσεις έχουν παύσει", "Ανάληψη συνομιλίας", "Κλείσιμο χωρίς επανενεργοποίηση του βοηθού", "Πελάτης", "Μέλος της ομάδας", "Βοηθός", "Μπορείτε να απαντήσετε στον πελάτη αφού συνδέσετε και ελέγξετε το κανάλι επικοινωνίας του."],
+  tr: ["Ekip bekleniyor", "Ekip üyesi katıldı", "Kapandı", "Otomatik yanıtlar duraklatıldı", "Sohbeti devral", "Asistanı yeniden açmadan kapat", "Müşteri", "Ekip üyesi", "Asistan", "Müşterinin iletişim kanalı bağlanıp doğrulandıktan sonra yanıt gönderebilirsiniz."],
+  ar: ["بانتظار الفريق", "انضم أحد أعضاء الفريق", "مغلقة", "الردود التلقائية متوقفة مؤقتًا", "تولّي المحادثة", "إغلاق المحادثة دون إعادة تشغيل المساعد", "العميل", "عضو الفريق", "المساعد", "يمكنك الرد على العميل بعد ربط قناة التواصل الخاصة به والتحقق منها."],
+  th: ["รอเจ้าหน้าที่", "เจ้าหน้าที่เข้าร่วมแล้ว", "ปิดแล้ว", "พักการตอบกลับอัตโนมัติ", "รับบทสนทนา", "ปิดบทสนทนาโดยไม่เปิดผู้ช่วยอีกครั้ง", "ลูกค้า", "เจ้าหน้าที่", "ผู้ช่วย", "คุณจะตอบลูกค้าได้เมื่อเชื่อมต่อและตรวจสอบช่องทางติดต่อของลูกค้าแล้ว"],
+  hy: ["Սպասում է աշխատակցի", "Աշխատակիցը միացել է", "Փակված է", "Ինքնապատասխանները դադարեցված են", "Ստանձնել զրույցը", "Փակել զրույցը՝ առանց օգնականին կրկին միացնելու", "Հաճախորդ", "Աշխատակից", "Օգնական", "Հաճախորդին կարող եք պատասխանել նրա կապի ալիքը միացնելուց և ստուգելուց հետո։"],
+  ha: ["Ana jiran ma’aikaci", "Ma’aikaci ya shiga", "An rufe", "An dakatar da amsoshin atomatik", "Karɓi hirar", "Rufe hirar ba tare da sake kunna mataimakin ba", "Abokin ciniki", "Ma’aikaci", "Mataimaki", "Za ka iya amsa wa abokin ciniki bayan an haɗa kuma an tabbatar da hanyar sadarwarsa."],
+  kk: ["Қызметкерді күтіп тұр", "Қызметкер қосылды", "Жабылды", "Автожауаптар уақытша тоқтатылды", "Диалогты қабылдау", "Көмекшіні қайта қоспай диалогты жабу", "Клиент", "Қызметкер", "Көмекші", "Клиенттің байланыс арнасын қосып, тексергеннен кейін оған жауап бере аласыз."],
+};

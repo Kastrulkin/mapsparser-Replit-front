@@ -53,3 +53,28 @@ it('keeps Spanish navigation when switching from settings to the staff inbox', a
   fireEvent.click(screen.getByText('Más secciones de atención'));
   expect(screen.getByRole('button', { name: 'Derivadas al equipo' })).toHaveAttribute('aria-pressed', 'true');
 });
+
+it('shows Spanish handoff states and actions as a staff member takes a conversation', async () => {
+  localStorage.setItem('language', 'es');
+  let state = 'waiting_for_staff';
+  vi.stubGlobal('fetch', vi.fn(async (path: string, options: RequestInit) => {
+    if (options.method === 'POST') {
+      expect(options.body).toBe(JSON.stringify({ action: 'accept' }));
+      state = 'human_active';
+      return Response.json({});
+    }
+    if (path.endsWith('/messages')) return Response.json({ messages: [] });
+    return Response.json({
+      conversations: [{ id: 'one', client_name: 'María', client_phone: '123', current_state: state }],
+    });
+  }));
+
+  renderWorkspace({ currentBusinessId: 'salon', currentBusiness: { id: 'salon' } });
+  fireEvent.click(await screen.findByRole('button', { name: 'Derivadas al equipo' }));
+  fireEvent.click(await screen.findByRole('button', { name: /María.*En espera del equipo/ }));
+  expect(screen.getByRole('status')).toHaveTextContent('En espera del equipo · Respuestas automáticas en pausa');
+
+  fireEvent.click(screen.getByRole('button', { name: 'Atender la conversación' }));
+  expect(await screen.findByRole('button', { name: 'Cerrar sin reactivar el agente' })).toBeVisible();
+  expect(screen.getByRole('status')).toHaveTextContent('Un miembro del equipo se ha unido');
+});
