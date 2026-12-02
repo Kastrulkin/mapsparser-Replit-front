@@ -1176,17 +1176,17 @@ export const de = {
       ]
     },
     16: {
-      title: "Continuous Improvement, Analysis and Optimization",
-      description: "Regular analysis of all metrics, A/B testing, optimizing weak points",
-      goal: "+10-15% monthly revenue growth, continuous process improvement",
-      expectedResult: "Stable growth of all metrics, loss minimization, profit maximization",
-      duration: "Ongoing",
+      title: "Ergebnisse prüfen und Verbesserungen testen",
+      description: "Verfolgen Sie Kennzahlen, vergleichen Sie Varianten und beheben Sie Schwachstellen.",
+      goal: "Nutzen Sie 10–15 % monatliches Umsatzwachstum als Richtwert und prüfen Sie, wie sich Ihre Abläufe entwickeln.",
+      expectedResult: "Erkennen, welche Änderungen Umsatz bringen und wo Verluste sinken können.",
+      duration: "Fortlaufend",
       tasks: [
-        "Set up WEEKLY REPORTS: traffic, new clients, revenue, no-show, average check, margin, master workload",
-        "Conduct MONTHLY meetings with team: what worked? What didn't work? What ideas to test?",
-        "MONTHLY test 1 NEW IDEA: new service, new marketing channel, new offer, new partner",
-        "QUARTERLY review STRATEGY: competitor analysis, new trends, goal correction, stage planning",
-        "INVEST in development: minimum 10% of additional income goes to marketing, training, expansion",
+        "Erstellen Sie wöchentlich einen Bericht zu Besuchen, Neukunden, Umsatz, versäumten Terminen, Durchschnittsbon, Marge und Auslastung.",
+        "Besprechen Sie monatlich mit dem Team, was funktioniert hat und was Sie als Nächstes testen möchten.",
+        "Testen Sie monatlich eine Idee, etwa eine Leistung, einen Werbekanal, ein Angebot oder eine Partnerschaft.",
+        "Prüfen Sie quartalsweise Wettbewerber, Trends und die Ziele Ihres Plans.",
+        "Erwägen Sie, mindestens 10 % der zusätzlichen Einnahmen in Werbung, Schulung oder Ausbau zu investieren.",
       ]
     },
   },

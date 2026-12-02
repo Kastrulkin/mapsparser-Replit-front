@@ -1172,17 +1172,17 @@ export const th = {
       ]
     },
     16: {
-      title: "Continuous Improvement, Analysis and Optimization",
-      description: "Regular analysis of all metrics, A/B testing, optimizing weak points",
-      goal: "+10-15% monthly revenue growth, continuous process improvement",
-      expectedResult: "Stable growth of all metrics, loss minimization, profit maximization",
-      duration: "Ongoing",
+      title: "ทบทวนผลและทดลองปรับปรุง",
+      description: "ติดตามตัวเลข เปรียบเทียบทางเลือก และแก้จุดที่ทำให้งานติดขัด",
+      goal: "ใช้รายได้โต 10–15% ต่อเดือนเป็นเป้าหมายเบื้องต้น พร้อมติดตามการเปลี่ยนแปลงของงาน",
+      expectedResult: "เห็นว่าการปรับแบบไหนช่วยเพิ่มรายได้ และตรงไหนลดความสูญเสียได้",
+      duration: "ทำต่อเนื่อง",
       tasks: [
-        "Set up WEEKLY REPORTS: traffic, new clients, revenue, no-show, average check, margin, master workload",
-        "Conduct MONTHLY meetings with team: what worked? What didn't work? What ideas to test?",
-        "MONTHLY test 1 NEW IDEA: new service, new marketing channel, new offer, new partner",
-        "QUARTERLY review STRATEGY: competitor analysis, new trends, goal correction, stage planning",
-        "INVEST in development: minimum 10% of additional income goes to marketing, training, expansion",
+        "ทำรายงานรายสัปดาห์เรื่องจำนวนผู้เข้าชม ลูกค้าใหม่ รายได้ การไม่มาตามนัด ยอดเฉลี่ยต่อบิล กำไร และคิวงานของทีม",
+        "คุยกับทีมทุกเดือนว่าอะไรได้ผล อะไรติดขัด และควรลองอะไรต่อ",
+        "ลองหนึ่งแนวคิดต่อเดือน เช่น บริการ ช่องทางโปรโมต ข้อเสนอ หรือพาร์ตเนอร์",
+        "ทบทวนคู่แข่ง แนวโน้ม และเป้าหมายในแผนทุกไตรมาส",
+        "พิจารณานำรายได้ที่เพิ่มขึ้นอย่างน้อย 10% ไปใช้กับการโปรโมต การฝึกอบรม หรือการขยายร้าน",
       ]
     },
   },

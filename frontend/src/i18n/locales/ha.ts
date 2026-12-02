@@ -1159,17 +1159,17 @@ export const ha = {
       ]
     },
     16: {
-      title: "Continuous Improvement, Analysis and Optimization",
-      description: "Regular analysis of all metrics, A/B testing, optimizing weak points",
-      goal: "+10-15% monthly revenue growth, continuous process improvement",
-      expectedResult: "Stable growth of all metrics, loss minimization, profit maximization",
-      duration: "Ongoing",
+      title: "Duba sakamako da inganta aiki",
+      description: "Bi diddigin ma’auni, kwatanta hanyoyi, ka gyara inda ake samun matsala.",
+      goal: "Yi amfani da ƙarin kuɗin shiga 10–15% a wata a matsayin manufa, ka kuma duba yadda aikin ke inganta.",
+      expectedResult: "Gano canje-canjen da ke ƙara kuɗin shiga da wuraren da za a rage asara.",
+      duration: "A ci gaba",
       tasks: [
-        "Set up WEEKLY REPORTS: traffic, new clients, revenue, no-show, average check, margin, master workload",
-        "Conduct MONTHLY meetings with team: what worked? What didn't work? What ideas to test?",
-        "MONTHLY test 1 NEW IDEA: new service, new marketing channel, new offer, new partner",
-        "QUARTERLY review STRATEGY: competitor analysis, new trends, goal correction, stage planning",
-        "INVEST in development: minimum 10% of additional income goes to marketing, training, expansion",
+        "Shirya rahoton mako kan zirga-zirga, sababbin abokan ciniki, kuɗin shiga, rashin zuwa alƙawari, matsakaicin kuɗin biya, riba da yawan aikin ma’aikata.",
+        "Ku tattauna kowane wata abin da ya yi aiki, abin da ya kawo matsala da abin da za ku gwada.",
+        "Gwada ra’ayi ɗaya a wata, kamar sabon aiki, hanyar talla, tayi ko haɗin gwiwa.",
+        "Duba masu fafatawa, sabbin abubuwa da manufofin shiri kowane kwata.",
+        "Yi la’akari da sake zuba aƙalla 10% na ƙarin kuɗin shiga a talla, horo ko faɗaɗa kasuwanci.",
       ]
     },
   },

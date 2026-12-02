@@ -1210,17 +1210,17 @@ export const el = {
       ]
     },
     16: {
-      title: "Continuous Improvement, Analysis and Optimization",
-      description: "Regular analysis of all metrics, A/B testing, optimizing weak points",
-      goal: "+10-15% monthly revenue growth, continuous process improvement",
-      expectedResult: "Stable growth of all metrics, loss minimization, profit maximization",
-      duration: "Ongoing",
+      title: "Έλεγχος αποτελεσμάτων και βελτιώσεις",
+      description: "Παρακολουθήστε τους δείκτες, συγκρίνετε επιλογές και διορθώστε όσα δυσκολεύουν τη δουλειά.",
+      goal: "Χρησιμοποιήστε την αύξηση εσόδων 10–15% τον μήνα ως ενδεικτικό στόχο και παρακολουθήστε τις διαδικασίες.",
+      expectedResult: "Καταλάβετε ποιες αλλαγές φέρνουν έσοδα και πού μειώνονται οι απώλειες.",
+      duration: "Συνεχώς",
       tasks: [
-        "Set up WEEKLY REPORTS: traffic, new clients, revenue, no-show, average check, margin, master workload",
-        "Conduct MONTHLY meetings with team: what worked? What didn't work? What ideas to test?",
-        "MONTHLY test 1 NEW IDEA: new service, new marketing channel, new offer, new partner",
-        "QUARTERLY review STRATEGY: competitor analysis, new trends, goal correction, stage planning",
-        "INVEST in development: minimum 10% of additional income goes to marketing, training, expansion",
+        "Ετοιμάστε εβδομαδιαία αναφορά για επισκέψεις, νέους πελάτες, έσοδα, χαμένα ραντεβού, μέση απόδειξη, περιθώριο και φόρτο εργασίας.",
+        "Συζητήστε κάθε μήνα με την ομάδα τι λειτούργησε και τι αξίζει να δοκιμάσετε.",
+        "Δοκιμάστε μία ιδέα τον μήνα, όπως υπηρεσία, κανάλι προβολής, προσφορά ή συνεργασία.",
+        "Εξετάστε κάθε τρίμηνο τον ανταγωνισμό, τις τάσεις και τους στόχους του πλάνου.",
+        "Εξετάστε την επανεπένδυση τουλάχιστον 10% των πρόσθετων εσόδων σε προβολή, εκπαίδευση ή ανάπτυξη.",
       ]
     },
   },
