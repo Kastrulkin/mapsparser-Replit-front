@@ -12,7 +12,7 @@ import {
   Clock3,
 } from 'lucide-react';
 
-import { activityTarget, miniPanel, type TodayActivityItem, type TodayFocusAction } from '@/components/telegram/TodayMobileV2';
+import { activityTarget, type TodayActivityItem, type TodayFocusAction } from '@/components/telegram/TodayMobileV2';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type LocationSummary, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
 
 type ProgressMilestone = {
@@ -136,7 +136,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }
   const summary = data.summary || {};
   const history = <section aria-labelledby="mobile-result-history">
     <h2 id="mobile-result-history" className="mb-2 text-base font-semibold">Что сделали</h2>
-    <div className={miniPanel + ' divide-y divide-white/10 px-4'}>
+    <div className="miniapp-panel divide-y divide-white/10 px-4">
       {data.recent_results?.length ? data.recent_results.map((item, index) => {
         const target = activityTarget(item);
         const description = [item.description, item.occurred_at && dateLabel(item.occurred_at)].filter(Boolean).join(' · ');
@@ -165,7 +165,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }
         {history}
         <section aria-labelledby="mobile-measurement">
           <h2 id="mobile-measurement" className="mb-2 text-base font-semibold">Что изменилось на картах</h2>
-          {!(data.measurement?.status === 'waiting_for_measurement' && nextCheckpoint) && !data.measurement?.result?.deltas && <p className={miniPanel + ' px-4 py-3 text-sm text-muted-foreground'}>Сравнения пока нет. Оно появится, когда будут данные до и после изменений.</p>}
+          {!(data.measurement?.status === 'waiting_for_measurement' && nextCheckpoint) && !data.measurement?.result?.deltas && <p className="miniapp-panel px-4 py-3 text-sm text-muted-foreground">Сравнения пока нет. Оно появится, когда будут данные до и после изменений.</p>}
         </section>
         {data.measurement?.status === 'waiting_for_measurement' && nextCheckpoint ? (
           <section className="mt-3 flex gap-3 rounded-[22px] bg-sky-400/10 p-4 text-sky-100 shadow-[0_0_0_1px_rgba(56,189,248,0.16)]">
@@ -199,7 +199,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }
           </section>
         ) : null}
 
-        <details className={miniPanel + ' px-4 pb-2'}>
+        <details className="miniapp-panel px-4 pb-2">
           <summary className="flex min-h-12 cursor-pointer items-center text-sm font-semibold">Цель и состояние площадок</summary>
           <div className="border-t border-white/10 py-3">
             <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><MapPinned aria-hidden="true" className="h-4 w-4" />Цель для карт</div>
@@ -225,7 +225,7 @@ export const ProgressMobileModule = ({ data, loading, openTarget, trackProduct }
   return (
     <div className="space-y-5">
       {history}
-      {data.summary && <section className={miniPanel + ' p-4'}>
+      {data.summary && <section className="miniapp-panel p-4">
         <h2 className="text-balance text-lg font-semibold">{isNetwork ? 'План роста сети' : 'План роста'}</h2>
         {isNetwork && <p className="mt-1 text-xs text-muted-foreground">Точек в сети: {data.network_summary?.locations_count || summary.locations_count || 0}</p>}
         <div className="mt-5 flex items-end justify-between gap-4">

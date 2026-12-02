@@ -160,7 +160,7 @@ export const GrowthLoopPanel = ({ growthLoop, dataHealth, analyticsLevel, rhythm
     const canEnter = showImportAction && !isNetwork && dataHealth?.status !== 'fresh';
     const availableLocations = financeSummary?.fresh || 0;
     const totalLocations = financeSummary?.total || networkSummary?.locations_count || 0;
-    return <section aria-labelledby="today-metrics-title" className="rounded-[22px] border border-border bg-zinc-900 p-4 text-zinc-100">
+    return <section aria-labelledby="today-metrics-title" className="miniapp-panel p-4 text-zinc-100">
       <div className="flex items-center gap-3">
         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.08] text-zinc-200">
           <BarChart3 aria-hidden="true" className="size-5" />

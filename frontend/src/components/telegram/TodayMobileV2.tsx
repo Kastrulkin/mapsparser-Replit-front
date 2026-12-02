@@ -160,7 +160,6 @@ const activityVersion = (item: TodayActivityItem) => [activityIdentity(item), it
 const isInternalCreatorGap = (item?: { title?: string; description?: string; reason?: string } | null) =>
   Boolean(item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки'));
 
-export const miniPanel = 'rounded-2xl border border-white/10 bg-black/10';
 const ActivityRow = ({ item, onClick, icon: Icon, readStatus, href, showBusiness, showDate }: {
   item: TodayActivityItem; onClick: () => void; icon: typeof Check; readStatus?: 'unread' | 'read'; href?: string;
   showBusiness: boolean; showDate?: boolean;
@@ -321,7 +320,7 @@ export const TodayMobileV2 = ({
           <h2 id="today-activity-title" className="text-base font-semibold">Что сделали</h2>
           {showRecent && <span className="text-xs text-muted-foreground">Недавние результаты</span>}
         </div>
-        <div className={miniPanel + ' divide-y divide-white/10 px-4'}>
+        <div className="miniapp-panel divide-y divide-white/10 px-4">
           {updates.length ? updates.slice(0, visibleUpdateLimit).map(item => renderEvent(item, Check, true)) : <p className="py-3 text-sm text-muted-foreground">За сутки новых результатов нет</p>}
           {(updates.length > visibleUpdateLimit || showRecent) && <button type="button" className="min-h-11 w-full text-left text-sm text-muted-foreground" onClick={openProgress}>Все результаты<ChevronRight aria-hidden="true" className="ml-1 inline size-4" /></button>}
         </div>
@@ -329,7 +328,7 @@ export const TodayMobileV2 = ({
 
       {(showFocus || otherDecisions.length > 0) ? <section aria-label="Требует внимания">
         <h2 className="mb-2 text-base font-semibold">Требует внимания</h2>
-        <div className={miniPanel + ' p-4'}>
+        <div className="miniapp-panel p-4">
           {focusJourney?.business_id ? <JourneyActionCard action={focusJourney} businessId={focusJourney.business_id} surface={miniAppChannel()} dark onUpdated={focusJourney.id === linkedJourney?.id ? updateLinkedJourney || (() => refresh?.()) : () => refresh?.()} /> : focus?.screen !== 'journey_action' && focus && <>
             <p className="text-xs text-muted-foreground">{statusLabel(shownDecision)}</p>
             <h3 className="mt-1 text-pretty text-lg font-semibold leading-6">{focus.title || 'Следующий шаг'}</h3>
@@ -353,7 +352,7 @@ export const TodayMobileV2 = ({
       </p> : null}
 
       {linkedJourney?.business_id && linkedJourney.id !== focusJourney?.id && <JourneyActionCard action={linkedJourney} businessId={linkedJourney.business_id} surface={miniAppChannel()} dark onUpdated={updateLinkedJourney || (() => refresh?.())} />}
-      {journeys.filter(action => action.id !== focusJourney?.id).slice(0, 3).map(action => action.business_id && <details key={action.id} className={miniPanel + ' px-4'}>
+      {journeys.filter(action => action.id !== focusJourney?.id).slice(0, 3).map(action => action.business_id && <details key={action.id} className="miniapp-panel px-4">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium">{action.title}<ChevronDown aria-hidden="true" className="size-4 shrink-0" /></summary>
         <JourneyActionCard action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} />
       </details>)}
@@ -363,7 +362,7 @@ export const TodayMobileV2 = ({
           <h2 className="text-base font-semibold">Пульс сообщества</h2>
           <button type="button" onClick={() => openTarget('feed')} className="min-h-11 text-sm text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">Вся лента</button>
         </div>
-        <div className={miniPanel + ' px-4 py-2'}>
+        <div className="miniapp-panel px-4 py-2">
           {pulse ? <>
             {pulse.source_url ? <a href={pulse.source_url} target="_blank" rel="noreferrer" onClick={() => track('today_pulse_open', pulse.id)} className="flex min-h-11 items-center justify-between gap-3 rounded-lg text-sm focus-visible:outline focus-visible:outline-ring">
               <span>{pulse.title}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
@@ -373,7 +372,7 @@ export const TodayMobileV2 = ({
         </div>
       </section>}
 
-      {activeWork.length > 0 && <details className={miniPanel + ' px-4'}>
+      {activeWork.length > 0 && <details className="miniapp-panel px-4">
         <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between text-sm font-medium">Работа идёт · {activeWork.length}<ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" /></summary>
         <div className="divide-y divide-white/10">{activeWork.map(item => renderEvent(item, Activity))}</div>
       </details>}
