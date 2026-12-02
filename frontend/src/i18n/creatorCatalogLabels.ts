@@ -269,3 +269,20 @@ export const creatorWorkspaceHeader: Record<Language, readonly [
   ha: ['Ci gaba', 'Masu ƙirƙirar abun ciki na gida', 'Duba wasu bayanan martaba na jama’a daga kundin.', 'Duba kundin, zaɓi waɗanda suka dace, sannan ka shirya tayin haɗin gwiwa.', 'Amsoshi da haɗin gwiwa'],
   kk: ['Өсу', 'Жергілікті авторлар', 'Жалпы каталогтағы ашық профильдердің үлгілерін қараңыз.', 'Каталогты қарап, лайықты авторларды іріктеңіз және серіктестік ұсынысын дайындаңыз.', 'Жауаптар мен серіктестік'],
 };
+
+type CreatorCatalogTab = 'all' | 'shortlisted' | 'excluded' | 'messages' | 'results';
+
+export const creatorCatalogTabs: Record<Language, Record<CreatorCatalogTab, string>> = {
+  ru: { all: 'База', shortlisted: 'Избранные', excluded: 'Не подходят', messages: 'Предложение', results: 'Результаты' },
+  en: { all: 'Catalog', shortlisted: 'Shortlist', excluded: 'Excluded', messages: 'Offer', results: 'Results' },
+  es: { all: 'Catálogo', shortlisted: 'Seleccionados', excluded: 'Excluidos', messages: 'Propuesta', results: 'Resultados' },
+  fr: { all: 'Catalogue', shortlisted: 'Présélection', excluded: 'Écartés', messages: 'Offre', results: 'Résultats' },
+  de: { all: 'Katalog', shortlisted: 'Merkliste', excluded: 'Ausgeschlossen', messages: 'Angebot', results: 'Ergebnisse' },
+  el: { all: 'Κατάλογος', shortlisted: 'Λίστα επιλογής', excluded: 'Εξαιρέθηκαν', messages: 'Πρόταση', results: 'Αποτελέσματα' },
+  tr: { all: 'Katalog', shortlisted: 'Kısa liste', excluded: 'Hariç tutulanlar', messages: 'Teklif', results: 'Sonuçlar' },
+  ar: { all: 'الدليل', shortlisted: 'القائمة المختصرة', excluded: 'المستبعدون', messages: 'العرض', results: 'النتائج' },
+  th: { all: 'รายชื่อครีเอเตอร์', shortlisted: 'รายการคัดเลือก', excluded: 'ตัดออกแล้ว', messages: 'ข้อเสนอ', results: 'ผลลัพธ์' },
+  hy: { all: 'Կատալոգ', shortlisted: 'Ընտրյալներ', excluded: 'Բացառվածներ', messages: 'Առաջարկ', results: 'Արդյունքներ' },
+  ha: { all: 'Kundi', shortlisted: 'Jerin zaɓaɓɓu', excluded: 'Waɗanda aka cire', messages: 'Tayin haɗin gwiwa', results: 'Sakamako' },
+  kk: { all: 'Каталог', shortlisted: 'Іріктелгендер', excluded: 'Алып тасталғандар', messages: 'Ұсыныс', results: 'Нәтижелер' },
+};

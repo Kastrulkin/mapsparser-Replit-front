@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -35,13 +35,7 @@ type InfluencerContext = {
 
 type WorkspaceSection = 'all' | 'shortlisted' | 'excluded' | 'messages' | 'results';
 
-const sections: Array<{ key: WorkspaceSection; label: string }> = [
-  { key: 'all', label: 'База' },
-  { key: 'shortlisted', label: 'Избранные' },
-  { key: 'excluded', label: 'Не подходят' },
-  { key: 'messages', label: 'Предложение' },
-  { key: 'results', label: 'Результаты' },
-];
+const sections: WorkspaceSection[] = ['all', 'shortlisted', 'excluded', 'messages', 'results'];
 
 const offerText = (workspace?: InfluencerWorkspaceData | null) => {
   const offer = workspace?.offer || {};
@@ -85,7 +79,7 @@ export const InfluencersPage = () => {
   const [emptyLabel, previewEmpty, catalogEmpty, previewTitle, previewDetail] = creatorCatalogStates[language];
   const { currentBusinessId, currentBusiness } = useOutletContext<InfluencerContext>();
   const [searchParams] = useSearchParams();
-  const requestedSection = sections.find((item) => item.key === searchParams.get('section'))?.key || 'all';
+  const requestedSection = sections.find((key) => key === searchParams.get('section')) || 'all';
   const [workspace, setWorkspace] = useState<InfluencerWorkspaceData | null>(null);
   const [journeyActions, setJourneyActions] = useState<JourneyAction[]>([]);
   const [section, setSection] = useState<WorkspaceSection>(requestedSection);
@@ -190,7 +184,7 @@ export const InfluencersPage = () => {
         </div>
       </section>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Работа с инфлюенсерами">{sections.filter((item) => !readOnlyPreview || item.key === 'all' || item.key === 'messages').map((item) => <button key={item.key} type="button" role="tab" aria-selected={visibleSection === item.key} onClick={() => setSection(item.key)} className={cn('min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-[background-color,box-shadow,color,transform] active:scale-[0.96] lg:flex-1', visibleSection === item.key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600')}>{item.label}</button>)}</nav>
+      <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label={workspaceTitle}>{sections.filter((key) => !readOnlyPreview || key === 'all' || key === 'messages').map((key) => <button key={key} type="button" role="tab" aria-selected={visibleSection === key} onClick={() => setSection(key)} className={cn('min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-[background-color,box-shadow,color,transform] active:scale-[0.96] lg:flex-1', visibleSection === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600')}>{creatorCatalogTabs[language][key]}</button>)}</nav>
 
       {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error === 'plan' ? mobileCreatorPreview[language][2].replace('{plan}', subscriptionPlanCopy(language).professional.name) : errorCopy[error]}{error === 'load' && workspace ? <p className="mt-1">{staleCatalogNote}</p> : null}</div></div> : null}
 
