@@ -2,7 +2,7 @@
   {
     "title": "¿Cuánto le cuesta a un cliente un salón según una recomendación?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "El salón da un descuento de 500 ₽ a una nueva clienta y otro bono de 500 ₽ a la que la recomendó. En una manicura por 2500 ₽ después de pagar al artista, los materiales y ambos bonos, es posible que solo te queden 200 ₽. ¿Vale la pena lanzar “Trae un amigo” en tales condiciones? Cuente una visita y luego verifique en el registro cuántos clientes nuevos vinieron por segunda vez.",
+    "excerpt": "El salón da un descuento de 10 € a una nueva clienta y otro bono de 10 € a la que la recomendó. En una manicura por 50 € después de pagar al artista, los materiales y ambos bonos, es posible que solo te queden 4 €. ¿Vale la pena lanzar “Trae un amigo” en tales condiciones? Cuente una visita y luego verifique en el registro cuántos clientes nuevos vinieron por segunda vez.",
     "category": "Clientes",
     "tags": [
       "Salones de belleza",
@@ -20,7 +20,7 @@
     "body": [
       {
         "title": "Paso 1. Calcula ambos bonos",
-        "body": "Digamos que un maestro recibe 1.000 rublos por una manicura, incluso si el cliente recibió un descuento. Los materiales cuestan 300 ₽. Un nuevo cliente recibe inmediatamente un descuento de 500 ₽ y el que lo invitó puede gastar su bono en su próxima visita.",
+        "body": "Digamos que un maestro recibe 20 € por una manicura, incluso si el cliente recibió un descuento. Los materiales cuestan 6 €. Un nuevo cliente recibe inmediatamente un descuento de 10 € y el que lo invitó puede gastar su bono en su próxima visita.",
         "table": {
           "caption": "Cálculo usando el ejemplo de manicura.",
           "headers": [
@@ -30,31 +30,31 @@
           "rows": [
             [
               "Precio según precio",
-              "2 500 ₽"
+              "50 €"
             ],
             [
               "Descuento nuevo cliente",
-              "−500 ₽"
+              "−10 €"
             ],
             [
               "pago de maestría",
-              "−1 000 ₽"
+              "−20 €"
             ],
             [
               "Materiales",
-              "−300 ₽"
+              "−6 €"
             ],
             [
               "Resto después de gastos directos",
-              "700 ₽"
+              "14 €"
             ],
             [
               "Si el cliente que invita utiliza su bono",
-              "−500 ₽"
+              "−10 €"
             ],
             [
               "Queda teniendo en cuenta ambas bonificaciones",
-              "200 ₽"
+              "4 €"
             ]
           ]
         },
@@ -72,9 +72,9 @@
       },
       {
         "title": "Paso 3. Divide los costos entre los que vinieron.",
-        "body": "Digamos que 12 personas se inscribieron según una recomendación, pero se presentaron diez. El salón ofreció diez descuentos de 500 rublos cada uno y, en el momento del conteo, los clientes que invitaron habían utilizado seis bonos de 500 rublos cada uno.",
+        "body": "Digamos que 12 personas se inscribieron según una recomendación, pero se presentaron diez. El salón ofreció diez descuentos de 10 € cada uno y, en el momento del conteo, los clientes que invitaron habían utilizado seis bonos de 10 € cada uno.",
         "items": [
-          "Resulta 8.000 ₽ en descuentos y bonificaciones usados. Dividimos entre diez visitas completadas y obtenemos 800 ₽ por cada nuevo cliente. Si también se gastan los cuatro bonos restantes, el costo aumentará a 1.000 rublos.",
+          "Resulta 160 € en descuentos y bonificaciones usados. Dividimos entre diez visitas completadas y obtenemos 16 € por cada nuevo cliente. Si también se gastan los cuatro bonos restantes, el costo aumentará a 20 €.",
           "Al mismo tiempo, compara el número de visitas en función de las recomendaciones antes y durante la promoción. Si antes venían aproximadamente las mismas diez personas en un mes, vale la pena comprobar cuántas visitas adicionales te dieron bonificaciones."
         ]
       },
@@ -101,7 +101,7 @@
   {
     "title": "Cómo subir los precios en el salón y advertir a los clientes.",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "La coloración de raíces cuesta 4.000 rublos. El salón subirá el precio hasta 4.500 rublos. El maestro recibe el 40% del cheque, por lo que de los 500 ₽ adicionales al salón le quedarán 300 ₽ si el consumo de materiales no cambia. Antes de actualizar la lista de precios, responda dos preguntas. ¿Cuántas visitas necesitas al nuevo precio para ganar la misma cantidad? ¿Y qué cantidad le dirá el administrador a un cliente que ya se ha registrado?",
+    "excerpt": "La coloración de raíces cuesta 80 €. El salón subirá el precio hasta 90 €. El maestro recibe el 40% del cheque, por lo que de los 10 € adicionales al salón le quedarán 6 € si el consumo de materiales no cambia. Antes de actualizar la lista de precios, responda dos preguntas. ¿Cuántas visitas necesitas al nuevo precio para ganar la misma cantidad? ¿Y qué cantidad le dirá el administrador a un cliente que ya se ha registrado?",
     "category": "Finanzas",
     "tags": [
       "Salones de belleza",
@@ -121,7 +121,7 @@
         "title": "Paso 1. Cuente un servicio",
         "body": "Toma las últimas manchas de raíz. Vea cuánto tiempo tardaron, cuánto tinte se usó y cuánto le pagó al técnico. Si bajo el mismo nombre hay visitas de una hora y media y dos y media, contáctelas por separado. Quizás valga la pena crearles dos posiciones con una clara diferencia de precio.",
         "table": {
-          "caption": "Un ejemplo de coloración de raíces de dos horas. Los materiales cuestan 900 ₽, el maestro recibe el 40%.",
+          "caption": "Un ejemplo de coloración de raíces de dos horas. Los materiales cuestan 18 €, el maestro recibe el 40%.",
           "headers": [
             "en una visita",
             "Precio anterior",
@@ -130,41 +130,41 @@
           "rows": [
             [
               "El cliente paga",
-              "4 000 ₽",
-              "4 500 ₽"
+              "80 €",
+              "90 €"
             ],
             [
               "Recibe el maestro",
-              "1 600 ₽",
-              "1 800 ₽"
+              "32 €",
+              "36 €"
             ],
             [
               "costo de materiales",
-              "900 ₽",
-              "900 ₽"
+              "18 €",
+              "18 €"
             ],
             [
               "Restos después del pago del artesano y los materiales.",
-              "1 500 ₽",
-              "1 800 ₽"
+              "30 €",
+              "36 €"
             ]
           ]
         },
         "items": [
-          "Al precio anterior, 30 visitas dejaban al salón 45.000 rublos después de estos gastos. Según el nuevo, 25 visitas serán suficientes por la misma cantidad. Este es un cálculo basado en cifras condicionales antes de alquiler, impuestos y otros gastos. Sustituya sus datos para comprender qué reducción de registros soportará el nuevo precio."
+          "Al precio anterior, 30 visitas dejaban al salón 900 € después de estos gastos. Según el nuevo, 25 visitas serán suficientes por la misma cantidad. Este es un cálculo basado en cifras condicionales antes de alquiler, impuestos y otros gastos. Sustituya sus datos para comprender qué reducción de registros soportará el nuevo precio."
         ]
       },
       {
         "title": "Paso 2: Decide cuánto pagarán los que ya se han registrado",
-        "body": "Abra el diario y busque entradas realizadas al precio anterior. Si a la clienta ya le han dicho 4.000 ₽, guarde esta cantidad para su visita e indíquelo en el diario. Luego el administrador de turno verá lo acordado.",
+        "body": "Abra el diario y busque entradas realizadas al precio anterior. Si a la clienta ya le han dicho 80 €, guarde esta cantidad para su visita e indíquelo en el diario. Luego el administrador de turno verá lo acordado.",
         "items": [
-          "\"¡Olga, buenas tardes! A partir del 15 de diciembre la coloración de raíces costará 4.500 rublos. Para tu cita del 19 de diciembre mantenemos el precio acordado de 4.000 rublos\".",
+          "\"¡Olga, buenas tardes! A partir del 15 de diciembre la coloración de raíces costará 90 €. Para tu cita del 19 de diciembre mantenemos el precio acordado de 80 €\".",
           "Si el monto depende del largo del cabello o del consumo de tinte, anotar cuánto cuesta la opción habitual y cuándo el especialista aclarará el total. Por ejemplo, después de la consulta, antes de comenzar a teñir."
         ]
       },
       {
         "title": "Paso 3: Actualiza el precio donde lo vea el cliente",
-        "body": "El día del cambio, consulte la lista de precios en el salón, el formulario de registro en línea, el sitio web, Yandex Maps, 2GIS y la lista de precios fijos en VK. Si el administrador envía los precios como un mensaje ya preparado, actualícelo también. Después de las ediciones, abra la tarjeta desde su teléfono y vaya a la pantalla de confirmación de entrada. Si ya hay 4.500 ₽ en la tarjeta y otros 4.000 ₽ en el formulario, el cliente se enterará de la discrepancia en el momento más inconveniente. Cómo mantener una lista de precios para un salón de belleza en Yandex Maps.",
+        "body": "El día del cambio, consulte la lista de precios en el salón, el formulario de registro en línea, el sitio web, Yandex Maps, 2GIS y la lista de precios fijos en VK. Si el administrador envía los precios como un mensaje ya preparado, actualícelo también. Después de las ediciones, abra la tarjeta desde su teléfono y vaya a la pantalla de confirmación de entrada. Si ya hay 90 € en la tarjeta y otros 80 € en el formulario, el cliente se enterará de la discrepancia en el momento más inconveniente. Cómo mantener una lista de precios para un salón de belleza en Yandex Maps.",
         "bodyLinks": [
           {
             "text": "Cómo mantener una lista de precios para un salón de belleza en Yandex Maps",
@@ -174,7 +174,7 @@
       },
       {
         "title": "Paso 4. Después de un mes, compare registros y dinero.",
-        "body": "Tome dos períodos comparables y vea cuántas entradas hubo, cuántas visitas se realizaron y cuánto dinero quedó después de pagar al técnico y los materiales. Si al nuevo precio acudieron 26 personas en lugar de 30, según nuestro ejemplo, el salón recibió 46.800 rublos después de estos gastos. Si llegaron 23, resultaron 41.400 rublos. Un aumento de precio por sí solo dice poco sobre el resultado.",
+        "body": "Tome dos períodos comparables y vea cuántas entradas hubo, cuántas visitas se realizaron y cuánto dinero quedó después de pagar al técnico y los materiales. Si al nuevo precio acudieron 26 personas en lugar de 30, según nuestro ejemplo, el salón recibió 936 € después de estos gastos. Si llegaron 23, resultaron 828 €. Un aumento de precio por sí solo dice poco sobre el resultado.",
         "items": [
           "Cuando haya menos entradas, pregunte al administrador qué decían los clientes. Alguien podría negarse por el precio, para alguien no era el momento adecuado y para otros todavía faltaban algunas semanas hasta la siguiente coloración. La frecuencia de las visitas repetidas debe evaluarse cuando los clientes habituales lleguen a la fecha límite habitual para su cita."
         ]
@@ -324,7 +324,7 @@
   {
     "title": "En Yandex Maps, haga clic en \"Registrarse\". ¿Por qué no hay más entradas?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "El cliente encontró una manicura recubierta en Yandex Maps por 2.500 rublos. En el formulario de cita vio dos servicios separados: “Manicura combinada” y “Recubrimiento de esmalte en gel”. ¿Qué elegir y cuánto costará?",
+    "excerpt": "El cliente encontró una manicura recubierta en Yandex Maps por 50 €. En el formulario de cita vio dos servicios separados: “Manicura combinada” y “Recubrimiento de esmalte en gel”. ¿Qué elegir y cuánto costará?",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
@@ -364,12 +364,12 @@
         "title": "Paso 2. Encuentra en el formulario el mismo servicio que en Maps",
         "body": "Abra “Productos y Servicios” en la tarjeta y recuerde el nombre y el precio. Luego haga clic en \"Registrarse en línea\" nuevamente y busque este servicio en el formulario.",
         "items": [
-          "Si en la lista de precios se indica \"Manicura con esmalte en gel\" por 2500 ₽, y en el formulario la manicura y el recubrimiento se seleccionan por separado, verifique si el precio completo es visible antes de elegir el horario. Si se trata de un servicio de salón estándar, ingrese un artículo en el formulario con el mismo nombre y precio. Si el retiro se paga por separado, indique su costo al lado."
+          "Si en la lista de precios se indica \"Manicura con esmalte en gel\" por 50 €, y en el formulario la manicura y el recubrimiento se seleccionan por separado, verifique si el precio completo es visible antes de elegir el horario. Si se trata de un servicio de salón estándar, ingrese un artículo en el formulario con el mismo nombre y precio. Si el retiro se paga por separado, indique su costo al lado."
         ],
         "images": [
           {
             "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manicura con esmalte en gel por 2500 rublos en la lista de precios y dos artículos separados en el formulario de registro.",
+            "alt": "Manicura con esmalte en gel por 50 € en la lista de precios y dos artículos separados en el formulario de registro.",
             "width": 1752,
             "height": 897
           }
@@ -444,7 +444,7 @@
     "body": [
       {
         "title": "Consulta qué servicios son visibles en la tarjeta",
-        "body": "Abra la tarjeta desde su teléfono y busque uno de los servicios por los que la gente suele acudir a usted. ¿Es posible entender qué incluye, cuánto cuesta y cómo registrarse? Yandex Business no publica servicios sin precio o con un precio de 0 ₽ en la tarjeta. Si un servicio está disponible en su cuenta, pero no está en la lista de precios pública, marque el campo \"Precio\". Para obtener más detalles, consulte la ayuda de Yandex Business. Ayuda de Yandex Business",
+        "body": "Abra la tarjeta desde su teléfono y busque uno de los servicios por los que la gente suele acudir a usted. ¿Es posible entender qué incluye, cuánto cuesta y cómo registrarse? Yandex Business no publica servicios sin precio o con un precio de 0 € en la tarjeta. Si un servicio está disponible en su cuenta, pero no está en la lista de precios pública, marque el campo \"Precio\". Para obtener más detalles, consulte la ayuda de Yandex Business. Ayuda de Yandex Business",
         "bodyLinks": [
           {
             "text": "Ayuda de Yandex Business",
@@ -555,11 +555,11 @@
       },
       {
         "title": "Ejemplo de tutorial",
-        "body": "Este es un cálculo de ejemplo, no el resultado del cliente LocalOS. Los ingresos por 100 visitas son de 200.000 rublos: el cheque medio es de 2.000 rublos. Si 20 clientes eligen un servicio adicional por 500 rublos, los ingresos serán de 210.000 rublos y la factura media será de 2.100 rublos. De los 10.000 ₽ adicionales es necesario restar los materiales, el pago del maestro y otros costos variables."
+        "body": "Este es un cálculo de ejemplo, no el resultado del cliente LocalOS. Los ingresos por 100 visitas son de 4.000 €: el cheque medio es de 40 €. Si 20 clientes eligen un servicio adicional por 10 €, los ingresos serán de 4.200 € y la factura media será de 42 €. De los 200 € adicionales es necesario restar los materiales, el pago del maestro y otros costos variables."
       },
       {
         "title": "Primero aclare los servicios",
-        "body": "Indique el resultado, composición, duración y precio. Ejemplo de enseñanza: en lugar de \"Complejo No. 2\" - \"Corte de pelo y peinado: consulta, corte de pelo, peinado; 60 minutos; 2500 ₽\". El precio y la composición deben coincidir con su oferta."
+        "body": "Indique el resultado, composición, duración y precio. Ejemplo de enseñanza: en lugar de \"Complejo No. 2\" - \"Corte de pelo y peinado: consulta, corte de pelo, peinado; 60 minutos; 50 €\". El precio y la composición deben coincidir con su oferta."
       },
       {
         "title": "Paquetes y ventas adicionales",
@@ -692,7 +692,7 @@
       },
       {
         "title": "Ejemplo de servicio: antes y después",
-        "body": "Estudio de caso: “Paquete nº 3” → “Masaje de espalda: 30 minutos, 1.800 ₽”. Añade la composición y limitaciones del servicio. No copie el precio si no coincide con su lista de precios."
+        "body": "Estudio de caso: “Paquete nº 3” → “Masaje de espalda: 30 minutos, 36 €”. Añade la composición y limitaciones del servicio. No copie el precio si no coincide con su lista de precios."
       },
       {
         "title": "orden de trabajo semanal",
@@ -1402,7 +1402,7 @@
       },
       {
         "title": "Cálculo de beneficios de formación",
-        "body": "Este es un ejemplo de tutorial, no un caso de LocalOS. Ingresos - 600.000 ₽, pago a los artesanos - 240.000 ₽, materiales - 60.000 ₽, alquiler - 120.000 ₽, otros gastos - 210.000 ₽. El resultado es una pérdida de 30.000 rublos. Para su cálculo tenga en cuenta los impuestos y el método contable elegido; No mezcles ganancias con el saldo de dinero."
+        "body": "Este es un ejemplo de tutorial, no un caso de LocalOS. Ingresos - 12.000 €, pago a los artesanos - 4.800 €, materiales - 1.200 €, alquiler - 2.400 €, otros gastos - 4.200 €. El resultado es una pérdida de 600 €. Para su cálculo tenga en cuenta los impuestos y el método contable elegido; No mezcles ganancias con el saldo de dinero."
       },
       {
         "title": "Servicios económicos",

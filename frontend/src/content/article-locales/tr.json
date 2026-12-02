@@ -2,7 +2,7 @@
   {
     "title": "Bir müşterinin tavsiyeye göre bir salona maliyeti ne kadardır?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "Salon, yeni bir müşteriye 500 ₽ indirim ve onu tavsiye edene 500 ₽ bonus daha veriyor. 2.500 ₽ tutarındaki manikürde, sanatçıya, malzemelere ve her iki bonusa da para ödedikten sonra, yalnızca 200 ₽'niz kalabilir. Bu koşullar altında \"Bir arkadaş getir\" programını başlatmaya değer mi? Bir ziyareti sayın ve ardından kayıt defterine ikinci kez kaç yeni müşterinin geldiğini kontrol edin.",
+    "excerpt": "Salon, yeni bir müşteriye 250 TL indirim ve onu tavsiye edene 250 TL bonus daha veriyor. 1.250 TL tutarındaki manikürde, sanatçıya, malzemelere ve her iki bonusa da para ödedikten sonra, yalnızca 100 TL'niz kalabilir. Bu koşullar altında \"Bir arkadaş getir\" programını başlatmaya değer mi? Bir ziyareti sayın ve ardından kayıt defterine ikinci kez kaç yeni müşterinin geldiğini kontrol edin.",
     "category": "Müşteriler",
     "tags": [
       "Güzellik salonları",
@@ -20,7 +20,7 @@
     "body": [
       {
         "title": "Adım 1. Her iki bonusu da hesaplayın",
-        "body": "Diyelim ki müşteriye indirim yapılmış olsa bile usta manikür için 1.000 ruble alıyor. Malzemelerin maliyeti 300 ₽. Yeni müşteri anında 500 ₽ indirim alır ve onu davet eden kişi bonusunu bir sonraki ziyaretinde harcayabilir.",
+        "body": "Diyelim ki müşteriye indirim yapılmış olsa bile usta manikür için 500 TL alıyor. Malzemelerin maliyeti 150 TL. Yeni müşteri anında 250 TL indirim alır ve onu davet eden kişi bonusunu bir sonraki ziyaretinde harcayabilir.",
         "table": {
           "caption": "Manikür örneğini kullanarak hesaplama",
           "headers": [
@@ -30,31 +30,31 @@
           "rows": [
             [
               "Fiyata göre fiyat",
-              "2 500 ₽"
+              "1.250 TL"
             ],
             [
               "Yeni müşteri indirimi",
-              "−500 ₽"
+              "−250 TL"
             ],
             [
               "Ustanın ödemesi",
-              "−1 000 ₽"
+              "−500 TL"
             ],
             [
               "Malzemeler",
-              "−300 ₽"
+              "−150 TL"
             ],
             [
               "Doğrudan giderlerden sonra kalan",
-              "700 ₽"
+              "350 TL"
             ],
             [
               "Davet eden müşteri bonusunu kullanırsa",
-              "−500 ₽"
+              "−250 TL"
             ],
             [
               "Her iki bonusu da dikkate almaya devam ediyor",
-              "200 ₽"
+              "100 TL"
             ]
           ]
         },
@@ -72,9 +72,9 @@
       },
       {
         "title": "Adım 3. Masrafları gelenler arasında paylaştırın",
-        "body": "Diyelim ki 12 kişi bir öneriye dayanarak kaydoldu, ancak 10 kişi geldi. Salon, her biri 500 ruble'lik on indirim verdi ve sayma sırasında davet eden müşteriler, her biri 500 ruble'lik altı bonus kullanmıştı.",
+        "body": "Diyelim ki 12 kişi bir öneriye dayanarak kaydoldu, ancak 10 kişi geldi. Salon, her biri 250 liralık on indirim verdi ve sayma sırasında davet eden müşteriler, her biri 250 liralık altı bonus kullanmıştı.",
         "items": [
-          "8.000 ₽ kullanılmış indirim ve bonus ortaya çıkıyor. Tamamlanan on ziyarete bölüyoruz ve yeni müşteri başına 800 ₽ alıyoruz. Kalan dört bonus da harcanırsa maliyet 1.000 rubleye çıkacak.",
+          "4.000 TL kullanılmış indirim ve bonus ortaya çıkıyor. Tamamlanan on ziyarete bölüyoruz ve yeni müşteri başına 400 TL alıyoruz. Kalan dört bonus da harcanırsa maliyet 500 liraya çıkacak.",
           "Aynı zamanda tanıtım öncesi ve sırasındaki tavsiyelere göre ziyaret sayısını karşılaştırın. Daha önce ayda yaklaşık olarak aynı on kişi geldiyse, kaç ek ziyaretin size ikramiye kazandırdığını kontrol etmeye değer."
         ]
       },
@@ -101,7 +101,7 @@
   {
     "title": "Salonda fiyatlar nasıl artırılır ve müşteriler nasıl uyarılır",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Kök boyamanın maliyeti 4.000 RUB'dur. Salon fiyatı 4.500₽'ye çıkaracak. Usta çekin% 40'ını alır, bu nedenle malzeme tüketimi değişmezse, ilave 500 ₽'den salonun 300 ₽'si kalacaktır. Fiyat listesini güncellemeden önce iki soruyu yanıtlayın. Aynı tutarı kazanmak için yeni fiyatla kaç ziyarete ihtiyacınız var? Peki yönetici, halihazırda kaydolmuş bir müşteriye ne kadar bilgi verecek?",
+    "excerpt": "Kök boyamanın maliyeti 2.000 liradır. Salon fiyatı 2.250 TL'ye çıkaracak. Usta çekin% 40'ını alır, bu nedenle malzeme tüketimi değişmezse, ilave 250 TL'den salonun 150 TL'si kalacaktır. Fiyat listesini güncellemeden önce iki soruyu yanıtlayın. Aynı tutarı kazanmak için yeni fiyatla kaç ziyarete ihtiyacınız var? Peki yönetici, halihazırda kaydolmuş bir müşteriye ne kadar bilgi verecek?",
     "category": "Finans",
     "tags": [
       "Güzellik salonları",
@@ -121,7 +121,7 @@
         "title": "Adım 1. Bir hizmeti sayın",
         "body": "Son birkaç kök lekesini alın. Ne kadar sürdüğünü, ne kadar boya kullanıldığını ve teknisyene ne kadar ödediğinizi görün. Aynı isimle bir buçuk, iki buçuk saatlik ziyaretler varsa bunları ayrı sayın. Belki de onlar için fiyatta açık bir fark olan iki pozisyon oluşturmaya değer.",
         "table": {
-          "caption": "İki saatlik kök renklendirme örneği. Malzemelerin maliyeti 900 ₽, usta% 40 alıyor.",
+          "caption": "İki saatlik kök renklendirme örneği. Malzemelerin maliyeti 450 TL, usta% 40 alıyor.",
           "headers": [
             "Tek ziyarette",
             "Eski fiyat",
@@ -130,41 +130,41 @@
           "rows": [
             [
               "Müşteri öder",
-              "4 000 ₽",
-              "4 500 ₽"
+              "2.000 TL",
+              "2.250 TL"
             ],
             [
               "Ustayı alır",
-              "1 600 ₽",
-              "1 800 ₽"
+              "800 TL",
+              "900 TL"
             ],
             [
               "Malzemelerin maliyeti",
-              "900 ₽",
-              "900 ₽"
+              "450 TL",
+              "450 TL"
             ],
             [
               "Zanaatkar ve malzemeler için ödeme yapıldıktan sonra kalan miktar",
-              "1 500 ₽",
-              "1 800 ₽"
+              "750 TL",
+              "900 TL"
             ]
           ]
         },
         "items": [
-          "Eski fiyatla 30 ziyaret, bu harcamalardan sonra salondan 45.000 ruble ayrıldı. Yenisine göre aynı miktar için 25 ziyaret yeterli olacaktır. Bu, kira, vergiler ve diğer masraflar öncesi koşullu rakamlara dayalı bir hesaplamadır. Yeni fiyatın kayıtlarda ne kadar azalmaya dayanacağını anlamak için verilerinizi değiştirin."
+          "Eski fiyatla 30 ziyaret, bu harcamalardan sonra salondan 22.500 TL ayrıldı. Yenisine göre aynı miktar için 25 ziyaret yeterli olacaktır. Bu, kira, vergiler ve diğer masraflar öncesi koşullu rakamlara dayalı bir hesaplamadır. Yeni fiyatın kayıtlarda ne kadar azalmaya dayanacağını anlamak için verilerinizi değiştirin."
         ]
       },
       {
         "title": "Adım 2: Zaten kaydolmuş olanların ne kadar ödeyeceğine karar verin",
-        "body": "Günlüğü açın ve eski fiyata yapılan girişleri arayın. Müşteriye zaten 4.000 ₽ söylenmişse, bu tutarı ziyareti için saklayın ve günlükte belirtin. Daha sonra vardiyadaki yönetici neyin üzerinde anlaşmaya varıldığını görecektir.",
+        "body": "Günlüğü açın ve eski fiyata yapılan girişleri arayın. Müşteriye zaten 2.000 TL söylenmişse, bu tutarı ziyareti için saklayın ve günlükte belirtin. Daha sonra vardiyadaki yönetici neyin üzerinde anlaşmaya varıldığını görecektir.",
         "items": [
-          "\"Olga, iyi günler! 15 Aralık'tan itibaren kök boyama 4.500 RUB'a mal olacak. 19 Aralık'taki randevunuz için kararlaştırılan 4.000 ruble fiyatını koruyoruz.\"",
+          "\"Olga, iyi günler! 15 Aralık'tan itibaren kök boyama 2.250 liraya mal olacak. 19 Aralık'taki randevunuz için kararlaştırılan 2.000 TL fiyatını koruyoruz.\"",
           "Miktar saçın uzunluğuna veya boya tüketimine bağlıysa, normal seçeneğin ne kadara mal olduğunu ve uzmanın toplamı ne zaman açıklayacağını yazın. Örneğin, konsültasyondan sonra, renklendirme başlamadan önce."
         ]
       },
       {
         "title": "3. Adım: Fiyatı müşterinin gördüğü yerde güncelleyin",
-        "body": "Değişiklik gününde salondaki fiyat listesini, çevrimiçi kayıt formunu, web sitesini, Yandex Haritalar'ı, 2GIS'i ve VK'daki sabit fiyat listesini kontrol edin. Yönetici fiyatları hazır mesaj olarak gönderiyorsa onu da güncelleyin. Düzenlemelerden sonra telefonunuzdan kartı açın ve giriş onay ekranına gidin. Kartta zaten 4.500 ₽ ve formda 4.000 ₽ daha varsa, müşteri tutarsızlığı en uygunsuz anda öğrenecektir. Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+        "body": "Değişiklik gününde salondaki fiyat listesini, çevrimiçi kayıt formunu, web sitesini, Yandex Haritalar'ı, 2GIS'i ve VK'daki sabit fiyat listesini kontrol edin. Yönetici fiyatları hazır mesaj olarak gönderiyorsa onu da güncelleyin. Düzenlemelerden sonra telefonunuzdan kartı açın ve giriş onay ekranına gidin. Kartta zaten 2.250 TL ve formda 2.000 TL daha varsa, müşteri tutarsızlığı en uygunsuz anda öğrenecektir. Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
         "bodyLinks": [
           {
             "text": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
@@ -174,7 +174,7 @@
       },
       {
         "title": "4. Adım. Bir ay sonra kayıtları ve parayı karşılaştırın",
-        "body": "Karşılaştırılabilir iki dönemi alın ve kaç giriş olduğunu, kaç ziyaretin gerçekleştiğini ve teknisyen ve malzeme masraflarını ödedikten sonra ne kadar para kaldığını görün. Örneğimize göre yeni fiyatla 30 yerine 26 kişi gelse salon bu harcamalardan sonra 46.800 ruble alıyordu. 23 gelirse 41.400 ruble olduğu ortaya çıktı. Fiyat artışı tek başına sonuç hakkında çok az şey ifade eder.",
+        "body": "Karşılaştırılabilir iki dönemi alın ve kaç giriş olduğunu, kaç ziyaretin gerçekleştiğini ve teknisyen ve malzeme masraflarını ödedikten sonra ne kadar para kaldığını görün. Örneğimize göre yeni fiyatla 30 yerine 26 kişi gelse salon bu harcamalardan sonra 23.400 TL alıyordu. 23 gelirse 20.700 TL olduğu ortaya çıktı. Fiyat artışı tek başına sonuç hakkında çok az şey ifade eder.",
         "items": [
           "Daha az giriş olduğunda yöneticiye müşterilerin ne söylediğini sorun. Bazıları fiyat nedeniyle reddedebilirdi, bazıları için zaman uygun değildi ve diğerleri için bir sonraki renklendirmeye hala birkaç hafta vardı. Tekrar ziyaretlerin sıklığı, düzenli müşteriler olağan randevu tarihlerine ulaştıklarında değerlendirilmelidir."
         ]
@@ -324,7 +324,7 @@
   {
     "title": "Yandex Haritalar'da “Kaydol”a tıklayın. Neden başka giriş yok?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "Müşteri, Yandex Haritalar'da 2.500 RUB karşılığında kaplamalı bir manikür buldu. Randevu formunda iki ayrı hizmet gördü: “Kombine manikür” ve “Jel cila kaplama”. Ne seçilir ve maliyeti ne kadardır?",
+    "excerpt": "Müşteri, Yandex Haritalar'da 1.250 TL karşılığında kaplamalı bir manikür buldu. Randevu formunda iki ayrı hizmet gördü: “Kombine manikür” ve “Jel cila kaplama”. Ne seçilir ve maliyeti ne kadardır?",
     "category": "Haritalar",
     "tags": [
       "Yandex Haritaları",
@@ -364,12 +364,12 @@
         "title": "2. Adım. Formda Haritalar'dakiyle aynı hizmeti bulun",
         "body": "Kartta \"Ürün ve Hizmetler\"i açın ve adı ve fiyatı unutmayın. Daha sonra tekrar “Çevrimiçi kayıt ol”a tıklayın ve bu hizmeti formda bulun.",
         "items": [
-          "Fiyat listesinde 2.500 ₽ için “Jel cilalı manikür” belirtiliyorsa ve manikür ve kaplama formunda ayrı ayrı seçilmişse, bir zaman seçmeden önce tam fiyatın görünüp görünmediğini kontrol edin. Bu standart bir salon hizmeti ise forma aynı isim ve fiyata sahip bir ürün girin. Para çekme ayrı olarak ödeniyorsa, maliyetini yanında belirtin."
+          "Fiyat listesinde 1.250 TL için “Jel cilalı manikür” belirtiliyorsa ve manikür ve kaplama formunda ayrı ayrı seçilmişse, bir zaman seçmeden önce tam fiyatın görünüp görünmediğini kontrol edin. Bu standart bir salon hizmeti ise forma aynı isim ve fiyata sahip bir ürün girin. Para çekme ayrı olarak ödeniyorsa, maliyetini yanında belirtin."
         ],
         "images": [
           {
             "src": "/images/articles/maps-booking/price.png",
-            "alt": "Fiyat listesinde 2.500 ruble için jel cilalı manikür ve kayıt formunda iki ayrı öğe",
+            "alt": "Fiyat listesinde 1.250 TL için jel cilalı manikür ve kayıt formunda iki ayrı öğe",
             "width": 1752,
             "height": 897
           }
@@ -444,7 +444,7 @@
     "body": [
       {
         "title": "Kartta hangi hizmetlerin göründüğünü kontrol edin",
-        "body": "Telefonunuzdan kartı açın ve insanların size sıklıkla geldiği hizmetlerden birini bulun. Nelerin dahil olduğunu, ücretinin ne kadar olduğunu ve nasıl kayıt olunacağını anlamak mümkün mü? Yandex Business, fiyatsız veya kartta 0 ₽ fiyatı olan hizmetleri yayınlamaz. Hesabınızda bir hizmet mevcutsa ancak genel fiyat listesinde yer almıyorsa \"Fiyat\" alanını kontrol edin. Daha fazla ayrıntı için Yandex İşletme yardımına bakın.",
+        "body": "Telefonunuzdan kartı açın ve insanların size sıklıkla geldiği hizmetlerden birini bulun. Nelerin dahil olduğunu, ücretinin ne kadar olduğunu ve nasıl kayıt olunacağını anlamak mümkün mü? Yandex Business, fiyatsız veya kartta 0 TL fiyatı olan hizmetleri yayınlamaz. Hesabınızda bir hizmet mevcutsa ancak genel fiyat listesinde yer almıyorsa \"Fiyat\" alanını kontrol edin. Daha fazla ayrıntı için Yandex İşletme yardımına bakın.",
         "bodyLinks": [
           {
             "text": "Yandex İşletme yardımı",
@@ -555,11 +555,11 @@
       },
       {
         "title": "Öğretici örnek",
-        "body": "Bu örnek bir hesaplamadır, LocalOS istemcisinin sonucu değildir. 100 ziyaretin geliri 200.000 ruble: ortalama çek 2.000 ruble. 20 müşteri 500 ruble karşılığında ek bir hizmet seçerse, gelir 210.000 ruble, ortalama fatura ise 2.100 ruble olacaktır. Ek 10.000 ₽'den malzemeleri, usta için ödemeyi ve diğer değişken maliyetleri çıkarmanız gerekir."
+        "body": "Bu örnek bir hesaplamadır, LocalOS istemcisinin sonucu değildir. 100 ziyaretin geliri 100.000 TL: ortalama çek 1.000 TL. 20 müşteri 250 TL karşılığında ek bir hizmet seçerse, gelir 105.000 TL, ortalama fatura ise 1.050 TL olacaktır. Ek 5.000 TL'den malzemeleri, usta için ödemeyi ve diğer değişken maliyetleri çıkarmanız gerekir."
       },
       {
         "title": "Önce hizmetleri netleştirin",
-        "body": "Sonucu, kompozisyonu, süreyi ve fiyatı belirtin. Öğretme örneği: “Kompleks No. 2” yerine - “Saç kesimi ve şekillendirme: danışma, saç kesimi, şekillendirme; 60 dakika; 2.500 ₽.” Fiyat ve kompozisyon teklifinizle eşleşmelidir."
+        "body": "Sonucu, kompozisyonu, süreyi ve fiyatı belirtin. Öğretme örneği: “Kompleks No. 2” yerine - “Saç kesimi ve şekillendirme: danışma, saç kesimi, şekillendirme; 60 dakika; 1.250 TL.” Fiyat ve kompozisyon teklifinizle eşleşmelidir."
       },
       {
         "title": "Paketler ve ek satışlar",
@@ -692,7 +692,7 @@
       },
       {
         "title": "Hizmet örneği: öncesi ve sonrası",
-        "body": "Örnek olay: \"Paket No. 3\" → \"Sırt masajı: 30 dakika, 1.800 ₽.\" Hizmetin bileşimini ve sınırlamalarını ekleyin. Fiyat listenizle eşleşmiyorsa fiyatı kopyalamayın."
+        "body": "Örnek olay: \"Paket No. 3\" → \"Sırt masajı: 30 dakika, 900 TL.\" Hizmetin bileşimini ve sınırlamalarını ekleyin. Fiyat listenizle eşleşmiyorsa fiyatı kopyalamayın."
       },
       {
         "title": "Haftalık çalışma düzeni",
@@ -1402,7 +1402,7 @@
       },
       {
         "title": "Eğitim kar hesaplaması",
-        "body": "Bu bir öğretici örnektir, LocalOS durumu değil. Gelir - 600.000 ₽, ustalar için ödeme - 240.000 ₽, malzemeler - 60.000 ₽, kira - 120.000 ₽, diğer giderler - 210.000 ₽. Sonuç 30.000 ruble kayıptır. Hesaplamanız için vergileri ve seçilen muhasebe yöntemini dikkate alın; kârı para dengesiyle karıştırmayın."
+        "body": "Bu bir öğretici örnektir, LocalOS durumu değil. Gelir - 300.000 TL, ustalar için ödeme - 120.000 TL, malzemeler - 30.000 TL, kira - 60.000 TL, diğer giderler - 105.000 TL. Sonuç 15.000 TL kayıptır. Hesaplamanız için vergileri ve seçilen muhasebe yöntemini dikkate alın; kârı para dengesiyle karıştırmayın."
       },
       {
         "title": "Ekonomi hizmetleri",

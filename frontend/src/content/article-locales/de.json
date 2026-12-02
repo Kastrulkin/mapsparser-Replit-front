@@ -2,7 +2,7 @@
   {
     "title": "Wie viel kostet ein Kunde einen Salon aufgrund einer Empfehlung?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "Der Salon gewährt einer neuen Kundin einen Rabatt von 500 ₽ und demjenigen, der sie empfohlen hat, weitere 500 ₽ Bonus. Bei einer Maniküre für 2.500 ₽ bleiben Ihnen nach Bezahlung des Künstlers, der Materialien und beider Boni möglicherweise nur noch 200 ₽ übrig. Lohnt es sich unter solchen Bedingungen, „Bring a friend“ zu starten? Zählen Sie einen Besuch und überprüfen Sie dann im Protokoll, wie viele neue Kunden ein zweites Mal kamen.",
+    "excerpt": "Der Salon gewährt einer neuen Kundin einen Rabatt von 10 € und demjenigen, der sie empfohlen hat, weitere 10 € Bonus. Bei einer Maniküre für 50 € bleiben Ihnen nach Bezahlung des Künstlers, der Materialien und beider Boni möglicherweise nur noch 4 € übrig. Lohnt es sich unter solchen Bedingungen, „Bring a friend“ zu starten? Zählen Sie einen Besuch und überprüfen Sie dann im Protokoll, wie viele neue Kunden ein zweites Mal kamen.",
     "category": "Kunden",
     "tags": [
       "Schönheitssalons",
@@ -20,7 +20,7 @@
     "body": [
       {
         "title": "Schritt 1. Berechnen Sie beide Boni",
-        "body": "Nehmen wir an, ein Meister erhält 1.000 Rubel für eine Maniküre, auch wenn dem Kunden ein Rabatt gewährt wurde. Die Materialkosten betragen 300 ₽. Ein neuer Kunde erhält sofort einen Rabatt von 500 ₽ und derjenige, der ihn eingeladen hat, kann seinen Bonus bei seinem nächsten Besuch einlösen.",
+        "body": "Nehmen wir an, ein Meister erhält 20 € für eine Maniküre, auch wenn dem Kunden ein Rabatt gewährt wurde. Die Materialkosten betragen 6 €. Ein neuer Kunde erhält sofort einen Rabatt von 10 € und derjenige, der ihn eingeladen hat, kann seinen Bonus bei seinem nächsten Besuch einlösen.",
         "table": {
           "caption": "Berechnung am Beispiel der Maniküre",
           "headers": [
@@ -30,31 +30,31 @@
           "rows": [
             [
               "Preis je nach Preis",
-              "2 500 ₽"
+              "50 €"
             ],
             [
               "Neukundenrabatt",
-              "−500 ₽"
+              "−10 €"
             ],
             [
               "Bezahlung des Meisters",
-              "−1 000 ₽"
+              "−20 €"
             ],
             [
               "Materialien",
-              "−300 ₽"
+              "−6 €"
             ],
             [
               "Verbleibend nach direkten Kosten",
-              "700 ₽"
+              "14 €"
             ],
             [
               "Wenn die einladende Kundin ihren Bonus nutzt",
-              "−500 ₽"
+              "−10 €"
             ],
             [
               "Bleibt unter Berücksichtigung beider Boni",
-              "200 ₽"
+              "4 €"
             ]
           ]
         },
@@ -72,9 +72,9 @@
       },
       {
         "title": "Schritt 3. Teilen Sie die Kosten unter denen auf, die gekommen sind",
-        "body": "Nehmen wir an, 12 Personen haben sich aufgrund einer Empfehlung angemeldet, aber zehn sind erschienen. Der Salon gewährte zehn Rabatte von jeweils 500 Rubel, und zum Zeitpunkt der Zählung hatten die einladenden Kunden sechs Boni von jeweils 500 Rubel genutzt.",
+        "body": "Nehmen wir an, 12 Personen haben sich aufgrund einer Empfehlung angemeldet, aber zehn sind erschienen. Der Salon gewährte zehn Rabatte von jeweils 10 €, und zum Zeitpunkt der Zählung hatten die einladenden Kunden sechs Boni von jeweils 10 € genutzt.",
         "items": [
-          "Es ergeben sich 8.000 ₽ an genutzten Rabatten und Boni. Wir dividieren durch zehn abgeschlossene Besuche und erhalten 800 ₽ pro Neukunde. Wenn auch die restlichen vier Boni ausgegeben werden, erhöhen sich die Kosten auf 1.000 Rubel.",
+          "Es ergeben sich 160 € an genutzten Rabatten und Boni. Wir dividieren durch zehn abgeschlossene Besuche und erhalten 16 € pro Neukunde. Wenn auch die restlichen vier Boni ausgegeben werden, erhöhen sich die Kosten auf 20 €.",
           "Vergleichen Sie gleichzeitig die Anzahl der Besuche anhand von Empfehlungen vor und während der Aktion. Wenn zuvor etwa die gleichen zehn Personen in einem Monat kamen, lohnt es sich zu prüfen, wie viele zusätzliche Besuche Ihnen Prämien eingebracht haben."
         ]
       },
@@ -101,7 +101,7 @@
   {
     "title": "So erhöhen Sie die Preise im Salon und warnen die Kunden",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Die Wurzelfärbung kostet 4.000 RUB. Der Salon wird den Preis auf 4.500 ₽ erhöhen. Der Meister erhält 40 % des Schecks, sodass der Salon von den zusätzlichen 500 ₽ noch 300 ₽ übrig hat, wenn sich der Materialverbrauch nicht ändert. Beantworten Sie vor der Aktualisierung der Preisliste zwei Fragen. Wie viele Besuche benötigen Sie zum neuen Preis, um den gleichen Betrag zu verdienen? Und welchen Betrag teilt der Administrator einem Kunden mit, der sich bereits angemeldet hat?",
+    "excerpt": "Die Wurzelfärbung kostet 80 €. Der Salon wird den Preis auf 90 € erhöhen. Der Meister erhält 40 % des Schecks, sodass der Salon von den zusätzlichen 10 € noch 6 € übrig hat, wenn sich der Materialverbrauch nicht ändert. Beantworten Sie vor der Aktualisierung der Preisliste zwei Fragen. Wie viele Besuche benötigen Sie zum neuen Preis, um den gleichen Betrag zu verdienen? Und welchen Betrag teilt der Administrator einem Kunden mit, der sich bereits angemeldet hat?",
     "category": "Finanzen",
     "tags": [
       "Schönheitssalons",
@@ -121,7 +121,7 @@
         "title": "Schritt 1. Zählen Sie einen Dienst",
         "body": "Nehmen Sie die letzten paar Wurzelflecken. Sehen Sie, wie lange es gedauert hat, wie viel Farbstoff verwendet wurde und wie viel Sie dem Techniker bezahlt haben. Wenn unter demselben Namen Besuche von eineinhalb und zweieinhalb Stunden stattfinden, werden diese separat gezählt. Vielleicht lohnt es sich, für sie zwei Positionen mit deutlichem Preisunterschied zu schaffen.",
         "table": {
-          "caption": "Ein Beispiel für eine zweistündige Wurzelfärbung. Die Materialkosten betragen 900 ₽, der Meister erhält 40 %.",
+          "caption": "Ein Beispiel für eine zweistündige Wurzelfärbung. Die Materialkosten betragen 18 €, der Meister erhält 40 %.",
           "headers": [
             "Bei einem Besuch",
             "Alter Preis",
@@ -130,41 +130,41 @@
           "rows": [
             [
               "Kunde zahlt",
-              "4 000 ₽",
-              "4 500 ₽"
+              "80 €",
+              "90 €"
             ],
             [
               "Empfängt den Master",
-              "1 600 ₽",
-              "1 800 ₽"
+              "32 €",
+              "36 €"
             ],
             [
               "Materialkosten",
-              "900 ₽",
-              "900 ₽"
+              "18 €",
+              "18 €"
             ],
             [
               "Bleibt nach Bezahlung des Handwerkers und der Materialien übrig",
-              "1 500 ₽",
-              "1 800 ₽"
+              "30 €",
+              "36 €"
             ]
           ]
         },
         "items": [
-          "Zum alten Preis kosteten 30 Besuche im Salon nach diesen Kosten 45.000 Rubel. Nach der neuen Regelung reichen 25 Besuche für den gleichen Betrag. Hierbei handelt es sich um eine Berechnung auf Basis bedingter Zahlen vor Miete, Steuern und sonstigen Kosten. Ersetzen Sie Ihre Daten, um zu verstehen, welcher Reduzierung der Datensätze der neue Preis standhält."
+          "Zum alten Preis kosteten 30 Besuche im Salon nach diesen Kosten 900 €. Nach der neuen Regelung reichen 25 Besuche für den gleichen Betrag. Hierbei handelt es sich um eine Berechnung auf Basis bedingter Zahlen vor Miete, Steuern und sonstigen Kosten. Ersetzen Sie Ihre Daten, um zu verstehen, welcher Reduzierung der Datensätze der neue Preis standhält."
         ]
       },
       {
         "title": "Schritt 2: Entscheiden Sie, wie viel diejenigen zahlen sollen, die sich bereits angemeldet haben",
-        "body": "Öffnen Sie das Journal und suchen Sie nach Einträgen zum alten Preis. Wenn der Kundin bereits 4.000 ₽ mitgeteilt wurden, bewahren Sie diesen Betrag für ihren Besuch auf und vermerken Sie ihn im Tagebuch. Dann sieht der Schichtverwalter, was vereinbart wurde.",
+        "body": "Öffnen Sie das Journal und suchen Sie nach Einträgen zum alten Preis. Wenn der Kundin bereits 80 € mitgeteilt wurden, bewahren Sie diesen Betrag für ihren Besuch auf und vermerken Sie ihn im Tagebuch. Dann sieht der Schichtverwalter, was vereinbart wurde.",
         "items": [
-          "„Olga, guten Tag! Ab dem 15. Dezember kostet die Wurzelfärbung 4.500 Rubel. Für Ihren Termin am 19. Dezember behalten wir den vereinbarten Preis von 4.000 Rubel.“",
+          "„Olga, guten Tag! Ab dem 15. Dezember kostet die Wurzelfärbung 90 €. Für Ihren Termin am 19. Dezember behalten wir den vereinbarten Preis von 80 €.“",
           "Wenn die Menge von der Haarlänge oder dem Färbeverbrauch abhängt, geben Sie an, wie viel die übliche Variante kostet und wann der Fachmann den Gesamtbetrag klärt. Zum Beispiel nach Absprache, bevor mit dem Färben begonnen wird."
         ]
       },
       {
         "title": "Schritt 3: Aktualisieren Sie den Preis dort, wo der Kunde ihn sieht",
-        "body": "Überprüfen Sie am Tag der Änderung die Preisliste im Salon, das Online-Anmeldeformular, die Website, Yandex Maps, 2GIS und die Festpreisliste in VK. Wenn der Administrator Preise als vorgefertigte Nachricht sendet, aktualisieren Sie diese ebenfalls. Öffnen Sie nach den Änderungen die Karte auf Ihrem Telefon und gehen Sie zum Bestätigungsbildschirm für die Eingabe. Befinden sich bereits 4.500 ₽ auf der Karte und weitere 4.000 ₽ im Formular, erfährt der Kunde die Diskrepanz im ungünstigsten Moment. So pflegen Sie eine Preisliste für einen Schönheitssalon auf Yandex Maps.",
+        "body": "Überprüfen Sie am Tag der Änderung die Preisliste im Salon, das Online-Anmeldeformular, die Website, Yandex Maps, 2GIS und die Festpreisliste in VK. Wenn der Administrator Preise als vorgefertigte Nachricht sendet, aktualisieren Sie diese ebenfalls. Öffnen Sie nach den Änderungen die Karte auf Ihrem Telefon und gehen Sie zum Bestätigungsbildschirm für die Eingabe. Befinden sich bereits 90 € auf der Karte und weitere 80 € im Formular, erfährt der Kunde die Diskrepanz im ungünstigsten Moment. So pflegen Sie eine Preisliste für einen Schönheitssalon auf Yandex Maps.",
         "bodyLinks": [
           {
             "text": "So pflegen Sie eine Preisliste für einen Schönheitssalon auf Yandex Maps",
@@ -174,7 +174,7 @@
       },
       {
         "title": "Schritt 4. Vergleichen Sie nach einem Monat Aufzeichnungen und Geld",
-        "body": "Nehmen Sie zwei vergleichbare Zeiträume und sehen Sie, wie viele Einträge es gab, wie viele Besuche stattgefunden haben und wie viel Geld nach der Bezahlung des Technikers und der Materialien übrig blieb. Wenn 26 statt 30 Personen zum neuen Preis kamen, erhielt der Salon nach unserem Beispiel nach diesen Kosten 46.800 Rubel. Wenn 23 kamen, waren es 41.400 Rubel. Eine Preiserhöhung allein sagt wenig über das Ergebnis aus.",
+        "body": "Nehmen Sie zwei vergleichbare Zeiträume und sehen Sie, wie viele Einträge es gab, wie viele Besuche stattgefunden haben und wie viel Geld nach der Bezahlung des Technikers und der Materialien übrig blieb. Wenn 26 statt 30 Personen zum neuen Preis kamen, erhielt der Salon nach unserem Beispiel nach diesen Kosten 936 €. Wenn 23 kamen, waren es 828 €. Eine Preiserhöhung allein sagt wenig über das Ergebnis aus.",
         "items": [
           "Wenn weniger Einträge vorhanden sind, fragen Sie den Administrator, was die Kunden gesagt haben. Jemand konnte wegen des Preises ablehnen, für jemanden war der Zeitpunkt nicht der richtige und für andere waren es noch ein paar Wochen bis zur nächsten Färbung. Die Häufigkeit wiederholter Besuche sollte beurteilt werden, wenn Stammkunden ihre übliche Terminfrist erreichen."
         ]
@@ -324,7 +324,7 @@
   {
     "title": "Klicken Sie auf Yandex Maps auf „Anmelden“. Warum gibt es keine Einträge mehr?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "Der Kunde fand auf Yandex Maps eine beschichtete Maniküre für 2.500 RUB. Im Terminformular sah er zwei getrennte Leistungen: „Kombinierte Maniküre“ und „Gellackbeschichtung“. Was soll man wählen und wie viel wird es kosten?",
+    "excerpt": "Der Kunde fand auf Yandex Maps eine beschichtete Maniküre für 50 €. Im Terminformular sah er zwei getrennte Leistungen: „Kombinierte Maniküre“ und „Gellackbeschichtung“. Was soll man wählen und wie viel wird es kosten?",
     "category": "Karten",
     "tags": [
       "Yandex-Karten",
@@ -364,12 +364,12 @@
         "title": "Schritt 2. Suchen Sie im Formular den gleichen Dienst wie auf Maps",
         "body": "Öffnen Sie „Produkte und Dienstleistungen“ in der Karte und merken Sie sich den Namen und den Preis. Klicken Sie dann erneut auf „Online anmelden“ und finden Sie diesen Service im Formular.",
         "items": [
-          "Wenn in der Preisliste „Maniküre mit Gellack“ für 2.500 ₽ angegeben ist und in der Form Maniküre und Lackierung separat ausgewählt werden, prüfen Sie vor der Terminauswahl, ob der volle Preis ersichtlich ist. Wenn es sich um einen Standard-Salonservice handelt, geben Sie im Formular einen Artikel mit demselben Namen und Preis ein. Wenn die Auszahlung separat bezahlt wird, geben Sie die Kosten daneben an."
+          "Wenn in der Preisliste „Maniküre mit Gellack“ für 50 € angegeben ist und in der Form Maniküre und Lackierung separat ausgewählt werden, prüfen Sie vor der Terminauswahl, ob der volle Preis ersichtlich ist. Wenn es sich um einen Standard-Salonservice handelt, geben Sie im Formular einen Artikel mit demselben Namen und Preis ein. Wenn die Auszahlung separat bezahlt wird, geben Sie die Kosten daneben an."
         ],
         "images": [
           {
             "src": "/images/articles/maps-booking/price.png",
-            "alt": "Maniküre mit Gellack für 2.500 Rubel in der Preisliste und zwei separate Artikel im Anmeldeformular",
+            "alt": "Maniküre mit Gellack für 50 € in der Preisliste und zwei separate Artikel im Anmeldeformular",
             "width": 1752,
             "height": 897
           }
@@ -444,7 +444,7 @@
     "body": [
       {
         "title": "Prüfen Sie, welche Leistungen auf der Karte sichtbar sind",
-        "body": "Öffnen Sie die Karte auf Ihrem Telefon und finden Sie einen der Dienste, für die Menschen häufig zu Ihnen kommen. Ist es möglich zu verstehen, was darin enthalten ist, wie viel es kostet und wie man sich anmeldet? Yandex Business veröffentlicht keine Dienste ohne Preis oder mit einem Preis von 0 ₽ auf der Karte. Wenn ein Dienst in Ihrem Konto verfügbar ist, aber nicht in der öffentlichen Preisliste aufgeführt ist, überprüfen Sie das Feld „Preis“. Weitere Informationen finden Sie in der Yandex Business-Hilfe.",
+        "body": "Öffnen Sie die Karte auf Ihrem Telefon und finden Sie einen der Dienste, für die Menschen häufig zu Ihnen kommen. Ist es möglich zu verstehen, was darin enthalten ist, wie viel es kostet und wie man sich anmeldet? Yandex Business veröffentlicht keine Dienste ohne Preis oder mit einem Preis von 0 € auf der Karte. Wenn ein Dienst in Ihrem Konto verfügbar ist, aber nicht in der öffentlichen Preisliste aufgeführt ist, überprüfen Sie das Feld „Preis“. Weitere Informationen finden Sie in der Yandex Business-Hilfe.",
         "bodyLinks": [
           {
             "text": "Yandex Business-Hilfe",
@@ -555,11 +555,11 @@
       },
       {
         "title": "Tutorial-Beispiel",
-        "body": "Dies ist eine Beispielberechnung, nicht das Ergebnis des LocalOS-Clients. Der Umsatz für 100 Besuche beträgt 200.000 Rubel: Der durchschnittliche Scheck beträgt 2.000 Rubel. Wenn 20 Kunden eine zusätzliche Dienstleistung für 500 Rubel wählen, beträgt der Umsatz 210.000 Rubel und die durchschnittliche Rechnung beträgt 2.100 Rubel. Von den zusätzlichen 10.000 ₽ müssen Sie Material, Zahlung für den Master und andere variable Kosten abziehen."
+        "body": "Dies ist eine Beispielberechnung, nicht das Ergebnis des LocalOS-Clients. Der Umsatz für 100 Besuche beträgt 4.000 €: Der durchschnittliche Scheck beträgt 40 €. Wenn 20 Kunden eine zusätzliche Dienstleistung für 10 € wählen, beträgt der Umsatz 4.200 € und die durchschnittliche Rechnung beträgt 42 €. Von den zusätzlichen 200 € müssen Sie Material, Zahlung für den Master und andere variable Kosten abziehen."
       },
       {
         "title": "Machen Sie zunächst die Leistungen klar",
-        "body": "Geben Sie das Ergebnis, die Zusammensetzung, die Dauer und den Preis an. Lehrbeispiel: statt „Komplex Nr. 2“ – „Haarschnitt und Styling: Beratung, Haarschnitt, Styling; 60 Minuten; 2.500 ₽.“ Preis und Zusammensetzung müssen Ihrem Angebot entsprechen."
+        "body": "Geben Sie das Ergebnis, die Zusammensetzung, die Dauer und den Preis an. Lehrbeispiel: statt „Komplex Nr. 2“ – „Haarschnitt und Styling: Beratung, Haarschnitt, Styling; 60 Minuten; 50 €.“ Preis und Zusammensetzung müssen Ihrem Angebot entsprechen."
       },
       {
         "title": "Pakete und Upsells",
@@ -692,7 +692,7 @@
       },
       {
         "title": "Servicebeispiel: vorher und nachher",
-        "body": "Fallbeispiel: „Paket Nr. 3“ → „Rückenmassage: 30 Minuten, 1.800 ₽.“ Fügen Sie die Zusammensetzung und Einschränkungen des Dienstes hinzu. Kopieren Sie den Preis nicht, wenn er nicht mit Ihrer Preisliste übereinstimmt."
+        "body": "Fallbeispiel: „Paket Nr. 3“ → „Rückenmassage: 30 Minuten, 36 €.“ Fügen Sie die Zusammensetzung und Einschränkungen des Dienstes hinzu. Kopieren Sie den Preis nicht, wenn er nicht mit Ihrer Preisliste übereinstimmt."
       },
       {
         "title": "Wöchentlicher Arbeitsauftrag",
@@ -1402,7 +1402,7 @@
       },
       {
         "title": "Berechnung des Trainingsgewinns",
-        "body": "Dies ist ein Tutorial-Beispiel, kein LocalOS-Fall. Einnahmen - 600.000 ₽, Bezahlung für Handwerker - 240.000 ₽, Materialien - 60.000 ₽, Miete - 120.000 ₽, sonstige Ausgaben - 210.000 ₽. Das Ergebnis ist ein Verlust von 30.000 Rubel. Berücksichtigen Sie bei Ihrer Berechnung die Steuern und die gewählte Abrechnungsmethode; Vermischen Sie den Gewinn nicht mit dem Restbetrag des Geldes."
+        "body": "Dies ist ein Tutorial-Beispiel, kein LocalOS-Fall. Einnahmen - 12.000 €, Bezahlung für Handwerker - 4.800 €, Materialien - 1.200 €, Miete - 2.400 €, sonstige Ausgaben - 4.200 €. Das Ergebnis ist ein Verlust von 600 €. Berücksichtigen Sie bei Ihrer Berechnung die Steuern und die gewählte Abrechnungsmethode; Vermischen Sie den Gewinn nicht mit dem Restbetrag des Geldes."
       },
       {
         "title": "Wirtschaftsdienstleistungen",

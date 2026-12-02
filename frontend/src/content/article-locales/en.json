@@ -2,7 +2,7 @@
   {
     "title": "How much does a client cost a salon based on a recommendation?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "The salon gives a 500 ₽ discount to a new client and another 500 ₽ bonus to the one who recommended her. On a manicure for 2,500 ₽ after paying for the artist, materials and both bonuses, you may only have 200 ₽ left. Is it worth launching “Bring a friend” under such conditions? Count one visit, and then check in the log how many new clients came a second time.",
+    "excerpt": "The salon gives a $10 discount to a new client and another $10 bonus to the one who recommended her. On a manicure for $50 after paying for the artist, materials and both bonuses, you may only have $4 left. Is it worth launching “Bring a friend” under such conditions? Count one visit, and then check in the log how many new clients came a second time.",
     "category": "Clients",
     "tags": [
       "Beauty salons",
@@ -20,7 +20,7 @@
     "body": [
       {
         "title": "Step 1. Calculate both bonuses",
-        "body": "Let's say a master receives 1,000 rubles for a manicure, even if the client was given a discount. Materials cost 300 ₽. A new client immediately receives a 500 ₽ discount, and the one who invited her can spend her bonus on her next visit.",
+        "body": "Let's say a master receives $20 for a manicure, even if the client was given a discount. Materials cost $6. A new client immediately receives a $10 discount, and the one who invited her can spend her bonus on her next visit.",
         "table": {
           "caption": "Calculation using the example of manicure",
           "headers": [
@@ -30,31 +30,31 @@
           "rows": [
             [
               "Price according to price",
-              "2 500 ₽"
+              "$50"
             ],
             [
               "New client discount",
-              "−500 ₽"
+              "−$10"
             ],
             [
               "Master's payment",
-              "−1 000 ₽"
+              "−$20"
             ],
             [
               "Materials",
-              "−300 ₽"
+              "−$6"
             ],
             [
               "Remaining after direct expenses",
-              "700 ₽"
+              "$14"
             ],
             [
               "If the inviting client uses her bonus",
-              "−500 ₽"
+              "−$10"
             ],
             [
               "Remains taking into account both bonuses",
-              "200 ₽"
+              "$4"
             ]
           ]
         },
@@ -72,9 +72,9 @@
       },
       {
         "title": "Step 3. Divide the costs among those who came",
-        "body": "Let’s say 12 people signed up based on a recommendation, but ten showed up. The salon gave ten discounts of 500 rubles each, and by the time of counting, the inviting clients had used six bonuses of 500 rubles each.",
+        "body": "Let’s say 12 people signed up based on a recommendation, but ten showed up. The salon gave ten discounts of $10 each, and by the time of counting, the inviting clients had used six bonuses of $10 each.",
         "items": [
-          "It turns out 8,000 ₽ of used discounts and bonuses. We divide by ten completed visits and get 800 ₽ per new client. If the remaining four bonuses are also spent, the cost will increase to 1,000 rubles.",
+          "It turns out $160 of used discounts and bonuses. We divide by ten completed visits and get $16 per new client. If the remaining four bonuses are also spent, the cost will increase to $20.",
           "At the same time, compare the number of visits based on recommendations before and during the promotion. If previously approximately the same ten people came in a month, it’s worth checking how many additional visits gave you bonuses."
         ]
       },
@@ -101,7 +101,7 @@
   {
     "title": "How to raise prices in the salon and warn customers",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Root coloring costs RUB 4,000. The salon is going to raise the price to 4,500 ₽. The master receives 40% of the check, so out of the additional 500 ₽, the salon will have 300 ₽ left if the consumption of materials does not change. Before updating the price list, answer two questions. How many visits do you need at the new price to earn the same amount? And what amount will the administrator tell a client who has already signed up?",
+    "excerpt": "Root coloring costs $80. The salon is going to raise the price to $90. The master receives 40% of the check, so out of the additional $10, the salon will have $6 left if the consumption of materials does not change. Before updating the price list, answer two questions. How many visits do you need at the new price to earn the same amount? And what amount will the administrator tell a client who has already signed up?",
     "category": "Finance",
     "tags": [
       "Beauty salons",
@@ -121,7 +121,7 @@
         "title": "Step 1. Count one service",
         "body": "Take the last few root stains. See how long they took, how much dye was used, and how much you paid the technician. If under the same name there are visits for one and a half hours and two and a half, count them separately. Perhaps it is worth creating two positions for them with a clear difference in price.",
         "table": {
-          "caption": "An example for a two-hour root coloring. The materials cost 900 ₽, the master receives 40%.",
+          "caption": "An example for a two-hour root coloring. The materials cost $18, the master receives 40%.",
           "headers": [
             "In one visit",
             "Old price",
@@ -130,41 +130,41 @@
           "rows": [
             [
               "Client pays",
-              "4 000 ₽",
-              "4 500 ₽"
+              "$80",
+              "$90"
             ],
             [
               "Receives the master",
-              "1 600 ₽",
-              "1 800 ₽"
+              "$32",
+              "$36"
             ],
             [
               "Cost of materials",
-              "900 ₽",
-              "900 ₽"
+              "$18",
+              "$18"
             ],
             [
               "Remains after payment for the craftsman and materials",
-              "1 500 ₽",
-              "1 800 ₽"
+              "$30",
+              "$36"
             ]
           ]
         },
         "items": [
-          "At the old price, 30 visits left the salon 45,000 rubles after these expenses. Under the new one, 25 visits will be enough for the same amount. This is a calculation based on conditional figures before rent, taxes and other expenses. Substitute your data to understand what reduction in records the new price will withstand."
+          "At the old price, 30 visits left the salon $900 after these expenses. Under the new one, 25 visits will be enough for the same amount. This is a calculation based on conditional figures before rent, taxes and other expenses. Substitute your data to understand what reduction in records the new price will withstand."
         ]
       },
       {
         "title": "Step 2: Decide how much those who have already signed up will pay",
-        "body": "Open the journal and look for entries made at the old price. If the client has already been told 4,000 ₽, save this amount for her visit and indicate it in the journal. Then the administrator on shift will see what was agreed upon.",
+        "body": "Open the journal and look for entries made at the old price. If the client has already been told $80, save this amount for her visit and indicate it in the journal. Then the administrator on shift will see what was agreed upon.",
         "items": [
-          "“Olga, good afternoon! From December 15, root coloring will cost RUB 4,500. For your appointment on December 19, we keep the agreed price of 4,000 rubles.”",
+          "“Olga, good afternoon! From December 15, root coloring will cost $90. For your appointment on December 19, we keep the agreed price of $80.”",
           "If the amount depends on the length of the hair or the dye consumption, write how much the usual option costs and when the specialist will clarify the total. For example, after consultation, before coloring begins."
         ]
       },
       {
         "title": "Step 3: Update the price where the customer sees it",
-        "body": "On the day of the change, check the price list in the salon, the online registration form, the website, Yandex Maps, 2GIS and the fixed price list in VK. If the administrator sends prices as a ready-made message, update that too. After the edits, open the card from your phone and go to the entry confirmation screen. If there is already 4,500 ₽ in the card, and another 4,000 ₽ in the form, the client will find out about the discrepancy at the most inconvenient moment. How to maintain a price list for a beauty salon on Yandex Maps.",
+        "body": "On the day of the change, check the price list in the salon, the online registration form, the website, Yandex Maps, 2GIS and the fixed price list in VK. If the administrator sends prices as a ready-made message, update that too. After the edits, open the card from your phone and go to the entry confirmation screen. If there is already $90 in the card, and another $80 in the form, the client will find out about the discrepancy at the most inconvenient moment. How to maintain a price list for a beauty salon on Yandex Maps.",
         "bodyLinks": [
           {
             "text": "How to maintain a price list for a beauty salon on Yandex Maps",
@@ -174,7 +174,7 @@
       },
       {
         "title": "Step 4. After a month, compare records and money",
-        "body": "Take two comparable periods and see how many entries there were, how many visits took place, and how much money was left after paying for the technician and materials. If 26 people came at the new price instead of 30, according to our example, the salon received 46,800 rubles after these expenses. If 23 came, it turned out to be 41,400 rubles. A price increase in itself says little about the result.",
+        "body": "Take two comparable periods and see how many entries there were, how many visits took place, and how much money was left after paying for the technician and materials. If 26 people came at the new price instead of 30, according to our example, the salon received $936 after these expenses. If 23 came, it turned out to be $828. A price increase in itself says little about the result.",
         "items": [
           "When there are fewer entries, ask the administrator what clients were saying. Someone could refuse because of the price, for someone the time was not right, and for others there were still a few weeks until the next coloring. The frequency of repeat visits should be assessed when regular clients reach their usual appointment deadline."
         ]
@@ -324,7 +324,7 @@
   {
     "title": "On Yandex Maps, click “Sign up”. Why are there no more entries?",
     "slug": "pochemu-na-yandeks-kartah-nazhimayut-zapisatsya",
-    "excerpt": "The client found a coated manicure on Yandex Maps for RUB 2,500. In the appointment form, he saw two separate services: “Combined manicure” and “Gel polish coating.” What to choose and how much will it cost?",
+    "excerpt": "The client found a coated manicure on Yandex Maps for $50. In the appointment form, he saw two separate services: “Combined manicure” and “Gel polish coating.” What to choose and how much will it cost?",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
@@ -364,12 +364,12 @@
         "title": "Step 2. Find in the form the same service as on Maps",
         "body": "Open “Products and Services” in the card and remember the name and price. Then click “Sign up online” again and find this service in the form.",
         "items": [
-          "If the price list indicates “Manicure with gel polish” for 2,500 ₽, and in the form manicure and coating are selected separately, check whether the full price is visible before choosing a time. If this is a standard salon service, enter one item in the form with the same name and price. If withdrawal is paid separately, indicate its cost next to it."
+          "If the price list indicates “Manicure with gel polish” for $50, and in the form manicure and coating are selected separately, check whether the full price is visible before choosing a time. If this is a standard salon service, enter one item in the form with the same name and price. If withdrawal is paid separately, indicate its cost next to it."
         ],
         "images": [
           {
             "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manicure with gel polish for 2,500 rubles in the price list and two separate items in the registration form",
+            "alt": "Manicure with gel polish for $50 in the price list and two separate items in the registration form",
             "width": 1752,
             "height": 897
           }
@@ -444,7 +444,7 @@
     "body": [
       {
         "title": "Check which services are visible on the card",
-        "body": "Open the card from your phone and find one of the services that people often come to you for. Is it possible to understand what is included in it, how much it costs and how to sign up? Yandex Business does not publish services without a price or with a price of 0 ₽ in the card. If a service is available in your account, but is not in the public price list, check the “Price” field. For more details, see the Yandex Business help.",
+        "body": "Open the card from your phone and find one of the services that people often come to you for. Is it possible to understand what is included in it, how much it costs and how to sign up? Yandex Business does not publish services without a price or with a price of $0 in the card. If a service is available in your account, but is not in the public price list, check the “Price” field. For more details, see the Yandex Business help.",
         "bodyLinks": [
           {
             "text": "Yandex Business help",
@@ -555,11 +555,11 @@
       },
       {
         "title": "Tutorial example",
-        "body": "This is an example calculation, not the result of the LocalOS client. Revenue for 100 visits is 200,000 rubles: the average check is 2,000 rubles. If 20 clients chose an additional service for 500 rubles, the revenue will be 210,000 rubles, and the average bill will be 2,100 rubles. From the additional 10,000 ₽ you need to subtract materials, payment for the master and other variable costs."
+        "body": "This is an example calculation, not the result of the LocalOS client. Revenue for 100 visits is $4,000: the average check is $40. If 20 clients chose an additional service for $10, the revenue will be $4,200, and the average bill will be $42. From the additional $200 you need to subtract materials, payment for the master and other variable costs."
       },
       {
         "title": "Make the services clear first",
-        "body": "Indicate the result, composition, duration and price. Teaching example: instead of “Complex No. 2” - “Haircut and styling: consultation, haircut, styling; 60 minutes; 2,500 ₽.” The price and composition must match your offer."
+        "body": "Indicate the result, composition, duration and price. Teaching example: instead of “Complex No. 2” - “Haircut and styling: consultation, haircut, styling; 60 minutes; $50.” The price and composition must match your offer."
       },
       {
         "title": "Packages and upsells",
@@ -692,7 +692,7 @@
       },
       {
         "title": "Service example: before and after",
-        "body": "Case study: “Package No. 3” → “Back massage: 30 minutes, 1,800 ₽.” Add the composition and limitations of the service. Do not copy the price if it does not match your price list."
+        "body": "Case study: “Package No. 3” → “Back massage: 30 minutes, $36.” Add the composition and limitations of the service. Do not copy the price if it does not match your price list."
       },
       {
         "title": "Weekly work order",
@@ -1402,7 +1402,7 @@
       },
       {
         "title": "Training profit calculation",
-        "body": "This is a tutorial example, not a LocalOS case. Revenue - 600,000 ₽, payment for craftsmen - 240,000 ₽, materials - 60,000 ₽, rent - 120,000 ₽, other expenses - 210,000 ₽. The result is a loss of 30,000 rubles. For your calculation, take into account taxes and the chosen accounting method; do not mix profit with the balance of money."
+        "body": "This is a tutorial example, not a LocalOS case. Revenue - $12,000, payment for craftsmen - $4,800, materials - $1,200, rent - $2,400, other expenses - $4,200. The result is a loss of $600. For your calculation, take into account taxes and the chosen accounting method; do not mix profit with the balance of money."
       },
       {
         "title": "Economics services",

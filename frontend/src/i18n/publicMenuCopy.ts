@@ -4,7 +4,7 @@ export const publicMenuCopy: Record<Language, readonly [
   directions: string, process: string, cases: string, pricing: string, questions: string, demo: string,
 ]> = {
   ru: ["Направления", "Как работаем", "Кейсы", "Тарифы", "Вопросы", "Посмотреть демо"],
-  en: ["Directions", "How we work", "Cases", "Pricing", "Questions", "View demo"],
+  en: ["Features", "How we work", "Cases", "Pricing", "Questions", "View demo"],
   es: ["Áreas", "Cómo trabajamos", "Casos", "Precios", "Preguntas", "Ver demo"],
   fr: ["Services", "Notre méthode", "Études de cas", "Tarifs", "Questions", "Voir la démo"],
   de: ["Leistungen", "So arbeiten wir", "Fallstudien", "Preise", "Fragen", "Demo ansehen"],
