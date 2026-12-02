@@ -1,6 +1,5 @@
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { salonTableCopy } from "./components/salonTableCopy";
-import { timelineCopy } from "./components/timelineCopy";
 import type { LocationAlert } from "./components/locationAlertCopy";
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -83,7 +82,6 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
     const navigate = useNavigate();
     const { language } = useLanguage();
     const locationTitle = salonTableCopy[language][3];
-    const businessTitle = timelineCopy[language][0];
     const dashboardContext = useOutletContext<NetworkDashboardContext>();
     const resolvedBusinessId = businessId || dashboardContext.currentBusinessId || null;
     const demoMode = Boolean(dashboardContext.user?.demo_mode);
@@ -97,8 +95,8 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
     const [loadedSalons, setSalons] = useState<SalonData[]>([]);
     const salons = useMemo(() => loadedSalons.map(salon => ({
         ...salon,
-        name: salon.name.trim() ? salon.name : salon.id === resolvedBusinessId ? businessTitle : locationTitle,
-    })), [businessTitle, loadedSalons, locationTitle, resolvedBusinessId]);
+        name: salon.name.trim() ? salon.name : locationTitle,
+    })), [loadedSalons, locationTitle]);
 
     const roundRating = (value: number) => {
         if (!Number.isFinite(value)) {
