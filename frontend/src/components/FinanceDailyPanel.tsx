@@ -1,3 +1,4 @@
+import { financeDailyReportCopy } from '@/i18n/financeDailyReportCopy';
 import { financeDailyHistoryCopy } from '@/i18n/financeDailyHistoryCopy';
 import { financeDailyMetricsCopy, financeMetricKeys } from '@/i18n/financeDailyMetricsCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -17,13 +18,15 @@ type PeriodTotal = { id: string; period_start: string; period_end: string; curre
 type Report = { reported_period_totals?: PeriodTotal[]; enabled: boolean; settings?: { currency?: string; timezone?: string; today?: string }; days: Daily[];
   voided_summaries?: { id: string; date: string; currency: string }[]; currencies: Record<string, Values>; period_aggregates?: unknown[]; coverage?: { observed_days: number; requested_days: number } };
 type Event = { kind: string; created_at: string; channel: string; after_json: { values_json?: Record<string, string>; amount?: string; currency?: string; is_voided?: boolean } };
-const channelNames: Record<string,string> = {telegram:'Telegram',telegram_mini_app:'Telegram',max_bot:'MAX',max_mini_app:'MAX',web:'Кабинет'};
-const channelLabel = (value: string) => channelNames[value] || 'LocalOS';
+const channelNames: Record<string,string> = {telegram:'Telegram',telegram_mini_app:'Telegram',max_bot:'MAX',max_mini_app:'MAX'};
 export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOperator }: { businessId?: string | null; onActive: (active: boolean) => void; requestHeaders?: () => Record<string,string>; openOperator?: () => void }) {
   const { language } = useLanguage();
   const [region, title, intro, refreshLabel, currency, timezone, unset, setup, openChat, from, to] = financeDailyHeaderCopy[language];
   const [confirmed, fromTransactions, needsReview, reported, editHint, changeHistory,
     periodHistory, transactionHistory, voided, voidedSummary, noChanges] = financeDailyHistoryCopy[language];
+  const [web, loadingText, loadError, historyError, coverage, imported, periods,
+    periodsHint, reportedSource, transactionSource, transaction] = financeDailyReportCopy[language];
+  const channelLabel = (value: string) => value === 'web' ? web : channelNames[value] || 'LocalOS';
   const metrics = financeDailyMetricsCopy[language];
   const [, , , , , , , , daily, unknownCurrency, missing, noDailyData] = metrics;
   const labels = Object.fromEntries(financeMetricKeys.map((key, index) => [key, metrics[index]]));
@@ -31,7 +34,7 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
   const valueText = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? number.format(value) : missing;
   const [report, setReport] = useState<Report | null>(null);
   const [start, setStart] = useState(''); const [end, setEnd] = useState('');
-  const [error, setError] = useState(''); const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<'' | 'load' | 'history'>(''); const [loading, setLoading] = useState(false);
   const [refresh, setRefresh] = useState(0); const [history, setHistory] = useState<Record<string, Event[]>>({});
   const scope = useRef(businessId); scope.current = businessId;
   useEffect(() => { setReport(null); setStart(''); setEnd(''); setHistory({}); setError(''); onActive(false); }, [businessId, onActive]);
@@ -43,7 +46,7 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
     if (start) params.set('start', start); if (end) params.set('end', end);
     void (requestHeaders ? fetch(`/api/finance/daily?${params}`, { headers: requestHeaders(), signal: controller.signal }).then((response) => { if (!response.ok) throw new Error('load'); return response.json(); }) : newAuth.makeRequest(`/finance/daily?${params}`, { method: 'GET', signal: controller.signal }))
       .then((data: Report) => { if (!controller.signal.aborted) { setReport(data); onActive(data.enabled || data.days.length > 0 || !!data.reported_period_totals?.length || !!data.voided_summaries?.length); } })
-      .catch(() => { if (!controller.signal.aborted) setError('Не удалось загрузить итоги. Повторите запрос.'); })
+      .catch(() => { if (!controller.signal.aborted) setError('load'); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
   }, [businessId, start, end, refresh, onActive, requestHeaders]);
@@ -52,7 +55,7 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
     try {
       const result: { items: Event[] } = await (requestHeaders ? fetch(`/api/finance/daily/${encodeURIComponent(id)}/history?business_id=${encodeURIComponent(business || '')}`, { headers: requestHeaders() }).then((response) => { if (!response.ok) throw new Error('history'); return response.json(); }) : newAuth.makeRequest(`/finance/daily/${encodeURIComponent(id)}/history?business_id=${encodeURIComponent(business || '')}`, { method: 'GET' }));
       if (scope.current === business) setHistory((previous) => ({ ...previous, [id]: result.items }));
-    } catch { if (scope.current === business) setError('Не удалось загрузить историю изменений.'); }
+    } catch { if (scope.current === business) setError('history'); }
   };
   if (!businessId || (!report?.enabled && !report?.days.length && !report?.reported_period_totals?.length && !report?.voided_summaries?.length && !error)) return null;
   return <section className="space-y-4 rounded-xl border bg-card p-4 text-card-foreground" aria-label={region}>
@@ -64,19 +67,19 @@ export function FinanceDailyPanel({ businessId, onActive, requestHeaders, openOp
     {openOperator ? <Button variant="outline" onClick={openOperator}>{openChat}</Button> : <Button variant="outline" asChild><Link to="/dashboard/operator">{openChat}</Link></Button>}
     <div className="flex flex-wrap gap-3"><label className="text-sm">{from}<Input type="date" value={start} onChange={(event) => setStart(event.target.value)} /></label>
       <label className="text-sm">{to}<Input type="date" value={end} onChange={(event) => setEnd(event.target.value)} /></label></div>
-    {loading && <p role="status">Загружаю итоги…</p>}{error && <p role="alert">{error}</p>}
-    {report?.coverage && <p className="text-sm text-muted-foreground">Данные есть за {report.coverage.observed_days} из {report.coverage.requested_days} дней. Отсутствующие дни не считаются нулевыми.</p>}
+    {loading && <p role="status">{loadingText}</p>}{error && <p role="alert">{error === 'history' ? historyError : loadError}</p>}
+    {report?.coverage && <p className="text-sm text-muted-foreground">{coverage.replace('{seen}', number.format(report.coverage.observed_days)).replace('{total}', number.format(report.coverage.requested_days))}</p>}
     {Object.entries(report?.currencies || {}).map(([currency, values]) => <div key={currency} className="space-y-2"><h3 className="font-medium">{daily} · {currency === 'UNKNOWN' ? unknownCurrency : currency}</h3>
       <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">{Object.entries(labels).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="font-medium">{valueText(values[key])}</dd></div>)}</dl></div>)}
     {!report?.days.length && <p>{noDailyData}</p>}
-    {!!report?.period_aggregates?.length && <p role="status">Есть импортированные итоги за несколько дней. Они не распределены по дням и требуют сверки.</p>}
-    {!!report?.reported_period_totals?.length && <section className="space-y-3" aria-label="Общие итоги за периоды"><h3 className="font-medium">Сохранённые итоги за периоды</h3><p className="text-sm text-muted-foreground">Это общие суммы за указанные даты. Они не распределены по дням и не прибавляются к дневным данным. Пересекающиеся периоды показаны отдельно.</p>{report.reported_period_totals.map((period) => <details key={period.id} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{period.period_start} — {period.period_end} · {period.currency}</summary><dl className="mt-3 grid grid-cols-2 gap-3">{Object.entries(labels).filter(([key]) => key in period.values_json).map(([key,label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{period.values_json[key] === null ? missing : valueText(Number(period.values_json[key]))}</dd></div>)}</dl><Button type="button" variant="outline" className="mt-3" onClick={() => void loadHistory(period.id)}>{periodHistory}</Button>{history[period.id]?.map((event,index) => <p key={index} className="text-sm">{event.created_at} · {channelLabel(event.channel)} · {Object.entries(event.after_json.values_json || {}).map(([key,value]) => `${labels[key] || key}: ${value}`).join('; ')}</p>)}</details>)}</section>}
+    {!!report?.period_aggregates?.length && <p role="status">{imported}</p>}
+    {!!report?.reported_period_totals?.length && <section className="space-y-3" aria-label={periods}><h3 className="font-medium">{periods}</h3><p className="text-sm text-muted-foreground">{periodsHint}</p>{report.reported_period_totals.map((period) => <details key={period.id} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{period.period_start} — {period.period_end} · {period.currency}</summary><dl className="mt-3 grid grid-cols-2 gap-3">{Object.entries(labels).filter(([key]) => key in period.values_json).map(([key,label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{period.values_json[key] === null ? missing : valueText(Number(period.values_json[key]))}</dd></div>)}</dl><Button type="button" variant="outline" className="mt-3" onClick={() => void loadHistory(period.id)}>{periodHistory}</Button>{history[period.id]?.map((event,index) => <p key={index} className="text-sm">{event.created_at} · {channelLabel(event.channel)} · {Object.entries(event.after_json.values_json || {}).map(([key,value]) => `${labels[key] || key}: ${value}`).join('; ')}</p>)}</details>)}</section>}
     {report?.days.map((day) => <details key={`${day.date}:${day.currency}`} className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">{day.date} · {day.currency} · {day.summary_id ? confirmed : fromTransactions}{day.reconciliation_status === 'needs_review' ? ` · ${needsReview}` : ''}</summary>
-      <div className="mt-3 space-y-3"><dl className="grid grid-cols-2 gap-3">{Object.entries(labels).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{valueText(day.values[key])}{day.sources[key] === 'daily_summary' ? ' · со слов пользователя' : day.sources[key] === 'operations' ? ' · операции' : ''}</dd></div>)}</dl>
+      <div className="mt-3 space-y-3"><dl className="grid grid-cols-2 gap-3">{Object.entries(labels).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd>{valueText(day.values[key])}{day.sources[key] === 'daily_summary' ? ` · ${reportedSource}` : day.sources[key] === 'operations' ? ` · ${transactionSource}` : ''}</dd></div>)}</dl>
         {day.notes && <p>{day.notes}</p>}
         {Object.entries(day.discrepancies).map(([key, value]) => <p key={key}>{labels[key] || key}: {reported} {value.reported} · {fromTransactions} {value.detail}</p>)}
         {day.reconciliation_status === 'needs_review' && <p>{editHint}</p>}
-        {!!day.operations.length && <ul className="space-y-1 text-sm">{day.operations.map((operation) => <li key={operation.id}>{operation.description || operation.transaction_type || 'Операция'} · {operation.amount}<Button type="button" variant="ghost" onClick={() => void loadHistory(operation.id)}>{transactionHistory}</Button>{history[operation.id]?.map((event, index) => <p key={index}>{event.created_at} · {channelLabel(event.channel)} · {event.after_json.is_voided ? voided : `${event.after_json.amount || ''} ${event.after_json.currency || ''}`}</p>)}{history[operation.id]?.length === 0 && <p>{noChanges}</p>}</li>)}</ul>}
+        {!!day.operations.length && <ul className="space-y-1 text-sm">{day.operations.map((operation) => <li key={operation.id}>{operation.description || transaction} · {operation.amount}<Button type="button" variant="ghost" onClick={() => void loadHistory(operation.id)}>{transactionHistory}</Button>{history[operation.id]?.map((event, index) => <p key={index}>{event.created_at} · {channelLabel(event.channel)} · {event.after_json.is_voided ? voided : `${event.after_json.amount || ''} ${event.after_json.currency || ''}`}</p>)}{history[operation.id]?.length === 0 && <p>{noChanges}</p>}</li>)}</ul>}
         {day.summary_id && <Button type="button" variant="outline" onClick={() => void loadHistory(day.summary_id || '')}>{changeHistory}</Button>}
         {day.summary_id && history[day.summary_id]?.map((event, index) => <p className="text-sm" key={`${event.created_at}:${index}`}>{event.created_at} · {channelLabel(event.channel)} · {event.after_json.is_voided ? voided : Object.entries(event.after_json.values_json || {}).map(([key, value]) => `${labels[key] || key}: ${value}`).join('; ')}</p>)}
       </div></details>)}
