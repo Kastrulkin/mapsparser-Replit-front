@@ -20,3 +20,20 @@ export const networkKpiCopy: Record<Language, NetworkKpiCopy> = {
   ha: ['Yanayin rassan kasuwanci', 'Suna aiki', 'A duba', 'Ba sa aiki', 'Dukkan rassan suna aiki yadda ya kamata', 'Rassan da ke buƙatar kulawa: {count}', 'Matsakaicin ƙima', 'Sharhi marasa kyau', 'idan aka kwatanta da lokacin da ya gabata', 'Manufa: ƙasa da 5%'],
   kk: ['Желінің қамтуы', 'Белсенді', 'Тексеру қажет', 'Белсенді емес', 'Барлық нүкте қалыпты жұмыс істеп тұр', 'Назар аударуды қажет ететін нүктелер: {count}', 'Орташа рейтинг', 'Теріс пікірлер', 'алдыңғы кезеңмен салыстырғанда', 'Мақсат: 5%-дан төмен'],
 };
+
+type RetentionCopy = readonly [title: string, requiresCrm: string, connectCrm: string, returning: string, benchmark: string];
+
+export const networkRetentionCopy: Record<Language, RetentionCopy> = {
+  ru: ['Потенциал возврата клиентов', 'Для расчёта нужна CRM', 'Подключить CRM', 'возвращаются', 'Ориентир'],
+  en: ['Customer retention potential', 'Connect a CRM to see this metric', 'Connect CRM', 'returning customers', 'Benchmark'],
+  es: ['Potencial de retorno de clientes', 'Conecta un CRM para ver este indicador', 'Conectar CRM', 'clientes que regresan', 'Referencia'],
+  fr: ['Potentiel de retour des clients', 'Connectez un CRM pour voir cet indicateur', 'Connecter un CRM', 'clients qui reviennent', 'Repère'],
+  de: ['Potenzial für Wiederbesuche', 'Verbinden Sie ein CRM, um diese Kennzahl zu sehen', 'CRM verbinden', 'wiederkehrende Kunden', 'Richtwert'],
+  el: ['Πιθανότητα επιστροφής πελατών', 'Συνδέστε ένα CRM για να δείτε τον δείκτη', 'Σύνδεση CRM', 'πελάτες που επιστρέφουν', 'Τιμή αναφοράς'],
+  tr: ['Müşterilerin geri dönme potansiyeli', 'Bu metriği görmek için CRM bağlayın', 'CRM bağla', 'geri dönen müşteriler', 'Referans değer'],
+  ar: ['إمكانية عودة العملاء', 'اربط نظام إدارة العملاء لعرض هذا المؤشر', 'ربط نظام إدارة العملاء', 'العملاء العائدون', 'القيمة المرجعية'],
+  th: ['โอกาสที่ลูกค้าจะกลับมาใช้บริการ', 'เชื่อมระบบ CRM เพื่อดูตัวชี้วัดนี้', 'เชื่อม CRM', 'ลูกค้าที่กลับมาใช้บริการ', 'เกณฑ์อ้างอิง'],
+  hy: ['Հաճախորդների վերադարձի ներուժը', 'Այս ցուցանիշը տեսնելու համար միացրեք CRM-ը', 'Միացնել CRM-ը', 'վերադարձող հաճախորդներ', 'Ուղենիշ'],
+  ha: ['Yiwuwar dawowar abokan ciniki', 'Haɗa CRM don ganin wannan ma’auni', 'Haɗa CRM', 'abokan ciniki masu dawowa', 'Ma’aunin kwatance'],
+  kk: ['Клиенттердің қайта келу әлеуеті', 'Бұл көрсеткішті көру үшін CRM қосыңыз', 'CRM қосу', 'қайта келген клиенттер', 'Бағдар'],
+};
