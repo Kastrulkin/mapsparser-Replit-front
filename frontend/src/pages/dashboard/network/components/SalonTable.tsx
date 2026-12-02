@@ -1,3 +1,4 @@
+import { networkNumberFormat } from "./networkNumberFormat";
 import { locationAlertLabel } from "./locationAlertCopy";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkKpiCopy } from "./kpi/networkKpiCopy";
@@ -37,7 +38,7 @@ export const SalonTable: React.FC<SalonTableProps> = ({ salons, onOpenDashboard,
     const { language } = useLanguage();
     const [title, search, empty, location, status, rating, reviews, attention, noRating, good] = salonTableCopy[language];
     const [, active, needsReview, offline] = networkKpiCopy[language];
-    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+    const number = networkNumberFormat(language, { maximumFractionDigits: 2 });
     const [expandedRows, setExpandedRows] = useState<Set<string>>(new Set());
     const [sortConfig, setSortConfig] = useState<{ key: keyof SalonData; direction: 'asc' | 'desc' } | null>(null);
     const [filter, setFilter] = useState("");

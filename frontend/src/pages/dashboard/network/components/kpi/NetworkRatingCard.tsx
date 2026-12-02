@@ -1,3 +1,4 @@
+import { networkNumberFormat } from "../networkNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkKpiCopy } from "./networkKpiCopy";
 import React from 'react';
@@ -13,8 +14,8 @@ interface NetworkRatingCardProps {
 export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) => {
     const { language } = useLanguage();
     const [,,,,,, ratingTitle,, previous] = networkKpiCopy[language];
-    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
-    const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
+    const number = networkNumberFormat(language, { maximumFractionDigits: 2 });
+    const percent = networkNumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
     const { averageRating, ratingTrend, ratingHistory } = stats;
 
     const getStatusColor = (rating: number) => {

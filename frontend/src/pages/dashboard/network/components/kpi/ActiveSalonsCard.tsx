@@ -1,3 +1,4 @@
+import { networkNumberFormat } from "../networkNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { networkKpiCopy } from "./networkKpiCopy";
 import React from 'react';
@@ -20,7 +21,7 @@ export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => 
         { name: offline, value: offlineSalons, color: '#ef4444' },
     ];
 
-    const number = new Intl.NumberFormat(language);
+    const number = networkNumberFormat(language);
 
     return (
         <Card>

@@ -1,3 +1,4 @@
+import { networkNumberFormat } from "../networkNumberFormat";
 import { useLanguage } from "@/i18n/LanguageContext.logic";
 import { ratingDistributionCopy } from "./networkKpiCopy";
 import React from 'react';
@@ -14,7 +15,7 @@ export const RatingDistributionCard: React.FC<RatingDistributionCardProps> = ({ 
     const { ratingDistribution } = stats;
     const { language } = useLanguage();
     const [title, median, explanation] = ratingDistributionCopy[language];
-    const formatRating = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+    const formatRating = networkNumberFormat(language, { maximumFractionDigits: 2 });
 
     const getBarColor = (val: number) => {
         if (val >= 4.5) return "bg-emerald-500";

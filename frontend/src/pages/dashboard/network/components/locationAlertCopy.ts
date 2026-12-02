@@ -1,3 +1,4 @@
+import { networkNumberFormat } from "./networkNumberFormat";
 import type { Language } from '@/i18n/LanguageContext.logic';
 
 export type LocationAlert = { type?: string; message?: string; count?: number; rating?: number };
@@ -19,7 +20,7 @@ const alertCopy: Record<Language, readonly [string, string, string]> = {
 
 export function locationAlertLabel(alert: LocationAlert, language: Language): string {
   const [stale, unanswered, lowRating] = alertCopy[language];
-  const format = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+  const format = networkNumberFormat(language, { maximumFractionDigits: 2 });
   if (alert.type === 'stale_news') return stale;
   if (alert.type === 'unanswered_reviews' && typeof alert.count === 'number' && Number.isFinite(alert.count)) {
     return unanswered.replace('{value}', format.format(alert.count));
