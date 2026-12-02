@@ -651,7 +651,8 @@ export const de = {
       add: "Add",
       cancel: "Cancel",
       deleteConfirm: "Are you sure you want to delete this service?",
-      optimizeAll: "Optimize All",
+      optimizeAll: "Alle Leistungen optimieren",
+      optimize: "Optimieren",
       table: {
         category: "Category",
         name: "Name",

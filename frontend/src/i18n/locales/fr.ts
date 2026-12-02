@@ -642,7 +642,8 @@ export const fr = {
       add: "Add",
       cancel: "Cancel",
       deleteConfirm: "Are you sure you want to delete this service?",
-      optimizeAll: "Optimize All",
+      optimizeAll: "Optimiser tous les services",
+      optimize: "Optimiser",
       table: {
         category: "Category",
         name: "Name",

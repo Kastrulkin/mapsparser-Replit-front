@@ -643,6 +643,7 @@ export const el = {
       cancel: "Ακύρωση",
       deleteConfirm: "Are you sure you want to delete this service?",
       optimizeAll: "Βελτιστοποίηση όλων",
+      optimize: "Βελτιστοποίηση",
       table: {
         category: "Category",
         name: "Name",

@@ -646,7 +646,8 @@ export const th = {
       add: "Add",
       cancel: "Cancel",
       deleteConfirm: "Are you sure you want to delete this service?",
-      optimizeAll: "Optimize All",
+      optimizeAll: "ปรับปรุงบริการทั้งหมด",
+      optimize: "ปรับปรุง",
       table: {
         category: "Category",
         name: "Name",

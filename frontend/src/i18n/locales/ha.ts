@@ -634,7 +634,8 @@ export const ha = {
       add: "Add",
       cancel: "Cancel",
       deleteConfirm: "Are you sure you want to delete this service?",
-      optimizeAll: "Optimize All",
+      optimizeAll: "Inganta duk hidimomi",
+      optimize: "Inganta",
       table: {
         category: "Category",
         name: "Name",

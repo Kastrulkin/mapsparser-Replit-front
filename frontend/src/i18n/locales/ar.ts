@@ -634,7 +634,8 @@ export const ar = {
       add: "Add",
       cancel: "Cancel",
       deleteConfirm: "Are you sure you want to delete this service?",
-      optimizeAll: "Optimize All",
+      optimizeAll: "تحسين جميع الخدمات",
+      optimize: "تحسين",
       table: {
         category: "Category",
         name: "Name",
