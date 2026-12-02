@@ -1,3 +1,4 @@
+import { todayTaskCopy } from '@/i18n/todayTaskCopy';
 import { todayActivityCopy, todayActivityTime } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
@@ -181,28 +182,28 @@ export const TodayMobileV2 = ({
 }: TodayMobileV2Props) => {
   const { language } = useLanguage();
   const copy = getTodayPageCopy(language);
+  const taskCopy = todayTaskCopy(language);
   const [, , , chatReview] = todayMobileChatCopy[language];
   if (loading && !data) return <TodaySkeleton slow={slowLoading} label={copy.loading} />;
 
   const preferredFlow = data?.preference?.primary_flow;
   const preferredScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
-  const preferredLabels: Record<string, string> = { content: 'Контент-план', maps: 'Карты и отзывы', influencers: 'Работа с авторами', partnerships: 'Партнёрства', upsells: 'Продажи и средний чек', automation: 'ИИ-сотрудники' };
   const decisions = data?.work_sections?.needs_decision || [];
   const urgent = decisions.find((item) => item.urgency === 'urgent');
   const preferredItem = [...decisions, ...(data?.work_sections?.continue_work || [])].find((item) => item.flow === preferredFlow);
   const preferenceAllowed = preferredFlow && preferredScreens[preferredFlow] && (data?.preference?.available_flows || []).includes(preferredFlow);
   const personalizedFocus: TodayFocusAction | null = preferenceAllowed ? {
     id: preferredItem?.id || `priority:${preferredFlow}`,
-    title: preferredLabels[preferredFlow],
-    reason: preferredItem?.title || 'Откройте выбранное направление и продолжите работу.',
-    cta_label: preferredFlow === 'content' ? 'Открыть контент-план' : 'Продолжить работу',
+    title: taskCopy.flowTitle(preferredFlow),
+    reason: preferredItem?.title || taskCopy.chosen,
+    cta_label: preferredFlow === 'content' ? taskCopy.openPlan : taskCopy.continueWork,
     screen: preferredScreens[preferredFlow],
     target_scope: preferredItem?.business_id ? { kind: 'business', id: preferredItem.business_id } : undefined,
   } : null;
   const urgentFocus: TodayFocusAction | null = urgent ? {
     id: urgent.id, title: urgent.title, reason: urgent.description,
     screen: urgent.screen || preferredScreens[urgent.flow || ''] || 'tasks',
-    cta_label: 'Разобрать задачу',
+    cta_label: taskCopy.openTask,
     target_scope: urgent.business_id ? { kind: 'business', id: urgent.business_id } : undefined,
   } : null;
   const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
@@ -254,14 +255,14 @@ export const TodayMobileV2 = ({
           }}
           className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
         >
-          {focus?.cta_label || (isPlatform ? copy.openTasks : copy.openProgress)}
+          {focus ? (focus === personalizedFocus || language === 'ru' ? focus.cta_label || taskCopy.openTask : taskCopy.openTask) : (isPlatform ? copy.openTasks : copy.openProgress)}
           <ChevronRight className="h-4 w-4" />
         </button>
       </motion.section>}
 
       {personalizedFocus && focus !== personalizedFocus ? <section className="mt-3 rounded-2xl bg-white/[0.04] p-4">
         <h2 className="text-balance text-lg font-semibold">{personalizedFocus.title}</h2>
-        <p className="mt-1 text-sm text-zinc-400">Ваше выбранное направление работы.</p>
+        <p className="mt-1 text-sm text-zinc-400">{taskCopy.chosen}</p>
         <button type="button" onClick={() => openTarget(personalizedFocus.screen, personalizedFocus.target_scope)} className="mt-3 min-h-11 rounded-xl bg-white/[0.08] px-4 text-sm font-semibold active:scale-[0.96]">{personalizedFocus.cta_label}</button>
       </section> : null}
 
