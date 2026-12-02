@@ -41,8 +41,9 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
   const [previewFingerprint, setPreviewFingerprint] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
-  const [notice, setNotice] = useState('');
+  const [error, setError] = useState<'preview' | 'stale' | 'submit' | null>(null);
+  const errors = { preview: previewError, stale: staleError, submit: submitError };
+  const [notice, setNotice] = useState(false);
   const [form, setForm] = useState({
     title: '', service: '', benefit: '', resultCondition: '', city: businessCity,
     districts: '', metros: '', topics: '', formats: '', category: '', capacity: '3',
@@ -91,37 +92,37 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
   };
 
   const calculate = async () => {
-    setBusy('preview'); setError(''); setNotice('');
+    setBusy('preview'); setError(null); setNotice(false);
     try {
       const id = await saveDraft();
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(id)}/distribution-preview?business_id=${encodeURIComponent(businessId)}`);
       setPreview(response.preview || null);
       setPreviewFingerprint(JSON.stringify(payload()));
     } catch {
-      setError(previewError);
+      setError('preview');
     } finally { setBusy(''); }
   };
 
   const submit = async () => {
-    setBusy('submit'); setError('');
+    setBusy('submit'); setError(null);
     try {
       if (!campaignId || previewFingerprint !== JSON.stringify(payload())) {
-        setError(staleError);
+        setError('stale');
         return;
       }
       const id = campaignId;
       await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(id)}/submit`, { method: 'POST', body: JSON.stringify({ business_id: businessId }) });
-      setNotice(reviewSuccess);
+      setNotice(true);
       setSubmitted(true);
       await onSubmitted();
     } catch {
-      setError(submitError);
+      setError('submit');
     } finally { setBusy(''); }
   };
 
   return <section className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm sm:p-6">
     <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-600">{offerHeading}</p><h2 className="mt-2 text-balance text-2xl font-semibold text-slate-950">{offerTitle}</h2><p className="mt-2 text-pretty text-sm leading-6 text-slate-600">{reviewHint}</p></div>
-    {error ? <div role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</div> : null}{notice ? <div className="mt-4 flex gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><Check className="h-4 w-4 shrink-0" />{notice}</div> : null}
+    {error ? <div role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{errors[error]}</div> : null}{notice ? <div className="mt-4 flex gap-2 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800"><Check className="h-4 w-4 shrink-0" />{reviewSuccess}</div> : null}
     <div className="mt-6 grid gap-4 sm:grid-cols-2">
       <label className="text-sm font-semibold text-slate-700">{titleLabel}<Input value={form.title} onChange={(event) => setForm({ ...form, title: event.target.value })} placeholder={titleExample} className="mt-2" /></label>
       <label className="text-sm font-semibold text-slate-700">{serviceLabel}<Input value={form.service} onChange={(event) => setForm({ ...form, service: event.target.value })} placeholder={serviceExample} className="mt-2" /></label>
