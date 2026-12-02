@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -427,6 +427,12 @@ export const CardServiceCatalogCompressionDialog = ({
     ['draft', draftLabel], ['applied', appliedLabel], ['rolled_back', undoneLabel],
   ]);
   const [createGroupingDraft, creatingDraft, recreateDraft, groupComparison] = cardCompressionStart[language];
+  const [laser, injectables, seasonal, hair, scars, permanentMakeup, podology, nails] = cardCompressionGroupNames[language];
+  const recommendationNames = new Map([
+    ['laser_epilation', laser], ['injectable_cosmetology', injectables], ['seasonal_offers', seasonal],
+    ['hair_services', hair], ['scar_aesthetics', scars], ['permanent_makeup', permanentMakeup],
+    ['podology_treatment', podology], ['nail_service', nails],
+  ]);
   const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
@@ -651,7 +657,7 @@ export const CardServiceCatalogCompressionDialog = ({
                   <div key={group.id} className="rounded-2xl bg-white p-4 ring-1 ring-slate-200">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-slate-950">{group.title}</div>
+                        <div className="text-sm font-semibold text-slate-950">{recommendationNames.get(group.id) ?? group.title}</div>
                         <div className="mt-1 text-xs text-slate-500">
                           {groupComparison.replace('{before}', formatCount.format(group.currentCount))
                             .replace('{after}', formatCount.format(group.recommendedCount))}

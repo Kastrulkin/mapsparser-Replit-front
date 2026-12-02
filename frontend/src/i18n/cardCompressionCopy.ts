@@ -138,3 +138,21 @@ export const cardCompressionRecommendationIntro: Record<Language, readonly [shor
   ha: ['Akwai hidimomi {before} a jerin. Za ka iya haɗa hidimomi masu kama da juna cikin hidima ɗaya mai zaɓuɓɓuka.', 'Akwai hidimomi {before} a jerin. Idan ka rage jerin zuwa kusan {after}, kwastomomi za su fi samun abin da suke nema. Saka zaɓuɓɓuka a ƙarƙashin kowace hidima.'],
   kk: ['Тізімде {before} қызмет бар. Ұқсас қызметтерді нұсқалары бар бір қызметке біріктіруге болады.', 'Тізімде {before} қызмет бар. Оны шамамен {after} позицияға ықшамдасаңыз, клиенттер керегін оңай табады. Нұсқаларды әр қызметтің ішінде көрсетіңіз.'],
 };
+
+export const cardCompressionGroupNames: Record<Language, readonly [
+  laser: string, injectables: string, seasonal: string, hair: string,
+  scars: string, permanentMakeup: string, podology: string, nails: string,
+]> = {
+  ru: ['Лазерная эпиляция', 'Инъекционная косметология', 'Сезонные предложения', 'Услуги для волос', 'Эстетическая коррекция рубцов', 'Перманентный макияж', 'Подология', 'Маникюр и педикюр'],
+  en: ['Laser hair removal', 'Cosmetic injectables', 'Seasonal offers', 'Hair services', 'Cosmetic scar treatments', 'Permanent makeup', 'Foot and nail care', 'Manicures and pedicures'],
+  es: ['Depilación láser', 'Tratamientos estéticos inyectables', 'Ofertas de temporada', 'Servicios de peluquería', 'Tratamientos estéticos de cicatrices', 'Maquillaje permanente', 'Podología', 'Manicura y pedicura'],
+  fr: ['Épilation laser', 'Injections esthétiques', 'Offres saisonnières', 'Prestations de coiffure', 'Soins esthétiques des cicatrices', 'Maquillage permanent', 'Podologie', 'Manucure et pédicure'],
+  de: ['Laser-Haarentfernung', 'Ästhetische Injektionen', 'Saisonangebote', 'Friseurleistungen', 'Ästhetische Narbenbehandlung', 'Permanent Make-up', 'Podologie', 'Maniküre und Pediküre'],
+  el: ['Αποτρίχωση με λέιζερ', 'Ενέσιμες θεραπείες αισθητικής', 'Εποχιακές προσφορές', 'Υπηρεσίες κομμωτηρίου', 'Αισθητική αντιμετώπιση ουλών', 'Μόνιμο μακιγιάζ', 'Ποδολογία', 'Μανικιούρ και πεντικιούρ'],
+  tr: ['Lazer epilasyon', 'Estetik enjeksiyonlar', 'Sezonluk teklifler', 'Saç hizmetleri', 'Estetik iz tedavileri', 'Kalıcı makyaj', 'Podoloji', 'Manikür ve pedikür'],
+  ar: ['إزالة الشعر بالليزر', 'الحقن التجميلي', 'العروض الموسمية', 'خدمات الشعر', 'العلاجات التجميلية للندبات', 'المكياج الدائم', 'العناية المتخصصة بالقدم', 'العناية بأظافر اليدين والقدمين'],
+  th: ['เลเซอร์กำจัดขน', 'หัตถการฉีดเพื่อความงาม', 'โปรโมชันตามฤดูกาล', 'บริการทำผม', 'ดูแลรอยแผลเป็นเพื่อความงาม', 'แต่งหน้าถาวร', 'ดูแลเท้าและเล็บเฉพาะทาง', 'ทำเล็บมือและเล็บเท้า'],
+  hy: ['Լազերային մազահեռացում', 'Ներարկումային կոսմետոլոգիա', 'Սեզոնային առաջարկներ', 'Մազերի խնամք և վարսահարդարում', 'Սպիների էսթետիկ շտկում', 'Մշտական դիմահարդարում', 'Պոդոլոգիա', 'Մատնահարդարում և ոտնահարդարում'],
+  ha: ['Cire gashi da leza', 'Alluran kwalliya', 'Tayin lokacin shekara', 'Hidimomin gyaran gashi', 'Gyaran tabon fata don kwalliya', 'Kwalliya mai ɗorewa', 'Kulawar ƙafa da farce', 'Gyaran farcen hannu da ƙafa'],
+  kk: ['Лазерлік эпиляция', 'Инъекциялық косметология', 'Маусымдық ұсыныстар', 'Шашқа арналған қызметтер', 'Тыртықты эстетикалық түзету', 'Перманентті макияж', 'Подология', 'Маникюр және педикюр'],
+};
