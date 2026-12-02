@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { dayBriefingCopy } from './dayBriefingCopy';
+import { dayBriefingCopy, dayBriefingDeliveryCopy } from './dayBriefingCopy';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
@@ -17,14 +17,14 @@ type Overview = { date: string; user_id: string; can_manage: boolean; can_comple
   members: { id: string; name: string; platforms: string[] }[]; assignments: Assignment[] };
 type Preview = { approval: { action_id: string }; day_brief_preview: { delivery_enabled: boolean; messages: { user_id: string; name: string; platforms: string[]; text: string }[] } };
 
-const deliveryLabels: Record<string,string> = {sent:'Отправлено',queued:'В очереди',failed:'Не отправлено',stopped:'Доставка остановлена',unknown:'Результат доставки неизвестен; повторная отправка остановлена'};
-
 export function DayBriefing({ businessId, headers, channel }: { businessId: string; headers: () => Record<string, string>; channel: string }) {
   const { language } = useLanguage();
   const [
     title, personalTitle, teamTitle, loadingTasks, personalIntro, teamIntro, retryLoading, loadingBrief,
     assignedLabel, draftLabel, myTasks, teamTasks, tasksAndTips, noTasks, focusLabel, refreshTasks,
   ] = dayBriefingCopy[language];
+  const [sent, queued, failed, stopped, unknown, checkDelivery] = dayBriefingDeliveryCopy[language];
+  const deliveryLabels: Record<string, string> = { sent, queued, failed, stopped, unknown };
   const launch = miniAppLaunchParams();
   const itemId = launch.get('item_type') === 'day_brief' ? launch.get('item_id') || '' : '';
   const [data, setData] = useState<Overview | null>(null);
@@ -142,7 +142,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
         {!data.assignments.length && <p className="text-sm text-muted-foreground">{noTasks}</p>}
         {data.assignments.map(action => <div key={action.id} className="space-y-2 border-b pb-3"><p className="font-medium">{data.members.find(member => member.id === action.user_id)?.name || myTasks} · {action.payload_json.date}</p><p className="text-sm">{focusLabel}: {action.payload_json.focus}</p>
           {action.payload_json.tasks.map(task => <label key={task.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={pendingCompletion?.action === action.id && pendingCompletion.task === task.id ? pendingCompletion.done : Boolean(task.done)} disabled={busy || !data.can_complete || action.user_id !== data.user_id} onChange={event => { const done = event.target.checked; const expected = scope.current; setPendingCompletion({ action: action.id, task: task.id, done }); void perform(async () => { try { await request('day-brief/task', { business_id: businessId, action_id: action.id, task_id: task.id, version: action.version, done }); await reload(); } finally { if (scope.current === expected) setPendingCompletion(null); } }); }} /><span className="min-w-0 break-words">{task.text}</span></label>)}
-          {data.deliveries?.filter(delivery=>delivery.action_id===action.id).map(delivery=><p key={delivery.platform} className="text-sm">{delivery.platform==='max'?'MAX':'Telegram'}: {(deliveryLabels[delivery.state] || 'Проверьте доставку')}</p>)}
+          {data.deliveries?.filter(delivery=>delivery.action_id===action.id).map(delivery=><p key={delivery.platform} className="text-sm">{delivery.platform==='max'?'MAX':'Telegram'}: {deliveryLabels[delivery.state] || checkDelivery}</p>)}
           {action.payload_json.tips.map((tip, index) => <p key={index} className="text-sm">{tip.main_service} → {tip.service}: {tip.wording}</p>)}<p className="text-sm text-muted-foreground">{action.payload_json.note}</p>
         </div>)}
         <Button variant="outline" disabled={busy} onClick={() => void perform(() => reload())}>{refreshTasks}</Button>

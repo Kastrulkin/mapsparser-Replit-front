@@ -18,3 +18,20 @@ export const dayBriefingCopy: Record<Language, readonly [
   ha: ["Bayanin aikin yau", "Ayyukana na yau", "Abin da ya fi muhimmanci da ayyukan yau", "Ana loda ayyukanka.", "Karanta ayyukanka da shawarwari. Yi wa aikin da ka gama alama.", "Rubuta ko faɗi abin da ya fi muhimmanci a yau. Sannan zaɓi ma’aikata ka duba ayyukan da za ka ba su.", "Sake gwada lodawa", "Ana loda bayanin aikin yau…", "An ba da ayyukan", "Daftarin da ke jiran tabbatarwa", "Ayyukana", "Ayyukan da aka ba ƙungiya", "Ayyukana da shawarwari", "Ayyukan za su bayyana a nan bayan mai kasuwanci ya tabbatar da su.", "Abin da ya fi muhimmanci", "Sabunta ayyuka"],
   kk: ["Күндік кеңес", "Бүгінгі тапсырмаларым", "Бүгінгі басымдық пен тапсырмалар", "Тапсырмаларыңыз жүктеліп жатыр.", "Тапсырмалар мен кеңестерді оқыңыз. Орындалған тапсырмаларды белгілеп отырыңыз.", "Күннің басымдығын жазыңыз немесе дауыстап айтыңыз. Содан кейін қызметкерлерді таңдап, тапсырмаларын тексеріңіз.", "Қайта жүктеп көру", "Күндік кеңес жүктеліп жатыр…", "Тапсырмалар тағайындалды", "Растауды күтіп тұрған нобай", "Тапсырмаларым", "Топқа тағайындалған тапсырмалар", "Тапсырмаларым мен кеңестер", "Тапсырмалар бизнес иесі растағаннан кейін осында шығады.", "Басымдық", "Тапсырмаларды жаңарту"],
 };
+
+export const dayBriefingDeliveryCopy: Record<Language, readonly [
+  sent: string, queued: string, failed: string, stopped: string, unknown: string, check: string,
+]> = {
+  ru: ["Отправлено", "В очереди", "Не отправлено", "Доставка остановлена", "Результат доставки неизвестен. Повторная отправка остановлена.", "Проверьте доставку"],
+  en: ["Sent", "Queued", "Failed to send", "Delivery stopped", "Delivery could not be verified. Retries have stopped.", "Check delivery"],
+  es: ["Enviado", "En cola", "No se pudo enviar", "Envío detenido", "No se pudo verificar la entrega. Se han detenido los reintentos.", "Comprueba la entrega"],
+  fr: ["Envoyé", "En file d’attente", "Échec de l’envoi", "Envoi interrompu", "La livraison n’a pas pu être vérifiée. Les tentatives d’envoi ont été arrêtées.", "Vérifier la livraison"],
+  de: ["Gesendet", "In der Warteschlange", "Senden fehlgeschlagen", "Zustellung gestoppt", "Die Zustellung konnte nicht überprüft werden. Weitere Sendeversuche wurden gestoppt.", "Zustellung prüfen"],
+  el: ["Απεστάλη", "Σε αναμονή αποστολής", "Αποτυχία αποστολής", "Η παράδοση διακόπηκε", "Η παράδοση δεν επιβεβαιώθηκε. Οι προσπάθειες επανάληψης σταμάτησαν.", "Ελέγξτε την παράδοση"],
+  ar: ["تم الإرسال", "في قائمة الانتظار", "تعذّر الإرسال", "توقّف التسليم", "تعذّر التحقق من التسليم. توقّفت محاولات إعادة الإرسال.", "تحقّق من التسليم"],
+  th: ["ส่งแล้ว", "อยู่ในคิว", "ส่งไม่สำเร็จ", "หยุดการส่งแล้ว", "ตรวจสอบผลการส่งไม่ได้ ระบบหยุดลองส่งซ้ำแล้ว", "ตรวจสอบการส่ง"],
+  tr: ["Gönderildi", "Sırada", "Gönderilemedi", "Teslimat durduruldu", "Teslimat doğrulanamadı. Yeniden gönderme denemeleri durduruldu.", "Teslimatı kontrol edin"],
+  hy: ["Ուղարկված է", "Հերթում է", "Չհաջողվեց ուղարկել", "Առաքումը դադարեցված է", "Չհաջողվեց ստուգել առաքումը։ Կրկին ուղարկելու փորձերը դադարեցվել են։", "Ստուգեք առաքումը"],
+  ha: ["An aika", "Yana jiran aikawa", "An kasa aikawa", "An dakatar da isarwa", "Ba a iya tabbatar da isarwa ba. An daina ƙoƙarin sake aikawa.", "Duba isarwar"],
+  kk: ["Жіберілді", "Кезекте", "Жіберілмеді", "Жеткізу тоқтатылды", "Жеткізілгені расталмады. Қайта жіберу әрекеттері тоқтатылды.", "Жеткізілуін тексеріңіз"],
+};
