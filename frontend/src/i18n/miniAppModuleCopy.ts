@@ -1,0 +1,19 @@
+import type { Language } from './LanguageContext.logic';
+
+export const miniAppModuleCopy: Record<Language, readonly [
+  settings: string, cards: string, services: string, servicesHint: string,
+  financeImport: string, financeHint: string,
+]> = {
+  ru: ['Уведомления, источники, тариф и доступ.', 'Проверьте данные на картах, дату обновления и ошибки.', 'Услуги', 'Цены, описания и предложения по улучшению.', 'Внести показатели', 'Передайте данные текстом, голосом, фото или файлом. Проверьте показатели перед сохранением.'],
+  en: ['Notifications, sources, plan and access.', 'Check your listings, when they were last updated, and any errors.', 'Services', 'Prices, descriptions and suggested improvements.', 'Add figures', 'Share figures by text, voice, photo or file. Review them before saving.'],
+  es: ['Notificaciones, fuentes, plan y acceso.', 'Consulta tus fichas, la fecha de la última actualización y los errores.', 'Servicios', 'Precios, descripciones y sugerencias de mejora.', 'Añadir cifras', 'Envía los datos por texto, voz, foto o archivo. Revísalos antes de guardarlos.'],
+  fr: ['Notifications, sources, abonnement et accès.', 'Consultez vos fiches, la date de leur dernière mise à jour et les erreurs.', 'Services', 'Prix, descriptions et suggestions d’amélioration.', 'Saisir les chiffres', 'Transmettez vos chiffres par texte, message vocal, photo ou fichier. Vérifiez-les avant de les enregistrer.'],
+  de: ['Benachrichtigungen, Quellen, Tarif und Zugriff.', 'Prüfen Sie Ihre Karteneinträge, den letzten Aktualisierungszeitpunkt und eventuelle Fehler.', 'Dienstleistungen', 'Preise, Beschreibungen und Verbesserungsvorschläge.', 'Kennzahlen erfassen', 'Übermitteln Sie die Zahlen per Text, Sprache, Foto oder Datei. Prüfen Sie sie vor dem Speichern.'],
+  el: ['Ειδοποιήσεις, πηγές, συνδρομή και πρόσβαση.', 'Ελέγξτε τις καταχωρίσεις σας, πότε ενημερώθηκαν και αν υπάρχουν σφάλματα.', 'Υπηρεσίες', 'Τιμές, περιγραφές και προτάσεις βελτίωσης.', 'Καταχώριση στοιχείων', 'Στείλτε στοιχεία με κείμενο, φωνητικό μήνυμα, φωτογραφία ή αρχείο. Ελέγξτε τα πριν τα αποθηκεύσετε.'],
+  tr: ['Bildirimler, kaynaklar, paket ve erişim.', 'Harita kayıtlarınızı, son güncelleme tarihini ve varsa hataları kontrol edin.', 'Hizmetler', 'Fiyatlar, açıklamalar ve iyileştirme önerileri.', 'Verileri gir', 'Verileri metin, ses, fotoğraf veya dosyayla gönderin. Kaydetmeden önce kontrol edin.'],
+  ar: ['الإشعارات والمصادر والخطة والصلاحيات.', 'راجع بيانات نشاطك على الخرائط وتاريخ آخر تحديث وأي أخطاء.', 'الخدمات', 'الأسعار والأوصاف واقتراحات التحسين.', 'إضافة الأرقام', 'أرسل الأرقام بنص أو تسجيل صوتي أو صورة أو ملف. راجعها قبل الحفظ.'],
+  th: ['การแจ้งเตือน แหล่งข้อมูล แพ็กเกจ และสิทธิ์เข้าถึง', 'ตรวจสอบข้อมูลธุรกิจบนแผนที่ วันที่อัปเดตล่าสุด และข้อผิดพลาด', 'บริการ', 'ราคา คำอธิบาย และข้อเสนอแนะในการปรับปรุง', 'เพิ่มตัวเลข', 'ส่งตัวเลขทางข้อความ เสียง รูปภาพ หรือไฟล์ ตรวจสอบก่อนบันทึก'],
+  hy: ['Ծանուցումներ, աղբյուրներ, փաթեթ և մուտքի իրավունքներ։', 'Ստուգեք քարտեզի տվյալները, վերջին թարմացման ամսաթիվը և սխալները։', 'Ծառայություններ', 'Գներ, նկարագրություններ և բարելավման առաջարկներ։', 'Մուտքագրել ցուցանիշները', 'Ուղարկեք ցուցանիշները տեքստով, ձայնով, լուսանկարով կամ ֆայլով։ Ստուգեք դրանք պահպանելուց առաջ։'],
+  ha: ['Sanarwa, tushe, tsarin biyan kuɗi da damar shiga.', 'Duba bayananka a taswira, ranar sabuntawa da duk wani kuskure.', 'Ayyuka', 'Farashi, bayani da shawarwarin ingantawa.', 'Shigar da alkaluma', 'Aika alkaluma ta rubutu, sauti, hoto ko fayil. Duba su kafin ajiyewa.'],
+  kk: ['Хабарландырулар, дереккөздер, тариф және қолжетімділік.', 'Картадағы деректерді, соңғы жаңарту күнін және қателерді тексеріңіз.', 'Қызметтер', 'Бағалар, сипаттамалар және жақсарту ұсыныстары.', 'Көрсеткіштерді енгізу', 'Деректерді мәтінмен, дауыспен, фотомен немесе файлмен жіберіңіз. Сақтамас бұрын тексеріңіз.'],
+};

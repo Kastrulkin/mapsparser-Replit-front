@@ -1,3 +1,6 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { maxAccountLinkCopy } from '@/i18n/miniAppEntryCopy';
+import { urlWithLanguage } from '@/i18n/languagePreference';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +10,8 @@ import { LocalOSLogo } from '@/components/LocalOSLogo';
 import { maxAccountInviteCode } from '@/lib/maxAccountInvite';
 
 export default function MaxAccountLink({ initData, onLinked }: { initData: string; onLinked: () => void }) {
+  const { language } = useLanguage();
+  const [title, invitation, manual, dashboard, codeLabel, connecting, connect, failed, expired] = maxAccountLinkCopy[language];
   const [invitationCode] = useState(() => maxAccountInviteCode(initData, window.location.search));
   const [code, setCode] = useState(invitationCode);
   const [busy, setBusy] = useState(false);
@@ -17,19 +22,19 @@ export default function MaxAccountLink({ initData, onLinked }: { initData: strin
       await fetch('/api/max/link', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ init_data: initData, code: code.trim() }) }).then(readMobileJson);
       setCode('');
       onLinked();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось связать аккаунт'); }
+    } catch { setError(failed); }
     finally { setBusy(false); }
   }}>
     <LocalOSLogo compact />
-    <h1 className="text-2xl font-semibold">Подключите свой LocalOS к MAX</h1>
-    {invitationCode ? <p className="text-sm text-muted-foreground">Данные подключения уже получены из персональной ссылки. Нажмите кнопку, чтобы открыть свои бизнесы и задачи в MAX.</p> : <>
-      <p className="text-sm text-muted-foreground">Получите одноразовый код в кабинете LocalOS и вставьте его здесь. После подключения откроются ваши бизнесы и задачи.</p>
-      <a className="block min-h-11 text-primary underline" href="/dashboard/max" target="_blank" rel="noopener noreferrer">Войти в кабинет и получить код</a>
-      <Label htmlFor="max-link-code">Код из кабинета LocalOS</Label>
+    <h1 className="text-2xl font-semibold">{title}</h1>
+    {invitationCode ? <p className="text-sm text-muted-foreground">{invitation}</p> : <>
+      <p className="text-sm text-muted-foreground">{manual}</p>
+      <a className="block min-h-11 text-primary underline" href={urlWithLanguage('/dashboard/max', '', '', language)} target="_blank" rel="noopener noreferrer">{dashboard}</a>
+      <Label htmlFor="max-link-code">{codeLabel}</Label>
       <Input id="max-link-code" autoComplete="off" value={code} onChange={(event) => setCode(event.target.value)} />
     </>}
-    <Button className="min-h-11 w-full" disabled={busy || !code.trim()}>{busy ? 'Подключаем…' : 'Подключить аккаунт'}</Button>
+    <Button className="min-h-11 w-full" disabled={busy || !code.trim()}>{busy ? connecting : connect}</Button>
     {error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null}
-    {error && invitationCode ? <p className="text-sm text-muted-foreground">Если ссылка истекла или уже использована, попросите новую персональную ссылку.</p> : null}
+    {error && invitationCode ? <p className="text-sm text-muted-foreground">{expired}</p> : null}
   </form></main>;
 }

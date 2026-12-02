@@ -1,3 +1,9 @@
+import { miniAppModuleCopy } from '@/i18n/miniAppModuleCopy';
+import { miniAppNotificationCopy } from '@/i18n/miniAppNotificationCopy';
+import { urlWithLanguage } from '@/i18n/languagePreference';
+import { miniAppMenuCopy, miniAppShellCopy } from '@/i18n/miniAppShellCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { miniAppEntryCopy } from '@/i18n/miniAppEntryCopy';
 import { useClientHandoffLaunch } from '@/features/telegram/useClientHandoffLaunch';
 import { ClientHandoffInbox } from '@/pages/dashboard/agents/ClientHandoffInbox';
 import { SavedPostDraft } from '@/features/telegram/SavedPostDraft';
@@ -83,6 +89,7 @@ const authOnlyHeaders = mobileAuthHeaders;
 const isTab = (value: string | null): value is Tab => Boolean(value && ['today', 'tasks', 'feed', 'reviews', 'progress', 'operator', 'more', 'menu'].includes(value));
 
 export const TelegramControlWorkspace = () => {
+  const { language } = useLanguage();
   const preview = isPreview();
   const [linkRequired, setLinkRequired] = useState(false);
   const initData = webApp()?.initData || '';
@@ -821,13 +828,14 @@ export const TelegramControlWorkspace = () => {
   if (!initData && !preview) return <TelegramGate />;
   if (linkRequired) return <MaxAccountLink initData={initData} onLinked={() => { setLinkRequired(false); void loadBootstrap(); }} />;
   if (loading && !bootstrap) return <LoadingScreen slow={slowLoading} />;
-  if (error && !bootstrap) return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-white"><section className="max-w-sm text-center"><h1 className="text-xl font-semibold">Не удалось открыть LocalOS</h1><p role="alert" className="mt-3 text-sm text-zinc-400">{error}</p><button type="button" className="mt-6 min-h-12 rounded-2xl bg-primary px-5 font-semibold" onClick={() => { setLoading(true); void loadBootstrap(); }}>Повторить загрузку</button></section></main>;
+  if (error && !bootstrap) return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-white"><section className="max-w-sm text-center"><h1 className="text-xl font-semibold">{miniAppEntryCopy[language][7]}</h1><p role="alert" className="mt-3 text-sm text-zinc-400">{miniAppEntryCopy[language][8]}</p><button type="button" className="mt-6 min-h-12 rounded-2xl bg-primary px-5 font-semibold" onClick={() => { setLoading(true); void loadBootstrap(); }}>{miniAppEntryCopy[language][6]}</button></section></main>;
 
   return (
     <Suspense fallback={<LoadingScreen slow={false} />}>
       <ScopeProvider value={{ scope, hasSwitcher, openSwitcher: openScopeSwitcher }}>
       <MobileShell
         header={<TopBar />}
+        offlineLabel={miniAppShellCopy[language][6]}
         error={error}
         overlay={<><ActionPreviewSheet preview={actionPreview} busy={reviewActionBusy === 'bulk'} confirmLabel="Подготовить ответы" onConfirm={() => void confirmSelectedReviews()} onCancel={() => setActionPreview(null)} /><JobProgressSheet job={restoredJob} busy={restoredJobBusy} onClose={() => setRestoredJob(null)} onRetry={() => void retryRestoredJob()} onCancel={() => void cancelRestoredJob()} />{paywall ? <SubscriptionPaywall item={paywall} close={() => setPaywall(null)} /> : null}{showOnboarding ? <LeadJourneyOnboarding onFinish={completeLeadJourneyOnboarding} /> : null}</>}
         navigation={!picker && !showOnboarding ? <BottomNav current={tab} setCurrent={(next) => openMobileTarget(next)} /> : null}
@@ -861,19 +869,21 @@ export const TelegramControlWorkspace = () => {
 };
 
 const TopBar = () => {
+  const { language } = useLanguage();
+  const [network, platform, location, business, online] = miniAppShellCopy[language];
   const { scope, hasSwitcher, openSwitcher } = useMobileScope();
   const Icon = scope?.kind === 'platform' ? ShieldCheck : scope?.kind === 'network' ? Network : Building2;
   const networkCount = scope?.business_ids?.length || 0;
   const meta = scope?.kind === 'network'
-    ? `Саммари сети · ${locationCountLabel(networkCount)}`
+    ? network.replace('{count}', localizedNumberFormat(language).format(networkCount))
     : scope?.kind === 'platform'
-      ? 'Вся платформа'
+      ? platform
       : scope?.parent_scope?.id
-        ? 'Точка сети · Сменить точку'
-        : 'Ваш бизнес';
+        ? location
+        : business;
   return <header className="px-4 pb-4 pt-[calc(16px+env(safe-area-inset-top))]">
-    <div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground"><span className="relative h-8 w-8 overflow-hidden rounded-[11px] bg-white shadow-[0_10px_28px_rgba(255,92,51,0.24)] ring-1 ring-inset ring-white/10"><img src={localOsLogo} alt="" className="absolute -left-3 -top-2 h-14 w-14 max-w-none outline outline-1 -outline-offset-1 outline-white/10" /></span>ЛокалОС</div><span className="flex items-center gap-2 rounded-full bg-white/[0.05] px-3 py-2 text-[11px] text-zinc-400 ring-1 ring-inset ring-white/[0.07]"><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" />Работает</span></div>
-    <button type="button" onClick={openSwitcher} disabled={!hasSwitcher} className="flex min-h-14 w-full items-center gap-3 rounded-[20px] bg-white/[0.045] px-3 text-left ring-1 ring-inset ring-white/[0.075] transition-[background-color,transform] active:scale-[0.96] disabled:active:scale-100"><span className="grid h-11 w-11 place-items-center rounded-[14px] bg-secondary text-secondary-foreground"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{scope?.name || 'ЛокалОС'}</b><small className="text-xs text-muted-foreground">{meta}</small></span>{hasSwitcher ? <ChevronRight className="h-5 w-5 text-muted-foreground" /> : null}</button>
+    <div className="mb-4 flex items-center justify-between"><div className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.16em] text-muted-foreground"><span className="relative h-8 w-8 overflow-hidden rounded-[11px] bg-white shadow-[0_10px_28px_rgba(255,92,51,0.24)] ring-1 ring-inset ring-white/10"><img src={localOsLogo} alt="" className="absolute -left-3 -top-2 h-14 w-14 max-w-none outline outline-1 -outline-offset-1 outline-white/10" /></span>LocalOS</div><span className="flex items-center gap-2 rounded-full bg-white/[0.05] px-3 py-2 text-[11px] text-zinc-400 ring-1 ring-inset ring-white/[0.07]"><i className="h-1.5 w-1.5 rounded-full bg-emerald-400" />{online}</span></div>
+    <button type="button" onClick={openSwitcher} disabled={!hasSwitcher} className="flex min-h-14 w-full items-center gap-3 rounded-[20px] bg-white/[0.045] px-3 text-left ring-1 ring-inset ring-white/[0.075] transition-[background-color,transform] active:scale-[0.96] disabled:active:scale-100"><span className="grid h-11 w-11 place-items-center rounded-[14px] bg-secondary text-secondary-foreground"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><b className="block truncate text-[15px]">{scope?.name || 'LocalOS'}</b><small className="text-xs text-muted-foreground">{meta}</small></span>{hasSwitcher ? <ChevronRight className="h-5 w-5 text-muted-foreground" /> : null}</button>
   </header>;
 };
 
@@ -989,31 +999,52 @@ const More = ({ navigation, onOpen, openProgress, onLocked, restartTour, scope }
 };
 
 const UtilityMenu = ({ navigation, onOpen, scope }: { navigation: NavigationItem[]; onOpen: (key: string) => void; scope?: { kind?: string; id?: string } | null }) => {
- const { language } = useLanguage(); const copy = workNavigationCopy(language);
+ const { language, t } = useLanguage(); const copy = workNavigationCopy(language);
  return <Screen title={copy.menu} subtitle=""><div className="space-y-2">{workDestinations.map((destination, index) => {
+   const [readOnly, limited, settings, chooseBusiness] = miniAppMenuCopy[language];
   const available = navigation.find(item => item.key === destination.mobileKey && item.status !== 'hidden');
   const params = new URLSearchParams(); if (scope?.id) { params.set('business_id', scope.id); params.set('scope_type', scope.kind || 'business'); }
-  const href = destination.path + (params.size ? '?' + params : '');
-  const row = <><span className="min-w-0 flex-1">{copy.label(destination.id)}{!available && destination.id !== 'more' && destination.id !== 'today' ? <small className="mt-1 block text-zinc-400">{workCoherenceCopy(language).openWeb}</small> : null}{available?.reason ? <small className="mt-1 block text-zinc-400">{available.reason}</small> : null}</span><ChevronRight className="h-4 w-4 shrink-0" /></>;
+  const href = urlWithLanguage(destination.path, params.toString(), '', language);
+  const reason = !available?.reason ? '' : language === 'ru' ? available.reason
+    : available.key === 'settings' ? (available.status === 'read_only' ? chooseBusiness : settings)
+    : available.status === 'read_only' ? readOnly
+    : available.available_actions?.includes('shortlist') ? limited : '';
+  const row = <><span className="min-w-0 flex-1">{copy.label(destination.id)}{!available && destination.id !== 'more' && destination.id !== 'today' ? <small className="mt-1 block text-zinc-400">{workCoherenceCopy(language).openWeb}</small> : null}{reason ? <small className="mt-1 block text-zinc-400">{reason}</small> : null}</span><ChevronRight className="h-4 w-4 shrink-0" /></>;
   const className = 'flex min-h-14 w-full items-center gap-3 rounded-xl bg-white/[0.04] p-4 text-left focus-visible:ring-2 focus-visible:ring-white';
-  return <div key={destination.id}>{workDestinations[index-1]?.group !== destination.group ? <h2 className="pb-2 pt-4 text-sm text-zinc-400">{copy.groups[destination.group]}</h2> : null}{available || destination.id === 'more' || destination.id === 'today' ? <button type="button" className={className} onClick={() => onOpen(destination.mobileKey)}>{row}</button> : <a className={className} href={href}>{row}</a>}{destination.id === 'maps' && navigation.some(item => item.key === 'reviews' && item.status !== 'hidden') ? <button type="button" className={className + ' mt-2'} onClick={() => onOpen('reviews')}>Отзывы<ChevronRight className="ml-auto h-4 w-4" /></button> : null}</div>;
+  return <div key={destination.id}>{workDestinations[index-1]?.group !== destination.group ? <h2 className="pb-2 pt-4 text-sm text-zinc-400">{copy.groups[destination.group]}</h2> : null}{available || destination.id === 'more' || destination.id === 'today' ? <button type="button" className={className} onClick={() => onOpen(destination.mobileKey)}>{row}</button> : <a className={className} href={href}>{row}</a>}{destination.id === 'maps' && navigation.some(item => item.key === 'reviews' && item.status !== 'hidden') ? <button type="button" className={className + ' mt-2'} onClick={() => onOpen('reviews')}>{t.networkOverview.reviews}<ChevronRight className="ml-auto h-4 w-4" /></button> : null}</div>;
  })}</div></Screen>;
 };
 
 const moduleNames: Record<string, [string, string]> = {
   client_handoffs: ['Сообщения клиентов', 'Примите обращение и продолжите диалог. Автоответы остаются на паузе.'],
   progress: ['Прогресс', 'Выполненные шаги, текущие проблемы и следующее действие.'],
-  cards: ['Карточки на картах', 'Данные из Яндекса и 2ГИС, свежесть, ошибки и история обновлений.'], content: ['Контент', 'Календарь, текущий план, черновики и публикации.'], services: ['Услуги', 'Цены, описания, данные с карт и предложения по улучшению.'],
+  content: ['Контент', 'Календарь, текущий план, черновики и публикации.'],
   business_knowledge: ['Знания о бизнесе', 'Постоянные характеристики, правила и документы.'],
-  finance: ['Финансы', 'Выручка, прибыль, средний чек, загрузка и динамика.'], finance_import: ['Внести показатели', 'Сообщите итоги текстом, голосом или фото. Можно подключить CRM или загрузить файл. Перед сохранением проверьте показатели.'], analytics: ['Финансы', 'Выручка, заказы и динамика по выбранному периоду.'], partnerships: ['Партнёрства', 'Договорённости с партнёрами и инструкции сотрудникам.'], company: ['Моя компания', 'Локации, карты, контакты, публичные услуги, аудиты и история.'], companies: ['Компании', 'Клиенты, лиды, партнёры, локации и история публичных данных.'], agents: ['Работа ЛокалОС', 'Запуски, текущие этапы, результаты и ошибки.'], settings: ['Настройки и подключения', 'Уведомления, источники, тариф и доступ.'], diagnostics: ['Диагностика', 'Ошибки парсеров, интеграций и фоновых задач.'],
-  community_sources: ['Источники Ленты', 'Публичные Telegram-каналы и открытые группы, из которых ЛокалОС собирает ленту и главные темы.'], influencers: ['Инфлюенсеры', 'Подходящие локальные авторы, предложение, сообщения, размещения и результат.'],
+  finance: ['Финансы', 'Выручка, прибыль, средний чек, загрузка и динамика.'],
+  analytics: ['Финансы', 'Выручка, заказы и динамика по выбранному периоду.'],
+  partnerships: ['Партнёрства', 'Договорённости с партнёрами и инструкции сотрудникам.'],
+  company: ['Моя компания', 'Локации, карты, контакты, публичные услуги, аудиты и история.'],
+  companies: ['Компании', 'Клиенты, лиды, партнёры, локации и история публичных данных.'],
+  agents: ['Работа ЛокалОС', 'Запуски, текущие этапы, результаты и ошибки.'],
+  diagnostics: ['Диагностика', 'Ошибки парсеров, интеграций и фоновых задач.'],
+  community_sources: ['Источники Ленты', 'Публичные Telegram-каналы и открытые группы, из которых ЛокалОС собирает ленту и главные темы.'],
+  influencers: ['Инфлюенсеры', 'Подходящие локальные авторы, предложение, сообщения, размещения и результат.'],
 };
 
 const ModuleScreen = ({ handoffReopenRevision, focusNewsDraftId, onContentEditingChange, journalInitialView, module, focusItemId, scope, access, data, loading, progressData, progressLoading, saving, actionBusy, saveNotifications, updateService, generateContentDraft, updateContentItem, discussContent, discussPartner, reload, openTarget, track, trackProduct, openTasks, requestCrm, back }: ModuleScreenProps) => {
   const { language, t } = useLanguage();
-  const content = module === 'work_journal' ? [workJournalCopy[language][1], ''] : moduleNames[module] || ['Раздел', 'Данные и доступные действия.'];
+  const [settingsHint, cardsHint, services, servicesHint, financeImport, financeImportHint] = miniAppModuleCopy[language];
+  const navigationCopy = workNavigationCopy(language);
+  const localized: Record<string, [string, string]> = {
+    settings: [navigationCopy.label('settings'), settingsHint],
+    cards: [navigationCopy.label('maps'), cardsHint],
+    services: [services, servicesHint],
+    finance_import: [financeImport, financeImportHint],
+    work_journal: [workJournalCopy[language][1], ''],
+  };
+  const content = localized[module] || moduleNames[module] || [navigationCopy.menu, ''];
   const destination = workDestinations.find(item => item.mobileKey === module);
-  const title = destination ? workNavigationCopy(language).label(destination.id) : content[0];
+  const title = destination ? navigationCopy.label(destination.id) : content[0];
   return <Screen title={title} subtitle={content[1]} action={<button aria-label={t.common.back} onClick={back} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]"><ArrowLeft className="h-4 w-4" /></button>}>
     {module === 'settings' && miniAppPlatform() === 'max' && !isPreview() ? <MaxNotificationDelivery /> : null}
     {module === 'company' && (scope?.kind==='business'||scope?.kind==='network') && <button type="button" onClick={()=>openTarget('business_knowledge')} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-input p-4 text-left focus-visible:ring-2 focus-visible:ring-ring"><span>Знания о бизнесе<small className="mt-1 block text-muted-foreground">Характеристики, постоянные правила и документы</small></span><ChevronRight className="h-4 w-4 shrink-0" /></button>}
@@ -1049,15 +1080,23 @@ const ServiceItemCard = ({ item, editing, busy, setEditing, update, changeActive
 const ModuleUnavailable = () => <Empty icon={CircleEllipsis} title="Раздел пока недоступен" text="ЛокалОС скрыл незавершённый сценарий, чтобы не показывать пустые кнопки и фиктивные данные." />;
 
 const NotificationSettings = ({ preferences, saving, save }: { preferences: NotificationPreferences; saving: boolean; save: (preferences: NotificationPreferences) => Promise<void> }) => {
+  const { language } = useLanguage();
+  const [digest, digestHint, publications, publicationsHint, finance, financeHint, reviews, reviewsHint,
+    tasks, tasksHint, errors, errorsHint, results, resultsHint, leadDays, time, fullPack, delivery,
+    savingLabel, saveLabel] = miniAppNotificationCopy[language];
   const [value, setValue] = useState<NotificationPreferences>(preferences);
   useEffect(() => setValue(preferences), [preferences]);
-  const rows: Array<[keyof NotificationPreferences, string, string]> = [['daily_digest', 'Утренняя сводка', 'Задачи и изменения за сутки'], ['content_publications', 'Публикации', 'Готовые тексты для ручного размещения'], ['finance_rhythm', 'Ритм статистики', 'Один раз перед сроком и один — после'], ['reviews', 'Новые отзывы', 'Когда нужен ответ'], ['tasks', 'Решения', 'Черновики и подтверждения'], ['errors', 'Ошибки', 'Точка или подключение требует внимания'], ['agent_results', 'Результаты ЛокалОС', 'Новый результат готов к проверке']];
+  const rows: Array<[keyof NotificationPreferences, string, string]> = [
+    ['daily_digest', digest, digestHint], ['content_publications', publications, publicationsHint],
+    ['finance_rhythm', finance, financeHint], ['reviews', reviews, reviewsHint],
+    ['tasks', tasks, tasksHint], ['errors', errors, errorsHint], ['agent_results', results, resultsHint],
+  ];
   return <div><div className="space-y-2">{rows.map(([key, title, description]) => <label key={key} className="flex min-h-16 items-center gap-3 rounded-[20px] bg-white/[0.04] px-4 ring-1 ring-inset ring-white/[0.07]"><span className="min-w-0 flex-1"><b className="block text-sm">{title}</b><small className="mt-1 block text-zinc-600">{description}</small></span><input type="checkbox" checked={Boolean(value[key])} onChange={(event) => setValue((current) => ({ ...current, [key]: event.target.checked }))} className="h-6 w-6 accent-primary" /></label>)}</div>{value.content_publications && <div className="mt-3 space-y-3 rounded-[20px] bg-white/[0.04] p-4">
-    <label className="block text-sm">За сколько дней до публикации<input aria-label="За сколько дней до публикации" type="number" min={0} max={7} value={value.content_publications_lead_days ?? 0} onChange={event => setValue(current => ({ ...current, content_publications_lead_days: Number(event.target.value) }))} className="mt-2 min-h-11 w-full rounded-[14px] bg-black/20 px-3" /></label>
-    <label className="block text-sm">Время по часовому поясу бизнеса<input aria-label="Время передачи материалов" type="time" value={value.content_publications_time || ''} onChange={event => setValue(current => ({ ...current, content_publications_time: event.target.value }))} className="mt-2 min-h-11 w-full rounded-[14px] bg-black/20 px-3" /></label>
-    <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={(value.content_publications_platforms || []).length === 3} onChange={event => setValue(current => ({ ...current, content_publications_platforms: event.target.checked ? ['vk', 'telegram', 'max'] : [] }))} className="h-6 w-6 accent-primary" />Передавать только полный комплект для VK, Telegram и MAX</label>
-    <p className="text-xs text-zinc-500">Подготовленные тексты и фото придут через подключённого бота. Публикацию выполняет получатель.</p>
-  </div>}<button disabled={saving} onClick={() => void save(value)} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}{saving ? 'Сохраняем…' : 'Сохранить'}</button></div>;
+    <label className="block text-sm">{leadDays}<input type="number" min={0} max={7} value={value.content_publications_lead_days ?? 0} onChange={event => setValue(current => ({ ...current, content_publications_lead_days: Number(event.target.value) }))} className="mt-2 min-h-11 w-full rounded-[14px] bg-black/20 px-3" /></label>
+    <label className="block text-sm">{time}<input type="time" value={value.content_publications_time || ''} onChange={event => setValue(current => ({ ...current, content_publications_time: event.target.value }))} className="mt-2 min-h-11 w-full rounded-[14px] bg-black/20 px-3" /></label>
+    <label className="flex items-start gap-3 text-sm"><input type="checkbox" checked={(value.content_publications_platforms || []).length === 3} onChange={event => setValue(current => ({ ...current, content_publications_platforms: event.target.checked ? ['vk', 'telegram', 'max'] : [] }))} className="h-6 w-6 accent-primary" />{fullPack}</label>
+    <p className="text-xs text-zinc-500">{delivery}</p>
+  </div>}<button disabled={saving} onClick={() => void save(value)} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}{saving ? savingLabel : saveLabel}</button></div>;
 };
 
 const locationCountLabel = (count: number) => {
@@ -1100,12 +1139,20 @@ const BottomNav = ({ current, setCurrent }: { current: Tab; setCurrent: (tab: Ta
   const { language } = useLanguage(); const copy = workNavigationCopy(language);
   const activeKey: Tab = current === 'tasks' ? 'today' : current === 'more' || current === 'reviews' || current === 'feed' ? 'menu' : current;
   const items: Array<[Tab, string, typeof Sparkles]> = [['today', copy.label('today'), Sparkles], ['operator', workCoherenceCopy(language).chat, Bot], ['progress', copy.label('progress'), TrendingUp], ['menu', copy.menu, CircleEllipsis]];
-  return <nav aria-label="Главное меню" className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-xl border-t border-white/[0.07] bg-zinc-950/90 px-2 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"><div className="grid grid-cols-4">{items.map(([key, label, Icon]) => <button key={key} type="button" aria-current={activeKey === key ? 'page' : undefined} onClick={() => setCurrent(key)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[16px] text-[10px] transition-[color,transform,background-color] duration-150 active:scale-[0.96] ${activeKey === key ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground'}`}><Icon className="h-5 w-5" /><span>{label}</span></button>)}</div></nav>;
+  return <nav aria-label={miniAppShellCopy[language][5]} className="fixed inset-x-0 bottom-0 z-20 mx-auto max-w-xl border-t border-white/[0.07] bg-zinc-950/90 px-2 pb-[calc(8px+env(safe-area-inset-bottom))] pt-2 backdrop-blur-xl"><div className="grid grid-cols-4">{items.map(([key, label, Icon]) => <button key={key} type="button" aria-current={activeKey === key ? 'page' : undefined} onClick={() => setCurrent(key)} className={`flex min-h-14 flex-col items-center justify-center gap-1 rounded-[16px] text-[10px] transition-[color,transform,background-color] duration-150 active:scale-[0.96] ${activeKey === key ? 'bg-secondary text-secondary-foreground' : 'text-muted-foreground'}`}><Icon className="h-5 w-5" /><span>{label}</span></button>)}</div></nav>;
 };
 const PrimaryButton = ({ children, onClick }: { children: React.ReactNode; onClick: () => void }) => <button onClick={onClick} className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]">{children}<ChevronRight className="h-4 w-4" /></button>;
 const TaskRow = ({ item, onClick }: { item: AttentionItem; onClick: () => void }) => <button onClick={onClick} className="mt-2 flex min-h-16 w-full items-center gap-3 rounded-[20px] bg-white/[0.035] px-4 py-3 text-left ring-1 ring-inset ring-white/[0.06] active:scale-[0.98]"><span className={`h-2.5 w-2.5 rounded-full ${item.severity === 'high' ? 'bg-rose-400' : item.severity === 'medium' ? 'bg-amber-400' : 'bg-emerald-400'}`} /><span className="min-w-0 flex-1"><b className="block truncate text-sm">{item.title || 'Задача'}</b><small className="mt-1 block truncate text-zinc-600">{item.description}</small>{item.progress !== undefined && item.progress !== null ? <span className="mt-2 block h-1 overflow-hidden rounded-full bg-white/[0.06]"><i className="block h-full rounded-full bg-primary" style={{ width: `${Math.max(0, Math.min(item.progress, 100))}%` }} /></span> : item.action_unavailable_reason ? <small className="mt-1 block truncate text-amber-300/70">{item.action_unavailable_reason}</small> : null}</span>{item.count ? <b className="tabular-nums text-zinc-400">{item.count}</b> : null}<ChevronRight className="h-4 w-4 text-zinc-700" /></button>;
 const ScopeRow = ({ icon: Icon, label, meta, selected = false, onClick }: { icon: typeof Star; label: string; meta: string; selected?: boolean; onClick: () => void }) => <button onClick={onClick} className={`flex min-h-16 w-full items-center gap-3 rounded-[20px] px-3 text-left shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96] ${selected ? 'bg-secondary' : 'bg-white/[0.04]'}`}><span className="grid h-10 w-10 place-items-center rounded-[14px] bg-secondary text-secondary-foreground"><Icon className="h-5 w-5" /></span><span className="min-w-0 flex-1"><b className="block truncate text-sm">{label}</b><small className="block truncate text-muted-foreground">{meta}</small></span>{selected ? <Check className="h-4 w-4 text-foreground" /> : <ChevronRight className="h-4 w-4 text-muted-foreground" />}</button>;
-const LoadingScreen = ({ slow }: { slow: boolean }) => <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 px-8 text-center text-white"><div><span className="relative mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-zinc-900 ring-1 ring-inset ring-white/[0.08]"><Sparkles className="h-7 w-7 text-primary" /></span><h1 className="mt-6 text-xl font-semibold tracking-[-0.03em]">Собираем ваш рабочий день</h1>{slow ? <p className="mt-3 text-sm text-zinc-500">Сверяем задачи и источники…</p> : null}</div></main>;
-const TelegramGate = () => <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-center text-white"><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-primary/12 text-primary ring-1 ring-inset ring-primary/20"><Send className="h-7 w-7" /></span><h1 className="mt-6 text-balance text-2xl font-semibold tracking-[-0.04em]">Откройте ЛокалОС в {miniAppLabel()}</h1><p className="mt-3 text-pretty text-sm leading-6 text-zinc-500">Вернитесь в чат с ЛокалОС и нажмите постоянную кнопку приложения внизу экрана.</p><a href={miniAppPlatform() === "max" ? "/dashboard/max" : "https://t.me/LocalOspro_bot"} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 text-sm font-semibold text-white active:scale-[0.96]">{miniAppPlatform() === "max" ? "Подключить MAX в кабинете" : "Открыть бота"}</a><button type="button" className="mt-4 min-h-11 text-sm underline" onClick={() => window.location.reload()}>Повторить загрузку</button></div></main>;
+const LoadingScreen = ({ slow }: { slow: boolean }) => {
+  const { language } = useLanguage();
+  const [loading, slowLabel] = miniAppEntryCopy[language];
+  return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 px-8 text-center text-white"><div><span className="relative mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-zinc-900 ring-1 ring-inset ring-white/[0.08]"><Sparkles className="h-7 w-7 text-primary" /></span><h1 className="mt-6 text-xl font-semibold tracking-[-0.03em]">{loading}</h1>{slow ? <p className="mt-3 text-sm text-zinc-500">{slowLabel}</p> : null}</div></main>;
+};
+const TelegramGate = () => {
+  const { language } = useLanguage();
+  const [, , openIn, instructions, max, bot, retry] = miniAppEntryCopy[language];
+  return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-center text-white"><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-primary/12 text-primary ring-1 ring-inset ring-primary/20"><Send className="h-7 w-7" /></span><h1 className="mt-6 text-balance text-2xl font-semibold tracking-[-0.04em]">{openIn.replace('{app}', miniAppLabel())}</h1><p className="mt-3 text-pretty text-sm leading-6 text-zinc-500">{instructions}</p><a href={miniAppPlatform() === "max" ? "/dashboard/max" : "https://t.me/LocalOspro_bot"} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 text-sm font-semibold text-white active:scale-[0.96]">{miniAppPlatform() === "max" ? max : bot}</a><button type="button" className="mt-4 min-h-11 text-sm underline" onClick={() => window.location.reload()}>{retry}</button></div></main>;
+};
 
 export default TelegramControlWorkspace;
