@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { workflowGraphCopy } from './workflowGraphCopy';
 import { useEffect, useMemo } from 'react';
 import {
   Background,
@@ -19,6 +21,7 @@ type WorkflowGraphProps = {
   graphNodes?: Node[];
   graphEdges?: Edge[];
   focusNodeIds?: string[];
+  language?: Language;
 };
 
 const GraphInitialFocus = ({ ids }: { ids: string[] }) => {
@@ -59,7 +62,8 @@ const WorkflowStepNode = ({ step, index }: { step: AgentExecutionContractStep; i
   </div>
 );
 
-export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds }: WorkflowGraphProps) => {
+export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds, language = 'ru' }: WorkflowGraphProps) => {
+  const [controls, zoomIn, zoomOut, fitView, panHint, zoomHint] = workflowGraphCopy[language];
   const nodes = useMemo<Node[]>(
     () => steps.map((step, index) => ({
       id: step.key || `step-${index}`,
@@ -89,6 +93,12 @@ export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds
     <div className="overflow-hidden rounded-3xl bg-slate-50 p-2 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
       <div className="h-[360px] overflow-hidden rounded-2xl bg-white">
         <ReactFlow
+          ariaLabelConfig={{
+            'controls.ariaLabel': controls,
+            'controls.zoomIn.ariaLabel': zoomIn,
+            'controls.zoomOut.ariaLabel': zoomOut,
+            'controls.fitView.ariaLabel': fitView,
+          }}
           nodes={graphNodes || nodes}
           edges={graphEdges ? graphEdges.map(edge=>({...edge,markerEnd:{type:MarkerType.ArrowClosed}})) : edges}
           fitView
@@ -106,9 +116,9 @@ export const AgentWorkflowGraph = ({ steps, graphNodes, graphEdges, focusNodeIds
         </ReactFlow>
       </div>
       <div className="flex flex-wrap gap-3 px-3 py-2 text-xs text-slate-600">
-        <span>Перетащите фон, чтобы осмотреть процесс</span>
+        <span>{panHint}</span>
         <span className="text-slate-300">•</span>
-        <span>Колесо мыши меняет масштаб</span>
+        <span>{zoomHint}</span>
       </div>
     </div>
   );

@@ -1913,7 +1913,7 @@ export const EmployeeAgentScenarioPanel = ({
           </Button>
         </div>
         <Suspense fallback={<div className="h-[360px] animate-pulse rounded-3xl bg-slate-100" aria-label="Загружается схема процесса" />}>
-          <AgentWorkflowGraph steps={orderedSteps} />
+          <AgentWorkflowGraph language={language} steps={orderedSteps} />
         </Suspense>
         <div className="grid gap-2">
           {orderedSteps.map((step, index) => (
