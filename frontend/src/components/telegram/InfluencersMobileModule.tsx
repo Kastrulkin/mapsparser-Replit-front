@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { creatorCatalogLabels, creatorFilterLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogLabels, creatorFilterLabels, mobileCreatorEmpty } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -35,6 +35,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
   const { language, t } = useLanguage();
   const [previewLabel, catalogLabel] = creatorCatalogLabels[language];
   const [platformLabel, areaLabel, topicLabel, formatLabel, allLabel, shortlistLabel, barterLabel, refreshLabel] = creatorFilterLabels[language];
+  const [emptyTitle, emptyDescription] = mobileCreatorEmpty[language];
   const businessId = scope?.kind === 'business' ? scope.id || '' : '';
   const [workspace, setWorkspace] = useState<InfluencerWorkspaceData | null>(null);
   const [journeyActions, setJourneyActions] = useState<JourneyAction[]>([]);
@@ -122,7 +123,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
 
     <div className={`mt-4 space-y-3 ${workspace?.preview?.limited ? 'pointer-events-none select-none' : ''}`} role="group" aria-label={workspace?.preview?.limited ? previewLabel : catalogLabel}>{(workspace?.creators || []).map((creator) => <div key={creator.result_id} id={`mobile-influencer-${creator.id}`}><InfluencerCreatorCard creator={creator} dark busy={busy === creator.result_id} onToggleShortlist={(item) => void updateShortlist(item)} /></div>)}</div>
     {workspace?.preview?.limited ? <section className="mt-4 overflow-hidden rounded-[24px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]" aria-labelledby="mobile-influencer-preview-title"><div className="relative h-24 overflow-hidden rounded-[18px] bg-white/[0.05]" aria-hidden="true"><div className="absolute inset-0 grid grid-cols-2 gap-2 p-3 blur-md"><span className="rounded-[15px] bg-white/[0.09]" /><span className="rounded-[15px] bg-white/[0.09]" /></div><div className="absolute inset-0 bg-gradient-to-b from-transparent to-zinc-950/80" /></div><div className="relative -mt-3 rounded-[18px] bg-zinc-900 p-4 text-center ring-1 ring-inset ring-white/[0.07]"><h3 id="mobile-influencer-preview-title" className="text-balance font-semibold">Ещё {workspace.preview.hidden_count || 0} авторов в подборе</h3><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">Полный каталог, shortlist и персональные сообщения входят в тариф «Привлечение».</p><a href={`/dashboard/profile?focus=subscription&return_to=${encodeURIComponent(`${miniAppPath()}?screen=influencers`)}#subscription`} className="mt-4 flex min-h-12 items-center justify-center rounded-[15px] bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">Открыть полный подбор</a></div></section> : null}
-    {!loading && !(workspace?.creators || []).length ? <div className="mt-4 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center ring-1 ring-inset ring-white/[0.06]"><Megaphone className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">Авторы пока не подобраны</h3><p className="mt-2 text-pretty text-sm leading-6 text-zinc-600">Откройте web-версию, чтобы уточнить город, аудиторию и запустить новый поиск.</p></div> : null}
+    {!loading && !(workspace?.creators || []).length ? <div className="mt-4 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center ring-1 ring-inset ring-white/[0.06]"><Megaphone className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">{emptyTitle}</h3><p className="mt-2 text-pretty text-sm leading-6 text-zinc-600">{emptyDescription}</p></div> : null}
 
     <section className="mt-5 rounded-[24px] bg-white/[0.035] p-5 ring-1 ring-inset ring-white/[0.07]">
       <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-primary/15 text-primary"><Send className="h-4 w-4" /></span><div><h2 className="font-semibold">Персональные сообщения</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">Выберите авторов бесплатно. Подготовка отдельных сообщений, подключение Telegram/email и отправка открываются после оплаты.</p></div></div>

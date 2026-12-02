@@ -88,3 +88,18 @@ export const creatorFilterLabels: Record<Language, readonly [
   ha: ['Dandamali', 'Birni da unguwa', 'Maudu’i', 'Tsari', 'Duka', 'Waɗanda aka zaɓa', 'Musaya', 'Sabunta'],
   kk: ['Платформа', 'Қала мен аудан', 'Тақырып', 'Формат', 'Барлығы', 'Іріктелгендер', 'Бартер', 'Жаңарту'],
 };
+
+export const mobileCreatorEmpty: Record<Language, readonly [title: string, description: string]> = {
+  ru: ['Авторы пока не подобраны', 'Откройте веб-версию, чтобы уточнить город и аудиторию и запустить поиск.'],
+  en: ['No creators found yet', 'Open the web app to choose a city and audience and start a search.'],
+  es: ['Aún no se han encontrado creadores', 'Abre la versión web para elegir una ciudad y un público e iniciar la búsqueda.'],
+  fr: ['Aucun créateur trouvé pour le moment', 'Ouvrez la version web pour choisir une ville et un public, puis lancez la recherche.'],
+  de: ['Noch keine Creator gefunden', 'Öffnen Sie die Webversion, wählen Sie Stadt und Zielgruppe und starten Sie die Suche.'],
+  el: ['Δεν έχουν βρεθεί ακόμη δημιουργοί', 'Ανοίξτε την έκδοση ιστού, επιλέξτε πόλη και κοινό και ξεκινήστε την αναζήτηση.'],
+  tr: ['Henüz içerik üreticisi bulunamadı', 'Şehri ve hedef kitleyi seçip arama başlatmak için web sürümünü açın.'],
+  ar: ['لم يُعثر على صنّاع محتوى بعد', 'افتح نسخة الويب لاختيار المدينة والجمهور وبدء البحث.'],
+  th: ['ยังไม่พบครีเอเตอร์', 'เปิดเวอร์ชันเว็บเพื่อเลือกเมืองและกลุ่มเป้าหมาย แล้วเริ่มค้นหา'],
+  hy: ['Դեռ հեղինակներ չեն գտնվել', 'Բացեք վեբ տարբերակը, ընտրեք քաղաքն ու լսարանը և սկսեք որոնումը։'],
+  ha: ['Ba a sami masu ƙirƙirar abun ciki ba tukuna', 'Buɗe manhajar yanar gizo, zaɓi birni da rukunin masu sauraro, sannan ka fara bincike.'],
+  kk: ['Әзірге авторлар табылмады', 'Веб-нұсқаны ашып, қала мен аудиторияны таңдаңыз да, іздеуді бастаңыз.'],
+};
