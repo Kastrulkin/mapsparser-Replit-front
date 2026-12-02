@@ -1,3 +1,4 @@
+import { miniAppReviewsCopy } from '@/i18n/miniAppReviewsCopy';
 import { todaySystemTaskCopy } from '@/i18n/todayTaskCopy';
 import { describeTodayLocation } from '@/i18n/todayLocationAttention';
 import { miniAppTasksCopy } from '@/i18n/miniAppTasksCopy';
@@ -916,20 +917,24 @@ const Tasks = ({ items, filter, setFilter, openTask }: { items: AttentionItem[];
 };
 
 const Reviews = ({ result, summary, status, setStatus, source, setSource, rating, setRating, location, setLocation, selected, setSelected, loading, actionBusy, generate, updateDraft, markPublished, prepareSelected, loadMore }: ReviewsProps) => {
+  const { language } = useLanguage();
+  const [title, onMaps, imported, unanswered, drafts, all, filters, sourceLabel, ratingLabel, locationLabel,
+    selectedLabel, clear, prepare, empty, emptyHint, more] = miniAppReviewsCopy[language];
+  const number = localizedNumberFormat(language);
   const [filtersOpen, setFiltersOpen] = useState(false);
   const metrics = summary?.metrics || [];
   const mapTotal = metrics.find((item) => item.key === 'map_reviews_total' || item.key === 'map')?.value;
   const loadedTotal = result.counts?.total ?? metrics.find((item) => item.key === 'reviews_loaded' || item.key === 'loaded')?.value;
   const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id].slice(0, 5));
   const activeFilters = [source, rating, location].filter(Boolean).length;
-  return <Screen title="Отзывы" subtitle="Каждое число раскрывается до конкретных клиентов и точек.">
-    {mapTotal !== undefined || loadedTotal !== undefined ? <div className="mb-3 grid grid-cols-3 gap-2 rounded-[22px] bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.06]"><MetricMini label="На карте" value={mapTotal} /><MetricMini label="Загружено" value={loadedTotal} /><MetricMini label="Без ответа" value={result.counts?.unanswered} accent /></div> : null}
-    <Segments value={status} setValue={(value) => { setSelected([]); setStatus(value); }} options={[[ 'unanswered', `Без ответа ${result.counts?.unanswered || 0}` ], [ 'drafts', `Черновики ${result.counts?.drafts || 0}` ], [ 'all', 'Все' ]]} />
-    <button type="button" onClick={() => setFiltersOpen((value) => !value)} className="mb-3 flex min-h-11 w-full items-center justify-between rounded-2xl bg-white/[0.035] px-4 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.06] active:scale-[0.96]"><span>Фильтры{activeFilters ? ` · ${activeFilters}` : ''}</span><ChevronRight className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-90' : ''}`} /></button>
-    <AnimatePresence initial={false}>{filtersOpen ? <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={spring} className="mb-3 overflow-hidden"><div className="grid grid-cols-2 gap-2 rounded-[22px] bg-white/[0.025] p-3 ring-1 ring-inset ring-white/[0.06]"><FilterSelect label="Источник" value={source} setValue={setSource} options={(result.filters?.sources || []).map((item) => [item, item])} /><FilterSelect label="Оценка" value={rating} setValue={setRating} options={[1, 2, 3, 4, 5].map((item) => [String(item), `${item} ★`])} /><div className="col-span-2"><FilterSelect label="Точка" value={location} setValue={setLocation} options={(result.filters?.locations || []).map((item) => [item.id, item.name])} /></div></div></motion.div> : null}</AnimatePresence>
-    {selected.length ? <div className="sticky top-2 z-10 mb-3 flex min-h-14 items-center gap-3 rounded-[20px] bg-zinc-900/95 px-3 shadow-2xl ring-1 ring-inset ring-primary/25 backdrop-blur-xl"><b className="flex-1 text-sm tabular-nums">Выбрано: {selected.length}</b><button type="button" onClick={() => setSelected([])} className="min-h-11 px-3 text-xs text-zinc-500">Сбросить</button><button type="button" disabled={actionBusy === 'bulk'} onClick={prepareSelected} className="min-h-11 rounded-[14px] bg-primary px-4 text-xs font-semibold disabled:opacity-50">Подготовить</button></div> : null}
-    {loading ? <ReviewSkeleton /> : result.items?.length ? result.items.map((review) => <ReviewCard key={review.id} review={review} selected={selected.includes(review.id)} toggle={() => toggle(review.id)} busy={actionBusy === review.id || actionBusy === 'bulk'} generate={generate} updateDraft={updateDraft} markPublished={markPublished} />) : <Empty icon={MessageCircle} title="Отзывов нет" text="В этом фильтре пока нет отзывов. Измените фильтры или вернитесь позже." />}
-    {result.cursor ? <button onClick={loadMore} className="mt-3 min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Показать ещё</button> : null}
+  return <Screen title={title} subtitle="">
+    {mapTotal !== undefined || loadedTotal !== undefined ? <div className="mb-3 grid grid-cols-3 gap-2 rounded-[22px] bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.06]"><MetricMini label={onMaps} value={mapTotal} /><MetricMini label={imported} value={loadedTotal} /><MetricMini label={unanswered} value={result.counts?.unanswered} accent /></div> : null}
+    <Segments value={status} setValue={(value) => { setSelected([]); setStatus(value); }} options={[[ 'unanswered', `${unanswered} ${number.format(result.counts?.unanswered || 0)}` ], [ 'drafts', `${drafts} ${number.format(result.counts?.drafts || 0)}` ], [ 'all', all ]]} />
+    <button type="button" onClick={() => setFiltersOpen((value) => !value)} className="mb-3 flex min-h-11 w-full items-center justify-between rounded-2xl bg-white/[0.035] px-4 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.06] active:scale-[0.96]"><span>{filters}{activeFilters ? ` · ${number.format(activeFilters)}` : ''}</span><ChevronRight className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-90' : ''}`} /></button>
+    <AnimatePresence initial={false}>{filtersOpen ? <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }} transition={spring} className="mb-3 overflow-hidden"><div className="grid grid-cols-2 gap-2 rounded-[22px] bg-white/[0.025] p-3 ring-1 ring-inset ring-white/[0.06]"><FilterSelect all={all} label={sourceLabel} value={source} setValue={setSource} options={(result.filters?.sources || []).map((item) => [item, item])} /><FilterSelect all={all} label={ratingLabel} value={rating} setValue={setRating} options={[1, 2, 3, 4, 5].map((item) => [String(item), `${item} ★`])} /><div className="col-span-2"><FilterSelect all={all} label={locationLabel} value={location} setValue={setLocation} options={(result.filters?.locations || []).map((item) => [item.id, item.name])} /></div></div></motion.div> : null}</AnimatePresence>
+    {selected.length ? <div className="sticky top-2 z-10 mb-3 flex min-h-14 items-center gap-3 rounded-[20px] bg-zinc-900/95 px-3 shadow-2xl ring-1 ring-inset ring-primary/25 backdrop-blur-xl"><b className="flex-1 text-sm tabular-nums">{selectedLabel.replace('{n}', number.format(selected.length))}</b><button type="button" onClick={() => setSelected([])} className="min-h-11 px-3 text-xs text-zinc-500">{clear}</button><button type="button" disabled={actionBusy === 'bulk'} onClick={prepareSelected} className="min-h-11 rounded-[14px] bg-primary px-4 text-xs font-semibold disabled:opacity-50">{prepare}</button></div> : null}
+    {loading ? <ReviewSkeleton /> : result.items?.length ? result.items.map((review) => <ReviewCard key={review.id} review={review} selected={selected.includes(review.id)} toggle={() => toggle(review.id)} busy={actionBusy === review.id || actionBusy === 'bulk'} generate={generate} updateDraft={updateDraft} markPublished={markPublished} />) : <Empty icon={MessageCircle} title={empty} text={emptyHint} />}
+    {result.cursor ? <button onClick={loadMore} className="mt-3 min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">{more}</button> : null}
   </Screen>;
 };
 
@@ -1004,7 +1009,7 @@ const More = ({ navigation, onOpen, openProgress, onLocked, restartTour, scope }
 };
 
 const UtilityMenu = ({ navigation, onOpen, scope }: { navigation: NavigationItem[]; onOpen: (key: string) => void; scope?: { kind?: string; id?: string } | null }) => {
- const { language, t } = useLanguage(); const copy = workNavigationCopy(language);
+ const { language } = useLanguage(); const copy = workNavigationCopy(language);
  return <Screen title={copy.menu} subtitle=""><div className="space-y-2">{workDestinations.map((destination, index) => {
    const [readOnly, limited, settings, chooseBusiness] = miniAppMenuCopy[language];
   const available = navigation.find(item => item.key === destination.mobileKey && item.status !== 'hidden');
@@ -1016,7 +1021,7 @@ const UtilityMenu = ({ navigation, onOpen, scope }: { navigation: NavigationItem
     : available.available_actions?.includes('shortlist') ? limited : '';
   const row = <><span className="min-w-0 flex-1">{copy.label(destination.id)}{!available && destination.id !== 'more' && destination.id !== 'today' ? <small className="mt-1 block text-zinc-400">{workCoherenceCopy(language).openWeb}</small> : null}{reason ? <small className="mt-1 block text-zinc-400">{reason}</small> : null}</span><ChevronRight className="h-4 w-4 shrink-0" /></>;
   const className = 'flex min-h-14 w-full items-center gap-3 rounded-xl bg-white/[0.04] p-4 text-left focus-visible:ring-2 focus-visible:ring-white';
-  return <div key={destination.id}>{workDestinations[index-1]?.group !== destination.group ? <h2 className="pb-2 pt-4 text-sm text-zinc-400">{copy.groups[destination.group]}</h2> : null}{available || destination.id === 'more' || destination.id === 'today' ? <button type="button" className={className} onClick={() => onOpen(destination.mobileKey)}>{row}</button> : <a className={className} href={href}>{row}</a>}{destination.id === 'maps' && navigation.some(item => item.key === 'reviews' && item.status !== 'hidden') ? <button type="button" className={className + ' mt-2'} onClick={() => onOpen('reviews')}>{t.networkOverview.reviews}<ChevronRight className="ml-auto h-4 w-4" /></button> : null}</div>;
+  return <div key={destination.id}>{workDestinations[index-1]?.group !== destination.group ? <h2 className="pb-2 pt-4 text-sm text-zinc-400">{copy.groups[destination.group]}</h2> : null}{available || destination.id === 'more' || destination.id === 'today' ? <button type="button" className={className} onClick={() => onOpen(destination.mobileKey)}>{row}</button> : <a className={className} href={href}>{row}</a>}{destination.id === 'maps' && navigation.some(item => item.key === 'reviews' && item.status !== 'hidden') ? <button type="button" className={className + ' mt-2'} onClick={() => onOpen('reviews')}>{miniAppReviewsCopy[language][0]}<ChevronRight className="ml-auto h-4 w-4" /></button> : null}</div>;
  })}</div></Screen>;
 };
 
