@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { setPasswordCopy } from '@/i18n/setPasswordCopy';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type React from 'react';
 import { BarChart3, Bell, Bot, BriefcaseBusiness, Check, CircleAlert, ExternalLink, Link2, Loader2, LogIn, MapPin, MessageSquareText, PauseCircle, Send, UserRound, X } from 'lucide-react';
@@ -97,10 +99,59 @@ const JoinView = ({ token }: { token: string }) => {
 };
 
 const TokenView = ({ mode, token }: { mode: 'verify' | 'telegram' | 'reset'; token: string }) => {
-  const navigate = useNavigate(); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
-  const finish = useCallback(async () => { setBusy(true); try { const result = await request(mode === 'verify' ? '/email/verify' : '/password/reset', { method: 'POST', body: JSON.stringify(mode === 'reset' ? { token, password } : { token }) }); window.localStorage.setItem(TOKEN_KEY, result.token); navigate('/creator'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Ссылка недействительна.'); } finally { setBusy(false); } }, [mode, navigate, password, token]);
-  useEffect(() => { if (mode === 'verify') void finish(); if (mode === 'telegram') { window.localStorage.setItem(TOKEN_KEY, token); navigate('/creator'); } }, [finish, mode, navigate, token]);
-  if (mode === 'reset') return <AuthCard><h1 className="mt-6 text-2xl font-semibold">Новый пароль</h1>{error ? <p className="mt-4 text-sm text-rose-700">{error}</p> : null}<Input className="mt-6 min-h-12 rounded-xl" type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Не короче 10 символов" /><Button onClick={() => void finish()} disabled={busy || password.length < 10} className="mt-3 min-h-12 w-full rounded-xl bg-slate-950">Сохранить</Button></AuthCard>;
+  const { language } = useLanguage();
+  const [, passwordLabel, savePassword, minimum, invalidLink, resetFailed] = setPasswordCopy[language];
+  const minimumLength = 10;
+  const navigate = useNavigate();
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const finish = useCallback(async () => {
+    setBusy(true);
+    try {
+      const result = await request(mode === 'verify' ? '/email/verify' : '/password/reset', {
+        method: 'POST',
+        body: JSON.stringify(mode === 'reset' ? { token, password } : { token }),
+      });
+      window.localStorage.setItem(TOKEN_KEY, result.token);
+      navigate('/creator');
+    } catch (reason) {
+      setError(mode === 'reset' ? resetFailed : reason instanceof Error ? reason.message : invalidLink);
+    } finally {
+      setBusy(false);
+    }
+  }, [invalidLink, mode, navigate, password, resetFailed, token]);
+  useEffect(() => {
+    if (mode === 'verify') void finish();
+    if (mode === 'telegram') {
+      window.localStorage.setItem(TOKEN_KEY, token);
+      navigate('/creator');
+    }
+  }, [finish, mode, navigate, token]);
+  if (mode === 'reset') {
+    return (
+      <AuthCard>
+        <h1 className="mt-6 text-2xl font-semibold">{passwordLabel}</h1>
+        {error && <p role="alert" className="mt-4 text-sm text-rose-700">{error}</p>}
+        <Input
+          className="mt-6 min-h-12 rounded-xl"
+          type="password"
+          autoComplete="new-password"
+          aria-label={passwordLabel}
+          value={password}
+          onChange={(event) => setPassword(event.target.value)}
+          placeholder={minimum.replace('6', new Intl.NumberFormat(language).format(minimumLength))}
+        />
+        <Button
+          onClick={() => void finish()}
+          disabled={busy || password.length < minimumLength}
+          className="mt-3 min-h-12 w-full rounded-xl bg-slate-950"
+        >
+          {savePassword}
+        </Button>
+      </AuthCard>
+    );
+  }
   return <AuthCard>{error ? <CircleAlert className="mt-6 h-8 w-8 text-rose-600" /> : <Loader2 className="mt-6 h-8 w-8 animate-spin" />}<h1 className="mt-4 text-xl font-semibold">{error || 'Открываем кабинет…'}</h1></AuthCard>;
 };
 
