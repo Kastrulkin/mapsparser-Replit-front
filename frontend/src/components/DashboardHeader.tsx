@@ -1,5 +1,4 @@
 import { dashboardAccessCopy } from "@/i18n/dashboardAccessCopy";
-import { loginCopyFor } from "@/i18n/loginCopy";
 import { workNavigationCopy } from '@/lib/workNavigation';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import type { User } from '@/lib/auth_new';
@@ -49,8 +48,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
   const { currency, setCurrency } = useCurrency();
   const { language } = useLanguage();
-  const [accessTitle, accessInstruction, accessClose] = dashboardAccessCopy[language];
-  const { loginTab } = loginCopyFor(language);
+  const [accessTitle, accessInstruction, accessClose, loginTab] = dashboardAccessCopy[language];
   const shellCopy = getDashboardShellCopy(language);
   const navigate = useNavigate();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
