@@ -103,3 +103,20 @@ export const mobileCreatorEmpty: Record<Language, readonly [title: string, descr
   ha: ['Ba a sami masu ƙirƙirar abun ciki ba tukuna', 'Buɗe manhajar yanar gizo, zaɓi birni da rukunin masu sauraro, sannan ka fara bincike.'],
   kk: ['Әзірге авторлар табылмады', 'Веб-нұсқаны ашып, қала мен аудиторияны таңдаңыз да, іздеуді бастаңыз.'],
 };
+
+export const mobileCreatorMessages: Record<Language, readonly [
+  title: string, description: string, prepare: string, choosePlan: string,
+]> = {
+  ru: ['Персональные сообщения', 'Подбирать авторов можно бесплатно. Подготовка сообщений, подключение Telegram и почты и отправка доступны на платном тарифе.', 'Подготовить сообщения', 'Выбрать тариф'],
+  en: ['Personalized messages', 'You can shortlist creators for free. A paid plan lets you draft individual messages, connect Telegram and email, and send messages.', 'Draft messages', 'Choose a plan'],
+  es: ['Mensajes personalizados', 'Puedes seleccionar creadores gratis. Con un plan de pago puedes preparar mensajes individuales, conectar Telegram y el correo electrónico y enviarlos.', 'Preparar mensajes', 'Elegir un plan'],
+  fr: ['Messages personnalisés', 'La sélection de créateurs est gratuite. Un abonnement payant permet de rédiger des messages personnalisés, de connecter Telegram et votre messagerie, puis de les envoyer.', 'Préparer les messages', 'Choisir une offre'],
+  de: ['Persönliche Nachrichten', 'Die Auswahl von Creatorn ist kostenlos. Mit einem kostenpflichtigen Tarif können Sie individuelle Nachrichten entwerfen, Telegram und E-Mail verbinden und Nachrichten senden.', 'Nachrichten entwerfen', 'Tarif wählen'],
+  el: ['Εξατομικευμένα μηνύματα', 'Μπορείτε να επιλέξετε δημιουργούς δωρεάν. Με συνδρομή μπορείτε να ετοιμάζετε μηνύματα για κάθε δημιουργό, να συνδέετε το Telegram και το email σας και να στέλνετε μηνύματα.', 'Ετοιμάστε μηνύματα', 'Επιλέξτε πρόγραμμα'],
+  tr: ['Kişiye özel mesajlar', 'İçerik üreticilerini ücretsiz seçebilirsiniz. Ücretli planla kişiye özel mesaj hazırlayabilir, Telegram ve e-postanızı bağlayabilir ve mesaj gönderebilirsiniz.', 'Mesajları hazırla', 'Plan seç'],
+  ar: ['رسائل مخصّصة', 'يمكنك اختيار صنّاع المحتوى مجانًا. تتيح الباقة المدفوعة إعداد رسائل مخصّصة وربط تيليغرام والبريد الإلكتروني وإرسال الرسائل.', 'إعداد الرسائل', 'اختيار باقة'],
+  th: ['ข้อความเฉพาะบุคคล', 'เลือกครีเอเตอร์ได้ฟรี แพ็กเกจแบบชำระเงินให้คุณร่างข้อความสำหรับแต่ละคน เชื่อมต่อ Telegram และอีเมล แล้วส่งข้อความได้', 'ร่างข้อความ', 'เลือกแพ็กเกจ'],
+  hy: ['Անհատականացված հաղորդագրություններ', 'Կարող եք անվճար ընտրել հեղինակների։ Վճարովի սակագնով կարող եք պատրաստել անհատական հաղորդագրություններ, միացնել Telegram-ն ու էլփոստը և ուղարկել հաղորդագրությունները։', 'Պատրաստել հաղորդագրությունները', 'Ընտրել սակագին'],
+  ha: ['Saƙonni na musamman', 'Za ka iya zaɓar masu ƙirƙirar abun ciki kyauta. Tsarin biyan kuɗi yana ba ka damar shirya saƙo ga kowane mutum, haɗa Telegram da imel, sannan aika saƙonnin.', 'Shirya saƙonni', 'Zaɓi tsarin biyan kuɗi'],
+  kk: ['Жекелендірілген хабарламалар', 'Авторларды тегін іріктей аласыз. Ақылы тариф әр авторға жеке хабарлама дайындауға, Telegram мен электрондық поштаны қосуға және хабарлама жіберуге мүмкіндік береді.', 'Хабарламаларды дайындау', 'Тарифті таңдау'],
+};

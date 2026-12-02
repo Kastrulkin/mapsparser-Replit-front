@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { creatorCatalogLabels, creatorFilterLabels, mobileCreatorEmpty } from '@/i18n/creatorCatalogLabels';
+import { creatorCatalogLabels, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorMessages } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -36,6 +36,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
   const [previewLabel, catalogLabel] = creatorCatalogLabels[language];
   const [platformLabel, areaLabel, topicLabel, formatLabel, allLabel, shortlistLabel, barterLabel, refreshLabel] = creatorFilterLabels[language];
   const [emptyTitle, emptyDescription] = mobileCreatorEmpty[language];
+  const [messagesTitle, messagesDescription, prepareMessages, choosePlan] = mobileCreatorMessages[language];
   const businessId = scope?.kind === 'business' ? scope.id || '' : '';
   const [workspace, setWorkspace] = useState<InfluencerWorkspaceData | null>(null);
   const [journeyActions, setJourneyActions] = useState<JourneyAction[]>([]);
@@ -126,8 +127,8 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
     {!loading && !(workspace?.creators || []).length ? <div className="mt-4 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center ring-1 ring-inset ring-white/[0.06]"><Megaphone className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">{emptyTitle}</h3><p className="mt-2 text-pretty text-sm leading-6 text-zinc-600">{emptyDescription}</p></div> : null}
 
     <section className="mt-5 rounded-[24px] bg-white/[0.035] p-5 ring-1 ring-inset ring-white/[0.07]">
-      <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-primary/15 text-primary"><Send className="h-4 w-4" /></span><div><h2 className="font-semibold">Персональные сообщения</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">Выберите авторов бесплатно. Подготовка отдельных сообщений, подключение Telegram/email и отправка открываются после оплаты.</p></div></div>
-      {workspace?.access?.message_generation?.status === 'available' ? <a href="/dashboard/influencers/operations" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">Подготовить сообщения<Send className="h-4 w-4" /></a> : <a href={`/dashboard/profile?focus=subscription&return_to=${encodeURIComponent(`${miniAppPath()}?screen=influencers`)}#subscription`} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]"><CreditCard className="h-4 w-4" />Выбрать тариф</a>}
+      <div className="flex items-start gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-[14px] bg-primary/15 text-primary"><Send className="h-4 w-4" /></span><div><h2 className="font-semibold">{messagesTitle}</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">{messagesDescription}</p></div></div>
+      {workspace?.access?.message_generation?.status === 'available' ? <a href="/dashboard/influencers/operations" className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">{prepareMessages}<Send className="h-4 w-4" /></a> : <a href={`/dashboard/profile?focus=subscription&return_to=${encodeURIComponent(`${miniAppPath()}?screen=influencers`)}#subscription`} className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]"><CreditCard className="h-4 w-4" />{choosePlan}</a>}
     </section>
 
     <button type="button" onClick={() => void load()} disabled={loading} className="mt-4 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] bg-white/[0.04] text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.06]"><RefreshCw className={loading ? 'h-4 w-4 animate-spin' : 'h-4 w-4'} />{refreshLabel}</button>
