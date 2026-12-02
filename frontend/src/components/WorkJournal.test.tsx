@@ -4,11 +4,42 @@ import { cleanup, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { WorkJournal } from './WorkJournal';
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { workJournalCardCopy, workJournalMetadataCopy } from './workJournalCopy';
+
+const locale = vi.hoisted(() => ({ language: 'ru' }));
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => locale }));
 const headers=()=>({Authorization:'Bearer test'});
 const reply=(value:unknown)=>Promise.resolve(new Response(JSON.stringify(value),{status:200}));
 const note={id:'note',version:1,user_id:'u',can_edit:true,channel:'web',occurred_at:'2026-09-12T10:00:00Z',original_text:'Клиент отказался',is_voided:false,facts_json:{quote:'Клиент отказался'}};
-afterEach(()=>{cleanup();vi.unstubAllGlobals();});
+afterEach(()=>{cleanup();vi.unstubAllGlobals();locale.language = 'ru';});
+const translatedLanguages: Language[] = ['en', 'es', 'fr', 'de', 'el', 'ar', 'th', 'tr', 'hy', 'ha', 'kk'];
+
+it.each(translatedLanguages)('updates entry actions and history when switching to %s', async (language) => {
+ const user = userEvent.setup();
+ vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+  const path = String(input);
+  if (path.includes('/audio/config')) return reply({ input_enabled: false });
+  if (path.includes('/history')) return reply({ items: [{ created_at: note.occurred_at, after_json: { version: 1, is_voided: true } }] });
+  return reply({ enabled: true, role: 'member', items: [note] });
+ }));
+ const view = render(<WorkJournal businessId="b" headers={headers} />, { wrapper: MemoryRouter });
+ await screen.findByRole('button', { name: 'История' });
+ locale.language = language;
+ view.rerender(<WorkJournal businessId="b" headers={headers} />);
+
+ const [original, corrected, save, close, edit, voidEntry, history, voided] = workJournalCardCopy[language];
+ expect(await screen.findByText(original)).toBeVisible();
+ expect(screen.getByText((text) => text.includes(workJournalMetadataCopy[language][4]))).toBeVisible();
+ expect(screen.getByRole('button', { name: voidEntry })).toBeVisible();
+ await user.click(screen.getByRole('button', { name: edit }));
+ expect(screen.getByLabelText(corrected)).toHaveValue(note.original_text);
+ expect(screen.getByRole('button', { name: save })).toBeEnabled();
+ await user.click(screen.getByRole('button', { name: close }));
+ await user.click(screen.getByRole('button', { name: history }));
+ expect(await screen.findByText(`${new Date(note.occurred_at).toLocaleString(language)} · ${voided}`)).toBeVisible();
+});
+
 it('formats journal history in the same local language and time as the entry',async()=>{
  const user=userEvent.setup();
  const timestamp='Wed, 28 Oct 2026 21:20:42 GMT';
