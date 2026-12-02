@@ -27,6 +27,22 @@ describe('TodayMobileV2', () => {
     expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: 'business-2' });
   });
 
+  it('identifies an approved post and opens that exact item instead of showing an empty-state message', async () => {
+    const openTarget = vi.fn();
+    renderToday(<TodayMobileV2
+      data={{ scope: { kind: 'business', id: 'tpp' }, work_sections: { needs_decision: [{
+        id: 'content_item:post-1', entity_type: 'content_item', entity_id: 'post-1',
+        title: 'Мастер-класс по новогоднему стилю', business_id: 'tpp', status: 'approved', urgency: 'urgent',
+      }] } }}
+      loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
+      openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
+    expect(screen.getByText('Пост к публикации')).toBeVisible();
+    expect(screen.getByText(/Пост согласован/)).toBeVisible();
+    expect(screen.queryByText(/нет задач|ничего не требуется/i)).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Открыть пост', exact: true }));
+    expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: 'tpp', itemId: 'post-1' });
+  });
+
   it('keeps urgent work above the preferred content plan', async () => {
     renderToday(<TodayMobileV2
       data={{ preference: { primary_flow: 'content', available_flows: ['content'] },
@@ -81,7 +97,7 @@ describe('TodayMobileV2', () => {
       />,
     );
 
-    expect(screen.getByText('Что сделать сейчас')).toBeInTheDocument();
+    expect(screen.getByText('Следующий шаг')).toBeInTheDocument();
     expect(screen.getByText('Данные по точкам')).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: /Север/ }));
     expect(openTarget).toHaveBeenCalledWith('cards', { kind: 'business', id: 'business-2' });

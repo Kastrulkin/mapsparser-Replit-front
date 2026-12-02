@@ -626,7 +626,7 @@ export const TelegramControlWorkspace = () => {
     setDeepLinkItemId(route.itemId);
   }, [bootstrap]);
 
-  const openMobileTarget = (screen = 'tasks', targetScope?: { kind?: string; id?: string }, journalView: 'journal' | 'day_brief' = 'journal') => {
+  const openMobileTarget = (screen = 'tasks', targetScope?: { kind?: string; id?: string; itemId?: string }, journalView: 'journal' | 'day_brief' = 'journal') => {
     if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; }
     const destination = screen === 'analytics' || screen === 'finance_import' || screen === 'finance_chat' ? 'finance' : screen;
     const navigationEntry = bootstrap?.navigation?.find((item) => item.key === destination);
@@ -641,6 +641,7 @@ export const TelegramControlWorkspace = () => {
         setFinanceChatFor(scope.id); setSelectedContent(null); setClearWorkSelection(true); setCommand(''); setModule(''); setTab('operator'); return;
       }
       if (screen === 'work_journal') setJournalInitialView(journalView);
+      if (screen === 'content') setDeepLinkItemId(targetScope?.itemId || '');
       if (isTab(screen)) { setModule(''); setTab(screen); return; }
       const moduleTarget = screen === 'analytics' ? 'finance' : screen;
       if (!module) moduleReturnTab.current = tab;
@@ -878,9 +879,11 @@ const TopBar = () => {
 
 const TodayEntry = ({ openBriefing }: { openBriefing?: () => void }) => {
   const { language } = useLanguage();
-  return <header className="px-4 pb-4">
-    <h1 className="mb-3 text-2xl font-semibold">{workNavigationCopy(language).label('today')}</h1>
-    {openBriefing ? <Button variant="outline" className="min-h-11 w-full whitespace-normal text-left" onClick={openBriefing}>Планёрка и журнал</Button> : null}
+  return <header className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 pb-4">
+    <h1 className="text-2xl font-semibold">{workNavigationCopy(language).label('today')}</h1>
+    {openBriefing && <Button variant="ghost" className="min-h-11 gap-1 px-2 text-zinc-300 hover:bg-white/10 hover:text-white" onClick={openBriefing}>
+      Планёрка и журнал<ChevronRight aria-hidden="true" className="h-4 w-4" />
+    </Button>}
   </header>;
 };
 

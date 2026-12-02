@@ -37,13 +37,13 @@ describe('DayBriefing', () => {
     expect(member).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Фокус дня'),{target:{value:'Проверить тестовое окно'}});
     fireEvent.click(member);
-    fireEvent.click(screen.getByRole('button',{name:'Проверить перед передачей'}));
-    await screen.findByRole('button',{name:'Подтвердить передачу задач'});
+    fireEvent.click(screen.getByRole('button',{name:'Проверить задачи'}));
+    await screen.findByRole('button',{name:'Передать задачи'});
     expect(calls.find(call=>call.path.endsWith('/day-brief'))?.body.recipients).toEqual([{user_id:'employee',platforms:[],tasks:[{text:'Проверить тестовое окно'}]}]);
     expect(screen.getByRole('region',{name:'Проверка планёрки'})).toHaveTextContent('Кабинет LocalOS');
     expect(screen.getByRole('region',{name:'Проверка планёрки'})).not.toHaveTextContent('Уведомления будут поставлены');
     expect(calls.some(call=>call.path.endsWith('/confirm'))).toBe(false);
-    fireEvent.click(screen.getByRole('button',{name:'Подтвердить передачу задач'}));
+    fireEvent.click(screen.getByRole('button',{name:'Передать задачи'}));
     await waitFor(()=>expect(calls.filter(call=>call.path.endsWith('/confirm'))).toHaveLength(1));
   });
   for (const channel of ['telegram_mini_app', 'max_mini_app']) it(channel + ': voice draft requires recipient review and explicit approval', async () => {
@@ -53,12 +53,12 @@ describe('DayBriefing', () => {
     expect(screen.getByLabelText('Фокус дня')).toHaveValue('Голосовой фокус дня');
     expect(calls).toHaveLength(0);
     fireEvent.click(screen.getByLabelText('Анна'));
-    fireEvent.click(screen.getByRole('button', { name: 'Проверить перед передачей' }));
-    await screen.findByRole('button', { name: 'Подтвердить передачу задач' });
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить задачи' }));
+    await screen.findByRole('button', { name: 'Передать задачи' });
     expect(calls.map(call => call.path)).toEqual(['/api/operator/day-brief', '/api/operator/day-brief/preview']);
     expect(calls[0].body).toMatchObject({ transcription_id: 'voice', channel, business_id: 'business' });
     expect(screen.getByText(/Точный текст сотруднику/)).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Подтвердить передачу задач' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Передать задачи' }));
     await screen.findByText('Задачи доступны в кабинете. Уведомления выключены.');
     expect(calls.filter(call => call.path.endsWith('/confirm'))).toHaveLength(1);
   });
@@ -67,10 +67,10 @@ describe('DayBriefing', () => {
     await screen.findByText('Анна');
     fireEvent.change(screen.getByLabelText('Фокус дня'), { target: { value: 'Первый фокус' } });
     fireEvent.click(screen.getByLabelText('Анна'));
-    fireEvent.click(screen.getByRole('button', { name: 'Проверить перед передачей' }));
-    await screen.findByRole('button', { name: 'Подтвердить передачу задач' });
+    fireEvent.click(screen.getByRole('button', { name: 'Проверить задачи' }));
+    await screen.findByRole('button', { name: 'Передать задачи' });
     fireEvent.change(screen.getByLabelText('Фокус дня'), { target: { value: 'Исправленный фокус' } });
-    expect(screen.queryByRole('button', { name: 'Подтвердить передачу задач' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Передать задачи' })).not.toBeInTheDocument();
     expect(screen.getByLabelText('Фокус дня')).toHaveValue('Исправленный фокус');
   });
   it('employees see only assigned work and can mark a task done', async () => {
@@ -122,7 +122,7 @@ it('keeps the focus and recipient after an internal failure without exposing dat
   await screen.findByText('Анна');
   fireEvent.change(screen.getByLabelText('Фокус дня'),{target:{value:'Проверить окна'}});
   fireEvent.click(screen.getByLabelText('Анна'));
-  fireEvent.click(screen.getByRole('button',{name:'Проверить перед передачей'}));
+  fireEvent.click(screen.getByRole('button',{name:'Проверить задачи'}));
   const error=await screen.findByRole('alert');
   expect(error).toHaveTextContent('Данные остались в форме');
   expect(error).not.toHaveTextContent('private_internal_table');

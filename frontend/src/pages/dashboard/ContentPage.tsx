@@ -3637,7 +3637,7 @@ function ContentWorkspace() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
+          <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Примеры для постов' : 'References for posts'}</Button>
           <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl bg-white px-4 active:scale-[0.96] transition-transform">
             <Star className="mr-2 h-4 w-4" />{contentControls.configureContent}
           </Button>

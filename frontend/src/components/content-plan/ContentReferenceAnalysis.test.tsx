@@ -13,10 +13,8 @@ const base = { industryLabel: 'Пошив одежды', canManage: true, busy: 
 describe('sources before the content plan', () => {
   it('presents one source-led flow without separate conclusion and source tabs', () => {
     render(<ContentReferenceAnalysis {...base} items={[source]} />);
-    expect(screen.getByText('Перед составлением контент-плана')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Сохранённые примеры' })).toBeVisible();
     expect(screen.queryByRole('tab')).not.toBeInTheDocument();
-    expect(screen.getByText(/Выбрать приёмы с владельцем/)).toBeVisible();
-    expect(screen.getByText(/Разбор источников пока не добавлен/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: source.source_name }));
     expect(screen.getByRole('button', { name: source.source_name })).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('link')).toHaveAttribute('href', source.source_url);
@@ -34,7 +32,7 @@ describe('sources before the content plan', () => {
     render(<ContentReferenceAnalysis {...base} items={[{ ...source, enabled: false }]} />);
     fireEvent.click(screen.getByRole('button', { name: source.source_name }));
     fireEvent.click(screen.getByText('Учитывать в новых черновиках'));
-    expect(screen.getByText(/отключён для новых/)).toBeVisible();
+    expect(screen.getByText(/Не учитываем в черновиках/)).toBeVisible();
     fireEvent.click(screen.getByRole('button', { name: 'Включить Пример ателье' }));
     expect(base.onToggle).toHaveBeenCalledWith({ ...source, enabled: false });
   });
@@ -59,7 +57,7 @@ describe('sources before the content plan', () => {
   });
   it('offers a practical start for an empty set', () => {
     render(<ContentReferenceAnalysis {...base} items={[]} />);
-    expect(screen.getByText(/Добавьте ссылку на статью/)).toBeVisible();
+    expect(screen.getByText('Примеров пока нет.')).toBeVisible();
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

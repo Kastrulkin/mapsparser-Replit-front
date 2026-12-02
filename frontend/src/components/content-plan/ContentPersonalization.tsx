@@ -99,7 +99,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
     <Dialog open={open && !references} onOpenChange={value => { if (!value) requestClose('close'); }}>
       <DialogContent className={`flex max-h-[90dvh] flex-col overflow-hidden text-foreground sm:max-w-xl ${headers ? 'dark' : ''}`}>
         <DialogHeader><DialogTitle>Настроить контент</DialogTitle><DialogDescription>Три коротких шага, чтобы тексты были похожи на вас и понятны вашим клиентам.</DialogDescription></DialogHeader>
-        <Button id="content-references-button" variant="outline" disabled={busy} onClick={() => setReferences(true)}>Источники и подходы</Button>
+        <Button id="content-references-button" variant="outline" disabled={busy} onClick={() => setReferences(true)}>Примеры для постов</Button>
         <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" disabled={busy} onClick={() => requestClose('knowledge')}>Общие сведения и документы о бизнесе</Button>
         <nav aria-label="Шаги настройки контента" className="grid grid-cols-3 gap-2">{steps.map((label, index) => <Button key={label} className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs" variant={step === index ? 'default' : 'outline'} aria-current={step === index ? 'step' : undefined} disabled={busy} onClick={() => setStep(index)}>{label}</Button>)}</nav>
         {busy && !profile && <p role="status">Загружаем настройки…</p>}
@@ -109,7 +109,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
           {step === 0 && <>
             <label className="block space-y-2"><span>Что важно знать о бизнесе</span><Textarea disabled={busy} value={business} maxLength={6000} onChange={event => setBusiness(event.target.value)} placeholder="Чем занимаетесь, чем отличаетесь и что нельзя искажать в текстах" /></label>
             <label className="block space-y-2"><span>История основателя</span><Textarea disabled={busy} value={story} maxLength={6000} onChange={event => setStory(event.target.value)} placeholder="Добавьте реальный эпизод: почему открыли компанию, во что верите, что делаете лично" /></label>
-            <p className="text-sm text-muted-foreground">История сохраняется как ваши сведения для контента. Примеры чужих компаний добавляйте в ориентиры.</p>
+            <p className="text-sm text-muted-foreground">История сохраняется как ваши сведения для контента. Ссылки на чужие публикации добавляйте в «Примеры для постов».</p>
             {(profile.preferences?.editorial_notes || []).filter(note => note.kind === 'founder_story' || note.kind === 'company_fact').map(note => <p key={note.id} className="whitespace-pre-wrap border-l-2 pl-3 text-sm">{note.text}</p>)}
           </>}
           {step === 1 && <label className="block space-y-2"><span>Кто ваши клиенты</span><Textarea disabled={busy} value={audience} maxLength={6000} onChange={event => setAudience(event.target.value)} placeholder="Их ситуации, вопросы и причины выбрать вас" /></label>}

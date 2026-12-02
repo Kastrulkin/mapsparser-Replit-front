@@ -34,7 +34,7 @@ it('saves text through Operator and cancels with a version and unique request',a
   return reply({enabled:true,role:'member',items:saved?[{...note,is_voided:cancelled}]:[]});
  });vi.stubGlobal('fetch',mock);
  render(<WorkJournal businessId="b" headers={headers}/>, { wrapper: MemoryRouter });
- await user.type(await screen.findByLabelText('Что вы заметили?'),'Клиент отказался');await user.click(screen.getByRole('button',{name:'Отправить наблюдение'}));
+ await user.type(await screen.findByLabelText('Что заметили?'),'Клиент отказался');await user.click(screen.getByRole('button',{name:'Сохранить запись'}));
  await screen.findByText('Записал отказ');await user.click(await screen.findByRole('button',{name:'Отменить запись'}));
  await waitFor(()=>expect(cancelled).toBe(true));await screen.findByText('Запись отменена. Она останется в истории.');expect(screen.queryByText('Записал отказ')).not.toBeInTheDocument();expect(mock.mock.calls.filter(([,i])=>i?.method==='PATCH')).toHaveLength(1);
 });
@@ -170,10 +170,10 @@ it('reuses the request identity after a lost response instead of creating a dupl
   return reply({enabled:true,role:'member',items:attempts>1?[note]:[]});
  }));
  render(<WorkJournal businessId="b" headers={headers}/>,{wrapper:MemoryRouter});
- await user.type(await screen.findByLabelText('Что вы заметили?'),'Клиент отказался');
- await user.click(screen.getByRole('button',{name:'Отправить наблюдение'}));
- await screen.findByRole('alert');expect(screen.getByLabelText('Что вы заметили?')).toHaveValue('Клиент отказался');
- await user.click(screen.getByRole('button',{name:'Отправить наблюдение'}));
+ await user.type(await screen.findByLabelText('Что заметили?'),'Клиент отказался');
+ await user.click(screen.getByRole('button',{name:'Сохранить запись'}));
+ await screen.findByRole('alert');expect(screen.getByLabelText('Что заметили?')).toHaveValue('Клиент отказался');
+ await user.click(screen.getByRole('button',{name:'Сохранить запись'}));
  await screen.findByText('Наблюдение сохранено');
  expect(identifiers).toHaveLength(2);expect(identifiers[0]).toBe(identifiers[1]);
  expect(screen.getAllByRole('button',{name:'Исправить'})).toHaveLength(1);

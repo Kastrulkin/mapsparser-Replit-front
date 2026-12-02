@@ -53,24 +53,24 @@ describe('content references', () => {
     request.mockResolvedValue(catalogue);
     render(<ContentReferences businessId="a" open onOpenChange={vi.fn()} />);
     await screen.findByRole('button', { name: 'BOMONTI' });
-    fireEvent.change(screen.getByLabelText('Название компании или примера'), { target: { value: 'Моя мастерская' } });
-    fireEvent.change(screen.getByLabelText('Публичная ссылка'), { target: { value: 'https://example.com/work' } });
+    fireEvent.change(screen.getByLabelText('Название примера'), { target: { value: 'Моя мастерская' } });
+    fireEvent.change(screen.getByLabelText('Ссылка на пост, канал или сайт'), { target: { value: 'https://t.me/editorial_examples' } });
     fireEvent.change(screen.getByLabelText('Что взять из примера'), { target: { value: 'Показать общий вид вещи и детали отделки' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Добавить ориентир' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Сохранить пример' }));
     await waitFor(() => expect(request).toHaveBeenCalledTimes(2));
-    expect(JSON.parse(request.mock.calls[1][1].body).submit_for_review).toBe(false);
+    expect(JSON.parse(request.mock.calls[1][1].body)).toMatchObject({ url: 'https://t.me/editorial_examples', submit_for_review: false });
   });
 
   it('discards a late response from the previous business', async () => {
     let resolveOld: (value: unknown) => void = () => {};
     request.mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }))
-      .mockResolvedValueOnce({ ...catalogue, items: [], industry_label: 'Школа' });
+      .mockResolvedValueOnce({ ...catalogue, items: [{ ...catalogue.items[0], id: 'school', source_name: 'Канал школы' }], industry_label: 'Школа' });
     const view = render(<ContentReferences businessId="a" open onOpenChange={vi.fn()} />);
     view.rerender(<ContentReferences businessId="b" open onOpenChange={vi.fn()} />);
-    await screen.findByText('Школа');
+    await screen.findByRole('button', { name: 'Канал школы' });
     await act(async () => { resolveOld(catalogue); });
     expect(screen.queryByText('BOMONTI')).toBeNull();
-    expect(screen.getByText('Школа')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Канал школы' })).toBeVisible();
   });
 
   it('shows load failure and retries without writing', async () => {
@@ -88,27 +88,27 @@ it.each(['web','telegram','max'])('reviews an unfinished reference before closin
  const headers=()=>({'X-LocalOS-Session':'qa-session'});
  if(surface!=='web')vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify(catalogue),{status:200})));
  render(<ContentReferences businessId="qa-business" open onOpenChange={close} headers={surface==='web'?undefined:headers}/>);
- await screen.findByLabelText('Название компании или примера');
- fireEvent.change(screen.getByLabelText('Название компании или примера'),{target:{value:'Незавершённый ориентир'}});
- fireEvent.change(screen.getByLabelText('Публичная ссылка'),{target:{value:'https://example.invalid/source'}});
- fireEvent.click(screen.getByRole('button',{name:'Закрыть ориентиры'}));
+ await screen.findByLabelText('Название примера');
+ fireEvent.change(screen.getByLabelText('Название примера'),{target:{value:'Незавершённый ориентир'}});
+ fireEvent.change(screen.getByLabelText('Ссылка на пост, канал или сайт'),{target:{value:'https://example.invalid/source'}});
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть примеры'}));
  expect(close).not.toHaveBeenCalled();
  await screen.findByRole('alertdialog');
  fireEvent.click(screen.getByRole('button',{name:'Продолжить заполнение'}));
- expect(screen.getByLabelText('Публичная ссылка')).toHaveValue('https://example.invalid/source');
- fireEvent.click(screen.getByRole('button',{name:'Закрыть ориентиры'}));
+ expect(screen.getByLabelText('Ссылка на пост, канал или сайт')).toHaveValue('https://example.invalid/source');
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть примеры'}));
  fireEvent.click(await screen.findByRole('button',{name:'Не сохранять и закрыть'}));
  expect(close).toHaveBeenCalledExactlyOnceWith(false);
 });
 it('closes a clean reference form directly after successful add',async()=>{
  request.mockResolvedValue(catalogue);const close=vi.fn();
  render(<ContentReferences businessId="qa-business" open onOpenChange={close}/>);
- await screen.findByLabelText('Название компании или примера');
- fireEvent.change(screen.getByLabelText('Название компании или примера'),{target:{value:'Мой пример'}});
- fireEvent.change(screen.getByLabelText('Публичная ссылка'),{target:{value:'https://example.invalid/source'}});
+ await screen.findByLabelText('Название примера');
+ fireEvent.change(screen.getByLabelText('Название примера'),{target:{value:'Мой пример'}});
+ fireEvent.change(screen.getByLabelText('Ссылка на пост, канал или сайт'),{target:{value:'https://example.invalid/source'}});
  fireEvent.change(screen.getByLabelText('Что взять из примера'),{target:{value:'Показать детали на крупном плане'}});
- fireEvent.click(screen.getByRole('button',{name:'Добавить ориентир'}));
- await screen.findByText('Сохранено. Изменения применяются к подготовке новых текстов.');
- fireEvent.click(screen.getByRole('button',{name:'Закрыть ориентиры'}));expect(close).toHaveBeenCalledExactlyOnceWith(false);
+ fireEvent.click(screen.getByRole('button',{name:'Сохранить пример'}));
+ await screen.findByText('Изменения сохранены.');
+ fireEvent.click(screen.getByRole('button',{name:'Закрыть примеры'}));expect(close).toHaveBeenCalledExactlyOnceWith(false);
  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
 });

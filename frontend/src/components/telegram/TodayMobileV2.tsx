@@ -25,10 +25,13 @@ export type TodayFocusAction = {
   cta_label?: string;
   screen?: string;
   count?: number;
-  target_scope?: { kind?: string; id?: string };
+  target_scope?: { kind?: string; id?: string; itemId?: string };
 };
 
 export type TodayActivityItem = {
+  status?: string;
+  entity_type?: string;
+  entity_id?: string;
   flow?: string;
   urgency?: string;
   preview?: string | null;
@@ -97,7 +100,7 @@ type TodayMobileV2Props = {
   command: string;
   setCommand: (value: string) => void;
   ask: (event: FormEvent) => void;
-  openTarget: (screen?: string, targetScope?: { kind?: string; id?: string }) => void;
+  openTarget: (screen?: string, targetScope?: TodayFocusAction['target_scope']) => void;
   openProgress: () => void;
   openSources?: () => void;
   track: (eventName: string, target?: string) => void;
@@ -193,6 +196,9 @@ export const TodayMobileV2 = ({
   const preferredLabels: Record<string, string> = { content: 'Контент-план', maps: 'Карты и отзывы', influencers: 'Работа с авторами', partnerships: 'Партнёрства', upsells: 'Продажи и средний чек', automation: 'ИИ-сотрудники' };
   const decisions = data?.work_sections?.needs_decision || [];
   const urgent = decisions.find((item) => item.urgency === 'urgent');
+  const duePost = urgent?.entity_type === 'content_item' || urgent?.id?.startsWith('content_item:') ? urgent : undefined;
+  const postId = duePost?.entity_id || duePost?.id?.slice('content_item:'.length);
+  const postApproved = duePost?.status === 'approved';
   const preferredItem = [...decisions, ...(data?.work_sections?.continue_work || [])].find((item) => item.flow === preferredFlow);
   const preferenceAllowed = preferredFlow && preferredScreens[preferredFlow] && (data?.preference?.available_flows || []).includes(preferredFlow);
   const personalizedFocus: TodayFocusAction | null = preferenceAllowed ? {
@@ -204,10 +210,13 @@ export const TodayMobileV2 = ({
     target_scope: preferredItem?.business_id ? { kind: 'business', id: preferredItem.business_id } : undefined,
   } : null;
   const urgentFocus: TodayFocusAction | null = urgent ? {
-    id: urgent.id, title: urgent.title, reason: urgent.description,
-    screen: urgent.screen || preferredScreens[urgent.flow || ''] || 'tasks',
-    cta_label: 'Разобрать задачу',
-    target_scope: urgent.business_id ? { kind: 'business', id: urgent.business_id } : undefined,
+    id: urgent.id, title: urgent.title,
+    reason: duePost
+      ? (postApproved ? 'Пост согласован. Откройте его для публикации на выбранной площадке.' : 'Откройте пост и проверьте, что ещё нужно подготовить.')
+      : urgent.description?.trim() || urgent.stage?.trim(),
+    screen: duePost ? 'content' : urgent.screen || preferredScreens[urgent.flow || ''] || 'tasks',
+    cta_label: duePost ? 'Открыть пост' : 'Открыть задачу',
+    target_scope: urgent.business_id || postId ? { kind: 'business', id: urgent.business_id, itemId: postId } : undefined,
   } : null;
   const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
   const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
@@ -222,7 +231,7 @@ export const TodayMobileV2 = ({
 
   return (
     <div className="px-4">
-      {journeyActions.length && !personalizedFocus ? <section className="space-y-3">{journeyActions.slice(0, 3).map((action) => action.business_id ? <JourneyActionCard key={action.id} action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} /> : null)}</section> : <motion.section
+      {journeyActions.length && !personalizedFocus && !urgentFocus ? <section className="space-y-3">{journeyActions.slice(0, 3).map((action) => action.business_id ? <JourneyActionCard key={action.id} action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} /> : null)}</section> : <motion.section
         initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
         animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
         transition={spring}
@@ -230,18 +239,16 @@ export const TodayMobileV2 = ({
       >
         <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
           <Sparkles className="h-4 w-4" />
-          {focus ? 'Что сделать сейчас' : 'Новых задач нет'}
+          {duePost ? (postApproved ? 'Пост к публикации' : 'Пост требует внимания') : focus ? 'Следующий шаг' : 'Сегодня'}
         </div>
         <div className="mt-4 flex items-start gap-4">
           <div className="min-w-0 flex-1">
             <h2 className="text-balance text-[26px] font-semibold leading-8 tracking-[-0.045em]">
               {focus?.title || 'Сегодня от вас ничего не требуется'}
             </h2>
-            <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">
-              {focus?.reason || (isNetwork ? 'По точкам сети нет задач, которые сейчас требуют вашего решения.' : 'По последним загруженным данным новых задач для вас нет.')}
-            </p>
+            {focus?.reason && <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">{focus.reason}</p>}
           </div>
-          {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : <Check className="h-8 w-8 shrink-0 text-emerald-400" />}
+          {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-primary">{focus.count}</b> : !focus ? <Check aria-hidden="true" className="h-8 w-8 shrink-0 text-emerald-400" /> : null}
         </div>
         {focus?.expected_outcome ? (
           <div className="mt-4 rounded-[16px] bg-black/20 px-3 py-2.5 text-pretty text-xs leading-5 text-zinc-400">
