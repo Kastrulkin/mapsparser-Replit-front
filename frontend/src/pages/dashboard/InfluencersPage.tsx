@@ -1,3 +1,4 @@
+import { creatorCatalogLabels } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, CircleAlert, Loader2, Megaphone, RefreshCw, Search, Sparkles } from 'lucide-react';
@@ -67,7 +68,8 @@ const creatorConfirmationLabel = (creator: InfluencerCreator) => {
 };
 
 export const InfluencersPage = () => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const [previewLabel, catalogLabel, creatorLabel, audienceLabel, descriptionLabel, topicsLabel, termsLabel, priceLabel, evidenceLabel, actionsLabel] = creatorCatalogLabels[language];
   const { currentBusinessId, currentBusiness } = useOutletContext<InfluencerContext>();
   const [searchParams] = useSearchParams();
   const requestedSection = sections.find((item) => item.key === searchParams.get('section'))?.key || 'all';
@@ -196,9 +198,9 @@ export const InfluencersPage = () => {
           </div>
         </section>
 
-        {loading && !workspace ? <div className="grid min-h-64 place-items-center rounded-3xl bg-white"><span className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin" />{t.common.loading}</span></div> : creators.length ? <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm" aria-label={workspace?.preview?.limited ? 'Превью каталога инфлюенсеров' : 'Каталог инфлюенсеров'}><div className="overflow-x-auto">
+        {loading && !workspace ? <div className="grid min-h-64 place-items-center rounded-3xl bg-white"><span className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin" />{t.common.loading}</span></div> : creators.length ? <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm" aria-label={workspace?.preview?.limited ? previewLabel : catalogLabel}><div className="overflow-x-auto">
             <table role="table" className={cn('w-full border-collapse text-left text-sm', readOnlyPreview ? 'max-sm:block' : 'min-w-[1420px]')}>
-              <thead className={cn('bg-slate-50 text-xs text-slate-500', readOnlyPreview && 'max-sm:hidden')}><tr><th className="px-4 py-3 font-semibold">Автор</th><th className="px-4 py-3 font-semibold">Аудитория</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Описание</th>}<th className="px-4 py-3 font-semibold">Темы и площадки</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Условия</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Стоимость</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Подтверждение</th>}<th className="px-4 py-3 font-semibold"><span className="sr-only">Действия</span></th></tr></thead>
+              <thead className={cn('bg-slate-50 text-xs text-slate-500', readOnlyPreview && 'max-sm:hidden')}><tr><th className="px-4 py-3 font-semibold">{creatorLabel}</th><th className="px-4 py-3 font-semibold">{audienceLabel}</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">{descriptionLabel}</th>}<th className="px-4 py-3 font-semibold">{topicsLabel}</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">{termsLabel}</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">{priceLabel}</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">{evidenceLabel}</th>}<th className="px-4 py-3 font-semibold"><span className="sr-only">{actionsLabel}</span></th></tr></thead>
               <tbody role="rowgroup" className={cn('divide-y divide-slate-100', readOnlyPreview && 'max-sm:block')}>{creators.map((creator) => { const shortlisted = creator.disposition === 'shortlisted' || creator.shortlist_status === 'shortlisted'; const excluded = creator.disposition === 'excluded' || creator.shortlist_status === 'rejected'; const topics = [...new Set([creator.primary_topic, ...(creator.topics || []), ...(creator.content_styles || [])].filter((value): value is string => Boolean(value)))].slice(0, 3); const evidence = (creator.evidence || []).find((item) => item.summary); return <tr key={creator.result_id} role="row" className={cn(
                   'align-top transition-colors hover:bg-slate-50/70',
                   readOnlyPreview && 'max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto] max-sm:gap-3 max-sm:p-4',
