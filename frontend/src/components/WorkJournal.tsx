@@ -1,4 +1,4 @@
-import { workJournalCopy } from './workJournalCopy';
+import { workJournalCopy, workJournalEntryCopy } from './workJournalCopy';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -26,6 +26,7 @@ type Answer = { async_job_id?: string; chat_response?: string; conversation_id?:
 export function WorkJournal({ businessId, headers = defaultHeaders, embedded = false, initialView = 'journal' }: { initialView?: 'journal' | 'day_brief'; embedded?: boolean; businessId?: string | null; headers?: () => Record<string, string> }) {
   const { language } = useLanguage();
   const [chooseBusiness, title, intro, briefingLabel, journalLabel, entryHeading, entryIntro, entryDisabled, viewer] = workJournalCopy[language];
+  const [entryPrompt, entryPlaceholder, examples, exampleOne, exampleTwo, exampleThree, entryHint, sendEntry, saveEntry, reviewDraft] = workJournalEntryCopy[language];
   const [data, setData] = useState<Data | null>(null); const [text, setText] = useState('');
   const [query, setQuery] = useState(''); const [day, setDay] = useState('');
   const [answer, setAnswer] = useState<Answer | null>(null); const [conversation, setConversation] = useState<string>();
@@ -130,11 +131,11 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     {data?.role==='viewer' && <p role="status">{viewer}</p>}
     {data?.enabled && data.role!=='viewer' && <section className="space-y-3 rounded-xl border bg-card p-4 text-card-foreground">
       {selectedObservation && <p className="text-sm">По записи: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>Убрать привязку</Button></p>}
-      <label className="block">Что вы заметили?<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} placeholder="Например: клиент отказался от ухода — сказал, что дорого." /></label>
-      <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">Примеры наблюдений</summary><ul className="list-disc space-y-1 pl-5"><li>У витрины грязное стекло, нужно протереть.</li><li>Клиент отказался от ухода: сказал, что дорого.</li><li>Закончился шампунь, нужно пополнить запас.</li></ul></details>
-      <p className="text-sm text-muted-foreground">Вопросы и поручения — в «Чат с LocalOS». Здесь сообщайте о том, что произошло; если деталей не хватает, LocalOS уточнит их.</p>
-      <Button disabled={busy || !text.trim()} onClick={() => void run(() => submit(text))}>Отправить наблюдение</Button>
-      <OperatorVoiceInput contextKey="work_journal" directSubmit={false} submitLabel="Сохранить наблюдение" draftLabel="Проверьте запись для журнала" disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
+      <label className="block">{entryPrompt}<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} placeholder={entryPlaceholder} /></label>
+      <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">{examples}</summary><ul className="list-disc space-y-1 pl-5"><li>{exampleOne}</li><li>{exampleTwo}</li><li>{exampleThree}</li></ul></details>
+      <p className="text-sm text-muted-foreground">{entryHint}</p>
+      <Button disabled={busy || !text.trim()} onClick={() => void run(() => submit(text))}>{sendEntry}</Button>
+      <OperatorVoiceInput contextKey="work_journal" directSubmit={false} submitLabel={saveEntry} draftLabel={reviewDraft} disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
       {answer?.chat_response && <p className="whitespace-pre-wrap" role="status">{answer.chat_response}</p>}
       {answer?.approval?.action_id && answer.approval.status === 'pending' && <div className="flex gap-2"><Button disabled={busy} onClick={() => void run(() => decision(true))}>Подтвердить изменение</Button><Button variant="outline" disabled={busy} onClick={() => void run(() => decision(false))}>Отклонить</Button></div>}
     </section>}
