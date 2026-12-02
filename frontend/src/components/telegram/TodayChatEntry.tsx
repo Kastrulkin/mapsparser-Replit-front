@@ -19,7 +19,7 @@ export function TodayChatEntry({ command, setCommand, ask, openChat, onFocus }: 
       </button>
     </div>
     <form onSubmit={ask} className="mt-1 flex gap-2">
-      <input aria-label="Сообщение в чат" onFocus={onFocus} value={command} onChange={(event) => setCommand(event.target.value)} placeholder="Что поручить?" className="min-h-12 min-w-0 flex-1 rounded-xl border border-input bg-background px-3 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-ring" />
+      <input aria-label="Сообщение в чат" onFocus={onFocus} value={command} onChange={(event) => setCommand(event.target.value)} placeholder="Что поручить?" className="miniapp-bronze-field min-h-12 min-w-0 flex-1 rounded-xl border px-3 text-sm text-foreground placeholder:text-stone-400 focus-visible:outline focus-visible:outline-amber-300" />
       <button aria-label="Отправить в чат" disabled={!command.trim()} className="grid size-12 shrink-0 place-items-center rounded-xl bg-primary text-primary-foreground ring-1 ring-inset ring-zinc-500 disabled:opacity-50 focus-visible:outline focus-visible:outline-ring"><Send aria-hidden="true" className="size-4" /></button>
     </form>
   </section>;
