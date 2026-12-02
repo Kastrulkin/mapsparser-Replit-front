@@ -106,7 +106,7 @@ def test_retired_yandex_maps_solution_redirects_permanently(renderer, method, su
     assert client.get("/solutions/ai-review-replies").status_code == 200
 
 
-@pytest.mark.parametrize("route", ["/articles/localized", "/cases", "/cases/localized", "/documents", "/documents/localized"])
+@pytest.mark.parametrize("route", ["/articles/localized", "/cases", "/cases/localized", "/documents", "/documents/localized", "/solutions/ai-review-replies"])
 def test_localized_material_keeps_canonical_language_and_shell_attributes(renderer, route):
     client, dist, routes = renderer
     alternates = {"ru": route, "en": route + "?lang=en", "ar": route + "?lang=ar"}
