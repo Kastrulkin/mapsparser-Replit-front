@@ -172,3 +172,20 @@ const creatorActions: Record<Language, readonly [string, string, string, string]
   ha: ['Zaɓi masu ƙirƙirar abun ciki 2–5 da suka dace', 'Duba waɗanda ka zaɓa', 'Fara neman masu ƙirƙirar abun ciki a yankinka', 'Saka masu ƙirƙira a jerin zaɓaɓɓu ko ƙirƙiri tayin haɗin gwiwa'],
   kk: ['Сәйкес келетін 2–5 авторды таңдаңыз', 'Таңдалған авторларды қарап шығыңыз', 'Жергілікті авторларды іздеуді бастаңыз', 'Авторларды іріктеңіз немесе ұсыныс дайындаңыз'],
 };
+
+export const mobileCreatorPreview: Record<Language, readonly [
+  hint: string, remaining: string, plan: string, open: string,
+]> = {
+  ru: ['В предпросмотре до десяти карточек. Фильтры доступны в полном каталоге.', 'Другие авторы в подборе: {count}', 'Полный каталог, подборка и персональные сообщения входят в тариф «{plan}».', 'Открыть полный каталог'],
+  en: ['The preview shows up to ten profiles. Filters are available in the full catalog.', 'More creators in this selection: {count}', 'The {plan} plan includes the full catalog, shortlists and personalized messages.', 'Open the full catalog'],
+  es: ['La vista previa muestra hasta diez perfiles. Los filtros están disponibles en el catálogo completo.', 'Más creadores en esta selección: {count}', 'El plan {plan} incluye el catálogo completo, las listas de selección y los mensajes personalizados.', 'Abrir el catálogo completo'],
+  fr: ['L’aperçu affiche jusqu’à dix profils. Les filtres sont disponibles dans le catalogue complet.', 'Autres créateurs dans cette sélection : {count}', 'L’offre {plan} inclut le catalogue complet, les présélections et les messages personnalisés.', 'Ouvrir le catalogue complet'],
+  de: ['Die Vorschau zeigt bis zu zehn Profile. Filter sind im vollständigen Katalog verfügbar.', 'Weitere Creator in dieser Auswahl: {count}', 'Der Tarif „{plan}“ umfasst den vollständigen Katalog, Merkliste und persönliche Nachrichten.', 'Vollständigen Katalog öffnen'],
+  el: ['Η προεπισκόπηση δείχνει έως δέκα προφίλ. Τα φίλτρα είναι διαθέσιμα στον πλήρη κατάλογο.', 'Επιπλέον δημιουργοί σε αυτή την επιλογή: {count}', 'Το πρόγραμμα «{plan}» περιλαμβάνει τον πλήρη κατάλογο, τις λίστες επιλογής και τα εξατομικευμένα μηνύματα.', 'Άνοιγμα πλήρους καταλόγου'],
+  tr: ['Önizlemede en fazla on profil gösterilir. Filtreler tam katalogda kullanılabilir.', 'Bu seçkideki diğer içerik üreticileri: {count}', 'Tam katalog, kısa listeler ve kişiye özel mesajlar {plan} paketine dahildir.', 'Tam kataloğu aç'],
+  ar: ['تعرض المعاينة ما يصل إلى عشرة ملفات. تتوفر عوامل التصفية في الدليل الكامل.', 'عدد صنّاع المحتوى الآخرين في هذه المجموعة: {count}', 'تشمل باقة «{plan}» الدليل الكامل والقوائم المختصرة والرسائل المخصّصة.', 'فتح الدليل الكامل'],
+  th: ['ดูตัวอย่างได้สูงสุดสิบโปรไฟล์ ใช้ตัวกรองได้ในรายชื่อฉบับเต็ม', 'ครีเอเตอร์เพิ่มเติมในรายการนี้: {count} คน', 'แพ็กเกจ “{plan}” รวมรายชื่อฉบับเต็ม รายการคัดเลือก และข้อความเฉพาะบุคคล', 'เปิดรายชื่อฉบับเต็ม'],
+  hy: ['Նախադիտումը ցույց է տալիս մինչև տասը էջ։ Զտիչները հասանելի են ամբողջական կատալոգում։', 'Այս ընտրանու մյուս հեղինակների թիվը՝ {count}', '«{plan}» սակագնում ներառված են ամբողջական կատալոգը, ընտրյալների ցանկերն ու անհատական հաղորդագրությունները։', 'Բացել ամբողջական կատալոգը'],
+  ha: ['Samfurin yana nuna bayanan martaba har guda goma. Ana samun matatun bincike a cikakken kundi.', 'Sauran masu ƙirƙirar abun ciki a wannan zaɓin: {count}', 'Tsarin {plan} ya haɗa da cikakken kundi, jerin zaɓaɓɓu da saƙonni na musamman.', 'Buɗe cikakken kundi'],
+  kk: ['Алдын ала қарауда онға дейін профиль көрсетіледі. Сүзгілер толық каталогта қолжетімді.', 'Іріктеудегі басқа авторлар саны: {count}', 'Толық каталог, іріктелгендер тізімі және жеке хабарламалар «{plan}» тарифіне кіреді.', 'Толық каталогты ашу'],
+};
