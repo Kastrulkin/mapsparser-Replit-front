@@ -30,6 +30,6 @@ describe('CreatorOfferBuilder', () => {
     expect(screen.getByLabelText('Валюта')).toHaveValue('RUB');
     expect(screen.getByLabelText('Сколько публикаций нужно')).toHaveValue(1);
     expect(screen.queryByLabelText('Способ учёта')).not.toBeInTheDocument();
-    expect(screen.getByText(/количеству проверенных публикаций/)).toBeInTheDocument();
+    expect(screen.getByText(/Учитываются проверенные публикации/)).toBeInTheDocument();
   });
 });
