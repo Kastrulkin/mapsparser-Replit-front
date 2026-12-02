@@ -25,9 +25,9 @@ type Answer = { async_job_id?: string; chat_response?: string; conversation_id?:
 
 export function WorkJournal({ businessId, headers = defaultHeaders, embedded = false, initialView = 'journal' }: { initialView?: 'journal' | 'day_brief'; embedded?: boolean; businessId?: string | null; headers?: () => Record<string, string> }) {
   const { language } = useLanguage();
-  const [chooseBusiness, title, intro, briefingLabel, journalLabel, entryHeading, entryIntro, entryDisabled, viewer] = workJournalCopy[language];
-  const [entryPrompt, entryPlaceholder, examples, exampleOne, exampleTwo, exampleThree, entryHint, sendEntry, saveEntry, reviewDraft] = workJournalEntryCopy[language];
-  const [reviewRegion, allEntries, toReview, reviewIntro, statusLabel, newEntries, clarification, observing, inProgress, rejected, completed, allLabel, categoryLabel, complaints, wishes, ideas, operations, other, showResults, emptyReview] = workJournalReviewCopy[language];
+  const [chooseBusiness, title, , briefingLabel, journalLabel, , , entryDisabled, viewer] = workJournalCopy[language];
+  const [entryPrompt, entryPlaceholder, , , , , , sendEntry, saveEntry, reviewDraft] = workJournalEntryCopy[language];
+  const [reviewRegion, allEntries, toReview, , statusLabel, newEntries, clarification, observing, inProgress, rejected, completed, allLabel, categoryLabel, complaints, wishes, ideas, operations, other, showResults, emptyReview] = workJournalReviewCopy[language];
   const [reviewEntry, decisionRegion, decisionLabel, takeEntry, clarifyEntry, monitorEntry, rejectEntry, closeEntry, assigneeLabel, unassigned, managerNote, decisionPlaceholder, saveDecision, cancelDecision] = workJournalDecisionCopy[language];
   const [similarMessages, separateReview, urgentLabel, reportedBy, staffMember, occurred, received, inboxDecisionLabel, findProvider, linkedTasks, openSearch, openDraft, unavailableDraft, reportResult, reportPrompt] = workJournalInboxCopy[language];
   const [requestFailed, retryRequest, linkedEntryLabel, unlinkEntry, approveChange, rejectChange] = workJournalInteractionCopy[language];
@@ -129,7 +129,6 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   if (!businessId) return <p>{chooseBusiness}</p>;
   return <div className="space-y-5">
     {!embedded && <h1 className="text-2xl font-semibold">{title}</h1>}
-    <p className="text-sm text-muted-foreground">{intro}</p>
     <Tabs value={briefingOpen ? 'briefing' : 'journal'} onValueChange={value => { setBriefingOpen(value === 'briefing'); if (value === 'briefing') setBriefingVisited(true); }}>
       <TabsList className="grid h-auto min-h-11 w-full grid-cols-2" aria-label={title}>
         <TabsTrigger className="min-h-11" value="briefing">{briefingLabel}</TabsTrigger>
@@ -139,15 +138,12 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
         {briefingVisited && <DayBriefing key={businessId} businessId={businessId} headers={headers} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} />}
       </TabsContent>
       <TabsContent forceMount value="journal" hidden={briefingOpen} className="space-y-4 data-[state=inactive]:hidden">
-    <div><h2 className="text-xl font-semibold">{entryHeading}</h2><p className="text-sm text-muted-foreground">{entryIntro}</p></div>
     {error && <p role="alert">{error}</p>}
     {data && !data.enabled && <p role="status">{entryDisabled}</p>}
     {data?.role==='viewer' && <p role="status">{viewer}</p>}
     {data?.enabled && data.role!=='viewer' && <section className="space-y-3 rounded-xl border bg-card p-4 text-card-foreground">
       {selectedObservation && <p className="text-sm">{linkedEntryLabel}: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>{unlinkEntry}</Button></p>}
       <label className="block">{entryPrompt}<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} placeholder={entryPlaceholder} /></label>
-      <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">{examples}</summary><ul className="list-disc space-y-1 pl-5"><li>{exampleOne}</li><li>{exampleTwo}</li><li>{exampleThree}</li></ul></details>
-      <p className="text-sm text-muted-foreground">{entryHint}</p>
       <Button disabled={busy || !text.trim()} onClick={() => void run(() => submit(text))}>{sendEntry}</Button>
       <OperatorVoiceInput contextKey="work_journal" directSubmit={false} submitLabel={saveEntry} draftLabel={reviewDraft} disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
       {answer?.chat_response && <p className="whitespace-pre-wrap" role="status">{answer.chat_response}</p>}
@@ -155,7 +151,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     </section>}
     {data?.can_review && <div className="flex gap-2" aria-label={reviewRegion}><Button variant={tab==='journal'?'default':'outline'} onClick={()=>setTab('journal')}>{allEntries}</Button><Button variant={tab==='review'?'default':'outline'} onClick={()=>void run(async()=>{setTab('review');await loadInbox();})}>{toReview}</Button></div>}
     {tab==='review' && data?.can_review && <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{toReview}</h2>{reviewNotice && <p role="status">{reviewNotice}</p>}<p>{reviewIntro}</p>
+      <h2 className="text-lg font-semibold">{toReview}</h2>{reviewNotice && <p role="status">{reviewNotice}</p>}
       <div className="flex flex-wrap gap-3"><label>{statusLabel}<select className="block rounded-md border bg-background p-2" value={reviewStatus} onChange={e=>setReviewStatus(e.target.value)}><option value="new">{newEntries}</option><option value="clarification">{clarification}</option><option value="observing">{observing}</option><option value="in_progress">{inProgress}</option><option value="rejected">{rejected}</option><option value="completed">{completed}</option><option value="">{allLabel}</option></select></label><label>{categoryLabel}<select className="block rounded-md border bg-background p-2" value={reviewCategory} onChange={e=>setReviewCategory(e.target.value)}><option value="">{allLabel}</option><option value="complaint">{complaints}</option><option value="wish">{wishes}</option><option value="idea">{ideas}</option><option value="operations">{operations}</option><option value="other">{other}</option></select></label><Button variant="outline" disabled={busy} onClick={()=>void run(loadInbox)}>{showResults}</Button></div>
       {!inbox.length && <p>{emptyReview}</p>}
       {inbox.map(entry=><article key={entry.id} className="space-y-2 rounded-xl border bg-card p-4">{Boolean(entry.group_count && entry.group_count>1) && <p className="font-medium">{similarMessages}: {entry.group_count}. {separateReview}</p>}<p>{entry.urgent?`${urgentLabel} · `:''}{entry.facts_json.quote || entry.original_text}</p><p className="text-sm text-muted-foreground">{reportedBy}: {entry.author_name || staffMember} · {entry.facts_json.event_time_known?occurred:received}: {new Date(entry.occurred_at).toLocaleString(language)}</p>{entry.decision && <p>{inboxDecisionLabel}: {entry.decision}</p>}
