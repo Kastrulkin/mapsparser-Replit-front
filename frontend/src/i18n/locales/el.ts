@@ -1007,17 +1007,17 @@ export const el = {
 
   growthStages: {
     1: {
-      title: "Foundation",
-      description: "Creating basic profiles on geo-services and collecting first reviews for local visibility",
-      goal: "Get first 10 reviews with 4.5+ rating, ensure 100% profile completion",
-      expectedResult: "20% increase in views, first 20 clicks from maps per week",
-      duration: "1-2 weeks",
+      title: "Ετοιμάστε τις καταχωρίσεις σας στους χάρτες",
+      description: "Δημιουργήστε τις καταχωρίσεις σας και συγκεντρώστε τις πρώτες κριτικές για να σας βρίσκουν οι πελάτες της περιοχής.",
+      goal: "Συμπληρώστε όλα τα στοιχεία και συγκεντρώστε 10 πρώτες κριτικές με βαθμολογία τουλάχιστον 4,5.",
+      expectedResult: "Ενδεικτικός στόχος: 20% περισσότερες προβολές και 20 κλικ την εβδομάδα από τους χάρτες.",
+      duration: "1–2 εβδομάδες",
       tasks: [
-        "Fill map profiles to 100%: address, phone, photos, services, pricing",
-        "Add identical information to other available regional maps",
-        "Upload minimum 7 professional photos: facade, interior, master's work",
-        "Ask 10 loyal clients to leave reviews via QR code or link",
-        "Add links to social media, website, online booking widget",
+        "Προσθέστε διεύθυνση, τηλέφωνο, φωτογραφίες, υπηρεσίες και τιμές.",
+        "Ελέγξτε ότι τα στοιχεία είναι ίδια και στις υπόλοιπες υπηρεσίες χαρτών της περιοχής.",
+        "Ανεβάστε τουλάχιστον επτά καλές φωτογραφίες της πρόσοψης, του χώρου και της δουλειάς σας.",
+        "Ζητήστε από 10 τακτικούς πελάτες να γράψουν κριτική μέσω συνδέσμου ή κωδικού QR.",
+        "Προσθέστε συνδέσμους προς τα κοινωνικά δίκτυα, τον ιστότοπο και τις ηλεκτρονικές κρατήσεις.",
       ]
     },
     2: {

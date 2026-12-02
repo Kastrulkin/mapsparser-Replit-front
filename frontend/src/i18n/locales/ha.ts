@@ -956,17 +956,17 @@ export const ha = {
 
   growthStages: {
     1: {
-      title: "Foundation",
-      description: "Creating basic profiles on geo-services and collecting first reviews for local visibility",
-      goal: "Get first 10 reviews with 4.5+ rating, ensure 100% profile completion",
-      expectedResult: "20% increase in views, first 20 clicks from maps per week",
-      duration: "1-2 weeks",
+      title: "Shirya bayanan kasuwanci a taswira",
+      description: "Ƙirƙiri bayanan kasuwancin ka kuma tara ra’ayoyin farko don mutanen kusa su iya gano ka.",
+      goal: "Cika dukkan bayanai kuma ka samu ra’ayoyi 10 na farko da ƙima ta aƙalla 4.5.",
+      expectedResult: "Manufar gwaji: ƙarin kallon shafi 20% da dannawa 20 a mako daga taswira.",
+      duration: "Mako 1–2",
       tasks: [
-        "Fill map profiles to 100%: address, phone, photos, services, pricing",
-        "Add identical information to other available regional maps",
-        "Upload minimum 7 professional photos: facade, interior, master's work",
-        "Ask 10 loyal clients to leave reviews via QR code or link",
-        "Add links to social media, website, online booking widget",
+        "Saka adireshi, lambar waya, hotuna, ayyuka da farashi.",
+        "Tabbatar bayanan sun yi daidai a sauran taswirorin da ake amfani da su a yankin.",
+        "Saka aƙalla hotuna bakwai masu kyau na gaban wurin, cikin wurin da misalan ayyukanka.",
+        "Nemi abokan ciniki 10 da ke zuwa akai-akai su rubuta ra’ayi ta hanyar mahaɗi ko lambar QR.",
+        "Saka hanyoyin zuwa shafukan sada zumunta, gidan yanar gizo da yin alƙawari ta yanar gizo.",
       ]
     },
     2: {

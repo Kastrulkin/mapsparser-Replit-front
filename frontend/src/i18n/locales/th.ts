@@ -969,17 +969,17 @@ export const th = {
 
   growthStages: {
     1: {
-      title: "Foundation",
-      description: "Creating basic profiles on geo-services and collecting first reviews for local visibility",
-      goal: "Get first 10 reviews with 4.5+ rating, ensure 100% profile completion",
-      expectedResult: "20% increase in views, first 20 clicks from maps per week",
-      duration: "1-2 weeks",
+      title: "เตรียมโปรไฟล์ธุรกิจบนแผนที่",
+      description: "สร้างโปรไฟล์และรวบรวมรีวิวแรก ๆ เพื่อให้ลูกค้าในพื้นที่ค้นหาธุรกิจเจอ",
+      goal: "กรอกข้อมูลให้ครบและรวบรวม 10 รีวิวแรก โดยตั้งเป้าคะแนนอย่างน้อย 4.5",
+      expectedResult: "เป้าหมายเบื้องต้นคือยอดดูเพิ่ม 20% และมีคนคลิกจากแผนที่ 20 ครั้งต่อสัปดาห์",
+      duration: "1–2 สัปดาห์",
       tasks: [
-        "Fill map profiles to 100%: address, phone, photos, services, pricing",
-        "Add identical information to other available regional maps",
-        "Upload minimum 7 professional photos: facade, interior, master's work",
-        "Ask 10 loyal clients to leave reviews via QR code or link",
-        "Add links to social media, website, online booking widget",
+        "เพิ่มที่อยู่ เบอร์โทร รูปภาพ รายการบริการ และราคาในโปรไฟล์",
+        "ตรวจว่าข้อมูลตรงกันในบริการแผนที่อื่นที่ใช้ในพื้นที่",
+        "ลงรูปคุณภาพดีอย่างน้อย 7 รูป ให้เห็นหน้าร้าน ภายในร้าน และตัวอย่างผลงาน",
+        "ขอรีวิวจากลูกค้าประจำ 10 คนผ่านลิงก์หรือคิวอาร์โค้ด",
+        "เพิ่มลิงก์โซเชียลมีเดีย เว็บไซต์ และหน้าจองออนไลน์",
       ]
     },
     2: {
