@@ -9,6 +9,7 @@ import MaxAccountLink from "@/components/MaxAccountLink";
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workDestinations, workNavigationCopy } from '@/lib/workNavigation';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { workJournalCopy } from '@/components/workJournalCopy';
 import localOsLogo from '@/assets/images/logo.png';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
 import { OperatorSpeech, OperatorVoiceInput, VoiceSubmission } from '@/components/operator/OperatorVoice';
@@ -880,7 +881,7 @@ const TodayEntry = ({ openBriefing }: { openBriefing?: () => void }) => {
   const { language } = useLanguage();
   return <header className="px-4 pb-4">
     <h1 className="mb-3 text-2xl font-semibold">{workNavigationCopy(language).label('today')}</h1>
-    {openBriefing ? <Button variant="outline" className="min-h-11 w-full whitespace-normal text-left" onClick={openBriefing}>Планёрка и журнал</Button> : null}
+    {openBriefing ? <Button variant="outline" className="min-h-11 w-full whitespace-normal text-left" onClick={openBriefing}>{workJournalCopy[language][1]}</Button> : null}
   </header>;
 };
 
@@ -1004,14 +1005,13 @@ const moduleNames: Record<string, [string, string]> = {
   progress: ['Прогресс', 'Выполненные шаги, текущие проблемы и следующее действие.'],
   cards: ['Карточки на картах', 'Данные из Яндекса и 2ГИС, свежесть, ошибки и история обновлений.'], content: ['Контент', 'Календарь, текущий план, черновики и публикации.'], services: ['Услуги', 'Цены, описания, данные с карт и предложения по улучшению.'],
   business_knowledge: ['Знания о бизнесе', 'Постоянные характеристики, правила и документы.'],
-  work_journal: ['Планёрка и журнал', ''],
   finance: ['Финансы', 'Выручка, прибыль, средний чек, загрузка и динамика.'], finance_import: ['Внести показатели', 'Сообщите итоги текстом, голосом или фото. Можно подключить CRM или загрузить файл. Перед сохранением проверьте показатели.'], analytics: ['Финансы', 'Выручка, заказы и динамика по выбранному периоду.'], partnerships: ['Партнёрства', 'Договорённости с партнёрами и инструкции сотрудникам.'], company: ['Моя компания', 'Локации, карты, контакты, публичные услуги, аудиты и история.'], companies: ['Компании', 'Клиенты, лиды, партнёры, локации и история публичных данных.'], agents: ['Работа ЛокалОС', 'Запуски, текущие этапы, результаты и ошибки.'], settings: ['Настройки и подключения', 'Уведомления, источники, тариф и доступ.'], diagnostics: ['Диагностика', 'Ошибки парсеров, интеграций и фоновых задач.'],
   community_sources: ['Источники Ленты', 'Публичные Telegram-каналы и открытые группы, из которых ЛокалОС собирает ленту и главные темы.'], influencers: ['Инфлюенсеры', 'Подходящие локальные авторы, предложение, сообщения, размещения и результат.'],
 };
 
 const ModuleScreen = ({ handoffReopenRevision, focusNewsDraftId, onContentEditingChange, journalInitialView, module, focusItemId, scope, access, data, loading, progressData, progressLoading, saving, actionBusy, saveNotifications, updateService, generateContentDraft, updateContentItem, discussContent, discussPartner, reload, openTarget, track, trackProduct, openTasks, requestCrm, back }: ModuleScreenProps) => {
-  const content = moduleNames[module] || ['Раздел', 'Данные и доступные действия.'];
   const { language } = useLanguage();
+  const content = module === 'work_journal' ? [workJournalCopy[language][1], ''] : moduleNames[module] || ['Раздел', 'Данные и доступные действия.'];
   const destination = workDestinations.find(item => item.mobileKey === module);
   const title = destination ? workNavigationCopy(language).label(destination.id) : content[0];
   return <Screen title={title} subtitle={content[1]} action={<button aria-label="Назад" onClick={back} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]"><ArrowLeft className="h-4 w-4" /></button>}>
