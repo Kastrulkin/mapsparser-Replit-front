@@ -1,3 +1,4 @@
+import { LanguageProvider } from '@/i18n/LanguageContext';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -26,12 +27,12 @@ describe('InfluencersMobileModule', () => {
 
   it('opens a real creator workspace instead of redirecting to Operator', async () => {
     const user = userEvent.setup();
-    render(<InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} />);
+    render(<LanguageProvider><InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} /></LanguageProvider>);
 
     expect(await screen.findByRole('heading', { name: 'Анна про Петербург' })).toBeInTheDocument();
-    expect(screen.getByText('4 200')).toBeInTheDocument();
+    expect(screen.getByText('4,200')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Выбрать тариф' })).toHaveAttribute('href', expect.stringContaining('screen%3Dinfluencers'));
-    await user.click(screen.getByRole('button', { name: 'Подходит' }));
+    await user.click(screen.getByRole('button', { name: 'Shortlist' }));
     expect(fetch).toHaveBeenCalledWith('/api/promotion/influencers/search-results/result-1', expect.objectContaining({ method: 'PATCH' }));
   });
 
@@ -51,10 +52,10 @@ describe('InfluencersMobileModule', () => {
     vi.stubGlobal('fetch', vi.fn().mockImplementation(() => Promise.resolve(new Response(JSON.stringify(catalogResponse), { status: 200, headers: { 'Content-Type': 'application/json' } }))));
     const user = userEvent.setup();
 
-    render(<InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} />);
+    render(<LanguageProvider><InfluencersMobileModule scope={{ kind: 'business', id: 'business-1', name: 'Салон' }} /></LanguageProvider>);
 
     expect(await screen.findByRole('heading', { name: 'Публичный автор' })).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Подходит' }));
+    await user.click(screen.getByRole('button', { name: 'Shortlist' }));
     expect(fetch).toHaveBeenCalledWith(
       '/api/promotion/influencers/catalog/creator-public-1/disposition',
       expect.objectContaining({ method: 'PATCH' }),
