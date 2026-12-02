@@ -1,3 +1,4 @@
+import { miniAppPaywallCopy } from '@/i18n/miniAppPaywallCopy';
 import { miniAppReviewsCopy, miniReviewCardCopy, miniReviewErrorCopy } from '@/i18n/miniAppReviewsCopy';
 import { todaySystemTaskCopy } from '@/i18n/todayTaskCopy';
 import { describeTodayLocation } from '@/i18n/todayLocationAttention';
@@ -18,7 +19,7 @@ import { miniAppPlatform, miniAppPath, miniAppChannel, miniAppLabel, miniWebApp,
 import MaxAccountLink from "@/components/MaxAccountLink";
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workDestinations, workNavigationCopy } from '@/lib/workNavigation';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { workJournalCopy } from '@/components/workJournalCopy';
 import localOsLogo from '@/assets/images/logo.png';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
@@ -1006,16 +1007,39 @@ const Operator = ({ workContext, financeInput = false, businessId, conversationI
   <form onSubmit={ask} className="sticky bottom-24 mt-4 flex gap-2 rounded-[20px] bg-zinc-900 p-2 ring-1 ring-inset ring-white/[0.08]"><input value={command} onChange={(event) => setCommand(event.target.value)} placeholder={financeInput ? "Итоги дня: дата, выручка, чеки" : "Напишите задачу"} className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-zinc-700" /><button aria-label={financeInput ? "Проверить показатели" : "Отправить задачу"} className="grid h-12 w-12 place-items-center rounded-2xl bg-primary transition-transform active:scale-[0.96]"><Send className="h-4 w-4" /></button></form>
 </Screen>;
 
-const billingHref = (item?: NavigationItem) => {
+const billingHref = (language: Language, item?: NavigationItem) => {
   const target = item?.billing_url || '/dashboard/profile?focus=subscription#subscription';
-  const [base, hash] = target.split('#');
-  const separator = base.includes('?') ? '&' : '?';
-  return `${base}${separator}return_to=${encodeURIComponent(`${miniAppPath()}?screen=${item?.key || 'today'}`)}${hash ? `#${hash}` : ''}`;
+  const [base, fragment] = target.split('#', 2);
+  const [path, search] = base.split('?', 2);
+  const params = new URLSearchParams(search);
+  const returnParams = new URLSearchParams({ screen: item?.key || 'today' });
+  params.set('return_to', urlWithLanguage(miniAppPath(), returnParams.toString(), '', language));
+  return urlWithLanguage(path, params.toString(), fragment ? `#${fragment}` : '', language);
 };
 
-const SubscriptionPaywall = ({ item, close }: { item: NavigationItem; close: () => void }) => <div className="fixed inset-0 z-50 flex items-end bg-black/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label="Раздел доступен на другом тарифе"><div className="w-full rounded-[28px] bg-zinc-900 p-5 shadow-2xl ring-1 ring-inset ring-white/[0.08]"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-primary"><CreditCard className="h-5 w-5" /></span><h2 className="mt-4 text-xl font-semibold">Нужен тариф «{item.required_tier_name || 'Управление'}»</h2><p className="mt-2 text-sm leading-6 text-zinc-500">{item.reason || 'Подключите тариф для выбранной точки.'}</p><a href={billingHref(item)} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">Выбрать тариф</a><button type="button" onClick={close} className="mt-2 min-h-12 w-full rounded-2xl bg-white/[0.04] text-sm font-semibold text-zinc-400 transition-transform duration-150 active:scale-[0.96]">Закрыть</button></div></div>;
+const useMiniPaywallCopy = (item?: NavigationItem) => {
+  const { language } = useLanguage();
+  const [required, preview, fallbackDescription, choose, close, maps, acquisition, management] = miniAppPaywallCopy[language];
+  const plan = item?.required_tier === 'starter' ? maps : item?.required_tier === 'professional' ? acquisition : management;
+  return {
+    title: required.replace('{plan}', plan),
+    preview,
+    description: (language === 'ru' ? item?.reason : undefined) || fallbackDescription,
+    choose,
+    close,
+    href: billingHref(language, item),
+  };
+};
 
-const LockedModulePreview = ({ item }: { item?: NavigationItem }) => <section className="overflow-hidden rounded-[24px] bg-gradient-to-b from-primary/[0.10] to-white/[0.035] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]"><span className="text-xs font-semibold text-primary">Доступно на тарифе «{item?.required_tier_name || 'Управление'}»</span><h2 className="mt-3 text-balance text-xl font-semibold">Посмотрите, какой результат даст раздел</h2><p className="mt-2 text-pretty text-sm leading-6 text-zinc-500">{item?.reason || 'Полные данные и действия откроются после повышения тарифа.'}</p><div className="mt-5 space-y-2" aria-hidden="true">{[0, 1, 2].map((index) => <div key={index} className="rounded-[18px] bg-black/20 p-4 blur-[3px] select-none"><div className="h-3 w-2/3 rounded-full bg-white/15" /><div className="mt-3 h-2 w-full rounded-full bg-white/[0.08]" /><div className="mt-2 h-2 w-4/5 rounded-full bg-white/[0.08]" /></div>)}</div><a href={billingHref(item)} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-center text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.22)] transition-transform duration-150 active:scale-[0.96]">Открыть раздел — тариф «{item?.required_tier_name || 'Управление'}»</a></section>;
+const SubscriptionPaywall = ({ item, close }: { item: NavigationItem; close: () => void }) => {
+  const copy = useMiniPaywallCopy(item);
+  return <div className="fixed inset-0 z-50 flex items-end bg-black/70 p-3 backdrop-blur-sm" role="dialog" aria-modal="true" aria-label={copy.title}><div className="w-full rounded-[28px] bg-zinc-900 p-5 shadow-2xl ring-1 ring-inset ring-white/[0.08]"><span className="grid h-12 w-12 place-items-center rounded-2xl bg-primary/15 text-primary"><CreditCard className="h-5 w-5" /></span><h2 className="mt-4 text-xl font-semibold">{copy.title}</h2><p className="mt-2 text-sm leading-6 text-zinc-500">{copy.description}</p><a href={copy.href} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-sm font-semibold text-white transition-transform duration-150 active:scale-[0.96]">{copy.choose}</a><button type="button" onClick={close} className="mt-2 min-h-12 w-full rounded-2xl bg-white/[0.04] text-sm font-semibold text-zinc-400 transition-transform duration-150 active:scale-[0.96]">{copy.close}</button></div></div>;
+};
+
+const LockedModulePreview = ({ item }: { item?: NavigationItem }) => {
+  const copy = useMiniPaywallCopy(item);
+  return <section className="overflow-hidden rounded-[24px] bg-gradient-to-b from-primary/[0.10] to-white/[0.035] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]"><span className="text-xs font-semibold text-primary">{copy.title}</span><h2 className="mt-3 text-balance text-xl font-semibold">{copy.preview}</h2><p className="mt-2 text-pretty text-sm leading-6 text-zinc-500">{copy.description}</p><div className="mt-5 space-y-2" aria-hidden="true">{[0, 1, 2].map((index) => <div key={index} className="rounded-[18px] bg-black/20 p-4 blur-[3px] select-none"><div className="h-3 w-2/3 rounded-full bg-white/15" /><div className="mt-3 h-2 w-full rounded-full bg-white/[0.08]" /><div className="mt-2 h-2 w-4/5 rounded-full bg-white/[0.08]" /></div>)}</div><a href={copy.href} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-center text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.22)] transition-transform duration-150 active:scale-[0.96]">{copy.choose}</a></section>;
+};
 
 const More = ({ navigation, onOpen, openProgress, onLocked, restartTour, scope }: { navigation: NavigationItem[]; onOpen: (key: string) => void; openProgress: () => void; onLocked: (item: NavigationItem) => void; restartTour: () => void; scope?: { kind?: string; id?: string } | null }) => {
   const { language } = useLanguage(); const copy = workNavigationCopy(language);
@@ -1183,7 +1207,7 @@ const LoadingScreen = ({ slow }: { slow: boolean }) => {
 const TelegramGate = () => {
   const { language } = useLanguage();
   const [, , openIn, instructions, max, bot, retry] = miniAppEntryCopy[language];
-  return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-center text-white"><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-primary/12 text-primary ring-1 ring-inset ring-primary/20"><Send className="h-7 w-7" /></span><h1 className="mt-6 text-balance text-2xl font-semibold tracking-[-0.04em]">{openIn.replace('{app}', miniAppLabel())}</h1><p className="mt-3 text-pretty text-sm leading-6 text-zinc-500">{instructions}</p><a href={miniAppPlatform() === "max" ? "/dashboard/max" : "https://t.me/LocalOspro_bot"} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 text-sm font-semibold text-white active:scale-[0.96]">{miniAppPlatform() === "max" ? max : bot}</a><button type="button" className="mt-4 min-h-11 text-sm underline" onClick={() => window.location.reload()}>{retry}</button></div></main>;
+  return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-center text-white"><div className="max-w-sm"><span className="mx-auto grid h-20 w-20 place-items-center rounded-[26px] bg-primary/12 text-primary ring-1 ring-inset ring-primary/20"><Send className="h-7 w-7" /></span><h1 className="mt-6 text-balance text-2xl font-semibold tracking-[-0.04em]">{openIn.replace('{app}', miniAppLabel())}</h1><p className="mt-3 text-pretty text-sm leading-6 text-zinc-500">{instructions}</p><a href={miniAppPlatform() === "max" ? urlWithLanguage("/dashboard/max", "", "", language) : "https://t.me/LocalOspro_bot"} className="mt-6 flex min-h-12 items-center justify-center rounded-2xl bg-primary px-5 text-sm font-semibold text-white active:scale-[0.96]">{miniAppPlatform() === "max" ? max : bot}</a><button type="button" className="mt-4 min-h-11 text-sm underline" onClick={() => window.location.reload()}>{retry}</button></div></main>;
 };
 
 export default TelegramControlWorkspace;
