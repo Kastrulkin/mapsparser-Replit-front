@@ -386,3 +386,22 @@ export const creatorRegistryPhases: Record<Language, readonly [
   ha: ['Kundi', 'Nemo masu ƙirƙira ka tantance su', 'Tattaunawa', 'Amsoshi da sharuɗɗa', 'Haɗin gwiwa', 'Tayi da sakamako'],
   kk: ['Каталог', 'Авторларды табу және тексеру', 'Хат алмасу', 'Жауаптар мен шарттар', 'Серіктестік', 'Ұсыныстар мен нәтижелер'],
 };
+
+export const creatorRegistryStatuses: Record<Language, readonly [
+  discovered: string, contactReady: string, contacted: string, replied: string, interested: string,
+  needsDetails: string, declined: string, paidOnly: string, invalidContact: string, paused: string,
+  filter: string, all: string,
+]> = {
+  ru: ['Найден', 'Можно связаться', 'Написали', 'Ответил', 'Заинтересован', 'Нужны подробности', 'Отказ', 'Только платно', 'Контакт недействителен', 'Пауза', 'Статус', 'Все на этом этапе'],
+  en: ['Found', 'Ready to contact', 'Contacted', 'Replied', 'Interested', 'Needs details', 'Declined', 'Paid only', 'Invalid contact', 'Paused', 'Status', 'All in this stage'],
+  es: ['Encontrado', 'Listo para contactar', 'Contactado', 'Respondió', 'Interesado', 'Necesita detalles', 'Rechazó', 'Solo colaboraciones pagadas', 'Contacto no válido', 'En pausa', 'Estado', 'Todos en esta etapa'],
+  fr: ['Trouvé', 'Prêt à contacter', 'Contacté', 'A répondu', 'Intéressé', 'Souhaite des précisions', 'A décliné', 'Collaborations rémunérées uniquement', 'Contact non valide', 'En pause', 'Statut', 'Tous à cette étape'],
+  de: ['Gefunden', 'Kontakt möglich', 'Kontaktiert', 'Hat geantwortet', 'Interessiert', 'Benötigt Details', 'Abgelehnt', 'Nur bezahlt', 'Kontakt ungültig', 'Pausiert', 'Status', 'Alle in dieser Phase'],
+  el: ['Βρέθηκε', 'Έτοιμος για επικοινωνία', 'Έγινε επικοινωνία', 'Απάντησε', 'Ενδιαφέρεται', 'Χρειάζεται λεπτομέρειες', 'Αρνήθηκε', 'Μόνο επί πληρωμή', 'Μη έγκυρη επαφή', 'Σε παύση', 'Κατάσταση', 'Όλοι στο στάδιο'],
+  tr: ['Bulundu', 'İletişime hazır', 'İletişime geçildi', 'Yanıtladı', 'İlgileniyor', 'Ayrıntı istiyor', 'Reddetti', 'Yalnızca ücretli', 'Geçersiz iletişim bilgisi', 'Duraklatıldı', 'Durum', 'Bu aşamadakilerin tümü'],
+  ar: ['تم العثور عليه', 'جاهز للتواصل', 'تم التواصل معه', 'ردّ', 'مهتم', 'يحتاج إلى تفاصيل', 'رفض', 'تعاون مدفوع فقط', 'بيانات التواصل غير صالحة', 'متوقف مؤقتًا', 'الحالة', 'الكل في هذه المرحلة'],
+  th: ['พบแล้ว', 'พร้อมติดต่อ', 'ติดต่อแล้ว', 'ตอบแล้ว', 'สนใจ', 'ต้องการรายละเอียด', 'ปฏิเสธ', 'รับเฉพาะงานที่มีค่าจ้าง', 'ข้อมูลติดต่อใช้ไม่ได้', 'พักไว้', 'สถานะ', 'ทั้งหมดในขั้นตอนนี้'],
+  hy: ['Գտնվել է', 'Կարելի է կապվել', 'Կապ հաստատվել է', 'Պատասխանել է', 'Հետաքրքրված է', 'Մանրամասներ են պետք', 'Մերժել է', 'Միայն վճարովի', 'Կոնտակտը վավեր չէ', 'Դադարեցված է', 'Կարգավիճակ', 'Բոլորը այս փուլում'],
+  ha: ['An samu', 'A shirye a tuntuɓe shi', 'An tuntuɓe shi', 'Ya amsa', 'Yana da sha’awa', 'Yana buƙatar ƙarin bayani', 'Ya ƙi', 'Na biya kawai', 'Bayanan tuntuɓa ba su aiki', 'An dakatar', 'Matsayi', 'Duka a wannan mataki'],
+  kk: ['Табылды', 'Хабарласуға болады', 'Хабарлама жіберілді', 'Жауап берді', 'Қызығушылық танытты', 'Толығырақ ақпарат қажет', 'Бас тартты', 'Тек ақылы', 'Байланыс дерегі жарамсыз', 'Кідіртілді', 'Күйі', 'Осы кезеңдегілердің барлығы'],
+};
