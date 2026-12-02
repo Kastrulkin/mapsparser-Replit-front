@@ -80,7 +80,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
-import { cardServiceSettingsCopy, getCardOverviewPageCopy } from './cardOverviewPageCopy';
+import { cardActionsCopy, cardServiceSettingsCopy, getCardOverviewPageCopy } from './cardOverviewPageCopy';
 
 type OperationsLearningMetric = { accepted_raw_pct?: number; edited_before_accept_pct?: number; accepted_total?: number; prompt_version?: string };
 
@@ -132,6 +132,10 @@ const CardOverviewWorkspace = () => {
   const demoShowcase = getDemoShowcaseData(language);
   const pageCopy = getCardOverviewPageCopy(language);
   const [serviceSearch, serviceSettingsTitle, closeServiceSettings] = cardServiceSettingsCopy[language];
+  const [
+    competitorLink, competitorAdded, addFailed, auditRequested, auditFailed, confirmRemoval,
+    competitorRemoved, removeFailed, refreshFailed, refreshingOne, refreshingAll,
+  ] = cardActionsCopy[language];
   const aiLearningTooltip = isRu
     ? 'Система учитывает, как вы редактируете предложения по услугам, отзывам и новостям, и постепенно подстраивает следующие рекомендации под ваш стиль.'
     : 'The system learns from how you edit service, review, and news suggestions and gradually adapts future recommendations to your style.';
@@ -366,7 +370,7 @@ const CardOverviewWorkspace = () => {
     if (!currentBusinessId) return;
     const url = manualCompetitorUrl.trim();
     if (!url) {
-      setError('Укажите ссылку на конкурента');
+      setError(competitorLink);
       return;
     }
     try {
@@ -377,14 +381,14 @@ const CardOverviewWorkspace = () => {
         name: manualCompetitorName.trim(),
       });
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось добавить конкурента');
+        throw new Error(data.error || addFailed);
       }
       setManualCompetitorUrl('');
       setManualCompetitorName('');
-      setSuccess('Конкурент добавлен');
+      setSuccess(competitorAdded);
       await loadManualCompetitors();
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Не удалось добавить конкурента');
+      setError((isRu && errorMessage(e)) || addFailed);
     } finally {
       setAddingManualCompetitor(false);
     }
@@ -397,12 +401,12 @@ const CardOverviewWorkspace = () => {
       setError(null);
       const { response: res, data } = await requestManualCompetitorAudit(currentBusinessId, competitorId);
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось отправить запрос на аудит');
+        throw new Error(data.error || auditFailed);
       }
-      setSuccess('Запрос на аудит отправлен суперадмину');
+      setSuccess(auditRequested);
       await loadManualCompetitors();
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Не удалось отправить запрос на аудит');
+      setError((isRu && errorMessage(e)) || auditFailed);
     } finally {
       setRequestingAuditId(null);
     }
@@ -410,18 +414,18 @@ const CardOverviewWorkspace = () => {
 
   const deleteManualCompetitor = async (competitorId: string) => {
     if (!currentBusinessId) return;
-    if (!window.confirm('Удалить этого конкурента из списка?')) return;
+    if (!window.confirm(confirmRemoval)) return;
     try {
       setDeletingManualCompetitorId(competitorId);
       setError(null);
       const { response: res, data } = await removeManualCompetitor(currentBusinessId, competitorId);
       if (!res.ok || !data.success) {
-        throw new Error(data.error || 'Не удалось удалить конкурента');
+        throw new Error(data.error || removeFailed);
       }
-      setSuccess('Конкурент удалён');
+      setSuccess(competitorRemoved);
       await loadManualCompetitors();
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Не удалось удалить конкурента');
+      setError((isRu && errorMessage(e)) || removeFailed);
     } finally {
       setDeletingManualCompetitorId(null);
     }
@@ -712,16 +716,16 @@ const CardOverviewWorkspace = () => {
         if (failedRefresh.data.refresh_policy) {
           setParseRefreshPolicy(normalizeParseRefreshPolicy(failedRefresh.data.refresh_policy));
         }
-        throw new Error(failedRefresh.data.message || failedRefresh.data.error || 'Не удалось запустить обновление данных карточки');
+        throw new Error(failedRefresh.data.message || failedRefresh.data.error || refreshFailed);
       }
 
       setParseStatus('queued');
       setSuccess(refreshAllMapsSelected
-        ? 'Собираем данные по всем добавленным картам. Это может занять несколько минут. После завершения аудит и показатели обновятся автоматически.'
-        : 'Собираем данные по выбранной карте. Это может занять несколько минут. После завершения аудит и показатели обновятся автоматически.');
+        ? refreshingAll
+        : refreshingOne);
       loadParseStatus();
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Не удалось запустить обновление данных карточки');
+      setError((isRu && errorMessage(e)) || refreshFailed);
       setParseStatus('error');
     } finally {
       setRefreshingCardData(false);
