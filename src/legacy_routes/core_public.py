@@ -326,6 +326,12 @@ def _render_spa_index(path: str = "", status_code: int = 200):
         candidate = f"/growth?direction={direction}"
         if load_public_page(FRONTEND_DIST_DIR, candidate) is not None:
             route_path = candidate
+        language = request.args.get("lang", "")
+        if language in {"en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk"}:
+            separator = "&" if "?" in route_path else "?"
+            localized = f"{route_path}{separator}lang={language}"
+            if load_public_page(FRONTEND_DIST_DIR, localized) is not None:
+                route_path = localized
     noindex = status_code == 404 or should_noindex_spa_route(route_path)
     index_html = _read_frontend_index_html()
     if index_html is None:
@@ -388,7 +394,7 @@ def _render_spa_index(path: str = "", status_code: int = 200):
         alternates = public_page["alternates"]
         tags = []
         for lang, href in {**alternates, "x-default": alternates.get("ru")}.items():
-            if re.fullmatch(r"(?:[a-z]{2}|x-default)", lang) and isinstance(href, str) and re.match(r"^/(?:articles|cases|documents|solutions/ai-review-replies)(?:/|\?|$)", href):
+            if re.fullmatch(r"(?:[a-z]{2}|x-default)", lang) and isinstance(href, str) and re.match(r"^/(?:articles|cases|documents|growth|solutions/ai-review-replies)(?:/|\?|$)", href):
                 tags.append(f'<link rel="alternate" hreflang="{lang}" href="{_escape_head_value(SITE_URL + href)}" />')
         index_html = index_html.replace("</head>", "\n".join(tags) + "\n</head>", 1)
 

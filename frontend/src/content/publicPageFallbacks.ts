@@ -1,7 +1,9 @@
 import { mapArticleLinks } from "./mapArticleLinks";
 import { ruSections, ruAgentQuickstart } from "./publicDocsContent";
 import { leadJourneyDirections } from "./growthDirections";
-import { publicGrowthCopy } from "./publicGrowthCopy";
+import { localizePublicLeadJourneyDirections, publicLeadJourneyCopyFor } from "../i18n/publicLeadJourneyCopy";
+import { publicMenuCopy } from "../i18n/publicMenuCopy";
+import type { Language } from "../i18n/LanguageContext.logic";
 import { publicContentSchema } from "./publicContentSchema";
 import { publishedArticles } from "./articles";
 import { publishedDocuments } from "./documents";
@@ -11,6 +13,8 @@ import { publishedCases } from "./cases";
 import { collectionCopy } from "./collectionCopy";
 import { growthPromotionPath, promotionContent, promotionKeys, promotionTrust, promotionCreatorExamples, promotionExamples, promotionFaqGroups, promotionWorkSteps, promotionPricing, promotionLandingQuestions } from "./promotionContent";
 import { publicSubscriptionPrices, subscriptionPlanCopy } from "./subscriptionPlanCopy";
+
+const isMenuLanguage = (language: string): language is Language => Object.prototype.hasOwnProperty.call(publicMenuCopy, language);
 
 export type PublicPageSection = {
   heading: string;
@@ -109,14 +113,24 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
   for (const item of solutions) {
     routes[`/solutions/${item.slug}`] = { title: item.seoTitle, description: item.seoDescription, heading: item.title, intro: [item.excerpt], sections: [...sections(item.body), related(item.related)] };
   }
-  routes["/growth"] = { title: publicGrowthCopy.seoTitle, description: publicGrowthCopy.seoDescription, heading: publicGrowthCopy.title, intro: [publicGrowthCopy.intro], sections: leadJourneyDirections.map((item) => ({ heading: item.title, paragraphs: [item.preview], links: [{ href: growthPromotionPath(item.key) ?? `/growth?direction=${item.key}`, label: item.choiceCta || publicGrowthCopy.defaultChoice }] })) };
-  for (const item of leadJourneyDirections) {
-    if (growthPromotionPath(item.key)) continue;
-    routes[`/growth?direction=${item.key}`] = { title: `${item.detailTitle} — LocalOS`, description: item.detail, heading: item.detailTitle, intro: [item.detail], sections: [
-      ...(item.detailSections ? item.detailSections.map((section) => ({ heading: section.title, items: section.items })) : item.steps.map((step) => ({ heading: step.title, paragraphs: [step.description] }))),
-      ...(item.detailSections ? [] : [{ heading: publicGrowthCopy.businessRoleTitle, paragraphs: [item.businessRole] }, { heading: publicGrowthCopy.localosRoleTitle, paragraphs: [item.localosRole] }]),
-      { heading: item.continueTitle || publicGrowthCopy.continueTitle, paragraphs: [item.continueText || publicGrowthCopy.continueText], links: [{ href: `/login?tab=register&source=lead_journey&journey=${item.key}`, label: publicGrowthCopy.continueButton }, { href: "/growth", label: publicGrowthCopy.allDirections }] },
-    ] };
+  const languages = Object.keys(publicMenuCopy);
+  const localizePath = (path: string, language: string) => language === "ru" ? path : `${path}${path.includes("?") ? "&" : "?"}lang=${language}`;
+  const alternatesFor = (path: string) => Object.fromEntries(languages.map((language) => [language, localizePath(path, language)]));
+  for (const language in publicMenuCopy) {
+    if (!isMenuLanguage(language)) continue;
+    const directions = localizePublicLeadJourneyDirections(leadJourneyDirections, language);
+    const publicGrowthCopy = publicLeadJourneyCopyFor(language);
+    const withLanguage = (path: string) => localizePath(path, language);
+    routes[withLanguage("/growth")] = { title: publicGrowthCopy.seoTitle, description: publicGrowthCopy.seoDescription, heading: publicGrowthCopy.title, intro: [publicGrowthCopy.intro], language, alternates: alternatesFor("/growth"), sections: directions.map((item) => ({ heading: item.title, paragraphs: [item.preview], links: [{ href: withLanguage(growthPromotionPath(item.key) ?? `/growth?direction=${item.key}`), label: item.choiceCta || publicGrowthCopy.defaultChoice }] })) };
+    for (const item of directions) {
+      if (growthPromotionPath(item.key)) continue;
+      const path = `/growth?direction=${item.key}`;
+      routes[withLanguage(path)] = { language, alternates: alternatesFor(path), title: `${item.detailTitle} — LocalOS`, description: item.detail, heading: item.detailTitle, intro: [item.detail], sections: [
+        ...(item.detailSections ? item.detailSections.map((section) => ({ heading: section.title, items: section.items })) : item.steps.map((step) => ({ heading: step.title, paragraphs: [step.description] }))),
+        ...(item.detailSections ? [] : [{ heading: publicGrowthCopy.businessRoleTitle, paragraphs: [item.businessRole] }, { heading: publicGrowthCopy.localosRoleTitle, paragraphs: [item.localosRole] }]),
+        { heading: item.continueTitle || publicGrowthCopy.continueTitle, paragraphs: [item.continueText || publicGrowthCopy.continueText], links: [{ href: withLanguage(`/login?tab=register&source=lead_journey&journey=${item.key}`), label: publicGrowthCopy.continueButton }, { href: withLanguage("/growth"), label: publicGrowthCopy.allDirections }] },
+      ] };
+    }
   }
   for (const section of ruSections) {
     const route = section.slug === "overview" ? "/docs" : `/docs/${section.slug}`;

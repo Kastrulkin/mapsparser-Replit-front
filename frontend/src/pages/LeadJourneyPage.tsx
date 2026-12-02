@@ -173,6 +173,8 @@ function LeadJourneyContent({ token }: { token: string }) {
   if (journey?.business?.address) registrationParams.set('business_address', journey.business.address);
   const registrationUrl = `/login?${registrationParams.toString()}`;
 
+  const featurePath = selected ? `/growth?direction=${selected.key}` : '/growth';
+  const canonicalPath = token ? `/start/${token}` : featurePath + (language === 'ru' ? '' : `${selected ? '&' : '?'}lang=${language}`);
   const homeUrl = `/${promotionLinkSearch(searchParams.toString(), language)}`;
 
   if (journeyLoading) return <main className="relative isolate grid min-h-screen overflow-hidden bg-[#f7f7f5]"><PublicBrandBackdrop fullHeight /><div className="place-self-center text-center"><Loader2 className="mx-auto h-8 w-8 animate-spin text-amber-600" /><p className="mt-3 text-sm text-slate-600">{copy.loading}</p></div></main>;
@@ -181,7 +183,7 @@ function LeadJourneyContent({ token }: { token: string }) {
   return (
     <main className="relative isolate min-h-screen overflow-hidden bg-[#f7f7f5] px-4 py-10 text-slate-950 sm:px-6 sm:py-16 lg:px-8">
       <PublicBrandBackdrop fullHeight />
-      <SeoMeta title={selected && !token ? `${selected.detailTitle} — LocalOS` : copy.seoTitle} description={selected && !token ? selected.detail : copy.seoDescription} path={token ? `/start/${token}` : selected ? `/growth?direction=${selected.key}` : '/growth'} />
+      <SeoMeta title={selected && !token ? `${selected.detailTitle} — LocalOS` : copy.seoTitle} description={selected && !token ? selected.detail : copy.seoDescription} path={canonicalPath} />
       <div className="mx-auto max-w-6xl">
         <div className="flex items-center justify-between gap-4">
           {selected && !journeySelectedKey ? <button type="button" onClick={goBack} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"><ArrowLeft className="h-4 w-4" />{copy.allDirections}</button> : <Link to={homeUrl} className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:text-slate-950"><ArrowLeft className="h-4 w-4" />{copy.home}</Link>}

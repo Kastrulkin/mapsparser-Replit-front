@@ -302,3 +302,24 @@ def test_remaining_growth_direction_has_own_html_and_stable_query_canonical(rend
     assert 'noindex' not in response.headers.get('X-Robots-Tag', '')
     unknown = client.get('/growth?direction=unknown').get_data(as_text=True)
     assert '>Выберите направление</h1>' in unknown
+
+
+
+def test_growth_localized_detail_retains_language_in_canonical(renderer):
+    client, dist, _ = renderer
+    manifest_path = dist / "public-page-fallbacks.json"
+    manifest = json.loads(manifest_path.read_text())
+    path = "/growth?direction=content"
+    localized = path + "&lang=kk"
+    manifest["routes"][path] = page_data("Контент для бизнеса")
+    manifest["routes"][localized] = {
+        **page_data("Бизнеске арналған контент"),
+        "language": "kk",
+        "alternates": {"ru": path, "kk": localized},
+    }
+    manifest_path.write_text(json.dumps(manifest))
+    source = client.get(localized + "&step=detail").get_data(as_text=True)
+    assert 'lang="kk" dir="ltr"' in source
+    assert ">Бизнеске арналған контент</h1>" in source
+    assert 'rel="canonical" href="https://localos.pro/growth?direction=content&amp;lang=kk"' in source
+    assert 'hreflang="kk" href="https://localos.pro/growth?direction=content&amp;lang=kk"' in source

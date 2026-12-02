@@ -30,11 +30,13 @@ const publicPageFallbacks = (): Plugin => {
     addLocalizedReviewSolutionPages(manifest);
     localizePublicMaterialLinks(manifest);
     const sitemap = readFileSync(path.resolve(__dirname, "public/sitemap.xml"), "utf8");
-    const missingMaterials = Object.keys(manifest.routes)
-      .filter((route) => (/^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || route.startsWith("/solutions/ai-review-replies?lang=")) && !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
+    const missingPages = Object.keys(manifest.routes)
+      .filter((route) => /^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || route.startsWith("/solutions/ai-review-replies?lang=") || route.startsWith("/growth?"))
+      .map((route) => route.replaceAll("&", "&amp;"))
+      .filter((route) => !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
       .map((route) => `  <url><loc>https://localos.pro${route}</loc></url>\n`)
       .join("");
-    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.replace("</urlset>", `${missingMaterials}</urlset>`) });
+    this.emitFile({ type: "asset", fileName: "sitemap.xml", source: sitemap.replace("</urlset>", `${missingPages}</urlset>`) });
     this.emitFile({ type: "asset", fileName: "public-page-fallbacks.json", source: JSON.stringify(manifest) });
     const seo = JSON.parse(readFileSync(path.resolve(__dirname, "public/content-seo.json"), "utf8"));
     for (const route of Object.keys(seo.routes)) if ((route.startsWith("/articles/") || route.startsWith("/documents/")) && !manifest.routes[route]) delete seo.routes[route];
