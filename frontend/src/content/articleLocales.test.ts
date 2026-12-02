@@ -10,7 +10,8 @@ import th from "./article-locales/th.json";
 import ar from "./article-locales/ar.json";
 import ha from "./article-locales/ha.json";
 import tr from "./article-locales/tr.json";
-import { mergeLocalizedArticles } from "./useLocalizedArticles";
+import hy from "./article-locales/hy.json";
+import kk from "./article-locales/kk.json";
 
 const localizedArticles = [
   { language: "en", articles: en, copy: contentCopy.en },
@@ -22,25 +23,37 @@ const localizedArticles = [
   { language: "ar", articles: ar, copy: contentCopy.ar },
   { language: "ha", articles: ha, copy: contentCopy.ha },
   { language: "tr", articles: tr, copy: contentCopy.tr },
+  { language: "hy", articles: hy, copy: contentCopy.hy },
+  { language: "kk", articles: kk, copy: contentCopy.kk },
 ];
 const compiledAiSlug = "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz";
 const cyrillic = /[А-Яа-яЁё]/;
 
 describe("article translations", () => {
   localizedArticles.forEach(({ language, articles, copy }) => {
-    it(`keeps translated articles intact and falls back to Russian for new articles in ${language}`, () => {
-      const mergedArticles = mergeLocalizedArticles(articles);
-
-      expect(mergedArticles.map((article) => article.slug)).toEqual(expect.arrayContaining(publishedArticles.map((article) => article.slug)));
-      expect(new Set(mergedArticles.map((article) => article.slug)).size).toBe(publishedArticles.length);
-      expect(mergedArticles.slice(0, articles.length)).toEqual(articles);
-      expect(JSON.stringify(articles)).not.toMatch(cyrillic);
+    it(`provides complete localized article cards in ${language}`, () => {
+      expect(articles.map(({ slug }) => slug).sort()).toEqual(publishedArticles.map(({ slug }) => slug).sort());
+      const originals = new Map(publishedArticles.map((article) => [article.slug, article]));
+      for (const article of articles) {
+        const original = originals.get(article.slug);
+        expect(article.title, article.slug).not.toBe(original?.title);
+        expect(article.excerpt, article.slug).not.toBe(original?.excerpt);
+        const sharedKazakhCategory = language === "kk" && ["Бизнес", "Кафе"].includes(article.category);
+        if (!sharedKazakhCategory) expect(article.category, article.slug).not.toBe(original?.category);
+        expect(article.tags, article.slug).not.toEqual(original?.tags);
+      }
+      if (language !== "kk") expect(JSON.stringify(articles)).not.toMatch(cyrillic);
     });
 
     it(`contains translated resource navigation in ${language}`, () => {
-      expect(copy.materials).not.toMatch(cyrillic);
-      expect(copy.navigation.articles.name).not.toMatch(cyrillic);
-      expect(copy.articles.title).not.toMatch(cyrillic);
+      for (const [label, russian] of [
+        [copy.materials, contentCopy.ru.materials],
+        [copy.navigation.articles.name, contentCopy.ru.navigation.articles.name],
+        [copy.articles.title, contentCopy.ru.articles.title],
+      ]) {
+        expect(label).not.toBe(russian);
+        if (language !== "kk") expect(label).not.toMatch(cyrillic);
+      }
     });
   });
 
