@@ -2,7 +2,7 @@ import os
 import smtplib
 from email.mime.multipart import MIMEMultipart
 from email.mime.text import MIMEText
-from urllib.parse import urlencode
+from urllib.parse import quote, urlencode
 
 from core.account_email_copy import RESET_COPY, SETUP_COPY, VERIFICATION_COPY
 
@@ -80,6 +80,14 @@ def send_verification_email(email, name, token, *, language=None):
 def render_password_reset_email(email, token, *, language=None):
     link = build_password_reset_link(email, token, language=language)
     return _render_account_email(RESET_COPY, link, language)
+
+
+def render_creator_password_reset_email(base_url, token, *, language=None):
+    locale = language if isinstance(language, str) and language in EMAIL_LINK_LANGUAGES else "ru"
+    link = f"{base_url.rstrip('/')}/creator/reset-password/{quote(str(token), safe='')}?{urlencode({'lang': locale})}"
+    subject, _, unsolicited = RESET_COPY[locale]
+    _, action, _ = SETUP_COPY[locale]
+    return subject, f"{action}\n{link}\n\n{unsolicited}\n\nLocalOS"
 
 
 def send_password_setup_email(email, name, token, *, language=None):

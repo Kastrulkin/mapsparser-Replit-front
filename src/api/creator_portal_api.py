@@ -147,7 +147,9 @@ def email_login():
 @creator_portal_bp.post("/password/request")
 def password_request():
     payload = request.get_json(silent=True) or {}
-    return _with_db(lambda cursor: request_password_reset(cursor, str(payload.get("email") or "")))
+    return _with_db(lambda cursor: request_password_reset(
+        cursor, str(payload.get("email") or ""), language=payload.get("language")
+    ))
 
 
 @creator_portal_bp.post("/password/reset")

@@ -14,7 +14,7 @@ import requests
 from psycopg2.extras import Json
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from core.email_delivery import send_email
+from core.email_delivery import render_creator_password_reset_email, send_email
 from services.creator_city_service import available_creator_cities, canonicalize_city, city_search_terms
 from services.creator_offer_distribution_service import activate_pending_offers, update_offer_preferences
 from services.creator_promotion_service import add_metric_snapshot
@@ -685,13 +685,14 @@ def login_email(cursor: Any, *, email: str, password: str) -> dict[str, Any]:
     return {"token": _session(cursor, str(account["id"])), "redirect": "/creator"}
 
 
-def request_password_reset(cursor: Any, email: str) -> dict[str, Any]:
+def request_password_reset(cursor: Any, email: str, *, language: str | None = None) -> dict[str, Any]:
     cursor.execute("SELECT id, creator_profile_id FROM creator_accounts WHERE LOWER(email) = LOWER(%s) AND status = 'active'", (email.strip(),))
     account = _dict(cursor.fetchone())
     if account:
         token = _new_token(cursor, profile_id=str(account["creator_profile_id"]), purpose="password_reset",
                            email=email.strip().lower(), created_by=None, hours=2)
-        send_email(email, "Восстановление пароля LocalOS", f"Задайте новый пароль: {_base_url()}/creator/reset-password/{token}")
+        subject, body = render_creator_password_reset_email(_base_url(), token, language=language)
+        send_email(email, subject, body)
     return {"accepted": True}
 
 
