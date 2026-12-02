@@ -1,3 +1,5 @@
+import { creatorLoginCopy } from '@/i18n/creatorLoginCopy';
+import { loginCopyFor } from '@/i18n/loginCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { setPasswordCopy } from '@/i18n/setPasswordCopy';
 import { useCallback, useEffect, useMemo, useState } from 'react';
@@ -86,9 +88,65 @@ const PublicationPanel = ({ offer, onUpdated }: { offer: OfferDetail; onUpdated:
 };
 
 const LoginView = () => {
-  const navigate = useNavigate(); const [email, setEmail] = useState(''); const [password, setPassword] = useState(''); const [error, setError] = useState(''); const [busy, setBusy] = useState(false);
-  const submit = async () => { setBusy(true); setError(''); try { const result = await request('/login/email', { method: 'POST', body: JSON.stringify({ email, password }) }); window.localStorage.setItem(TOKEN_KEY, result.token); navigate('/creator'); } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось войти.'); } finally { setBusy(false); } };
-  return <AuthCard><LogIn className="mt-6 h-8 w-8 text-slate-900" /><h1 className="mt-4 text-2xl font-semibold tracking-tight">Вход для автора</h1><p className="mt-2 text-sm leading-6 text-slate-500">Здесь хранятся предложения, условия и переписка с LocalOS.</p>{error ? <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p> : null}<div className="mt-6 space-y-3"><Input value={email} onChange={(event) => setEmail(event.target.value)} type="email" placeholder="Email" className="min-h-12 rounded-xl" /><Input value={password} onChange={(event) => setPassword(event.target.value)} type="password" placeholder="Пароль" className="min-h-12 rounded-xl" /><Button type="button" onClick={() => void submit()} disabled={busy || !email || !password} className="min-h-12 w-full rounded-xl bg-slate-950">{busy ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Войти</Button></div><p className="mt-5 text-xs leading-5 text-slate-500">Первый вход доступен только по личному приглашению LocalOS.</p></AuthCard>;
+  const { language } = useLanguage();
+  const copy = loginCopyFor(language);
+  const [title, intro, inviteHint] = creatorLoginCopy[language];
+  const navigate = useNavigate();
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [resetMode, setResetMode] = useState(false);
+
+  const submit = async (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      if (resetMode) {
+        await request('/password/request', { method: 'POST', body: JSON.stringify({ email: email.trim(), language }) });
+        setNotice(copy.resetSent);
+      } else {
+        const result = await request('/login/email', { method: 'POST', body: JSON.stringify({ email, password }) });
+        window.localStorage.setItem(TOKEN_KEY, result.token);
+        navigate('/creator');
+      }
+    } catch (reason) {
+      setError(resetMode ? copy.resetFailed : language === 'ru' && reason instanceof Error ? reason.message : copy.loginError.trim());
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <AuthCard>
+      <LogIn className="mt-6 h-8 w-8 text-slate-900" />
+      <h1 className="mt-4 text-2xl font-semibold tracking-tight">{resetMode ? copy.resetTitle : title}</h1>
+      {!resetMode && <p className="mt-2 text-sm leading-6 text-slate-500">{intro}</p>}
+      {error && <p role="alert" className="mt-4 rounded-xl bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
+      {notice && <p role="status" className="mt-4 rounded-xl bg-emerald-50 p-3 text-sm text-emerald-800">{notice}</p>}
+      <form className="mt-6 space-y-3" onSubmit={(event) => void submit(event)}>
+        <Input required value={email} onChange={(event) => setEmail(event.target.value)} type="email"
+          autoComplete="email" aria-label={copy.email} placeholder={copy.email} className="min-h-12 rounded-xl" />
+        {!resetMode && <Input required value={password} onChange={(event) => setPassword(event.target.value)} type="password"
+          autoComplete="current-password" aria-label={copy.password} placeholder={copy.password} className="min-h-12 rounded-xl" />}
+        <Button type="submit" disabled={busy || !email.trim() || (!resetMode && !password)}
+          className="h-auto min-h-12 w-full whitespace-normal rounded-xl bg-slate-950">
+          {resetMode ? (busy ? copy.sendingReset : copy.sendReset) : (busy ? copy.signingIn : copy.signIn)}
+        </Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={() => {
+          setResetMode((current) => !current);
+          setError('');
+          setNotice('');
+        }} className="h-auto min-h-11 w-full whitespace-normal">
+          {resetMode ? copy.loginTab : copy.resetTab}
+        </Button>
+      </form>
+      {!resetMode && <p className="mt-5 text-xs leading-5 text-slate-500">{inviteHint}</p>}
+    </AuthCard>
+  );
 };
 
 const JoinView = ({ token }: { token: string }) => {
