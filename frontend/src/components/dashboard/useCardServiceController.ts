@@ -1,4 +1,4 @@
-import { cardOptimizationFeedback } from '@/i18n/cardOptimizationFeedback';
+import { cardOptimizationFeedback, cardRegenerationFeedback } from '@/i18n/cardOptimizationFeedback';
 import { serviceNameRequired } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
@@ -462,14 +462,22 @@ export function useCardServiceController({
       const fixed = Number(latestJob.fixed || 0);
       const failed = Number(latestJob.failed || 0);
       const manual = Number(latestJob.manual_review || 0);
-      const remaining = latestJob.remaining ?? 'неизвестно';
+      const [fixedLabel, remainingLabel, manualLabel, stopped, retry, unknown] = cardRegenerationFeedback[language];
+      const format = new Intl.NumberFormat(language);
+      const fixedSummary = `${fixedLabel}: ${format.format(fixed)}`;
+      const remainingCount = latestJob.remaining == null ? unknown : format.format(Number(latestJob.remaining));
+      const remainingSummary = `${remainingLabel}: ${remainingCount}`;
+      const summary = `${fixedSummary} · ${remainingSummary}`;
       if (latestJob.status === 'rate_limited') {
-        const cooldown = latestJob.cooldown_until ? ` Пауза до ${new Date(latestJob.cooldown_until).toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })}.` : '';
-        setError(`Остановлено из-за лимита GigaChat. Исправлено: ${fixed}. Осталось: ${remaining}.${cooldown}`);
+        const retryAt = latestJob.cooldown_until
+          ? retry.replace('{time}', new Date(latestJob.cooldown_until).toLocaleTimeString(language, { hour: '2-digit', minute: '2-digit' }))
+          : '';
+        setError([stopped, summary, retryAt].filter(Boolean).join(' '));
       } else if (failed > 0 || manual > 0) {
-        setError(`Исправлено: ${fixed}. Ошибок: ${failed}. Ручная проверка: ${manual}. Осталось: ${remaining}.`);
+        const errors = cardOptimizationFeedback[language][2].replace('{n}', format.format(failed));
+        setError(`${summary} · ${errors} · ${manualLabel}: ${format.format(manual)}`);
       } else {
-        setSuccess(`Повторно оптимизировано: ${fixed}. Осталось проблемных: ${remaining}.`);
+        setSuccess(summary);
       }
       setProblemRegenerationStatus(null);
     } catch (error: unknown) {
