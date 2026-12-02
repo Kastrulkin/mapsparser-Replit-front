@@ -469,3 +469,22 @@ export const creatorRegistryActivity: Record<Language, readonly [
   ha: ['Aiki na ƙarshe', 'Amsa', 'An tuntuɓa', 'Ba a tuntuɓa ba tukuna'],
   kk: ['Соңғы әрекет', 'Жауап', 'Байланыс', 'Әлі хабарласпаған'],
 };
+
+export const creatorRegistryTable: Record<Language, readonly [
+  channel: string, community: string, media: string, aggregator: string,
+  activeAccount: string, inviting: string, invite: string, noOffer: string,
+  page: string, empty: string, emptyHint: string,
+]> = {
+  ru: ['Канал', 'Сообщество', 'Медиа', 'Агрегатор', 'Кабинет активен', 'Создаём…', 'Пригласить', 'Нет предложения', 'Страница', 'По этим условиям авторов нет', 'Измените фильтры или выберите другой этап.'],
+  en: ['Channel', 'Community', 'Media outlet', 'Aggregator', 'Account active', 'Creating invite…', 'Invite', 'No offer', 'Page', 'No creators match these filters', 'Change the filters or choose a different stage.'],
+  es: ['Canal', 'Comunidad', 'Medio', 'Agregador', 'Cuenta activa', 'Creando invitación…', 'Invitar', 'Sin propuesta', 'Página', 'Ningún creador coincide con estos filtros', 'Cambia los filtros o elige otra etapa.'],
+  fr: ['Chaîne', 'Communauté', 'Média', 'Agrégateur', 'Compte actif', 'Création de l’invitation…', 'Inviter', 'Aucune proposition', 'Page', 'Aucun créateur ne correspond à ces filtres', 'Modifiez les filtres ou choisissez une autre étape.'],
+  de: ['Kanal', 'Community', 'Medium', 'Aggregator', 'Konto aktiv', 'Einladung wird erstellt…', 'Einladen', 'Kein Angebot', 'Seite', 'Keine Creator entsprechen diesen Filtern', 'Ändern Sie die Filter oder wählen Sie eine andere Phase.'],
+  el: ['Κανάλι', 'Κοινότητα', 'Μέσο ενημέρωσης', 'Συγκεντρωτής', 'Ενεργός λογαριασμός', 'Δημιουργία πρόσκλησης…', 'Πρόσκληση', 'Χωρίς πρόταση', 'Σελίδα', 'Κανένας δημιουργός δεν ταιριάζει στα φίλτρα', 'Αλλάξτε τα φίλτρα ή επιλέξτε άλλο στάδιο.'],
+  tr: ['Kanal', 'Topluluk', 'Medya kuruluşu', 'İçerik derleyici', 'Hesap etkin', 'Davet oluşturuluyor…', 'Davet et', 'Teklif yok', 'Sayfa', 'Bu filtrelere uyan içerik üreticisi yok', 'Filtreleri değiştirin veya başka bir aşama seçin.'],
+  ar: ['قناة', 'مجتمع', 'وسيلة إعلامية', 'مجمّع محتوى', 'الحساب نشط', 'جارٍ إنشاء الدعوة…', 'دعوة', 'لا يوجد عرض', 'الصفحة', 'لا يوجد صنّاع محتوى يطابقون هذه الفلاتر', 'غيّر الفلاتر أو اختر مرحلة أخرى.'],
+  th: ['ช่อง', 'ชุมชน', 'สื่อ', 'ผู้รวบรวมเนื้อหา', 'บัญชีเปิดใช้งานแล้ว', 'กำลังสร้างคำเชิญ…', 'เชิญ', 'ไม่มีข้อเสนอ', 'หน้า', 'ไม่พบครีเอเตอร์ที่ตรงกับตัวกรอง', 'เปลี่ยนตัวกรองหรือเลือกขั้นตอนอื่น'],
+  hy: ['Ալիք', 'Համայնք', 'Լրատվամիջոց', 'Բովանդակության ագրեգատոր', 'Հաշիվն ակտիվ է', 'Հրավերը ստեղծվում է…', 'Հրավիրել', 'Առաջարկ չկա', 'Էջ', 'Այս զտիչներին համապատասխանող հեղինակներ չկան', 'Փոխեք զտիչները կամ ընտրեք այլ փուլ։'],
+  ha: ['Tasha', 'Al’umma', 'Kafar watsa labarai', 'Mai tattara abun ciki', 'Asusu yana aiki', 'Ana ƙirƙirar gayyata…', 'Gayyata', 'Babu tayin aiki', 'Shafi', 'Babu masu ƙirƙirar abun ciki da suka dace da waɗannan matatun', 'Canja matatun ko zaɓi wani mataki.'],
+  kk: ['Арна', 'Қауымдастық', 'Медиа', 'Агрегатор', 'Аккаунт белсенді', 'Шақыру жасалып жатыр…', 'Шақыру', 'Ұсыныс жоқ', 'Бет', 'Бұл сүзгілерге сай авторлар жоқ', 'Сүзгілерді өзгертіңіз немесе басқа кезеңді таңдаңыз.'],
+};
