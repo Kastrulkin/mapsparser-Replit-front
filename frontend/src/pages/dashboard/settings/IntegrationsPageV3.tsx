@@ -1,4 +1,4 @@
-import { metaConnectionCopy, metaPublicationCopy } from "./metaConnectionCopy";
+import { metaConnectionCopy, metaFeedbackCopy, metaPublicationCopy } from "./metaConnectionCopy";
 import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
@@ -224,6 +224,7 @@ const safeDashboardReturnTo = (value?: string | null) => {
 export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMode = false, focus, returnTo, senderScope = 'business' }: IntegrationsPageV3Props) => {
   const { toast } = useToast();
   const { language } = useLanguage();
+  const [metaConnectFailed, metaSearchFailed, metaFound, metaNone, metaSaveFailed, metaSaved, metaDisconnectFailed, metaDisconnected, metaSelectPage, metaCancelled] = metaFeedbackCopy[language];
   const [facebookReadyText, facebookMissingText, instagramReadyText, instagramMissingText, metaApprovalText, confirmMetaDisconnect] = metaPublicationCopy[language];
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
@@ -594,13 +595,12 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       });
       const data = await response.json();
       if (!response.ok || !data.success || !data.auth_url) {
-        throw new Error(data.error || 'Не удалось начать подключение Meta');
+        throw new Error(metaConnectFailed);
       }
       window.location.href = data.auth_url;
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Не удалось начать подключение Meta';
-      setMetaMessage(message);
-      toast({ title: 'Не удалось подключить Facebook и Instagram', description: message, variant: 'destructive' });
+    } catch {
+      setMetaMessage(metaConnectFailed);
+      toast({ title: metaConnectFailed, variant: 'destructive' });
       setMetaBusy(false);
     }
   };
@@ -616,15 +616,15 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось получить страницы Meta');
+      if (!response.ok || !data.success) throw new Error(metaSearchFailed);
       const assets = firstArray(data.assets).filter((item): item is MetaAsset => Boolean(item && typeof item === 'object' && 'page_id' in item));
       setMetaAssets(assets);
       const selectedPageId = String(data.selected_page_id || '');
       setSelectedMetaPageId(selectedPageId || (assets.length === 1 ? assets[0].page_id : ''));
-      setMetaMessage(assets.length ? `Найдено страниц: ${assets.length}` : 'У аккаунта не найдено доступных Facebook Pages.');
-    } catch (error) {
+      setMetaMessage(assets.length ? metaFound.replace('{count}', new Intl.NumberFormat(language).format(assets.length)) : metaNone);
+    } catch {
       setMetaAssets([]);
-      setMetaMessage(error instanceof Error ? error.message : 'Не удалось получить страницы Meta');
+      setMetaMessage(metaSearchFailed);
     } finally {
       setMetaBusy(false);
     }
@@ -645,14 +645,13 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
         body: JSON.stringify({ page_id: selectedMetaPageId }),
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось выбрать страницу Meta');
-      setMetaMessage(data.message || 'Facebook и Instagram подключены.');
-      toast({ title: 'Готово', description: data.message || 'Страница Meta подключена.' });
+      if (!response.ok || !data.success) throw new Error(metaSaveFailed);
+      setMetaMessage(metaSaved);
+      toast({ title: metaSaved });
       refresh();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Не удалось выбрать страницу Meta';
-      setMetaMessage(message);
-      toast({ title: 'Не удалось завершить подключение', description: message, variant: 'destructive' });
+    } catch {
+      setMetaMessage(metaSaveFailed);
+      toast({ title: metaSaveFailed, variant: 'destructive' });
     } finally {
       setMetaBusy(false);
     }
@@ -668,16 +667,14 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'Не удалось отключить Meta');
+      if (!response.ok) throw new Error(metaDisconnectFailed);
       setMetaAssets([]);
       setSelectedMetaPageId('');
-      setMetaMessage('Facebook и Instagram отключены.');
-      toast({ title: 'Meta отключена', description: 'Новые публикации не будут отправляться в Facebook и Instagram.' });
+      setMetaMessage(metaDisconnected);
+      toast({ title: metaDisconnected });
       refresh();
-    } catch (error) {
-      const message = error instanceof Error ? error.message : 'Не удалось отключить Meta';
-      toast({ title: 'Не удалось отключить Meta', description: message, variant: 'destructive' });
+    } catch {
+      toast({ title: metaDisconnectFailed, variant: 'destructive' });
     } finally {
       setMetaBusy(false);
     }
@@ -689,19 +686,19 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     if (!metaAuth) return;
     if (metaAuth === 'connected') {
       setActiveServiceId('meta');
-      setMetaMessage('Аккаунт Meta подключён. Теперь выберите Facebook Page.');
-      toast({ title: 'Доступ получен', description: 'Выберите страницу Facebook для публикаций.' });
+      setMetaMessage(metaSelectPage);
+      toast({ title: metaSelectPage });
       refresh();
     } else if (metaAuth === 'cancelled') {
-      setMetaMessage('Подключение отменено. Можно начать ещё раз.');
+      setMetaMessage(metaCancelled);
     } else {
-      setMetaMessage('Не удалось завершить подключение Meta. Попробуйте ещё раз.');
+      setMetaMessage(metaConnectFailed);
     }
     params.delete('meta_auth');
     params.delete('meta_pages');
     const queryString = params.toString();
     window.history.replaceState({}, '', `${window.location.pathname}${queryString ? `?${queryString}` : ''}${window.location.hash}`);
-  }, [toast]);
+  }, [metaCancelled, metaConnectFailed, metaSelectPage, toast]);
 
   const handleSaveMaton = async () => {
     if (!currentBusinessId || !matonApiKey.trim()) return;
