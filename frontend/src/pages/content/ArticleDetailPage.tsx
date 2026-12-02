@@ -1,3 +1,5 @@
+import { articleActionCopy } from "./articleActionCopy";
+import { findArticleBySlug } from "@/content/articles";
 import { withContentContext } from "./contentSeo";
 import { promotionLinkSearch } from "@/content/promotionContent";
 import type { MouseEvent } from "react";
@@ -84,37 +86,20 @@ const ArticleVideo = ({ video }: { video: NonNullable<ArticleContent["video"]> }
   );
 };
 
-const mapsCta = {
-  title: "Проверьте карточку на картах",
-  description: "LocalOS поможет сравнить карточку с конкурентами и подскажет, что проверить в услугах, ценах и отзывах.",
-  label: "Как это работает",
-  href: "/prodvizhenie-na-yandex-kartah",
-};
-
-const servicesCta = {
-  ...mapsCta,
-  title: "Найдите повторы в прайсе",
-  description: "LocalOS предложит, какие услуги объединить. Проверьте варианты и цены перед применением.",
-};
-
-const reviewsCta = {
-  title: "Подготовьте ответ на отзыв",
-  description: "LocalOS предложит черновик ответа. Проверьте детали и решите, что опубликовать.",
-  label: "Как это работает",
-  href: "/solutions/ai-review-replies",
-};
-
 const ArticleAction = ({ article, query }: { article: ArticleContent; query: string }) => {
   const { language } = useLanguage();
   const copy = contentCopy[language].shared;
-  const defaultCta = { title: copy.ctaTitle, description: copy.ctaDescription, label: copy.audit, href: "/login" };
-  const isMapsArticle = article.category === "Карты" || article.category === "Кафе";
-  let action = defaultCta;
+  const contextual = articleActionCopy[language];
+  const category = findArticleBySlug(article.slug)?.category;
+  const mapsHref = "/prodvizhenie-na-yandex-kartah";
+  let action = { title: copy.ctaTitle, description: copy.ctaDescription, label: copy.audit, href: "/login" };
 
-  if (language === "ru") {
-    if (article.slug === "kak-vesti-prais-list-salona-krasoty") action = servicesCta;
-    else if (article.category === "Отзывы") action = reviewsCta;
-    else if (isMapsArticle) action = mapsCta;
+  if (article.slug === "kak-vesti-prais-list-salona-krasoty") {
+    action = { title: contextual.servicesTitle, description: contextual.servicesDescription, label: contextual.label, href: mapsHref };
+  } else if (category === "Отзывы") {
+    action = { title: contextual.reviewsTitle, description: contextual.reviewsDescription, label: contextual.label, href: "/solutions/ai-review-replies" };
+  } else if (category === "Карты" || category === "Кафе") {
+    action = { title: contextual.mapsTitle, description: contextual.mapsDescription, label: contextual.label, href: mapsHref };
   }
 
   return (
