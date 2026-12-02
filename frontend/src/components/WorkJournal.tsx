@@ -1,4 +1,4 @@
-import { workJournalCardCopy, workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalMetadataCopy, workJournalNotices, workJournalReviewCopy, workJournalSearchCopy, workJournalSettingsCopy, workJournalTaskCopy } from './workJournalCopy';
+import { workJournalCardCopy, workJournalCopy, workJournalDecisionCopy, workJournalEntryCopy, workJournalMetadataCopy, workJournalNotices, workJournalReviewCopy, workJournalRulesCopy, workJournalSearchCopy, workJournalSettingsCopy, workJournalTaskCopy } from './workJournalCopy';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -35,6 +35,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     settingsTitle, reviewerAccess, managerLabel, selectMember, grantAccess, revokeAccess,
     receiveNotifications, notificationsDescription, digestTimeLabel, saveNotifications, notificationsOn, notificationsOff,
   ] = workJournalSettingsCopy[language];
+  const [rulesTitle, rulesConfirmation, noRules, permanentRule, immediateRule, prepareRule, restoreRule, rulePrompt] = workJournalRulesCopy[language];
   const [authorLabel, unknownAuthor, dashboardChannel, linkedVisit, unlinkedVisit, versionLabel, proposeChange] = workJournalMetadataCopy[language];
   const [originalLabel, correctedLabel, saveCorrection, closeEditor, editEntry, voidEntry, historyLabel, voidedLabel, updatedDecision] = workJournalCardCopy[language];
   const [searchLabel, localDate, refreshJournal, noMatches, clearFilters, emptyJournal] = workJournalSearchCopy[language];
@@ -185,11 +186,11 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     </article>)}
     </>}
     {data?.role==='owner' && data.review_enabled && data.can_decide!==false && <details className="rounded-xl border bg-card p-4"><summary>{settingsTitle}</summary><div className="space-y-3 pt-3"><p>{reviewerAccess}</p><label className="block">{managerLabel}<select className="block rounded-md border bg-background p-2" value={reviewerId} onChange={e=>setReviewerId(e.target.value)}><option value="">{selectMember}</option>{data.members?.map(member=><option key={member.user_id} value={member.user_id}>{member.name}</option>)}</select></label>{[true,false].map(grant=><Button key={String(grant)} variant="outline" disabled={busy || !reviewerId} onClick={()=>void run(async()=>{const business=businessId;const preview:Answer=await request('/work-journal/policy/preview',{method:'POST',body:JSON.stringify({business_id:business,kind:'reviewer',user_id:reviewerId,enabled:grant,request_id:crypto.randomUUID()})});if(scope.current===business)setAnswer(preview);})}>{grant?grantAccess:revokeAccess}</Button>)}<label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={digestEnabled} onChange={event=>setDigestEnabled(event.target.checked)} />{receiveNotifications}</label><p className="text-sm text-muted-foreground">{notificationsDescription}</p><label className="block">{digestTimeLabel}<Input type="time" value={digestTime} onChange={e=>setDigestTime(e.target.value)} /></label><Button variant="outline" disabled={busy} onClick={()=>void run(async()=>{const business=businessId;await request('/work-journal/digest-settings',{method:'POST',body:JSON.stringify({business_id:business,local_time:digestTime,enabled:digestEnabled})});if(scope.current===business)setAnswer({chat_response:digestEnabled?notificationsOn:notificationsOff});})}>{saveNotifications}</Button></div></details>}
-    {data?.role === 'owner' && <details className="rounded-xl border bg-card p-4 text-card-foreground"><summary className="cursor-pointer font-semibold">Правила допродаж</summary><div className="space-y-3 pt-3"><p>Изменения применяются только после вашего подтверждения. Точка — выбранный бизнес.</p>
-      {!data.policy?.rules_json.length && <p>Дополнительных правил пока нет.</p>}
-      {data.policy?.rules_json.map((rule) => <p key={rule.id}>{rule.instruction} · {rule.permanent ? 'постоянно' : `${rule.starts_at || 'сразу'} — ${rule.ends_at}`}</p>)}
-      <Button variant="outline" onClick={() => setText('Измени правила рекомендаций: ')}>Подготовить изменение правил</Button>
-      {data.policy_history?.filter((item) => item.kind === 'rules').map((item) => <div key={item.id}><span>{new Date(item.created_at).toLocaleString(language)}</span><Button variant="ghost" disabled={busy || !data.enabled} onClick={() => void run(async () => { const business = businessId; const preview: Answer = await request('/work-journal/policy/preview', { method: 'POST', body: JSON.stringify({ business_id: business, restore_history_id: item.id, request_id: crypto.randomUUID() }) }); if (scope.current === business) setAnswer(preview); })}>Подготовить откат</Button></div>)}
+    {data?.role === 'owner' && <details className="rounded-xl border bg-card p-4 text-card-foreground"><summary className="cursor-pointer font-semibold">{rulesTitle}</summary><div className="space-y-3 pt-3"><p>{rulesConfirmation}</p>
+      {!data.policy?.rules_json.length && <p>{noRules}</p>}
+      {data.policy?.rules_json.map((rule) => <p key={rule.id}>{rule.instruction} · {rule.permanent ? permanentRule : `${rule.starts_at || immediateRule} — ${rule.ends_at}`}</p>)}
+      <Button variant="outline" onClick={() => setText(rulePrompt)}>{prepareRule}</Button>
+      {data.policy_history?.filter((item) => item.kind === 'rules').map((item) => <div key={item.id}><span>{new Date(item.created_at).toLocaleString(language)}</span><Button variant="ghost" disabled={busy || !data.enabled} onClick={() => void run(async () => { const business = businessId; const preview: Answer = await request('/work-journal/policy/preview', { method: 'POST', body: JSON.stringify({ business_id: business, restore_history_id: item.id, request_id: crypto.randomUUID() }) }); if (scope.current === business) setAnswer(preview); })}>{restoreRule}</Button></div>)}
     </div></details>}
       </TabsContent>
     </Tabs>
