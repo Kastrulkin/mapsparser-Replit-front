@@ -177,12 +177,99 @@ const publicFeatureHeadings: Partial<Record<Language, Pick<PublicLeadJourneyCopy
   },
 };
 
+const publicFeatureActions: Partial<Record<Language, Pick<PublicLeadJourneyCopy, "howItWorks" | "publicExample" | "continueTitle" | "continueText" | "continueButton" | "openDirection" | "openDirectionText" | "approvalNote" | "defaultChoice" | "unavailableTitle">>> = {
+  fr: {
+    howItWorks: "Comment ça marche",
+    publicExample: "Voir un exemple",
+    continueTitle: "Continuer avec cette fonctionnalité",
+    continueText: "Après l’inscription, LocalOS ouvre la rubrique correspondante. Vous gardez la main sur les envois et les publications.",
+    continueButton: "Continuer dans LocalOS",
+    openDirection: "Ouvrir cette fonctionnalité",
+    openDirectionText: "Créez une fiche pour votre établissement. LocalOS gardera votre choix et ouvrira la bonne rubrique.",
+    approvalNote: "Les envois et les modifications externes nécessitent votre accord.",
+    defaultChoice: "Voir la fonctionnalité",
+    unavailableTitle: "Ce lien personnel n’est pas disponible",
+  },
+  de: {
+    howItWorks: "So funktioniert es",
+    publicExample: "Beispiel ansehen",
+    continueTitle: "Mit dieser Funktion fortfahren",
+    continueText: "Nach der Registrierung öffnet LocalOS den passenden Bereich. Über Versand und Veröffentlichung entscheiden Sie.",
+    continueButton: "In LocalOS fortfahren",
+    openDirection: "Diese Funktion öffnen",
+    openDirectionText: "Legen Sie ein Unternehmensprofil an. LocalOS speichert Ihre Auswahl und öffnet den passenden Bereich.",
+    approvalNote: "Externe Nachrichten und Änderungen benötigen Ihre Freigabe.",
+    defaultChoice: "Funktion ansehen",
+    unavailableTitle: "Dieser persönliche Link ist nicht verfügbar",
+  },
+  el: {
+    howItWorks: "Πώς λειτουργεί",
+    publicExample: "Δείτε ένα παράδειγμα",
+    continueTitle: "Συνέχεια με αυτή τη λειτουργία",
+    continueText: "Μετά την εγγραφή, το LocalOS ανοίγει τη σχετική ενότητα. Εσείς αποφασίζετε τι θα σταλεί ή θα δημοσιευτεί.",
+    continueButton: "Συνέχεια στο LocalOS",
+    openDirection: "Άνοιγμα αυτής της λειτουργίας",
+    openDirectionText: "Δημιουργήστε προφίλ επιχείρησης. Το LocalOS αποθηκεύει την επιλογή σας και ανοίγει τη σχετική ενότητα.",
+    approvalNote: "Τα εξωτερικά μηνύματα και οι αλλαγές απαιτούν την έγκρισή σας.",
+    defaultChoice: "Δείτε τη λειτουργία",
+    unavailableTitle: "Ο προσωπικός σύνδεσμος δεν είναι διαθέσιμος",
+  },
+  ar: {
+    howItWorks: "كيف تعمل الميزة",
+    publicExample: "عرض مثال",
+    continueTitle: "المتابعة باستخدام هذه الميزة",
+    continueText: "بعد التسجيل، يفتح LocalOS القسم المناسب. أنت من يقرر ما يُرسل أو يُنشر.",
+    continueButton: "المتابعة في LocalOS",
+    openDirection: "فتح هذه الميزة",
+    openDirectionText: "أنشئ ملفًا لنشاطك. يحفظ LocalOS اختيارك ويفتح القسم المناسب.",
+    approvalNote: "يتطلب إرسال الرسائل وإجراء التغييرات خارج LocalOS موافقتك.",
+    defaultChoice: "عرض الميزة",
+    unavailableTitle: "هذا الرابط الشخصي غير متاح",
+  },
+  th: {
+    howItWorks: "วิธีการทำงาน",
+    publicExample: "ดูตัวอย่าง",
+    continueTitle: "ใช้ฟีเจอร์นี้ต่อ",
+    continueText: "หลังสมัคร LocalOS จะเปิดหน้าที่เกี่ยวข้อง คุณเป็นผู้ตัดสินใจว่าจะส่งหรือเผยแพร่อะไร",
+    continueButton: "ไปต่อใน LocalOS",
+    openDirection: "เปิดฟีเจอร์นี้",
+    openDirectionText: "สร้างโปรไฟล์ธุรกิจ แล้ว LocalOS จะจำตัวเลือกและเปิดหน้าที่เกี่ยวข้องให้",
+    approvalNote: "การส่งข้อความและเปลี่ยนแปลงข้อมูลภายนอกต้องรอคุณอนุมัติ",
+    defaultChoice: "ดูฟีเจอร์",
+    unavailableTitle: "ลิงก์ส่วนตัวนี้ใช้ไม่ได้",
+  },
+  tr: {
+    howItWorks: "Nasıl çalışır?",
+    publicExample: "Örnek gör",
+    continueTitle: "Bu özellikle devam et",
+    continueText: "Kaydolduktan sonra LocalOS ilgili bölümü açar. Nelerin gönderileceğine veya yayımlanacağına siz karar verirsiniz.",
+    continueButton: "LocalOS’ta devam et",
+    openDirection: "Bu özelliği aç",
+    openDirectionText: "Bir işletme profili oluşturun. LocalOS seçiminizi kaydedip ilgili bölümü açar.",
+    approvalNote: "Harici mesajlar ve değişiklikler için onayınız gerekir.",
+    defaultChoice: "Özelliği görüntüle",
+    unavailableTitle: "Bu kişisel bağlantı kullanılamıyor",
+  },
+  ha: {
+    howItWorks: "Yadda yake aiki",
+    publicExample: "Duba misali",
+    continueTitle: "Ci gaba da wannan fasalin",
+    continueText: "Bayan rajista, LocalOS zai buɗe sashen da ya dace. Kai ne ke yanke shawarar abin da za a aika ko a wallafa.",
+    continueButton: "Ci gaba a LocalOS",
+    openDirection: "Buɗe wannan fasalin",
+    openDirectionText: "Ƙirƙiri bayanan kasuwancinka. LocalOS zai adana zaɓinka ya buɗe sashen da ya dace.",
+    approvalNote: "Ana buƙatar izininka kafin aika saƙo ko yin canji a wajen LocalOS.",
+    defaultChoice: "Duba fasalin",
+    unavailableTitle: "Wannan mahaɗin na musamman ba ya samuwa",
+  },
+};
+
 export const publicLeadJourneyCopyFor = (language: Language): PublicLeadJourneyCopy => {
   if (language === 'hy') return hy;
   if (language === 'kk') return kk;
   if (language === 'ru') return ru;
   if (language === 'es') return es;
-  return { ...en, ...publicFeatureHeadings[language] };
+  return { ...en, ...publicFeatureHeadings[language], ...publicFeatureActions[language] };
 };
 
 export const localizePublicLeadJourneyDirections = (
