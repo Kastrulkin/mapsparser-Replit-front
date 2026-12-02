@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { clientHandoffActions, clientHandoffCopy, clientHandoffErrors } from './clientHandoffCopy';
+import { clientHandoffActions, clientHandoffCopy, clientHandoffErrors, clientHandoffHistory } from './clientHandoffCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ClientDialogueGraph } from './ClientDialogueGraph';
 import { useEffect, useRef, useState } from 'react';
@@ -9,10 +9,14 @@ import { newAuth } from '@/lib/auth_new';
 
 type Conversation = { id: string; client_name?: string; client_phone: string; current_state: string };
 type Message = { id: string; content: string; sender: string; message_type: string };
-const events: Record<string,string> = { handoff_requested:'Обращение добавлено в очередь сотрудников.',handoff_accept:'Сотрудник принял диалог.',handoff_close:'Сотрудник завершил диалог.',handoff_reply:'Сотрудник подготовил ответ.' };
-
-function notificationLabel(content:string) {
- try { const receipt=JSON.parse(content); return receipt.status==='sent'?'Тестовое уведомление отправлено в Telegram. Прочтение не подтверждено.':receipt.status==='failed'?'Тестовое уведомление не отправлено. Можно повторить проверку.':'Статус тестового уведомления проверяется. Повторная отправка заблокирована во избежание дубля.'; } catch { return 'Не удалось прочитать статус тестового уведомления.'; }
+function notificationStatus(content: string): 'sent' | 'failed' | 'pending' | 'invalid' {
+  try {
+    const { status } = JSON.parse(content);
+    if (status === 'sent' || status === 'failed') return status;
+    return 'pending';
+  } catch {
+    return 'invalid';
+  }
 }
 
 const defaultHeaders=():Record<string,string>=>{const token=newAuth.getToken();return token?{Authorization:'Bearer '+token}:{};};
@@ -21,6 +25,9 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   const [region, title, list, empty, refreshLabel, back, selectedLabel, messagesLabel, loadingMessages, noMessages] = clientHandoffCopy[language];
   const [waiting, active, closed, paused, accept, close, customer, employee, assistant, sendingUnavailable] = clientHandoffActions[language];
   const labels: Record<string, string> = { waiting_for_staff: waiting, human_active: active, closing: closed };
+  const [history, emptyHistory, steps, queued, accepted, closedEvent, replied, sent, failed, pending, invalid] = clientHandoffHistory[language];
+  const events: Record<string, string> = { handoff_requested: queued, handoff_accept: accepted, handoff_close: closedEvent, handoff_reply: replied };
+  const notifications = { sent, failed, pending, invalid };
   const [items,setItems]=useState<Conversation[]>([]);
   const [selected,setSelected]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]);
@@ -131,8 +138,8 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
         <Button className="w-full sm:w-auto" variant="outline" disabled={busy} onClick={()=>void action('close')}>{close}</Button>
       </div>}
       <div className="divide-y rounded-lg border px-3">
-        <details className="py-3" key={'audit:'+current.id}><summary className="cursor-pointer text-sm font-medium">История действий</summary><div className="mt-3 space-y-2 text-sm text-muted-foreground">{auditMessages.length?auditMessages.map(message=><p key={message.id}>{message.message_type==='handoff_notification'?notificationLabel(message.content):events[message.message_type]}</p>):<p>Действий пока нет.</p>}</div></details>
-        <details className="py-3" key={'graph:'+current.id} onToggle={event=>setShowGraph(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">Этапы диалога и граф</summary>{showGraph&&<div className="mt-3"><ClientDialogueGraph key={businessId+current.id+current.current_state} businessId={businessId} conversationId={current.id} headers={headers}/></div>}</details>
+        <details className="py-3" key={'audit:'+current.id}><summary className="cursor-pointer text-sm font-medium">{history}</summary><div className="mt-3 space-y-2 text-sm text-muted-foreground">{auditMessages.length?auditMessages.map(message=><p key={message.id}>{message.message_type==='handoff_notification'?notifications[notificationStatus(message.content)]:events[message.message_type]}</p>):<p>{emptyHistory}</p>}</div></details>
+        <details className="py-3" key={'graph:'+current.id} onToggle={event=>setShowGraph(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">{steps}</summary>{showGraph&&<div className="mt-3"><ClientDialogueGraph key={businessId+current.id+current.current_state} businessId={businessId} conversationId={current.id} headers={headers}/></div>}</details>
       </div>
     </article>:<div className="space-y-2" aria-label={list}>{items.length===0?<p className="text-sm text-muted-foreground">{empty}</p>:items.map(item=><Button key={item.id} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" variant="outline" onClick={()=>{selection.current=item.id;setSelected(item.id);setError('');}}><span className="min-w-0 break-words">{item.client_name || item.client_phone}<span className="mt-1 block text-xs text-muted-foreground">{labels[item.current_state]}</span></span></Button>)}</div>}
     <details className="border-t pt-3"><summary className="cursor-pointer text-xs text-muted-foreground">Проверка без клиента</summary><div className="mt-3 space-y-3">
