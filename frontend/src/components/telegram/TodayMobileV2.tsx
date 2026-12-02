@@ -1,3 +1,4 @@
+import { todayActivityCopy, todayActivityTime } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -111,18 +112,6 @@ type TodayMobileV2Props = {
 
 const spring = { type: 'spring', duration: 0.3, bounce: 0 };
 
-const timeLabel = (value?: string) => {
-  if (!value) return 'время не указано';
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'время не указано';
-  return date.toLocaleString('ru-RU', {
-    day: 'numeric',
-    month: 'short',
-    hour: '2-digit',
-    minute: '2-digit',
-  });
-};
-
 const TodaySkeleton = ({ slow, label }: { slow: boolean; label: string }) => (
   <div className="space-y-3 px-4" aria-busy="true">
     <div className="h-60 animate-pulse rounded-[28px] bg-white/[0.045] motion-reduce:animate-none" />
@@ -147,16 +136,17 @@ const ActivityRow = ({
   onClick?: () => void;
   accent?: boolean;
 }) => {
+  const { language } = useLanguage();
   const content = (
     <>
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${accent ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.045] text-zinc-500'}`}>
         <Icon className="h-4 w-4" />
       </span>
       <span className="min-w-0 flex-1">
-        <b className="block text-pretty text-sm leading-5 text-zinc-200">{item.title || 'Новое событие'}</b>
+        <b className="block text-pretty text-sm leading-5 text-zinc-200">{item.title || todayActivityCopy[language][0]}</b>
         {item.description ? <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small> : null}
         <small className="mt-1 block truncate text-[10px] text-zinc-700">
-          {[item.business_name, item.source, timeLabel(item.occurred_at)].filter(Boolean).join(' · ')}
+          {[item.business_name, item.source, todayActivityTime(language, item.occurred_at)].filter(Boolean).join(' · ')}
         </small>
       </span>
       {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-zinc-700" /> : null}
@@ -355,7 +345,7 @@ export const TodayMobileV2 = ({
                 {item.eyebrow ? <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-primary/80">{item.eyebrow}</small> : null}
                 <b className="block text-balance text-sm leading-5">{item.title}</b>
                 <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
-                <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, item.message_count ? ruCountLabel(item.message_count, 'сообщение', 'сообщения', 'сообщений') : '', timeLabel(item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
+                <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, item.message_count ? ruCountLabel(item.message_count, 'сообщение', 'сообщения', 'сообщений') : '', todayActivityTime(language, item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-700" />
             </a>
