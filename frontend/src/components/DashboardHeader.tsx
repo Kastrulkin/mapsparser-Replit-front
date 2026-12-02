@@ -1,3 +1,5 @@
+import { dashboardAccessCopy } from "@/i18n/dashboardAccessCopy";
+import { loginCopyFor } from "@/i18n/loginCopy";
 import { workNavigationCopy } from '@/lib/workNavigation';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import type { User } from '@/lib/auth_new';
@@ -47,6 +49,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 }) => {
   const { currency, setCurrency } = useCurrency();
   const { language } = useLanguage();
+  const [accessTitle, accessInstruction, accessClose] = dashboardAccessCopy[language];
+  const { loginTab } = loginCopyFor(language);
   const shellCopy = getDashboardShellCopy(language);
   const navigate = useNavigate();
   const [showLoginDialog, setShowLoginDialog] = useState(false);
@@ -199,10 +203,11 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           ) : (
             <Button
               onClick={handleLoginClick}
+              aria-label={loginTab}
               className="rounded-xl bg-slate-900 text-white shadow-sm transition-all hover:bg-slate-800 hover:shadow-md"
             >
               <LogIn className="w-4 h-4 mr-2" />
-              <span className="hidden sm:inline">Вход</span>
+              <span className="hidden sm:inline">{loginTab}</span>
             </Button>
           )}
         </div>
@@ -211,9 +216,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
       <AlertDialog open={showLoginDialog} onOpenChange={setShowLoginDialog}>
         <AlertDialogContent className="glass-panel">
           <AlertDialogHeader>
-            <AlertDialogTitle>Доступ к системе</AlertDialogTitle>
+            <AlertDialogTitle>{accessTitle}</AlertDialogTitle>
             <AlertDialogDescription>
-              Для получения доступа к системе обратитесь к нам по электронной почте:
+              {accessInstruction}
               <br />
               <a
                 href="mailto:info@localos.pro"
@@ -225,7 +230,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogAction onClick={() => setShowLoginDialog(false)}>
-              Понятно
+              {accessClose}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
