@@ -1,4 +1,4 @@
-import { cardOptimizationFeedback, cardRegenerationFeedback, cardRegenerationProgress } from '@/i18n/cardOptimizationFeedback';
+import { cardOptimizationDraftReady, cardOptimizationFeedback, cardRegenerationFeedback, cardRegenerationProgress } from '@/i18n/cardOptimizationFeedback';
 import { serviceNameRequired } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
@@ -312,25 +312,25 @@ export function useCardServiceController({
                 keywords: [...new Set([...updateData.keywords, ...verified])],
               });
               if (!options?.silent) {
-                setSuccess('SEO-вариант готов. Создана LocalOS-копия услуги для редактирования и принятия.');
+                setSuccess(cardOptimizationDraftReady[language]);
               }
               return 'ok';
             } catch (createError: unknown) {
-              if (!options?.silent) setError(`${copy.error}: ${errorMessage(createError)}`);
+              if (!options?.silent) setError(language === 'ru' ? `${copy.error}: ${errorMessage(createError)}` : copy.error);
               return 'error';
             }
           }
-          if (!options?.silent) setError(updateError instanceof Error ? updateError.message : copy.error);
+          if (!options?.silent) setError(language === 'ru' && updateError instanceof Error ? updateError.message : copy.error);
           return 'error';
         }
       }
 
-      if (!options?.silent) setError(data.error || copy.error);
+      if (!options?.silent) setError(isRateLimited ? cardRegenerationFeedback[language][3] : (language === 'ru' && data.error) || copy.error);
       return isRateLimited ? 'rate_limited' : 'error';
     } catch (error: unknown) {
       const text = String(errorMessage(error) || '');
       const isRateLimited = text.includes('429') || text.toLowerCase().includes('rate limit');
-      if (!options?.silent) setError(`${copy.error}: ${text}`);
+      if (!options?.silent) setError(isRateLimited ? cardRegenerationFeedback[language][3] : language === 'ru' ? `${copy.error}: ${text}` : copy.error);
       return isRateLimited ? 'rate_limited' : 'error';
     } finally {
       setOptimizingServiceId(null);

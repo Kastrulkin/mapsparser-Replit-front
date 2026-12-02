@@ -48,3 +48,18 @@ export const cardRegenerationProgress: Record<Language, readonly [
   ha: ['Zaɓi kasuwanci don sake inganta hidimomi.', 'Ana neman hidimomi har 10 da za a inganta…', 'Babu hidimar da take buƙatar sake ingantawa.', 'Hidimomin da za a iya ingantawa: {total}. A sarrafa har {limit}?', 'An fara ingantawa.', 'An sarrafa {done} cikin {total}'],
   kk: ['Қайта оңтайландыру үшін компанияны таңдаңыз.', 'Жақсартуға болатын 10 қызметке дейін іздеп жатырмыз…', 'Қайта оңтайландыруды қажет ететін қызметтер жоқ.', 'Жақсартуға болатын қызметтер саны: {total}. {limit} қызметке дейін өңдейміз бе?', 'Оңтайландыру басталды.', '{total} қызметтің {done} өңделді'],
 };
+
+export const cardOptimizationDraftReady: Record<Language, string> = {
+  ru: 'SEO-вариант готов. Откройте копию услуги в LocalOS, чтобы проверить и принять правки.',
+  en: 'Your SEO suggestion is ready. Open the copy of the service in LocalOS to review and accept the changes.',
+  es: 'La propuesta SEO está lista. Abre la copia del servicio en LocalOS para revisar y aceptar los cambios.',
+  fr: 'La suggestion SEO est prête. Ouvrez la copie du service dans LocalOS pour vérifier et accepter les modifications.',
+  de: 'Der SEO-Vorschlag ist fertig. Öffnen Sie die Kopie der Leistung in LocalOS, um die Änderungen zu prüfen und zu übernehmen.',
+  el: 'Η πρόταση SEO είναι έτοιμη. Ανοίξτε το αντίγραφο της υπηρεσίας στο LocalOS για να ελέγξετε και να αποδεχτείτε τις αλλαγές.',
+  tr: 'SEO önerisi hazır. Değişiklikleri incelemek ve kabul etmek için hizmetin LocalOS kopyasını açın.',
+  ar: 'اقتراح تحسين الظهور في البحث جاهز. افتح نسخة الخدمة في LocalOS لمراجعة التعديلات وقبولها.',
+  th: 'คำแนะนำ SEO พร้อมแล้ว เปิดสำเนาบริการใน LocalOS เพื่อตรวจสอบและยอมรับการแก้ไข',
+  hy: 'SEO առաջարկը պատրաստ է։ Բացեք ծառայության պատճենը LocalOS-ում՝ փոփոխությունները ստուգելու և ընդունելու համար։',
+  ha: 'Shawarar SEO ta shirya. Buɗe kwafin hidimar a LocalOS don duba gyare-gyaren kuma ka amince da su.',
+  kk: 'SEO ұсынысы дайын. Өзгерістерді тексеріп, қабылдау үшін LocalOS-та қызметтің көшірмесін ашыңыз.',
+};
