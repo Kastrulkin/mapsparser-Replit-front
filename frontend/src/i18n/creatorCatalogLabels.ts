@@ -237,3 +237,18 @@ export const creatorAdvancedFilters: Record<Language, readonly [
   ha: ['Cire matatun bincike', 'Sunan mai ƙirƙira', 'Suna ko bayani', 'Unguwa', 'Tashar metro', 'Wurin masu bibiyar sa', 'Yawan masu bibiyar sa', 'Yana karɓar musaya', 'Yana da hanyar tuntuɓa da aka tabbatar'],
   kk: ['Сүзгілерді тазалау', 'Автордың аты', 'Аты немесе сипаттамасы', 'Аудан', 'Метро бекеті', 'Аудиторияның орналасуы', 'Аудитория саны', 'Бартерге келіседі', 'Расталған байланыс арнасы бар'],
 };
+
+export const creatorFilterNotes: Record<Language, readonly [preview: string, full: string, stale: string]> = {
+  ru: ['В предпросмотре открытые данные. Проверьте, актуальны ли они и на каких условиях работает автор.', 'В каталоге открытые и подтверждённые данные.', 'Показан последний загруженный список. Новые фильтры могли не примениться.'],
+  en: ['The preview uses public information. Check that the details and collaboration terms are current.', 'The catalog shows public, verified information.', 'You’re seeing the last list we loaded. Your new filters may not have been applied.'],
+  es: ['La vista previa utiliza información pública. Comprueba que los datos y las condiciones estén al día.', 'El catálogo muestra información pública y verificada.', 'Ves la última lista cargada. Es posible que los filtros nuevos no se hayan aplicado.'],
+  fr: ['L’aperçu utilise des informations publiques. Vérifiez que les données et les conditions sont à jour.', 'Le catalogue présente des informations publiques et vérifiées.', 'La dernière liste chargée est affichée. Les nouveaux filtres n’ont peut-être pas été appliqués.'],
+  de: ['Die Vorschau nutzt öffentliche Angaben. Prüfen Sie, ob die Angaben und Konditionen noch aktuell sind.', 'Der Katalog zeigt öffentliche, überprüfte Angaben.', 'Sie sehen die zuletzt geladene Liste. Die neuen Filter wurden möglicherweise nicht angewendet.'],
+  el: ['Η προεπισκόπηση χρησιμοποιεί δημόσια στοιχεία. Ελέγξτε αν τα στοιχεία και οι όροι ισχύουν ακόμη.', 'Ο κατάλογος εμφανίζει δημόσια, επαληθευμένα στοιχεία.', 'Βλέπετε την τελευταία λίστα που φορτώθηκε. Τα νέα φίλτρα ίσως δεν εφαρμόστηκαν.'],
+  tr: ['Önizlemede herkese açık bilgiler kullanılır. Bilgilerin ve iş birliği koşullarının güncel olduğunu kontrol edin.', 'Katalogda herkese açık ve doğrulanmış bilgiler gösterilir.', 'Son yüklenen listeyi görüyorsunuz. Yeni filtreler uygulanmamış olabilir.'],
+  ar: ['تعرض المعاينة معلومات عامة. تأكّد من أن البيانات وشروط التعاون ما زالت سارية.', 'يعرض الدليل معلومات عامة وموثّقة.', 'تظهر آخر قائمة تم تحميلها. ربما لم تُطبّق عوامل التصفية الجديدة.'],
+  th: ['ตัวอย่างใช้ข้อมูลสาธารณะ โปรดตรวจสอบว่าข้อมูลและเงื่อนไขการร่วมงานยังเป็นปัจจุบัน', 'รายชื่อแสดงข้อมูลสาธารณะที่ผ่านการตรวจสอบแล้ว', 'กำลังแสดงรายการที่โหลดล่าสุด ตัวกรองใหม่อาจยังไม่ถูกนำมาใช้'],
+  hy: ['Նախադիտման մեջ հանրային տվյալներ են։ Ստուգեք՝ արդյոք տվյալներն ու համագործակցության պայմանները դեռ արդիական են։', 'Կատալոգում ներկայացված են հանրային և ստուգված տվյալներ։', 'Ցուցադրվում է վերջին բեռնված ցանկը։ Հնարավոր է՝ նոր զտիչները չեն կիրառվել։'],
+  ha: ['Samfurin yana amfani da bayanan jama’a. Duba ko bayanan da sharuɗɗan haɗin gwiwa suna nan yadda suke.', 'Kundin yana nuna bayanan jama’a da aka tabbatar.', 'Kana ganin jerin da aka loda na ƙarshe. Wataƙila sabbin matatun ba su yi aiki ba.'],
+  kk: ['Алдын ала қарауда ашық деректер көрсетіледі. Ақпарат пен серіктестік шарттарының әлі де өзекті екенін тексеріңіз.', 'Каталогта ашық әрі расталған деректер көрсетіледі.', 'Соңғы жүктелген тізім көрсетіліп тұр. Жаңа сүзгілер қолданылмаған болуы мүмкін.'],
+};

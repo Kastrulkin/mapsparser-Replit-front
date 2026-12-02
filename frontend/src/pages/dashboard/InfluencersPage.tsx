@@ -1,4 +1,4 @@
-import { creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -76,6 +76,7 @@ export const InfluencersPage = () => {
   const { language, t } = useLanguage();
   const [platformFilter, , topicFilter, formatFilter, allFilter, , , refreshLabel, filtersLabel] = creatorFilterLabels[language];
   const [resetFilters, creatorNameFilter, creatorQueryFilter, districtFilter, metroFilter, geographyFilter, audienceSizeFilter, barterFilter, contactableFilter] = creatorAdvancedFilters[language];
+  const [previewFilterNote, catalogFilterNote, staleCatalogNote] = creatorFilterNotes[language];
   const [nano, micro, mid, macro] = creatorAudienceBands[language];
   const [previewLabel, catalogLabel, creatorLabel, audienceLabel, descriptionLabel, topicsLabel, termsLabel, priceLabel, evidenceLabel, actionsLabel] = creatorCatalogLabels[language];
   const [locationUnknown, noDescription, noTopics, barter, paidOnly, termsUnknown, platformLabel, restoreLabel, shortlistLabel, excludeLabel, loadMoreLabel] = creatorRowLabels[language];
@@ -188,11 +189,11 @@ export const InfluencersPage = () => {
 
       <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Работа с инфлюенсерами">{sections.filter((item) => !readOnlyPreview || item.key === 'all' || item.key === 'messages').map((item) => <button key={item.key} type="button" role="tab" aria-selected={visibleSection === item.key} onClick={() => setSection(item.key)} className={cn('min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-[background-color,box-shadow,color,transform] active:scale-[0.96] lg:flex-1', visibleSection === item.key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600')}>{item.label}</button>)}</nav>
 
-      {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error}{workspace ? <p className="mt-1">Показан последний загруженный список. Фильтры могли не примениться.</p> : null}</div></div> : null}
+      {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error}{workspace ? <p className="mt-1">{staleCatalogNote}</p> : null}</div></div> : null}
 
       {discoverySection ? <>
         <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-950">{filtersLabel} <span className="tabular-nums text-slate-400">{filterCount ? `· ${filterCount}` : ''}</span></h2><p className="mt-1 text-xs text-slate-500">{readOnlyPreview ? 'Публичные сведения. Актуальность и условия требуют проверки.' : 'Показываем только публичные и подтверждённые данные.'}</p></div>{filterCount ? <button type="button" onClick={() => setFilters({})} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-slate-600">{resetFilters}</button> : null}</div>
+          <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="font-semibold text-slate-950">{filtersLabel} <span className="tabular-nums text-slate-400">{filterCount ? `· ${filterCount}` : ''}</span></h2><p className="mt-1 text-xs text-slate-500">{readOnlyPreview ? previewFilterNote : catalogFilterNote}</p></div>{filterCount ? <button type="button" onClick={() => setFilters({})} className="min-h-10 rounded-xl px-3 text-sm font-semibold text-slate-600">{resetFilters}</button> : null}</div>
           <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <label className="text-xs font-semibold text-slate-600">{readOnlyPreview ? creatorNameFilter : creatorQueryFilter}<input value={filters.query || ''} onChange={(event) => setFilters((current) => ({ ...current, query: event.target.value }))} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm" /></label>
             <label className="text-xs font-semibold text-slate-600">{platformFilter}<select value={filters.platform || ''} onChange={(event) => setFilters((current) => ({ ...current, platform: event.target.value }))} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"><option value="">{allFilter}</option>{['telegram', 'instagram', 'threads', 'youtube', 'tiktok', 'vk'].map((value) => <option key={value} value={value}>{influencerPlatformLabel(value, language)}</option>)}</select></label>
