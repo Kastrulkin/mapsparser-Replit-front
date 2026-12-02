@@ -51,3 +51,18 @@ export function todayMessageCount(language: Language, count?: number) {
   if (language === 'ru') return ruCountLabel(count, 'сообщение', 'сообщения', 'сообщений');
   return messageCountCopy[language].replace('{count}', localizedNumberFormat(language).format(count));
 }
+
+export const todayPulseCopy: Record<Language, readonly [sources: string, feed: string, empty: string]> = {
+  ru: ['Источники', 'Вся лента', 'Свежих тем пока нет.'],
+  en: ['Sources', 'Open feed', 'No new topics yet.'],
+  es: ['Fuentes', 'Abrir el feed', 'Todavía no hay temas nuevos.'],
+  fr: ['Sources', 'Voir le fil', 'Aucun nouveau sujet pour le moment.'],
+  de: ['Quellen', 'Feed öffnen', 'Noch keine neuen Themen.'],
+  el: ['Πηγές', 'Άνοιγμα ροής', 'Δεν υπάρχουν ακόμη νέα θέματα.'],
+  tr: ['Kaynaklar', 'Akışı aç', 'Henüz yeni konu yok.'],
+  ar: ['المصادر', 'فتح الموجز', 'لا توجد مواضيع جديدة حتى الآن.'],
+  th: ['แหล่งข้อมูล', 'เปิดฟีด', 'ยังไม่มีหัวข้อใหม่'],
+  hy: ['Աղբյուրներ', 'Բացել լրահոսը', 'Դեռ նոր թեմաներ չկան։'],
+  ha: ['Tushe', 'Buɗe jerin labarai', 'Babu sabbin batutuwa tukuna.'],
+  kk: ['Дереккөздер', 'Лентаны ашу', 'Әзірге жаңа тақырып жоқ.'],
+};

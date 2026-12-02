@@ -1,6 +1,6 @@
 import { describeTodayLocation, type TodayLocationAttention } from '@/i18n/todayLocationAttention';
 import { todaySystemTaskCopy, todayTaskCopy } from '@/i18n/todayTaskCopy';
-import { todayActivityCopy, todayActivityTime, todayMessageCount } from '@/i18n/todayActivityCopy';
+import { todayActivityCopy, todayActivityTime, todayMessageCount, todayPulseCopy } from '@/i18n/todayActivityCopy';
 import { TodayChatEntry } from './TodayChatEntry';
 import { todayMobileChatCopy } from '@/i18n/todayMobileChatCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -334,7 +334,7 @@ export const TodayMobileV2 = ({
       </Section>
 
       {pulse.length || openSources ? (
-        <Section title={copy.pulseTitle} subtitle={copy.pulseHint} action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
+        <Section title={copy.pulseTitle} subtitle={copy.pulseHint} action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">{todayPulseCopy[language][0]}</button> : null}>
           {pulse.length ? pulse.map((item, index) => (
             <a
               key={item.id}
@@ -353,7 +353,7 @@ export const TodayMobileV2 = ({
               </span>
               <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-700" />
             </a>
-          )) : <button type="button" onClick={openSources} className="flex min-h-16 w-full items-center gap-3 py-3 text-left text-sm text-zinc-600"><Radio className="h-5 w-5 text-primary" /><span>За последние сутки заметных обсуждений не было. Можно добавить каналы, за которыми вы хотите следить.</span><ChevronRight className="ml-auto h-4 w-4" /></button>}
+          )) : <button type="button" onClick={openSources} className="flex min-h-16 w-full items-center gap-3 py-3 text-left text-sm text-zinc-600"><Radio className="h-5 w-5 text-primary" /><span>{todayPulseCopy[language][2]}</span><ChevronRight className="ml-auto h-4 w-4" /></button>}
         </Section>
       ) : null}
 
