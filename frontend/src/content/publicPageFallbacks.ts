@@ -8,6 +8,7 @@ import { publicWorkCopy } from "../i18n/publicWorkCopy";
 import { publicServiceHero } from "../i18n/publicServiceHero";
 import { publicServiceScope } from "../i18n/publicServiceScope";
 import { publicServiceStart } from "../i18n/publicServiceStart";
+import { pricingPageCopy } from "../i18n/pricingPageCopy";
 import { publicMenuCopy, publicMenuDetails } from "../i18n/publicMenuCopy";
 import type { Language } from "../i18n/LanguageContext.logic";
 import { publicContentSchema } from "./publicContentSchema";
@@ -258,6 +259,44 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
         ],
       };
     }
+  }
+  const monthlyPeriod: Record<Language, string> = {
+    ru: "/месяц", en: "/month", es: "/mes", fr: "/mois", de: "/Monat", el: "/μήνα",
+    tr: "/ay", ar: "/شهر", th: "/เดือน", hy: "/ամիս", ha: "/wata", kk: "/ай",
+  };
+  const tiers: (keyof typeof publicSubscriptionPrices)[] = ["starter", "professional", "concierge"];
+  const pricingAlternates = alternatesFor("/pricing");
+  const aboutAlternates = alternatesFor("/about");
+  routes["/pricing"] = { ...routes["/pricing"], language: "ru", alternates: pricingAlternates };
+  routes["/about"] = { ...routes["/about"], language: "ru", alternates: aboutAlternates };
+  for (const language of languages) {
+    if (!isMenuLanguage(language) || language === "ru") continue;
+    const plans = subscriptionPlanCopy(language);
+    const [heading, description, help,, discuss] = pricingPageCopy[language];
+    routes[localizePath("/pricing", language)] = {
+      language, alternates: pricingAlternates, title: heading, heading, description,
+      intro: [plans.subtitle, plans.approval],
+      sections: [
+        ...tiers.map((tier) => ({
+          heading: `${plans[tier].name} — $${publicSubscriptionPrices[tier].usd} ${monthlyPeriod[language]}`,
+          paragraphs: [plans[tier].lead], items: plans[tier].features,
+        })),
+        { heading: help, links: [{ href: localizePath("/contact", language), label: discuss }] },
+      ],
+    };
+    const story = aboutStoryCopy[language];
+    routes[localizePath("/about", language)] = {
+      language, alternates: aboutAlternates, title: story.metaTitle, heading: story.title,
+      description: story.metaDescription, intro: [story.intro],
+      sections: [
+        { heading: story.storyTitle, paragraphs: [story.storyIntro], items: story.industries },
+        { heading: story.chapterOneTitle, paragraphs: paragraphs(story.chapterOneText) },
+        { heading: story.chapterTwoTitle, paragraphs: paragraphs(story.chapterTwoText) },
+        { heading: story.chapterThreeTitle, paragraphs: paragraphs(story.chapterThreeText) },
+        { heading: story.channelTitle, paragraphs: [story.channelText], links: [{ href: "https://t.me/meowandco", label: story.channelButton }] },
+        { heading, links: [{ href: localizePath("/pricing", language), label: publicMenuCopy[language][3] }] },
+      ],
+    };
   }
   return { version: 1, publicShell: "public-seo-index.html", routes };
 };

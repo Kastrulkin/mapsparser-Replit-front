@@ -21,6 +21,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
   const location = useLocation();
   const { t, language } = useLanguage();
   const isRu = language === "ru";
+  const languageQuery = isRu ? "" : `?lang=${language}`;
   const planCopy = subscriptionPlanCopy(language);
   const story = aboutStoryCopy[language];
   const [pricingHeading, pricingDescription] = pricingPageCopy[language];
@@ -31,7 +32,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
     if (!browserAuthenticationAvailable(token)) {
       localStorage.setItem("selectedTier", tierId);
       localStorage.setItem("selectedTierSource", "pricing");
-      navigate(`/login?tab=register&source=pricing&tier=${tierId}`);
+      navigate(`/login?tab=register&source=pricing&tier=${tierId}${isRu ? "" : `&lang=${language}`}`);
       return;
     }
 
@@ -97,7 +98,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
     <div className="min-h-screen bg-background">
       <SeoMeta
         description={pricingOnly ? pricingDescription : story.metaDescription}
-        path={pricingOnly ? "/pricing" : "/about"}
+        path={(pricingOnly ? "/pricing" : "/about") + languageQuery}
         title={pricingOnly ? pricingHeading : story.metaTitle}
       />
 
