@@ -17,3 +17,22 @@ export const creatorCatalogLabels: Record<Language, readonly [
   ha: ['Samfurin kundin masu ƙirƙirar abun ciki', 'Kundin masu ƙirƙirar abun ciki', 'Mai ƙirƙirar abun ciki', 'Masu bibiyar sa', 'Bayani', 'Batutuwa da dandamali', 'Sharuɗɗa', 'Farashi', 'Madogara', 'Ayyuka'],
   kk: ['Авторлар каталогының алдын ала көрінісі', 'Авторлар каталогы', 'Автор', 'Аудитория', 'Сипаттама', 'Тақырыптар мен платформалар', 'Шарттар', 'Бағасы', 'Дереккөздер', 'Әрекеттер'],
 };
+
+export const creatorRowLabels: Record<Language, readonly [
+  locationUnknown: string, noDescription: string, noTopics: string, barter: string,
+  paidOnly: string, termsUnknown: string, platform: string, restore: string,
+  shortlist: string, exclude: string, loadMore: string,
+]> = {
+  ru: ['География уточняется', 'Описание не добавлено', 'Не указаны', 'Готов к бартеру', 'Только оплата', 'Не уточнены', 'Площадка', 'Вернуть', 'Подходит', 'Не подходит', 'Показать ещё'],
+  en: ['Location to be confirmed', 'No description yet', 'No topics listed', 'Open to barter', 'Paid collaborations only', 'Terms to be confirmed', 'View profile', 'Restore', 'Shortlist', 'Exclude', 'Show more'],
+  es: ['Ubicación por confirmar', 'Sin descripción', 'Sin temas indicados', 'Acepta intercambios', 'Solo colaboraciones pagadas', 'Condiciones por confirmar', 'Ver perfil', 'Restaurar', 'Añadir a la selección', 'Excluir', 'Mostrar más'],
+  fr: ['Lieu à confirmer', 'Aucune description', 'Aucun thème indiqué', 'Accepte les échanges', 'Collaborations rémunérées uniquement', 'Conditions à confirmer', 'Voir le profil', 'Rétablir', 'Présélectionner', 'Écarter', 'Afficher plus'],
+  de: ['Ort noch offen', 'Keine Beschreibung', 'Keine Themen angegeben', 'Offen für Tauschgeschäfte', 'Nur bezahlte Kooperationen', 'Konditionen noch offen', 'Profil ansehen', 'Wieder aufnehmen', 'Vormerken', 'Ausschließen', 'Mehr anzeigen'],
+  el: ['Η τοποθεσία εκκρεμεί', 'Δεν υπάρχει περιγραφή', 'Δεν έχουν δηλωθεί θέματα', 'Δέχεται ανταλλαγές', 'Μόνο συνεργασίες επί πληρωμή', 'Οι όροι εκκρεμούν', 'Προβολή προφίλ', 'Επαναφορά', 'Στη λίστα επιλογής', 'Αποκλεισμός', 'Εμφάνιση περισσότερων'],
+  tr: ['Konum henüz belli değil', 'Açıklama eklenmemiş', 'Konu belirtilmemiş', 'Takasa açık', 'Yalnızca ücretli iş birliği', 'Koşullar henüz belli değil', 'Profili görüntüle', 'Geri al', 'Kısa listeye ekle', 'Hariç tut', 'Daha fazla göster'],
+  ar: ['الموقع قيد التأكيد', 'لا يوجد وصف', 'لم تُذكر مواضيع', 'يقبل التعاون بالمقايضة', 'تعاون مدفوع فقط', 'الشروط قيد التأكيد', 'عرض الملف', 'استعادة', 'إضافة إلى القائمة المختصرة', 'استبعاد', 'عرض المزيد'],
+  th: ['ยังไม่ยืนยันพื้นที่', 'ยังไม่มีรายละเอียด', 'ไม่ได้ระบุหัวข้อ', 'รับงานแลกสินค้า', 'รับเฉพาะงานที่มีค่าจ้าง', 'ยังไม่ยืนยันเงื่อนไข', 'ดูโปรไฟล์', 'นำกลับมา', 'เพิ่มในรายการคัดเลือก', 'ตัดออก', 'แสดงเพิ่มเติม'],
+  hy: ['Տեղադրությունը դեռ ճշտվում է', 'Նկարագրություն չկա', 'Թեմաները նշված չեն', 'Համաձայն է փոխանակման', 'Միայն վճարովի համագործակցություն', 'Պայմանները դեռ ճշտվում են', 'Դիտել էջը', 'Վերականգնել', 'Ավելացնել ընտրյալների ցանկում', 'Բացառել', 'Ցույց տալ ավելին'],
+  ha: ['Ana tantance wurin', 'Babu bayani tukuna', 'Ba a ambaci batutuwa ba', 'Yana karɓar musaya', 'Haɗin gwiwa na biya kawai', 'Ana tantance sharuɗɗa', 'Duba shafi', 'Mayar', 'Saka a jerin zaɓaɓɓu', 'Cire', 'Nuna ƙari'],
+  kk: ['Орналасқан жері нақтылануда', 'Сипаттама қосылмаған', 'Тақырыптар көрсетілмеген', 'Бартерге келіседі', 'Тек ақылы серіктестік', 'Шарттары нақтылануда', 'Профильді көру', 'Қайтару', 'Іріктелгендерге қосу', 'Алып тастау', 'Тағы көрсету'],
+};
