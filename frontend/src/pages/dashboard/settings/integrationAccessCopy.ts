@@ -896,3 +896,20 @@ export const integrationAccessCopy: Record<Language, IntegrationAccessCopy> = {
     ],
   },
 };
+
+export const integrationSetupLabels: Record<Language, readonly [
+  backToLead: string, selectBusiness: string, facebookPage: string,
+]> = {
+  ru: ["Вернуться к выбранному лиду", "Сначала выберите бизнес.", "Страница Facebook"],
+  en: ["Back to the selected lead", "Select a business first.", "Facebook Page"],
+  es: ["Volver al contacto seleccionado", "Elige primero un negocio.", "Página de Facebook"],
+  fr: ["Revenir au prospect sélectionné", "Sélectionnez d’abord un établissement.", "Page Facebook"],
+  de: ["Zurück zum ausgewählten Lead", "Wählen Sie zuerst ein Unternehmen aus.", "Facebook-Seite"],
+  el: ["Επιστροφή στον επιλεγμένο υποψήφιο πελάτη", "Επιλέξτε πρώτα μια επιχείρηση.", "Σελίδα Facebook"],
+  tr: ["Seçili potansiyel müşteriye dön", "Önce bir işletme seçin.", "Facebook Sayfası"],
+  ar: ["العودة إلى العميل المحتمل المحدد", "اختر نشاطًا تجاريًا أولًا.", "صفحة فيسبوك"],
+  th: ["กลับไปยังผู้มุ่งหวังที่เลือกไว้", "เลือกธุรกิจก่อน", "เพจ Facebook"],
+  hy: ["Վերադառնալ ընտրված հավանական հաճախորդին", "Նախ ընտրեք բիզնեսը։", "Facebook-ի էջ"],
+  ha: ["Komawa ga abokin cinikin da aka zaɓa", "Da farko, zaɓi kasuwanci.", "Shafin Facebook"],
+  kk: ["Таңдалған ықтимал клиентке оралу", "Алдымен бизнесті таңдаңыз.", "Facebook парақшасы"],
+};

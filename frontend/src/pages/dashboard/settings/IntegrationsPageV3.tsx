@@ -1,4 +1,4 @@
-import { integrationAccessCopy } from './integrationAccessCopy';
+import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
 import { integrationDescriptions } from './integrationDescriptions';
@@ -739,6 +739,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
     }
   };
 
+  const [backToLead, selectBusiness, facebookPage] = integrationSetupLabels[language];
+
   const renderSetup = (service: ServiceConnection) => {
     if (service.id === 'telegram') {
       if (senderScope === 'platform') {
@@ -747,7 +749,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           <>
             <TelegramResearchSetup businessId={currentBusinessId} mode="connection" scopeType="platform" />
             <Button type="button" variant="outline" asChild className="min-h-10 bg-white active:scale-[0.96] transition-transform">
-              <a href={returnPath}>Вернуться к выбранному лиду</a>
+              <a href={returnPath}>{backToLead}</a>
             </Button>
           </>
         );
@@ -763,12 +765,12 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
 
     if (service.id === 'yougile') {
       return currentBusinessId ? <YouGileConnectionPanel key={currentBusinessId} businessId={currentBusinessId} onChanged={refresh} />
-        : <p className="text-sm text-muted-foreground">Сначала выберите бизнес.</p>;
+        : <p className="text-sm text-muted-foreground">{selectBusiness}</p>;
     }
 
     if (service.id === 'trello') {
       return currentBusinessId ? <TrelloConnectionPanel key={currentBusinessId} businessId={currentBusinessId} onChanged={refresh} />
-        : <p className="text-sm text-muted-foreground">Сначала выберите бизнес.</p>;
+        : <p className="text-sm text-muted-foreground">{selectBusiness}</p>;
     }
 
     if (service.id === 'whatsapp') {
@@ -966,7 +968,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
             <div className="space-y-4">
               <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
                 <div className="min-w-0 flex-1 space-y-2">
-                  <Label htmlFor="meta-page-select">Страница Facebook</Label>
+                  <Label htmlFor="meta-page-select">{facebookPage}</Label>
                   <Select value={selectedMetaPageId} onValueChange={setSelectedMetaPageId} disabled={metaBusy || metaAssets.length === 0}>
                     <SelectTrigger id="meta-page-select" className="min-h-11 bg-white">
                       <SelectValue placeholder="Выберите страницу" />
