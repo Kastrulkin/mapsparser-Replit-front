@@ -1,6 +1,6 @@
 import { TodayChatEntry } from './TodayChatEntry';
 import { miniAppChannel } from "@/lib/miniAppPlatform";
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useId, useState, type FormEvent } from 'react';
 import {
   Activity,
   ChevronDown,
@@ -134,7 +134,7 @@ const TodaySkeleton = ({ slow }: { slow: boolean }) => (
       <div className="h-16 animate-pulse rounded-[18px] bg-white/[0.035] motion-reduce:animate-none" />
       <div className="h-16 animate-pulse rounded-[18px] bg-white/[0.035] motion-reduce:animate-none" />
     </div>
-    {slow ? <p className="text-center text-xs text-zinc-600">Сверяем свежие события и результаты бизнеса…</p> : null}
+    {slow ? <p className="text-center text-xs text-zinc-400">Сверяем свежие события и результаты бизнеса…</p> : null}
   </div>
 );
 
@@ -155,10 +155,14 @@ const isInternalCreatorGap = (item?: { title?: string; description?: string; rea
   Boolean(item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки'));
 
 export const miniPanel = 'rounded-2xl border border-white/10 bg-black/10';
-const ActivityRow = ({ item, onClick, icon: Icon, fresh = false }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check; fresh?: boolean }) => {
+const ActivityRow = ({ item, onClick, icon: Icon, readStatus }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check; readStatus?: 'unread' | 'read' }) => {
+  const readStatusId = useId();
   const meta = [item.business_name, item.stage || item.description || timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
-  return <button type="button" onClick={onClick} className="flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring">
-    {fresh ? <><span aria-hidden="true" className="mx-1.5 size-2 shrink-0 rounded-full bg-emerald-300" /><span className="sr-only">Не просмотрено</span></> : <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
+  return <button type="button" aria-describedby={readStatus ? readStatusId : undefined} onClick={onClick} className="flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring">
+    {readStatus ? <>
+      <span aria-hidden="true" className={`mx-1 size-2 shrink-0 rounded-full ${readStatus === 'unread' ? 'bg-amber-300 ring-2 ring-amber-300/15' : 'bg-amber-700'}`} />
+      <span id={readStatusId} hidden>{readStatus === 'unread' ? 'Не просмотрено' : 'Просмотрено'}</span>
+    </> : <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />}
     <span className="min-w-0 flex-1">
       <span className="block text-sm font-medium leading-5">{item.title || 'Новое событие'}</span>
       {meta && <span className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">{meta}</span>}
@@ -275,7 +279,8 @@ export const TodayMobileV2 = ({
   const showFocus = Boolean(focusJourney || (focus && focus.screen !== 'journey_action'));
   const renderEvent = (item: TodayActivityItem, icon: typeof Check, canMarkRead = false) => {
     const target = activityTarget(item);
-    return <ActivityRow key={item.id} item={item} icon={icon} fresh={canMarkRead && !seen.includes(activityVersion(item))} onClick={() => {
+    const readStatus = canMarkRead ? (seen.includes(activityVersion(item)) ? 'read' : 'unread') : undefined;
+    return <ActivityRow key={item.id} item={item} icon={icon} readStatus={readStatus} onClick={() => {
       if (canMarkRead) markRead(item);
       openTarget(target.screen, target.scope);
     }} />;

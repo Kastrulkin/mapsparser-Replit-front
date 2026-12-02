@@ -175,6 +175,8 @@ describe('TodayMobileV2', () => {
     expect(within(summary).getAllByText('Не просмотрено')).toHaveLength(2);
     await user.click(within(summary).getByRole('button', { name: /Второй пост/ }));
     expect(within(summary).getAllByText('Не просмотрено')).toHaveLength(1);
+    expect(within(summary).getByRole('button', { name: /Второй пост/ })).toHaveAccessibleDescription('Просмотрено');
+    expect(within(summary).getByRole('button', { name: /Первый пост/ })).toHaveAccessibleDescription('Не просмотрено');
     expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: 'location', itemId: 'next' });
   });
 });
