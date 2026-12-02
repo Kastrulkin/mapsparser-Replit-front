@@ -46,3 +46,38 @@ export const creatorJoinCopy: Record<Language, readonly [
   ha: ['Barka da zuwa, {name}', 'Ana duba gayyatarka…', 'Ƙirƙiri asusu da adireshin imel. Bayan haka za ka iya haɗa sanarwar Telegram.', 'Wannan gayyatar ba ta samuwa.', 'An kasa karɓar gayyatar.'],
   kk: ['Қош келдіңіз, {name}', 'Шақыруыңызды тексеріп жатырмыз…', 'Электрондық пошта арқылы аккаунт ашыңыз. Содан кейін Telegram хабарландыруларын қоса аласыз.', 'Бұл шақыру қолжетімсіз.', 'Шақыруды қабылдау мүмкін болмады.'],
 };
+
+export const creatorWorkspaceCopy: Record<Language, readonly [
+  newOffers: string, active: string, finished: string, profile: string,
+  availability: string, signOut: string, workspace: string, reviewNote: string, empty: string,
+]> = {
+  ru: ['Новые', 'В работе', 'Завершённые', 'Мой профиль', 'Доступность', 'Выйти', 'Кабинет автора', 'Все предложения проходят проверку LocalOS.', 'Здесь пока пусто.'],
+  en: ['New', 'In progress', 'Completed', 'My profile', 'Availability', 'Log out', 'Creator workspace', 'LocalOS reviews every offer.', 'No offers here yet.'],
+  es: ['Nuevas', 'En curso', 'Finalizadas', 'Mi perfil', 'Disponibilidad', 'Cerrar sesión', 'Panel de creadores', 'LocalOS revisa todas las propuestas.', 'Aún no hay propuestas aquí.'],
+  fr: ['Nouvelles', 'En cours', 'Terminées', 'Mon profil', 'Disponibilité', 'Se déconnecter', 'Espace créateur', 'LocalOS vérifie chaque proposition.', 'Aucune proposition pour le moment.'],
+  de: ['Neu', 'In Arbeit', 'Abgeschlossen', 'Mein Profil', 'Verfügbarkeit', 'Abmelden', 'Creator-Bereich', 'LocalOS prüft jedes Angebot.', 'Hier gibt es noch keine Angebote.'],
+  el: ['Νέες', 'Σε εξέλιξη', 'Ολοκληρωμένες', 'Το προφίλ μου', 'Διαθεσιμότητα', 'Αποσύνδεση', 'Χώρος δημιουργού', 'Το LocalOS ελέγχει κάθε πρόταση.', 'Δεν υπάρχουν ακόμη προτάσεις εδώ.'],
+  tr: ['Yeni', 'Devam eden', 'Tamamlanan', 'Profilim', 'Müsaitlik', 'Çıkış yap', 'İçerik üreticisi paneli', 'LocalOS her teklifi inceler.', 'Burada henüz teklif yok.'],
+  ar: ['جديدة', 'قيد التنفيذ', 'مكتملة', 'ملفي الشخصي', 'التفرغ', 'تسجيل الخروج', 'مساحة صنّاع المحتوى', 'يراجع LocalOS كل عرض.', 'لا توجد عروض هنا حتى الآن.'],
+  th: ['ใหม่', 'กำลังดำเนินการ', 'เสร็จแล้ว', 'โปรไฟล์ของฉัน', 'ความพร้อมรับงาน', 'ออกจากระบบ', 'พื้นที่ทำงานของครีเอเตอร์', 'LocalOS ตรวจสอบข้อเสนอทุกข้อ', 'ยังไม่มีข้อเสนอในส่วนนี้'],
+  hy: ['Նոր', 'Ընթացիկ', 'Ավարտված', 'Իմ պրոֆիլը', 'Հասանելիություն', 'Դուրս գալ', 'Հեղինակի աշխատատարածք', 'LocalOS-ը ստուգում է յուրաքանչյուր առաջարկ։', 'Այստեղ դեռ առաջարկներ չկան։'],
+  ha: ['Sabbi', 'Ana aiki da su', 'An kammala', 'Bayanan martabata', 'Samuwar lokaci', 'Fita', 'Wurin aikin mai ƙirƙirar abun ciki', 'LocalOS na duba kowace tayin aiki.', 'Babu tayin aiki a nan tukuna.'],
+  kk: ['Жаңа', 'Орындалып жатыр', 'Аяқталған', 'Профилім', 'Қолжетімділік', 'Шығу', 'Автор кабинеті', 'LocalOS әр ұсынысты тексереді.', 'Мұнда әзірге ұсыныс жоқ.'],
+};
+
+export const creatorWorkspaceErrors: Record<Language, readonly [
+  load: string, open: string, respond: string, send: string, retry: string,
+]> = {
+  ru: ['Не удалось загрузить кабинет.', 'Не удалось открыть предложение.', 'Не удалось сохранить ответ.', 'Не удалось отправить сообщение.', 'Повторить'],
+  en: ['Couldn’t load your workspace.', 'Couldn’t open the offer.', 'Couldn’t save your response.', 'Couldn’t send the message.', 'Try again'],
+  es: ['No se pudo cargar tu panel.', 'No se pudo abrir la propuesta.', 'No se pudo guardar tu respuesta.', 'No se pudo enviar el mensaje.', 'Volver a intentar'],
+  fr: ['Impossible de charger votre espace.', 'Impossible d’ouvrir la proposition.', 'Impossible d’enregistrer votre réponse.', 'Impossible d’envoyer le message.', 'Réessayer'],
+  de: ['Ihr Bereich konnte nicht geladen werden.', 'Das Angebot konnte nicht geöffnet werden.', 'Ihre Antwort konnte nicht gespeichert werden.', 'Die Nachricht konnte nicht gesendet werden.', 'Erneut versuchen'],
+  el: ['Δεν ήταν δυνατή η φόρτωση του χώρου σας.', 'Δεν ήταν δυνατό το άνοιγμα της πρότασης.', 'Η απάντησή σας δεν αποθηκεύτηκε.', 'Το μήνυμα δεν στάλθηκε.', 'Δοκιμάστε ξανά'],
+  tr: ['Paneliniz yüklenemedi.', 'Teklif açılamadı.', 'Yanıtınız kaydedilemedi.', 'Mesaj gönderilemedi.', 'Tekrar dene'],
+  ar: ['تعذّر تحميل مساحة عملك.', 'تعذّر فتح العرض.', 'تعذّر حفظ ردّك.', 'تعذّر إرسال الرسالة.', 'حاول مجددًا'],
+  th: ['โหลดพื้นที่ทำงานไม่ได้', 'เปิดข้อเสนอไม่ได้', 'บันทึกคำตอบไม่ได้', 'ส่งข้อความไม่ได้', 'ลองอีกครั้ง'],
+  hy: ['Չհաջողվեց բեռնել աշխատատարածքը։', 'Չհաջողվեց բացել առաջարկը։', 'Չհաջողվեց պահպանել պատասխանը։', 'Չհաջողվեց ուղարկել հաղորդագրությունը։', 'Կրկին փորձել'],
+  ha: ['An kasa buɗe wurin aikinka.', 'An kasa buɗe tayin.', 'An kasa ajiye amsarka.', 'An kasa aika saƙon.', 'Sake gwadawa'],
+  kk: ['Кабинетті жүктеу мүмкін болмады.', 'Ұсынысты ашу мүмкін болмады.', 'Жауапты сақтау мүмкін болмады.', 'Хабарды жіберу мүмкін болмады.', 'Қайталап көру'],
+};
