@@ -2,6 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { BusinessSwitcher } from './BusinessSwitcher';
 
+const locale = vi.hoisted(() => ({ language: 'ru' }));
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => locale }));
+
 describe('BusinessSwitcher', () => {
   it('allows switching directly to every location in a business network', async () => {
     const onBusinessChange = vi.fn();
@@ -27,5 +30,15 @@ describe('BusinessSwitcher', () => {
 
     expect(onBusinessChange).toHaveBeenCalledWith('riderra-tallinn');
     await waitFor(() => expect(screen.getByRole('button', { name: /Riderra \(Tallinn\)/ })).toBeInTheDocument());
+  });
+  it('localizes the selection and empty state in Kazakh', () => {
+    locale.language = 'kk';
+    try {
+      render(<BusinessSwitcher businesses={[]} onBusinessChange={vi.fn()} isSuperadmin={false} />);
+      fireEvent.click(screen.getByRole('button', { name: 'Бизнесті таңдаңыз' }));
+      expect(screen.getByText('Қолжетімді бизнес жоқ')).toBeInTheDocument();
+    } finally {
+      locale.language = 'ru';
+    }
   });
 });

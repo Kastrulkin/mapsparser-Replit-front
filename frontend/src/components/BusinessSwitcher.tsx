@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { businessSwitcherCopy } from "@/i18n/businessSwitcherCopy";
 import { useClickOutside } from '@/hooks/useClickOutside';
 import { Input } from '@/components/ui/input';
 import { Building2, ChevronDown, Users } from 'lucide-react';
@@ -32,6 +34,8 @@ export const BusinessSwitcher: React.FC<BusinessSwitcherProps> = ({
   onBusinessChange,
   isSuperadmin
 }) => {
+  const { language } = useLanguage();
+  const [unnamed, choose, search, placeholder, noMatch, noBusinesses, list] = businessSwitcherCopy[language];
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [selectedBusiness, setSelectedBusiness] = useState<Business | null>(null);
@@ -67,7 +71,7 @@ export const BusinessSwitcher: React.FC<BusinessSwitcherProps> = ({
   )) : visibleBusinesses;
 
   const getBusinessDisplayName = (business: Business) => {
-    return String(business.name || '').trim() || 'Без названия';
+    return String(business.name || '').trim() || unnamed;
   };
 
   useEffect(() => {
@@ -105,7 +109,7 @@ export const BusinessSwitcher: React.FC<BusinessSwitcherProps> = ({
         <Building2 className="h-5 w-5 shrink-0 text-gray-600" />
         <div className="min-w-0 flex-1 text-left">
           <div className="truncate text-sm font-medium text-gray-900">
-            {selectedBusiness ? getBusinessDisplayName(selectedBusiness) : 'Выберите бизнес'}
+            {selectedBusiness ? getBusinessDisplayName(selectedBusiness) : choose}
           </div>
           {isSuperadmin && selectedBusiness?.owner_name && (
             <div className="truncate text-xs text-gray-500">
@@ -119,13 +123,13 @@ export const BusinessSwitcher: React.FC<BusinessSwitcherProps> = ({
       {isOpen && (
         <div className="absolute left-0 top-full z-50 mt-2 flex max-h-[min(70vh,34rem)] w-[min(34rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl ring-1 ring-black/5">
           {showSearch && <div className="shrink-0 border-b p-2">
-            <Input ref={searchRef} type="search" aria-label="Поиск бизнеса" placeholder="Название или адрес" value={query}
+            <Input ref={searchRef} type="search" aria-label={search} placeholder={placeholder} value={query}
               onChange={event => setQuery(event.target.value)} />
           </div>}
           {filteredBusinesses.length === 0 && <p role="status" className="px-4 py-3 text-sm text-muted-foreground">
-            {term ? 'Ничего не найдено' : 'Нет доступных бизнесов'}
+            {term ? noMatch : noBusinesses}
           </p>}
-          <div id={listId} role="listbox" aria-label="Бизнесы" className="min-h-0 overflow-y-auto overflow-x-hidden">
+          <div id={listId} role="listbox" aria-label={list} className="min-h-0 overflow-y-auto overflow-x-hidden">
           {filteredBusinesses.map((business) => (
             <button
               key={business.id}
