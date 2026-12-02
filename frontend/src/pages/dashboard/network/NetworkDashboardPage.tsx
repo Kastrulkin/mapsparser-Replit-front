@@ -1,3 +1,6 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { salonTableCopy } from "./components/salonTableCopy";
+import { timelineCopy } from "./components/timelineCopy";
 import type { LocationAlert } from "./components/locationAlertCopy";
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useEffect, useMemo, useState } from 'react';
@@ -78,6 +81,9 @@ interface LocationAlertsResponse {
 
 export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embedded = false, businessId }) => {
     const navigate = useNavigate();
+    const { language } = useLanguage();
+    const locationTitle = salonTableCopy[language][3];
+    const businessTitle = timelineCopy[language][0];
     const dashboardContext = useOutletContext<NetworkDashboardContext>();
     const resolvedBusinessId = businessId || dashboardContext.currentBusinessId || null;
     const demoMode = Boolean(dashboardContext.user?.demo_mode);
@@ -88,7 +94,11 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
     const [crmConnected] = useState(false);
     const [health, setHealth] = useState<HealthResponse['data'] | null>(null);
     const [timeline, setTimeline] = useState<Array<{ date: string; rating: number; reviews: number }>>([]);
-    const [salons, setSalons] = useState<SalonData[]>([]);
+    const [loadedSalons, setSalons] = useState<SalonData[]>([]);
+    const salons = useMemo(() => loadedSalons.map(salon => ({
+        ...salon,
+        name: salon.name.trim() ? salon.name : salon.id === resolvedBusinessId ? businessTitle : locationTitle,
+    })), [businessTitle, loadedSalons, locationTitle, resolvedBusinessId]);
 
     const roundRating = (value: number) => {
         if (!Number.isFinite(value)) {
@@ -145,7 +155,7 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
                     const reviews = Number(loc.reviews_count || 0);
                     return {
                         id: loc.id,
-                        name: loc.name || 'Точка',
+                        name: loc.name || '',
                         address: loc.address || '—',
                         lat: Number.isFinite(lat) ? lat : NaN,
                         lon: Number.isFinite(lon) ? lon : NaN,
@@ -224,7 +234,7 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
                     const totalReviews = Number(healthJson.data?.total_reviews || 0);
                     setSalons([{
                         id: resolvedBusinessId,
-                        name: 'Текущий бизнес',
+                        name: '',
                         address: '—',
                         lat: NaN,
                         lon: NaN,
@@ -310,7 +320,7 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
         dashboardContext.onControlScopeChange?.({
             kind: 'business',
             id: targetBusinessId,
-            name: target?.name || 'Точка сети',
+            name: target?.name || locationTitle,
         });
         localStorage.setItem('selectedBusinessId', targetBusinessId);
         navigate('/dashboard/card');
@@ -323,7 +333,7 @@ export const NetworkDashboardPage: React.FC<NetworkDashboardPageProps> = ({ embe
         dashboardContext.onControlScopeChange?.({
             kind: 'business',
             id: targetBusinessId,
-            name: target?.name || 'Точка сети',
+            name: target?.name || locationTitle,
         });
         localStorage.setItem('selectedBusinessId', targetBusinessId);
         const params = new URLSearchParams();
