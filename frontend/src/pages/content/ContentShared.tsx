@@ -133,7 +133,7 @@ export const ListHero = ({ eyebrow, title, description }: ListHeroProps) => (
       <Badge className="mb-6 rounded-full bg-orange-100 px-4 py-1.5 text-orange-700 hover:bg-orange-100">
         {eyebrow}
       </Badge>
-      <h1 className="max-w-4xl text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl">
+      <h1 className="max-w-4xl break-words text-4xl font-bold tracking-tight text-gray-950 sm:text-5xl lg:text-6xl">
         {title}
       </h1>
       <p className="mt-6 max-w-3xl text-lg leading-8 text-gray-600 sm:text-xl">{description}</p>
