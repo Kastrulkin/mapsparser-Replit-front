@@ -5,6 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { useToast } from '@/hooks/use-toast';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
+import { clientAgentActionsCopy } from '@/i18n/clientAgentActionsCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { newAuth } from '@/lib/auth_new';
 import { browserAuthenticationAvailable } from '@/lib/browserSessionFetch';
@@ -46,6 +47,7 @@ const EMPTY_AGENT_FORM = {
 
 export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettingsProps) => {
   const { language: interfaceLanguage, t } = useLanguage();
+  const [required, signIn, saveFailed, updated, created, confirmDelete, deleteFailed, deleted] = clientAgentActionsCopy[interfaceLanguage];
   const automationAccess = getAutomationAccessForBusiness(business);
   const [agentsConfig, setAgentsConfig] = useState<Record<string, AgentConfig>>({});
   const [expandedAgents, setExpandedAgents] = useState<Set<string>>(new Set());
@@ -210,13 +212,13 @@ export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettin
       return;
     }
     if (!editingAgentForm?.name?.trim() || !editingAgentForm?.type?.trim()) {
-      toast({ title: t.common.error, description: 'Название и тип агента обязательны', variant: 'destructive' });
+      toast({ title: t.common.error, description: required, variant: 'destructive' });
       return;
     }
     setSavingAgentForm(true);
     try {
       const token = await newAuth.getToken();
-      if (!browserAuthenticationAvailable(token)) throw new Error('Требуется авторизация');
+      if (!browserAuthenticationAvailable(token)) throw new Error(signIn);
       const isEdit = Boolean(editingAgentForm.id);
       const url = isEdit
         ? `/api/business/${businessId}/ai-agents/manage/${editingAgentForm.id}`
@@ -231,14 +233,14 @@ export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettin
       });
       const data = await response.json();
       if (!response.ok || data?.success === false) {
-        throw new Error(data?.error || 'Не удалось сохранить агента');
+        throw new Error(data?.error || saveFailed);
       }
-      toast({ title: t.common.success, description: isEdit ? 'Агент обновлён' : 'Агент создан' });
+      toast({ title: t.common.success, description: isEdit ? updated : created });
       setShowAgentForm(false);
       resetAgentForm();
       await loadAvailableAgents();
     } catch (e: unknown) {
-      toast({ title: t.common.error, description: errorMessage(e) || 'Не удалось сохранить агента', variant: 'destructive' });
+      toast({ title: t.common.error, description: errorMessage(e) || saveFailed, variant: 'destructive' });
     } finally {
       setSavingAgentForm(false);
     }
@@ -246,23 +248,23 @@ export const AIAgentSettings = ({ businessId, business, onSaved }: AIAgentSettin
 
   const deleteOwnAgent = async (agentId: string) => {
     if (!businessId) return;
-    const ok = window.confirm('Удалить этого агента?');
+    const ok = window.confirm(confirmDelete);
     if (!ok) return;
     try {
       const token = await newAuth.getToken();
-      if (!browserAuthenticationAvailable(token)) throw new Error('Требуется авторизация');
+      if (!browserAuthenticationAvailable(token)) throw new Error(signIn);
       const response = await fetch(`/api/business/${businessId}/ai-agents/manage/${agentId}`, {
         method: 'DELETE',
         headers: { 'Authorization': `Bearer ${token}` },
       });
       const data = await response.json();
       if (!response.ok || data?.success === false) {
-        throw new Error(data?.error || 'Не удалось удалить агента');
+        throw new Error(data?.error || deleteFailed);
       }
-      toast({ title: t.common.success, description: 'Агент удалён' });
+      toast({ title: t.common.success, description: deleted });
       await loadAvailableAgents();
     } catch (e: unknown) {
-      toast({ title: t.common.error, description: errorMessage(e) || 'Не удалось удалить агента', variant: 'destructive' });
+      toast({ title: t.common.error, description: errorMessage(e) || deleteFailed, variant: 'destructive' });
     }
   };
 
