@@ -1084,7 +1084,7 @@ const CardOverviewWorkspace = () => {
                               type="button"
                               variant="outline"
                               onClick={() => setShowServiceCompressionSuggestion(true)}
-                              className="border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-950"
+                              className="h-auto whitespace-normal text-center border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 hover:text-emerald-950"
                             >
                               <LayoutGrid className="mr-2 h-4 w-4" />
                               {pageCopy.compressMenu}
