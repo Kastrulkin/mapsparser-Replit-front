@@ -1119,13 +1119,18 @@ def list_mobile_result_history(
             "service_optimization_applied": ("Обновили услуги", "services"),
             "content_published": ("Публикация подтверждена", "content"),
             "map_change_confirmed": ("Изменение карточки подтверждено", "cards"),
+            "yandex_card_created": ("Создали карточку в Яндекс Картах", "cards"),
         }
         for value in cursor.fetchall() or []:
             item = _row(cursor, value)
-            title, screen = labels.get(str(item.get("action_type") or ""), ("Завершили задачу", "tasks"))
+            action_type = str(item.get("action_type") or "")
+            title, screen = labels.get(action_type, ("Завершили задачу", "tasks"))
             description = ""
             kind = "confirmed_action"
-            if screen == "services":
+            if action_type == "yandex_card_created":
+                kind = "map_card_created"
+                description = str(_parse_json(item.get("after_json")).get("address") or "")
+            elif screen == "services":
                 kind = "services_updated"
                 before = _parse_json(item.get("before_json"))
                 after = _parse_json(item.get("after_json"))
@@ -1262,7 +1267,10 @@ def list_mobile_result_history(
                 "title": str(item.get("title") or "Получен результат"), "description": str(item.get("description") or ""),
                 "occurred_at": _iso(item.get("occurred_at")), "screen": "progress", "area": area,
             })
-    priority_kinds = {"partners_found", "search_queries_collected", "services_prepared", "services_updated", "content_plan_prepared"}
+    priority_kinds = {
+        "partners_found", "search_queries_collected", "services_prepared", "services_updated",
+        "content_plan_prepared", "map_card_created",
+    }
     results.sort(key=lambda item: (item["kind"] in priority_kinds, str(item.get("occurred_at") or "")), reverse=True)
     unique: dict[str, dict[str, Any]] = {}
     for item in results:

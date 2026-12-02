@@ -151,7 +151,10 @@ export const activityTarget = (item: TodayActivityItem) => {
   return { screen, href, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
 };
 
-const summaryKinds = new Set(['partners_found', 'search_queries_collected', 'services_prepared', 'services_updated', 'content_plan_prepared']);
+const summaryKinds = new Set([
+  'partners_found', 'search_queries_collected', 'services_prepared', 'services_updated',
+  'content_plan_prepared', 'map_card_created',
+]);
 
 const activityIdentity = (item: TodayActivityItem) => item.id?.replace(/^canonical_work:/, '') || item.entity_id;
 const isPreparedPost = (item: TodayActivityItem) =>
