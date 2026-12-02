@@ -191,8 +191,8 @@ it('does not show the previous business on Today when the new summary fails', as
   const second = { ...first, id: 'business-2', name: 'Other business', business_ids: ['business-2'] };
   vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
     const url = String(input);
-    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, selected_scope: first, catalog: { businesses: [first, second], total_choices: 2 } });
-    if (url === '/api/operator/max/scope') return json({ ...bootstrap, selected_scope: second });
+    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, today_v2_enabled: true, selected_scope: first, catalog: { businesses: [first, second], total_choices: 2 } });
+    if (url === '/api/operator/max/scope') return json({ ...bootstrap, today_v2_enabled: true, selected_scope: second });
     if (url.startsWith('/api/operator/mobile/today')) {
       if (url.includes('scope_id=business-2')) return Promise.resolve(new Response('Bad Gateway', { status: 502 }));
       return json({ scope: first, focus_action: { title: 'Private task from business one', screen: 'reviews' } });
