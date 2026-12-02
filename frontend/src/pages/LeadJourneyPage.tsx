@@ -67,6 +67,20 @@ function LeadJourneyContent({ token }: { token: string }) {
   const workDirections = useMemo(() => localizedDirections.filter((direction) => !growthPromotionPath(direction.key)), [localizedDirections]);
   const [searchParams, setSearchParams] = useSearchParams();
   const updateSearchParams = useLatestCallback(setSearchParams);
+  const setJourneyStep = (direction?: LeadJourneyKey, step?: 'detail' | 'result', replace = false) => {
+    updateSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (direction && step) {
+        next.set('direction', direction);
+        next.set('step', step);
+      } else {
+        next.delete('direction');
+        next.delete('step');
+      }
+      return next;
+    }, { replace });
+  };
+  const updateJourneyStep = useLatestCallback(setJourneyStep);
   const preparationRevision = useRef(0);
   const initialKey = searchParams.get('direction');
   const [selectedKey, setSelectedKey] = useState<LeadJourneyKey | null>(isLeadJourneyKey(initialKey) ? initialKey : null);
@@ -93,7 +107,7 @@ function LeadJourneyContent({ token }: { token: string }) {
         const selectedFromJourney = leadJourneyKeyForFlow(value.selected_flow);
         if (selectedFromJourney) {
           setSelectedKey(selectedFromJourney);
-          updateSearchParams({ direction: selectedFromJourney, step: 'detail' }, { replace: true });
+          updateJourneyStep(selectedFromJourney, 'detail', true);
         }
         void trackPublicJourneyEvent(token, 'lead_link_opened');
       })
@@ -103,7 +117,7 @@ function LeadJourneyContent({ token }: { token: string }) {
       active = false;
       preparationRevision.current += 1;
     };
-  }, [token, updateSearchParams]);
+  }, [token, updateJourneyStep]);
 
   const openDirection = (key: LeadJourneyKey) => {
     preparationRevision.current += 1;
@@ -111,7 +125,7 @@ function LeadJourneyContent({ token }: { token: string }) {
     setSelectedKey(key);
     setPrepared(false);
     setPartialPreview(null);
-    setSearchParams({ direction: key, step: 'detail' });
+    updateJourneyStep(key, 'detail');
     window.scrollTo({ top: 0, behavior: 'smooth' });
     const opportunity = opportunityForKey(key);
     if (token && opportunity) void trackPublicJourneyEvent(token, 'opportunity_preview_clicked', opportunity);
@@ -123,7 +137,7 @@ function LeadJourneyContent({ token }: { token: string }) {
     setSelectedKey(null);
     setPrepared(false);
     setPartialPreview(null);
-    setSearchParams({});
+    updateJourneyStep();
   };
 
   const prepare = async () => {
@@ -145,10 +159,10 @@ function LeadJourneyContent({ token }: { token: string }) {
       setPreparing(false);
     }
     setPrepared(true);
-    setSearchParams({ direction: selected.key, step: 'result' });
+    updateJourneyStep(selected.key, 'result');
   };
 
-  const registrationParams = new URLSearchParams({ tab: 'register', source: 'lead_journey' });
+  const registrationParams = new URLSearchParams({ tab: 'register', source: 'lead_journey', lang: language });
   if (selected) registrationParams.set('journey', selected.key);
   if (token) registrationParams.set('journey_token', token);
   if (journey?.business?.name) registrationParams.set('business_name', journey.business.name);
