@@ -80,7 +80,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
-import { cardActionsCopy, cardServiceSettingsCopy, getCardOverviewPageCopy } from './cardOverviewPageCopy';
+import { cardActionsCopy, cardLearningCopy, cardServiceSettingsCopy, getCardOverviewPageCopy } from './cardOverviewPageCopy';
 
 type OperationsLearningMetric = { accepted_raw_pct?: number; edited_before_accept_pct?: number; accepted_total?: number; prompt_version?: string };
 
@@ -136,9 +136,12 @@ const CardOverviewWorkspace = () => {
     competitorLink, competitorAdded, addFailed, auditRequested, auditFailed, confirmRemoval,
     competitorRemoved, removeFailed, refreshFailed, refreshingOne, refreshingAll,
   ] = cardActionsCopy[language];
-  const aiLearningTooltip = isRu
-    ? 'Система учитывает, как вы редактируете предложения по услугам, отзывам и новостям, и постепенно подстраивает следующие рекомендации под ваш стиль.'
-    : 'The system learns from how you edit service, review, and news suggestions and gradually adapts future recommendations to your style.';
+  const [
+    learningTitle, learningSummary, aiLearningTooltip, refreshMetrics, serviceMetric, reviewMetric,
+    newsMetric, acceptedRaw, acceptedEdited, acceptedTotal, promptVersion,
+  ] = cardLearningCopy[language];
+  const metricNumber = new Intl.NumberFormat(language);
+  const metricPercent = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 2 });
   const mapsAccess = getCapabilityAccessForBusiness(currentBusiness, 'maps');
   const mapsLockedMessage = mapsAccess.message || pageCopy.automationLocked;
   const initialTabParam = String(searchParams.get('tab') || '').trim().toLowerCase();
@@ -1315,7 +1318,7 @@ const CardOverviewWorkspace = () => {
             >
               <span>
                 <span className="flex items-center gap-2 text-sm font-semibold text-slate-900">
-                  Обучение ИИ (30 дней)
+                  {learningTitle}
                   <Tooltip>
                     <TooltipTrigger asChild>
                       <span
@@ -1331,11 +1334,11 @@ const CardOverviewWorkspace = () => {
                   </Tooltip>
                 </span>
                 <span className="mt-1 block text-xs text-slate-500">
-                  Внутренние метрики улучшения услуг, отзывов и новостей
+                  {learningSummary}
                 </span>
               </span>
               <span className="inline-flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm font-medium text-slate-700">
-                {isOperationsLearningExpanded ? 'Свернуть' : 'Развернуть'}
+                {isOperationsLearningExpanded ? pageCopy.collapse : pageCopy.expand}
                 {isOperationsLearningExpanded ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
               </span>
             </button>
@@ -1348,24 +1351,24 @@ const CardOverviewWorkspace = () => {
                     className="border-slate-200 text-slate-700 hover:bg-slate-50"
                     onClick={loadOperationsLearning}
                   >
-                    Обновить
+                    {refreshMetrics}
                   </Button>
                 </div>
                 <div className="grid grid-cols-1 gap-2 text-sm md:grid-cols-3">
                   {[
-                    { key: 'services.optimize', label: 'Оптимизация услуг' },
-                    { key: 'reviews.reply', label: 'Ответы на отзывы' },
-                    { key: 'news.generate', label: 'Генерация новостей' },
+                    { key: 'services.optimize', label: serviceMetric },
+                    { key: 'reviews.reply', label: reviewMetric },
+                    { key: 'news.generate', label: newsMetric },
                   ].map((row) => {
                     const metric = operationsLearning[row.key] || {};
                     return (
                       <div key={row.key} className="rounded-lg border border-slate-200 bg-slate-50/60 p-3">
                         <div className="font-medium text-slate-900">{row.label}</div>
                         <div className="mt-1 text-xs text-slate-600">
-                          raw: {metric.accepted_raw_pct ?? 0}% · edited: {metric.edited_before_accept_pct ?? 0}%
+                          {acceptedRaw}: {metricPercent.format((metric.accepted_raw_pct ?? 0) / 100)} · {acceptedEdited}: {metricPercent.format((metric.edited_before_accept_pct ?? 0) / 100)}
                         </div>
                         <div className="mt-1 text-xs text-slate-500">
-                          Принято: {metric.accepted_total ?? 0} · prompt: {metric.prompt_version || '—'}
+                          {acceptedTotal}: {metricNumber.format(metric.accepted_total ?? 0)} · {promptVersion}: {metric.prompt_version || '—'}
                         </div>
                       </div>
                     );
