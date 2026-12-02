@@ -124,3 +124,20 @@ export const getCardOverviewPageCopy = (language: string): CardOverviewPageCopy 
   const localized = language === 'kk' ? kk : language === 'hy' ? hy : language === 'ru' ? ru : language === 'el' ? el : language === 'fr' ? fr : language === 'es' ? es : language === 'de' ? de : language === 'th' ? th : language === 'ar' ? ar : language === 'ha' ? ha : language === 'tr' ? tr : en;
   return { ...localized, ...(runtimeByLanguage[language] || runtimeByLanguage.en) };
 };
+
+export const cardServiceSettingsCopy: Record<import('@/i18n/LanguageContext.logic').Language, readonly [
+  search: string, title: string, close: string,
+]> = {
+  ru: ['Найти услугу', 'Обработка услуг', 'Закрыть настройки'],
+  en: ['Find a service', 'Service processing', 'Close settings'],
+  es: ['Buscar un servicio', 'Procesamiento de servicios', 'Cerrar ajustes'],
+  fr: ['Rechercher un service', 'Traitement des services', 'Fermer les paramètres'],
+  de: ['Leistung suchen', 'Leistungen bearbeiten', 'Einstellungen schließen'],
+  el: ['Αναζήτηση υπηρεσίας', 'Επεξεργασία υπηρεσιών', 'Κλείσιμο ρυθμίσεων'],
+  tr: ['Hizmet ara', 'Hizmetleri işleme', 'Ayarları kapat'],
+  ar: ['البحث عن خدمة', 'معالجة الخدمات', 'إغلاق الإعدادات'],
+  th: ['ค้นหาบริการ', 'ประมวลผลรายการบริการ', 'ปิดการตั้งค่า'],
+  hy: ['Որոնել ծառայություն', 'Ծառայությունների մշակում', 'Փակել կարգավորումները'],
+  ha: ['Nemo hidima', 'Sarrafa hidimomi', 'Rufe saituna'],
+  kk: ['Қызметті іздеу', 'Қызметтерді өңдеу', 'Баптауларды жабу'],
+};

@@ -80,7 +80,7 @@ import {
 } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Navigate, useLocation, useOutletContext, useSearchParams } from 'react-router-dom';
-import { getCardOverviewPageCopy } from './cardOverviewPageCopy';
+import { cardServiceSettingsCopy, getCardOverviewPageCopy } from './cardOverviewPageCopy';
 
 type OperationsLearningMetric = { accepted_raw_pct?: number; edited_before_accept_pct?: number; accepted_total?: number; prompt_version?: string };
 
@@ -131,6 +131,7 @@ const CardOverviewWorkspace = () => {
   const isDemoMode = Boolean(user?.demo_mode);
   const demoShowcase = getDemoShowcaseData(language);
   const pageCopy = getCardOverviewPageCopy(language);
+  const [serviceSearch, serviceSettingsTitle, closeServiceSettings] = cardServiceSettingsCopy[language];
   const aiLearningTooltip = isRu
     ? 'Система учитывает, как вы редактируете предложения по услугам, отзывам и новостям, и постепенно подстраивает следующие рекомендации под ваш стиль.'
     : 'The system learns from how you edit service, review, and news suggestions and gradually adapts future recommendations to your style.';
@@ -784,7 +785,7 @@ const CardOverviewWorkspace = () => {
       keywords: t.dashboard.card.placeholders.keywords,
       price: t.dashboard.card.placeholders.price,
     },
-    search: language === 'ru' ? 'Найти услугу' : 'Find a service',
+    search: serviceSearch,
   };
   const serviceLastParseDate = servicesLastParseDate || lastParseDate;
   const serviceController = useCardServiceController({
@@ -1229,16 +1230,16 @@ const CardOverviewWorkspace = () => {
                     <div className="shrink-0 border-b border-slate-100 bg-white/95 px-5 py-4 backdrop-blur sm:px-6">
                       <div className="flex items-start justify-between gap-4">
                         <div className="min-w-0">
-                          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Настройки генерации</div>
-                          <h3 className="mt-2 text-xl font-semibold text-slate-950">Обработка услуг</h3>
-                          <div className="mt-1 text-sm leading-6 text-slate-600">Импорт, распознавание и дополнительные параметры спрятаны здесь, чтобы не перегружать рабочую очередь.</div>
+                          <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{pageCopy.settings}</div>
+                          <h3 className="mt-2 text-xl font-semibold text-slate-950">{serviceSettingsTitle}</h3>
+                          <div className="mt-1 text-sm leading-6 text-slate-600">{pageCopy.settingsHint}</div>
                         </div>
                         <Button
                           type="button"
                           variant="ghost"
                           onClick={() => setShowServiceSettings(false)}
                           className="h-10 w-10 shrink-0 p-0 text-slate-500 hover:bg-slate-100 hover:text-slate-900"
-                          aria-label="Закрыть настройки"
+                          aria-label={closeServiceSettings}
                         >
                           <X className="h-4 w-4" />
                         </Button>
@@ -1248,7 +1249,7 @@ const CardOverviewWorkspace = () => {
                       <CardServicesMetaStrip
                         lastParseDate={serviceLastParseDate}
                         noNewServicesFound={servicesNoNewFromParse}
-                        locale={language === 'ru' ? 'ru-RU' : 'en-US'}
+                        locale={language}
                       />
                       <CardServiceOptimizerPanel
                         copy={serviceControlsCopy}
