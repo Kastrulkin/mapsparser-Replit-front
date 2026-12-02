@@ -1,3 +1,4 @@
+import { cardOptimizationFeedback } from '@/i18n/cardOptimizationFeedback';
 import { serviceNameRequired } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
@@ -369,12 +370,16 @@ export function useCardServiceController({
       }
     }
 
+    const [doneLabel, noneLabel, errorLabel, limitLabel] = cardOptimizationFeedback[language];
+    const formatCount = new Intl.NumberFormat(language);
+    const outcome = okCount > 0 ? doneLabel.replace('{n}', formatCount.format(okCount)) : noneLabel;
+
     if (okCount > 0 && rateLimitedCount === 0 && errorCount === 0) {
-      setSuccess(`Оптимизировано услуг: ${okCount}`);
-    } else if (okCount > 0) {
-      setError(`Оптимизировано: ${okCount}. Ошибок: ${errorCount}. Лимит GigaChat (429): ${rateLimitedCount}.`);
+      setSuccess(outcome);
     } else {
-      setError(`Оптимизация не выполнена. Ошибок: ${errorCount}. Лимит GigaChat (429): ${rateLimitedCount}.`);
+      const errors = errorLabel.replace('{n}', formatCount.format(errorCount));
+      const limits = limitLabel.replace('{n}', formatCount.format(rateLimitedCount));
+      setError([outcome, errors, limits].join(' · '));
     }
 
     setOptimizingAll(false);
