@@ -796,6 +796,7 @@ const CardOverviewWorkspace = () => {
   };
   const serviceLastParseDate = servicesLastParseDate || lastParseDate;
   const serviceController = useCardServiceController({
+    language,
     userServices,
     setUserServices,
     currentBusinessId,

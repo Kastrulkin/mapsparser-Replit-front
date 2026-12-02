@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { cardKeywordFeedback } from '@/i18n/cardKeywordFeedback';
 import type { ServiceTableItem } from '@/components/dashboard/CardServicesTable';
 import {
 	createCardService,
@@ -23,6 +25,7 @@ type ServiceFormValue = {
 };
 
 type CardServiceControllerArgs = {
+  language: Language;
   userServices: ServiceTableItem[];
   setUserServices: Dispatch<SetStateAction<ServiceTableItem[]>>;
   currentBusinessId?: string;
@@ -99,6 +102,7 @@ const buildRegenerationInstructions = (service: ServiceTableItem) => {
 };
 
 export function useCardServiceController({
+  language,
   userServices,
   setUserServices,
   currentBusinessId,
@@ -470,6 +474,7 @@ export function useCardServiceController({
     setRegeneratingProblematic(false);
   };
 
+  const [termsSaved, termsBlocked, termsEmpty, chooseBusiness, batchSaved, batchEmpty] = cardKeywordFeedback[language];
   const enrichKeywordsForService = async (serviceId: string) => {
     if (!serviceId) return;
     setEnrichingServiceId(serviceId);
@@ -483,14 +488,14 @@ export function useCardServiceController({
       await loadUserServices();
       const enrichment = data.enrichment || {};
       if (data.saved) {
-        setSuccess(`Запросы найдены и сохранены: ${(enrichment.keywords || []).slice(0, 3).join(', ')}`);
+        setSuccess(termsSaved.replace('{terms}', () => (enrichment.keywords || []).slice(0, 3).join(', ')));
       } else if (enrichment.status === 'blocked') {
-        setError('Безопасные запросы не сохранены: найденные варианты не подошли по смыслу.');
+        setError(termsBlocked);
       } else {
-        setError('Безопасные запросы не найдены. Нужна ручная проверка.');
+        setError(termsEmpty);
       }
     } catch (error: unknown) {
-      setError(`${copy.error}: ${errorMessage(error)}`);
+      setError(language === 'ru' ? `${copy.error}: ${errorMessage(error)}` : copy.error);
     } finally {
       setEnrichingServiceId(null);
     }
@@ -498,7 +503,7 @@ export function useCardServiceController({
 
   const enrichProblematicKeywords = async () => {
     if (!currentBusinessId) {
-      setError('Не выбран бизнес для поиска запросов');
+      setError(chooseBusiness);
       return;
     }
     setEnrichingProblematic(true);
@@ -511,12 +516,12 @@ export function useCardServiceController({
       }
       await loadUserServices();
       if (Number(data.saved || 0) > 0) {
-        setSuccess(`Запросы найдены для услуг: ${data.saved}`);
+        setSuccess(batchSaved.replace('{count}', new Intl.NumberFormat(language).format(Number(data.saved))));
       } else {
-        setError('Безопасные запросы автоматически не найдены. Проверьте спорные услуги вручную.');
+        setError(batchEmpty);
       }
     } catch (error: unknown) {
-      setError(`${copy.error}: ${errorMessage(error)}`);
+      setError(language === 'ru' ? `${copy.error}: ${errorMessage(error)}` : copy.error);
     } finally {
       setEnrichingProblematic(false);
     }
