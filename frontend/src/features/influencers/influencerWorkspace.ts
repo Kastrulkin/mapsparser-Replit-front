@@ -1,4 +1,4 @@
-import { creatorFilterLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorFilterLabels, mobileCreatorIntro, mobileCreatorOffer, offerServiceSuggestion } from '@/i18n/creatorCatalogLabels';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 
@@ -204,4 +204,16 @@ export const influencerProfileTypeLabel = (profileType?: string, identityStatus?
     case 'aggregator': return aggregator;
     default: return creatorFilterLabels[language][0];
   }
+};
+
+export const creatorOfferSummary = (workspace: InfluencerWorkspaceData | null | undefined, language: Language, suggestedService?: unknown) => {
+  const suggestion = typeof suggestedService === 'string' ? suggestedService.trim() : '';
+  const [defaultReward, terms] = mobileCreatorOffer[language];
+  const offer = workspace?.offer || {};
+  const service = typeof offer.service === 'string' ? offer.service : '';
+  const reward = (typeof offer.reward === 'string' && offer.reward.trim()) || service || defaultReward;
+  const threshold = typeof offer.threshold === 'number' || typeof offer.threshold === 'string' ? String(offer.threshold) : '3';
+  return service || Object.keys(offer).length
+    ? terms.replace(/\{(reward|count)\}/g, (_, key) => key === 'reward' ? reward : threshold)
+    : (suggestion ? offerServiceSuggestion[language].replace('{service}', () => suggestion) : mobileCreatorIntro[language][5]);
 };

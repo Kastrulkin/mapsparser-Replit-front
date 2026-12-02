@@ -301,3 +301,18 @@ export const creatorWorkspacePreviewNote: Record<Language, readonly [access: str
   ha: ['Za ka iya duba bayanan martaba da amfani da matatun bincike a samfurin. Bayanan tuntuɓa da sauran ayyuka suna cikin cikakken kundi.', 'Birnin kasuwanci', 'Yankin bincike na yanzu'],
   kk: ['Алдын ала қарауда профильдерді қарап, сүзгілерді қолдана аласыз. Байланыс деректері мен авторларға қатысты әрекеттер толық каталогта қолжетімді.', 'Компания орналасқан қала', 'Қазіргі іздеу аймағы'],
 };
+
+export const offerServiceSuggestion: Record<Language, string> = {
+  ru: 'Предложите автору услугу «{service}» за подтверждённый результат. Условия можно уточнить до подготовки сообщений.',
+  en: 'Offer “{service}” in exchange for a verified result. Set the terms before drafting messages.',
+  es: 'Ofrece «{service}» a cambio de un resultado verificado. Define las condiciones antes de redactar mensajes.',
+  fr: 'Proposez « {service} » en échange d’un résultat vérifié. Fixez les conditions avant de rédiger les messages.',
+  de: 'Bieten Sie „{service}“ für ein nachgewiesenes Ergebnis an. Legen Sie die Bedingungen vor dem Verfassen der Nachrichten fest.',
+  el: 'Προσφέρετε «{service}» με αντάλλαγμα ένα επαληθευμένο αποτέλεσμα. Ορίστε τους όρους πριν συντάξετε τα μηνύματα.',
+  tr: 'Doğrulanmış bir sonuç karşılığında “{service}” hizmetini teklif edin. Mesajları yazmadan önce koşulları belirleyin.',
+  ar: 'اعرض خدمة «{service}» مقابل نتيجة مؤكّدة. حدّد الشروط قبل إعداد الرسائل.',
+  th: 'เสนอ “{service}” แลกกับผลลัพธ์ที่ตรวจสอบได้ กำหนดเงื่อนไขก่อนร่างข้อความ',
+  hy: 'Հաստատված արդյունքի դիմաց առաջարկեք «{service}» ծառայությունը։ Պայմանները հստակեցրեք մինչև հաղորդագրությունները գրելը։',
+  ha: 'Bayar da “{service}” a madadin sakamakon da aka tabbatar. Tsara sharuɗɗan kafin rubuta saƙonni.',
+  kk: 'Расталған нәтиже үшін авторға «{service}» қызметін ұсыныңыз. Хабарлама дайындамас бұрын шарттарды нақтылаңыз.',
+};

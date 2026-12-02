@@ -16,6 +16,7 @@ import { CreatorOfferBuilder } from '@/features/influencers/CreatorOfferBuilder'
 import {
   influencerWorkspaceQuery,
   creatorAudienceBands,
+  creatorOfferSummary,
   influencerAudienceLabel,
   influencerPlatformLabel,
   influencerTopicLabel,
@@ -36,17 +37,6 @@ type InfluencerContext = {
 type WorkspaceSection = 'all' | 'shortlisted' | 'excluded' | 'messages' | 'results';
 
 const sections: WorkspaceSection[] = ['all', 'shortlisted', 'excluded', 'messages', 'results'];
-
-const offerText = (workspace?: InfluencerWorkspaceData | null) => {
-  const offer = workspace?.offer || {};
-  const service = typeof offer.service === 'string' ? offer.service : '';
-  const threshold = typeof offer.threshold === 'number' || typeof offer.threshold === 'string' ? String(offer.threshold) : '3';
-  const reward = typeof offer.reward === 'string' ? offer.reward : service ? `${service} в подарок` : 'услуга в подарок';
-  if (service || Object.keys(offer).length) return `Автор рассказывает о бизнесе и получает ${reward}, если по его рекомендации приходят ${threshold} новых клиента.`;
-  const briefService = workspace?.latest_search?.brief?.service;
-  if (typeof briefService === 'string' && briefService.trim()) return `Предложите автору «${briefService.trim()}» за подтверждённый результат. Условия можно уточнить до подготовки сообщений.`;
-  return 'Выберите услугу, которую можно предложить автору за подтверждённый результат. LocalOS подготовит понятную механику бартера.';
-};
 
 const creatorPriceLabel = (creator: InfluencerCreator, language: Language) => {
   const number = localizedNumberFormat(language);
@@ -180,7 +170,7 @@ export const InfluencersPage = () => {
 
       <section className="rounded-[28px] bg-slate-950 p-5 text-white shadow-[0_18px_50px_-30px_rgba(15,23,42,0.8)] sm:p-6">
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-center">
-          <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">{mobileCreatorIntro[language][1]}</p><h2 className="mt-2 text-balance text-2xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-300">{readOnlyPreview ? previewAccessNote : offerText(workspace)}</p>{location ? <p className="mt-3 text-xs text-slate-400">{readOnlyPreview ? businessCityLabel : searchAreaLabel}: {location}</p> : null}</div>
+          <div><p className="text-xs font-semibold uppercase tracking-[0.14em] text-orange-300">{mobileCreatorIntro[language][1]}</p><h2 className="mt-2 text-balance text-2xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 max-w-3xl text-pretty text-sm leading-6 text-slate-300">{readOnlyPreview ? previewAccessNote : creatorOfferSummary(workspace, language, workspace?.latest_search?.brief?.service)}</p>{location ? <p className="mt-3 text-xs text-slate-400">{readOnlyPreview ? businessCityLabel : searchAreaLabel}: {location}</p> : null}</div>
           <div className={cn('grid gap-3 text-center', !readOnlyPreview && 'grid-cols-2')}><div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.total || 0}</strong><span className="text-xs text-slate-400">{readOnlyPreview ? previewLabel : mobileCreatorIntro[language][3]}</span></div>{!readOnlyPreview && <div className="rounded-2xl bg-white/[0.07] px-5 py-4"><strong className="block text-2xl tabular-nums">{workspace?.counts?.shortlisted || 0}</strong><span className="text-xs text-slate-400">{mobileCreatorIntro[language][4]}</span></div>}</div>
         </div>
       </section>

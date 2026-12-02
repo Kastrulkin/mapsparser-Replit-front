@@ -1,7 +1,7 @@
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
-import { creatorCatalogLabels, creatorNextAction, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorErrors, mobileCreatorIntro, mobileCreatorMessages, mobileCreatorOffer, mobileCreatorPreview } from '@/i18n/creatorCatalogLabels';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { creatorCatalogLabels, creatorNextAction, creatorFilterLabels, mobileCreatorEmpty, mobileCreatorErrors, mobileCreatorIntro, mobileCreatorMessages,  mobileCreatorPreview } from '@/i18n/creatorCatalogLabels';
 import { miniAppChannel, miniAppPath } from "@/lib/miniAppPlatform";
 import { CircleAlert, CreditCard, Loader2, Megaphone, RefreshCw, Send } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
@@ -9,7 +9,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
 import { InfluencerCreatorCard } from '@/features/influencers/InfluencerCreatorCard';
 import {
-	influencerWorkspaceQuery,
+	creatorOfferSummary, influencerWorkspaceQuery,
 	type InfluencerCreator,
 	type InfluencerWorkspaceData,
 	type InfluencerWorkspaceFilters,
@@ -23,23 +23,12 @@ type InfluencersMobileModuleProps = {
   focusItemId?: string;
 };
 
-const mobileOfferText = (workspace: InfluencerWorkspaceData | null | undefined, offerHint: string, language: Language) => {
-  const [defaultReward, terms] = mobileCreatorOffer[language];
-  const offer = workspace?.offer || {};
-  const service = typeof offer.service === 'string' ? offer.service : '';
-  const reward = (typeof offer.reward === 'string' && offer.reward.trim()) || service || defaultReward;
-  const threshold = typeof offer.threshold === 'number' || typeof offer.threshold === 'string' ? String(offer.threshold) : '3';
-  return service || Object.keys(offer).length
-    ? terms.replace(/\{(reward|count)\}/g, (_, key) => key === 'reward' ? reward : threshold)
-    : offerHint;
-};
-
 export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobileModuleProps) => {
   const { language, t } = useLanguage();
   const [previewLabel, catalogLabel] = creatorCatalogLabels[language];
   const [platformLabel, areaLabel, topicLabel, formatLabel, allLabel, shortlistLabel, barterLabel, refreshLabel, filtersLabel] = creatorFilterLabels[language];
   const [emptyTitle, emptyDescription] = mobileCreatorEmpty[language];
-  const [chooseBusiness, nextStep, , matches, selected, offerHint] = mobileCreatorIntro[language];
+  const [chooseBusiness, nextStep, , matches, selected] = mobileCreatorIntro[language];
   const [messagesTitle, messagesDescription, prepareMessages, choosePlan] = mobileCreatorMessages[language];
   const [, , previewPlan, openCatalog] = mobileCreatorPreview[language];
   const businessId = scope?.kind === 'business' ? scope.id || '' : '';
@@ -114,7 +103,7 @@ export const InfluencersMobileModule = ({ scope, focusItemId }: InfluencersMobil
 
   return <div>
     {workspace && !workspace.preview?.limited && (creators.length > 0 || hasSelection) && <section className="rounded-[26px] bg-gradient-to-b from-primary/[0.14] to-white/[0.035] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.15)]">
-      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-primary/15 text-primary"><Megaphone className="h-5 w-5" /></span><div><small className="font-semibold uppercase tracking-[0.12em] text-primary/80">{nextStep}</small><h2 className="mt-1 text-balance text-xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">{mobileOfferText(workspace, offerHint, language)}</p></div></div>
+      <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-primary/15 text-primary"><Megaphone className="h-5 w-5" /></span><div><small className="font-semibold uppercase tracking-[0.12em] text-primary/80">{nextStep}</small><h2 className="mt-1 text-balance text-xl font-semibold">{creatorNextAction(language, workspace?.next_action)}</h2><p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">{creatorOfferSummary(workspace, language)}</p></div></div>
       <div className="mt-4 grid grid-cols-2 gap-2 text-center"><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.total || 0}</b><small className="text-zinc-600">{matches}</small></div><div className="rounded-[16px] bg-black/20 px-3 py-3"><b className="block text-xl tabular-nums">{workspace?.counts?.shortlisted || 0}</b><small className="text-zinc-600">{selected}</small></div></div>
     </section>}
 
