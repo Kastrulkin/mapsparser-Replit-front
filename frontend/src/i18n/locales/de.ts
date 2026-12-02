@@ -1134,17 +1134,17 @@ export const de = {
       ]
     },
     13: {
-      title: "Email and SMS Marketing",
-      description: "Launching targeted campaigns, audience segmentation, automated scenarios",
-      goal: "25-30% open rate, 5-10% click rate, generate additional income through campaigns",
-      expectedResult: "New clients from campaigns, repeat visits, additional services",
-      duration: "2-3 weeks",
+      title: "Kampagnen per E-Mail und SMS",
+      description: "Gruppieren Sie Ihre Kunden nach ihren Besuchen und bereiten Sie passende Nachrichten vor.",
+      goal: "Richtwert: 25–30 % Öffnungsrate und 5–10 % Klickrate.",
+      expectedResult: "Neue Termine, Wiederbesuche und Anfragen nach Zusatzleistungen.",
+      duration: "2–3 Wochen",
       tasks: [
-        "Collect list of emails and phone numbers of all clients (consent to campaigns at first booking)",
-        "Segment audience into 4 groups: New, Regular (3-10 visits), VIP (10+), Inactive (3+ months)",
-        "Create 5 AUTOMATED SCENARIOS: welcome, thank you after visit, reminder, referral, inactive return",
-        "Plan WEEKLY campaigns: Mon - week offer, Wed - educational content, Fri - weekend bonus",
-        "A/B testing: different headlines, send times, offers - track best and scale",
+        "Sammeln Sie E-Mail-Adressen und Telefonnummern der Kunden, die Kampagnen erhalten möchten.",
+        "Unterscheiden Sie Neukunden, Stammkunden mit 3–10 Besuchen, Kunden mit mehr als 10 Besuchen und Kunden ohne Besuch seit drei Monaten.",
+        "Bereiten Sie fünf Nachrichten vor: Begrüßung, Dank, Erinnerung, Empfehlung und Einladung zum Wiederkommen.",
+        "Planen Sie die Woche, etwa mit einem Angebot am Montag, einem Tipp am Mittwoch und einem Bonus am Freitag.",
+        "Testen Sie zwei Betreffzeilen, Versandzeiten oder Angebote. Vergleichen Sie die Ergebnisse vor einem größeren Versand.",
       ]
     },
     14: {

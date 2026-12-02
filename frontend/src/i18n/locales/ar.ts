@@ -1117,17 +1117,17 @@ export const ar = {
       ]
     },
     13: {
-      title: "Email and SMS Marketing",
-      description: "Launching targeted campaigns, audience segmentation, automated scenarios",
-      goal: "25-30% open rate, 5-10% click rate, generate additional income through campaigns",
-      expectedResult: "New clients from campaigns, repeat visits, additional services",
-      duration: "2-3 weeks",
+      title: "حملات البريد الإلكتروني والرسائل النصية",
+      description: "قسّم العملاء حسب زياراتهم وجهّز رسائل تناسب كل مجموعة.",
+      goal: "هدف استرشادي: معدل فتح 25–30٪ ومعدل نقر 5–10٪.",
+      expectedResult: "مواعيد جديدة وزيارات متكررة وطلبات لخدمات إضافية.",
+      duration: "أسبوعان إلى ثلاثة أسابيع",
       tasks: [
-        "Collect list of emails and phone numbers of all clients (consent to campaigns at first booking)",
-        "Segment audience into 4 groups: New, Regular (3-10 visits), VIP (10+), Inactive (3+ months)",
-        "Create 5 AUTOMATED SCENARIOS: welcome, thank you after visit, reminder, referral, inactive return",
-        "Plan WEEKLY campaigns: Mon - week offer, Wed - educational content, Fri - weekend bonus",
-        "A/B testing: different headlines, send times, offers - track best and scale",
+        "اجمع عناوين البريد وأرقام هواتف العملاء الذين وافقوا على تلقي الحملات.",
+        "ميّز بين العملاء الجدد، ومن زاروك 3–10 مرات، ومن زاروك أكثر من 10 مرات، ومن لم يزوروا النشاط منذ ثلاثة أشهر.",
+        "جهّز خمس رسائل للترحيب والشكر والتذكير والإحالة والدعوة للعودة.",
+        "خطّط للأسبوع، مثل عرض يوم الاثنين ونصيحة يوم الأربعاء ومكافأة يوم الجمعة.",
+        "اختبر عنوانين أو وقتين للإرسال أو عرضين. قارن النتائج قبل توسيع نطاق الإرسال.",
       ]
     },
     14: {

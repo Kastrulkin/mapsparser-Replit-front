@@ -1117,17 +1117,17 @@ export const ha = {
       ]
     },
     13: {
-      title: "Email and SMS Marketing",
-      description: "Launching targeted campaigns, audience segmentation, automated scenarios",
-      goal: "25-30% open rate, 5-10% click rate, generate additional income through campaigns",
-      expectedResult: "New clients from campaigns, repeat visits, additional services",
-      duration: "2-3 weeks",
+      title: "Kamfen ta imel da SMS",
+      description: "Raba abokan ciniki bisa tarihinsu na ziyara ka shirya saƙon da ya dace da kowane rukuni.",
+      goal: "Manufar gwaji: kashi 25–30% su buɗe saƙon, kashi 5–10% su danna mahaɗin.",
+      expectedResult: "Sabbin alƙawura, dawowar abokan ciniki da neman ƙarin ayyuka.",
+      duration: "Mako 2–3",
       tasks: [
-        "Collect list of emails and phone numbers of all clients (consent to campaigns at first booking)",
-        "Segment audience into 4 groups: New, Regular (3-10 visits), VIP (10+), Inactive (3+ months)",
-        "Create 5 AUTOMATED SCENARIOS: welcome, thank you after visit, reminder, referral, inactive return",
-        "Plan WEEKLY campaigns: Mon - week offer, Wed - educational content, Fri - weekend bonus",
-        "A/B testing: different headlines, send times, offers - track best and scale",
+        "Tattara imel da lambobin wayar waɗanda suka amince su karɓi saƙonnin talla.",
+        "Ware sababbi, masu ziyara 3–10, masu ziyara fiye da 10, da waɗanda ba su zo cikin wata uku ba.",
+        "Shirya saƙonni biyar: maraba, godiya, tunatarwa, turo aboki da gayyatar dawowa.",
+        "Tsara jadawalin mako. Misali, tayi ranar Litinin, shawara ranar Laraba, kari ranar Juma’a.",
+        "Gwada kanun saƙo, lokutan aikawa ko tayi iri biyu. Kwatanta sakamakon kafin faɗaɗa aikawa.",
       ]
     },
     14: {

@@ -1168,17 +1168,17 @@ export const el = {
       ]
     },
     13: {
-      title: "Email and SMS Marketing",
-      description: "Launching targeted campaigns, audience segmentation, automated scenarios",
-      goal: "25-30% open rate, 5-10% click rate, generate additional income through campaigns",
-      expectedResult: "New clients from campaigns, repeat visits, additional services",
-      duration: "2-3 weeks",
+      title: "Καμπάνιες με email και SMS",
+      description: "Ομαδοποιήστε τους πελάτες με βάση τις επισκέψεις τους και ετοιμάστε κατάλληλα μηνύματα.",
+      goal: "Ενδεικτικός στόχος: 25–30% ανοίγματα και 5–10% κλικ.",
+      expectedResult: "Νέα ραντεβού, επανεπισκέψεις και αιτήματα για πρόσθετες υπηρεσίες.",
+      duration: "2–3 εβδομάδες",
       tasks: [
-        "Collect list of emails and phone numbers of all clients (consent to campaigns at first booking)",
-        "Segment audience into 4 groups: New, Regular (3-10 visits), VIP (10+), Inactive (3+ months)",
-        "Create 5 AUTOMATED SCENARIOS: welcome, thank you after visit, reminder, referral, inactive return",
-        "Plan WEEKLY campaigns: Mon - week offer, Wed - educational content, Fri - weekend bonus",
-        "A/B testing: different headlines, send times, offers - track best and scale",
+        "Συγκεντρώστε τα email και τα τηλέφωνα των πελατών που δέχτηκαν να λαμβάνουν ενημερώσεις.",
+        "Ξεχωρίστε νέους πελάτες, τακτικούς με 3–10 επισκέψεις, πελάτες με πάνω από 10 επισκέψεις και όσους δεν ήρθαν για τρεις μήνες.",
+        "Ετοιμάστε πέντε μηνύματα: καλωσόρισμα, ευχαριστίες, υπενθύμιση, σύσταση και πρόσκληση επιστροφής.",
+        "Σχεδιάστε την εβδομάδα. Για παράδειγμα, προσφορά τη Δευτέρα, συμβουλή την Τετάρτη και μπόνους την Παρασκευή.",
+        "Δοκιμάστε δύο θέματα, ώρες αποστολής ή προσφορές. Συγκρίνετε τα αποτελέσματα πριν διευρύνετε την αποστολή.",
       ]
     },
     14: {
