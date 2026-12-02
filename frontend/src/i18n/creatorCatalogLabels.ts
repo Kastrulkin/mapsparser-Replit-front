@@ -204,3 +204,18 @@ export const mobileCreatorErrors: Record<Language, Record<'load' | 'update', str
   ha: { load: 'An kasa loda jerin masu ƙirƙirar abun ciki. Sabunta jerin.', update: 'An kasa sabunta jerin zaɓaɓɓu. Sake gwadawa.' },
   kk: { load: 'Авторлар тізімін жүктеу мүмкін болмады. Тізімді жаңартыңыз.', update: 'Іріктелгендер тізімін өзгерту мүмкін болмады. Қайталап көріңіз.' },
 };
+
+export const creatorCardDetails: Record<Language, readonly [fit: string, posts: string]> = {
+  ru: ['Почему подходит', 'Что уже публиковал'],
+  en: ['Why this creator matches', 'What they’ve posted'],
+  es: ['Por qué encaja', 'Qué ha publicado'],
+  fr: ['Pourquoi ce profil convient', 'Publications précédentes'],
+  de: ['Warum dieses Profil passt', 'Bisherige Beiträge'],
+  el: ['Γιατί ταιριάζει', 'Τι έχει δημοσιεύσει'],
+  tr: ['Neden uygun?', 'Daha önce neler paylaştı?'],
+  ar: ['لماذا يناسب نشاطك؟', 'ماذا نشر من قبل؟'],
+  th: ['เหตุผลที่เหมาะกับธุรกิจคุณ', 'ผลงานที่เคยเผยแพร่'],
+  hy: ['Ինչո՞ւ է համապատասխանում', 'Ի՞նչ է արդեն հրապարակել'],
+  ha: ['Dalilin da ya sa ya dace', 'Abin da ya wallafa a baya'],
+  kk: ['Неге сәйкес келеді?', 'Бұрын не жариялаған?'],
+};

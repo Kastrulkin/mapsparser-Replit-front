@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { creatorCardDetails, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
 import { ArrowUpRight, Bookmark, Check, MapPin, Users } from 'lucide-react';
 
 import { cn } from '@/lib/utils';
@@ -16,6 +16,7 @@ type InfluencerCreatorCardProps = {
 export const InfluencerCreatorCard = ({ creator, dark = false, busy = false, onToggleShortlist, onExclude }: InfluencerCreatorCardProps) => {
   const { language } = useLanguage();
   const [locationUnknown, , , barter, , , platform, restore, shortlist, exclude] = creatorRowLabels[language];
+  const [fitLabel, postsLabel] = creatorCardDetails[language];
   const shortlisted = creator.disposition === 'shortlisted' || creator.shortlist_status === 'shortlisted';
   const excluded = creator.disposition === 'excluded' || creator.shortlist_status === 'rejected';
   const topics = [creator.primary_topic, ...(creator.topics || []), ...(creator.content_styles || [])]
@@ -33,8 +34,8 @@ export const InfluencerCreatorCard = ({ creator, dark = false, busy = false, onT
       </div>
       {creator.description ? <p className={cn('mt-4 line-clamp-3 text-pretty text-sm leading-6', dark ? 'text-zinc-400' : 'text-slate-600')}>{creator.description}</p> : null}
       {topics.length ? <div className="mt-3 flex flex-wrap gap-2">{topics.map((topic) => <span key={topic} className={cn('rounded-full px-2.5 py-1 text-[11px]', dark ? 'bg-white/[0.05] text-zinc-400' : 'bg-slate-100 text-slate-600')}>{topic}</span>)}</div> : null}
-      {(creator.fit_reasons || []).length ? <div className={cn('mt-4 rounded-xl p-3 text-xs leading-5', dark ? 'bg-black/20 text-zinc-400' : 'bg-orange-50 text-orange-950')}><strong className="font-semibold">Почему подходит:</strong> {creator.fit_reasons?.[0]}</div> : null}
-      {evidence ? <p className={cn('mt-3 text-xs leading-5', dark ? 'text-zinc-500' : 'text-slate-500')}><strong className={cn('font-semibold', dark ? 'text-zinc-300' : 'text-slate-700')}>Что уже публиковал:</strong> {evidence.summary}</p> : null}
+      {(creator.fit_reasons || []).length ? <div className={cn('mt-4 rounded-xl p-3 text-xs leading-5', dark ? 'bg-black/20 text-zinc-400' : 'bg-orange-50 text-orange-950')}><strong className="font-semibold">{fitLabel}</strong> {creator.fit_reasons?.[0]}</div> : null}
+      {evidence ? <p className={cn('mt-3 text-xs leading-5', dark ? 'text-zinc-500' : 'text-slate-500')}><strong className={cn('font-semibold', dark ? 'text-zinc-300' : 'text-slate-700')}>{postsLabel}</strong> {evidence.summary}</p> : null}
       <div className="mt-4 grid grid-cols-2 gap-2">
         {creator.public_url ? <a href={creator.public_url} target="_blank" rel="noreferrer" className={cn('inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition-transform active:scale-[0.96]', dark ? 'bg-white/[0.05] text-zinc-300 ring-1 ring-inset ring-white/[0.07]' : 'border border-slate-200 text-slate-700')}><ArrowUpRight className="h-4 w-4" />{platform}</a> : <span />}
         <button type="button" disabled={busy} onClick={() => onToggleShortlist(creator)} className={cn('inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-3 text-xs font-semibold transition-[background-color,color,transform] active:scale-[0.96] disabled:opacity-50', shortlisted ? (dark ? 'bg-emerald-400/15 text-emerald-300' : 'bg-emerald-700 text-white hover:bg-emerald-800') : (dark ? 'bg-primary text-white' : 'bg-slate-950 text-white'))}>{shortlisted ? <Check className="h-4 w-4" /> : <Bookmark className="h-4 w-4" />}{excluded ? restore : shortlist}</button>
