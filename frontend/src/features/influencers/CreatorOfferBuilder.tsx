@@ -1,6 +1,6 @@
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { creatorExclusionLabel, creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferReview, creatorOfferTerms, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
+import { creatorExclusionLabel, creatorOfferDraft, creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferReview, creatorOfferTerms, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
 import { useState } from 'react';
 import { Check, Loader2, Send } from 'lucide-react';
 
@@ -51,10 +51,11 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
     attributionMethod: 'promo_code', promoCode: '', destinationUrl: '', attributionDays: '14', resultTarget: '3',
   });
 
+  const [draftTitle, draftGoal, draftPosts] = creatorOfferDraft[language];
   const payload = () => ({
     business_id: businessId,
-    title: form.title || `Предложение: ${form.service}`,
-    goal: form.rewardTrigger === 'result' ? form.resultCondition || 'Получить отклики от локальных авторов' : `Публикаций от автора: ${form.requiredDeliverablesCount}`,
+    title: form.title || draftTitle.replace('{service}', () => form.service),
+    goal: form.rewardTrigger === 'result' ? form.resultCondition || draftGoal : draftPosts.replace('{count}', () => form.requiredDeliverablesCount),
     geography: { city: form.city, districts: form.districts.split(',').map((item) => item.trim()).filter(Boolean), metros: form.metros.split(',').map((item) => item.trim()).filter(Boolean) },
     audience: { topics: form.topics.split(',').map((item) => item.trim()).filter(Boolean) },
     formats: form.formats.split(',').map((item) => item.trim()).filter(Boolean),
@@ -84,7 +85,7 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
     }
     const response = await newAuth.makeRequest('/promotion/influencers/campaigns', { method: 'POST', body: JSON.stringify(payload()) });
     const nextId = String(response.campaign?.id || '');
-    if (!nextId) throw new Error('Не удалось создать черновик.');
+    if (!nextId) throw new Error(previewError);
     setCampaignId(nextId);
     return nextId;
   };

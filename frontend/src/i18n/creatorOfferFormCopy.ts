@@ -129,3 +129,18 @@ export const creatorOfferReview: Record<Language, readonly [
   ha: ['LocalOS zai duba sharuɗɗan sannan ya nuna tayin ga waɗanda suka dace. Waɗanda ke jerin zaɓaɓɓu za su samu fifiko.', 'Duba masu karɓa', 'Aika don dubawa', 'An kasa tantance masu karɓa.', 'Sharuɗɗan sun canza. Sabunta jerin masu karɓa kafin aikawa.', 'LocalOS ya karɓi tayin. Masu ƙirƙira za su gan shi bayan dubawa.', 'An kasa aika tayin.'],
   kk: ['LocalOS шарттарды тексеріп, ұсынысты лайықты авторларға көрсетеді. Іріктелген авторларға басымдық беріледі.', 'Алушыларды алдын ала көру', 'Тексеруге жіберу', 'Алушыларды анықтау мүмкін болмады.', 'Шарттар өзгерді. Жібермес бұрын алушылар тізімін жаңартыңыз.', 'LocalOS ұсынысты алды. Авторлар оны тексеруден кейін көреді.', 'Ұсынысты жіберу мүмкін болмады.'],
 };
+
+export const creatorOfferDraft: Record<Language, readonly [title: string, goal: string, posts: string]> = {
+  ru: ['Предложение: {service}', 'Получить отклики от местных авторов', 'Публикаций от автора: {count}'],
+  en: ['Offer: {service}', 'Get replies from local creators', 'Posts per creator: {count}'],
+  es: ['Propuesta: {service}', 'Recibir respuestas de creadores locales', 'Publicaciones por creador: {count}'],
+  fr: ['Offre : {service}', 'Obtenir des réponses de créateurs locaux', 'Publications par créateur : {count}'],
+  de: ['Angebot: {service}', 'Antworten von lokalen Creatorn erhalten', 'Beiträge pro Creator: {count}'],
+  el: ['Πρόταση: {service}', 'Συγκέντρωση απαντήσεων από τοπικούς δημιουργούς', 'Δημοσιεύσεις ανά δημιουργό: {count}'],
+  tr: ['Teklif: {service}', 'Yerel içerik üreticilerinden yanıt almak', 'İçerik üreticisi başına paylaşım: {count}'],
+  ar: ['عرض: {service}', 'الحصول على ردود من صنّاع المحتوى المحليين', 'عدد المنشورات لكل صانع محتوى: {count}'],
+  th: ['ข้อเสนอ: {service}', 'รับการตอบกลับจากครีเอเตอร์ในพื้นที่', 'จำนวนโพสต์ต่อครีเอเตอร์: {count}'],
+  hy: ['Առաջարկ՝ {service}', 'Ստանալ պատասխաններ տեղացի հեղինակներից', 'Հրապարակումների քանակը մեկ հեղինակից՝ {count}'],
+  ha: ['Tayin haɗin gwiwa: {service}', 'Samun amsoshi daga masu ƙirƙirar abun ciki na gida', 'Yawan wallafe-wallafe daga kowane mai ƙirƙira: {count}'],
+  kk: ['Ұсыныс: {service}', 'Жергілікті авторлардан жауап алу', 'Әр автордың жарияланым саны: {count}'],
+};
