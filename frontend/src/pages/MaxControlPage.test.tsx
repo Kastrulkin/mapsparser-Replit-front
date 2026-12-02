@@ -204,7 +204,7 @@ it('does not show the previous business on Today when the new summary fails', as
   expect(await screen.findByText('Private task from business one')).toBeVisible();
   await user.click(screen.getByRole('button', { name: /MAX Business/ }));
   await user.click(await screen.findByRole('button', { name: /Other business/ }));
-  expect(await screen.findByRole('button', { name: 'Повторить', exact: true })).toBeVisible();
+  await waitFor(() => expect(screen.getByRole('button', { name: 'Повторить', exact: true })).toBeVisible());
   expect(screen.queryByText('Private task from business one')).not.toBeInTheDocument();
   expect(screen.queryByText('На сегодня всё')).not.toBeInTheDocument();
 });
