@@ -9,8 +9,17 @@ export const es = {
     cancel: "Cancelar",
     loading: "Cargando...",
     back: "Volver",
-    next: "Next",
-    select: "Select"
+    next: "Siguiente",
+    select: "Seleccionar",
+    fillAllFields: "Rellena todos los campos",
+    date: "Fecha",
+    source: "Fuente",
+    actions: "Acciones",
+    delete: "Eliminar",
+    add: "Añadir",
+    confirmDelete: "¿Quieres eliminarlo?",
+    noData: "No hay datos",
+    updated: "Actualizado"
   },
 
   // Header

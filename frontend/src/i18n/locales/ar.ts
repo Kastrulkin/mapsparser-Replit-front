@@ -9,8 +9,17 @@ export const ar = {
     cancel: "إلغاء",
     loading: "جار التحميل...",
     back: "رجوع",
-    next: "Next",
-    select: "Select"
+    next: "التالي",
+    select: "اختيار",
+    fillAllFields: "املأ جميع الحقول",
+    date: "التاريخ",
+    source: "المصدر",
+    actions: "الإجراءات",
+    delete: "حذف",
+    add: "إضافة",
+    confirmDelete: "هل تريد الحذف؟",
+    noData: "لا توجد بيانات",
+    updated: "آخر تحديث"
   },
 
   header: {

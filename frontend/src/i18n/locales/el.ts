@@ -9,8 +9,17 @@ export const el = {
     cancel: "Ακύρωση",
     loading: "Φόρτωση...",
     back: "Πίσω",
-    next: "Next",
-    select: "Select"
+    next: "Επόμενο",
+    select: "Επιλογή",
+    fillAllFields: "Συμπληρώστε όλα τα πεδία",
+    date: "Ημερομηνία",
+    source: "Πηγή",
+    actions: "Ενέργειες",
+    delete: "Διαγραφή",
+    add: "Προσθήκη",
+    confirmDelete: "Θέλετε να γίνει η διαγραφή;",
+    noData: "Δεν υπάρχουν δεδομένα",
+    updated: "Ενημερώθηκε"
   },
 
   // Header

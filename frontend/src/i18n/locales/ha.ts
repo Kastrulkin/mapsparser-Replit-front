@@ -9,8 +9,17 @@ export const ha = {
     cancel: "Soke",
     loading: "Ana lodawa...",
     back: "Koma baya",
-    next: "Next",
-    select: "Select"
+    next: "Na gaba",
+    select: "Zaɓi",
+    fillAllFields: "Cika dukkan filayen",
+    date: "Kwanan wata",
+    source: "Tushen bayani",
+    actions: "Matakai",
+    delete: "Goge",
+    add: "Ƙara",
+    confirmDelete: "Kana son gogewa?",
+    noData: "Babu bayanai",
+    updated: "An sabunta"
   },
 
   header: {

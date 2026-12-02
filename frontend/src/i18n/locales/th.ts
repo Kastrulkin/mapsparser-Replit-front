@@ -9,8 +9,16 @@ export const th = {
     cancel: "ยกเลิก",
     loading: "กำลังโหลด...",
     back: "ย้อนกลับ",
-    next: "Next",
+    next: "ถัดไป",
     select: "เลือก",
+    fillAllFields: "กรอกข้อมูลให้ครบทุกช่อง",
+    date: "วันที่",
+    source: "แหล่งที่มา",
+    actions: "การดำเนินการ",
+    delete: "ลบ",
+    add: "เพิ่ม",
+    confirmDelete: "ต้องการลบรายการนี้หรือไม่",
+    noData: "ไม่มีข้อมูล",
     updated: "อัปเดตเมื่อ"
   },
 

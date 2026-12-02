@@ -9,8 +9,17 @@ export const fr = {
     cancel: "Annuler",
     loading: "Chargement...",
     back: "Retour",
-    next: "Next",
-    select: "Select"
+    next: "Suivant",
+    select: "Sélectionner",
+    fillAllFields: "Remplissez tous les champs",
+    date: "Date",
+    source: "Source",
+    actions: "Actions",
+    delete: "Supprimer",
+    add: "Ajouter",
+    confirmDelete: "Voulez-vous vraiment supprimer cet élément ?",
+    noData: "Aucune donnée",
+    updated: "Mis à jour"
   },
 
   // Header
