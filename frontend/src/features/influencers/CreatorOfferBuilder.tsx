@@ -1,6 +1,6 @@
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
+import { creatorExclusionLabel, creatorOfferExamples, creatorOfferFields, creatorOfferRecipients, creatorOfferTracking } from '@/i18n/creatorOfferFormCopy';
 import { useState } from 'react';
 import { Check, Loader2, Send } from 'lucide-react';
 
@@ -26,18 +26,6 @@ type CreatorOfferBuilderProps = {
   businessCity?: string;
   cityOptions?: string[];
   onSubmitted: () => Promise<void>;
-};
-
-const exclusionLabels: Record<string, string> = {
-  excluded_for_business: 'убраны этим бизнесом',
-  creator_paused: 'автор на паузе',
-  category_blocked: 'категория запрещена автором',
-  geography_unknown: 'география не подтверждена',
-  geography_mismatch: 'география не подходит',
-  topic_mismatch: 'тематика не подходит',
-  barter_unconfirmed: 'бартер не подтверждён',
-  format_mismatch: 'формат не подходит',
-  brand_safety: 'профиль заблокирован',
 };
 
 export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity = '', cityOptions = [], onSubmitted }: CreatorOfferBuilderProps) => {
@@ -153,6 +141,6 @@ export const CreatorOfferBuilder = ({ language = 'ru', businessId, businessCity 
       <label className="text-sm font-semibold text-slate-700 sm:col-span-2">Ограничения<Textarea value={form.restrictions} onChange={(event) => setForm({ ...form, restrictions: event.target.value })} className="mt-2" /></label>
     </div>
     <div className="mt-6 flex flex-wrap gap-3"><Button type="button" variant="outline" onClick={() => void calculate()} disabled={Boolean(busy) || submitted}>{busy === 'preview' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Рассчитать получателей</Button><Button type="button" onClick={() => void submit()} disabled={Boolean(busy) || !preview || submitted} className="bg-slate-950">{busy === 'submit' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}Передать LocalOS</Button></div>
-    {preview ? <div className="mt-6 rounded-2xl bg-slate-50 p-4"><h3 className="font-semibold text-slate-950">{recipientsTitle}</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">{[[eligibleLabel, preview.eligible], [activeLabel, preview.active_accounts], [pendingLabel, preview.pending_accounts], [shortlistedLabel, preview.shortlisted], [excludedLabel, preview.excluded]].map(([label, value]) => <div key={String(label)}><strong className="block text-xl tabular-nums">{numbers.format(Number(value))}</strong><span className="text-xs text-slate-500">{label}</span></div>)}</div>{preview.excluded_reasons ? <div className="mt-4 flex flex-wrap gap-2">{Object.entries(preview.excluded_reasons).map(([reason, count]) => <span key={reason} className="rounded-full bg-white px-3 py-1 text-xs text-slate-600">{exclusionLabels[reason] || reason}: <span className="tabular-nums">{numbers.format(count)}</span></span>)}</div> : null}</div> : null}
+    {preview ? <div className="mt-6 rounded-2xl bg-slate-50 p-4"><h3 className="font-semibold text-slate-950">{recipientsTitle}</h3><div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">{[[eligibleLabel, preview.eligible], [activeLabel, preview.active_accounts], [pendingLabel, preview.pending_accounts], [shortlistedLabel, preview.shortlisted], [excludedLabel, preview.excluded]].map(([label, value]) => <div key={String(label)}><strong className="block text-xl tabular-nums">{numbers.format(Number(value))}</strong><span className="text-xs text-slate-500">{label}</span></div>)}</div>{preview.excluded_reasons ? <div className="mt-4 flex flex-wrap gap-2">{Object.entries(preview.excluded_reasons).map(([reason, count]) => <span key={reason} className="rounded-full bg-white px-3 py-1 text-xs text-slate-600">{creatorExclusionLabel(language, reason)}: <span className="tabular-nums">{numbers.format(count)}</span></span>)}</div> : null}</div> : null}
   </section>;
 };

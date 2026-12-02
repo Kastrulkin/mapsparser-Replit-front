@@ -71,3 +71,25 @@ export const creatorOfferRecipients: Record<Language, readonly [
   ha: ['Wa zai karɓi tayin bayan an duba shi?', 'Masu dacewa', 'Asusu masu aiki', 'Bayan kunna asusu', 'Waɗanda aka zaɓa', 'Waɗanda aka cire'],
   kk: ['Тексеруден кейін ұсынысты кім алады?', 'Сәйкес келгендер', 'Белсенді аккаунттар', 'Іске қосылғаннан кейін', 'Іріктелгендер', 'Алып тасталғандар'],
 };
+
+const exclusionCodes = ['excluded_for_business', 'creator_paused', 'category_blocked', 'geography_unknown', 'geography_mismatch', 'topic_mismatch', 'barter_unconfirmed', 'format_mismatch', 'brand_safety'] satisfies string[];
+
+const creatorExclusions: Record<Language, readonly [...string[], string]> = {
+  ru: ['Исключены компанией', 'Автор взял паузу', 'Автор исключил эту категорию', 'География не подтверждена', 'География не подходит', 'Тематика не подходит', 'Бартер не подтверждён', 'Формат не подходит', 'Профиль заблокирован', 'Другая причина'],
+  en: ['Excluded by this business', 'Creator has paused collaborations', 'Creator opted out of this category', 'Location unverified', 'Location doesn’t match', 'Topic doesn’t match', 'Barter unconfirmed', 'Format doesn’t match', 'Profile blocked', 'Other reason'],
+  es: ['Excluidos por el negocio', 'El creador pausó las colaboraciones', 'El creador excluyó esta categoría', 'Ubicación sin verificar', 'La ubicación no coincide', 'El tema no coincide', 'Intercambio sin confirmar', 'El formato no coincide', 'Perfil bloqueado', 'Otro motivo'],
+  fr: ['Écartés par l’établissement', 'Le créateur a mis ses collaborations en pause', 'Le créateur a exclu cette catégorie', 'Localisation non vérifiée', 'Zone incompatible', 'Thème incompatible', 'Échange non confirmé', 'Format incompatible', 'Profil bloqué', 'Autre motif'],
+  de: ['Vom Betrieb ausgeschlossen', 'Creator pausiert Kooperationen', 'Creator hat diese Kategorie ausgeschlossen', 'Ort nicht bestätigt', 'Ort passt nicht', 'Thema passt nicht', 'Tauschgeschäft nicht bestätigt', 'Format passt nicht', 'Profil gesperrt', 'Anderer Grund'],
+  el: ['Εξαιρέθηκαν από την επιχείρηση', 'Ο δημιουργός έχει θέσει τις συνεργασίες σε παύση', 'Ο δημιουργός έχει αποκλείσει αυτή την κατηγορία', 'Μη επαληθευμένη τοποθεσία', 'Η τοποθεσία δεν ταιριάζει', 'Το θέμα δεν ταιριάζει', 'Η ανταλλαγή δεν έχει επιβεβαιωθεί', 'Η μορφή δεν ταιριάζει', 'Το προφίλ έχει αποκλειστεί', 'Άλλος λόγος'],
+  tr: ['İşletme tarafından hariç tutuldu', 'İçerik üreticisi iş birliklerine ara verdi', 'İçerik üreticisi bu kategoriyi hariç tuttu', 'Konum doğrulanmadı', 'Konum uygun değil', 'Konu uygun değil', 'Takas doğrulanmadı', 'Biçim uygun değil', 'Profil engellendi', 'Diğer neden'],
+  ar: ['استبعدها النشاط التجاري', 'أوقف صانع المحتوى التعاون مؤقتًا', 'استبعد صانع المحتوى هذه الفئة', 'الموقع غير موثّق', 'الموقع لا يطابق الشروط', 'الموضوع لا يطابق الشروط', 'المقايضة غير مؤكّدة', 'الصيغة لا تطابق الشروط', 'الملف محظور', 'سبب آخر'],
+  th: ['ธุรกิจตัดออก', 'ครีเอเตอร์พักรับงานร่วมกัน', 'ครีเอเตอร์ไม่รับงานหมวดนี้', 'ยังไม่ยืนยันพื้นที่', 'พื้นที่ไม่ตรงเงื่อนไข', 'หัวข้อไม่ตรงเงื่อนไข', 'ยังไม่ยืนยันการแลกสินค้า', 'รูปแบบไม่ตรงเงื่อนไข', 'โปรไฟล์ถูกระงับ', 'เหตุผลอื่น'],
+  hy: ['Բիզնեսը բացառել է', 'Հեղինակը դադար է վերցրել', 'Հեղինակը բացառել է այս կատեգորիան', 'Տեղադրությունը ստուգված չէ', 'Տեղադրությունը չի համապատասխանում', 'Թեման չի համապատասխանում', 'Փոխանակումը հաստատված չէ', 'Ձևաչափը չի համապատասխանում', 'Էջն արգելափակված է', 'Այլ պատճառ'],
+  ha: ['Kasuwancin ya cire su', 'Mai ƙirƙira ya dakatar da haɗin gwiwa', 'Mai ƙirƙira ya cire wannan rukuni', 'Ba a tabbatar da wurin ba', 'Wurin bai dace ba', 'Batun bai dace ba', 'Ba a tabbatar da musaya ba', 'Tsarin bai dace ba', 'An toshe shafin', 'Wani dalili'],
+  kk: ['Компания алып тастаған', 'Автор серіктестікке үзіліс алды', 'Автор бұл санатты алып тастаған', 'Орналасқан жері расталмаған', 'Орналасқан жері сәйкес келмейді', 'Тақырыбы сәйкес келмейді', 'Бартер расталмаған', 'Форматы сәйкес келмейді', 'Профиль бұғатталған', 'Басқа себеп'],
+};
+
+export const creatorExclusionLabel = (language: Language, code: string) => {
+  const labels = creatorExclusions[language];
+  return labels[exclusionCodes.indexOf(code)] ?? labels[labels.length - 1];
+};
