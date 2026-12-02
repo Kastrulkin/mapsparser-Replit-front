@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { clientHandoffCopy } from './clientHandoffCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ClientDialogueGraph } from './ClientDialogueGraph';
 import { useEffect, useRef, useState } from 'react';
@@ -16,7 +18,8 @@ function notificationLabel(content:string) {
 
 const defaultHeaders=():Record<string,string>=>{const token=newAuth.getToken();return token?{Authorization:'Bearer '+token}:{};};
 
-export function ClientHandoffInbox({businessId,initialConversationId=null,reopenRevision=0,headers=defaultHeaders}:{businessId:string;initialConversationId?:string|null;reopenRevision?:number;headers?:()=>Record<string,string>}) {
+export function ClientHandoffInbox({businessId,initialConversationId=null,reopenRevision=0,headers=defaultHeaders,language='ru'}:{businessId:string;initialConversationId?:string|null;reopenRevision?:number;headers?:()=>Record<string,string>;language?:Language}) {
+  const [region, title, list, empty, refreshLabel, back, selectedLabel, messagesLabel, loadingMessages, noMessages] = clientHandoffCopy[language];
   const [items,setItems]=useState<Conversation[]>([]);
   const [selected,setSelected]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]);
@@ -98,20 +101,20 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   const visibleMessages=messages.filter(message=>message.message_type==='text');
   const auditMessages=messages.filter(message=>Boolean(events[message.message_type])||message.message_type==='handoff_notification');
   const refresh=()=>{setError('');void load();if(selected)void loadMessages(selected).catch(()=>setError('Не удалось обновить переписку. Попробуйте ещё раз.'));};
-  return <section aria-label="Передача сотруднику" className="space-y-4">
+  return <section aria-label={region} className="space-y-4">
     <div className="flex items-center justify-between gap-3">
-      {current?<Button variant="ghost" disabled={busy} onClick={()=>{selection.current=null;setSelected(null);setMessages([]);setError('');}}>Все обращения</Button>:<h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">Обращения сотрудникам</h2>}
-      <Button variant="ghost" disabled={busy} onClick={refresh}>Обновить</Button>
+      {current?<Button variant="ghost" disabled={busy} onClick={()=>{selection.current=null;setSelected(null);setMessages([]);setError('');}}>{back}</Button>:<h2 ref={heading} tabIndex={-1} className="text-xl font-semibold outline-none">{title}</h2>}
+      <Button variant="ghost" disabled={busy} onClick={refresh}>{refreshLabel}</Button>
     </div>
     {error&&<p role="alert" className="text-destructive">{error}</p>}
-    {current?<article className="space-y-4" aria-label="Выбранный диалог">
+    {current?<article className="space-y-4" aria-label={selectedLabel}>
       <header className="space-y-1">
         <h3 ref={heading} tabIndex={-1} className="break-words text-lg font-semibold outline-none">{current.client_name || current.client_phone}</h3>
         <p role="status" className="text-sm text-muted-foreground">{labels[current.current_state]} · Автоответы на паузе</p>
       </header>
       {current.current_state==='waiting_for_staff'&&<Button className="w-full sm:w-auto" disabled={busy} onClick={()=>void action('accept')}>Взять диалог</Button>}
-      <div className="space-y-3" aria-label="Переписка">
-        {messagesLoading?<p className="text-sm text-muted-foreground">Загружаем переписку…</p>:visibleMessages.length===0?<p className="text-sm text-muted-foreground">Сообщений пока нет.</p>:visibleMessages.map(message=><div key={message.id} className={'max-w-full rounded-lg p-3 '+(message.sender==='client'?'bg-muted':'border bg-background')}>
+      <div className="space-y-3" aria-label={messagesLabel}>
+        {messagesLoading?<p className="text-sm text-muted-foreground">{loadingMessages}</p>:visibleMessages.length===0?<p className="text-sm text-muted-foreground">{noMessages}</p>:visibleMessages.map(message=><div key={message.id} className={'max-w-full rounded-lg p-3 '+(message.sender==='client'?'bg-muted':'border bg-background')}>
           <p className="mb-1 text-xs text-muted-foreground">{message.sender==='client'?'Клиент':message.sender==='operator'?'Сотрудник':'Помощник'}</p>
           <p className="whitespace-pre-wrap break-words text-sm">{message.content}</p>
         </div>)}
@@ -128,7 +131,7 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
         <details className="py-3" key={'audit:'+current.id}><summary className="cursor-pointer text-sm font-medium">История действий</summary><div className="mt-3 space-y-2 text-sm text-muted-foreground">{auditMessages.length?auditMessages.map(message=><p key={message.id}>{message.message_type==='handoff_notification'?notificationLabel(message.content):events[message.message_type]}</p>):<p>Действий пока нет.</p>}</div></details>
         <details className="py-3" key={'graph:'+current.id} onToggle={event=>setShowGraph(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">Этапы диалога и граф</summary>{showGraph&&<div className="mt-3"><ClientDialogueGraph key={businessId+current.id+current.current_state} businessId={businessId} conversationId={current.id} headers={headers}/></div>}</details>
       </div>
-    </article>:<div className="space-y-2" aria-label="Список обращений">{items.length===0?<p className="text-sm text-muted-foreground">Обращений пока нет. Когда клиент попросит помощи, его диалог появится здесь.</p>:items.map(item=><Button key={item.id} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" variant="outline" onClick={()=>{selection.current=item.id;setSelected(item.id);setError('');}}><span className="min-w-0 break-words">{item.client_name || item.client_phone}<span className="mt-1 block text-xs text-muted-foreground">{labels[item.current_state]}</span></span></Button>)}</div>}
+    </article>:<div className="space-y-2" aria-label={list}>{items.length===0?<p className="text-sm text-muted-foreground">{empty}</p>:items.map(item=><Button key={item.id} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" variant="outline" onClick={()=>{selection.current=item.id;setSelected(item.id);setError('');}}><span className="min-w-0 break-words">{item.client_name || item.client_phone}<span className="mt-1 block text-xs text-muted-foreground">{labels[item.current_state]}</span></span></Button>)}</div>}
     <details className="border-t pt-3"><summary className="cursor-pointer text-xs text-muted-foreground">Проверка без клиента</summary><div className="mt-3 space-y-3">
       <p className="text-xs text-muted-foreground">Внутренний тест. Сообщения клиентам и сотрудникам не отправляются. Уведомление себе запускается отдельно.</p>
       <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>void action('test')}>Проверить передачу без клиента</Button>{current?.current_state==='waiting_for_staff'&&current.client_phone.startsWith('test-handoff:')&&<Button variant="outline" disabled={busy} onClick={()=>void action('notify')}>Уведомить меня в Telegram (тест)</Button>}</div>
