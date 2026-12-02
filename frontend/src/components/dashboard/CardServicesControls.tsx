@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice, cardCompressionDecisionHints } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -445,6 +445,7 @@ export const CardServiceCatalogCompressionDialog = ({
     { id: 'editor', label: editor },
     { id: 'review', label: review },
   ];
+  const [decisionTitle, selectionHint, applyHint, promotionHint, skipHint] = cardCompressionDecisionHints[language];
   const groupActionLabels = { apply, skip, promotion };
 
   const [activeTab, setActiveTab] = useState<CompressionDialogTab>('suggestions');
@@ -689,9 +690,9 @@ export const CardServiceCatalogCompressionDialog = ({
               <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(320px,0.75fr)_minmax(640px,1.25fr)]">
                 <div className="space-y-3 xl:sticky xl:top-0 xl:self-start">
                   <div className="rounded-2xl bg-slate-50 p-4 text-sm leading-6 text-slate-600 ring-1 ring-slate-200/70">
-                    <div className="font-semibold text-slate-950">Применяются не все услуги сразу</div>
+                    <div className="font-semibold text-slate-950">{decisionTitle}</div>
                     <div className="mt-1">
-                      Выберите группу и поставьте “Оставить как есть”, чтобы исключить её целиком. Внутри группы снимите чекбокс с услуги, чтобы не скрывать конкретную строку.
+                      {selectionHint}
                     </div>
                   </div>
                   {groups.map((group) => (
@@ -734,10 +735,10 @@ export const CardServiceCatalogCompressionDialog = ({
                       </div>
                       <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600 ring-1 ring-slate-200/70">
                         {selectedGroup.action === 'apply'
-                          ? 'Эта группа будет применена: LocalOS создаст одну объединённую услугу и скроет выбранные исходные строки.'
+                          ? applyHint
                           : selectedGroup.action === 'promotion'
-                            ? 'Эти строки будут вынесены из активного меню как акции после подтверждения. Новая услуга не создаётся.'
-                            : 'Эта группа исключена из применения. Услуги останутся в активном меню без изменений.'}
+                            ? promotionHint
+                            : skipHint}
                       </div>
 
                     {selectedGroup.action === 'apply' ? (
