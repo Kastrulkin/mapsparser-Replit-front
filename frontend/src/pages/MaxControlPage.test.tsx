@@ -1,6 +1,3 @@
-[dup-check] scanning tracked files...
-[dup-check] scanning untracked workspace files...
-[dup-check] OK
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';

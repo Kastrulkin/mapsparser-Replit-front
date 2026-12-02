@@ -130,17 +130,35 @@ describe('TodayMobileV2', () => {
 
   it('keeps quiet days compact and omits optional setup when there is no data', () => {
     renderToday(<TodayMobileV2
-      data={{ scope: { kind: 'business', id: 'business-1' }, data_health: { status: 'missing' },
-        profile_reminders: [{ id: 'setup', title: 'Расскажите о бизнесе', screen: 'business_knowledge' }] }}
+      data={{ scope: { kind: 'business', id: 'business-1' }, data_health: { status: 'missing' } }}
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
 
     expect(screen.getByText('Сегодня ничего не ждёт вашего решения')).toBeVisible();
     expect(screen.getByText('За сутки новых результатов нет')).toBeVisible();
-    expect(screen.queryByText('Расскажите о бизнесе')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Требует внимания' })).not.toBeInTheDocument();
     expect(screen.queryByText('Показатели бизнеса')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Пульс сообщества' })).toBeVisible();
     expect(screen.getByRole('textbox', { name: 'Сообщение в чат' })).toBeVisible();
+  });
+
+  it('shows prepared posts and one partner update while keeping missing business facts in attention', () => {
+    const partner = { id: 'partners:shop', business_id: 'shop', title: 'Подобрали потенциальных партнёров', screen: 'partnerships' };
+    const post = { id: 'content_item:post', entity_type: 'content_item', entity_id: 'post', business_id: 'shop', title: 'Готовый черновик', status: 'draft_generated' };
+    renderToday(<TodayMobileV2
+      data={{ scope: { kind: 'business', id: 'shop' }, completed_results: [partner, post, {
+        id: 'partner_found', kind: 'growth_achievement', title: 'Найден потенциальный партнёр',
+      }], work_sections: { results: [{ ...partner, id: 'canonical_work:partners:shop' }], needs_decision: [post] },
+      profile_reminders: [{ id: 'facts', title: 'Расскажите о бизнесе', screen: 'partnerships', business_id: 'shop' }] }}
+      loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
+      openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
+    const updates = within(screen.getByRole('region', { name: 'Что сделали' }));
+    expect(updates.getAllByText('Подобрали потенциальных партнёров')).toHaveLength(1);
+    expect(updates.queryByText('Найден потенциальный партнёр')).not.toBeInTheDocument();
+    expect(updates.getByText('Готовый черновик')).toBeVisible();
+    const attention = within(screen.getByRole('region', { name: 'Требует внимания' }));
+    expect(attention.getByRole('button', { name: /Добавьте факты о бизнесе/ })).toBeVisible();
+    expect(attention.queryByText('Готовый черновик')).not.toBeInTheDocument();
   });
 
   it('opens an exact post and clears only its unread marker', async () => {

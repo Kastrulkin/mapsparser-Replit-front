@@ -28,6 +28,8 @@ export type TodayFocusAction = {
 };
 
 export type TodayActivityItem = {
+  kind?: string;
+  cta_label?: string;
   status?: string;
   entity_type?: string;
   entity_id?: string;
@@ -145,7 +147,9 @@ export const activityTarget = (item: TodayActivityItem) => {
   return { screen, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
 };
 
-const activityIdentity = (item: TodayActivityItem) => item.id || item.entity_id;
+const activityIdentity = (item: TodayActivityItem) => item.id?.replace(/^canonical_work:/, '') || item.entity_id;
+const isPreparedPost = (item: TodayActivityItem) =>
+  item.entity_type === 'content_item' && ['draft', 'draft_generated', 'edited', 'ready'].includes(item.status || '');
 const activityVersion = (item: TodayActivityItem) => [activityIdentity(item), item.occurred_at, item.status].join(':');
 const isInternalCreatorGap = (item?: { title?: string; description?: string; reason?: string } | null) =>
   Boolean(item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки'));
@@ -216,7 +220,10 @@ export const TodayMobileV2 = ({
 
   const preferredFlow = data?.preference?.primary_flow;
   const preferredLabels: Record<string, string> = { content: 'Контент-план', maps: 'Карты и отзывы', influencers: 'Работа с авторами', partnerships: 'Партнёрства', upsells: 'Продажи и средний чек', automation: 'ИИ-сотрудники' };
-  const decisions = (data?.work_sections?.needs_decision || []).filter(item => !isInternalCreatorGap(item));
+  const decisions = (data?.work_sections?.needs_decision || []).filter(item => !isInternalCreatorGap(item) && !isPreparedPost(item));
+  const profileReminders = (data?.profile_reminders || []).map(item => ({
+    ...item, title: 'Добавьте факты о бизнесе', description: undefined, status: 'setup',
+  }));
   const urgent = decisions.find((item) => item.urgency === 'urgent');
   const decision = urgent || decisions[0];
   const decisionPost = decision?.entity_type === 'content_item' || decision?.id?.startsWith('content_item:');
@@ -237,7 +244,7 @@ export const TodayMobileV2 = ({
     title: decision.title,
     reason: decisionPost ? undefined : decision.description?.trim() || decision.stage?.trim(),
     screen: decisionPost ? 'content' : decisionTarget.screen,
-    cta_label: decisionPost ? 'Открыть пост' : focusLabels[decisionTarget.screen],
+    cta_label: decisionPost ? 'Открыть пост' : decision.cta_label || focusLabels[decisionTarget.screen],
     target_scope: decisionTarget.scope,
   } : null;
   const serverFocus = isInternalCreatorGap(data?.focus_action) ? null : data?.focus_action;
@@ -250,11 +257,14 @@ export const TodayMobileV2 = ({
   const activity = new Map<string, TodayActivityItem>();
   for (const item of [...(data?.completed_results || []), ...(data?.work_sections?.results || []), ...(data?.changes_24h || [])]) {
     const identity = activityIdentity(item);
+    const businessId = item.business_id || (data?.scope?.kind === 'business' ? data.scope.id : undefined);
+    if (item.kind === 'growth_achievement' && item.title === 'Найден потенциальный партнёр' && businessId &&
+      data?.completed_results?.some(result => result.id === `partners:${businessId}`)) continue;
     if (!identity || activity.has(identity) || item.title === focus?.title || (Number.isFinite(todayCutoff) && !(Date.parse(item.occurred_at || '') >= todayCutoff))) continue;
     activity.set(identity, item);
   }
   const updates = Array.from(activity.values()).sort((first, second) => (second.occurred_at || '').localeCompare(first.occurred_at || ''));
-  const otherDecisions = decisions.filter(item => item !== shownDecision && item.title !== focus?.title);
+  const otherDecisions = [...decisions, ...profileReminders].filter(item => item !== shownDecision && item.title !== focus?.title);
   const isPlatform = data?.scope?.kind === 'platform';
   const isNetwork = data?.scope?.kind === 'network';
   const health = data?.data_health;
@@ -302,7 +312,8 @@ export const TodayMobileV2 = ({
               {focus.cta_label || focusLabels[focus.screen || ''] || 'Открыть задачу'}<ChevronRight aria-hidden="true" className="size-4" />
             </Button>
           </>}
-          {otherDecisions.length > 0 && <details className="mt-2 border-t border-white/10">
+          {!showFocus && otherDecisions.length === 1 && renderEvent(otherDecisions[0], Clock3)}
+          {(otherDecisions.length > 1 || (showFocus && otherDecisions.length > 0)) && <details className="mt-2 border-t border-white/10">
             <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm text-muted-foreground">Другие задачи · {otherDecisions.length}<ChevronDown aria-hidden="true" className="size-4" /></summary>
             <div className="divide-y divide-white/10">{otherDecisions.map(item => renderEvent(item, Clock3))}</div>
           </details>}
