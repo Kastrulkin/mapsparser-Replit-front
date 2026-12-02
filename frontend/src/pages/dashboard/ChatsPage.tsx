@@ -611,7 +611,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
               </div>
             </div>
 
-            <ClientDialogueGraph key={currentBusinessId+selectedConversation.id} businessId={currentBusinessId} conversationId={selectedConversation.id}/>
+            <ClientDialogueGraph language={language} key={currentBusinessId+selectedConversation.id} businessId={currentBusinessId} conversationId={selectedConversation.id}/>
 
             <ScrollArea className="flex-1 p-4">
               <div className="space-y-4">
