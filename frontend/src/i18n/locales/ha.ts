@@ -1145,17 +1145,17 @@ export const ha = {
       ]
     },
     15: {
-      title: "SEO and Local Content Blog",
-      description: "Creating blog, search engine optimization, local SEO to attract organic traffic",
-      goal: "Organic traffic from Google, ranking for key queries, authority",
-      expectedResult: "10-20 visits/month from search, traffic growing month over month",
-      duration: "4-8 weeks",
+      title: "Shafin rubutu da SEO na yankinku",
+      description: "Wallafa jagorori masu amfani, ka inganta shafukan ayyuka don mutanen kusa su iya gano su.",
+      goal: "Jawo mutanen da ke neman ayyukanka a yankinku ta injunan bincike.",
+      expectedResult: "Manufar farko: ziyara 10–20 a wata daga bincike.",
+      duration: "Mako 4–8",
       tasks: [
-        "Conduct SEO keyword research: 'manicure [district]', 'hair coloring [city]', 'best cosmetologist near me', 'beauty salon near me'",
-        "Optimize on website: add keywords to H1 headings, service descriptions, meta descriptions, URLs",
-        "Create BLOG section with useful articles: hair care, manicure trends, cosmetology preparation, hair color selection",
-        "Publish 2-3 articles/month minimum 1000-1500 words each (with images, structure, links)",
-        "Get 3-5 backlinks: ask partners to mention you, write to local business resources",
+        "Bincika kalmomin da ake nema, kamar gyaran farce a [unguwa] ko rinin gashi a [birni].",
+        "Yi amfani da kalmomin da suka dace a kanun shafi da bayanin ayyuka da na shafuka. Duba adireshin sababbin shafuka.",
+        "Wallafa jagorori kan kula da gashi, gyaran farce, shirin alƙawari da zaɓin launin gashi.",
+        "Gwada rubutu biyu ko uku a wata, tare da hotuna da mahaɗa masu amfani.",
+        "Nemi mahaɗa uku zuwa biyar daga abokan hulɗa da kafofin yankinku idan za su amfani masu karatunsu.",
       ]
     },
     16: {

@@ -1196,17 +1196,17 @@ export const el = {
       ]
     },
     15: {
-      title: "SEO and Local Content Blog",
-      description: "Creating blog, search engine optimization, local SEO to attract organic traffic",
-      goal: "Organic traffic from Google, ranking for key queries, authority",
-      expectedResult: "10-20 visits/month from search, traffic growing month over month",
-      duration: "4-8 weeks",
+      title: "Ιστολόγιο και τοπικό SEO",
+      description: "Δημοσιεύστε χρήσιμους οδηγούς και βελτιώστε τις σελίδες υπηρεσιών σας.",
+      goal: "Προσελκύστε ανθρώπους που ψάχνουν τις υπηρεσίες σας στην περιοχή.",
+      expectedResult: "Πρώτος στόχος: 10–20 επισκέψεις τον μήνα από την αναζήτηση.",
+      duration: "4–8 εβδομάδες",
       tasks: [
-        "Conduct SEO keyword research: 'manicure [district]', 'hair coloring [city]', 'best cosmetologist near me', 'beauty salon near me'",
-        "Optimize on website: add keywords to H1 headings, service descriptions, meta descriptions, URLs",
-        "Create BLOG section with useful articles: hair care, manicure trends, cosmetology preparation, hair color selection",
-        "Publish 2-3 articles/month minimum 1000-1500 words each (with images, structure, links)",
-        "Get 3-5 backlinks: ask partners to mention you, write to local business resources",
+        "Ερευνήστε αναζητήσεις όπως μανικιούρ [γειτονιά] και βαφή μαλλιών [πόλη].",
+        "Χρησιμοποιήστε τους σχετικούς όρους σε τίτλους, περιγραφές υπηρεσιών και μεταπεριγραφές. Ελέγξτε τις διευθύνσεις των νέων σελίδων.",
+        "Δημοσιεύστε οδηγούς για περιποίηση, μανικιούρ, προετοιμασία για ραντεβού και επιλογή χρώματος μαλλιών.",
+        "Δοκιμάστε δύο ή τρία άρθρα τον μήνα με χρήσιμες εικόνες και συνδέσμους.",
+        "Ζητήστε τρεις έως πέντε συνδέσμους από συνεργάτες και τοπικά μέσα όπου η αναφορά βοηθά τους αναγνώστες.",
       ]
     },
     16: {

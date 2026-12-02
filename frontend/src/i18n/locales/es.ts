@@ -1158,7 +1158,7 @@ export const es = {
         "Usa las búsquedas pertinentes en títulos, descripciones de servicios y metadescripciones. Revisa las URL de las páginas nuevas.",
         "Publica guías sobre cuidados, manicura, preparación de una cita y elección del color de pelo.",
         "Prueba con dos o tres artículos al mes. Añade imágenes y enlaces cuando ayuden al lector.",
-        "Pide a colaboradores y medios locales entre tres y cinco enlaces que sean útiles para sus lectores.",
+        "Pide a colaboradores y medios de la zona entre tres y cinco enlaces que sean útiles para sus lectores.",
       ]
     },
     16: {
