@@ -20,8 +20,8 @@ type Preview = { approval: { action_id: string }; day_brief_preview: { delivery_
 export function DayBriefing({ businessId, headers, channel }: { businessId: string; headers: () => Record<string, string>; channel: string }) {
   const { language } = useLanguage();
   const [
-    title, personalTitle, teamTitle, loadingTasks, personalIntro, teamIntro, retryLoading, loadingBrief,
-    assignedLabel, draftLabel, myTasks, teamTasks, tasksAndTips, noTasks, focusLabel, refreshTasks,
+    title, personalTitle, teamTitle, , , , retryLoading, loadingBrief,
+    assignedLabel, draftLabel, myTasks, teamTasks, , noTasks, focusLabel, refreshTasks,
   ] = dayBriefingCopy[language];
   const [sent, queued, failed, stopped, unknown, checkDelivery] = dayBriefingDeliveryCopy[language];
   const deliveryLabels: Record<string, string> = { sent, queued, failed, stopped, unknown };
@@ -31,7 +31,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     confirmAssignment, cancelAssignment, assignmentCanceled,
   ] = dayBriefingApprovalCopy[language];
   const [
-    exampleTitle, focusExample, focusField, focusPlaceholder, useTranscript, transcriptLabel, voiceHint,
+    , , focusField, focusPlaceholder, useTranscript, transcriptLabel, voiceHint,
     recipientsLabel, noMembers, connectMessenger, alsoNotify, tasksFor, onePerLine, missingTasks, deliveryOff,
   ] = dayBriefingFormCopy[language];
   const recovery = dayBriefingRecoveryCopy[language];
@@ -104,7 +104,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
   function updateTarget(id: string, transform: (target: Target) => Target) { edited(); setTargets(values => values.map(row => row.user_id === id ? transform(row) : row)); }
 
   return <section className="space-y-4" aria-label={title}>
-    <div><h2 className="text-xl font-semibold">{!data ? title : data.can_manage === false ? personalTitle : teamTitle}</h2><p className="text-sm text-muted-foreground">{!data ? loadingTasks : data.can_manage === false ? personalIntro : teamIntro}</p></div>
+    <h2 className="text-xl font-semibold">{data?.can_manage === false ? personalTitle : teamTitle}</h2>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">{recoveryTitle}</summary><p className="text-muted-foreground">{recoveryWarning}</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice(savedLoaded); })}>{loadSaved}</Button></details>}
     {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? retryLoading : loadingBrief}</Button>}
@@ -112,9 +112,9 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     {data && <>
       <p className="text-sm text-muted-foreground">{data.date} · {saved?.status === 'assigned' && !dirty ? assignedLabel : data.can_manage ? draftLabel : myTasks}</p>
       {data.can_manage && <>
-        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">{exampleTitle}</summary><p>{focusExample}</p></details>
-        <label className="block space-y-2"><span className="font-medium">1. {focusField}</span>
-          <Textarea aria-label={focusField} disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} placeholder={focusPlaceholder} /></label>
+        <label className="block space-y-2 rounded-xl border bg-card p-4 text-card-foreground"><span className="block font-medium">{focusField}</span>
+          <Textarea aria-label={focusField} disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} placeholder={focusPlaceholder} />
+        </label>
         <OperatorVoiceInput contextKey="day_brief" businessId={businessId} channel={channel} headers={headers} disabled={busy} directSubmit={false} submitLabel={useTranscript} draftLabel={transcriptLabel}
           onSubmit={async (value, source) => { edited(); setFocus(value); setVoice({ ...source, text: value }); }} />
         <p className="text-sm text-muted-foreground">{voiceHint}</p>
@@ -151,7 +151,7 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
           })}>{confirmAssignment}</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice(assignmentCanceled); })}>{cancelAssignment}</Button></div>
         </div>}
       </>}
-      <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? teamTasks : tasksAndTips}</h3>
+      <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? teamTasks : myTasks}</h3>
         {!data.assignments.length && <p className="text-sm text-muted-foreground">{noTasks}</p>}
         {data.assignments.map(action => <div key={action.id} className="space-y-2 border-b pb-3"><p className="font-medium">{data.members.find(member => member.id === action.user_id)?.name || myTasks} · {action.payload_json.date}</p><p className="text-sm">{focusLabel}: {action.payload_json.focus}</p>
           {action.payload_json.tasks.map(task => <label key={task.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={pendingCompletion?.action === action.id && pendingCompletion.task === task.id ? pendingCompletion.done : Boolean(task.done)} disabled={busy || !data.can_complete || action.user_id !== data.user_id} onChange={event => { const done = event.target.checked; const expected = scope.current; setPendingCompletion({ action: action.id, task: task.id, done }); void perform(async () => { try { await request('day-brief/task', { business_id: businessId, action_id: action.id, task_id: task.id, version: action.version, done }); await reload(); } finally { if (scope.current === expected) setPendingCompletion(null); } }); }} /><span className="min-w-0 break-words">{task.text}</span></label>)}
