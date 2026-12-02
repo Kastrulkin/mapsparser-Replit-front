@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { CreatorCityCombobox } from './CreatorCityCombobox';
 
@@ -20,5 +20,20 @@ describe('CreatorCityCombobox', () => {
     view.rerender(<CreatorCityCombobox value="петебург" options={cities} onChange={() => undefined} />);
     await user.click(screen.getByRole('combobox', { name: 'Город' }));
     expect(screen.getByRole('option', { name: 'Санкт-Петербург' })).toBeVisible();
+  });
+  it('filters Armenian city names and selects the original name with Enter', async () => {
+    const user = userEvent.setup();
+    const onChange = vi.fn();
+    render(<CreatorCityCombobox language="hy" value="" options={['Երևան', 'Գյումրի']} onChange={onChange} />);
+
+    const input = screen.getByRole('combobox', { name: 'Քաղաք' });
+    await user.type(input, 'Երև');
+    expect(screen.getByRole('option', { name: 'Երևան' })).toBeVisible();
+    expect(screen.queryByRole('option', { name: 'Գյումրի' })).not.toBeInTheDocument();
+
+    await user.keyboard('{Enter}');
+    expect(onChange).toHaveBeenCalledWith('Երևան');
+    expect(input).toHaveValue('Երևան');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
   });
 });
