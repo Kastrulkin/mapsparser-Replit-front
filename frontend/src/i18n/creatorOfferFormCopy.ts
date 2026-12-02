@@ -54,3 +54,20 @@ export const creatorOfferTracking: Record<Language, readonly [
   ha: ['Yadda za a tabbatar da sakamako', 'Zaɓi hanya ɗaya. Mai ƙirƙirar abun ciki zai gan ta a sharuɗɗan tayin.', 'Hanyar bin diddigi', 'Lambar tallar mai ƙirƙira', 'Tambaya lokacin ajiyar lokaci', 'Hanyar haɗin da ake bibiyarta', 'Tabbatarwa da hannu', 'Lokacin bin diddigi (kwanaki)', 'Lambar talla', 'Hanyar haɗin ajiyar lokaci'],
   kk: ['Нәтижені қалай растайсыз?', 'Бір тәсілді таңдаңыз. Автор оны ұсыныс шарттарынан көреді.', 'Есепке алу тәсілі', 'Автордың промокоды', 'Жазылу кезіндегі сұрақ', 'Бақыланатын сілтеме', 'Қолмен растау', 'Есепке алу мерзімі (күн)', 'Промокод', 'Жазылу сілтемесі'],
 };
+
+export const creatorOfferRecipients: Record<Language, readonly [
+  title: string, eligible: string, active: string, pending: string, shortlisted: string, excluded: string,
+]> = {
+  ru: ['Кто получит предложение после проверки', 'Подходят', 'С активным кабинетом', 'После активации', 'В подборке', 'Исключены'],
+  en: ['Who will receive the offer after review', 'Eligible', 'Active accounts', 'After activation', 'Shortlisted', 'Excluded'],
+  es: ['Quién recibirá la propuesta tras la revisión', 'Cumplen los criterios', 'Cuentas activas', 'Tras la activación', 'Seleccionados', 'Excluidos'],
+  fr: ['Qui recevra l’offre après vérification', 'Éligibles', 'Comptes actifs', 'Après activation', 'Présélectionnés', 'Écartés'],
+  de: ['Wer das Angebot nach der Prüfung erhält', 'Geeignet', 'Aktive Konten', 'Nach Aktivierung', 'Vorgemerkt', 'Ausgeschlossen'],
+  el: ['Ποιοι θα λάβουν την πρόταση μετά τον έλεγχο', 'Κατάλληλοι', 'Ενεργοί λογαριασμοί', 'Μετά την ενεργοποίηση', 'Επιλεγμένοι', 'Εξαιρέθηκαν'],
+  tr: ['İncelemeden sonra teklifi kimler alacak?', 'Uygun olanlar', 'Etkin hesaplar', 'Hesap etkinleşince', 'Kısa listedekiler', 'Hariç tutulanlar'],
+  ar: ['من سيستلم العرض بعد المراجعة؟', 'المؤهّلون', 'الحسابات النشطة', 'بعد التفعيل', 'في القائمة المختصرة', 'المستبعدون'],
+  th: ['ใครจะได้รับข้อเสนอหลังตรวจสอบ', 'ตรงเงื่อนไข', 'บัญชีที่ใช้งานอยู่', 'หลังเปิดใช้งานบัญชี', 'อยู่ในรายการคัดเลือก', 'ตัดออกแล้ว'],
+  hy: ['Ո՞վ կստանա առաջարկը ստուգումից հետո', 'Համապատասխան', 'Ակտիվ հաշիվներ', 'Ակտիվացումից հետո', 'Ընտրյալներ', 'Բացառվածներ'],
+  ha: ['Wa zai karɓi tayin bayan an duba shi?', 'Masu dacewa', 'Asusu masu aiki', 'Bayan kunna asusu', 'Waɗanda aka zaɓa', 'Waɗanda aka cire'],
+  kk: ['Тексеруден кейін ұсынысты кім алады?', 'Сәйкес келгендер', 'Белсенді аккаунттар', 'Іске қосылғаннан кейін', 'Іріктелгендер', 'Алып тасталғандар'],
+};
