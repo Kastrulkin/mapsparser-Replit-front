@@ -1,5 +1,5 @@
 import type { Language } from '@/i18n/LanguageContext.logic';
-import { clientHandoffActions, clientHandoffCopy, clientHandoffErrors, clientHandoffHistory } from './clientHandoffCopy';
+import { clientHandoffActions, clientHandoffCopy, clientHandoffErrors, clientHandoffHistory, clientHandoffTestCopy } from './clientHandoffCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ClientDialogueGraph } from './ClientDialogueGraph';
 import { useEffect, useRef, useState } from 'react';
@@ -28,6 +28,7 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
   const [history, emptyHistory, steps, queued, accepted, closedEvent, replied, sent, failed, pending, invalid] = clientHandoffHistory[language];
   const events: Record<string, string> = { handoff_requested: queued, handoff_accept: accepted, handoff_close: closedEvent, handoff_reply: replied };
   const notifications = { sent, failed, pending, invalid };
+  const [telegramReply, testReply, sendTelegram, addTestReply, testTitle, testDescription, startTest, notifySelf] = clientHandoffTestCopy[language];
   const [items,setItems]=useState<Conversation[]>([]);
   const [selected,setSelected]=useState<string|null>(null);
   const [messages,setMessages]=useState<Message[]>([]);
@@ -131,9 +132,9 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
       </div>
       {current.current_state==='human_active'&&<div className="space-y-3 border-t pt-4">
         {(current.client_phone.startsWith('test-handoff:')||current.client_phone.startsWith('tg-ras-pilot:'))?<>
-          <label className="text-sm font-medium" htmlFor="staff-test-reply">{current.client_phone.startsWith('tg-ras-pilot:')?'Ответ клиенту в Telegram':'Ответ в тестовый диалог'}</label>
+          <label className="text-sm font-medium" htmlFor="staff-test-reply">{current.client_phone.startsWith('tg-ras-pilot:')?telegramReply:testReply}</label>
           <Textarea id="staff-test-reply" value={reply} onChange={event=>setReply(event.target.value)} maxLength={4000}/>
-          <Button className="w-full sm:w-auto" disabled={busy||!reply.trim()} onClick={()=>void action('reply')}>{current.client_phone.startsWith('tg-ras-pilot:')?'Отправить клиенту в Telegram':'Добавить тестовый ответ'}</Button>
+          <Button className="w-full sm:w-auto" disabled={busy||!reply.trim()} onClick={()=>void action('reply')}>{current.client_phone.startsWith('tg-ras-pilot:')?sendTelegram:addTestReply}</Button>
         </>:<p className="text-sm text-muted-foreground">{sendingUnavailable}</p>}
         <Button className="w-full sm:w-auto" variant="outline" disabled={busy} onClick={()=>void action('close')}>{close}</Button>
       </div>}
@@ -142,9 +143,9 @@ export function ClientHandoffInbox({businessId,initialConversationId=null,reopen
         <details className="py-3" key={'graph:'+current.id} onToggle={event=>setShowGraph(event.currentTarget.open)}><summary className="cursor-pointer text-sm font-medium">{steps}</summary>{showGraph&&<div className="mt-3"><ClientDialogueGraph key={businessId+current.id+current.current_state} businessId={businessId} conversationId={current.id} headers={headers}/></div>}</details>
       </div>
     </article>:<div className="space-y-2" aria-label={list}>{items.length===0?<p className="text-sm text-muted-foreground">{empty}</p>:items.map(item=><Button key={item.id} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" variant="outline" onClick={()=>{selection.current=item.id;setSelected(item.id);setError('');}}><span className="min-w-0 break-words">{item.client_name || item.client_phone}<span className="mt-1 block text-xs text-muted-foreground">{labels[item.current_state]}</span></span></Button>)}</div>}
-    <details className="border-t pt-3"><summary className="cursor-pointer text-xs text-muted-foreground">Проверка без клиента</summary><div className="mt-3 space-y-3">
-      <p className="text-xs text-muted-foreground">Внутренний тест. Сообщения клиентам и сотрудникам не отправляются. Уведомление себе запускается отдельно.</p>
-      <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>void action('test')}>Проверить передачу без клиента</Button>{current?.current_state==='waiting_for_staff'&&current.client_phone.startsWith('test-handoff:')&&<Button variant="outline" disabled={busy} onClick={()=>void action('notify')}>Уведомить меня в Telegram (тест)</Button>}</div>
+    <details className="border-t pt-3"><summary className="cursor-pointer text-xs text-muted-foreground">{testTitle}</summary><div className="mt-3 space-y-3">
+      <p className="text-xs text-muted-foreground">{testDescription}</p>
+      <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={busy} onClick={()=>void action('test')}>{startTest}</Button>{current?.current_state==='waiting_for_staff'&&current.client_phone.startsWith('test-handoff:')&&<Button variant="outline" disabled={busy} onClick={()=>void action('notify')}>{notifySelf}</Button>}</div>
     </div></details>
   </section>;
 }
