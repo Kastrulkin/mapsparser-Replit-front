@@ -18,3 +18,20 @@ export const miniAppChatCopy: Record<Language, readonly [
   ha: ['Bayyana aikin da kalmominka. Za ka ga sakamakon a nan ko a sashen da ya dace.', 'An gama', 'An ƙi', 'Duba aikin kafin ka tabbatar.', 'Ƙi', 'Tabbatar', 'Duba sakamakon', 'Ana shirya amsa…', 'Bayyana aikin', 'Aika aikin', 'Me zan taimaka maka da shi?', 'Gwada rubuta “Shirya amsoshi ga munanan ra’ayoyi” ko “Duba lokacin da aka sabunta bayanan kasuwancina na ƙarshe”.'],
   kk: ['Тапсырманы өз сөзіңізбен жазыңыз. Нәтиже осы чатта немесе тиісті бөлімде шығады.', 'Дайын', 'Қабылданбады', 'Растамас бұрын әрекетті тексеріңіз.', 'Қабылдамау', 'Растау', 'Нәтижені көру', 'Жауап дайындап жатырмын…', 'Тапсырманы жазыңыз', 'Тапсырманы жіберу', 'Қалай көмектесейін?', 'Мысалы, «Теріс пікірлерге жауап нобайларын дайында» немесе «Бизнес карточкам соңғы рет қашан жаңартылғанын тексер».'],
 };
+
+export const miniAppChatPromptCopy: Record<Language, readonly [
+  conversation: string, attachments: string, suggestions: string, reviews: string, listings: string,
+]> = {
+  ru: ['Переписка', 'Голос и файлы', 'С чего начать', 'Подготовь ответы на отзывы', 'Проверь данные на картах'],
+  en: ['Conversation', 'Voice and files', 'Suggested tasks', 'Draft replies to reviews', 'Check my map listings'],
+  es: ['Conversación', 'Voz y archivos', 'Tareas sugeridas', 'Prepara respuestas a las reseñas', 'Revisa mis fichas en los mapas'],
+  fr: ['Conversation', 'Voix et fichiers', 'Exemples de demandes', 'Prépare des réponses aux avis', 'Vérifie mes fiches sur les cartes'],
+  de: ['Unterhaltung', 'Sprache und Dateien', 'Aufgabenvorschläge', 'Entwirf Antworten auf Bewertungen', 'Prüfe meine Karteneinträge'],
+  el: ['Συνομιλία', 'Φωνή και αρχεία', 'Προτεινόμενες εργασίες', 'Ετοίμασε απαντήσεις στις κριτικές', 'Έλεγξε τις καταχωρίσεις μου στους χάρτες'],
+  tr: ['Sohbet geçmişi', 'Ses ve dosyalar', 'Görev önerileri', 'Yorumlara yanıt taslağı hazırla', 'Haritalardaki işletme bilgilerimi kontrol et'],
+  ar: ['المحادثة', 'الصوت والملفات', 'مهام مقترحة', 'أعدّ مسودات للرد على التقييمات', 'راجع بيانات نشاطي على الخرائط'],
+  th: ['การสนทนา', 'เสียงและไฟล์', 'งานแนะนำ', 'ร่างคำตอบสำหรับรีวิว', 'ตรวจสอบข้อมูลร้านของฉันบนแผนที่'],
+  hy: ['Զրույց', 'Ձայն և ֆայլեր', 'Առաջարկվող առաջադրանքներ', 'Պատրաստիր պատասխանների սևագրեր', 'Ստուգիր բիզնեսիս տվյալները քարտեզներում'],
+  ha: ['Tattaunawa', 'Murya da fayiloli', 'Shawarwarin ayyuka', 'Shirya amsoshi ga ra’ayoyi', 'Duba bayanan kasuwancina a taswira'],
+  kk: ['Әңгіме', 'Дауыс пен файлдар', 'Ұсынылатын тапсырмалар', 'Пікірлерге жауап нобайларын дайында', 'Карталардағы бизнес деректерімді тексер'],
+};
