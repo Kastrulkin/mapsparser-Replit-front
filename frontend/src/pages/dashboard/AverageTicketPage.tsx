@@ -273,7 +273,7 @@ const BusinessAverageTicketPage = () => {
   const currentScope=useRef(currentBusinessId); currentScope.current=currentBusinessId;
   const isDemoMode = Boolean(user?.demo_mode);
   const { toast } = useToast();
-  const { language } = useLanguage();
+  const { language, t } = useLanguage();
   const copy = getDemoWorkspaceCopy(language).averageTicket;
   const [overview, setOverview] = useState<AverageTicketOverview | null>(null);
   const [loading, setLoading] = useState(false);
@@ -554,7 +554,7 @@ const BusinessAverageTicketPage = () => {
             <DashboardSection>
               <div className="flex items-center justify-center py-12 text-sm text-slate-500">
                 <Loader2 className="mr-2 h-5 w-5 animate-spin" />
-                Загружаем раздел...
+                {t.common.loading}
               </div>
             </DashboardSection>
           ) : !matrix ? (
