@@ -1,3 +1,4 @@
+import { dashboardWebAnalyticsPlanCopy } from "@/i18n/dashboardWebAnalyticsPlanCopy";
 import { dashboardContentPlanCopy } from "@/i18n/dashboardContentPlanCopy";
 import { dashboardAverageTicketPlanCopy } from "@/i18n/dashboardAverageTicketPlanCopy";
 import { dashboardFinancePlanCopy } from "@/i18n/dashboardFinancePlanCopy";
@@ -55,7 +56,7 @@ type PaidDashboardSection = { path: string; capability: SubscriptionCapability; 
 const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/progress', capability: 'progress', title: dashboardProgressPlanCopy.ru[0], hint: dashboardProgressPlanCopy.ru[1], previewItems: dashboardProgressPlanCopy.ru.slice(2, 5), nextAction: dashboardProgressPlanCopy.ru[5] },
   { path: '/dashboard/card', capability: 'maps', title: dashboardMapsPlanCopy.ru[0], hint: dashboardMapsPlanCopy.ru[1], previewItems: dashboardMapsPlanCopy.ru.slice(2, 5), nextAction: dashboardMapsPlanCopy.ru[5] },
-  { path: '/dashboard/web-analytics', capability: 'web_analytics', title: 'Аналитика сайта входит в тариф «Карты»', hint: 'Установите tracker-скрипт и получите первые события поведения пользователей.', previewItems: ['Посещения и источники трафика', 'Звонки, формы и переходы в мессенджеры', 'Статус подключения tracker-скрипта'], nextAction: 'После подключения главным шагом будет установка скрипта на сайт.' },
+  { path: '/dashboard/web-analytics', capability: 'web_analytics', title: dashboardWebAnalyticsPlanCopy.ru[0], hint: dashboardWebAnalyticsPlanCopy.ru[1], previewItems: dashboardWebAnalyticsPlanCopy.ru.slice(2, 5), nextAction: dashboardWebAnalyticsPlanCopy.ru[5] },
   { path: '/dashboard/finance', capability: 'finance', title: dashboardFinancePlanCopy.ru[0], hint: dashboardFinancePlanCopy.ru[1], previewItems: dashboardFinancePlanCopy.ru.slice(2, 5), nextAction: dashboardFinancePlanCopy.ru[5] },
   { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', hint: 'Работа команды через Оператора', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'], nextAction: 'Выберите доступный тариф управления.' },
   { path: '/dashboard/average-ticket', capability: 'average_ticket', title: dashboardAverageTicketPlanCopy.ru[0], hint: dashboardAverageTicketPlanCopy.ru[1], previewItems: dashboardAverageTicketPlanCopy.ru.slice(2, 5), nextAction: dashboardAverageTicketPlanCopy.ru[5] },
@@ -385,7 +386,8 @@ export const DashboardLayout = () => {
     : lockedPaidSection?.capability === 'progress' ? dashboardProgressPlanCopy[language]
     : lockedPaidSection?.capability === 'finance' ? dashboardFinancePlanCopy[language]
     : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
-    : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language] : undefined;
+    : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language]
+    : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language] : undefined;
   const localizedPaidSection = lockedPaidSection && sectionCopy ? {
     ...lockedPaidSection, title: sectionCopy[0], hint: sectionCopy[1],
     previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],

@@ -78,6 +78,7 @@ const renderLayout = (path = '/dashboard') => render(
         <Route path="finance" element={<ScopeProbe />} />
         <Route path="average-ticket" element={<ScopeProbe />} />
         <Route path="content" element={<ScopeProbe />} />
+        <Route path="web-analytics" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -203,6 +204,7 @@ describe('DashboardLayout membership scope', () => {
   });
 
   it.each([
+    ['de', '/dashboard/web-analytics', 'Website-Aktivität mit dem Tarif Karten messen', 'Tarif auswählen'],
     ['es', '/dashboard/content', 'Planifica tus redes sociales con el plan Gestión', 'Elegir un plan'],
     ['fr', '/dashboard/average-ticket', 'Augmentez le panier moyen avec l’offre Gestion', 'Choisir une offre'],
     ['es', '/dashboard/finance', 'Gestiona tus finanzas con el plan Gestión', 'Elegir un plan'],

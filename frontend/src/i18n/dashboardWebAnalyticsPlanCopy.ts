@@ -1,0 +1,20 @@
+import type { Language } from './LanguageContext.logic';
+
+type WebAnalyticsPlanCopy = readonly [
+  title: string, hint: string, traffic: string, actions: string, status: string, next: string,
+];
+
+export const dashboardWebAnalyticsPlanCopy: Record<Language, WebAnalyticsPlanCopy> = {
+  ru: ['Аналитика сайта входит в тариф «Карты»', 'Установите скрипт отслеживания, чтобы собирать данные о действиях посетителей.', 'Посещения и источники трафика', 'Звонки, отправки форм и переходы в мессенджеры', 'Статус подключения скрипта', 'После подключения тарифа установите скрипт на сайт.'],
+  en: ['Track website activity with the Maps plan', 'Add the tracking script to collect data on what visitors do on your site.', 'Visits and traffic sources', 'Calls, form submissions and clicks to messaging apps', 'Tracking script status', 'Once you activate the plan, install the script on your website.'],
+  es: ['Mide la actividad de tu web con el plan Mapas', 'Instala el script de seguimiento para medir lo que hacen los visitantes en tu web.', 'Visitas y fuentes de tráfico', 'Llamadas, formularios enviados y clics a apps de mensajería', 'Estado del script de seguimiento', 'Después de activar el plan, instala el script en tu web.'],
+  fr: ['Mesurez l’activité de votre site avec l’offre Cartes', 'Installez le script de suivi pour mesurer les actions des visiteurs sur votre site.', 'Visites et sources de trafic', 'Appels, formulaires envoyés et clics vers les messageries', 'État du script de suivi', 'Une fois l’offre activée, installez le script sur votre site.'],
+  de: ['Website-Aktivität mit dem Tarif Karten messen', 'Installieren Sie das Tracking-Skript, um Aktionen auf Ihrer Website zu erfassen.', 'Besuche und Zugriffsquellen', 'Anrufe, gesendete Formulare und Klicks auf Messenger-Links', 'Status des Tracking-Skripts', 'Installieren Sie das Skript nach der Tarifaktivierung auf Ihrer Website.'],
+  el: ['Μετρήστε την κίνηση του ιστότοπου με το πακέτο Χάρτες', 'Εγκαταστήστε τον κώδικα παρακολούθησης για να καταγράφετε τις ενέργειες των επισκεπτών.', 'Επισκέψεις και πηγές επισκεψιμότητας', 'Κλήσεις, υποβολές φορμών και κλικ προς εφαρμογές μηνυμάτων', 'Κατάσταση του κώδικα παρακολούθησης', 'Μόλις ενεργοποιήσετε το πακέτο, εγκαταστήστε τον κώδικα στον ιστότοπό σας.'],
+  tr: ['Haritalar paketiyle web sitenizi ölçün', 'Ziyaretçilerin web sitenizdeki işlemlerini ölçmek için izleme kodunu ekleyin.', 'Ziyaretler ve trafik kaynakları', 'Aramalar, form gönderimleri ve mesajlaşma uygulamalarına tıklamalar', 'İzleme kodunun durumu', 'Paketi etkinleştirdikten sonra kodu web sitenize ekleyin.'],
+  ar: ['تابع نشاط موقعك مع خطة الخرائط', 'أضف رمز التتبع لتسجيل الإجراءات التي يتخذها الزوار على موقعك.', 'الزيارات ومصادرها', 'المكالمات وإرسال النماذج والنقر على روابط تطبيقات المراسلة', 'حالة رمز التتبع', 'بعد تفعيل الخطة، ثبّت الرمز على موقعك.'],
+  th: ['วัดผลเว็บไซต์ด้วยแพ็กเกจแผนที่', 'ติดตั้งโค้ดติดตามเพื่อเก็บข้อมูลว่าผู้เข้าชมทำอะไรบนเว็บไซต์', 'ยอดเข้าชมและแหล่งที่มาของผู้เข้าชม', 'การโทร การส่งแบบฟอร์ม และการคลิกไปยังแอปแชต', 'สถานะการติดตั้งโค้ดติดตาม', 'หลังเปิดใช้แพ็กเกจ ให้ติดตั้งโค้ดบนเว็บไซต์ของคุณ'],
+  hy: ['Կայքի վերլուծությունը ներառված է «Քարտեզներ» փաթեթում', 'Տեղադրեք հետևման կոդը՝ կայքում այցելուների գործողությունները գրանցելու համար։', 'Այցեր և այցելությունների աղբյուրներ', 'Զանգեր, ուղարկված ձևեր և անցումներ դեպի հաղորդագրությունների հավելվածներ', 'Հետևման կոդի կարգավիճակը', 'Փաթեթը միացնելուց հետո տեղադրեք կոդը ձեր կայքում։'],
+  ha: ['Bibiyi ayyukan gidan yanar gizo da tsarin Taswira', 'Saka lambar bibiyar ziyara don tattara bayanan abin da baƙi suke yi a gidan yanar gizonka.', 'Ziyara da inda baƙi suka fito', 'Kira, fom da aka aika da danna hanyoyin zuwa manhajojin saƙonni', 'Matsayin lambar bibiyar ziyara', 'Bayan kunna tsarin, saka lambar a gidan yanar gizonka.'],
+  kk: ['Сайт көрсеткіштерін «Карталар» тарифімен бақылаңыз', 'Келушілердің сайттағы әрекеттерін тіркеу үшін бақылау кодын орнатыңыз.', 'Кіру саны және келушілердің қайдан келгені', 'Қоңыраулар, жіберілген формалар және мессенджерге өтулер', 'Бақылау кодының қосылу күйі', 'Тарифті қосқаннан кейін кодты сайтыңызға орнатыңыз.'],
+};
