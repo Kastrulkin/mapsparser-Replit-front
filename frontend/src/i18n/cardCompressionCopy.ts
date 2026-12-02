@@ -70,3 +70,21 @@ export const cardCompressionFields: Record<Language, readonly [
   ha: ["Farashi ko zangon farashi", "Sunan ƙarshe", "Bayani da zaɓuɓɓuka", "Muhimman kalmomi da aka raba da waƙafi", "Hidimomin asali a wannan rukuni", "Cire alamar hidimar da ba ta dace da wannan rukuni ba.", "Ƙara hidima cikin rukuni", "Adana gyare-gyare", "Ana adanawa…", "Duba gyare-gyare", "Babu rukunin da za a gyara. Za ka iya ƙirƙirar rukunai da hannu a jerin hidimomi."],
   kk: ["Баға немесе баға аралығы", "Соңғы атауы", "Нұсқалары бар сипаттама", "Үтірмен бөлінген кілт сөздер", "Топтағы бастапқы қызметтер", "Бұл топқа кірмейтін қызметтердің белгісін алып тастаңыз.", "Топқа қызмет қосу", "Өзгерістерді сақтау", "Сақталып жатыр…", "Өзгерістерді тексеру", "Өңдейтін топтар жоқ. Қызметтер тізімінде санаттарды қолмен жасай аласыз."],
 };
+
+export const cardCompressionSummary: Record<Language, readonly [
+  now: string, currentServices: string, afterGrouping: string, estimate: string, priority: string,
+  high: string, medium: string, noDraft: string, newServices: string, hidden: string, total: string, changes: string,
+]> = {
+  ru: ['Сейчас', 'Услуг в списке', 'После группировки', 'По выбранным группам', 'Приоритет', 'Высокий', 'Средний', 'Черновика пока нет', 'Новые объединённые услуги', 'Будут скрыты из активного меню', 'Итоговое количество', 'Какие группы будут применены'],
+  en: ['Now', 'Services in the list', 'After grouping', 'Based on the selected groups', 'Priority', 'High', 'Medium', 'No draft yet', 'New combined services', 'To be hidden from the active menu', 'Final total', 'Groups to apply'],
+  es: ['Ahora', 'Servicios en la lista', 'Después de agrupar', 'Según los grupos seleccionados', 'Prioridad', 'Alta', 'Media', 'Todavía no hay borrador', 'Nuevos servicios agrupados', 'Se ocultarán del menú activo', 'Total final', 'Grupos que se aplicarán'],
+  fr: ['Actuellement', 'Services dans la liste', 'Après regroupement', 'Selon les groupes sélectionnés', 'Priorité', 'Élevée', 'Moyenne', 'Aucun brouillon pour le moment', 'Nouveaux services regroupés', 'Seront masqués dans le menu actif', 'Total final', 'Groupes à appliquer'],
+  de: ['Aktuell', 'Leistungen in der Liste', 'Nach der Gruppierung', 'Für die ausgewählten Gruppen', 'Priorität', 'Hoch', 'Mittel', 'Noch kein Entwurf', 'Neue zusammengefasste Leistungen', 'Werden im aktiven Menü ausgeblendet', 'Anzahl nach der Gruppierung', 'Diese Gruppen werden übernommen'],
+  el: ['Τώρα', 'Υπηρεσίες στη λίστα', 'Μετά την ομαδοποίηση', 'Με βάση τις επιλεγμένες ομάδες', 'Προτεραιότητα', 'Υψηλή', 'Μέτρια', 'Δεν υπάρχει ακόμη προσχέδιο', 'Νέες συνδυασμένες υπηρεσίες', 'Θα αποκρυφτούν από το ενεργό μενού', 'Τελικό σύνολο', 'Ομάδες που θα εφαρμοστούν'],
+  tr: ['Şu anda', 'Listedeki hizmetler', 'Gruplandırma sonrası', 'Seçilen gruplara göre', 'Öncelik', 'Yüksek', 'Orta', 'Henüz taslak yok', 'Yeni birleştirilmiş hizmetler', 'Etkin menüden gizlenecekler', 'Son toplam', 'Uygulanacak gruplar'],
+  ar: ['الآن', 'الخدمات في القائمة', 'بعد التجميع', 'استنادًا إلى المجموعات المحددة', 'الأولوية', 'عالية', 'متوسطة', 'لا توجد مسودة بعد', 'الخدمات المدمجة الجديدة', 'ستُخفى من القائمة النشطة', 'الإجمالي النهائي', 'المجموعات التي ستُطبّق'],
+  th: ['ปัจจุบัน', 'บริการในรายการ', 'หลังจัดกลุ่ม', 'ตามกลุ่มที่เลือก', 'ความสำคัญ', 'สูง', 'ปานกลาง', 'ยังไม่มีฉบับร่าง', 'บริการใหม่ที่รวมแล้ว', 'รายการที่จะซ่อนจากเมนูที่ใช้งาน', 'จำนวนสุดท้าย', 'กลุ่มที่จะนำไปใช้'],
+  hy: ['Հիմա', 'Ծառայություններ ցանկում', 'Խմբավորումից հետո', 'Ըստ ընտրված խմբերի', 'Առաջնահերթություն', 'Բարձր', 'Միջին', 'Դեռ սևագիր չկա', 'Նոր միավորված ծառայություններ', 'Կթաքցվեն գործող ցանկից', 'Վերջնական քանակ', 'Կիրառվող խմբեր'],
+  ha: ['Yanzu', 'Hidimomi a jerin', 'Bayan haɗawa', 'Bisa rukunin da aka zaɓa', 'Muhimmanci', 'Babba', 'Matsakaici', 'Babu daftari tukuna', 'Sabbin hidimomin da aka haɗa', 'Za a ɓoye daga jerin da ake amfani da shi', 'Jimillar ƙarshe', 'Rukunin da za a yi amfani da su'],
+  kk: ['Қазір', 'Тізімдегі қызметтер', 'Топтаудан кейін', 'Таңдалған топтар бойынша', 'Басымдық', 'Жоғары', 'Орташа', 'Әзірге нобай жоқ', 'Жаңа біріктірілген қызметтер', 'Белсенді тізімнен жасырылады', 'Қорытынды саны', 'Қолданылатын топтар'],
+};

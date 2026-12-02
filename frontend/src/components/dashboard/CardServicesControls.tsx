@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -418,6 +418,10 @@ export const CardServiceCatalogCompressionDialog = ({
   const [menu, title, intro, close, suggestions, editor, review, apply, skip, promotion, createFirst] = cardCompressionCopy[language];
   const [confirmApply, confirmRollback, applied, restored] = cardCompressionConfirmation[language];
   const [noBusiness, draftCreated, draftSaved, createFailed, saveFailed, applyFailed, rollbackFailed] = cardCompressionDraftCopy[language];
+  const [
+    summaryNow, currentServices, afterGrouping, groupingEstimate, priority,
+    highPriority, mediumPriority, noDraft, newServices, hiddenServices, finalTotal, groupsToApply,
+  ] = cardCompressionSummary[language];
   const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
@@ -584,21 +588,21 @@ export const CardServiceCatalogCompressionDialog = ({
           </div>
           <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
             <div className="rounded-2xl bg-slate-50 p-3 ring-1 ring-slate-200/70">
-              <div className="text-xs font-medium text-slate-500">Сейчас</div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{suggestion.beforeCount}</div>
-              <div className="text-xs text-slate-500">услуг в списке</div>
+              <div className="text-xs font-medium text-slate-500">{summaryNow}</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{formatCount.format(suggestion.beforeCount)}</div>
+              <div className="text-xs text-slate-500">{currentServices}</div>
             </div>
             <div className="rounded-2xl bg-emerald-50 p-3 ring-1 ring-emerald-100">
-              <div className="text-xs font-medium text-emerald-700">После группировки</div>
-              <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-950">{estimatedAfterCount}</div>
-              <div className="text-xs text-emerald-700/80">по текущему черновику</div>
+              <div className="text-xs font-medium text-emerald-700">{afterGrouping}</div>
+              <div className="mt-1 text-2xl font-semibold tabular-nums text-emerald-950">{formatCount.format(estimatedAfterCount)}</div>
+              <div className="text-xs text-emerald-700/80">{groupingEstimate}</div>
             </div>
             <div className="rounded-2xl bg-amber-50 p-3 ring-1 ring-amber-100">
-              <div className="text-xs font-medium text-amber-700">Приоритет</div>
+              <div className="text-xs font-medium text-amber-700">{priority}</div>
               <div className="mt-1 text-lg font-semibold text-amber-950">
-                {suggestion.highPriority ? 'Высокий' : 'Средний'}
+                {suggestion.highPriority ? highPriority : mediumPriority}
               </div>
-              <div className="text-xs text-amber-700/80">{draft ? draft.status : 'черновик не создан'}</div>
+              <div className="text-xs text-amber-700/80">{draft ? draft.status : noDraft}</div>
             </div>
           </div>
         </div>
@@ -837,21 +841,21 @@ export const CardServiceCatalogCompressionDialog = ({
               <div className="space-y-4">
                 <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
                   <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                    <div className="text-xs text-slate-500">Новые объединённые услуги</div>
-                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{createdCount}</div>
+                    <div className="text-xs text-slate-500">{newServices}</div>
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{formatCount.format(createdCount)}</div>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                    <div className="text-xs text-slate-500">Будут скрыты из активного меню</div>
-                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{archivedCount}</div>
+                    <div className="text-xs text-slate-500">{hiddenServices}</div>
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{formatCount.format(archivedCount)}</div>
                   </div>
                   <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-                    <div className="text-xs text-slate-500">Итоговое количество</div>
-                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{estimatedAfterCount}</div>
+                    <div className="text-xs text-slate-500">{finalTotal}</div>
+                    <div className="mt-1 text-2xl font-semibold tabular-nums text-slate-950">{formatCount.format(estimatedAfterCount)}</div>
                   </div>
                 </div>
 
                 <div className="rounded-2xl bg-white p-5 ring-1 ring-slate-200">
-                  <div className="mb-3 text-sm font-semibold text-slate-950">Что будет применено</div>
+                  <div className="mb-3 text-sm font-semibold text-slate-950">{groupsToApply}</div>
                   <div className="space-y-3">
                     {activeGroups.map((group) => (
                       <div key={group.id} className="rounded-xl bg-slate-50 px-4 py-3 text-sm ring-1 ring-slate-200/70">
