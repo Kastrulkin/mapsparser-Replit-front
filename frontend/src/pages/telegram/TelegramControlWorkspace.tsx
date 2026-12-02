@@ -1,3 +1,4 @@
+import { miniAppFinanceChatCopy } from '@/i18n/miniAppFinanceChatCopy';
 import { miniAppChatContextCopy } from '@/i18n/miniAppChatContextCopy';
 import { miniAppChatCopy } from '@/i18n/miniAppChatCopy';
 import { miniAppPaywallCopy, miniAppScreenIntroCopy } from '@/i18n/miniAppPaywallCopy';
@@ -986,9 +987,10 @@ const Operator = ({ workContext, financeInput = false, businessId, conversationI
   const { language } = useLanguage();
   const [intro, done, rejected, approval, reject, confirm, result, waiting, placeholder, send, emptyTitle, emptyHint] = miniAppChatCopy[language];
   const [, , , , , showPost, shortenPost, showEmail, draftEmail, postNote, emailNote] = miniAppChatContextCopy[language];
-  return <Screen title={workCoherenceCopy(language).chat} subtitle={financeInput ? "Внесите итоги за один день текстом, голосом или фото. Сначала проверьте распознанные показатели, затем подтвердите сохранение." : intro}>
-  {financeInput && <div className="mb-4 rounded-xl border p-3 text-sm text-muted-foreground"><p>Например: «Вчера выручка 50 000 рублей, 20 чеков, 4 чека с допродажей». Укажите свои данные. Если дата или валюта неизвестна, LocalOS уточнит их.</p><button type="button" className="mt-2 min-h-11 underline" onClick={() => openScreen('finance_import')}>Другие способы ввода показателей</button></div>}
-  {businessId && <button type="button" onClick={() => openScreen('settings')} className="text-sm text-primary underline">Город и валюта — в «Профиль и бизнес»</button>}
+  const [financeTitle, financeIntro, example, otherMethods, settingsLabel, financeHint, photoPrompt, financePlaceholder, reviewTotals] = miniAppFinanceChatCopy[language];
+  return <Screen title={workCoherenceCopy(language).chat} subtitle={financeInput ? financeIntro : intro}>
+  {financeInput && <div className="mb-4 rounded-xl border p-3 text-sm text-muted-foreground"><p>{example}</p><button type="button" className="mt-2 min-h-11 underline" onClick={() => openScreen('finance_import')}>{otherMethods}</button></div>}
+  {businessId && <button type="button" onClick={() => openScreen('settings')} className="text-sm text-primary underline">{settingsLabel}</button>}
   <div className="min-h-[42vh] space-y-3">
     {messages.length ? messages.map((message, index) => {
       const resolving = Boolean(message.action_id && actionBusy?.actionId === message.action_id);
@@ -1007,12 +1009,12 @@ const Operator = ({ workContext, financeInput = false, businessId, conversationI
         </div> : null}
         {message.role === 'operator' && message.screen ? <button type="button" onClick={() => openScreen(message.screen || 'tasks')} className="mt-3 min-h-11 w-full rounded-[14px] bg-white/[0.05] text-xs font-semibold text-zinc-200 ring-1 ring-inset ring-white/[0.07] transition-[background-color,transform] active:scale-[0.96]">{result}</button> : null}
       </div>;
-    }) : <Empty icon={Bot} title={financeInput ? "Какие итоги дня записать?" : emptyTitle} text={financeInput ? "Напишите дату, выручку и число чеков. Или нажмите микрофон ниже. Данные сохранятся только после подтверждения." : workContext === 'content_item' ? `${showPost} · ${shortenPost}. ${postNote}` : workContext === 'partner' ? `${showEmail} · ${draftEmail}. ${emailNote}` : emptyHint} />}
+    }) : <Empty icon={Bot} title={financeInput ? financeTitle : emptyTitle} text={financeInput ? financeHint : workContext === 'content_item' ? `${showPost} · ${shortenPost}. ${postNote}` : workContext === 'partner' ? `${showEmail} · ${draftEmail}. ${emailNote}` : emptyHint} />}
     {busy ? <div className="flex items-center gap-2 text-sm text-zinc-500"><Loader2 className="h-4 w-4 animate-spin text-primary motion-reduce:animate-none" />{waiting}</div> : null}
   </div>
     {businessId && <OperatorVoiceInput key={businessId} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} onSubmit={sendVoice} disabled={busy} headers={authOnlyHeaders} />}
-    {businessId && <OperatorWorkdayInput key={`inputs:${businessId}`} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} disabled={busy} headers={authOnlyHeaders} onConversation={id => { onConversation(id); if (financeInput && !command.trim()) setCommand("Разбери финансовые итоги на фото за указанный день"); }} />}
-  <form onSubmit={ask} className="sticky bottom-24 mt-4 flex gap-2 rounded-[20px] bg-zinc-900 p-2 ring-1 ring-inset ring-white/[0.08]"><input value={command} onChange={(event) => setCommand(event.target.value)} placeholder={financeInput ? "Итоги дня: дата, выручка, чеки" : placeholder} className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-zinc-700" /><button aria-label={financeInput ? "Проверить показатели" : send} className="grid h-12 w-12 place-items-center rounded-2xl bg-primary transition-transform active:scale-[0.96]"><Send className="h-4 w-4" /></button></form>
+    {businessId && <OperatorWorkdayInput key={`inputs:${businessId}`} businessId={businessId} channel={miniAppChannel()} conversationId={conversationId} disabled={busy} headers={authOnlyHeaders} onConversation={id => { onConversation(id); if (financeInput && !command.trim()) setCommand(photoPrompt); }} />}
+  <form onSubmit={ask} className="sticky bottom-24 mt-4 flex gap-2 rounded-[20px] bg-zinc-900 p-2 ring-1 ring-inset ring-white/[0.08]"><input value={command} onChange={(event) => setCommand(event.target.value)} placeholder={financeInput ? financePlaceholder : placeholder} className="min-h-12 min-w-0 flex-1 bg-transparent px-3 text-sm outline-none placeholder:text-zinc-700" /><button aria-label={financeInput ? reviewTotals : send} className="grid h-12 w-12 place-items-center rounded-2xl bg-primary transition-transform active:scale-[0.96]"><Send className="h-4 w-4" /></button></form>
 </Screen>;
 };
 
