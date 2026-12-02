@@ -474,13 +474,10 @@
       {
         "title": "Wie wir 340 Zeilen in der Organics-Preisliste aussortiert haben",
         "body": "Beim ersten Durchgang fanden wir 107 Duplikate. Anschließend haben wir einige der verbleibenden Positionen gruppiert, die Namen unter Berücksichtigung von Suchanfragen geklärt und die Dienste in Kategorien sortiert. Das Ergebnis waren 240 Leistungen in 13 Kategorien. Balayage und Air Touch sind in der Farbtherapie zu finden, Sitzungen unterschiedlicher Länge finden sich in der Massage.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "340 Zeilen in der Originalpreisliste, 107 Duplikate gefunden, 240 Leistungen in 13 Kategorien nach Analyse",
-            "width": 1200,
-            "height": 500
-          }
+        "items": [
+          "340 Einträge in der ursprünglichen Preisliste",
+          "107 Dubletten beim ersten Durchgang gefunden",
+          "240 Leistungen in 13 Kategorien nach der Überarbeitung"
         ]
       },
       {

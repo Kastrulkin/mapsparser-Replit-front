@@ -474,13 +474,10 @@
       {
         "title": "Organik fiyat listesindeki 340 satırı nasıl sıraladık?",
         "body": "İlk geçişte 107 kopya bulduk. Daha sonra kalan pozisyonlardan bazılarını gruplandırdık, arama sorgularını dikkate alarak isimleri netleştirdik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet ortaya çıktı. Balayaj ve Hava Dokunuşu Renkli'de bulunabilir ve Masaj'da farklı uzunluklarda seanslar bulunabilir.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "Orijinal fiyat listesinde 340 satır, 107 kopya bulundu, analiz sonrasında 13 kategoride 240 hizmet",
-            "width": 1200,
-            "height": 500
-          }
+        "items": [
+          "İlk fiyat listesinde 340 kalem",
+          "İlk kontrolde 107 yinelenen kalem bulundu",
+          "Düzenleme sonrası 13 kategoride 240 hizmet"
         ]
       },
       {

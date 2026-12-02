@@ -472,15 +472,12 @@
         "body": "A person looking for balayage will likely open Coloring. For a children's haircut, go to the \"For Children\" section. See if you can guess from the names of your categories where to look for the procedure you need. The names of the services themselves should be checked against search queries. If clients are searching for “root coloring” and you provide this service, call it that. In the description, indicate the composition, duration and what the price depends on."
       },
       {
-        "title": "How we sorted out 340 lines in the Organics price list",
-        "body": "On the first pass we found 107 duplicates. Then we grouped some of the remaining positions, clarified the names taking into account search queries, and sorted the services into categories. The result was 240 services in 13 categories. Balayage and Air Touch can be found in Color, and sessions of varying lengths can be found in Massage.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "340 lines in the original price list, 107 duplicates found, 240 services in 13 categories after analysis",
-            "width": 1200,
-            "height": 500
-          }
+        "title": "How we reorganized Organika’s 340-entry price list",
+        "body": "On the first pass we found 107 duplicates. Then we grouped related entries, rewrote service names to match what customers search for, and organized the price list into categories. The result was 240 services in 13 categories. Balayage and Air Touch can be found in Color, and sessions of varying lengths can be found in Massage.",
+        "items": [
+          "340 entries in the original price list",
+          "107 duplicates found on the first pass",
+          "240 services in 13 categories after the review"
         ]
       },
       {

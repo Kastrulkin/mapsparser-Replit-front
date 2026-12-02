@@ -474,13 +474,10 @@
       {
         "title": "Yadda muka warware layi 340 a cikin jerin farashin Organics",
         "body": "A karon farko mun sami kwafi 107. Sa'an nan kuma muka haɗa wasu daga cikin sauran mukamai, mun fayyace sunayen la'akari da tambayoyin bincike, kuma muka rarraba ayyukan zuwa rukuni. Sakamakon ya kasance ayyuka 240 a cikin nau'ikan 13. Ana iya samun Balayage da Air Touch a Launi, kuma ana iya samun zaman tsayi daban-daban a Massage.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "Layi 340 a cikin jerin farashin asali, an sami kwafin 107, ayyuka 240 a cikin rukunan 13 bayan bincike",
-            "width": 1200,
-            "height": 500
-          }
+        "items": [
+          "An fara da abubuwa 340 a jerin farashi",
+          "An gano abubuwa 107 da suka maimaitu a dubawar farko",
+          "Bayan gyara, an samu sabis 240 a rukuni 13"
         ]
       },
       {

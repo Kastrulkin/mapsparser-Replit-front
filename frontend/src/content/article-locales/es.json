@@ -474,13 +474,10 @@
       {
         "title": "Cómo clasificamos 340 líneas en la lista de precios de productos orgánicos",
         "body": "En la primera pasada encontramos 107 duplicados. Luego agrupamos algunas de las posiciones restantes, aclaramos los nombres teniendo en cuenta las consultas de búsqueda y clasificamos los servicios en categorías. El resultado fueron 240 servicios en 13 categorías. Balayage y Air Touch se pueden encontrar en Color, y sesiones de diferente duración en Masaje.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "340 líneas en la lista de precios original, 107 duplicados encontrados, 240 servicios en 13 categorías después del análisis",
-            "width": 1200,
-            "height": 500
-          }
+        "items": [
+          "340 entradas en la lista de precios inicial",
+          "107 duplicados detectados en la primera revisión",
+          "240 servicios en 13 categorías tras la revisión"
         ]
       },
       {

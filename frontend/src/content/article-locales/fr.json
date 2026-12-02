@@ -474,13 +474,10 @@
       {
         "title": "Comment nous avons trié 340 lignes dans la liste de prix Bio",
         "body": "Lors du premier passage, nous avons trouvé 107 doublons. Ensuite, nous avons regroupé certaines des positions restantes, clarifié les noms en tenant compte des requêtes de recherche et trié les services en catégories. Le résultat était de 240 services répartis en 13 catégories. Balayage et Air Touch peuvent être trouvés en couleur, et des séances de différentes durées peuvent être trouvées en massage.",
-        "images": [
-          {
-            "src": "/images/articles/salon-price-list/organika.png",
-            "alt": "340 lignes dans la grille tarifaire originale, 107 doublons trouvés, 240 prestations dans 13 catégories après analyse",
-            "width": 1200,
-            "height": 500
-          }
+        "items": [
+          "340 lignes dans la grille tarifaire initiale",
+          "107 doublons repérés au premier passage",
+          "240 prestations réparties en 13 catégories après révision"
         ]
       },
       {
