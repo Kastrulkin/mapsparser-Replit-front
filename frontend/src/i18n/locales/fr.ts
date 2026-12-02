@@ -1148,17 +1148,17 @@ export const fr = {
       ]
     },
     15: {
-      title: "SEO and Local Content Blog",
-      description: "Creating blog, search engine optimization, local SEO to attract organic traffic",
-      goal: "Organic traffic from Google, ranking for key queries, authority",
-      expectedResult: "10-20 visits/month from search, traffic growing month over month",
-      duration: "4-8 weeks",
+      title: "Blog et référencement local",
+      description: "Publiez des guides utiles et améliorez les pages de prestations pour que les clients du quartier les trouvent.",
+      goal: "Attirer depuis les moteurs de recherche des visiteurs qui cherchent vos prestations dans votre secteur.",
+      expectedResult: "Premier objectif : 10 à 20 visites par mois depuis la recherche. Comparez les résultats chaque mois.",
+      duration: "4 à 8 semaines",
       tasks: [
-        "Conduct SEO keyword research: 'manicure [district]', 'hair coloring [city]', 'best cosmetologist near me', 'beauty salon near me'",
-        "Optimize on website: add keywords to H1 headings, service descriptions, meta descriptions, URLs",
-        "Create BLOG section with useful articles: hair care, manicure trends, cosmetology preparation, hair color selection",
-        "Publish 2-3 articles/month minimum 1000-1500 words each (with images, structure, links)",
-        "Get 3-5 backlinks: ask partners to mention you, write to local business resources",
+        "Relevez des recherches comme manucure à [quartier], coloration à [ville] ou salon de beauté près de chez moi.",
+        "Reprenez les termes pertinents dans les titres, les descriptions de prestations et les métadescriptions. Vérifiez les URL des nouvelles pages.",
+        "Publiez des guides sur les soins, la manucure, la préparation d’un rendez-vous et le choix d’une couleur de cheveux.",
+        "Essayez deux à trois articles par mois. Ajoutez des images et des liens lorsqu’ils aident le lecteur.",
+        "Demandez trois à cinq liens à des partenaires et médias locaux lorsque la référence est utile à leurs lecteurs.",
       ]
     },
     16: {

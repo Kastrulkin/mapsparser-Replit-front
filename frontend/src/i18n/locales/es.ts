@@ -1148,17 +1148,17 @@ export const es = {
       ]
     },
     15: {
-      title: "SEO and Local Content Blog",
-      description: "Creating blog, search engine optimization, local SEO to attract organic traffic",
-      goal: "Organic traffic from Google, ranking for key queries, authority",
-      expectedResult: "10-20 visits/month from search, traffic growing month over month",
-      duration: "4-8 weeks",
+      title: "Blog y SEO local",
+      description: "Publica guías útiles y mejora las páginas de servicios para que los clientes de tu zona las encuentren.",
+      goal: "Atrae visitas desde buscadores con consultas sobre tus servicios y tu zona.",
+      expectedResult: "Objetivo inicial: entre 10 y 20 visitas al mes desde buscadores. Compara los resultados cada mes.",
+      duration: "4–8 semanas",
       tasks: [
-        "Conduct SEO keyword research: 'manicure [district]', 'hair coloring [city]', 'best cosmetologist near me', 'beauty salon near me'",
-        "Optimize on website: add keywords to H1 headings, service descriptions, meta descriptions, URLs",
-        "Create BLOG section with useful articles: hair care, manicure trends, cosmetology preparation, hair color selection",
-        "Publish 2-3 articles/month minimum 1000-1500 words each (with images, structure, links)",
-        "Get 3-5 backlinks: ask partners to mention you, write to local business resources",
+        "Investiga búsquedas como manicura en [barrio], coloración en [ciudad] o salón de belleza cerca de mí.",
+        "Usa las búsquedas pertinentes en títulos, descripciones de servicios y metadescripciones. Revisa las URL de las páginas nuevas.",
+        "Publica guías sobre cuidados, manicura, preparación de una cita y elección del color de pelo.",
+        "Prueba con dos o tres artículos al mes. Añade imágenes y enlaces cuando ayuden al lector.",
+        "Pide a colaboradores y medios locales entre tres y cinco enlaces que sean útiles para sus lectores.",
       ]
     },
     16: {
