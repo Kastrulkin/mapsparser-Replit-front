@@ -344,13 +344,12 @@
       {
         "title": "How to check an online appointment from your phone",
         "body": "It’s easy to miss such discrepancies if you work in a journal every day and know what your services are called. To find it, go all the way from your phone. Below are five steps using a manicure as an example. For your salon, choose a service that new clients often sign up for.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Five checks: branch, service, time, confirmation and journal entry",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Check the branch address",
+          "Find the service and its price",
+          "Choose an available time",
+          "Check the confirmation",
+          "Check the appointment in the booking diary"
         ]
       },
       {

@@ -344,13 +344,12 @@
       {
         "title": "Telefonunuzdan çevrimiçi randevuyu nasıl kontrol edebilirsiniz?",
         "body": "Her gün bir dergide çalışıyorsanız ve hizmetlerinizin adını biliyorsanız bu tür tutarsızlıkları gözden kaçırmak kolaydır. Bunu bulmak için telefonunuzdan sonuna kadar gidin. Aşağıda örnek olarak manikür kullanan beş adım verilmiştir. Salonunuz için yeni müşterilerin sıklıkla kaydolduğu bir hizmeti seçin.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Beş kontrol: şube, hizmet, zaman, onay ve yevmiye girişi",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Şubenin adresini kontrol edin",
+          "Hizmeti ve fiyatını bulun",
+          "Uygun bir saat seçin",
+          "Onayı kontrol edin",
+          "Randevunun takvimde göründüğünü kontrol edin"
         ]
       },
       {

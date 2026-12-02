@@ -344,13 +344,12 @@
       {
         "title": "Yadda ake duba alƙawari akan layi daga wayarka",
         "body": "Yana da sauƙi a rasa irin waɗannan bambance-bambancen idan kuna aiki a cikin jarida kowace rana kuma ku san abin da ake kira ayyukan ku. Don nemo shi, tafi gaba ɗaya daga wayarka. A ƙasa akwai matakai biyar ta amfani da manicure a matsayin misali. Don salon ku, zaɓi sabis ɗin da sabbin abokan ciniki sukan yi rajista da shi.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Biyar cak: reshe, sabis, lokaci, tabbatarwa da shigarwar jarida",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Duba adireshin reshen",
+          "Nemo sabis da farashinsa",
+          "Zaɓi lokacin da yake a buɗe",
+          "Duba saƙon tabbatarwa",
+          "Tabbatar an rubuta alƙawarin a kundin rajista"
         ]
       },
       {

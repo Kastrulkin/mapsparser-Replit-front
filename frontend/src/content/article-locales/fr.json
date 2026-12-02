@@ -344,13 +344,12 @@
       {
         "title": "Comment vérifier un rendez-vous en ligne depuis votre téléphone",
         "body": "Il est facile de passer à côté de tels écarts si vous travaillez quotidiennement dans un journal et savez comment s’appellent vos services. Pour le trouver, allez jusqu'au bout depuis votre téléphone. Vous trouverez ci-dessous cinq étapes utilisant une manucure comme exemple. Pour votre salon, choisissez un service auquel les nouveaux clients s'inscrivent souvent.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Cinq contrôles : succursale, service, heure, confirmation et écriture de journal",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Vérifiez l’adresse de l’établissement",
+          "Trouvez la prestation et son tarif",
+          "Choisissez un créneau disponible",
+          "Vérifiez la confirmation",
+          "Retrouvez le rendez-vous dans l’agenda"
         ]
       },
       {

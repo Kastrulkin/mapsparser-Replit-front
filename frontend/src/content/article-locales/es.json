@@ -344,13 +344,12 @@
       {
         "title": "Cómo consultar una cita online desde tu teléfono",
         "body": "Es fácil pasar por alto tales discrepancias si trabaja en un diario todos los días y sabe cómo se llaman sus servicios. Para encontrarlo, acceda completamente desde su teléfono. A continuación se muestran cinco pasos utilizando una manicura como ejemplo. Para su salón, elija un servicio al que se registren nuevos clientes con frecuencia.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Cinco comprobaciones: sucursal, servicio, hora, confirmación y asiento de diario.",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Comprueba la dirección del local",
+          "Busca el servicio y su precio",
+          "Elige una hora disponible",
+          "Revisa la confirmación",
+          "Comprueba la cita en la agenda"
         ]
       },
       {

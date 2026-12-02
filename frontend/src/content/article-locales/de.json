@@ -344,13 +344,12 @@
       {
         "title": "So überprüfen Sie einen Online-Termin von Ihrem Telefon aus",
         "body": "Solche Unstimmigkeiten kann man leicht übersehen, wenn man jeden Tag in einer Zeitschrift arbeitet und weiß, wie die Dienste heißen. Um es zu finden, gehen Sie von Ihrem Telefon aus den gesamten Weg. Nachfolgend finden Sie fünf Schritte am Beispiel einer Maniküre. Wählen Sie für Ihren Salon einen Service, für den sich häufig neue Kunden anmelden.",
-        "images": [
-          {
-            "src": "/images/articles/maps-booking/steps.png",
-            "alt": "Fünf Prüfungen: Filiale, Service, Zeit, Bestätigung und Journaleintrag",
-            "width": 2172,
-            "height": 724
-          }
+        "items": [
+          "Adresse des Standorts prüfen",
+          "Leistung und Preis finden",
+          "Einen freien Termin auswählen",
+          "Bestätigung prüfen",
+          "Den Termin im Kalender prüfen"
         ]
       },
       {
