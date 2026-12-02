@@ -81,3 +81,20 @@ export const serviceNameRequired: Record<Language, string> = {
   ha: 'Shigar da sunan hidimar.',
   kk: 'Қызметтің атауын енгізіңіз.',
 };
+
+export const cardServiceOverviewCopy: Record<Language, readonly [
+  description: string, currentDescription: string, keywords: string, noKeywords: string, close: string,
+]> = {
+  ru: ['Описание', 'Текущее описание', 'SEO-запросы', 'Запросы ещё не подобраны', 'Закрыть карточку услуги'],
+  en: ['Description', 'Current description', 'Search terms', 'No search terms yet', 'Close service details'],
+  es: ['Descripción', 'Descripción actual', 'Términos de búsqueda', 'Todavía no hay términos', 'Cerrar detalles del servicio'],
+  fr: ['Description', 'Description actuelle', 'Termes de recherche', 'Aucun terme pour le moment', 'Fermer les détails du service'],
+  de: ['Beschreibung', 'Aktuelle Beschreibung', 'Suchbegriffe', 'Noch keine Suchbegriffe', 'Leistungsdetails schließen'],
+  el: ['Περιγραφή', 'Τρέχουσα περιγραφή', 'Όροι αναζήτησης', 'Δεν υπάρχουν ακόμη όροι αναζήτησης', 'Κλείσιμο στοιχείων υπηρεσίας'],
+  tr: ['Açıklama', 'Mevcut açıklama', 'Arama terimleri', 'Henüz arama terimi yok', 'Hizmet ayrıntılarını kapat'],
+  ar: ['الوصف', 'الوصف الحالي', 'عبارات البحث', 'لا توجد عبارات بحث بعد', 'إغلاق تفاصيل الخدمة'],
+  th: ['คำอธิบาย', 'คำอธิบายปัจจุบัน', 'คำค้นหา', 'ยังไม่มีคำค้นหา', 'ปิดรายละเอียดบริการ'],
+  hy: ['Նկարագրություն', 'Ընթացիկ նկարագրությունը', 'Որոնման արտահայտություններ', 'Որոնման արտահայտություններ դեռ չկան', 'Փակել ծառայության մանրամասները'],
+  ha: ['Bayani', 'Bayanin yanzu', 'Kalmomin bincike', 'Babu kalmomin bincike tukuna', 'Rufe bayanan hidimar'],
+  kk: ['Сипаттама', 'Қазіргі сипаттама', 'Іздеу сұраулары', 'Іздеу сұраулары әлі жоқ', 'Қызмет мәліметтерін жабу'],
+};

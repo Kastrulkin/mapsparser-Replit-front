@@ -1,4 +1,6 @@
-import { useId, type MouseEventHandler, type ReactNode, type RefObject } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { cardServiceOverviewCopy } from '@/i18n/cardServiceDetailCopy';
+import { useContext, useId, type MouseEventHandler, type ReactNode, type RefObject } from 'react';
 import { Sparkles, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -70,7 +72,7 @@ export function CardServiceRow({ title, status, subtitle, footer, selected, dimm
 }
 
 export function CardServiceDetail({ id, focusRef, title, status, badges, metadata, description,
-  descriptionLabel = 'Текущее описание', keywords, actions, onClose, children }: {
+  descriptionLabel, keywords, actions, onClose, children }: {
   id?: string;
   focusRef?: RefObject<HTMLElement | null>;
   title: string;
@@ -84,6 +86,9 @@ export function CardServiceDetail({ id, focusRef, title, status, badges, metadat
   onClose: () => void;
   children?: ReactNode;
 }) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [, currentDescription, searchTerms, noSearchTerms, closeDetails] = cardServiceOverviewCopy[language];
+  const formatCount = new Intl.NumberFormat(language);
   const titleId = useId();
   return <section id={id} ref={focusRef} tabIndex={focusRef ? -1 : undefined} aria-labelledby={titleId}
     className="space-y-4 rounded-[1.75rem] border border-slate-200/90 bg-white p-4 shadow-[0_24px_70px_rgba(15,23,42,0.10)] ring-1 ring-white focus:outline-none">
@@ -97,23 +102,23 @@ export function CardServiceDetail({ id, focusRef, title, status, badges, metadat
           <h3 id={titleId} className="max-w-4xl break-words text-xl font-semibold leading-tight tracking-tight text-slate-950">{title}</h3>
           {metadata && <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">{metadata}</div>}
         </div>
-        <Button type="button" variant="ghost" onClick={onClose} aria-label="Закрыть карточку услуги"
+        <Button type="button" variant="ghost" onClick={onClose} aria-label={closeDetails}
           className="shrink-0 text-slate-400 hover:bg-slate-100 hover:text-slate-900">
           <X className="h-4 w-4" />
         </Button>
       </div>
       {(description || keywords) && <div className="space-y-3 rounded-2xl bg-slate-50/80 px-3 py-3 ring-1 ring-slate-100">
         {description && <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{descriptionLabel}</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{descriptionLabel ?? currentDescription}</div>
           <p className="mt-1 max-h-56 overflow-y-auto whitespace-pre-line break-words pr-1 text-sm leading-6 text-slate-700">{description}</p>
         </div>}
         {keywords && <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">SEO-запросы</div>
+          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{searchTerms}</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {keywords.slice(0, 3).map(keyword => <span key={keyword} title={keyword}
               className="max-w-[13rem] truncate rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">{keyword}</span>)}
-            {keywords.length > 3 && <span title={keywords.slice(3).join(', ')} className="rounded-full border bg-white px-2 py-0.5 text-[11px] text-slate-500">+{keywords.length - 3}</span>}
-            {!keywords.length && <span className="text-xs text-slate-500">ещё не подобраны</span>}
+            {keywords.length > 3 && <span title={keywords.slice(3).join(', ')} className="rounded-full border bg-white px-2 py-0.5 text-[11px] text-slate-500">+{formatCount.format(keywords.length - 3)}</span>}
+            {!keywords.length && <span className="text-xs text-slate-500">{noSearchTerms}</span>}
           </div>
         </div>}
       </div>}

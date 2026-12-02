@@ -1,4 +1,6 @@
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { cardServiceOverviewCopy } from '@/i18n/cardServiceDetailCopy';
+import { useContext, useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CardServiceDetail, CardServiceDraft, CardServiceList, CardServiceRow, CardServiceWorkspace } from '@/components/dashboard/CardServiceList';
 import { serviceProposalStatus } from '@/components/dashboard/cardServicesLogic';
 import { Button } from '@/components/ui/button';
@@ -95,6 +97,7 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
   onClose: () => void;
   backAction?: ReactNode;
 }) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(item.proposed);
   const [description, setDescription] = useState(item.proposed_description);
@@ -112,7 +115,7 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
 
   return <CardServiceDetail id={id} focusRef={focusRef} title={serviceTitle(item)} status={serviceProposalStatus(item)}
     description={item.has_original ? item.description : editing ? undefined : item.proposed_description}
-    descriptionLabel={item.has_original ? 'Текущее описание' : 'Описание'}
+    descriptionLabel={item.has_original ? undefined : cardServiceOverviewCopy[language][0]}
     keywords={item.keywords.length ? item.keywords.map(keyword => keyword.text) : undefined}
     onClose={onClose}
     actions={!editing && (canSave || backAction) ? <>
