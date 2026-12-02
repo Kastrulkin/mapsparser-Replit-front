@@ -152,6 +152,29 @@
     box-shadow: inset 0 3px 9px rgb(0 0 0 / 0.56), inset 0 -1px 0 rgb(255 255 255 / 0.06);
   }
 
+  .miniapp-chat-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .miniapp-chat-pattern::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-color: hsl(var(--foreground) / 0.15);
+    -webkit-mask: url('./assets/images/chat-circuit-pattern.svg') center top / 390px 238px repeat;
+    mask: url('./assets/images/chat-circuit-pattern.svg') center top / 390px 238px repeat;
+  }
+
+  @media (forced-colors: active) {
+    .miniapp-chat-pattern::before {
+      content: none;
+    }
+  }
+
   .btn-iridescent {
     @apply bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-[length:200%_auto] border border-orange-300/50 text-white shadow-lg shadow-orange-500/20 transition-[background-position,box-shadow,transform] duration-300 hover:bg-[position:100%_0] hover:scale-[1.02] active:scale-[0.96] font-semibold motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100;
   }

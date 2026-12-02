@@ -8,7 +8,7 @@ export function TodayChatEntry({ command, setCommand, ask, openChat, onFocus }: 
   openChat: () => void;
   onFocus?: () => void;
 }) {
-  return <section aria-labelledby="today-chat-title" className="miniapp-panel p-3.5 text-card-foreground">
+  return <section aria-labelledby="today-chat-title" className="miniapp-panel miniapp-chat-pattern p-3.5 text-card-foreground">
     <div className="flex items-center gap-3">
       <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-secondary text-secondary-foreground">
         <MessageCircle aria-hidden="true" className="size-4" />

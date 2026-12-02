@@ -982,13 +982,13 @@ const Operator = ({ workContext, financeInput = false, businessId, conversationI
     : ['Подготовь ответы на отзывы', 'Проверь данные на картах'];
 
   return <Screen title="Чат с ЛокалОС" subtitle={financeInput ? 'Внести итоги дня' : ''}>
-  <div className="flex h-[calc(100dvh-14rem)] min-h-56 flex-col">
+  <div className="miniapp-chat-pattern flex h-[calc(100dvh-14rem)] min-h-56 flex-col">
   {financeInput && <button type="button" className="mb-3 min-h-11 text-sm font-medium underline underline-offset-4" onClick={() => openScreen('finance_import')}>Другие способы ввода показателей</button>}
   <div ref={messageList} className="min-h-0 flex-1 overflow-y-auto overscroll-contain [scrollbar-width:thin]" role="log" aria-label="Переписка">
     <div className="flex min-h-full flex-col justify-end gap-3 pb-3">
     {messages.length ? messages.map((message, index) => {
       const resolving = Boolean(message.action_id && actionBusy?.actionId === message.action_id);
-      return <div key={message.id || `${message.role}-${index}`} className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === 'user' ? 'ml-auto self-end rounded-br-md bg-zinc-800 text-zinc-100' : 'self-start rounded-bl-md border border-white/10 bg-black/10 text-zinc-100'}`}>
+      return <div key={message.id || `${message.role}-${index}`} className={`max-w-[92%] rounded-2xl px-4 py-3 text-sm leading-6 ${message.role === 'user' ? 'ml-auto self-end rounded-br-md bg-zinc-800 text-zinc-100' : 'self-start rounded-bl-md border border-white/10 bg-zinc-950/90 text-zinc-100'}`}>
         <p className="whitespace-pre-wrap break-words">{message.text}</p>
         {businessId && message.role === 'operator' && message.id && <OperatorSpeech key={`${businessId}:${message.id}`} businessId={businessId} messageId={message.id} prepare={message.input_type === 'voice'} headers={authOnlyHeaders} />}
         {message.role === 'operator' && message.status === 'rejected' ? <small className="mt-2 flex items-center gap-1 text-[10px] text-zinc-400"><X className="h-3 w-3" />Отклонено</small> : null}
