@@ -8,7 +8,7 @@ export const ha = {
     save: "Ajiye",
     cancel: "Soke",
     loading: "Ana lodawa...",
-    back: "Back",
+    back: "Koma baya",
     next: "Next",
     select: "Select"
   },

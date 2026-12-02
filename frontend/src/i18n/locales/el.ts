@@ -8,7 +8,7 @@ export const el = {
     save: "Αποθήκευση",
     cancel: "Ακύρωση",
     loading: "Φόρτωση...",
-    back: "Back",
+    back: "Πίσω",
     next: "Next",
     select: "Select"
   },

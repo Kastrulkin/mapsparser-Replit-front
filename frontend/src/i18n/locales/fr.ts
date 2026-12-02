@@ -8,7 +8,7 @@ export const fr = {
     save: "Enregistrer",
     cancel: "Annuler",
     loading: "Chargement...",
-    back: "Back",
+    back: "Retour",
     next: "Next",
     select: "Select"
   },

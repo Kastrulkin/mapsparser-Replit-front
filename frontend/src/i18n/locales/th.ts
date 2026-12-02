@@ -8,7 +8,7 @@ export const th = {
     save: "บันทึก",
     cancel: "ยกเลิก",
     loading: "กำลังโหลด...",
-    back: "Back",
+    back: "ย้อนกลับ",
     next: "Next",
     select: "เลือก",
     updated: "อัปเดตเมื่อ"

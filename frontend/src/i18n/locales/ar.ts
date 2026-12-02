@@ -8,7 +8,7 @@ export const ar = {
     save: "حفظ",
     cancel: "إلغاء",
     loading: "جار التحميل...",
-    back: "Back",
+    back: "رجوع",
     next: "Next",
     select: "Select"
   },

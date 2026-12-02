@@ -3,7 +3,7 @@ import { cleanup, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { en } from '@/i18n/locales/en';
+import { ru } from '@/i18n/locales/ru';
 import { TelegramControlPage } from './TelegramControlPage';
 
 const respond = (data: unknown) => Promise.resolve(new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } }));
@@ -23,7 +23,7 @@ for (const platform of ['telegram','max']) it(platform + ': preserves the conten
     return respond({items:[],jobs:[]});
   }));
   const user=userEvent.setup();
-  render(<LanguageContext.Provider value={{language:'ru',setLanguage:vi.fn(),t:en}}><TelegramControlPage/></LanguageContext.Provider>);
+  render(<LanguageContext.Provider value={{language:'ru',setLanguage:vi.fn(),t:ru}}><TelegramControlPage/></LanguageContext.Provider>);
   await user.click(await screen.findByRole('button',{name:'Меню'}));
   await user.click(await screen.findByRole('button',{name:'Контент'}));
   await user.click(await screen.findByRole('button',{name:'Изменить план'}));
