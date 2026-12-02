@@ -119,6 +119,12 @@ export const CardServiceAddForm = ({ copy, value, onChange, onCancel, onSubmit }
 
 type CardServiceOptimizerPanelProps = {
   copy: ServiceCopy;
+  actionCopy: {
+    optimizing: string;
+    processProblematic: string;
+    processingProblematic: string;
+    processProblematicHint: string;
+  };
   businessName?: string;
   businessId?: string;
   language: string;
@@ -136,6 +142,7 @@ type CardServiceOptimizerPanelProps = {
 
 export const CardServiceOptimizerPanel = ({
   copy,
+  actionCopy,
   businessName,
   businessId,
   language,
@@ -167,25 +174,25 @@ export const CardServiceOptimizerPanel = ({
             title={!automationAllowed ? automationLockedMessage : copy.optimizeAll}
           >
             <Wand2 className="mr-2 h-4 w-4" />
-            {optimizingAll ? 'Оптимизируем...' : copy.optimizeAll}
+            {optimizingAll ? actionCopy.optimizing : copy.optimizeAll}
           </Button>
           <Button
             variant="outline"
             onClick={onRegenerateProblematic}
             disabled={!automationAllowed || optimizingAll || regeneratingProblematic || optimizingServiceId !== null}
             className="border-indigo-200 bg-white text-indigo-700 hover:bg-indigo-50"
-            title={!automationAllowed ? automationLockedMessage : 'Улучшить до 10 самых слабых описаний'}
+            title={!automationAllowed ? automationLockedMessage : actionCopy.processProblematicHint}
           >
             <Sparkles className="mr-2 h-4 w-4" />
-            {regeneratingProblematic ? 'Улучшаем...' : 'Слабые описания'}
+            {regeneratingProblematic ? actionCopy.processingProblematic : actionCopy.processProblematic}
           </Button>
         </div>
       ) : null}
     </div>
     <div className="mb-4 rounded-xl border border-indigo-100 bg-white px-4 py-3 text-sm text-indigo-800">
-      <div className="font-medium">Улучшить слабые описания</div>
+      <div className="font-medium">{actionCopy.processProblematic}</div>
       <div className="mt-1 text-indigo-700/80">
-        LocalOS найдёт до 10 услуг, где не хватает важных запросов или описание выглядит слишком шаблонно, и предложит более сильные варианты.
+        {actionCopy.processProblematicHint}
       </div>
       {problemRegenerationStatus ? <div className="mt-2 font-medium">{problemRegenerationStatus}</div> : null}
     </div>
@@ -209,15 +216,17 @@ type CardServicesMetaStripProps = {
   lastParseDate: string | null;
   noNewServicesFound: boolean;
   locale: string;
+  listingUpdated: string;
+  noNewServices: string;
 };
 
-export const CardServicesMetaStrip = ({ lastParseDate, noNewServicesFound, locale }: CardServicesMetaStripProps) => {
+export const CardServicesMetaStrip = ({ lastParseDate, noNewServicesFound, locale, listingUpdated, noNewServices }: CardServicesMetaStripProps) => {
   if (!lastParseDate) return null;
 
   return (
     <div className="mb-4 flex flex-col gap-1 rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3 md:flex-row md:items-center md:justify-between">
       <div className="text-sm text-slate-700">
-        <span className="font-semibold text-slate-950">Последний парсинг карточки:</span>{' '}
+        <span className="font-semibold text-slate-950">{listingUpdated}</span>{' '}
         {new Date(lastParseDate).toLocaleDateString(locale, {
           day: '2-digit',
           month: '2-digit',
@@ -225,7 +234,7 @@ export const CardServicesMetaStrip = ({ lastParseDate, noNewServicesFound, local
           minute: '2-digit',
         })}
       </div>
-      {noNewServicesFound ? <div className="text-sm font-medium text-amber-700">Новых услуг не найдено</div> : null}
+      {noNewServicesFound ? <div className="text-sm font-medium text-amber-700">{noNewServices}</div> : null}
     </div>
   );
 };

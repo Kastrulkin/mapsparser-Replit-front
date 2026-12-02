@@ -126,20 +126,20 @@ export const getCardOverviewPageCopy = (language: string): CardOverviewPageCopy 
 };
 
 export const cardServiceSettingsCopy: Record<import('@/i18n/LanguageContext.logic').Language, readonly [
-  search: string, title: string, close: string,
+  search: string, title: string, close: string, noNewServices: string,
 ]> = {
-  ru: ['Найти услугу', 'Обработка услуг', 'Закрыть настройки'],
-  en: ['Find a service', 'Service processing', 'Close settings'],
-  es: ['Buscar un servicio', 'Procesamiento de servicios', 'Cerrar ajustes'],
-  fr: ['Rechercher un service', 'Traitement des services', 'Fermer les paramètres'],
-  de: ['Leistung suchen', 'Leistungen bearbeiten', 'Einstellungen schließen'],
-  el: ['Αναζήτηση υπηρεσίας', 'Επεξεργασία υπηρεσιών', 'Κλείσιμο ρυθμίσεων'],
-  tr: ['Hizmet ara', 'Hizmetleri işleme', 'Ayarları kapat'],
-  ar: ['البحث عن خدمة', 'معالجة الخدمات', 'إغلاق الإعدادات'],
-  th: ['ค้นหาบริการ', 'ประมวลผลรายการบริการ', 'ปิดการตั้งค่า'],
-  hy: ['Որոնել ծառայություն', 'Ծառայությունների մշակում', 'Փակել կարգավորումները'],
-  ha: ['Nemo hidima', 'Sarrafa hidimomi', 'Rufe saituna'],
-  kk: ['Қызметті іздеу', 'Қызметтерді өңдеу', 'Баптауларды жабу'],
+  ru: ['Найти услугу', 'Обработка услуг', 'Закрыть настройки', 'Новых услуг не найдено'],
+  en: ['Find a service', 'Service processing', 'Close settings', 'No new services found'],
+  es: ['Buscar un servicio', 'Procesamiento de servicios', 'Cerrar ajustes', 'No se encontraron servicios nuevos'],
+  fr: ['Rechercher un service', 'Traitement des services', 'Fermer les paramètres', 'Aucun nouveau service trouvé'],
+  de: ['Leistung suchen', 'Leistungen bearbeiten', 'Einstellungen schließen', 'Keine neuen Leistungen gefunden'],
+  el: ['Αναζήτηση υπηρεσίας', 'Επεξεργασία υπηρεσιών', 'Κλείσιμο ρυθμίσεων', 'Δεν βρέθηκαν νέες υπηρεσίες'],
+  tr: ['Hizmet ara', 'Hizmetleri işleme', 'Ayarları kapat', 'Yeni hizmet bulunamadı'],
+  ar: ['البحث عن خدمة', 'معالجة الخدمات', 'إغلاق الإعدادات', 'لم يتم العثور على خدمات جديدة'],
+  th: ['ค้นหาบริการ', 'ประมวลผลรายการบริการ', 'ปิดการตั้งค่า', 'ไม่พบบริการใหม่'],
+  hy: ['Որոնել ծառայություն', 'Ծառայությունների մշակում', 'Փակել կարգավորումները', 'Նոր ծառայություններ չեն գտնվել'],
+  ha: ['Nemo hidima', 'Sarrafa hidimomi', 'Rufe saituna', 'Ba a sami sabbin hidimomi ba'],
+  kk: ['Қызметті іздеу', 'Қызметтерді өңдеу', 'Баптауларды жабу', 'Жаңа қызметтер табылмады'],
 };
 
 export const cardActionsCopy: Record<import('@/i18n/LanguageContext.logic').Language, readonly [

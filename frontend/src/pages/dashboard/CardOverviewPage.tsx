@@ -131,7 +131,7 @@ const CardOverviewWorkspace = () => {
   const isDemoMode = Boolean(user?.demo_mode);
   const demoShowcase = getDemoShowcaseData(language);
   const pageCopy = getCardOverviewPageCopy(language);
-  const [serviceSearch, serviceSettingsTitle, closeServiceSettings] = cardServiceSettingsCopy[language];
+  const [serviceSearch, serviceSettingsTitle, closeServiceSettings, noNewServices] = cardServiceSettingsCopy[language];
   const [
     competitorLink, competitorAdded, addFailed, auditRequested, auditFailed, confirmRemoval,
     competitorRemoved, removeFailed, refreshFailed, refreshingOne, refreshingAll,
@@ -1254,11 +1254,14 @@ const CardOverviewWorkspace = () => {
                     </div>
                     <div className="min-h-0 flex-1 space-y-5 overflow-y-auto bg-slate-50/70 p-5 sm:p-6">
                       <CardServicesMetaStrip
+                        listingUpdated={pageCopy.listingUpdated}
+                        noNewServices={noNewServices}
                         lastParseDate={serviceLastParseDate}
                         noNewServicesFound={servicesNoNewFromParse}
                         locale={language}
                       />
                       <CardServiceOptimizerPanel
+                        actionCopy={pageCopy}
                         copy={serviceControlsCopy}
                         businessName={currentBusiness?.name}
                         businessId={currentBusinessId}
