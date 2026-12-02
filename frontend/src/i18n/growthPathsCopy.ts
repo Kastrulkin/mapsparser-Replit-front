@@ -38,9 +38,9 @@ const ru: GrowthPathsCopy = {
 };
 
 const en: GrowthPathsCopy = {
-  eyebrow: 'Growth paths', title: 'Choose a direction', intro: 'Choose the job you want to start with. Your current path will always appear first.',
-  chooseBusiness: 'Choose a business to see the directions.', loading: 'Loading directions', loadError: 'Could not load the directions.', retry: 'Try again',
-  emptyTitle: 'The directions have not loaded yet', emptyDescription: 'Refresh the page or try again later.', accessTitle: 'What you will get',
+  eyebrow: 'Features', title: 'What would you like to work on?', intro: 'Pick a task to get started. The feature you’re using now appears first.',
+  chooseBusiness: 'Select a business to see its features.', loading: 'Loading features…', loadError: 'Could not load features.', retry: 'Try again',
+  emptyTitle: 'No features to show yet', emptyDescription: 'Refresh the page or try again later.', accessTitle: 'What’s included',
   lockedReason: 'The full section is available on the relevant plan.', lockedCta: 'View plans', obstacle: 'What is getting in the way:',
   statuses: { payment: 'Another plan is required', blocked: 'Needs attention', action: 'Next step ready', available: 'Ready to start' },
   directions: {
@@ -71,11 +71,11 @@ const hy: GrowthPathsCopy = {
   },
 };
 const kk: GrowthPathsCopy = {
-  eyebrow: "Өсу жолдары", title: "Бағытты таңдаңыз", intro: "Қай тапсырмадан бастағыңыз келетінін таңдаңыз. Ағымдағы маршрут әрқашан бірінші болады.",
-  chooseBusiness: "Бағыттарды көру үшін компанияны таңдаңыз.", loading: "Бағыттар жүктелуде", loadError: "Бағыттар жүктелмеді.", retry: "Қайталау",
-  emptyTitle: "Бағыттар әлі жүктелген жоқ", emptyDescription: "Бетті жаңартыңыз немесе әрекетті кейінірек қайталаңыз.", accessTitle: "Не ашылады",
-  lockedReason: "Толық бөлім қолайлы баға бойынша қолжетімді.", lockedCta: "Тарифтерді көру", obstacle: "Сізге не кедергі:",
-  statuses: { payment: "Басқа тариф керек", blocked: "Назар аудару керек", action: "Келесі қадам бар", available: "Біз бастай аламыз" },
+  eyebrow: "Мүмкіндіктер", title: "Неден бастағыңыз келеді?", intro: "Алдымен қолға алғыңыз келетін жұмысты таңдаңыз. Қазір пайдаланып жүрген мүмкіндік тізімнің басында тұрады.",
+  chooseBusiness: "Мүмкіндіктерді көру үшін компанияны таңдаңыз.", loading: "Мүмкіндіктер жүктеліп жатыр…", loadError: "Мүмкіндіктерді жүктеу мүмкін болмады.", retry: "Қайталап көру",
+  emptyTitle: "Әзірге көрсететін мүмкіндік жоқ", emptyDescription: "Бетті жаңартыңыз немесе кейінірек қайталап көріңіз.", accessTitle: "Бұл бөлімде не бар",
+  lockedReason: "Бөлімнің толық нұсқасы тиісті тарифте қолжетімді.", lockedCta: "Тарифтерді көру", obstacle: "Не кедергі болып тұр?",
+  statuses: { payment: "Басқа тариф қажет", blocked: "Назар аудару қажет", action: "Келесі қадам дайын", available: "Бастауға болады" },
   directions: {
     maps: { title: "Карталарыңызды ретке келтіріңіз", description: "Яндекс пен 2GIS-те қызметтер мен бағаларды, фотосуреттерді, рейтингтерді, шолуларды және жазбаларды тексеріңіз. Алдымен нені түзету керектігін түсініңіз.", cta: "Картаны тексеру" },
     maps_content: { title: "Карталарыңызды ретке келтіріңіз", description: "Яндекс пен 2GIS-те қызметтер мен бағаларды, фотосуреттерді, рейтингтерді, шолуларды және жазбаларды тексеріңіз. Алдымен нені түзету керектігін түсініңіз.", cta: "Картаны тексеру" },
