@@ -1,3 +1,4 @@
+import { miniAppTasksCopy } from '@/i18n/miniAppTasksCopy';
 import { miniAppModuleCopy } from '@/i18n/miniAppModuleCopy';
 import { miniAppNotificationCopy } from '@/i18n/miniAppNotificationCopy';
 import { urlWithLanguage } from '@/i18n/languagePreference';
@@ -906,8 +907,10 @@ const Today = ({ summary, tasks, command, setCommand, ask, openTask }: { summary
 };
 
 const Tasks = ({ items, filter, setFilter, openTask }: { items: AttentionItem[]; filter: string; setFilter: (value: string) => void; openTask: (item: AttentionItem) => void }) => {
+  const { language } = useLanguage();
+  const [title, intro, attention, working, done, noAttention, noWorking, noDone, attentionHint, updateHint] = miniAppTasksCopy[language];
   const visible = items.filter((item) => filter === 'done' ? item.status === 'completed' : filter === 'working' ? item.status === 'in_progress' : item.status === 'needs_attention' || !item.status);
-  return <Screen title="В работе" subtitle="Задачи, которые ждут вашего решения, выполняются или уже завершены."><Segments value={filter} setValue={setFilter} options={[['attention', 'Нужно решить'], ['working', 'Выполняется'], ['done', 'Готово']]} />{visible.length ? visible.map((item) => <TaskRow key={item.id || item.title} item={item} onClick={() => openTask(item)} />) : <Empty icon={ClipboardCheck} title={filter === 'attention' ? 'Решений не требуется' : filter === 'working' ? 'Сейчас ничего не выполняется' : 'Готовые результаты появятся здесь'} text={filter === 'attention' ? 'Здесь появятся только задачи, для которых нужно ваше решение.' : 'Когда состояние изменится, список обновится автоматически.'} />}</Screen>;
+  return <Screen title={title} subtitle={intro}><Segments value={filter} setValue={setFilter} options={[['attention', attention], ['working', working], ['done', done]]} />{visible.length ? visible.map((item) => <TaskRow key={item.id || item.title} item={item} onClick={() => openTask(item)} />) : <Empty icon={ClipboardCheck} title={filter === 'attention' ? noAttention : filter === 'working' ? noWorking : noDone} text={filter === 'attention' ? attentionHint : updateHint} />}</Screen>;
 };
 
 const Reviews = ({ result, summary, status, setStatus, source, setSource, rating, setRating, location, setLocation, selected, setSelected, loading, actionBusy, generate, updateDraft, markPublished, prepareSelected, loadMore }: ReviewsProps) => {
