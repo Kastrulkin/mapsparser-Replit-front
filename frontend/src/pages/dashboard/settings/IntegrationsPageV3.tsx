@@ -1,4 +1,4 @@
-import { metaConnectionCopy } from "./metaConnectionCopy";
+import { metaConnectionCopy, metaPublicationCopy } from "./metaConnectionCopy";
 import { integrationAccessCopy, integrationSetupLabels } from './integrationAccessCopy';
 import { integrationSetupIntroductions } from './integrationSetupIntroductions';
 import { integrationSafetyCopy } from './integrationSafetyCopy';
@@ -224,6 +224,7 @@ const safeDashboardReturnTo = (value?: string | null) => {
 export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMode = false, focus, returnTo, senderScope = 'business' }: IntegrationsPageV3Props) => {
   const { toast } = useToast();
   const { language } = useLanguage();
+  const [facebookReadyText, facebookMissingText, instagramReadyText, instagramMissingText, metaApprovalText, confirmMetaDisconnect] = metaPublicationCopy[language];
   const overview = integrationsOverviewCopy[language];
   const labels = integrationLabels(overview);
   const detail = overview.details;
@@ -658,7 +659,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   };
 
   const handleMetaDisconnect = async () => {
-    if (!metaAccount?.id || !window.confirm('Отключить Facebook и Instagram от этого бизнеса? Запланированные публикации не будут отправлены.')) return;
+    if (!metaAccount?.id || !window.confirm(confirmMetaDisconnect)) return;
     setMetaBusy(true);
     try {
       const token = newAuth.getToken();
@@ -1030,17 +1031,17 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
             <SafetyRow
               allowed={Boolean(facebookReadiness?.ready)}
               title="Facebook"
-              description={facebookReadiness?.ready ? 'Готов к подтверждённым публикациям.' : 'Нужно подключить и выбрать Facebook Page.'}
+              description={facebookReadiness?.ready ? facebookReadyText : facebookMissingText}
             />
             <SafetyRow
               allowed={Boolean(instagramReadiness?.ready)}
               title="Instagram"
-              description={instagramReadiness?.ready ? 'Готов к публикациям с фото.' : 'Нужен профессиональный Instagram, связанный со страницей.'}
+              description={instagramReadiness?.ready ? instagramReadyText : instagramMissingText}
             />
           </div>
 
           <p className="text-sm leading-6 text-slate-600">
-            LocalOS ничего не публикует во время подключения. Пост выйдет только после предпросмотра, вашего подтверждения и расписания.
+            {metaApprovalText}
           </p>
           {metaAccount ? (
             <div className="border-t border-slate-200 pt-4">
