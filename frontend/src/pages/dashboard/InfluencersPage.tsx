@@ -1,5 +1,5 @@
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
-import { mobileCreatorMessages, creatorPriceUnknown, creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels } from '@/i18n/creatorCatalogLabels';
+import { mobileCreatorMessages, creatorPriceUnknown, creatorResultsCopy, creatorWorkspacePreviewNote, creatorCatalogTabs, creatorWorkspaceHeader, mobileCreatorErrors, mobileCreatorPreview, creatorFilterNotes, creatorAdvancedFilters, creatorFilterLabels, creatorCatalogLabels, creatorNextAction, mobileCreatorIntro, creatorCatalogStates, creatorConfirmationLabels, creatorRowLabels, creatorExclusionReason } from '@/i18n/creatorCatalogLabels';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { chatDateLocale } from '@/i18n/chatsWorkspaceCopy';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -130,7 +130,7 @@ export const InfluencersPage = () => {
     try {
       await newAuth.makeRequest(`/promotion/influencers/catalog/${encodeURIComponent(creator.id)}/disposition`, {
         method: 'PATCH',
-        body: JSON.stringify({ business_id: currentBusinessId, disposition: 'excluded', reason: 'Не подходит этому бизнесу' }),
+        body: JSON.stringify({ business_id: currentBusinessId, disposition: 'excluded', reason: creatorExclusionReason[language] }),
       });
       await load();
     } catch {

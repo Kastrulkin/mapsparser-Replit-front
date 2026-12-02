@@ -338,3 +338,18 @@ export const creatorPriceUnknown: Record<Language, string> = {
   ar: 'السعر غير مذكور', th: 'ไม่ได้ระบุค่าบริการ', hy: 'Գինը նշված չէ',
   ha: 'Ba a bayyana farashi ba', kk: 'Бағасы көрсетілмеген',
 };
+
+export const creatorExclusionReason: Record<Language, string> = {
+  ru: 'Не подходит этому бизнесу',
+  en: 'Not a good fit for this business',
+  es: 'No encaja con este negocio',
+  fr: 'Ce profil ne convient pas à cet établissement',
+  de: 'Passt nicht zu diesem Betrieb',
+  el: 'Δεν ταιριάζει σε αυτή την επιχείρηση',
+  tr: 'Bu işletmeye uygun değil',
+  ar: 'غير مناسب لهذا النشاط التجاري',
+  th: 'ไม่เหมาะกับธุรกิจนี้',
+  hy: 'Չի համապատասխանում այս բիզնեսին',
+  ha: 'Bai dace da wannan kasuwancin ba',
+  kk: 'Бұл компанияға сәйкес келмейді',
+};
