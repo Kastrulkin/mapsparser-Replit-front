@@ -1,4 +1,4 @@
-import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -433,6 +433,12 @@ export const CardServiceCatalogCompressionDialog = ({
     ['hair_services', hair], ['scar_aesthetics', scars], ['permanent_makeup', permanentMakeup],
     ['podology_treatment', podology], ['nail_service', nails],
   ]);
+  const [laserAdvice, injectionAdvice, seasonalAdvice, hairAdvice, scarAdvice, makeupAdvice, footAdvice, nailAdvice, categoryAdvice] = cardCompressionAdvice[language];
+  const recommendationAdvice = new Map([
+    ['laser_epilation', laserAdvice], ['injectable_cosmetology', injectionAdvice], ['seasonal_offers', seasonalAdvice],
+    ['hair_services', hairAdvice], ['scar_aesthetics', scarAdvice], ['permanent_makeup', makeupAdvice],
+    ['podology_treatment', footAdvice], ['nail_service', nailAdvice],
+  ]);
   const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
@@ -667,7 +673,7 @@ export const CardServiceCatalogCompressionDialog = ({
                         {formatCount.format(-Math.max(0, group.currentCount - group.recommendedCount) || 0)}
                       </span>
                     </div>
-                    <p className="mt-3 text-pretty text-sm leading-6 text-slate-600">{group.action}</p>
+                    <p className="mt-3 text-pretty text-sm leading-6 text-slate-600">{recommendationAdvice.get(group.id) ?? categoryAdvice}</p>
                   </div>
                 ))}
               </div>
