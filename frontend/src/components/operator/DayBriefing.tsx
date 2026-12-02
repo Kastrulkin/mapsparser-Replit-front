@@ -1,5 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { dayBriefingApprovalCopy, dayBriefingCopy, dayBriefingDeliveryCopy } from './dayBriefingCopy';
+import { dayBriefingApprovalCopy, dayBriefingCopy, dayBriefingDeliveryCopy, dayBriefingFormCopy } from './dayBriefingCopy';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
@@ -30,6 +30,10 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     notificationsLabel, noNotifications, queuedNotice, dashboardOnly, assignmentFailed, checkAssignment,
     confirmAssignment, cancelAssignment, assignmentCanceled,
   ] = dayBriefingApprovalCopy[language];
+  const [
+    exampleTitle, focusExample, focusField, focusPlaceholder, useTranscript, transcriptLabel, voiceHint,
+    recipientsLabel, noMembers, connectMessenger, alsoNotify, tasksFor, onePerLine, missingTasks, deliveryOff,
+  ] = dayBriefingFormCopy[language];
   const launch = miniAppLaunchParams();
   const itemId = launch.get('item_type') === 'day_brief' ? launch.get('item_id') || '' : '';
   const [data, setData] = useState<Overview | null>(null);
@@ -104,30 +108,30 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
     {data && <>
       <p className="text-sm text-muted-foreground">{data.date} · {saved?.status === 'assigned' && !dirty ? assignedLabel : data.can_manage ? draftLabel : myTasks}</p>
       {data.can_manage && <>
-        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">Пример фокуса дня</summary><p>«Сегодня внимательно встречаем новых клиентов. Анна проверяет витрину, администратор предлагает подходящий уход после окрашивания». Пишите обычными словами — специальные команды не нужны.</p></details>
-        <label className="block space-y-2"><span className="font-medium">1. Фокус дня</span>
-          <Textarea aria-label="Фокус дня" disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} placeholder="Например: внимательно встречаем новых клиентов и предлагаем подходящий уход после окрашивания." /></label>
-        <OperatorVoiceInput contextKey="day_brief" businessId={businessId} channel={channel} headers={headers} disabled={busy} directSubmit={false} submitLabel="Вставить в фокус дня" draftLabel="Распознанный фокус"
+        <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">{exampleTitle}</summary><p>{focusExample}</p></details>
+        <label className="block space-y-2"><span className="font-medium">1. {focusField}</span>
+          <Textarea aria-label={focusField} disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} placeholder={focusPlaceholder} /></label>
+        <OperatorVoiceInput contextKey="day_brief" businessId={businessId} channel={channel} headers={headers} disabled={busy} directSubmit={false} submitLabel={useTranscript} draftLabel={transcriptLabel}
           onSubmit={async (value, source) => { edited(); setFocus(value); setVoice({ ...source, text: value }); }} />
-        <p className="text-sm text-muted-foreground">Распознанный текст можно поправить. Запись и сохранение черновика ничего не отправляют.</p>
-        <fieldset disabled={busy} className="space-y-3"><legend className="mb-2 font-medium">2. Кому и какие задачи передать?</legend>
-          {!data.members.length && <p className="text-sm text-muted-foreground">Сначала добавьте сотрудников в разделе «Бизнес и команда».</p>}
+        <p className="text-sm text-muted-foreground">{voiceHint}</p>
+        <fieldset disabled={busy} className="space-y-3"><legend className="mb-2 font-medium">2. {recipientsLabel}</legend>
+          {!data.members.length && <p className="text-sm text-muted-foreground">{noMembers}</p>}
           {data.members.map(member => {
             const target = targets.find(row => row.user_id === member.id);
             return <div key={member.id} className="space-y-2 border-b pb-3">
               <label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={Boolean(target)}
                 onChange={event => { edited(); setTargets(rows => event.target.checked ? [...rows, { user_id: member.id, platforms: member.platforms.slice(0,1), tasks: [{ text: focus }] }] : rows.filter(row => row.user_id !== member.id)); }} />{member.name}</label>
-              {!member.platforms.length && <p className="text-sm text-muted-foreground">Задачи появятся в кабинете LocalOS. Для уведомлений сотрудник может подключить Telegram или MAX.</p>}
+              {!member.platforms.length && <p className="text-sm text-muted-foreground">{connectMessenger}</p>}
               {target && <>
-                <p className="text-sm text-muted-foreground">Кабинет LocalOS{target.platforms.length ? ' · также уведомить:' : ' · без уведомлений в мессенджеры'}</p>
+                <p className="text-sm text-muted-foreground">{dashboardLabel} · {target.platforms.length ? `${alsoNotify}:` : noNotifications}</p>
                 <div className="flex flex-wrap gap-3">{member.platforms.map(platform => <label key={platform} className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={target.platforms.includes(platform)} onChange={event => updateTarget(member.id, row => ({ ...row, platforms: event.target.checked ? [...row.platforms, platform] : row.platforms.filter(p => p !== platform) }))} />{platform === 'max' ? 'MAX' : 'Telegram'}</label>)}</div>
-                <label className="block text-sm">Задачи для {member.name}, каждая с новой строки<Textarea value={target.tasks.map(task => task.text).join('\n')} onChange={event => updateTarget(member.id, row => ({ ...row, tasks: event.target.value.split('\n').map(value => ({ text: value })) }))} /></label>
+                <label className="block text-sm">{tasksFor} {member.name}, {onePerLine}<Textarea value={target.tasks.map(task => task.text).join('\n')} onChange={event => updateTarget(member.id, row => ({ ...row, tasks: event.target.value.split('\n').map(value => ({ text: value })) }))} /></label>
               </>}
             </div>;
           })}
         </fieldset>
-        {targets.length > 0 && !recipientsReady && <p role="status" className="text-sm text-muted-foreground">Добавьте хотя бы одну задачу каждому выбранному сотруднику.</p>}
-        {!data.delivery_enabled && <p className="text-sm text-muted-foreground">Уведомления в мессенджеры пока выключены. После подтверждения задачи появятся в кабинетах сотрудников.</p>}
+        {targets.length > 0 && !recipientsReady && <p role="status" className="text-sm text-muted-foreground">{missingTasks}</p>}
+        {!data.delivery_enabled && <p className="text-sm text-muted-foreground">{deliveryOff}</p>}
         <div className="flex flex-wrap gap-2">{!preview && <Button disabled={busy || !focus.trim() || !recipientsReady} onClick={() => void perform(async () => {
           const value = await save(); setPreview(await request<Preview>('day-brief/preview', { business_id: businessId, record_id: value.id, version: value.version }));
         })}>{reviewAssignment}</Button>}<Button variant="outline" disabled={busy || !focus.trim()} onClick={() => void perform(async () => { await save(); setNotice(draftSaved); })}>{saveDraft}</Button></div>
