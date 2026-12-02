@@ -1,8 +1,8 @@
 [
   {
-    "title": "How much does a client cost a salon based on a recommendation?",
+    "title": "What does it cost a salon to get a new client through a referral?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "The salon gives a $10 discount to a new client and another $10 bonus to the one who recommended her. On a manicure for $50 after paying for the artist, materials and both bonuses, you may only have $4 left. Is it worth launching “Bring a friend” under such conditions? Count one visit, and then check in the log how many new clients came a second time.",
+    "excerpt": "A new client gets $10 off a $50 manicure, and the friend who referred her gets a $10 credit. After paying the nail tech and covering supplies and both discounts, the salon has $4 left. Before you launch the offer, run the numbers for one visit and decide how you’ll track which new clients come back.",
     "category": "Clients",
     "tags": [
       "Beauty salons",
@@ -14,22 +14,22 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "A client introduces her friend to the salon administrator",
-    "seoTitle": "How much does a client cost a salon based on a recommendation - LocalOS",
+    "seoTitle": "How much does a salon referral cost? - LocalOS",
     "seoDescription": "How to calculate the value of a client based on a recommendation, take into account discounts and bonuses, and check how many new clients have returned to the salon.",
     "draft": false,
     "body": [
       {
         "title": "Step 1. Calculate both bonuses",
-        "body": "Let's say a master receives $20 for a manicure, even if the client was given a discount. Materials cost $6. A new client immediately receives a $10 discount, and the one who invited her can spend her bonus on her next visit.",
+        "body": "Say you pay the nail tech $20 per manicure, even when the client gets a discount. Supplies cost $6. The new client gets $10 off today, and the friend who referred her can use her $10 credit at her next appointment.",
         "table": {
-          "caption": "Calculation using the example of manicure",
+          "caption": "Cost of a manicure referral",
           "headers": [
             "For the first visit",
             "Amount"
           ],
           "rows": [
             [
-              "Price according to price",
+              "List price",
               "$50"
             ],
             [
@@ -37,7 +37,7 @@
               "−$10"
             ],
             [
-              "Master's payment",
+              "Nail tech pay",
               "−$20"
             ],
             [
@@ -53,7 +53,7 @@
               "−$10"
             ],
             [
-              "Remains taking into account both bonuses",
+              "Left after both discounts",
               "$4"
             ]
           ]
@@ -79,8 +79,8 @@
         ]
       },
       {
-        "title": "Step 4. See who signed up for the second time",
-        "body": "Select the term for the service. If clients usually return for manicures after three to four weeks, check the log a month after the first visit. For coloring, the period may be longer.",
+        "title": "Step 4. Check who came back",
+        "body": "Use the usual time between visits for that service. If manicure clients tend to come back every three to four weeks, check your booking records a month after the first visit. For hair color, give clients more time.",
         "items": [
           "Compare how many people returned and how many remained from repeat visits after paying for the specialist and materials. If there are few repeat visits, and both bonuses almost eat up the remainder from the first, check a smaller bonus or leave it only for the one who brought a new client."
         ]
@@ -99,7 +99,7 @@
     "related": []
   },
   {
-    "title": "How to raise prices in the salon and warn customers",
+    "title": "How to raise salon prices and tell your clients",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
     "excerpt": "Root coloring costs $80. The salon is going to raise the price to $90. The master receives 40% of the check, so out of the additional $10, the salon will have $6 left if the consumption of materials does not change. Before updating the price list, answer two questions. How many visits do you need at the new price to earn the same amount? And what amount will the administrator tell a client who has already signed up?",
     "category": "Finance",
@@ -118,10 +118,10 @@
     "draft": false,
     "body": [
       {
-        "title": "Step 1. Count one service",
-        "body": "Take the last few root stains. See how long they took, how much dye was used, and how much you paid the technician. If under the same name there are visits for one and a half hours and two and a half, count them separately. Perhaps it is worth creating two positions for them with a clear difference in price.",
+        "title": "Step 1. Work out the cost of one service",
+        "body": "Pull up the last few root touch-ups. Check how long each appointment took, how much color you used, and what you paid the stylist. If some appointments take 90 minutes and others take two and a half hours, calculate their costs separately. It may make sense to list them as two services with their own prices.",
         "table": {
-          "caption": "An example for a two-hour root coloring. The materials cost $18, the master receives 40%.",
+          "caption": "A two-hour root touch-up. Supplies cost $18, and the stylist gets 40% of the service price.",
           "headers": [
             "In one visit",
             "Old price",
@@ -134,7 +134,7 @@
               "$90"
             ],
             [
-              "Receives the master",
+              "Stylist pay",
               "$32",
               "$36"
             ],
@@ -144,7 +144,7 @@
               "$18"
             ],
             [
-              "Remains after payment for the craftsman and materials",
+              "Left after stylist pay and supplies",
               "$30",
               "$36"
             ]
@@ -369,7 +369,7 @@
         "images": [
           {
             "src": "/images/articles/maps-booking/price.png",
-            "alt": "Manicure with gel polish for $50 in the price list and two separate items in the registration form",
+            "alt": "Price list showing a gel manicure and a booking form listing the manicure and gel polish separately",
             "width": 1752,
             "height": 897
           }
