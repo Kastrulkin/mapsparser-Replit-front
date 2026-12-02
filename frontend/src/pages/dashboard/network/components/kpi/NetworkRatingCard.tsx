@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { networkKpiCopy } from "./networkKpiCopy";
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NetworkStats } from '../../data/mockData';
@@ -9,6 +11,8 @@ interface NetworkRatingCardProps {
 }
 
 export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) => {
+    const { language } = useLanguage();
+    const [,,,,,, ratingTitle,, previous] = networkKpiCopy[language];
     const { averageRating, ratingTrend, ratingHistory } = stats;
 
     const getStatusColor = (rating: number) => {
@@ -27,7 +31,7 @@ export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) =
     return (
         <Card className="overflow-hidden">
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Средний рейтинг</CardTitle>
+                <CardTitle className="text-sm font-medium">{ratingTitle}</CardTitle>
             </CardHeader>
             <CardContent>
                 <div className="flex items-baseline space-x-2">
@@ -39,7 +43,7 @@ export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) =
                         <span className={ratingTrend > 0 ? "text-green-500" : ratingTrend < 0 ? "text-red-500" : ""}>
                             {Math.abs(ratingTrend)}%
                         </span>
-                        <span className="ml-1">к прошлому периоду</span>
+                        <span className="ml-1">{previous}</span>
                     </div>
                 </div>
                 <div className="h-[40px] mt-2">

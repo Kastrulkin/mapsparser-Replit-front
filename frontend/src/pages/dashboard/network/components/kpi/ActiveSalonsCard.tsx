@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { networkKpiCopy } from "./networkKpiCopy";
 import React from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { NetworkStats } from '../../data/mockData';
@@ -8,12 +10,14 @@ interface ActiveSalonsCardProps {
 }
 
 export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => {
+    const { language } = useLanguage();
+    const [coverage, active, needsReview, offline, allOperating, reviewCount] = networkKpiCopy[language];
     const { totalSalons, activeSalons, problemSalons, offlineSalons } = stats;
 
     const data = [
-        { name: 'Активные', value: activeSalons, color: '#10b981' },
-        { name: 'Нужна проверка', value: problemSalons, color: '#eab308' },
-        { name: 'Оффлайн', value: offlineSalons, color: '#ef4444' },
+        { name: active, value: activeSalons, color: '#10b981' },
+        { name: needsReview, value: problemSalons, color: '#eab308' },
+        { name: offline, value: offlineSalons, color: '#ef4444' },
     ];
 
     const coveragePercent = Math.round((activeSalons / totalSalons) * 100);
@@ -21,7 +25,7 @@ export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => 
     return (
         <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-                <CardTitle className="text-sm font-medium">Покрытие сети</CardTitle>
+                <CardTitle className="text-sm font-medium">{coverage}</CardTitle>
             </CardHeader>
             <CardContent className="flex items-center justify-between">
                 <div>
@@ -29,7 +33,7 @@ export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => 
                         {activeSalons}<span className="text-gray-400 text-lg">/{totalSalons}</span>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                        {problemSalons > 0 ? `${problemSalons} точек требуют внимания` : "Все точки работают штатно"}
+                        {problemSalons > 0 ? reviewCount.replace('{count}', new Intl.NumberFormat(language).format(problemSalons)) : allOperating}
                     </p>
                 </div>
                 <div className="h-[50px] w-[50px]">
