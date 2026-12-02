@@ -107,6 +107,8 @@ it('keeps knowledge proposals inside MAX instead of switching to Telegram',async
  window.history.replaceState({},'', '/max/control');
  vi.stubGlobal('fetch',vi.fn((input:RequestInfo|URL)=>String(input).includes('/audio/')?reply({input_enabled:false}):reply({enabled:true,role:'member',items:[note]})));
  render(<WorkJournal businessId="b" headers={headers} embedded/>, { wrapper: MemoryRouter });
+ expect(screen.queryByRole('link',{name:'Предложить изменение сведений'})).not.toBeInTheDocument();
+ await userEvent.click(await screen.findByText('Действия и история'));
  const link=await screen.findByRole('link',{name:'Предложить изменение сведений'});
  expect(link.getAttribute('href')).toContain('/max/control?screen=business_knowledge');
  expect(link.getAttribute('href')).toContain('scope_id=b');
@@ -151,6 +153,7 @@ it('edits the employee note directly with the observed version and current platf
   return reply({enabled:true,role:'member',items:[{...note,facts_json:{quote:edited?'У входа грязные окна':'Клиент отказался'}}]});
  }));
  render(<WorkJournal businessId="b" headers={headers} embedded/>, {wrapper:MemoryRouter});
+ await user.click(await screen.findByText('Действия и история'));
  await user.click(await screen.findByRole('button',{name:'Исправить'}));
  await user.clear(screen.getByLabelText('Исправленный текст'));await user.type(screen.getByLabelText('Исправленный текст'),'У входа грязные окна');
  await user.click(screen.getByRole('button',{name:'Сохранить исправление'}));

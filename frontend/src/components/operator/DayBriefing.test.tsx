@@ -32,7 +32,7 @@ describe('DayBriefing', () => {
       }
       return original!(input,init);
     });
-    render(<DayBriefing businessId="business" channel={channel} headers={headers}/>);
+    render(<DayBriefing businessId="business" channel={channel} headers={headers} compact />);
     const member=await screen.findByRole('checkbox',{name:'Анна'});
     expect(member).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Фокус дня'),{target:{value:'Проверить тестовое окно'}});
