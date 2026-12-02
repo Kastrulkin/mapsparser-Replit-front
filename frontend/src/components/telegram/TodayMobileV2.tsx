@@ -1,18 +1,17 @@
 import { TodayChatEntry } from './TodayChatEntry';
 import { miniAppChannel } from "@/lib/miniAppPlatform";
-import { FormEvent, ReactNode } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
+import type { FormEvent } from 'react';
 import {
   Activity,
+  ChevronDown,
   ArrowUpRight,
   Check,
   ChevronRight,
   Clock3,
-  Radio,
-  Sparkles,
 } from 'lucide-react';
 import { GrowthLoopPanel, type AnalyticsLevel, type AnalyticsModule, type DataHealth, type GrowthLoop, type GrowthRhythm, type LocationBreakdown, type NetworkSummary, type ProblemLocation } from '@/components/telegram/GrowthLoopPanel';
 import { ruCountLabel } from '@/lib/ruPlural';
+import { Button } from '@/components/ui/button';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
 import type { JourneyAction } from '@/lib/leadJourney';
 
@@ -102,19 +101,17 @@ type TodayMobileV2Props = {
   ask: (event: FormEvent) => void;
   openTarget: (screen?: string, targetScope?: TodayFocusAction['target_scope']) => void;
   openProgress: () => void;
-  openSources?: () => void;
+  linkedJourney?: JourneyAction | null;
+  updateLinkedJourney?: (nextAction?: JourneyAction) => void;
   track: (eventName: string, target?: string) => void;
   trackProduct?: (eventName: 'mission_open' | 'statistics_flow_opened', objectId?: string) => void;
-  openFinanceImport?: () => void;
   refresh?: () => void;
 };
 
-const spring = { type: 'spring', duration: 0.3, bounce: 0 };
-
 const timeLabel = (value?: string) => {
-  if (!value) return 'время не указано';
+  if (!value) return '';
   const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return 'время не указано';
+  if (Number.isNaN(date.getTime())) return '';
   return date.toLocaleString('ru-RU', {
     day: 'numeric',
     month: 'short',
@@ -136,43 +133,38 @@ const TodaySkeleton = ({ slow }: { slow: boolean }) => (
   </div>
 );
 
-const ActivityRow = ({
-  item,
-  icon: Icon,
-  onClick,
-  accent = false,
-}: {
-  item: TodayActivityItem;
-  icon: typeof Check;
-  onClick?: () => void;
-  accent?: boolean;
-}) => {
-  const content = (
-    <>
-      <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${accent ? 'bg-emerald-400/10 text-emerald-300' : 'bg-white/[0.045] text-zinc-500'}`}>
-        <Icon className="h-4 w-4" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <b className="block text-pretty text-sm leading-5 text-zinc-200">{item.title || 'Новое событие'}</b>
-        {item.description ? <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small> : null}
-        <small className="mt-1 block truncate text-[10px] text-zinc-700">
-          {[item.business_name, item.source, timeLabel(item.occurred_at)].filter(Boolean).join(' · ')}
-        </small>
-      </span>
-      {onClick ? <ChevronRight className="h-4 w-4 shrink-0 text-zinc-700" /> : null}
-    </>
-  );
-  if (!onClick) return <div className="flex min-h-16 items-start gap-3 py-3">{content}</div>;
-  return <button type="button" onClick={onClick} className="flex min-h-16 w-full items-start gap-3 py-3 text-left transition-transform active:scale-[0.96]">{content}</button>;
+const flowScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
+
+const activityTarget = (item: TodayActivityItem) => {
+  const post = item.entity_type === 'content_item' || item.id?.startsWith('content_item:');
+  const screen = post ? 'content' : item.screen || flowScreens[item.flow || ''] || 'tasks';
+  const itemId = post ? item.entity_id || item.id?.split(':')[1] : undefined;
+  return { screen, scope: item.business_id || itemId ? { kind: 'business', id: item.business_id, ...(itemId && { itemId }) } : undefined };
 };
 
-const Section = ({ title, subtitle, action, children }: { title: string; subtitle?: string; action?: ReactNode; children: ReactNode }) => (
-  <section className="mt-7">
-    <div className="flex min-h-11 items-center justify-between gap-3"><h2 className="text-balance text-lg font-semibold tracking-[-0.025em]">{title}</h2>{action}</div>
-    {subtitle ? <p className="mt-1 text-pretty text-xs leading-5 text-zinc-600">{subtitle}</p> : null}
-    <div className="mt-3 divide-y divide-white/[0.055]">{children}</div>
-  </section>
-);
+const ActivityRow = ({ item, onClick, icon: Icon }: { item: TodayActivityItem; onClick: () => void; icon: typeof Check }) => {
+  const meta = [item.business_name, item.stage || item.source, timeLabel(item.occurred_at)].filter(Boolean).join(' · ');
+  return <button type="button" onClick={onClick} className="flex min-h-12 w-full items-center gap-3 py-2.5 text-left hover:text-foreground focus-visible:outline focus-visible:outline-ring">
+    <Icon aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+    <span className="min-w-0 flex-1">
+      <span className="block text-sm font-medium leading-5">{item.title || 'Новое событие'}</span>
+      {meta && <span className="mt-0.5 block text-xs text-muted-foreground">{meta}</span>}
+    </span>
+    {item.progress != null && <span className="shrink-0 text-xs tabular-nums text-sky-300">{item.progress}%</span>}
+    <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+  </button>;
+};
+
+const statusLabel = (item?: TodayActivityItem) => {
+  if (item?.status === 'approved') return item.entity_type === 'content_item' || item.id?.startsWith('content_item:') ? 'Пост согласован' : 'Согласовано';
+  if (['failed', 'blocked', 'provider_failed', 'provider_reconciliation_required', 'provider_unavailable', 'approval_invalid', 'disputed'].includes(item?.status || '')) return 'Нужно внимание';
+  return item ? 'Ждёт решения' : 'Следующий шаг';
+};
+
+const focusLabels: Record<string, string> = {
+  content: 'Открыть контент-план', cards: 'Открыть карты', reviews: 'Открыть отзывы', finance: 'Открыть финансы',
+  finance_import: 'Внести показатели', partnerships: 'Открыть партнёров', influencers: 'Открыть блогеров', agents: 'Открыть автоматизацию', settings: 'Открыть настройки', progress: 'Открыть результаты', tasks: 'Открыть задачу',
+};
 
 export const TodayMobileV2 = ({
   data,
@@ -183,205 +175,129 @@ export const TodayMobileV2 = ({
   ask,
   openTarget,
   openProgress,
-  openSources,
+  linkedJourney,
+  updateLinkedJourney,
   track,
   trackProduct,
-  openFinanceImport,
   refresh,
 }: TodayMobileV2Props) => {
   if (loading && !data) return <TodaySkeleton slow={slowLoading} />;
 
   const preferredFlow = data?.preference?.primary_flow;
-  const preferredScreens: Record<string, string> = { content: 'content', maps: 'cards', influencers: 'influencers', partnerships: 'partnerships', upsells: 'finance', automation: 'agents' };
   const preferredLabels: Record<string, string> = { content: 'Контент-план', maps: 'Карты и отзывы', influencers: 'Работа с авторами', partnerships: 'Партнёрства', upsells: 'Продажи и средний чек', automation: 'ИИ-сотрудники' };
   const decisions = data?.work_sections?.needs_decision || [];
   const urgent = decisions.find((item) => item.urgency === 'urgent');
-  const duePost = urgent?.entity_type === 'content_item' || urgent?.id?.startsWith('content_item:') ? urgent : undefined;
-  const postId = duePost?.entity_id || duePost?.id?.slice('content_item:'.length);
-  const postApproved = duePost?.status === 'approved';
+  const decision = urgent || decisions[0];
+  const decisionPost = decision?.entity_type === 'content_item' || decision?.id?.startsWith('content_item:');
+  const decisionTarget = decision && activityTarget(decision);
+
   const preferredItem = [...decisions, ...(data?.work_sections?.continue_work || [])].find((item) => item.flow === preferredFlow);
-  const preferenceAllowed = preferredFlow && preferredScreens[preferredFlow] && (data?.preference?.available_flows || []).includes(preferredFlow);
+  const preferenceAllowed = preferredFlow && flowScreens[preferredFlow] && (data?.preference?.available_flows || []).includes(preferredFlow);
   const personalizedFocus: TodayFocusAction | null = preferenceAllowed ? {
     id: preferredItem?.id || `priority:${preferredFlow}`,
     title: preferredLabels[preferredFlow],
-    reason: preferredItem?.title || 'Откройте выбранное направление и продолжите работу.',
-    cta_label: preferredFlow === 'content' ? 'Открыть контент-план' : 'Продолжить работу',
-    screen: preferredScreens[preferredFlow],
+    reason: preferredItem?.title,
+    cta_label: focusLabels[flowScreens[preferredFlow]],
+    screen: flowScreens[preferredFlow],
     target_scope: preferredItem?.business_id ? { kind: 'business', id: preferredItem.business_id } : undefined,
   } : null;
-  const urgentFocus: TodayFocusAction | null = urgent ? {
-    id: urgent.id, title: urgent.title,
-    reason: duePost
-      ? (postApproved ? 'Пост согласован. Откройте его для публикации на выбранной площадке.' : 'Откройте пост и проверьте, что ещё нужно подготовить.')
-      : urgent.description?.trim() || urgent.stage?.trim(),
-    screen: duePost ? 'content' : urgent.screen || preferredScreens[urgent.flow || ''] || 'tasks',
-    cta_label: duePost ? 'Открыть пост' : 'Открыть задачу',
-    target_scope: urgent.business_id || postId ? { kind: 'business', id: urgent.business_id, itemId: postId } : undefined,
+  const decisionFocus: TodayFocusAction | null = decision && decisionTarget ? {
+    id: decision.id,
+    title: decision.title,
+    reason: decisionPost ? undefined : decision.description?.trim() || decision.stage?.trim(),
+    screen: decisionPost ? 'content' : decisionTarget.screen,
+    cta_label: decisionPost ? 'Открыть пост' : focusLabels[decisionTarget.screen],
+    target_scope: decisionTarget.scope,
   } : null;
-  const focus = urgentFocus || ((data?.focus_action?.priority || 0) >= 100 ? data?.focus_action : personalizedFocus || data?.focus_action);
+  const serverFocus = data?.focus_action;
+  const sameAttention = decision?.entity_type === 'attention' && decision.title === serverFocus?.title;
+  const focus = urgent && !sameAttention ? decisionFocus : (serverFocus?.priority || 0) >= 100 ? serverFocus : decisionFocus || personalizedFocus || serverFocus;
+  const shownDecision = (decisionFocus && focus === decisionFocus) || sameAttention ? decision : undefined;
   const activeWork = data?.work_sections?.continue_work || data?.active_work || [];
   const changes = data?.changes_24h || [];
-  const pulse = data?.community_pulse || [];
+  const pulse = data?.community_pulse?.[0];
   const results = data?.work_sections?.results || data?.completed_results || [];
-  const profileReminders = data?.profile_reminders || [];
-  const progress = data?.progress_summary;
+  const otherDecisions = decisions.filter(item => item !== shownDecision);
   const isPlatform = data?.scope?.kind === 'platform';
   const isNetwork = data?.scope?.kind === 'network';
-  const journeyActions = data?.journey_actions || [];
+  const health = data?.data_health;
+  const finance = data?.network_summary?.finance;
+  const hasMetrics = Boolean(isNetwork ? (finance?.fresh || finance?.stale || finance?.due) : health?.status && health.status !== 'missing');
+  const journeys = (data?.journey_actions || []).filter(action => action.business_id && action.id !== linkedJourney?.id);
+  const groups = [
+    { label: 'В работе', items: activeWork, icon: Activity },
+    { label: 'Готово', items: results, icon: Check },
+    { label: 'Что изменилось', items: changes, icon: Clock3 },
+  ].filter(group => group.items.length > 0);
+  const renderEvent = (item: TodayActivityItem, icon: typeof Check) => {
+    const target = activityTarget(item);
+    return <ActivityRow key={item.id} item={item} icon={icon} onClick={() => openTarget(target.screen, target.scope)} />;
+  };
 
   return (
-    <div className="px-4">
-      {journeyActions.length && !personalizedFocus && !urgentFocus ? <section className="space-y-3">{journeyActions.slice(0, 3).map((action) => action.business_id ? <JourneyActionCard key={action.id} action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} /> : null)}</section> : <motion.section
-        initial={{ opacity: 0, y: 10, filter: 'blur(4px)' }}
-        animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-        transition={spring}
-        className="rounded-[28px] bg-gradient-to-b from-zinc-900 to-zinc-900/70 p-5 shadow-[0_24px_80px_rgba(0,0,0,0.28),0_0_0_1px_rgba(255,255,255,0.08)]"
-      >
-        <div className="flex items-center gap-2 text-xs font-medium text-zinc-300">
-          <Sparkles className="h-4 w-4" />
-          {duePost ? (postApproved ? 'Пост к публикации' : 'Пост требует внимания') : focus ? 'Следующий шаг' : 'Сегодня'}
-        </div>
-        <div className="mt-4 flex items-start gap-4">
-          <div className="min-w-0 flex-1">
-            <h2 className="text-balance text-[26px] font-semibold leading-8 tracking-[-0.045em]">
-              {focus?.title || 'Сегодня от вас ничего не требуется'}
-            </h2>
-            {focus?.reason && <p className="mt-2 text-pretty text-sm leading-6 text-zinc-400">{focus.reason}</p>}
-          </div>
-          {focus?.count ? <b className="rounded-2xl bg-primary/15 px-3 py-2 text-xl tabular-nums text-zinc-200">{focus.count}</b> : !focus ? <Check aria-hidden="true" className="h-8 w-8 shrink-0 text-emerald-400" /> : null}
-        </div>
-        <button
-          type="button"
-          onClick={() => {
-            track('today_focus_open', focus?.screen || 'progress');
-            trackProduct?.('mission_open', data?.growth_loop?.mission_id || focus?.id || focus?.screen);
-            if (focus) openTarget(focus.screen, focus.target_scope);
-            else openProgress();
-          }}
-          className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary pl-4 pr-3.5 text-sm font-semibold text-white ring-1 ring-inset ring-white/15 shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96]"
-        >
-          {focus?.cta_label || (isPlatform ? 'Открыть очередь платформы' : 'Открыть план роста')}
-          <ChevronRight className="h-4 w-4" />
-        </button>
-      </motion.section>}
-
-      {personalizedFocus && focus !== personalizedFocus ? <section className="mt-3 rounded-2xl bg-white/[0.04] p-4">
-        <h2 className="text-balance text-lg font-semibold">{personalizedFocus.title}</h2>
-        <p className="mt-1 text-sm text-zinc-400">Ваше выбранное направление работы.</p>
-        <button type="button" onClick={() => openTarget(personalizedFocus.screen, personalizedFocus.target_scope)} className="mt-3 min-h-11 rounded-xl bg-white/[0.08] px-4 text-sm font-semibold active:scale-[0.96]">{personalizedFocus.cta_label}</button>
-      </section> : null}
+    <div className="space-y-4 px-4 pb-2">
+      {!data && <div className="flex items-center justify-between gap-3 text-sm text-muted-foreground" role="status">
+        Сводка недоступна{refresh && <Button variant="ghost" onClick={refresh} className="min-h-11">Повторить</Button>}
+      </div>}
+      {data?.data_warnings?.length ? <p role="status" className="text-sm text-muted-foreground">Часть данных пока недоступна.</p> : null}
+      {focus ? <section aria-label="Следующий шаг" className="rounded-[22px] border border-white/15 bg-card p-4 text-card-foreground">
+        <p className="text-xs font-medium text-muted-foreground">{statusLabel(shownDecision)}</p>
+        <h2 className="mt-1.5 text-pretty text-[22px] font-semibold leading-7 tracking-tight">{focus.title || 'Следующий шаг'}</h2>
+        {focus.reason && <p className="mt-1.5 text-sm leading-5 text-muted-foreground">{focus.reason}</p>}
+        <Button type="button" onClick={() => {
+          track('today_focus_open', focus.screen);
+          trackProduct?.('mission_open', data?.growth_loop?.mission_id || focus.id || focus.screen);
+          openTarget(focus.screen, focus.target_scope);
+        }} className="mt-3 min-h-11 w-full justify-between rounded-xl px-3 text-left ring-1 ring-inset ring-white/15">
+          {focus.cta_label || focusLabels[focus.screen || ''] || 'Открыть задачу'}<ChevronRight aria-hidden="true" className="size-4" />
+        </Button>
+      </section> : data && !data.data_warnings?.length && !linkedJourney && !journeys.length ? <div className="flex min-h-11 items-center gap-2 text-sm text-muted-foreground">
+        <Check aria-hidden="true" className="size-4 text-emerald-300" />На сегодня всё
+      </div> : null}
 
       <TodayChatEntry command={command} setCommand={setCommand} ask={ask} openChat={() => openTarget('operator')} onFocus={() => track('today_delegate_focus')} />
 
-      {activeWork.length ? (
-        <motion.section layout className="mt-4 rounded-[22px] bg-sky-400/[0.055] p-4 shadow-[0_0_0_1px_rgba(56,189,248,0.12)]">
-          <div className="flex items-center gap-2">
-            <Activity className="h-4 w-4 text-sky-300" />
-            <h2 className="text-sm font-semibold">ЛокалОС сейчас</h2>
-            <span className="ml-auto h-2 w-2 rounded-full bg-sky-300 motion-safe:animate-pulse" />
-          </div>
-          <div className="mt-3 space-y-3">
-            {activeWork.slice(0, 2).map((item) => (
-              <button key={item.id} type="button" onClick={() => openTarget(item.screen, item.business_id ? { kind: 'business', id: item.business_id } : undefined)} className="block min-h-11 w-full text-left transition-transform active:scale-[0.96]">
-                <div className="flex items-center gap-3">
-                  <div className="min-w-0 flex-1">
-                    <b className="block truncate text-xs text-zinc-200">{item.title}</b>
-                    <small className="mt-1 block truncate text-[11px] text-zinc-600">{[item.business_name, item.stage].filter(Boolean).join(' · ')}</small>
-                  </div>
-                  {item.progress !== null && item.progress !== undefined ? <b className="text-xs tabular-nums text-sky-300">{item.progress}%</b> : <Clock3 className="h-4 w-4 text-sky-300" />}
-                </div>
-                {item.progress !== null && item.progress !== undefined ? <div className="mt-2 h-1 overflow-hidden rounded-full bg-white/[0.06]"><motion.div className="h-full rounded-full bg-sky-300" animate={{ width: `${item.progress}%` }} transition={spring} /></div> : null}
-              </button>
-            ))}
-          </div>
-        </motion.section>
-      ) : null}
+      {linkedJourney?.business_id && <JourneyActionCard action={linkedJourney} businessId={linkedJourney.business_id} surface={miniAppChannel()} dark onUpdated={updateLinkedJourney || (() => refresh?.())} />}
+      {journeys.slice(0, 3).map(action => action.business_id && <details key={action.id} className="rounded-2xl border border-border bg-card px-4">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-2 text-sm font-medium">{action.title}<ChevronDown aria-hidden="true" className="size-4 shrink-0" /></summary>
+        <JourneyActionCard action={action} businessId={action.business_id} surface={miniAppChannel()} dark onUpdated={() => refresh?.()} />
+      </details>)}
 
-      <GrowthLoopPanel growthLoop={data?.growth_loop} dataHealth={data?.data_health} analyticsLevel={data?.analytics_level} rhythm={data?.rhythm} scopeKind={data?.scope?.kind} analyticsModules={data?.analytics_modules} networkSummary={data?.network_summary} problemLocations={data?.problem_locations} locationBreakdown={data?.location_breakdown} onOpenDetails={() => openTarget(isNetwork ? 'progress' : 'finance')} onOpenImport={() => { trackProduct?.('statistics_flow_opened', 'finance_import'); openFinanceImport?.(); }} onOpenLocation={(businessId, screen) => { trackProduct?.('statistics_flow_opened', businessId); openTarget(screen, { kind: 'business', id: businessId }); }} />
+      {groups.length > 0 || otherDecisions.length > 0 ? <section aria-labelledby="today-activity-title" className="rounded-[22px] border border-border bg-card/60 px-4 py-3 text-card-foreground">
+        <h2 id="today-activity-title" className="mb-1 text-base font-semibold">За сегодня</h2>
+        <div className="divide-y divide-border">
+          {groups.map(({ label, items, icon }) => <div key={label} className="pt-2">
+            <h3 className="text-xs font-medium text-muted-foreground">{label}</h3>
+            {renderEvent(items[0], icon)}
+            {items.length > 1 && <details className="mb-1">
+              <summary className="flex min-h-11 cursor-pointer list-none items-center gap-2 text-sm text-muted-foreground">Ещё {items.length - 1}<ChevronDown aria-hidden="true" className="size-4" /></summary>
+              <div className="divide-y divide-border">{items.slice(1).map(item => renderEvent(item, icon))}</div>
+            </details>}
+          </div>)}
+          {otherDecisions.length > 0 && <details className="pt-1">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 text-sm font-medium">
+              Другие задачи<span className="ml-auto text-xs tabular-nums text-muted-foreground">{otherDecisions.length}</span><ChevronDown aria-hidden="true" className="size-4 text-muted-foreground" />
+            </summary>
+            <div className="divide-y divide-border">{otherDecisions.map(item => renderEvent(item, Clock3))}</div>
+          </details>}
+        </div>
+      </section> : data && focus && !data.data_warnings?.length ? <p className="px-1 text-sm text-muted-foreground">Новых событий нет</p> : null}
 
-      {profileReminders.length ? (
-        <Section title="Профиль бизнеса">
-          {profileReminders.slice(0, 3).map((item) => (
-            <button
-              key={item.id}
-              type="button"
-              onClick={() => openTarget(item.screen || 'partnerships', item.target_scope)}
-              className="flex min-h-20 w-full items-start gap-3 py-4 text-left transition-transform active:scale-[0.96]"
-            >
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[13px] bg-primary/15 text-zinc-200"><Sparkles className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1">
-                <b className="block text-balance text-sm leading-5">{item.title}</b>
-                <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
-                {item.business_name && isNetwork ? <small className="mt-2 block truncate text-[10px] text-zinc-700">{item.business_name}</small> : null}
-              </span>
-              <ChevronRight className="mt-3 h-4 w-4 shrink-0 text-zinc-700" />
-            </button>
-          ))}
-        </Section>
-      ) : null}
+      {hasMetrics && <GrowthLoopPanel growthLoop={data?.growth_loop} dataHealth={health} analyticsLevel={data?.analytics_level} rhythm={data?.rhythm} scopeKind={data?.scope?.kind} analyticsModules={data?.analytics_modules} networkSummary={data?.network_summary} onOpenDetails={() => openTarget(isNetwork ? 'progress' : 'finance')} onOpenImport={() => openTarget('finance_import')} showImportAction={false} />}
 
-      <Section title="Что изменилось">
-        {changes.length ? changes.slice(0, 3).map((item) => <ActivityRow key={item.id} item={item} icon={Clock3} onClick={() => openTarget(item.screen, item.business_id ? { kind: 'business', id: item.business_id } : undefined)} />) : (
-          <div className="flex min-h-16 items-center gap-3 py-3 text-sm text-zinc-600"><Check className="h-5 w-5 text-emerald-400" />За последние сутки ничего нового.</div>
-        )}
-      </Section>
+      {pulse && <section aria-label="Пульс сообщества" className="rounded-[22px] border border-border bg-card/60 px-4 py-3">
+        <h2 className="text-sm font-semibold">Пульс сообщества</h2>
+        {pulse.source_url ? <a href={pulse.source_url} target="_blank" rel="noreferrer" onClick={() => track('today_pulse_open', pulse.id)} className="mt-1 flex min-h-12 items-center justify-between gap-3 rounded-lg focus-visible:outline focus-visible:outline-ring">
+          <span className="min-w-0 text-sm">{pulse.title}</span><ArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+        </a> : <p className="mt-2 text-sm">{pulse.title}</p>}
+        <p className="text-xs text-muted-foreground">{[pulse.source_name, pulse.message_count ? ruCountLabel(pulse.message_count, 'сообщение', 'сообщения', 'сообщений') : ''].filter(Boolean).join(' · ')}</p>
+        <button type="button" onClick={() => openTarget('feed')} className="min-h-11 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">Открыть ленту</button>
+      </section>}
 
-      {pulse.length || openSources ? (
-        <Section title="Пульс сообщества" action={openSources ? <button type="button" onClick={openSources} className="min-h-11 rounded-[14px] px-3 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]">Источники</button> : null}>
-          {pulse.length ? pulse.map((item, index) => (
-            <a
-              key={item.id}
-              href={item.source_url || undefined}
-              target="_blank"
-              rel="noreferrer"
-              onClick={() => track('today_pulse_open', item.id)}
-              className="flex min-h-20 items-start gap-3 py-4 transition-transform active:scale-[0.96]"
-            >
-              <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-[13px] ${index === 0 ? 'bg-primary/15 text-zinc-200' : 'bg-white/[0.045] text-zinc-500'}`}><Radio className="h-4 w-4" /></span>
-              <span className="min-w-0 flex-1">
-                {item.eyebrow ? <small className="mb-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-zinc-200">{item.eyebrow}</small> : null}
-                <b className="block text-balance text-sm leading-5">{item.title}</b>
-                <small className="mt-1 block text-pretty text-[11px] leading-4 text-zinc-600">{item.description}</small>
-                <small className="mt-2 block truncate text-[10px] text-zinc-700">{[item.source_name, item.message_count ? ruCountLabel(item.message_count, 'сообщение', 'сообщения', 'сообщений') : '', timeLabel(item.last_discussed_at)].filter(Boolean).join(' · ')}</small>
-              </span>
-              <ArrowUpRight className="h-4 w-4 shrink-0 text-zinc-700" />
-            </a>
-          )) : <button type="button" onClick={openSources} className="flex min-h-16 w-full items-center gap-3 py-3 text-left text-sm text-muted-foreground"><Radio className="h-5 w-5 text-zinc-200" /><span>Настроить источники</span><ChevronRight aria-hidden="true" className="ml-auto h-4 w-4" /></button>}
-        </Section>
-      ) : null}
-
-      <Section title="Готово в ЛокалОС">
-        {results.length ? (
-          <AnimatePresence initial={false}>
-            {results.slice(0, 3).map((item) => (
-              <motion.div key={item.id} initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -5 }} transition={spring}>
-                <ActivityRow item={item} icon={Check} accent onClick={() => openTarget(item.screen, item.business_id ? { kind: 'business', id: item.business_id } : undefined)} />
-              </motion.div>
-            ))}
-          </AnimatePresence>
-        ) : <div className="py-4 text-pretty text-sm leading-6 text-zinc-600">Готовых материалов пока нет.</div>}
-      </Section>
-
-      {progress ? (
-        <section className="mt-7 rounded-[24px] bg-gradient-to-br from-primary/[0.1] to-white/[0.035] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]">
-          <div className="flex items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold">План роста</h2>
-            </div>
-            <b className="text-2xl tabular-nums text-zinc-200">{progress.percent || 0}%</b>
-          </div>
-          <div className="mt-4 h-2 overflow-hidden rounded-full bg-white/10"><motion.div className="h-full rounded-full bg-zinc-300" initial={false} animate={{ width: `${progress.percent || 0}%` }} transition={spring} /></div>
-          <p className="mt-3 text-pretty text-xs leading-5 text-zinc-500">Выполнено <span className="tabular-nums">{progress.completed_milestones || 0}</span> из <span className="tabular-nums">{progress.total_milestones || 0}</span> шагов.</p>
-          <button type="button" onClick={() => { track('today_progress_open', 'progress'); openProgress(); }} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.07] pl-4 pr-3.5 text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-transform active:scale-[0.96]">Открыть план роста<ChevronRight className="h-4 w-4" /></button>
-        </section>
-      ) : isPlatform ? (
-        <section className="mt-7 rounded-[24px] bg-gradient-to-br from-primary/[0.1] to-white/[0.035] p-5 shadow-[0_18px_60px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]">
-          <small className="text-zinc-600">Операционная картина платформы</small>
-          <b className="mt-1 block text-balance text-lg">Все очереди и инциденты в одном месте</b>
-          <p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">В очереди собраны инциденты и задачи платформы в порядке приоритета.</p>
-          <button type="button" onClick={() => { track('today_progress_open', 'platform_inbox'); openTarget('tasks'); }} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.07] pl-4 pr-3.5 text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-transform active:scale-[0.96]">Открыть очередь платформы<ChevronRight className="h-4 w-4" /></button>
-        </section>
-      ) : null}
+      {(personalizedFocus && focus !== personalizedFocus) || isPlatform ? <div className="flex flex-wrap gap-x-4">
+        {personalizedFocus && focus !== personalizedFocus && <button type="button" onClick={() => openTarget(personalizedFocus.screen, personalizedFocus.target_scope)} className="min-h-11 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">{personalizedFocus.cta_label}</button>}
+        {isPlatform && <button type="button" onClick={() => { track('today_progress_open', 'platform_inbox'); openProgress(); }} className="min-h-11 text-sm font-medium text-muted-foreground underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-ring">Открыть очередь платформы</button>}
+      </div> : null}
     </div>
   );
 };

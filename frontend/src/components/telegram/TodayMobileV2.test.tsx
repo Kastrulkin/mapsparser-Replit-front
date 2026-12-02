@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { AnimatePresence } from 'framer-motion';
 import type { ReactElement } from 'react';
@@ -36,7 +36,7 @@ describe('TodayMobileV2', () => {
       }] } }}
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
-    expect(screen.getByText('Пост к публикации')).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Следующий шаг' })).toBeVisible();
     expect(screen.getByText(/Пост согласован/)).toBeVisible();
     expect(screen.queryByText(/нет задач|ничего не требуется/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Открыть пост', exact: true }));
@@ -50,7 +50,7 @@ describe('TodayMobileV2', () => {
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
     await waitFor(() => expect(screen.getByRole('heading', { name: 'Ошибка обновления' })).toBeVisible());
-    expect(screen.getByRole('heading', { name: 'Контент-план', level: 2 })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Открыть контент-план' })).toBeVisible();
   });
 
   it('links the quick composer on Today to the same chat', async () => {
@@ -128,33 +128,37 @@ describe('TodayMobileV2', () => {
     expect(screen.queryByText(/21 сообщений/)).not.toBeInTheDocument();
   });
 
-  it('shows a useful business history reminder and opens the right business', async () => {
-    const openTarget = vi.fn();
-    renderToday(
-      <TodayMobileV2
-        data={{
-          scope: { kind: 'business', id: 'business-1', name: 'Органика' },
-          profile_reminders: [{
-            id: 'business-history:business-1',
-            title: 'Расскажите о бизнесе',
-            description: 'ЛокалОС будет точнее готовить контент и предложения партнёрам.',
-            screen: 'partnerships',
-            target_scope: { kind: 'business', id: 'business-1' },
-          }],
-        }}
-        loading={false}
-        slowLoading={false}
-        command=""
-        setCommand={vi.fn()}
-        ask={vi.fn()}
-        openTarget={openTarget}
-        openProgress={vi.fn()}
-        track={vi.fn()}
-      />,
-    );
+  it('keeps quiet days compact and omits optional setup when there is no data', () => {
+    renderToday(<TodayMobileV2
+      data={{ scope: { kind: 'business', id: 'business-1' }, data_health: { status: 'missing' },
+        profile_reminders: [{ id: 'setup', title: 'Расскажите о бизнесе', screen: 'business_knowledge' }] }}
+      loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
+      openTarget={vi.fn()} openProgress={vi.fn()} track={vi.fn()} />);
 
-    expect(screen.getByRole('heading', { name: 'Профиль бизнеса' })).toBeVisible();
-    await userEvent.click(screen.getByRole('button', { name: /Расскажите о бизнесе/ }));
-    expect(openTarget).toHaveBeenCalledWith('partnerships', { kind: 'business', id: 'business-1' });
+    expect(screen.getByText('На сегодня всё')).toBeVisible();
+    expect(screen.queryByRole('region', { name: 'За сегодня' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Расскажите о бизнесе')).not.toBeInTheDocument();
+    expect(screen.queryByText('Показатели бизнеса')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Пульс сообщества' })).not.toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Сообщение в чат' })).toBeVisible();
+  });
+
+  it('shows non-empty groups, keeps additional results one tap away, and opens an exact post', async () => {
+    const openTarget = vi.fn();
+    const user = userEvent.setup();
+    renderToday(<TodayMobileV2
+      data={{ work_sections: { results: [
+        { id: 'content_item:first', entity_type: 'content_item', entity_id: 'first', business_id: 'location', title: 'Первый пост' },
+        { id: 'content_item:next', entity_type: 'content_item', entity_id: 'next', business_id: 'location', title: 'Второй пост' },
+      ], continue_work: [{ id: 'maps', screen: 'cards', title: 'Карты обновляются' }] } }}
+      loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
+      openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
+    const summary = screen.getByRole('region', { name: 'За сегодня' });
+    expect(within(summary).getByRole('heading', { name: 'В работе' })).toBeVisible();
+    expect(within(summary).getByRole('heading', { name: 'Готово' })).toBeVisible();
+    expect(within(summary).queryByRole('heading', { name: 'Что изменилось' })).not.toBeInTheDocument();
+    await user.click(within(summary).getByText('Ещё 1'));
+    await user.click(within(summary).getByRole('button', { name: 'Второй пост' }));
+    expect(openTarget).toHaveBeenCalledWith('content', { kind: 'business', id: 'location', itemId: 'next' });
   });
 });

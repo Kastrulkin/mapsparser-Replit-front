@@ -185,3 +185,26 @@ it('keeps content plan items out of cards when the cards request fails', async (
   expect(await screen.findByText(/Сервис временно вернул некорректный ответ/)).toBeInTheDocument();
   expect(screen.queryByText('Post that is not a map card')).not.toBeInTheDocument();
 });
+
+it('does not show the previous business on Today when the new summary fails', async () => {
+  const first = { ...bootstrap.selected_scope, can_switch: true };
+  const second = { ...first, id: 'business-2', name: 'Other business', business_ids: ['business-2'] };
+  vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url === '/api/operator/max/bootstrap') return json({ ...bootstrap, selected_scope: first, catalog: { businesses: [first, second], total_choices: 2 } });
+    if (url === '/api/operator/max/scope') return json({ ...bootstrap, selected_scope: second });
+    if (url.startsWith('/api/operator/mobile/today')) {
+      if (url.includes('scope_id=business-2')) return Promise.resolve(new Response('Bad Gateway', { status: 502 }));
+      return json({ scope: first, focus_action: { title: 'Private task from business one', screen: 'reviews' } });
+    }
+    return json({ items: [], summary: { attention_items: [] } });
+  }));
+  renderControl();
+  const user = userEvent.setup();
+  expect(await screen.findByText('Private task from business one')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /MAX Business/ }));
+  await user.click(await screen.findByRole('button', { name: /Other business/ }));
+  expect(await screen.findByRole('button', { name: 'Повторить', exact: true })).toBeVisible();
+  expect(screen.queryByText('Private task from business one')).not.toBeInTheDocument();
+  expect(screen.queryByText('На сегодня всё')).not.toBeInTheDocument();
+});

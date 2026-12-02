@@ -133,7 +133,7 @@ export const TelegramControlWorkspace = () => {
   const [selectedContent, setSelectedContent] = useState<(ModuleItem & { content_version?: string; selection_type?: 'content_item' | 'partner' }) | null>(null);
   const [clearWorkSelection, setClearWorkSelection] = useState(false);
   const [financeChatFor, setFinanceChatFor] = useState<string | null>(null);
-  useEffect(() => { if (module === 'finance_import') window.scrollTo(0, 0); }, [module]);
+  useEffect(() => { if (module === 'finance_import' || tab === 'today') window.scrollTo(0, 0); }, [module, tab]);
   const operatorSending = useRef(false);
   const operatorHistoryVersion = useRef(0);
   const pendingOperatorRequest = useRef({ businessId: "", text: "", id: "" });
@@ -224,8 +224,9 @@ export const TelegramControlWorkspace = () => {
 
   const loadJourneyAction = async (actionId: string, businessId: string) => {
     if (!actionId || !businessId) return;
+    const requestVersion = scopeRequestVersion.current;
     const response = await fetch(`/api/journey-actions/${encodeURIComponent(actionId)}?business_id=${encodeURIComponent(businessId)}`, { headers: authHeaders() }).then(readJson<{ action?: JourneyAction }>);
-    setJourneyAction(response.action || null);
+    if (requestVersion === scopeRequestVersion.current) setJourneyAction(response.action || null);
   };
 
   const loadBootstrap = async (query = '', cursor = '', appendCatalog = false, catalogOnly = false, requestedVersion?: number) => {
@@ -413,6 +414,8 @@ export const TelegramControlWorkspace = () => {
       const scopeChanged = result.selected_scope?.kind !== scope?.kind || (result.selected_scope?.id || null) !== (scope?.id || null);
       if (scopeChanged) {
         moduleReturnTab.current = 'today';
+        setTodayData(null);
+        setJourneyAction(null);
         setSelectedReviews([]);
         setActionPreview(null);
         setReviewLocation('');
@@ -627,6 +630,16 @@ export const TelegramControlWorkspace = () => {
     setDeepLinkItemId(route.itemId);
   }, [bootstrap]);
 
+  const linkedJourney = journeyAction && scope?.kind === 'business' && scope.id && (!journeyAction.business_id || journeyAction.business_id === scope.id)
+    ? { ...journeyAction, business_id: scope.id }
+    : null;
+  const updateLinkedJourney = (nextAction?: JourneyAction) => {
+    if (!linkedJourney?.business_id) return;
+    if (nextAction) setJourneyAction(nextAction);
+    else void loadJourneyAction(linkedJourney.id, linkedJourney.business_id);
+    void loadToday(scope, true, true);
+  };
+
   const openMobileTarget = (screen = 'tasks', targetScope?: { kind?: string; id?: string; itemId?: string }, journalView: 'journal' | 'day_brief' = 'journal') => {
     if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; }
     const destination = screen === 'analytics' || screen === 'finance_import' || screen === 'finance_chat' ? 'finance' : screen;
@@ -831,18 +844,27 @@ export const TelegramControlWorkspace = () => {
         header={<TopBar />}
         error={error}
         overlay={<><ActionPreviewSheet preview={actionPreview} busy={reviewActionBusy === 'bulk'} confirmLabel="Подготовить ответы" onConfirm={() => void confirmSelectedReviews()} onCancel={() => setActionPreview(null)} /><JobProgressSheet job={restoredJob} busy={restoredJobBusy} onClose={() => setRestoredJob(null)} onRetry={() => void retryRestoredJob()} onCancel={() => void cancelRestoredJob()} />{paywall ? <SubscriptionPaywall item={paywall} close={() => setPaywall(null)} /> : null}{showOnboarding ? <LeadJourneyOnboarding onFinish={completeLeadJourneyOnboarding} /> : null}</>}
+        quiet={tab === 'today'}
         navigation={!picker && !showOnboarding ? <BottomNav current={tab} setCurrent={(next) => openMobileTarget(next)} /> : null}
       >
         <AnimatePresence initial={false} mode="wait">
           <motion.div key={`${tab}-${module}-${picker}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={spring}>
             {picker && pickerNetwork ? <NetworkScopePicker network={pickerNetwork} currentScope={scope} locations={networkLocations.items || []} total={networkLocations.counts?.total || 0} nextCursor={networkLocations.cursor} search={networkSearch} setSearch={setNetworkSearch} loading={networkLocationsLoading} choose={chooseScope} back={() => { setPickerNetwork(null); setNetworkSearch(''); }} loadMore={() => void loadNetworkLocations(pickerNetwork, networkSearch, networkLocations.cursor || '', true)} /> : null}
             {picker && !pickerNetwork ? <ScopePicker catalog={catalog} search={search} setSearch={setSearch} choose={chooseScope} openNetwork={(network) => { setPickerNetwork(network); setNetworkSearch(''); }} loadMore={() => void loadBootstrap(search.trim(), catalog?.next_business_cursor || '', true, true)} /> : null}
-            {!picker && tab === 'today' ? <><TodayEntry openBriefing={scope?.kind === 'business' && bootstrap?.navigation?.some(item => item.key === 'work_journal' && item.status === 'available') ? () => openMobileTarget('work_journal', undefined, 'day_brief') : undefined} />{journeyAction && scope?.kind === 'business' && scope.id ? <div className="px-4 pb-4"><JourneyActionCard action={journeyAction} businessId={scope.id} surface={miniAppChannel()} dark onUpdated={(nextAction) => {
-              if (nextAction) setJourneyAction(nextAction);
-              else void loadJourneyAction(journeyAction.id, scope.id || '');
-              void loadToday(scope, true, true);
-            }} /></div> : null}{bootstrap?.today_v2_enabled !== false ? <TodayMobileV2 data={todayData} loading={todayLoading} slowLoading={todaySlowLoading} command={command} setCommand={setCommand} ask={askOperator} openTarget={openMobileTarget} openProgress={() => openMobileTarget(scope?.kind === 'platform' ? 'tasks' : 'progress')} openSources={scope?.kind === 'business' ? () => openMobileTarget('community_sources') : undefined} track={trackMobileInteraction} trackProduct={trackProductEvent} openFinanceImport={() => openMobileTarget('finance_import')} refresh={() => void loadToday(scope, true, true)} /> : <Today summary={summary} tasks={tasks} command={command} setCommand={setCommand} ask={askOperator} openTask={openTask} openChat={() => openMobileTarget('operator')} />}</> : null}
-            
+            {!picker && tab === 'today' && <>
+              <TodayEntry openBriefing={scope?.kind === 'business' && bootstrap?.navigation?.some(item => item.key === 'work_journal' && item.status === 'available') ? () => openMobileTarget('work_journal', undefined, 'day_brief') : undefined} />
+              {bootstrap?.today_v2_enabled !== false ? <TodayMobileV2
+                data={todayData} loading={todayLoading} slowLoading={todaySlowLoading}
+                command={command} setCommand={setCommand} ask={askOperator} openTarget={openMobileTarget}
+                openProgress={() => openMobileTarget(scope?.kind === 'platform' ? 'tasks' : 'progress')}
+                linkedJourney={linkedJourney} updateLinkedJourney={updateLinkedJourney}
+                track={trackMobileInteraction} trackProduct={trackProductEvent} refresh={() => void loadToday(scope, true, Boolean(todayData))}
+              /> : <>
+                {linkedJourney?.business_id && <div className="px-4 pb-4"><JourneyActionCard action={linkedJourney} businessId={linkedJourney.business_id} surface={miniAppChannel()} dark onUpdated={updateLinkedJourney} /></div>}
+                <Today summary={summary} tasks={tasks} command={command} setCommand={setCommand} ask={askOperator} openTask={openTask} openChat={() => openMobileTarget('operator')} />
+              </>}
+            </>}
+
             {!picker && tab === 'tasks' ? <Tasks items={tasks} filter={taskFilter} setFilter={setTaskFilter} openTask={openTask} /> : null}
             {!picker && tab === 'feed' ? bootstrap?.navigation?.find((item) => item.key === 'feed')?.status === 'read_only' ? <Screen title="Лента" subtitle="Главные темы и сигналы из вашей индустрии."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'feed')} /></Screen> : <CommunityFeedMobile scope={scope} preview={preview} openSources={scope?.kind === 'business' ? () => openMobileTarget('community_sources') : undefined} openTarget={openMobileTarget} /> : null}
             {!picker && tab === 'reviews' ? bootstrap?.navigation?.find((item) => item.key === 'reviews')?.status === 'read_only' ? <Screen title="Отзывы" subtitle="Новые отзывы и подготовленные ответы."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'reviews')} /></Screen> : <Reviews result={reviews} summary={summary} status={reviewStatus} setStatus={setReviewStatus} source={reviewSource} setSource={setReviewSource} rating={reviewRating} setRating={setReviewRating} location={reviewLocation} setLocation={setReviewLocation} selected={selectedReviews} setSelected={setSelectedReviews} loading={reviewsLoading} actionBusy={reviewActionBusy} generate={generateReviewReply} updateDraft={updateReviewDraft} markPublished={markReviewPublished} prepareSelected={() => void prepareSelectedReviews(selectedReviews)} loadMore={() => void loadReviews(reviewStatus, true)} /> : null}
