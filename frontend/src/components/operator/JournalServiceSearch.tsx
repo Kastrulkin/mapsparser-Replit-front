@@ -1,6 +1,6 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { workJournalInboxCopy } from '../workJournalCopy';
-import { journalServiceSearchCopy } from './journalServiceSearchCopy';
+import { journalServiceSearchCopy, journalServiceSearchFormCopy } from './journalServiceSearchCopy';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -14,6 +14,7 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
   const { language: interfaceLanguage } = useLanguage();
   const [region, source, reviewCost, reviewBeforeStart, confirmSearch, closeSearch] = journalServiceSearchCopy[interfaceLanguage];
   const [, , , , , , , , findProvider] = workJournalInboxCopy[interfaceLanguage];
+  const [who, example, location, criteria, criteriaExample, providerCount, resultLabel, contacts, drafts, message, messageExample, messageLanguage] = journalServiceSearchFormCopy[interfaceLanguage];
   const [audience,setAudience]=useState(''); const [geography,setGeography]=useState(city || '');
   const [requirements,setRequirements]=useState(''); const [count,setCount]=useState(3);
   const [mode,setMode]=useState('find_only'); const [offer,setOffer]=useState(''); const [language,setLanguage]=useState('ru');
@@ -32,11 +33,11 @@ export function JournalServiceSearch({ businessId, entryId, version, quote, city
   return <section className="space-y-3 rounded-md border p-3" aria-label={region}>
     <h3 className="font-semibold">{findProvider}</h3><p className="text-sm text-muted-foreground">{source}: {quote}</p>
     <fieldset disabled={busy} className="space-y-3">
-      <label className="block">Кого найти?<Input autoFocus maxLength={500} value={audience} onChange={event=>{edited();setAudience(event.target.value);}} placeholder="Например: компании по мойке окон с выездом в салон"/></label>
-      <label className="block">Город, район или адрес<Input maxLength={120} value={geography} onChange={event=>{edited();setGeography(event.target.value);}}/></label>
-      <label className="block">Что проверить, каждое условие с новой строки<Textarea value={requirements} onChange={event=>{edited();setRequirements(event.target.value);}} placeholder="Выезжают по нашему адресу&#10;Могут прислать стоимость и свободное время"/></label>
-      <div className="flex flex-wrap gap-3"><label>Сколько исполнителей<Input type="number" min={1} max={10} value={count} onChange={event=>{edited();setCount(Number(event.target.value));}}/></label><label>Результат<select className="block min-h-11 rounded-md border bg-background p-2" value={mode} onChange={event=>{edited();setMode(event.target.value);}}><option value="find_only">Список с проверенными контактами</option><option value="prepare_only">Список и черновики обращений</option></select></label></div>
-      {mode==='prepare_only' && <><label className="block">О чём написать исполнителю<Textarea maxLength={2000} value={offer} onChange={event=>{edited();setOffer(event.target.value);}} placeholder="Что требуется, какие условия и сроки нужно уточнить"/></label><label>Язык обращения<select className="block min-h-11 rounded-md border bg-background p-2" value={language} onChange={event=>{edited();setLanguage(event.target.value);}}><option value="ru">Русский</option><option value="en">Английский</option></select></label></>}
+      <label className="block">{who}<Input autoFocus maxLength={500} value={audience} onChange={event=>{edited();setAudience(event.target.value);}} placeholder={example}/></label>
+      <label className="block">{location}<Input maxLength={120} value={geography} onChange={event=>{edited();setGeography(event.target.value);}}/></label>
+      <label className="block">{criteria}<Textarea value={requirements} onChange={event=>{edited();setRequirements(event.target.value);}} placeholder={criteriaExample}/></label>
+      <div className="flex flex-wrap gap-3"><label>{providerCount}<Input type="number" min={1} max={10} value={count} onChange={event=>{edited();setCount(Number(event.target.value));}}/></label><label>{resultLabel}<select className="block min-h-11 rounded-md border bg-background p-2" value={mode} onChange={event=>{edited();setMode(event.target.value);}}><option value="find_only">{contacts}</option><option value="prepare_only">{drafts}</option></select></label></div>
+      {mode==='prepare_only' && <><label className="block">{message}<Textarea maxLength={2000} value={offer} onChange={event=>{edited();setOffer(event.target.value);}} placeholder={messageExample}/></label><label>{messageLanguage}<select className="block min-h-11 rounded-md border bg-background p-2" value={language} onChange={event=>{edited();setLanguage(event.target.value);}}><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></label></>}
     </fieldset>
     <p className="text-sm text-muted-foreground">Ищем в интернете. Условия выезда и близость проверяем по адресу; точное расстояние может быть неизвестно. До подтверждения поиск не запускается. Отправка обращений и договорённости требуют отдельного решения.</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
