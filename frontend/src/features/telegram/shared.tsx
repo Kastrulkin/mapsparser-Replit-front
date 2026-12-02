@@ -1,5 +1,6 @@
 import {
 AlertCircle,
+ArrowLeft,
 Star
 } from 'lucide-react';
 
@@ -16,5 +17,11 @@ export const Empty = ({ icon: Icon, title, text }: { icon: typeof Star; title: s
 export const InlineError = ({ text }: { text: string }) => <div className="mb-3 flex gap-2 rounded-[16px] bg-rose-500/10 p-3 text-xs leading-5 text-rose-100 ring-1 ring-inset ring-rose-400/20"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{text}</div>;
 
 export const ReviewSkeleton = () => <div className="space-y-3">{[1, 2, 3].map((item) => <div key={item} className="h-44 animate-pulse rounded-[24px] bg-white/[0.04] motion-reduce:animate-none" />)}</div>;
+
+export const ScreenBackButton = ({ onClick }: { onClick: () => void }) => (
+  <button type="button" aria-label="Назад" onClick={onClick} className="grid size-11 shrink-0 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] focus-visible:outline focus-visible:outline-ring active:scale-[0.96]">
+    <ArrowLeft aria-hidden="true" className="size-4" />
+  </button>
+);
 
 export const Screen = ({ title, subtitle, children, action }: { title: string; subtitle?: string; children: React.ReactNode; action?: React.ReactNode }) => <section className="px-4"><div className="mb-5 flex items-start gap-3"><div className="min-w-0 flex-1"><h1 className="text-balance text-2xl font-semibold tracking-[-0.04em]">{title}</h1>{subtitle && <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">{subtitle}</p>}</div>{action}</div>{children}</section>;

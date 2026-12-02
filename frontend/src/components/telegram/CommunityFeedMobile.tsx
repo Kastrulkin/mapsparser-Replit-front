@@ -9,6 +9,7 @@ import {
 	type CommunityFeedPayload
 } from '@/lib/communityFeed';
 import { mobileAuthHeaders, mobileScopeQuery, readMobileJson } from '@/lib/mobileDataClient';
+import { Screen, ScreenBackButton } from '@/features/telegram/shared';
 import type { MobileScope } from './ScopeProvider.logic';
 
 export type { CommunityFeedItem, CommunityFeedPayload, CommunityFeedTopic, CommunityFeedTrend } from '@/lib/communityFeed';
@@ -67,7 +68,7 @@ const openExternal = (url?: string | null) => {
   openMiniAppLink(url);
 };
 
-const FeedSkeleton = () => <div aria-label="Загружаем ленту" className="space-y-3 px-4">
+const FeedSkeleton = () => <div aria-label="Загружаем ленту" className="space-y-3">
   <div className="h-[430px] animate-pulse rounded-[26px] bg-white/[0.04] motion-reduce:animate-none" />
   <div className="h-28 animate-pulse rounded-[22px] bg-white/[0.04] motion-reduce:animate-none" />
   <div className="h-28 animate-pulse rounded-[22px] bg-white/[0.04] motion-reduce:animate-none" />
@@ -76,11 +77,12 @@ const FeedSkeleton = () => <div aria-label="Загружаем ленту" class
 type CommunityFeedMobileProps = {
   scope?: MobileScope;
   preview?: boolean;
+  back?: () => void;
   openSources?: () => void;
   openTarget?: (target: string) => void;
 };
 
-export const CommunityFeedMobile = ({ scope, preview = false, openSources, openTarget }: CommunityFeedMobileProps) => {
+export const CommunityFeedMobile = ({ scope, preview = false, openSources, openTarget, back }: CommunityFeedMobileProps) => {
   const [payload, setPayload] = useState<CommunityFeedPayload | null>(preview ? previewPayload : null);
   const [pending, setPending] = useState<CommunityFeedItem[]>([]);
   const [loading, setLoading] = useState(!preview);
@@ -150,15 +152,13 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
     } finally { setLoadingMore(false); }
   };
 
-  if (loading && !payload) return <FeedSkeleton />;
+  const backAction = back && <ScreenBackButton onClick={back} />;
+  if (loading && !payload) return <Screen title="Лента" action={backAction}><FeedSkeleton /></Screen>;
 
-  return <section className="px-4">
-    <div className="mb-5 flex items-start gap-3">
-      <div className="min-w-0 flex-1">
-        <h1 className="text-balance text-2xl font-semibold tracking-[-0.04em]">Лента</h1>
-      </div>
-      {canManageSources ? <button type="button" onClick={openSources} aria-label="Источники ленты" className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/[0.05] text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96]"><Plus className="h-5 w-5" /></button> : null}
-    </div>
+  return <Screen title="Лента" action={<div className="flex items-start gap-2">
+    {backAction}
+    {canManageSources ? <button type="button" onClick={openSources} aria-label="Источники ленты" className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/[0.05] text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96]"><Plus className="h-5 w-5" /></button> : null}
+  </div>}>
 
     {error ? <div role="alert" className="mb-4 flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 shadow-[0_0_0_1px_rgba(251,113,133,0.2)]"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
 
@@ -219,7 +219,7 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
     </div> : <div className="mt-3 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"><MessageSquareText className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">Сообщений пока нет</h3><p className="mx-auto mt-2 max-w-xs text-pretty text-sm leading-6 text-zinc-600">ЛокалОС покажет здесь новые публичные сообщения из ваших и отраслевых источников.</p>{canManageSources ? <button type="button" onClick={openSources} className="mt-4 min-h-11 rounded-[14px] bg-primary px-4 text-xs font-semibold text-white transition-transform active:scale-[0.96]">Добавить источник</button> : null}</div>}
 
     {payload?.cursor ? <button type="button" onClick={() => void loadMore()} disabled={loadingMore} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-white/[0.05] text-sm font-semibold text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96] disabled:opacity-50">{loadingMore ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}{loadingMore ? 'Загружаем…' : 'Показать ещё'}</button> : null}
-  </section>;
+  </Screen>;
 };
 
 export default CommunityFeedMobile;

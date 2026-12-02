@@ -28,7 +28,7 @@ import { AnalyticsModule, FinanceModule } from '@/features/telegram/FinanceModul
 import { dateLabel, isPreview, providerName } from '@/features/telegram/format';
 import { spring } from '@/features/telegram/motion';
 import { previewBootstrap, previewModules, previewProgress, previewReviews, previewToday } from '@/features/telegram/preview';
-import { Empty, FilterSelect, InlineError, MetricMini, ReviewSkeleton, Screen, Segments, StatusPill } from '@/features/telegram/shared';
+import { Empty, FilterSelect, InlineError, MetricMini, ReviewSkeleton, Screen, ScreenBackButton, Segments, StatusPill } from '@/features/telegram/shared';
 import type { AttentionItem, Bootstrap, BusinessCatalogItem, Catalog, ModuleData, ModuleItem, ModuleScreenProps, NavigationItem, NetworkCatalogItem, NetworkLocationsResult, NotificationPreferences, OperatorActionDecision, OperatorMessage, Review, ReviewResult, ReviewsProps, Summary, Tab, TelegramWebApp, Workspace } from '@/features/telegram/types';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { clearLeadJourneyToken, saveLeadJourneyToken, type JourneyAction, type LeadJourneyKey } from '@/lib/leadJourney';
@@ -99,6 +99,7 @@ export const TelegramControlWorkspace = () => {
   const [tab, setTab] = useState<Tab>('today');
   const [module, setModule] = useState('');
   const moduleReturnTab = useRef<Tab>('today');
+  const tabReturn = useRef<Partial<Record<Tab, Tab>>>({});
   const [contentEditing, setContentEditing] = useState(false);
   const closeModule = useCallback(() => { if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; } setModule(''); setTab(moduleReturnTab.current); }, [contentEditing]);
   const [loading, setLoading] = useState(!preview);
@@ -392,14 +393,21 @@ export const TelegramControlWorkspace = () => {
     return () => window.clearTimeout(timer);
   }, [loadNetworkLocationsEffect, picker, pickerNetwork, networkSearch]);
 
+  const goBack = useCallback(() => {
+    if (pickerNetwork) setPickerNetwork(null);
+    else if (picker) setPicker(false);
+    else if (module === 'client_handoffs' && isDirectClientLaunch && webApp()?.close) webApp()?.close?.();
+    else if (module) closeModule();
+    else setTab(tabReturn.current[tab] || (tab === 'more' ? 'menu' : 'today'));
+  }, [pickerNetwork, picker, module, isDirectClientLaunch, closeModule, tab]);
+
   useEffect(() => {
     const back = webApp()?.BackButton;
     if (!back) return;
-    const goBack = () => { if (pickerNetwork) setPickerNetwork(null); else if (picker) setPicker(false); else if (module === 'client_handoffs' && isDirectClientLaunch && webApp()?.close) webApp()?.close?.(); else if (module) closeModule(); else setTab('today'); };
     if (showOnboarding) back.hide();
     else if (module || picker || tab !== 'today') { back.show(); back.onClick(goBack); } else back.hide();
     return () => back.offClick(goBack);
-  }, [module, picker, pickerNetwork, showOnboarding, tab, closeModule, isDirectClientLaunch]);
+  }, [goBack, module, picker, showOnboarding, tab]);
 
   const chooseScope = async (kind: string, id?: string | null) => {
     if (preview) { setPicker(false); setPickerNetwork(null); return true; }
@@ -414,6 +422,7 @@ export const TelegramControlWorkspace = () => {
       const scopeChanged = result.selected_scope?.kind !== scope?.kind || (result.selected_scope?.id || null) !== (scope?.id || null);
       if (scopeChanged) {
         moduleReturnTab.current = 'today';
+        tabReturn.current = {};
         setTodayData(null);
         setJourneyAction(null);
         setSelectedReviews([]);
@@ -618,6 +627,10 @@ export const TelegramControlWorkspace = () => {
       return;
     }
     const route = resolveMobileRoute(bootstrap.resolved_deep_link, bootstrap.navigation || []);
+    if (bootstrap.resolved_deep_link) {
+      tabReturn.current = {};
+      moduleReturnTab.current = 'today';
+    }
     setTab(route.tab);
     setModule(route.module);
     if (route.tab === 'reviews') {
@@ -656,7 +669,15 @@ export const TelegramControlWorkspace = () => {
       }
       if (screen === 'work_journal') setJournalInitialView(journalView);
       if (screen === 'content' || screen === 'partnerships') setDeepLinkItemId(targetScope?.itemId || '');
-      if (isTab(screen)) { setModule(''); setTab(screen); return; }
+      if (isTab(screen)) {
+        const origin = module ? moduleReturnTab.current : tab;
+        if (screen !== origin && (screen === 'reviews' || screen === 'tasks' || screen === 'feed')) {
+          tabReturn.current[screen] = origin;
+        }
+        setModule('');
+        setTab(screen);
+        return;
+      }
       const moduleTarget = screen === 'analytics' ? 'finance' : screen;
       if (!module) moduleReturnTab.current = tab;
       setTab('more'); setModule(moduleTarget || 'tasks');
@@ -845,7 +866,7 @@ export const TelegramControlWorkspace = () => {
         error={error}
         overlay={<><ActionPreviewSheet preview={actionPreview} busy={reviewActionBusy === 'bulk'} confirmLabel="Подготовить ответы" onConfirm={() => void confirmSelectedReviews()} onCancel={() => setActionPreview(null)} /><JobProgressSheet job={restoredJob} busy={restoredJobBusy} onClose={() => setRestoredJob(null)} onRetry={() => void retryRestoredJob()} onCancel={() => void cancelRestoredJob()} />{paywall ? <SubscriptionPaywall item={paywall} close={() => setPaywall(null)} /> : null}{showOnboarding ? <LeadJourneyOnboarding onFinish={completeLeadJourneyOnboarding} /> : null}</>}
         quiet={tab === 'today' || tab === 'operator' || tab === 'progress'}
-        navigation={!picker && !showOnboarding ? <BottomNav current={tab} setCurrent={(next) => openMobileTarget(next)} /> : null}
+        navigation={!picker && !showOnboarding ? <BottomNav current={tab === 'tasks' && tabReturn.current.tasks === 'menu' ? 'menu' : tab} setCurrent={(next) => openMobileTarget(next)} /> : null}
       >
         <AnimatePresence initial={false} mode="wait">
           <motion.div key={`${tab}-${module}-${picker}`} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={spring}>
@@ -865,15 +886,15 @@ export const TelegramControlWorkspace = () => {
               </>}
             </>}
 
-            {!picker && tab === 'tasks' ? <Tasks items={tasks} filter={taskFilter} setFilter={setTaskFilter} openTask={openTask} /> : null}
-            {!picker && tab === 'feed' ? bootstrap?.navigation?.find((item) => item.key === 'feed')?.status === 'read_only' ? <Screen title="Лента" subtitle="Главные темы и сигналы из вашей индустрии."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'feed')} /></Screen> : <CommunityFeedMobile scope={scope} preview={preview} openSources={scope?.kind === 'business' ? () => openMobileTarget('community_sources') : undefined} openTarget={openMobileTarget} /> : null}
-            {!picker && tab === 'reviews' ? bootstrap?.navigation?.find((item) => item.key === 'reviews')?.status === 'read_only' ? <Screen title="Отзывы" subtitle="Новые отзывы и подготовленные ответы."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'reviews')} /></Screen> : <Reviews result={reviews} summary={summary} status={reviewStatus} setStatus={setReviewStatus} source={reviewSource} setSource={setReviewSource} rating={reviewRating} setRating={setReviewRating} location={reviewLocation} setLocation={setReviewLocation} selected={selectedReviews} setSelected={setSelectedReviews} loading={reviewsLoading} actionBusy={reviewActionBusy} generate={generateReviewReply} updateDraft={updateReviewDraft} markPublished={markReviewPublished} prepareSelected={() => void prepareSelectedReviews(selectedReviews)} loadMore={() => void loadReviews(reviewStatus, true)} /> : null}
+            {!picker && tab === 'tasks' ? <Tasks back={goBack} items={tasks} filter={taskFilter} setFilter={setTaskFilter} openTask={openTask} /> : null}
+            {!picker && tab === 'feed' ? bootstrap?.navigation?.find((item) => item.key === 'feed')?.status === 'read_only' ? <Screen title="Лента" action={<ScreenBackButton onClick={goBack} />} subtitle="Главные темы и сигналы из вашей индустрии."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'feed')} /></Screen> : <CommunityFeedMobile back={goBack} scope={scope} preview={preview} openSources={scope?.kind === 'business' ? () => openMobileTarget('community_sources') : undefined} openTarget={openMobileTarget} /> : null}
+            {!picker && tab === 'reviews' ? bootstrap?.navigation?.find((item) => item.key === 'reviews')?.status === 'read_only' ? <Screen title="Отзывы" action={<ScreenBackButton onClick={goBack} />} subtitle="Новые отзывы и подготовленные ответы."><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'reviews')} /></Screen> : <Reviews back={goBack} result={reviews} summary={summary} status={reviewStatus} setStatus={setReviewStatus} source={reviewSource} setSource={setReviewSource} rating={reviewRating} setRating={setReviewRating} location={reviewLocation} setLocation={setReviewLocation} selected={selectedReviews} setSelected={setSelectedReviews} loading={reviewsLoading} actionBusy={reviewActionBusy} generate={generateReviewReply} updateDraft={updateReviewDraft} markPublished={markReviewPublished} prepareSelected={() => void prepareSelectedReviews(selectedReviews)} loadMore={() => void loadReviews(reviewStatus, true)} /> : null}
             {!picker && tab === 'progress' ? <Screen title="Результаты">{bootstrap?.navigation?.find((item) => item.key === 'progress')?.status === 'read_only' ? <LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'progress')} /> : <ProgressMobileModule data={progressData} loading={progressLoading} openTarget={openMobileTarget} track={trackMobileInteraction} trackProduct={trackProductEvent} />}</Screen> : null}
             {!picker && tab === 'operator' && selectedContent && selectedContent.business_id === scope?.id && <div className="mb-3 rounded-xl border p-3"><p className="text-sm">{selectedContent.selection_type === 'partner' ? 'Обсуждаем партнёра' : 'Обсуждаем пост'}: {selectedContent.title}</p><div className="mt-2 flex flex-wrap gap-x-4 gap-y-1"><button type="button" className="min-h-11 underline" onClick={() => openMobileTarget(selectedContent.selection_type === 'partner' ? 'partnerships' : 'content')}>{selectedContent.selection_type === 'partner' ? 'Вернуться к партнёру' : 'Вернуться к посту'}</button><button type="button" className="min-h-11 underline" disabled={operatorBusy} onClick={() => { setSelectedContent(null); setClearWorkSelection(true); setMessages([]); }}>Завершить обсуждение</button></div></div>}
             {!picker && tab === 'operator' ? bootstrap?.navigation?.find((item) => item.key === 'operator')?.status === 'read_only' ? <Screen title="Чат с ЛокалОС" subtitle=""><LockedModulePreview item={bootstrap.navigation.find((item) => item.key === 'operator')} /></Screen> : <Operator workContext={selectedContent?.business_id === scope?.id ? selectedContent.selection_type === 'partner' ? 'partner' : 'content_item' : undefined} financeInput={Boolean(financeChatFor && financeChatFor === scope?.id)} businessId={scope?.kind === 'business' ? scope.id || '' : ''} conversationId={operatorConversationId} onConversation={setOperatorConversationId} sendVoice={sendOperator} messages={messages} busy={operatorBusy} actionBusy={operatorActionBusy} command={command} setCommand={setCommand} ask={askOperator} resolveAction={resolveOperatorAction} openScreen={openMobileTarget} /> : null}
-            {!picker && tab === 'more' && !module ? <More navigation={visibleNavigation} onOpen={openMobileTarget} openProgress={() => openMobileTarget('progress')} onLocked={setPaywall} restartTour={() => setShowOnboarding(true)} scope={scope} /> : null}
+            {!picker && tab === 'more' && !module ? <More back={goBack} navigation={visibleNavigation} onOpen={openMobileTarget} openProgress={() => openMobileTarget('progress')} onLocked={setPaywall} restartTour={() => setShowOnboarding(true)} scope={scope} /> : null}
             {!picker && tab === 'menu' ? <UtilityMenu navigation={visibleNavigation} onOpen={openMobileTarget} scope={scope} /> : null}
-            {!picker && tab === 'more' && module ? <ModuleScreen settingsConnections={module === 'settings' && scope?.kind === 'business' && scope.id ? <>{bootstrap?.max_enabled ? <MaxChannelConnection key={`max-${scope.id}`} businessId={scope.id} headers={authOnlyHeaders} /> : null}<BusinessInputSettings key={scope.id} businessId={scope.id} headers={authOnlyHeaders} /><ContentRules key={`rules-${scope.id}`} businessId={scope.id} headers={authOnlyHeaders} /></> : null} handoffReopenRevision={reopenRevision} focusNewsDraftId={bootstrap?.resolved_deep_link?.item_type === 'news_draft' ? deepLinkItemId : undefined} onContentEditingChange={onContentEditingChange} journalInitialView={journalInitialView} module={module} focusItemId={selectedContent && selectedContent.business_id === scope?.id && module === (selectedContent.selection_type === 'partner' ? 'partnerships' : 'content') ? selectedContent.id : deepLinkItemId} scope={scope} access={bootstrap?.navigation?.find((item) => item.key === (module === 'finance_import' || module === 'analytics' ? 'finance' : module))} data={moduleData} loading={moduleLoading} progressData={progressData} progressLoading={progressLoading} saving={moduleSaving} actionBusy={moduleActionBusy} saveNotifications={saveNotifications} updateService={updateService} generateContentDraft={generateContentDraft} updateContentItem={updateContentItem} discussContent={discussContent} discussPartner={item => discussContent(item, 'partner')} reload={() => loadModule(module, module === 'finance' || module === 'finance_import')} openTarget={openMobileTarget} track={trackMobileInteraction} trackProduct={trackProductEvent} openTasks={() => { setModule(''); setTab('tasks'); }} requestCrm={createCrmRequest} back={() => { if (module === 'client_handoffs' && isDirectClientLaunch && webApp()?.close) webApp()?.close?.(); else closeModule(); }} /> : null}
+            {!picker && tab === 'more' && module ? <ModuleScreen settingsConnections={module === 'settings' && scope?.kind === 'business' && scope.id ? <>{bootstrap?.max_enabled ? <MaxChannelConnection key={`max-${scope.id}`} businessId={scope.id} headers={authOnlyHeaders} /> : null}<BusinessInputSettings key={scope.id} businessId={scope.id} headers={authOnlyHeaders} /><ContentRules key={`rules-${scope.id}`} businessId={scope.id} headers={authOnlyHeaders} /></> : null} handoffReopenRevision={reopenRevision} focusNewsDraftId={bootstrap?.resolved_deep_link?.item_type === 'news_draft' ? deepLinkItemId : undefined} onContentEditingChange={onContentEditingChange} journalInitialView={journalInitialView} module={module} focusItemId={selectedContent && selectedContent.business_id === scope?.id && module === (selectedContent.selection_type === 'partner' ? 'partnerships' : 'content') ? selectedContent.id : deepLinkItemId} scope={scope} access={bootstrap?.navigation?.find((item) => item.key === (module === 'finance_import' || module === 'analytics' ? 'finance' : module))} data={moduleData} loading={moduleLoading} progressData={progressData} progressLoading={progressLoading} saving={moduleSaving} actionBusy={moduleActionBusy} saveNotifications={saveNotifications} updateService={updateService} generateContentDraft={generateContentDraft} updateContentItem={updateContentItem} discussContent={discussContent} discussPartner={item => discussContent(item, 'partner')} reload={() => loadModule(module, module === 'finance' || module === 'finance_import')} openTarget={openMobileTarget} track={trackMobileInteraction} trackProduct={trackProductEvent} openTasks={() => openMobileTarget('tasks')} requestCrm={createCrmRequest} back={goBack} /> : null}
           </motion.div>
         </AnimatePresence>
       </MobileShell>
@@ -919,19 +940,19 @@ const Today = ({ summary, tasks, command, setCommand, ask, openTask, openChat }:
   </div>;
 };
 
-const Tasks = ({ items, filter, setFilter, openTask }: { items: AttentionItem[]; filter: string; setFilter: (value: string) => void; openTask: (item: AttentionItem) => void }) => {
+const Tasks = ({ items, filter, setFilter, openTask, back }: { back: () => void; items: AttentionItem[]; filter: string; setFilter: (value: string) => void; openTask: (item: AttentionItem) => void }) => {
   const visible = items.filter((item) => filter === 'done' ? item.status === 'completed' : filter === 'working' ? item.status === 'in_progress' : item.status === 'needs_attention' || !item.status);
-  return <Screen title="В работе"><Segments value={filter} setValue={setFilter} options={[['attention', 'Нужно решить'], ['working', 'Выполняется'], ['done', 'Готово']]} />{visible.length ? visible.map((item) => <TaskRow key={item.id || item.title} item={item} onClick={() => openTask(item)} />) : <Empty icon={ClipboardCheck} title={filter === 'attention' ? 'Решений не требуется' : filter === 'working' ? 'Сейчас ничего не выполняется' : 'Готовые результаты появятся здесь'} text={filter === 'attention' ? 'Здесь появятся только задачи, для которых нужно ваше решение.' : 'Когда состояние изменится, список обновится автоматически.'} />}</Screen>;
+  return <Screen title="В работе" action={<ScreenBackButton onClick={back} />}><Segments value={filter} setValue={setFilter} options={[['attention', 'Нужно решить'], ['working', 'Выполняется'], ['done', 'Готово']]} />{visible.length ? visible.map((item) => <TaskRow key={item.id || item.title} item={item} onClick={() => openTask(item)} />) : <Empty icon={ClipboardCheck} title={filter === 'attention' ? 'Решений не требуется' : filter === 'working' ? 'Сейчас ничего не выполняется' : 'Готовые результаты появятся здесь'} text={filter === 'attention' ? 'Здесь появятся только задачи, для которых нужно ваше решение.' : 'Когда состояние изменится, список обновится автоматически.'} />}</Screen>;
 };
 
-const Reviews = ({ result, summary, status, setStatus, source, setSource, rating, setRating, location, setLocation, selected, setSelected, loading, actionBusy, generate, updateDraft, markPublished, prepareSelected, loadMore }: ReviewsProps) => {
+const Reviews = ({ result, summary, status, setStatus, source, setSource, rating, setRating, location, setLocation, selected, setSelected, loading, actionBusy, generate, updateDraft, markPublished, prepareSelected, loadMore, back }: ReviewsProps & { back: () => void }) => {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const metrics = summary?.metrics || [];
   const mapTotal = metrics.find((item) => item.key === 'map_reviews_total' || item.key === 'map')?.value;
   const loadedTotal = result.counts?.total ?? metrics.find((item) => item.key === 'reviews_loaded' || item.key === 'loaded')?.value;
   const toggle = (id: string) => setSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id].slice(0, 5));
   const activeFilters = [source, rating, location].filter(Boolean).length;
-  return <Screen title="Отзывы">
+  return <Screen title="Отзывы" action={<ScreenBackButton onClick={back} />}>
     {mapTotal !== undefined || loadedTotal !== undefined ? <div className="mb-3 grid grid-cols-3 gap-2 rounded-[22px] bg-white/[0.035] p-3 ring-1 ring-inset ring-white/[0.06]"><MetricMini label="На карте" value={mapTotal} /><MetricMini label="Загружено" value={loadedTotal} /><MetricMini label="Без ответа" value={result.counts?.unanswered} accent /></div> : null}
     <Segments value={status} setValue={(value) => { setSelected([]); setStatus(value); }} options={[[ 'unanswered', `Без ответа ${result.counts?.unanswered || 0}` ], [ 'drafts', `Черновики ${result.counts?.drafts || 0}` ], [ 'all', 'Все' ]]} />
     <button type="button" onClick={() => setFiltersOpen((value) => !value)} className="mb-3 flex min-h-11 w-full items-center justify-between rounded-2xl bg-white/[0.035] px-4 text-xs font-semibold text-zinc-400 ring-1 ring-inset ring-white/[0.06] active:scale-[0.96]"><span>Фильтры{activeFilters ? ` · ${activeFilters}` : ''}</span><ChevronRight className={`h-4 w-4 transition-transform ${filtersOpen ? 'rotate-90' : ''}`} /></button>
@@ -1044,9 +1065,9 @@ const SubscriptionPaywall = ({ item, close }: { item: NavigationItem; close: () 
 
 const LockedModulePreview = ({ item }: { item?: NavigationItem }) => <section className="overflow-hidden rounded-[24px] bg-gradient-to-b from-primary/[0.10] to-white/[0.035] p-5 shadow-[0_18px_54px_rgba(0,0,0,0.24),0_0_0_1px_rgba(255,92,51,0.14)]"><h2 className="text-balance text-lg font-semibold">Тариф «{item?.required_tier_name || 'Управление'}»</h2>{item?.reason && <p className="mt-2 text-pretty text-sm leading-6 text-muted-foreground">{item.reason}</p>}<a href={billingHref(item)} className="mt-5 flex min-h-12 w-full items-center justify-center rounded-2xl bg-primary px-4 text-center text-sm font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.22)] transition-transform duration-150 active:scale-[0.96]">Посмотреть тариф</a></section>;
 
-const More = ({ navigation, onOpen, openProgress, onLocked, restartTour, scope }: { navigation: NavigationItem[]; onOpen: (key: string) => void; openProgress: () => void; onLocked: (item: NavigationItem) => void; restartTour: () => void; scope?: { kind?: string; id?: string } | null }) => {
+const More = ({ navigation, onOpen, openProgress, onLocked, restartTour, scope, back }: { back: () => void; navigation: NavigationItem[]; onOpen: (key: string) => void; openProgress: () => void; onLocked: (item: NavigationItem) => void; restartTour: () => void; scope?: { kind?: string; id?: string } | null }) => {
   const { language } = useLanguage(); const copy = workNavigationCopy(language);
-  return <Screen title={copy.label('more')} subtitle="">
+  return <Screen title={copy.label('more')} action={<ScreenBackButton onClick={back} />}>
     <GrowthNavigation navigation={navigation} onOpen={onOpen} onOpenProgress={openProgress} onLocked={onLocked} onRestartTour={restartTour} language={language} scope={scope} />
   </Screen>;
 };
@@ -1110,7 +1131,7 @@ const ModuleScreen = ({ settingsConnections, handoffReopenRevision, focusNewsDra
   const { language } = useLanguage();
   const destination = workDestinations.find(item => item.mobileKey === module);
   const title = module === 'cards' && language === 'ru' ? moduleNames.cards : destination ? workNavigationCopy(language).label(destination.id) : moduleNames[module] || 'Раздел';
-  return <Screen title={title} action={<button aria-label="Назад" onClick={back} className="grid h-11 w-11 place-items-center rounded-2xl bg-white/[0.05] ring-1 ring-inset ring-white/[0.07] active:scale-[0.96]"><ArrowLeft className="h-4 w-4" /></button>}>
+  return <Screen title={title} action={<ScreenBackButton onClick={back} />}>
     {module === 'company' && (scope?.kind==='business'||scope?.kind==='network') && <button type="button" onClick={()=>openTarget('business_knowledge')} className="mb-4 flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-input p-4 text-left focus-visible:ring-2 focus-visible:ring-ring"><span>Знания о бизнесе</span><ChevronRight className="h-4 w-4 shrink-0" /></button>}
     {module === 'client_handoffs' ? (scope?.kind==='business'?<ClientHandoffInbox key={scope.id+':'+focusItemId} businessId={scope.id} initialConversationId={focusItemId} reopenRevision={handoffReopenRevision} headers={authOnlyHeaders}/>:<Empty icon={MessageCircle} title="Выберите бизнес" text="Обращения клиентов доступны для отдельной точки."/>) : module === 'companies' || module === 'company' ? <CompaniesMobileModule businessId={module === 'company' && scope?.kind === 'business' ? scope.id : null} /> : module === 'community_sources' ? <CommunitySourcesMobileModule businessId={scope?.kind === 'business' ? scope.id : null} /> : module === 'influencers' ? <InfluencersMobileModule scope={scope} focusItemId={focusItemId} /> : module === 'partnerships' ? <PartnershipsMobileModule scope={scope} focusItemId={focusItemId} onDiscuss={lead => discussPartner?.({id:lead.id,title:lead.name,business_id:scope?.id || undefined,updated_at:lead.updated_at})} openBusiness={id => openTarget('partnerships', { kind: 'business', id })} /> : access?.status === 'read_only' || data.status === 'payment_required' ? <LockedModulePreview item={access || data.access} /> : module === 'progress' ? <ProgressMobileModule data={progressData} loading={progressLoading} openTarget={openTarget} track={track} trackProduct={trackProduct} /> : loading ? <ReviewSkeleton /> : module === 'settings' ? <div className="space-y-5">
       <section aria-labelledby="mini-notifications-title">

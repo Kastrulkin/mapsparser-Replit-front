@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
@@ -227,3 +227,73 @@ it('opens Today directly on a first MAX launch and keeps the tour in the menu', 
   await user.click(await screen.findByRole('button', { name: 'Как пользоваться LocalOS', exact: true }, { timeout: 5000 }));
   await expect(await screen.findByRole('dialog', { name: 'С чего начнём?' }, { timeout: 5000 })).toBeVisible();
 });
+
+it.each(['max', 'telegram'])('returns through the menu hierarchy in %s', async (platform) => {
+  window.history.replaceState({}, '', `/${platform}/control`);
+  let hostBack: (() => void) | undefined;
+  const bridge = {
+    initData: 'signed-menu-data',
+    BackButton: {
+      show: vi.fn(),
+      hide: vi.fn(),
+      onClick: (handler: () => void) => { hostBack = handler; },
+      offClick: () => { hostBack = undefined; },
+    },
+  };
+  if (platform === 'max') window.WebApp = bridge;
+  else window.Telegram = { WebApp: bridge };
+  try {
+    vi.stubGlobal('fetch', vi.fn((input: RequestInfo | URL) => {
+      if (String(input) === `/api/operator/${platform}/bootstrap`) return json({
+        ...bootstrap,
+        navigation: [
+          ...bootstrap.navigation,
+          ...[
+            ['reviews', 'Отзывы'],
+            ['tasks', 'В работе'],
+            ['feed', 'Лента'],
+            ['work_journal', 'Планёрка и журнал'],
+          ].map(([key, label]) => ({ key, label, group: 'more', status: 'available' })),
+        ],
+      });
+      return json({ items: [], summary: { attention_items: [] } });
+    }));
+    renderControl();
+    const user = userEvent.setup();
+    const nav = await screen.findByRole('navigation', { name: 'Главное меню' });
+    const main = within(screen.getByRole('main'));
+    const heading = (name: string) => main.findByRole('heading', { name, level: 1 }, { timeout: 5000 });
+    const open = async (label: string) => user.click(await main.findByRole('button', { name: label, exact: true }));
+    await user.click(within(nav).getByRole('button', { name: 'Меню', exact: true }));
+    await heading('Меню');
+
+    for (const section of ['Отзывы', 'В работе', 'Ещё']) {
+      await open(section);
+      await heading(section);
+      await open('Назад');
+      await heading('Меню');
+    }
+
+    await open('Ещё');
+    await heading('Ещё');
+    await open('Лента');
+    await heading('Лента');
+    await open('Назад');
+    await heading('Ещё');
+
+    await open('Планёрка и журнал');
+    await heading('Планёрка и журнал');
+    await open('Назад');
+    await heading('Ещё');
+    await open('Назад');
+    await heading('Меню');
+
+    await open('Отзывы');
+    await heading('Отзывы');
+    expect(hostBack).toBeTypeOf('function');
+    act(() => hostBack?.());
+    await heading('Меню');
+  } finally {
+    delete window.Telegram;
+  }
+}, 18_000);
