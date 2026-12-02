@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { RefObject } from 'react';
 import { CheckCircle2, Edit3, Search, Trash2, Wand2 } from 'lucide-react';
@@ -69,7 +71,7 @@ type CardServicesTableProps = {
   setupProposalError?: string;
   servicesSearch: string;
   servicesCategoryFilter: string;
-  language: string;
+  language: Language;
   automationAllowed: boolean;
   automationLockedMessage: string;
   optimizingServiceId: string | null;
@@ -120,38 +122,39 @@ function getDuplicateKey(service: ServiceTableItem) {
   ].join('|');
 }
 
-function getServiceStatus(service: ServiceTableItem) {
+function getServiceStatus(service: ServiceTableItem, language: Language) {
+  const [, , , needsReview, manualReview, ready, , , templates, noKeywords] = cardServiceFilterCopy[language];
   const quality = getServiceQuality(service);
   if (quality.manualReview) {
     return {
-      label: 'Нужна проверка',
+      label: manualReview,
       className: 'border-rose-200 bg-rose-50 text-rose-700',
       priority: 4,
     };
   }
   if (quality.issueCodes.includes('no_keywords')) {
     return {
-      label: 'Без запросов',
+      label: noKeywords,
       className: 'border-slate-200 bg-slate-50 text-slate-600',
       priority: 3,
     };
   }
   if (quality.issueCodes.includes('fallback_used') || quality.issueCodes.includes('fallback_description')) {
     return {
-      label: 'Шаблонное',
+      label: templates,
       className: 'border-indigo-200 bg-indigo-50 text-indigo-700',
       priority: 2,
     };
   }
   if (quality.needsReview) {
     return {
-      label: 'Доработать',
+      label: needsReview,
       className: 'border-amber-200 bg-amber-50 text-amber-700',
       priority: 2,
     };
   }
   return {
-    label: 'Готово',
+    label: ready,
     className: 'border-emerald-200 bg-emerald-50 text-emerald-700',
     priority: 1,
   };
@@ -262,7 +265,7 @@ export function CardServicesTable({
   onEditService,
   onDeleteService,
 }: CardServicesTableProps) {
-  const locale = language === 'ru' ? 'ru-RU' : 'en-US';
+  const locale = language;
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
   const [isDetailOpen, setIsDetailOpen] = useState(true);
   const [proposalReviewId, setProposalReviewId] = useState<string | null>(null);
@@ -316,7 +319,7 @@ export function CardServicesTable({
     selectedRowRef.current?.focus();
   };
   const selectedQuality = selectedService ? getServiceQuality(selectedService) : null;
-  const selectedStatus = selectedService ? getServiceStatus(selectedService) : null;
+  const selectedStatus = selectedService ? getServiceStatus(selectedService, language) : null;
   const selectedKeywords = selectedService ? getKeywordList(selectedService) : [];
   const selectedOptimizedName = selectedService ? getOptimizedNameValue(selectedService) : '';
   const selectedOptimizedDescription = selectedService ? getOptimizedDescriptionValue(selectedService) : '';
@@ -378,7 +381,7 @@ export function CardServicesTable({
                 const service = item.service;
                 const status = service.setupProposal
                   ? serviceProposalStatus({ ...service.setupProposal, has_original: Boolean(service.setupProposal.service_id || service.setupProposal.has_original) })
-                  : getServiceStatus(service);
+                  : getServiceStatus(service, language);
                 const isSelected = Boolean(isDetailVisible && selectedId === item.serviceId);
                 const isDimmed = Boolean(isDetailVisible && !isSelected);
                 const updatedAt = getDisplayedServiceUpdatedAt(service);
