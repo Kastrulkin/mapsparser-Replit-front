@@ -1,6 +1,6 @@
 import { influencerPlatformLabel, influencerProfileTypeLabel } from '@/features/influencers/influencerWorkspace';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { creatorRegistryTable, creatorRegistryActivity, creatorRegistryCount, creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRegistryOptionCopy, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
+import { creatorRegistryRequests, creatorRegistryTable, creatorRegistryActivity, creatorRegistryCount, creatorAdvancedFilters, creatorFilterLabels, creatorRegistryFilters, creatorRegistryOptionCopy, creatorRowLabels, creatorCatalogLabels, creatorRegistryHeader, creatorRegistryPhases, creatorRegistryStatuses, creatorWorkspaceHeader, mobileCreatorIntro } from '@/i18n/creatorCatalogLabels';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Check, CircleAlert, Copy, ExternalLink, Loader2, Mail, UserRoundSearch, Users } from 'lucide-react';
@@ -96,7 +96,9 @@ export const InfluencerRegistryPage = () => {
   const [offset, setOffset] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
-  const [error, setError] = useState('');
+  const [inviteFor, copyLink, shareInvite, loadError, inviteError, previewError, approveError, recipientsError, selectError, replyError] = creatorRegistryRequests[language];
+  const errors = { load: loadError, invite: inviteError, preview: previewError, approve: approveError, recipients: recipientsError, select: selectError, reply: replyError };
+  const [error, setError] = useState<keyof typeof errors | ''>('');
   const [invite, setInvite] = useState<{ name: string; url: string } | null>(null);
   const [messageDrafts, setMessageDrafts] = useState<Record<string, string>>({});
 
@@ -116,8 +118,8 @@ export const InfluencerRegistryPage = () => {
       ]);
       setRegistry(response.registry || null);
       setCampaigns(campaignResponse.campaigns || []);
-    } catch (loadError) {
-      setError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить реестр.');
+    } catch {
+      setError('load');
     } finally { setLoading(false); }
   }, [currentBusinessId, filters, offset, phase, stage]);
   useEffect(() => { void load(); }, [load]);
@@ -140,8 +142,8 @@ export const InfluencerRegistryPage = () => {
         method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }),
       });
       setInvite({ name: creator.display_name, url: response.invite.invite_url });
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось создать приглашение.');
+    } catch {
+      setError('invite');
     } finally { setBusy(''); }
   };
 
@@ -151,8 +153,8 @@ export const InfluencerRegistryPage = () => {
     try {
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(campaign.id)}/distribution-preview?business_id=${encodeURIComponent(currentBusinessId)}`);
       setPreviews((current) => ({ ...current, [campaign.id]: response.preview }));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось проверить получателей.');
+    } catch {
+      setError('preview');
     } finally { setBusy(''); }
   };
 
@@ -162,8 +164,8 @@ export const InfluencerRegistryPage = () => {
     try {
       await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(campaign.id)}/distribution-approve`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) });
       await load();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось запустить выдачу.');
+    } catch {
+      setError('approve');
     } finally { setBusy(''); }
   };
 
@@ -173,8 +175,8 @@ export const InfluencerRegistryPage = () => {
     try {
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${encodeURIComponent(campaign.id)}/offer-recipients?business_id=${encodeURIComponent(currentBusinessId)}`);
       setRecipients((current) => ({ ...current, [campaign.id]: response.recipients?.items || [] }));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить отклики.');
+    } catch {
+      setError('recipients');
     } finally { setBusy(''); }
   };
 
@@ -186,8 +188,8 @@ export const InfluencerRegistryPage = () => {
       const campaign = campaigns.find((item) => (recipients[item.id] || []).some((candidate) => candidate.id === recipient.id));
       if (campaign) await loadRecipients(campaign);
       await load();
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось выбрать автора.');
+    } catch {
+      setError('select');
     } finally { setBusy(''); }
   };
 
@@ -199,8 +201,8 @@ export const InfluencerRegistryPage = () => {
     try {
       await newAuth.makeRequest(`/promotion/influencers/offer-recipients/${encodeURIComponent(recipient.id)}/messages`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId, message }) });
       setMessageDrafts((current) => ({ ...current, [recipient.id]: '' }));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось ответить автору.');
+    } catch {
+      setError('reply');
     } finally { setBusy(''); }
   };
 
@@ -237,8 +239,8 @@ export const InfluencerRegistryPage = () => {
       </div>
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500"><span>{creatorRegistryCount[language].replace('{shown}', numberFormat.format(items.length)).replace('{total}', numberFormat.format(filteredTotal))}</span>{Object.values(filters).some(Boolean) ? <Button type="button" variant="ghost" onClick={() => { setOffset(0); setFilters({ query: '', city: '', topic: '', platform: '', audience_size_band: '', barter: '', representation: '', profile_type: '' }); }} className="h-8 px-2 text-xs">{resetFilters}</Button> : null}</div>
     </section>
-    {error ? <div role="alert" className="flex gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
-    {invite ? <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex flex-wrap items-center gap-3"><Check className="h-5 w-5 text-emerald-700" /><div className="min-w-0 flex-1"><strong className="text-sm text-emerald-950">Приглашение для {invite.name}</strong><p className="mt-1 break-all text-xs text-emerald-800">{invite.url}</p></div><Button type="button" variant="outline" onClick={() => void navigator.clipboard.writeText(invite.url)} className="gap-2"><Copy className="h-4 w-4" />Скопировать</Button></div><p className="mt-3 text-xs text-emerald-800">LocalOS ничего не отправлял: ссылку нужно передать автору вручную.</p></section> : null}
+    {error ? <div role="alert" className="flex gap-2 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="h-4 w-4 shrink-0" />{errors[error]}</div> : null}
+    {invite ? <section className="rounded-2xl border border-emerald-200 bg-emerald-50 p-4"><div className="flex flex-wrap items-center gap-3"><Check className="h-5 w-5 text-emerald-700" /><div className="min-w-0 flex-1"><strong className="text-sm text-emerald-950">{inviteFor.replace('{name}', () => invite.name)}</strong><p className="mt-1 break-all text-xs text-emerald-800">{invite.url}</p></div><Button type="button" variant="outline" onClick={() => void navigator.clipboard.writeText(invite.url)} className="gap-2"><Copy className="h-4 w-4" />{copyLink}</Button></div><p className="mt-3 text-xs text-emerald-800">{shareInvite}</p></section> : null}
 
     {phase === 'collaboration' ? <section className="space-y-3" aria-label="Предложения и отклики"><div><h2 className="text-xl font-semibold text-slate-950">Предложения клиента</h2><p className="mt-1 text-sm text-slate-500">Бизнес формулирует условия, LocalOS проверяет получателей и выбирает авторов из откликнувшихся.</p></div>{campaigns.length ? campaigns.map((campaign) => { const preview = previews[campaign.id]; const campaignRecipients = recipients[campaign.id] || []; return <article key={campaign.id} className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm"><div className="flex flex-wrap items-start justify-between gap-3"><div><h3 className="font-semibold text-slate-950">{campaign.title}</h3><p className="mt-1 text-xs text-slate-500">{statusLabel}: {campaign.status === 'needs_review' ? 'ждёт проверки LocalOS' : campaign.status === 'approved' ? 'распределяется' : campaign.status === 'active' ? 'предложение доступно авторам' : campaign.status}</p></div><div className="flex flex-wrap gap-2">{campaign.status === 'needs_review' ? <Button variant="outline" disabled={busy === `preview:${campaign.id}`} onClick={() => void previewCampaign(campaign)}>Проверить получателей</Button> : null}{['active', 'completed'].includes(campaign.status) ? <Button variant="outline" disabled={busy === `recipients:${campaign.id}`} onClick={() => void loadRecipients(campaign)}>Показать отклики</Button> : null}</div></div>{preview ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><div className="grid grid-cols-2 gap-3 sm:grid-cols-5">{[['Подходят', preview.eligible], ['С кабинетом', preview.active_accounts], ['Ждут активации', preview.pending_accounts], ['Shortlist', preview.shortlisted], ['Исключены', preview.excluded]].map(([label, value]) => <div key={String(label)}><strong className="block text-lg tabular-nums">{value}</strong><span className="text-xs text-slate-500">{label}</span></div>)}</div>{user?.is_superadmin ? <Button disabled={busy === `approve:${campaign.id}`} onClick={() => void approveCampaign(campaign)} className="mt-4 bg-slate-950">Одобрить и выдать всем подходящим</Button> : <p className="mt-4 text-xs text-slate-500">Одобрение и распределение выполняет LocalOS.</p>}</div> : null}{campaignRecipients.length ? <div className="mt-4 space-y-2 border-t border-slate-100 pt-4">{campaignRecipients.map((recipient) => <div key={recipient.id} className="rounded-xl bg-slate-50 px-3 py-3"><div className="flex flex-wrap items-center justify-between gap-3"><div><strong className="text-sm text-slate-900">{recipient.display_name}</strong><p className="text-xs text-slate-500">{[recipient.city, recipient.area].filter(Boolean).join(' · ') || 'география не указана'} · {recipient.status}</p>{recipient.response_text ? <p className="mt-1 text-xs text-slate-700">{recipient.response_text}</p> : null}{recipient.collaboration_id ? <p className="mt-2 text-xs font-medium text-slate-600">Сотрудничество: {recipient.collaboration_status || 'согласование'} · материалов {recipient.deliverables_count || 0} · на проверке {recipient.submitted_deliverables || 0} · проверено {recipient.verified_deliverables || 0}</p> : null}</div>{user?.is_superadmin && recipient.status === 'interested' ? <Button disabled={busy === `select:${recipient.id}`} onClick={() => void selectCreator(recipient)} className="bg-emerald-700">Выбрать для сотрудничества</Button> : null}</div>{user?.is_superadmin && ['available', 'interested', 'needs_details', 'selected'].includes(recipient.status) ? <div className="mt-3 flex gap-2"><Input value={messageDrafts[recipient.id] || ''} onChange={(event) => setMessageDrafts((current) => ({ ...current, [recipient.id]: event.target.value }))} placeholder="Ответить от LocalOS" /><Button variant="outline" disabled={!String(messageDrafts[recipient.id] || '').trim() || busy === `message:${recipient.id}`} onClick={() => void sendRecipientMessage(recipient)}>Отправить</Button></div> : null}</div>)}</div> : null}</article>; }) : <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Предложений пока нет.</div>}</section> : null}
 
