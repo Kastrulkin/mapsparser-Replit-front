@@ -2,7 +2,10 @@ import { mapArticleLinks } from "./mapArticleLinks";
 import { ruSections, ruAgentQuickstart } from "./publicDocsContent";
 import { leadJourneyDirections } from "./growthDirections";
 import { localizePublicLeadJourneyDirections, publicLeadJourneyCopyFor } from "../i18n/publicLeadJourneyCopy";
-import { publicMenuCopy } from "../i18n/publicMenuCopy";
+import { publicHeroCopy } from "../i18n/publicHeroCopy";
+import { publicDirectionsCopy } from "../i18n/publicDirectionsCopy";
+import { publicWorkCopy } from "../i18n/publicWorkCopy";
+import { publicMenuCopy, publicMenuDetails } from "../i18n/publicMenuCopy";
 import type { Language } from "../i18n/LanguageContext.logic";
 import { publicContentSchema } from "./publicContentSchema";
 import { publishedArticles } from "./articles";
@@ -177,5 +180,44 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
       { heading: 'Не нашли ответ?', paragraphs: ['Оставьте заявку. Менеджер свяжется с вами и ответит на вопросы.'], links: [{ href: '/contact', label: 'Контакты' }, { href: '/pricing', label: 'Посмотреть тарифы' }] },
     ],
   };
+  const homeAlternates = alternatesFor("/");
+  routes["/"] = { ...routes["/"], language: "ru", alternates: homeAlternates };
+  const englishPromotion = promotionContent(true);
+  for (const language of languages) {
+    if (!isMenuLanguage(language) || language === "ru") continue;
+    const home = englishPromotion.home;
+    const hero = language === "en" ? undefined : publicHeroCopy[language];
+    const directions = language === "en" ? undefined : publicDirectionsCopy[language];
+    const work = language === "en" ? undefined : publicWorkCopy[language];
+    const [maps, creators, partners] = publicMenuDetails[language];
+    const description = hero?.[2] ?? home.description;
+    const workLabel = publicMenuCopy[language][1];
+    routes[localizePath("/", language)] = {
+      language, alternates: homeAlternates,
+      title: hero ? `${hero[0]} — LocalOS` : home.seoTitle,
+      heading: hero?.[1] ?? home.title,
+      description,
+      intro: [description],
+      sections: [
+        {
+          heading: directions?.[0] ?? "Where would you like to start?",
+          paragraphs: [directions?.[1] ?? home.reason],
+          links: [maps, creators, partners].map((label, index) => ({
+            href: localizePath([englishPromotion.maps.path, englishPromotion.bloggers.path, englishPromotion.partners.path][index], language),
+            label,
+          })),
+        },
+        {
+          heading: work?.heading ?? workLabel,
+          paragraphs: work ? [work.intro] : [],
+          items: (work?.steps ?? promotionWorkSteps(true, "home")).map(({ title, text }) => `${title}. ${text}`),
+        },
+        {
+          heading: publicLeadJourneyCopyFor(language).title,
+          links: [{ href: localizePath("/growth", language), label: publicLeadJourneyCopyFor(language).allDirections }],
+        },
+      ],
+    };
+  }
   return { version: 1, publicShell: "public-seo-index.html", routes };
 };

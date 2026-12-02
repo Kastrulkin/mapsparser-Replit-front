@@ -323,3 +323,20 @@ def test_growth_localized_detail_retains_language_in_canonical(renderer):
     assert ">Бизнеске арналған контент</h1>" in source
     assert 'rel="canonical" href="https://localos.pro/growth?direction=content&amp;lang=kk"' in source
     assert 'hreflang="kk" href="https://localos.pro/growth?direction=content&amp;lang=kk"' in source
+
+
+
+def test_home_localized_response_keeps_language_in_navigation(renderer):
+    client, dist, routes = renderer
+    routes["/?lang=kk"] = {
+        **page_data("Жақын маңдағы клиенттерді тартыңыз"),
+        "language": "kk",
+        "alternates": {"ru": "/", "kk": "/?lang=kk"},
+    }
+    (dist / "public-page-fallbacks.json").write_text(json.dumps({"version": 1, "routes": routes}))
+    source = client.get("/?lang=kk&utm_source=test").get_data(as_text=True)
+    assert 'lang="kk" dir="ltr"' in source
+    assert ">Жақын маңдағы клиенттерді тартыңыз</h1>" in source
+    assert 'href="/pricing?lang=kk">Тарифтер</a>' in source
+    assert 'hreflang="kk" href="https://localos.pro/?lang=kk"' in source
+    assert 'rel="canonical" href="https://localos.pro/?lang=kk"' in source
