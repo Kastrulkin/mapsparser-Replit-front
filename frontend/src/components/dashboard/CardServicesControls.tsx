@@ -1,4 +1,4 @@
-import { cardCompressionCopy } from '@/i18n/cardCompressionCopy';
+import { cardCompressionConfirmation, cardCompressionCopy } from '@/i18n/cardCompressionCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
@@ -415,6 +415,8 @@ export const CardServiceCatalogCompressionDialog = ({
 }: CardServiceCatalogCompressionDialogProps) => {
   const { language } = useLanguage();
   const [menu, title, intro, close, suggestions, editor, review, apply, skip, promotion, createFirst] = cardCompressionCopy[language];
+  const [confirmApply, confirmRollback, applied, restored] = cardCompressionConfirmation[language];
+  const formatCount = new Intl.NumberFormat(language);
   const compressionTabs: Array<{ id: CompressionDialogTab; label: string }> = [
     { id: 'suggestions', label: suggestions },
     { id: 'editor', label: editor },
@@ -505,7 +507,9 @@ export const CardServiceCatalogCompressionDialog = ({
 
   const applyDraft = async () => {
     if (!draft) return;
-    const ok = window.confirm(`Будет создано ${createdCount} объединённых услуг, ${archivedCount} исходных услуг будут скрыты из активного меню. Внешние карты не изменятся.`);
+    const ok = window.confirm(confirmApply
+      .replace('{created}', formatCount.format(createdCount))
+      .replace('{archived}', formatCount.format(archivedCount)));
     if (!ok) return;
     const saved = await saveDraft();
     if (!saved) return;
@@ -515,8 +519,10 @@ export const CardServiceCatalogCompressionDialog = ({
       const { response, data } = await applyServiceCompressionDraft(saved.id);
       if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось применить группировку');
       setDraft(data.draft);
-      setStatusMessage(`Меню сокращено: было ${saved.before_count}, стало ${data.draft?.after_count ?? estimatedAfterCount}. Откат доступен в этом черновике.`);
-      await onApplied('{menu} сгруппировано. Исходные строки скрыты из активного списка.');
+      const before = formatCount.format(saved.before_count);
+      const after = formatCount.format(data.draft?.after_count ?? estimatedAfterCount);
+      setStatusMessage(`${before} → ${after}. ${applied}`);
+      await onApplied(applied);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Не удалось применить группировку');
     } finally {
@@ -526,7 +532,7 @@ export const CardServiceCatalogCompressionDialog = ({
 
   const rollbackDraft = async () => {
     if (!draft) return;
-    const ok = window.confirm('Откатить группировку: скрыть созданные объединённые услуги и вернуть исходные строки?');
+    const ok = window.confirm(confirmRollback);
     if (!ok) return;
     setPending(true);
     setErrorMessage(null);
@@ -534,8 +540,8 @@ export const CardServiceCatalogCompressionDialog = ({
       const { response, data } = await rollbackServiceCompressionDraft(draft.id);
       if (!response.ok || !data.success) throw new Error(data.error || 'Не удалось откатить группировку');
       setDraft(data.draft);
-      setStatusMessage('Группировка откачена, исходные услуги возвращены.');
-      await onApplied('Группировка услуг откачена. Исходные услуги возвращены.');
+      setStatusMessage(restored);
+      await onApplied(restored);
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'Не удалось откатить группировку');
     } finally {
