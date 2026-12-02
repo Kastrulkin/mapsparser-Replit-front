@@ -104,15 +104,31 @@ export const influencerWorkspaceQuery = (businessId: string, filters: Influencer
   return params;
 };
 
+const audienceBands: Record<Language, readonly [string, string, string, string, string]> = {
+  ru: ['до 10 тыс.', '10–100 тыс.', '100–500 тыс.', 'от 500 тыс.', 'не подтверждена'],
+  en: ['Up to 10,000', '10,000–100,000', '100,000–500,000', '500,000 or more', 'Unverified'],
+  es: ['Hasta 10 mil', '10–100 mil', '100–500 mil', '500 mil o más', 'Sin verificar'],
+  fr: ['Jusqu’à 10 000', '10 000 à 100 000', '100 000 à 500 000', '500 000 ou plus', 'Non vérifiée'],
+  de: ['Bis 10.000', '10.000–100.000', '100.000–500.000', 'Ab 500.000', 'Nicht bestätigt'],
+  el: ['Έως 10 χιλ.', '10–100 χιλ.', '100–500 χιλ.', '500 χιλ. και άνω', 'Χωρίς επιβεβαίωση'],
+  tr: ['10 bine kadar', '10–100 bin', '100–500 bin', '500 bin ve üzeri', 'Doğrulanmadı'],
+  ar: ['حتى ١٠ آلاف', 'من ١٠ إلى ١٠٠ ألف', 'من ١٠٠ إلى ٥٠٠ ألف', '٥٠٠ ألف فأكثر', 'غير مؤكّد'],
+  th: ['ไม่เกิน 10,000', '10,000–100,000', '100,000–500,000', 'ตั้งแต่ 500,000 ขึ้นไป', 'ยังไม่ยืนยัน'],
+  hy: ['Մինչև 10 հազ.', '10–100 հազ.', '100–500 հազ.', '500 հազ. և ավելի', 'Հաստատված չէ'],
+  ha: ['Har dubu 10', 'Dubu 10 zuwa 100', 'Dubu 100 zuwa 500', 'Dubu 500 ko fiye', 'Ba a tabbatar ba'],
+  kk: ['10 мыңға дейін', '10–100 мың', '100–500 мың', '500 мыңнан бастап', 'Расталмаған'],
+};
+
 export const influencerAudienceLabel = (creator: InfluencerCreator, language: Language = 'ru') => {
   if (creator.audience_count) return localizedNumberFormat(language).format(creator.audience_count);
-  const labels: Record<string, string> = {
-    nano: 'до 10 тыс.',
-    micro: '10–100 тыс.',
-    mid: '100–500 тыс.',
-    macro: 'от 500 тыс.',
-  };
-  return labels[creator.audience_size_band || ''] || 'не подтверждена';
+  const [nano, micro, mid, macro, unverified] = audienceBands[language];
+  switch (creator.audience_size_band) {
+    case 'nano': return nano;
+    case 'micro': return micro;
+    case 'mid': return mid;
+    case 'macro': return macro;
+    default: return unverified;
+  }
 };
 
 const influencerPlatformLabels: Record<string, string> = {
