@@ -36,3 +36,21 @@ export const creatorOfferExamples: Record<Language, readonly [
   ha: ['Misali: aski idan an kawo sababbin kwastomomi', 'Askin yara', 'Sabis na iyali', 'Aski kyauta', 'Kawo sababbin kwastomomi 3', 'Sunan unguwa', 'Sunan tasha', 'iyali, yara, wuraren kusa', 'wallafa, stori, bidiyo'],
   kk: ['Мысалы, жаңа клиент әкелгені үшін шаш қию', 'Балалардың шашын қию', 'Отбасылық қызметтер', 'Тегін шаш қию', '3 жаңа клиент әкелу', 'Аудан атауы', 'Бекет атауы', 'отбасы, балалар, маңайдағы орындар', 'жазба, сторис, видео'],
 };
+
+export const creatorOfferTracking: Record<Language, readonly [
+  title: string, hint: string, method: string, creatorCode: string, bookingQuestion: string,
+  trackedLink: string, manual: string, days: string, code: string, bookingLink: string,
+]> = {
+  ru: ['Как подтвердить результат', 'Выберите один способ. Автор увидит его в условиях предложения.', 'Способ учёта', 'Промокод автора', 'Вопрос при записи', 'Отслеживаемая ссылка', 'Ручное подтверждение', 'Период учёта, дни', 'Промокод', 'Ссылка на запись'],
+  en: ['How to verify results', 'Choose one method. The creator will see it in the offer terms.', 'Tracking method', 'Creator’s promo code', 'Ask at booking', 'Tracked link', 'Manual confirmation', 'Tracking period (days)', 'Promo code', 'Booking link'],
+  es: ['Cómo confirmar los resultados', 'Elige un método. El creador lo verá en las condiciones de la propuesta.', 'Método de seguimiento', 'Código promocional del creador', 'Pregunta al reservar', 'Enlace con seguimiento', 'Confirmación manual', 'Periodo de seguimiento (días)', 'Código promocional', 'Enlace de reserva'],
+  fr: ['Comment vérifier les résultats', 'Choisissez une méthode. Le créateur la verra dans les conditions de l’offre.', 'Méthode de suivi', 'Code promo du créateur', 'Question à la réservation', 'Lien avec suivi', 'Confirmation manuelle', 'Période de suivi (jours)', 'Code promo', 'Lien de réservation'],
+  de: ['Wie werden Ergebnisse bestätigt?', 'Wählen Sie eine Methode. Sie erscheint in den Angebotsbedingungen für den Creator.', 'Erfassungsmethode', 'Aktionscode des Creators', 'Bei der Buchung nachfragen', 'Tracking-Link', 'Manuelle Bestätigung', 'Erfassungszeitraum (Tage)', 'Aktionscode', 'Buchungslink'],
+  el: ['Πώς επιβεβαιώνονται τα αποτελέσματα', 'Επιλέξτε μία μέθοδο. Ο δημιουργός θα τη δει στους όρους της πρότασης.', 'Μέθοδος παρακολούθησης', 'Κωδικός προσφοράς του δημιουργού', 'Ερώτηση κατά την κράτηση', 'Σύνδεσμος παρακολούθησης', 'Μη αυτόματη επιβεβαίωση', 'Περίοδος παρακολούθησης (ημέρες)', 'Κωδικός προσφοράς', 'Σύνδεσμος κράτησης'],
+  tr: ['Sonuç nasıl doğrulanır?', 'Bir yöntem seçin. İçerik üreticisi bu yöntemi teklif koşullarında görecek.', 'Takip yöntemi', 'İçerik üreticisinin promosyon kodu', 'Randevu sırasında sorun', 'Takip bağlantısı', 'Elle doğrulama', 'Takip süresi (gün)', 'Promosyon kodu', 'Randevu bağlantısı'],
+  ar: ['كيف تتحقّق من النتيجة؟', 'اختر طريقة واحدة. سيطّلع عليها صانع المحتوى في شروط العرض.', 'طريقة التتبّع', 'رمز صانع المحتوى الترويجي', 'سؤال عند الحجز', 'رابط قابل للتتبّع', 'تأكيد يدوي', 'مدة التتبّع بالأيام', 'الرمز الترويجي', 'رابط الحجز'],
+  th: ['วิธียืนยันผลลัพธ์', 'เลือกหนึ่งวิธี ครีเอเตอร์จะเห็นวิธีนี้ในเงื่อนไขข้อเสนอ', 'วิธีติดตามผล', 'โค้ดส่วนลดของครีเอเตอร์', 'ถามตอนจอง', 'ลิงก์ติดตามผล', 'ยืนยันด้วยตนเอง', 'ระยะเวลาติดตามผล (วัน)', 'โค้ดส่วนลด', 'ลิงก์จอง'],
+  hy: ['Ինչպե՞ս հաստատել արդյունքը', 'Ընտրեք մեկ եղանակ։ Հեղինակը կտեսնի այն առաջարկի պայմաններում։', 'Հաշվառման եղանակը', 'Հեղինակի զեղչի կոդը', 'Հարց ամրագրման պահին', 'Հետևման հղում', 'Ձեռքով հաստատում', 'Հաշվառման ժամկետը (օր)', 'Զեղչի կոդը', 'Ամրագրման հղումը'],
+  ha: ['Yadda za a tabbatar da sakamako', 'Zaɓi hanya ɗaya. Mai ƙirƙirar abun ciki zai gan ta a sharuɗɗan tayin.', 'Hanyar bin diddigi', 'Lambar tallar mai ƙirƙira', 'Tambaya lokacin ajiyar lokaci', 'Hanyar haɗin da ake bibiyarta', 'Tabbatarwa da hannu', 'Lokacin bin diddigi (kwanaki)', 'Lambar talla', 'Hanyar haɗin ajiyar lokaci'],
+  kk: ['Нәтижені қалай растайсыз?', 'Бір тәсілді таңдаңыз. Автор оны ұсыныс шарттарынан көреді.', 'Есепке алу тәсілі', 'Автордың промокоды', 'Жазылу кезіндегі сұрақ', 'Бақыланатын сілтеме', 'Қолмен растау', 'Есепке алу мерзімі (күн)', 'Промокод', 'Жазылу сілтемесі'],
+};
