@@ -1,4 +1,4 @@
-import { miniAppReviewsCopy, miniReviewCardCopy } from '@/i18n/miniAppReviewsCopy';
+import { miniAppReviewsCopy, miniReviewCardCopy, miniReviewErrorCopy } from '@/i18n/miniAppReviewsCopy';
 import { todaySystemTaskCopy } from '@/i18n/todayTaskCopy';
 import { describeTodayLocation } from '@/i18n/todayLocationAttention';
 import { miniAppTasksCopy } from '@/i18n/miniAppTasksCopy';
@@ -42,7 +42,7 @@ import { Empty, FilterSelect, InlineError, MetricMini, ReviewSkeleton, Screen, S
 import type { AttentionItem, Bootstrap, BusinessCatalogItem, Catalog, ModuleData, ModuleItem, ModuleScreenProps, NavigationItem, NetworkCatalogItem, NetworkLocationsResult, NotificationPreferences, OperatorActionDecision, OperatorMessage, Review, ReviewResult, ReviewsProps, Summary, Tab, TelegramWebApp, Workspace } from '@/features/telegram/types';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { clearLeadJourneyToken, saveLeadJourneyToken, type JourneyAction, type LeadJourneyKey } from '@/lib/leadJourney';
-import { cancelMobileJob, confirmMobileAction, mobileAuthHeaders, mobileJsonHeaders, mobileScopeQuery, readMobileJson, retryMobileJob, type MobileJob } from '@/lib/mobileDataClient';
+import { cancelMobileJob, confirmMobileAction, mobileAuthHeaders, mobileJsonHeaders, mobileScopeQuery, readMobileJson, MobileResponseError, retryMobileJob, type MobileJob } from '@/lib/mobileDataClient';
 import { resolveMobileRoute } from '@/lib/mobileDeepLinkRouter';
 import { resolveMobileAttentionScreen } from '@/lib/mobileTaskRouter';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -464,6 +464,19 @@ export const TelegramControlWorkspace = () => {
     setPicker(true);
   };
 
+  const [loadReviewError, previewReviewError, generateReviewError, saveReviewError, publishReviewError,
+    reviewSignIn, reviewUnavailable, reviewCredits, reviewExpired] = miniReviewErrorCopy[language];
+  const reviewErrorMessage = (failure: unknown, fallback: string) => {
+    if (failure instanceof MobileResponseError) {
+      if (failure.blockedReasons.includes('insufficient_balance')) return reviewCredits;
+      if (failure.blockedReasons.includes('preview_expired')) return reviewExpired;
+      if (failure.status === 401) return reviewSignIn;
+      if (failure.status === 403 || failure.status === 404) return reviewUnavailable;
+      if (language === 'ru' && failure.status < 500) return failure.message;
+    }
+    return fallback;
+  };
+
   const loadReviews = async (status = reviewStatus, append = false, requestVersion = scopeRequestVersion.current) => {
     if (bootstrap?.navigation?.find((item) => item.key === 'reviews')?.status === 'read_only') return;
     if (preview) { setReviews({ items: previewReviews, counts: { total: 164, unanswered: 50, drafts: 12 } }); return; }
@@ -480,7 +493,7 @@ export const TelegramControlWorkspace = () => {
       setReviews((current) => ({ ...result, items: append ? [...(current.items || []), ...(result.items || [])] : result.items }));
       setError('');
     } catch (requestError) {
-      if (requestVersion === scopeRequestVersion.current) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить отзывы.');
+      if (requestVersion === scopeRequestVersion.current) setError(reviewErrorMessage(requestError, loadReviewError));
     } finally {
       if (requestVersion === scopeRequestVersion.current) setReviewsLoading(false);
     }
@@ -768,7 +781,7 @@ export const TelegramControlWorkspace = () => {
         body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null, capability: 'review_replies.generate', input: { review_ids: reviewIds } }),
       }).then(readJson<{ preview?: MobileActionPreview }>);
       setActionPreview(result.preview || null); setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось подготовить проверку перед действием.'); }
+    } catch (requestError) { setError(reviewErrorMessage(requestError, previewReviewError)); }
     finally { setReviewActionBusy(''); }
   };
 
@@ -779,7 +792,7 @@ export const TelegramControlWorkspace = () => {
     try {
       await fetch(`/api/operator/mobile/actions/${actionPreview.action_id}/confirm`, { method: 'POST', headers: authHeaders(), body: '{}' }).then(readJson<{ operator_result?: unknown }>);
       setActionPreview(null); setSelectedReviews([]); await loadReviews(reviewStatus); await loadWorkspace(); setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Действие не выполнено.'); }
+    } catch (requestError) { setError(reviewErrorMessage(requestError, generateReviewError)); }
     finally { setReviewActionBusy(''); }
   };
 
@@ -798,7 +811,7 @@ export const TelegramControlWorkspace = () => {
       }).then(readJson<{ draft?: unknown }>);
       await loadReviews(reviewStatus);
       setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить черновик.'); }
+    } catch (requestError) { setError(reviewErrorMessage(requestError, saveReviewError)); }
     finally { setReviewActionBusy(''); }
   };
 
@@ -810,7 +823,7 @@ export const TelegramControlWorkspace = () => {
         method: 'POST', headers: authHeaders(), body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null }),
       }).then(readJson<{ manual_publish?: unknown }>);
       await loadReviews(reviewStatus); await loadWorkspace(); setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось отметить публикацию.'); }
+    } catch (requestError) { setError(reviewErrorMessage(requestError, publishReviewError)); }
     finally { setReviewActionBusy(''); }
   };
 

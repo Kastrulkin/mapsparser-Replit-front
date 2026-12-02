@@ -3,12 +3,18 @@ export type MobileScopeRef = {
   id?: string | null;
 };
 
+export class MobileResponseError extends Error {
+  constructor(message: string, readonly status: number, readonly blockedReasons: readonly string[] = []) {
+    super(message);
+  }
+}
+
 export const readMobileJson = async <T,>(response: Response): Promise<T> => {
   let payload;
   try {
     payload = await response.json();
   } catch {
-    throw new Error('Сервис временно вернул некорректный ответ. Попробуйте ещё раз.');
+    throw new MobileResponseError('Сервис временно вернул некорректный ответ. Попробуйте ещё раз.', response.status);
   }
   window.dispatchEvent(new Event('localos:mobile-response'));
   if (!response.ok || payload?.success === false) {
@@ -20,9 +26,10 @@ export const readMobileJson = async <T,>(response: Response): Promise<T> => {
       insufficient_balance: 'Недостаточно кредитов для обновления.',
     };
     const blocked = payload?.operator_result?.blocked_reasons;
-    const detail = Array.isArray(blocked) ? blocked.map((reason) => reasons[String(reason)]).filter(Boolean).join(' ') : '';
+    const blockedReasons = Array.isArray(blocked) ? blocked.filter((reason): reason is string => typeof reason === 'string') : [];
+    const detail = blockedReasons.map((reason) => reasons[reason]).filter(Boolean).join(' ');
     const explanation = typeof payload?.operator_result?.chat_response === 'string' ? payload.operator_result.chat_response : '';
-    throw new Error(detail || payload?.error || explanation || 'Не удалось выполнить запрос.');
+    throw new MobileResponseError(detail || payload?.error || explanation || 'Не удалось выполнить запрос.', response.status, blockedReasons);
   }
   return payload;
 };
