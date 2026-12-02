@@ -1182,17 +1182,17 @@ export const el = {
       ]
     },
     14: {
-      title: "Corporate and Group Services",
-      description: "Offering services to companies, organizing corporate events, team building events",
-      goal: "Get 2-3 regular corporate clients, guaranteed monthly income",
-      expectedResult: "Corporate contracts, group bookings, stable income",
-      duration: "3-4 weeks",
+      title: "Υπηρεσίες για εταιρείες και ομάδες",
+      description: "Ετοιμάστε υπηρεσίες και εκδηλώσεις για ομάδες από κοντινές επιχειρήσεις.",
+      goal: "Στόχος είναι να βρείτε δύο ή τρεις εταιρείες που κάνουν τακτικά κρατήσεις.",
+      expectedResult: "Συμφωνίες με εταιρείες και πιο προβλέψιμες ομαδικές κρατήσεις.",
+      duration: "3–4 εβδομάδες",
       tasks: [
-        "Identify candidate companies in area: IT, marketing, insurance, banks (50+ employees, 70%+ women)",
-        "Develop corporate OFFER: 20-25% service discount, monthly spa package for group 10+, weekend corporate event",
-        "Write letters to HR managers with corporate benefit proposal",
-        "Organize PILOT 'Company Beauty Day': on-site service OR group visit with gifts",
-        "Sign contracts with 2-3 companies: minimum 50 procedures/month, invoices with 30-day payment terms",
+        "Αναζητήστε κοντινές εταιρείες, για παράδειγμα στην πληροφορική, στο μάρκετινγκ, στις ασφάλειες ή στον τραπεζικό τομέα.",
+        "Σχεδιάστε μια προσφορά, όπως έκπτωση 20–25%, μηνιαίο πακέτο σπα για τουλάχιστον δέκα άτομα ή εκδήλωση το Σαββατοκύριακο.",
+        "Στείλτε στο τμήμα προσωπικού συγκεκριμένη πρόταση για τους εργαζομένους.",
+        "Δοκιμάστε μια πιλοτική ημέρα με υπηρεσίες στον χώρο τους ή ομαδική επίσκεψη.",
+        "Αν η δοκιμή πάει καλά, συμφωνήστε τον μηνιαίο όγκο και τους όρους πληρωμής, για παράδειγμα 50 υπηρεσίες και εξόφληση σε 30 ημέρες.",
       ]
     },
     15: {

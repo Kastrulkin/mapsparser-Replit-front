@@ -1131,17 +1131,17 @@ export const ha = {
       ]
     },
     14: {
-      title: "Corporate and Group Services",
-      description: "Offering services to companies, organizing corporate events, team building events",
-      goal: "Get 2-3 regular corporate clients, guaranteed monthly income",
-      expectedResult: "Corporate contracts, group bookings, stable income",
-      duration: "3-4 weeks",
+      title: "Ayyuka ga kamfanoni da ƙungiyoyi",
+      description: "Shirya ayyuka da taruka ga ma’aikatan kamfanonin da ke kusa.",
+      goal: "Manufa ita ce samun kamfanoni biyu ko uku da ke yin alƙawari akai-akai.",
+      expectedResult: "Yarjejeniyoyin kamfanoni da alƙawuran ƙungiya da za a fi iya tsarawa.",
+      duration: "Mako 3–4",
       tasks: [
-        "Identify candidate companies in area: IT, marketing, insurance, banks (50+ employees, 70%+ women)",
-        "Develop corporate OFFER: 20-25% service discount, monthly spa package for group 10+, weekend corporate event",
-        "Write letters to HR managers with corporate benefit proposal",
-        "Organize PILOT 'Company Beauty Day': on-site service OR group visit with gifts",
-        "Sign contracts with 2-3 companies: minimum 50 procedures/month, invoices with 30-day payment terms",
+        "Nemo kamfanonin kusa, kamar na fasaha, talla, inshora ko banki.",
+        "Shirya tayi kamar rangwamen 20–25%, fakitin spa na kowane wata ga mutum goma ko fiye, ko taron ƙarshen mako.",
+        "Aika takamaiman tayi ga sashen kula da ma’aikatan kamfanin.",
+        "Gwada yini ɗaya na ba da hidima a ofishinsu ko karɓar ƙungiyar a wurinka.",
+        "Idan gwajin ya yi kyau, ku amince kan adadin ayyukan wata da sharuddan biya, misali ayyuka 50 da wa’adin biyan kuɗi na kwanaki 30.",
       ]
     },
     15: {

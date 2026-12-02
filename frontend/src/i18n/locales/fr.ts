@@ -1134,17 +1134,17 @@ export const fr = {
       ]
     },
     14: {
-      title: "Corporate and Group Services",
-      description: "Offering services to companies, organizing corporate events, team building events",
-      goal: "Get 2-3 regular corporate clients, guaranteed monthly income",
-      expectedResult: "Corporate contracts, group bookings, stable income",
-      duration: "3-4 weeks",
+      title: "Prestations pour les entreprises et les groupes",
+      description: "Préparez des prestations et des événements pour les équipes des entreprises voisines.",
+      goal: "Objectif : trouver deux ou trois entreprises qui réservent régulièrement.",
+      expectedResult: "Des accords avec des entreprises et des réservations de groupe plus prévisibles.",
+      duration: "3 à 4 semaines",
       tasks: [
-        "Identify candidate companies in area: IT, marketing, insurance, banks (50+ employees, 70%+ women)",
-        "Develop corporate OFFER: 20-25% service discount, monthly spa package for group 10+, weekend corporate event",
-        "Write letters to HR managers with corporate benefit proposal",
-        "Organize PILOT 'Company Beauty Day': on-site service OR group visit with gifts",
-        "Sign contracts with 2-3 companies: minimum 50 procedures/month, invoices with 30-day payment terms",
+        "Repérez les entreprises voisines dans des secteurs comme la tech, le marketing, l’assurance ou la banque.",
+        "Préparez une offre, par exemple une remise de 20 à 25 %, un forfait spa mensuel pour dix personnes ou plus, ou un événement le week-end.",
+        "Adressez une proposition concrète au service des ressources humaines.",
+        "Testez une journée pilote, avec des prestations sur place ou une visite en groupe.",
+        "Si le test fonctionne, convenez du volume mensuel et des modalités de paiement. Prenez par exemple 50 prestations et un délai de 30 jours.",
       ]
     },
     15: {
