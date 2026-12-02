@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { readMobileJson } from '@/lib/mobileDataClient';
-import logo from '@/assets/images/logo.png';
+import MiniAppLogo from './telegram/MiniAppLogo';
 import { maxAccountInviteCode } from '@/lib/maxAccountInvite';
 
 export default function MaxAccountLink({ initData, onLinked }: { initData: string; onLinked: () => void }) {
@@ -20,7 +20,7 @@ export default function MaxAccountLink({ initData, onLinked }: { initData: strin
     } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось связать аккаунт'); }
     finally { setBusy(false); }
   }}>
-    <img src={logo} alt="LocalOS" className="h-12 w-12 object-contain" />
+    <MiniAppLogo className="h-12 w-auto" onLightBackground />
     <h1 className="text-2xl font-semibold">Подключите свой LocalOS к MAX</h1>
     {invitationCode ? <p className="text-sm text-muted-foreground">Данные подключения уже получены из персональной ссылки. Нажмите кнопку, чтобы открыть свои бизнесы и задачи в MAX.</p> : <>
       <p className="text-sm text-muted-foreground">Получите одноразовый код в кабинете LocalOS и вставьте его здесь. После подключения откроются ваши бизнесы и задачи.</p>
