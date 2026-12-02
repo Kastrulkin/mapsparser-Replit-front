@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { dayBriefingCopy } from './dayBriefingCopy';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
@@ -18,6 +20,11 @@ type Preview = { approval: { action_id: string }; day_brief_preview: { delivery_
 const deliveryLabels: Record<string,string> = {sent:'Отправлено',queued:'В очереди',failed:'Не отправлено',stopped:'Доставка остановлена',unknown:'Результат доставки неизвестен; повторная отправка остановлена'};
 
 export function DayBriefing({ businessId, headers, channel }: { businessId: string; headers: () => Record<string, string>; channel: string }) {
+  const { language } = useLanguage();
+  const [
+    title, personalTitle, teamTitle, loadingTasks, personalIntro, teamIntro, retryLoading, loadingBrief,
+    assignedLabel, draftLabel, myTasks, teamTasks, tasksAndTips, noTasks, focusLabel, refreshTasks,
+  ] = dayBriefingCopy[language];
   const launch = miniAppLaunchParams();
   const itemId = launch.get('item_type') === 'day_brief' ? launch.get('item_id') || '' : '';
   const [data, setData] = useState<Overview | null>(null);
@@ -83,14 +90,14 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
   const recipientsReady = targets.length > 0 && targets.every(target => target.tasks.some(task => task.text.trim()));
   function updateTarget(id: string, transform: (target: Target) => Target) { edited(); setTargets(values => values.map(row => row.user_id === id ? transform(row) : row)); }
 
-  return <section className="space-y-4" aria-label="Планёрка дня">
-    <div><h2 className="text-xl font-semibold">{!data ? 'Планёрка дня' : data.can_manage === false ? 'Мои задачи дня' : 'Фокус и задачи на день'}</h2><p className="text-sm text-muted-foreground">{!data ? 'Загружаем ваши задачи.' : data.can_manage === false ? 'Прочитайте свои поручения и подсказки. Отмечайте задачи по мере выполнения.' : 'Напишите или надиктуйте фокус. Затем выберите сотрудников и проверьте поручения.'}</p></div>
+  return <section className="space-y-4" aria-label={title}>
+    <div><h2 className="text-xl font-semibold">{!data ? title : data.can_manage === false ? personalTitle : teamTitle}</h2><p className="text-sm text-muted-foreground">{!data ? loadingTasks : data.can_manage === false ? personalIntro : teamIntro}</p></div>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">Если планёрка изменена в другом окне</summary><p className="text-muted-foreground">Можно загрузить сохранённую версию. Это заменит фокус и задачи в форме; сначала скопируйте несохранённые правки, если они нужны.</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice('Загружена сохранённая версия планёрки.'); })}>Загрузить сохранённую версию</Button></details>}
-    {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? 'Повторить загрузку' : 'Загрузка планёрки…'}</Button>}
+    {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? retryLoading : loadingBrief}</Button>}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {data && <>
-      <p className="text-sm text-muted-foreground">{data.date} · {saved?.status === 'assigned' && !dirty ? 'Задачи переданы в кабинеты' : data.can_manage ? 'Черновик до подтверждения' : 'Мои задачи'}</p>
+      <p className="text-sm text-muted-foreground">{data.date} · {saved?.status === 'assigned' && !dirty ? assignedLabel : data.can_manage ? draftLabel : myTasks}</p>
       {data.can_manage && <>
         <details className="text-sm text-muted-foreground"><summary className="cursor-pointer py-2">Пример фокуса дня</summary><p>«Сегодня внимательно встречаем новых клиентов. Анна проверяет витрину, администратор предлагает подходящий уход после окрашивания». Пишите обычными словами — специальные команды не нужны.</p></details>
         <label className="block space-y-2"><span className="font-medium">1. Фокус дня</span>
@@ -131,14 +138,14 @@ export function DayBriefing({ businessId, headers, channel }: { businessId: stri
           })}>Подтвердить передачу задач</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice('Передача отменена. Черновик сохранён.'); })}>Отмена</Button></div>
         </div>}
       </>}
-      <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? 'Переданные задачи команды' : 'Мои задачи и подсказки'}</h3>
-        {!data.assignments.length && <p className="text-sm text-muted-foreground">Подтверждённых задач пока нет. Они появятся после проверки владельцем.</p>}
-        {data.assignments.map(action => <div key={action.id} className="space-y-2 border-b pb-3"><p className="font-medium">{data.members.find(member => member.id === action.user_id)?.name || 'Мои задачи'} · {action.payload_json.date}</p><p className="text-sm">Фокус: {action.payload_json.focus}</p>
+      <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? teamTasks : tasksAndTips}</h3>
+        {!data.assignments.length && <p className="text-sm text-muted-foreground">{noTasks}</p>}
+        {data.assignments.map(action => <div key={action.id} className="space-y-2 border-b pb-3"><p className="font-medium">{data.members.find(member => member.id === action.user_id)?.name || myTasks} · {action.payload_json.date}</p><p className="text-sm">{focusLabel}: {action.payload_json.focus}</p>
           {action.payload_json.tasks.map(task => <label key={task.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={pendingCompletion?.action === action.id && pendingCompletion.task === task.id ? pendingCompletion.done : Boolean(task.done)} disabled={busy || !data.can_complete || action.user_id !== data.user_id} onChange={event => { const done = event.target.checked; const expected = scope.current; setPendingCompletion({ action: action.id, task: task.id, done }); void perform(async () => { try { await request('day-brief/task', { business_id: businessId, action_id: action.id, task_id: task.id, version: action.version, done }); await reload(); } finally { if (scope.current === expected) setPendingCompletion(null); } }); }} /><span className="min-w-0 break-words">{task.text}</span></label>)}
           {data.deliveries?.filter(delivery=>delivery.action_id===action.id).map(delivery=><p key={delivery.platform} className="text-sm">{delivery.platform==='max'?'MAX':'Telegram'}: {(deliveryLabels[delivery.state] || 'Проверьте доставку')}</p>)}
           {action.payload_json.tips.map((tip, index) => <p key={index} className="text-sm">{tip.main_service} → {tip.service}: {tip.wording}</p>)}<p className="text-sm text-muted-foreground">{action.payload_json.note}</p>
         </div>)}
-        <Button variant="outline" disabled={busy} onClick={() => void perform(() => reload())}>Обновить задачи</Button>
+        <Button variant="outline" disabled={busy} onClick={() => void perform(() => reload())}>{refreshTasks}</Button>
       </div>
     </>}
   </section>;

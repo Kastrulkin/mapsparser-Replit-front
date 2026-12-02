@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DayBriefing } from './DayBriefing';
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
 vi.mock('./OperatorVoice', () => ({ OperatorVoiceInput: ({ onSubmit }: { onSubmit: (text: string, source: object) => void }) => <button onClick={() => onSubmit('Голосовой фокус дня', { transcription_id: 'voice', conversation_id: 'audio-conversation', request_id: 'voice-request' })}>Надиктовать фокус</button> }));
 vi.mock('@/components/telegram/WorkDiscussion', () => ({ WorkDiscussion: () => <p>Продолжить в боте</p> }));
 const headers = () => ({ Authorization: 'Bearer fixture' });
