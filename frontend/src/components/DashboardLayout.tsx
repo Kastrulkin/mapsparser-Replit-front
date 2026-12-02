@@ -1,3 +1,4 @@
+import { dashboardContentPlanCopy } from "@/i18n/dashboardContentPlanCopy";
 import { dashboardAverageTicketPlanCopy } from "@/i18n/dashboardAverageTicketPlanCopy";
 import { dashboardFinancePlanCopy } from "@/i18n/dashboardFinancePlanCopy";
 import { dashboardProgressPlanCopy } from "@/i18n/dashboardProgressPlanCopy";
@@ -58,7 +59,7 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/finance', capability: 'finance', title: dashboardFinancePlanCopy.ru[0], hint: dashboardFinancePlanCopy.ru[1], previewItems: dashboardFinancePlanCopy.ru.slice(2, 5), nextAction: dashboardFinancePlanCopy.ru[5] },
   { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', hint: 'Работа команды через Оператора', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'], nextAction: 'Выберите доступный тариф управления.' },
   { path: '/dashboard/average-ticket', capability: 'average_ticket', title: dashboardAverageTicketPlanCopy.ru[0], hint: dashboardAverageTicketPlanCopy.ru[1], previewItems: dashboardAverageTicketPlanCopy.ru.slice(2, 5), nextAction: dashboardAverageTicketPlanCopy.ru[5] },
-  { path: '/dashboard/content', capability: 'social_content', title: 'Контент для соцсетей входит в тариф «Управление»', hint: 'Контент-планы, адаптация под каналы и контролируемое размещение доступны на тарифе «Управление». Новости для карточек входят в тариф «Карты» и открываются в разделе «Карты и отзывы».', previewItems: ['Календарь публикаций по каналам', 'Черновики в формате каждой площадки', 'Проверка и ручное подтверждение размещения'], nextAction: 'После оплаты вы вернётесь к контент-плану и выберете первый канал.' },
+  { path: '/dashboard/content', capability: 'social_content', title: dashboardContentPlanCopy.ru[0], hint: dashboardContentPlanCopy.ru[1], previewItems: dashboardContentPlanCopy.ru.slice(2, 5), nextAction: dashboardContentPlanCopy.ru[5] },
   { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость входит в тариф «Привлечение»', hint: 'Проверки и рекомендации по AI-выдаче входят в контур привлечения.', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'], nextAction: 'После оплаты вернём вас к первой проверке AI-выдачи.' },
   { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
   { path: '/dashboard/operator', capability: 'operator', title: 'Оператор входит в тариф «Управление»', hint: 'Единый рабочий центр задач и запусков доступен на старшем тарифе.', previewItems: ['Единая очередь задач', 'Черновики с ручным подтверждением', 'Журнал запусков и ошибок'], nextAction: 'После оплаты Оператор покажет первую задачу, которая требует вашего решения.' },
@@ -383,7 +384,8 @@ export const DashboardLayout = () => {
   const sectionCopy = lockedPaidSection?.capability === 'maps' ? dashboardMapsPlanCopy[language]
     : lockedPaidSection?.capability === 'progress' ? dashboardProgressPlanCopy[language]
     : lockedPaidSection?.capability === 'finance' ? dashboardFinancePlanCopy[language]
-    : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language] : undefined;
+    : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
+    : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language] : undefined;
   const localizedPaidSection = lockedPaidSection && sectionCopy ? {
     ...lockedPaidSection, title: sectionCopy[0], hint: sectionCopy[1],
     previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],

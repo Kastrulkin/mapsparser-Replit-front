@@ -77,6 +77,7 @@ const renderLayout = (path = '/dashboard') => render(
         <Route path="progress" element={<ScopeProbe />} />
         <Route path="finance" element={<ScopeProbe />} />
         <Route path="average-ticket" element={<ScopeProbe />} />
+        <Route path="content" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -202,6 +203,7 @@ describe('DashboardLayout membership scope', () => {
   });
 
   it.each([
+    ['es', '/dashboard/content', 'Planifica tus redes sociales con el plan Gestión', 'Elegir un plan'],
     ['fr', '/dashboard/average-ticket', 'Augmentez le panier moyen avec l’offre Gestion', 'Choisir une offre'],
     ['es', '/dashboard/finance', 'Gestiona tus finanzas con el plan Gestión', 'Elegir un plan'],
     ['ar', '/dashboard/card', 'إدارة ملفات الأنشطة ضمن خطة الخرائط', 'اختر خطة'],
@@ -214,6 +216,9 @@ describe('DashboardLayout membership scope', () => {
 
     expect(await screen.findByRole('heading', { name: title })).toBeVisible();
     expect(screen.queryByTestId('current-business')).not.toBeInTheDocument();
+    if (path === '/dashboard/content') {
+      expect(screen.getByText(/Las novedades de las fichas están en Mapas y reseñas/)).toBeVisible();
+    }
     const href = screen.getByRole('link', { name: choosePlan }).getAttribute('href');
     const target = new URL(href || '', 'https://localos.pro');
     expect(target.pathname).toBe('/dashboard/profile');
