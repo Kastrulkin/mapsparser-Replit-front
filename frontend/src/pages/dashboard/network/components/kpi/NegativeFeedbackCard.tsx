@@ -12,6 +12,7 @@ interface NegativeFeedbackCardProps {
 export const NegativeFeedbackCard: React.FC<NegativeFeedbackCardProps> = ({ stats }) => {
     const { language } = useLanguage();
     const [,,,,,,, negativeTitle, previous, negativeTarget] = networkKpiCopy[language];
+    const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
     const { negativeFeedbackRatio, negativeFeedbackTrend } = stats;
 
     const isGood = negativeFeedbackRatio < 5;
@@ -30,11 +31,11 @@ export const NegativeFeedbackCard: React.FC<NegativeFeedbackCardProps> = ({ stat
             </CardHeader>
             <CardContent>
                 <div className={`text-2xl font-bold ${textColor}`}>
-                    {negativeFeedbackRatio}%
+                    {percent.format(negativeFeedbackRatio / 100)}
                 </div>
                 <div className="flex items-center text-xs text-muted-foreground mt-1">
                     <TrendIcon className={`h-4 w-4 mr-1 ${trendColor}`} />
-                    <span className={trendColor}>{Math.abs(negativeFeedbackTrend)}%</span>
+                    <span className={trendColor}>{percent.format(Math.abs(negativeFeedbackTrend) / 100)}</span>
                     <span className="ml-1">{previous}</span>
                 </div>
                 <p className="text-xs text-muted-foreground mt-2">

@@ -13,6 +13,8 @@ interface NetworkRatingCardProps {
 export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) => {
     const { language } = useLanguage();
     const [,,,,,, ratingTitle,, previous] = networkKpiCopy[language];
+    const number = new Intl.NumberFormat(language, { maximumFractionDigits: 2 });
+    const percent = new Intl.NumberFormat(language, { style: "percent", maximumFractionDigits: 2 });
     const { averageRating, ratingTrend, ratingHistory } = stats;
 
     const getStatusColor = (rating: number) => {
@@ -36,12 +38,12 @@ export const NetworkRatingCard: React.FC<NetworkRatingCardProps> = ({ stats }) =
             <CardContent>
                 <div className="flex items-baseline space-x-2">
                     <div className={`text-2xl font-bold ${getStatusColor(averageRating)}`}>
-                        {averageRating} <span className="text-lg">⭐</span>
+                        {number.format(averageRating)} <span className="text-lg">⭐</span>
                     </div>
                     <div className="flex items-center text-xs text-muted-foreground">
                         {getTrendIcon(ratingTrend)}
                         <span className={ratingTrend > 0 ? "text-green-500" : ratingTrend < 0 ? "text-red-500" : ""}>
-                            {Math.abs(ratingTrend)}%
+                            {percent.format(Math.abs(ratingTrend) / 100)}
                         </span>
                         <span className="ml-1">{previous}</span>
                     </div>

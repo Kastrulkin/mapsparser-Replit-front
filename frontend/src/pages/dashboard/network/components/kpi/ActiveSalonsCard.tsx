@@ -20,7 +20,7 @@ export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => 
         { name: offline, value: offlineSalons, color: '#ef4444' },
     ];
 
-    const coveragePercent = Math.round((activeSalons / totalSalons) * 100);
+    const number = new Intl.NumberFormat(language);
 
     return (
         <Card>
@@ -30,10 +30,10 @@ export const ActiveSalonsCard: React.FC<ActiveSalonsCardProps> = ({ stats }) => 
             <CardContent className="flex items-center justify-between">
                 <div>
                     <div className="text-2xl font-bold">
-                        {activeSalons}<span className="text-gray-400 text-lg">/{totalSalons}</span>
+                        <bdi>{number.format(activeSalons)}<span className="text-gray-400 text-lg">/{number.format(totalSalons)}</span></bdi>
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                        {problemSalons > 0 ? reviewCount.replace('{count}', new Intl.NumberFormat(language).format(problemSalons)) : allOperating}
+                        {problemSalons > 0 ? reviewCount.replace('{count}', number.format(problemSalons)) : allOperating}
                     </p>
                 </div>
                 <div className="h-[50px] w-[50px]">
