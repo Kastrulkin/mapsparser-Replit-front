@@ -1,5 +1,5 @@
 import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { cardKeywordScoreCopy, cardServiceDraftCopy, cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
+import { cardKeywordScoreCopy, cardServiceDraftCopy, cardServiceDetailCopy, cardServiceListCopy, cardServiceQualityCopy } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -324,6 +324,21 @@ export function CardServicesTable({
   };
   const selectedQuality = selectedService ? getServiceQuality(selectedService) : null;
   const selectedStatus = selectedService ? getServiceStatus(selectedService, language) : null;
+  const [, , , , manualReview, , , weakMatches, template, noKeywords] = cardServiceFilterCopy[language];
+  const [rewrite, claims, similarName, similarDescription, noSuggestion] = cardServiceQualityCopy[language];
+  const missingTerms = selectedQuality?.keywordScore.missing.slice(0, 3).join(', ');
+  const qualityLabels: Record<string, string> = {
+    no_keywords: noKeywords,
+    missing_keywords: `${cardKeywordScoreCopy[language][5]}: ${missingTerms}`,
+    weak_matches_only: weakMatches,
+    fallback_description: template,
+    fallback_used: rewrite,
+    guardrail_reasons: claims,
+    name_unchanged: similarName,
+    description_unchanged: similarDescription,
+    no_suggestion: noSuggestion,
+    manual_review: manualReview,
+  };
   const selectedKeywords = selectedService ? getKeywordList(selectedService) : [];
   const selectedOptimizedName = selectedService ? getOptimizedNameValue(selectedService) : '';
   const selectedOptimizedDescription = selectedService ? getOptimizedDescriptionValue(selectedService) : '';
@@ -550,9 +565,9 @@ export function CardServicesTable({
                     <div className="rounded-2xl border border-amber-200/80 bg-amber-50/80 p-3">
                       <div className="text-sm font-semibold text-amber-900">{issues}</div>
                       <div className="mt-2 flex flex-wrap gap-1.5">
-                        {selectedQuality.issueLabels.slice(0, 5).map((label) => (
-                          <span key={label} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
-                            {label}
+                        {selectedQuality.issueCodes.filter((code) => qualityLabels[code]).slice(0, 5).map((code) => (
+                          <span key={code} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
+                            {qualityLabels[code]}
                           </span>
                         ))}
                       </div>

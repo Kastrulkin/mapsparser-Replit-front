@@ -98,3 +98,20 @@ export const cardServiceOverviewCopy: Record<Language, readonly [
   ha: ['Bayani', 'Bayanin yanzu', 'Kalmomin bincike', 'Babu kalmomin bincike tukuna', 'Rufe bayanan hidimar'],
   kk: ['Сипаттама', 'Қазіргі сипаттама', 'Іздеу сұраулары', 'Іздеу сұраулары әлі жоқ', 'Қызмет мәліметтерін жабу'],
 };
+
+export const cardServiceQualityCopy: Record<Language, readonly [
+  rewrite: string, claims: string, similarName: string, similarDescription: string, noSuggestion: string,
+]> = {
+  ru: ['Уточните описание', 'Проверьте смысл и обещания', 'Название почти не изменилось', 'Описание почти не изменилось', 'Нет SEO-предложения'],
+  en: ['Make the description more specific', 'Check the meaning and claims', 'The name is nearly unchanged', 'The description is nearly unchanged', 'No SEO suggestion'],
+  es: ['Haz la descripción más precisa', 'Revisa el sentido y las afirmaciones', 'El nombre apenas ha cambiado', 'La descripción apenas ha cambiado', 'No hay sugerencia SEO'],
+  fr: ['Précisez la description', 'Vérifiez le sens et les affirmations', 'Le nom a peu changé', 'La description a peu changé', 'Aucune suggestion SEO'],
+  de: ['Beschreibung präzisieren', 'Bedeutung und Aussagen prüfen', 'Der Name hat sich kaum geändert', 'Die Beschreibung hat sich kaum geändert', 'Kein SEO-Vorschlag'],
+  el: ['Κάντε την περιγραφή πιο συγκεκριμένη', 'Ελέγξτε το νόημα και τους ισχυρισμούς', 'Το όνομα έχει αλλάξει ελάχιστα', 'Η περιγραφή έχει αλλάξει ελάχιστα', 'Δεν υπάρχει πρόταση SEO'],
+  tr: ['Açıklamayı daha belirgin hâle getirin', 'Anlamı ve iddiaları kontrol edin', 'Ad neredeyse hiç değişmedi', 'Açıklama neredeyse hiç değişmedi', 'SEO önerisi yok'],
+  ar: ['اجعل الوصف أكثر تحديدًا', 'راجع المعنى والادعاءات', 'الاسم لم يتغير إلا قليلًا', 'الوصف لم يتغير إلا قليلًا', 'لا يوجد اقتراح لتحسين الظهور في البحث'],
+  th: ['เขียนคำอธิบายให้เจาะจงขึ้น', 'ตรวจสอบความหมายและคำกล่าวอ้าง', 'ชื่อแทบไม่เปลี่ยน', 'คำอธิบายแทบไม่เปลี่ยน', 'ยังไม่มีคำแนะนำ SEO'],
+  hy: ['Հստակեցրեք նկարագրությունը', 'Ստուգեք իմաստն ու պնդումները', 'Անվանումը գրեթե չի փոխվել', 'Նկարագրությունը գրեթե չի փոխվել', 'SEO առաջարկ չկա'],
+  ha: ['Ƙara bayyana bayanin hidimar', 'Duba ma’anar da iƙirarin', 'Sunan bai canza sosai ba', 'Bayanin bai canza sosai ba', 'Babu shawarar SEO'],
+  kk: ['Сипаттаманы нақтылаңыз', 'Мағынасы мен уәделерін тексеріңіз', 'Атауы көп өзгермеген', 'Сипаттамасы көп өзгермеген', 'SEO ұсынысы жоқ'],
+};
