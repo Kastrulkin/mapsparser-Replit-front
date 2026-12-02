@@ -1,5 +1,5 @@
 import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { cardServiceDetailCopy } from '@/i18n/cardServiceDetailCopy';
+import { cardServiceDetailCopy, cardServiceListCopy } from '@/i18n/cardServiceDetailCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
@@ -269,6 +269,7 @@ export function CardServicesTable({
 }: CardServicesTableProps) {
   const locale = language;
   const [backToService, duplicateLabel, updatedLabel, noDescription, reviewSuggestion] = cardServiceDetailCopy[language];
+  const [listTitle, reviewServiceHint, openEditorHint] = cardServiceListCopy[language];
   const [untitled] = cardCompressionReview[language];
   const numberFormat = new Intl.NumberFormat(language);
   const [selectedServiceId, setSelectedServiceId] = useState<string | null>(null);
@@ -378,8 +379,8 @@ export function CardServicesTable({
       ) : (
         <CardServiceWorkspace queue={(
             <CardServiceList
-              heading="Очередь услуг"
-              description={isDetailOpen ? 'Выберите услугу для проверки' : 'Кликните по услуге, чтобы открыть редактор'}
+              heading={listTitle}
+              description={isDetailOpen ? reviewServiceHint : openEditorHint}
               count={groupedServices.length}
             >
               {groupedServices.map((item) => {

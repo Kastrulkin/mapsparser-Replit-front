@@ -16,3 +16,18 @@ export const cardServiceDetailCopy: Record<Language, readonly [
   ha: ['Koma ga hidimar', 'Kwafi', 'An sabunta', 'Babu bayani tukuna.', 'Duba shawara'],
   kk: ['Қызметке оралу', 'Қайталанған қызметтер', 'Жаңартылған күні', 'Сипаттама әлі қосылмаған.', 'Ұсынысты тексеру'],
 };
+
+export const cardServiceListCopy: Record<Language, readonly [title: string, review: string, open: string]> = {
+  ru: ['Очередь услуг', 'Выберите услугу для проверки', 'Выберите услугу, чтобы открыть редактор'],
+  en: ['Services', 'Choose a service to review', 'Select a service to open the editor'],
+  es: ['Servicios', 'Elige un servicio para revisarlo', 'Selecciona un servicio para abrir el editor'],
+  fr: ['Services', 'Choisissez un service à vérifier', 'Sélectionnez un service pour ouvrir l’éditeur'],
+  de: ['Leistungen', 'Wählen Sie eine Leistung zur Prüfung aus', 'Wählen Sie eine Leistung aus, um den Editor zu öffnen'],
+  el: ['Υπηρεσίες', 'Επιλέξτε υπηρεσία για έλεγχο', 'Επιλέξτε υπηρεσία για να την επεξεργαστείτε'],
+  tr: ['Hizmetler', 'İncelemek için bir hizmet seçin', 'Düzenleyiciyi açmak için bir hizmet seçin'],
+  ar: ['الخدمات', 'اختر خدمة لمراجعتها', 'اختر خدمة لفتح محرّرها'],
+  th: ['รายการบริการ', 'เลือกบริการที่ต้องการตรวจสอบ', 'เลือกบริการเพื่อเปิดหน้าต่างแก้ไข'],
+  hy: ['Ծառայություններ', 'Ընտրեք ծառայությունը՝ այն ստուգելու համար', 'Ընտրեք ծառայությունը՝ խմբագրիչը բացելու համար'],
+  ha: ['Hidimomi', 'Zaɓi hidimar da za ka duba', 'Zaɓi hidima don buɗe wurin gyarawa'],
+  kk: ['Қызметтер тізімі', 'Тексеретін қызметті таңдаңыз', 'Өңдеу терезесін ашу үшін қызметті таңдаңыз'],
+};
