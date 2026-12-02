@@ -110,3 +110,20 @@ export const workJournalTaskCopy: Record<Language, readonly [
   ha: ["Ba da aiki", "Aiki daga bayanin kundi", "Me ya kamata a yi?", "Bayanin ma’aikaci", "Aiki", "Misali, nemo mai wanke tagogi kusa da wurin kwalliya", "Cikakkun bayanai", "Abin da za a duba da sakamakon da ake so", "Ba ni aikin", "Aikin yana da alaƙa da bayanin kundi. Neman kamfanoni, aika imel da yarjejeniya suna buƙatar matakai da amincewa dabam.", "Ƙirƙiri aiki"],
   kk: ["Тапсырма тағайындау", "Жазба бойынша тапсырма", "Не істеу керек?", "Қызметкер жазбасы", "Тапсырма", "Мысалы, салонға жақын жерден терезе жуатын маман табу", "Толық мәлімет", "Нені тексеру керек және қандай нәтиже қажет?", "Өзіме тағайындау", "Тапсырма журнал жазбасына байланысты. Компания іздеу, хат жіберу және келісу үшін бөлек әрекеттер мен мақұлдау қажет.", "Тапсырма жасау"],
 };
+
+export const workJournalSearchCopy: Record<Language, readonly [
+  search: string, localDate: string, refresh: string, noMatches: string, clear: string, empty: string,
+]> = {
+  ru: ["Поиск", "Местная дата", "Обновить", "По этим условиям записей нет. Измените поиск или дату.", "Сбросить фильтры", "Записей пока нет. Например: «Сегодня клиенты спрашивали про новую услугу»."],
+  en: ["Search", "Local date", "Refresh", "No entries match. Try a different search or date.", "Clear filters", "No entries yet. For example, “Customers asked about the new service today.”"],
+  es: ["Buscar", "Fecha local", "Actualizar", "No hay notas que coincidan. Cambia la búsqueda o la fecha.", "Borrar filtros", "Aún no hay notas. Por ejemplo: «Hoy nos preguntaron por el servicio nuevo»."],
+  fr: ["Rechercher", "Date locale", "Actualiser", "Aucune note ne correspond. Modifiez la recherche ou la date.", "Effacer les filtres", "Aucune note pour le moment. Par exemple : « Aujourd’hui, des clients ont posé des questions sur la nouvelle prestation. »"],
+  de: ["Suche", "Lokales Datum", "Aktualisieren", "Keine passenden Einträge. Ändern Sie die Suche oder das Datum.", "Filter zurücksetzen", "Noch keine Einträge. Beispiel: „Heute haben Kunden nach der neuen Leistung gefragt.“"],
+  el: ["Αναζήτηση", "Τοπική ημερομηνία", "Ανανέωση", "Δεν βρέθηκαν σημειώσεις. Αλλάξτε την αναζήτηση ή την ημερομηνία.", "Εκκαθάριση φίλτρων", "Δεν υπάρχουν ακόμη σημειώσεις. Παράδειγμα: «Σήμερα οι πελάτες ρώτησαν για τη νέα υπηρεσία»."],
+  ar: ["بحث", "التاريخ المحلي", "تحديث", "لا توجد ملاحظات مطابقة. غيّر البحث أو التاريخ.", "مسح الفلاتر", "لا توجد ملاحظات بعد. مثال: «سأل العملاء اليوم عن الخدمة الجديدة»."],
+  th: ["ค้นหา", "วันที่ตามเวลาท้องถิ่น", "รีเฟรช", "ไม่พบบันทึก ลองเปลี่ยนคำค้นหรือวันที่", "ล้างตัวกรอง", "ยังไม่มีบันทึก ตัวอย่าง: “วันนี้ลูกค้าถามถึงบริการใหม่”"],
+  tr: ["Ara", "Yerel tarih", "Yenile", "Eşleşen kayıt yok. Aramayı veya tarihi değiştirin.", "Filtreleri temizle", "Henüz kayıt yok. Örneğin: “Bugün müşteriler yeni hizmeti sordu.”"],
+  hy: ["Որոնել", "Տեղական ամսաթիվ", "Թարմացնել", "Համապատասխան գրառումներ չկան։ Փոխեք որոնումը կամ ամսաթիվը։", "Մաքրել զտիչները", "Դեռ գրառումներ չկան։ Օրինակ՝ «Այսօր հաճախորդները հարցրին նոր ծառայության մասին»։"],
+  ha: ["Bincika", "Ranar yankinku", "Sabunta", "Babu bayanin da ya dace. Canja kalmar bincike ko ranar.", "Goge matatu", "Babu bayani tukuna. Misali: “Yau abokan ciniki sun tambayi sabon sabis.”"],
+  kk: ["Іздеу", "Жергілікті күн", "Жаңарту", "Сәйкес жазба жоқ. Іздеу сөзін немесе күнді өзгертіңіз.", "Сүзгілерді тазалау", "Әзірге жазба жоқ. Мысалы: «Бүгін клиенттер жаңа қызмет туралы сұрады»."],
+};
