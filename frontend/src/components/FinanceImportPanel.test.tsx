@@ -3,6 +3,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { financeImportRowErrors } from '@/i18n/financeImportRowErrors';
 import { financeDesktopImportCopy } from '@/i18n/financeDesktopImportCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { financeImportDisplay } from '@/i18n/miniAppFinanceImportFields';
@@ -51,7 +52,8 @@ describe('FinanceImportPanel', () => {
       });
       return response({
         success: true, rows_total: 1, valid_rows: 1, failed_rows: 0,
-        mapping: { amount: 'Total' }, preview: [{ amount: 125, type: 'revenue' }], errors: [],
+        mapping: { amount: 'Total' }, preview: [{ amount: 125, type: 'revenue' }],
+        errors: [{ row: 3, errors: ['нужна дата', 'сумма должна быть числом'] }],
       });
     }));
 
@@ -63,6 +65,9 @@ describe('FinanceImportPanel', () => {
     expect(await screen.findByRole('textbox', { name: display.fields.get('amount') })).toHaveValue('Total');
     expect(screen.getByRole('columnheader', { name: display.fields.get('amount') })).toBeVisible();
     expect(screen.getByRole('cell', { name: display.transactionTypes.get('revenue') })).toBeVisible();
+    for (const reason of financeImportRowErrors(language, ['нужна дата', 'сумма должна быть числом'])) {
+      expect(screen.getByText((text) => text.includes(reason))).toBeVisible();
+    }
   });
 
   it('requires confirmation for columns recognized by their values', async () => {

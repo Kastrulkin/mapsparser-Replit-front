@@ -1,3 +1,4 @@
+import { financeImportRowErrors } from '@/i18n/financeImportRowErrors';
 import { financeDesktopImportCopy } from '@/i18n/financeDesktopImportCopy';
 import { financeImportDisplay } from '@/i18n/miniAppFinanceImportFields';
 import { financeImportPreviewCopy, financeImportResultCopy, financeImportSectionsCopy, miniAppFinanceImportCopy } from '@/i18n/miniAppFinanceImportCopy';
@@ -349,7 +350,7 @@ export const FinanceImportPanel: React.FC<FinanceImportPanelProps> = ({ currentB
                     <div className="font-semibold">{firstErrors}</div>
                     <div className="mt-2 space-y-1">
                       {preview.errors.slice(0, 5).map((item) => (
-                        <div key={item.row}>{rowLabel} {number.format(item.row)}: {language === 'ru' ? (item.errors || []).join(', ') : rowsErrors}</div>
+                        <div key={item.row}>{rowLabel} {number.format(item.row)}: {financeImportRowErrors(language, item.errors).join(' ')}</div>
                       ))}
                     </div>
                   </div>
