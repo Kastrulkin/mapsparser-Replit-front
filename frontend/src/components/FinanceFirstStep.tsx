@@ -1,3 +1,4 @@
+import { financeExampleCopy } from '@/i18n/financeExampleCopy';
 import { financeActionImpactCopy, miniAppFinanceOverviewCopy } from '@/i18n/miniAppFinanceOverviewCopy';
 import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
 import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
@@ -267,6 +268,8 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
     categoryLabel, visitsLabel, priceLabel, durationLabel, payoutLabel, staffNameLabel, roleLabel, bookedLabel,
     availableLabel, noShowLabel, rebookingLabel, workplaceNameLabel, profitLabel] = financeManualFieldLabels[language];
   const [, , , , serviceHint, , , , chooseService, workplaceKind, chair, , , other, saved, saveError] = financeManualFormCopy[language];
+  const [exampleService, exampleCategory, exampleStaff, exampleRole, exampleWorkstation, unnamedStaff] = financeExampleCopy[language];
+  const historyLoadError = financeDesktopHistoryCopy[language][8];
   const connectionError = financeDesktopThresholdCopy[language][7];
   const workplaceLabels = { hair_chair: chair, nail_place: nailStation, cosmetology_room: cosmeticsRoom, massage_room: massageRoom, other };
   const dataInputModes = [
@@ -385,17 +388,22 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
   const loadHistory = useCallback(async (months: number) => {
     if (!currentBusinessId) return;
     setHistoryMonths(months);
+    setMessage(null);
     try {
       const token = browserBearerToken();
       const response = await fetch(`/api/finance/history?business_id=${currentBusinessId}&months=${months}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
-      if (data.success) setHistory(data.history || []);
-    } catch (error) {
-      setMessage('Не удалось загрузить историю периодов');
+      if (!data.success) {
+        setMessage(historyLoadError);
+        return;
+      }
+      setHistory(data.history || []);
+    } catch {
+      setMessage(historyLoadError);
     }
-  }, [currentBusinessId]);
+  }, [currentBusinessId, historyLoadError]);
 
   useEffect(() => {
     loadDashboard();
@@ -412,17 +420,17 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
     const commentSuffix = manualPeriod.comment ? ` · ${manualPeriod.comment}` : '';
     const entries = [];
     if (mode === 'entry') {
-      if (entry.revenue) entries.push({ date: manualDate, type: 'revenue', category: 'sales', amount: Number(entry.revenue), comment: `Выручка за период ${manualStart} - ${manualEnd}${commentSuffix}` });
-      if (entry.rent) entries.push({ date: manualDate, type: 'expense', category: 'rent', amount: Number(entry.rent), comment: `Аренда за период ${manualStart} - ${manualEnd}${commentSuffix}` });
-      if (entry.payroll) entries.push({ date: manualDate, type: 'expense', category: 'payroll', amount: Number(entry.payroll), comment: `ФОТ за период ${manualStart} - ${manualEnd}${commentSuffix}` });
-      if (entry.materials) entries.push({ date: manualDate, type: 'expense', category: 'materials', amount: Number(entry.materials), comment: `Материалы за период ${manualStart} - ${manualEnd}${commentSuffix}` });
-      if (entry.marketing) entries.push({ date: manualDate, type: 'expense', category: 'marketing', amount: Number(entry.marketing), comment: `Маркетинг за период ${manualStart} - ${manualEnd}${commentSuffix}` });
-      if (entry.taxes) entries.push({ date: manualDate, type: 'expense', category: 'taxes', amount: Number(entry.taxes), comment: `Налоги за период ${manualStart} - ${manualEnd}${commentSuffix}` });
+      if (entry.revenue) entries.push({ date: manualDate, type: 'revenue', category: 'sales', amount: Number(entry.revenue), comment: `${revenueLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
+      if (entry.rent) entries.push({ date: manualDate, type: 'expense', category: 'rent', amount: Number(entry.rent), comment: `${rentLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
+      if (entry.payroll) entries.push({ date: manualDate, type: 'expense', category: 'payroll', amount: Number(entry.payroll), comment: `${payrollLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
+      if (entry.materials) entries.push({ date: manualDate, type: 'expense', category: 'materials', amount: Number(entry.materials), comment: `${materialLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
+      if (entry.marketing) entries.push({ date: manualDate, type: 'expense', category: 'marketing', amount: Number(entry.marketing), comment: `${marketingLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
+      if (entry.taxes) entries.push({ date: manualDate, type: 'expense', category: 'taxes', amount: Number(entry.taxes), comment: `${taxesLabel} · ${manualStart} – ${manualEnd}${commentSuffix}` });
     }
 
     const workplaces = mode === 'workplace' ? [{
       client_key: workplace.name || 'workplace',
-      name: workplace.name || 'Рабочее место',
+      name: workplace.name || workstationLabel,
       type: workplace.type,
       is_active: true,
     }] : [];
@@ -433,7 +441,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       period_end: manualEnd,
       entries,
       services: mode === 'service' ? [{
-        service_name: service.service_name || 'Услуга',
+        service_name: service.service_name || serviceLabel,
         category: service.category,
         revenue: Number(service.revenue || 0),
         visits_count: Number(service.visits_count || 0),
@@ -443,7 +451,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
         staff_payout: Number(service.staff_payout || 0),
       }] : [],
       staff: mode === 'staff' ? [{
-        staff_name: staff.staff_name || 'Мастер',
+        staff_name: staff.staff_name || unnamedStaff,
         role: staff.role,
         revenue: Number(staff.revenue || 0),
         visits_count: Number(staff.visits_count || 0),
@@ -546,8 +554,8 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       taxes: '90000',
     });
     setService({
-      service_name: 'Окрашивание волос',
-      category: 'Волосы',
+      service_name: exampleService,
+      category: exampleCategory,
       revenue: '420000',
       visits_count: '42',
       avg_price: '10000',
@@ -556,8 +564,8 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       staff_payout: '155000',
     });
     setStaff({
-      staff_name: 'Анна',
-      role: 'Стилист',
+      staff_name: exampleStaff,
+      role: exampleRole,
       revenue: '520000',
       visits_count: '58',
       booked_hours: '145',
@@ -566,7 +574,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       rebooking_count: '34',
     });
     setWorkplace({
-      name: 'Кресло 1',
+      name: exampleWorkstation,
       type: 'hair_chair',
       available_hours: '190',
       booked_hours: '145',

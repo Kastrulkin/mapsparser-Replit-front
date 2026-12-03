@@ -4,6 +4,7 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
+import { financeExampleCopy } from '@/i18n/financeExampleCopy';
 import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
 import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
@@ -207,4 +208,34 @@ it.each(languages)('localizes finance comparisons, percentages and period histor
   expect(screen.getByText(ui[0])).toBeVisible();
   const month = new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
   expect(screen.getByRole('cell', { name: normalize(month.format(Date.parse('2026-11-01'))) })).toBeVisible();
+});
+
+it.each(languages)('localizes manual examples and history failures in %s', async (language) => {
+  const ui = getFinanceWorkspaceCopy(language);
+  const fields = financeManualFieldLabels[language];
+  const [, category, staff, role, workstation] = financeExampleCopy[language];
+  vi.stubGlobal('fetch', vi.fn(async (url: string) => ({
+    json: async () => url.startsWith('/api/finance/history')
+      ? { success: false }
+      : { success: true, kpis: {}, services: [], staff: [], workplaces: [] },
+  })));
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter><FinanceFirstStep currentBusinessId="example" /></MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  const months = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
+  fireEvent.click(screen.getByRole('button', { name: name => name.replace(/\s+/g, ' ') === months.format(6).replace(/\s+/g, ' ') }));
+  expect(await screen.findByText(financeDesktopHistoryCopy[language][8])).toBeVisible();
+
+  fireEvent.mouseDown(screen.getByRole('tab', { name: ui.tabs[1] }), { button: 0, ctrlKey: false });
+  fireEvent.click(screen.getByRole('button', { name: financeDesktopManualCopy[language][1] }));
+  fireEvent.click(screen.getByRole('button', { name: name => name.startsWith(fields[6]) }));
+  expect(screen.getByRole('textbox', { name: fields[7], exact: true })).toHaveValue(category);
+  fireEvent.click(screen.getByRole('button', { name: name => name.startsWith(fields[12]) }));
+  expect(screen.getByRole('textbox', { name: fields[12], exact: true })).toHaveValue(staff);
+  expect(screen.getByRole('textbox', { name: fields[13], exact: true })).toHaveValue(role);
+  fireEvent.click(screen.getByRole('button', { name: name => name.startsWith(fields[18]) }));
+  expect(screen.getByRole('textbox', { name: fields[18], exact: true })).toHaveValue(workstation);
 });
