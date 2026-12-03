@@ -34,3 +34,21 @@ export const publicationChannelSummary: Record<Language, readonly [
   ha: ['Duba matsayin wallafawa', 'A sake rubutawa', 'A duba', 'Rubutu ya shirya', 'Tashoshin shirin', 'An zaɓa', 'Zaɓi tashoshi'],
   kk: ['Жіберу күйін тексеру', 'Қайта жазу керек', 'Тексеру керек', 'Мәтін дайын', 'Жоспардағы арналар', 'Таңдалды', 'Арналарды таңдаңыз'],
 };
+
+export const publicationChannelStatus: Record<Language, readonly [
+  published: string, queued: string, manual: string, failed: string, draft: string, outdated: string,
+  versionReady: string, blocked: string,
+]> = {
+  ru: ['Опубликовано', 'Запланировано', 'Нужно разместить', 'Не удалось', 'Черновик', 'Версия устарела', 'Версия готова', 'Нужно проверить настройки'],
+  en: ['Published', 'Scheduled', 'Ready for manual posting', 'Publishing failed', 'Draft', 'Version out of date', 'Version ready', 'Check settings'],
+  es: ['Publicado', 'Programado', 'Listo para publicar manualmente', 'Error al publicar', 'Borrador', 'Versión desactualizada', 'Versión lista', 'Revisa los ajustes'],
+  fr: ['Publié', 'Programmé', 'Prêt pour la publication manuelle', 'Échec de la publication', 'Brouillon', 'Version obsolète', 'Version prête', 'Vérifiez les paramètres'],
+  de: ['Veröffentlicht', 'Geplant', 'Bereit zur manuellen Veröffentlichung', 'Veröffentlichung fehlgeschlagen', 'Entwurf', 'Version veraltet', 'Version fertig', 'Einstellungen prüfen'],
+  el: ['Δημοσιεύτηκε', 'Προγραμματίστηκε', 'Έτοιμο για μη αυτόματη δημοσίευση', 'Η δημοσίευση απέτυχε', 'Πρόχειρο', 'Η έκδοση είναι παλιά', 'Η έκδοση είναι έτοιμη', 'Ελέγξτε τις ρυθμίσεις'],
+  tr: ['Yayımlandı', 'Zamanlandı', 'Elle yayımlamaya hazır', 'Yayımlanamadı', 'Taslak', 'Sürüm güncel değil', 'Sürüm hazır', 'Ayarları kontrol edin'],
+  ar: ['تم النشر', 'مجدول', 'جاهز للنشر يدويًا', 'تعذّر النشر', 'مسودة', 'النسخة قديمة', 'النسخة جاهزة', 'تحقّق من الإعدادات'],
+  th: ['เผยแพร่แล้ว', 'ตั้งเวลาแล้ว', 'พร้อมเผยแพร่ด้วยตนเอง', 'เผยแพร่ไม่สำเร็จ', 'ฉบับร่าง', 'เวอร์ชันล้าสมัย', 'เวอร์ชันพร้อมแล้ว', 'ตรวจสอบการตั้งค่า'],
+  hy: ['Հրապարակվել է', 'Պլանավորված է', 'Պատրաստ է ձեռքով հրապարակման', 'Չհաջողվեց հրապարակել', 'Սևագիր', 'Տարբերակը հնացել է', 'Տարբերակը պատրաստ է', 'Ստուգեք կարգավորումները'],
+  ha: ['An wallafa', 'An tsara lokaci', 'A shirye a wallafa da hannu', 'An kasa wallafawa', 'Daftari', 'Sigar ta tsufa', 'Sigar ta shirya', 'Duba saituna'],
+  kk: ['Жарияланды', 'Жоспарланды', 'Қолмен жариялауға дайын', 'Жарияланбады', 'Нобай', 'Нұсқа ескірген', 'Нұсқа дайын', 'Параметрлерді тексеріңіз'],
+};

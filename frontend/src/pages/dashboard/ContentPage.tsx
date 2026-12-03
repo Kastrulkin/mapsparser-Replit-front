@@ -1,4 +1,4 @@
-import { publicationChannelSummary, publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
+import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
@@ -583,17 +583,25 @@ const getPostPlatformReadiness = (post: SocialPost) => {
   return null;
 };
 
-const getChannelStatusDisplay = (post: SocialPost) => {
-  if (String(post.status || '').toLowerCase() === 'publishing') return getPostStatusLabel(post.status);
+const getChannelStatusDisplay = (post: SocialPost, language: keyof typeof publicationChannelStatus) => {
+  const status = publicationChannelStatus[language];
+  const summary = publicationChannelSummary[language];
+  const normalized = String(post.status || '').toLowerCase();
+  if (normalized === 'publishing') return language === 'ru' ? getPostStatusLabel(post.status) : summary[0];
   const variantStatus = String(post.metadata_json?.variant_status || '').toLowerCase();
   const variantSource = String(post.metadata_json?.variant_source || '').toLowerCase();
-  if (postNeedsEditorialRewrite(post)) return 'Нужно переписать';
-  if (variantStatus === 'stale') return 'Версия устарела';
+  if (postNeedsEditorialRewrite(post)) return summary[1];
+  if (variantStatus === 'stale') return status[5];
   const readiness = getPostPlatformReadiness(post);
-  const normalized = String(post.status || '').toLowerCase();
-  if (readiness?.label && !['queued', 'published'].includes(normalized)) return readiness.label;
-  if (normalized === 'needs_review' && variantSource) return 'Версия готова';
-  return getChannelStatusLabel(post.status);
+  if (readiness?.label && !['queued', 'published'].includes(normalized)) return language === 'ru' ? readiness.label : status[7];
+  if (normalized === 'needs_review' && variantSource) return status[6];
+  if (normalized === 'published') return status[0];
+  if (normalized === 'queued') return status[1];
+  if (normalized === 'needs_supervised_publish' || normalized === 'needs_manual_publish') return status[2];
+  if (normalized === 'failed') return status[3];
+  if (normalized === 'needs_review') return summary[2];
+  if (normalized === 'approved') return summary[3];
+  return status[4];
 };
 
 const getPrimaryBlockedPostMessage = (posts: SocialPost[]) => {
@@ -3306,7 +3314,7 @@ function ContentWorkspace() {
                         {hasPosts ? (
                           <div className="space-y-2 border-t border-slate-100 pt-3">
                             {selectedPosts.map((post) => {
-                              const statusLabel = getChannelStatusDisplay(post);
+                              const statusLabel = getChannelStatusDisplay(post, language);
                               const readiness = getPostPlatformReadiness(post);
                               const normalizedPostStatus = String(post.status || '').toLowerCase();
                               const canEditPlatformText = !['queued', 'publishing', 'published'].includes(String(post.status || '').toLowerCase());
