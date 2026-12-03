@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { preparedPartnershipOverviewCopy, preparedPartnershipCardCopy, preparedPartnershipReviewCopy, preparedPartnershipImportCopy } from '@/i18n/preparedPartnershipCopy';
+import { preparedPartnershipOverviewCopy, preparedPartnershipCardCopy, preparedPartnershipReviewCopy, preparedPartnershipImportCopy, preparedPartnershipNoticeCopy } from '@/i18n/preparedPartnershipCopy';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { PartnershipGroupLaunch } from './PartnershipGroupLaunch';
 import { mobileJsonHeaders, readMobileJson } from '@/lib/mobileDataClient';
@@ -19,6 +19,7 @@ export function PreparedPartnershipMessages({ businessId,searchTaskId,showMessag
     needsReview, reviewed, viewMessages, openSending, approved, active, paused, completed, cancelled] = preparedPartnershipCardCopy[language];
   const [reviewTitle, reviewDescription, recipientLabel, firstMessage, followup, dateLabel, dateHint, subject, checkedLabel, confirmText, confirmHint, closeReview] = preparedPartnershipReviewCopy[language];
   const [importTitle, importHint, importFile, tooLarge, invalidSize, unreadable, saveImport, saving, pendingLabel, checkHistory] = preparedPartnershipImportCopy[language];
+  const [loadFailed, approvedNotice, approvalFailed, saveUnconfirmed, progress, stopped, importFailed] = preparedPartnershipNoticeCopy[language];
   const statusLabels = new Map([
     ['approved', approved], ['active', active], ['paused', paused], ['completed', completed], ['cancelled', cancelled],
   ]);
@@ -32,7 +33,7 @@ export function PreparedPartnershipMessages({ businessId,searchTaskId,showMessag
   const load=useLatestCallback(async (keepError=false) => {
     if(!mounted.current || inFlightEpoch.current===epoch.current)return;const current=businessId,version=epoch.current;inFlightEpoch.current=version;setLoading(true);
     try { const result=await request(`/partnership/prepared-messages?business_id=${encodeURIComponent(current)}${searchTaskId ? `&search_task_id=${encodeURIComponent(searchTaskId)}` : ''}`);if(!mounted.current || scope.current!==current || epoch.current!==version)return;setItems(result.items || []);onCountChange?.((result.items || []).reduce((total:number,item:Prepared)=>total+(item.hold_reason ? 0 : item.touches.length),0));setPendingJobs((result.jobs || []).length);if(!keepError)setError(''); }
-    catch(issue) {if(scope.current===current && epoch.current===version)setError(issue instanceof Error?issue.message:'Не удалось загрузить касания. Повторите проверку.');}
+    catch(issue) {if(scope.current===current && epoch.current===version)setError(language === 'ru' && issue instanceof Error ? issue.message : loadFailed);}
     finally {if(inFlightEpoch.current===version)inFlightEpoch.current=null;if(scope.current===current && epoch.current===version)setLoading(false);}
   });
   useEffect(()=>{mounted.current=true;setItems([]);setPendingJobs(0);setSelected(null);setChecked(false);setError('');setNotice('');setGroup('');setFileItems([]);setFileName('');void load();return()=>{mounted.current=false;invalidate();};},[businessId,searchTaskId,mobile,load,invalidate]);
@@ -43,8 +44,8 @@ export function PreparedPartnershipMessages({ businessId,searchTaskId,showMessag
   const visible=searchTaskId ? items.filter(item=>!item.hold_reason) : items.filter(item=>(item.policy_json.prepared_group || 'Подготовленные письма')===activeGroup);
   const confirm=async () => {
     if(!selected || !checked)return;const current=businessId;setBusy(selected.id);setError('');
-    try {await request('/partnership/prepared-messages',{method:'POST',body:JSON.stringify({business_id:current,action:'review',campaign_id:selected.id,review_digest:selected.review_digest,save:true})});if(!mounted.current || scope.current!==current)return;setSelected(null);setChecked(false);setNotice('Тексты подтверждены. Отправка ещё не разрешена: выберите время и подтвердите её отдельно.');await load();}
-    catch(issue) {if(scope.current===current)setError(issue instanceof Error?issue.message:'Не удалось подтвердить тексты.');}
+    try {await request('/partnership/prepared-messages',{method:'POST',body:JSON.stringify({business_id:current,action:'review',campaign_id:selected.id,review_digest:selected.review_digest,save:true})});if(!mounted.current || scope.current!==current)return;setSelected(null);setChecked(false);setNotice(approvedNotice);await load();}
+    catch(issue) {if(scope.current===current)setError(language === 'ru' && issue instanceof Error ? issue.message : approvalFailed);}
     finally {if(scope.current===current)setBusy('');}
   };
   const importCopy=async () => {
@@ -54,7 +55,7 @@ export function PreparedPartnershipMessages({ businessId,searchTaskId,showMessag
       for(const item of fileItems){
         if(!mounted.current || scope.current!==current)return;
         const response=await request('/partnership/prepared-messages',{method:'POST',body:JSON.stringify({business_id:current,item,save:true})});
-        if(!response.job)throw new Error('Сохранение не подтверждено. Обновите список перед повтором.');
+        if(!response.job)throw new Error(saveUnconfirmed);
         jobs.push(response.job);
       }
       let states=jobs;
@@ -62,17 +63,17 @@ export function PreparedPartnershipMessages({ businessId,searchTaskId,showMessag
         if(!mounted.current || scope.current!==current)return;
         const saved=states.filter(job=>job.status==='completed').length;
         const pending=states.filter(job=>!job.terminal);
-        setNotice(`Сохранено компаний: ${saved} из ${jobs.length}. Проверяем: ${pending.length}. Отправлено: 0.`);
+        setNotice(progress.replace('{saved}', saved.toLocaleString(language)).replace('{total}', jobs.length.toLocaleString(language)).replace('{pending}', pending.length.toLocaleString(language)));
         await load(true);
         if(!pending.length)break;
         await new Promise(resolve=>setTimeout(resolve,2000));
         states=await Promise.all(states.map(async job=>job.terminal?job:(await request(`/partnership/prepared-messages?business_id=${encodeURIComponent(current)}&job_id=${encodeURIComponent(job.id)}`)).job));
       }
       const failures=states.filter(job=>job.status!=='completed');
-      if(failures.length)throw new Error(failures.map(job=>job.error || 'Проверка остановлена. Ничего не отправлено.').join(' '));
+      if(failures.length)throw new Error(language === 'ru' ? failures.map(job=>job.error || stopped).join(' ') : stopped);
       if(scope.current===current)setFileItems([]);
     }
-    catch(issue) {if(scope.current===current){setError(issue instanceof Error?issue.message:'Сохранение остановлено. Проверьте уже сохранённые касания.');await load(true);}}
+    catch(issue) {if(scope.current===current){setError(issue instanceof Error && (language === 'ru' || issue.message === saveUnconfirmed || issue.message === stopped) ? issue.message : importFailed);await load(true);}}
     finally {if(scope.current===current)setBusy('');}
   };
   if(!showMessages)return null;
