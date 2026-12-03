@@ -2,7 +2,7 @@ import { useToast } from '@/hooks/use-toast';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { browserAuthenticationAvailable, browserBearerToken } from '@/lib/browserSessionFetch';
-import { errorMessage } from '@/lib/errorMessage';
+import { networkManagementCopy } from '@/i18n/networkManagementCopy';
 import type { DashboardOutletContext } from '@/types/business';
 import { Building2, Link as LinkIcon, MapPin, Plus, Trash2 } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
@@ -27,10 +27,12 @@ interface BusinessLocation {
 }
 
 export const NetworkManagement: React.FC = () => {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
+  const [signIn, loadError, linkError] = networkManagementCopy[language];
   const { toast } = useToast();
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardOutletContext>();
   const [isNetwork, setIsNetwork] = useState<boolean>(false);
+  const [networkLoadFailure, setNetworkLoadFailure] = useState<'auth' | 'load' | null>(null);
   const [networks, setNetworks] = useState<Network[]>([]);
   const [selectedNetworkId, setSelectedNetworkId] = useState<string>('');
   const [networkName, setNetworkName] = useState<string>('');
@@ -52,20 +54,28 @@ export const NetworkManagement: React.FC = () => {
 
 
   const loadNetworks = useLatestCallback(async () => {
+    setNetworkLoadFailure(null);
     try {
       const token = browserBearerToken();
       const response = await fetch('/api/networks', {
         headers: { 'Authorization': `Bearer ${token}` }
       });
+      if (response.status === 401) {
+        setNetworkLoadFailure('auth');
+        return;
+      }
       const data = await response.json();
-      if (data.success && data.networks) {
+      if (response.ok && data.success && Array.isArray(data.networks)) {
         setNetworks(data.networks);
         if (data.networks.length > 0 && !selectedNetworkId) {
           setSelectedNetworkId(data.networks[0].id);
         }
+      } else {
+        setNetworkLoadFailure('load');
       }
     } catch (error) {
       console.error('Ошибка загрузки сетей:', error);
+      setNetworkLoadFailure('load');
     }
   });
 
@@ -87,7 +97,8 @@ export const NetworkManagement: React.FC = () => {
     try {
       const token = browserBearerToken();
       if (!browserAuthenticationAvailable(token)) {
-        throw new Error('Токен авторизации не найден. Пожалуйста, войдите в систему.');
+        toast({ title: t.common.error, description: signIn, variant: 'destructive' });
+        return;
       }
 
       const response = await fetch('/api/networks', {
@@ -102,23 +113,12 @@ export const NetworkManagement: React.FC = () => {
         })
       });
 
-      // Проверяем, что ответ не пустой
-      const text = await response.text();
-      if (!text) {
-        throw new Error('Пустой ответ от сервера');
+      if (response.status === 401) {
+        toast({ title: t.common.error, description: signIn, variant: 'destructive' });
+        return;
       }
-
-      let data;
-      try {
-        data = JSON.parse(text);
-      } catch (e) {
-        console.error('Ошибка парсинга JSON:', text);
-        throw new Error(`Ошибка ответа сервера: ${text.substring(0, 100)}`);
-      }
-
-      if (!response.ok) {
-        throw new Error(data.error || `Ошибка ${response.status}: ${response.statusText}`);
-      }
+      if (!response.ok) throw new Error(`Network creation failed (HTTP ${response.status})`);
+      const data = await response.json();
 
       if (data.success) {
         const newNetworkId = data.network_id;
@@ -145,26 +145,26 @@ export const NetworkManagement: React.FC = () => {
               })
             });
 
-            if (addResponse.ok) {
-              toast({
-                title: t.common.success,
-                description: `${t.dashboard.network.businessAdded}: "${currentBusiness.name}"`
-              });
-              // Перезагружаем страницу для обновления списка бизнесов
-              setTimeout(() => window.location.reload(), 1000);
-            }
+            if (!addResponse.ok) throw new Error(`Linking location failed (HTTP ${addResponse.status})`);
+            toast({
+              title: t.common.success,
+              description: `${t.dashboard.network.businessAdded}: "${currentBusiness.name}"`
+            });
+            // Перезагружаем страницу для обновления списка бизнесов
+            setTimeout(() => window.location.reload(), 1000);
           } catch (error) {
             console.error('Ошибка добавления бизнеса в сеть:', error);
+            toast({ title: t.common.error, description: linkError, variant: 'destructive' });
           }
         }
       } else {
-        throw new Error(data.error || t.dashboard.network.create.error);
+        throw new Error('Network creation response did not confirm success');
       }
     } catch (error: unknown) {
       console.error('Ошибка создания сети:', error);
       toast({
         title: t.common.error,
-        description: errorMessage(error) || t.dashboard.network.create.error,
+        description: t.dashboard.network.create.error,
         variant: 'destructive'
       });
     } finally {
@@ -226,10 +226,11 @@ export const NetworkManagement: React.FC = () => {
           })
         });
 
-        if (!response.ok) {
-          const error = await response.json();
-          throw new Error(error.error || t.dashboard.network.points.error);
+        if (response.status === 401) {
+          toast({ title: t.common.error, description: signIn, variant: 'destructive' });
+          return;
         }
+        if (!response.ok) throw new Error(`Saving a location failed (HTTP ${response.status})`);
       }
 
       toast({
@@ -245,7 +246,7 @@ export const NetworkManagement: React.FC = () => {
     } catch (error: unknown) {
       toast({
         title: t.common.error,
-        description: errorMessage(error) || t.dashboard.network.points.error,
+        description: t.dashboard.network.points.error,
         variant: 'destructive'
       });
     } finally {
@@ -292,15 +293,15 @@ export const NetworkManagement: React.FC = () => {
                       })
                     });
 
-                    if (response.ok) {
-                      toast({
-                        title: t.common.success,
-                        description: t.dashboard.network.businessAdded
-                      });
-                      setTimeout(() => window.location.reload(), 1000);
-                    }
+                    if (!response.ok) throw new Error(`Linking location failed (HTTP ${response.status})`);
+                    toast({
+                      title: t.common.success,
+                      description: t.dashboard.network.businessAdded
+                    });
+                    setTimeout(() => window.location.reload(), 1000);
                   } catch (error) {
                     console.error('Ошибка добавления бизнеса в сеть:', error);
+                    toast({ title: t.common.error, description: linkError, variant: 'destructive' });
                   }
                 }
               }}
@@ -345,12 +346,22 @@ export const NetworkManagement: React.FC = () => {
               </div>
             </div>
 
+            {networkLoadFailure && (
+              <div role="alert" className="space-y-2 text-sm text-destructive">
+                <p>{networkLoadFailure === 'auth' ? signIn : loadError}</p>
+                <Button variant="outline" size="sm" onClick={loadNetworks}>
+                  {t.dashboard.network.tryAgain}
+                </Button>
+              </div>
+            )}
+
             {/* Выбор существующей сети */}
             {networks.length > 0 && (
               <div>
-                <Label>{t.dashboard.network.select.label}</Label>
+                <Label htmlFor="network-selection">{t.dashboard.network.select.label}</Label>
                 <select
-                className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2"
+                  id="network-selection"
+                  className="mt-2 w-full rounded-2xl border border-slate-200 bg-white px-3 py-2"
                   value={selectedNetworkId}
                   onChange={(e) => setSelectedNetworkId(e.target.value)}
                 >
@@ -402,6 +413,7 @@ export const NetworkManagement: React.FC = () => {
                         <Button
                           variant="ghost"
                           size="sm"
+                          aria-label={`${t.common.delete} · ${t.dashboard.network.points.point} ${index + 1}`}
                           onClick={() => handleRemoveLocation(index)}
                         >
                           <Trash2 className="w-4 h-4 text-red-500" />
