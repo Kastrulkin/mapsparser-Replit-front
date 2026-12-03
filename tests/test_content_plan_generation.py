@@ -1982,3 +1982,23 @@ def test_service_themes_use_plan_language_and_keep_the_original_service_name(lan
         assert item["theme"].endswith(": Studio Cut")
         assert not item["theme"].startswith("Подсветить услугу")
         assert item["source_ref"] == "Studio Cut"
+
+
+@pytest.mark.parametrize("language", "en es fr de el tr ar th hy ha kk".split())
+@pytest.mark.parametrize("seasonal", [False, True])
+def test_seasonal_and_fallback_topics_are_localized_without_changing_sources(language, seasonal):
+    context = {"business": {"name": "Studio Nova"}}
+    settings = {
+        "period_days": 14,
+        "density": "light",
+        "period_start": date(2026, 12, 1),
+        "content_mix": {"templates": False, "seasonal": seasonal},
+    }
+    russian = build_content_plan_skeleton(context, **settings)
+    localized = build_content_plan_skeleton(context, language=language, **settings)
+    for source, translated in zip(russian["items"], localized["items"]):
+        assert translated["source_kind"] == ("seasonal" if seasonal else "fallback")
+        assert translated["source_ref"] == source["source_ref"]
+        assert translated["scheduled_for"] == source["scheduled_for"]
+        assert translated["theme"] != source["theme"]
+        assert "Studio Nova" in translated["theme"]

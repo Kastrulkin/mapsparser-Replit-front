@@ -611,6 +611,22 @@ PLAN_SOURCE_THEME_LABELS = {
     "kk": ("Қызметті таныстыру", "Іс-шара хабарландыруы", "Іздеу тақырыбы", "Жиі сатып алынатын қызмет"),
 }
 
+PLAN_SEASONAL_THEMES = {
+    "ru": ("Сезонная подборка для {name}", "Что выбрать сейчас: предложения {name}", "Новая причина зайти в {name}", "Как выбрать подходящую услугу в {name}"),
+    "en": ("Seasonal picks from {name}", "What to try now at {name}", "A reason to visit {name} this season", "How to choose a service at {name}"),
+    "es": ("Selección de temporada de {name}", "Qué probar ahora en {name}", "Un motivo para visitar {name} esta temporada", "Cómo elegir un servicio en {name}"),
+    "fr": ("Sélection de saison de {name}", "Que découvrir en ce moment chez {name} ?", "Une raison de passer chez {name} cette saison", "Comment choisir une prestation chez {name}"),
+    "de": ("Saisonale Empfehlungen von {name}", "Was sich jetzt bei {name} lohnt", "Ein Besuch bei {name} in dieser Saison", "So finden Sie die passende Leistung bei {name}"),
+    "el": ("Εποχικές επιλογές από το {name}", "Τι να δοκιμάσετε τώρα στο {name}", "Ένας λόγος να επισκεφθείτε το {name} αυτή την εποχή", "Πώς να επιλέξετε υπηρεσία στο {name}"),
+    "tr": ("{name} için sezon seçkisi", "{name} bu dönemde neler sunuyor?", "Bu sezon {name} işletmesine uğramak için bir neden", "{name} hizmetleri arasından nasıl seçim yapılır?"),
+    "ar": ("اختيارات الموسم من {name}", "ما الذي يمكنك تجربته الآن لدى {name}؟", "سبب لزيارة {name} هذا الموسم", "كيف تختار الخدمة المناسبة لدى {name}؟"),
+    "th": ("รายการแนะนำประจำฤดูกาลจาก {name}", "ช่วงนี้มีอะไรน่าลองที่ {name}", "เหตุผลที่น่าแวะ {name} ในฤดูกาลนี้", "วิธีเลือกบริการที่เหมาะกับคุณที่ {name}"),
+    "hy": ("Սեզոնային ընտրանի՝ {name}", "Ի՞նչ փորձել հիմա։ {name} առաջարկները", "Այս սեզոնին {name} այցելելու պատճառ", "Ինչպե՞ս ընտրել համապատասխան ծառայությունը։ {name}"),
+    "ha": ("Zaɓuɓɓukan wannan lokaci daga {name}", "Me za a gwada yanzu a {name}?", "Dalilin ziyartar {name} a wannan lokaci", "Yadda za ku zaɓi hidimar da ta dace a {name}"),
+    "kk": ("{name} ұсынған маусымдық топтама", "Қазір нені байқап көруге болады? {name} ұсыныстары", "Осы маусымда {name} мекемесіне баруға себеп", "{name} қызметтерінің ішінен өзіңізге лайықтысын қалай таңдауға болады?"),
+}
+
+
 PLAN_SOURCE_THEME_PREFIXES = {
     "service": (0, "Подсветить услугу: "),
     "event_service": (1, "Анонс события: "),
@@ -760,13 +776,15 @@ def build_content_plan_skeleton(
 
     # Audit defects are operational tasks, never customer-facing post topics.
 
+    source_themes = PLAN_SEASONAL_THEMES["ru"]
+    translated_themes = PLAN_SEASONAL_THEMES.get(language, source_themes)
+    seasonal_theme_labels = {
+        source.format(name=business_name): translated.format(name=business_name)
+        for source, translated in zip(source_themes, translated_themes)
+    }
     if _content_mix_value(content_mix, "seasonal"):
-        seasonal_topics = [
-            f"Сезонная подборка для {business_name}",
-            f"Что выбрать сейчас: предложения {business_name}",
-            f"Новая причина зайти в {business_name}",
-        ]
-        for topic in seasonal_topics:
+        for template in source_themes[:3]:
+            topic = template.format(name=business_name)
             candidates.append(
                 {
                     "content_type": "seasonal",
@@ -783,7 +801,7 @@ def build_content_plan_skeleton(
         candidates.append(
             {
                 "content_type": "seasonal",
-                "theme": f"Как выбрать подходящую услугу в {business_name}",
+                "theme": source_themes[3].format(name=business_name),
                 "goal": _fallback_goal(business_name),
                 "source_kind": "fallback",
                 "source_ref": business_name,
@@ -799,7 +817,8 @@ def build_content_plan_skeleton(
         fresh = []
         for candidate in candidates:
             key = normalize(candidate.get('theme'))
-            if key and key not in used:
+            localized_key = normalize(seasonal_theme_labels.get(candidate.get('theme'), ''))
+            if key and key not in used and localized_key not in used:
                 fresh.append(candidate)
                 used.add(key)
         candidates = fresh
@@ -863,6 +882,10 @@ def build_content_plan_skeleton(
                 if item["source_kind"] == "event_service":
                     subject = subject.partition(" | ")[2] or subject
                 item["theme"] = f"{theme_labels[index]}: {subject}"
+
+    for item in selected_items:
+        if item["source_kind"] in {"seasonal", "fallback"}:
+            item["theme"] = seasonal_theme_labels.get(item["theme"], item["theme"])
 
     weekly_summary: dict[str, list[dict[str, Any]]] = {}
     for item in selected_items:
