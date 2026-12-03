@@ -1,3 +1,4 @@
+import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
 import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
 import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
@@ -1677,20 +1678,25 @@ const OperatorCapabilitiesPanel = ({
                   {group.title}
                 </h3>
                 <div className="divide-y divide-slate-100">
-                  {items.map((item) => (
-                    <div key={item.name || item.title} className="flex flex-col gap-1 py-2 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <div className="min-w-0">
-                        <div className="font-medium text-slate-950">{item.title || capability}</div>
-                        {item.unavailable_reason && <p className="text-xs text-slate-500">{unavailableReasons.get(item.unavailable_reason) ?? item.unavailable_reason}</p>}
-                        {item.examples?.[0] ? (
-                          <div className="text-pretty text-xs text-slate-500">{example}: {item.examples[0]}</div>
-                        ) : null}
+                  {items.map((item) => {
+                    const local = operatorCapabilityExample(item.name, language);
+                    const title = local?.[0] ?? item.title ?? capability;
+                    const command = local?.[1] ?? item.examples?.[0];
+                    return (
+                      <div key={item.name || item.title} className="flex flex-col gap-1 py-2 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                        <div className="min-w-0">
+                          <div className="font-medium text-slate-950">{title}</div>
+                          {item.unavailable_reason && <p className="text-xs text-slate-500">{unavailableReasons.get(item.unavailable_reason) ?? item.unavailable_reason}</p>}
+                          {command ? (
+                            <div className="text-pretty text-xs text-slate-500">{example}: {command}</div>
+                          ) : null}
+                        </div>
+                        <span className="shrink-0 text-xs font-medium text-slate-500">
+                          {statusLabels.get(item.status || '') ?? chat}
+                        </span>
                       </div>
-                      <span className="shrink-0 text-xs font-medium text-slate-500">
-                        {statusLabels.get(item.status || '') ?? chat}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             );
