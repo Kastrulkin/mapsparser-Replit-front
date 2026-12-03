@@ -14,7 +14,9 @@ export default function SolutionPage() {
   const query = promotionLinkSearch(search, language);
   const solution = getLocalizedSolution(slug, language);
   if (!solution) return <Navigate to={`/articles${query}`} replace />;
-  const canonicalQuery = slug === "ai-review-replies" && language !== "ru" ? `?lang=${language}` : "";
+  const canonicalQuery = language !== "ru" ? `?lang=${language}` : "";
+
+  const related = solution.related.map(link => ({ ...link, href: link.href + query }));
 
   return (
     <PageFrame>
@@ -23,7 +25,7 @@ export default function SolutionPage() {
       <main className="px-4 py-14 sm:px-6 lg:px-8">
         <article className="mx-auto max-w-4xl">
           <SectionRenderer sections={solution.body} />
-          <RelatedMaterials items={solution.related} />
+          <RelatedMaterials items={related} />
           <Button asChild><Link to={`/demo${query}`}>{publicMenuCopy[language][5]}</Link></Button>
         </article>
       </main>

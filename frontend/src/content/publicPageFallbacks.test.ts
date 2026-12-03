@@ -1,3 +1,6 @@
+import { addLocalizedSolutionPages } from "./localizedSolutionPages";
+import { getLocalizedSolution } from "./getLocalizedSolution";
+import { articleLanguages } from "./localizedArticlePages";
 import { localizedDocs } from "./localizedDocs";
 import { ruSections } from "./publicDocsContent";
 import { publishedArticles } from "./articles";
@@ -42,6 +45,24 @@ describe("public page fallback manifest", () => {
       });
       expect(routes[localized].sections.at(-1)?.links).toHaveLength(docs.sections.length);
       expect(routes[localized].sections.at(-1)?.links?.every(({ href }) => href.endsWith(`?lang=${language}`))).toBe(true);
+    }
+  });
+
+  it("gives both public solutions matching browser and server translations", () => {
+    const manifest = buildPublicPageFallbacks();
+    addLocalizedSolutionPages(manifest);
+    for (const { slug, body, related } of solutions) {
+      const root = `/solutions/${slug}`;
+      for (const language of articleLanguages) {
+        const path = `${root}?lang=${language}`;
+        const solution = getLocalizedSolution(slug, language);
+        expect(solution?.body).toHaveLength(body.length);
+        expect(solution?.related.map(({ title }) => title).filter(Boolean)).toHaveLength(related.length);
+        expect(manifest.routes[path]).toMatchObject({
+          language, heading: solution?.title, title: solution?.seoTitle,
+          alternates: { ru: root, [language]: path },
+        });
+      }
     }
   });
 

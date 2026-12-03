@@ -1,4 +1,4 @@
-import { addLocalizedReviewSolutionPages } from "./src/content/localizedSolutionPages";
+import { addLocalizedSolutionPages } from "./src/content/localizedSolutionPages";
 import { addLocalizedCollectionPages, localizePublicMaterialLinks } from "./src/content/localizedCollectionPages";
 import { addLocalizedArticlePages } from "./src/content/localizedArticlePages";
 import { defineConfig, type Plugin } from "vite";
@@ -27,11 +27,11 @@ const publicPageFallbacks = (): Plugin => {
     const manifest = publicManifest;
     addLocalizedArticlePages(manifest, (language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/article-locales/${language}.json`), "utf8")));
     addLocalizedCollectionPages(manifest, (collection, language) => JSON.parse(readFileSync(path.resolve(__dirname, `src/content/collection-locales/${collection}-${language}.json`), "utf8")));
-    addLocalizedReviewSolutionPages(manifest);
+    addLocalizedSolutionPages(manifest);
     localizePublicMaterialLinks(manifest);
     const sitemap = readFileSync(path.resolve(__dirname, "public/sitemap.xml"), "utf8");
     const missingPages = Object.keys(manifest.routes)
-      .filter((route) => /^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || (/^\/docs(?:\/[a-z-]+)?\?lang=[a-z]{2}$/.test(route)) || route.startsWith("/solutions/ai-review-replies?lang=") || route.startsWith("/growth?") || route.startsWith("/?lang=") || /^\/(?:about|pricing|faq|contact)\?lang=/.test(route) || /^\/(?:prodvizhenie-na-yandex-kartah|lokalnye-blogery|lokalnye-partnery)\?lang=/.test(route))
+      .filter((route) => /^(?:\/articles|\/cases|\/documents)(?:\/|\?lang=)/.test(route) || (/^\/docs(?:\/[a-z-]+)?\?lang=[a-z]{2}$/.test(route)) || /^\/solutions\/(?:ai-review-replies|business-automation)\?lang=/.test(route) || route.startsWith("/growth?") || route.startsWith("/?lang=") || /^\/(?:about|pricing|faq|contact)\?lang=/.test(route) || /^\/(?:prodvizhenie-na-yandex-kartah|lokalnye-blogery|lokalnye-partnery)\?lang=/.test(route))
       .map((route) => route.replaceAll("&", "&amp;"))
       .filter((route) => !sitemap.includes(`<loc>https://localos.pro${route}</loc>`))
       .map((route) => `  <url><loc>https://localos.pro${route}</loc></url>\n`)
