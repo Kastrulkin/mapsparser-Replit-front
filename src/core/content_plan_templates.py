@@ -369,6 +369,36 @@ def get_content_plan_template_profile(business: dict[str, Any]) -> dict[str, Any
     }
 
 
+BEAUTY_TEMPLATE_TOPIC_TYPES = (
+    "before_after", "case", "master_work", "advice", "client_mistake", "atmosphere", "service_intro", "today",
+)
+
+BEAUTY_TEMPLATE_TOPIC_TITLES = {
+    "en": ("Before and after a salon visit", "Client story: request and result", "Why the stylist chose this look", "One practical aftercare tip", "A common aftercare mistake", "An evening at the salon", "A closer look at a service", "Today at the salon"),
+    "es": ("Antes y después de la visita al salón", "Historia de un cliente: lo que pidió y el resultado", "Por qué el profesional eligió este estilo", "Un consejo práctico de cuidado", "Un error frecuente en el cuidado", "Una tarde en el salón", "Descubre un servicio", "Hoy en el salón"),
+    "fr": ("Avant et après une visite au salon", "Histoire d’un client : sa demande et le résultat", "Pourquoi ce look a été choisi", "Un conseil pratique pour l’entretien", "Une erreur fréquente dans les soins", "Une soirée au salon", "Zoom sur une prestation", "Aujourd’hui au salon"),
+    "de": ("Vor und nach dem Salonbesuch", "Kundengeschichte: Wunsch und Ergebnis", "Warum dieser Look gewählt wurde", "Ein praktischer Pflegetipp", "Ein häufiger Pflegefehler", "Ein Abend im Salon", "Eine Leistung näher vorgestellt", "Heute im Salon"),
+    "el": ("Πριν και μετά την επίσκεψη στο κομμωτήριο", "Ιστορία πελάτη: τι ζήτησε και ποιο ήταν το αποτέλεσμα", "Γιατί επιλέχθηκε αυτό το στιλ", "Μια πρακτική συμβουλή φροντίδας", "Ένα συχνό λάθος στη φροντίδα", "Ένα βράδυ στο σαλόνι ομορφιάς", "Γνωρίστε μια υπηρεσία", "Σήμερα στο σαλόνι ομορφιάς"),
+    "tr": ("Salon ziyaretinden önce ve sonra", "Müşteri hikâyesi: istek ve sonuç", "Uzman bu görünümü neden seçti?", "Uygulanabilir bir bakım önerisi", "Yaygın bir bakım hatası", "Salonda bir akşam", "Bir hizmeti yakından tanıyın", "Bugün salonda"),
+    "ar": ("قبل زيارة الصالون وبعدها", "قصة عميل: الطلب والنتيجة", "لماذا اختار المختص هذه الإطلالة؟", "نصيحة عملية للعناية بعد الزيارة", "خطأ شائع في العناية", "أمسية في الصالون", "تعرّف على إحدى خدماتنا", "اليوم في الصالون"),
+    "th": ("ก่อนและหลังเข้าร้าน", "เรื่องของลูกค้า: สิ่งที่ต้องการและผลลัพธ์", "ทำไมช่างถึงเลือกสไตล์นี้", "เคล็ดลับดูแลตัวเองหลังใช้บริการ", "ข้อผิดพลาดที่พบบ่อยในการดูแล", "หนึ่งช่วงเย็นที่ร้าน", "ทำความรู้จักบริการหนึ่งอย่าง", "วันนี้ที่ร้าน"),
+    "hy": ("Սրահ այցելելուց առաջ և հետո", "Հաճախորդի պատմությունը՝ խնդրանքն ու արդյունքը", "Ինչո՞ւ վարպետն ընտրեց այս կերպարը", "Գործնական խորհուրդ հետագա խնամքի համար", "Խնամքի տարածված սխալ", "Մի երեկո սրահում", "Ծանոթացում ծառայությանը", "Այսօր սրահում"),
+    "ha": ("Kafin da bayan ziyartar salon", "Labarin abokin ciniki: buƙata da sakamako", "Dalilin da ya sa aka zaɓi wannan salo", "Shawara ɗaya ta kulawa bayan ziyara", "Kuskuren kulawa da ake yawan yi", "Wata maraice a salon", "Ku san wata hidima a salon", "Yau a salon"),
+    "kk": ("Салонға барғанға дейін және кейін", "Клиент оқиғасы: өтініші мен нәтижесі", "Шебер бұл образды неге таңдады?", "Күтімге арналған бір пайдалы кеңес", "Күтімдегі жиі кездесетін қате", "Салондағы бір кеш", "Қызметпен танысу", "Бүгін салонда"),
+}
+
+
+def localized_template_theme(item: dict[str, Any], language: str) -> str:
+    theme = item["theme"]
+    titles = BEAUTY_TEMPLATE_TOPIC_TITLES.get(language)
+    if not titles or item["template_key"] != "beauty_salon":
+        return theme
+    for topic_type, title in zip(BEAUTY_TEMPLATE_TOPIC_TYPES, titles):
+        if item["content_type"] == topic_type:
+            return title
+    return theme
+
+
 def build_template_candidates(context: dict[str, Any], recent_blob: str = "") -> list[dict[str, Any]]:
     business = context.get("business") if isinstance(context.get("business"), dict) else {}
     profile = get_content_plan_template_profile(business)

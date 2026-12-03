@@ -4,7 +4,7 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-from core.content_plan_templates import build_template_candidates, get_content_plan_template_profile
+from core.content_plan_templates import build_template_candidates, get_content_plan_template_profile, localized_template_theme
 from core.seo_keywords import BEAUTY_BUSINESS_TYPES, is_beauty_keyword
 
 
@@ -886,6 +886,8 @@ def build_content_plan_skeleton(
     for item in selected_items:
         if item["source_kind"] in {"seasonal", "fallback"}:
             item["theme"] = seasonal_theme_labels.get(item["theme"], item["theme"])
+        elif item["source_kind"] == "industry_template":
+            item["theme"] = localized_template_theme(item, language)
 
     weekly_summary: dict[str, list[dict[str, Any]]] = {}
     for item in selected_items:
