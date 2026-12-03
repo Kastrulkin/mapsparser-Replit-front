@@ -1,3 +1,4 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
 import { useState } from 'react';
 import { ChevronDown, ExternalLink } from 'lucide-react';
 import { ContentSourceEvidence, type SourceResearch } from './ContentSourceResearch';
@@ -18,10 +19,10 @@ function publicAddress(url: string) {
   } catch { return null; }
 }
 
-export function ContentReferenceAnalysis({ items, industryLabel, canManage, busy, ru,
+export function ContentReferenceAnalysis({ items, industryLabel, canManage, busy, ru, language = ru ? 'ru' : 'en',
   onToggle, onRemove, research }: {
   research?: SourceResearch | null;
-  items: EditorialReference[]; industryLabel: string; canManage: boolean; busy: boolean; ru: boolean;
+  items: EditorialReference[]; industryLabel: string; canManage: boolean; busy: boolean; ru: boolean; language?: Language;
   onToggle: (item: EditorialReference) => void; onRemove: (item: EditorialReference) => void;
 }) {
   const [selected, setSelected] = useState('');
@@ -32,7 +33,7 @@ export function ContentReferenceAnalysis({ items, industryLabel, canManage, busy
       <p className="mt-2 text-sm leading-6">{ru ? 'Здесь собраны примеры того, как компании пишут о своей работе. Выберите приёмы, которые подойдут для ваших публикаций.' : 'Study how other companies present their work, then identify useful writing, structure and visual approaches.'}</p>
       <p className="mt-3 text-sm font-medium">{ru ? 'Изучить примеры → Выбрать приёмы с владельцем → Составить план' : '1. Study examples → 2. Discuss with the owner → 3. Build the plan'}</p>
       <p className="mt-3 text-xs leading-5 text-muted-foreground">{research
-        ? (ru ? `${research.sources.length} источников изучено · ${researchDate(research.reviewed_at)}. Приёмы нужно согласовать с владельцем.` : `${research.sources.length} sources reviewed · ${researchDate(research.reviewed_at)}. Proposals await owner discussion.`)
+        ? (ru ? `${research.sources.length} источников изучено · ${researchDate(research.reviewed_at, language)}. Приёмы нужно согласовать с владельцем.` : `${research.sources.length} sources reviewed · ${researchDate(research.reviewed_at, language)}. Proposals await owner discussion.`)
         : (ru ? 'Разбор источников пока не добавлен. Ниже — сохранённые заметки.' : 'This is a reference set. Dated page research has not been saved yet.')}</p>
     </div>
     <div><h4 className="font-semibold">{ru ? 'Приёмы из источников' : 'Sources: what each example can teach us'}</h4>
@@ -51,7 +52,7 @@ export function ContentReferenceAnalysis({ items, industryLabel, canManage, busy
         </button></h4>
         {open && <div id={`source-approach-${item.id}`} className="space-y-4 border-t p-4">
           {address && <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 max-w-full items-center gap-2 break-all text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">{ru ? 'Открыть оригинал' : 'Open original'} · {address.hostname}<ExternalLink aria-hidden="true" className="size-3.5 shrink-0" /></a>}
-          {research && evidence ? <ContentSourceEvidence report={research} referenceId={item.id} ru={ru} /> : <>
+          {research && evidence ? <ContentSourceEvidence report={research} referenceId={item.id} ru={ru} language={language} /> : <>
             <p className="text-sm leading-6 text-muted-foreground">{ru ? 'По этой ссылке пока сохранена заметка. Разбор с цитатами ещё не добавлен.' : 'Saved editorial guidance; page quotations and review date have not been added. This is a proposal for discussion.'}</p>
             <h5 className="text-sm font-semibold">{ru ? 'Что предлагаем взять' : 'Approach to consider'}</h5>
             <ul className="list-disc space-y-2 pl-5 text-sm leading-6">{item.techniques.filter(text => text.trim()).map((text, index) => <li key={`${index}-${text}`}>{text}</li>)}</ul>

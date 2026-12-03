@@ -111,7 +111,7 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
       {message && <p role="status" className="mt-4 text-sm text-muted-foreground">{message}</p>}
       {data && <div className="space-y-6 py-5">
         <ContentReferenceAnalysis key={businessId} items={data.items} industryLabel={data.industry_label}
-          canManage={data.can_manage} busy={busy} ru={ru} research={data.research}
+          canManage={data.can_manage} busy={busy} ru={ru} language={language} research={data.research}
           onToggle={(item) => void change({ action: item.enabled ? 'disable' : 'enable', id: item.id, expected_version: data.settings_version })}
           onRemove={(item) => void change({ action: 'remove', id: item.id, expected_version: data.settings_version })} />
         {data.can_manage && <form className="space-y-3 border-t pt-5" onSubmit={(event) => {

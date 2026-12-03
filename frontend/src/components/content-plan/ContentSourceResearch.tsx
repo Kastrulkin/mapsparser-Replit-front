@@ -1,3 +1,4 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
 import { researchDate } from './researchDate';
 
 export type SourceResearch = {
@@ -14,12 +15,12 @@ export type SourceResearch = {
     scheduled_for: string; post_excerpt: string; theme: string; assessment: string; next_step: string }[];
 };
 
-export function ContentSourceEvidence({ report, referenceId, ru }: { report: SourceResearch; referenceId: string; ru: boolean }) {
+export function ContentSourceEvidence({ report, referenceId, ru, language = ru ? 'ru' : 'en' }: { report: SourceResearch; referenceId: string; ru: boolean; language?: Language }) {
   const evidence = report.sources.find(source => source.reference_id === referenceId);
   if (!evidence) return <p className="mt-3 text-sm text-muted-foreground">{ru ? 'Разбор этого источника ещё не добавлен.' : 'No dated research saved for this source.'}</p>;
   const proposal = report.purpose === 'pre_plan_source_research';
   return <div className="space-y-4 text-sm leading-6">
-    <p className="text-xs text-muted-foreground"><time dateTime={evidence.checked_at}>{ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at)}</time></p>
+    <p className="text-xs text-muted-foreground"><time dateTime={evidence.checked_at}>{ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at, language)}</time></p>
     <div>
       <h5 className="font-semibold">{ru ? 'Как пишет источник' : 'How the source presents it'}</h5>
       <p className="mt-2">{evidence.observation}</p>
@@ -38,7 +39,7 @@ export function ContentSourceEvidence({ report, referenceId, ru }: { report: Sou
     </div>}
     {evidence.agreement_question && <p><strong>{ru ? 'Вопрос владельцу: ' : 'Discuss with the owner: '}</strong>{evidence.agreement_question}</p>}
     <details className="border-t pt-2"><summary className="min-h-11 cursor-pointer py-2 font-medium">{ru ? 'Источник и дата проверки' : 'Date, context and limitations'}</summary>
-      <p className="text-xs text-muted-foreground">{evidence.page_title} · {ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at)}. {evidence.publication_note}</p>
+      <p className="text-xs text-muted-foreground">{evidence.page_title} · {ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at, language)}. {evidence.publication_note}</p>
       <p className="mt-2 text-muted-foreground">{evidence.limits}</p><p className="mt-2 text-muted-foreground">{evidence.retrieval}</p>
     </details>
   </div>;
