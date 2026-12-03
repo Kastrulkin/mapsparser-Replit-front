@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { newAuth } from '@/lib/auth_new';
 import { InfluencerPromotionPage } from './InfluencerPromotionPage';
 
@@ -34,7 +36,8 @@ const DashboardContext = () => (
   }} />
 );
 
-const renderPage = (entry = '/dashboard/promotion/influencers') => render(
+const renderPage = (entry = '/dashboard/promotion/influencers', language: Language = 'ru') => render(
+  <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
   <MemoryRouter initialEntries={[entry]}>
     <Routes>
       <Route element={<DashboardContext />}>
@@ -42,7 +45,8 @@ const renderPage = (entry = '/dashboard/promotion/influencers') => render(
         <Route path="/dashboard/influencers/operations" element={<InfluencerPromotionPage />} />
       </Route>
     </Routes>
-  </MemoryRouter>,
+  </MemoryRouter>
+  </LanguageContext.Provider>,
 );
 
 describe('InfluencerPromotionPage accessibility states', () => {
@@ -68,6 +72,18 @@ describe('InfluencerPromotionPage accessibility states', () => {
     expect(campaignTab).toHaveAttribute('aria-selected', 'true');
     expect(screen.getByRole('heading', { name: 'Кампаний пока нет' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Перейти к поиску' })).toBeInTheDocument();
+  });
+
+  it('renders the next step and keyboard navigation in Spanish', async () => {
+    const user = userEvent.setup();
+    renderPage('/dashboard/influencers/operations', 'es');
+
+    expect(await screen.findByRole('heading', { name: 'Creadores locales' })).toBeInTheDocument();
+    expect(screen.getByText('Inicia tu primera búsqueda de creadores locales')).toBeInTheDocument();
+    const searchTab = screen.getByRole('tab', { name: 'Buscar' });
+    searchTab.focus();
+    await user.keyboard('{ArrowRight}');
+    expect(screen.getByRole('tab', { name: 'Campañas' })).toHaveFocus();
   });
 
   it('offers a retry after an overview loading error', async () => {

@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { influencerWorkspaceEntryCopy } from '@/i18n/influencerWorkspaceEntryCopy';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
@@ -251,7 +253,6 @@ const nextCollaborationStatus: Record<string, { status: string; label: string }>
   measuring: { status: 'completed', label: 'Завершить' },
 };
 
-const formatNumber = (value: unknown) => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
 const platformLabel: Record<string, string> = {
   instagram: 'Instagram', telegram: 'Telegram', threads: 'Threads', youtube: 'YouTube',
   tiktok: 'TikTok', vk: 'VK', website: 'Сайт', other: 'Другой канал',
@@ -284,11 +285,13 @@ const geographyNames = (items?: Array<{ kind?: string; name?: string }>, kind?: 
 const emptyDeliverableDraft = (): DeliverableDraft => ({ platform: 'telegram', deliverableType: 'post', publicationUrl: '', destinationUrl: '', promoCode: '', cta: '' });
 
 const WorkspaceTabs = ({ section, onChange }: { section: WorkspaceSection; onChange: (section: WorkspaceSection) => void }) => {
+  const { language } = useLanguage();
+  const [, , , , , , , , , , , , , , , , , , stages, search, campaigns, collaborations, results] = influencerWorkspaceEntryCopy[language];
   const items: Array<{ key: WorkspaceSection; label: string; icon: typeof Search }> = [
-    { key: 'search', label: 'Поиск', icon: Search },
-    { key: 'campaigns', label: 'Кампании', icon: Send },
-    { key: 'collaborations', label: 'Коллаборации', icon: Users },
-    { key: 'results', label: 'Результаты', icon: BarChart3 },
+    { key: 'search', label: search, icon: Search },
+    { key: 'campaigns', label: campaigns, icon: Send },
+    { key: 'collaborations', label: collaborations, icon: Users },
+    { key: 'results', label: results, icon: BarChart3 },
   ];
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, key: WorkspaceSection) => {
     const currentIndex = items.findIndex((item) => item.key === key);
@@ -307,7 +310,7 @@ const WorkspaceTabs = ({ section, onChange }: { section: WorkspaceSection; onCha
       ?.focus();
   };
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Этап работы">
+    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label={stages}>
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -346,6 +349,11 @@ const EmptyState = ({ icon: Icon, title, description, action }: { icon: typeof S
 );
 
 export const InfluencerPromotionPage = () => {
+  const { language, t } = useLanguage();
+  const [pickBusiness, title, lockedDescription, accessReason, plan, find, compare, track, back, promotion,
+    description, journey, next, start, review, approval, found, shortlisted, , , , , , loadingText] = influencerWorkspaceEntryCopy[language];
+  const numbers = new Intl.NumberFormat(language);
+  const formatNumber = (value: unknown) => numbers.format(Number(value || 0));
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardContext>();
   const [searchParams] = useSearchParams();
   const requestedCollaborationId = searchParams.get('collaboration_id');
@@ -908,26 +916,26 @@ export const InfluencerPromotionPage = () => {
   }, [visibleResults]);
 
   if (!currentBusinessId) {
-    return <div className="py-16 text-center text-sm text-slate-500">Выберите бизнес для поиска локальных авторов.</div>;
+    return <div className="py-16 text-center text-sm text-slate-500">{pickBusiness}</div>;
   }
   if (currentBusiness?.creator_promotion_available !== true) {
     return (
       <div className="space-y-6 pb-12 antialiased">
         <DashboardPageHeader
-          eyebrow="Путь роста"
-          title="Локальные авторы"
-          description="Персональный шаг по выбранному автору доступен выше. Полный раздел откроет поиск, фильтры и ведение нескольких коллабораций."
+          eyebrow={promotion}
+          title={title}
+          description={lockedDescription}
         />
         <AccessBoundary
           access={{
             status: 'payment_required',
-            reason: 'После открытия вы сможете искать авторов по географии и тематике, сравнивать их и вести результаты размещений.',
-            cta_label: 'Выбрать тариф',
+            reason: accessReason,
+            cta_label: plan,
             cta_target: { screen: 'settings' },
           }}
         >
           <div className="grid gap-4 sm:grid-cols-3">
-            {['Поиск подходящих авторов', 'Проверка причин совпадения', 'Учёт размещений и результата'].map((label) => (
+            {[find, compare, track].map((label) => (
               <div key={label} className="min-h-28 rounded-2xl border border-slate-200 bg-white p-4 text-sm font-medium text-slate-700 shadow-sm">
                 {label}
               </div>
@@ -941,40 +949,40 @@ export const InfluencerPromotionPage = () => {
   return (
     <div className="space-y-6 pb-12 antialiased">
       <Link to="/dashboard/promotion" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" />Все способы продвижения
+        <ArrowLeft className="h-4 w-4" />{back}
       </Link>
       <DashboardPageHeader
-        eyebrow="Продвижение"
-        title="Локальные авторы"
-        description="Найдите людей и сообщества, которые уже влияют на выбор вашей аудитории. LocalOS объяснит соответствие, поможет согласовать коллаборацию и собрать подтверждённый результат."
+        eyebrow={promotion}
+        title={title}
+        description={description}
         icon={Megaphone}
-        actions={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform"><Search className="mr-2 h-4 w-4" />Найти авторов</Button>}
+        actions={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform"><Search className="mr-2 h-4 w-4" />{find}</Button>}
       />
 
-      {journeyActions.length ? <section aria-label="Текущий шаг по авторам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadInfluencerJourneyActions()} />)}</section> : null}
+      {journeyActions.length ? <section aria-label={journey} className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadInfluencerJourneyActions()} />)}</section> : null}
 
       <section className="rounded-[28px] bg-slate-950 p-3 text-white shadow-[0_16px_44px_-26px_rgba(15,23,42,0.72)]">
         <div className="rounded-2xl bg-white/[0.07] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Следующий шаг</div>
-            <div className="mt-2 text-balance text-xl font-semibold">{overview?.next_action || 'Запустить первый поиск локальных авторов'}</div>
-            <p className="mt-2 text-pretty text-sm leading-6 text-slate-300">Ни одно сообщение или размещение не запускается без вашего подтверждения.</p>
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{next}</div>
+            <div className="mt-2 text-balance text-xl font-semibold">{(overview?.latest_search?.results_count || results.length) > 0 ? review : start}</div>
+            <p className="mt-2 text-pretty text-sm leading-6 text-slate-300">{approval}</p>
           </div>
           <div className="mt-4 flex shrink-0 items-center gap-3 sm:mt-0">
-            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(results.length)}</div><div className="text-xs text-slate-400">найдено</div></div>
+            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(results.length)}</div><div className="text-xs text-slate-400">{found}</div></div>
             <div className="h-10 w-px bg-white/10" />
-            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(shortlistedCount)}</div><div className="text-xs text-slate-400">в shortlist</div></div>
+            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(shortlistedCount)}</div><div className="text-xs text-slate-400">{shortlisted}</div></div>
           </div>
         </div>
       </section>
 
       <WorkspaceTabs section={section} onChange={setSection} />
 
-      {error ? <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-[0_0_0_1px_rgba(225,29,72,0.12)] sm:flex-row sm:items-center"><div className="flex min-w-0 flex-1 gap-3"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><span>{error}</span></div><Button variant="outline" onClick={() => void loadOverview()} disabled={loading} className="min-h-10 shrink-0 rounded-xl border-rose-200 bg-white text-rose-900 hover:bg-rose-100">Повторить</Button></div> : null}
+      {error ? <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-[0_0_0_1px_rgba(225,29,72,0.12)] sm:flex-row sm:items-center"><div className="flex min-w-0 flex-1 gap-3"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><span>{error}</span></div><Button variant="outline" onClick={() => void loadOverview()} disabled={loading} className="min-h-10 shrink-0 rounded-xl border-rose-200 bg-white text-rose-900 hover:bg-rose-100">{language === 'ru' ? 'Повторить' : t.dashboard.network.tryAgain}</Button></div> : null}
       {notice ? <div aria-live="polite" className="flex gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-[0_0_0_1px_rgba(5,150,105,0.12)]"><Check className="mt-0.5 h-4 w-4 shrink-0" /><span>{notice}</span></div> : null}
 
       {loading ? (
-        <div className="grid min-h-64 place-items-center rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="text-center text-sm text-slate-500"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin motion-reduce:animate-none" />Загружаем рабочее пространство</div></div>
+        <div className="grid min-h-64 place-items-center rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="text-center text-sm text-slate-500"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin motion-reduce:animate-none" />{loadingText}</div></div>
       ) : null}
 
       {!loading && section === 'search' ? (
