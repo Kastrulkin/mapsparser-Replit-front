@@ -61,7 +61,7 @@ export function BusinessMembers({ businessId, businessName, isRu }: { businessId
   };
   const currentSchema = businessId && schema?.businessId === businessId && schema.data.can_manage_team ? schema.data : null;
   return <DashboardSection title={isRu ? 'Пользователи бизнеса' : 'Business users'}
-    actions={currentSchema && <Button type="button" aria-haspopup="dialog" onClick={event => {
+    actions={currentSchema && <Button type="button" variant="gold" aria-haspopup="dialog" onClick={event => {
       opener.current = event.currentTarget;
       setEditing(null);
       setAdding(true);

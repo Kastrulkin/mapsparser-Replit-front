@@ -54,10 +54,10 @@ export function TeamBusinessPicker({ businessId, businesses, hasMore, selected, 
   return <fieldset className="min-w-0 space-y-2">
     <legend className="mb-2 text-sm">{isRu ? 'Бизнесы' : 'Businesses'}</legend>
     {canFilter && <div className="flex flex-wrap gap-2">
-      <Button type="button" variant={showSelected ? 'outline' : 'secondary'} aria-pressed={!showSelected} onClick={() => setShowSelected(false)}>
+      <Button type="button" variant={showSelected ? 'outline' : 'default'} aria-pressed={!showSelected} onClick={() => setShowSelected(false)}>
         {isRu ? 'Все' : 'All'}
       </Button>
-      <Button type="button" variant={showSelected ? 'secondary' : 'outline'} aria-pressed={showSelected} onClick={() => setShowSelected(true)}>
+      <Button type="button" variant={showSelected ? 'default' : 'outline'} aria-pressed={showSelected} onClick={() => setShowSelected(true)}>
         {isRu ? 'Выбранные' : 'Selected'} ({selected.length})
       </Button>
     </div>}
@@ -82,7 +82,7 @@ export function TeamBusinessPicker({ businessId, businesses, hasMore, selected, 
     </p>}
     {visible.length > 0 && <div className="max-h-64 overflow-y-auto rounded-md border border-input px-3">
       {visible.map(business => <label key={business.id} className="flex min-h-10 items-center gap-2 py-1 text-sm">
-        <input type="checkbox" checked={selected.some(item => item.id === business.id)}
+        <input type="checkbox" className="accent-amber-700" checked={selected.some(item => item.id === business.id)}
           onChange={event => onToggle(business, event.target.checked)} />
         <span className="min-w-0 break-words">{business.name}</span>
       </label>)}

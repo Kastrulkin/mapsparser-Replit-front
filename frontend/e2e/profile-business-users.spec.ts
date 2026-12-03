@@ -41,8 +41,15 @@ test('profile lists business users and grants staff access only after confirmati
   });
   await page.goto('/dashboard/profile');
   await expect(page.getByRole('heading',{name:'Данные бизнеса'})).toBeVisible({timeout:20_000});
+  const sections = page.getByRole('navigation', { name: 'Разделы бизнеса' });
+  const businessTab = sections.getByRole('link', { name: 'Бизнес', exact: true });
+  const teamTab = sections.getByRole('link', { name: 'Команда', exact: true });
+  await expect(businessTab).toHaveAttribute('aria-current', 'page');
+  await expect(businessTab).toHaveCSS('background-color', 'rgb(2, 6, 23)');
   await expect(page.getByRole('heading',{name:'Пользователи бизнеса'})).toHaveCount(0);
-  await page.getByRole('link',{name:'Команда',exact:true}).click();
+  await teamTab.click();
+  await expect(teamTab).toHaveAttribute('aria-current', 'page');
+  await expect(teamTab).toHaveCSS('background-color', 'rgb(2, 6, 23)');
   await expect(page.getByRole('heading',{name:'Пользователи бизнеса'})).toBeVisible({timeout:20_000});
   await expect(page.getByText('Сотрудник сети',{exact:true})).toBeVisible();
   await expect(page.getByText('Управляющий · Через сеть',{exact:true})).toBeVisible();
@@ -53,6 +60,7 @@ test('profile lists business users and grants staff access only after confirmati
   }
   const addStaff = page.getByRole('button',{name:'Добавить сотрудника',exact:true});
   await expect(addStaff).toBeInViewport();
+  await expect(addStaff).toHaveCSS('background-color', 'rgb(253, 230, 138)');
   await page.screenshot({path:testInfo.outputPath('profile-team-workspace.png')});
   await addStaff.click();
   await expect(page.getByRole('dialog',{name:'Добавить сотрудника'})).toBeVisible();

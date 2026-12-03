@@ -99,7 +99,7 @@ export function BusinessChangeForm({ businessId, kind, schema, isRu, onSaved, fi
         {field.label}<Input id={`${id}-${field.key}`} value={values[field.key] ?? schema.profile.values[field.key] ?? ''} maxLength={field.max_length} required={field.required}
           type={field.key === 'contact_email' ? 'email' : 'text'} onChange={event => setValues(current => ({ ...current,[field.key]:event.target.value }))} />
       </label>)}
-      {!preview && <Button ref={prepareRef} type="submit" disabled={kind === 'team' && scope === 'business' && selected.length === 0}>
+      {!preview && <Button ref={prepareRef} type="submit" variant="gold" disabled={kind === 'team' && scope === 'business' && selected.length === 0}>
         {busy ? (isRu ? 'Подготавливаем…' : 'Preparing…') : (isRu ? 'Проверить изменения' : 'Review changes')}
       </Button>}
     </fieldset>
@@ -107,7 +107,7 @@ export function BusinessChangeForm({ businessId, kind, schema, isRu, onSaved, fi
       className="space-y-3 rounded-lg border border-border bg-muted/40 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
       <h3 id={`${id}-review`} className="text-sm font-medium">{isRu ? 'Проверьте изменения' : 'Review the changes'}</h3>
       <p role="status" className="whitespace-pre-wrap break-words text-sm">{preview.chat_response}</p>
-      <div className="flex flex-wrap gap-2"><Button type="button" disabled={busy} onClick={() => void confirm()}>{busy ? (isRu ? 'Сохраняем…' : 'Saving…') : (isRu ? 'Подтвердить' : 'Confirm')}</Button>
+      <div className="flex flex-wrap gap-2"><Button type="button" variant="gold" disabled={busy} onClick={() => void confirm()}>{busy ? (isRu ? 'Сохраняем…' : 'Saving…') : (isRu ? 'Подтвердить' : 'Confirm')}</Button>
         <Button type="button" variant="outline" disabled={busy} onClick={() => {
           setPreview(null);
           requestAnimationFrame(() => prepareRef.current?.focus());

@@ -897,8 +897,10 @@ export const ProfilePage = () => {
       {section !== 'account' && <nav aria-label={isRu ? 'Разделы бизнеса' : 'Business sections'}
         className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:inline-grid">
         {profileTabs.map(tab => <Link key={tab.id} to={profileHref(tab.id)} aria-current={section === tab.id ? 'page' : undefined}
-          className={cn('inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5',
-            section === tab.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+          className={cn('inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background motion-reduce:transition-none sm:px-5',
+            section === tab.id
+              ? 'bg-slate-950 font-semibold text-white shadow-sm'
+              : 'font-medium text-muted-foreground hover:bg-background hover:text-foreground')}>
           {tab.label}
         </Link>)}
       </nav>}
@@ -1033,7 +1035,7 @@ export const ProfilePage = () => {
       <DashboardSection
         title={isRu ? 'Данные бизнеса' : 'Business details'}
         actions={!editClientInfo && (
-          <Button ref={businessEditButtonRef} onClick={() => setEditClientInfo(true)} className="gap-2"
+          <Button ref={businessEditButtonRef} variant="gold" onClick={() => setEditClientInfo(true)} className="gap-2"
             disabled={clientInfoLoad !== 'ready'}
             title={isRu ? 'Открывает редактирование данных бизнеса, ссылки на карту и параметров для аудита.' : 'Opens business details, map link, and audit-related settings for editing.'}>
             <Edit2 className="size-4" />
@@ -1366,6 +1368,7 @@ export const ProfilePage = () => {
               {t.dashboard.profile.cancel}
             </Button>
             <Button
+              variant="gold"
               onClick={handleSaveClientInfo}
               disabled={savingClientInfo}
               title={isRu ? 'Сохраняет данные бизнеса, чтобы их можно было использовать в картах, прогрессе и аудите.' : 'Saves business data so it can be used in maps management, progress, and the audit.'}
