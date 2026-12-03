@@ -1,3 +1,4 @@
+import { financeCrmErrorCopy } from '@/i18n/financeCrmErrorCopy';
 import { financeCrmPreviewCopy } from '@/i18n/financeCrmPreviewCopy';
 import { financeImportPreviewCopy } from '@/i18n/miniAppFinanceImportCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -80,6 +81,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
     connected: connectedLabel, available, never_synced: never, preview_ok: previewReadyLabel,
     preview_failed: previewFailed, completed, completed_with_errors: partial, failed,
   };
+  const [loadError, connectError, previewError, syncError, networkError, recheck] = financeCrmErrorCopy[language];
   const [providers, setProviders] = useState<CrmProvider[]>([]);
   const [loading, setLoading] = useState(false);
   const [runningProvider, setRunningProvider] = useState<string | null>(null);
@@ -99,16 +101,16 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось загрузить CRM');
+        setMessage((language === 'ru' && data.error) || loadError);
         return;
       }
       setProviders(data.providers || []);
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(networkError);
     } finally {
       setLoading(false);
     }
-  }, [currentBusinessId, auth]);
+  }, [currentBusinessId, auth, language, loadError, networkError]);
 
   useEffect(() => {
     loadProviders();
@@ -163,13 +165,13 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось подключить CRM');
+        setMessage((language === 'ru' && data.error) || connectError);
         return;
       }
       setMessage(`${provider.label} подключена. Теперь можно запустить синхронизацию.`);
       await loadProviders();
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(networkError);
     } finally {
       setRunningProvider(null);
     }
@@ -179,7 +181,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
     if (!currentBusinessId) return;
     const preview = previews[provider];
     if (!preview?.preview_token) {
-      setMessage('Сначала проверьте данные CRM. После preview можно подтвердить импорт.');
+      setMessage(recheck);
       return;
     }
     setRunningProvider(provider);
@@ -201,7 +203,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось синхронизировать CRM');
+        setMessage(data.requires_preview ? recheck : (language === 'ru' && data.error) || syncError);
         if (data.requires_preview) {
           setPreviews((current) => {
             const next = { ...current };
@@ -215,7 +217,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       await loadProviders();
       if (onSynced) onSynced();
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(networkError);
     } finally {
       setRunningProvider(null);
     }
@@ -236,7 +238,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось проверить CRM');
+        setMessage((language === 'ru' && data.error) || previewError);
         return;
       }
       setPreviews((current) => ({ ...current, [provider]: data }));
@@ -246,7 +248,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       setMessage(`${title} · ${valid}: ${number.format(data.valid_rows)} · ${errors}: ${number.format(data.failed_rows)}`);
       await loadProviders();
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(networkError);
     } finally {
       setRunningProvider(null);
     }
