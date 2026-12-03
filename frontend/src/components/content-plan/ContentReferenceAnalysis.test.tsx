@@ -11,6 +11,13 @@ const base = { industryLabel: 'Пошив одежды', canManage: true, busy: 
   onToggle: vi.fn(), onRemove: vi.fn() };
 
 describe('sources before the content plan', () => {
+  it('localizes reference controls and keeps the original source name', () => {
+    render(<ContentReferenceAnalysis {...base} language="kk" items={[source]} />);
+    fireEvent.click(screen.getByRole('button', { name: source.source_name }));
+    fireEvent.click(screen.getByText('Жаңа нобайларда пайдалану'));
+    expect(screen.getByRole('button', { name: `Өшіру ${source.source_name}` })).toBeVisible();
+  });
+
   it('presents one source-led flow without separate conclusion and source tabs', () => {
     render(<ContentReferenceAnalysis {...base} items={[source]} />);
     expect(screen.getByText('Перед составлением контент-плана')).toBeVisible();
