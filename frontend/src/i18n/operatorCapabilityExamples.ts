@@ -69,7 +69,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Daily priorities and team tasks", "Show my tasks for today"],
     ["Message to a teammate", "Draft a message to a teammate"],
     ["Rules for recommendations", "Stop recommending the home care kit"],
-    ["Team members and roles", "Add Anna as a receptionist"],
+    ["Team members and roles", "Give Anna the administrator role"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -116,7 +116,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Tagesprioritäten und Teamaufgaben", "Zeig mir meine Aufgaben für heute"],
     ["Nachricht ans Team", "Entwirf eine Nachricht an ein Teammitglied"],
     ["Regeln für Empfehlungen", "Empfiehl das Set für die Pflege zu Hause nicht mehr"],
-    ["Teammitglieder und Rollen", "Füge Anna als Empfangskraft hinzu"],
+    ["Teammitglieder und Rollen", "Gib Anna die Administratorrolle"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -163,7 +163,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Priorités du jour et tâches de l’équipe", "Montre-moi mes tâches du jour"],
     ["Message à un membre de l’équipe", "Prépare un message pour un membre de l’équipe"],
     ["Règles de recommandation", "Arrête de recommander le kit de soins à domicile"],
-    ["Membres et rôles de l’équipe", "Ajoute Anna à l’équipe d’accueil"],
+    ["Membres et rôles de l’équipe", "Attribue le rôle d’administratrice à Anna"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -210,7 +210,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Prioridades del día y tareas del equipo", "Muéstrame mis tareas de hoy"],
     ["Mensaje a un compañero", "Prepara un mensaje para un compañero"],
     ["Reglas de recomendación", "Deja de recomendar el kit de cuidado en casa"],
-    ["Personal y roles", "Añade a Anna como recepcionista"],
+    ["Personal y roles", "Asigna a Anna el rol de administradora"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -257,7 +257,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Προτεραιότητες της ημέρας και εργασίες ομάδας", "Δείξε μου τις σημερινές μου εργασίες"],
     ["Μήνυμα σε συνάδελφο", "Ετοίμασε ένα μήνυμα για έναν συνάδελφο"],
     ["Κανόνες προτάσεων", "Σταμάτα να προτείνεις το σετ περιποίησης για το σπίτι"],
-    ["Μέλη και ρόλοι ομάδας", "Πρόσθεσε την Άννα στην υποδοχή"],
+    ["Μέλη και ρόλοι ομάδας", "Δώσε στην Άννα τον ρόλο διαχειρίστριας"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -304,7 +304,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Günün öncelikleri ve ekip görevleri", "Bugünkü görevlerimi göster"],
     ["Ekip arkadaşına mesaj", "Bir ekip arkadaşıma mesaj taslağı hazırla"],
     ["Öneri kuralları", "Evde bakım setini artık önerme"],
-    ["Ekip üyeleri ve roller", "Anna’yı resepsiyon görevlisi olarak ekle"],
+    ["Ekip üyeleri ve roller", "Anna’ya yönetici rolünü ver"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -351,7 +351,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["أولويات اليوم ومهام الفريق", "اعرض مهامي لليوم"],
     ["رسالة إلى زميل", "جهّز مسودة رسالة إلى أحد الزملاء"],
     ["قواعد التوصيات", "توقّف عن اقتراح مجموعة العناية المنزلية"],
-    ["أعضاء الفريق والأدوار", "أضف آنا إلى فريق الاستقبال"],
+    ["أعضاء الفريق والأدوار", "امنح آنا دور مشرفة النظام"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -398,7 +398,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["เรื่องสำคัญวันนี้และงานของทีม", "แสดงงานของฉันวันนี้"],
     ["ข้อความถึงเพื่อนร่วมทีม", "ร่างข้อความถึงเพื่อนร่วมทีมให้หน่อย"],
     ["กฎการแนะนำสินค้า", "เลิกแนะนำชุดดูแลที่บ้าน"],
-    ["สมาชิกและบทบาทในทีม", "เพิ่มแอนนาเป็นพนักงานต้อนรับ"],
+    ["สมาชิกและบทบาทในทีม", "กำหนดให้แอนนาเป็นผู้ดูแลระบบ"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -445,7 +445,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Օրվա առաջնահերթություններ և թիմի առաջադրանքներ", "Ցույց տուր իմ այսօրվա առաջադրանքները"],
     ["Հաղորդագրություն գործընկերոջը", "Գործընկերոջս համար հաղորդագրության սևագիր պատրաստիր"],
     ["Առաջարկների կանոններ", "Այլևս մի առաջարկիր տնային խնամքի հավաքածուն"],
-    ["Թիմի անդամներ և դերեր", "Աննային ավելացրու որպես ընդունարանի աշխատակից"],
+    ["Թիմի անդամներ և դերեր", "Աննային տուր ադմինիստրատորի դեր"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -492,7 +492,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Muhimman ayyukan yau da ayyukan ƙungiya", "Nuna min ayyukana na yau"],
     ["Saƙo ga abokin aiki", "Shirya daftarin saƙo ga abokin aiki"],
     ["Ka’idojin ba da shawara", "Daina ba da shawarar kayan kula da kai a gida"],
-    ["Ma’aikata da matsayinsu", "Ƙara Anna a matsayin mai karɓar baƙi"],
+    ["Ma’aikata da matsayinsu", "Ba Anna matsayin mai gudanarwa"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
