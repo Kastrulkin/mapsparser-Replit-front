@@ -5,7 +5,7 @@ export const publicMenuCopy: Record<Language, readonly [
 ]> = {
   ru: ["Направления", "Как работаем", "Кейсы", "Тарифы", "Вопросы", "Посмотреть демо"],
   en: ["Features", "How we work", "Cases", "Pricing", "Questions", "View demo"],
-  es: ["Áreas", "Cómo trabajamos", "Casos", "Precios", "Preguntas", "Ver demo"],
+  es: ["Funciones", "Cómo trabajamos", "Casos", "Precios", "Preguntas", "Ver demo"],
   fr: ["Services", "Notre méthode", "Études de cas", "Tarifs", "Questions", "Voir la démo"],
   de: ["Leistungen", "So arbeiten wir", "Fallstudien", "Preise", "Fragen", "Demo ansehen"],
   el: ["Υπηρεσίες", "Πώς δουλεύουμε", "Μελέτες περίπτωσης", "Τιμές", "Ερωτήσεις", "Δείτε το demo"],
@@ -13,8 +13,8 @@ export const publicMenuCopy: Record<Language, readonly [
   ar: ["الخدمات", "كيف نعمل", "دراسات الحالة", "الأسعار", "الأسئلة", "شاهد العرض التجريبي"],
   ha: ["Ayyuka", "Yadda muke aiki", "Misalan ayyuka", "Farashi", "Tambayoyi", "Duba samfurin"],
   tr: ["Hizmetler", "Nasıl çalışıyoruz", "Örnek çalışmalar", "Fiyatlar", "Sorular", "Demoyu görüntüle"],
-  hy: ["Ուղղություններ", "Ինչպես ենք աշխատում", "Օրինակներ", "Սակագներ", "Հարցեր", "Դիտել ցուցադրումը"],
-  kk: ["Бағыттар", "Қалай жұмыс істейміз", "Жұмыс мысалдары", "Тарифтер", "Сұрақтар", "Демоны көру"],
+  hy: ["Հնարավորություններ", "Ինչպես ենք աշխատում", "Օրինակներ", "Սակագներ", "Հարցեր", "Դիտել ցուցադրումը"],
+  kk: ["Мүмкіндіктер", "Қалай жұмыс істейміз", "Жұмыс мысалдары", "Тарифтер", "Сұрақтар", "Демоны көру"],
 };
 
 export const publicMenuDetails: Record<Language, readonly [
