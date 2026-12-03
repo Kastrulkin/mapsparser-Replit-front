@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { partnershipLaunchScheduleCopy, partnershipLaunchConfirmCopy } from '@/i18n/preparedPartnershipCopy';
+import { partnershipLaunchScheduleCopy, partnershipLaunchConfirmCopy, partnershipLaunchPreviewCopy, preparedPartnershipCardCopy, preparedPartnershipReviewCopy } from '@/i18n/preparedPartnershipCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -21,6 +21,9 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
     intervalLabel, scheduleHint, refreshCheck, retryCheck] = partnershipLaunchScheduleCopy[language];
   const [receiptLabel, receiptTitle, receiptCounts, deliveryHint, finalReview, confirmTitle, confirmDescription,
     recipients, email, total, firstOnlyHint, followupHint, reviewedLabel, consent, queue, back] = partnershipLaunchConfirmCopy[language];
+  const [emptyRecipients, previewCounts, expires, unavailable, contactSource, previewFailed, confirmationFailed] = partnershipLaunchPreviewCopy[language];
+  const [, , , sender] = preparedPartnershipCardCopy[language];
+  const [, , recipient, firstMessage, followup, , , subject] = preparedPartnershipReviewCopy[language];
   const formatCount = (value: number) => value.toLocaleString(language);
   const moment = (value: string) => new Date(value).toLocaleString(language, {
     timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short',
@@ -41,7 +44,7 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
   const check = async () => {
     const version = ++epoch.current; setOpened(true); setBusy(true); setError(''); setPreview(null); setReviewed(false); setConfirmed(false);
     try { const result: Response = await request({ action: 'preview', schedule: { ...schedule, first_touch_only: firstOnly } }); if (epoch.current !== version) return; if (!result.preview) throw new Error('Проверка не завершена. Повторите загрузку.'); setPreview(result.preview); setSchedule(result.preview.schedule); }
-    catch (issue) { if (epoch.current === version) setError(issue instanceof Error ? issue.message : 'Не удалось проверить группу.'); }
+    catch (issue) { if (epoch.current === version) setError(language === 'ru' && issue instanceof Error ? issue.message : previewFailed); }
     finally { if (epoch.current === version) setBusy(false); }
   };
   const change = (value: Schedule) => { epoch.current++; setSchedule(value); setPreview(null); setError(''); setReviewed(false); setConfirmed(false); setConfirmation(false); setBusy(false); };
@@ -49,11 +52,11 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
     if (!preview || !reviewed || !confirmed || busy || !preview.runtime_ready) return;
     const version = epoch.current; setBusy(true); setError('');
     try { const result: Response = await request({ action: 'confirm', schedule, digest: preview.digest, reviewed, confirmed }); if (epoch.current !== version) return; if (!result.launch) throw new Error('Статус не подтверждён. Обновите группу перед повтором.'); setReceipt(result.launch); setConfirmation(false); onLaunched?.(); }
-    catch (issue) { if (epoch.current === version) { setError(issue instanceof Error ? issue.message : 'Подтверждение не завершено. Обновите группу перед повтором.'); setConfirmation(false); setReviewed(false); setConfirmed(false); setPreview(null); } }
+    catch (issue) { if (epoch.current === version) { setError(language === 'ru' && issue instanceof Error ? issue.message : confirmationFailed); setConfirmation(false); setReviewed(false); setConfirmed(false); setPreview(null); } }
     finally { if (epoch.current === version) setBusy(false); }
   };
-  const senderLabels = (channel: string) => Array.from(new Set((preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].sender_label))).join(', ') || 'Нет получателей';
-  const firstRange = (channel: string) => { const dates = (preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].scheduled_at).sort(); return dates.length ? `${moment(dates[0])} — ${moment(dates[dates.length - 1])} МСК` : 'Нет получателей'; };
+  const senderLabels = (channel: string) => Array.from(new Set((preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].sender_label))).join(', ') || emptyRecipients;
+  const firstRange = (channel: string) => { const dates = (preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].scheduled_at).sort(); return dates.length ? `${moment(dates[0])} — ${moment(dates[dates.length - 1])} (UTC+3)` : emptyRecipients; };
   if (receipt) return <section aria-label={receiptLabel} className="space-y-2 rounded-xl border border-border p-4"><h2 className="text-xl font-semibold">{receiptTitle}</h2><p>{receiptCounts.replace('{companies}', formatCount(receipt.company_count)).replace('{messages}', formatCount(receipt.touch_count))} {deliveryHint}</p></section>;
   return <section aria-label={region} className="space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground">
     <h2 className="text-xl font-semibold">{title}</h2>
@@ -70,12 +73,12 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
       </fieldset>}
       {!busy && <Button variant="outline" onClick={() => void check()}>{schedule ? refreshCheck : retryCheck}</Button>}
       {preview && <>
-        <p className="font-semibold">1. Telegram — {preview.counts.telegram} · 2. Почта — {preview.counts.email}</p>
-        <p className="text-sm">Telegram: {senderLabels('telegram')} · {firstRange('telegram')}</p><p className="text-sm">Почта: {senderLabels('email')} · {firstRange('email')}</p>
-        <p className="text-sm">Всего {preview.touch_count} касаний для {preview.company_count} компаний. Сейчас это только проверка, очередь не создана.</p>
-        {preview.valid_until && <p className="text-xs text-muted-foreground">Проверка расписания действительна до {moment(preview.valid_until)} МСК. После этого обновите проверку.</p>}
-        {preview.warning && <p role="alert">{preview.warning}</p>}
-        <div className="space-y-2">{preview.items.map(item => <details key={item.campaign_id} className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer text-sm font-medium">{item.name} · {item.touches[0].channel === 'telegram' ? 'Telegram' : 'Почта'} · {moment(item.touches[0].scheduled_at)}</summary><p className="text-sm text-muted-foreground">{item.address}</p><p className="mt-2 break-words text-sm">Кому: {item.touches[0].recipient}</p><p className="text-sm">Отправитель: {item.touches[0].sender_label}</p>{item.touches[0].contact_source && <a className="text-sm underline" href={item.touches[0].contact_source} target="_blank" rel="noopener noreferrer">Источник контакта</a>}{item.touches.map((touch,index) => <div key={touch.id} className="mt-3 space-y-2 border-t border-border pt-3"><h3 className="font-semibold">{index === 0 ? 'Первое обращение' : `Повторное касание ${index}`}</h3><p className="text-sm">{moment(touch.scheduled_at)} МСК</p>{touch.subject && <p className="text-sm">Тема: {touch.subject}</p>}<p className="whitespace-pre-wrap break-words text-sm">{touch.generated_text}</p></div>)}</details>)}</div>
+        <p className="font-semibold">1. Telegram — {formatCount(preview.counts.telegram)} · 2. {email} — {formatCount(preview.counts.email)}</p>
+        <p className="text-sm">Telegram: {senderLabels('telegram')} · {firstRange('telegram')}</p><p className="text-sm">{email}: {senderLabels('email')} · {firstRange('email')}</p>
+        <p className="text-sm">{previewCounts.replace('{messages}', formatCount(preview.touch_count)).replace('{companies}', formatCount(preview.company_count))}</p>
+        {preview.valid_until && <p className="text-xs text-muted-foreground">{expires.replace('{date}', moment(preview.valid_until) + ' (UTC+3)')}</p>}
+        {preview.warning && <p role="alert">{preview.runtime_ready || language === 'ru' ? preview.warning : unavailable}</p>}
+        <div className="space-y-2">{preview.items.map(item => <details key={item.campaign_id} className="rounded-lg border border-border p-3"><summary className="min-h-11 cursor-pointer text-sm font-medium">{item.name} · {item.touches[0].channel === 'telegram' ? 'Telegram' : email} · {moment(item.touches[0].scheduled_at)}</summary><p className="text-sm text-muted-foreground">{item.address}</p><p className="mt-2 break-words text-sm">{recipient}: {item.touches[0].recipient}</p><p className="text-sm">{sender}: {item.touches[0].sender_label}</p>{item.touches[0].contact_source && <a className="text-sm underline" href={item.touches[0].contact_source} target="_blank" rel="noopener noreferrer">{contactSource}</a>}{item.touches.map((touch,index) => <div key={touch.id} className="mt-3 space-y-2 border-t border-border pt-3"><h3 className="font-semibold">{index === 0 ? firstMessage : followup.replace('{number}', formatCount(index))}</h3><p className="text-sm">{moment(touch.scheduled_at)} (UTC+3)</p>{touch.subject && <p className="text-sm">{subject}: {touch.subject}</p>}<p className="whitespace-pre-wrap break-words text-sm">{touch.generated_text}</p></div>)}</details>)}</div>
         <Button disabled={!preview.runtime_ready || busy} onClick={() => { setReviewed(false); setConfirmed(false); setConfirmation(true); }}>{finalReview}</Button>
       </>}
     </>}
