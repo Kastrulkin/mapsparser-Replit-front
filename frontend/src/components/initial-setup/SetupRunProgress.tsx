@@ -16,9 +16,23 @@ export type SetupProgressSource = {
   competitor: boolean;
   service_count: number;
   website_audit?: { status: string };
+  extraction?: { status: string };
 };
 
 type Query = { text: string };
+
+export type SetupOpportunitySummary = {
+  status?: string;
+  city?: string;
+  has_location?: boolean;
+  partner_count: number;
+  creator_count: number;
+  gap_reported: boolean;
+  map_search_failed: boolean;
+  map_search_started: boolean;
+  phase?: string;
+  map_search_budget_used: boolean;
+};
 
 export type SetupRunState = {
   started: boolean;
@@ -33,6 +47,7 @@ export type SetupRunState = {
   facts: unknown[];
   profile_choices: { field: string; url: string; text: string }[];
   photo_report?: { status: string; note?: string } | null;
+  opportunities?: SetupOpportunitySummary | null;
 };
 
 const platforms: Record<string, string> = {
@@ -53,6 +68,7 @@ export function setupRunState(state: SetupRunState | null) {
   const checkingSite = Boolean(state?.sources.some(source => pending(source.website_audit?.status)));
   const checkingPhotos = pending(state?.photo_report?.status);
   const working = reading || drafting || checkingSite || checkingPhotos;
+  const searchingOpportunities = pending(state?.opportunities?.status);
   const ownSources = state?.sources.filter(source => !source.competitor) ?? [];
   const waitingForSource = state?.draft_status === 'needs_source'
     || Boolean(state?.draft_ready === undefined && !state?.services.length && ownSources.length
@@ -61,7 +77,7 @@ export function setupRunState(state: SetupRunState | null) {
   const awaitingSources = state?.sources.some(source => source.status === 'added');
   const review = Boolean(state && !working && !awaitingSources && !waitingForSource && !preparingFailed
     && (state.draft_ready ?? (state.seo_prepared && !state.seo_dirty)));
-  return { reading, drafting, checkingSite, checkingPhotos, working, waitingForSource, preparingFailed, review };
+  return { reading, drafting, checkingSite, checkingPhotos, searchingOpportunities, working, waitingForSource, preparingFailed, review };
 }
 
 const ruPlural = new Intl.PluralRules('ru');
@@ -71,10 +87,10 @@ export function counted(count: number, one: string, few: string, many: string) {
   return count.toLocaleString('ru-RU') + ' ' + forms[ruPlural.select(count)];
 }
 
-export function SetupReply({ children }: { children: ReactNode }) {
+export function SetupReply({ children, active = false }: { children: ReactNode; active?: boolean }) {
   return <div className="flex items-start gap-2 sm:gap-3">
-    <LocalOSChatAvatar />
-    <div className="min-w-0 max-w-[85%] space-y-2 rounded-2xl border bg-card px-4 py-3 text-sm text-card-foreground shadow-sm sm:max-w-[75%]">
+    <span className="relative z-10 inline-flex shrink-0 rounded-full bg-background"><LocalOSChatAvatar /></span>
+    <div className={`min-w-0 max-w-[85%] space-y-2 rounded-2xl border bg-card px-4 py-3 text-sm text-card-foreground shadow-sm sm:max-w-[75%]${active ? ' border-info/40' : ''}`}>
       {children}
     </div>
   </div>;
@@ -113,6 +129,7 @@ function SourceReply({ source, choices, children }: {
       <p className="font-medium">{source.competitor ? label + ' · карточка конкурента' : title}</p>
       {summary.length > 0 && <p className="break-words">{summary.join(' · ')}</p>}
       {source.website_audit?.status === 'ready' && <p>Проверили SEO сайта.</p>}
+      {source.extraction?.status === 'unavailable' && <p>Можно повторить разбор содержимого.</p>}
       {children}
     </SetupReply>;
   }
@@ -133,9 +150,10 @@ function workingText(source: SetupProgressSource) {
   return 'Читаем ' + setupSourceLabel(source) + '…';
 }
 
-export function SetupRunProgress({ state, sourceActions }: {
+export function SetupRunProgress({ state, sourceActions, children }: {
   state: SetupRunState;
   sourceActions: (source: SetupProgressSource) => ReactNode;
+  children?: ReactNode;
 }) {
   const run = setupRunState(state);
   const completed = state.sources.filter(source => ['ready', 'link_only', 'unavailable'].includes(source.status))
@@ -144,17 +162,22 @@ export function SetupRunProgress({ state, sourceActions }: {
     || state.sources.find(source => source.status === 'queued');
   const workingMessage = current ? workingText(current)
     : run.checkingSite ? 'Проверяем SEO сайта…'
-    : run.drafting ? 'Подбираем поисковые запросы и готовим услуги…'
+    : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
     : run.checkingPhotos ? 'Проверяем фотографии для карт…'
+    : run.searchingOpportunities ? (state.opportunities?.phase === 'map'
+      ? 'Ищем партнёров на карте в радиусе 2 км…'
+      : state.opportunities?.phase === 'creators' ? 'Проверяем каталог блогеров…'
+      : 'Ищем партнёров рядом в базе LocalOS…')
     : null;
 
-  return <div className="space-y-3" aria-label="Ход первичной настройки" aria-live="polite">
+  return <div className="relative space-y-3 before:absolute before:inset-y-5 before:left-5 before:w-px before:bg-border before:content-['']" aria-label="Ход первичной настройки" aria-live="polite">
     {completed.map(source => <SourceReply key={source.key} source={source} choices={state.profile_choices}>
       {sourceActions(source)}
     </SourceReply>)}
-    {workingMessage && <SetupReply>
+    {children}
+    {workingMessage && <SetupReply active>
       <p role="status" className="flex items-center gap-2">
-        <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 motion-safe:animate-spin" />
+        <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 text-info motion-safe:animate-spin" />
         {workingMessage}
       </p>
     </SetupReply>}

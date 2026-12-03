@@ -1,7 +1,7 @@
 """Visible preparation outcomes; saving a cabinet does not complete every task."""
 
 
-def preparation_progress(data, profile, sources, photo_report):
+def preparation_progress(data, profile, sources, photo_report, *, map_search_budget_used=False):
     own = [source for source in sources if not source.get('competitor')]
     queries = list(data.get('category_keywords', []))
     queries += [query for service in data.get('services', []) for query in service.get('keywords', [])]
@@ -15,6 +15,8 @@ def preparation_progress(data, profile, sources, photo_report):
         partner_progress = 'needs_input', detail
     elif opportunities.get('partner_search_unavailable'):
         partner_progress = 'needs_attention', 'Поиск на карте не завершился. Проверьте раздел партнёров и блогеров.'
+    elif map_search_budget_used and not opportunities.get('partners'):
+        partner_progress = 'needs_attention', 'В базе подборка пуста. Для поиска на карте нужен доступный лимит.'
     elif partner_status == 'ready':
         count = len(opportunities.get('partners') or [])
         detail = f'Кандидаты в радиусе 2 км · {count}' if count else 'В радиусе 2 км подходящих партнёров не найдено.'

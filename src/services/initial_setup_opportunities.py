@@ -66,14 +66,14 @@ def queue(cursor, row, profile, actor_id, *, refresh=False):
         data['opportunities'] = {**previous, 'status': 'needs_city'}
         return
     job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
-        kind=KIND, idempotency_key=f"initial-opportunities:{row['business_id']}:{row['revision']}",
+        kind=KIND, idempotency_key=setup.setup_job_key(row, 'initial-opportunities', row['revision']),
         stage='Ищем партнёров и блогеров', payload={}, max_attempts=1)
     if previous.get('scope') != scope:
         previous = {}
     elif refresh and previous.get('provider_started') is True and previous.get('partner_search_unavailable'):
         # An explicit retry can use the Yandex route after a failed legacy Google attempt.
         previous = {**previous, 'provider_started': False}
-    data['opportunities'] = {**previous, 'status': 'queued', 'job_id': job['id'], 'scope': scope}
+    data['opportunities'] = {**previous, 'status': 'queued', 'job_id': job['id'], 'scope': scope, 'phase': 'database'}
 
 
 def map_center(profile, sources):
@@ -237,13 +237,10 @@ def process(claimed):
         if lat is not None:
             profile.update(latitude=lat, longitude=lon)
         partners = nearby(cursor,business_id,lat,lon,suitable) if lat is not None else []
-        cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE business_id=%s
-            AND kind=%s AND jsonb_exists(payload_json,'apify_started') LIMIT 1""",
-            (business_id,setup.JOB_KIND))
-        read_budget_used = bool(cursor.fetchone())
+        read_budget_used = setup.setup_map_read_budget_used(cursor, business_id)
         can_search = lat is not None and city and not partners and not current.get('provider_started') and not read_budget_used
         if can_search:
-            current['provider_started'] = SEARCH_PROVIDER
+            current.update(provider_started=SEARCH_PROVIDER, phase='map')
             setup.persist(cursor,row)
         db.conn.commit()
         provider_error = bool(current.get('partner_search_unavailable')) and not partners
@@ -259,9 +256,13 @@ def process(claimed):
             else:
                 provider_error = False
                 partners = nearby(cursor,business_id,lat,lon,suitable)
-        row = setup.load(cursor,business_id)
-        if (row.get('data', {}).get('opportunities') or {}).get('job_id') != str(claimed['id']):
+        row = setup.load(cursor,business_id,lock=True)
+        current = row.get('data', {}).get('opportunities') or {}
+        if current.get('job_id') != str(claimed['id']):
             return {'status':'obsolete'}
+        current['phase'] = 'creators'
+        setup.persist(cursor, row)
+        db.conn.commit()
         # Catalog qualification can be slow; do not hold the setup row while it runs.
         creator_job, creators = creator_shortlist(cursor,business_id,actor_id,city,[activity] if activity else [])
         db.conn.commit()
@@ -272,6 +273,7 @@ def process(claimed):
         if partners:
             _save_neighbors(cursor,profile,partners)
         row['data']['opportunities'] = {**current, 'status':'ready','city':city,'partner_search_unavailable':provider_error,
+                                        'map_search_budget_used': read_budget_used and not current.get('provider_started'),
                                         'partners':partners,'creators':creators,'creator_search_id':creator_job,
                                         'gap_reported':gap_reported,
                                         'has_location':lat is not None,'suggested_categories':list(suitable)}

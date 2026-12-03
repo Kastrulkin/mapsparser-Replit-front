@@ -1,4 +1,4 @@
-import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupProgressSource } from './SetupRunProgress';
+import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -24,7 +24,6 @@ type Proposal = {
   accepted?: boolean;
 };
 type Source = SetupProgressSource & {
-  extraction?: { status: string };
   connection_required?: string;
 };
 type Finding = { key: string; text: string; url: string; accepted?: boolean; observed_at?: string; quote?: string; origin?: string };
@@ -57,6 +56,7 @@ type Setup = {
   draft_ready?: boolean;
   report_ready?: boolean;
   preparation_progress?: PreparationTask[];
+  opportunities?: SetupOpportunitySummary | null;
   photo_report?: SetupPhotos | null;
   category_keywords: Keyword[];
   facts: Finding[];
@@ -129,7 +129,8 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   }, [context, refresh]);
 
   const state = context && data?.setup?.business_id === context ? data.setup : null;
-  const { reading, working: polling } = setupRunState(state);
+  const { reading, working, searchingOpportunities } = setupRunState(state);
+  const polling = working || searchingOpportunities;
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();
@@ -448,6 +449,73 @@ function ReviewDetails({ state, send, busy, refresh }: {
   </SetupDetails>;
 }
 
+function SeoReplies({ state, send, busy }: {
+  state: Setup;
+  send: (action: Action) => Promise<boolean>;
+  busy: boolean;
+}) {
+  if (!state.seo_prepared) return null;
+  const queries = [...state.category_keywords, ...state.services.flatMap(item => item.keywords)];
+  const confirmed = new Set<string>();
+  const topics = new Set<string>();
+  for (const query of queries) {
+    const text = query.text.trim().toLocaleLowerCase('ru').replace(/\s+/g, ' ');
+    if (!text) continue;
+    if (query.source === 'Wordstat' && query.views !== null && query.views > 0) confirmed.add(text);
+    else topics.add(text);
+  }
+  for (const term of confirmed) topics.delete(term);
+  const variants = state.services.filter(item => item.proposed || item.proposed_description).length;
+  return <>
+    <SetupReply>
+      <p className="font-medium">Подобрали поисковые запросы</p>
+      <p>{confirmed.size
+        ? <><strong className="tabular-nums">{counted(confirmed.size, 'запрос', 'запроса', 'запросов')}</strong> с частотностью в Wordstat.</>
+        : 'Частотность в Wordstat пока не подтверждена.'}
+        {topics.size > 0 && ` Ещё ${counted(topics.size, 'тема', 'темы', 'тем')} для проверки.`}</p>
+      {confirmed.size + topics.size > 0 && <SetupDetails label="Показать запросы" title="Поисковые запросы"
+        description="Запросы по услугам и их частотность"><Keywords state={state} /></SetupDetails>}
+    </SetupReply>
+    {variants > 0 && <SetupReply>
+      <p className="font-medium">Подготовили SEO-варианты · <span className="tabular-nums">{counted(variants, 'услуга', 'услуги', 'услуг')}</span></p>
+      <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
+        : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
+      <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
+        <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+      </SetupDetails>
+    </SetupReply>}
+  </>;
+}
+
+function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunitySummary | null }) {
+  if (!opportunities || opportunities.status === 'queued' || opportunities.status === 'running') return null;
+  if (opportunities.status === 'failed') {
+    return <SetupReply><p>Подбор партнёров и блогеров прервался. Его можно повторить в результатах настройки.</p></SetupReply>;
+  }
+  if (opportunities.status === 'needs_city') {
+    return <SetupReply><p>Для поиска партнёров рядом нужен город и точный адрес или ссылка на карту.</p></SetupReply>;
+  }
+  if (opportunities.status !== 'ready') return null;
+  return <>
+    <SetupReply>
+      <p className="font-medium">{opportunities.has_location ? 'Проверили партнёров в радиусе 2 км' : 'Нужна точка для поиска партнёров'}</p>
+      <p>{!opportunities.has_location ? 'Пришлите точный адрес или ссылку на карту.'
+        : opportunities.partner_count > 0
+        ? `Подобрали ${counted(opportunities.partner_count, 'кандидата', 'кандидатов', 'кандидатов')}.`
+        : opportunities.map_search_failed ? 'В базе подборка пуста. Поиск на карте прервался.'
+        : opportunities.map_search_budget_used ? 'В базе подходящих компаний нет. Для поиска на карте нужен доступный лимит.'
+        : opportunities.map_search_started ? 'Поиск в базе и на карте пока не дал подходящих кандидатов.'
+        : 'В базе LocalOS подходящих кандидатов рядом пока нет.'}</p>
+    </SetupReply>
+    <SetupReply>
+      <p className="font-medium">Проверили каталог блогеров{opportunities.city ? ` · ${opportunities.city}` : ''}</p>
+      <p>{opportunities.creator_count > 0
+        ? `Подобрали ${counted(opportunities.creator_count, 'автора', 'авторов', 'авторов')}.`
+        : `Подходящих авторов в базе пока нет.${opportunities.gap_reported ? ' Создали задачу на поиск.' : ''}`}</p>
+    </SetupReply>
+  </>;
+}
+
 export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType<typeof useInitialBusinessSetup>; isStaff: boolean; onExit: () => void }) {
   const { state, send, available, loading, canEdit, error, notice, busy } = setup;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
@@ -463,8 +531,6 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
   const canPrepare = Boolean(state?.started && canEdit && !run.working && !run.waitingForSource && !run.review);
   const hasCompanyDetails = Boolean(state?.profile.address || state?.profile.website || state?.profile.contact_phone || state?.activity_type);
   const allowReview = Boolean(state && !run.working && (run.review || state.saved || state.photo_report?.status === 'ready'));
-  const queries = new Set(state ? [...state.category_keywords, ...state.services.flatMap(item => item.keywords)]
-    .map(item => item.text.trim().toLocaleLowerCase('ru')).filter(Boolean) : []);
 
   return <section className="mx-auto max-w-4xl space-y-3" aria-labelledby="initial-setup-title">
     <header className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
@@ -483,7 +549,14 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
       <SetupReply><p>{item.reply}</p></SetupReply>
     </div>)}
     {state && <SetupRunProgress state={state} sourceActions={source => <SourceActions
-      source={source} state={state} send={send} busy={busy} />} />}
+      source={source} state={state} send={send} busy={busy} />}>
+      <SeoReplies state={state} send={send} busy={busy} />
+      {state.facts.length > 0 && <SetupReply>
+        <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
+        <p>Они пригодятся для первого контент-плана.</p>
+      </SetupReply>}
+      <OpportunityReplies opportunities={state.opportunities} />
+    </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
     {notice && !run.working && <SetupReply><p role="status">{notice}</p></SetupReply>}
     {state && !run.working && run.waitingForSource && <SetupReply><p>Для черновика нужна ссылка, которую получится прочитать. Попробуйте сайт или соцсеть.</p></SetupReply>}
@@ -495,11 +568,6 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
     </SetupReply>}
     {state && allowReview && <SetupReply>
       <p className="font-medium">{state.saved ? 'Кабинет сохранён.' : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
-      {run.review && <p>{[
-        state.services.length > 0 && counted(state.services.length, 'услуга', 'услуги', 'услуг'),
-        queries.size > 0 && counted(queries.size, 'запрос', 'запроса', 'запросов'),
-        state.facts.length > 0 && counted(state.facts.length, 'факт для контента', 'факта для контента', 'фактов для контента'),
-      ].filter(Boolean).join(' · ') || 'Проверьте найденные данные компании.'}</p>}
       <div className="flex flex-wrap gap-2">
         <ReviewDetails state={state} send={send} busy={busy} refresh={setup.refresh} />
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}

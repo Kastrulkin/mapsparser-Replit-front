@@ -155,6 +155,13 @@ def persist(cursor, row):
     row['revision'] = cursor.fetchone()['revision']
 
 
+def setup_job_key(row, kind, *parts):
+    data = row['data']
+    if not data.get('job_run_id'):
+        data['job_run_id'] = uuid.uuid4().hex
+    return ':'.join([kind, row['business_id'], data['job_run_id'], *map(str, parts)])
+
+
 def register_source(row, value, *, competitor=False, found_on=None):
     kind, provider, url = source_url(value)
     if competitor and kind != 'map':
@@ -210,7 +217,7 @@ def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False):
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'], kind=JOB_KIND,
         payload={'source_key': key, 'attempt': attempt, 'audit_only': audit_only},
-        idempotency_key=f'{job_scope}:{row["business_id"]}:{key}:{attempt}:{item.get("input_version", 0)}',
+        idempotency_key=setup_job_key(row, job_scope, key, attempt, item.get('input_version', 0)),
         stage='Ожидает SEO-проверки' if audit_only else 'Ожидает чтения', max_attempts=1,
     )
     tracker.update(attempt=attempt, job_id=job['id'])
@@ -272,6 +279,12 @@ def snapshot(cursor, business_id, source):
         if _link_matches(source['provider'], item.get('url'), source['url']):
             return dict(item)
     return None
+
+
+def setup_map_read_budget_used(cursor, business_id):
+    cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE business_id=%s
+        AND kind=%s AND jsonb_exists(payload_json,'apify_started') LIMIT 1""", (business_id, JOB_KIND))
+    return bool(cursor.fetchone())
 
 
 def _previous_apify_launch(cursor, claimed):
@@ -488,7 +501,7 @@ def queue_draft(cursor, row, actor_id, *, retry=False):
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
         kind=DRAFT_JOB_KIND, payload={'scope': scope},
-        idempotency_key=f'initial-setup-draft:{row["business_id"]}:{attempt}',
+        idempotency_key=setup_job_key(row, 'initial-setup-draft', attempt),
         stage='Ожидает подготовки черновика', max_attempts=2,
     )
     if retry:
@@ -582,7 +595,7 @@ def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
         kind=initial_setup_photos.JOB_KIND, payload={'scope': scope},
-        idempotency_key=f'initial-setup-photos:{row["business_id"]}:{attempt}',
+        idempotency_key=setup_job_key(row, 'initial-setup-photos', attempt),
         stage='Ожидает проверки фотографий', max_attempts=1,
     )
     tracker.update(id=job['id'], attempt=attempt)
@@ -868,6 +881,33 @@ def _service_review_items(cursor, row):
                  or item['original'].casefold() in map_services) for item in proposals]
 
 
+def _opportunity_summary(cursor, row, jobs):
+    opportunities = row['data'].get('opportunities') or {}
+    if not opportunities:
+        return None
+    partners = len(opportunities.get('partners') or [])
+    status = opportunities.get('status')
+    if status in ('queued', 'running'):
+        job_status = jobs.get(opportunities.get('job_id'))
+        status = job_status if job_status in ('queued', 'running') else 'failed'
+    blocked_by_budget = opportunities.get('map_search_budget_used', False)
+    if (status == 'ready' and opportunities.get('has_location') and not partners
+            and not opportunities.get('provider_started') and 'map_search_budget_used' not in opportunities):
+        blocked_by_budget = setup_map_read_budget_used(cursor, row['business_id'])
+    return {
+        'status': status,
+        'phase': opportunities.get('phase'),
+        'city': opportunities.get('city'),
+        'has_location': opportunities.get('has_location'),
+        'partner_count': partners,
+        'creator_count': len(opportunities.get('creators') or []),
+        'gap_reported': bool(opportunities.get('gap_reported')),
+        'map_search_failed': bool(opportunities.get('partner_search_unavailable')),
+        'map_search_started': bool(opportunities.get('provider_started')),
+        'map_search_budget_used': blocked_by_budget,
+    }
+
+
 def status(cursor, row, profile, can_edit):
     data = row['data']
     items = data.get('sources', {})
@@ -880,6 +920,9 @@ def status(cursor, row, profile, can_edit):
     photo_job = data.get('photo_job', {}).get('id')
     if photo_job:
         ids.append(photo_job)
+    opportunities_job = (data.get('opportunities') or {}).get('job_id')
+    if opportunities_job:
+        ids.append(opportunities_job)
     jobs = {}
     if ids:
         cursor.execute('SELECT id,status FROM operator_async_jobs WHERE business_id=%s AND id=ANY(%s)',
@@ -925,7 +968,9 @@ def status(cursor, row, profile, can_edit):
                  and not any(item['status'] in ('added', 'queued', 'running') for item in sources))
     report_ready = ready and (photo_report or {}).get('status') not in ('queued', 'running')
     from services.initial_setup_progress import preparation_progress
-    progress = preparation_progress(data, profile, sources, photo_report)
+    opportunities = _opportunity_summary(cursor, row, jobs)
+    progress = preparation_progress(data, profile, sources, photo_report,
+                                    map_search_budget_used=bool(opportunities and opportunities['map_search_budget_used']))
 
     return {'business_id': row['business_id'], 'revision': row['revision'], 'origin': row['origin'], 'can_edit': can_edit,
             'provisional': row['provisional'], 'profile': {k: profile.get(k) for k in CURRENT_FIELDS},
@@ -935,6 +980,7 @@ def status(cursor, row, profile, can_edit):
             'category_keywords': data.get('category_keywords', []),
             'photo_report': photo_report, 'draft_status': draft_status, 'draft_ready': ready, 'report_ready': report_ready,
             'preparation_progress': progress,
+            'opportunities': opportunities,
             'facts': [{'key': key, **value, 'accepted': key in data.get('accepted_facts', [])}
                       for key, value in source_findings(row, 'facts').items()],
             'profile_choices': [{'key': key, **value} for key, value in source_findings(row, 'profile').items()],

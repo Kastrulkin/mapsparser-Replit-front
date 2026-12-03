@@ -1,0 +1,55 @@
+import '@testing-library/jest-dom/vitest';
+import { render, screen } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { expect, it, vi } from 'vitest';
+import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
+
+type SetupProps = Parameters<typeof InitialSetupChat>[0]['setup'];
+type State = NonNullable<SetupProps['state']>;
+
+const card: State['sources'][number] = {
+  key: 'map', kind: 'map', provider: 'yandex', status: 'ready', competitor: false,
+  url: 'https://yandex.ru/maps/org/example/42', name: 'Проверочный кабинет', service_count: 60,
+};
+const term: State['services'][number]['keywords'][number] = {
+  text: 'кузовной ремонт', source: 'Wordstat', views: 100, dated: '',
+};
+const base: State = {
+  business_id: 'check', revision: 1, can_edit: true, origin: 'staff', provisional: false,
+  profile: { name: 'Проверочный кабинет' }, sources: [card], services: [], seo_dirty: true, seo_prepared: false,
+  saved: false, started: true, category_keywords: [], facts: [], profile_choices: [], comparisons: [], activity: [],
+};
+
+const pending = (state: State) => <MemoryRouter><InitialSetupChat isStaff={false} onExit={vi.fn()} setup={{
+  state, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
+  send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
+}} /></MemoryRouter>;
+
+it('retains the map result as the progress moves from SEO to partner search and completion', () => {
+  const view = render(pending({ ...base, draft_status: 'running' }));
+  expect(screen.getByText('Проверочный кабинет · 60 услуг')).toBeVisible();
+  expect(screen.getByText(/Подбираем запросы для услуг/)).toBeVisible();
+
+  const ready: State = {
+    ...base, revision: 2, seo_dirty: false, seo_prepared: true, draft_ready: true,
+    services: [{ key: 'service', original: 'Кузовной ремонт', description: '', proposed: 'Кузовной ремонт',
+      proposed_description: 'Описание услуги', keywords: [term, { ...term, text: 'ремонт кузова', source: 'Тема из каталога', views: null }] }],
+    opportunities: { status: 'running', phase: 'map', has_location: true, partner_count: 0, creator_count: 0,
+      gap_reported: false, map_search_failed: false, map_search_started: true, map_search_budget_used: false },
+  };
+  view.rerender(pending(ready));
+  expect(screen.getByText('Проверочный кабинет · 60 услуг')).toBeVisible();
+  expect(screen.getByText('1 запрос')).toBeVisible();
+  expect(screen.getByText(/Ещё 1 тема для проверки/)).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Показать варианты услуг' })).toBeVisible();
+  expect(screen.getByText('Ищем партнёров на карте в радиусе 2 км…')).toBeVisible();
+
+  view.rerender(pending({ ...ready, saved: true, opportunities: {
+    status: 'ready', has_location: true, city: 'Ижевск', partner_count: 0, creator_count: 0,
+    gap_reported: true, map_search_failed: false, map_search_started: false, map_search_budget_used: true,
+  } }));
+  expect(screen.getByText(/Для поиска на карте нужен доступный лимит/)).toBeVisible();
+  expect(screen.getByText(/Создали задачу на поиск/)).toBeVisible();
+  expect(screen.getByText('1 запрос')).toBeVisible();
+  expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
+});
