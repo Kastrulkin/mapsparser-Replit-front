@@ -1,4 +1,4 @@
-import { publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
+import { publicationChannelSummary, publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
@@ -2832,19 +2832,16 @@ function ContentWorkspace() {
             : scheduleAlreadyHandled
               ? 'Публикация уже стоит в расписании или ждёт контролируемого размещения.'
               : 'Сейчас нет каналов, готовых к отправке. Подготовьте каналы или проверьте их состояние.';
-    const channelSummary = unresolvedPostCount > 0
-      ? `Проверить результат отправки: ${unresolvedPostCount}`
-      : hasPosts
-      ? needsRewriteChannelCount > 0
-        ? `Нужно переписать: ${needsRewriteChannelCount}`
-      : needsReviewChannelCount > 0
-        ? `Нужно проверить: ${needsReviewChannelCount}`
-        : readyTextChannelCount > 0
-          ? `Текст готов: ${readyTextChannelCount}`
-          : `${channelCount} каналов в плане`
-      : selectedChannelCount > 0
-        ? `Выбрано: ${selectedChannelCount}`
-        : 'Выберите каналы';
+    const [confirmChannel, rewriteChannel, reviewChannel, readyChannel, plannedChannels, chosenChannels, chooseChannels] = publicationChannelSummary[language];
+    const channelSummary =
+      unresolvedPostCount > 0 ? [confirmChannel, unresolvedPostCount]
+      : needsRewriteChannelCount > 0 ? [rewriteChannel, needsRewriteChannelCount]
+      : needsReviewChannelCount > 0 ? [reviewChannel, needsReviewChannelCount]
+      : readyTextChannelCount > 0 ? [readyChannel, readyTextChannelCount]
+      : hasPosts ? [plannedChannels, channelCount]
+      : selectedChannelCount > 0 ? [chosenChannels, selectedChannelCount]
+      : [chooseChannels];
+    const [channelSummaryLabel, channelSummaryCount] = channelSummary;
     const channelDetailsId = item ? `content-channels-${item.id}` : 'content-channels';
     const mediaRecommendation = item ? mediaRecommendations[item.id] : null;
     const selectedPhoto = mediaRecommendation?.selected_asset || null;
@@ -3275,7 +3272,7 @@ function ContentWorkspace() {
                     >
                       <span>
                         <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{detailsCopy[10]}</span>
-                        <span className="mt-0.5 block text-sm font-semibold text-slate-900">{channelSummary}</span>
+                        <span className="mt-0.5 block text-sm font-semibold text-slate-900">{channelSummaryLabel}{typeof channelSummaryCount === 'number' ? ' · ' + resultNumber.format(channelSummaryCount) : ''}</span>
                       </span>
                       <ChevronDown className={cn('h-4 w-4 shrink-0 text-slate-500 transition-transform', channelDetailsOpen ? 'rotate-180' : '')} />
                     </button>

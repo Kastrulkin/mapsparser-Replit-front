@@ -664,7 +664,7 @@ describe('Content page publication settings', () => {
     expect(await screen.findAllByText('Проверить результат отправки')).not.toHaveLength(0);
     fireEvent.click(await screen.findByRole('button', { name: /Тестовая тема публикации/ }));
     expect(screen.queryByText('Отправка пока не запланирована')).not.toBeInTheDocument();
-    fireEvent.click(await screen.findByRole('button', { name: /Каналы.*Проверить результат отправки/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Каналы.*Проверить отправку/ }));
     const confirmButton = await screen.findByRole('button', { name: 'Подтвердить существующую публикацию' });
     expect(confirmButton).toBeDisabled();
     fireEvent.click(confirmButton);
@@ -720,7 +720,7 @@ describe('Content page publication settings', () => {
       <Route element={<ContextRoute />}><Route path="/dashboard/content" element={<ContentPage />} /></Route>
     </Routes></LanguageProvider></MemoryRouter>);
     fireEvent.click(await screen.findByRole('button', { name: /Тестовая тема публикации/ }));
-    fireEvent.click(await screen.findByRole('button', { name: /Каналы.*Проверить результат отправки/ }));
+    fireEvent.click(await screen.findByRole('button', { name: /Каналы.*Проверить отправку/ }));
     fireEvent.change(screen.getByLabelText('Ссылка или ID уже опубликованного поста'), { target: { value: '42' } });
     fireEvent.click(screen.getByRole('checkbox', { name: /Проверил на площадке: это тот же пост/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Подтвердить существующую публикацию' }));

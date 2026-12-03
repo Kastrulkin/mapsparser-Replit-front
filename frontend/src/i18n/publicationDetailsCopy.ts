@@ -17,3 +17,20 @@ export const publicationDetailsCopy: Record<Language, readonly [
   ha: ['Cikakkun bayanai', 'Nau’in wallafa', 'Nau’in yanzu', 'Sabon labari', 'Game da hidima', 'Tambaya da amsa', 'Labari na gaskiya', 'Misali daga aiki', 'Kwanan wata', 'Rubutu bisa tasha', 'Tashoshi', 'Inda za a wallafa'],
   kk: ['Мәліметтер', 'Жазба түрі', 'Ағымдағы түрі', 'Жаңалық', 'Қызмет туралы', 'Сұрақ-жауап', 'Шынайы оқиға', 'Тәжірибеден мысал', 'Күні', 'Арналар бойынша мәтіндер', 'Арналар', 'Қайда жариялау керек?'],
 };
+
+export const publicationChannelSummary: Record<Language, readonly [
+  confirm: string, rewrite: string, review: string, ready: string, planned: string, selected: string, choose: string,
+]> = {
+  ru: ['Проверить отправку', 'Нужно переписать', 'Нужно проверить', 'Текст готов', 'Каналы в плане', 'Выбрано', 'Выберите каналы'],
+  en: ['Check publishing status', 'Needs rewriting', 'Needs review', 'Text ready', 'Channels in plan', 'Selected', 'Choose channels'],
+  es: ['Comprobar el envío', 'Por reescribir', 'Por revisar', 'Texto listo', 'Canales en el plan', 'Seleccionados', 'Elige los canales'],
+  fr: ['Vérifier l’envoi', 'À réécrire', 'À vérifier', 'Texte prêt', 'Canaux dans le plan', 'Sélectionnés', 'Choisissez les canaux'],
+  de: ['Veröffentlichungsstatus prüfen', 'Zu überarbeiten', 'Zu prüfen', 'Text fertig', 'Kanäle im Plan', 'Ausgewählt', 'Kanäle auswählen'],
+  el: ['Έλεγχος αποστολής', 'Χρειάζεται ξαναγράψιμο', 'Χρειάζεται έλεγχο', 'Κείμενο έτοιμο', 'Κανάλια στο πλάνο', 'Επιλεγμένα', 'Επιλέξτε κανάλια'],
+  tr: ['Gönderim durumunu kontrol et', 'Yeniden yazılmalı', 'İnceleme gerekiyor', 'Metin hazır', 'Plandaki kanallar', 'Seçilenler', 'Kanalları seçin'],
+  ar: ['تحقّق من حالة النشر', 'بحاجة إلى إعادة كتابة', 'بحاجة إلى مراجعة', 'النص جاهز', 'القنوات في الخطة', 'القنوات المحددة', 'اختر القنوات'],
+  th: ['ตรวจสอบสถานะการส่ง', 'ต้องเขียนใหม่', 'รอตรวจสอบ', 'ข้อความพร้อมแล้ว', 'ช่องทางในแผน', 'เลือกแล้ว', 'เลือกช่องทาง'],
+  hy: ['Ստուգել ուղարկման արդյունքը', 'Պետք է վերաշարադրել', 'Պետք է ստուգել', 'Տեքստը պատրաստ է', 'Պլանի ալիքներ', 'Ընտրված է', 'Ընտրեք ալիքները'],
+  ha: ['Duba matsayin wallafawa', 'A sake rubutawa', 'A duba', 'Rubutu ya shirya', 'Tashoshin shirin', 'An zaɓa', 'Zaɓi tashoshi'],
+  kk: ['Жіберу күйін тексеру', 'Қайта жазу керек', 'Тексеру керек', 'Мәтін дайын', 'Жоспардағы арналар', 'Таңдалды', 'Арналарды таңдаңыз'],
+};
