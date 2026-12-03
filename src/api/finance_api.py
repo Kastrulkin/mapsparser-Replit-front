@@ -1413,7 +1413,8 @@ def update_finance_action():
 @finance_bp.route('/api/finance/import-template', methods=['GET'])
 def get_finance_import_template():
     profile = request.args.get("profile") or request.args.get("source") or "manual"
-    content = finance_imports.finance_import_template_csv(profile)
+    language = request.args.get("lang") or "ru"
+    content = finance_imports.finance_import_template_csv(profile, language)
     return Response(
         content,
         mimetype="text/csv; charset=utf-8",

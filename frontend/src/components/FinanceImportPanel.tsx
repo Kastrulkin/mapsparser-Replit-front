@@ -1,3 +1,4 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Download, FileSpreadsheet, History, Upload } from 'lucide-react';
@@ -12,6 +13,7 @@ import { cn } from '@/lib/utils';
 
 type FinanceImportPanelProps = {
   currentBusinessId?: string | null;
+  language?: Language;
   onImported?: () => void;
 };
 
@@ -51,7 +53,7 @@ type ImportBatch = {
   created_at: string;
 };
 
-export const FinanceImportPanel: React.FC<FinanceImportPanelProps> = ({ currentBusinessId, onImported }) => {
+export const FinanceImportPanel: React.FC<FinanceImportPanelProps> = ({ currentBusinessId, language = 'ru', onImported }) => {
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<ImportPreview | null>(null);
   const [templates, setTemplates] = useState<Record<string, ImportTemplateInfo>>({});
@@ -207,7 +209,7 @@ export const FinanceImportPanel: React.FC<FinanceImportPanelProps> = ({ currentB
       title="Импорт финансовых данных"
       description="Загрузите выгрузку из любой CRM. LocalOS попробует распознать структуру файла и попросит подтвердить только неоднозначные колонки."
       actions={
-        <Button variant="outline" className="gap-2" onClick={() => window.open(`/api/finance/import-template?profile=${templateProfile}`, '_blank')}>
+        <Button variant="outline" className="gap-2" onClick={() => window.open(`/api/finance/import-template?${new URLSearchParams({ profile: templateProfile, lang: language })}`, '_blank')}>
           <Download className="h-4 w-4" />
           Скачать шаблон
         </Button>

@@ -142,7 +142,25 @@ def finance_import_templates() -> dict[str, dict[str, str]]:
     return dict(IMPORT_TEMPLATE_PROFILES)
 
 
-def finance_import_template_csv(profile: str = "manual") -> str:
+TEMPLATE_EXAMPLE_TEXT = {
+    "ru": ("Маникюр с покрытием", "Мастер", "Кресло 1", "Выручка за месяц", "Окрашивание", "Волосы", "Стилист"),
+    "en": ("Manicure with polish", "Nail technician", "Chair 1", "Monthly revenue", "Hair colouring", "Hair", "Hair stylist"),
+    "es": ("Manicura con esmalte", "Manicurista", "Sillón 1", "Ingresos del mes", "Coloración", "Peluquería", "Estilista"),
+    "fr": ("Manucure avec vernis", "Prothésiste ongulaire", "Fauteuil 1", "Chiffre d’affaires du mois", "Coloration", "Coiffure", "Coiffeuse"),
+    "de": ("Maniküre mit Lack", "Nageldesignerin", "Stuhl 1", "Monatsumsatz", "Haarfärbung", "Haare", "Friseurin"),
+    "el": ("Μανικιούρ με βερνίκι", "Τεχνίτρια νυχιών", "Καρέκλα 1", "Έσοδα μήνα", "Βαφή μαλλιών", "Μαλλιά", "Κομμώτρια"),
+    "tr": ("Ojeli manikür", "Tırnak uzmanı", "Koltuk 1", "Aylık gelir", "Saç boyama", "Saç", "Kuaför"),
+    "ar": ("مانيكير مع طلاء", "أخصائية أظافر", "الكرسي 1", "إيرادات الشهر", "صبغ الشعر", "الشعر", "مصففة شعر"),
+    "th": ("ทำเล็บพร้อมทาสี", "ช่างทำเล็บ", "เก้าอี้ 1", "รายได้ประจำเดือน", "ทำสีผม", "ผม", "ช่างทำผม"),
+    "hy": ("Մատնահարդարում լաքով", "Մատնահարդար", "Աթոռ 1", "Ամսվա հասույթ", "Մազերի ներկում", "Մազեր", "Վարսահարդար"),
+    "ha": ("Gyaran farce da shafa launi", "Mai gyaran farce", "Kujera 1", "Kuɗin shiga na wata", "Rina gashi", "Gashi", "Mai gyaran gashi"),
+    "kk": ("Лак жағатын маникюр", "Маникюр шебері", "1-кресло", "Бір айлық түсім", "Шаш бояу", "Шаш", "Шаштараз"),
+}
+
+def finance_import_template_csv(profile: str = "manual", language: str = "ru") -> str:
+    manicure, nail_technician, chair, monthly_revenue, colouring, hair, stylist = (
+        TEMPLATE_EXAMPLE_TEXT.get(language, TEMPLATE_EXAMPLE_TEXT["ru"])
+    )
     output = io.StringIO()
     writer = csv.DictWriter(output, fieldnames=TEMPLATE_COLUMNS)
     writer.writeheader()
@@ -150,7 +168,7 @@ def finance_import_template_csv(profile: str = "manual") -> str:
         writer.writerow(
             {
                 "record_type": "service",
-                "service_name": "Маникюр с покрытием",
+                "service_name": manicure,
                 "staff_name": "Анна",
                 "period_start": "2026-03-01",
                 "period_end": "2026-05-31",
@@ -165,7 +183,7 @@ def finance_import_template_csv(profile: str = "manual") -> str:
             {
                 "record_type": "staff",
                 "staff_name": "Анна",
-                "role": "Мастер",
+                "role": nail_technician,
                 "period_start": "2026-03-01",
                 "period_end": "2026-05-31",
                 "revenue": "240000",
@@ -182,7 +200,7 @@ def finance_import_template_csv(profile: str = "manual") -> str:
         writer.writerow(
             {
                 "record_type": "workplace",
-                "workplace_name": "Кресло 1",
+                "workplace_name": chair,
                 "workplace_type": "hair_chair",
                 "period_start": "2026-03-01",
                 "period_end": "2026-05-31",
@@ -200,14 +218,14 @@ def finance_import_template_csv(profile: str = "manual") -> str:
             "type": "revenue",
             "category": "sales",
             "amount": "900000",
-            "comment": "Выручка за месяц",
+            "comment": monthly_revenue,
         }
     )
     writer.writerow(
         {
             "record_type": "service",
-            "service_name": "Окрашивание",
-            "category": "Волосы",
+            "service_name": colouring,
+            "category": hair,
             "period_start": "2026-03-01",
             "period_end": "2026-05-31",
             "revenue": "500000",
@@ -222,7 +240,7 @@ def finance_import_template_csv(profile: str = "manual") -> str:
         {
             "record_type": "staff",
             "staff_name": "Анна",
-            "role": "Стилист",
+            "role": stylist,
             "period_start": "2026-03-01",
             "period_end": "2026-05-31",
             "revenue": "500000",
@@ -236,7 +254,7 @@ def finance_import_template_csv(profile: str = "manual") -> str:
     writer.writerow(
         {
             "record_type": "workplace",
-            "workplace_name": "Кресло 1",
+            "workplace_name": chair,
             "workplace_type": "hair_chair",
             "period_start": "2026-03-01",
             "period_end": "2026-05-31",

@@ -99,7 +99,7 @@ export const FinancePage = () => {
       />
 
       <FinanceDailyPanel businessId={currentBusinessId} onActive={setDailyActive} />
-      {dailyActive && <FinanceImportPanel currentBusinessId={currentBusinessId} />}
+      {dailyActive && <FinanceImportPanel currentBusinessId={currentBusinessId} language={language} />}
       {!dailyActive && <FinanceFirstStep
         currentBusinessId={currentBusinessId}
         dataHealth={dataHealth}
@@ -107,7 +107,7 @@ export const FinancePage = () => {
         setupTools={(
           <div className="space-y-6">
             <FinanceThresholdsPanel currentBusinessId={currentBusinessId} />
-            <FinanceImportPanel currentBusinessId={currentBusinessId} />
+            <FinanceImportPanel currentBusinessId={currentBusinessId} language={language} />
             <DashboardSection
               title={copy.prepareTitle}
               description={copy.prepareDescription}
