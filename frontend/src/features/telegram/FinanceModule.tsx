@@ -1,4 +1,4 @@
-import { financeActionImpactCopy, financeOverviewRecommendationsCopy, miniAppFinanceOverviewCopy } from '@/i18n/miniAppFinanceOverviewCopy';
+import { financeActionImpactCopy, financeAttentionCopy, financeOverviewRecommendationsCopy, miniAppFinanceOverviewCopy } from '@/i18n/miniAppFinanceOverviewCopy';
 import { miniAppFinanceNavigationCopy } from '@/i18n/miniAppFinanceNavigationCopy';
 import { financeDailyHeaderCopy } from '@/i18n/financeDailyHeaderCopy';
 import { financeTransactionErrors, financeTransactionsCopy } from '@/i18n/financeTransactionsCopy';
@@ -117,11 +117,11 @@ const FinanceOverview = ({ dashboard, openTasks, openEntry }: { dashboard: Finan
   const history = dashboard.period_history || [];
   const maxRevenue = Math.max(...history.map((item) => financeNumeric(item.revenue)), 1);
   const recommendations = dashboard.recommendations || [];
-  const recommendationFor = (markers: string[]) => recommendations.find((item) => markers.some((marker) => `${item.code || ''} ${item.target_metric || ''} ${item.title || ''}`.toLowerCase().includes(marker)));
+  const [noShow, noShowImpact, rebookingProblem, rebookingImpact, occupancyProblem, occupancyImpact] = financeAttentionCopy[language];
   const attention = [
-    [financeThresholdMetricLabel(language, 'no_show_rate'), financePercent(kpis.no_show_rate), recommendationFor(['no_show', 'неяв'])?.title || 'Потери из-за несостоявшихся визитов', 'Окна заняты в расписании, но не приносят деньги.'],
-    [financeThresholdMetricLabel(language, 'rebooking_rate'), financePercent(kpis.rebooking_rate), recommendationFor(['rebooking', 'повтор'])?.title || 'Клиенты уходят без следующей записи', 'Будущая выручка не закрепляется заранее.'],
-    [financeThresholdMetricLabel(language, 'workplace_occupancy'), financePercent(kpis.workplace_occupancy), recommendationFor(['workplace', 'occupancy', 'загруз'])?.title || 'Часть рабочих часов простаивает', 'Кресла и кабинеты есть, но часть времени не монетизируется.'],
+    [financeThresholdMetricLabel(language, 'no_show_rate'), financePercent(kpis.no_show_rate), noShow, noShowImpact],
+    [financeThresholdMetricLabel(language, 'rebooking_rate'), financePercent(kpis.rebooking_rate), rebookingProblem, rebookingImpact],
+    [financeThresholdMetricLabel(language, 'workplace_occupancy'), financePercent(kpis.workplace_occupancy), occupancyProblem, occupancyImpact],
   ];
   const deltas = (dashboard.action_impact?.deltas || []).filter((item) =>
     item.delta !== null && item.delta !== undefined && item.delta !== '' && Number.isFinite(Number(item.delta)));

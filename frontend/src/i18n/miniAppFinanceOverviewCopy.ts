@@ -50,3 +50,21 @@ export const financeOverviewRecommendationsCopy: Record<Language, readonly [
   ha: ['Abin da za ka duba da farko', 'Duba rashin halartar alƙawari, sake yin alƙawari da amfani da wuraren aiki.', 'Ayyuka', 'Mataki na gaba', 'Cika bayanan kuɗi', 'Ƙara kuɗin shiga, kuɗaɗen kashewa da bayanan ma’aikata.', 'Buɗe ayyuka'],
   kk: ['Алдымен нені тексеру керек?', 'Келмей қалуды, қайта жазылуды және жұмыс орындарының жүктемесін тексеріңіз.', 'Тапсырмалар', 'Келесі қадам', 'Қаржы деректерін толықтырыңыз', 'Түсімді, шығындарды және команда деректерін қосыңыз.', 'Тапсырмаларды ашу'],
 };
+
+export const financeAttentionCopy: Record<Language, readonly [
+  noShow: string, noShowImpact: string, rebooking: string, rebookingImpact: string,
+  occupancy: string, occupancyImpact: string,
+]> = {
+  ru: ['Клиенты пропускают визиты', 'Забронированное время не приносит выручки.', 'Клиенты уходят без следующей записи', 'После визита следующий приём остаётся незапланированным.', 'Часть рабочих часов простаивает', 'Места готовы к работе, но на часть времени записей нет.'],
+  en: ['Clients are missing appointments', 'Time held for missed appointments brings in no revenue.', 'Clients leave without rebooking', 'Their next visit is still unscheduled when they leave.', 'Some workstations sit idle', 'Available chairs or rooms have gaps in their schedules.'],
+  es: ['Hay clientes que faltan a sus citas', 'El tiempo reservado para esas citas no genera ingresos.', 'Los clientes se van sin reservar otra cita', 'Su próxima visita queda sin programar.', 'Hay puestos de trabajo sin usar', 'Quedan horas libres en las agendas de los puestos y las cabinas.'],
+  fr: ['Des clients manquent leur rendez-vous', 'Les créneaux réservés pour ces rendez-vous ne rapportent rien.', 'Des clients repartent sans reprendre rendez-vous', 'Leur prochaine visite reste à planifier.', 'Certains postes restent inutilisés', 'Il reste des créneaux libres pour les fauteuils ou les cabines disponibles.'],
+  de: ['Kunden verpassen ihre Termine', 'Die dafür reservierte Zeit bringt keinen Umsatz.', 'Kunden gehen ohne Folgetermin', 'Beim Verlassen steht der nächste Besuch noch nicht fest.', 'Einige Arbeitsplätze bleiben frei', 'Für verfügbare Plätze oder Räume bleiben Zeiten ungebucht.'],
+  el: ['Πελάτες χάνουν τα ραντεβού τους', 'Οι ώρες που είχαν δεσμευτεί για αυτά τα ραντεβού δεν αποφέρουν έσοδα.', 'Πελάτες φεύγουν χωρίς νέο ραντεβού', 'Η επόμενη επίσκεψή τους μένει χωρίς προγραμματισμό.', 'Ορισμένες θέσεις εργασίας μένουν κενές', 'Υπάρχουν κενές ώρες στις διαθέσιμες θέσεις ή αίθουσες.'],
+  tr: ['Müşteriler randevularına gelmiyor', 'Bu randevular için ayrılan süre gelir getirmiyor.', 'Müşteriler yeni randevu almadan ayrılıyor', 'Bir sonraki ziyaretleri henüz planlanmamış oluyor.', 'Bazı çalışma alanları boş kalıyor', 'Kullanıma hazır koltuk ve odaların takviminde boş saatler var.'],
+  ar: ['بعض العملاء يتغيبون عن مواعيدهم', 'الوقت المحجوز لهذه المواعيد لا يحقق إيرادات.', 'عملاء يغادرون من دون حجز موعد جديد', 'تبقى زيارتهم القادمة بلا موعد.', 'بعض أماكن العمل تبقى شاغرة', 'هناك أوقات بلا حجوزات في الكراسي أو الغرف المتاحة.'],
+  th: ['ลูกค้าบางรายไม่มาตามนัด', 'ช่วงเวลาที่กันไว้ให้ลูกค้าเหล่านี้ไม่สร้างรายได้', 'ลูกค้ากลับโดยไม่ได้นัดครั้งถัดไป', 'หลังจบบริการยังไม่มีวันนัดครั้งต่อไป', 'จุดให้บริการบางแห่งว่าง', 'เก้าอี้หรือห้องที่พร้อมให้บริการยังมีช่วงเวลาที่ไม่มีคิว'],
+  hy: ['Հաճախորդները բաց են թողնում ամրագրած այցերը', 'Այդ այցերի համար պահված ժամանակը եկամուտ չի բերում։', 'Հաճախորդները հեռանում են առանց նոր ամրագրման', 'Նրանց հաջորդ այցը մնում է չպլանավորված։', 'Որոշ աշխատատեղեր մնում են ազատ', 'Հասանելի աթոռների կամ սենյակների ժամանակացույցում ազատ ժամեր կան։'],
+  ha: ['Wasu kwastomomi ba sa zuwa lokacin alƙawari', 'Lokacin da aka ware musu ba ya kawo kuɗin shiga.', 'Kwastomomi suna tafiya ba tare da sabon alƙawari ba', 'Ba a shirya ziyararsu ta gaba ba.', 'Wasu wuraren aiki suna zaman banza', 'Akwai lokutan da ba a yi rajista ba a kujeru ko ɗakunan da ake da su.'],
+  kk: ['Кей клиенттер жазылған уақытта келмейді', 'Оларға бөлінген уақыт түсім әкелмейді.', 'Клиенттер келесі қабылдауға жазылмай кетеді', 'Олардың келесі келетін уақыты белгіленбей қалады.', 'Кей жұмыс орындары бос тұрады', 'Бос креслолар мен кабинеттердің кестесінде жазылмаған сағаттар бар.'],
+};
