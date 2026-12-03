@@ -1,4 +1,4 @@
-import docsEs from "./docs-es.json";
+import { localizedDocs } from "./localizedDocs";
 import { ruSections } from "./publicDocsContent";
 import { publishedArticles } from "./articles";
 import { publishedDocuments } from "./documents";
@@ -27,18 +27,18 @@ describe("public page fallback manifest", () => {
     }
   });
 
-  it("serves Spanish documentation for every existing section", () => {
+  it.each(Object.entries(localizedDocs))("serves %s documentation for every existing section", (language, docs) => {
     const { routes } = buildPublicPageFallbacks();
-    for (const section of docsEs.sections) {
+    for (const section of docs.sections) {
       const base = section.slug === "overview" ? "/docs" : `/docs/${section.slug}`;
-      const localized = `${base}?lang=es`;
-      const alternates = { ru: base, es: localized };
+      const localized = `${base}?lang=${language}`;
+      const alternates = { ru: base, es: `${base}?lang=es`, fr: `${base}?lang=fr` };
       expect(routes[base].alternates).toEqual(alternates);
       expect(routes[localized]).toMatchObject({
-        language: "es", heading: section.title, description: section.summary, alternates,
+        language, heading: section.title, description: section.summary, alternates,
       });
-      expect(routes[localized].sections.at(-1)?.links).toHaveLength(docsEs.sections.length);
-      expect(routes[localized].sections.at(-1)?.links?.every(({ href }) => href.endsWith("?lang=es"))).toBe(true);
+      expect(routes[localized].sections.at(-1)?.links).toHaveLength(docs.sections.length);
+      expect(routes[localized].sections.at(-1)?.links?.every(({ href }) => href.endsWith(`?lang=${language}`))).toBe(true);
     }
   });
 

@@ -273,5 +273,7 @@
     "planned/gap": "Previsto · requiere desarrollo",
     "available / gap": "Disponibilidad parcial",
     "beta/internal": "Beta · uso interno"
-  }
+  },
+  "navigationTitle": "Secciones de la documentación",
+  "openApiLabel": "OpenAPI de agentes"
 }
