@@ -56,7 +56,10 @@ def export_rows(plan, language="ru"):
 def render_export(plan, file_format):
     output = BytesIO()
     meta = (plan.get("generated_plan_json") or {}).get("meta") or {}
-    language = str(meta.get("language") or "ru") if file_format == "xlsx" else "ru"
+    language = str(meta.get("language") or "ru")
+    if file_format == "pdf" and language in {"ar", "th"}:
+        # These scripts require shaping or a font that the current PDF runtime lacks.
+        language = "ru"
     sheet_title, exported, headers, _ = XLSX_COPY.get(language, XLSX_COPY["ru"])
     title = plan.get("title") or sheet_title
     context = f"{plan.get('scope_target_label') or ''} · {display_date(plan.get('period_start'))} — {display_date(plan.get('period_end'))}"
@@ -97,6 +100,11 @@ def render_export(plan, file_format):
         from reportlab.lib.styles import ParagraphStyle
         from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer
         paths = [Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf"), Path("/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf"), Path("/System/Library/Fonts/Supplemental/Arial.ttf")]
+        if language != "ru":
+            paths[:0] = [
+                Path("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"),
+                Path("/System/Library/Fonts/Supplemental/Arial Unicode.ttf"),
+            ]
         font = next((path for path in paths if path.exists()), None)
         if not font:
             raise RuntimeError("Шрифт PDF недоступен")
@@ -106,7 +114,7 @@ def render_export(plan, file_format):
         heading = ParagraphStyle("heading", parent=style, fontSize=16, leading=21, spaceAfter=12, keepWithNext=True)
         label_style = ParagraphStyle("label", parent=style, textColor="#475569", keepWithNext=True)
         paragraph = lambda value, chosen=style: Paragraph(escape(str(value or "")).replace("\n", "<br/>"), chosen)
-        story = [paragraph(title, heading), paragraph(context), paragraph(datetime.now(timezone.utc).strftime("Выгружено %d.%m.%Y %H:%M UTC"))]
+        story = [paragraph(title, heading), paragraph(context), paragraph(f"{exported} {datetime.now(timezone.utc):%d.%m.%Y %H:%M UTC}")]
         for row in rows:
             story.extend([Spacer(1, 12), paragraph(f"{display_date(row[0])} · {row[3]}", heading)])
             for index, (label, value) in enumerate(zip(headers, row)):
