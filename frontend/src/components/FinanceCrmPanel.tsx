@@ -1,3 +1,4 @@
+import { financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { financeCrmCredentialsCopy } from '@/i18n/financeCrmRequestCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
@@ -69,6 +70,13 @@ type CrmPreview = {
 export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusinessId, onSynced, surface = 'section', providerFilter, requestHeaders }) => {
   const { language } = useLanguage();
   const [locationLabel, partnerLabel, userLabel, partnerHint, userHint, connect, reconnect] = financeCrmCredentialsCopy[language];
+  const [statusLabel, connectionLabel, syncLabel, lastRun, none, never,
+    connectedLabel, available, previewReadyLabel, previewFailed, completed, partial, failed,
+    checkData, confirmImport, importHint] = financeCrmSyncCopy[language];
+  const statusNames: Record<string, string> = {
+    connected: connectedLabel, available, never_synced: never, preview_ok: previewReadyLabel,
+    preview_failed: previewFailed, completed, completed_with_errors: partial, failed,
+  };
   const [providers, setProviders] = useState<CrmProvider[]>([]);
   const [loading, setLoading] = useState(false);
   const [runningProvider, setRunningProvider] = useState<string | null>(null);
@@ -260,7 +268,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                     {provider.label}
                   </span>
                   <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium', connected ? 'bg-emerald-50 text-emerald-700' : provider.status === 'available' ? 'bg-sky-50 text-sky-700' : 'bg-slate-100 text-muted-foreground')}>
-                    {connected ? 'connected' : provider.status}
+                    {connected ? connectedLabel : statusNames[provider.status] || provider.status}
                   </span>
                 </CardTitle>
               </CardHeader>
@@ -331,12 +339,12 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                 <div className="rounded-2xl bg-muted p-3 text-foreground">
                   <div className="flex items-center gap-2 font-medium text-foreground">
                     {connected ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <ShieldCheck className="h-4 w-4 text-muted-foreground" />}
-                    Статус
+                    {statusLabel}
                   </div>
                   <div className="mt-2 space-y-1">
-                    <div>Подключение: {provider.connection?.status || 'нет'}</div>
-                    <div>Синхронизация: {provider.connection?.sync_status || 'не запускалась'}</div>
-                    <div>Последний запуск: {provider.connection?.last_sync_at || 'нет'}</div>
+                    <div>{connectionLabel}: {statusNames[provider.connection?.status || ''] || provider.connection?.status || none}</div>
+                    <div>{syncLabel}: {statusNames[provider.connection?.sync_status || ''] || provider.connection?.sync_status || never}</div>
+                    <div>{lastRun}: {provider.connection?.last_sync_at || none}</div>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -354,7 +362,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                     className="gap-2"
                   >
                     <RefreshCw className={cn('h-4 w-4', running ? 'animate-spin' : '')} />
-                    Проверить данные
+                    {checkData}
                   </Button>
                   <Button
                     variant="outline"
@@ -363,12 +371,12 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                     className="gap-2"
                   >
                     <RefreshCw className={cn('h-4 w-4', running ? 'animate-spin' : '')} />
-                    Подтвердить импорт
+                    {confirmImport}
                   </Button>
                 </div>
                 {connected && !previewReady ? (
                   <div className="rounded-xl bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-800 ring-1 ring-amber-100">
-                    Импорт откроется после проверки данных. Preview действует ограниченное время и защищает от случайной записи не той выгрузки.
+                    {importHint}
                   </div>
                 ) : null}
                 {previews[provider.provider] ? (
