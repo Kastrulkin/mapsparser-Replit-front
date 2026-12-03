@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
@@ -28,4 +30,19 @@ it('shows a rejected refresh inside its still-open confirmation instead of behin
   expect(within(dialog).getByRole('button',{name:'Обновить Яндекс'})).toBeEnabled();
   expect(fetch).toHaveBeenCalledTimes(2);
   expect(screen.getByText(/только данные Яндекса/)).toBeInTheDocument();
+});
+
+it('displays French metrics and recalculates the scheduled refresh cost', async () => {
+  const user = userEvent.setup();
+  render(<LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: en }}>
+    <CardsModule scope={{ kind: 'business', id: 'alpha' }} items={[{
+      id: 'alpha', business_name: 'Salon', status: 'fresh', provider_sources: ['google'],
+      rating: 4.5, reviews_count: 21, review_sync_enabled: false, refresh_cost_credits: 10,
+    }]} reload={vi.fn()} />
+  </LanguageContext.Provider>);
+  expect(screen.getByText('4,5')).toBeVisible();
+  expect(screen.getByText('À jour')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Fréquence' }));
+  await user.selectOptions(screen.getByRole('combobox', { name: 'Fréquence de vérification' }), '48');
+  expect(screen.getByText('Ce rythme utilise jusqu’à 150 crédits sur 30 jours.')).toBeVisible();
 });
