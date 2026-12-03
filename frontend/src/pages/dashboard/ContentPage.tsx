@@ -1,4 +1,4 @@
-import { publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
+import { publicationApprovalFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
@@ -1855,6 +1855,7 @@ function ContentWorkspace() {
 
   const approveSelectedItem = async () => {
     if (!selectedItem || !currentPlan?.id) return;
+    const [savedAndApproved, approved, approvalFailed] = publicationApprovalFeedback[language];
     setBusyAction('approve');
     setError('');
     setActionMessage('');
@@ -1864,7 +1865,7 @@ function ContentWorkspace() {
       const currentDate = String(dateEdits[selectedItem.id] ?? selectedItem.scheduled_for ?? '');
       const selectedPlatforms = selectedChannelKeys(publicationChannels);
       if (selectedPlatforms.length === 0) {
-        setError('Выберите хотя бы один канал публикации.');
+        setError(saveCopy[2]);
         return;
       }
       const storedPlatforms = resolveItemSelectedChannels(selectedItem, selectedPosts, currentPlan);
@@ -1914,12 +1915,12 @@ function ContentWorkspace() {
       });
       const failedApprovals = Array.isArray(approveResponse.failed) ? approveResponse.failed : [];
       if (failedApprovals.length > 0) {
-        throw new Error(String(failedApprovals[0]?.error || 'Не удалось утвердить публикации'));
+        throw new Error(String(failedApprovals[0]?.error || approvalFailed));
       }
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(itemChanged ? 'Изменения сохранены, публикации утверждены.' : 'Публикации утверждены.');
+      setActionMessage(itemChanged ? savedAndApproved : approved);
     } catch (approveError) {
-      setError(approveError instanceof Error ? approveError.message : 'Не удалось утвердить публикации');
+      setError(language === 'ru' && approveError instanceof Error ? approveError.message : approvalFailed);
     } finally {
       setBusyAction('');
     }

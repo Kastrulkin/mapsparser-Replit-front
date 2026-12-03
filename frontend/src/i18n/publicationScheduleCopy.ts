@@ -34,3 +34,20 @@ export const publicationScheduleHelp: Record<Language, readonly [
   ha: ['Ku fara da shirya rubutun tashoshin da aka zaɓa.', 'Buɗe tashar ku gyara kalmomin da aka nuna yayin dubawa.', 'Duba rubutun sannan ku zaɓi Amince. Daga nan za ku iya tsara lokacin wallafawa.', 'Duba tashoshin da ake buƙatar haɗawa da inda za a wallafa da hannu.', 'An riga an tsara lokacin wallafar ko tana jiran wallafawa.', 'Har yanzu babu tashar da ta shirya aikawa. Buɗe jerin tashoshi ku duba matsayinsu.'],
   kk: ['Алдымен таңдалған арналарға мәтін дайындаңыз.', 'Арнаны ашып, тексеру кезінде белгіленген тіркестерді түзетіңіз.', 'Мәтінді тексеріп, «Бекіту» түймесін басыңыз. Содан кейін жіберуді жоспарлай аласыз.', 'Қай арналарды қосу керек екенін және жазбаны қайда қолмен жариялау қажет екенін тексеріңіз.', 'Жазба жоспарланған немесе жариялауды күтіп тұр.', 'Әзірге жіберуге дайын арна жоқ. Арналар тізімін ашып, күйлерін тексеріңіз.'],
 };
+
+export const publicationApprovalFeedback: Record<Language, readonly [
+  savedAndApproved: string, approved: string, failed: string,
+]> = {
+  ru: ['Изменения сохранены, публикации утверждены.', 'Публикации утверждены.', 'Не удалось утвердить публикации'],
+  en: ['Changes saved and posts approved.', 'Posts approved.', 'Couldn’t approve all posts.'],
+  es: ['Cambios guardados y publicaciones aprobadas.', 'Publicaciones aprobadas.', 'No se pudieron aprobar todas las publicaciones.'],
+  fr: ['Modifications enregistrées et publications validées.', 'Publications validées.', 'Impossible de valider toutes les publications.'],
+  de: ['Änderungen gespeichert und Beiträge freigegeben.', 'Beiträge freigegeben.', 'Nicht alle Beiträge konnten freigegeben werden.'],
+  el: ['Οι αλλαγές αποθηκεύτηκαν και οι δημοσιεύσεις εγκρίθηκαν.', 'Οι δημοσιεύσεις εγκρίθηκαν.', 'Δεν ήταν δυνατή η έγκριση όλων των δημοσιεύσεων.'],
+  tr: ['Değişiklikler kaydedildi ve gönderiler onaylandı.', 'Gönderiler onaylandı.', 'Tüm gönderiler onaylanamadı.'],
+  ar: ['تم حفظ التغييرات واعتماد المنشورات.', 'تم اعتماد المنشورات.', 'تعذّر اعتماد جميع المنشورات.'],
+  th: ['บันทึกการเปลี่ยนแปลงและอนุมัติโพสต์แล้ว', 'อนุมัติโพสต์แล้ว', 'อนุมัติบางโพสต์ไม่ได้'],
+  hy: ['Փոփոխությունները պահպանվել են, իսկ հրապարակումները՝ հաստատվել։', 'Հրապարակումները հաստատվել են։', 'Չհաջողվեց հաստատել բոլոր հրապարակումները։'],
+  ha: ['An adana canje-canje kuma an amince da wallafe-wallafen.', 'An amince da wallafe-wallafen.', 'An kasa amincewa da duk wallafe-wallafen.'],
+  kk: ['Өзгерістер сақталды, жазбалар бекітілді.', 'Жазбалар бекітілді.', 'Барлық жазбаны бекіту мүмкін болмады.'],
+};
