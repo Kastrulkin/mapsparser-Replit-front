@@ -4,6 +4,7 @@ import { Link, useOutletContext } from 'react-router-dom';
 
 import type { ControlScope } from '@/components/DashboardLayout';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { Button } from '@/components/ui/button';
 import { newAuth } from '@/lib/auth_new';
 import { communityFeedTimeLabel, type CommunityFeedPayload } from '@/lib/communityFeed';
@@ -78,20 +79,42 @@ export const CommunityFeedPage = () => {
   const trends = payload?.topic_trends || [];
   const activeTrend = trends.find((trend) => trend.key === trendPeriod) || trends[0];
   const updatedLabel = useMemo(() => communityFeedTimeLabel(payload?.as_of), [payload?.as_of]);
+  const sectionNavigation = (
+    <Breadcrumb aria-label="Расположение в кабинете">
+      <BreadcrumbList>
+        <BreadcrumbItem>
+          <BreadcrumbLink asChild className="inline-flex min-h-11 items-center rounded-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 motion-reduce:transition-none">
+            <Link to="/dashboard/today">Сегодня</Link>
+          </BreadcrumbLink>
+        </BreadcrumbItem>
+        <BreadcrumbSeparator />
+        <BreadcrumbItem>
+          <BreadcrumbPage className="font-medium">Лента</BreadcrumbPage>
+        </BreadcrumbItem>
+      </BreadcrumbList>
+    </Breadcrumb>
+  );
 
   if (!currentBusinessId) {
-    return <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Выберите бизнес, чтобы открыть ленту.</div>;
+    return (
+      <div className="mx-auto max-w-6xl space-y-3">
+        {sectionNavigation}
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-sm text-slate-600">Выберите бизнес, чтобы открыть ленту.</div>
+      </div>
+    );
   }
 
   return (
     <div className="mx-auto max-w-6xl space-y-6 pb-10">
-      <DashboardPageHeader
-        eyebrow="Лента"
-        title="Сообщения и новости вашей индустрии"
-        description="Публичные отраслевые источники, главные темы и новые сообщения собраны отдельно от списка действий на сегодня."
-        icon={Radio}
-        actions={<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />Обновить</Button>}
-      />
+      <div className="space-y-3">
+        {sectionNavigation}
+        <DashboardPageHeader
+          title="Сообщения и новости вашей индустрии"
+          description="Публичные отраслевые источники, главные темы и новые сообщения собраны отдельно от списка действий на сегодня."
+          icon={Radio}
+          actions={<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />Обновить</Button>}
+        />
+      </div>
 
       {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" />{error}</div> : null}
 

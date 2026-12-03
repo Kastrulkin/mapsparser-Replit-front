@@ -1,5 +1,6 @@
-import { render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes } from 'react-router-dom';
+import { render, screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { newAuth } from '@/lib/auth_new';
@@ -7,24 +8,20 @@ import { CommunityFeedPage } from './CommunityFeedPage';
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
 
-const renderPage = () => render(
+const renderPage = (businessId: string | null = 'business-1') => render(
   <MemoryRouter initialEntries={['/dashboard/feed']}>
     <Routes>
-      <Route element={<CommunityFeedPage />} path="/dashboard/feed" />
+      <Route element={<Outlet context={{
+        currentBusinessId: businessId,
+        controlScope: businessId ? { kind: 'business', id: businessId, name: 'Тестовый бизнес' } : null,
+      }} />}>
+        <Route element={<CommunityFeedPage />} path="/dashboard/feed" />
+        <Route element={<h1>Сегодня</h1>} path="/dashboard/today" />
+      </Route>
     </Routes>
   </MemoryRouter>,
 );
 
-vi.mock('react-router-dom', async () => {
-  const actual = await vi.importActual<typeof import('react-router-dom')>('react-router-dom');
-  return {
-    ...actual,
-    useOutletContext: () => ({
-      currentBusinessId: 'business-1',
-      controlScope: { kind: 'business', id: 'business-1', name: 'Тестовый бизнес' },
-    }),
-  };
-});
 describe('CommunityFeedPage', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -47,5 +44,18 @@ describe('CommunityFeedPage', () => {
     expect(screen.getByRole('link', { name: /Beauty Business.*Новое сообщение из отраслевого канала/i })).toHaveAttribute('href', 'https://t.me/example/1');
     expect(screen.queryByText('Открыть сообщение')).not.toBeInTheDocument();
     await waitFor(() => expect(newAuth.makeRequest).toHaveBeenCalledWith(expect.stringContaining('/operator/feed?')));
+  });
+
+  it.each(['business-1', null])('returns to Today from a directly opened feed with business %s', async (businessId) => {
+    const user = userEvent.setup();
+    renderPage(businessId);
+
+    const navigation = screen.getByRole('navigation', { name: 'Расположение в кабинете' });
+    expect(within(navigation).getByText('Лента')).toHaveAttribute('aria-current', 'page');
+    const back = within(navigation).getByRole('link', { name: 'Сегодня', exact: true });
+    await user.tab();
+    expect(back).toHaveFocus();
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('heading', { name: 'Сегодня' })).toBeVisible();
   });
 });
