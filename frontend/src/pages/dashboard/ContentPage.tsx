@@ -1,5 +1,5 @@
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
-import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
+import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
@@ -538,15 +538,16 @@ const getPostQualityIssueText = (post: SocialPost) => (
   (post.metadata_json?.quality_issues || []).filter(Boolean).join(' · ')
 );
 
-const getHandoffLabel = (post: SocialPost) => {
+const getHandoffLabel = (post: SocialPost, language: keyof typeof publicationHandoffCopy) => {
+  const [, verify, failed, sent, pending] = publicationHandoffCopy[language];
   const deliveries = post.metadata_json?.staff_handoff?.telegram_deliveries;
   const receipts = Object.values(deliveries || {});
   const partStates = receipts.flatMap((receipt) => Object.values(receipt.parts || {}).map((part) => String(part.status || '')));
-  if (partStates.some((status) => status === 'attempting' || status === 'uncertain')) return 'Передачу нужно сверить';
-  if (partStates.some((status) => status === 'not_sent')) return 'Ошибка передачи';
-  if (receipts.some((receipt) => Boolean(receipt.sent_at))) return 'Передано сотруднику';
-  if (partStates.some((status) => status === 'sent')) return 'Передачу нужно сверить';
-  return 'Не передавалось';
+  if (partStates.some((status) => status === 'attempting' || status === 'uncertain')) return verify;
+  if (partStates.some((status) => status === 'not_sent')) return failed;
+  if (receipts.some((receipt) => Boolean(receipt.sent_at))) return sent;
+  if (partStates.some((status) => status === 'sent')) return verify;
+  return pending;
 };
 
 const getLocalizedChannelNextAction = (post: SocialPost, language: keyof typeof publicationNextActionCopy) => {
@@ -2777,6 +2778,7 @@ function ContentWorkspace() {
     }
   };
 
+  const [handoffLabel] = publicationHandoffCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3349,8 +3351,8 @@ function ContentWorkspace() {
                                     </span>
                                   </div>
                                   <div className="mt-1 text-xs leading-5 text-slate-500">{getLocalizedChannelNextAction(post, language)}</div>
-                                  <div className="mt-1 text-xs leading-5 text-slate-500" aria-label="Статус передачи сотруднику">
-                                    Передача сотруднику: {getHandoffLabel(post)}
+                                  <div className="mt-1 text-xs leading-5 text-slate-500" aria-label={handoffLabel}>
+                                    {handoffLabel} · {getHandoffLabel(post, language)}
                                   </div>
                                   {normalizedPostStatus === 'publishing' ? (
                                     <PublicationReconciliation

@@ -52,3 +52,20 @@ export const publicationChannelStatus: Record<Language, readonly [
   ha: ['An wallafa', 'An tsara lokaci', 'A shirye a wallafa da hannu', 'An kasa wallafawa', 'Daftari', 'Sigar ta tsufa', 'Sigar ta shirya', 'Duba saituna'],
   kk: ['Жарияланды', 'Жоспарланды', 'Қолмен жариялауға дайын', 'Жарияланбады', 'Нобай', 'Нұсқа ескірген', 'Нұсқа дайын', 'Параметрлерді тексеріңіз'],
 };
+
+export const publicationHandoffCopy: Record<Language, readonly [
+  label: string, verify: string, failed: string, sent: string, pending: string,
+]> = {
+  ru: ['Передача сотруднику', 'Передачу нужно сверить', 'Ошибка передачи', 'Передано сотруднику', 'Не передавалось'],
+  en: ['Handoff to staff', 'Check delivery', 'Delivery failed', 'Sent to staff', 'Not sent'],
+  es: ['Envío al equipo', 'Comprobar el envío', 'Error en el envío', 'Enviado al equipo', 'Sin enviar'],
+  fr: ['Transmission à l’équipe', 'Vérifier l’envoi', 'Échec de l’envoi', 'Transmis à l’équipe', 'Non envoyé'],
+  de: ['Übergabe ans Team', 'Zustellung prüfen', 'Zustellung fehlgeschlagen', 'Ans Team gesendet', 'Nicht gesendet'],
+  el: ['Παράδοση στην ομάδα', 'Έλεγχος παράδοσης', 'Αποτυχία παράδοσης', 'Στάλθηκε στην ομάδα', 'Δεν στάλθηκε'],
+  tr: ['Ekibe iletme', 'Teslimatı kontrol edin', 'İletilemedi', 'Ekibe gönderildi', 'Gönderilmedi'],
+  ar: ['التسليم لفريق العمل', 'تحقّق من التسليم', 'تعذّر التسليم', 'أُرسل إلى فريق العمل', 'لم يُرسل'],
+  th: ['ส่งต่อให้ทีมงาน', 'ตรวจสอบการส่ง', 'ส่งไม่สำเร็จ', 'ส่งให้ทีมงานแล้ว', 'ยังไม่ได้ส่ง'],
+  hy: ['Փոխանցում աշխատակցին', 'Ստուգել առաքումը', 'Չհաջողվեց փոխանցել', 'Ուղարկվել է աշխատակցին', 'Չի ուղարկվել'],
+  ha: ['Miƙawa ga ma’aikata', 'Duba isarwa', 'An kasa isarwa', 'An aika wa ma’aikata', 'Ba a aika ba'],
+  kk: ['Қызметкерге жіберу', 'Жіберілгенін тексеріңіз', 'Жіберу сәтсіз аяқталды', 'Қызметкерге жіберілді', 'Жіберілмеген'],
+};
