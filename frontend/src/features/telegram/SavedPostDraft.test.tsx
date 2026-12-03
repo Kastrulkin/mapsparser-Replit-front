@@ -20,3 +20,12 @@ it('shows an access error instead of another business draft',async()=>{
  await waitFor(()=>expect(screen.getByRole('alert').textContent).toContain('Черновик недоступен'));
  expect(screen.queryByRole('button',{name:'Скопировать текст'})).toBeNull();
 });
+it('shows a localized retry action for a non-Russian locale', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(
+    JSON.stringify({ success: false, error: 'Черновик недоступен' }),
+    { status: 403 },
+  )));
+  render(<SavedPostDraft draftId="d" language="es" />);
+  expect((await screen.findByRole('alert')).textContent).toBe('No se pudo cargar el borrador. Inténtalo de nuevo.');
+  expect(screen.getByRole('button', { name: 'Volver a intentar' })).toBeTruthy();
+});
