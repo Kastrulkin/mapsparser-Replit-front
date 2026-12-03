@@ -1,3 +1,5 @@
+import { useLanguage } from "@/i18n/LanguageContext.logic";
+import { yclientsConnectCopy, type YclientsCopyKey } from "@/i18n/yclientsConnectCopy";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import {
@@ -115,7 +117,7 @@ const parseImportResponse = (payload: unknown): YclientsImportResponse => {
   };
 };
 
-const formatDate = (value?: string) => {
+const formatDate = (language: string, value?: string) => {
   if (!value) {
     return "";
   }
@@ -123,36 +125,38 @@ const formatDate = (value?: string) => {
   if (Number.isNaN(date.getTime())) {
     return value;
   }
-  return date.toLocaleString("ru-RU");
+  return date.toLocaleString(language);
 };
 
-const serverReadyLabel = (server?: YclientsServerStatus) => {
+const serverReadyLabel = (server?: YclientsServerStatus): YclientsCopyKey => {
   if (!server) {
-    return "Проверяем настройки сервера";
+    return "checkingServer";
   }
   if (server.has_partner_token && server.has_user_token) {
-    return "API-токены YCLIENTS заданы";
+    return "tokensReady";
   }
-  return "Нужно задать YCLIENTS_PARTNER_TOKEN и YCLIENTS_USER_TOKEN на сервере";
+  return "tokensMissing";
 };
 
-const activationLabel = (account?: YclientsAccount) => {
+const activationLabel = (account?: YclientsAccount): YclientsCopyKey => {
   if (!account) {
-    return "Связь ещё не сохранена";
+    return "notSaved";
   }
   if (account.activation_status === "activated") {
-    return "Интеграция активирована в YCLIENTS";
+    return "activated";
   }
   if (account.activation_status === "pending_configuration") {
-    return "Связь сохранена, активационный URL не настроен";
+    return "activationUrlMissing";
   }
   if (account.activation_status === "failed") {
-    return "YCLIENTS вернул ошибку активации";
+    return "activationFailed";
   }
-  return account.status === "connected" ? "Связь сохранена в LocalOS" : "Связь готовится";
+  return account.status === "connected" ? "savedInLocalos" : "connectionPending";
 };
 
 const YclientsConnect = () => {
+  const { language } = useLanguage();
+  const copy = yclientsConnectCopy(language);
   const [params] = useSearchParams();
   const salonIds = useMemo(() => getSalonIds(params), [params]);
   const userData = params.get("user_data") || "";
@@ -161,8 +165,8 @@ const YclientsConnect = () => {
   const [businessId, setBusinessId] = useState("");
   const [accounts, setAccounts] = useState<YclientsAccount[]>([]);
   const [server, setServer] = useState<YclientsServerStatus | undefined>();
-  const [status, setStatus] = useState("Готово к подключению");
-  const [error, setError] = useState("");
+  const [status, setStatus] = useState<YclientsCopyKey>("ready");
+  const [error, setError] = useState<{ key: YclientsCopyKey; detail?: string }>();
   const [isLoading, setIsLoading] = useState(false);
   const [isConnecting, setIsConnecting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
@@ -193,7 +197,7 @@ const YclientsConnect = () => {
       return;
     }
     setIsLoading(true);
-    setError("");
+    setError(undefined);
     const query = new URLSearchParams({ business_id: businessId });
     salonIds.forEach((salonId) => query.append("salon_ids[]", salonId));
     try {
@@ -205,14 +209,14 @@ const YclientsConnect = () => {
       const payload: unknown = await response.json();
       const result = parseStatusResponse(payload);
       if (!response.ok || !result.success) {
-        setError(result.error || "Не удалось получить статус подключения");
+        setError({ key: "statusFailed", detail: result.error });
         return;
       }
       setAccounts(result.accounts || []);
       setServer(result.server);
-      setStatus((result.accounts || []).length > 0 ? "Связь с YCLIENTS найдена" : "Связь ещё не сохранена");
+      setStatus((result.accounts || []).length > 0 ? "found" : "notSaved");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка проверки статуса");
+      setError({ key: "statusError", detail: e instanceof Error ? e.message : undefined });
     } finally {
       setIsLoading(false);
     }
@@ -223,8 +227,8 @@ const YclientsConnect = () => {
       return;
     }
     setIsConnecting(true);
-    setError("");
-    setStatus("Сохраняем связь и отправляем активацию в YCLIENTS");
+    setError(undefined);
+    setStatus("connecting");
     try {
       const response = await fetch("/api/yclients/marketplace/connect", {
         method: "POST",
@@ -237,18 +241,22 @@ const YclientsConnect = () => {
       const payload: unknown = await response.json();
       const result = parseConnectResponse(payload);
       if (!response.ok || !result.success) {
-        setError(result.error || "Не удалось сохранить связь YCLIENTS");
-        setStatus("Нужно повторить подключение");
+        setError({ key: "connectionFailed", detail: result.error });
+        setStatus("retryConnection");
         return;
       }
       setAccounts(result.accounts || []);
       if (result.server) {
         setServer(result.server);
       }
-      setStatus(result.activation?.activation_error || "YCLIENTS подключен к LocalOS");
+      const activationError = result.activation?.activation_error;
+      if (activationError && !result.accounts?.[0]?.activation_error) {
+        setError({ key: "activationFailed", detail: activationError });
+      }
+      setStatus(activationError ? "activationFailed" : "connected");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка подключения");
-      setStatus("Нужно повторить подключение");
+      setError({ key: "connectionError", detail: e instanceof Error ? e.message : undefined });
+      setStatus("retryConnection");
     } finally {
       setIsConnecting(false);
     }
@@ -259,8 +267,8 @@ const YclientsConnect = () => {
       return;
     }
     setIsImporting(true);
-    setError("");
-    setStatus("Импортируем услуги и цены из YCLIENTS");
+    setError(undefined);
+    setStatus("importing");
     try {
       const response = await fetch("/api/yclients/marketplace/import-services", {
         method: "POST",
@@ -273,17 +281,17 @@ const YclientsConnect = () => {
       const payload: unknown = await response.json();
       const result = parseImportResponse(payload);
       if (!response.ok || !result.success) {
-        setError(result.error || "Не удалось импортировать услуги");
-        setStatus("Импорт не выполнен");
+        setError({ key: "importFailed", detail: result.error });
+        setStatus("importIncomplete");
         return;
       }
       setImportedCount(result.imported_count);
       setImportedServices(result.services || []);
-      setStatus(`Импортировано услуг: ${result.imported_count || 0}`);
+      setStatus("imported");
       await loadStatus();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка импорта");
-      setStatus("Импорт не выполнен");
+      setError({ key: "importError", detail: e instanceof Error ? e.message : undefined });
+      setStatus("importIncomplete");
     } finally {
       setIsImporting(false);
     }
@@ -303,38 +311,36 @@ const YclientsConnect = () => {
         <section className="space-y-4">
           <p className="text-sm font-semibold uppercase tracking-wide text-primary">YCLIENTS + LocalOS</p>
           <h1 className="max-w-3xl text-3xl font-bold tracking-tight text-foreground sm:text-4xl">
-            Подключение филиала YCLIENTS к LocalOS
+            {copy.title}
           </h1>
           <p className="max-w-3xl text-base leading-7 text-muted-foreground">
-            Сохраните связь с филиалом, импортируйте услуги и цены, затем продолжайте работу с картами,
-            отзывами, контент-планом, новостями и партнёрствами. Публикации и внешние отправки остаются
-            только после вашего подтверждения.
+            {copy.intro}
           </p>
         </section>
 
         <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
           <Card>
             <CardHeader>
-              <CardTitle>Подключение</CardTitle>
+              <CardTitle>{copy.connect}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <div className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-md border p-3">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Шаг 1</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{copy.step1}</div>
                   <div className="mt-1 text-sm font-semibold text-foreground">
-                    {hasAuth ? "Вход выполнен" : "Войдите в LocalOS"}
+                    {hasAuth ? copy.signedIn : copy.signIn}
                   </div>
                 </div>
                 <div className="rounded-md border p-3">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Шаг 2</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{copy.step2}</div>
                   <div className="mt-1 text-sm font-semibold text-foreground">
-                    {hasBusiness ? "Бизнес выбран" : "Выберите бизнес"}
+                    {hasBusiness ? copy.businessSelected : copy.chooseBusiness}
                   </div>
                 </div>
                 <div className="rounded-md border p-3">
-                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">Шаг 3</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{copy.step3}</div>
                   <div className="mt-1 text-sm font-semibold text-foreground">
-                    {accounts.length > 0 ? "Связь сохранена" : "Сохраните связь"}
+                    {accounts.length > 0 ? copy.saved : copy.save}
                   </div>
                 </div>
               </div>
@@ -343,13 +349,13 @@ const YclientsConnect = () => {
                 <div className="flex items-start gap-3">
                   <Store className="mt-1 h-5 w-5 shrink-0 text-primary" />
                   <div className="min-w-0">
-                    <div className="font-medium text-foreground">Филиал YCLIENTS</div>
+                    <div className="font-medium text-foreground">{copy.location}</div>
                     <div className="break-words text-sm text-muted-foreground">
-                      {hasSalon ? salonIds.join(", ") : "Не пришёл salon_id из YCLIENTS. Откройте подключение из маркетплейса ещё раз."}
+                      {hasSalon ? salonIds.join(", ") : copy.missingLocation}
                     </div>
                     {businessId && (
                       <div className="mt-1 break-words text-xs text-muted-foreground">
-                        Бизнес LocalOS: {businessId}
+                        {copy.business} {businessId}
                       </div>
                     )}
                   </div>
@@ -358,74 +364,75 @@ const YclientsConnect = () => {
 
               {error && (
                 <div className="rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-                  {error}
+                  <div>{copy[error.key]}</div>
+                  {error.detail && <div dir="auto">{error.detail}</div>}
                 </div>
               )}
 
               <div className="flex flex-wrap gap-3">
                 {!hasAuth && (
                   <Button asChild>
-                    <Link to="/login">
-                      <LogIn className="mr-2 h-4 w-4" />
-                      Войти в LocalOS
+                    <Link to={language === "ru" ? "/login" : `/login?lang=${language}`}>
+                      <LogIn className="me-2 h-4 w-4" />
+                      {copy.signIn}
                     </Link>
                   </Button>
                 )}
                 {hasAuth && !hasBusiness && (
                   <Button asChild>
-                    <Link to="/dashboard">
-                      Выбрать бизнес
-                      <ArrowRight className="ml-2 h-4 w-4" />
+                    <Link to={language === "ru" ? "/dashboard" : `/dashboard?lang=${language}`}>
+                      {copy.chooseBusiness}
+                      <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                     </Link>
                   </Button>
                 )}
                 <Button onClick={connectYclients} disabled={!canConnect}>
-                  {isConnecting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                  Сохранить связь YCLIENTS
+                  {isConnecting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="me-2 h-4 w-4" />}
+                  {copy.saveConnection}
                 </Button>
                 <Button variant="secondary" onClick={importServices} disabled={!canImport}>
-                  {isImporting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-                  Импортировать услуги и цены
+                  {isImporting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Download className="me-2 h-4 w-4" />}
+                  {copy.importServices}
                 </Button>
                 <Button variant="outline" onClick={loadStatus} disabled={!hasAuth || !hasBusiness || isLoading}>
-                  {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-                  Обновить статус
+                  {isLoading ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <RefreshCw className="me-2 h-4 w-4" />}
+                  {copy.refresh}
                 </Button>
               </div>
 
-              <div className="text-sm text-muted-foreground">{status}</div>
+              <div className="text-sm text-muted-foreground">{copy[status]}{status === "imported" && ` ${importedCount ?? 0}`}</div>
             </CardContent>
           </Card>
 
           <Card>
             <CardHeader>
-              <CardTitle>Готовность</CardTitle>
+              <CardTitle>{copy.readiness}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm text-muted-foreground">
               <div className="flex gap-3 rounded-md border p-3">
                 <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
-                  <div className="font-medium text-foreground">{serverReadyLabel(server)}</div>
+                  <div className="font-medium text-foreground">{copy[serverReadyLabel(server)]}</div>
                   <div>
-                    Активация marketplace: {server?.has_activation_url ? "URL задан" : "URL не задан, связь сохранится в LocalOS"}
+                    {copy.activation} {server?.has_activation_url ? copy.urlSet : copy.urlMissing}
                   </div>
                 </div>
               </div>
               <div className="flex gap-3 rounded-md border p-3">
                 <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-primary" />
                 <div>
-                  <div className="font-medium text-foreground">{activationLabel(primaryAccount)}</div>
+                  <div className="font-medium text-foreground">{copy[activationLabel(primaryAccount)]}</div>
                   {primaryAccount?.activation_error && <div>{primaryAccount.activation_error}</div>}
                   {primaryAccount?.last_import_at && (
                     <div>
-                      Последний импорт: {formatDate(primaryAccount.last_import_at)}, услуг: {primaryAccount.last_import_count || 0}
+                      {copy.lastImport} {formatDate(language, primaryAccount.last_import_at)} · {copy.imported} {primaryAccount.last_import_count ?? 0}
                     </div>
                   )}
                 </div>
               </div>
               <div className="rounded-md border p-3">
-                <div className="font-medium text-foreground">Что импортируем сейчас</div>
-                <div>Категории услуг, названия, описания, цены, длительность и внешний ID YCLIENTS.</div>
+                <div className="font-medium text-foreground">{copy.whatImports}</div>
+                <div>{copy.importFields}</div>
               </div>
             </CardContent>
           </Card>
@@ -434,7 +441,7 @@ const YclientsConnect = () => {
         {(accounts.length > 0 || importedServices.length > 0) && (
           <Card>
             <CardHeader>
-              <CardTitle>Результат</CardTitle>
+              <CardTitle>{copy.result}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
               {accounts.length > 0 && (
@@ -442,30 +449,30 @@ const YclientsConnect = () => {
                   {accounts.map((account) => (
                     <div key={account.id || account.salon_id} className="rounded-md border p-3 text-sm">
                       <div className="font-medium text-foreground">{account.display_name || `YCLIENTS ${account.salon_id}`}</div>
-                      <div className="text-muted-foreground">Филиал: {account.salon_id || "не указан"}</div>
-                      <div className="text-muted-foreground">{activationLabel(account)}</div>
+                      <div className="text-muted-foreground">{copy.branch} {account.salon_id || copy.notSpecified}</div>
+                      <div className="text-muted-foreground">{copy[activationLabel(account)]}</div>
                     </div>
                   ))}
                 </div>
               )}
               {typeof importedCount === "number" && (
-                <div className="text-sm font-medium text-foreground">Импортировано услуг: {importedCount}</div>
+                <div className="text-sm font-medium text-foreground">{copy.imported} {importedCount}</div>
               )}
               {importedServices.length > 0 && (
                 <div className="overflow-hidden rounded-md border">
                   <div className="grid grid-cols-[1fr_0.6fr_0.5fr] gap-3 border-b bg-muted/40 px-3 py-2 text-xs font-medium uppercase tracking-wide text-muted-foreground">
-                    <div>Услуга</div>
-                    <div>Категория</div>
-                    <div>Цена</div>
+                    <div>{copy.service}</div>
+                    <div>{copy.category}</div>
+                    <div>{copy.price}</div>
                   </div>
                   {importedServices.slice(0, 10).map((service) => (
                     <div
                       key={`${service.salon_id || ""}:${service.external_id || service.name || ""}`}
                       className="grid grid-cols-[1fr_0.6fr_0.5fr] gap-3 border-b px-3 py-2 text-sm last:border-b-0"
                     >
-                      <div className="min-w-0 truncate text-foreground">{service.name || "Без названия"}</div>
+                      <div className="min-w-0 truncate text-foreground">{service.name || copy.unnamed}</div>
                       <div className="min-w-0 truncate text-muted-foreground">{service.category || "YCLIENTS"}</div>
-                      <div className="min-w-0 truncate text-muted-foreground">{service.price || "не указана"}</div>
+                      <div className="min-w-0 truncate text-muted-foreground">{service.price || copy.priceMissing}</div>
                     </div>
                   ))}
                 </div>
