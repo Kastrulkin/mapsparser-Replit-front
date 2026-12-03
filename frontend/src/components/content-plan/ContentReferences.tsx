@@ -1,3 +1,4 @@
+import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { contentReferenceFormCopy } from '@/i18n/contentReferenceFormCopy';
 import { useEffect, useRef, useState } from 'react';
@@ -23,12 +24,13 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
   businessId: string; open: boolean; onOpenChange: (open: boolean) => void; language?: Language; headers?: () => HeadersInit; returnFocusId?: string;
 }) {
   const ru = language === 'ru';
+  const [panelSaved, panelSaveFailed, panelOpen, panelClose, panelTitle, panelDescription, panelLoading, panelRetry, panelModeration, panelReview, panelNote, panelApprove, panelReject, panelConfirm, panelUnsaved, panelKeep, panelDiscard, panelLoadFailed] = contentReferencePanelCopy[language];
   const [formHeading, formName, formUrl, formGuidance, formExample, formShare, formSaving, formSave] = contentReferenceFormCopy[language];
   const [data, setData] = useState<Catalogue | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [error, setError] = useState<{ kind: 'load' | 'save'; detail?: string } | null>(null);
+  const [saved, setSaved] = useState(false);
   const [confirmClose, setConfirmClose] = useState(false);
   const [title, setTitle] = useState('');
   const [url, setUrl] = useState('');
@@ -43,7 +45,7 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
 
   useEffect(() => {
     const current = ++generation.current;
-    setData(null); setError(''); setMessage(''); setBusy(false); setConfirmClose(false);
+    setData(null); setError(null); setSaved(false); setBusy(false); setConfirmClose(false);
     setTitle(''); setUrl(''); setTechnique(''); setShare(false); setNotes({});
     requestId.current = crypto.randomUUID();
     if (!open || !businessId) return;
@@ -51,7 +53,7 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
     void contentRequest<Catalogue>(endpoint, undefined, headers).then((result) => {
       if (current === generation.current) setData(result);
     }).catch((reason: Error) => {
-      if (current === generation.current) setError(reason.message);
+      if (current === generation.current) setError({ kind: 'load', detail: reason.message });
     }).finally(() => {
       if (current === generation.current) setLoading(false);
     });
@@ -60,14 +62,14 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
 
   const change = async (payload: Record<string, unknown>) => {
     const current = generation.current;
-    setBusy(true); setError(''); setMessage('');
+    setBusy(true); setError(null); setSaved(false);
     try {
       const result = await contentRequest<Catalogue>(endpoint, {
         method: 'POST', body: JSON.stringify({ ...payload, business_id: businessId }),
       }, headers);
       if (current !== generation.current) return;
       setData(result);
-      setMessage(ru ? 'Сохранено. Изменения применяются к подготовке новых текстов.' : 'Saved. Changes apply to newly prepared copy.');
+      setSaved(true);
       if ((payload.action === 'moderate_approve' || payload.action === 'moderate_reject') && typeof payload.id === 'string') setNotes(current => Object.fromEntries(Object.entries(current).filter(([id]) => id !== payload.id)));
       if (payload.action === 'add') {
         setTitle(''); setUrl(''); setTechnique(''); setShare(false);
@@ -75,7 +77,7 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
       }
     } catch (reason) {
       if (current === generation.current) {
-        setError(reason instanceof Error ? reason.message : (ru ? 'Не удалось сохранить' : 'Could not save'));
+        setError({ kind: 'save', detail: reason instanceof Error ? reason.message : undefined });
         if (reason instanceof ContentAccessError) { setData(null); setTitle(''); setUrl(''); setTechnique(''); setNotes({}); return; }
         // A conflict may mean another user changed the same selection. Refresh
         // the version while retaining the user's add form and error notice.
@@ -90,28 +92,28 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
   };
   const link = (item: Reference) => /^https?:\/\//i.test(item.source_url) ? (
     <a href={item.source_url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-10 items-center gap-1 text-sm underline underline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
-      {ru ? 'Открыть источник' : 'Open source'}<ExternalLink aria-hidden="true" className="size-3.5" />
+      {panelOpen}<ExternalLink aria-hidden="true" className="size-3.5" />
     </a>
   ) : null;
 
   const dirty = Boolean(title.trim() || url.trim() || technique.trim() || share || Object.values(notes).some(note => note.trim()));
   return <><Sheet open={open} onOpenChange={(value) => { if (busy) return; if (!value && dirty) setConfirmClose(true); else onOpenChange(value); }}>
-    <SheetContent data-content-reference-scroll closeLabel={ru ? 'Закрыть ориентиры' : 'Close references'} className={`flex w-full flex-col gap-0 overflow-y-auto text-foreground sm:max-w-2xl ${headers ? 'dark' : ''}`} onCloseAutoFocus={(event) => {
+    <SheetContent data-content-reference-scroll closeLabel={panelClose} className={`flex w-full flex-col gap-0 overflow-y-auto text-foreground sm:max-w-2xl ${headers ? 'dark' : ''}`} onCloseAutoFocus={(event) => {
       event.preventDefault(); ((returnFocusId ? document.getElementById(returnFocusId) : null) || document.getElementById('content-references-button') || document.getElementById('content-settings-button'))?.focus();
     }}>
       <SheetHeader>
-        <SheetTitle className="pr-8 leading-snug">{ru ? 'Источники и подходы' : 'Sources and approaches'}</SheetTitle>
-        <SheetDescription>{ru ? 'Выберите приёмы для будущих публикаций и обсудите их с владельцем.' : 'Why these examples help, what guidance is saved and what can inform new copy.'}</SheetDescription>
+        <SheetTitle className="pr-8 leading-snug">{panelTitle}</SheetTitle>
+        <SheetDescription>{panelDescription}</SheetDescription>
       </SheetHeader>
-      {loading && <p role="status" className="flex items-center gap-2 py-6 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{ru ? 'Загружаем ориентиры…' : 'Loading references…'}</p>}
-      {error && <div role="alert" className="mt-4 text-sm text-destructive">{error}<Button variant="outline" className="mt-2 block" disabled={busy} onClick={() => {
+      {loading && <p role="status" className="flex items-center gap-2 py-6 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />{panelLoading}</p>}
+      {error && <div role="alert" className="mt-4 text-sm text-destructive">{(ru && error.detail) || (error.kind === 'load' ? panelLoadFailed : panelSaveFailed)}<Button variant="outline" className="mt-2 block" disabled={busy} onClick={() => {
         const current = generation.current;
         setLoading(true);
-        void contentRequest<Catalogue>(endpoint, undefined, headers).then((result) => { if (current === generation.current) { setData(result); setError(''); } })
-          .catch((reason: Error) => { if (current === generation.current) setError(reason.message); })
+        void contentRequest<Catalogue>(endpoint, undefined, headers).then((result) => { if (current === generation.current) { setData(result); setError(null); } })
+          .catch((reason: Error) => { if (current === generation.current) setError({ kind: 'load', detail: reason.message }); })
           .finally(() => { if (current === generation.current) setLoading(false); });
-      }}>{ru ? 'Обновить список' : 'Refresh list'}</Button></div>}
-      {message && <p role="status" className="mt-4 text-sm text-muted-foreground">{message}</p>}
+      }}>{panelRetry}</Button></div>}
+      {saved && <p role="status" className="mt-4 text-sm text-muted-foreground">{panelSaved}</p>}
       {data && <div className="space-y-6 py-5">
         <ContentReferenceAnalysis key={businessId} items={data.items} industryLabel={data.industry_label}
           canManage={data.can_manage} busy={busy} ru={ru} language={language} research={data.research}
@@ -128,13 +130,13 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
           <label className="flex min-h-11 items-start gap-2 py-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} disabled={busy} className="mt-1" /><span>{formShare}</span></label>
           <Button type="submit" disabled={busy}>{busy ? formSaving : formSave}</Button>
         </form>}
-        {data.can_moderate && <details className="border-t pt-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{ru ? 'Модерация предложений' : 'Review suggestions'} · {data.pending.length}</summary>
-          <p className="mb-3 text-sm text-muted-foreground">{ru ? 'Проверьте источник и полезность приёма. Одобрение добавляет пример всем бизнесам этого типа, но не публикует посты.' : 'Check the source and guidance. Approval shares the reference with this industry, not any posts.'}</p>
+        {data.can_moderate && <details className="border-t pt-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{panelModeration} · {data.pending.length}</summary>
+          <p className="mb-3 text-sm text-muted-foreground">{panelReview}</p>
           {data.pending.map((item) => <article key={item.id} className="space-y-2 border-t py-4">
             <h4 className="font-medium">{item.source_name}</h4><p className="whitespace-pre-wrap break-words text-sm">{item.techniques.join(' · ')}</p>{link(item)}
-            <label className="block text-sm">{ru ? 'Результат проверки' : 'Review note'}<Textarea minLength={5} maxLength={1000} value={notes[item.id] || ''} onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} disabled={busy} /></label>
-            <div className="flex flex-wrap gap-2"><Button disabled={busy || (notes[item.id] || '').trim().length < 5} onClick={() => void change({ action: 'moderate_approve', id: item.id, expected_version: item.version, note: notes[item.id] })}>{ru ? 'Включить в общий набор' : 'Approve for shared set'}</Button>
-              <Button variant="outline" disabled={busy || (notes[item.id] || '').trim().length < 5} onClick={() => void change({ action: 'moderate_reject', id: item.id, expected_version: item.version, note: notes[item.id] })}>{ru ? 'Отклонить' : 'Reject'}</Button></div>
+            <label className="block text-sm">{panelNote}<Textarea minLength={5} maxLength={1000} value={notes[item.id] || ''} onChange={(e) => setNotes({ ...notes, [item.id]: e.target.value })} disabled={busy} /></label>
+            <div className="flex flex-wrap gap-2"><Button disabled={busy || (notes[item.id] || '').trim().length < 5} onClick={() => void change({ action: 'moderate_approve', id: item.id, expected_version: item.version, note: notes[item.id] })}>{panelApprove}</Button>
+              <Button variant="outline" disabled={busy || (notes[item.id] || '').trim().length < 5} onClick={() => void change({ action: 'moderate_reject', id: item.id, expected_version: item.version, note: notes[item.id] })}>{panelReject}</Button></div>
           </article>)}
         </details>}
       </div>}
@@ -142,8 +144,8 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
   </Sheet>
     <AlertDialog open={confirmClose} onOpenChange={setConfirmClose}>
       <AlertDialogContent className={headers ? 'dark text-foreground' : undefined}>
-        <AlertDialogHeader><AlertDialogTitle>{ru ? 'Закрыть без сохранения?' : 'Close without saving?'}</AlertDialogTitle><AlertDialogDescription>{ru ? 'Ссылка и заметки ещё не сохранены. Можно продолжить заполнение или закрыть окно без этих изменений.' : 'Your reference and notes have not been saved. Continue editing or discard them.'}</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel>{ru ? 'Продолжить заполнение' : 'Continue editing'}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirmClose(false); onOpenChange(false); }}>{ru ? 'Не сохранять и закрыть' : 'Discard and close'}</AlertDialogAction></AlertDialogFooter>
+        <AlertDialogHeader><AlertDialogTitle>{panelConfirm}</AlertDialogTitle><AlertDialogDescription>{panelUnsaved}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel>{panelKeep}</AlertDialogCancel><AlertDialogAction onClick={() => { setConfirmClose(false); onOpenChange(false); }}>{panelDiscard}</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
   </>;
