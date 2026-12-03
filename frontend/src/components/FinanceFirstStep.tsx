@@ -1,3 +1,4 @@
+import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
@@ -1167,15 +1168,6 @@ const formatPeriodLabel = (period: { start: string; end: string }, language: Lan
   return start <= end ? date.formatRange(start, end) : `${date.format(start)} – ${date.format(end)}`;
 };
 
-const shortMissingLabel = (missing: string[]) => {
-  if (missing.indexOf('расходы') !== -1) return 'не хватает расходов';
-  if (missing.indexOf('себестоимость материалов') !== -1) return 'нет себестоимости';
-  if (missing.indexOf('выплаты мастерам') !== -1) return 'нет выплат мастерам';
-  if (missing.indexOf('повторная запись') !== -1) return 'нет повторной записи';
-  if (missing.indexOf('загрузка рабочих мест') !== -1) return 'нет загрузки мест';
-  return missing[0] || 'данные заполнены';
-};
-
 const FinanceHeader: React.FC<{
   period: FinancePeriod;
   periodPreset: string;
@@ -1190,6 +1182,9 @@ const FinanceHeader: React.FC<{
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
   const missing = quality?.missing || [];
+  const qualityLabel = financeQualityLabels(language);
+  const [missingLabel] = financeDataQualityCopy[language];
+  const number = localizedNumberFormat(language);
   const isAllTime = periodPreset === 'all_time';
   const showCustomDates = periodPreset === 'custom';
   const displayedPeriod = actualPeriod
@@ -1235,10 +1230,10 @@ const FinanceHeader: React.FC<{
           {isAllTime ? copy.presets[5] : formatPeriodLabel(displayedPeriod, language)}
         </span>
         <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
-          {copy.quality}: {quality ? `${quality.score}/100` : '—'}
+          {copy.quality}: {quality ? `${number.format(quality.score)}/${number.format(100)}` : '—'}
         </span>
         <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-medium text-white">
-          {missing.length > 0 && language === 'ru' ? shortMissingLabel(missing) : copy.ready}
+          {!quality ? copy.noData : missing.length > 0 ? `${missingLabel} · ${qualityLabel(missing[0])}` : copy.ready}
         </span>
       </div>
       <Button variant="outline" size="sm" onClick={onRefresh} disabled={loading || disabled} className="gap-2">
@@ -1502,6 +1497,11 @@ const FinanceDataQualityPanel: React.FC<{
   quality?: FinanceDashboard['data_quality'];
   analyzableItems: string[];
 }> = ({ quality, analyzableItems }) => {
+  const { language } = useLanguage();
+  const copy = getFinanceWorkspaceCopy(language);
+  const [missingLabel, complete, analyzable, notEnough, approximateLabel, noAssumptions] = financeDataQualityCopy[language];
+  const label = financeQualityLabels(language);
+  const number = localizedNumberFormat(language);
   const score = Math.max(0, Math.min(Number(quality?.score || 0), 100));
   const missing = quality?.missing || [];
   const approximate = quality?.approximate || [];
@@ -1511,43 +1511,45 @@ const FinanceDataQualityPanel: React.FC<{
         <CardTitle className="flex items-center justify-between gap-3 text-base">
           <span className="flex items-center gap-2">
             {quality && score >= 70 ? <CheckCircle2 className="h-4 w-4 text-emerald-600" /> : <AlertTriangle className="h-4 w-4 text-amber-600" />}
-            Качество данных
+            {copy.quality}
           </span>
-          <span className="text-sm font-semibold text-slate-950">{quality ? `${score}/100` : 'н/д'}</span>
+          <span className="text-sm font-semibold text-slate-950">{quality ? `${number.format(score)}/${number.format(100)}` : copy.noData}</span>
         </CardTitle>
       </CardHeader>
+      {!quality ? <CardContent className="text-sm text-slate-500">{notEnough}</CardContent> : (
       <CardContent className="space-y-4 text-sm">
-        <div className="h-2 overflow-hidden rounded-full bg-slate-100">
+        <div className="h-2 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-label={copy.quality} aria-valuenow={score} aria-valuemin={0} aria-valuemax={100}>
           <div
             className={cn('h-full rounded-full', score >= 70 ? 'bg-emerald-500' : score >= 40 ? 'bg-amber-500' : 'bg-rose-500')}
             style={{ width: `${score}%` }}
           />
         </div>
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Не хватает</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{missingLabel}</div>
           <div className="mt-2 flex flex-wrap gap-2">
             {missing.length > 0 ? missing.slice(0, 6).map((item) => (
-              <span key={item} className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-100">{item}</span>
+              <span key={item} className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-100">{label(item)}</span>
             )) : (
-              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">Базовые данные заполнены</span>
+              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-100">{complete}</span>
             )}
           </div>
         </div>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl bg-slate-50 p-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Можно анализировать</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{analyzable}</div>
             <div className="mt-2 text-sm leading-5 text-slate-700">
-              {analyzableItems.length > 0 ? analyzableItems.slice(0, 3).join(', ') : 'Пока недостаточно данных'}
+              {analyzableItems.length > 0 ? analyzableItems.slice(0, 3).map(label).join(' · ') : notEnough}
             </div>
           </div>
           <div className="rounded-2xl bg-slate-50 p-3">
-            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Предварительно</div>
+            <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{approximateLabel}</div>
             <div className="mt-2 text-sm leading-5 text-slate-700">
-              {approximate.length > 0 ? approximate.slice(0, 3).join(', ') : 'Критичных допущений нет'}
+              {approximate.length > 0 ? approximate.slice(0, 3).map(label).join(' · ') : noAssumptions}
             </div>
           </div>
         </div>
       </CardContent>
+      )}
     </Card>
   );
 };

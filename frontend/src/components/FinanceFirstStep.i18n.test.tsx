@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -133,4 +134,33 @@ it.each(languages)('localizes finance tables, classification and chart messages 
   expect(screen.getByText(ui[5])).toBeVisible();
   expect(screen.getByText(ui[14])).toBeVisible();
   expect(screen.getByText(ui[16])).toBeVisible();
+});
+
+
+it.each(languages)('localizes financial data quality from server labels in %s', async (language) => {
+  const ui = financeDataQualityCopy[language];
+  const copy = getFinanceWorkspaceCopy(language);
+  const label = financeQualityLabels(language);
+  const quality = {
+    score: 60,
+    missing: ['расходы', 'себестоимость материалов'],
+    can_analyze: ['выручка', 'средний чек'],
+    approximate: ['валовая маржа услуг'],
+  };
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    json: async () => ({ success: true, kpis: { revenue: 50 }, recommendations: [], data_quality: quality }),
+  })));
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter><FinanceFirstStep currentBusinessId="example" /></MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  expect(await screen.findByText(ui[0] + ' · ' + label('расходы'))).toBeVisible();
+  expect(screen.queryByText(copy.ready)).not.toBeInTheDocument();
+  fireEvent.mouseDown(screen.getByRole('tab', { name: copy.tabs[1] }), { button: 0, ctrlKey: false });
+  expect(screen.getByRole('progressbar', { name: copy.quality })).toHaveAttribute('aria-valuenow', '60');
+  expect(screen.getByText(label('себестоимость материалов'))).toBeVisible();
+  expect(screen.getByText(quality.can_analyze.map(label).join(' · '))).toBeVisible();
+  expect(screen.getByText(label('валовая маржа услуг'))).toBeVisible();
 });
