@@ -493,10 +493,15 @@ def read_map(source, snapshot, *, capture_method=None):
     if isinstance(observed_at, datetime):
         observed_at = observed_at.isoformat()
     photos = initial_setup_photos.candidates(provider, raw) if not source.get('competitor') else []
+    method = capture_method or ('snapshot' if snapshot else 'live')
+    schedule = next((text for field in ('working_hours', 'hours_full', 'regularHours', 'hours')
+                     if (text := clean(raw.get(field), 300)) and re.search(
+                         r'(?i)\b(?:пн|вт|ср|чт|пт|сб|вс|понедельник|ежедневно|круглосуточно|mon|monday|daily)\b|24\s*/\s*7',
+                         text)), '')
     return {'status': 'ready', 'note': message, 'name': title, 'catalog': catalog_rows(raw, url), 'profile': profile,
-            'latitude': latitude, 'longitude': longitude,
+            'working_hours': clean(schedule, 300), 'latitude': latitude, 'longitude': longitude,
             'links': _map_source_links(source, raw, website),
             'facts': [dated(description, url)] if description else [],
             'metrics': {'rating': clean(raw.get('rating'), 20), 'reviews': clean(raw.get('reviews_count'), 20)},
             'observed_at': clean(observed_at, 60), 'photo_candidates': photos,
-            'capture_method': capture_method or ('snapshot' if snapshot else 'live')}
+            'capture_method': method}

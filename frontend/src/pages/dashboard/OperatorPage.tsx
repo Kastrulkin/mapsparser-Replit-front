@@ -582,8 +582,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     const platformScope = controlScope?.kind === 'platform';
     if ((!currentBusinessId && !platformScope) || !text || chatSendInFlightRef.current) return;
     if (setupMode && !source) {
-      const ok = await initialSetup.send(initialSetup.state ? { action: 'message', message: text } : { action: 'start' });
-      if (ok && initialSetup.state) setChatMessage('');
+      const action = initialSetup.state ? 'message' : 'start';
+      const ok = await initialSetup.send({ action, message: text, auto: true });
+      if (ok) setChatMessage('');
       return;
     }
     if (currentBusinessId && !source && /^(?:начать|начни|открой|продолжи)\s+(?:первичн\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!]?$/i.test(text)) {
@@ -1092,14 +1093,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           <div className="flex min-w-0 items-end gap-2">
             <textarea
               ref={chatInputRef}
-              disabled={demoMode || (setupMode && (!initialSetup.state || !initialSetup.canEdit || initialSetup.busy))}
+              disabled={demoMode || (setupMode && (!initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
               aria-describedby={demoMode ? 'operator-demo-readonly' : undefined}
               rows={1}
               aria-label={setupMode ? 'Сообщение для первичной настройки' : 'Вопрос или поручение для LocalOS'}
               className="min-h-12 max-h-36 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
-              placeholder={setupMode ? 'Вставьте ссылку или дополните данные компании…' : 'Напишите, что нужно сделать…'}
+              placeholder={setupMode ? 'Ссылка на карты, сайт или соцсеть' : 'Напишите, что нужно сделать…'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
@@ -1116,7 +1117,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                       className="btn-iridescent h-12 w-12 p-0 sm:w-auto sm:px-4"
                       aria-label={copy.send}
                       onClick={() => void sendOperatorChatMessage()}
-                      disabled={demoMode || panelHistoryLoading || chatLoading || (!currentBusinessId && controlScope?.kind !== 'platform') || !chatMessage.trim() || (setupMode && (!initialSetup.state || !initialSetup.canEdit || initialSetup.busy))}
+                      disabled={demoMode || panelHistoryLoading || chatLoading || (!currentBusinessId && controlScope?.kind !== 'platform') || !chatMessage.trim() || (setupMode && (!initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
                     >
                       {chatLoading ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <Send aria-hidden="true" />}
                       <span className="hidden sm:inline">{copy.send}</span>
