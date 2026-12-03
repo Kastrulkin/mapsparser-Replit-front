@@ -2097,3 +2097,12 @@ def test_continuation_rejects_topics_from_a_previously_localized_plan(language):
     }.isdisjoint(
         (item["source_kind"], item["source_ref"], item["content_type"]) for item in result["items"]
     )
+
+
+@pytest.mark.parametrize(
+    ("requested", "draft", "plan", "expected"),
+    [("el", "es", "kk", "el"), (None, "es", "kk", "es"), (None, None, "kk", "kk"), (None, None, None, "ru")],
+)
+def test_draft_language_uses_saved_locale_when_none_is_requested(requested, draft, plan, expected):
+    item = {"metadata_json": {"language": draft}, "plan_language": plan}
+    assert content_plan_service._draft_language(item, requested) == expected

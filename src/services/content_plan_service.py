@@ -5487,8 +5487,13 @@ def _content_generation_v2_prompt(
     )
 
 
+def _draft_language(item: dict[str, Any], requested: str | None) -> str:
+    return _normalize_content_plan_language(
+        requested or _item_metadata(item).get("language") or item.get("plan_language")
+    )
+
+
 def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | None = None, *, additional_variants: bool = False, expected_draft_text: str | None = None, request_id: str = "") -> dict[str, Any]:
-    normalized_language = _normalize_content_plan_language(language)
     if type(additional_variants) is not bool:
         raise ValueError("Неверный режим генерации")
     if additional_variants and (not request_id or len(request_id) > 100):
@@ -5503,7 +5508,8 @@ def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | Non
             SELECT i.id, i.plan_id, i.business_id, i.theme, i.goal, i.content_type, i.source_kind, i.source_ref,
                    i.seo_keyword, i.seo_views, i.service_id, i.transaction_id, i.location_scope,
                    i.usernews_id, i.draft_text, i.status, i.metadata_json,
-                   p.business_id AS root_business_id, p.plan_status
+                   p.business_id AS root_business_id, p.plan_status,
+                   p.generated_plan_json->'meta'->>'language' AS plan_language
             FROM contentplanitems i
             JOIN contentplans p ON p.id = i.plan_id
             WHERE i.id = %s
@@ -5522,6 +5528,7 @@ def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | Non
             cursor.execute("SELECT COALESCE(is_superadmin, FALSE) FROM users WHERE id = %s", (user_id,))
             if not bool(_row_get(cursor.fetchone(), "coalesce", 0, False)):
                 raise PermissionError("Нет доступа к элементу плана")
+        normalized_language = _draft_language(item, language)
         if additional_variants:
             if not str(item.get("draft_text") or "").strip():
                 raise ValueError("Сначала создайте или сохраните основной текст")
