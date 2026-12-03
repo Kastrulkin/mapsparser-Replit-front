@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -32,4 +34,23 @@ describe('NetworkScopePicker', () => {
     await userEvent.click(screen.getByRole('button', { name: /Весёлая расчёска · Север/ }));
     expect(choose).toHaveBeenCalledWith('business', 'business-2');
   });
+  it('localizes a narrowed search without reducing the total shown for the network', async () => {
+    const choose = vi.fn();
+    const setSearch = vi.fn();
+    render(
+      <LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: en }}>
+        <NetworkScopePicker
+          network={{ id: 'network-1', name: 'Salon', locations_count: 7 }}
+          locations={[]} total={0} search="Nord" setSearch={setSearch}
+          loading={false} choose={choose} back={vi.fn()} loadMore={vi.fn()}
+        />
+      </LanguageContext.Provider>,
+    );
+    expect(screen.getByText('Établissements : 7')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Aucun établissement trouvé' })).toBeVisible();
+    expect(screen.getByRole('textbox', { name: 'Nom ou adresse de l’établissement' })).toHaveValue('Nord');
+    await userEvent.click(screen.getByRole('button', { name: /Vue d’ensemble du réseau/ }));
+    expect(choose).toHaveBeenCalledWith('network', 'network-1');
+  });
+
 });

@@ -1,3 +1,4 @@
+import { miniAppScopePickerCopy } from '@/i18n/miniAppScopePickerCopy';
 import { miniAppServiceActionsCopy } from '@/i18n/miniAppServiceActionsCopy';
 import { cardCompressionCopy } from '@/i18n/cardCompressionCopy';
 import { miniReviewPreviewCopy } from '@/i18n/miniReviewPreviewCopy';
@@ -27,7 +28,7 @@ import { miniAppPlatform, miniAppPath, miniAppChannel, miniAppLabel, miniWebApp,
 import MaxAccountLink from "@/components/MaxAccountLink";
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workDestinations, workNavigationCopy } from '@/lib/workNavigation';
-import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
+import { LanguageContext, useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { workJournalCopy } from '@/components/workJournalCopy';
 import localOsLogo from '@/assets/images/logo.png';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
@@ -69,7 +70,7 @@ import {
 	TrendingUp,
 	WandSparkles, X
 } from 'lucide-react';
-import { FormEvent, Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { FormEvent, Suspense, lazy, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState } from 'react';
 
 const BusinessInputSettings = lazy(() => import('@/components/operator/BusinessInputSettings').then((module) => ({ default: module.BusinessInputSettings })));
 const ContentRules = lazy(() => import('@/components/operator/ContentRules').then((module) => ({ default: module.ContentRules })));
@@ -1178,7 +1179,8 @@ const NotificationSettings = ({ preferences, saving, save }: { preferences: Noti
   </div>}<button disabled={saving} onClick={() => void save(value)} className="mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{saving ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}{saving ? savingLabel : saveLabel}</button></div>;
 };
 
-const locationCountLabel = (count: number) => {
+const locationCountLabel = (count: number, language: Language) => {
+  if (language !== 'ru') return miniAppScopePickerCopy[language].count.replace('{count}', localizedNumberFormat(language).format(count));
   const remainder100 = count % 100;
   const remainder10 = count % 10;
   if (remainder100 >= 11 && remainder100 <= 14) return `${count} точек`;
@@ -1188,31 +1190,38 @@ const locationCountLabel = (count: number) => {
 };
 
 export const NetworkScopePicker = ({ network, currentScope, locations, total, nextCursor, search, setSearch, loading, choose, back, loadMore }: { network: NetworkCatalogItem; currentScope?: MobileScope; locations: BusinessCatalogItem[]; total: number; nextCursor?: string | null; search: string; setSearch: (value: string) => void; loading: boolean; choose: (kind: string, id?: string | null) => void; back: () => void; loadMore: () => void }) => {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const copy = miniAppScopePickerCopy[language];
   const currentIsNetwork = currentScope?.kind === 'network' && currentScope.id === network.id;
   const currentIsNetworkLocation = currentScope?.kind === 'business' && currentScope.parent_scope?.id === network.id;
   const displayedTotal = search.trim() ? total : total || network.locations_count || locations.length;
+  const networkCount = network.locations_count ?? displayedTotal;
   return <Screen
-    title={network.name || 'Сеть'}
-    subtitle="Работайте со всей сетью или выберите одну точку."
-    action={<button type="button" onClick={back} aria-label="Все бизнесы" className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/[0.05] text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96]"><ArrowLeft className="h-5 w-5" /></button>}
+    title={network.name || copy.network}
+    subtitle={copy.intro}
+    action={<button type="button" onClick={back} aria-label={copy.back} className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-white/[0.05] text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-[background-color,transform] active:scale-[0.96]"><ArrowLeft className="h-5 w-5 rtl:rotate-180" /></button>}
   >
     <button type="button" onClick={() => void choose('network', network.id)} className={`flex min-h-[76px] w-full items-center gap-3 rounded-[22px] px-4 text-left shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-[background-color,transform] active:scale-[0.96] ${currentIsNetwork ? 'bg-secondary' : 'bg-white/[0.045]'}`}>
       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-secondary text-secondary-foreground"><Network className="h-5 w-5" /></span>
-      <span className="min-w-0 flex-1"><b className="block text-sm">{currentIsNetworkLocation ? 'К сводке сети' : 'Сводка сети'}</b><small className="mt-1 block text-pretty text-muted-foreground">{locationCountLabel(displayedTotal)} в общей картине</small></span>
+      <span className="min-w-0 flex-1"><b className="block text-sm">{currentIsNetworkLocation ? copy.summaryBack : copy.summary}</b><small className="mt-1 block text-pretty text-muted-foreground">{locationCountLabel(networkCount, language)}</small></span>
       {currentIsNetwork ? <Check className="h-5 w-5 text-foreground" /> : <ChevronRight className="h-5 w-5 text-muted-foreground" />}
     </button>
-    <div className="mb-3 mt-6 flex items-end justify-between gap-3"><div><h2 className="text-balance text-lg font-semibold">Точки сети</h2><p className="mt-1 text-xs text-muted-foreground">Данные и действия будут относиться только к выбранной точке.</p></div><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{displayedTotal}</span></div>
-    <label className="relative block"><Search className="absolute left-4 top-4 h-4 w-4 text-muted-foreground" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Название или адрес точки" className="min-h-12 w-full rounded-2xl bg-white/[0.05] pl-11 pr-4 text-sm outline-none ring-1 ring-inset ring-white/[0.08] placeholder:text-muted-foreground focus:ring-ring" /></label>
+    <div className="mb-3 mt-6 flex items-end justify-between gap-3"><div><h2 className="text-balance text-lg font-semibold">{copy.locations}</h2><p className="mt-1 text-xs text-muted-foreground">{copy.scopeHint}</p></div><span className="shrink-0 text-xs tabular-nums text-muted-foreground">{localizedNumberFormat(language).format(displayedTotal)}</span></div>
+    <label className="relative block"><Search className="absolute start-4 top-4 h-4 w-4 text-muted-foreground" /><input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={copy.searchLocation} placeholder={copy.searchLocation} className="min-h-12 w-full rounded-2xl bg-white/[0.05] ps-11 pe-4 text-sm outline-none ring-1 ring-inset ring-white/[0.08] placeholder:text-muted-foreground focus:ring-ring" /></label>
     <div className="mt-3 space-y-2">
-      {locations.map((item) => <ScopeRow key={item.id} icon={Building2} label={item.name || 'Точка'} meta={item.address || 'Адрес пока не указан'} selected={currentScope?.kind === 'business' && currentScope.id === item.id} onClick={() => void choose('business', item.id)} />)}
-      {loading ? <div className="space-y-2" aria-label="Загружаем точки"><div className="h-16 animate-pulse rounded-[20px] bg-white/[0.04] motion-reduce:animate-none" /><div className="h-16 animate-pulse rounded-[20px] bg-white/[0.04] motion-reduce:animate-none" /></div> : null}
-      {!loading && !locations.length ? <Empty icon={MapPinned} title="Точки не найдены" text={search ? 'Попробуйте другое название или адрес.' : 'В этой сети пока нет доступных точек.'} /> : null}
-      {nextCursor ? <button type="button" onClick={loadMore} className="min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-transform active:scale-[0.96]">Показать ещё</button> : null}
+      {locations.map((item) => <ScopeRow key={item.id} icon={Building2} label={item.name || copy.location} meta={item.address || copy.noAddress} selected={currentScope?.kind === 'business' && currentScope.id === item.id} onClick={() => void choose('business', item.id)} />)}
+      {loading ? <div className="space-y-2" aria-label={copy.loading}><div className="h-16 animate-pulse rounded-[20px] bg-white/[0.04] motion-reduce:animate-none" /><div className="h-16 animate-pulse rounded-[20px] bg-white/[0.04] motion-reduce:animate-none" /></div> : null}
+      {!loading && !locations.length ? <Empty icon={MapPinned} title={copy.empty} text={search ? copy.emptySearch : copy.emptyNetwork} /> : null}
+      {nextCursor ? <button type="button" onClick={loadMore} className="min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-transform active:scale-[0.96]">{copy.more}</button> : null}
     </div>
   </Screen>;
 };
 
-const ScopePicker = ({ catalog, search, setSearch, choose, openNetwork, loadMore }: { catalog?: Catalog; search: string; setSearch: (value: string) => void; choose: (kind: string, id?: string | null) => void; openNetwork: (network: NetworkCatalogItem) => void; loadMore: () => void }) => <Screen title="Где работаем?" subtitle="Выбор сохранится для следующего запуска."><label className="relative block"><Search className="absolute left-4 top-4 h-4 w-4 text-muted-foreground" /><input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Название, город или адрес" className="min-h-12 w-full rounded-2xl bg-white/[0.05] pl-11 pr-4 text-sm outline-none ring-1 ring-inset ring-white/[0.08] placeholder:text-muted-foreground focus:ring-ring" /></label><div className="mt-4 space-y-2">{catalog?.platform ? <ScopeRow icon={ShieldCheck} label="Вся платформа" meta="Операционная картина ЛокалОС" onClick={() => void choose('platform')} /> : null}{catalog?.networks?.map((item) => <ScopeRow key={item.id} icon={Network} label={item.name || 'Сеть'} meta={`${locationCountLabel(item.locations_count || 0)} · Выбрать`} onClick={() => openNetwork(item)} />)}{catalog?.businesses?.filter((item) => Boolean(search.trim()) || !item.network_id).map((item) => <ScopeRow key={item.id} icon={Building2} label={item.name || 'Бизнес'} meta={[item.network_name, item.address].filter(Boolean).join(' · ') || 'Самостоятельный бизнес'} onClick={() => void choose('business', item.id)} />)}{catalog?.has_more_businesses ? <button type="button" onClick={loadMore} className="min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-transform active:scale-[0.96]">Показать ещё</button> : null}</div></Screen>;
+const ScopePicker = ({ catalog, search, setSearch, choose, openNetwork, loadMore }: { catalog?: Catalog; search: string; setSearch: (value: string) => void; choose: (kind: string, id?: string | null) => void; openNetwork: (network: NetworkCatalogItem) => void; loadMore: () => void }) => {
+  const { language } = useLanguage();
+  const copy = miniAppScopePickerCopy[language];
+  return <Screen title={copy.chooseTitle} subtitle={copy.chooseHint}><label className="relative block"><Search className="absolute start-4 top-4 h-4 w-4 text-muted-foreground" /><input value={search} onChange={(event) => setSearch(event.target.value)} aria-label={copy.searchAll} placeholder={copy.searchAll} className="min-h-12 w-full rounded-2xl bg-white/[0.05] ps-11 pe-4 text-sm outline-none ring-1 ring-inset ring-white/[0.08] placeholder:text-muted-foreground focus:ring-ring" /></label><div className="mt-4 space-y-2">{catalog?.platform ? <ScopeRow icon={ShieldCheck} label={miniAppShellCopy[language][1]} meta={copy.platformHint} onClick={() => void choose('platform')} /> : null}{catalog?.networks?.map((item) => <ScopeRow key={item.id} icon={Network} label={item.name || copy.network} meta={`${locationCountLabel(item.locations_count ?? 0, language)} · ${copy.select}`} onClick={() => openNetwork(item)} />)}{catalog?.businesses?.filter((item) => Boolean(search.trim()) || !item.network_id).map((item) => <ScopeRow key={item.id} icon={Building2} label={item.name || copy.business} meta={[item.network_name, item.address].filter(Boolean).join(' · ') || copy.independent} onClick={() => void choose('business', item.id)} />)}{catalog?.has_more_businesses ? <button type="button" onClick={loadMore} className="min-h-12 w-full rounded-2xl bg-white/[0.05] text-sm font-semibold text-zinc-300 shadow-[0_0_0_1px_rgba(255,255,255,0.07)] transition-transform active:scale-[0.96]">{copy.more}</button> : null}</div></Screen>;
+};
 
 const BottomNav = ({ current, setCurrent }: { current: Tab; setCurrent: (tab: Tab) => void }) => {
   const { language } = useLanguage(); const copy = workNavigationCopy(language);
