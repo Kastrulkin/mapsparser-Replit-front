@@ -1,3 +1,4 @@
+import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
 import { manualPlacementCopy, manualPreparationCopy } from '@/i18n/manualPlacementCopy';
@@ -1713,10 +1714,12 @@ function ContentWorkspace() {
     }
   };
 
+  const editorCopy = platformTextCopy[language];
   const savePlatformText = async (post: SocialPost) => {
     if (!currentPlan?.id || !post.id) return;
     setBusyAction(`platform-text-${post.id}`);
     setError('');
+    setActionMessage('');
     try {
       await newAuth.makeRequest(`/social-posts/${encodeURIComponent(post.id)}`, {
         method: 'PATCH',
@@ -1728,9 +1731,9 @@ function ContentWorkspace() {
       });
       await loadSocialPosts(currentPlan.id);
       setEditingPlatformPostId('');
-      setActionMessage(`${platformShortLabel(post)}: текст сохранён. Проверьте и подтвердите публикацию.`);
+      setActionMessage(editorCopy[5].replace('{platform}', platformShortLabel(post)));
     } catch (platformError) {
-      setError(platformError instanceof Error ? platformError.message : 'Не удалось сохранить текст канала');
+      setError(language === 'ru' && platformError instanceof Error ? platformError.message : editorCopy[6]);
     } finally {
       setBusyAction('');
     }
@@ -3414,16 +3417,17 @@ function ContentWorkspace() {
                                   {isEditing ? (
                                     <div className="mt-3 space-y-2">
                                       <Textarea
+                                        aria-label={editorCopy[1]}
                                         value={platformTextEdits[post.id] ?? post.platform_text ?? ''}
                                         onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setPlatformTextEdits((previous) => ({ ...previous, [post.id]: event.target.value }))}
                                         className="min-h-32 rounded-xl bg-white text-sm leading-6"
                                       />
                                       <div className="flex gap-2">
                                         <Button type="button" size="sm" onClick={() => { void savePlatformText(post); }} disabled={busyAction === `platform-text-${post.id}`} className="min-h-10 rounded-xl bg-slate-950 px-3 text-white active:scale-[0.96] transition-transform">
-                                          {busyAction === `platform-text-${post.id}` ? 'Сохраняем...' : 'Сохранить текст'}
+                                          {busyAction === `platform-text-${post.id}` ? editorCopy[3] : editorCopy[2]}
                                         </Button>
                                         <Button type="button" size="sm" variant="outline" onClick={() => setEditingPlatformPostId('')} className="min-h-10 rounded-xl bg-white px-3">
-                                          Отмена
+                                          {editorCopy[4]}
                                         </Button>
                                       </div>
                                     </div>
@@ -3440,7 +3444,7 @@ function ContentWorkspace() {
                                           }}
                                           className="min-h-10 rounded-xl bg-white px-3 text-xs"
                                         >
-                                          Изменить текст
+                                          {editorCopy[0]}
                                         </Button>
                                       ) : null}
                                       {readiness?.action_label && isPlatformRuleBlocked(post) ? (
