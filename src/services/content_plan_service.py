@@ -2982,6 +2982,11 @@ CONTENT_PLAN_LANGUAGE_LABELS = {
     "it": "Italian",
     "pt": "Portuguese",
     "zh": "Chinese",
+    "el": "Greek",
+    "ar": "Arabic",
+    "th": "Thai",
+    "ha": "Hausa",
+    "kk": "Kazakh",
 }
 
 

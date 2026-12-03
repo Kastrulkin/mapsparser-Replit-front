@@ -1581,7 +1581,7 @@ function ContentWorkspace() {
     try {
       const response = await newAuth.makeRequest(`/content-plans/items/${encodeURIComponent(selectedItem.id)}/generate-draft`, {
         method: 'POST',
-        body: JSON.stringify({ language: 'ru', ...(additionalVariants ? { additional_variants: true, expected_draft_text: selectedItem.draft_text || '', request_id: crypto.randomUUID() } : {}) }),
+        body: JSON.stringify({ language, ...(additionalVariants ? { additional_variants: true, expected_draft_text: selectedItem.draft_text || '', request_id: crypto.randomUUID() } : {}) }),
       });
       const plan = response.plan || null;
       setCurrentPlan(plan);
