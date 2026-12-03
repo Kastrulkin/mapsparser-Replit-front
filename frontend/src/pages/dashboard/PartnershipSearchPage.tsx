@@ -1,3 +1,4 @@
+import { partnershipCatalogCopy } from '@/i18n/partnershipCatalogCopy';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
 import { PreparedPartnershipMessages } from '@/components/prospecting/PreparedPartnershipMessages';
 import { OutreachMessageQueue } from '@/components/prospecting/OutreachMessageQueue';
@@ -531,6 +532,7 @@ export const PartnershipSearchPage: React.FC = () => {
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
+  const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
   const [searchParams, setSearchParams] = useSearchParams();
   const showDemoPartner = searchParams.get('demo') === 'romashka';
   const requestedLeadId = searchParams.get('lead');
@@ -2330,35 +2332,35 @@ export const PartnershipSearchPage: React.FC = () => {
     void updateLeadStageOptimistic(lead.id, PIPELINE_POSTPONED, deferred);
   };
 
-  if (controlScope?.kind === 'network') return <div className="space-y-4"><h1 className="text-2xl font-semibold">Партнёрства сети</h1><PartnershipResults scope={controlScope} openWork={id => { if (id) onControlScopeChange?.({ kind: 'business', id, name: businesses.find(business => business.id === id)?.name || id }); }} /></div>;
+  if (controlScope?.kind === 'network') return <div className="space-y-4"><h1 className="text-2xl font-semibold">{networkTitle}</h1><PartnershipResults scope={controlScope} openWork={id => { if (id) onControlScopeChange?.({ kind: 'business', id, name: businesses.find(business => business.id === id)?.name || id }); }} /></div>;
   if (!partnershipAccess.allowed && currentBusinessId) {
     return (
       <div className="space-y-6 pb-24">
         <header className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_18px_45px_-34px_rgba(15,23,42,0.45)] sm:p-8">
           <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Каталог партнёров</p>
-          <h1 className="mt-2 text-balance text-3xl font-semibold text-slate-950">Партнёры рядом с вашим бизнесом</h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600">Изучайте публичные карточки и собирайте shortlist бесплатно. Подготовка сообщения и outreach откроются на тарифе «Привлечение».</p>
+          <h1 className="mt-2 text-balance text-3xl font-semibold text-slate-950">{catalogTitle}</h1>
+          <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600">{catalogIntro}</p>
           {user?.is_superadmin === true && !user?.demo_mode ? (
             <div className="mt-5 space-y-3">
               <p className="text-sm leading-6 text-slate-600">Для рассылок от LocalOS используйте общий реестр. Здесь показаны партнёры выбранного бизнеса и его тариф.</p>
               <Button variant="outline" className="min-h-11" asChild>
-                <Link to="/dashboard/bazich?tab=prospecting">Открыть лиды и рассылки LocalOS</Link>
+                <Link to="/dashboard/bazich?tab=prospecting">{adminLeads}</Link>
               </Button>
             </div>
           ) : null}
         </header>
         <section className="rounded-[24px] bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]">
-          <label className="text-sm font-semibold text-slate-700">Название, категория или город<input ref={catalogQueryRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void loadLeads(query); }} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" /></label>
-          <button type="button" onClick={() => void loadLeads(query)} className="mt-3 min-h-11 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition-transform active:scale-[0.96]">Найти партнёров</button>
+          <label className="text-sm font-semibold text-slate-700">{searchLabel}<input ref={catalogQueryRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void loadLeads(query); }} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" /></label>
+          <button type="button" onClick={() => void loadLeads(query)} className="mt-3 min-h-11 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition-transform active:scale-[0.96]">{searchButton}</button>
         </section>
         {error ? <div role="alert" className="rounded-2xl bg-rose-50 p-4 text-sm text-rose-900">{error}</div> : null}
         {!loading && !error && items.length === 0 && (
           <section role="status" className="rounded-2xl border border-dashed border-border bg-background p-6">
-            <h2 className="text-lg font-semibold">Партнёры пока не найдены</h2>
+            <h2 className="text-lg font-semibold">{emptyTitle}</h2>
             <p className="mt-2 text-sm text-muted-foreground">
-              {query.trim() ? 'Измените запрос или сбросьте поиск, чтобы посмотреть доступные публичные карточки.' : 'В бесплатном предпросмотре пока нет карточек. Попробуйте поиск по названию, категории или городу.'}
+              {query.trim() ? emptyFiltered : emptyCatalog}
             </p>
-            {query.trim() && <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); void loadLeads(''); catalogQueryRef.current?.focus(); }}>Сбросить поиск</Button>}
+            {query.trim() && <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); void loadLeads(''); catalogQueryRef.current?.focus(); }}>{resetSearch}</Button>}
           </section>
         )}
         {loading && items.length === 0 ? <div className="h-64 animate-pulse rounded-[28px] bg-slate-200/70" /> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Каталог партнёров">{items.map((item) => <article key={item.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{item.name || 'Локальный партнёр'}</h2><p className="mt-2 text-sm text-slate-500">{[item.category, item.city].filter(Boolean).join(' · ') || 'Категория уточняется'}</p>{item.rating ? <p className="mt-4 text-sm text-slate-600">Рейтинг <span className="tabular-nums font-semibold text-slate-950">{item.rating}</span>{item.reviews_count ? ` · ${item.reviews_count} отзывов` : ''}</p> : null}<button type="button" onClick={() => void toggleCatalogShortlist(item)} disabled={loading} className={`mt-5 min-h-11 w-full rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform] active:scale-[0.96] ${item.catalog_shortlisted ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-950 text-white'}`}>{item.catalog_shortlisted ? 'В shortlist' : 'Добавить в shortlist'}</button></article>)}</div>}
