@@ -36,3 +36,20 @@ def test_very_long_text_is_not_truncated_by_excel():
     plan['items'][0]['draft_text'] = 'а' * 45000
     sheet = load_workbook(render_export(plan, 'xlsx')).active
     assert sheet['F5'].value + sheet['F6'].value == 'а' * 45000
+
+
+def test_xlsx_uses_saved_language_and_keeps_post_text_and_dates():
+    for locale, header, status in (
+        ("en", "Date", "Draft"),
+        ("ar", "التاريخ", "مسودة"),
+        ("th", "วันที่", "ฉบับร่าง"),
+        ("kk", "Күні", "Нобай"),
+    ):
+        plan = sample()
+        plan["generated_plan_json"] = {"meta": {"language": locale}}
+        sheet = load_workbook(render_export(plan, "xlsx")).active
+        assert sheet["A4"].value == header
+        assert sheet["G5"].value == status
+        assert sheet["F5"].value == "Готовый текст"
+        assert sheet["A5"].value == datetime(2026, 9, 11)
+        assert bool(sheet.sheet_view.rightToLeft) == (locale == "ar")

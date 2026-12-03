@@ -8,6 +8,23 @@ from pathlib import Path
 from xml.sax.saxutils import escape
 
 
+# Sheet name, timestamp label, columns, and row states.
+XLSX_COPY = {
+    "ru": ("Контент-план", "Выгружено", ("Дата", "Точка", "Площадка", "Тема", "Описание идеи", "Текст публикации", "Статус", "Источник / материалы"), ("Опубликовано", "На проверке", "Черновик", "Идея")),
+    "en": ("Content plan", "Exported", ("Date", "Location", "Platform", "Topic", "Idea", "Post text", "Status", "Source / materials"), ("Published", "In review", "Draft", "Idea")),
+    "es": ("Plan de contenidos", "Exportado", ("Fecha", "Sucursal", "Plataforma", "Tema", "Idea", "Texto de la publicación", "Estado", "Fuente / materiales"), ("Publicado", "En revisión", "Borrador", "Idea")),
+    "fr": ("Calendrier éditorial", "Exporté", ("Date", "Établissement", "Plateforme", "Sujet", "Idée", "Texte de la publication", "Statut", "Source / supports"), ("Publié", "En cours de validation", "Brouillon", "Idée")),
+    "de": ("Redaktionsplan", "Exportiert", ("Datum", "Standort", "Plattform", "Thema", "Idee", "Beitragstext", "Status", "Quelle / Materialien"), ("Veröffentlicht", "In Prüfung", "Entwurf", "Idee")),
+    "el": ("Πλάνο περιεχομένου", "Εξαγωγή", ("Ημερομηνία", "Τοποθεσία", "Πλατφόρμα", "Θέμα", "Ιδέα", "Κείμενο δημοσίευσης", "Κατάσταση", "Πηγή / υλικό"), ("Δημοσιεύτηκε", "Σε έλεγχο", "Πρόχειρο", "Ιδέα")),
+    "tr": ("İçerik planı", "Dışa aktarıldı", ("Tarih", "Konum", "Platform", "Konu", "Fikir", "Gönderi metni", "Durum", "Kaynak / materyaller"), ("Yayımlandı", "İncelemede", "Taslak", "Fikir")),
+    "ar": ("خطة المحتوى", "تاريخ التصدير", ("التاريخ", "الفرع", "المنصة", "الموضوع", "الفكرة", "نص المنشور", "الحالة", "المصدر / المواد"), ("منشور", "قيد المراجعة", "مسودة", "فكرة")),
+    "th": ("แผนเนื้อหา", "ส่งออกเมื่อ", ("วันที่", "สาขา", "แพลตฟอร์ม", "หัวข้อ", "แนวคิด", "ข้อความโพสต์", "สถานะ", "แหล่งข้อมูล / สื่อ"), ("เผยแพร่แล้ว", "รอตรวจสอบ", "ฉบับร่าง", "แนวคิด")),
+    "hy": ("Բովանդակության պլան", "Արտահանվել է", ("Ամսաթիվ", "Մասնաճյուղ", "Հարթակ", "Թեմա", "Գաղափար", "Հրապարակման տեքստ", "Կարգավիճակ", "Աղբյուր / նյութեր"), ("Հրապարակված է", "Ստուգվում է", "Սևագիր", "Գաղափար")),
+    "ha": ("Shirin abun ciki", "An fitar", ("Kwanan wata", "Wuri", "Dandamali", "Batu", "Ra’ayi", "Rubutun wallafa", "Matsayi", "Tushe / kayan aiki"), ("An wallafa", "Ana dubawa", "Daftari", "Ra’ayi")),
+    "kk": ("Контент жоспары", "Экспортталған уақыт", ("Күні", "Филиал", "Платформа", "Тақырып", "Идея", "Жазба мәтіні", "Күйі", "Дереккөз / материалдар"), ("Жарияланды", "Тексеріліп жатыр", "Нобай", "Идея")),
+}
+
+
 def fingerprint(plan):
     return sha256(json.dumps(plan, sort_keys=True, default=str, ensure_ascii=False).encode()).hexdigest()
 
@@ -21,11 +38,12 @@ def display_date(value):
         return str(value or "Без даты")
 
 
-def export_rows(plan):
+def export_rows(plan, language="ru"):
+    published, review, draft, idea = XLSX_COPY.get(language, XLSX_COPY["ru"])[3]
     rows = []
     for item in plan.get("items", []):
         status = item.get("status")
-        label = "Опубликовано" if status == "published" else "На проверке" if status in {"review", "pending_review", "waiting_for_review"} else "Черновик" if item.get("draft_text") else "Идея"
+        label = published if status == "published" else review if status in {"review", "pending_review", "waiting_for_review"} else draft if item.get("draft_text") else idea
         meta = item.get("metadata_json") or {}
         platforms = meta.get("platforms") if isinstance(meta.get("platforms"), list) else []
         rows.append([item.get("scheduled_for"), item.get("location_label", ""),
@@ -37,18 +55,21 @@ def export_rows(plan):
 
 def render_export(plan, file_format):
     output = BytesIO()
-    title = plan.get("title") or "Контент-план"
+    meta = (plan.get("generated_plan_json") or {}).get("meta") or {}
+    language = str(meta.get("language") or "ru") if file_format == "xlsx" else "ru"
+    sheet_title, exported, headers, _ = XLSX_COPY.get(language, XLSX_COPY["ru"])
+    title = plan.get("title") or sheet_title
     context = f"{plan.get('scope_target_label') or ''} · {display_date(plan.get('period_start'))} — {display_date(plan.get('period_end'))}"
-    headers = ["Дата", "Точка", "Площадка", "Тема", "Описание идеи", "Текст публикации", "Статус", "Источник / материалы"]
-    rows = export_rows(plan)
+    rows = export_rows(plan, language)
     if file_format == "xlsx":
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Font, PatternFill
         from openpyxl.utils import get_column_letter
         book = Workbook()
         sheet = book.active
-        sheet.title = "Контент-план"
-        for values in [[title], [context], ["Выгружено", datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")], headers, *rows]:
+        sheet.title = sheet_title
+        sheet.sheet_view.rightToLeft = language == "ar"
+        for values in [[title], [context], [exported, datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")], headers, *rows]:
             clean = [re.sub(r"[\x00-\x08\x0b\x0c\x0e-\x1f]", "", value) if isinstance(value, str) else value for value in values]
             pieces = max([1, *[(len(value) + 29999) // 30000 for value in clean if isinstance(value, str)]])
             for part in range(pieces):
