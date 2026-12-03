@@ -1,4 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { partnershipLaunchScheduleCopy } from '@/i18n/preparedPartnershipCopy';
+import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { newAuth } from '@/lib/auth_new';
@@ -9,12 +11,18 @@ type Touch = { id: string; channel: string; recipient: string; sender_label: str
 type Item = { campaign_id: string; name: string; address?: string; touches: Touch[] };
 type Preview = { digest: string; counts: { telegram: number; email: number }; company_count: number; touch_count: number; schedule: Schedule; runtime_ready: boolean; valid_until?: string; warning?: string; items: Item[] };
 type Response = { preview?: Preview; launch?: { batch_id: string; company_count: number; touch_count: number } };
-const moment = (value: string) => new Date(value).toLocaleString('ru-RU', { timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short' });
 const inputValue = (value: string) => {
   const parts = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Moscow', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(value));
   return parts.replace(' ', 'T');
 };
 export function PartnershipGroupLaunch({ businessId, collectionId, mobile = false, onLaunched }: { businessId: string; collectionId: string; mobile?: boolean; onLaunched?: () => void }) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [region, title, intro, firstOnlyLabel, checkLabel, checking, scheduleTitle, telegramStart, emailStart,
+    intervalLabel, scheduleHint, refreshCheck, retryCheck] = partnershipLaunchScheduleCopy[language];
+  const moment = (value: string) => new Date(value).toLocaleString(language, {
+    timeZone: 'Europe/Moscow', dateStyle: 'short', timeStyle: 'short',
+  });
+  const minutes = new Intl.NumberFormat(language, { style: 'unit', unit: 'minute', unitDisplay: 'short' });
   const [opened, setOpened] = useState(false), [preview, setPreview] = useState<Preview | null>(null), [schedule, setSchedule] = useState<Schedule | null>(null);
   const [busy, setBusy] = useState(false), [error, setError] = useState(''), [confirmation, setConfirmation] = useState(false);
   const [reviewed, setReviewed] = useState(false), [confirmed, setConfirmed] = useState(false), [receipt, setReceipt] = useState<Response['launch']>(undefined);
@@ -44,20 +52,20 @@ export function PartnershipGroupLaunch({ businessId, collectionId, mobile = fals
   const senderLabels = (channel: string) => Array.from(new Set((preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].sender_label))).join(', ') || 'Нет получателей';
   const firstRange = (channel: string) => { const dates = (preview?.items || []).filter(item => item.touches[0].channel === channel).map(item => item.touches[0].scheduled_at).sort(); return dates.length ? `${moment(dates[0])} — ${moment(dates[dates.length - 1])} МСК` : 'Нет получателей'; };
   if (receipt) return <section aria-label="Статус запуска группы" className="space-y-2 rounded-xl border border-border p-4"><h2 className="text-xl font-semibold">Расписание подтверждено</h2><p>Компаний: {receipt.company_count} · касаний в очереди: {receipt.touch_count}. Отправка начнётся по расписанию после штатных проверок. Постановка в очередь не означает доставку.</p></section>;
-  return <section aria-label="Запуск подборки партнёров" className="space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground">
-    <h2 className="text-xl font-semibold">Запустить эту подборку</h2>
-    <p className="text-sm text-muted-foreground">Сначала компании с выбранным Telegram-контактом, затем остальные по почте. Одной компании — один канал. Готовые тексты сохранятся.</p>
-    <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={firstOnly} disabled={busy || confirmation} onChange={event => { setFirstOnly(event.target.checked); epoch.current++; setPreview(null); setReviewed(false); setConfirmed(false); }} />Только первые обращения. Повторные касания останутся черновиками.</label>
-    {!opened ? <Button onClick={() => void check()}>Проверить запуск группы</Button> : <>
-      {busy && <p role="status">Проверяем получателей, историю LocalOS, отправителей и даты… Ничего не отправляем.</p>}
+  return <section aria-label={region} className="space-y-4 rounded-xl border border-border bg-card p-4 text-card-foreground">
+    <h2 className="text-xl font-semibold">{title}</h2>
+    <p className="text-sm text-muted-foreground">{intro}</p>
+    <label className="flex min-h-11 items-center gap-2 text-sm"><input type="checkbox" checked={firstOnly} disabled={busy || confirmation} onChange={event => { setFirstOnly(event.target.checked); epoch.current++; setPreview(null); setReviewed(false); setConfirmed(false); }} />{firstOnlyLabel}</label>
+    {!opened ? <Button onClick={() => void check()}>{checkLabel}</Button> : <>
+      {busy && <p role="status">{checking}</p>}
       {error && <p role="alert">{error}</p>}
-      {schedule && <fieldset disabled={busy} className="space-y-3"><legend className="font-semibold">Расписание · московское время</legend>
-        <label className="block text-sm">Начало Telegram<input type="datetime-local" className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={inputValue(schedule.telegram_start)} onChange={event => { if (event.target.value) change({ ...schedule, telegram_start: event.target.value + ':00+03:00' }); }} /></label>
-        <label className="block text-sm">Начало почты<input type="datetime-local" className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={inputValue(schedule.email_start)} onChange={event => { if (event.target.value) change({ ...schedule, email_start: event.target.value + ':00+03:00' }); }} /></label>
-        <label className="block text-sm">Интервал между компаниями<select className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={schedule.interval_minutes} onChange={event => { const interval = [3,5,10,15,30,60].find(value => String(value) === event.target.value); if (interval) change({ ...schedule, interval_minutes: interval }); }}><option value="3">3 минуты</option><option value="5">5 минут</option><option value="10">10 минут</option><option value="15">15 минут</option><option value="30">30 минут</option><option value="60">60 минут</option></select></label>
-        <p className="text-xs text-muted-foreground">Рабочие дни, с 10:00 до 18:00 по Москве. Выходные и позднее время переносятся на ближайшее рабочее окно. Почта начинается после первых Telegram-обращений. Интервалы повторных касаний сохранены; любой ответ остановит дальнейшие сообщения. Лимит отправителя может перенести фактическую отправку.</p>
+      {schedule && <fieldset disabled={busy} className="space-y-3"><legend className="font-semibold">{scheduleTitle}</legend>
+        <label className="block text-sm">{telegramStart}<input type="datetime-local" className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={inputValue(schedule.telegram_start)} onChange={event => { if (event.target.value) change({ ...schedule, telegram_start: event.target.value + ':00+03:00' }); }} /></label>
+        <label className="block text-sm">{emailStart}<input type="datetime-local" className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={inputValue(schedule.email_start)} onChange={event => { if (event.target.value) change({ ...schedule, email_start: event.target.value + ':00+03:00' }); }} /></label>
+        <label className="block text-sm">{intervalLabel}<select className="mt-1 min-h-11 w-full rounded-md border border-border bg-background p-2" value={schedule.interval_minutes} onChange={event => { const interval = [3,5,10,15,30,60].find(value => String(value) === event.target.value); if (interval) change({ ...schedule, interval_minutes: interval }); }}>{[3, 5, 10, 15, 30, 60].map(value => <option key={value} value={value}>{minutes.format(value)}</option>)}</select></label>
+        <p className="text-xs text-muted-foreground">{scheduleHint}</p>
       </fieldset>}
-      {!busy && <Button variant="outline" onClick={() => void check()}>{schedule ? 'Обновить проверку' : 'Повторить проверку'}</Button>}
+      {!busy && <Button variant="outline" onClick={() => void check()}>{schedule ? refreshCheck : retryCheck}</Button>}
       {preview && <>
         <p className="font-semibold">1. Telegram — {preview.counts.telegram} · 2. Почта — {preview.counts.email}</p>
         <p className="text-sm">Telegram: {senderLabels('telegram')} · {firstRange('telegram')}</p><p className="text-sm">Почта: {senderLabels('email')} · {firstRange('email')}</p>
