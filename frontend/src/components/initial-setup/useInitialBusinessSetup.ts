@@ -1,3 +1,4 @@
+import { setupRunState } from './SetupRunProgress';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/services/api';
 import type { ServiceProposal } from './ServiceProposals';
@@ -52,6 +53,8 @@ export type Setup = {
   services: ServiceProposal[];
   seo_dirty: boolean;
   seo_prepared: boolean;
+  draft_status?: string | null;
+  draft_ready?: boolean;
   saved: boolean;
   started: boolean;
   activity_type?: string;
@@ -121,9 +124,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   }, [context, refresh]);
 
   const state = context && data?.setup?.business_id === context ? data.setup : null;
-  const reading = state?.sources.some(source => source.status === 'queued' || source.status === 'running') ?? false;
-  const polling = reading || state?.photo_report?.status === 'queued' || state?.photo_report?.status === 'running'
-    || state?.sources.some(source => source.website_audit?.status === 'queued' || source.website_audit?.status === 'running');
+  const { reading, working: polling } = setupRunState(state);
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();

@@ -184,6 +184,7 @@ it('refreshes a previously read site and shows the page and proposed SEO fix', a
   render(<MemoryRouter initialEntries={['/dashboard/operator?setup=1&business_id=' + businessId]}>
     <LanguageProvider><Routes><Route element={<Context />}><Route path="/dashboard/operator" element={<OperatorPage />} /></Route></Routes></LanguageProvider>
   </MemoryRouter>);
+  fireEvent.click(await screen.findByText('Сайт, карты и соцсети · 1'));
   fireEvent.click(await screen.findByRole('button', { name: 'Провести SEO-аудит сайта' }));
   await waitFor(() => expect(api.post).toHaveBeenLastCalledWith(endpoint, {
     action: 'website_audit', key: 'site', revision: 3,
