@@ -49,3 +49,21 @@ export const financeCrmConnectionIntro: Record<Language, string> = {
   ha: 'Zaɓi CRM ka haɗa reshen kasuwancinka. Duba bayanan kafin ka tabbatar da shigo da su. Idan CRM ɗinka ba ya cikin jerin, nemi a ƙara shi a ƙasa.',
   kk: 'CRM жүйесін таңдап, филиалыңызды қосыңыз. Импортты растамас бұрын деректерді тексеріңіз. CRM жүйеңіз тізімде болмаса, оны төменде көрсетіңіз.',
 };
+
+export const financeCrmCredentialsCopy: Record<Language, readonly [
+  location: string, partner: string, user: string, partnerHint: string, userHint: string,
+  connect: string, reconnect: string,
+]> = {
+  ru: ['ID филиала', 'Токен партнёра', 'Токен пользователя', 'Токен приложения', 'Токен пользователя с доступом к филиалу', 'Подключить', 'Переподключить'],
+  en: ['Location ID', 'Partner token', 'User token', 'Application token', 'Token for a user with access to this location', 'Connect', 'Reconnect'],
+  es: ['ID de la sede', 'Token de socio', 'Token de usuario', 'Token de la aplicación', 'Token de un usuario con acceso a esta sede', 'Conectar', 'Volver a conectar'],
+  fr: ['Identifiant de l’établissement', 'Jeton partenaire', 'Jeton utilisateur', 'Jeton de l’application', 'Jeton d’un utilisateur ayant accès à cet établissement', 'Connecter', 'Reconnecter'],
+  de: ['Standort-ID', 'Partner-Token', 'Benutzer-Token', 'Anwendungs-Token', 'Token eines Benutzers mit Zugriff auf diesen Standort', 'Verbinden', 'Erneut verbinden'],
+  el: ['Αναγνωριστικό καταστήματος', 'Token συνεργάτη', 'Token χρήστη', 'Token εφαρμογής', 'Token χρήστη με πρόσβαση σε αυτό το κατάστημα', 'Σύνδεση', 'Επανασύνδεση'],
+  tr: ['Şube kimliği', 'İş ortağı belirteci', 'Kullanıcı belirteci', 'Uygulama belirteci', 'Bu şubeye erişimi olan kullanıcının belirteci', 'Bağla', 'Yeniden bağla'],
+  ar: ['معرّف الفرع', 'رمز الشريك', 'رمز المستخدم', 'رمز التطبيق', 'رمز مستخدم لديه صلاحية الوصول إلى هذا الفرع', 'ربط', 'إعادة الربط'],
+  th: ['ID สาขา', 'โทเค็นพาร์ตเนอร์', 'โทเค็นผู้ใช้', 'โทเค็นแอปพลิเคชัน', 'โทเค็นของผู้ใช้ที่มีสิทธิ์เข้าถึงสาขานี้', 'เชื่อมต่อ', 'เชื่อมต่ออีกครั้ง'],
+  hy: ['Մասնաճյուղի նույնացուցիչ', 'Գործընկերոջ թոքեն', 'Օգտատիրոջ թոքեն', 'Հավելվածի թոքեն', 'Այս մասնաճյուղին հասանելիություն ունեցող օգտատիրոջ թոքեն', 'Միացնել', 'Նորից միացնել'],
+  ha: ['ID na reshe', 'Token na abokin hulɗa', 'Token na mai amfani', 'Token na manhaja', 'Token na mai amfani da ke da damar shiga wannan reshe', 'Haɗa', 'Sake haɗawa'],
+  kk: ['Филиал идентификаторы', 'Серіктес токені', 'Пайдаланушы токені', 'Қолданба токені', 'Осы филиалға кіруге рұқсаты бар пайдаланушының токені', 'Қосу', 'Қайта қосу'],
+};

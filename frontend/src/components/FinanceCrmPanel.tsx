@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { financeCrmCredentialsCopy } from '@/i18n/financeCrmRequestCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Cable, CheckCircle2, ExternalLink, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -65,6 +67,8 @@ type CrmPreview = {
 };
 
 export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusinessId, onSynced, surface = 'section', providerFilter, requestHeaders }) => {
+  const { language } = useLanguage();
+  const [locationLabel, partnerLabel, userLabel, partnerHint, userHint, connect, reconnect] = financeCrmCredentialsCopy[language];
   const [providers, setProviders] = useState<CrmProvider[]>([]);
   const [loading, setLoading] = useState(false);
   const [runningProvider, setRunningProvider] = useState<string | null>(null);
@@ -286,32 +290,32 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                   <div className="space-y-3 rounded-2xl bg-muted p-3 ring-1 ring-border">
                     <div className="grid gap-3">
                       <div className="space-y-1.5">
-                        <Label htmlFor={`${provider.provider}-location`}>ID филиала / location_id</Label>
+                        <Label htmlFor={`${provider.provider}-location`}>{locationLabel}</Label>
                         <Input
                           id={`${provider.provider}-location`}
                           value={credentials[provider.provider]?.location_id || ''}
                           onChange={(event) => updateCredential(provider.provider, 'location_id', event.target.value)}
-                          placeholder="Например: 123456"
+                          placeholder="123456"
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor={`${provider.provider}-partner`}>Partner token</Label>
+                        <Label htmlFor={`${provider.provider}-partner`}>{partnerLabel}</Label>
                         <Input
                           id={`${provider.provider}-partner`}
                           type="password"
                           value={credentials[provider.provider]?.partner_token || ''}
                           onChange={(event) => updateCredential(provider.provider, 'partner_token', event.target.value)}
-                          placeholder="Токен приложения"
+                          placeholder={partnerHint}
                         />
                       </div>
                       <div className="space-y-1.5">
-                        <Label htmlFor={`${provider.provider}-user`}>User token</Label>
+                        <Label htmlFor={`${provider.provider}-user`}>{userLabel}</Label>
                         <Input
                           id={`${provider.provider}-user`}
                           type="password"
                           value={credentials[provider.provider]?.user_token || ''}
                           onChange={(event) => updateCredential(provider.provider, 'user_token', event.target.value)}
-                          placeholder="Токен пользователя с правами филиала"
+                          placeholder={userHint}
                         />
                       </div>
                     </div>
@@ -341,7 +345,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                     disabled={provider.status !== 'available' || running || !currentBusinessId}
                     onClick={() => connectProvider(provider)}
                   >
-                    {connected ? 'Переподключить' : 'Подключить'}
+                    {connected ? reconnect : connect}
                   </Button>
                   <Button
                     variant="outline"
