@@ -52,6 +52,23 @@ describe('ActionPreviewSheet', () => {
     expect(confirm).not.toHaveBeenCalled();
   });
 
+  it('shows the saved topic and explicit draft confirmation in French', async () => {
+    const confirm = vi.fn();
+    const user = userEvent.setup();
+    render(<ActionPreviewSheet preview={{
+      action_id: 'draft', capability: 'content.item.generate',
+      objects: [{ id: 'post', theme: 'Летний уход' }],
+      changes: [{ label: 'Создать текст публикации' }], estimated_credits: 1,
+    }} busy={false} draftLanguage="fr" confirmLabel="Rédiger un brouillon" onCancel={vi.fn()} onConfirm={confirm} />);
+    expect(screen.getByRole('dialog', { name: 'Préparer un brouillon ?' })).toBeVisible();
+    expect(screen.getByText('Летний уход')).toBeVisible();
+    expect(screen.getByText('1', { selector: 'b' })).toBeVisible();
+    expect(screen.queryByText('Создать текст публикации')).not.toBeInTheDocument();
+    expect(confirm).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('button', { name: 'Rédiger un brouillon' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
   it('blocks dismissal while confirmation is running', async () => {
     const cancel = vi.fn();
     const user = userEvent.setup();

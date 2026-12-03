@@ -1,3 +1,4 @@
+import { miniAppDraftPreviewCopy } from '@/i18n/miniAppDraftPreviewCopy';
 import { calendarDeleteCopy } from '@/i18n/calendarDeleteCopy';
 import { miniAppPostDeleteCopy } from '@/i18n/miniAppPostDeleteCopy';
 import { miniAppContentEditorCopy } from '@/i18n/miniAppContentEditorCopy';
@@ -150,7 +151,7 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
     try {
       const result = await fetch('/api/operator/mobile/actions/preview', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null, capability: 'content.item.generate', input: { item_id: item.id } }) }).then(readJson<{ preview?: MobileActionPreview }>);
       setDraftPreview(result.preview || null);
-    } catch (requestError) { setDraftItem(null); setError(requestError instanceof Error ? requestError.message : 'Не удалось проверить генерацию текста.'); }
+    } catch (requestError) { setDraftItem(null); setError(referenceLanguage === 'ru' && requestError instanceof Error ? requestError.message : miniAppDraftPreviewCopy[referenceLanguage].failed); }
   };
   const confirmDraft = async () => {
     if (!draftPreview?.action_id || !draftItem?.id) return;
@@ -168,7 +169,7 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
       setContentSection('posts');
       setEditing(draftItem.id);
       setDraftItem(null);
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось запустить подготовку текста.'); }
+    } catch (requestError) { setError(referenceLanguage === 'ru' && requestError instanceof Error ? requestError.message : draftGenerationCopy[referenceLanguage][2]); }
     finally { setJobBusy(false); }
   };
   useMobileJobPolling({ job: activeJob, scope, onJob: setActiveJob, onComplete: (completedJob) => { if (completedJob.status === 'completed') void reloadEffect(); }, intervalMs: 2000 });
@@ -215,7 +216,7 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
       {scope?.kind !== 'business' && !items.length ? <Empty icon={Building2} title="Выберите одну точку" text="Сеть можно анализировать целиком, но календарь создаётся для конкретного бизнеса." /> : null}
       {items.length && planAction !== 'new' ? <><div role="navigation" aria-label={calendarCopy.navigation} className="sticky top-2 z-10 mb-3 grid grid-cols-2 rounded-[20px] bg-zinc-900/90 p-1 shadow-[0_12px_38px_rgba(0,0,0,0.34)] ring-1 ring-inset ring-white/[0.08] backdrop-blur-xl"><button type="button" aria-current={contentSection === 'calendar' ? 'page' : undefined} onClick={() => scrollTo('calendar')} className={`min-h-11 rounded-[16px] text-sm font-semibold transition-[background-color,color,transform,box-shadow] active:scale-[0.96] ${contentSection === 'calendar' ? 'bg-white/[0.1] text-white shadow-[0_4px_14px_rgba(0,0,0,0.24)]' : 'text-zinc-500'}`}>{calendarCopy.calendar}</button><button type="button" aria-current={contentSection === 'posts' ? 'page' : undefined} onClick={() => scrollTo('posts')} className={`min-h-11 rounded-[16px] text-sm font-semibold transition-[background-color,color,transform,box-shadow] active:scale-[0.96] ${contentSection === 'posts' ? 'bg-white/[0.1] text-white shadow-[0_4px_14px_rgba(0,0,0,0.24)]' : 'text-zinc-500'}`}>{calendarCopy.posts} <span className="ml-1 tabular-nums text-[11px] opacity-60">{countFormat.format(items.length)}</span></button></div><div ref={calendarRef} className="scroll-mt-20"><ContentCalendar language={referenceLanguage} items={items} openDate={scrollToDate} /></div><ContentPostList language={referenceLanguage} key={activePlanId} readOnly={!management} onDelete={prepareDeleteItem} postsRef={postsRef} items={items} focusItemId={focusItemId} businessId={scope?.kind === 'business' ? scope.id : undefined} onDiscuss={onDiscuss} editing={editing} busy={busy} setEditing={setEditing} generate={prepareDraft} update={update} /></> : null}
     </motion.div>
-  </AnimatePresence><ActionPreviewSheet preview={deletePreview} busy={deleting} deleteLanguage={referenceLanguage} error={error || undefined} onCancel={() => setDeletePreview(null)} onConfirm={() => void confirmDeletePlan()} /><ActionPreviewSheet preview={generatePreview} busy={generating} planLanguage={referenceLanguage} error={error || undefined} onCancel={() => setGeneratePreview(null)} onConfirm={() => void confirmGeneratePlan()} /><ActionPreviewSheet preview={draftPreview} busy={jobBusy} confirmLabel={miniAppContentEditorCopy[referenceLanguage].generate} onCancel={() => { setDraftPreview(null); setDraftItem(null); }} onConfirm={() => void confirmDraft()} /><JobProgressSheet job={activeJob} busy={jobBusy} onClose={() => { setActiveJob(null); if (activeJob?.status === 'completed') void reload(); }} onRetry={() => void retryJob()} onCancel={() => void cancelJob()} /></>;
+  </AnimatePresence><ActionPreviewSheet preview={deletePreview} busy={deleting} deleteLanguage={referenceLanguage} error={error || undefined} onCancel={() => setDeletePreview(null)} onConfirm={() => void confirmDeletePlan()} /><ActionPreviewSheet preview={generatePreview} busy={generating} planLanguage={referenceLanguage} error={error || undefined} onCancel={() => setGeneratePreview(null)} onConfirm={() => void confirmGeneratePlan()} /><ActionPreviewSheet preview={draftPreview} busy={jobBusy} draftLanguage={referenceLanguage} error={error || undefined} confirmLabel={miniAppContentEditorCopy[referenceLanguage].generate} onCancel={() => { setDraftPreview(null); setDraftItem(null); }} onConfirm={() => void confirmDraft()} /><JobProgressSheet job={activeJob} busy={jobBusy} onClose={() => { setActiveJob(null); if (activeJob?.status === 'completed') void reload(); }} onRetry={() => void retryJob()} onCancel={() => void cancelJob()} /></>;
 };
 
 const ContentPlanSetup = ({ language, periods, periodDays, setPeriodDays, density, setDensity, existingPlan, cancel, generate }: { language: Language; periods: number[]; periodDays: number; setPeriodDays: (value: number) => void; density: string; setDensity: (value: string) => void; existingPlan: boolean; cancel?: () => void; generate: () => void }) => {
