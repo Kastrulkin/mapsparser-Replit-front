@@ -496,7 +496,7 @@ describe('Content page manual photo handoff', () => {
 
     expect(source).toContain('variant=original');
     expect(source).toContain('photoAdvice[19] : downloadLabel');
-    expect(source).toContain('Скачать фото');
+    expect(source).toContain('{placementCopy[5]}');
     expect(source).toContain('photoAdvice[20] : photoAdvice[21]');
     expect(source).toContain('setActionMessage(savedInstead)');
   });

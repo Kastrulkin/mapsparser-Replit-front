@@ -1,3 +1,4 @@
+import { manualPlacementCopy } from '@/i18n/manualPlacementCopy';
 import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
 import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
@@ -2724,6 +2725,18 @@ function ContentWorkspace() {
 
   const pickerCopy = contentPhotoPickerCopy[language];
   const photoAdvice = contentPhotoRecommendationCopy[language];
+  const placementCopy = manualPlacementCopy[language];
+
+  const copyPlacementText = async (text: string) => {
+    setError('');
+    setActionMessage('');
+    try {
+      await navigator.clipboard.writeText(text);
+      setActionMessage(placementCopy[3]);
+    } catch {
+      setError(placementCopy[4]);
+    }
+  };
 
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3349,30 +3362,30 @@ function ContentWorkspace() {
                                           disabled={Boolean(busyAction)}
                                           className="mt-0.5 h-4 w-4 shrink-0"
                                         />
-                                        <span>Проверил на площадке: текст и выбранные фото отображаются правильно.</span>
+                                        <span>{placementCopy[0]}</span>
                                       </label>
                                       {placementTargetUrl(post) ? (
                                         <a href={placementTargetUrl(post)} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl bg-white px-3 text-xs font-semibold text-sky-700 ring-1 ring-slate-200 hover:bg-sky-50">
-                                          Открыть размещение
+                                          {placementCopy[1]}
                                         </a>
                                       ) : null}
-                                      <Button type="button" variant="outline" size="sm" onClick={() => { void navigator.clipboard?.writeText(post.platform_text || post.base_text || ''); setActionMessage('Текст скопирован.'); }} className="min-h-10 rounded-xl bg-white px-3 text-xs">
-                                        Скопировать текст
+                                      <Button type="button" variant="outline" size="sm" onClick={() => { void copyPlacementText(post.platform_text || post.base_text || ''); }} className="min-h-10 rounded-xl bg-white px-3 text-xs">
+                                        {placementCopy[2]}
                                       </Button>
                                       {selectedPhoto?.id ? (
                                         <>
                                           <Button type="button" variant="outline" size="sm" onClick={() => { void downloadOriginalPhoto(selectedPhoto); }} disabled={Boolean(busyAction)} className="min-h-10 rounded-xl bg-white px-3 text-xs">
                                             <Download className="mr-2 h-4 w-4" />
-                                            Скачать фото
+                                            {placementCopy[5]}
                                           </Button>
                                           <Button type="button" variant="outline" size="sm" onClick={() => { void copyOriginalPhoto(selectedPhoto); }} disabled={Boolean(busyAction)} className="min-h-10 rounded-xl bg-white px-3 text-xs">
                                             <Copy className="mr-2 h-4 w-4" />
-                                            Скопировать фото
+                                            {photoAdvice[21]}
                                           </Button>
                                         </>
                                       ) : null}
                                       <Button type="button" variant="outline" size="sm" onClick={() => { void markPlacementPublished(post); }} disabled={Boolean(busyAction) || !manualContentConfirmed[post.id]} className="min-h-10 rounded-xl bg-white px-3 text-xs active:scale-[0.96] transition-transform">
-                                        Отметить размещённым
+                                        {placementCopy[6]}
                                       </Button>
                                     </div>
                                   ) : null}
