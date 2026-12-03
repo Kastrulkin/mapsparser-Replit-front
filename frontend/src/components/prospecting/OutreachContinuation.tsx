@@ -1,6 +1,6 @@
 import { outreachWebSearchSetupLabel } from '@/i18n/outreachWebSearchCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -21,6 +21,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [outcomeLabel, contactsOnly, contactsAndEmails, currentRules, sendingHint, emailTitle, offerLabel, emailLanguage, languageHint] = outreachSearchEmailCopy[locale];
   const [shortageLabel, limitTitle, queryLabel, queryHint, evidenceLabel, evidenceHint, searchCountLabel, budgetLabel, estimate, emailCost, searchOnly] = outreachSearchLimitsCopy[locale];
   const [reviewTitle, reviewTarget, geography, draftMode, quotedCost, reviewRequirements, defaultRequirements, tours, newSearchNotice, awaitingApproval, approveContinue, startNewSearch, changeCriteria] = outreachSearchReviewCopy[locale];
+  const [historySettings, renameSearch, searchName, saveName, reconcile, checkingCost, sharedBalance, retryFailed, stopSearch] = outreachSearchRecoveryCopy[locale];
   const [enabled, setEnabled] = useState(false);
   const [supportsShortage, setSupportsShortage] = useState(false);
   const [shortageOnly, setShortageOnly] = useState(false);
@@ -166,7 +167,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         if (action.kind === 'draft_resume') void mutate(`/partnership/continuations/${task.id}`, { action: 'resume_letters', revision: task.revision });
         else void mutate(`/partnership/continuations/${task.id}`, { action: action.action, revision: task.revision });
       }} />
-      <details open={!compact}><summary className="min-h-10 cursor-pointer py-2 text-sm">История и настройки поиска</summary><div className="space-y-3">
+      <details open={!compact}><summary className="min-h-10 cursor-pointer py-2 text-sm">{historySettings}</summary><div className="space-y-3">
       <details><summary className="min-h-10 cursor-pointer py-2 text-sm">История поиска</summary>
         <div className="space-y-2 py-2 text-sm text-muted-foreground">
           <p>{task.stage.replace(/DeepSeek/gi, 'ИИ')}</p>
@@ -187,9 +188,9 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         setEvidenceTerms((task.config.evidence_terms || []).join(','));
         setRequirements((task.config.requirements ?? (task.config.sold_destination ? [`Продают туры на ${task.config.sold_destination}`] : [])).join('\n'));
         setCity((task.config.search_geography ?? (task.config.agency_country ? [task.config.agency_country] : task.config.queries.map(value => value.city))).join('\n'));
-      }}>Изменить условия поиска</Button>}
-      <button className="min-h-10 text-sm underline" type="button" onClick={() => { setRenamingId(task.id); setNewName(task.display_name || task.config.audience); }}>Переименовать</button>
-      {renamingId === task.id && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (newName.trim()) { void mutate(`/partnership/continuations/${task.id}`, { action: 'rename', revision: task.revision, display_name: newName.trim() }); setRenamingId(''); } }}><Input aria-label="Название поиска" maxLength={120} value={newName} onChange={(event) => setNewName(event.target.value)} /><Button type="submit" disabled={busy || !newName.trim()}>Сохранить название</Button></form>}
+      }}>{editSearch}</Button>}
+      <button className="min-h-10 text-sm underline" type="button" onClick={() => { setRenamingId(task.id); setNewName(task.display_name || task.config.audience); }}>{renameSearch}</button>
+      {renamingId === task.id && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (newName.trim()) { void mutate(`/partnership/continuations/${task.id}`, { action: 'rename', revision: task.revision, display_name: newName.trim() }); setRenamingId(''); } }}><Input aria-label={searchName} maxLength={120} value={newName} onChange={(event) => setNewName(event.target.value)} /><Button type="submit" disabled={busy || !newName.trim()}>{saveName}</Button></form>}
       <details><summary className="cursor-pointer text-sm">Условия поиска</summary>
         <p className="text-sm">{task.config.mode === 'find_only' ? 'Только найти и проверить' : task.config.mode === 'auto_send' ? 'Аутрич по согласованным AI-правилам' : 'Найти и подготовить письма'}</p>
         <p className="whitespace-pre-wrap text-sm">{task.config.offer}</p>
@@ -199,11 +200,11 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       </details>
       {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">Результаты подготовки</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>Проверить кампанию</a> : `Нужна проверка: ${result.reason_code || result.status}`}</li>)}</ul></details>}
       {task.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
-        {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode !== 'shared_balance_actual' && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'acknowledge_search', revision: task.revision })}>Учесть поиск и списать до {Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)} кредитов</Button>}
-        {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode === 'shared_balance_actual' && <p className="text-sm">Проверяем результат вызова у провайдера. До подтверждения стоимости списания не будет.</p>}
-        {task.status === 'waiting_for_review' && task.state.blocker === 'search_provider_minimum_exceeds_call_limit' && task.config.billing_mode !== 'shared_balance_actual' && <Button disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'use_shared_balance', revision: task.revision })}>Показать новые условия оплаты с общего баланса</Button>}
-        {['waiting_for_review', 'failed', 'completed'].includes(task.status) && [...Object.values(task.state.qualifications || {}), ...Object.values(task.state.campaign_results || {})].some(item => ['failed'].includes(item.status)) && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'retry_failed', revision: task.revision })}>Повторить неудавшиеся проверки</Button>}
-        {task.status !== 'completed' && !task.state.search_credit_reservation_id && <Button variant="ghost" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'stop', revision: task.revision })}>Остановить поиск</Button>}
+        {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode !== 'shared_balance_actual' && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'acknowledge_search', revision: task.revision })}>{reconcile.replace('{amount}', Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10).toLocaleString(locale))}</Button>}
+        {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode === 'shared_balance_actual' && <p className="text-sm">{checkingCost}</p>}
+        {task.status === 'waiting_for_review' && task.state.blocker === 'search_provider_minimum_exceeds_call_limit' && task.config.billing_mode !== 'shared_balance_actual' && <Button disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'use_shared_balance', revision: task.revision })}>{sharedBalance}</Button>}
+        {['waiting_for_review', 'failed', 'completed'].includes(task.status) && [...Object.values(task.state.qualifications || {}), ...Object.values(task.state.campaign_results || {})].some(item => ['failed'].includes(item.status)) && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'retry_failed', revision: task.revision })}>{retryFailed}</Button>}
+        {task.status !== 'completed' && !task.state.search_credit_reservation_id && <Button variant="ghost" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'stop', revision: task.revision })}>{stopSearch}</Button>}
       </div>}
       </div></details>
     </div>)}
