@@ -71,6 +71,26 @@ describe('OperatorPage localization', () => {
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument();
   });
 
+  it('uses the localized top-up action from the Operator response', async () => {
+    window.localStorage.setItem('language', 'es');
+    window.localStorage.setItem('localos_operator_conversation_demo-business', 'saved-conversation');
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        conversation: { id: 'saved-conversation' },
+        messages: [{ id: 'credit-error', role: 'operator', content: 'No tienes suficientes créditos.', result_json: {
+          status: 'blocked',
+          chat_response: 'No tienes suficientes créditos.',
+          billing_url: '/dashboard/billing',
+          ui_actions: [{ action: 'open_billing', label: 'Añadir créditos', href: '/dashboard/billing' }],
+        } }],
+      },
+    });
+
+    render(<MemoryRouter><LanguageProvider><Routes><Route element={<ContextRoute />}><Route index element={<OperatorPage />} /></Route></Routes></LanguageProvider></MemoryRouter>);
+
+    expect(await screen.findByRole('link', { name: 'Añadir créditos' })).toHaveAttribute('href', expect.stringContaining('/dashboard/billing'));
+  });
+
   it('clears stored history after access is revoked', async () => {
     window.localStorage.setItem('language', 'ru');
     window.localStorage.setItem('localos_operator_conversation_demo-business', 'saved-conversation');
