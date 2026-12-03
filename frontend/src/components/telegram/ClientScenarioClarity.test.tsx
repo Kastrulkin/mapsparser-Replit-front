@@ -1,9 +1,17 @@
+import type { ReactNode } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { render as renderInDom, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import {afterEach,expect,it,vi} from 'vitest';
 import JobProgressSheet from './JobProgressSheet';
 import {PartnershipsMobileModule} from './PartnershipsMobileModule';
+const render = (element: Parameters<typeof renderInDom>[0]) => renderInDom(element, {
+  wrapper: ({ children }: { children: ReactNode }) => (
+    <LanguageContext.Provider value={{ language: 'ru', setLanguage: vi.fn(), t: en }}>{children}</LanguageContext.Provider>
+  ),
+});
 afterEach(()=>vi.unstubAllGlobals());
 const response=(value:unknown,status=200)=>Promise.resolve(new Response(JSON.stringify(value),{status,headers:{'Content-Type':'application/json'}}));
 it('waits for review without claiming background progress',()=>{
