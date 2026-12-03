@@ -45,6 +45,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { averageTicketMatrixCopy } from '@/i18n/averageTicketMatrixCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { getDemoWorkspaceCopy } from '@/i18n/demoWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
@@ -202,26 +203,6 @@ const pct = (value?: number | null) => {
 
 const serviceName = (item?: ServiceItem) => item?.optimized_name || item?.name || '';
 
-const timingLabel: Record<string, string> = {
-  before_visit: 'До визита',
-  during_visit: 'Во время',
-  checkout: 'На выходе',
-  next_visit: 'Следующий визит',
-};
-
-const compatibilityLabel: Record<string, string> = {
-  same_visit: 'Можно сейчас',
-  next_visit: 'Следующий визит',
-  consultation_required: 'Через консультацию',
-  avoid: 'Не совмещать',
-};
-
-const statusLabel: Record<string, string> = {
-  draft: 'Черновик',
-  active: 'Активно',
-  disabled: 'Отключено',
-};
-
 const eventLabel: Record<string, string> = {
   offered: 'Предложили',
   bought: 'Купил',
@@ -275,6 +256,15 @@ const BusinessAverageTicketPage = () => {
   const { toast } = useToast();
   const { language, t } = useLanguage();
   const copy = getDemoWorkspaceCopy(language).averageTicket;
+  const [
+    daily, matrixTitle, scripts, bundles, beforeVisit, duringVisit, checkout, nextVisit,
+    sameVisit, consultation, avoid, draft, active, disabled, primary, addOn, timing,
+    compatibility, status, actions, editLabel, disable, enable, noPrice,
+  ] = averageTicketMatrixCopy[language];
+  const timingLabel: Record<string, string> = { before_visit: beforeVisit, during_visit: duringVisit, checkout, next_visit: nextVisit };
+  const compatibilityLabel: Record<string, string> = { same_visit: sameVisit, next_visit: nextVisit, consultation_required: consultation, avoid };
+  const statusLabel: Record<string, string> = { draft, active, disabled };
+
   const [overview, setOverview] = useState<AverageTicketOverview | null>(null);
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -567,15 +557,15 @@ const BusinessAverageTicketPage = () => {
             <Tabs defaultValue="daily" className="space-y-6">
               {!!matrix.business_knowledge_sources?.length && <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring">Сведения о бизнесе при подготовке рекомендаций</summary><ul className="mt-3 grid gap-2">{matrix.business_knowledge_sources.map(source=><li key={source.id}><Link className="underline" to={source.href}>{source.label||source.source}</Link></li>)}</ul><p className="mt-3 text-muted-foreground">Справочные сведения не подтверждают доступность места, мастера и времени и не заменяют финансовые данные.</p></details>}
               <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:grid-cols-4">
-                <TabsTrigger value="daily">План на день</TabsTrigger>
-                <TabsTrigger value="matrix">Матрица</TabsTrigger>
-                <TabsTrigger value="scripts">Скрипты</TabsTrigger>
-                <TabsTrigger value="packages">Пакеты</TabsTrigger>
+                <TabsTrigger value="daily">{daily}</TabsTrigger>
+                <TabsTrigger value="matrix">{matrixTitle}</TabsTrigger>
+                <TabsTrigger value="scripts">{scripts}</TabsTrigger>
+                <TabsTrigger value="packages">{bundles}</TabsTrigger>
               </TabsList>
 
               <TabsContent value="daily" className="space-y-6">
                 <DashboardSection
-                  title="План на день"
+                  title={daily}
                   description="Реальные записи на сегодня: время, клиент, основная услуга, предложение, скрипт и фиксация результата."
                 >
                   {(overview?.daily_plan || []).length > 0 ? (
@@ -598,7 +588,7 @@ const BusinessAverageTicketPage = () => {
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                                   <div className="max-w-3xl">
                                     <div className="font-medium text-slate-950">Предложить: {addon.service}</div>
-                                    <div className="mt-1 text-xs text-slate-500">{timingLabel[addon.offer_timing] || addon.offer_timing} · {addon.price || 'цена не указана'}</div>
+                                    <div className="mt-1 text-xs text-slate-500">{timingLabel[addon.offer_timing] || addon.offer_timing} · {addon.price || noPrice}</div>
                                     <p className="mt-2 text-sm leading-6 text-slate-700">{addon.admin_script || addon.master_script || addon.reason}</p>
                                   </div>
                                   <div className="flex flex-wrap gap-2">
@@ -625,19 +615,19 @@ const BusinessAverageTicketPage = () => {
 
               <TabsContent value="matrix" className="space-y-6">
                 <DashboardSection
-                  title="Матрица допродаж"
+                  title={matrixTitle}
                   description={`Активные связки: ${activeLinks}/${totalLinks}. Можно редактировать причину, скрипты, момент предложения и совместимость.`}
                 >
                   <div className="overflow-x-auto">
                     <Table>
                       <TableHeader>
                         <TableRow>
-                          <TableHead>Основная услуга</TableHead>
-                          <TableHead>Что предложить</TableHead>
-                          <TableHead>Когда</TableHead>
-                          <TableHead>Совместимость</TableHead>
-                          <TableHead>Статус</TableHead>
-                          <TableHead className="text-right">Действия</TableHead>
+                          <TableHead>{primary}</TableHead>
+                          <TableHead>{addOn}</TableHead>
+                          <TableHead>{timing}</TableHead>
+                          <TableHead>{compatibility}</TableHead>
+                          <TableHead>{status}</TableHead>
+                          <TableHead className="text-right">{actions}</TableHead>
                         </TableRow>
                       </TableHeader>
                       <TableBody>
@@ -649,7 +639,7 @@ const BusinessAverageTicketPage = () => {
                             </TableCell>
                             <TableCell className="min-w-72 align-top">
                               <div className="font-medium text-slate-950">{link.addon.service}</div>
-                              <div className="text-xs text-slate-500">{link.addon.category} · {link.addon.price || 'цена не указана'}</div>
+                              <div className="text-xs text-slate-500">{link.addon.category} · {link.addon.price || noPrice}</div>
                               <p className="mt-2 text-sm leading-6 text-slate-600">{link.addon.reason}</p>
                             </TableCell>
                             <TableCell className="align-top">{timingLabel[link.addon.offer_timing] || link.addon.offer_timing}</TableCell>
@@ -663,10 +653,10 @@ const BusinessAverageTicketPage = () => {
                               <div className="flex justify-end gap-2">
                                 <Button size="sm" variant="outline" onClick={() => openEdit(link)}>
                                   <Edit3 className="mr-2 h-4 w-4" />
-                                  Править
+                                  {editLabel}
                                 </Button>
                                 <Button size="sm" variant="ghost" onClick={() => patchLink({ link_id: link.addon.id, status: link.addon.status === 'active' ? 'disabled' : 'active' })}>
-                                  {link.addon.status === 'active' ? 'Отключить' : 'Включить'}
+                                  {link.addon.status === 'active' ? disable : enable}
                                 </Button>
                               </div>
                             </TableCell>
@@ -679,7 +669,7 @@ const BusinessAverageTicketPage = () => {
               </TabsContent>
 
               <TabsContent value="scripts" className="space-y-6">
-                <DashboardSection title="Скрипты" description="Скрипты привязаны к связке, чтобы администратор и мастер говорили об одной ценности.">
+                <DashboardSection title={scripts} description="Скрипты привязаны к связке, чтобы администратор и мастер говорили об одной ценности.">
                   <div className="grid gap-4 lg:grid-cols-2">
                     {links.slice(0, 24).map(({ row, addon }) => (
                       <div key={`script-${addon.id}`} className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
@@ -702,7 +692,7 @@ const BusinessAverageTicketPage = () => {
 
               <TabsContent value="packages" className="space-y-6">
                 <DashboardSection
-                  title="Пакетные предложения"
+                  title={bundles}
                   description="Пакеты собираются вручную из услуг “Работы с картами”, с расчётом суммы по прайсу и отдельной пакетной ценой или бонусом."
                   actions={<Button className="gap-2" onClick={() => openPackageEditor()}><Plus className="h-4 w-4" />Пакет</Button>}
                 >
@@ -715,7 +705,7 @@ const BusinessAverageTicketPage = () => {
                             <div className="flex items-center gap-2">
                               <Button size="sm" variant="outline" onClick={() => openPackageEditor(item)}>
                                 <Edit3 className="mr-2 h-4 w-4" />
-                                Править
+                                {editLabel}
                               </Button>
                               <PackageCheck className="h-5 w-5 shrink-0 text-slate-400" />
                             </div>
@@ -793,21 +783,21 @@ const BusinessAverageTicketPage = () => {
             </div>
             <div className="grid gap-3 md:grid-cols-3">
               <div className="grid gap-2">
-                <Label>Когда</Label>
+                <Label>{timing}</Label>
                 <Select value={editDraft.offer_timing} onValueChange={(value) => setEditDraft({ ...editDraft, offer_timing: value })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(timingLabel).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Совместимость</Label>
+                <Label>{compatibility}</Label>
                 <Select value={editDraft.compatibility} onValueChange={(value) => setEditDraft({ ...editDraft, compatibility: value })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(compatibilityLabel).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Статус</Label>
+                <Label>{status}</Label>
                 <Select value={editDraft.status} onValueChange={(value) => setEditDraft({ ...editDraft, status: value })}>
                   <SelectTrigger><SelectValue /></SelectTrigger>
                   <SelectContent>{Object.entries(statusLabel).map(([value, label]) => <SelectItem key={value} value={value}>{label}</SelectItem>)}</SelectContent>
@@ -834,7 +824,7 @@ const BusinessAverageTicketPage = () => {
           <div className="grid gap-4">
             <div className="grid gap-3 md:grid-cols-2">
               <div className="grid gap-2">
-                <Label>Основная услуга</Label>
+                <Label>{primary}</Label>
                 <Select value={manualLink.main_service_id} onValueChange={(value) => setManualLink({ ...manualLink, main_service_id: value })}>
                   <SelectTrigger><SelectValue placeholder="Выберите услугу" /></SelectTrigger>
                   <SelectContent>{services.map((item) => <SelectItem key={item.id} value={item.id}>{serviceName(item)}</SelectItem>)}</SelectContent>
@@ -884,7 +874,7 @@ const BusinessAverageTicketPage = () => {
             <Textarea placeholder="Позиционирование" value={packageDraft.positioning} onChange={(event) => setPackageDraft({ ...packageDraft, positioning: event.target.value })} />
             <Textarea placeholder="Скрипт продажи" value={packageDraft.script} onChange={(event) => setPackageDraft({ ...packageDraft, script: event.target.value })} />
             <div className="max-h-40 overflow-auto rounded-lg border border-slate-200 p-3 text-xs text-slate-600">
-              {services.slice(0, 120).map((item) => <div key={item.id}>{item.id} · {serviceName(item)} · {item.price || 'цена не указана'}</div>)}
+              {services.slice(0, 120).map((item) => <div key={item.id}>{item.id} · {serviceName(item)} · {item.price || noPrice}</div>)}
             </div>
           </div>
           <DialogFooter>
