@@ -246,6 +246,13 @@ const arAgentQuickstart = enAgentQuickstart
   .replace('# 4. Create a safe test approval request', '# 4. أنشئ طلب موافقة تجريبيًا')
   .replace('# 5. Request live access after sandbox verification', '# 5. اطلب الوصول إلى بيئة الإنتاج بعد التحقق من الاختبار');
 
+const elAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. Διαβάστε τις προδιαγραφές του API πρακτόρων')
+  .replace('# 2. Check the security policy', '# 2. Ελέγξτε την πολιτική ασφάλειας')
+  .replace('# 3. Run the sandbox self-test', '# 3. Εκτελέστε τον αυτοέλεγχο στο περιβάλλον δοκιμών')
+  .replace('# 4. Create a safe test approval request', '# 4. Δημιουργήστε ένα δοκιμαστικό αίτημα έγκρισης')
+  .replace('# 5. Request live access after sandbox verification', '# 5. Ζητήστε πρόσβαση στην παραγωγή αφού επαληθεύσετε τη δοκιμή');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -390,7 +397,6 @@ const docsShellCopy: Record<Exclude<DocsLanguage, keyof typeof localizedDocs>, D
 type AvailabilityNotice = { title: string; body: string };
 
 const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityNotice> = {
-  el: { title: "Γλώσσες τεχνικής τεκμηρίωσης", body: "Η πλήρης τεχνική τεκμηρίωση είναι προς το παρόν διαθέσιμη στα αγγλικά και στα ρωσικά. Το τεχνικό περιεχόμενο παρακάτω εμφανίζεται στα αγγλικά." },
   th: { title: "ภาษาของเอกสารทางเทคนิค", body: "ขณะนี้เอกสารทางเทคนิคฉบับเต็มมีให้บริการเป็นภาษาอังกฤษและภาษารัสเซีย เนื้อหาทางเทคนิคด้านล่างจะแสดงเป็นภาษาอังกฤษ" },
   ha: { title: "Harsunan takardun fasaha", body: "Cikakkun takardun fasaha suna samuwa a Turanci da Rashanci a halin yanzu. Ana nuna bayanan fasaha da ke ƙasa a Turanci." },
 };
@@ -411,7 +417,7 @@ const DocsPage = () => {
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
   const agentQuickstart = {
     ru: ruAgentQuickstart, en: enAgentQuickstart, es: esAgentQuickstart, fr: frAgentQuickstart,
-    de: deAgentQuickstart, tr: trAgentQuickstart, ar: arAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
+    de: deAgentQuickstart, tr: trAgentQuickstart, ar: arAgentQuickstart, el: elAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
   }[docsLanguage];
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;
