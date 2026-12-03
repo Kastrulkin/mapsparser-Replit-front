@@ -3124,9 +3124,9 @@ function ContentWorkspace() {
                         {alternativesCopy[4]} <ChevronDown className="h-4 w-4 text-slate-400" />
                       </summary>
                       <div className="space-y-2 px-3 pb-3">
-                        {generationAlternatives.map((variant) => (
+                        {generationAlternatives.map((variant, index) => (
                           <button key={variant.id} type="button" onClick={() => { void selectDraftVariant(variant); }} className="w-full rounded-2xl bg-slate-50 p-3 text-left transition-colors hover:bg-slate-100 active:scale-[0.96] transition-transform">
-                            <span className="text-sm font-semibold text-slate-900">{variant.angle || alternativesCopy[5]}</span>
+                            <span className="text-sm font-semibold text-slate-900">{variant.angle?.trim() && !/^Подход\s+\d+$/u.test(variant.angle.trim()) ? variant.angle : `${alternativesCopy[5]} · ${countFormat.format(index + 1)}`}</span>
                             <span className="mt-1 line-clamp-3 block text-pretty text-sm leading-6 text-slate-600">{variant.text}</span>
                           </button>
                         ))}
