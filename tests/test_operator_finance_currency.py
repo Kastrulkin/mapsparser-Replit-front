@@ -28,3 +28,21 @@ def test_mixed_currency_needs_separate_record(message):
 def test_settings_are_not_modified_by_financial_normalization():
     args={'kind':'settings','currency':'EUR'}
     assert verify_currency('Рубли не сохраняй',args)==args
+
+
+@pytest.mark.parametrize(('message', 'expected'), [
+    ('Today we brought in $350', 'USD'),
+    ('Hoy facturamos 350 €', 'EUR'),
+    ('Bugün 3.500 TL ciro kaydettik', 'TRY'),
+    ('إيرادات بقيمة ١٣٠٠ درهم إماراتي', 'AED'),
+    ('มีรายรับ 12,000 บาท', 'THB'),
+    ('Այսօր ունեցել ենք 140 000 դրամ հասույթ', 'AMD'),
+    ('Jimillar kuɗin shiga ₦150,000', 'NGN'),
+    ('Jimillar kuɗin shiga 150000 NGN', 'NGN'),
+    ('Бүгін түсім 170 000 теңге', 'KZT'),
+])
+def test_localized_currency_overrides_model_guess(message, expected):
+    arguments = {'kind': 'daily', 'currency': 'EUR', 'values': {'currency': 'EUR', 'checks': '10'}}
+    assert verify_currency(message, arguments) == {
+        'kind': 'daily', 'currency': expected, 'values': {'checks': '10'},
+    }

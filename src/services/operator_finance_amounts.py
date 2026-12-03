@@ -14,7 +14,7 @@ def verify_currency(message, arguments):
     result = dict(arguments)
     if result.get('kind', 'daily') not in {'daily', 'transaction'}:
         return result
-    currencies = set(re.findall(r'\b(?:RUB|EUR|USD|BYN|KZT|GBP|GEL|AMD|AED|UZS|KGS|TRY|THB)\b', message.upper()))
+    currencies = set(re.findall(r'\b(?:RUB|EUR|USD|BYN|KZT|GBP|GEL|AMD|AED|NGN|UZS|KGS|TRY|THB)\b', message.upper()))
     text = message.casefold()
     if re.search(r'белорусск\w*\s+рубл\w*', text):
         currencies.add('BYN')
@@ -23,7 +23,12 @@ def verify_currency(message, arguments):
         (r'\bруб(?:ль|ли|ля|лей|лях|лями)?\b|₽|\d\s*р\b', 'RUB'),
         (r'\bевро\b|€', 'EUR'),
         (r'\bдоллар\w*\b|\$', 'USD'),
-        (r'\bтенге\b', 'KZT'),
+        (r'\bтенге\b|\bтеңге\b|₸', 'KZT'),
+        (r'₺|\d\s*tl\b', 'TRY'),
+        (r'\d\s*درهم\s+إماراتي\b', 'AED'),
+        (r'฿|\d\s*บาท', 'THB'),
+        (r'֏|\d\s*դրամ\b', 'AMD'),
+        (r'₦', 'NGN'),
     ]:
         if re.search(pattern, text):
             currencies.add(currency)
