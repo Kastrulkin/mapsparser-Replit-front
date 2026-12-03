@@ -167,6 +167,26 @@ describe('InfluencerPromotionPage accessibility states', () => {
     });
   });
 
+  it('shows a completed search with no matches in Spanish', async () => {
+    const user = userEvent.setup();
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path === '/promotion/influencers/searches') {
+        return { search: { id: 'search-1', status: 'ready', results: [] } };
+      }
+      return emptyOverview;
+    });
+    renderPage('/dashboard/influencers/operations', 'es');
+    expect(await screen.findByRole('heading', { name: 'Todavía no has buscado creadores' })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Iniciar búsqueda' }));
+    expect(await screen.findByRole('heading', { name: 'Ningún perfil coincide con estos filtros' })).toBeInTheDocument();
+  });
+
+  it('renders a localized overview failure when the server returns a Russian error', async () => {
+    vi.mocked(newAuth.makeRequest).mockRejectedValueOnce(new Error('Сервис временно недоступен'));
+    renderPage('/dashboard/influencers/operations', 'es');
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo cargar el espacio de creadores locales.');
+  });
+
   it('rejects an inverted audience range before starting discovery', async () => {
     const user = userEvent.setup();
     renderPage();

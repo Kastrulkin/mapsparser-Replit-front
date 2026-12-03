@@ -1,3 +1,4 @@
+import { influencerSearchStatusCopy } from '@/i18n/influencerSearchStatusCopy';
 import { influencerSearchCopy } from '@/i18n/influencerSearchCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { influencerWorkspaceEntryCopy } from '@/i18n/influencerWorkspaceEntryCopy';
@@ -354,6 +355,8 @@ export const InfluencerPromotionPage = () => {
   const [pickBusiness, title, lockedDescription, accessReason, plan, find, compare, track, back, promotion,
     description, journey, next, start, review, approval, found, shortlisted, , , , , , loadingText] = influencerWorkspaceEntryCopy[language];
   const searchCopy = influencerSearchCopy[language];
+  const [loadFailed, refreshFailed, invalidRange, searchFailed, started, completed, pendingTitle,
+    pendingHelp, initialTitle, initialHelp, noMatches, noMatchesHelp] = influencerSearchStatusCopy[language];
   const numbers = new Intl.NumberFormat(language);
   const formatNumber = (value: unknown) => numbers.format(Number(value || 0));
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardContext>();
@@ -454,11 +457,11 @@ export const InfluencerPromotionPage = () => {
       }
     } catch (loadError) {
       if (scopeRef.current !== currentBusinessId) return;
-      setError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить продвижение через авторов.');
+      setError(language === 'ru' && loadError instanceof Error ? loadError.message : loadFailed);
     } finally {
       if (scopeRef.current === currentBusinessId) setLoading(false);
     }
-  }, [currentBusiness?.creator_promotion_available, currentBusinessId, request]);
+  }, [currentBusiness?.creator_promotion_available, currentBusinessId, language, loadFailed, request]);
 
   useEffect(() => { void loadOverview(); }, [loadOverview]);
 
@@ -469,17 +472,17 @@ export const InfluencerPromotionPage = () => {
     const timer = window.setInterval(() => {
       void request(`/promotion/influencers/searches/${searchJob.id}`)
         .then((response) => setSearchJob(response.search || null))
-        .catch((pollError) => setError(pollError instanceof Error ? pollError.message : 'Не удалось обновить ход поиска.'));
+        .catch(() => setError(refreshFailed));
     }, 2000);
     return () => window.clearInterval(timer);
-  }, [request, searchJob?.id, searchJob?.status]);
+  }, [refreshFailed, request, searchJob?.id, searchJob?.status]);
 
   const runSearch = async () => {
     if (!currentBusinessId) return;
     const minimumAudience = audienceMin === '' ? undefined : Math.max(0, Number(audienceMin));
     const maximumAudience = audienceMax === '' ? undefined : Math.max(0, Number(audienceMax));
     if (minimumAudience !== undefined && maximumAudience !== undefined && minimumAudience > maximumAudience) {
-      setError('Минимальная аудитория не может быть больше максимальной.');
+      setError(invalidRange);
       return;
     }
     setBusy('search');
@@ -508,9 +511,11 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSearchJob(response.search || null);
-      setNotice(response.search?.status === 'ready' ? 'Поиск завершён. Проверьте объяснения и соберите shortlist.' : 'Поиск запущен. Первые кандидаты появятся здесь автоматически.');
+      if (response.search?.status !== 'failed') {
+        setNotice(['ready', 'partial'].includes(response.search?.status) ? completed : started);
+      }
     } catch (searchError) {
-      setError(searchError instanceof Error ? searchError.message : 'Не удалось выполнить поиск.');
+      setError(language === 'ru' && searchError instanceof Error ? searchError.message : searchFailed);
     } finally {
       setBusy('');
     }
@@ -1044,7 +1049,7 @@ export const InfluencerPromotionPage = () => {
               ))}
               {visibleResults.length < results.length ? <div className="flex justify-center"><Button variant="outline" onClick={() => setVisibleResultLimit((current) => current + resultsPageSize)} className="min-h-11 rounded-xl bg-white px-5">Показать ещё <span className="tabular-nums">{Math.min(resultsPageSize, results.length - visibleResults.length)}</span></Button></div> : null}
             </section>
-          ) : ['created', 'searching', 'enriching', 'checking'].includes(searchJob?.status || '') ? <EmptyState icon={Loader2} title="Ищем и проверяем площадки" description="Можно перейти в другой раздел. Поиск продолжится в фоне, а найденные кандидаты появятся здесь автоматически." /> : <EmptyState icon={Search} title="Подходящих авторов ещё не искали" description="Укажите аудиторию и район. LocalOS проверит существующие публичные источники, объяснит соответствие и покажет, где данных недостаточно." />}
+          ) : ['created', 'searching', 'enriching', 'checking'].includes(searchJob?.status || '') ? <EmptyState icon={Loader2} title={pendingTitle} description={pendingHelp} /> : <EmptyState icon={Search} title={searchJob?.status === 'failed' ? searchFailed : searchJob ? noMatches : initialTitle} description={searchJob?.status === 'failed' ? '' : searchJob ? noMatchesHelp : initialHelp} />}
         </div>
       ) : null}
 
