@@ -4,6 +4,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, Di
 import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { newAuth } from '@/lib/auth_new';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { connectionHelpCopy } from '@/i18n/connectionHelpCopy';
 
 type HelpProps = { businessId?: string | null; business?: string | null; address?: string | null; service?: string };
 
@@ -11,12 +13,15 @@ export function ConnectionHelpButton(props: HelpProps) {
   return <ConnectionHelpForm key={(props.businessId || '') + ':' + (props.service || '')} {...props} />;
 }
 
-function ConnectionHelpForm({ businessId, business, address, service = 'Подключения' }: HelpProps) {
+function ConnectionHelpForm({ businessId, business, address, service }: HelpProps) {
+  const { language } = useLanguage();
+  const copy = connectionHelpCopy[language];
+  const serviceLabel = service || copy.service;
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState('');
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const [savedId, setSavedId] = useState('');
-  const [error, setError] = useState('');
+  const [error, setError] = useState(false);
   const [busy, setBusy] = useState(false);
   const pending = useRef(false);
   const [history, setHistory] = useState<{id:string;request_text:string;status:string}[]>([]);
@@ -33,43 +38,43 @@ function ConnectionHelpForm({ businessId, business, address, service = 'Подк
     if (pending.current || !businessId || !message.trim()) return;
     pending.current = true;
     setBusy(true);
-    setError('');
+    setError(false);
     try {
       const result = await newAuth.makeRequest('/business/' + encodeURIComponent(businessId) + '/connection-help', {
-        method: 'POST', body: JSON.stringify({ service, message, request_id: requestId }),
+        method: 'POST', body: JSON.stringify({ service: service || connectionHelpCopy.ru.service, message, request_id: requestId }),
       });
       setSavedId(result.request_id);
-    } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Не удалось сохранить обращение. Повторите попытку.');
+    } catch {
+      setError(true);
     } finally {
       pending.current = false;
       setBusy(false);
     }
   };
   return <Dialog open={open} onOpenChange={value => { if (!busy) setOpen(value); }}>
-    <DialogTrigger asChild><Button variant="outline">Помогите настроить подключение</Button></DialogTrigger>
-    <DialogContent>
+    <DialogTrigger asChild><Button variant="outline">{copy.trigger}</Button></DialogTrigger>
+    <DialogContent className="max-h-[85dvh] w-[calc(100%_-_2rem)] overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>Помощь с подключением</DialogTitle>
-        <DialogDescription>{[business, address, service].filter(Boolean).join(' · ')}</DialogDescription>
+        <DialogTitle>{copy.title}</DialogTitle>
+        <DialogDescription>{[business, address, serviceLabel].filter(Boolean).join(' · ')}</DialogDescription>
       </DialogHeader>
       {savedId ? <div role="status" className="space-y-3">
-        <p>Обращение сохранено в очереди команды LocalOS. Ответим на почту вашего аккаунта.</p>
-        <p className="break-all text-xs text-muted-foreground">Номер обращения {savedId}</p>
-        <Button variant="outline" onClick={() => { setMessage(''); setSavedId(''); setRequestId(crypto.randomUUID()); }}>Задать ещё вопрос</Button>
+        <p>{copy.received}</p>
+        <p className="break-all text-xs text-muted-foreground">{copy.reference} <bdi>{savedId}</bdi></p>
+        <Button variant="outline" onClick={() => { setMessage(''); setSavedId(''); setRequestId(crypto.randomUUID()); }}>{copy.another}</Button>
       </div> : <form className="space-y-4" onSubmit={event => { event.preventDefault(); void send(); }}>
-        <Label htmlFor={'connection-help-' + requestId}>На каком шаге нужна помощь?</Label>
-        <Textarea id={'connection-help-' + requestId} value={message} onChange={event => setMessage(event.target.value)} maxLength={2000} disabled={busy} required placeholder="Например, не вижу раздел «Доступы» в Яндекс Бизнесе" />
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <Button type="submit" disabled={busy || !businessId || !message.trim()}>{busy ? 'Сохраняем…' : 'Отправить запрос команде'}</Button>
-        {!businessId && <p className="text-sm text-muted-foreground">Выберите бизнес для обращения из кабинета.</p>}
+        <Label htmlFor={'connection-help-' + requestId}>{copy.question}</Label>
+        <Textarea id={'connection-help-' + requestId} value={message} onChange={event => setMessage(event.target.value)} maxLength={2000} disabled={busy} required placeholder={copy.example} />
+        {error && <p role="alert" className="text-sm text-destructive">{copy.failed}</p>}
+        <Button type="submit" disabled={busy || !businessId || !message.trim()}>{busy ? copy.sending : copy.submit}</Button>
+        {!businessId && <p className="text-sm text-muted-foreground">{copy.selectBusiness}</p>}
       </form>}
       {history.length > 0 && <details className="space-y-2 text-sm">
-        <summary className="cursor-pointer font-medium">Ваши запросы помощи</summary>
-        {history.map(item => <p key={item.id} className="rounded-lg border p-2">{item.request_text} · {item.status === 'done' ? 'Помощь оказана' : item.status === 'in_progress' ? 'В работе' : 'Принято командой'}</p>)}
+        <summary className="cursor-pointer font-medium">{copy.history}</summary>
+        {history.map(item => <p key={item.id} className="rounded-lg border p-2">{item.request_text} · {item.status === 'done' ? copy.resolved : item.status === 'in_progress' ? copy.inProgress : copy.queued}</p>)}
       </details>}
-      {historyError && <p className="text-xs text-muted-foreground">История обращений сейчас недоступна.</p>}
-      <a className="text-sm underline" href={'mailto:info@localos.pro?subject=' + encodeURIComponent('Помощь с подключением в LocalOS') + '&body=' + encodeURIComponent([business, address, service, message].filter(Boolean).join('\n'))}>Написать по электронной почте</a>
+      {historyError && <p className="text-xs text-muted-foreground">{copy.historyUnavailable}</p>}
+      <a className="text-sm underline" href={'mailto:info@localos.pro?subject=' + encodeURIComponent(copy.emailSubject) + '&body=' + encodeURIComponent([business, address, serviceLabel, message].filter(Boolean).join('\n'))}>{copy.emailAction}</a>
     </DialogContent>
   </Dialog>;
 }
