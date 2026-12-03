@@ -1,4 +1,4 @@
-import { draftGenerationCopy } from '@/i18n/draftGenerationCopy';
+import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
 import { publicationDetailsPrompt, publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy, publicationVariantFeedback } from '@/i18n/publicationVariantCopy';
@@ -2797,6 +2797,7 @@ function ContentWorkspace() {
   const [detailsPromptTitle, detailsPromptHint, detailsPromptAction] = publicationDetailsPrompt[language];
   const drawerCopy = publicationDrawerCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
+  const draftEditor = draftEditorCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
     const hasPosts = selectedPosts.length > 0;
@@ -2990,8 +2991,8 @@ function ContentWorkspace() {
             <div className="grid min-h-full gap-6 lg:grid-cols-[1fr_300px]">
               <div>
                 <SheetHeader>
-                  <SheetTitle className="text-2xl">Публикация</SheetTitle>
-                  <SheetDescription>Текст, предпросмотр и подтверждение перед выходом наружу.</SheetDescription>
+                  <SheetTitle className="text-2xl">{draftEditor[0]}</SheetTitle>
+                  <SheetDescription>{draftEditor[1]}</SheetDescription>
                 </SheetHeader>
                 <div className="mt-6 space-y-4">
                   <Input
@@ -3002,14 +3003,14 @@ function ContentWorkspace() {
                   <div className="flex flex-col gap-3 rounded-3xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                       <div className="text-sm font-semibold text-slate-950">
-                        {hasDraftText ? 'Текст уже есть' : 'Текста ещё нет'}
+                        {hasDraftText ? draftEditor[2] : draftEditor[3]}
                       </div>
                       <div className="mt-1 text-sm text-slate-500">
                         {hasDraftText
-                          ? 'Можно поправить вручную или попросить LocalOS написать заново.'
+                          ? draftEditor[4]
                           : hasFallbackDraft
-                            ? 'ИИ не смог подготовить хороший текст с первого раза. Попробуйте ещё раз.'
-                            : 'LocalOS напишет новость по теме из контент-плана.'}
+                            ? draftEditor[5]
+                            : draftEditor[6]}
                       </div>
                     </div>
                     <Button
@@ -3024,10 +3025,10 @@ function ContentWorkspace() {
                         : <Wand2 className="mr-2 h-4 w-4" />}
                       <span translate="no" className="notranslate">
                         {busyAction === 'generate-draft'
-                          ? 'Пишем...'
+                          ? draftEditor[7]
                           : hasDraftText
-                            ? 'Сгенерировать заново'
-                            : 'Сгенерировать текст'}
+                            ? draftEditor[8]
+                            : draftEditor[9]}
                       </span>
                     </Button>
                   </div>
