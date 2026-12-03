@@ -2020,3 +2020,21 @@ def test_beauty_plan_topics_keep_the_original_template_identity(language):
         assert translated["template_key"] == source["template_key"] == "beauty_salon"
         assert translated["scheduled_for"] == source["scheduled_for"]
         assert translated["theme"] != source["theme"]
+
+
+@pytest.mark.parametrize("language", "en es fr de el tr ar th hy ha kk".split())
+def test_cultural_venue_topics_translate_and_keep_the_original_schedule(language):
+    context = {"business": {"name": "Nova", "description": "культурный центр"}}
+    settings = {
+        "period_days": 14,
+        "density": "active",
+        "period_start": date(2026, 12, 1),
+        "content_mix": {"seasonal": False},
+    }
+    original = build_content_plan_skeleton(context, **settings)
+    localized = build_content_plan_skeleton(context, language=language, **settings)
+    assert original["items"]
+    for source, translated in zip(original["items"], localized["items"]):
+        assert translated["template_key"] == source["template_key"] == "culture_event_center"
+        assert translated["scheduled_for"] == source["scheduled_for"]
+        assert translated["theme"] != source["theme"]

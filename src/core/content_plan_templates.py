@@ -388,15 +388,37 @@ BEAUTY_TEMPLATE_TOPIC_TITLES = {
 }
 
 
+CULTURE_TEMPLATE_TOPIC_TYPES = ("event", "space", "behind_scenes", "author_story", "community", "faq", "quote")
+
+CULTURE_TEMPLATE_TOPIC_TITLES = {
+    "en": ("What’s on next", "An evening at the venue", "Behind the scenes before the event", "Meet someone taking part", "Highlights from the last event", "A question before your visit", "One idea to take away from the event"),
+    "es": ("El próximo evento de la agenda", "Una velada en el centro", "Entre bastidores antes del evento", "La historia de un participante", "Lo más destacado del último evento", "Una pregunta antes de la visita", "Una idea para recordar del evento"),
+    "fr": ("Le prochain rendez-vous à l’affiche", "Une soirée au centre", "Dans les coulisses avant l’événement", "Portrait d’un participant", "Retour sur le dernier événement", "Une question avant votre visite", "Une idée à retenir de l’événement"),
+    "de": ("Die nächste Veranstaltung im Programm", "Ein Abend vor Ort", "Hinter den Kulissen vor der Veranstaltung", "Die Geschichte eines Mitwirkenden", "Rückblick auf die letzte Veranstaltung", "Eine Frage vor dem Besuch", "Ein Gedanke, der von der Veranstaltung bleibt"),
+    "el": ("Η επόμενη εκδήλωση στο πρόγραμμα", "Ένα βράδυ στον χώρο", "Στα παρασκήνια πριν από την εκδήλωση", "Η ιστορία ενός συμμετέχοντα", "Στιγμιότυπα από την τελευταία εκδήλωση", "Μια ερώτηση πριν από την επίσκεψη", "Μια ιδέα που κρατήσαμε από την εκδήλωση"),
+    "tr": ("Programdaki bir sonraki etkinlik", "Mekânda bir akşam", "Etkinlik hazırlığının perde arkası", "Etkinliğe katılan birinin hikâyesi", "Son etkinlikten öne çıkanlar", "Ziyaret öncesi bir soru", "Etkinlikten akılda kalan bir fikir"),
+    "ar": ("الفعالية المقبلة في البرنامج", "أمسية في المكان", "كواليس التحضير للفعالية", "قصة أحد المشاركين", "أبرز لحظات الفعالية السابقة", "سؤال قبل الزيارة", "فكرة تستحق التذكر من الفعالية"),
+    "th": ("กิจกรรมถัดไปในปฏิทิน", "บรรยากาศหนึ่งค่ำคืนที่นี่", "เบื้องหลังการเตรียมงาน", "เรื่องราวของผู้ร่วมงานคนหนึ่ง", "ไฮไลต์จากงานครั้งล่าสุด", "หนึ่งคำถามก่อนมาเยือน", "หนึ่งแนวคิดที่ได้จากงาน"),
+    "hy": ("Ծրագրի հաջորդ միջոցառումը", "Մի երեկո այս հարթակում", "Միջոցառման նախապատրաստման կուլիսներում", "Մասնակիցներից մեկի պատմությունը", "Նախորդ միջոցառման հիշարժան պահերը", "Մի հարց այցելությունից առաջ", "Միջոցառումից հիշվող մի միտք"),
+    "ha": ("Taro na gaba a jadawali", "Wata maraice a wurin taron", "Yadda ake shirin taron a bayan fage", "Labarin ɗaya daga cikin mahalarta", "Fitattun lokutan taron da ya gabata", "Tambaya ɗaya kafin ziyara", "Wani tunani da ya fito daga taron"),
+    "kk": ("Афишадағы келесі іс-шара", "Осы жерде өткен бір кеш", "Іс-шараға дайындықтың арғы жағы", "Қатысушылардың бірінің оқиғасы", "Өткен іс-шараның есте қалған сәттері", "Келмес бұрын туатын бір сұрақ", "Іс-шарадан есте қалған бір ой"),
+}
+
+
+LOCALIZED_TEMPLATE_TOPICS = {
+    "beauty_salon": (BEAUTY_TEMPLATE_TOPIC_TYPES, BEAUTY_TEMPLATE_TOPIC_TITLES),
+    "culture_event_center": (CULTURE_TEMPLATE_TOPIC_TYPES, CULTURE_TEMPLATE_TOPIC_TITLES),
+}
+
+
 def localized_template_theme(item: dict[str, Any], language: str) -> str:
-    theme = item["theme"]
-    titles = BEAUTY_TEMPLATE_TOPIC_TITLES.get(language)
-    if not titles or item["template_key"] != "beauty_salon":
-        return theme
-    for topic_type, title in zip(BEAUTY_TEMPLATE_TOPIC_TYPES, titles):
-        if item["content_type"] == topic_type:
-            return title
-    return theme
+    template_topics = LOCALIZED_TEMPLATE_TOPICS.get(item["template_key"])
+    if template_topics:
+        topic_types, titles_by_language = template_topics
+        for topic_type, title in zip(topic_types, titles_by_language.get(language, ())):
+            if item["content_type"] == topic_type:
+                return title
+    return item["theme"]
 
 
 def build_template_candidates(context: dict[str, Any], recent_blob: str = "") -> list[dict[str, Any]]:
