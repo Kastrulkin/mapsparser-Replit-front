@@ -19,6 +19,21 @@ describe('ActionPreviewSheet', () => {
     expect(cancel).not.toHaveBeenCalled();
   });
 
+  it('shows the server-reviewed plan period and frequency in Kazakh', async () => {
+    const confirm = vi.fn();
+    const user = userEvent.setup();
+    render(<ActionPreviewSheet preview={{
+      action_id: 'plan-action', capability: 'content.plan.generate',
+      objects: [{ id: 'business-1', period_days: 14, density: 'active' }],
+      changes: [{ label: 'Собрать контент-план на 14 дней' }],
+    }} busy={false} planLanguage="kk" onCancel={vi.fn()} onConfirm={confirm} />);
+    expect(screen.getByRole('dialog', { name: 'Жоспар параметрлерін тексеріңіз' })).toBeVisible();
+    expect(screen.getByText(/14 күн.*Аптасына 3 рет/)).toBeVisible();
+    expect(screen.queryByText('Собрать контент-план на 14 дней')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Жоспар құру' }));
+    expect(confirm).toHaveBeenCalledTimes(1);
+  });
+
   it('blocks dismissal while confirmation is running', async () => {
     const cancel = vi.fn();
     const user = userEvent.setup();
