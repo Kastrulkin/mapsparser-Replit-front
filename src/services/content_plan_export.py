@@ -93,10 +93,10 @@ def _render_browser_pdf(language, title, context, exported, headers, rows):
             browser.close()
 
 
-def render_export(plan, file_format):
+def render_export(plan, file_format, language=None):
     output = BytesIO()
     meta = (plan.get("generated_plan_json") or {}).get("meta") or {}
-    language = str(meta.get("language") or "ru")
+    language = language or str(meta.get("language") or "ru")
     sheet_title, exported, headers, _ = XLSX_COPY.get(language, XLSX_COPY["ru"])
     title = plan.get("title") or sheet_title
     context = f"{plan.get('scope_target_label') or ''} · {display_date(plan.get('period_start'))} — {display_date(plan.get('period_end'))}"

@@ -57,3 +57,17 @@ def test_download_rechecks_access(monkeypatch):
 
 def test_format_is_validated(monkeypatch):
     assert client(monkeypatch).post('/api/content-plans/plan/export', json={'format': '../csv'}).status_code == 400
+
+
+def test_export_carries_interface_language_in_signed_download(monkeypatch):
+    browser = client(monkeypatch)
+    calls = []
+
+    def render(plan, file_format, language):
+        calls.append(language)
+        return BytesIO(b"file")
+
+    monkeypatch.setattr(api, "render_export", render)
+    result = browser.post("/api/content-plans/plan/export", json={"format": "xlsx", "language": "kk"})
+    assert browser.get(result.json["download_url"]).status_code == 200
+    assert calls == ["kk"]

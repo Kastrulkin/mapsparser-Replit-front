@@ -1,0 +1,18 @@
+import type { Language } from './LanguageContext.logic';
+
+export const planDownloadCopy: Record<Language, readonly [
+  title: string, dirty: string, busy: string, save: string, open: string, expiry: string, prepareError: string, downloadError: string,
+]> = {
+  ru: ['Скачать план', 'Сначала сохраните или отмените изменения публикации.', 'Подготавливаем сохранённый план…', 'Сохранить файл', 'Открыть файл в браузере', 'Ссылка действует 5 минут.', 'Не удалось подготовить файл. Повторите попытку.', 'Не удалось скачать файл. Откройте его в браузере.'],
+  en: ['Download plan', 'Save or discard your changes first.', 'Preparing your saved plan…', 'Save file', 'Open file in browser', 'This link is valid for 5 minutes.', 'Couldn’t prepare the file. Try again.', 'Couldn’t download the file. Open it in your browser.'],
+  es: ['Descargar plan', 'Guarda o descarta los cambios primero.', 'Preparando el plan guardado…', 'Guardar archivo', 'Abrir archivo en el navegador', 'El enlace es válido durante 5 minutos.', 'No se pudo preparar el archivo. Inténtalo de nuevo.', 'No se pudo descargar el archivo. Ábrelo en el navegador.'],
+  fr: ['Télécharger le calendrier', 'Enregistrez ou abandonnez d’abord les modifications.', 'Préparation du calendrier enregistré…', 'Enregistrer le fichier', 'Ouvrir le fichier dans le navigateur', 'Le lien est valable 5 minutes.', 'Impossible de préparer le fichier. Réessayez.', 'Impossible de télécharger le fichier. Ouvrez-le dans le navigateur.'],
+  de: ['Plan herunterladen', 'Speichern oder verwerfen Sie zuerst die Änderungen.', 'Gespeicherter Plan wird vorbereitet…', 'Datei speichern', 'Datei im Browser öffnen', 'Der Link ist 5 Minuten gültig.', 'Die Datei konnte nicht vorbereitet werden. Versuchen Sie es erneut.', 'Die Datei konnte nicht heruntergeladen werden. Öffnen Sie sie im Browser.'],
+  el: ['Λήψη πλάνου', 'Αποθηκεύστε ή απορρίψτε πρώτα τις αλλαγές.', 'Προετοιμασία αποθηκευμένου πλάνου…', 'Αποθήκευση αρχείου', 'Άνοιγμα αρχείου στο πρόγραμμα περιήγησης', 'Ο σύνδεσμος ισχύει για 5 λεπτά.', 'Δεν ήταν δυνατή η προετοιμασία του αρχείου. Δοκιμάστε ξανά.', 'Δεν ήταν δυνατή η λήψη. Ανοίξτε το αρχείο στο πρόγραμμα περιήγησης.'],
+  tr: ['Planı indir', 'Önce değişiklikleri kaydedin veya iptal edin.', 'Kayıtlı plan hazırlanıyor…', 'Dosyayı kaydet', 'Dosyayı tarayıcıda aç', 'Bağlantı 5 dakika geçerli.', 'Dosya hazırlanamadı. Tekrar deneyin.', 'Dosya indirilemedi. Tarayıcıda açın.'],
+  ar: ['تنزيل الخطة', 'احفظ التغييرات أو تجاهلها أولًا.', 'جارٍ إعداد الخطة المحفوظة…', 'حفظ الملف', 'فتح الملف في المتصفح', 'الرابط صالح لمدة 5 دقائق.', 'تعذّر إعداد الملف. حاول مرة أخرى.', 'تعذّر تنزيل الملف. افتحه في المتصفح.'],
+  th: ['ดาวน์โหลดแผน', 'บันทึกหรือยกเลิกการเปลี่ยนแปลงก่อน', 'กำลังเตรียมแผนที่บันทึกไว้…', 'บันทึกไฟล์', 'เปิดไฟล์ในเบราว์เซอร์', 'ลิงก์ใช้ได้ 5 นาที', 'เตรียมไฟล์ไม่ได้ โปรดลองอีกครั้ง', 'ดาวน์โหลดไฟล์ไม่ได้ ให้เปิดในเบราว์เซอร์'],
+  hy: ['Ներբեռնել պլանը', 'Նախ պահպանեք կամ չեղարկեք փոփոխությունները։', 'Պահպանված պլանը պատրաստվում է…', 'Պահպանել ֆայլը', 'Բացել ֆայլը դիտարկիչում', 'Հղումը գործում է 5 րոպե։', 'Չհաջողվեց պատրաստել ֆայլը։ Փորձեք կրկին։', 'Չհաջողվեց ներբեռնել ֆայլը։ Բացեք այն դիտարկիչում։'],
+  ha: ['Sauke shirin', 'Ku fara da adana ko soke canje-canjen.', 'Ana shirya shirin da aka adana…', 'Adana fayil', 'Buɗe fayil a burauza', 'Hanyar haɗin tana aiki na minti 5.', 'An kasa shirya fayil ɗin. Sake gwadawa.', 'An kasa sauke fayil ɗin. Ku buɗe shi a burauza.'],
+  kk: ['Жоспарды жүктеп алу', 'Алдымен өзгерістерді сақтаңыз немесе болдырмаңыз.', 'Сақталған жоспар дайындалып жатыр…', 'Файлды сақтау', 'Файлды браузерде ашу', 'Сілтеме 5 минут жарамды.', 'Файлды дайындау мүмкін болмады. Қайталап көріңіз.', 'Файлды жүктеп алу мүмкін болмады. Оны браузерде ашыңыз.'],
+};

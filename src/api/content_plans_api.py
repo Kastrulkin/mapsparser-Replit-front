@@ -5,7 +5,7 @@ import os
 
 from flask import Blueprint, jsonify, request, current_app, send_file
 from itsdangerous import URLSafeTimedSerializer, BadSignature
-from services.content_plan_export import fingerprint, render_export
+from services.content_plan_export import XLSX_COPY, fingerprint, render_export
 
 from auth_system import verify_session
 from core.auth_helpers import verify_business_access
@@ -81,7 +81,9 @@ def content_plan_export_prepare(plan_id):
         return jsonify(error="Нет доступа к плану"), 403
     except ValueError:
         return jsonify(error="План не найден"), 404
-    token = _export_signer().dumps({"user_id": str(user["user_id"]), "session_kind": user.get("session_kind", "standard"), "scope_business_id": user.get("scope_business_id"), "plan_id": plan_id, "format": file_format, "fingerprint": fingerprint(plan)})
+    language = payload.get("language")
+    language = language if isinstance(language, str) and language in XLSX_COPY else None
+    token = _export_signer().dumps({"user_id": str(user["user_id"]), "session_kind": user.get("session_kind", "standard"), "scope_business_id": user.get("scope_business_id"), "plan_id": plan_id, "format": file_format, "language": language, "fingerprint": fingerprint(plan)})
     return jsonify(success=True, download_url=f"/api/content-plans/download/{token}", filename=f"content-plan-{plan_id}.{file_format}", expires_in=300)
 
 
@@ -92,7 +94,7 @@ def content_plan_export_download(token):
         plan = _export_plan(data["user_id"], data["plan_id"], data)
         if fingerprint(plan) != data["fingerprint"]:
             return jsonify(error="План изменился. Подготовьте файл ещё раз."), 409
-        output = render_export(plan, data["format"])
+        output = render_export(plan, data["format"], data.get("language"))
     except BadSignature:
         return jsonify(error="Ссылка недействительна или устарела"), 410
     except (PermissionError, ValueError):
