@@ -3,6 +3,11 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { financeDesktopImportCopy } from '@/i18n/financeDesktopImportCopy';
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { financeImportDisplay } from '@/i18n/miniAppFinanceImportFields';
+import { financeImportPreviewCopy, miniAppFinanceImportCopy } from '@/i18n/miniAppFinanceImportCopy';
+
 import FinanceImportPanel from './FinanceImportPanel';
 
 const response = (payload: object) => Promise.resolve({ json: () => Promise.resolve(payload) });
@@ -26,6 +31,38 @@ const deferredResponse = () => {
 describe('FinanceImportPanel', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+  });
+
+  const languages: Language[] = ['ru', 'en', 'es', 'fr', 'de', 'el', 'tr', 'ar', 'th', 'hy', 'ha', 'kk'];
+
+  it.each(languages)('localizes a CRM file and its mapping in %s', async (language) => {
+    const display = financeImportDisplay(language);
+    const copy = financeDesktopImportCopy[language];
+    const previewCopy = financeImportPreviewCopy[language];
+    const importCopy = miniAppFinanceImportCopy[language];
+    vi.stubGlobal('fetch', vi.fn((url: string) => {
+      if (url.startsWith('/api/finance/imports')) return response({
+        success: true,
+        imports: [{ id: 'previous', file_name: 'old.csv', status: 'completed_with_errors', rows_total: 1, rows_imported: 0, rows_skipped: 0, rows_failed: 1 }],
+      });
+      if (url === '/api/finance/import-templates') return response({
+        success: true,
+        templates: { manual: { label: 'Русский шаблон', description: 'Русское описание' } },
+      });
+      return response({
+        success: true, rows_total: 1, valid_rows: 1, failed_rows: 0,
+        mapping: { amount: 'Total' }, preview: [{ amount: 125, type: 'revenue' }], errors: [],
+      });
+    }));
+
+    render(<FinanceImportPanel currentBusinessId="business-1" language={language} />);
+    expect(await screen.findByText(display.statuses.get('completed_with_errors') || '')).toBeVisible();
+    expect(screen.getByRole('combobox', { name: importCopy[5] })).toHaveTextContent(display.templates.get('manual') || '');
+    await userEvent.upload(screen.getByLabelText(copy[2]), new File(['Total\n125'], 'test.csv', { type: 'text/csv' }));
+    await userEvent.click(screen.getByRole('button', { name: language === 'ru' ? 'Проверить файл' : previewCopy[0] }));
+    expect(await screen.findByRole('textbox', { name: display.fields.get('amount') })).toHaveValue('Total');
+    expect(screen.getByRole('columnheader', { name: display.fields.get('amount') })).toBeVisible();
+    expect(screen.getByRole('cell', { name: display.transactionTypes.get('revenue') })).toBeVisible();
   });
 
   it('requires confirmation for columns recognized by their values', async () => {
