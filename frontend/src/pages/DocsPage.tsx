@@ -232,6 +232,13 @@ const deAgentQuickstart = enAgentQuickstart
   .replace('# 4. Create a safe test approval request', '# 4. Erstellen Sie eine Testanfrage zur Freigabe')
   .replace('# 5. Request live access after sandbox verification', '# 5. Beantragen Sie nach dem Test Zugriff auf die Produktivumgebung');
 
+const trAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. Ajan API sözleşmesini okuyun')
+  .replace('# 2. Check the security policy', '# 2. Güvenlik politikasını inceleyin')
+  .replace('# 3. Run the sandbox self-test', '# 3. Test ortamında kendi kendine kontrolü çalıştırın')
+  .replace('# 4. Create a safe test approval request', '# 4. Bir test onay isteği oluşturun')
+  .replace('# 5. Request live access after sandbox verification', '# 5. Testi doğruladıktan sonra canlı ortam erişimi isteyin');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -380,7 +387,6 @@ const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityN
   th: { title: "ภาษาของเอกสารทางเทคนิค", body: "ขณะนี้เอกสารทางเทคนิคฉบับเต็มมีให้บริการเป็นภาษาอังกฤษและภาษารัสเซีย เนื้อหาทางเทคนิคด้านล่างจะแสดงเป็นภาษาอังกฤษ" },
   ar: { title: "لغات الوثائق التقنية", body: "تتوفر الوثائق التقنية الكاملة حاليًا باللغتين الإنجليزية والروسية. يُعرض المحتوى التقني أدناه باللغة الإنجليزية." },
   ha: { title: "Harsunan takardun fasaha", body: "Cikakkun takardun fasaha suna samuwa a Turanci da Rashanci a halin yanzu. Ana nuna bayanan fasaha da ke ƙasa a Turanci." },
-  tr: { title: "Teknik dokümantasyon dilleri", body: "Teknik dokümantasyonun tamamı şu anda İngilizce ve Rusça olarak sunuluyor. Aşağıdaki teknik içerik İngilizce gösteriliyor." },
 };
 
 const DocsPage = () => {
@@ -399,7 +405,7 @@ const DocsPage = () => {
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
   const agentQuickstart = {
     ru: ruAgentQuickstart, en: enAgentQuickstart, es: esAgentQuickstart, fr: frAgentQuickstart,
-    de: deAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
+    de: deAgentQuickstart, tr: trAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
   }[docsLanguage];
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;

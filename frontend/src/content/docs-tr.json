@@ -1,0 +1,279 @@
+{
+  "sections": [
+    {
+      "slug": "overview",
+      "title": "Kullanıcılar ve yapay zekâ ajanları için LocalOS",
+      "kicker": "Genel bakış",
+      "summary": "LocalOS, yerel işletmelerin kârlılığını artırmasına yardımcı olur. Yeni müşteriler kazanmanızı, ortalama fiş tutarını yükseltmenizi, eski müşterileri geri kazanmanızı ve sonraki adımı belirleyen göstergeleri takip etmenizi sağlar.",
+      "items": [
+        {
+          "title": "LocalOS ne işe yarar?",
+          "text": "Harita profillerini, yorumları, hizmetleri, paylaşımları, iş birliklerini, iletişimi ve finans verilerini tek yerde takip edin. Böylece bunların kârlılığa etkisini görebilirsiniz."
+        },
+        {
+          "title": "Nereden başlanır?",
+          "text": "LocalOS önce ölçüm altyapısını kurar ve mevcut durumu inceler. Ardından daha çok müşteri talebi, daha yüksek ortalama fiş tutarı, tekrar satış, daha iyi doluluk ve daha yüksek kâr marjı için adımlar önerir."
+        },
+        {
+          "title": "Kimler için?",
+          "text": "Yerel işletme sahipleri, şube yöneticileri, zincir işletmeler, haritalarda görünürlük uzmanları ve birden fazla şubeyi yöneten ekipler için."
+        },
+        {
+          "title": "Ajanların bilmesi gerekenler",
+          "text": "İçerik yayımlamak, toplu değişiklik yapmak, müşterilere mesaj göndermek, ödeme yapmak ve harici sistemlerde işlem gerçekleştirmek için insan onayı gerekir."
+        }
+      ]
+    },
+    {
+      "slug": "capabilities",
+      "title": "Özellikler",
+      "kicker": "Ajanların kullanabileceği özellikler",
+      "summary": "Ajanlar iş planlarken bu işlevlerden yararlanabilir. Durum etiketleri, hangi özelliklerin kullanıma açık, beta aşamasında, kurum içi kullanıma ayrılmış veya henüz geliştirme aşamasında olduğunu gösterir.",
+      "items": [
+        {
+          "title": "Harita profili denetimi",
+          "text": "Profil alanlarını, önerileri, fotoğrafları, yorumları, paylaşımları ve hizmetleri inceleyin. Bulguları sorunları belirlemek ve iyileştirme planı hazırlamak için kullanın.",
+          "status": "available"
+        },
+        {
+          "title": "Hizmetleri iyileştirme",
+          "text": "SEO önerileri, kontrol kuralları, sektöre özgü şablonlar ve anahtar kelime kontrolleri bulunur. Belirsiz hizmetler elle incelenir.",
+          "status": "available"
+        },
+        {
+          "title": "Yorumlar ve yanıtlar",
+          "text": "Yorumun tonuna ve söz ettiği hizmete uygun bir yanıt hazırlayın. Uygunsa ilgili bir hizmeti de önerin. Yanıtı yayımlamadan önce bir kişinin onayı gerekir.",
+          "status": "available"
+        },
+        {
+          "title": "Duyurular ve paylaşımlar",
+          "text": "Sektöre özgü şablonlardan yararlanarak paylaşım taslakları ve içerik takvimleri hazırlayın. Harici sistemlerde yayımlamak için insan onayı gerekir.",
+          "status": "beta"
+        },
+        {
+          "title": "Finans",
+          "text": "Temel göstergeleri, geliri, giderleri ve çalışma alanlarının doluluğunu takip edin. Öneriler ve toplu veri içe aktarma da dahildir.",
+          "status": "beta"
+        },
+        {
+          "title": "Telegram üzerinden yönetim",
+          "text": "Özetleri inceleyin, onay isteklerini değerlendirin, aylık ayarlamaları yapın ve üst düzey yöneticilere veya operatörlere yönelik komutları kullanın.",
+          "status": "available"
+        },
+        {
+          "title": "İş birlikleri ve iletişime geçme",
+          "text": "İş ortakları arayın, kısa listeler hazırlayın, taslakları onaya sunun ve gönderimleri denetleyin. Bazı süreçler yalnızca gözetimli kurum içi kullanıma açıktır.",
+          "status": "internal"
+        },
+        {
+          "title": "Herkese açık MCP sözleşmesi",
+          "text": "Henüz herkese açık bir MCP sunucusu yok. OpenAPI, ajan API’si için temel bir güvenlik sözleşmesini tanımlar. Ürün iş akışlarının tamamını kapsayan herkese açık bir SDK henüz bulunmuyor.",
+          "status": "planned/gap"
+        }
+      ]
+    },
+    {
+      "slug": "approval-policy",
+      "title": "İnsan onayı",
+      "kicker": "Güvenlik politikası",
+      "summary": "LocalOS görevleri otomatikleştirmenize yardımcı olur. İşletme adına yapılan işlemlerde son karar bir kişiye aittir.",
+      "items": [
+        {
+          "title": "Hangi işlemler onay gerektirir?",
+          "text": "İçerik yayımlama, profillerde toplu değişiklik, müşterilere mesaj gönderme, ödeme, silme ve harici bir sistemde işlem yapma."
+        },
+        {
+          "title": "Onaysız neler hazırlanabilir?",
+          "text": "Denetimler, taslaklar, öneriler, kısa özetler, gösterge hesaplamaları, sürüm karşılaştırmaları ve incelenmek üzere sunulan seçenekler."
+        },
+        {
+          "title": "Ajan bir işlemi nasıl önermeli?",
+          "text": "Bulguları ve kaynaklarını, önerilen metni veya değişikliği ve riskleri gösterin. İşlemi onaylamak için açık bir seçenek sunun."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Güvenlik modeli",
+      "kicker": "Ajan API’sinin güvenliği",
+      "summary": "LocalOS; istemci kaydı, sınırlandırılmış yetkiler, yalıtılmış bir test ortamı, onaylar, istek sınırları, kötüye kullanım tespiti ve işlem kaydıyla riski sınırlar. Beyan edilen kullanım amacı tek başına erişim sağlamaz.",
+      "items": [
+        {
+          "title": "Önce test ortamı",
+          "text": "Yeni ajan istemcileri demo verileriyle başlar. İçerik yayımlayamaz, gerçek müşterilere mesaj gönderemez, canlı finans verilerine veya harici kimlik bilgilerine erişemez ve geri dönüşü olmayan işlemler yapamaz.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Asgari yetkiler",
+          "text": "İlk yetkiler arasında audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create ve publish:request bulunur.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Onaya tabi işlemler",
+          "text": "Ajanın içerik yayımlamadan, ödeme yapmadan, veri silmeden, toplu değişiklik yapmadan, mesaj göndermeden veya harici sistemlerde işlem gerçekleştirmeden önce onay isteği oluşturması gerekir.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Kötüye kullanımın tespiti",
+          "text": "Sinyaller arasında business_id değerlerinin art arda denenmesi, başka işletmelere erişim, yetkilendirme hataları, eksik yetkiler, olağandışı dışa aktarmalar, onayı atlatma girişimleri ve beyan edilen kullanımla uyuşmayan davranışlar bulunur.",
+          "status": "planned"
+        },
+        {
+          "title": "İşlem kaydı",
+          "text": "Her ajan çağrısında istemci, işletme, işlem, risk, girdi ve sonuç özetleri, approval_id, durum, IP adresi, user_agent ve created_at kayda alınmalıdır.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API ve entegrasyonlar",
+      "kicker": "Entegrasyonlar",
+      "summary": "LocalOS hâlihazırda dahili API’ler kullanır. Harici geliştiricilere ve MCP’ye yönelik herkese açık sözleşmenin kararlı hâle getirilmesi gerekiyor.",
+      "items": [
+        {
+          "title": "Kimlik doğrulama",
+          "text": "Kullanıcılar e-posta ve parolayla giriş yapıp erişimlerini doğrular. Harici ajanlara yönelik genel kullanıma açık API anahtarları henüz sunulmuyor.",
+          "status": "available / gap"
+        },
+        {
+          "title": "Finans API’leri",
+          "text": "Dahili API’ler gösterge panolarını, veri kalitesini, önerileri, elle veri girişini, içe aktarma önizlemesini ve uygulamasını, ayrıca CRM eşitleme önizlemesini destekler.",
+          "status": "beta"
+        },
+        {
+          "title": "Onaylar",
+          "text": "Telegram, şablonlar ve seçili iş akışlarında gözetimli onay süreçleri vardır. Harici erişim için kararlı bir herkese açık sözleşmeye ihtiyaç duyuluyor.",
+          "status": "internal"
+        },
+        {
+          "title": "Harici entegrasyonlar",
+          "text": "Harita sağlayıcıları, Telegram ve CRM bağdaştırıcılarıyla bağlantılar bulunur. Her yeni harici sistemin kurulması ve sözleşmesinin doğrulanması gerekir.",
+          "status": "beta"
+        },
+        {
+          "title": "Ajanı kullanıma hazırlama",
+          "text": "Temel süreç, test ortamında bir istemci, agent_key, kendi kendine kontrol, bir test onay isteği ve oluşan kayıt olayının doğrulanmasından oluşur.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Test ortamında kendi kendine kontrol",
+          "text": "POST /api/agent-api/self-test, ajanın anahtarını, durumunu ve yetkilerini doğrular. Kullanılabilir güvenli işlemleri döndürür ve işlem günlüğüne bir test olayı yazar.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "agent-use-cases",
+      "title": "Yapay zekâ ajanları için 10 kullanım örneği",
+      "kicker": "Kullanım örnekleri",
+      "summary": "Bu örneklerle başlayabilirsiniz. İşlem müşterileri veya harici sistemleri etkiliyorsa ajan onay istemelidir.",
+      "items": [
+        {
+          "title": "1. Harita profilini denetleme",
+          "text": "Bulguları toplayın, güçlü yönleri gösterin, üç sorunu belirleyin ve ilk adımı önerin."
+        },
+        {
+          "title": "2. Geliri artırmak için plan hazırlama",
+          "text": "Bugün, bir hafta içinde ve düzenli olarak yapılacak işleri ayırın. Daha fazla talep almak için profilleri, yorumları, hizmetleri ve paylaşımları değerlendirin."
+        },
+        {
+          "title": "3. Paylaşım hazırlama",
+          "text": "Hizmetlere, mevsime ve yerel koşullara göre üç ila beş paylaşım taslağı hazırlayın."
+        },
+        {
+          "title": "4. Yorumları yanıtlama",
+          "text": "Yorumda bahsedilen hizmeti belirten kısa yanıtlar hazırlayın. Uygunsa ilgili başka bir hizmetten de söz edin."
+        },
+        {
+          "title": "5. Hizmetleri inceleme",
+          "text": "SEO eksiklerini belirleyin. Hizmet bilgilerini koruyarak daha açık ifadeler önerin."
+        },
+        {
+          "title": "6. Finans verilerini inceleme",
+          "text": "Geliri, giderleri, çalışma alanlarının doluluğunu ve uyarı işaretlerini inceleyin."
+        },
+        {
+          "title": "7. Yakındaki iş ortaklarını bulma",
+          "text": "Kısa bir liste ve teklif taslakları hazırlayın. Göndermeden önce onay alın."
+        },
+        {
+          "title": "8. Telegram için özet hazırlama",
+          "text": "Denetim, finans incelemesi veya şablon analizinin sonuçlarını üst düzey yönetici için kısa bir mesajda toplayın."
+        },
+        {
+          "title": "9. İçerikleri toplu olarak yeniden oluşturma",
+          "text": "Sorunlu öğeleri belirleyin, nedenini açıklayın ve toplu işlemi onaydan sonra başlatın."
+        },
+        {
+          "title": "10. Aylık ayarlama",
+          "text": "Ay içinde ortaya çıkan yeni örüntüleri derleyin. Kabul ya da ret kararı için bir yetkiliye iletin."
+        }
+      ]
+    },
+    {
+      "slug": "gaps",
+      "title": "Ajan API’sinin tamamlanması için gerekenler",
+      "kicker": "Geliştirme planı",
+      "summary": "Mevcut dokümantasyon kullanılabilir. Harici ajanların LocalOS’u kararlı ve herkese açık bir platform olarak kullanabilmesi için aşağıdaki parçaların tamamlanması gerekiyor.",
+      "items": [
+        {
+          "title": "Herkese açık OpenAPI ve MCP belirtimi",
+          "text": "Harici istemcilerin kararlı veri şemalarına, kimlik doğrulamaya, istek sınırlarına, sürüm yönetimine ve örneklere ihtiyacı var."
+        },
+        {
+          "title": "Birleşik onay API’si",
+          "text": "Onay istemek, vermek, reddetmek, gözden geçirmek ve denetlemek için kararlı bir API veya araç sözleşmesi gerekir."
+        },
+        {
+          "title": "Geliştiriciler için başlangıç",
+          "text": "Harici geliştiricilerin API anahtarlarına, test ortamına, test verilerine, sürümlere göre değişiklik günlüğüne ve uyumluluk kurallarına ihtiyacı var."
+        },
+        {
+          "title": "Makine tarafından okunabilen özellikler",
+          "text": "Özellik kataloğu, güvenlik politikası ve API kaydı, güncel JSON dosyaları veya manifestolar olarak tutulmalıdır."
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "badge": "Kullanıcılar ve yapay zekâ ajanları için dokümantasyon",
+    "heroTitle": "Kullanıcılar, entegrasyonlar ve yapay zekâ ajanları için LocalOS dokümantasyonu",
+    "heroDescription": "LocalOS’un nasıl çalıştığını, hangi özelliklerin kullanılabildiğini ve hangi işlemlerin insan onayı gerektirdiğini öğrenin.",
+    "capabilitiesButton": "Özellikleri incele",
+    "agentTextButton": "Ajan kılavuzu (İngilizce)",
+    "policyButton": "Ajan politikası (JSON)",
+    "toolsButton": "Ajan araçları (JSON)",
+    "agentRuleLabel": "Ajanlar için kural",
+    "agentRuleTitle": "İşlem yapmadan önce onay isteyin",
+    "agentRuleBody": "Ajan verileri inceleyebilir, taslak hazırlayabilir ve riskleri açıklayabilir. Yayınlar, mesajlar, ödemeler ve toplu değişiklikler için insan onayı gerekir.",
+    "publicLabel": "Herkese açık",
+    "quickstartBadge": "Test ortamında hızlı başlangıç",
+    "quickstartTitle": "Ajan bağlama",
+    "quickstartBody": "Test ortamında başlayın. Anahtarı doğrulayın, bir test onay isteği oluşturun ve sonucu kontrol ettikten sonra canlı ortama erişim isteyin. Her işlem kayda alınır.",
+    "overviewCard": "Genel bakış",
+    "overviewCardBody": "LocalOS nedir ve ne zaman kullanılabilir?",
+    "integrationsCard": "Entegrasyonlar",
+    "integrationsCardBody": "Neler bağlanabilir, hangi bağlantılar için sözleşme gerekiyor?",
+    "approvalsCard": "Onaylar",
+    "approvalsCardBody": "Hangi işlemlere insan onayı gerekir?",
+    "gapsCard": "Geliştirme planı",
+    "gapsCardBody": "Herkese açık API için hangi parçalar tamamlanmalı?",
+    "machineTitle": "Makine tarafından okunabilen kaynaklar",
+    "machineIntro": "Ajanlar için İngilizce kılavuzun tamamı:",
+    "policyIntro": "Güvenlik politikası:",
+    "toolsIntro": "Özellik kataloğu:",
+    "pageTitleSuffix": "LocalOS dokümantasyonu"
+  },
+  "statuses": {
+    "available": "Kullanıma açık",
+    "beta": "Beta",
+    "internal": "Kurum içi",
+    "planned": "Planlanıyor",
+    "planned/gap": "Planlanıyor · geliştirme gerekiyor",
+    "available / gap": "Kısmen kullanılabilir",
+    "beta/internal": "Beta · kurum içi"
+  },
+  "navigationTitle": "Dokümantasyon bölümleri",
+  "openApiLabel": "Ajanlar için OpenAPI"
+}
