@@ -1,10 +1,12 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AudienceInsights } from '@/components/AudienceInsights';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
+import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
 import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
 import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
@@ -16,6 +18,7 @@ import { ContentPage } from './ContentPage';
 vi.mock('@/lib/auth_new', () => ({
   newAuth: {
     makeRequest: vi.fn(),
+    getToken: vi.fn(() => ''),
   },
 }));
 
@@ -174,4 +177,59 @@ it.each(planLanguages)('localizes photo categories, coverage and empty filters i
   fireEvent.click(screen.getByRole('button', { name: ui[18], exact: true }));
   expect(screen.getByText(ui[34])).toBeVisible();
   expect(screen.queryByText(ui[29])).not.toBeInTheDocument();
+});
+
+
+afterEach(() => vi.unstubAllGlobals());
+
+it.each(planLanguages)('localizes photo upload charges and deferred analysis in %s', async (language) => {
+  const ui = contentMediaActionCopy[language];
+  const number = localizedNumberFormat(language);
+  let uploaded = 0;
+  let analyzed = 0;
+  vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+    if (String(input).endsWith('/media-intelligence/photos/upload')) {
+      uploaded += 1;
+      return { ok: true, json: async () => ({ success: true, photo: { id: 'photo-' + uploaded } }) };
+    }
+    return { ok: true, json: async () => ({ success: true }) };
+  }));
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+    if (path.endsWith('/analyze')) {
+      analyzed += 1;
+      if (analyzed === 4) throw Error('Недостаточно кредитов для анализа фото.');
+      return {
+        charged_credits: analyzed === 1 ? 2 : 0,
+        billing_source: ['general_credits', 'network_photo_quota', 'cache'][analyzed - 1],
+      };
+    }
+    return { context: {}, plans: [], items: [], photos: [] };
+  });
+  const ContextRoute = () => <Outlet context={{
+    currentBusinessId: 'example',
+    currentBusiness: { id: 'example', name: 'Salon' },
+    demoMode: false,
+  }} />;
+  const {container} = render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter initialEntries={['/dashboard/content']}>
+        <Routes><Route element={<ContextRoute />}><Route path="/dashboard/content" element={<ContentPage />} /></Route></Routes>
+      </MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: getContentWorkspaceCopy(language).media, exact: true }));
+  const files = Array.from({length: 4}, (_, index) => new File(['fixture'], 'image-' + index + '.jpg', { type: 'image/jpeg' }));
+  const input = container.querySelector<HTMLInputElement>('main input[type="file"]');
+  expect(input).not.toBeNull();
+  if (!input) throw new Error('Photo upload input not found');
+  fireEvent.change(input, { target: { files } });
+  const waiting = ui[9].replace('{count}', number.format(1));
+  const summary = await screen.findByText(text => text.includes(waiting));
+  expect(summary).toHaveTextContent(ui[4].replace('{uploaded}', number.format(4)).replace('{total}', number.format(4)));
+  expect(summary).toHaveTextContent(language === 'ru' ? 'Списано: 2 кредита.' : ui[6].replace('{count}', number.format(2)));
+  expect(summary).toHaveTextContent(language === 'ru' ? 'В пакет вошло: 1 анализ.' : ui[7].replace('{count}', number.format(1)));
+  expect(summary).toHaveTextContent(ui[8].replace('{count}', number.format(1)));
+  expect(summary).not.toHaveTextContent('image-3.jpg');
 });

@@ -1,3 +1,4 @@
+import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
 import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
 import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
@@ -311,20 +312,11 @@ const russianCountLabel = (value: number, forms: [string, string, string]) => {
   return forms[2];
 };
 
-const buildPhotoAnalysisCostMessage = (
-  chargedCredits: number,
-  includedAnalyses = 0,
-  cachedAnalyses = 0,
-) => {
-  const details = [`Списано: ${chargedCredits} ${russianCountLabel(chargedCredits, ['кредит', 'кредита', 'кредитов'])}.`];
-  if (includedAnalyses > 0) {
-    details.push(`В пакет вошло: ${includedAnalyses} ${russianCountLabel(includedAnalyses, ['анализ', 'анализа', 'анализов'])}.`);
+class MediaUploadError extends Error {
+  constructor(readonly kind: 'tooLarge' | 'rejected' | 'storage') {
+    super(kind);
   }
-  if (cachedAnalyses > 0) {
-    details.push(`Повторный анализ не потребовался для ${cachedAnalyses} фото.`);
-  }
-  return details.join(' ');
-};
+}
 
 const isInsufficientPhotoCreditsError = (error: unknown) => {
   const message = error instanceof Error ? error.message : String(error || '');
@@ -832,6 +824,22 @@ function ContentWorkspace() {
     seasonal, reminders, channelsLabel, controlled, connected, summary, publications, formatsCount,
     channelsCount, back, next, create, chooseChannel, createFailed, chooseBusiness, sourcesLabel, retry] = contentPlanCreateCopy[language];
   const countFormat = localizedNumberFormat(language);
+  const [choosePhotos, uploadingProgress, retryProgress, analyzingProgress, uploadedSummary,
+    analyzedSummary, charged, included, cached, waitingCredits, someFailed, uploadFailed, photoAnalysisFailed,
+    tooLarge, serverRejected, storageUnavailable, analysisDone, downloaded, downloadFailed] = contentMediaActionCopy[language];
+  const countProgress = (template: string, current: number, total: number) => template
+    .replace('{current}', countFormat.format(current))
+    .replace('{total}', countFormat.format(total));
+  const analysisCosts = (chargedCredits: number, includedAnalyses: number, cachedAnalyses: number) => {
+    const details = [language === 'ru'
+      ? `Списано: ${countFormat.format(chargedCredits)} ${russianCountLabel(chargedCredits, ['кредит', 'кредита', 'кредитов'])}.`
+      : charged.replace('{count}', countFormat.format(chargedCredits))];
+    if (includedAnalyses > 0) details.push(language === 'ru'
+      ? `В пакет вошло: ${countFormat.format(includedAnalyses)} ${russianCountLabel(includedAnalyses, ['анализ', 'анализа', 'анализов'])}.`
+      : included.replace('{count}', countFormat.format(includedAnalyses)));
+    if (cachedAnalyses > 0) details.push(cached.replace('{count}', countFormat.format(cachedAnalyses)));
+    return details.join(' ');
+  };
   const dayFormat = localizedNumberFormat(language, { style: 'unit', unit: 'day' });
   const planCount = (template: string, count: number) => template.replace('{count}', countFormat.format(count));
 
@@ -1232,9 +1240,9 @@ function ContentWorkspace() {
     showMessage('');
     try {
       savePhotoBlob(asset, await loadOriginalPhotoBlob(asset));
-      showMessage('Исходное фото скачано без уменьшения качества.');
+      showMessage(downloaded);
     } catch (downloadError) {
-      showError(downloadError instanceof Error ? downloadError.message : 'Не удалось скачать фото');
+      showError(language === 'ru' && downloadError instanceof Error ? downloadError.message : downloadFailed);
     } finally {
       setBusyAction('');
     }
@@ -1304,9 +1312,11 @@ function ContentWorkspace() {
       await loadMediaAssets();
       const includedAnalyses = result.billing_source === 'network_photo_quota' ? 1 : 0;
       const cachedAnalyses = result.billing_source === 'cache' || result.status === 'cached' ? 1 : 0;
-      setMediaActionMessage(`Фото проанализировано. ${buildPhotoAnalysisCostMessage(Number(result.charged_credits || 0), includedAnalyses, cachedAnalyses)}`);
+      setMediaActionMessage(`${analysisDone} ${analysisCosts(Number(result.charged_credits || 0), includedAnalyses, cachedAnalyses)}`);
     } catch (analyzeError) {
-      setMediaError(analyzeError instanceof Error ? analyzeError.message : 'Не удалось проанализировать фото');
+      setMediaError(isInsufficientPhotoCreditsError(analyzeError)
+        ? waitingCredits.replace('{count}', countFormat.format(1))
+        : language === 'ru' && analyzeError instanceof Error ? analyzeError.message : photoAnalysisFailed);
       await loadMediaAssets();
     } finally {
       setMediaAnalyzingId('');
@@ -1328,13 +1338,13 @@ function ContentWorkspace() {
           body: formData,
         });
         if (response.status === 413) {
-          throw new Error('Фото слишком большое. Максимальный размер — 10 МБ.');
+          throw new MediaUploadError('tooLarge');
         }
         let data;
         try {
           data = await response.json();
         } catch {
-          throw new Error('Сервер не принял фото. Попробуйте загрузить его ещё раз.');
+          throw new MediaUploadError('rejected');
         }
         if (!response.ok || !data.success) {
           throw new Error(String(data.error || data.message || `Не удалось загрузить ${file.name}`));
@@ -1343,7 +1353,7 @@ function ContentWorkspace() {
       } catch (uploadError) {
         if (!isTemporaryPhotoStorageError(uploadError)) throw uploadError;
         if (attempt >= maxAttempts) {
-          throw new Error('Хранилище временно не ответило. Повторите загрузку этого фото.');
+          throw new MediaUploadError('storage');
         }
         onRetry?.(attempt);
         await waitForPhotoUploadRetry(attempt);
@@ -1356,7 +1366,7 @@ function ContentWorkspace() {
     if (!currentBusinessId || !fileList || fileList.length === 0) return;
     const files = Array.from(fileList).filter((file) => file.type.startsWith('image/'));
     if (files.length === 0) {
-      setMediaError('Выберите фото для загрузки');
+      setMediaError(choosePhotos);
       return;
     }
     setMediaUploading(true);
@@ -1374,14 +1384,14 @@ function ContentWorkspace() {
     try {
       for (const [index, file] of files.entries()) {
         let photoUploaded = false;
-        setMediaUploadProgress(`Загружаем ${index + 1} из ${files.length}`);
+        setMediaUploadProgress(countProgress(uploadingProgress, index + 1, files.length));
         try {
           const photo = await uploadSingleMediaPhoto(file, () => {
-            setMediaUploadProgress(`Хранилище временно не ответило. Повторяем загрузку ${index + 1} из ${files.length}`);
+            setMediaUploadProgress(countProgress(retryProgress, index + 1, files.length));
           });
           uploaded.push(photo);
           photoUploaded = true;
-          setMediaUploadProgress(`Анализируем ${index + 1} из ${files.length}`);
+          setMediaUploadProgress(countProgress(analyzingProgress, index + 1, files.length));
           const analysis = await requestMediaAssetAnalysis(photo?.id);
           analyzedCount += 1;
           chargedCredits += Number(analysis.charged_credits || 0);
@@ -1391,17 +1401,24 @@ function ContentWorkspace() {
           if (photoUploaded && isInsufficientPhotoCreditsError(uploadError)) {
             waitingForCreditsCount += 1;
           } else {
-            failed.push(`${file.name}: ${uploadError instanceof Error ? uploadError.message : 'не удалось загрузить'}`);
+            failed.push(`${file.name}: ${uploadError instanceof MediaUploadError
+              ? { tooLarge, rejected: serverRejected, storage: storageUnavailable }[uploadError.kind]
+              : language === 'ru' && uploadError instanceof Error ? uploadError.message
+              : photoUploaded ? photoAnalysisFailed : uploadFailed}`);
           }
         }
       }
       await loadMediaAssets();
-      const resultSummary = `Фото загружены: ${uploaded.length} из ${files.length}. Проанализировано: ${analyzedCount}. ${buildPhotoAnalysisCostMessage(chargedCredits, includedAnalyses, cachedAnalyses)}`;
+      const resultSummary = [
+        uploadedSummary.replace('{uploaded}', countFormat.format(uploaded.length)).replace('{total}', countFormat.format(files.length)),
+        analyzedSummary.replace('{count}', countFormat.format(analyzedCount)),
+        analysisCosts(chargedCredits, includedAnalyses, cachedAnalyses),
+      ].join(' ');
       if (waitingForCreditsCount > 0) {
-        setMediaAttentionMessage(`${resultSummary} Кредиты закончились. Ждут анализа: ${waitingForCreditsCount} фото. Файлы сохранены. Пополните баланс и запустите анализ в медиатеке.`);
+        setMediaAttentionMessage(`${resultSummary} ${waitingCredits.replace('{count}', countFormat.format(waitingForCreditsCount))}`);
       }
       if (failed.length > 0) {
-        setMediaError(`${resultSummary} Не удалось обработать: ${failed.slice(0, 3).join('; ')}${failed.length > 3 ? '...' : ''}`);
+        setMediaError(`${resultSummary} ${someFailed.replace('{details}', failed.slice(0, 3).join('; ') + (failed.length > 3 ? '…' : ''))}`);
       } else if (waitingForCreditsCount === 0) {
         setMediaActionMessage(resultSummary);
       }
