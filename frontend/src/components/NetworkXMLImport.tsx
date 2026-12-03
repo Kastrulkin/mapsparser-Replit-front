@@ -2,7 +2,8 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
-import { errorMessage } from '@/lib/errorMessage';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { networkXmlCopy } from '@/i18n/networkXmlCopy';
 import { AlertCircle, CheckCircle2, FileText, Loader2, Upload } from 'lucide-react';
 import { useState } from 'react';
 
@@ -21,10 +22,17 @@ interface ImportResult {
         with_email: number;
         duplicates_skipped: number;
     };
-    error?: string;
+    error?: 'wrongType' | 'invalid' | 'failed';
 }
 
 export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImportProps) {
+    const { language } = useLanguage();
+    const [title, select, source, submit, pending, imported, coordinates, phones, emails, duplicates, wrongType, invalid, failed] = networkXmlCopy[language];
+    const errors = { wrongType, invalid, failed };
+    const number = new Intl.NumberFormat(language);
+    const fileSize = new Intl.NumberFormat(language, {
+        style: 'unit', unit: 'kilobyte', maximumFractionDigits: 1,
+    });
     const [file, setFile] = useState<File | null>(null);
     const [loading, setLoading] = useState(false);
     const [result, setResult] = useState<ImportResult | null>(null);
@@ -51,7 +59,7 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                 setFile(droppedFile);
                 setResult(null);
             } else {
-                setResult({ success: false, error: 'Файл должен быть в формате XML' });
+                setResult({ success: false, error: 'wrongType' });
             }
         }
     };
@@ -63,7 +71,7 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                 setFile(selectedFile);
                 setResult(null);
             } else {
-                setResult({ success: false, error: 'Файл должен быть в формате XML' });
+                setResult({ success: false, error: 'wrongType' });
             }
         }
     };
@@ -88,21 +96,21 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                 body: formData,
             });
 
-            const data = await response.json();
+            const data: ImportResult = await response.json();
 
             if (response.ok && data.success) {
-                setResult(data as ImportResult);
+                setResult(data);
                 setTimeout(() => {
                     onImportComplete();
                 }, 2000);
             } else {
-                setResult({ success: false, error: data.error || 'Неизвестная ошибка' });
+                setResult({ success: false, error: response.status === 400 ? 'invalid' : 'failed' });
             }
         } catch (error: unknown) {
             console.error('Import error:', error);
             setResult({
                 success: false,
-                error: errorMessage(error) || 'Ошибка при импорте XML'
+                error: 'failed'
             });
         } finally {
             setLoading(false);
@@ -114,7 +122,7 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
             <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                     <Upload className="w-5 h-5" />
-                    Импорт точек сети из XML
+                    {title}
                 </CardTitle>
             </CardHeader>
             <CardContent className="space-y-4">
@@ -148,16 +156,16 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                             <div className="space-y-1">
                                 <p className="text-sm font-medium text-gray-900">{file.name}</p>
                                 <p className="text-xs text-gray-500">
-                                    {(file.size / 1024).toFixed(1)} KB
+                                    {fileSize.format(file.size / 1000)}
                                 </p>
                             </div>
                         ) : (
                             <>
                                 <p className="text-sm font-medium text-gray-700">
-                                    Нажмите для выбора или перетащите XML файл
+                                    {select}
                                 </p>
                                 <p className="text-xs text-gray-500">
-                                    Выгрузка из Яндекс.Бизнес (Автоматизация → Выгрузить данные)
+                                    {source}
                                 </p>
                             </>
                         )}
@@ -175,12 +183,12 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                         {loading ? (
                             <>
                                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                                Импортируем...
+                                {pending}
                             </>
                         ) : (
                             <>
                                 <Upload className="mr-2 h-4 w-4" />
-                                Импортировать точки
+                                {submit}
                             </>
                         )}
                     </Button>
@@ -193,15 +201,15 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                         <AlertDescription className="text-green-800">
                             <div className="space-y-2">
                                 <p className="font-semibold">
-                                    Успешно импортировано {result.created_count} точек!
+                                    {imported}: {number.format(result.created_count ?? 0)}
                                 </p>
                                 <div className="text-sm space-y-1">
-                                    <p>• С координатами: {result.summary.with_coordinates}</p>
-                                    <p>• С телефонами: {result.summary.with_phone}</p>
-                                    <p>• С email: {result.summary.with_email}</p>
+                                    <p>• {coordinates}: {number.format(result.summary.with_coordinates)}</p>
+                                    <p>• {phones}: {number.format(result.summary.with_phone)}</p>
+                                    <p>• {emails}: {number.format(result.summary.with_email)}</p>
                                     {result.summary.duplicates_skipped > 0 && (
                                         <p className="text-amber-700">
-                                            • Пропущено дубликатов: {result.summary.duplicates_skipped}
+                                            • {duplicates}: {number.format(result.summary.duplicates_skipped)}
                                         </p>
                                     )}
                                 </div>
@@ -215,7 +223,7 @@ export function NetworkXMLImport({ networkId, onImportComplete }: NetworkXMLImpo
                     <Alert variant="destructive">
                         <AlertCircle className="h-4 w-4" />
                         <AlertDescription>
-                            {result.error || 'Произошла ошибка при импорте'}
+                            {errors[result.error ?? 'failed']}
                         </AlertDescription>
                     </Alert>
                 )}
