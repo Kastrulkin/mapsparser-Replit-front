@@ -120,3 +120,29 @@ def test_queued_job_can_be_cancelled_without_deleting_it():
 
     assert cancelled["status"] == "cancelled"
     assert cancelled["terminal"] is True
+
+
+def test_draft_worker_inherits_saved_plan_language_unless_explicitly_requested(monkeypatch):
+    from unittest.mock import Mock
+
+    import database_manager
+    from services import content_plan_service, operator_async_jobs, operator_audio
+
+    item = {"plan_language": "kk"}
+    db = Mock()
+    monkeypatch.setattr(database_manager, "DatabaseManager", lambda: db)
+    monkeypatch.setattr(operator_audio, "cleanup_audio", Mock())
+    monkeypatch.setattr(operator_async_jobs, "recover_stale_operator_async_jobs", Mock())
+    monkeypatch.setattr(operator_async_jobs, "update_operator_async_job", Mock(return_value=True))
+    generate = Mock(side_effect=lambda user_id, item_id, language: {
+        "language": content_plan_service._draft_language(item, language),
+    })
+    monkeypatch.setattr(content_plan_service, "generate_draft_for_plan_item", generate)
+
+    for payload, expected in [({"item_id": "post"}, "kk"), ({"item_id": "post", "language": "ru"}, "ru")]:
+        monkeypatch.setattr(operator_async_jobs, "claim_next_operator_async_job", Mock(return_value={
+            "id": "job", "kind": "content_draft_generate", "user_id": "user", "payload_json": payload,
+        }))
+        result = operator_async_jobs.process_next_operator_async_job()
+        assert result["status"] == "completed"
+        assert result["result"]["language"] == expected

@@ -551,7 +551,7 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             result = generate_draft_for_plan_item(
                 user_id,
                 str(payload.get("item_id") or ""),
-                str(payload.get("language") or "ru"),
+                str(payload.get("language") or "") or None,
             )
             status, stage, progress = "completed", "Текст публикации готов", 100
         else:

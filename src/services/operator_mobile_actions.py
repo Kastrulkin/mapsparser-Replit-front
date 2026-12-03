@@ -266,7 +266,7 @@ def create_mobile_action_preview(
             return {"status": "blocked", "blocked_reasons": ["content_item_not_found_or_forbidden"]}
         targets = [item_business_id]
         objects = [item]
-        envelope = {"item_id": item_id, "business_id": item_business_id, "language": str(input_payload.get("language") or "ru")[:12]}
+        envelope = {"item_id": item_id, "business_id": item_business_id, "language": str(input_payload.get("language") or "")[:12] or None}
         changes = [{"object_id": item_id, "operation": capability, "label": "Создать текст публикации" if capability.endswith("generate") else "Удалить публикацию из плана"}]
     elif capability in {"services.archive", "services.restore"}:
         service_id = str(input_payload.get("service_id") or "").strip()

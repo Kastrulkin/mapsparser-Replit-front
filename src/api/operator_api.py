@@ -4104,7 +4104,7 @@ def operator_mobile_action_confirm(action_id: str):
                 action_id=str(envelope.get("_action_id") or "") or None,
                 business_id=business_id,
                 kind="content_draft_generate",
-                payload={"item_id": item_id, "language": str(envelope.get("language") or "ru")},
+                payload={"item_id": item_id, "language": envelope.get("language")},
                 idempotency_key=f"content-draft:{action_key}:{item_id}",
                 stage="Сверяем тему с данными бизнеса",
             )

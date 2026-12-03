@@ -1,3 +1,5 @@
+import json
+
 from datetime import datetime, timezone
 
 from services.operator_mobile_actions import confirm_mobile_action, create_mobile_action_preview
@@ -483,6 +485,20 @@ def test_content_plan_generation_preview_is_bound_to_business_and_period():
     assert preview["target_businesses"] == [{"id": "b-1", "name": "Первая"}]
     assert preview["changes"][0]["label"] == "Собрать контент-план на 30 дней"
     assert '"language": "kk"' in cursor.action["envelope_json"]
+
+
+def test_content_draft_preview_keeps_missing_language_distinct_from_explicit_russian():
+    for payload, expected in [({"item_id": "item-1"}, None), ({"item_id": "item-1", "language": "ru"}, "ru")]:
+        cursor = ActionCursor()
+        preview = create_mobile_action_preview(
+            cursor,
+            user_id="u-1",
+            scope={"kind": "business", "id": "b-1", "business_ids": ["b-1"]},
+            capability="content.item.generate",
+            input_payload=payload,
+        )
+        assert preview["status"] == "preview"
+        assert json.loads(cursor.action["envelope_json"])["language"] == expected
 
 
 def test_content_draft_preview_checks_item_scope():
