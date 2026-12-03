@@ -1,6 +1,6 @@
 import { ruSections, ruAgentQuickstart, type DocSection } from "@/content/publicDocsContent";
 import Footer from "@/components/Footer";
-import { localizedDocs } from "@/content/localizedDocs";
+import { hasLocalizedDocs, localizedDocs } from "@/content/localizedDocs";
 import docsHy from "@/content/docs-hy.json";
 import docsKk from "@/content/docs-kk.json";
 import SeoMeta from "@/components/SeoMeta";
@@ -145,7 +145,7 @@ const statusClassName = (status?: string) => {
 const statusLabel = (status: string | undefined, language: DocsLanguage) => {
   if (!status) return "";
   if (language === "en") return status;
-  if (language === "es" || language === "fr") {
+  if (hasLocalizedDocs(language)) {
     const labels: Record<string, string> = localizedDocs[language].statuses;
     return labels[status] ?? status;
   }
@@ -225,6 +225,13 @@ const frAgentQuickstart = enAgentQuickstart
   .replace('# 4. Create a safe test approval request', '# 4. Créez une demande de validation de test')
   .replace('# 5. Request live access after sandbox verification', '# 5. Demandez l’accès à la production après vérification');
 
+const deAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. Lesen Sie den Vertrag der Agenten-API')
+  .replace('# 2. Check the security policy', '# 2. Prüfen Sie die Sicherheitsrichtlinie')
+  .replace('# 3. Run the sandbox self-test', '# 3. Starten Sie den Selbsttest in der Testumgebung')
+  .replace('# 4. Create a safe test approval request', '# 4. Erstellen Sie eine Testanfrage zur Freigabe')
+  .replace('# 5. Request live access after sandbox verification', '# 5. Beantragen Sie nach dem Test Zugriff auf die Produktivumgebung');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -271,7 +278,7 @@ type DocsShellCopy = {
 
 type DocsLanguage = "ru" | "en" | "hy" | "kk" | keyof typeof localizedDocs;
 
-const docsShellCopy: Record<DocsLanguage, DocsShellCopy> = {
+const docsShellCopy: Record<Exclude<DocsLanguage, keyof typeof localizedDocs>, DocsShellCopy> = {
   ru: {
     badge: "Документация для людей и ИИ-агентов",
     heroTitle: "Документация LocalOS для пользователей, API и ИИ-агентов",
@@ -330,8 +337,6 @@ const docsShellCopy: Record<DocsLanguage, DocsShellCopy> = {
     toolsIntro: "Capability map:",
     pageTitleSuffix: "LocalOS documentation",
   },
-  es: localizedDocs.es.shell,
-  fr: localizedDocs.fr.shell,
   hy: {
     ...docsHy.shell,
     agentTextButton: "Գործակալների ուղեցույց (EN)",
@@ -372,7 +377,6 @@ type AvailabilityNotice = { title: string; body: string };
 
 const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityNotice> = {
   el: { title: "Γλώσσες τεχνικής τεκμηρίωσης", body: "Η πλήρης τεχνική τεκμηρίωση είναι προς το παρόν διαθέσιμη στα αγγλικά και στα ρωσικά. Το τεχνικό περιεχόμενο παρακάτω εμφανίζεται στα αγγλικά." },
-  de: { title: "Sprachen der technischen Dokumentation", body: "Die vollständige technische Dokumentation ist derzeit auf Englisch und Russisch verfügbar. Die technischen Inhalte unten werden auf Englisch angezeigt." },
   th: { title: "ภาษาของเอกสารทางเทคนิค", body: "ขณะนี้เอกสารทางเทคนิคฉบับเต็มมีให้บริการเป็นภาษาอังกฤษและภาษารัสเซีย เนื้อหาทางเทคนิคด้านล่างจะแสดงเป็นภาษาอังกฤษ" },
   ar: { title: "لغات الوثائق التقنية", body: "تتوفر الوثائق التقنية الكاملة حاليًا باللغتين الإنجليزية والروسية. يُعرض المحتوى التقني أدناه باللغة الإنجليزية." },
   ha: { title: "Harsunan takardun fasaha", body: "Cikakkun takardun fasaha suna samuwa a Turanci da Rashanci a halin yanzu. Ana nuna bayanan fasaha da ke ƙasa a Turanci." },
@@ -382,27 +386,28 @@ const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityN
 const DocsPage = () => {
   const { section } = useParams();
   const { language, setLanguage } = useLanguage();
-  const availabilityNotice = language === "ru" || language === "en" || language === "es" || language === "fr" || language === "hy" || language === "kk"
+  const availabilityNotice = language === "ru" || language === "en" || hasLocalizedDocs(language) || language === "hy" || language === "kk"
     ? null
     : availabilityNotices[language];
-  const docsLanguage: DocsLanguage = language === "ru" || language === "es" || language === "fr" || language === "hy" || language === "kk" ? language : "en";
-  const sectionsByLanguage: Record<DocsLanguage, DocSection[]> = {
-    ru: ruSections, en: enSections, es: localizedDocs.es.sections, fr: localizedDocs.fr.sections, hy: hySections, kk: kkSections,
-  };
-  const sections = sectionsByLanguage[docsLanguage];
-  const copy = docsShellCopy[docsLanguage];
+  const docsLanguage: DocsLanguage = language === "ru" || hasLocalizedDocs(language) || language === "hy" || language === "kk" ? language : "en";
+  const sectionsByLanguage = { ru: ruSections, en: enSections, hy: hySections, kk: kkSections };
+  const sections = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].sections : sectionsByLanguage[docsLanguage];
+  const copy = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].shell : docsShellCopy[docsLanguage];
   const activeSection = getActiveSection(sections, section);
   const docsHref = (path: string) => language === "ru" ? path : `${path}?lang=${language}`;
   const agentGuideHref = docsLanguage === "ru" ? "/localos-agents-ru.txt" : "/localos-agents.txt";
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
-  const agentQuickstart = docsLanguage === "ru" ? ruAgentQuickstart : docsLanguage === "es" ? esAgentQuickstart : docsLanguage === "fr" ? frAgentQuickstart : docsLanguage === "hy" ? hyAgentQuickstart : docsLanguage === "kk" ? kkAgentQuickstart : enAgentQuickstart;
+  const agentQuickstart = {
+    ru: ruAgentQuickstart, en: enAgentQuickstart, es: esAgentQuickstart, fr: frAgentQuickstart,
+    de: deAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
+  }[docsLanguage];
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;
   const pagePath = activeSection.slug === "overview" ? "/docs" : `/docs/${activeSection.slug}`;
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
-      <SeoMeta title={pageTitle} description={activeSection.summary} path={docsLanguage === "es" || docsLanguage === "fr" ? docsHref(pagePath) : pagePath} />
+      <SeoMeta title={pageTitle} description={activeSection.summary} path={hasLocalizedDocs(docsLanguage) ? docsHref(pagePath) : pagePath} />
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <section className="grid gap-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-6">
@@ -483,7 +488,7 @@ const DocsPage = () => {
               </Button>
               <Button asChild variant="outline">
                 <a href="/api/agent-api/openapi.json">
-                  {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : docsLanguage === "es" || docsLanguage === "fr" ? localizedDocs[docsLanguage].openApiLabel : "Agent OpenAPI"}
+                  {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].openApiLabel : "Agent OpenAPI"}
                   <ExternalLink className="ml-2 h-4 w-4" />
                 </a>
               </Button>

@@ -1,4 +1,8 @@
+import docsDe from "./docs-de.json";
 import docsEs from "./docs-es.json";
 import docsFr from "./docs-fr.json";
 
-export const localizedDocs = { es: docsEs, fr: docsFr };
+export const localizedDocs = { es: docsEs, fr: docsFr, de: docsDe };
+
+export const hasLocalizedDocs = (language: string): language is keyof typeof localizedDocs =>
+  Object.prototype.hasOwnProperty.call(localizedDocs, language);

@@ -32,7 +32,10 @@ describe("public page fallback manifest", () => {
     for (const section of docs.sections) {
       const base = section.slug === "overview" ? "/docs" : `/docs/${section.slug}`;
       const localized = `${base}?lang=${language}`;
-      const alternates = { ru: base, es: `${base}?lang=es`, fr: `${base}?lang=fr` };
+      const alternates = {
+        ru: base,
+        ...Object.fromEntries(Object.keys(localizedDocs).map((locale) => [locale, `${base}?lang=${locale}`])),
+      };
       expect(routes[base].alternates).toEqual(alternates);
       expect(routes[localized]).toMatchObject({
         language, heading: section.title, description: section.summary, alternates,
