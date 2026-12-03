@@ -1,3 +1,4 @@
+import { miniAppWorkspaceErrors } from '@/i18n/miniAppWorkspaceErrors';
 import { miniAppDiagnosticsCopy } from '@/i18n/miniAppDiagnosticsCopy';
 import { miniAppScopePickerCopy } from '@/i18n/miniAppScopePickerCopy';
 import { miniAppServiceActionsCopy } from '@/i18n/miniAppServiceActionsCopy';
@@ -107,6 +108,10 @@ const isTab = (value: string | null): value is Tab => Boolean(value && ['today',
 
 export const TelegramControlWorkspace = () => {
   const { language } = useLanguage();
+  const [
+    editingNotice, todayError, locationsError, switchError, historyError, progressError,
+    sectionError, serviceError, draftError, contentError, retryError, stopError, sendError,
+  ] = miniAppWorkspaceErrors[language];
   const [partnerTitle, postTitle, backToPartner, backToPost, finishDiscussion] = miniAppChatContextCopy[language];
   const [feedTitle, feedDescription, reviewsDescription, resultsDescription, chatDescription] = miniAppScreenIntroCopy[language];
   const preview = isPreview();
@@ -126,11 +131,11 @@ export const TelegramControlWorkspace = () => {
   const [module, setModule] = useState('');
   const moduleReturnTab = useRef<Tab>('today');
   const [contentEditing, setContentEditing] = useState(false);
-  const closeModule = useCallback(() => { if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; } setModule(''); setTab(moduleReturnTab.current); }, [contentEditing]);
+  const closeModule = useCallback(() => { if (contentEditing) { setError(editingNotice); return; } setModule(''); setTab(moduleReturnTab.current); }, [contentEditing, editingNotice]);
   const [loading, setLoading] = useState(!preview);
   const [slowLoading, setSlowLoading] = useState(false);
   const [error, setError] = useState('');
-  const onContentEditingChange = useCallback((editing: boolean) => { setContentEditing(editing); if (!editing) setError(current => current === 'Сначала сохраните или отмените редактирование публикации.' ? '' : current); }, []);
+  const onContentEditingChange = useCallback((editing: boolean) => { setContentEditing(editing); if (!editing) setError(current => Object.values(miniAppWorkspaceErrors).some(([notice]) => notice === current) ? '' : current); }, []);
   const [picker, setPicker] = useState(false);
   const [pickerNetwork, setPickerNetwork] = useState<NetworkCatalogItem | null>(null);
   const [networkLocations, setNetworkLocations] = useState<NetworkLocationsResult>({});
@@ -221,7 +226,7 @@ export const TelegramControlWorkspace = () => {
       if (requestVersion !== scopeRequestVersion.current) return;
       setTodayData(result); setError('');
     } catch (requestError) {
-      if (!quietly && requestVersion === scopeRequestVersion.current) setError(requestError instanceof Error ? requestError.message : 'Не удалось собрать картину дня.');
+      if (!quietly && requestVersion === scopeRequestVersion.current) setError(language === 'ru' && requestError instanceof Error ? requestError.message : todayError);
     } finally {
       window.clearTimeout(timer);
       if (requestVersion === scopeRequestVersion.current) {
@@ -359,7 +364,7 @@ export const TelegramControlWorkspace = () => {
     if (!restoredJob?.id) return;
     setRestoredJobBusy(true);
     try { const result = await retryMobileJob(restoredJob.id, scope); setRestoredJob(result.job || null); setError(''); }
-    catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось повторить задачу.'); }
+    catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : retryError); }
     finally { setRestoredJobBusy(false); }
   };
 
@@ -367,7 +372,7 @@ export const TelegramControlWorkspace = () => {
     if (!restoredJob?.id) return;
     setRestoredJobBusy(true);
     try { const result = await cancelMobileJob(restoredJob.id, scope); setRestoredJob(result.job || null); setError(''); }
-    catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось остановить задачу.'); }
+    catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : stopError); }
     finally { setRestoredJobBusy(false); }
   };
   useEffect(() => {
@@ -401,7 +406,7 @@ export const TelegramControlWorkspace = () => {
       }));
       setError('');
     } catch (requestError) {
-      if (requestVersion === networkLocationSearchVersion.current) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить точки сети.');
+      if (requestVersion === networkLocationSearchVersion.current) setError(language === 'ru' && requestError instanceof Error ? requestError.message : locationsError);
     } finally {
       if (requestVersion === networkLocationSearchVersion.current) setNetworkLocationsLoading(false);
     }
@@ -456,12 +461,12 @@ export const TelegramControlWorkspace = () => {
       setProgressData(null);
       setPicker(false); setPickerNetwork(null); setNetworkSearch(''); setTab('today'); setError('');
       return true;
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось сменить бизнес.'); return false; }
+    } catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : switchError); return false; }
     finally { setLoading(false); }
   };
 
   const openScopeSwitcher = () => {
-    if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; }
+    if (contentEditing) { setError(editingNotice); return; }
     setSearch('');
     setNetworkSearch('');
     const parent = scope?.parent_scope;
@@ -535,7 +540,7 @@ export const TelegramControlWorkspace = () => {
       setOperatorConversationId(result.conversation?.id || null);
       setMessages((result.items || []).map((item) => ({ id: item.id, role: item.role === 'user' ? 'user' : 'operator', text: item.content || '', status: item.status, capability: item.capability, screen: item.result_json?.mobile_route?.screen, action_id: item.result_json?.approval?.action_id })));
       setHistoryLoadedFor(scopeKey);
-    } catch (failure) { if (version === scopeRequestVersion.current) setError(failure instanceof Error ? failure.message : 'Не удалось загрузить историю.'); }
+    } catch (failure) { if (version === scopeRequestVersion.current) setError(language === 'ru' && failure instanceof Error ? failure.message : historyError); }
   };
   const loadOperatorHistoryEffect = useLatestCallback(loadOperatorHistory);
   useEffect(() => { if (tab === 'operator') void loadOperatorHistoryEffect(); }, [loadOperatorHistoryEffect, tab, scope?.kind, scope?.id]);
@@ -566,14 +571,14 @@ export const TelegramControlWorkspace = () => {
       await fetch(`/api/operator/mobile/progress?${params.toString()}`, { headers: authHeaders() })
         .then(readJson<ProgressPayload>)
         .then((result) => { if (isCurrent()) { setProgressData(result); setError(''); } })
-        .catch((requestError) => { if (isCurrent()) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить прогресс.'); })
+        .catch((requestError) => { if (isCurrent()) setError(language === 'ru' && requestError instanceof Error ? requestError.message : progressError); })
         .finally(() => { if (!quietly && isCurrent()) { setModuleLoading(false); setProgressLoading(false); } });
       return;
     }
     const load = (key: string) => fetch(`/api/operator/mobile/modules/${key}?${params.toString()}`, { headers: authHeaders() }).then(readJson<ModuleData>);
     await load(moduleKey === 'finance_import' ? 'finance' : moduleKey)
       .then((result) => { if (isCurrent()) { store(result); setError(''); } })
-      .catch((requestError) => { if (isCurrent()) setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить раздел.'); })
+      .catch((requestError) => { if (isCurrent()) setError(language === 'ru' && requestError instanceof Error ? requestError.message : sectionError); })
       .finally(() => { if (!quietly && isCurrent()) setModuleLoading(false); });
   };
 
@@ -614,7 +619,7 @@ export const TelegramControlWorkspace = () => {
         method: 'PUT', headers: authHeaders(), body: JSON.stringify({ ...values, scope_type: scope?.kind, scope_id: scope?.id || null }),
       }).then(readJson<{ item?: ModuleItem }>);
       await loadModule('services'); setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить услугу.'); }
+    } catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : serviceError); }
     finally { setModuleActionBusy(''); }
   };
 
@@ -627,7 +632,7 @@ export const TelegramControlWorkspace = () => {
       }).then(readJson<{ plan?: unknown }>);
       await loadModule('content', true);
       setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось подготовить черновик.'); }
+    } catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : draftError); }
     finally { setModuleActionBusy(''); }
   };
 
@@ -639,7 +644,7 @@ export const TelegramControlWorkspace = () => {
         method: 'PUT', headers: authHeaders(), body: JSON.stringify({ ...values, scope_type: scope?.kind, scope_id: scope?.id || null }),
       }).then(readJson<{ plan?: unknown }>);
       await loadModule('content', true); setError('');
-    } catch (requestError) { setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить контент.'); throw requestError; }
+    } catch (requestError) { setError(language === 'ru' && requestError instanceof Error ? requestError.message : contentError); throw requestError; }
     finally { setModuleActionBusy(''); }
   };
 
@@ -667,7 +672,7 @@ export const TelegramControlWorkspace = () => {
   }, [bootstrap]);
 
   const openMobileTarget = (screen = 'tasks', targetScope?: { kind?: string; id?: string }, journalView: 'journal' | 'day_brief' = 'journal') => {
-    if (contentEditing) { setError('Сначала сохраните или отмените редактирование публикации.'); return; }
+    if (contentEditing) { setError(editingNotice); return; }
     const destination = screen === 'analytics' || screen === 'finance_import' || screen === 'finance_chat' ? 'finance' : screen;
     const navigationEntry = bootstrap?.navigation?.find((item) => item.key === destination);
     if (navigationEntry?.status === 'read_only' && !navigationEntry.preview_available && navigationEntry.reason?.toLowerCase().includes('тариф')) {
@@ -750,7 +755,7 @@ export const TelegramControlWorkspace = () => {
     } catch (failure) {
       if (version !== scopeRequestVersion.current) return;
       if (source) throw failure;
-      setError(failure instanceof Error ? failure.message : 'Не удалось отправить запрос.');
+      setError(language === 'ru' && failure instanceof Error ? failure.message : sendError);
     } finally { operatorSending.current = false; if (version === scopeRequestVersion.current) setOperatorBusy(false); }
   };
   const askOperator = async (event: FormEvent) => { event.preventDefault(); await sendOperator(command); };

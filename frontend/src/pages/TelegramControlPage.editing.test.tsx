@@ -56,6 +56,9 @@ it('opens and edits a service in French without translating stored values', asyn
       resolved_deep_link: { screen: 'services' },
       navigation: [{ key: 'today', label: 'Aujourd’hui', group: 'primary', status: 'available' }, { key: 'services', label: 'Services', group: 'tools', status: 'available' }],
     });
+    if (url.endsWith('/mobile/services/service-qa')) {
+      return Promise.resolve(new Response(JSON.stringify({ error: 'Ошибка сервера' }), { status: 500 }));
+    }
     if (url.includes('/mobile/modules/services?')) return respond({ status: 'available', items: [{ id: 'service-qa', title: 'Маникюр', status: 'active' }] });
     if (url.endsWith('/actions/preview')) return respond({
       preview: { action_id: 'services-preview', analysis: { before_count: 7, after_count: 5 }, objects: [] },
@@ -73,4 +76,8 @@ it('opens and edits a service in French without translating stored values', asyn
   await user.click(screen.getByRole('button', { name: 'Modifier' }));
   expect(screen.getByRole('textbox', { name: 'Nom de la prestation' })).toHaveValue('Маникюр');
   expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Enregistrer les modifications' }));
+  expect(await screen.findByText('Impossible d’enregistrer la prestation.')).toBeVisible();
+  expect(screen.queryByText('Ошибка сервера')).not.toBeInTheDocument();
+
 });
