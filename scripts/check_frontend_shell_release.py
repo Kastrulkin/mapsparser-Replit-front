@@ -50,6 +50,11 @@ def check(dist: Path) -> None:
     if not logos or not all("public-logo-crop--mark" in logo for logo in logos):
         raise ValueError("The dashboard must load the transparent LocalOS brand mark")
 
+    maps = read_chunks(dist, dashboard_sources, "CardOverviewPage")
+    legacy_map_hints = re.compile(r'\bhint\s*:\s*[\w$]+\.(?:ratingHint|reviewsHint|lastRefreshHint|mapSourcesHint)\b')
+    if not maps or any("card-refresh-cost" not in page or legacy_map_hints.search(page) for page in maps):
+        raise ValueError("The dashboard must load the compact maps workspace")
+
     manifest = json.loads((dist / "public-page-fallbacks.json").read_text(encoding="utf-8"))
     if manifest.get("publicShell") != "public-seo-index.html" or not manifest.get("routes", {}).get("/", {}).get("heading"):
         raise ValueError("Missing public shell or home fallback in the public route manifest")
@@ -64,4 +69,4 @@ if __name__ == "__main__":
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)
-    print("Public home and dashboard chat release checks passed")
+    print("Public home, dashboard chat and maps release checks passed")

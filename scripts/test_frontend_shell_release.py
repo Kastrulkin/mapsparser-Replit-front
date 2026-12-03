@@ -25,13 +25,14 @@ class FrontendShellReleaseTests(unittest.TestCase):
         self.current_header = 'reloadDocument:!0,children:e.jsx("img",{alt:"Local OS"})'
         self.current_layout = (
             '"aria-controls":"dashboard-chat-panel",className:"group fixed bottom-24 right-0",'
-            '"./OperatorPage-live.js","./LocalOSLogo-live.js"'
+            '"./OperatorPage-live.js","./LocalOSLogo-live.js","./CardOverviewPage-live.js"'
         )
         (self.assets / "Header-live.js").write_text(self.current_header)
         (self.assets / "DashboardLayout-live.js").write_text(self.current_layout)
         (self.assets / "OperatorPage-live.js").write_text('"operator-chat-surface","./OperatorWorkdayInput-live.js"')
         (self.assets / "OperatorWorkdayInput-live.js").write_text('label:"Настройки материалов",sideOffset:8')
         (self.assets / "LocalOSLogo-live.js").write_text('"public-logo-crop--mark"')
+        (self.assets / "CardOverviewPage-live.js").write_text('"aria-describedby":"card-refresh-cost"')
 
     def test_accepts_current_public_and_dashboard_entries(self):
         check(self.dist)
@@ -68,6 +69,20 @@ class FrontendShellReleaseTests(unittest.TestCase):
         (self.assets / "LocalOSLogo-live.js").write_text('"public-logo-crop--header"')
         (self.assets / "LocalOSLogo-unused.js").write_text('"public-logo-crop--mark"')
         with self.assertRaisesRegex(ValueError, "LocalOS brand mark"):
+            check(self.dist)
+
+    def test_rejects_old_maps_even_with_current_chunk_in_assets(self):
+        (self.assets / "DashboardLayout-live.js").write_text(
+            self.current_layout.replace("CardOverviewPage-live.js", "CardOverviewPage-old.js")
+        )
+        (self.assets / "CardOverviewPage-old.js").write_text('hint:copy.ratingHint')
+        with self.assertRaisesRegex(ValueError, "compact maps workspace"):
+            check(self.dist)
+
+    def test_rejects_metric_hints_in_an_otherwise_current_maps_chunk(self):
+        page = self.assets / "CardOverviewPage-live.js"
+        page.write_text(page.read_text() + ',hint:$copy.mapSourcesHint')
+        with self.assertRaisesRegex(ValueError, "compact maps workspace"):
             check(self.dist)
 
 
