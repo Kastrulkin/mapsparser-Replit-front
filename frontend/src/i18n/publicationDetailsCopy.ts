@@ -1,0 +1,19 @@
+import type { Language } from './LanguageContext.logic';
+
+export const publicationDetailsCopy: Record<Language, readonly [
+  details: string, type: string, currentType: string, news: string, service: string, faq: string,
+  story: string, caseStudy: string, date: string, channelTexts: string, channels: string, destination: string,
+]> = {
+  ru: ['Детали', 'Тип публикации', 'Текущий тип', 'Обычная новость', 'Об услуге', 'Вопрос и ответ', 'Реальная история', 'Реальный кейс', 'Дата', 'Тексты для каналов', 'Каналы', 'Куда должна выйти публикация'],
+  en: ['Details', 'Post type', 'Current type', 'News update', 'About a service', 'Q&A', 'True story', 'Case study', 'Date', 'Text by channel', 'Channels', 'Where to publish'],
+  es: ['Detalles', 'Tipo de publicación', 'Tipo actual', 'Novedad', 'Sobre un servicio', 'Pregunta y respuesta', 'Historia real', 'Caso práctico', 'Fecha', 'Textos por canal', 'Canales', 'Dónde publicar'],
+  fr: ['Détails', 'Type de publication', 'Type actuel', 'Actualité', 'Présentation d’une prestation', 'Question et réponse', 'Histoire vraie', 'Étude de cas', 'Date', 'Textes par canal', 'Canaux', 'Où publier'],
+  de: ['Details', 'Beitragsart', 'Aktuelle Beitragsart', 'Neuigkeit', 'Über eine Leistung', 'Frage und Antwort', 'Wahre Geschichte', 'Fallbeispiel', 'Datum', 'Texte je Kanal', 'Kanäle', 'Wo veröffentlichen?'],
+  el: ['Λεπτομέρειες', 'Τύπος δημοσίευσης', 'Τρέχων τύπος', 'Νέα', 'Παρουσίαση υπηρεσίας', 'Ερώτηση και απάντηση', 'Αληθινή ιστορία', 'Μελέτη περίπτωσης', 'Ημερομηνία', 'Κείμενα ανά κανάλι', 'Κανάλια', 'Πού να δημοσιευτεί'],
+  tr: ['Ayrıntılar', 'Gönderi türü', 'Mevcut tür', 'Haber', 'Hizmet tanıtımı', 'Soru ve cevap', 'Gerçek hikâye', 'Vaka çalışması', 'Tarih', 'Kanallara göre metinler', 'Kanallar', 'Nerede yayımlansın?'],
+  ar: ['التفاصيل', 'نوع المنشور', 'النوع الحالي', 'خبر', 'عن خدمة', 'سؤال وجواب', 'قصة حقيقية', 'دراسة حالة', 'التاريخ', 'النصوص حسب القناة', 'القنوات', 'أين تريد النشر؟'],
+  th: ['รายละเอียด', 'ประเภทโพสต์', 'ประเภทปัจจุบัน', 'ข่าวสาร', 'แนะนำบริการ', 'ถาม-ตอบ', 'เรื่องจริง', 'กรณีศึกษา', 'วันที่', 'ข้อความแยกตามช่องทาง', 'ช่องทาง', 'เผยแพร่ที่ไหน'],
+  hy: ['Մանրամասներ', 'Հրապարակման տեսակը', 'Ընթացիկ տեսակը', 'Նորություն', 'Ծառայության մասին', 'Հարց ու պատասխան', 'Իրական պատմություն', 'Դեպքի ուսումնասիրություն', 'Ամսաթիվ', 'Տեքստերն ըստ ալիքի', 'Ալիքներ', 'Որտե՞ղ հրապարակել'],
+  ha: ['Cikakkun bayanai', 'Nau’in wallafa', 'Nau’in yanzu', 'Sabon labari', 'Game da hidima', 'Tambaya da amsa', 'Labari na gaskiya', 'Misali daga aiki', 'Kwanan wata', 'Rubutu bisa tasha', 'Tashoshi', 'Inda za a wallafa'],
+  kk: ['Мәліметтер', 'Жазба түрі', 'Ағымдағы түрі', 'Жаңалық', 'Қызмет туралы', 'Сұрақ-жауап', 'Шынайы оқиға', 'Тәжірибеден мысал', 'Күні', 'Арналар бойынша мәтіндер', 'Арналар', 'Қайда жариялау керек?'],
+};

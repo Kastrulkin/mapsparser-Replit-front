@@ -1,3 +1,4 @@
+import { publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
@@ -2748,6 +2749,7 @@ function ContentWorkspace() {
     }
   };
 
+  const detailsCopy = publicationDetailsCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
     const hasPosts = selectedPosts.length > 0;
@@ -3225,26 +3227,26 @@ function ContentWorkspace() {
               </div>
               <div className="space-y-4">
                 <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm">
-                  <div className="text-sm font-semibold text-slate-950">Детали</div>
+                  <div className="text-sm font-semibold text-slate-950">{detailsCopy[0]}</div>
                   <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Тип публикации
+                    {detailsCopy[1]}
                     <select
                       value={contentTypeEdits[item.id] ?? item.content_type ?? ''}
                       onChange={(event) => setContentTypeEdits((previous) => ({ ...previous, [item.id]: event.target.value }))}
                       className="mt-2 h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm normal-case tracking-normal text-slate-950"
                     >
                       {!['news', 'service', 'faq', 'story', 'case'].includes(item.content_type || '') && (
-                        <option value={item.content_type || ''}>Текущий тип</option>
+                        <option value={item.content_type || ''}>{detailsCopy[2]}</option>
                       )}
-                      <option value="news">Обычная новость</option>
-                      <option value="service">Об услуге</option>
-                      <option value="faq">Вопрос и ответ</option>
-                      <option value="story">Реальная история</option>
-                      <option value="case">Реальный кейс</option>
+                      <option value="news">{detailsCopy[3]}</option>
+                      <option value="service">{detailsCopy[4]}</option>
+                      <option value="faq">{detailsCopy[5]}</option>
+                      <option value="story">{detailsCopy[6]}</option>
+                      <option value="case">{detailsCopy[7]}</option>
                     </select>
                   </label>
                   <label className="mt-4 block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Дата
+                    {detailsCopy[8]}
                     <Input
                       type="date"
                       value={dateEdits[item.id] ?? getItemDateKey(item)}
@@ -3260,7 +3262,7 @@ function ContentWorkspace() {
                       className="mt-4 min-h-11 w-full justify-start rounded-2xl bg-white px-3 text-slate-900"
                     >
                       <FileText className="mr-2 h-4 w-4" />
-                      {`Тексты для каналов · ${channelCount}`}
+                      {detailsCopy[9]} · {resultNumber.format(channelCount)}
                     </Button>
                   ) : null}
                   <div className="mt-4">
@@ -3272,7 +3274,7 @@ function ContentWorkspace() {
                       className="flex min-h-10 w-full items-center justify-between gap-3 rounded-2xl bg-slate-50 px-3 py-2 text-left transition-colors hover:bg-slate-100"
                     >
                       <span>
-                        <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Каналы</span>
+                        <span className="block text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{detailsCopy[10]}</span>
                         <span className="mt-0.5 block text-sm font-semibold text-slate-900">{channelSummary}</span>
                       </span>
                       <ChevronDown className={cn('h-4 w-4 shrink-0 text-slate-500 transition-transform', channelDetailsOpen ? 'rotate-180' : '')} />
@@ -3280,7 +3282,7 @@ function ContentWorkspace() {
                     {channelDetailsOpen ? (
                       <div id={channelDetailsId} className="mt-3 space-y-3">
                         <div>
-                          <div className="mb-2 text-xs font-medium text-slate-500">Куда должна выйти публикация</div>
+                          <div className="mb-2 text-xs font-medium text-slate-500">{detailsCopy[11]}</div>
                           <div className="flex flex-wrap gap-2">
                             {CHANNELS.map((channel) => {
                               const selected = Boolean(publicationChannels[channel.key]);
