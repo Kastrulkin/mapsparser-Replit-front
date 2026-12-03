@@ -18,8 +18,7 @@ describe('CommunitySourcesMobileModule destructive actions', () => {
   it('shows the included industry pulse before asking for personal sources', async () => {
     render(<CommunitySourcesMobileModule businessId="preview" />);
 
-    expect(await screen.findByText('Бьюти-источники уже в Ленте')).toBeInTheDocument();
-    expect(screen.getByText(/^18$/)).toBeInTheDocument();
+    expect(await screen.findByText('Отраслевых источников в ленте: 18')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Добавить источник' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Добавленные вами' })).toBeInTheDocument();
     expect(screen.getByText(/Новые сообщения появятся в ленте, а общие темы помогут готовить публикации/)).toBeInTheDocument();
