@@ -16,3 +16,20 @@ export const publicationVariantCopy: Record<Language, readonly [
   ha: ['Ana sabunta sigogi…', 'Sake rubuta sigogin da aka ƙirƙira ta atomatik', 'LocalOS zai shirya daftari don tashoshin da aka zaɓa. Za ku tabbatar da wallafawa a wani mataki dabam.', 'Matsayi', 'Ana shirya sigogi…', 'Sabunta sigogin tashoshi', 'Shirya sigogin tashoshi'],
   kk: ['Нұсқалар жаңартылып жатыр…', 'Автоматты нұсқаларды қайта жазу', 'LocalOS таңдалған арналар үшін нобайлар дайындайды. Жариялауды бөлек растайсыз.', 'Күйі', 'Нұсқалар дайындалып жатыр…', 'Арналарға арналған нұсқаларды жаңарту', 'Арналарға арналған нұсқаларды дайындау'],
 };
+
+export const publicationSaveCopy: Record<Language, readonly [
+  save: string, saving: string, chooseChannel: string, saved: string, failed: string,
+]> = {
+  ru: ['Сохранить изменения', 'Сохраняем...', 'Выберите хотя бы один канал публикации.', 'Изменения сохранены.', 'Не удалось сохранить публикацию'],
+  en: ['Save changes', 'Saving…', 'Choose at least one channel.', 'Changes saved.', 'Couldn’t save the post.'],
+  es: ['Guardar cambios', 'Guardando…', 'Elige al menos un canal.', 'Cambios guardados.', 'No se pudo guardar la publicación.'],
+  fr: ['Enregistrer les modifications', 'Enregistrement…', 'Choisissez au moins un canal.', 'Modifications enregistrées.', 'Impossible d’enregistrer la publication.'],
+  de: ['Änderungen speichern', 'Wird gespeichert…', 'Wählen Sie mindestens einen Kanal aus.', 'Änderungen gespeichert.', 'Der Beitrag konnte nicht gespeichert werden.'],
+  el: ['Αποθήκευση αλλαγών', 'Αποθήκευση…', 'Επιλέξτε τουλάχιστον ένα κανάλι.', 'Οι αλλαγές αποθηκεύτηκαν.', 'Δεν ήταν δυνατή η αποθήκευση της δημοσίευσης.'],
+  tr: ['Değişiklikleri kaydet', 'Kaydediliyor…', 'En az bir kanal seçin.', 'Değişiklikler kaydedildi.', 'Gönderi kaydedilemedi.'],
+  ar: ['حفظ التغييرات', 'جارٍ الحفظ…', 'اختر قناة واحدة على الأقل.', 'تم حفظ التغييرات.', 'تعذّر حفظ المنشور.'],
+  th: ['บันทึกการเปลี่ยนแปลง', 'กำลังบันทึก…', 'เลือกอย่างน้อยหนึ่งช่องทาง', 'บันทึกการเปลี่ยนแปลงแล้ว', 'บันทึกโพสต์ไม่ได้'],
+  hy: ['Պահպանել փոփոխությունները', 'Պահպանվում է…', 'Ընտրեք առնվազն մեկ ալիք։', 'Փոփոխությունները պահպանվել են։', 'Չհաջողվեց պահպանել գրառումը։'],
+  ha: ['Adana canje-canje', 'Ana adanawa…', 'Zaɓi aƙalla tasha ɗaya.', 'An adana canje-canje.', 'An kasa adana wallafar.'],
+  kk: ['Өзгерістерді сақтау', 'Сақталып жатыр…', 'Кемінде бір арнаны таңдаңыз.', 'Өзгерістер сақталды.', 'Жазбаны сақтау мүмкін болмады.'],
+};

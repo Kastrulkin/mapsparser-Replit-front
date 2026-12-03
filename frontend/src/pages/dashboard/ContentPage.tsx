@@ -1,4 +1,4 @@
-import { publicationVariantCopy } from '@/i18n/publicationVariantCopy';
+import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
@@ -1466,6 +1466,7 @@ function ContentWorkspace() {
     await loadMediaAssets();
   };
 
+  const saveCopy = publicationSaveCopy[language];
   const saveSelectedItem = async () => {
     if (!selectedItem) return;
     setBusyAction('save');
@@ -1476,7 +1477,7 @@ function ContentWorkspace() {
       const storedPlatforms = resolveItemSelectedChannels(selectedItem, selectedPosts, currentPlan);
       const channelsChanged = publicationChannelsTouched && !sameSelectedChannels(selectedPlatforms, storedPlatforms);
       if (channelsChanged && selectedPlatforms.length === 0) {
-        setError('Выберите хотя бы один канал публикации.');
+        setError(saveCopy[2]);
         return;
       }
       const currentTheme = String(themeEdits[selectedItem.id] ?? selectedItem.theme ?? selectedItem.goal ?? '');
@@ -1518,9 +1519,9 @@ function ContentWorkspace() {
         });
       }
       if (plan?.id) await loadSocialPosts(plan.id);
-      setActionMessage('Изменения сохранены.');
+      setActionMessage(saveCopy[3]);
     } catch (saveError) {
-      setError(saveError instanceof Error ? saveError.message : 'Не удалось сохранить публикацию');
+      setError(language === 'ru' && saveError instanceof Error ? saveError.message : saveCopy[4]);
     } finally {
       setBusyAction('');
     }
@@ -3543,7 +3544,7 @@ function ContentWorkspace() {
                 <div className="grid gap-2">
                   {hasUnsavedItemChanges ? (
                     <Button type="button" variant="outline" onClick={saveSelectedItem} disabled={Boolean(busyAction)} className="min-h-11 rounded-2xl active:scale-[0.96] transition-transform">
-                      {busyAction === 'save' ? 'Сохраняем...' : 'Сохранить изменения'}
+                      {busyAction === 'save' ? saveCopy[1] : saveCopy[0]}
                     </Button>
                   ) : null}
                   {needsPlatformPreparation ? (
