@@ -18,3 +18,18 @@ export const financeCrmSyncCopy: Record<Language, readonly [
   ha: ['Matsayi', 'Haɗi', 'Daidaita bayanai', 'Lokacin aiki na ƙarshe', 'Babu', 'Ba a fara ba tukuna', 'An haɗa', 'Akwai', 'An duba bayanai', 'Duba bayanai bai yi nasara ba', 'An gama', 'An gama da kurakurai', 'Bai yi nasara ba', 'Duba bayanai', 'Tabbatar da shigo da bayanai', 'Duba bayanan kafin shigo da su. Samfotin yana ƙarewa bayan ɗan lokaci.'],
   kk: ['Күйі', 'Қосылым', 'Синхрондау', 'Соңғы іске қосылуы', 'Жоқ', 'Әлі іске қосылмаған', 'Қосылды', 'Қолжетімді', 'Деректер тексерілді', 'Тексеру сәтсіз аяқталды', 'Аяқталды', 'Қателермен аяқталды', 'Сәтсіз аяқталды', 'Деректерді тексеру', 'Импорттауды растау', 'Импорттау алдында деректерді тексеріңіз. Алдын ала қарау нәтижесі шектеулі уақыт сақталады.'],
 };
+
+export const financeCrmConnectionMessages: Record<Language, readonly [missing: string, connected: string]> = {
+  ru: ['Заполните поля для {provider}: {fields}.', 'CRM {provider} подключена. Теперь можно проверить данные.'],
+  en: ['Fill in these fields for {provider}: {fields}.', '{provider} is connected. You can now check the data.'],
+  es: ['Completa estos campos de {provider}: {fields}.', '{provider} está conectado. Ya puedes comprobar los datos.'],
+  fr: ['Renseignez ces champs pour {provider} : {fields}.', '{provider} est connecté. Vous pouvez maintenant vérifier les données.'],
+  de: ['Füllen Sie diese Felder für {provider} aus: {fields}.', '{provider} ist verbunden. Sie können jetzt die Daten prüfen.'],
+  el: ['Συμπληρώστε τα πεδία για το {provider}: {fields}.', 'Το {provider} συνδέθηκε. Μπορείτε τώρα να ελέγξετε τα δεδομένα.'],
+  tr: ['{provider} için şu alanları doldurun: {fields}.', '{provider} bağlandı. Artık verileri kontrol edebilirsiniz.'],
+  ar: ['أكمل الحقول التالية لنظام {provider}: {fields}.', 'تم ربط {provider}. يمكنك الآن مراجعة البيانات.'],
+  th: ['กรอกข้อมูลสำหรับ {provider} ในช่องต่อไปนี้: {fields}', 'เชื่อมต่อ {provider} แล้ว คุณตรวจสอบข้อมูลได้เลย'],
+  hy: ['Լրացրեք {provider}-ի հետևյալ դաշտերը՝ {fields}։', '{provider}-ը միացված է։ Այժմ կարող եք ստուգել տվյալները։'],
+  ha: ['Cika waɗannan filaye na {provider}: {fields}.', 'An haɗa {provider}. Yanzu za ka iya duba bayanan.'],
+  kk: ['{provider} үшін мына өрістерді толтырыңыз: {fields}.', '{provider} қосылды. Енді деректерді тексере аласыз.'],
+};

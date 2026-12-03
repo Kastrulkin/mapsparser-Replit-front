@@ -1,8 +1,8 @@
 import { financeCrmErrorCopy } from '@/i18n/financeCrmErrorCopy';
 import { financeCrmPreviewCopy } from '@/i18n/financeCrmPreviewCopy';
-import { financeImportPreviewCopy } from '@/i18n/miniAppFinanceImportCopy';
+import { financeImportPreviewCopy, financeImportResultCopy } from '@/i18n/miniAppFinanceImportCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
+import { financeCrmConnectionMessages, financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { financeCrmCredentialsCopy } from '@/i18n/financeCrmRequestCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
@@ -133,11 +133,11 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
     const providerCredentials = credentials[provider.provider] || {};
     if (provider.requires_auth) {
       const missing = [];
-      if (!providerCredentials.partner_token) missing.push('partner token');
-      if (!providerCredentials.user_token) missing.push('user token');
-      if (!providerCredentials.location_id) missing.push('ID филиала');
+      if (!providerCredentials.partner_token) missing.push(partnerLabel);
+      if (!providerCredentials.user_token) missing.push(userLabel);
+      if (!providerCredentials.location_id) missing.push(locationLabel);
       if (missing.length) {
-        setMessage(`Для ${provider.label} нужно заполнить: ${missing.join(', ')}.`);
+        setMessage(financeCrmConnectionMessages[language][0].replace('{provider}', () => provider.label).replace('{fields}', () => missing.join(', ')));
         setRunningProvider(null);
         return;
       }
@@ -168,7 +168,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
         setMessage((language === 'ru' && data.error) || connectError);
         return;
       }
-      setMessage(`${provider.label} подключена. Теперь можно запустить синхронизацию.`);
+      setMessage(financeCrmConnectionMessages[language][1].replace('{provider}', () => provider.label));
       await loadProviders();
     } catch (error) {
       setMessage(networkError);
@@ -213,7 +213,11 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
         }
         return;
       }
-      setMessage(`Синхронизировано: ${data.rows_imported}. Дубли: ${data.rows_skipped}. Ошибки: ${data.rows_failed}.`);
+      const number = localizedNumberFormat(language);
+      setMessage(financeImportResultCopy[language][4]
+        .replace('{imported}', number.format(data.rows_imported ?? 0))
+        .replace('{skipped}', number.format(data.rows_skipped ?? 0))
+        .replace('{failed}', number.format(data.rows_failed ?? 0)));
       await loadProviders();
       if (onSynced) onSynced();
     } catch (error) {
