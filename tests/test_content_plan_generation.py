@@ -1957,3 +1957,28 @@ def test_build_network_quality_summary_surfaces_risky_locations():
     assert summary[0]["key"] == "loc-risk"
     assert summary[0]["risk_score"] > summary[1]["risk_score"]
     assert "major_rewrites" in summary[0]["reasons"]
+
+
+@pytest.mark.parametrize("language", "en es fr de el tr ar th hy ha kk".split())
+def test_service_themes_use_plan_language_and_keep_the_original_service_name(language):
+    context = {
+        "business": {"name": "Example Studio"},
+        "services": [{"id": "service-1", "name": "Studio Cut"}],
+    }
+    settings = {
+        "period_days": 14,
+        "density": "light",
+        "period_start": date(2026, 12, 1),
+        "content_mix": {"services": True, "templates": False, "seasonal": False},
+    }
+    original = build_content_plan_skeleton(context, **settings)
+    localized = build_content_plan_skeleton(context, language=language, **settings)
+    localized_services = [item for item in localized["items"] if item["source_kind"] == "service"]
+    assert localized_services
+    assert [item["scheduled_for"] for item in localized["items"]] == [
+        item["scheduled_for"] for item in original["items"]
+    ]
+    for item in localized_services:
+        assert item["theme"].endswith(": Studio Cut")
+        assert not item["theme"].startswith("Подсветить услугу")
+        assert item["source_ref"] == "Studio Cut"

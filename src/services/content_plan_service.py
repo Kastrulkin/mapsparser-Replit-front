@@ -1948,6 +1948,7 @@ def create_generated_content_plan(
             period_days=normalized_period,
             density=str(density or "standard"),
             content_mix=content_mix if isinstance(content_mix, dict) else {},
+            language=_normalize_content_plan_language(language) if not editorial_brief else "ru",
             period_start=continuation['period_start'] if continuation else None,
         )
         if continuation_context:

@@ -597,6 +597,28 @@ def _pick_candidates(candidates: list[dict[str, Any]], items_target: int) -> lis
     return selected
 
 
+PLAN_SOURCE_THEME_LABELS = {
+    "en": ("Service spotlight", "Event announcement", "Search topic", "Popular purchase"),
+    "es": ("Servicio destacado", "Anuncio de evento", "Tema de búsqueda", "Compra popular"),
+    "fr": ("Service à découvrir", "Annonce d’événement", "Sujet recherché", "Achat populaire"),
+    "de": ("Leistung vorstellen", "Veranstaltung ankündigen", "Suchthema", "Beliebter Kauf"),
+    "el": ("Παρουσίαση υπηρεσίας", "Ανακοίνωση εκδήλωσης", "Θέμα αναζήτησης", "Δημοφιλής αγορά"),
+    "tr": ("Hizmet tanıtımı", "Etkinlik duyurusu", "Arama konusu", "Popüler satın alma"),
+    "ar": ("التعريف بخدمة", "إعلان عن فعالية", "موضوع بحث", "شراء شائع"),
+    "th": ("แนะนำบริการ", "ประกาศกิจกรรม", "หัวข้อที่คนค้นหา", "รายการยอดนิยม"),
+    "hy": ("Ծառայության ներկայացում", "Միջոցառման հայտարարություն", "Որոնման թեմա", "Տարածված գնում"),
+    "ha": ("Gabatar da hidima", "Sanarwar taro", "Batun bincike", "Abin da aka fi saya"),
+    "kk": ("Қызметті таныстыру", "Іс-шара хабарландыруы", "Іздеу тақырыбы", "Жиі сатып алынатын қызмет"),
+}
+
+PLAN_SOURCE_THEME_PREFIXES = {
+    "service": (0, "Подсветить услугу: "),
+    "event_service": (1, "Анонс события: "),
+    "seo_keyword": (2, "Ответить на спрос: "),
+    "transaction": (3, "Продвижение на основе продаж: "),
+}
+
+
 def build_content_plan_skeleton(
     context: dict[str, Any],
     *,
@@ -604,6 +626,7 @@ def build_content_plan_skeleton(
     density: str,
     content_mix: dict[str, Any] | None = None,
     period_start: date | None = None,
+    language: str = "ru",
 ) -> dict[str, Any]:
     content_mix = content_mix if isinstance(content_mix, dict) else {}
     period_days = 30 if int(period_days or 30) not in {14, 30, 60, 90} else int(period_days or 30)
@@ -827,6 +850,19 @@ def build_content_plan_skeleton(
         current_date = min(period_end, current_date + timedelta(days=step_days))
         if current_date >= period_end and len(selected_items) < items_target:
             current_date = period_start + timedelta(days=min(len(selected_items), period_days - 1))
+
+    theme_labels = PLAN_SOURCE_THEME_LABELS.get(language)
+    if theme_labels:
+        for item in selected_items:
+            theme_template = PLAN_SOURCE_THEME_PREFIXES.get(item["source_kind"])
+            if not theme_template:
+                continue
+            index, prefix = theme_template
+            if item["theme"].startswith(prefix):
+                subject = item["source_ref"]
+                if item["source_kind"] == "event_service":
+                    subject = subject.partition(" | ")[2] or subject
+                item["theme"] = f"{theme_labels[index]}: {subject}"
 
     weekly_summary: dict[str, list[dict[str, Any]]] = {}
     for item in selected_items:
