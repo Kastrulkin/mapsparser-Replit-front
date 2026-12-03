@@ -1,3 +1,4 @@
+import { financeCrmProviderCopy } from '@/i18n/financeCrmProviderCopy';
 import { financeCrmErrorCopy } from '@/i18n/financeCrmErrorCopy';
 import { financeCrmPreviewCopy } from '@/i18n/financeCrmPreviewCopy';
 import { financeImportPreviewCopy, financeImportResultCopy } from '@/i18n/miniAppFinanceImportCopy';
@@ -83,6 +84,9 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
   };
   const [loadError, connectError, previewError, syncError, networkError, recheck] = financeCrmErrorCopy[language];
   const [embeddedTitle, embeddedIntro, panelTitle, panelIntro, docs, refresh] = financeCrmPanelCopy[language];
+  const [demoDescription, credentialsDescription, yclientsNote, altegioNote, schedules, analytics] = financeCrmProviderCopy[language];
+  const [, , , , , , , appointments, payments, clients, services, staff, workplaces] = financeCrmPreviewCopy[language];
+  const capabilityLabels: Record<string, string> = { appointments, payments, clients, services, staff, workplaces, schedules, analytics };
   const [providers, setProviders] = useState<CrmProvider[]>([]);
   const [loading, setLoading] = useState(false);
   const [runningProvider, setRunningProvider] = useState<string | null>(null);
@@ -269,6 +273,10 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
 
       <div className="grid gap-4 lg:grid-cols-3">
         {providers.filter((provider) => !providerFilter?.length || providerFilter.includes(provider.provider)).map((provider) => {
+          const notes = provider.provider === 'yclients' ? [yclientsNote]
+            : provider.provider === 'altegio' ? [altegioNote] : provider.notes;
+          const description = provider.provider === 'mock_demo' ? demoDescription
+            : provider.provider === 'yclients' || provider.provider === 'altegio' ? credentialsDescription : provider.description;
           const connected = provider.connection?.status === 'connected';
           const running = runningProvider === provider.provider;
           const previewReady = Boolean(previews[provider.provider]?.preview_token);
@@ -286,7 +294,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
-                <p className="leading-6 text-muted-foreground">{provider.description}</p>
+                <p className="leading-6 text-muted-foreground">{description}</p>
                 {provider.docs_url ? (
                   <a
                     href={provider.docs_url}
@@ -302,7 +310,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                   <div className="flex flex-wrap gap-2">
                     {provider.capabilities.map((capability) => (
                       <span key={capability} className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-muted-foreground">
-                        {capability}
+                        {capabilityLabels[capability] || capability}
                       </span>
                     ))}
                   </div>
@@ -340,9 +348,9 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                         />
                       </div>
                     </div>
-                    {provider.notes?.length ? (
+                    {notes?.length ? (
                       <div className="space-y-1 text-xs leading-5 text-muted-foreground">
-                        {provider.notes.map((note) => (
+                        {notes.map((note) => (
                           <div key={note}>{note}</div>
                         ))}
                       </div>
