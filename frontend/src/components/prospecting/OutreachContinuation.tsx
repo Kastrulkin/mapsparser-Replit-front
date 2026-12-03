@@ -1,6 +1,6 @@
 import { outreachWebSearchSetupLabel } from '@/i18n/outreachWebSearchCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy, outreachSearchHistoryCopy, outreachSearchSavedCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy, outreachSearchHistoryCopy, outreachSearchSavedCopy, outreachSearchDraftCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -12,7 +12,7 @@ import { OutreachGroupCard, type GroupPresentation } from './OutreachGroupCard';
 import type { SearchTaskGroup } from './partnershipSearchGroups';
 
 type Config = { requirements?: string[]; search_geography?: string[]; mode?: 'find_only' | 'prepare_only' | 'auto_send'; billing_mode?: 'fixed_per_call' | 'shared_balance_actual'; search_call_cap_cents?: number; target_count?: number; agency_country?: string; sold_destination?: string; max_qualification_calls?: number; max_draft_attempts?: number; riderra_shortage_only?: boolean; evidence_terms: string[]; language: string; audience: string; offer: string; queries: { query: string; city: string }[]; max_search_calls: number; max_candidates: number; batch_size: number; search_budget_cents: number };
-type Task = { presentation?: GroupPresentation; id: string; display_name?: string; created_at?: string; updated_at?: string; report?: { found?: number; imported?: number; awaiting_check?: number; checking?: number; checked?: number; verification_failed?: number; excluded?: number; duplicates?: number; eligible: number; shortfall?: number; prepared: number; queued?: number; confirmed_sent?: number; replies?: number; delivery_uncertain?: number; ai_needs_review?: number; credit_limit?: number; credit_estimate_only?: boolean; credits_charged?: number }; revision: string; stage: string; status: string; config: Config; state: { history?: { action: string; at?: string }[]; started?: boolean; search_calls?: number; lead_ids?: string[]; blocker?: string; inflight_search?: boolean; search_credit_reservation_id?: string; qualifications?: Record<string, { status: string; reason?: string }>; campaign_results?: Record<string, { status: string; campaign_id?: string; lead_id?: string; reason_code?: string }> } };
+type Task = { presentation?: GroupPresentation; id: string; display_name?: string; created_at?: string; updated_at?: string; report?: { found?: number; imported?: number; awaiting_check?: number; checking?: number; checked?: number; verification_failed?: number; excluded?: number; duplicates?: number; eligible: number; shortfall?: number; prepared: number; queued?: number; confirmed_sent?: number; replies?: number; delivery_uncertain?: number; ai_needs_review?: number; credit_limit?: number; credit_estimate_only?: boolean; credits_charged?: number }; revision: string; stage: string; status: string; config: Config; state: { history?: { action: string; at?: string }[]; started?: boolean; search_calls?: number; lead_ids?: string[]; blocker?: string; inflight_search?: boolean; search_credit_reservation_id?: string; qualifications?: Record<string, { status: string; reason?: string }>; campaign_results?: Record<string, { status: string; campaign_id?: string; lead_id?: string; reason_code?: string; reason?: string }> } };
 
 export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange, onTaskConfirmed, compact = false, demoMode = false }: { businessId: string; selectedTaskId?: string; compact?: boolean; demoMode?: boolean; onTasksChange?: (tasks: SearchTaskGroup[]) => void; onTaskConfirmed?: (taskId: string) => void }) {
   const locale = useContext(LanguageContext)?.language ?? 'ru';
@@ -25,6 +25,13 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [historyTitle, imported, excluded, duplicates, awaitingCheck, checking, verificationFailed, queriesUsed,
     started, resumed, paused, stopped, renamed, settingsChanged] = outreachSearchHistoryCopy[locale];
   const [savedCriteria, approvedRules, shortageNotice, costPerQuery, reservation, withinLimits, draftResults, reviewCampaign, needsReview] = outreachSearchSavedCopy[locale];
+  const [preparingDraft, senderRequired, evidenceRequired, revisionRequired, draftingFailed, reconcileDraft, contactRequired] = outreachSearchDraftCopy[locale];
+  const draftReasons = new Map([
+    ['preparing', preparingDraft], ['needs_sender_setup', senderRequired], ['needs_evidence', evidenceRequired],
+    ['continuation_evidence_missing', evidenceRequired], ['needs_revision', revisionRequired],
+    ['needs_generation', draftingFailed], ['failed', draftingFailed], ['campaign_preparation_failed', draftingFailed],
+    ['campaign_result_uncertain', reconcileDraft], ['needs_channel_setup', contactRequired],
+  ]);
   const historyActions = new Map([
     ['start', started], ['resume', resumed], ['pause', paused], ['stop', stopped], ['rename', renamed],
   ]);
@@ -207,7 +214,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         <ul className="text-sm">{task.config.queries.map((q, i) => <li key={i}>{q.query} — {q.city}</li>)}</ul>
         <p className="text-sm">{costPerQuery.replace('{amount}', formatCount(task.config.billing_mode === 'shared_balance_actual' ? Math.ceil((task.config.search_call_cap_cents ?? 50) / 10) : Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)))} {task.config.billing_mode === 'shared_balance_actual' ? reservation : withinLimits}</p>
       </details>
-      {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">{draftResults}</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>{reviewCampaign}</a> : `${needsReview}: ${result.reason_code || result.status}`}</li>)}</ul></details>}
+      {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">{draftResults}</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>{reviewCampaign}</a> : draftReasons.get(result.reason_code ?? result.reason ?? '') ?? draftReasons.get(result.status) ?? needsReview}</li>)}</ul></details>}
       {task.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode !== 'shared_balance_actual' && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'acknowledge_search', revision: task.revision })}>{reconcile.replace('{amount}', Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10).toLocaleString(locale))}</Button>}
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode === 'shared_balance_actual' && <p className="text-sm">{checkingCost}</p>}
