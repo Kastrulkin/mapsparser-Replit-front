@@ -102,6 +102,7 @@ describe('OperatorPage localization', () => {
           capabilities: [
             { key: 'reviews.read', title: 'Отзывы без ответа', status: 'approval_required' },
             { key: 'services.create', title: 'Добавление услуги', status: 'available' },
+            { key: 'finance.prepare_transaction', title: 'Подготовка финансовой операции', status: 'approval_required' },
           ],
         } }],
       },
@@ -115,7 +116,9 @@ describe('OperatorPage localization', () => {
     expect(screen.getByText('Añadir un servicio')).toBeVisible();
     expect(screen.getByText('Ejemplo: Añade una consulta por 25 euros')).toBeVisible();
     expect(screen.getByText('Ejemplo: Muéstrame las reseñas sin respuesta')).toBeVisible();
-    expect(screen.getByText('Requiere confirmación')).toBeVisible();
+    expect(screen.getByText('Preparar una operación financiera')).toBeVisible();
+    expect(screen.getByText('Ejemplo: Prepara un gasto de 50 euros en publicidad')).toBeVisible();
+    expect(screen.getAllByText('Requiere confirmación')).toHaveLength(2);
   });
 
   it('clears stored history after access is revoked', async () => {
