@@ -34,8 +34,9 @@ const SetPassword: React.FC = () => {
     const checkUser = async () => {
       // Получаем email и токен из URL параметров
       const fragment = new URLSearchParams(window.location.hash.slice(1));
-      const urlParams = !isResetFlow && fragment.get('token')?.startsWith('prepared.')
-        ? fragment : new URLSearchParams(window.location.search);
+      const fragmentToken = fragment.get('token');
+      const privateSetup = fragmentToken?.startsWith('prepared.') || /^[A-Za-z0-9_-]{43}$/.test(fragmentToken || '');
+      const urlParams = !isResetFlow && privateSetup ? fragment : new URLSearchParams(window.location.search);
       const stateEmail = location.state && typeof location.state === 'object' && 'email' in location.state
         ? String(location.state.email || '')
         : '';

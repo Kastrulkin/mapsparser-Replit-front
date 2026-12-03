@@ -118,7 +118,7 @@ const CheckoutReturn = () => {
             <a href={checkout.audit_public_url} target="_blank" rel="noreferrer">
               <Button className="bg-slate-900 text-white hover:bg-slate-800">
                 {audit}
-                <ExternalLink className="ml-2 h-4 w-4" />
+                <ExternalLink className="ms-2 h-4 w-4" />
               </Button>
             </a>
           ) : null}
@@ -126,7 +126,7 @@ const CheckoutReturn = () => {
           {checkout?.status === "completed" && checkout.requires_password_setup && checkout.email ? (
             <Link to={urlWithLanguage("/set-password", new URLSearchParams({email: checkout.email}).toString(), "", language)}>
               <Button variant="outline">
-                <Mail className="mr-2 h-4 w-4" />
+                <Mail className="me-2 h-4 w-4" />
                 {password}
               </Button>
             </Link>
@@ -138,7 +138,7 @@ const CheckoutReturn = () => {
             </Link>
           ) : null}
 
-          <Link to={urlWithLanguage("/about", "", "#pricing", language)}>
+          <Link to={urlWithLanguage("/pricing", "", "", language)}>
             <Button variant="ghost">{pricing}</Button>
           </Link>
         </div>
