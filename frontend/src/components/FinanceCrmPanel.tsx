@@ -2,7 +2,7 @@ import { financeCrmErrorCopy } from '@/i18n/financeCrmErrorCopy';
 import { financeCrmPreviewCopy } from '@/i18n/financeCrmPreviewCopy';
 import { financeImportPreviewCopy, financeImportResultCopy } from '@/i18n/miniAppFinanceImportCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { financeCrmConnectionMessages, financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
+import { financeCrmConnectionMessages, financeCrmPanelCopy, financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { financeCrmCredentialsCopy } from '@/i18n/financeCrmRequestCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
@@ -82,6 +82,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
     preview_failed: previewFailed, completed, completed_with_errors: partial, failed,
   };
   const [loadError, connectError, previewError, syncError, networkError, recheck] = financeCrmErrorCopy[language];
+  const [embeddedTitle, embeddedIntro, panelTitle, panelIntro, docs, refresh] = financeCrmPanelCopy[language];
   const [providers, setProviders] = useState<CrmProvider[]>([]);
   const [loading, setLoading] = useState(false);
   const [runningProvider, setRunningProvider] = useState<string | null>(null);
@@ -293,7 +294,7 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 text-sm font-medium text-blue-700 hover:text-blue-900"
                   >
-                    Документация API
+                    {docs}
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
                 ) : null}
@@ -407,14 +408,14 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
       <div className="space-y-4 rounded-3xl border border-slate-200 bg-muted/70 p-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
           <div>
-            <h3 className="text-base font-semibold text-foreground">CRM для финансов</h3>
+            <h3 className="text-base font-semibold text-foreground">{embeddedTitle}</h3>
             <p className="mt-1 max-w-3xl text-sm leading-6 text-muted-foreground">
-              Подключите YCLIENTS или Altegio, чтобы подтягивать записи, оплаты, услуги, мастеров и рабочие места в финансовую модель.
+              {embeddedIntro}
             </p>
           </div>
           <Button variant="outline" onClick={loadProviders} disabled={loading || !currentBusinessId} className="gap-2">
             <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
-            Обновить
+            {refresh}
           </Button>
         </div>
         {content}
@@ -424,12 +425,12 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
 
   return (
     <DashboardSection
-      title="CRM-синхронизация"
-      description="CRM будет отдавать записи, оплаты, услуги, мастеров и рабочие места в ту же финансовую модель. Сейчас доступен безопасный Demo CRM адаптер для проверки потока."
+      title={panelTitle}
+      description={panelIntro}
       actions={
         <Button variant="outline" onClick={loadProviders} disabled={loading || !currentBusinessId} className="gap-2">
           <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
-          Обновить
+          {refresh}
         </Button>
       }
     >
