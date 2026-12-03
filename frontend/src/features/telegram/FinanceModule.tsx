@@ -1,3 +1,5 @@
+import { financeDailyMetricsCopy, financeMetricKeys } from '@/i18n/financeDailyMetricsCopy';
+import { miniAppAnalyticsCopy } from '@/i18n/miniAppAnalyticsCopy';
 import { financeImportRowErrors } from '@/i18n/financeImportRowErrors';
 import { financeDesktopImportCopy } from '@/i18n/financeDesktopImportCopy';
 import { financeImportDisplay } from '@/i18n/miniAppFinanceImportFields';
@@ -380,14 +382,30 @@ const FinanceTransactions = ({ businessId, reload }: { businessId: string; reloa
 };
 
 export const AnalyticsModule = ({ items }: { items: ModuleItem[] }) => {
+  const { language } = useLanguage();
+  const [revenue, orders, pending, comparison, daily, period, empty, setup] = miniAppAnalyticsCopy[language];
+  const labels = financeDailyMetricsCopy[language];
+  const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
+  const percent = localizedNumberFormat(language, { style: 'percent', signDisplay: 'exceptZero', maximumFractionDigits: 2 });
+  const formatTitle = (item: ModuleItem) => {
+    if (item.id === 'analytics-revenue') return revenue;
+    if (item.metric_key === 'orders') return orders;
+    if (item.metric_key === 'average_ticket') return labels[5];
+    const index = financeMetricKeys.indexOf(item.metric_key || '');
+    if (index < 0) return item.title;
+    const currency = /^daily-([A-Z]{3})-/.exec(item.id || '')?.[1];
+    return currency ? `${labels[index]} · ${currency}` : labels[index];
+  };
   const metrics = items.filter((item) => item.kind === 'analytics_metric');
   const days = items.filter((item) => item.kind === 'analytics_day');
   const maxRevenue = Math.max(...days.map((item) => Number(item.amount || 0)), 1);
   const formatValue = (item: ModuleItem) => {
-    if (item.amount === null || item.amount === undefined) return 'Нет данных';
+    if (item.amount === null || item.amount === undefined) return labels[10];
     const value = Number(item.amount);
-    if (item.unit === '₽') return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(value)} ₽`;
-    return new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 2 }).format(value) + (item.unit ? ` ${item.unit}` : '');
+    if (item.unit === '%') return localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 2 }).format(value / 100);
+    const currency = item.unit === '₽' ? 'RUB' : item.unit;
+    if (currency && /^[A-Z]{3}$/.test(currency)) return localizedNumberFormat(language, { style: 'currency', currency }).format(value);
+    return number.format(value) + (item.unit ? ` ${item.unit}` : '');
   };
   const change = (item: ModuleItem) => {
     const current = Number(item.amount || 0);
@@ -410,33 +428,33 @@ export const AnalyticsModule = ({ items }: { items: ModuleItem[] }) => {
               transition={{ ...spring, delay: index * 0.08 }}
               className={`${index === 0 ? 'col-span-2' : ''} rounded-[22px] bg-white/[0.04] p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.07)]`}
             >
-              <small className="text-pretty text-zinc-600">{item.title}</small>
+              <small className="text-pretty text-zinc-600">{formatTitle(item)}</small>
               <b className="mt-2 block text-balance text-2xl tracking-[-0.04em] tabular-nums text-zinc-100">{formatValue(item)}</b>
               <div className="mt-2 flex min-h-5 items-center gap-1.5 text-[11px]">
-                {delta === null ? <span className="text-zinc-700">Появится сравнение с прошлым периодом</span> : <><DeltaIcon className={`h-3.5 w-3.5 ${delta < 0 ? 'text-rose-300' : 'text-emerald-300'}`} /><span className={`tabular-nums ${delta < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>{delta > 0 ? '+' : ''}{delta}%</span><span className="text-zinc-700">к прошлым 30 дням</span></>}
+                {delta === null ? <span className="text-zinc-700">{pending}</span> : <><DeltaIcon className={`h-3.5 w-3.5 ${delta < 0 ? 'text-rose-300' : 'text-emerald-300'}`} /><span className={`tabular-nums ${delta < 0 ? 'text-rose-300' : 'text-emerald-300'}`}>{percent.format(delta / 100)}</span><span className="text-zinc-700">{comparison}</span></>}
               </div>
             </motion.article>
           );
         })}
       </div>
-      <section className="mt-3 rounded-[24px] bg-zinc-900 p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
+      {days.length > 0 && <section className="mt-3 rounded-[24px] bg-zinc-900 p-4 shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
         <div className="flex items-start justify-between gap-3">
-          <div><b className="block text-sm">Выручка по дням</b><small className="mt-1 block text-pretty text-zinc-600">Последние 14 дней по записанным заказам</small></div>
+          <div><b className="block text-sm">{daily}</b><small className="mt-1 block text-pretty text-zinc-600">{period}</small></div>
           <BarChart3 className="h-5 w-5 shrink-0 text-primary" />
         </div>
-        <div className="mt-5 flex h-32 items-end gap-1.5" aria-label="График выручки за 14 дней">
+        <div className="mt-5 flex h-32 items-end gap-1.5" aria-label={daily}>
           {days.map((item) => {
             const value = Number(item.amount || 0);
             const height = value > 0 ? Math.max(12, Math.round((value / maxRevenue) * 100)) : 4;
-            const label = item.day ? new Date(`${item.day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : '';
+            const label = item.day ? new Date(`${item.day}T12:00:00`).toLocaleDateString(language, { day: 'numeric', month: 'short' }) : '';
             return <div key={item.id} className="flex h-full min-w-0 flex-1 items-end" title={`${label}: ${formatValue({ ...item, unit: '₽' })}`}><motion.div initial={{ height: 4, opacity: 0.35 }} animate={{ height: `${height}%`, opacity: value > 0 ? 1 : 0.35 }} transition={spring} className="w-full min-w-1 rounded-t-[5px] bg-primary" /></div>;
           })}
         </div>
-        <div className="mt-2 flex justify-between text-[10px] text-zinc-700"><span>{days[0]?.day ? new Date(`${days[0].day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : ''}</span><span>{days[days.length - 1]?.day ? new Date(`${days[days.length - 1].day}T12:00:00`).toLocaleDateString('ru-RU', { day: 'numeric', month: 'short' }) : ''}</span></div>
-      </section>
-      {Number(metrics[0]?.amount || 0) === 0 ? <p className="mt-3 rounded-[18px] bg-primary/[0.08] p-4 text-pretty text-xs leading-5 text-zinc-400 ring-1 ring-inset ring-primary/15">Добавьте выполненные заказы в разделе «Финансы» — здесь появятся выручка, средний чек и динамика.</p> : null}
+        <div className="mt-2 flex justify-between text-[10px] text-zinc-700"><span>{days[0]?.day ? new Date(`${days[0].day}T12:00:00`).toLocaleDateString(language, { day: 'numeric', month: 'short' }) : ''}</span><span>{days[days.length - 1]?.day ? new Date(`${days[days.length - 1].day}T12:00:00`).toLocaleDateString(language, { day: 'numeric', month: 'short' }) : ''}</span></div>
+      </section>}
+      {Number(metrics[0]?.amount || 0) === 0 ? <p className="mt-3 rounded-[18px] bg-primary/[0.08] p-4 text-pretty text-xs leading-5 text-zinc-400 ring-1 ring-inset ring-primary/15">{setup}</p> : null}
     </div>
-  ) : <Empty icon={BarChart3} title="Аналитика собирается" text="Добавьте первые продажи — ЛокалОС покажет выручку, заказы и динамику по дням." />;
+  ) : <Empty icon={BarChart3} title={empty} text={setup} />;
 };
 
 const FinanceHistoryList = ({ items }: { items: ModuleItem[] }) => {
