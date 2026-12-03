@@ -49,3 +49,25 @@ def test_draft_does_not_invent_terms():
     assert 'Скидка 5%' in draft
     assert 'Не указано' in draft
     assert '10%' not in draft
+
+
+@pytest.mark.parametrize(('language', 'heading'), [
+    ('ru', 'Когда предлагать'), ('en', 'When to offer it'),
+    ('de', 'Wann das Angebot gemacht wird'), ('fr', 'Quand présenter l’offre'),
+    ('es-MX', 'Cuándo presentar la oferta'), ('el', 'Πότε παρουσιάζουμε την προσφορά'),
+    ('tr', 'Teklif ne zaman sunulur?'), ('ar', 'متى نقدّم العرض'),
+    ('th', 'ควรเสนอเมื่อไร'), ('hy', 'Երբ ներկայացնել առաջարկը'),
+    ('ha', 'Lokacin gabatar da tayi'), ('kk', 'Ұсынысты қашан айту керек?'),
+    ('unsupported', 'Когда предлагать'), (None, 'Когда предлагать'),
+])
+def test_prepares_instruction_in_requested_language(language, heading):
+    agreement = {
+        'status': 'confirmed', 'terms_version': 2, 'revision': 4,
+        'terms': {'trigger': 'Client asks about delivery', 'promo_code': 'PARTNER20'},
+    }
+    result = change_agreement(agreement, 'prepare_instruction', {'revision': 4, 'language': language}, 'owner')
+    draft = result['instruction_draft']
+    assert draft.startswith(f'1. {heading}\nClient asks about delivery')
+    assert 'PARTNER20' in draft
+    assert result['draft_terms_version'] == 2
+    assert 'instruction' not in result

@@ -64,7 +64,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
     const current = version.current;
     setBusy(true); setError('');
     try {
-      await request(`/partnership/results/${encodeURIComponent(partner.id)}`, { method: 'POST', body: JSON.stringify({ scope_type: scope.kind, scope_id: scope.id, command, revision: agreement.revision || 0, terms, text: instruction }) });
+      await request(`/partnership/results/${encodeURIComponent(partner.id)}`, { method: 'POST', body: JSON.stringify({ scope_type: scope.kind, scope_id: scope.id, command, revision: agreement.revision || 0, terms, text: instruction, ...(command === 'prepare_instruction' ? { language } : {}) }) });
       if (current !== version.current) return;
       await load(current); setEditing(false);
     } catch (failure) { if (current === version.current) setError(failure instanceof Error ? failure.message : 'Не удалось сохранить'); }
