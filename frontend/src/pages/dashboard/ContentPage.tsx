@@ -1,3 +1,4 @@
+import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
@@ -546,6 +547,25 @@ const getHandoffLabel = (post: SocialPost) => {
   if (receipts.some((receipt) => Boolean(receipt.sent_at))) return 'Передано сотруднику';
   if (partStates.some((status) => status === 'sent')) return 'Передачу нужно сверить';
   return 'Не передавалось';
+};
+
+const getLocalizedChannelNextAction = (post: SocialPost, language: keyof typeof publicationNextActionCopy) => {
+  if (language === 'ru') return getChannelNextAction(post);
+  const copy = publicationNextActionCopy[language];
+  const status = String(post.status || '').toLowerCase();
+  const variant = String(post.metadata_json?.variant_status || '').toLowerCase();
+  const source = String(post.metadata_json?.variant_source || '').toLowerCase();
+  if (status === 'publishing') return copy[3];
+  if (postNeedsEditorialRewrite(post)) return copy[8];
+  if (variant === 'stale') return copy[9];
+  if (getPostPlatformReadiness(post)?.message) return publicationChannelStatus[language][7];
+  if (status === 'needs_review') return source === 'ai' ? copy[10] : source === 'deterministic' ? copy[11] : copy[0];
+  if (status === 'approved') return copy[1];
+  if (status === 'queued') return copy[2];
+  if (status === 'published') return copy[4];
+  if (status === 'needs_manual_publish' || status === 'needs_supervised_publish') return copy[5];
+  if (status === 'failed') return copy[6];
+  return copy[7];
 };
 
 const getChannelNextAction = (post: SocialPost) => {
@@ -3328,7 +3348,7 @@ function ContentWorkspace() {
                                       {statusLabel}
                                     </span>
                                   </div>
-                                  <div className="mt-1 text-xs leading-5 text-slate-500">{getChannelNextAction(post)}</div>
+                                  <div className="mt-1 text-xs leading-5 text-slate-500">{getLocalizedChannelNextAction(post, language)}</div>
                                   <div className="mt-1 text-xs leading-5 text-slate-500" aria-label="Статус передачи сотруднику">
                                     Передача сотруднику: {getHandoffLabel(post)}
                                   </div>
