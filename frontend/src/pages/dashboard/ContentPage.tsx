@@ -1,3 +1,4 @@
+import { calendarGenerationCopy } from '@/i18n/calendarGenerationCopy';
 import { calendarCardCopy, calendarEmptyCopy } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
@@ -2485,19 +2486,21 @@ function ContentWorkspace() {
     </div>
   );
 
+  const generationCopy = calendarGenerationCopy[language];
+  const generationPercent = localizedNumberFormat(language, { style: 'percent' });
   const renderGenerating = () => (
     <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
       <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Подготавливаем контент</div>
-            <div className="mt-3 text-3xl font-semibold text-slate-950">{generationCards} из {Math.max(32, createDraft.periodDays)} публикаций</div>
+            <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{generationCopy[0]}</div>
+            <div className="mt-3 text-3xl font-semibold text-slate-950">{countProgress(generationCopy[1], generationCards, Math.max(32, createDraft.periodDays))}</div>
           </div>
-          <div className="text-sm font-medium text-slate-500">{generationProgress}%</div>
+          <div className="text-sm font-medium text-slate-500">{generationPercent.format(generationProgress / 100)}</div>
         </div>
         <Progress
           value={generationProgress}
-          aria-label="Подготовка контент-плана"
+          aria-label={generationCopy[2]}
           className="mt-5 h-3 bg-slate-100"
         />
         <div className="mt-6 grid grid-cols-7 gap-2">
@@ -2505,10 +2508,10 @@ function ContentWorkspace() {
             const filled = index < generationCards;
             return (
               <div key={index} className="min-h-24 rounded-2xl border border-slate-200 bg-slate-50 p-2">
-                <div className="text-xs font-semibold text-slate-300">{index + 1}</div>
+                <div className="text-xs font-semibold text-slate-300">{countFormat.format(index + 1)}</div>
                 {filled ? (
                   <div className="mt-2 animate-in fade-in slide-in-from-bottom-1 rounded-xl bg-slate-950 px-2 py-1.5 text-[10px] font-semibold text-white">
-                    Публикация
+                    {calendarCopy.publication}
                   </div>
                 ) : null}
               </div>
@@ -2517,14 +2520,14 @@ function ContentWorkspace() {
         </div>
       </div>
       <div className="rounded-[28px] border border-slate-200 bg-slate-950 p-5 text-white shadow-sm">
-        <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Что делает ИИ</div>
+        <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">{generationCopy[3]}</div>
         <div className="mt-5 space-y-4 text-sm">
           {[
-            ['Анализируем отзывы', generationProgress > 10],
-            ['Проверяем праздники', generationProgress > 24],
-            ['Анализируем конкурентов', generationProgress > 38],
-            ['Подбираем темы', generationProgress > 52],
-            ['Пишем публикации', generationProgress > 66],
+            [generationCopy[4], generationProgress > 10],
+            [generationCopy[5], generationProgress > 24],
+            [generationCopy[6], generationProgress > 38],
+            [generationCopy[7], generationProgress > 52],
+            [generationCopy[8], generationProgress > 66],
           ].map(([label, done]) => (
             <div key={String(label)} className="flex items-center gap-3">
               {done ? <CheckCircle2 className="h-5 w-5 text-emerald-300" /> : <Loader2 className="h-5 w-5 animate-spin text-slate-500" />}
