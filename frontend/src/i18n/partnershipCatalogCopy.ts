@@ -52,3 +52,20 @@ export const partnershipCatalogStatusCopy: Record<Language, readonly [
   ha: ["An kasa loda jerin abokan hulɗa. Sake gwadawa.", "An kasa sabunta jerin zaɓaɓɓu. Sake gwadawa.", "Yi amfani da kundin gama-gari idan za ka tuntuɓi kamfanoni da sunan LocalOS. Wannan shafin yana nuna abokan hulɗa da tsarin biyan kuɗi na kasuwancin da aka zaɓa."],
   kk: ["Серіктестер тізімін жүктеу мүмкін болмады. Қайталап көріңіз.", "Үміткерлер тізімін жаңарту мүмкін болмады. Қайталап көріңіз.", "LocalOS атынан хабарласу үшін ортақ тізілімді пайдаланыңыз. Бұл бетте таңдалған бизнестің серіктестері мен тарифі көрсетілген."],
 };
+
+export const partnershipNavigationCopy: Record<Language, readonly [
+  companies: string, additionalViews: string, stages: string,
+]> = {
+  ru: ['Компании', 'Дополнительные представления', 'Этапы работы с партнёрами'],
+  en: ['Companies', 'Additional views', 'Partnership stages'],
+  de: ['Unternehmen', 'Weitere Ansichten', 'Schritte der Zusammenarbeit'],
+  fr: ['Entreprises', 'Autres vues', 'Étapes du partenariat'],
+  es: ['Empresas', 'Vistas adicionales', 'Etapas de colaboración'],
+  el: ['Επιχειρήσεις', 'Πρόσθετες προβολές', 'Στάδια συνεργασίας'],
+  tr: ['Şirketler', 'Diğer görünümler', 'İş ortaklığı aşamaları'],
+  ar: ['الشركات', 'طرق عرض إضافية', 'مراحل الشراكة'],
+  th: ['ธุรกิจ', 'มุมมองเพิ่มเติม', 'ขั้นตอนการทำงานกับพาร์ตเนอร์'],
+  hy: ['Ընկերություններ', 'Լրացուցիչ տեսքեր', 'Գործընկերության փուլեր'],
+  ha: ['Kamfanoni', 'Ƙarin hanyoyin dubawa', 'Matakan kawance'],
+  kk: ['Компаниялар', 'Қосымша көріністер', 'Серіктестік кезеңдері'],
+};

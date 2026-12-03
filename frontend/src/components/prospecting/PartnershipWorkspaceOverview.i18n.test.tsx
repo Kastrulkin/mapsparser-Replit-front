@@ -27,6 +27,8 @@ describe('PartnershipWorkspaceOverview localization', () => {
     );
 
     expect(await screen.findByRole('heading', { name: 'Αναζήτηση συνεργατών' })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Στάδια συνεργασίας" })).toBeVisible();
+    expect(screen.getByRole("button", { name: /Επιχειρήσεις/ })).toHaveAttribute("aria-current", "page");
     expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
   });
 });
