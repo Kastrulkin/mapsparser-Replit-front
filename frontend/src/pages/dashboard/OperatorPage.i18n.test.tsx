@@ -103,6 +103,7 @@ describe('OperatorPage localization', () => {
             { key: 'reviews.read', title: 'Отзывы без ответа', status: 'approval_required' },
             { key: 'services.create', title: 'Добавление услуги', status: 'available' },
             { key: 'finance.prepare_transaction', title: 'Подготовка финансовой операции', status: 'approval_required' },
+            { key: 'reviews.publish_external', title: 'Публикация ответов в карты', status: 'gap' },
           ],
         } }],
       },
@@ -119,6 +120,8 @@ describe('OperatorPage localization', () => {
     expect(screen.getByText('Preparar una operación financiera')).toBeVisible();
     expect(screen.getByText('Ejemplo: Prepara un gasto de 50 euros en publicidad')).toBeVisible();
     expect(screen.getAllByText('Requiere confirmación')).toHaveLength(2);
+    expect(screen.getByRole('heading', { name: 'Solo manual' })).toBeVisible();
+    expect(screen.getByText('Publicar respuestas en las fichas')).toBeVisible();
   });
 
   it('clears stored history after access is revoked', async () => {
