@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { contentReferenceFormCopy } from '@/i18n/contentReferenceFormCopy';
 import { useEffect, useRef, useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
@@ -18,9 +20,10 @@ type Catalogue = {
 };
 
 export function ContentReferences({ businessId, open, onOpenChange, language = 'ru', headers, returnFocusId }: {
-  businessId: string; open: boolean; onOpenChange: (open: boolean) => void; language?: string; headers?: () => HeadersInit; returnFocusId?: string;
+  businessId: string; open: boolean; onOpenChange: (open: boolean) => void; language?: Language; headers?: () => HeadersInit; returnFocusId?: string;
 }) {
   const ru = language === 'ru';
+  const [formHeading, formName, formUrl, formGuidance, formExample, formShare, formSaving, formSave] = contentReferenceFormCopy[language];
   const [data, setData] = useState<Catalogue | null>(null);
   const [loading, setLoading] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -118,12 +121,12 @@ export function ContentReferences({ businessId, open, onOpenChange, language = '
           event.preventDefault();
           void change({ action: 'add', title, url, technique, submit_for_review: share, request_id: requestId.current });
         }}>
-          <h3 className="font-medium">{ru ? 'Добавить свой ориентир' : 'Add your reference'}</h3>
-          <label className="block text-sm">{ru ? 'Название компании или примера' : 'Company or example name'}<Input id="reference-title" required maxLength={120} minLength={2} value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1" disabled={busy} /></label>
-          <label className="block text-sm">{ru ? 'Публичная ссылка' : 'Public URL'}<Input type="url" required maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className="mt-1" disabled={busy} /></label>
-          <label className="block text-sm">{ru ? 'Что взять из примера' : 'What to learn from it'}<Textarea required minLength={15} maxLength={1200} value={technique} onChange={(e) => setTechnique(e.target.value)} placeholder={ru ? 'Например: показывать общий вид изделия и крупный план отделки' : 'For example: show the garment and close-ups of its details'} className="mt-1" disabled={busy} /></label>
-          <label className="flex min-h-11 items-start gap-2 py-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} disabled={busy} className="mt-1" /><span>{ru ? 'Предложить для общего набора этого типа бизнеса. Название, ссылка и пояснение станут доступны другим компаниям только после модерации.' : 'Suggest for the shared industry set. The name, URL and guidance will become available to other companies only after moderation.'}</span></label>
-          <Button type="submit" disabled={busy}>{busy ? (ru ? 'Сохраняем…' : 'Saving…') : (ru ? 'Добавить ориентир' : 'Add reference')}</Button>
+          <h3 className="font-medium">{formHeading}</h3>
+          <label className="block text-sm">{formName}<Input id="reference-title" required maxLength={120} minLength={2} value={title} onChange={(e) => setTitle(e.target.value)} className="mt-1" disabled={busy} /></label>
+          <label className="block text-sm">{formUrl}<Input type="url" required maxLength={2000} value={url} onChange={(e) => setUrl(e.target.value)} placeholder="https://" className="mt-1" disabled={busy} /></label>
+          <label className="block text-sm">{formGuidance}<Textarea required minLength={15} maxLength={1200} value={technique} onChange={(e) => setTechnique(e.target.value)} placeholder={formExample} className="mt-1" disabled={busy} /></label>
+          <label className="flex min-h-11 items-start gap-2 py-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} disabled={busy} className="mt-1" /><span>{formShare}</span></label>
+          <Button type="submit" disabled={busy}>{busy ? formSaving : formSave}</Button>
         </form>}
         {data.can_moderate && <details className="border-t pt-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{ru ? 'Модерация предложений' : 'Review suggestions'} · {data.pending.length}</summary>
           <p className="mb-3 text-sm text-muted-foreground">{ru ? 'Проверьте источник и полезность приёма. Одобрение добавляет пример всем бизнесам этого типа, но не публикует посты.' : 'Check the source and guidance. Approval shares the reference with this industry, not any posts.'}</p>

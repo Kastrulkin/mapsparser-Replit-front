@@ -61,6 +61,18 @@ describe('content references', () => {
     expect(JSON.parse(request.mock.calls[1][1].body).submit_for_review).toBe(false);
   });
 
+  it('updates the form language without clearing an unfinished example', async () => {
+    request.mockResolvedValue(catalogue);
+    const onOpenChange = vi.fn();
+    const view = render(<ContentReferences businessId="a" open onOpenChange={onOpenChange} language="kk" />);
+    const name = await screen.findByLabelText('Компанияның немесе мысалдың атауы');
+    fireEvent.change(name, { target: { value: 'Studio A' } });
+    view.rerender(<ContentReferences businessId="a" open onOpenChange={onOpenChange} language="fr" />);
+    expect(screen.getByLabelText('Nom de l’entreprise ou de l’exemple')).toHaveValue('Studio A');
+    expect(screen.getByRole('button', { name: 'Ajouter l’exemple' })).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('discards a late response from the previous business', async () => {
     let resolveOld: (value: unknown) => void = () => {};
     request.mockReturnValueOnce(new Promise((resolve) => { resolveOld = resolve; }))
