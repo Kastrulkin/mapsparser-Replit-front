@@ -1,4 +1,4 @@
-import { publicationScheduleCopy } from '@/i18n/publicationScheduleCopy';
+import { publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
@@ -2852,21 +2852,22 @@ function ContentWorkspace() {
         ? publicationChannelStatus[language][1]
         : scheduleCopy[5];
     const queueTooltip = scheduleCopy[6];
+    const [prepareHelp, rewriteHelp, approveHelp, blockedHelp, scheduledHelp, noChannelsHelp] = publicationScheduleHelp[language];
     const queueHelpText = unresolvedPostCount > 0
-      ? 'Откройте каналы и проверьте результат отправки на площадке. Не публикуйте повторно: пост уже мог выйти.'
+      ? publicationNextActionCopy[language][3]
       : canQueueSelectedItem
-      ? 'Если выбранные каналы не подключены, LocalOS покажет, что нужно настроить перед отправкой.'
-      : !hasPosts
-        ? 'Сначала подготовьте версии для каналов, чтобы проверить тексты для каждой площадки.'
-        : needsRewriteChannelCount > 0
-          ? 'Часть версий не прошла редакционную проверку. Откройте канал и исправьте указанные фразы.'
-        : needsReviewChannelCount > 0
-          ? 'Следующий шаг: проверьте текст и нажмите «Утвердить». После этого появится расписание.'
-          : blockedChannelCount > 0
-            ? 'Автоотправка не запланирована: часть каналов требует подключения, ручного действия или контролируемого размещения.'
-            : scheduleAlreadyHandled
-              ? 'Публикация уже стоит в расписании или ждёт контролируемого размещения.'
-              : 'Сейчас нет каналов, готовых к отправке. Подготовьте каналы или проверьте их состояние.';
+        ? queueTooltip
+        : !hasPosts
+          ? prepareHelp
+          : needsRewriteChannelCount > 0
+            ? rewriteHelp
+            : needsReviewChannelCount > 0
+              ? approveHelp
+              : blockedChannelCount > 0
+                ? blockedHelp
+                : scheduleAlreadyHandled
+                  ? scheduledHelp
+                  : noChannelsHelp;
     const [confirmChannel, rewriteChannel, reviewChannel, readyChannel, plannedChannels, chosenChannels, chooseChannels] = publicationChannelSummary[language];
     const channelSummary =
       unresolvedPostCount > 0 ? [confirmChannel, unresolvedPostCount]
