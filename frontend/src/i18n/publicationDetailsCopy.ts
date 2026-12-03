@@ -69,3 +69,18 @@ export const publicationHandoffCopy: Record<Language, readonly [
   ha: ['Miƙawa ga ma’aikata', 'Duba isarwa', 'An kasa isarwa', 'An aika wa ma’aikata', 'Ba a aika ba'],
   kk: ['Қызметкерге жіберу', 'Жіберілгенін тексеріңіз', 'Жіберу сәтсіз аяқталды', 'Қызметкерге жіберілді', 'Жіберілмеген'],
 };
+
+export const publicationPhotoActionCopy: Record<Language, readonly [add: string, replace: string, choose: string]> = {
+  ru: ['Добавить фото', 'Заменить фото', 'Выбрать фото'],
+  en: ['Add photo', 'Replace photo', 'Choose photo'],
+  es: ['Añadir foto', 'Cambiar foto', 'Elegir foto'],
+  fr: ['Ajouter une photo', 'Remplacer la photo', 'Choisir une photo'],
+  de: ['Foto hinzufügen', 'Foto ersetzen', 'Foto auswählen'],
+  el: ['Προσθήκη φωτογραφίας', 'Αντικατάσταση φωτογραφίας', 'Επιλογή φωτογραφίας'],
+  tr: ['Fotoğraf ekle', 'Fotoğrafı değiştir', 'Fotoğraf seç'],
+  ar: ['إضافة صورة', 'استبدال الصورة', 'اختيار صورة'],
+  th: ['เพิ่มรูป', 'เปลี่ยนรูป', 'เลือกรูป'],
+  hy: ['Ավելացնել լուսանկար', 'Փոխարինել լուսանկարը', 'Ընտրել լուսանկար'],
+  ha: ['Ƙara hoto', 'Sauya hoto', 'Zaɓi hoto'],
+  kk: ['Фото қосу', 'Фотоны ауыстыру', 'Фото таңдау'],
+};

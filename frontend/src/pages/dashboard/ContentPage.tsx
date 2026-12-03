@@ -1,5 +1,5 @@
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
-import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy } from '@/i18n/publicationDetailsCopy';
+import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
 import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
@@ -3338,6 +3338,9 @@ function ContentWorkspace() {
                             {selectedPosts.map((post) => {
                               const statusLabel = getChannelStatusDisplay(post, language);
                               const readiness = getPostPlatformReadiness(post);
+                              const readinessAction = readiness?.action_label?.trim() || '';
+                              const photoAction = publicationPhotoActionCopy[language][publicationPhotoActionCopy.ru.indexOf(readinessAction)];
+                              const readinessActionLabel = photoAction || publicationFailureCopy[language][2];
                               const normalizedPostStatus = String(post.status || '').toLowerCase();
                               const canEditPlatformText = !['queued', 'publishing', 'published'].includes(String(post.status || '').toLowerCase());
                               const canChooseManualPublish = ['approved', 'queued', 'failed', 'needs_supervised_publish'].includes(normalizedPostStatus);
@@ -3477,13 +3480,13 @@ function ContentWorkspace() {
                                           {editorCopy[0]}
                                         </Button>
                                       ) : null}
-                                      {readiness?.action_label && isPlatformRuleBlocked(post) ? (
+                                      {readinessAction && isPlatformRuleBlocked(post) ? (
                                         <Button
                                           type="button"
                                           variant="outline"
                                           size="sm"
                                           onClick={() => {
-                                            if (readiness.action_label === 'Добавить фото' || readiness.action_label === 'Заменить фото' || readiness.action_label === 'Выбрать фото') {
+                                            if (photoAction) {
                                               setSection('media');
                                               setSelectedItemId('');
                                             } else {
@@ -3492,7 +3495,7 @@ function ContentWorkspace() {
                                           }}
                                           className="min-h-10 rounded-xl bg-white px-3 text-xs"
                                         >
-                                          {readiness.action_label}
+                                          {readinessActionLabel}
                                         </Button>
                                       ) : null}
                                     </div>
