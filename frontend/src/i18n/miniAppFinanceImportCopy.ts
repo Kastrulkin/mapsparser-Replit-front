@@ -35,3 +35,20 @@ export const financeImportPreviewCopy: Record<Language, readonly [
   ha: ['Duba kafin shigo da bayanai', 'Ana duba layuka…', 'Binciken fayil', 'Jimilla', 'A shirye don shigo da su', 'Kurakurai', 'Daidaita ginshiƙai', 'Ana shigo da bayanai…', 'Sake duba fayil ɗin', 'Tabbatar da shigo da bayanai ({count})'],
   kk: ['Импорттау алдында тексеру', 'Жолдар тексеріліп жатыр…', 'Файлды тексеру', 'Барлығы', 'Импорттауға дайын', 'Қателер', 'Бағандарды сәйкестендіру', 'Импортталып жатыр…', 'Файлды қайта тексеру', 'Импорттауды растау ({count})'],
 };
+
+export const financeImportResultCopy: Record<Language, readonly [
+  historyError: string, previewError: string, importError: string, recheckHint: string, totals: string,
+]> = {
+  ru: ['Не удалось загрузить историю импорта.', 'Не удалось проверить файл.', 'Не удалось импортировать файл.', 'После изменения колонок проверьте файл ещё раз.', 'Импортировано: {imported} · Дубли: {skipped} · Ошибки: {failed}'],
+  en: ['Couldn’t load import history.', 'Couldn’t check the file.', 'Couldn’t import the file.', 'Check the file again after changing the column mapping.', 'Imported: {imported} · Duplicates: {skipped} · Errors: {failed}'],
+  es: ['No se pudo cargar el historial de importación.', 'No se pudo comprobar el archivo.', 'No se pudo importar el archivo.', 'Vuelve a comprobar el archivo después de cambiar la asignación de columnas.', 'Importadas: {imported} · Duplicadas: {skipped} · Errores: {failed}'],
+  fr: ['Impossible de charger l’historique des imports.', 'Impossible de vérifier le fichier.', 'Impossible d’importer le fichier.', 'Vérifiez à nouveau le fichier après avoir modifié la correspondance des colonnes.', 'Lignes importées : {imported} · Doublons : {skipped} · Erreurs : {failed}'],
+  de: ['Der Importverlauf konnte nicht geladen werden.', 'Die Datei konnte nicht geprüft werden.', 'Die Datei konnte nicht importiert werden.', 'Prüfen Sie die Datei nach einer Änderung der Spaltenzuordnung erneut.', 'Importiert: {imported} · Duplikate: {skipped} · Fehler: {failed}'],
+  el: ['Δεν ήταν δυνατή η φόρτωση του ιστορικού εισαγωγών.', 'Δεν ήταν δυνατός ο έλεγχος του αρχείου.', 'Δεν ήταν δυνατή η εισαγωγή του αρχείου.', 'Ελέγξτε ξανά το αρχείο μετά την αλλαγή της αντιστοίχισης στηλών.', 'Εισήχθησαν: {imported} · Διπλότυπα: {skipped} · Σφάλματα: {failed}'],
+  tr: ['İçe aktarma geçmişi yüklenemedi.', 'Dosya kontrol edilemedi.', 'Dosya içe aktarılamadı.', 'Sütun eşleştirmesini değiştirdikten sonra dosyayı tekrar kontrol edin.', 'İçe aktarılan: {imported} · Yinelenen: {skipped} · Hata: {failed}'],
+  ar: ['تعذّر تحميل سجل الاستيراد.', 'تعذّر التحقّق من الملف.', 'تعذّر استيراد الملف.', 'تحقّق من الملف مجددًا بعد تغيير مطابقة الأعمدة.', 'المستوردة: {imported} · المكرّرة: {skipped} · الأخطاء: {failed}'],
+  th: ['โหลดประวัติการนำเข้าไม่สำเร็จ', 'ตรวจสอบไฟล์ไม่สำเร็จ', 'นำเข้าไฟล์ไม่สำเร็จ', 'ตรวจสอบไฟล์อีกครั้งหลังเปลี่ยนการจับคู่คอลัมน์', 'นำเข้าแล้ว {imported} · รายการซ้ำ {skipped} · ข้อผิดพลาด {failed}'],
+  hy: ['Չհաջողվեց բեռնել ներմուծումների պատմությունը։', 'Չհաջողվեց ստուգել ֆայլը։', 'Չհաջողվեց ներմուծել ֆայլը։', 'Սյունակների համապատասխանեցումը փոխելուց հետո նորից ստուգեք ֆայլը։', 'Ներմուծված՝ {imported} · Կրկնվող՝ {skipped} · Սխալներ՝ {failed}'],
+  ha: ['An kasa loda tarihin shigo da bayanai.', 'An kasa duba fayil ɗin.', 'An kasa shigo da fayil ɗin.', 'Sake duba fayil ɗin bayan ka canza daidaitawar ginshiƙai.', 'An shigo da {imported} · Maimaitattu: {skipped} · Kurakurai: {failed}'],
+  kk: ['Импорт тарихын жүктеу мүмкін болмады.', 'Файлды тексеру мүмкін болмады.', 'Файлды импорттау мүмкін болмады.', 'Бағандардың сәйкестігін өзгерткеннен кейін файлды қайта тексеріңіз.', 'Импортталды: {imported} · Қайталанғаны: {skipped} · Қателер: {failed}'],
+};
