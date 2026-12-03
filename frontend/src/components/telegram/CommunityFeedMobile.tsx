@@ -8,51 +8,59 @@ import {
 	type CommunityFeedItem,
 	type CommunityFeedPayload
 } from '@/lib/communityFeed';
-import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { communityFeedCopy } from '@/i18n/communityFeedCopy';
+import { communityFeedPreviewCopy } from '@/i18n/communityFeedPreviewCopy';
 import { communityFeedMobileCopy } from '@/i18n/communityFeedMobileCopy';
 import { mobileAuthHeaders, mobileScopeQuery, readMobileJson } from '@/lib/mobileDataClient';
 import type { MobileScope } from './ScopeProvider.logic';
 
 export type { CommunityFeedItem, CommunityFeedPayload, CommunityFeedTopic, CommunityFeedTrend } from '@/lib/communityFeed';
 
-const previewPayload: CommunityFeedPayload = {
-  topics: [
-    {
-      id: 'topic-prices',
-      eyebrow: 'Главная тема',
-      title: 'Растут цены на красители',
-      description: 'Владельцы салонов сравнивают поставщиков и обсуждают, как сохранить маржу.',
-      message_count: 21,
-      sources_count: 3,
-      source_name: 'Beauty Business Club',
-      source_url: 'https://t.me/beauty_business/101',
-      last_discussed_at: new Date().toISOString(),
-    },
-    {
-      id: 'topic-marking',
-      eyebrow: 'Обсуждали',
-      title: 'Новые правила маркировки',
-      description: 'Предприниматели делятся первыми результатами внедрения.',
-      source_name: 'Салоны России',
-      source_url: 'https://t.me/salons/204',
-      last_discussed_at: new Date().toISOString(),
-    },
-  ],
-  topic_trends: [
-    { key: 'month', label: 'Месяц', period_days: 30, message_count: 124, sample_size: 124, topics: [{ key: 'topic-1', title: 'Работа с пустыми окнами', message_count: 34, percent: 27 }, { key: 'topic-2', title: 'Продвижение через короткие видео', message_count: 26, percent: 21 }, { key: 'topic-3', title: 'Повышение цен на услуги', message_count: 19, percent: 15 }, { key: 'topic-4', title: 'Скрипты для администраторов', message_count: 14, percent: 11 }, { key: 'topic-5', title: 'Новые процедуры и материалы', message_count: 12, percent: 10 }] },
-    { key: 'quarter', label: 'Квартал', period_days: 90, message_count: 356, sample_size: 356, topics: [{ key: 'topic-1', title: 'Работа с пустыми окнами', message_count: 82, percent: 23 }, { key: 'topic-2', title: 'Продвижение через короткие видео', message_count: 68, percent: 19 }, { key: 'topic-3', title: 'Повышение цен на услуги', message_count: 57, percent: 16 }, { key: 'topic-4', title: 'Скрипты для администраторов', message_count: 43, percent: 12 }, { key: 'topic-5', title: 'Новые процедуры и материалы', message_count: 36, percent: 10 }] },
-    { key: 'year', label: 'Год', period_days: 365, message_count: 1084, sample_size: 900, topics: [{ key: 'topic-1', title: 'Продвижение через короткие видео', message_count: 180, percent: 20 }, { key: 'topic-2', title: 'Работа с пустыми окнами', message_count: 162, percent: 18 }, { key: 'topic-3', title: 'Повышение цен на услуги', message_count: 126, percent: 14 }, { key: 'topic-4', title: 'Скрипты для администраторов', message_count: 99, percent: 11 }, { key: 'topic-5', title: 'Новые процедуры и материалы', message_count: 90, percent: 10 }] },
-  ],
-  items: [
-    { id: 'message-1', platform: 'telegram', source_name: 'Beauty Business Club', text: 'Собрали сравнение цен поставщиков на август и разобрали, как изменения влияют на себестоимость услуг.', published_at: new Date().toISOString(), url: 'https://t.me/beauty_business/101' },
-    { id: 'message-2', platform: 'telegram', source_name: 'Салоны России', text: 'Коллеги, кто уже перешёл на новую схему маркировки? Делимся ошибками и решениями.', published_at: new Date(Date.now() - 3600000).toISOString(), url: 'https://t.me/salons/204' },
-  ],
-  inbound_items: [{ id: 'reply-1', channel: 'telegram', classification: 'interested', sender_name: 'Анна про Петербург', text: 'Да, интересно обсудить бартер.', received_at: new Date().toISOString(), flow_type: 'influencer', target: { screen: 'influencers', item_id: 'reply-1' } }],
-  cursor: null,
-  as_of: new Date().toISOString(),
-  freshness: { status: 'live', updated_at: new Date().toISOString() },
-  available_actions: ['community_sources.manage'],
+const buildPreviewPayload = (language: Language): CommunityFeedPayload => {
+  const [
+    prices, pricesSummary, labels, labelsSummary, slots, video, pricing, scripts, supplies,
+    pricesPost, labelsPost, reply, salonGroup, creator,
+  ] = communityFeedPreviewCopy[language];
+  const [, , , , , , , , , , , , , , topic, , , , , , , , , , , , month, quarter, year] = communityFeedCopy[language];
+  return {
+    topics: [
+      {
+        id: 'topic-prices',
+        eyebrow: topic,
+        title: prices,
+        description: pricesSummary,
+        message_count: 21,
+        sources_count: 3,
+        source_name: 'Beauty Business Club',
+        source_url: 'https://t.me/beauty_business/101',
+        last_discussed_at: new Date().toISOString(),
+      },
+      {
+        id: 'topic-marking',
+        eyebrow: topic,
+        title: labels,
+        description: labelsSummary,
+        source_name: salonGroup,
+        source_url: 'https://t.me/salons/204',
+        last_discussed_at: new Date().toISOString(),
+      },
+    ],
+    topic_trends: [
+      { key: 'month', label: month, period_days: 30, message_count: 124, sample_size: 124, topics: [{ key: 'topic-1', title: slots, message_count: 34, percent: 27 }, { key: 'topic-2', title: video, message_count: 26, percent: 21 }, { key: 'topic-3', title: pricing, message_count: 19, percent: 15 }, { key: 'topic-4', title: scripts, message_count: 14, percent: 11 }, { key: 'topic-5', title: supplies, message_count: 12, percent: 10 }] },
+      { key: 'quarter', label: quarter, period_days: 90, message_count: 356, sample_size: 356, topics: [{ key: 'topic-1', title: slots, message_count: 82, percent: 23 }, { key: 'topic-2', title: video, message_count: 68, percent: 19 }, { key: 'topic-3', title: pricing, message_count: 57, percent: 16 }, { key: 'topic-4', title: scripts, message_count: 43, percent: 12 }, { key: 'topic-5', title: supplies, message_count: 36, percent: 10 }] },
+      { key: 'year', label: year, period_days: 365, message_count: 1084, sample_size: 900, topics: [{ key: 'topic-1', title: video, message_count: 180, percent: 20 }, { key: 'topic-2', title: slots, message_count: 162, percent: 18 }, { key: 'topic-3', title: pricing, message_count: 126, percent: 14 }, { key: 'topic-4', title: scripts, message_count: 99, percent: 11 }, { key: 'topic-5', title: supplies, message_count: 90, percent: 10 }] },
+    ],
+    items: [
+      { id: 'message-1', platform: 'telegram', source_name: 'Beauty Business Club', text: pricesPost, published_at: new Date().toISOString(), url: 'https://t.me/beauty_business/101' },
+      { id: 'message-2', platform: 'telegram', source_name: salonGroup, text: labelsPost, published_at: new Date(Date.now() - 3600000).toISOString(), url: 'https://t.me/salons/204' },
+    ],
+    inbound_items: [{ id: 'reply-1', channel: 'telegram', classification: 'interested', sender_name: creator, text: reply, received_at: new Date().toISOString(), flow_type: 'influencer', target: { screen: 'influencers', item_id: 'reply-1' } }],
+    cursor: null,
+    as_of: new Date().toISOString(),
+    freshness: { status: 'live', updated_at: new Date().toISOString() },
+    available_actions: ['community_sources.manage'],
+  };
 };
 
 const spring = { type: 'spring', duration: 0.3, bounce: 0 };
@@ -91,7 +99,9 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
   const timeLabel = useCallback((value?: string) => communityFeedTimeLabel(value, language, timeMissing), [language, timeMissing]);
   const numbers = new Intl.NumberFormat(language);
   const percentages = new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 2 });
-  const [payload, setPayload] = useState<CommunityFeedPayload | null>(preview ? previewPayload : null);
+  const previewPayload = useMemo(() => preview ? buildPreviewPayload(language) : null, [language, preview]);
+  const [livePayload, setPayload] = useState<CommunityFeedPayload | null>(null);
+  const payload = preview ? previewPayload : livePayload;
   const [pending, setPending] = useState<CommunityFeedItem[]>([]);
   const [loading, setLoading] = useState(!preview);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -101,14 +111,14 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
   const scopeParams = mobileScopeQuery(scope).toString();
   const feedItems = payload?.items;
   const fetchFeed = useCallback(async (cursor = '') => {
-    if (preview) return previewPayload;
     const params = new URLSearchParams(scopeParams);
     params.set('limit', '20');
     if (cursor) params.set('cursor', cursor);
     return fetch(`/api/operator/mobile/feed?${params.toString()}`, { headers: mobileAuthHeaders() }).then(readMobileJson<CommunityFeedPayload>);
-  }, [preview, scopeParams]);
+  }, [scopeParams]);
 
   useEffect(() => {
+    if (preview) return;
     let active = true;
     setLoading(true);
     setPending([]);
@@ -117,7 +127,7 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
       if (active) setError(language === 'ru' && reason instanceof Error ? reason.message : loadError);
     }).finally(() => { if (active) setLoading(false); });
     return () => { active = false; };
-  }, [fetchFeed, language, loadError]);
+  }, [fetchFeed, language, loadError, preview]);
 
   useEffect(() => {
     if (preview || !feedItems) return;

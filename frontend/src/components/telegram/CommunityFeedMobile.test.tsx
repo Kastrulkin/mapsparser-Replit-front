@@ -82,3 +82,22 @@ it('localizes a Spanish mobile feed while retaining the source text', async () =
   await userEvent.click(screen.getByRole('button', { name: 'Fuentes del feed' }));
   expect(openSources).toHaveBeenCalledOnce();
 });
+
+it('changes preview posts and trend titles when the language changes', () => {
+  const setLanguage = vi.fn();
+  const view = render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage }}>
+      <CommunityFeedMobile preview />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Suben los precios de los tintes')).toBeInTheDocument();
+  expect(screen.getByText('Ocupar huecos en la agenda')).toBeInTheDocument();
+  view.rerender(
+    <LanguageContext.Provider value={{ language: 'kk', t: en, setLanguage }}>
+      <CommunityFeedMobile preview />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Шаш бояуы қымбаттап жатыр')).toBeInTheDocument();
+  expect(screen.getByText('Кестедегі бос уақытты толтыру')).toBeInTheDocument();
+  expect(screen.queryByText('Suben los precios de los tintes')).not.toBeInTheDocument();
+});
