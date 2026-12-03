@@ -1,3 +1,4 @@
+import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
 import { publicationDetailsPrompt, publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
@@ -2797,6 +2798,14 @@ function ContentWorkspace() {
   const [detailsPromptTitle, detailsPromptHint, detailsPromptAction] = publicationDetailsPrompt[language];
   const drawerCopy = publicationDrawerCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
+  const [factsIntro, factsFallback, factsSave, eventQuestion, detailsQuestion, dateQuestion, sourceQuestion, storyQuestion] = draftFactsCopy[language];
+  const factsQuestions = new Map([
+    ['infopovod', eventQuestion],
+    ['confirmed_details', detailsQuestion],
+    ['date_status', dateQuestion],
+    ['source', sourceQuestion],
+    ['story_facts', storyQuestion],
+  ]);
   const draftEditor = draftEditorCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3043,14 +3052,14 @@ function ContentWorkspace() {
                       <div className="flex items-start gap-3">
                         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800"><Lightbulb className="h-5 w-5" /></span>
                         <div>
-                          <div className="text-sm font-semibold text-amber-950">Нужно немного конкретики</div>
-                          <p className="mt-1 text-pretty text-sm leading-6 text-amber-900">LocalOS не будет заполнять пробелы общими рекламными фразами.</p>
+                          <div className="text-sm font-semibold text-amber-950">{language === 'ru' ? 'Нужно немного конкретики' : detailsPromptTitle}</div>
+                          <p className="mt-1 text-pretty text-sm leading-6 text-amber-900">{factsIntro}</p>
                         </div>
                       </div>
                       <div className="mt-4 space-y-3">
                         {(generation.missing_fields || []).slice(0, 3).map((field, index) => (
                           <label key={field} className="block">
-                            <span className="text-sm font-medium text-amber-950">{(generation.questions || [])[index] || 'Добавьте подтверждённую деталь'}</span>
+                            <span className="text-sm font-medium text-amber-950">{(language === 'ru' && generation.questions?.[index]) || factsQuestions.get(field) || factsFallback}</span>
                             <Input
                               value={briefAnswers[item.id]?.[field] ?? item.metadata_json?.brief_answers?.[field] ?? ''}
                               onChange={(event) => setBriefAnswers((previous) => ({
@@ -3068,7 +3077,7 @@ function ContentWorkspace() {
                       </div>
                       <Button type="button" onClick={() => { void saveBriefAndGenerate(); }} disabled={Boolean(busyAction)} className="mt-4 min-h-11 rounded-2xl bg-amber-900 text-white hover:bg-amber-800 active:scale-[0.96] transition-transform">
                         {busyAction === 'save-context' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                        Сохранить и подготовить текст
+                        {factsSave}
                       </Button>
                     </div>
                   ) : null}
@@ -3076,8 +3085,8 @@ function ContentWorkspace() {
                     value={draftEdits[item.id] ?? item.draft_text ?? ''}
                     onChange={(event: React.ChangeEvent<HTMLTextAreaElement>) => setDraftEdits((prev) => ({ ...prev, [item.id]: event.target.value }))}
                     className="min-h-[260px] rounded-2xl border-slate-200 text-base leading-7"
-                    aria-label="Текст публикации"
-                    placeholder="Текст публикации"
+                    aria-label={editorCopy[1]}
+                    placeholder={editorCopy[1]}
                   />
                   {hasDraftText ? (
                     <div className="space-y-2">
