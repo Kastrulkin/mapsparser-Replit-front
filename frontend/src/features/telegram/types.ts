@@ -148,6 +148,7 @@ export type FinanceDashboardMobile = {
   statuses?: Record<string, string>;
   data_quality?: { score?: number; missing?: string[]; approximate?: string[]; precise?: string[] };
   recommendations?: FinanceRecommendation[];
+  thresholds?: Record<string, FinanceThreshold>;
   action_logs?: Array<{ action_key?: string; status?: string; completed_at?: string | null }>;
   action_impact?: { completed_actions_count?: number; deltas?: Array<{ metric?: string; current?: FinanceValue; previous?: FinanceValue; delta?: FinanceValue; direction?: string }> };
   period_history?: Array<{ label?: string; period_start?: string; period_end?: string; revenue?: FinanceValue; operating_margin?: FinanceValue; no_show_rate?: FinanceValue; rebooking_rate?: FinanceValue; workplace_occupancy?: FinanceValue }>;
