@@ -95,6 +95,12 @@ it('localizes the first plan and history actions in Kazakh', () => {
   expect(screen.getByRole('button', { name: 'Жаңа жоспар' })).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Жоспарлар тарихы' }));
   expect(screen.getByRole('region', { name: 'Жоспарлар тарихы' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Жаңа жоспар' }));
+  const frequency = screen.getByRole('button', { name: 'Аптасына 3 рет' });
+  fireEvent.click(frequency);
+  expect(frequency).toHaveAttribute('aria-pressed', 'true');
+  expect(screen.getByRole('button', { name: /мерзімге жоспар құру/ })).toBeVisible();
+
 });
 
 it('returns from a linked historical post to the current plan', async () => {
