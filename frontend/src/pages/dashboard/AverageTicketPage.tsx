@@ -360,7 +360,7 @@ const BusinessAverageTicketPage = () => {
     try {
       const data = await newAuth.makeRequest('/average-ticket/generate', {
         method: 'POST',
-        body: JSON.stringify({ business_id: currentBusinessId }),
+        body: JSON.stringify({ business_id: currentBusinessId, language }),
       });
       refreshFromResponse(data);
       toast({

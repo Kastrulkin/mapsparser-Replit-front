@@ -11,6 +11,11 @@ from psycopg2.extras import Json
 
 from auth_system import verify_session
 from core.auth_helpers import verify_business_access
+from core.average_ticket_language import (
+    average_ticket_fallback_copy,
+    average_ticket_language_rule,
+    resolve_average_ticket_language,
+)
 from core.helpers import get_business_owner_id
 from database_manager import DatabaseManager
 from services.llm import analyze_text_with_gigachat
@@ -415,9 +420,10 @@ def _build_generation_payload(business, services):
     }
 
 
-def _build_prompt(prompt_template, payload):
+def _build_prompt(prompt_template, payload, language="ru"):
     return (
         prompt_template
+        + "\n\n" + average_ticket_language_rule(language)
         + "\n\nВходные данные LocalOS:\n"
         + json.dumps(payload, ensure_ascii=False, indent=2)
     )
@@ -448,7 +454,11 @@ def _service_display_name(service):
     return service.get("optimized_name") or service.get("name") or ""
 
 
-def _fallback_matrix(services):
+def _fallback_matrix(services, language="ru"):
+    (
+        reason, admin_script, master_script, cross_sell_reason, compatibility_review,
+        draft_review, pairing_priority, team_priority, conversion_priority,
+    ) = average_ticket_fallback_copy(language)
     by_category = {}
     for service in services:
         category = service.get("category") or "Без категории"
@@ -511,9 +521,9 @@ def _fallback_matrix(services):
                     "offer_timing": timing,
                     "priority": "high" if len(addons) < 2 else "medium",
                     "compatibility": compatibility,
-                    "reason": "Логичная допродажа к текущей услуге из существующего прайса.",
-                    "admin_script": f"К этой записи можно добавить {_service_display_name(candidate)}. Хотите предложить клиенту?",
-                    "master_script": f"По результату процедуры можно рекомендовать {_service_display_name(candidate)} как следующий шаг.",
+                    "reason": reason,
+                    "admin_script": admin_script.format(service=_service_display_name(candidate)),
+                    "master_script": master_script.format(service=_service_display_name(candidate)),
                     "expected_effect": "add_on" if compatibility == "same_visit" else "rebooking",
                     "status": "draft",
                 }
@@ -535,7 +545,7 @@ def _fallback_matrix(services):
             {
                 "from_category": item,
                 "to_category": other,
-                "reason": "Категории можно проверять на кросс-сейл по расписанию и профилю клиента.",
+                "reason": cross_sell_reason,
                 "status": "draft",
             }
             for item in categories[:4]
@@ -544,13 +554,13 @@ def _fallback_matrix(services):
         ][:8],
         "packages": [],
         "risks": [
-            "Проверяйте медицинские и косметологические ограничения перед совмещением процедур.",
-            "Все предложения являются черновиком и требуют подтверждения владельца или ведущего мастера.",
+            compatibility_review,
+            draft_review,
         ],
         "implementation_priorities": [
-            "Утвердить 10-20 связок с высоким приоритетом.",
-            "Запустить скрипты на администраторах и мастерах.",
-            "Еженедельно смотреть конверсию предложили → купили.",
+            pairing_priority,
+            team_priority,
+            conversion_priority,
         ],
         "generation_mode": "fallback",
     }
@@ -1006,7 +1016,10 @@ def generate_average_ticket_matrix():
 
         prompt_template = _prompt_from_db(cursor)
         payload = _build_generation_payload(business, services)
-        prompt = _build_prompt(prompt_template, payload)
+        body = request.get_json(silent=True)
+        requested_language = body.get("language") if isinstance(body, dict) else None
+        language = resolve_average_ticket_language(requested_language)
+        prompt = _build_prompt(prompt_template, payload, language)
         knowledge_context, _ = semantic_context_for_cursor(
             cursor,
             business_id=business_id,
@@ -1027,6 +1040,7 @@ def generate_average_ticket_matrix():
         fallback_prompt = _build_prompt(
             prompt_template,
             build_average_ticket_analysis_payload(kpis, services),
+            language,
         )
         generation_mode = "gigachat"
         raw_matrix = None
@@ -1047,7 +1061,7 @@ def generate_average_ticket_matrix():
             error_note = "GigaChat недоступен или вернул ошибку, использован локальный fallback."
 
         if not raw_matrix:
-            raw_matrix = _fallback_matrix(services)
+            raw_matrix = _fallback_matrix(services, language)
             generation_mode = "fallback"
         matrix = _normalize_matrix(raw_matrix, services)
         matrix["generation_mode"] = generation_mode
