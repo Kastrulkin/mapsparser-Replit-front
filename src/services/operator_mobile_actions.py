@@ -222,7 +222,7 @@ def create_mobile_action_preview(
         content_mix = input_payload.get("content_mix") if isinstance(input_payload.get("content_mix"), dict) else {}
         targets = [requested_business_id]
         objects = [{"id": requested_business_id, "business_id": requested_business_id, "business_name": str(business.get("name") or ""), "period_days": period_days, "density": density}]
-        envelope = {"business_id": requested_business_id, "period_days": period_days, "density": density, "content_mix": content_mix}
+        envelope = {"business_id": requested_business_id, "period_days": period_days, "density": density, "content_mix": content_mix, "language": str(input_payload.get("language") or "ru")[:12]}
         changes = [{"object_id": requested_business_id, "operation": capability, "label": f"Собрать контент-план на {period_days} дней"}]
     elif capability == "content.plan.delete":
         plan_id = str(input_payload.get("plan_id") or "").strip()

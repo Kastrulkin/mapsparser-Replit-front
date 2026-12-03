@@ -541,6 +541,7 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 scope_target_id=str(payload.get("scope_target_id") or business_id),
                 period_days=int(payload.get("period_days") or 30),
                 density=str(payload.get("density") or "standard"),
+                language=str(payload.get("language") or "ru"),
                 content_mix=payload.get("content_mix") if isinstance(payload.get("content_mix"), dict) else {},
             )
             status, stage, progress = "completed", "Контент-план готов", 100

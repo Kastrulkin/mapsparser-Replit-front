@@ -4074,6 +4074,7 @@ def operator_mobile_action_confirm(action_id: str):
                     "scope_target_id": str(resolved_scope.get("id") or business_id),
                     "period_days": int(envelope.get("period_days") or 30),
                     "density": str(envelope.get("density") or "standard"),
+                    "language": str(envelope.get("language") or "ru"),
                     "content_mix": envelope.get("content_mix") if isinstance(envelope.get("content_mix"), dict) else {},
                 },
                 idempotency_key=f"content-plan:{action_key}:{business_id}",

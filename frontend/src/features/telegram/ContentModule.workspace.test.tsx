@@ -1,5 +1,5 @@
 import { Suspense, type ReactElement, type ReactNode } from 'react';
-import { fireEvent, render as renderInDom, screen } from '@testing-library/react';
+import { fireEvent, render as renderInDom, screen, waitFor } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ContentModule } from './ContentModule';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
@@ -86,8 +86,9 @@ it.each(['telegram','max'])('opens dated source analysis directly in %s without 
  window.history.replaceState({},'','/');
 });
 
-it('localizes the first plan and history actions in Kazakh', () => {
-  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ plans: [] }), { status: 200 })));
+it('localizes the first plan and history actions in Kazakh', async () => {
+  const fetchMock = vi.fn(async (_input: RequestInfo | URL, _init?: RequestInit) => new Response(JSON.stringify({ plans: [] }), { status: 200 }));
+  vi.stubGlobal('fetch', fetchMock);
   renderInDom(<LanguageContext.Provider value={{ language: 'kk', setLanguage: vi.fn(), t: en }}>
     <ContentModule {...props} items={[]} scope={{ kind: 'business', id: 'qa-business' }} />
   </LanguageContext.Provider>);
@@ -99,7 +100,11 @@ it('localizes the first plan and history actions in Kazakh', () => {
   const frequency = screen.getByRole('button', { name: 'Аптасына 3 рет' });
   fireEvent.click(frequency);
   expect(frequency).toHaveAttribute('aria-pressed', 'true');
-  expect(screen.getByRole('button', { name: /мерзімге жоспар құру/ })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: /мерзімге жоспар құру/ }));
+  await waitFor(() => {
+    const preview = fetchMock.mock.calls.find(([input]) => String(input).includes('/actions/preview'));
+    expect(JSON.parse(String(preview?.[1]?.body)).input).toMatchObject({ language: 'kk', density: 'active' });
+  });
 
 });
 

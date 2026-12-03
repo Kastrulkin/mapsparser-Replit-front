@@ -111,7 +111,7 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
   const prepareGeneratePlan = async () => {
     setGenerating(true); setError('');
     try {
-      const result = await fetch('/api/operator/mobile/actions/preview', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null, capability: 'content.plan.generate', input: { business_id: scope?.kind === 'business' ? scope.id : null, period_days: periodDays, density } }) }).then(readJson<{ preview?: MobileActionPreview }>);
+      const result = await fetch('/api/operator/mobile/actions/preview', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ scope_type: scope?.kind, scope_id: scope?.id || null, capability: 'content.plan.generate', input: { business_id: scope?.kind === 'business' ? scope.id : null, period_days: periodDays, density, language: referenceLanguage } }) }).then(readJson<{ preview?: MobileActionPreview }>);
       setGeneratePreview(result.preview || null);
     } catch (requestError) { setError(referenceLanguage === 'ru' && requestError instanceof Error ? requestError.message : miniAppPlanSetupCopy[referenceLanguage].previewError); }
     finally { setGenerating(false); }

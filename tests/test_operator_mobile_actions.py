@@ -476,12 +476,13 @@ def test_content_plan_generation_preview_is_bound_to_business_and_period():
         user_id="u-1",
         scope={"kind": "business", "id": "b-1", "business_ids": ["b-1"]},
         capability="content.plan.generate",
-        input_payload={"business_id": "b-2", "period_days": 30, "density": "active"},
+        input_payload={"business_id": "b-2", "period_days": 30, "density": "active", "language": "kk"},
     )
 
     assert preview["status"] == "preview"
     assert preview["target_businesses"] == [{"id": "b-1", "name": "Первая"}]
     assert preview["changes"][0]["label"] == "Собрать контент-план на 30 дней"
+    assert '"language": "kk"' in cursor.action["envelope_json"]
 
 
 def test_content_draft_preview_checks_item_scope():
