@@ -1,3 +1,4 @@
+import { draftGenerationCopy } from '@/i18n/draftGenerationCopy';
 import { publicationDetailsPrompt, publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy, publicationVariantFeedback } from '@/i18n/publicationVariantCopy';
@@ -783,14 +784,16 @@ const placementTargetUrl = (post: SocialPost) => String(
 const draftFeedbackSpring: Transition = { type: 'spring', duration: 0.3, bounce: 0 };
 
 const DraftGenerationFeedback = ({ ready }: { ready: boolean }) => {
+  const { language } = useLanguage();
+  const [preparing, complete] = draftGenerationCopy[language];
   const [progress, setProgress] = useState(12);
   useEffect(() => {
     if (ready) { setProgress(100); return; }
     const interval = window.setInterval(() => setProgress((value) => Math.min(92, value + 4)), 220);
     return () => window.clearInterval(interval);
   }, [ready]);
-  const stage = progress < 38 ? 'Изучаем тему и данные бизнеса' : progress < 72 ? 'Собираем полезный текст' : progress < 100 ? 'Проверяем тон и факты' : 'Текст готов к вашей проверке';
-  return <motion.div aria-live="polite" initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={draftFeedbackSpring} className={`rounded-2xl px-4 py-3 shadow-[0_0_0_1px_rgba(148,163,184,0.16),0_12px_32px_rgba(15,23,42,0.06)] transition-[background-color,box-shadow] ${ready ? 'bg-emerald-50' : 'bg-orange-50'}`}><div className="flex items-center gap-3"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${ready ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}`}><AnimatePresence initial={false} mode="popLayout">{ready ? <motion.span key="done" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Check className="h-5 w-5" /></motion.span> : <motion.span key="work" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Sparkles className="h-5 w-5" /></motion.span>}</AnimatePresence></span><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-950">{ready ? 'Готово — можно редактировать' : 'LocalOS готовит черновик'}</div><div className="mt-1 text-xs text-slate-600">{stage}</div></div><b className={`tabular-nums text-xs ${ready ? 'text-emerald-700' : 'text-orange-700'}`}>{progress}%</b></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80"><motion.div className={`h-full rounded-full ${ready ? 'bg-emerald-500' : 'bg-orange-500'}`} animate={{ width: `${progress}%` }} transition={draftFeedbackSpring} /></div></motion.div>;
+
+  return <motion.div aria-live="polite" initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={draftFeedbackSpring} className={`rounded-2xl px-4 py-3 shadow-[0_0_0_1px_rgba(148,163,184,0.16),0_12px_32px_rgba(15,23,42,0.06)] transition-[background-color,box-shadow] ${ready ? 'bg-emerald-50' : 'bg-orange-50'}`}><div className="flex items-center gap-3"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${ready ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}`}><AnimatePresence initial={false} mode="popLayout">{ready ? <motion.span key="done" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Check className="h-5 w-5" /></motion.span> : <motion.span key="work" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Sparkles className="h-5 w-5" /></motion.span>}</AnimatePresence></span><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-950">{ready ? complete : preparing}</div></div><b className={`tabular-nums text-xs ${ready ? 'text-emerald-700' : 'text-orange-700'}`}>{localizedNumberFormat(language, { style: 'percent' }).format(progress / 100)}</b></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80"><motion.div className={`h-full rounded-full ${ready ? 'bg-emerald-500' : 'bg-orange-500'}`} animate={{ width: `${progress}%` }} transition={draftFeedbackSpring} /></div></motion.div>;
 };
 
 function ContentWorkspace() {
@@ -1558,6 +1561,7 @@ function ContentWorkspace() {
     }
   };
 
+  const [, draftReady, generationFailed, contextFailed, variantSelected, variantFailed] = draftGenerationCopy[language];
   const generateSelectedDraft = async (additionalVariants = false) => {
     if (!selectedItem) return;
     if (additionalVariants && String(draftEdits[selectedItem.id] ?? selectedItem.draft_text ?? '') !== String(selectedItem.draft_text || '')) {
@@ -1601,14 +1605,14 @@ function ContentWorkspace() {
       const hasGeneratedText = Boolean(refreshedText) && refreshedGenerationSource !== 'fallback';
       if (generation.success === false || generation.source === 'fallback' || !hasGeneratedText) {
         setActionMessage('');
-        setError(String(generation.message || 'Не удалось написать текст. Попробуйте ещё раз.'));
+        setError(String((language === 'ru' && generation.message) || generationFailed));
       } else {
         setDraftGenerationReady(true);
-        setActionMessage(String(generation.message || 'Текст готов. Проверьте его и утвердите публикацию.'));
+        setActionMessage(String((language === 'ru' && generation.message) || draftReady));
         await new Promise<void>((resolve) => window.setTimeout(resolve, 700));
       }
     } catch (generateError) {
-      setError(generateError instanceof Error ? generateError.message : 'Не удалось сгенерировать текст');
+      setError(language === 'ru' && generateError instanceof Error ? generateError.message : generationFailed);
     } finally {
       setBusyAction('');
       setDraftGenerationReady(false);
@@ -1628,7 +1632,7 @@ function ContentWorkspace() {
       setBusyAction('');
       await generateSelectedDraft();
     } catch (contextError) {
-      setError(contextError instanceof Error ? contextError.message : 'Не удалось сохранить детали');
+      setError(language === 'ru' && contextError instanceof Error ? contextError.message : contextFailed);
       setBusyAction('');
     }
   };
@@ -1646,9 +1650,9 @@ function ContentWorkspace() {
       setCurrentPlan(plan);
       const refreshedItem = Array.isArray(plan?.items) ? plan.items.find((nextItem: PlanItem) => nextItem.id === selectedItem.id) : null;
       setDraftEdits((previous) => ({ ...previous, [selectedItem.id]: String(refreshedItem?.draft_text || variant.text || '') }));
-      setActionMessage(`Выбран подход «${variant.angle || 'Другой вариант'}». Проверьте текст перед утверждением.`);
+      setActionMessage(language === 'ru' && variant.angle ? `Выбран подход «${variant.angle}». Проверьте текст перед утверждением.` : variantSelected);
     } catch (variantError) {
-      setError(variantError instanceof Error ? variantError.message : 'Не удалось выбрать вариант');
+      setError(language === 'ru' && variantError instanceof Error ? variantError.message : variantFailed);
     } finally {
       setBusyAction('');
     }
