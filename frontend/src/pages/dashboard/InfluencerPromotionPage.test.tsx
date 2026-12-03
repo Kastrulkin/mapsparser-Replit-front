@@ -80,6 +80,10 @@ describe('InfluencerPromotionPage accessibility states', () => {
 
     expect(await screen.findByRole('heading', { name: 'Creadores locales' })).toBeInTheDocument();
     expect(screen.getByText('Inicia tu primera búsqueda de creadores locales')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: '¿A quién quieres encontrar?' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Barrio o estación de metro')).toHaveAttribute('placeholder', 'Lavapiés o estación de Embajadores');
+    await user.click(screen.getByRole('button', { name: 'Más filtros' }));
+    expect(screen.getByLabelText('Presupuesto máximo (RUB)')).toBeInTheDocument();
     const searchTab = screen.getByRole('tab', { name: 'Buscar' });
     searchTab.focus();
     await user.keyboard('{ArrowRight}');
@@ -108,9 +112,9 @@ describe('InfluencerPromotionPage accessibility states', () => {
     const quickAddHeading = await screen.findByRole('heading', { name: 'Уже знаете подходящего автора?' });
     const filterHeading = screen.getByRole('heading', { name: 'Кого нужно найти' });
     expect(quickAddHeading.compareDocumentPosition(filterHeading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText('Добавьте публичную ссылку вручную. Площадка не станет получателем сообщения, пока контакт не будет отдельно проверен.')).toBeInTheDocument();
+    expect(screen.getByText('Добавьте публичную ссылку. Перед отправкой нужно будет проверить контакт.')).toBeInTheDocument();
 
-    await user.type(screen.getByPlaceholderText('Имя или название площадки'), 'Мамы Петербурга');
+    await user.type(screen.getByPlaceholderText('Имя автора или название канала'), 'Мамы Петербурга');
     await user.type(screen.getByPlaceholderText('https://t.me/…'), 'https://instagram.com/mamypeterburga');
     const addButton = screen.getByRole('button', { name: 'Добавить' });
     expect(addButton).toBeEnabled();
