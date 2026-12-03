@@ -1,3 +1,4 @@
+import { miniAppDiagnosticsCopy } from '@/i18n/miniAppDiagnosticsCopy';
 import { miniAppScopePickerCopy } from '@/i18n/miniAppScopePickerCopy';
 import { miniAppServiceActionsCopy } from '@/i18n/miniAppServiceActionsCopy';
 import { cardCompressionCopy } from '@/i18n/cardCompressionCopy';
@@ -1107,6 +1108,7 @@ const ModuleScreen = ({ handoffReopenRevision, focusNewsDraftId, onContentEditin
     cards: [navigationCopy.label('maps'), cardsHint],
     services: [services, servicesHint],
     finance_import: [financeImport, financeImportHint],
+    diagnostics: [miniAppDiagnosticsCopy[language].title, miniAppDiagnosticsCopy[language].intro],
     work_journal: [workJournalCopy[language][1], ''],
   };
   const content = localized[module] || moduleNames[module] || [navigationCopy.menu, ''];
