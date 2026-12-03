@@ -1,5 +1,5 @@
 import { platformTextCopy } from '@/i18n/platformTextCopy';
-import { publicationConfirmationCopy } from '@/i18n/publicationConfirmationCopy';
+import { publicationConfirmationCopy, publicationFailureCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
 import { manualPlacementCopy, manualPreparationCopy } from '@/i18n/manualPlacementCopy';
 import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
@@ -2751,6 +2751,7 @@ function ContentWorkspace() {
   const renderDrawer = () => {
     const item = selectedItem;
     const hasPosts = selectedPosts.length > 0;
+    const [failureTitle, failureNextStep, failureSettings] = publicationFailureCopy[language];
     const failedPost = selectedPosts.find((post) => String(post.status || '') === 'failed');
     const currentDraftText = String(draftEdits[item?.id || ''] ?? item?.draft_text ?? '').trim();
     const hasUnsavedDraftChanges = Boolean(item)
@@ -3213,10 +3214,10 @@ function ContentWorkspace() {
                   </div>
                   {failedPost ? (
                     <div className="rounded-3xl border border-red-100 bg-red-50 p-4 text-sm text-red-800">
-                      <div className="font-semibold">Не удалось опубликовать</div>
-                      <div className="mt-1">{failedPost.last_error || 'Подключение требует внимания.'}</div>
+                      <div className="font-semibold">{failureTitle}</div>
+                      <div className="mt-1">{(language === 'ru' && failedPost.last_error) || failureNextStep}</div>
                       <Button type="button" variant="outline" onClick={() => navigate('/dashboard/settings')} className="mt-3 border-red-200 bg-white text-red-800 hover:bg-red-100">
-                        Обновить подключение
+                        {failureSettings}
                       </Button>
                     </div>
                   ) : null}

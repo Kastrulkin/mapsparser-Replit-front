@@ -16,3 +16,18 @@ export const publicationConfirmationCopy: Record<Language, readonly [
   ha: ['Har yanzu ba a tabbatar da aikawa ba. Sabunta matsayin ka duba dandamalin. Kada a sake aikawa, domin wataƙila an riga an wallafa. Idan ba a same ta ba, nemi mai gudanarwa ya bincika yunƙurin aikawa.', 'Hanyar haɗi ko ID na wallafar', 'Na duba dandamalin kuma na tabbatar wallafar ɗaya ce, rubutu da kafofin watsa labarai kuma suna bayyana daidai.', 'Tabbatar da wallafar da take nan', 'Liƙa hanyar haɗin wallafar. Idan dandamalin bai ba da hanyar haɗi ba, bar filin babu komai.', 'An yi alama cewa an wallafa a {platform}.', 'An kasa yi wa wallafar alama.'],
   kk: ['Жіберу нәтижесі әлі расталмады. Күйін жаңартып, платформаны тексеріңіз. Жазбаны қайта жібермеңіз, ол жарияланып қойған болуы мүмкін. Жазбаны таппасаңыз, әкімшіден жіберу әрекетін тексеруді сұраңыз.', 'Жарияланған жазбаның сілтемесі немесе ID-і', 'Платформадан тексердім: бұл сол жазба, мәтіні мен медиасы дұрыс көрінеді.', 'Жарияланған жазбаны растау', 'Жарияланған жазбаның сілтемесін қойыңыз. Платформа сілтеме бермесе, жолды бос қалдырыңыз.', '{platform} платформасында жарияланған деп белгіленді.', 'Жарияланған деп белгілеу мүмкін болмады.'],
 };
+
+export const publicationFailureCopy: Record<Language, readonly [title: string, nextStep: string, settings: string]> = {
+  ru: ['Не удалось опубликовать', 'Проверьте подключение площадки в настройках.', 'Открыть настройки подключения'],
+  en: ['Couldn’t publish the post', 'Check the platform connection in Settings.', 'Open connection settings'],
+  es: ['No se pudo publicar', 'Comprueba la conexión de la plataforma en Ajustes.', 'Abrir ajustes de conexión'],
+  fr: ['Impossible de publier', 'Vérifiez la connexion à la plateforme dans les paramètres.', 'Ouvrir les paramètres de connexion'],
+  de: ['Beitrag konnte nicht veröffentlicht werden', 'Prüfen Sie die Verbindung zur Plattform in den Einstellungen.', 'Verbindungseinstellungen öffnen'],
+  el: ['Δεν ήταν δυνατή η δημοσίευση', 'Ελέγξτε τη σύνδεση με την πλατφόρμα στις ρυθμίσεις.', 'Άνοιγμα ρυθμίσεων σύνδεσης'],
+  tr: ['Gönderi yayımlanamadı', 'Ayarlardan platform bağlantısını kontrol edin.', 'Bağlantı ayarlarını aç'],
+  ar: ['تعذّر نشر المنشور', 'تحقّق من الاتصال بالمنصة في الإعدادات.', 'فتح إعدادات الاتصال'],
+  th: ['เผยแพร่โพสต์ไม่ได้', 'ตรวจสอบการเชื่อมต่อแพลตฟอร์มในการตั้งค่า', 'เปิดการตั้งค่าการเชื่อมต่อ'],
+  hy: ['Չհաջողվեց հրապարակել գրառումը', 'Կարգավորումներում ստուգեք հարթակի հետ կապը։', 'Բացել կապի կարգավորումները'],
+  ha: ['An kasa wallafa rubutun', 'Duba haɗin dandamalin a saituna.', 'Buɗe saitunan haɗi'],
+  kk: ['Жазбаны жариялау мүмкін болмады', 'Параметрлерден платформаның қосылымын тексеріңіз.', 'Қосылым параметрлерін ашу'],
+};
