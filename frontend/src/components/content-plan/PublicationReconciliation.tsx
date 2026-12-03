@@ -1,14 +1,18 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { publicationConfirmationCopy } from '@/i18n/publicationConfirmationCopy';
 import { useId, useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
 type PublicationReconciliationProps = {
+  language?: Language;
   busy: boolean;
   onConfirm: (receipt: string) => Promise<void>;
 };
 
-export function PublicationReconciliation({ busy, onConfirm }: PublicationReconciliationProps) {
+export function PublicationReconciliation({ language = 'ru', busy, onConfirm }: PublicationReconciliationProps) {
+  const [pending, receiptLabel, checked, confirm] = publicationConfirmationCopy[language];
   const receiptId = useId();
   const descriptionId = useId();
   const [receipt, setReceipt] = useState('');
@@ -32,12 +36,10 @@ export function PublicationReconciliation({ busy, onConfirm }: PublicationReconc
   return (
     <div className="mt-3 space-y-3 rounded-xl bg-white p-3 ring-1 ring-slate-200">
       <p id={descriptionId} className="text-xs leading-5 text-slate-700">
-        Результат отправки ещё не подтверждён. Обновите данные и проверьте площадку.
-        Не отправляйте пост повторно: он уже мог быть опубликован.
-        Если пост не найден, обратитесь к администратору для проверки попытки.
+        {pending}
       </p>
       <label htmlFor={receiptId} className="block text-xs font-medium text-slate-700">
-        Ссылка или ID уже опубликованного поста
+        {receiptLabel}
       </label>
       <Input
         id={receiptId}
@@ -58,7 +60,7 @@ export function PublicationReconciliation({ busy, onConfirm }: PublicationReconc
           disabled={disabled}
           className="mt-0.5 h-4 w-4 shrink-0"
         />
-        <span>Проверил на площадке: это тот же пост, его текст и медиа отображаются правильно.</span>
+        <span>{checked}</span>
       </label>
       <Button
         type="button"
@@ -68,7 +70,7 @@ export function PublicationReconciliation({ busy, onConfirm }: PublicationReconc
         onClick={() => { void confirmReceipt(); }}
         className="min-h-10 rounded-xl px-3 text-xs"
       >
-        Подтвердить существующую публикацию
+        {confirm}
       </Button>
     </div>
   );

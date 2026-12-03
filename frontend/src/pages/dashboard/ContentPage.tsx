@@ -1,3 +1,4 @@
+import { publicationConfirmationCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
 import { manualPlacementCopy } from '@/i18n/manualPlacementCopy';
 import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
@@ -1759,6 +1760,7 @@ function ContentWorkspace() {
     currentPlan?.id === planId && contentLoadSequenceRef.current === loadSequence
   ));
 
+  const confirmationCopy = publicationConfirmationCopy[language];
   const markPlacementPublished = async (post: SocialPost, existingReceipt?: string) => {
     if (!currentPlan?.id) return;
     const planId = currentPlan.id;
@@ -1767,7 +1769,7 @@ function ContentWorkspace() {
     if (reconciliation && !existingReceipt?.trim()) return;
     const receipt = existingReceipt ?? (typeof window === 'undefined'
       ? ''
-      : window.prompt('Вставьте ссылку на опубликованный пост. Если площадка не даёт ссылку, оставьте поле пустым.', ''));
+      : window.prompt(confirmationCopy[4], ''));
     if (receipt === null) return;
     const receiptIsId = reconciliation && !/^https?:\/\//i.test(receipt.trim());
     setBusyAction(`manual-published-${post.id}`);
@@ -1784,11 +1786,11 @@ function ContentWorkspace() {
       if (!isCurrentPublicationScope(planId, loadSequence)) return;
       await loadSocialPosts(planId, loadSequence);
       if (isCurrentPublicationScope(planId, loadSequence)) {
-        setActionMessage(`${platformShortLabel(post)}: публикация отмечена размещённой.`);
+        setActionMessage(confirmationCopy[5].replace('{platform}', platformShortLabel(post)));
       }
     } catch (markError) {
       if (isCurrentPublicationScope(planId, loadSequence)) {
-        setError(markError instanceof Error ? markError.message : 'Не удалось отметить размещение');
+        setError(language === 'ru' && markError instanceof Error ? markError.message : confirmationCopy[6]);
       }
     } finally {
       setBusyAction((currentAction) => currentAction === `manual-published-${post.id}` ? '' : currentAction);
@@ -3320,6 +3322,7 @@ function ContentWorkspace() {
                                   </div>
                                   {normalizedPostStatus === 'publishing' ? (
                                     <PublicationReconciliation
+                                      language={language}
                                       key={post.id}
                                       busy={Boolean(busyAction)}
                                       onConfirm={(receipt) => markPlacementPublished(post, receipt)}
