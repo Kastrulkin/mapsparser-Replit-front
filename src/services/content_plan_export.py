@@ -53,7 +53,7 @@ def export_rows(plan, language="ru"):
     return rows
 
 
-def _render_arabic_pdf(title, context, exported, headers, rows):
+def _render_browser_pdf(language, title, context, exported, headers, rows):
     from playwright.sync_api import sync_playwright
 
     def plain_text(value):
@@ -71,10 +71,11 @@ def _render_arabic_pdf(title, context, exported, headers, rows):
             f"<bdi>{plain_text(row[3])}</bdi></h2><dl>{details}</dl></section>"
         )
     timestamp = datetime.now(timezone.utc).strftime("%d.%m.%Y %H:%M UTC")
+    direction = "rtl" if language == "ar" else "ltr"
     html = (
-        "<!doctype html><html lang='ar' dir='rtl'><meta charset='utf-8'>"
+        f"<!doctype html><html lang='{language}' dir='{direction}'><meta charset='utf-8'>"
         "<meta http-equiv='Content-Security-Policy' content=\"default-src 'none'; style-src 'unsafe-inline'\">"
-        "<style>@page{size:A4;margin:14mm}body{font:11pt 'DejaVu Sans',sans-serif;color:#0f172a;line-height:1.55}"
+        "<style>@page{size:A4;margin:14mm}body{font:11pt Loma,'DejaVu Sans',sans-serif;color:#0f172a;line-height:1.55}"
         "h1{font-size:21pt}h2{font-size:14pt;break-after:avoid}"
         "dt{color:#475569;break-after:avoid}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}"
         ".field{margin-bottom:3mm}section{margin-top:7mm}</style>"
@@ -96,15 +97,12 @@ def render_export(plan, file_format):
     output = BytesIO()
     meta = (plan.get("generated_plan_json") or {}).get("meta") or {}
     language = str(meta.get("language") or "ru")
-    if file_format == "pdf" and language == "th":
-        # The current PDF runtime has no Thai font.
-        language = "ru"
     sheet_title, exported, headers, _ = XLSX_COPY.get(language, XLSX_COPY["ru"])
     title = plan.get("title") or sheet_title
     context = f"{plan.get('scope_target_label') or ''} · {display_date(plan.get('period_start'))} — {display_date(plan.get('period_end'))}"
     rows = export_rows(plan, language)
-    if file_format == "pdf" and language == "ar":
-        return _render_arabic_pdf(title, context, exported, headers, rows)
+    if file_format == "pdf" and language in {"ar", "th"}:
+        return _render_browser_pdf(language, title, context, exported, headers, rows)
     if file_format == "xlsx":
         from openpyxl import Workbook
         from openpyxl.styles import Alignment, Font, PatternFill
