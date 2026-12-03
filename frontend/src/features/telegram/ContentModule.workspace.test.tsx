@@ -108,6 +108,17 @@ it('localizes the first plan and history actions in Kazakh', async () => {
 
 });
 
+it('localizes day labels and month navigation in the French calendar', () => {
+  renderInDom(<LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: en }}>
+    <ContentModule {...props} />
+  </LanguageContext.Provider>);
+  expect(screen.getByRole('heading', { name: 'janvier 2060' })).toBeVisible();
+  expect(screen.getByRole('button', { name: /1 janvier.*Publications : 1/ })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Mois suivant' }));
+  expect(screen.getByRole('heading', { name: 'février 2060' })).toBeVisible();
+  expect(screen.getByRole('button', { name: '1 février · Aucune publication' })).toBeVisible();
+});
+
 it('returns from a linked historical post to the current plan', async () => {
  const oldPost = {...item,plan_id:'old-plan',plan_title:'Старый план',draft_text:'Пост старого плана'};
  const latestPost = {...item,id:'latest-post',plan_id:'current-plan',plan_title:'Актуальный план',draft_text:'Пост текущего плана'};
