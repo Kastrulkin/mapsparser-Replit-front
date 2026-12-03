@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -52,4 +52,28 @@ describe('AverageTicketPage demo mode', () => {
       expect(toastSpy).not.toHaveBeenCalled();
     });
   });
+});
+
+it('renders the working matrix tabs in the selected language', async () => {
+  window.localStorage.setItem('language', 'es');
+  vi.mocked(newAuth.makeRequest).mockResolvedValue({
+    latest_matrix: { id: 'matrix', matrix: { rows: [] } },
+  });
+
+  render(
+    <MemoryRouter>
+      <LanguageProvider>
+        <Routes>
+          <Route element={<Outlet context={{ currentBusinessId: 'business', user: { id: 'owner' } }} />}>
+            <Route index element={<AverageTicketPage />} />
+          </Route>
+        </Routes>
+      </LanguageProvider>
+    </MemoryRouter>,
+  );
+
+  const matrixTab = await screen.findByRole('tab', { name: 'Matriz de ventas adicionales' });
+  fireEvent.mouseDown(matrixTab, { button: 0, ctrlKey: false });
+  expect(await screen.findByRole('columnheader', { name: 'Servicio principal' })).toBeInTheDocument();
+  expect(screen.getByRole('columnheader', { name: 'Compatibilidad' })).toBeInTheDocument();
 });
