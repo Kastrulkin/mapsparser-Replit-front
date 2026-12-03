@@ -498,7 +498,7 @@ describe('Content page manual photo handoff', () => {
     expect(source).toContain('photoAdvice[19] : downloadLabel');
     expect(source).toContain('Скачать фото');
     expect(source).toContain('photoAdvice[20] : photoAdvice[21]');
-    expect(source).toContain('Исходное фото скачано без уменьшения качества.');
+    expect(source).toContain('setActionMessage(savedInstead)');
   });
 
   it('lets the user attach a media-library photo when its AI analysis failed without retrying analysis', async () => {

@@ -1,4 +1,4 @@
-import { contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
+import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
 import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
@@ -1193,23 +1193,25 @@ function ContentWorkspace() {
   const copyOriginalPhoto = async (asset: PhotoAsset) => {
     setBusyAction('photo-copy');
     setError('');
+    setActionMessage('');
+    const [copied, savedInstead, copyFailed] = contentPhotoCopyFeedback[language];
     let originalBlob: Blob | null = null;
     try {
       originalBlob = await loadOriginalPhotoBlob(asset);
       if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') {
         savePhotoBlob(asset, originalBlob);
-        setActionMessage('Браузер не умеет копировать изображения. Исходное фото скачано без уменьшения качества.');
+        setActionMessage(savedInstead);
         return;
       }
       await navigator.clipboard.write([new ClipboardItem({ [originalBlob.type]: originalBlob })]);
-      setActionMessage('Исходное фото скопировано. Его можно вставить при ручном размещении.');
+      setActionMessage(copied);
     } catch (copyError) {
       if (originalBlob) {
         savePhotoBlob(asset, originalBlob);
-        setActionMessage('Буфер обмена не принял изображение. Исходное фото скачано без уменьшения качества.');
+        setActionMessage(savedInstead);
         return;
       }
-      setError(copyError instanceof Error ? copyError.message : 'Не удалось скопировать фото');
+      setError(language === 'ru' && copyError instanceof Error ? copyError.message : copyFailed);
     } finally {
       setBusyAction('');
     }

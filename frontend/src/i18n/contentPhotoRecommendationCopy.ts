@@ -38,3 +38,18 @@ const platformHints: Record<Language, readonly [string, string, string, string, 
 export function localizeContentPhotoHints(language: Language, hints: string[] | undefined) {
   return (hints || []).map(hint => platformHints[language][platformHints.ru.indexOf(hint)] ?? (language === 'ru' ? hint : '')).filter(Boolean);
 }
+
+export const contentPhotoCopyFeedback: Record<Language, readonly [copied: string, savedInstead: string, copyFailed: string]> = {
+  ru: ['Фото скопировано. Его можно вставить в публикацию.', 'Не удалось скопировать фото. Исходное фото скачано без уменьшения качества.', 'Не удалось скопировать фото.'],
+  en: ['Photo copied. You can paste it into your post.', 'Couldn’t copy the photo. The original was downloaded instead.', 'Couldn’t copy the photo.'],
+  es: ['Foto copiada. Puedes pegarla en la publicación.', 'No se pudo copiar la foto. Se descargó el archivo original.', 'No se pudo copiar la foto.'],
+  fr: ['Photo copiée. Vous pouvez la coller dans votre publication.', 'Impossible de copier la photo. Le fichier original a été téléchargé.', 'Impossible de copier la photo.'],
+  de: ['Foto kopiert. Sie können es in Ihren Beitrag einfügen.', 'Das Foto konnte nicht kopiert werden. Die Originaldatei wurde heruntergeladen.', 'Das Foto konnte nicht kopiert werden.'],
+  el: ['Η φωτογραφία αντιγράφηκε. Μπορείτε να την επικολλήσετε στη δημοσίευσή σας.', 'Η αντιγραφή απέτυχε. Έγινε λήψη της αρχικής φωτογραφίας.', 'Δεν ήταν δυνατή η αντιγραφή της φωτογραφίας.'],
+  tr: ['Fotoğraf kopyalandı. Gönderinize yapıştırabilirsiniz.', 'Fotoğraf kopyalanamadı. Orijinal dosya indirildi.', 'Fotoğraf kopyalanamadı.'],
+  ar: ['تم نسخ الصورة. يمكنك لصقها في منشورك.', 'تعذّر نسخ الصورة، فتم تنزيل الملف الأصلي.', 'تعذّر نسخ الصورة.'],
+  th: ['คัดลอกรูปแล้ว คุณสามารถวางลงในโพสต์ได้', 'คัดลอกรูปไม่ได้ ระบบดาวน์โหลดไฟล์ต้นฉบับให้แล้ว', 'คัดลอกรูปไม่ได้'],
+  hy: ['Լուսանկարը պատճենվել է։ Կարող եք այն տեղադրել հրապարակման մեջ։', 'Չհաջողվեց պատճենել լուսանկարը։ Ներբեռնվել է բնօրինակ ֆայլը։', 'Չհաջողվեց պատճենել լուսանկարը։'],
+  ha: ['An kwafi hoton. Za ku iya liƙa shi a wallafarku.', 'An kasa kwafin hoton. An sauke fayil ɗin asali.', 'An kasa kwafin hoton.'],
+  kk: ['Фото көшірілді. Оны жазбаға қоя аласыз.', 'Фотоны көшіру мүмкін болмады. Түпнұсқа файл жүктелді.', 'Фотоны көшіру мүмкін болмады.'],
+};
