@@ -33,3 +33,18 @@ export const calendarEmptyCopy: Record<Language, readonly [
   ha: ['Mataimakin tallatawa na AI', 'Kalandarku babu komai', 'LocalOS zai iya tsara wallafe-wallafe don taswira da kafofin sada zumunta. Duba batutuwa da ranaku a kalandarku.', 'Ƙirƙiri shirinku na farko', 'Wallafa ta shirya'],
   kk: ['ЖИ маркетинг көмекшісі', 'Күнтізбеңіз бос', 'LocalOS карталар мен әлеуметтік желілерге жазба жоспарын дайындай алады. Тақырыптар мен күндерді күнтізбеден тексеріңіз.', 'Алғашқы жоспарды жасау', 'Жазба дайын'],
 };
+
+export const calendarMoveCopy: Record<Language, readonly [moved: string, failed: string]> = {
+  ru: ['Публикация перенесена на {date}.', 'Не удалось перенести публикацию'],
+  en: ['Post moved to {date}.', 'Couldn’t move the post.'],
+  es: ['Publicación movida al {date}.', 'No se pudo mover la publicación.'],
+  fr: ['Publication déplacée au {date}.', 'Impossible de déplacer la publication.'],
+  de: ['Beitrag auf den {date} verschoben.', 'Der Beitrag konnte nicht verschoben werden.'],
+  el: ['Η δημοσίευση μεταφέρθηκε στις {date}.', 'Δεν ήταν δυνατή η μεταφορά της δημοσίευσης.'],
+  tr: ['Gönderi {date} tarihine taşındı.', 'Gönderi taşınamadı.'],
+  ar: ['تم نقل المنشور إلى {date}.', 'تعذّر نقل المنشور.'],
+  th: ['ย้ายโพสต์ไปวันที่ {date} แล้ว', 'ย้ายโพสต์ไม่ได้'],
+  hy: ['Գրառումը տեղափոխվել է նոր ամսաթվի՝ {date}։', 'Չհաջողվեց տեղափոխել գրառումը։'],
+  ha: ['An matsar da wallafar zuwa {date}.', 'An kasa matsar da wallafar.'],
+  kk: ['Жазба {date} күніне ауыстырылды.', 'Жазбаны ауыстыру мүмкін болмады.'],
+};

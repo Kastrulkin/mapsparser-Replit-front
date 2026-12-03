@@ -1,6 +1,6 @@
 import { calendarDeleteCopy } from '@/i18n/calendarDeleteCopy';
 import { calendarGenerationCopy } from '@/i18n/calendarGenerationCopy';
-import { calendarCardCopy, calendarEmptyCopy } from '@/i18n/calendarCardCopy';
+import { calendarCardCopy, calendarEmptyCopy, calendarMoveCopy } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
@@ -1542,7 +1542,7 @@ function ContentWorkspace() {
     if (!item.id || !nextDate || nextDate === currentDate || busyAction) return;
     const itemPosts = postsByItem[item.id] || [];
     if (itemPosts.some((post) => ['publishing', 'published'].includes(String(post.status || '').toLowerCase()))) {
-      setError('Уже опубликованную или размещаемую публикацию нельзя перенести из календаря.');
+      setError(calendarCardCopy[language][1]);
       return;
     }
     setBusyAction(`move-${item.id}`);
@@ -1556,9 +1556,9 @@ function ContentWorkspace() {
       if (!response.plan) throw new Error('Сервер не подтвердил перенос публикации.');
       setCurrentPlan(response.plan);
       await loadSocialPosts(response.plan.id);
-      setActionMessage(`Публикация перенесена на ${formatDate(nextDate, language)}.`);
+      setActionMessage(calendarMoveCopy[language][0].replace('{date}', formatDate(nextDate, language)));
     } catch (moveError) {
-      setError(moveError instanceof Error ? moveError.message : 'Не удалось перенести публикацию');
+      setError(language === 'ru' && moveError instanceof Error ? moveError.message : calendarMoveCopy[language][1]);
     } finally {
       setBusyAction('');
       setDraggedItemId('');
