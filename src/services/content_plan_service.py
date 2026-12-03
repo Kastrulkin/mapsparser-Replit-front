@@ -1943,12 +1943,13 @@ def create_generated_content_plan(
             context = {**context, 'excluded_plan_themes': continuation['excluded_themes'],
                        'source_refresh_snapshot': continuation_context.get('sources') or {}}
             content_mix = {**(content_mix or {}), 'channels': continuation['channels']}
+        plan_language = _normalize_content_plan_language(language or (continuation or {}).get("language"))
         skeleton = build_content_plan_skeleton(
             context,
             period_days=normalized_period,
             density=str(density or "standard"),
             content_mix=content_mix if isinstance(content_mix, dict) else {},
-            language=_normalize_content_plan_language(language) if not editorial_brief else "ru",
+            language=plan_language if not editorial_brief else "ru",
             period_start=continuation['period_start'] if continuation else None,
         )
         if continuation_context:
@@ -1975,13 +1976,14 @@ def create_generated_content_plan(
                 skeleton['title'] = 'Контент-план с ' + skeleton['period_start']
                 context = {**context, 'editorial_allocation':explicit_schedule['groups']}
             from services.content_plan_direction import apply_direction
+            if plan_language != "ru":
+                context = {**context, "editorial_language": CONTENT_PLAN_LANGUAGE_LABELS[plan_language]}
             skeleton = apply_direction(skeleton, context, editorial_brief, business_id, user_id)
             context = {**context, 'editorial_brief': editorial_brief}
         skeleton.setdefault('meta', {})
-        plan_language = _normalize_content_plan_language(language)
         skeleton['meta']['language'] = plan_language
         title_template = CONTENT_PLAN_TITLE_TEMPLATES.get(plan_language)
-        if title_template and not editorial_brief:
+        if title_template:
             skeleton['title'] = title_template.format(days=skeleton['period_days'])
         if operator_request_id:
             skeleton['meta']['operator_request_id'] = operator_request_id

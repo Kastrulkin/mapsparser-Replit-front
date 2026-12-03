@@ -16,12 +16,13 @@ class Cursor:
 
 
 def test_continuation_uses_actual_shifted_last_item_and_preserves_source():
-    cursor=Cursor({'id':'old','period_end':date(2026,9,5),'last_date':date(2026,9,12),'generated_plan_json':{'selected_channels':['google_business']}})
+    cursor=Cursor({'id':'old','period_end':date(2026,9,5),'last_date':date(2026,9,12),'generated_plan_json':{'selected_channels':['google_business'],'meta':{'language':'kk'}}})
     request=resolve_continuation(cursor,'b',COMMAND)
     assert request['period_start']==date(2026,9,13)
     assert request['previous_plan_id']=='old'
     assert request['excluded_themes']==['Старая тема']
     assert request['channels']==['google_business']
+    assert request['language']=='kk'
     assert all(sql.startswith('SELECT') for sql,_ in cursor.calls)
     assert all('b' in params for _,params in cursor.calls)
 

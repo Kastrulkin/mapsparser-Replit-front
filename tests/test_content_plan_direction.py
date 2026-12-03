@@ -88,3 +88,15 @@ def test_generation_failure_has_only_one_recovery_attempt(monkeypatch):
         content_plan_direction.apply_direction(skeleton,{},'Один пост','b','u')
     assert len(calls)==2
     assert skeleton=={'items':[{'scheduled_for':'2026-11-01'}]}
+
+
+def test_editorial_direction_requests_output_in_the_plan_language(monkeypatch):
+    prompts = []
+
+    def generate(prompt, *args):
+        prompts.append(prompt)
+        return json.dumps(response("all", None, 10))
+
+    monkeypatch.setattr(content_plan_direction, "_generate", generate)
+    content_plan_direction.apply_direction(skeleton(), {"editorial_language": "Kazakh"}, "План публикаций", "b", "u")
+    assert "Write the group labels, themes and goals in Kazakh" in prompts[0]

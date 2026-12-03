@@ -41,4 +41,5 @@ def resolve_continuation(cursor, business_id, message):
     themes = [str(row['theme']) for row in cursor.fetchall() if row.get('theme')]
     saved = plan.get('generated_plan_json') or {}
     channels = saved.get('selected_channels') or (saved.get('meta') or {}).get('selected_channels') or []
-    return {'previous_plan_id': str(plan['id']), 'period_start': end+timedelta(days=1), 'excluded_themes': themes, 'channels': channels}
+    return {'previous_plan_id': str(plan['id']), 'period_start': end+timedelta(days=1), 'excluded_themes': themes, 'channels': channels,
+            'language': (saved.get('meta') or {}).get('language')}

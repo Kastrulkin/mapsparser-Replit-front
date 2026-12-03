@@ -110,9 +110,11 @@ def resolve_successor_context(cursor, business_id, context):
     # also covers jobs queued before an existing continuation was approved.
     if existing_successor(cursor, business_id, plan_id):
         raise ValueError('Продолжение этого плана уже существует; повторное создание запрещено')
-    cursor.execute("SELECT id FROM contentplans WHERE id=%s AND business_id=%s AND plan_status<>'archived'", (plan_id, business_id))
-    if not cursor.fetchone():
+    cursor.execute("SELECT id, generated_plan_json FROM contentplans WHERE id=%s AND business_id=%s AND plan_status<>'archived'", (plan_id, business_id))
+    previous_plan = cursor.fetchone()
+    if not previous_plan:
         raise ValueError('Предыдущий план недоступен')
+    previous_meta = (previous_plan.get('generated_plan_json') or {}).get('meta') or {}
     cursor.execute("SELECT scheduled_for,theme FROM contentplanitems WHERE plan_id=%s AND business_id=%s AND status<>'skipped' ORDER BY scheduled_for,id", (plan_id, business_id))
     items = cursor.fetchall()
     today = datetime.now(timezone.utc).astimezone(ZoneInfo(context['timezone'])).date()
@@ -121,7 +123,7 @@ def resolve_successor_context(cursor, business_id, context):
     cursor.execute('SELECT theme FROM contentplanitems WHERE business_id=%s AND theme IS NOT NULL', (business_id,))
     return {'previous_plan_id': plan_id, 'period_start': start, 'period_end': end,
             'dates': dates, 'excluded_themes': [row['theme'] for row in cursor.fetchall()],
-            'channels': context['channels']}
+            'channels': context['channels'], 'language': previous_meta.get('language')}
 
 
 def last_packet_complete(posts, recipients, platforms):
@@ -290,10 +292,11 @@ def process_job(job):
             continuation_context=continuation, operator_request_id=str(job['id']),
             editorial_brief='Подготовь профессиональные полезные темы на основе услуг и интересов клиентов. Не повторяй использованные темы. Для Долгоозёрной основной ориентир — ТРК «5 озёр». Не выдумывай цены, факты и контакты.')
         failures = []
+        plan_language = ((plan.get('generated_plan_json') or {}).get('meta') or {}).get('language')
         for item in plan['items']:
             try:
                 if not str(item.get('draft_text') or '').strip():
-                    generate_draft_for_plan_item(str(job['user_id']), str(item['id']), 'ru')
+                    generate_draft_for_plan_item(str(job['user_id']), str(item['id']), plan_language)
                 result = prepare_social_posts_for_items(str(job['user_id']), [str(item['id'])], payload['channels'])
                 failures.extend(result.get('failed') or [])
             except Exception:
