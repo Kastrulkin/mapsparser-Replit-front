@@ -777,11 +777,29 @@ def build_content_plan_skeleton(
     # Audit defects are operational tasks, never customer-facing post topics.
 
     source_themes = PLAN_SEASONAL_THEMES["ru"]
-    translated_themes = PLAN_SEASONAL_THEMES.get(language, source_themes)
-    seasonal_theme_labels = {
-        source.format(name=business_name): translated.format(name=business_name)
-        for source, translated in zip(source_themes, translated_themes)
+    seasonal_theme_indexes = {
+        source.format(name=business_name): index for index, source in enumerate(source_themes)
     }
+
+    def localized_theme(item: dict[str, Any], locale: str) -> str:
+        theme = item["theme"]
+        source_kind = item["source_kind"]
+        if source_kind == "industry_template":
+            return localized_template_theme(item, locale)
+        if source_kind in {"seasonal", "fallback"} and theme in seasonal_theme_indexes:
+            templates = PLAN_SEASONAL_THEMES.get(locale, source_themes)
+            return templates[seasonal_theme_indexes[theme]].format(name=business_name)
+        theme_labels = PLAN_SOURCE_THEME_LABELS.get(locale)
+        theme_template = PLAN_SOURCE_THEME_PREFIXES.get(source_kind)
+        if theme_labels and theme_template:
+            index, prefix = theme_template
+            if theme.startswith(prefix):
+                subject = item["source_ref"]
+                if source_kind == "event_service":
+                    subject = subject.partition(" | ")[2] or subject
+                return f"{theme_labels[index]}: {subject}"
+        return theme
+
     if _content_mix_value(content_mix, "seasonal"):
         for template in source_themes[:3]:
             topic = template.format(name=business_name)
@@ -817,10 +835,12 @@ def build_content_plan_skeleton(
         fresh = []
         for candidate in candidates:
             key = normalize(candidate.get('theme'))
-            localized_key = normalize(seasonal_theme_labels.get(candidate.get('theme'), ''))
-            if key and key not in used and localized_key not in used:
+            if not key:
+                continue
+            aliases = {normalize(localized_theme(candidate, locale)) for locale in PLAN_SEASONAL_THEMES}
+            if used.isdisjoint(aliases):
                 fresh.append(candidate)
-                used.add(key)
+                used.update(aliases)
         candidates = fresh
         if not candidates:
             from services.operator_plan_continuation import PlanClarification
@@ -870,24 +890,8 @@ def build_content_plan_skeleton(
         if current_date >= period_end and len(selected_items) < items_target:
             current_date = period_start + timedelta(days=min(len(selected_items), period_days - 1))
 
-    theme_labels = PLAN_SOURCE_THEME_LABELS.get(language)
-    if theme_labels:
-        for item in selected_items:
-            theme_template = PLAN_SOURCE_THEME_PREFIXES.get(item["source_kind"])
-            if not theme_template:
-                continue
-            index, prefix = theme_template
-            if item["theme"].startswith(prefix):
-                subject = item["source_ref"]
-                if item["source_kind"] == "event_service":
-                    subject = subject.partition(" | ")[2] or subject
-                item["theme"] = f"{theme_labels[index]}: {subject}"
-
     for item in selected_items:
-        if item["source_kind"] in {"seasonal", "fallback"}:
-            item["theme"] = seasonal_theme_labels.get(item["theme"], item["theme"])
-        elif item["source_kind"] == "industry_template":
-            item["theme"] = localized_template_theme(item, language)
+        item["theme"] = localized_theme(item, language)
 
     weekly_summary: dict[str, list[dict[str, Any]]] = {}
     for item in selected_items:

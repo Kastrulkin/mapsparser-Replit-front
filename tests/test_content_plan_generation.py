@@ -2074,3 +2074,26 @@ def test_remaining_industry_templates_cover_distinct_topics_and_preserve_geograp
         title = localized_template_theme(item, language)
         assert place in title
         assert title != item["theme"]
+
+
+@pytest.mark.parametrize("language", ["ru", "es"])
+def test_continuation_rejects_topics_from_a_previously_localized_plan(language):
+    context = {
+        "business": {"name": "Nova", "description": "beauty salon"},
+        "services": [{"id": "cut", "name": "Studio Cut"}],
+    }
+    settings = {
+        "period_days": 14,
+        "density": "light",
+        "period_start": date(2026, 12, 1),
+        "content_mix": {"seasonal": True},
+    }
+    english = build_content_plan_skeleton(context, language="en", **settings)
+    used = [item["theme"] for item in english["items"]]
+    result = build_content_plan_skeleton({**context, "excluded_plan_themes": used}, language=language, **settings)
+    assert result["items"]
+    assert {
+        (item["source_kind"], item["source_ref"], item["content_type"]) for item in english["items"]
+    }.isdisjoint(
+        (item["source_kind"], item["source_ref"], item["content_type"]) for item in result["items"]
+    )
