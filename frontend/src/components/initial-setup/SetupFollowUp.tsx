@@ -5,9 +5,12 @@ import { api } from '@/services/api';
 import { newAuth } from '@/lib/auth_new';
 
 export type PreparationTask = { key: string; label: string; status: string; detail: string };
-export type SetupPhotos = { status: string; library_count?: number; note?: string;
-  missing?: { label: string; tip: string }[]; shortlist?: { key: string; label: string; image_url: string }[];
-  review?: { key: string; image_url: string }[] };
+type SetupPhoto = { key: string; image_url: string; label?: string; category?: string };
+type PhotoAction = (action: { action: string; key?: string; category?: string }) => Promise<boolean>;
+export type SetupPhotos = {
+  status: string; library_count?: number; note?: string; recognized_count?: number;
+  missing?: { label: string; tip: string }[]; shortlist?: SetupPhoto[]; review?: SetupPhoto[];
+};
 type Journey = { step: string; can_edit: boolean; can_plan: boolean; viewer_is_owner: boolean; facts_version: string;
   facts: { id: string; text: string }[]; job?: { status: string } | null;
   opportunities?: { status: string; has_location?: boolean; gap_reported?: boolean; suggested_categories?: string[];
@@ -21,7 +24,7 @@ const errorText = (error: unknown) => error instanceof Error ? error.message : '
 export function SetupFollowUp({ businessId, revision, saved, canEdit, busy, reportReady, tasks, photos, send, refresh }: {
   businessId: string; revision: number; saved: boolean; canEdit: boolean; busy: boolean; reportReady?: boolean;
   tasks?: PreparationTask[]; photos?: SetupPhotos | null;
-  send: (action: { action: string; key?: string; category?: string }) => Promise<boolean>; refresh: () => Promise<void>;
+  send: PhotoAction; refresh: () => Promise<void>;
 }) {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [error, setError] = useState('');
@@ -83,13 +86,8 @@ export function SetupFollowUp({ businessId, revision, saved, canEdit, busy, repo
     </div>
     <details className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">Фото и задание на съёмку</summary>
       <div className="mt-2 space-y-2 text-sm">
-        <p>{pending(photos?.status) ? 'Проверяем фотографии…' : `В медиатеке: ${photos?.library_count ?? 0}`}</p>
-        {photos?.note && <p>{photos.note}</p>}
-        {!!photos?.missing?.length && <><p className="font-medium">Нужны материалы от владельца</p><ul className="list-disc pl-4">{photos.missing.map(item => <li key={item.label}>{item.tip}</li>)}</ul></>}
-        {photos?.shortlist?.map(item => <a className="block underline" key={item.key} href={item.image_url} target="_blank" rel="noreferrer">{item.label}</a>)}
-        {!!photos?.review?.length && <><p>Уточните, что показано на снимках из источников. После выбора проверим качество кадра.</p><div className="grid gap-3 sm:grid-cols-2">{photos.review.map(item => <PhotoReview key={item.key} photo={item} disabled={disabled || pending(photos.status)} send={send} />)}</div></>}
+        <SetupPhotoResults photos={photos} send={canEdit ? send : undefined} disabled={disabled} />
         <Link className="block underline" to={'/dashboard/content?tab=media&business_id=' + encodeURIComponent(businessId)}>Открыть медиатеку</Link>
-        {canEdit && <Button size="sm" variant="outline" disabled={disabled || pending(photos?.status)} onClick={() => void send({ action: 'photo_check' })}>Проверить фото</Button>}
       </div>
     </details>
     {saved ? <>
@@ -129,15 +127,62 @@ export function SetupFollowUp({ businessId, revision, saved, canEdit, busy, repo
   </section>;
 }
 
-const photoCategories = [ ['entrance', 'Вход'], ['interior', 'Интерьер'], ['team', 'Команда'], ['process', 'Процесс работы'], ['result', 'Результат работы'], ['exterior', 'Здание снаружи'], ['product', 'Продукт'] ];
-function PhotoReview({ photo, disabled, send }: { photo: { key: string; image_url: string }; disabled: boolean;
-  send: (action: { action: string; key?: string; category?: string }) => Promise<boolean> }) {
-  const [category, setCategory] = useState('');
-  return <div className="min-w-0 max-w-full space-y-2 rounded-md border p-2">
-    <a href={photo.image_url} target="_blank" rel="noreferrer"><img src={photo.image_url} alt="Фото из источника компании: выберите содержание" className="h-40 w-full rounded-md object-contain" loading="lazy" /></a>
-    <label className="block">Что на снимке<select className="mt-1 min-w-0 max-w-full w-full rounded-md border bg-background p-2" value={category} disabled={disabled} onChange={event => setCategory(event.target.value)}>
-      <option value="">Выберите содержание</option>{photoCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-    </select></label>
-    <Button size="sm" variant="outline" className="h-auto w-full whitespace-normal text-left" disabled={disabled || !category} onClick={() => void send({ action: 'photo_pick', key: photo.key, category })}>Проверить и добавить в подборку</Button>
+export function SetupPhotoResults({ photos, disabled, send }: {
+  photos?: SetupPhotos | null; disabled: boolean; send?: PhotoAction;
+}) {
+  const running = pending(photos?.status);
+  return <div className="space-y-3 text-sm">
+    {running && <p role="status">Распознаём фотографии…</p>}
+    {photos?.note && <p>{photos.note}</p>}
+    {Boolean(photos?.shortlist?.length) && <section className="space-y-2">
+      <h3 className="font-medium">Подборка для карт</h3>
+      <div className="grid gap-3 sm:grid-cols-2">{photos?.shortlist?.map(photo =>
+        <PhotoReview key={photo.key + (photo.category || '')} photo={photo} disabled={disabled || running} send={send} />)}</div>
+    </section>}
+    {Boolean(photos?.review?.length) && <section className="space-y-2">
+      <h3 className="font-medium">Нужно уточнить категорию</h3>
+      <div className="grid gap-3 sm:grid-cols-2">{photos?.review?.map(photo =>
+        <PhotoReview key={photo.key} photo={photo} disabled={disabled || running} send={send} />)}</div>
+    </section>}
+    {Boolean(photos?.missing?.length) && <section>
+      <h3 className="font-medium">Что доснять</h3>
+      <ul className="list-disc space-y-1 pl-4">{photos?.missing?.map(item => <li key={item.label}>{item.tip}</li>)}</ul>
+    </section>}
+    {send && <Button size="sm" variant="outline" disabled={disabled || running} onClick={() => void send({ action: 'photo_check' })}>
+      {photos ? 'Обновить подборку' : 'Проверить фото'}
+    </Button>}
+  </div>;
+}
+
+const photoCategories = [
+  ['entrance', 'Вход и ориентиры'], ['interior', 'Интерьер'], ['team', 'Команда'], ['process', 'Рабочий процесс'],
+  ['result', 'Примеры работ'], ['exterior', 'Фасад'], ['product', 'Продукт'], ['bedroom', 'Спальня'],
+  ['kitchen', 'Кухня'], ['bathroom', 'Санузел'],
+];
+
+function PhotoReview({ photo, disabled, send }: { photo: SetupPhoto; disabled: boolean; send?: PhotoAction }) {
+  const [category, setCategory] = useState(photo.category || '');
+  const [editing, setEditing] = useState(false);
+  return <div className="min-w-0 space-y-2 rounded-md border p-2">
+    <a className="block" href={photo.image_url} target="_blank" rel="noreferrer">
+      <img src={photo.image_url} alt={photo.label || 'Фото компании из источника'} className="h-36 w-full rounded-md object-contain" loading="lazy" />
+    </a>
+    {photo.label && <p className="font-medium">{photo.label}</p>}
+    {send && photo.category && !editing && <Button size="sm" variant="ghost" disabled={disabled} onClick={() => setEditing(true)}>
+      Изменить категорию
+    </Button>}
+    {send && (!photo.label || editing) && <>
+      <label className="block">Категория
+        <select className="mt-1 w-full min-w-0 rounded-md border bg-background p-2" value={category} disabled={disabled}
+          onChange={event => setCategory(event.target.value)}>
+          <option value="">Выберите категорию</option>
+          {photoCategories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+        </select>
+      </label>
+      <Button size="sm" variant="outline" disabled={disabled || !category || category === photo.category}
+        onClick={() => void send({ action: 'photo_pick', key: photo.key, category }).then(success => { if (success) setEditing(false); })}>
+        {photo.category ? 'Сохранить категорию' : 'Добавить в подборку'}
+      </Button>
+    </>}
   </div>;
 }

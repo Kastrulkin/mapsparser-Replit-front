@@ -585,8 +585,10 @@ def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
         if job and job['status'] in ('queued', 'running'):
             raise Conflict('Дождитесь текущей проверки фотографий.')
     if key is not None:
+        report = data.get('photo_report') or {}
+        photos = [*report.get('review', []), *report.get('shortlist', [])]
         if (data.get('photo_report_scope') != scope or not isinstance(key, str)
-                or key not in {item['key'] for item in data.get('photo_report', {}).get('review', [])}):
+                or key not in {item['key'] for item in photos}):
             raise Conflict('Снимок больше не в текущей подборке. Обновите проверку.')
         if not isinstance(category, str) or category not in initial_setup_photos.LABELS:
             raise ValueError('Выберите, что показано на фото.')
@@ -594,9 +596,9 @@ def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
     attempt = tracker.get('attempt', 0) + 1
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
-        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope},
+        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope, 'correction': key is not None},
         idempotency_key=setup_job_key(row, 'initial-setup-photos', attempt),
-        stage='Ожидает проверки фотографий', max_attempts=1,
+        stage='Ожидает распознавания фотографий', max_attempts=1,
     )
     tracker.update(id=job['id'], attempt=attempt)
 
@@ -623,6 +625,8 @@ def process_photos(claimed):
                 photos = initial_setup_photos.candidates(source['provider'], snapshot(cursor, business_id, source) or {})
             cards.append({**source, 'source_key': key, 'photo_candidates': photos})
         picks = row['data'].get('photo_picks', {})
+        recognition = dict(row['data'].get('photo_recognition') or {})
+        recognize = None if claimed['payload_json'].get('correction') else initial_setup_photos.photo_recognizer(cursor, business_id, actor_id)
         db.conn.rollback()
         # Older company records may have counts but no gallery URLs. Reuse the native readers
         # for the missing gallery, outside the transaction and without any paid fallback.
@@ -633,7 +637,7 @@ def process_photos(claimed):
                 card['photo_candidates'] = read_map(card, None).get('photo_candidates', [])
             except Exception:
                 continue
-        selection = initial_setup_photos.review_cards(cards, picks)
+        selection = initial_setup_photos.review_cards(cards, picks, recognize=recognize, recognition=recognition)
         row = load(cursor, business_id, lock=True)
         require_permission(cursor, business_id, load_actor(cursor, actor_id), 'business.settings.write')
         tracker = row.get('data', {}).get('photo_job', {})
@@ -652,6 +656,7 @@ def process_photos(claimed):
             cursor, business_id, profile, row['data'].get('activity_type'), selection,
         )
         row['data']['photo_report_scope'] = _photo_scope(row)
+        row['data']['photo_recognition'] = dict(list(recognition.items())[-64:])
         tracker.pop('id')
         persist(cursor, row)
         db.conn.commit()
@@ -954,7 +959,8 @@ def status(cursor, row, profile, can_edit):
     photo_report = data.get('photo_report')
     if photo_job:
         job_state = jobs.get(photo_job)
-        photo_report = {'status': job_state} if job_state in ('queued', 'running') else {
+        current_report = photo_report if data.get('photo_report_scope') == _photo_scope(row) else None
+        photo_report = {**(current_report or {}), 'status': job_state} if job_state in ('queued', 'running') else {
             'status': 'unavailable', 'note': 'Проверка фото прервалась. Запустите её ещё раз.',
         }
     elif photo_report and ('shortlist' not in photo_report or data.get('photo_report_scope') != _photo_scope(row)):

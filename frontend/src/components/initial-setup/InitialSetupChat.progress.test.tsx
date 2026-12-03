@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
@@ -20,9 +20,9 @@ const base: State = {
   saved: false, started: true, category_keywords: [], facts: [], profile_choices: [], comparisons: [], activity: [],
 };
 
-const pending = (state: State) => <MemoryRouter><InitialSetupChat isStaff={false} onExit={vi.fn()} setup={{
+const pending = (state: State, send = vi.fn(async () => true)) => <MemoryRouter><InitialSetupChat isStaff={false} onExit={vi.fn()} setup={{
   state, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
-  send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
+  send, refresh: vi.fn(async () => {}),
 }} /></MemoryRouter>;
 
 it('retains the map result as the progress moves from SEO to partner search and completion', () => {
@@ -65,4 +65,29 @@ it('retains the map result as the progress moves from SEO to partner search and 
   );
   expect(screen.getByText('1 запрос')).toBeVisible();
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
+});
+
+it('shows recognized photos in chat and lets an editor correct a category', () => {
+  const send = vi.fn(async () => true);
+  const state: State = {
+    ...base,
+    photo_report: {
+      status: 'ready',
+      recognized_count: 1,
+      shortlist: [{key: 'hall', image_url: 'https://example.com/hall.jpg', label: 'Интерьер', category: 'interior'}],
+      review: [{key: 'unknown', image_url: 'https://example.com/unknown.jpg'}],
+    },
+  };
+  render(pending(state, send));
+  expect(screen.getByText('Распознали фото · 1 в подборке')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', {name: 'Посмотреть фото'}));
+  const dialog = within(screen.getByRole('dialog', {name: 'Фото компании'}));
+  expect(dialog.getByRole('img', {name: 'Интерьер'})).toBeVisible();
+  expect(dialog.getByRole('button', {name: 'Добавить в подборку'})).toBeDisabled();
+  fireEvent.click(dialog.getByRole('button', {name: 'Изменить категорию'}));
+  const fields = dialog.getAllByRole('combobox', {name: 'Категория'});
+  expect(fields[0]).toHaveValue('interior');
+  fireEvent.change(fields[0], {target: {value: 'process'}});
+  fireEvent.click(dialog.getByRole('button', {name: 'Сохранить категорию'}));
+  expect(send).toHaveBeenCalledWith({action: 'photo_pick', key: 'hall', category: 'process'});
 });

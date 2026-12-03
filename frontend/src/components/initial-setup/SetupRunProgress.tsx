@@ -164,7 +164,7 @@ export function SetupRunProgress({ state, sourceActions, children }: {
   const workingMessage = current ? workingText(current)
     : run.checkingSite ? 'Проверяем SEO сайта…'
     : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
-    : run.checkingPhotos ? 'Проверяем фотографии для карт…'
+    : run.checkingPhotos ? 'Распознаём фотографии для карт…'
     : run.searchingOpportunities ? (state.opportunities?.phase === 'map'
       ? 'Ищем партнёров на карте в радиусе 2 км…'
       : state.opportunities?.phase === 'creators' ? 'Проверяем каталог блогеров…'

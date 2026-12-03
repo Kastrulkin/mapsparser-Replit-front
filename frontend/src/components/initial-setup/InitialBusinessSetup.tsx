@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/services/api';
-import { SetupFollowUp, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
+import { SetupFollowUp, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
 type Proposal = {
@@ -451,6 +451,23 @@ function ReviewDetails({ state, send, busy, refresh }: {
   </SetupDetails>;
 }
 
+function PhotoReply({ photos, send, busy }: {
+  photos?: SetupPhotos | null; send?: (action: Action) => Promise<boolean>; busy: boolean;
+}) {
+  const recognized = photos?.recognized_count || 0;
+  const count = photos?.shortlist?.length || 0;
+  const review = photos?.review?.length || 0;
+  if (!photos || (!count && !review)) return null;
+  return <SetupReply>
+    <p className="font-medium">{recognized ? `Распознали фото · ${recognized} в подборке`
+      : count ? `Подобрали фото для карт · ${count}` : 'Проверили фото из источников'}</p>
+    {review > 0 && <p className="text-muted-foreground">Нужно уточнить категорию · {review}</p>}
+    <SetupDetails label="Посмотреть фото" title="Фото компании" description="Подборка из прочитанных источников">
+      <SetupPhotoResults photos={photos} send={send} disabled={busy} />
+    </SetupDetails>
+  </SetupReply>;
+}
+
 function SeoReplies({ state, send, busy }: {
   state: Setup;
   send: (action: Action) => Promise<boolean>;
@@ -576,6 +593,7 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
         <p>Они пригодятся для первого контент-плана.</p>
       </SetupReply>}
+      <PhotoReply photos={state.photo_report} send={state.can_edit ? send : undefined} busy={busy} />
       <OpportunityReplies opportunities={state.opportunities} />
     </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
