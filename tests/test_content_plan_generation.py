@@ -2106,3 +2106,10 @@ def test_continuation_rejects_topics_from_a_previously_localized_plan(language):
 def test_draft_language_uses_saved_locale_when_none_is_requested(requested, draft, plan, expected):
     item = {"metadata_json": {"language": draft}, "plan_language": plan}
     assert content_plan_service._draft_language(item, requested) == expected
+
+
+def test_missing_draft_angle_is_left_for_the_localized_ui_to_label():
+    result = content_plan_service._parse_content_candidates(
+        json.dumps({"candidates": [{"text": "Book an appointment when it suits you."}]})
+    )
+    assert result[0]["angle"] == ""

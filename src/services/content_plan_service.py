@@ -5166,7 +5166,7 @@ def _parse_content_candidates(raw: Any) -> list[dict[str, Any]]:
         result.append(
             {
                 "id": str(item.get("id") or f"variant-{index + 1}"),
-                "angle": str(item.get("angle") or f"Подход {index + 1}").strip()[:80],
+                "angle": str(item.get("angle") or "").strip()[:80],
                 "text": candidate_text,
                 "used_fact_ids": [str(value) for value in item.get("used_fact_ids") or []],
                 "unsupported_facts": [str(value) for value in item.get("unsupported_facts") or []],
@@ -5433,6 +5433,7 @@ def _content_generation_v2_prompt(
         + candidate_instruction(candidate_count, current_draft)
         +
         f"{_content_plan_language_instruction(language)}\n"
+        "Короткую подпись angle пиши на том же языке, что и текст варианта.\n"
         "Подходы на выбор: конкретное объяснение, ситуационный подход, спокойный практический подход. В каждом варианте используй один подход. "
         "Человеческая история допустима только при наличии явно подтверждённых story_facts. "
         "Не добавляй факты, даты, участников, цены, адреса или обещания, которых нет в источниках. До 700 символов каждый.\n"
