@@ -1,3 +1,4 @@
+import { contentQueueEmptyCopy } from '@/i18n/contentQueueEmptyCopy';
 import { QueueHeader } from './QueueHeader';
 import { PlanDownload } from '../PlanDownload';
 import { QueueSummary } from './QueueSummary';
@@ -10,7 +11,9 @@ import { QueueItems } from './QueueItems';
 import { QueueEmpty } from './QueueEmpty';
 
 export const ContentQueueView = ({ scope }) => {
-  const { activeZone, currentPlan, loading, isRu } = scope;
+  const { activeZone, currentPlan, loading, isRu, language } = scope;
+  const queueLanguage = language ?? (isRu ? 'ru' : 'en');
+  const [loadingLabel, noPlanLabel] = contentQueueEmptyCopy[queueLanguage];
   return (
     <div className={activeZone === 'queue' ? 'rounded-2xl border border-slate-200 bg-white p-5 shadow-sm' : 'hidden'}>
       <QueueHeader scope={scope} />
@@ -28,13 +31,11 @@ export const ContentQueueView = ({ scope }) => {
             <SelectedQueueActions scope={scope} />
           </div>
           <QueueItems scope={scope} />
-          <QueueEmpty scope={scope} />
+          {scope.visibleItems.length === 0 && <QueueEmpty language={queueLanguage} searching={Boolean(scope.queueSearch.trim())} />}
         </div>
       ) : (
         <div className="mt-6 rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-10 text-center text-sm text-slate-600">
-          {loading
-            ? (isRu ? 'Загружаем контекст и планы...' : 'Loading context and plans...')
-            : (isRu ? 'Соберите первый контент-план, чтобы здесь появился календарь публикаций.' : 'Build your first content plan to see planned posts here.')}
+          {loading ? loadingLabel : noPlanLabel}
         </div>
       )}
     </div>
