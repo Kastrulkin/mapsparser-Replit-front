@@ -3,6 +3,8 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { CommunitySourcesMobileModule } from './CommunitySourcesMobileModule';
 
 const response = (payload: unknown) => Promise.resolve(new Response(JSON.stringify(payload), {
@@ -18,11 +20,9 @@ describe('CommunitySourcesMobileModule destructive actions', () => {
 
     expect(await screen.findByText('Бьюти-источники уже в Ленте')).toBeInTheDocument();
     expect(screen.getByText(/^18$/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Добавить свои источники' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Добавить источник' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Добавленные вами' })).toBeInTheDocument();
-    expect(screen.getByText('Радар следит за новыми сообщениями')).toBeInTheDocument();
-    expect(screen.getByText('Главные темы попадают в «Сегодня»')).toBeInTheDocument();
-    expect(screen.getByText('Подходящие темы используются для публикаций')).toBeInTheDocument();
+    expect(screen.getByText(/Новые сообщения появятся в ленте, а общие темы помогут готовить публикации/)).toBeInTheDocument();
   });
 
   it('connects a public source to the personal pulse and content selection', async () => {
@@ -90,4 +90,17 @@ describe('CommunitySourcesMobileModule destructive actions', () => {
     expect(calls.some((call) => call.url === '/api/operator/mobile/actions/action-1/confirm' && call.method === 'POST')).toBe(true);
     expect(screen.queryByText('Beauty Owners')).not.toBeInTheDocument();
   });
+});
+
+it('localizes the source form, including its schedule and topic presets', async () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <CommunitySourcesMobileModule businessId="preview" />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByLabelText('Enlace a un canal o grupo público')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Empezar a seguir' })).toBeDisabled();
+  await userEvent.click(screen.getByText('Elegir temas y frecuencia'));
+  expect(screen.getByRole('button', { name: 'Precios y costes' })).toBeInTheDocument();
+  expect(screen.getByRole('option', { name: 'Intervalo: 30 minutos' })).toBeInTheDocument();
 });
