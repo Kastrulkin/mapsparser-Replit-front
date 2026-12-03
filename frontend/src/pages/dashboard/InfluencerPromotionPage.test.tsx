@@ -242,6 +242,8 @@ describe('InfluencerPromotionPage accessibility states', () => {
         id: 'creator-es', display_name: 'Barrio vivo', platform: 'website',
         canonical_url: 'https://example.com/', channel_verification_status: 'verified',
         primary_topic: 'food_cafes', content_styles: ['news_and_information', 'reviews'],
+        reasons: ['Есть публичный контент про район «Lavapiés»', 'Найден публичный способ связи', 'Проанализировано публикаций: 12500', 'Texto de la fuente'],
+        channel_verification_note: 'Публичная идентичность подтверждена',
       }] } };
     });
     renderPage('/dashboard/influencers/operations', 'es');
@@ -250,7 +252,11 @@ describe('InfluencerPromotionPage accessibility states', () => {
     expect(screen.getByText('cafeterías y gastronomía')).toBeInTheDocument();
     expect(screen.getByText('noticias e información')).toBeInTheDocument();
     expect(screen.getByText('Reseñas de lugares')).toBeInTheDocument();
-    expect(screen.getByText('Fuente: Verificada')).toBeInTheDocument();
+    expect(screen.getByText('Fuente: Verificada · Se ha confirmado el perfil público')).toBeInTheDocument();
+    expect(screen.getByText('Hay publicaciones públicas sobre Lavapiés')).toBeInTheDocument();
+    expect(screen.getByText('Hay un contacto público')).toBeInTheDocument();
+    expect(screen.getByText('Publicaciones analizadas: 12.500')).toBeInTheDocument();
+    expect(screen.getByText('Texto de la fuente')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Abrir fuente: Barrio vivo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Añadir a la preselección: Barrio vivo' })).toBeInTheDocument();
   });

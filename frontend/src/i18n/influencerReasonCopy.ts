@@ -1,0 +1,306 @@
+import type { Language } from './LanguageContext.logic';
+
+interface ReasonCopy {
+  areaAudience: string;
+  areaPosts: string;
+  areaLink: string;
+  cityAudience: string;
+  creatorCity: string;
+  cityPosts: string;
+  differentArea: string;
+  topics: string;
+  audience: string;
+  style: string;
+  documents: string;
+  contact: string;
+  insufficient: string;
+  profileMismatch: string;
+  profileChanged: string;
+  profileVerified: string;
+  sourceUnavailable: string;
+  sourceTemporary: string;
+}
+
+const reasonCopy: Record<Language, ReasonCopy> = {
+  ru: {
+    areaAudience: "Аудитория связана с районом «{value}»",
+    areaPosts: "Есть открытые публикации о районе «{value}»",
+    areaLink: "Есть подтверждённая связь с районом «{value}»",
+    cityAudience: "Подтверждена аудитория в городе «{value}»",
+    creatorCity: "Подтверждён город автора «{value}»",
+    cityPosts: "Автор пишет о городе «{value}». Где он живёт, неизвестно.",
+    differentArea: "География автора не совпадает с районом поиска",
+    topics: "Совпадающие темы: {value}",
+    audience: "Подходит тип аудитории",
+    style: "Подходит формат контента",
+    documents: "Проанализировано публикаций: {value}",
+    contact: "Есть открытый контакт",
+    insufficient: "Пока мало открытых данных для рекомендации",
+    profileMismatch: "Название и тематика профиля дважды отличались от сохранённых",
+    profileChanged: "Возможное изменение профиля. Назначена повторная проверка.",
+    profileVerified: "Публичный профиль подтверждён",
+    sourceUnavailable: "Источник был недоступен при трёх проверках",
+    sourceTemporary: "Источник временно недоступен. Назначена повторная проверка.",
+  },
+  en: {
+    areaAudience: "The audience is connected to {value}",
+    areaPosts: "Public posts cover {value}",
+    areaLink: "A link to {value} has been confirmed",
+    cityAudience: "The audience in {value} is confirmed",
+    creatorCity: "The creator’s city is confirmed as {value}",
+    cityPosts: "The creator posts about {value}. Where they live is unknown.",
+    differentArea: "The creator’s area differs from the search area",
+    topics: "Matching topics: {value}",
+    audience: "The audience type matches",
+    style: "The content style matches",
+    documents: "Posts reviewed: {value}",
+    contact: "Public contact details are available",
+    insufficient: "There isn’t enough public data to recommend this creator yet",
+    profileMismatch: "The profile name and topic differed on two checks",
+    profileChanged: "The profile may have changed. Another check is scheduled.",
+    profileVerified: "The public profile was confirmed",
+    sourceUnavailable: "The source was unavailable on three checks",
+    sourceTemporary: "The source is temporarily unavailable. Another check is scheduled.",
+  },
+  es: {
+    areaAudience: "El público está vinculado a {value}",
+    areaPosts: "Hay publicaciones públicas sobre {value}",
+    areaLink: "Se ha confirmado una relación con {value}",
+    cityAudience: "Se ha confirmado que tiene público en {value}",
+    creatorCity: "La ciudad del creador está confirmada: {value}",
+    cityPosts: "El creador publica sobre {value}. Se desconoce dónde vive.",
+    differentArea: "La zona del creador es distinta de la zona de búsqueda",
+    topics: "Temas en común: {value}",
+    audience: "El tipo de público coincide",
+    style: "El estilo de contenido coincide",
+    documents: "Publicaciones analizadas: {value}",
+    contact: "Hay un contacto público",
+    insufficient: "Aún faltan datos públicos para recomendar este perfil",
+    profileMismatch: "El nombre y la temática del perfil eran distintos en dos comprobaciones",
+    profileChanged: "El perfil puede haber cambiado. Se ha programado otra comprobación.",
+    profileVerified: "Se ha confirmado el perfil público",
+    sourceUnavailable: "La fuente no estaba disponible en tres comprobaciones",
+    sourceTemporary: "La fuente no está disponible temporalmente. Se ha programado otra comprobación.",
+  },
+  fr: {
+    areaAudience: "Le public est lié à {value}",
+    areaPosts: "Des publications publiques parlent de {value}",
+    areaLink: "Un lien avec {value} a été confirmé",
+    cityAudience: "La présence d’un public à {value} est confirmée",
+    creatorCity: "La ville du créateur a été confirmée : {value}",
+    cityPosts: "Le créateur publie sur {value}. Son lieu de résidence est inconnu.",
+    differentArea: "La zone du créateur diffère de la zone recherchée",
+    topics: "Thèmes en commun : {value}",
+    audience: "Le type de public correspond",
+    style: "Le style de contenu correspond",
+    documents: "Publications analysées : {value}",
+    contact: "Des coordonnées publiques sont disponibles",
+    insufficient: "Les données publiques sont encore insuffisantes pour recommander ce profil",
+    profileMismatch: "Le nom et le thème du profil ont différé lors de deux vérifications",
+    profileChanged: "Le profil a peut-être changé. Une nouvelle vérification est prévue.",
+    profileVerified: "Le profil public a été confirmé",
+    sourceUnavailable: "La source était indisponible lors de trois vérifications",
+    sourceTemporary: "La source est temporairement indisponible. Une nouvelle vérification est prévue.",
+  },
+  de: {
+    areaAudience: "Das Publikum hat einen Bezug zu {value}",
+    areaPosts: "Öffentliche Beiträge berichten über {value}",
+    areaLink: "Ein Bezug zu {value} wurde bestätigt",
+    cityAudience: "Publikum in {value} wurde bestätigt",
+    creatorCity: "Die Stadt des Creators wurde bestätigt: {value}",
+    cityPosts: "Der Creator berichtet über {value}. Sein Wohnort ist unbekannt.",
+    differentArea: "Die Gegend des Creators liegt außerhalb des Suchgebiets",
+    topics: "Übereinstimmende Themen: {value}",
+    audience: "Die Zielgruppe passt",
+    style: "Der Inhaltsstil passt",
+    documents: "Geprüfte Beiträge: {value}",
+    contact: "Öffentliche Kontaktdaten sind verfügbar",
+    insufficient: "Für eine Empfehlung fehlen noch öffentliche Daten",
+    profileMismatch: "Profilname und Thema wichen bei zwei Prüfungen ab",
+    profileChanged: "Das Profil könnte sich geändert haben. Eine erneute Prüfung ist geplant.",
+    profileVerified: "Das öffentliche Profil wurde bestätigt",
+    sourceUnavailable: "Die Quelle war bei drei Prüfungen nicht erreichbar",
+    sourceTemporary: "Die Quelle ist vorübergehend nicht erreichbar. Eine erneute Prüfung ist geplant.",
+  },
+  el: {
+    areaAudience: "Το κοινό συνδέεται με την περιοχή {value}",
+    areaPosts: "Υπάρχουν δημόσιες δημοσιεύσεις για την περιοχή {value}",
+    areaLink: "Επιβεβαιώθηκε σύνδεση με την περιοχή {value}",
+    cityAudience: "Επιβεβαιώθηκε κοινό στην πόλη {value}",
+    creatorCity: "Επιβεβαιώθηκε η πόλη του δημιουργού: {value}",
+    cityPosts: "Ο δημιουργός δημοσιεύει για την πόλη {value}. Ο τόπος κατοικίας του είναι άγνωστος.",
+    differentArea: "Η περιοχή του δημιουργού διαφέρει από την περιοχή αναζήτησης",
+    topics: "Κοινά θέματα: {value}",
+    audience: "Ο τύπος κοινού ταιριάζει",
+    style: "Το ύφος του περιεχομένου ταιριάζει",
+    documents: "Δημοσιεύσεις που αναλύθηκαν: {value}",
+    contact: "Υπάρχουν δημόσια στοιχεία επικοινωνίας",
+    insufficient: "Τα δημόσια στοιχεία δεν αρκούν ακόμη για σύσταση",
+    profileMismatch: "Το όνομα και το θέμα του προφίλ διέφεραν σε δύο ελέγχους",
+    profileChanged: "Το προφίλ ίσως έχει αλλάξει. Έχει προγραμματιστεί νέος έλεγχος.",
+    profileVerified: "Το δημόσιο προφίλ επιβεβαιώθηκε",
+    sourceUnavailable: "Η πηγή δεν ήταν διαθέσιμη σε τρεις ελέγχους",
+    sourceTemporary: "Η πηγή δεν είναι προσωρινά διαθέσιμη. Έχει προγραμματιστεί νέος έλεγχος.",
+  },
+  tr: {
+    areaAudience: "Hedef kitlenin {value} ile bağlantısı var",
+    areaPosts: "{value} hakkında açık paylaşımlar var",
+    areaLink: "{value} ile bağlantı doğrulandı",
+    cityAudience: "{value} şehrinde kitlesi olduğu doğrulandı",
+    creatorCity: "Üreticinin şehri doğrulandı: {value}",
+    cityPosts: "Üretici {value} hakkında paylaşım yapıyor. Nerede yaşadığı bilinmiyor.",
+    differentArea: "Üreticinin bölgesi arama bölgesinden farklı",
+    topics: "Eşleşen konular: {value}",
+    audience: "Hedef kitle türü eşleşiyor",
+    style: "İçerik tarzı eşleşiyor",
+    documents: "İncelenen paylaşım sayısı: {value}",
+    contact: "Herkese açık iletişim bilgisi var",
+    insufficient: "Öneri için henüz yeterli açık veri yok",
+    profileMismatch: "Profilin adı ve konusu iki kontrolde farklıydı",
+    profileChanged: "Profil değişmiş olabilir. Yeni bir kontrol planlandı.",
+    profileVerified: "Herkese açık profil doğrulandı",
+    sourceUnavailable: "Kaynağa üç kontrolde erişilemedi",
+    sourceTemporary: "Kaynağa şu an erişilemiyor. Yeni bir kontrol planlandı.",
+  },
+  ar: {
+    areaAudience: "للجمهور صلة بمنطقة {value}",
+    areaPosts: "توجد منشورات عامة عن منطقة {value}",
+    areaLink: "تأكدت صلة الحساب بمنطقة {value}",
+    cityAudience: "تأكد وجود جمهور في مدينة {value}",
+    creatorCity: "تم التحقّق من مدينة صانع المحتوى: {value}",
+    cityPosts: "ينشر صانع المحتوى عن مدينة {value}. مكان إقامته غير معروف.",
+    differentArea: "منطقة صانع المحتوى تختلف عن منطقة البحث",
+    topics: "المواضيع المشتركة: {value}",
+    audience: "نوع الجمهور مطابق",
+    style: "أسلوب المحتوى مطابق",
+    documents: "عدد المنشورات التي جرت مراجعتها: {value}",
+    contact: "تتوفر بيانات تواصل عامة",
+    insufficient: "البيانات العامة المتاحة لا تكفي للتوصية بعد",
+    profileMismatch: "اختلف اسم الحساب وموضوعه في عمليتَي تحقّق",
+    profileChanged: "ربما تغيّر الحساب. تم جدولة مراجعة أخرى.",
+    profileVerified: "تم التحقّق من الحساب العام",
+    sourceUnavailable: "تعذّر الوصول إلى المصدر في ثلاث محاولات",
+    sourceTemporary: "المصدر غير متاح مؤقتًا. تم جدولة مراجعة أخرى.",
+  },
+  th: {
+    areaAudience: "ผู้ติดตามมีความเกี่ยวข้องกับย่าน {value}",
+    areaPosts: "มีโพสต์สาธารณะเกี่ยวกับย่าน {value}",
+    areaLink: "ยืนยันแล้วว่ามีความเกี่ยวข้องกับย่าน {value}",
+    cityAudience: "ยืนยันแล้วว่ามีผู้ติดตามในเมือง {value}",
+    creatorCity: "ยืนยันเมืองของครีเอเตอร์แล้ว: {value}",
+    cityPosts: "ครีเอเตอร์โพสต์เกี่ยวกับเมือง {value} แต่ยังไม่ทราบว่าอาศัยอยู่ที่ไหน",
+    differentArea: "พื้นที่ของครีเอเตอร์ต่างจากพื้นที่ค้นหา",
+    topics: "หัวข้อที่ตรงกัน: {value}",
+    audience: "ประเภทกลุ่มเป้าหมายตรงกัน",
+    style: "แนวเนื้อหาตรงกัน",
+    documents: "จำนวนโพสต์ที่ตรวจสอบ: {value}",
+    contact: "มีข้อมูลติดต่อสาธารณะ",
+    insufficient: "ยังมีข้อมูลสาธารณะไม่พอที่จะแนะนำครีเอเตอร์รายนี้",
+    profileMismatch: "ชื่อและหัวข้อของโปรไฟล์ต่างไปในการตรวจสอบสองครั้ง",
+    profileChanged: "โปรไฟล์อาจเปลี่ยนไป ระบบจะตรวจสอบอีกครั้ง",
+    profileVerified: "ยืนยันโปรไฟล์สาธารณะแล้ว",
+    sourceUnavailable: "เข้าถึงแหล่งข้อมูลไม่ได้ในการตรวจสอบสามครั้ง",
+    sourceTemporary: "แหล่งข้อมูลเข้าไม่ได้ชั่วคราว ระบบจะตรวจสอบอีกครั้ง",
+  },
+  hy: {
+    areaAudience: "Լսարանը կապված է «{value}» թաղամասի հետ",
+    areaPosts: "Կան հանրային հրապարակումներ «{value}» թաղամասի մասին",
+    areaLink: "«{value}» թաղամասի հետ կապը հաստատված է",
+    cityAudience: "«{value}» քաղաքում լսարանի առկայությունը հաստատված է",
+    creatorCity: "Հեղինակի քաղաքը հաստատված է՝ {value}",
+    cityPosts: "Հեղինակը գրում է «{value}» քաղաքի մասին։ Նրա բնակության վայրն անհայտ է։",
+    differentArea: "Հեղինակի տարածքը տարբերվում է որոնման տարածքից",
+    topics: "Համընկնող թեմաներ՝ {value}",
+    audience: "Լսարանի տեսակը համապատասխանում է",
+    style: "Բովանդակության ոճը համապատասխանում է",
+    documents: "Ուսումնասիրված հրապարակումներ՝ {value}",
+    contact: "Կան հանրային կոնտակտային տվյալներ",
+    insufficient: "Հանրային տվյալները դեռ բավարար չեն հեղինակին առաջարկելու համար",
+    profileMismatch: "Էջի անունն ու թեման տարբեր էին երկու ստուգումների ընթացքում",
+    profileChanged: "Էջը կարող է փոխված լինել։ Նոր ստուգում է նախատեսված։",
+    profileVerified: "Հանրային էջը հաստատված է",
+    sourceUnavailable: "Աղբյուրը հասանելի չէր երեք ստուգումների ժամանակ",
+    sourceTemporary: "Աղբյուրը ժամանակավորապես հասանելի չէ։ Նոր ստուգում է նախատեսված։",
+  },
+  ha: {
+    areaAudience: "Masu sauraro suna da alaƙa da yankin {value}",
+    areaPosts: "Akwai wallafe-wallafen jama’a game da {value}",
+    areaLink: "An tabbatar da alaƙa da yankin {value}",
+    cityAudience: "An tabbatar da cewa akwai masu sauraro a birnin {value}",
+    creatorCity: "An tabbatar da birnin mai ƙirƙira: {value}",
+    cityPosts: "Mai ƙirƙira yana wallafawa game da {value}. Ba a san inda yake zaune ba.",
+    differentArea: "Yankin mai ƙirƙira ya bambanta da yankin bincike",
+    topics: "Jigogin da suka dace: {value}",
+    audience: "Nau’in masu sauraro ya dace",
+    style: "Salon abun ciki ya dace",
+    documents: "Yawan wallafe-wallafen da aka duba: {value}",
+    contact: "Akwai bayanan tuntuɓa na jama’a",
+    insufficient: "Bayanan jama’a ba su isa a ba da shawarar wannan mutum ba tukuna",
+    profileMismatch: "Suna da jigon shafin sun bambanta a dubawa biyu",
+    profileChanged: "Wataƙila shafin ya sauya. An shirya sake dubawa.",
+    profileVerified: "An tabbatar da shafin jama’a",
+    sourceUnavailable: "Ba a iya buɗe majiya a dubawa uku ba",
+    sourceTemporary: "Ba a iya buɗe majiya a yanzu. An shirya sake dubawa.",
+  },
+  kk: {
+    areaAudience: "Аудиторияның «{value}» ауданымен байланысы бар",
+    areaPosts: "«{value}» ауданы туралы ашық жарияланымдар бар",
+    areaLink: "«{value}» ауданымен байланысы расталды",
+    cityAudience: "«{value}» қаласында аудиториясы бары расталды",
+    creatorCity: "Автордың қаласы расталды: {value}",
+    cityPosts: "Автор «{value}» қаласы туралы жазады. Тұратын жері белгісіз.",
+    differentArea: "Автордың аймағы іздеу аймағына сәйкес келмейді",
+    topics: "Ортақ тақырыптар: {value}",
+    audience: "Аудитория түрі сәйкес келеді",
+    style: "Мазмұн стилі сәйкес келеді",
+    documents: "Қаралған жарияланым саны: {value}",
+    contact: "Ашық байланыс деректері бар",
+    insufficient: "Авторды ұсынуға ашық дерек әзірге жеткіліксіз",
+    profileMismatch: "Екі тексеруде парақшаның атауы мен тақырыбы басқа болды",
+    profileChanged: "Парақша өзгерген болуы мүмкін. Қайта тексеру жоспарланған.",
+    profileVerified: "Ашық парақша расталды",
+    sourceUnavailable: "Дереккөз үш тексеруде де ашылмады",
+    sourceTemporary: "Дереккөз уақытша ашылмай тұр. Қайта тексеру жоспарланған.",
+  },
+};
+
+// Search results already stored by the API contain Russian sentences.
+// Match only the API’s stock phrases and preserve any unrecognized source text.
+const fixedReasons = new Map<string, keyof ReasonCopy>([
+  ['География указана, но не совпала с заданной', 'differentArea'],
+  ['Совпадает тип аудитории', 'audience'],
+  ['Совпадает подача контента', 'style'],
+  ['Найден публичный способ связи', 'contact'],
+  ['Нужно больше публичных данных для уверенной рекомендации', 'insufficient'],
+  ['Публичный профиль дважды показал другое название и тематику', 'profileMismatch'],
+  ['Обнаружено возможное изменение профиля; назначена повторная проверка', 'profileChanged'],
+  ['Публичная идентичность подтверждена', 'profileVerified'],
+  ['Источник трижды недоступен', 'sourceUnavailable'],
+  ['Источник временно недоступен; назначена повторная проверка', 'sourceTemporary'],
+]);
+
+const valueReasons: ReadonlyArray<readonly [RegExp, keyof ReasonCopy]> = [
+  [/^Аудитория привязана к району «(.+)»$/, 'areaAudience'],
+  [/^Есть публичный контент про район «(.+)»$/, 'areaPosts'],
+  [/^Подтверждена базовая связь с районом «(.+)»$/, 'areaLink'],
+  [/^Подтверждена аудитория в городе «(.+)»$/, 'cityAudience'],
+  [/^Подтверждён город автора «(.+)»$/, 'creatorCity'],
+  [/^Автор публикует материалы про город «(.+)»; место жительства не предполагаем$/, 'cityPosts'],
+  [/^Совпадают темы: (.+)$/, 'topics'],
+  [/^Проанализировано публикаций: (\d+)$/, 'documents'],
+];
+
+export function localizeInfluencerReason(reason: string, language: Language, numbers: Intl.NumberFormat): string {
+  const copy = reasonCopy[language];
+  const fixedKey = fixedReasons.get(reason);
+  if (fixedKey) return copy[fixedKey];
+
+  for (const [pattern, key] of valueReasons) {
+    const value = reason.match(pattern)?.[1];
+    if (value) {
+      return copy[key].replace('{value}', () => key === 'documents' ? numbers.format(Number(value)) : value);
+    }
+  }
+
+  return reason;
+}
