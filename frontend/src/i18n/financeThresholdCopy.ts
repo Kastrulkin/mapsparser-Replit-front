@@ -19,3 +19,34 @@ export const financeThresholdCopy: Record<Language, readonly [
   ha: ['Manufofin ma’auni', 'Ma’aunai', 'Waɗanda aka keɓance', 'Na musamman', 'Na asali', 'Mafi ƙarancin yankin kore', 'Mafi girman yankin kore', 'Mafi ƙarancin yankin rawaya', 'Mafi girman yankin rawaya', 'Ƙa’idar yankin ja', 'Mayar da na asali', 'Ana adanawa…', 'Adana', 'An adana manufofi kuma an sake lissafa shawarwari.', 'An dawo da manufofin asali.', 'An kasa loda manufofi.', 'An kasa adana manufofi.', 'An kasa mayar da manufofin asali.'],
   kk: ['Мақсатты көрсеткіштер', 'Көрсеткіштер', 'Бапталғаны', 'Жеке норма', 'Бастапқы норма', 'Жасыл аймақтың төменгі шегі', 'Жасыл аймақтың жоғарғы шегі', 'Сары аймақтың төменгі шегі', 'Сары аймақтың жоғарғы шегі', 'Қызыл аймақ ережесі', 'Қалпына келтіру', 'Сақталып жатыр…', 'Сақтау', 'Нормалар сақталды, ұсыныстар қайта есептелді.', 'Бастапқы нормалар қалпына келтірілді.', 'Нормалар жүктелмеді.', 'Нормалар сақталмады.', 'Нормаларды қалпына келтіру мүмкін болмады.'],
 };
+
+const metricKeys = [
+  'operating_margin', 'gross_margin', 'workplace_occupancy', 'rebooking_rate', 'no_show_rate',
+  'low_margin_services_share', 'payroll_share', 'material_share', 'gross_profit_per_workplace_hour', 'revenue_per_workplace_hour',
+];
+
+const serverLabels = [
+  'Операционная маржа', 'Валовая маржа', 'Загрузка рабочих мест', 'Повторная запись', 'No-show',
+  'Доля низкомаржинальных услуг', 'Доля ФОТ', 'Доля материалов', 'Прибыль на кресло-час', 'Выручка на кресло-час',
+];
+
+const metricLabels: Record<Language, readonly string[]> = {
+  ru: ['Операционная маржа', 'Валовая маржа', 'Загрузка рабочих мест', 'Доля повторных записей', 'Доля неявок', 'Доля низкомаржинальных услуг', 'Доля расходов на оплату труда', 'Доля расходов на материалы', 'Валовая прибыль на час рабочего места', 'Выручка на час рабочего места'],
+  en: ['Operating margin', 'Gross margin', 'Workstation utilization', 'Rebooking rate', 'No-show rate', 'Share of low-margin services', 'Payroll share', 'Materials cost share', 'Gross profit per workstation hour', 'Revenue per workstation hour'],
+  es: ['Margen operativo', 'Margen bruto', 'Ocupación de los puestos', 'Tasa de nuevas reservas', 'Tasa de inasistencia', 'Proporción de servicios con margen bajo', 'Proporción de gastos de personal', 'Proporción del coste de materiales', 'Beneficio bruto por hora de puesto', 'Ingresos por hora de puesto'],
+  fr: ['Marge opérationnelle', 'Marge brute', 'Taux d’occupation des postes', 'Taux de reprise de rendez-vous', 'Taux d’absences', 'Part des prestations à faible marge', 'Part de la masse salariale', 'Part du coût des fournitures', 'Bénéfice brut par heure de poste', 'Chiffre d’affaires par heure de poste'],
+  de: ['Operative Marge', 'Bruttomarge', 'Arbeitsplatzauslastung', 'Wiederbuchungsquote', 'Nichterscheinensquote', 'Anteil margenschwacher Leistungen', 'Personalkostenanteil', 'Materialkostenanteil', 'Bruttogewinn je Arbeitsplatzstunde', 'Umsatz je Arbeitsplatzstunde'],
+  el: ['Λειτουργικό περιθώριο', 'Μικτό περιθώριο', 'Χρήση θέσεων εργασίας', 'Ποσοστό νέου ραντεβού', 'Ποσοστό μη εμφάνισης', 'Μερίδιο υπηρεσιών χαμηλού περιθωρίου', 'Μερίδιο μισθολογικού κόστους', 'Μερίδιο κόστους υλικών', 'Μικτό κέρδος ανά ώρα θέσης εργασίας', 'Έσοδα ανά ώρα θέσης εργασίας'],
+  tr: ['Faaliyet kâr marjı', 'Brüt kâr marjı', 'Çalışma alanı doluluk oranı', 'Yeniden randevu oranı', 'Randevuya gelmeme oranı', 'Düşük marjlı hizmetlerin payı', 'Personel giderlerinin payı', 'Malzeme giderlerinin payı', 'Çalışma alanı başına saatlik brüt kâr', 'Çalışma alanı başına saatlik gelir'],
+  ar: ['هامش الربح التشغيلي', 'هامش الربح الإجمالي', 'معدل إشغال محطات العمل', 'معدل إعادة الحجز', 'معدل عدم الحضور', 'نسبة الخدمات منخفضة الهامش', 'نسبة تكاليف الأجور', 'نسبة تكاليف المواد', 'إجمالي الربح لكل ساعة عمل للمحطة', 'الإيرادات لكل ساعة عمل للمحطة'],
+  th: ['อัตรากำไรจากการดำเนินงาน', 'อัตรากำไรขั้นต้น', 'อัตราการใช้งานจุดให้บริการ', 'อัตราการนัดหมายครั้งถัดไป', 'อัตราการไม่มาตามนัด', 'สัดส่วนบริการที่มีกำไรต่ำ', 'สัดส่วนค่าแรง', 'สัดส่วนค่าวัสดุ', 'กำไรขั้นต้นต่อชั่วโมงของจุดให้บริการ', 'รายได้ต่อชั่วโมงของจุดให้บริการ'],
+  hy: ['Գործառնական մարժա', 'Համախառն մարժա', 'Աշխատատեղերի զբաղվածություն', 'Կրկնակի ամրագրումների բաժին', 'Չներկայանալու բաժին', 'Ցածր մարժայով ծառայությունների բաժին', 'Աշխատավարձի ծախսերի բաժին', 'Նյութերի ծախսերի բաժին', 'Համախառն շահույթն աշխատատեղի մեկ ժամում', 'Հասույթն աշխատատեղի մեկ ժամում'],
+  ha: ['Rabon ribar aiki', 'Rabon babbar riba', 'Yawan amfani da wuraren aiki', 'Yawan sake yin alƙawari', 'Yawan rashin halartar alƙawari', 'Kason ayyukan da ke da ƙarancin riba', 'Kason kuɗin albashi', 'Kason kuɗin kayan aiki', 'Babbar riba a awa ɗaya ta wurin aiki', 'Kuɗin shiga a awa ɗaya ta wurin aiki'],
+  kk: ['Операциялық маржа', 'Жалпы маржа', 'Жұмыс орындарының жүктемесі', 'Қайта жазылу үлесі', 'Келмей қалу үлесі', 'Маржасы төмен қызметтер үлесі', 'Еңбекақы шығындарының үлесі', 'Материал шығындарының үлесі', 'Жұмыс орнының бір сағатына шаққандағы жалпы пайда', 'Жұмыс орнының бір сағатына шаққандағы түсім'],
+};
+
+export function financeThresholdMetricLabel(language: Language, key: string, label?: string) {
+  const index = metricKeys.indexOf(key);
+  if (label && label !== serverLabels[index]) return label;
+  return metricLabels[language][index] ?? key.replaceAll('_', ' ');
+}
