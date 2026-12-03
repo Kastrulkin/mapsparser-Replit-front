@@ -434,7 +434,42 @@ FUEL_STATION_TEMPLATE_TOPIC_TITLES = {
 }
 
 
+KIDS_TEMPLATE_TOPIC_TYPES = (
+    "first_haircut", "before_after", "school_preparation", "child_story",
+    "parent_advice", "play_atmosphere", "family_tradition", "today",
+)
+
+KIDS_TEMPLATE_TOPIC_TITLES = {
+    "en": ("A child’s first haircut", "Before and after: a new haircut", "Getting a haircut before school starts", "A young visitor’s story", "A tip for parents before the visit", "Playtime on an ordinary day", "A family tradition before a special day", "Today at the children’s salon"),
+    "es": ("El primer corte de pelo de un niño", "Antes y después: un nuevo corte", "Un corte antes de empezar el colegio", "La historia de un pequeño visitante", "Un consejo para familias antes de la visita", "Un rato de juego en un día cualquiera", "Una tradición familiar antes de un día especial", "Hoy en la peluquería infantil"),
+    "fr": ("La première coupe d’un enfant", "Avant et après : une nouvelle coupe", "Une coupe pour la rentrée", "L’histoire d’un jeune visiteur", "Un conseil aux parents avant la visite", "Un moment de jeu au quotidien", "Une tradition familiale avant un jour spécial", "Aujourd’hui au salon pour enfants"),
+    "de": ("Der erste Haarschnitt eines Kindes", "Vorher und nachher: ein neuer Haarschnitt", "Ein Haarschnitt vor dem Schulstart", "Die Geschichte eines jungen Gastes", "Ein Tipp für Eltern vor dem Besuch", "Spielzeit an einem ganz normalen Tag", "Eine Familientradition vor einem besonderen Tag", "Heute im Kinderfriseursalon"),
+    "el": ("Το πρώτο κούρεμα ενός παιδιού", "Πριν και μετά: ένα νέο κούρεμα", "Κούρεμα πριν ανοίξουν τα σχολεία", "Η ιστορία ενός μικρού επισκέπτη", "Μια συμβουλή για γονείς πριν από την επίσκεψη", "Παιχνίδι σε μια συνηθισμένη μέρα", "Μια οικογενειακή παράδοση πριν από μια ξεχωριστή μέρα", "Σήμερα στο παιδικό κομμωτήριο"),
+    "tr": ("Bir çocuğun ilk saç kesimi", "Öncesi ve sonrası: yeni bir saç kesimi", "Okul açılmadan önce saç kesimi", "Küçük bir misafirin hikâyesi", "Ziyaret öncesi ebeveynlere bir öneri", "Sıradan bir günde oyun zamanı", "Özel bir gün öncesinde aile geleneği", "Bugün çocuk kuaföründe"),
+    "ar": ("أول قصة شعر للطفل", "قبل وبعد: قصة شعر جديدة", "قصة شعر قبل بدء المدرسة", "قصة زائر صغير", "نصيحة للوالدين قبل الزيارة", "وقت للعب في يوم عادي", "عادة عائلية قبل يوم مميز", "اليوم في صالون الأطفال"),
+    "th": ("ตัดผมครั้งแรกของเด็ก", "ก่อนและหลังเปลี่ยนทรงผม", "ตัดผมก่อนเปิดเทอม", "เรื่องราวของลูกค้าตัวน้อย", "คำแนะนำสำหรับผู้ปกครองก่อนพาเด็กมาที่ร้าน", "เวลาเล่นในวันธรรมดา", "ธรรมเนียมของครอบครัวก่อนวันสำคัญ", "วันนี้ที่ร้านตัดผมเด็ก"),
+    "hy": ("Երեխայի առաջին սանրվածքը", "Առաջ և հետո՝ նոր սանրվածք", "Սանրվածք դպրոց գնալուց առաջ", "Փոքրիկ այցելուի պատմությունը", "Մի խորհուրդ ծնողներին այցից առաջ", "Խաղի ժամ սովորական օրը", "Ընտանեկան ավանդույթ հատուկ օրվանից առաջ", "Այսօր մանկական վարսավիրանոցում"),
+    "ha": ("Askin farko na yaro", "Kafin da bayan sabon aski", "Aski kafin a koma makaranta", "Labarin ƙaramin baƙo", "Shawara ga iyaye kafin ziyara", "Lokacin wasa a rana ta yau da kullum", "Al’adar iyali kafin rana ta musamman", "Yau a salon aski na yara"),
+    "kk": ("Баланың алғашқы шаш қиюы", "Дейін және кейін: жаңа шаш үлгісі", "Мектеп басталар алдындағы шаш қию", "Кішкентай қонақтың оқиғасы", "Келмес бұрын ата-анаға бір кеңес", "Кәдімгі күндегі ойын уақыты", "Ерекше күн алдындағы отбасылық дәстүр", "Бүгін балалар шаштаразында"),
+}
+
+AIRPORT_TRANSFER_TOPIC_TITLES = {
+    "en": ("Airport transfer: {place}", "An easy ride to the airport", "How to book an airport transfer in advance", "Meeting your driver and travelling with luggage"),
+    "es": ("Traslado al aeropuerto: {place}", "Un viaje sencillo al aeropuerto", "Cómo reservar un traslado al aeropuerto con antelación", "Encuentro con el conductor y viaje con equipaje"),
+    "fr": ("Transfert aéroport : {place}", "Un trajet simple vers l’aéroport", "Comment réserver un transfert aéroport à l’avance", "Retrouver votre chauffeur et voyager avec des bagages"),
+    "de": ("Flughafentransfer: {place}", "Eine unkomplizierte Fahrt zum Flughafen", "So buchen Sie einen Flughafentransfer im Voraus", "Den Fahrer treffen und mit Gepäck reisen"),
+    "el": ("Μεταφορά από και προς το αεροδρόμιο: {place}", "Εύκολη διαδρομή προς το αεροδρόμιο", "Πώς να κλείσετε μεταφορά από πριν", "Συνάντηση με τον οδηγό και μεταφορά αποσκευών"),
+    "tr": ("Havalimanı transferi: {place}", "Havalimanına kolay ulaşım", "Havalimanı transferi önceden nasıl ayırtılır?", "Sürücüyle buluşma ve bagajla yolculuk"),
+    "ar": ("النقل من المطار وإليه: {place}", "رحلة سهلة إلى المطار", "كيف تحجز خدمة النقل إلى المطار مسبقًا؟", "لقاء السائق والسفر مع الأمتعة"),
+    "th": ("รถรับส่งสนามบิน: {place}", "เดินทางไปสนามบินอย่างสะดวก", "วิธีจองรถรับส่งสนามบินล่วงหน้า", "จุดนัดพบคนขับและการเดินทางพร้อมสัมภาระ"),
+    "hy": ("Օդանավակայանի տրանսֆեր՝ {place}", "Հարմար ուղևորություն դեպի օդանավակայան", "Ինչպե՞ս նախապես ամրագրել օդանավակայանի տրանսֆերը", "Հանդիպում վարորդի հետ և ուղևորություն ուղեբեռով"),
+    "ha": ("Jigilar filin jirgin sama: {place}", "Tafiya cikin sauƙi zuwa filin jirgin sama", "Yadda ake tanadin jigilar filin jirgin sama tun da wuri", "Haɗuwa da direba da tafiya da kaya"),
+    "kk": ("Әуежай трансфері: {place}", "Әуежайға ыңғайлы бару", "Әуежай трансферін алдын ала қалай брондауға болады?", "Жүргізушімен кездесу және жүкпен сапарлау"),
+}
+
+
 LOCALIZED_TEMPLATE_TOPICS = {
+    "kids_hair_salon": (KIDS_TEMPLATE_TOPIC_TYPES, KIDS_TEMPLATE_TOPIC_TITLES),
     "beauty_salon": (BEAUTY_TEMPLATE_TOPIC_TYPES, BEAUTY_TEMPLATE_TOPIC_TITLES),
     "culture_event_center": (CULTURE_TEMPLATE_TOPIC_TYPES, CULTURE_TEMPLATE_TOPIC_TITLES),
     "fast_food_kebab": (("product", "local", "trust"), QUICK_SERVICE_TEMPLATE_TOPIC_TITLES),
@@ -443,6 +478,18 @@ LOCALIZED_TEMPLATE_TOPICS = {
 
 
 def localized_template_theme(item: dict[str, Any], language: str) -> str:
+    if item["template_key"] == "airport_transfer":
+        transfer_titles = AIRPORT_TRANSFER_TOPIC_TITLES.get(language)
+        if transfer_titles:
+            if item["content_type"] == "service":
+                for place in ("Vilnius / Kaunas", "Phuket", "Zanzibar"):
+                    if place in item["theme"]:
+                        return transfer_titles[0].format(place=place)
+                return transfer_titles[1]
+            if item["content_type"] == "seo":
+                return transfer_titles[2]
+            if item["content_type"] == "trust":
+                return transfer_titles[3]
     template_topics = LOCALIZED_TEMPLATE_TOPICS.get(item["template_key"])
     if template_topics:
         topic_types, titles_by_language = template_topics

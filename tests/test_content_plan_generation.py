@@ -2057,3 +2057,20 @@ def test_local_service_plan_topics_are_localized(language, description, key):
         assert translated["template_key"] == source["template_key"] == key
         assert translated["scheduled_for"] == source["scheduled_for"]
         assert translated["theme"] != source["theme"]
+
+
+@pytest.mark.parametrize("language", "en es fr de el tr ar th hy ha kk".split())
+def test_remaining_industry_templates_cover_distinct_topics_and_preserve_geography(language):
+    from src.core.content_plan_templates import localized_template_theme
+
+    kids_topics = [
+        localized_template_theme({"template_key": "kids_hair_salon", "content_type": kind, "theme": "Исходная тема"}, language)
+        for kind in ("first_haircut", "before_after", "school_preparation", "child_story", "parent_advice", "play_atmosphere", "family_tradition", "today")
+    ]
+    assert len(set(kids_topics)) == 8
+    assert "Исходная тема" not in kids_topics
+    for place in ("Vilnius / Kaunas", "Phuket", "Zanzibar"):
+        item = {"template_key": "airport_transfer", "content_type": "service", "theme": f"Трансфер {place}"}
+        title = localized_template_theme(item, language)
+        assert place in title
+        assert title != item["theme"]
