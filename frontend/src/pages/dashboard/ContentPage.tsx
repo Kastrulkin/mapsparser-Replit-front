@@ -1,3 +1,4 @@
+import { calendarCardCopy } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
@@ -2299,6 +2300,7 @@ function ContentWorkspace() {
     const calendarState = getCalendarItemState(item, posts, currentPlan);
     const channels = resolveItemSelectedChannels(item, posts, currentPlan);
     const canDrag = !posts.some((post) => ['publishing', 'published'].includes(String(post.status || '').toLowerCase()));
+    const [move, locked, channelLabel, isConnected, isDisconnected] = calendarCardCopy[language];
     return (
       <button
         key={item.id}
@@ -2312,8 +2314,8 @@ function ContentWorkspace() {
         }}
         onDragEnd={() => { setDraggedItemId(''); setDropTargetDate(''); }}
         onClick={(event) => openItem(item, event.currentTarget)}
-        aria-label={`${item.theme || item.goal || calendarCopy.publication}, ${formatDate(item.scheduled_for, language)}${canDrag ? ', перетащите, чтобы изменить дату' : ''}`}
-        title={canDrag ? 'Перетащите публикацию на другую дату' : 'Эту публикацию нельзя перенести: размещение уже началось или завершено'}
+        aria-label={`${item.theme || item.goal || calendarCopy.publication}, ${formatDate(item.scheduled_for, language)}${canDrag ? ` · ${move}` : ''}`}
+        title={canDrag ? move : locked}
         className={cn('w-full min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-white px-2.5 py-2 text-left shadow-sm transition-[border-color,box-shadow,opacity] hover:border-slate-300 hover:shadow-md', canDrag && 'cursor-grab active:cursor-grabbing', draggedItemId === item.id && 'opacity-50')}
       >
         <div className="flex items-start gap-1">
@@ -2322,7 +2324,7 @@ function ContentWorkspace() {
             {item.theme || item.goal || calendarCopy.publication}
           </span>
         </div>
-        <div className="mt-2 flex min-h-6 min-w-0 flex-wrap items-center gap-1" aria-label="Каналы публикации">
+        <div className="mt-2 flex min-h-6 min-w-0 flex-wrap items-center gap-1" aria-label={channelLabel}>
           {channels.map((channel) => {
             const config = CALENDAR_CHANNEL_ICONS[channel];
             if (!config) return null;
@@ -2334,8 +2336,8 @@ function ContentWorkspace() {
               <span
                 key={channel}
                 role="img"
-                title={`${label} · ${connected ? 'подключён' : 'нет активного подключения'}`}
-                aria-label={`${label}: ${connected ? 'подключён' : 'не подключён'}`}
+                title={`${label} · ${connected ? isConnected : isDisconnected}`}
+                aria-label={`${label}: ${connected ? isConnected : isDisconnected}`}
                 className={cn('grid h-6 w-6 shrink-0 place-items-center rounded-md bg-slate-50', connected ? config.active : 'text-slate-300')}
               >
                 <ChannelIcon className="h-3.5 w-3.5" aria-hidden="true" />
