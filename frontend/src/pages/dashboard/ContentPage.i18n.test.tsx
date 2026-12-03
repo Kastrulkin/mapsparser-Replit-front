@@ -8,6 +8,7 @@ import { en } from '@/i18n/locales/en';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
+import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
 import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
 import { getContentWorkspaceCopy } from '@/i18n/contentWorkspaceCopy';
@@ -232,4 +233,59 @@ it.each(planLanguages)('localizes photo upload charges and deferred analysis in 
   expect(summary).toHaveTextContent(language === 'ru' ? 'В пакет вошло: 1 анализ.' : ui[7].replace('{count}', number.format(1)));
   expect(summary).toHaveTextContent(ui[8].replace('{count}', number.format(1)));
   expect(summary).not.toHaveTextContent('image-3.jpg');
+});
+
+
+it.each(planLanguages)('localizes photo selection and preview in %s without requesting analysis', async (language) => {
+  const ui = contentPhotoPickerCopy[language];
+  const plan = { id: 'plan-1', period_days: 30, items: [{
+    id: 'item-1', theme: 'Test publication', draft_text: 'Test text.',
+    scheduled_for: '2026-12-03', metadata_json: { generation_source: 'manual' },
+  }] };
+  let fail = true;
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+    if (path.startsWith('/content-plans?')) return { plans: [plan] };
+    if (path === '/content-plans/plan-1') return { plan };
+    if (path.startsWith('/media-intelligence/posts/')) return {
+      recommendation: { selected_asset: { id: 'selected', original_url: 'https://example.test/fixture.jpg' } },
+    };
+    if (path.startsWith('/media-intelligence/photos?')) return {
+      photos: [{ id: 'candidate', category: 'interior', analysis_status: 'analysis_failed' }],
+    };
+    if (path === '/media-intelligence/photos/candidate/usage') {
+      if (fail) throw Error('Ошибка сохранения');
+      return { approvals_reset: 0 };
+    }
+    return { context: {}, posts: [] };
+  });
+  const ContextRoute = () => <Outlet context={{
+    currentBusinessId: 'example', currentBusiness: { id: 'example', name: 'Salon' }, demoMode: false,
+  }} />;
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter initialEntries={['/dashboard/content?plan_id=plan-1&item_id=item-1']}>
+        <Routes><Route element={<ContextRoute />}><Route path="/dashboard/content" element={<ContentPage />} /></Route></Routes>
+      </MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: ui[10] }));
+  const preview = within(screen.getByRole('dialog', { name: ui[12], exact: true }));
+  fireEvent.error(preview.getByRole('img'));
+  expect(await preview.findByRole('alert')).toHaveTextContent(ui[17]);
+  fireEvent.click(preview.getByRole('button', { name: ui[14] }));
+  expect(preview.getByRole('img')).toBeVisible();
+  fireEvent.click(preview.getByRole('button', { name: ui[15] }));
+
+  fireEvent.click(screen.getByRole('button', { name: ui[9] }));
+  const dialog = within(screen.getByRole('dialog', { name: ui[0], exact: true }));
+  expect(await dialog.findByText(ui[2])).toBeVisible();
+  const candidate = dialog.getByRole('button', { name: ui[7].replace('{category}', contentPhotoCategoryLabel(language, 'interior')) });
+  fireEvent.click(candidate);
+  expect(await dialog.findByRole('alert')).toHaveTextContent(language === 'ru' ? 'Ошибка сохранения' : ui[18]);
+  fail = false;
+  fireEvent.click(candidate);
+  await waitFor(() => expect(screen.queryByRole('dialog', { name: ui[0], exact: true })).not.toBeInTheDocument());
+  expect(vi.mocked(newAuth.makeRequest).mock.calls.some(([path]) => path.endsWith('/analyze'))).toBe(false);
 });

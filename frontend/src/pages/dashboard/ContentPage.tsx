@@ -1,3 +1,4 @@
+import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
 import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
@@ -708,67 +709,10 @@ const PLATFORM_LABELS: Record<string, string> = {
   yandex_maps: 'Яндекс',
 };
 
-const PHOTO_CATEGORY_LABELS: Record<string, string> = {
-  atmosphere: 'Атмосфера',
-  child: 'Ребёнок',
-  children: 'Дети',
-  classroom: 'Учебное пространство',
-  details: 'Детали',
-  entrance: 'Вход и вывеска',
-  event: 'Событие',
-  events: 'События',
-  facade: 'Фасад',
-  interior: 'Интерьер',
-  interior_team_process: 'Интерьер, команда и процесс',
-  people: 'Люди',
-  process: 'Процесс',
-  product: 'Продукт',
-  result: 'Результат',
-  service: 'Услуга',
-  signboard: 'Вывеска',
-  team: 'Команда',
-  unknown: 'Фото бизнеса',
-  workspace: 'Рабочее пространство',
-};
-
-const PHOTO_CATEGORY_PART_LABELS: Record<string, string> = {
-  atmosphere: 'атмосфера',
-  child: 'ребёнок',
-  children: 'дети',
-  classroom: 'учебное пространство',
-  details: 'детали',
-  entrance: 'вход',
-  event: 'событие',
-  events: 'события',
-  facade: 'фасад',
-  interior: 'интерьер',
-  people: 'люди',
-  process: 'процесс',
-  product: 'продукт',
-  result: 'результат',
-  service: 'услуга',
-  signboard: 'вывеска',
-  team: 'команда',
-  workspace: 'рабочее пространство',
-};
-
 const formatPlatformLabel = (value?: string) => {
   const key = String(value || '').trim();
   if (!key) return 'Канал';
   return PLATFORM_LABELS[key] || key;
-};
-
-const formatPhotoCategoryLabel = (value?: string) => {
-  const key = String(value || '').trim();
-  if (!key) return 'Фото бизнеса';
-  if (PHOTO_CATEGORY_LABELS[key]) return PHOTO_CATEGORY_LABELS[key];
-  const parts = key
-    .split('_')
-    .map((part) => PHOTO_CATEGORY_PART_LABELS[part] || part)
-    .filter(Boolean);
-  if (parts.length === 0) return 'Фото бизнеса';
-  if (parts.length === 1) return parts[0][0]?.toUpperCase() + parts[0].slice(1);
-  return `${parts.slice(0, -1).join(', ')} и ${parts[parts.length - 1]}`.replace(/^./, (letter) => letter.toUpperCase());
 };
 
 const groupPostsByItem = (posts: SocialPost[]) => {
@@ -1433,12 +1377,14 @@ function ContentWorkspace() {
 
   const recordPhotoUsage = async (assetId: string) => {
     if (!selectedItem || !currentBusinessId) return;
+    const pickerCopy = contentPhotoPickerCopy[language];
+    const reportError = photoPickerOpen ? setMediaError : setError;
     if (!assetId) {
-      setError('Сначала загрузите или выберите подходящее фото.');
+      reportError(pickerCopy[21]);
       return;
     }
     setBusyAction('photo-usage');
-    setError('');
+    reportError('');
     try {
       const response = await newAuth.makeRequest(`/media-intelligence/photos/${encodeURIComponent(assetId)}/usage`, {
         method: 'POST',
@@ -1456,8 +1402,8 @@ function ContentWorkspace() {
       const approvalsReset = Number(response.approvals_reset || 0);
       setActionMessage(
         approvalsReset > 0
-          ? `Фото сохранено. Проверьте итоговый вид и подтвердите публикации заново: ${approvalsReset}.`
-          : 'Фото сохранено для публикации. Повторный анализ и списание кредитов не нужны.',
+          ? pickerCopy[20].replace('{count}', countFormat.format(approvalsReset))
+          : pickerCopy[19],
       );
       setPhotoPickerOpen(false);
       await loadMediaRecommendation(selectedItem.id);
@@ -1467,7 +1413,7 @@ function ContentWorkspace() {
       }
       if (section === 'media') await loadMediaAssets();
     } catch (usageError) {
-      setError(usageError instanceof Error ? usageError.message : 'Не удалось сохранить фото для публикации');
+      reportError(language === 'ru' && usageError instanceof Error ? usageError.message : pickerCopy[18]);
     } finally {
       setBusyAction('');
     }
@@ -2776,6 +2722,8 @@ function ContentWorkspace() {
     </div>
   );
 
+  const pickerCopy = contentPhotoPickerCopy[language];
+
   const renderDrawer = () => {
     const item = selectedItem;
     const hasPosts = selectedPosts.length > 0;
@@ -2877,9 +2825,9 @@ function ContentWorkspace() {
       <Dialog open={photoPickerOpen} onOpenChange={setPhotoPickerOpen}>
         <DialogContent className="max-h-[88vh] overflow-y-auto rounded-3xl border-slate-200 sm:max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Выбрать фото для публикации</DialogTitle>
+            <DialogTitle>{pickerCopy[0]}</DialogTitle>
             <DialogDescription>
-              Выберите любое загруженное фото. Анализ не обязателен и кредиты за выбор не списываются.
+              {pickerCopy[1]}
             </DialogDescription>
           </DialogHeader>
           {mediaError ? (
@@ -2888,7 +2836,7 @@ function ContentWorkspace() {
             </div>
           ) : null}
           {mediaLoading ? (
-            <div className="py-10 text-center text-sm text-slate-500">Загружаем медиатеку…</div>
+            <div className="py-10 text-center text-sm text-slate-500">{loadingMedia}</div>
           ) : mediaAssets.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {mediaAssets.map((asset) => {
@@ -2899,7 +2847,7 @@ function ContentWorkspace() {
                     {photoImageSrc(asset) ? (
                       <AuthenticatedImage
                         src={photoImageSrc(asset)}
-                        alt={`Фото из медиатеки: ${formatPhotoCategoryLabel(asset.category)}`}
+                        alt={photoCategory(asset.category)}
                         className="h-24 w-24 shrink-0 rounded-xl object-cover ring-1 ring-black/10"
                       />
                     ) : (
@@ -2908,19 +2856,19 @@ function ContentWorkspace() {
                       </div>
                     )}
                     <div className="flex min-w-0 flex-1 flex-col items-start">
-                      <div className="font-semibold text-slate-900">{formatPhotoCategoryLabel(asset.category)}</div>
+                      <div className="font-semibold text-slate-900">{photoCategory(asset.category)}</div>
                       <div className="mt-1 text-xs leading-5 text-slate-500">
-                        {status === 'analysis_failed' ? 'Анализ не удался — фото всё равно можно выбрать' : status === 'analyzed' ? 'Проанализировано' : 'Ожидает анализа — фото можно выбрать'}
+                        {status === 'analysis_failed' ? pickerCopy[2] : status === 'analyzed' ? analyzed : pickerCopy[3]}
                       </div>
                       <Button
                         type="button"
                         variant={isSelected ? 'secondary' : 'outline'}
                         onClick={() => { void recordPhotoUsage(String(asset.id || '')); }}
                         disabled={!asset.id || Boolean(busyAction)}
-                        aria-label={`Выбрать фото из медиатеки: ${formatPhotoCategoryLabel(asset.category)}`}
+                        aria-label={pickerCopy[7].replace('{category}', photoCategory(asset.category))}
                         className="mt-auto min-h-10 rounded-xl"
                       >
-                        {busyAction === 'photo-usage' ? 'Сохраняем…' : isSelected ? 'Выбрано' : 'Выбрать'}
+                        {busyAction === 'photo-usage' ? pickerCopy[6] : isSelected ? pickerCopy[5] : pickerCopy[4]}
                       </Button>
                     </div>
                   </div>
@@ -2929,7 +2877,7 @@ function ContentWorkspace() {
             </div>
           ) : (
             <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-600">
-              В медиатеке пока нет фото. Сначала загрузите его в разделе «Медиатека», затем вернитесь к этой публикации.
+              {pickerCopy[8]}
             </div>
           )}
         </DialogContent>
@@ -3125,7 +3073,7 @@ function ContentWorkspace() {
                           <div className="mt-1 leading-6">{selectedPhoto.why || mediaRecommendation?.message || 'Фото подходит по задаче публикации.'}</div>
                           <div className="mt-3 flex flex-wrap gap-2">
                             <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{selectedPhoto.analysis_status && selectedPhoto.analysis_status !== 'analyzed' ? 'Качество ещё не оценено' : `качество ${Math.round(Number(selectedPhoto.quality_score || 0))}%`}</span>
-                            {selectedPhoto.category ? <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{formatPhotoCategoryLabel(selectedPhoto.category)}</span> : null}
+                            {selectedPhoto.category ? <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{photoCategory(selectedPhoto.category)}</span> : null}
                           </div>
                           <Button
                             type="button"
@@ -3173,7 +3121,7 @@ function ContentWorkspace() {
                               type="button"
                               onClick={() => { void recordPhotoUsage(String(asset.id || '')); }}
                               disabled={busyAction === 'photo-usage'}
-                              aria-label={`Выбрать фото: ${formatPhotoCategoryLabel(asset.category)}`}
+                              aria-label={pickerCopy[7].replace('{category}', photoCategory(asset.category))}
                               className="w-28 shrink-0 rounded-2xl bg-slate-50 p-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 disabled:opacity-50"
                             >
                               {photoImageSrc(asset) ? (
@@ -3183,7 +3131,7 @@ function ContentWorkspace() {
                                   <ImageIcon className="h-5 w-5" />
                                 </div>
                               )}
-                              <div className="mt-1 truncate text-[11px] font-medium text-slate-600">{formatPhotoCategoryLabel(asset.category)}</div>
+                              <div className="mt-1 truncate text-[11px] font-medium text-slate-600">{photoCategory(asset.category)}</div>
                               <div className="mt-1 text-[11px] font-semibold text-slate-900">Выбрать</div>
                             </button>
                           ))}
@@ -3209,7 +3157,7 @@ function ContentWorkspace() {
                       disabled={!item || mediaLoading}
                       className="mt-4 rounded-2xl"
                     >
-                      Выбрать фото вручную
+                      {pickerCopy[9]}
                     </Button>
                     <Button
                       type="button"
@@ -3840,28 +3788,32 @@ export function ContentPage() {
 }
 
 function PublicationPhotoPreview({ src }: { src: string }) {
+  const { language } = useLanguage();
+  const copy = contentPhotoPickerCopy[language];
   const [open, setOpen] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [photoError, setPhotoError] = useState(false);
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger type="button" className="w-full text-left" aria-label="Увеличить фото публикации">
-        <AuthenticatedImage key={`thumbnail-${attempt}`} src={src} alt="Подобранное фото" className="h-32 w-full rounded-2xl object-cover shadow-sm ring-1 ring-black/10" />
-        <span className="mt-2 block text-sm underline">Увеличить фото</span>
+      <DialogTrigger type="button" className="w-full text-left" aria-label={copy[10]}>
+        <AuthenticatedImage key={`thumbnail-${attempt}`} src={src} alt={copy[12]} className="h-32 w-full rounded-2xl object-cover shadow-sm ring-1 ring-black/10" />
+        <span className="mt-2 block text-sm underline">{copy[11]}</span>
       </DialogTrigger>
       <DialogContent className="max-w-4xl">
         <DialogHeader>
-          <DialogTitle>Фото публикации</DialogTitle>
-          <DialogDescription>Проверьте детали снимка. Закрытие вернёт вас к тексту публикации.</DialogDescription>
+          <DialogTitle>{copy[12]}</DialogTitle>
+          <DialogDescription>{copy[13]}</DialogDescription>
         </DialogHeader>
-        <AuthenticatedImage key={`large-${attempt}`} src={src} onFailure={setPhotoError} alt="Фото публикации крупно" className="max-h-[75vh] w-full rounded-2xl object-contain" />
-        <DialogFooter>{photoError && <button type="button" className="min-h-11 rounded-xl border px-4" onClick={() => { setPhotoError(false); setAttempt(value => value + 1); }}>Повторить загрузку фото</button>}<button type="button" className="min-h-11 rounded-xl px-4" onClick={() => setOpen(false)}>Закрыть фото</button></DialogFooter>
+        <AuthenticatedImage key={`large-${attempt}`} src={src} onFailure={setPhotoError} alt={language === 'ru' ? 'Фото публикации крупно' : copy[12]} className="max-h-[75vh] w-full rounded-2xl object-contain" />
+        <DialogFooter>{photoError && <button type="button" className="min-h-11 rounded-xl border px-4" onClick={() => { setPhotoError(false); setAttempt(value => value + 1); }}>{copy[14]}</button>}<button type="button" className="min-h-11 rounded-xl px-4" onClick={() => setOpen(false)}>{copy[15]}</button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
 }
 
 function AuthenticatedImage({ src, alt, className, lazy = false, onFailure }: { src: string; alt: string; className?: string; lazy?: boolean; onFailure?: (failed: boolean) => void }) {
+  const { language } = useLanguage();
+  const [, , , , , , , , , , , , , , , , loading, loadError] = contentPhotoPickerCopy[language];
   const [resolvedSrc, setResolvedSrc] = useState(() => (src.startsWith('/api/') ? '' : src));
   const [failed, setFailed] = useState(false);
   const placeholderRef = useRef<HTMLDivElement>(null);
@@ -3908,7 +3860,7 @@ function AuthenticatedImage({ src, alt, className, lazy = false, onFailure }: { 
   if (failed || !resolvedSrc) return (
     <div ref={placeholderRef} role={failed ? 'alert' : 'status'} className={cn('flex min-h-32 items-center justify-center gap-2 bg-muted p-3 text-center text-sm text-muted-foreground', className)}>
       <ImageIcon className="h-5 w-5 shrink-0" />
-      <span>{failed ? 'Не удалось загрузить фото. Проверьте доступ к файлу и повторите.' : 'Загружаем фото…'}</span>
+      <span>{failed ? loadError : loading}</span>
     </div>
   );
   return <img src={resolvedSrc} alt={alt} className={className} onError={() => { setFailed(true); onFailure?.(true); }} />;
