@@ -91,6 +91,27 @@ describe('OperatorPage localization', () => {
     expect(await screen.findByRole('link', { name: 'Añadir créditos' })).toHaveAttribute('href', expect.stringContaining('/dashboard/billing'));
   });
 
+  it('opens localized capability cards from an object-based help result', async () => {
+    window.localStorage.setItem('language', 'es');
+    window.localStorage.setItem('localos_operator_conversation_demo-business', 'saved-conversation');
+    vi.mocked(api.get).mockResolvedValue({
+      data: {
+        conversation: { id: 'saved-conversation' },
+        messages: [{ id: 'help-reply', role: 'operator', content: 'Describe lo que necesitas.', result_json: {
+          status: 'completed', intent: 'operator_help', chat_response: 'Describe lo que necesitas.',
+          capabilities: [{ key: 'reviews.read', title: 'Reseñas', status: 'approval_required' }],
+        } }],
+      },
+    });
+
+    render(<MemoryRouter><LanguageProvider><Routes><Route element={<ContextRoute />}><Route index element={<OperatorPage />} /></Route></Routes></LanguageProvider></MemoryRouter>);
+
+    fireEvent.click(await screen.findByRole('button', { name: 'Ver funciones del Operador' }));
+    expect(screen.getByRole('heading', { name: 'Disponible en el chat' })).toBeVisible();
+    expect(screen.getByText('Reseñas')).toBeVisible();
+    expect(screen.getByText('Requiere confirmación')).toBeVisible();
+  });
+
   it('clears stored history after access is revoked', async () => {
     window.localStorage.setItem('language', 'ru');
     window.localStorage.setItem('localos_operator_conversation_demo-business', 'saved-conversation');

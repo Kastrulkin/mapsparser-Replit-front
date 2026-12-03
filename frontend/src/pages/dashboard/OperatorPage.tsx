@@ -1,3 +1,4 @@
+import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
 import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
@@ -99,7 +100,7 @@ type OperatorChatResult = {
   conversation_id?: string;
   capability?: string;
   capability_status?: string;
-  capabilities?: string[];
+  capabilities?: Array<string | { key?: string; title?: string; status?: string }>;
   capability_catalog?: Array<{
     name?: string;
     title?: string;
@@ -1279,9 +1280,17 @@ const OperatorResultActions = ({
   const outdatedOutreachApproval = approval?.capability === 'partnerships.continue_outreach'
     && !('credit_quote' in result && result.credit_quote?.total_max !== undefined);
   const capabilityCatalog = 'capability_catalog' in result ? result.capability_catalog || [] : [];
-  const capabilityExamples = 'capabilities' in result ? result.capabilities || [] : [];
+  const capabilityExamples = 'capabilities' in result ? (result.capabilities || []).filter(
+    (item): item is string => typeof item === 'string' && Boolean(item.trim()),
+  ) : [];
+  const fallbackCapabilities = 'capabilities' in result ? (result.capabilities || []).flatMap(item =>
+    item && typeof item === 'object' && typeof item.title === 'string'
+      ? [{ name: item.key, title: item.title, status: item.status }]
+      : [],
+  ) : [];
+  const [showCapabilities, hideCapabilities] = operatorCapabilityPanelCopy[language];
   const isOperatorHelp =
-    ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0;
+    ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0 || fallbackCapabilities.length > 0;
   const hasUsefulResultRef = !searchPreview && (!('capability' in result) || result.capability !== 'communications.control_email' || Boolean(resultRef?.entity_id)) && Boolean(resultRef?.href && resultRef.href !== '/dashboard/operator');
   const aiRouter = result.ai_router;
   const queueId = result.queue_id;
@@ -1501,7 +1510,7 @@ const OperatorResultActions = ({
             aria-controls={capabilityPanelId}
             onClick={() => setCapabilitiesOpen((current) => !current)}
           >
-            {capabilitiesOpen ? 'Скрыть возможности' : resultRef?.label || 'Открыть возможности оператора'}
+            {capabilitiesOpen ? hideCapabilities : showCapabilities}
             <ChevronDown
               className={cn(
                 'ml-2 h-4 w-4 transition-transform duration-200',
@@ -1606,7 +1615,7 @@ const OperatorResultActions = ({
       {isOperatorHelp && capabilitiesOpen ? (
         <OperatorCapabilitiesPanel
           id={capabilityPanelId}
-          capabilities={capabilityCatalog}
+          capabilities={capabilityCatalog.length ? capabilityCatalog : fallbackCapabilities}
           fallbackItems={capabilityExamples}
         />
       ) : null}
@@ -1629,15 +1638,6 @@ const capabilityGroup = (status: string | undefined) => {
   return 'chat';
 };
 
-const capabilityStatusLabel = (status: string | undefined) => {
-  if (status === 'disabled') return 'Недоступно';
-  if (status === 'draft_only') return 'Готовлю черновик';
-  if (status === 'approval_required') return 'После подтверждения';
-  if (status === 'request_only' || status === 'manual') return 'Открою раздел';
-  if (status === 'gap') return 'Только вручную';
-  return 'Выполняю';
-};
-
 const OperatorCapabilitiesPanel = ({
   id,
   capabilities,
@@ -1647,12 +1647,22 @@ const OperatorCapabilitiesPanel = ({
   capabilities: OperatorCapabilityItem[];
   fallbackItems: string[];
 }) => {
+  const { language } = useLanguage();
+  const [, , chat, section, manual, disabled, draft, confirmation, capability, example, plan, pilot] = operatorCapabilityPanelCopy[language];
   const groups = [
-    { key: 'chat', title: 'Могу выполнить в чате' },
-    { key: 'section', title: 'Открою нужный раздел' },
-    { key: 'manual', title: 'Пока только вручную' },
-    { key: 'disabled', title: 'Не включено для этого бизнеса' },
+    { key: 'chat', title: chat },
+    { key: 'section', title: section },
+    { key: 'manual', title: manual },
+    { key: 'disabled', title: disabled },
   ];
+  const statusLabels = new Map([
+    ['disabled', disabled], ['draft_only', draft], ['approval_required', confirmation],
+    ['request_only', section], ['manual', section], ['gap', manual],
+  ]);
+  const unavailableReasons = new Map([
+    ['Недоступно на текущем тарифе', plan],
+    ['Пилот не включён для этого бизнеса', pilot],
+  ]);
 
   return (
     <div id={id} className="border-t border-slate-200 pt-3">
@@ -1670,14 +1680,14 @@ const OperatorCapabilitiesPanel = ({
                   {items.map((item) => (
                     <div key={item.name || item.title} className="flex flex-col gap-1 py-2 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
                       <div className="min-w-0">
-                        <div className="font-medium text-slate-950">{item.title || 'Возможность LocalOS'}</div>
-                        {item.unavailable_reason && <p className="text-xs text-slate-500">{item.unavailable_reason}</p>}
+                        <div className="font-medium text-slate-950">{item.title || capability}</div>
+                        {item.unavailable_reason && <p className="text-xs text-slate-500">{unavailableReasons.get(item.unavailable_reason) ?? item.unavailable_reason}</p>}
                         {item.examples?.[0] ? (
-                          <div className="text-pretty text-xs text-slate-500">Например: «{item.examples[0]}»</div>
+                          <div className="text-pretty text-xs text-slate-500">{example}: {item.examples[0]}</div>
                         ) : null}
                       </div>
                       <span className="shrink-0 text-xs font-medium text-slate-500">
-                        {capabilityStatusLabel(item.status)}
+                        {statusLabels.get(item.status || '') ?? chat}
                       </span>
                     </div>
                   ))}
