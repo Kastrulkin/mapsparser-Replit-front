@@ -14,6 +14,7 @@ const featureKeys = [
   'business.knowledge', 'work.schedule', 'work.day_brief', 'work.colleague', 'work.policy', 'team.manage',
   'finance.daily.write', 'finance.manage', 'average_ticket.manage', 'appointments.read', 'support.manage', 'support.read',
   'settings.input', 'network.manage', 'network.read', 'settings.manage', 'settings.read',
+  'communications.manage', 'communications.draft', 'communications.control_email', 'communications.prepare_send',
 ];
 type Example = readonly [title: string, command: string];
 
@@ -27,6 +28,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
   Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example,
+  Example, Example, Example, Example,
 ]> = {
   en: [
     ['Listing status', 'Show my listing status'],
@@ -85,6 +87,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Location status", "Which locations need attention?"],
     ["Settings and integrations", "Check our integrations"],
     ["Integration status", "Which integrations are working?"],
+    ["Chats and messages", "Draft a message for our clients"],
+    ["Message draft", "Draft a reminder"],
+    ["Test email", "Prepare a test email"],
+    ["Prepare a message for sending", "Get a reminder ready to send to a client"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -143,6 +149,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Status der Standorte", "Welche Standorte brauchen Aufmerksamkeit?"],
     ["Einstellungen und Anbindungen", "Prüfe unsere Anbindungen"],
     ["Status der Anbindungen", "Welche Anbindungen funktionieren?"],
+    ["Chats und Nachrichten", "Entwirf eine Nachricht für unsere Kunden"],
+    ["Nachrichtenentwurf", "Entwirf eine Erinnerung"],
+    ["Test-E-Mail", "Bereite eine Test-E-Mail vor"],
+    ["Nachrichtenversand vorbereiten", "Bereite eine Erinnerung zum Versand an einen Kunden vor"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -201,6 +211,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["État des établissements", "Quels établissements demandent un suivi ?"],
     ["Paramètres et intégrations", "Vérifie nos intégrations"],
     ["État des intégrations", "Quelles intégrations fonctionnent ?"],
+    ["Conversations et messages", "Prépare un message pour nos clients"],
+    ["Brouillon de message", "Rédige un rappel"],
+    ["E-mail de test", "Prépare un e-mail de test"],
+    ["Préparation de l’envoi", "Prépare l’envoi d’un rappel à un client"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -259,6 +273,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Estado de los centros", "¿Qué centros necesitan atención?"],
     ["Ajustes e integraciones", "Revisa nuestras integraciones"],
     ["Estado de las integraciones", "¿Qué integraciones funcionan?"],
+    ["Chats y mensajes", "Prepara un mensaje para nuestros clientes"],
+    ["Borrador de mensaje", "Redacta un recordatorio"],
+    ["Correo de prueba", "Prepara un correo de prueba"],
+    ["Preparar un envío", "Prepara un recordatorio para enviárselo a un cliente"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -317,6 +335,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Κατάσταση καταστημάτων", "Ποια καταστήματα χρειάζονται έλεγχο;"],
     ["Ρυθμίσεις και συνδέσεις", "Έλεγξε τις συνδέσεις μας"],
     ["Κατάσταση συνδέσεων", "Ποιες συνδέσεις λειτουργούν;"],
+    ["Συνομιλίες και μηνύματα", "Ετοίμασε ένα μήνυμα για τους πελάτες μας"],
+    ["Προσχέδιο μηνύματος", "Γράψε μια υπενθύμιση"],
+    ["Δοκιμαστικό email", "Ετοίμασε ένα δοκιμαστικό email"],
+    ["Προετοιμασία αποστολής", "Ετοίμασε μια υπενθύμιση για αποστολή σε πελάτη"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -375,6 +397,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Şube durumu", "Hangi şubelerin kontrol edilmesi gerekiyor?"],
     ["Ayarlar ve entegrasyonlar", "Entegrasyonlarımızı kontrol et"],
     ["Entegrasyon durumu", "Hangi entegrasyonlar çalışıyor?"],
+    ["Sohbetler ve mesajlar", "Müşterilerimize bir mesaj taslağı hazırla"],
+    ["Mesaj taslağı", "Bir hatırlatma metni yaz"],
+    ["Test e-postası", "Bir test e-postası hazırla"],
+    ["Gönderime hazırlık", "Bir müşteriye göndermek üzere hatırlatma hazırla"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -433,6 +459,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["حالة الفروع", "ما الفروع التي تحتاج إلى متابعة؟"],
     ["الإعدادات وعمليات الربط", "تحقّق من عمليات الربط لدينا"],
     ["حالة الربط", "ما عمليات الربط التي تعمل؟"],
+    ["المحادثات والرسائل", "جهّز مسودة رسالة لعملائنا"],
+    ["مسودة رسالة", "اكتب مسودة تذكير"],
+    ["بريد إلكتروني تجريبي", "جهّز رسالة بريد إلكتروني تجريبية"],
+    ["تجهيز الرسائل للإرسال", "جهّز تذكيرًا لإرساله إلى أحد العملاء"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -491,6 +521,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["สถานะของแต่ละสาขา", "สาขาไหนต้องตรวจสอบบ้าง"],
     ["การตั้งค่าและการเชื่อมต่อ", "ตรวจสอบการเชื่อมต่อให้หน่อย"],
     ["สถานะการเชื่อมต่อ", "การเชื่อมต่อไหนใช้งานได้บ้าง"],
+    ["แชตและข้อความ", "ร่างข้อความสำหรับลูกค้าของเรา"],
+    ["ข้อความฉบับร่าง", "ร่างข้อความเตือนให้หน่อย"],
+    ["อีเมลทดสอบ", "เตรียมอีเมลทดสอบให้หน่อย"],
+    ["เตรียมข้อความสำหรับส่ง", "เตรียมข้อความเตือนไว้ส่งให้ลูกค้า"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -549,6 +583,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Մասնաճյուղերի վիճակը", "Ո՞ր մասնաճյուղերին է պետք ուշադրություն դարձնել։"],
     ["Կարգավորումներ և միացումներ", "Ստուգիր մեր միացումները։"],
     ["Միացումների վիճակը", "Ո՞ր միացումներն են աշխատում։"],
+    ["Զրույցներ և հաղորդագրություններ", "Հաղորդագրություն պատրաստիր մեր հաճախորդների համար։"],
+    ["Հաղորդագրության սևագիր", "Հիշեցման տեքստ պատրաստիր։"],
+    ["Փորձնական էլփոստ", "Փորձնական նամակ պատրաստիր։"],
+    ["Ուղարկման նախապատրաստում", "Հիշեցում պատրաստիր հաճախորդին ուղարկելու համար։"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -607,6 +645,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Halin rassa", "Waɗanne rassa ne ke buƙatar kulawa?"],
     ["Saituna da haɗin manhajoji", "Duba haɗin manhajojinmu"],
     ["Halin haɗin manhajoji", "Waɗanne haɗi ne suke aiki?"],
+    ["Hira da saƙonni", "Shirya saƙo ga kwastomominmu"],
+    ["Daftarin saƙo", "Rubuta daftarin tunatarwa"],
+    ["Imel na gwaji", "Shirya imel na gwaji"],
+    ["Shirya saƙo don aikawa", "Shirya tunatarwar da za a aika wa kwastoma"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
@@ -665,6 +707,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Филиалдардың күйі", "Қай филиалдарды тексеру керек?"],
     ["Баптаулар мен қосылымдар", "Қосылымдарымызды тексер"],
     ["Қосылымдардың күйі", "Қай қосылымдар жұмыс істеп тұр?"],
+    ["Чаттар мен хабарламалар", "Клиенттерімізге хабарлама дайында"],
+    ["Хабарлама нобайы", "Еске салу мәтінін дайында"],
+    ["Сынақ хаты", "Сынақ хатын дайында"],
+    ["Хабарлама жіберуге дайындық", "Клиентке жіберу үшін еске салу хабарламасын дайында"],
   ],
 };
 
