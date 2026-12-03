@@ -1,5 +1,6 @@
 import { ruSections, ruAgentQuickstart, type DocSection } from "@/content/publicDocsContent";
 import Footer from "@/components/Footer";
+import docsEs from "@/content/docs-es.json";
 import docsHy from "@/content/docs-hy.json";
 import docsKk from "@/content/docs-kk.json";
 import SeoMeta from "@/components/SeoMeta";
@@ -122,6 +123,7 @@ const enSections: DocSection[] = [
   },
 ];
 
+const esSections: DocSection[] = docsEs.sections;
 const hySections: DocSection[] = docsHy.sections;
 const kkSections: DocSection[] = docsKk.sections;
 
@@ -141,9 +143,21 @@ const statusClassName = (status?: string) => {
   return "border-slate-200 bg-slate-100 text-slate-700";
 };
 
-const statusLabel = (status: string | undefined, language: "ru" | "en" | "hy" | "kk") => {
+const statusLabel = (status: string | undefined, language: DocsLanguage) => {
   if (!status) return "";
   if (language === "en") return status;
+  if (language === "es") {
+    const labels: Record<string, string> = {
+      available: "Disponible",
+      beta: "Beta",
+      internal: "Uso interno",
+      planned: "Previsto",
+      "planned/gap": "Previsto · requiere desarrollo",
+      "available / gap": "Disponibilidad parcial",
+      "beta/internal": "Beta · uso interno",
+    };
+    return labels[status] ?? status;
+  }
   if (language === "kk") {
     const labels: Record<string, string> = {
       available: "қолжетімді",
@@ -206,6 +220,13 @@ curl -s -X POST "https://localos.pro/api/agent-api/clients/promotion/request" \\
   -H "Content-Type: application/json" \\
   -d '{"requested_scopes":["audit:read","reviews:draft","approvals:create"],"use_case":"Read audits and prepare review reply drafts under human approval.","contact":"ops@example.com"}'`;
 
+const esAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. Consulta el contrato de la API de agentes')
+  .replace('# 2. Check the security policy', '# 2. Revisa la política de seguridad')
+  .replace('# 3. Run the sandbox self-test', '# 3. Ejecuta la autocomprobación en el entorno de pruebas')
+  .replace('# 4. Create a safe test approval request', '# 4. Crea una solicitud de aprobación de prueba')
+  .replace('# 5. Request live access after sandbox verification', '# 5. Solicita acceso a producción después de verificar las pruebas');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -250,7 +271,9 @@ type DocsShellCopy = {
   pageTitleSuffix: string;
 };
 
-const docsShellCopy: Record<"ru" | "en" | "hy" | "kk", DocsShellCopy> = {
+type DocsLanguage = "ru" | "en" | "es" | "hy" | "kk";
+
+const docsShellCopy: Record<DocsLanguage, DocsShellCopy> = {
   ru: {
     badge: "Документация для людей и ИИ-агентов",
     heroTitle: "Документация LocalOS для пользователей, API и ИИ-агентов",
@@ -309,6 +332,7 @@ const docsShellCopy: Record<"ru" | "en" | "hy" | "kk", DocsShellCopy> = {
     toolsIntro: "Capability map:",
     pageTitleSuffix: "LocalOS documentation",
   },
+  es: docsEs.shell,
   hy: {
     ...docsHy.shell,
     agentTextButton: "Գործակալների ուղեցույց (EN)",
@@ -347,9 +371,8 @@ const docsShellCopy: Record<"ru" | "en" | "hy" | "kk", DocsShellCopy> = {
 
 type AvailabilityNotice = { title: string; body: string };
 
-const availabilityNotices: Record<Exclude<Language, "ru" | "en" | "hy" | "kk">, AvailabilityNotice> = {
+const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityNotice> = {
   fr: { title: "Langues de la documentation technique", body: "La documentation technique complète est actuellement disponible en anglais et en russe. Le contenu ci-dessous est affiché en anglais." },
-  es: { title: "Idiomas de la documentación técnica", body: "La documentación técnica completa está disponible actualmente en inglés y ruso. El contenido técnico de esta página se muestra en inglés." },
   el: { title: "Γλώσσες τεχνικής τεκμηρίωσης", body: "Η πλήρης τεχνική τεκμηρίωση είναι προς το παρόν διαθέσιμη στα αγγλικά και στα ρωσικά. Το τεχνικό περιεχόμενο παρακάτω εμφανίζεται στα αγγλικά." },
   de: { title: "Sprachen der technischen Dokumentation", body: "Die vollständige technische Dokumentation ist derzeit auf Englisch und Russisch verfügbar. Die technischen Inhalte unten werden auf Englisch angezeigt." },
   th: { title: "ภาษาของเอกสารทางเทคนิค", body: "ขณะนี้เอกสารทางเทคนิคฉบับเต็มมีให้บริการเป็นภาษาอังกฤษและภาษารัสเซีย เนื้อหาทางเทคนิคด้านล่างจะแสดงเป็นภาษาอังกฤษ" },
@@ -361,14 +384,20 @@ const availabilityNotices: Record<Exclude<Language, "ru" | "en" | "hy" | "kk">, 
 const DocsPage = () => {
   const { section } = useParams();
   const { language, setLanguage } = useLanguage();
-  const docsLanguage: "ru" | "en" | "hy" | "kk" = language === "ru" ? "ru" : language === "hy" ? "hy" : language === "kk" ? "kk" : "en";
-  const sections = docsLanguage === "ru" ? ruSections : docsLanguage === "hy" ? hySections : docsLanguage === "kk" ? kkSections : enSections;
+  const availabilityNotice = language === "ru" || language === "en" || language === "es" || language === "hy" || language === "kk"
+    ? null
+    : availabilityNotices[language];
+  const docsLanguage: DocsLanguage = language === "ru" || language === "es" || language === "hy" || language === "kk" ? language : "en";
+  const sectionsByLanguage: Record<DocsLanguage, DocSection[]> = {
+    ru: ruSections, en: enSections, es: esSections, hy: hySections, kk: kkSections,
+  };
+  const sections = sectionsByLanguage[docsLanguage];
   const copy = docsShellCopy[docsLanguage];
   const activeSection = getActiveSection(sections, section);
-  const availabilityNotice = language === "ru" || language === "en" || language === "hy" || language === "kk" ? null : availabilityNotices[language];
+  const docsHref = (path: string) => language === "ru" ? path : `${path}?lang=${language}`;
   const agentGuideHref = docsLanguage === "ru" ? "/localos-agents-ru.txt" : "/localos-agents.txt";
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
-  const agentQuickstart = docsLanguage === "ru" ? ruAgentQuickstart : docsLanguage === "hy" ? hyAgentQuickstart : docsLanguage === "kk" ? kkAgentQuickstart : enAgentQuickstart;
+  const agentQuickstart = docsLanguage === "ru" ? ruAgentQuickstart : docsLanguage === "es" ? esAgentQuickstart : docsLanguage === "hy" ? hyAgentQuickstart : docsLanguage === "kk" ? kkAgentQuickstart : enAgentQuickstart;
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;
   const pagePath = activeSection.slug === "overview" ? "/docs" : `/docs/${activeSection.slug}`;
@@ -425,7 +454,7 @@ const DocsPage = () => {
             ) : null}
             <div className="flex flex-wrap gap-3">
               <Button asChild className="bg-slate-950 text-white hover:bg-slate-800">
-                <Link to="/docs/capabilities">
+                <Link to={docsHref("/docs/capabilities")}>
                   {copy.capabilitiesButton}
                   <Sparkles className="ml-2 h-4 w-4" />
                 </Link>
@@ -456,7 +485,7 @@ const DocsPage = () => {
               </Button>
               <Button asChild variant="outline">
                 <a href="/api/agent-api/openapi.json">
-                  {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : "Agent OpenAPI"}
+                  {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : docsLanguage === "es" ? "OpenAPI de agentes" : "Agent OpenAPI"}
                   <ExternalLink className="ml-2 h-4 w-4" />
                 </a>
               </Button>
@@ -489,7 +518,7 @@ const DocsPage = () => {
                       isActive ? "bg-slate-950 text-white" : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
                     }`}
                     key={item.slug}
-                    to={item.slug === "overview" ? "/docs" : `/docs/${item.slug}`}
+                    to={docsHref(item.slug === "overview" ? "/docs" : `/docs/${item.slug}`)}
                   >
                     {item.title}
                   </Link>
@@ -498,7 +527,7 @@ const DocsPage = () => {
             </nav>
           </aside>
 
-          <div className="space-y-6">
+          <div className="min-w-0 space-y-6">
             <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8">
               <div className="mb-6 flex flex-wrap items-center gap-3">
                 <Badge variant="outline" className="border-slate-200 text-slate-500">
@@ -591,7 +620,7 @@ const DocsPage = () => {
             <section className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
               <div className="flex items-start gap-4">
                 <FileText className="mt-1 h-6 w-6 shrink-0 text-slate-500" />
-                <div className="space-y-2">
+                <div className="min-w-0 break-words space-y-2">
                   <h2 className="text-xl font-semibold text-slate-950">{copy.machineTitle}</h2>
                   <p className="leading-7 text-slate-600">
                     {copy.machineIntro}
