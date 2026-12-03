@@ -1,3 +1,4 @@
+import { publicationResultCopy } from '@/i18n/publicationResultCopy';
 import { manualPlacementCopy } from '@/i18n/manualPlacementCopy';
 import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
 import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
@@ -1734,19 +1735,21 @@ function ContentWorkspace() {
     }
   };
 
+  const resultCopy = publicationResultCopy[language];
   const recordPublishedResult = async (post: SocialPost, eventType: 'inquiry' | 'lead') => {
     if (!currentPlan?.id) return;
     setBusyAction(`result-${post.id}-${eventType}`);
     setError('');
+    setActionMessage('');
     try {
       await newAuth.makeRequest(`/social-posts/${encodeURIComponent(post.id)}/attribution-events`, {
         method: 'POST',
         body: JSON.stringify({ event_type: eventType, value: 1, event_source: 'manual' }),
       });
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(eventType === 'lead' ? 'Заявка сохранена и попадёт в корректировку следующего плана.' : 'Обращение сохранено и попадёт в корректировку следующего плана.');
+      setActionMessage(eventType === 'lead' ? resultCopy[8] : resultCopy[7]);
     } catch (resultError) {
-      setError(resultError instanceof Error ? resultError.message : 'Не удалось сохранить результат');
+      setError(language === 'ru' && resultError instanceof Error ? resultError.message : resultCopy[9]);
     } finally {
       setBusyAction('');
     }
@@ -2512,6 +2515,7 @@ function ContentWorkspace() {
     platformsPending, cloudOriginal, downloadLabel, analyzingLabel, analyzeLabel, emptyMedia, startPhotos,
     emptyHint, missingCategories, coverageComplete, noMatches] = contentMediaLibraryCopy[language];
   const photoCategory = (key?: string) => contentPhotoCategoryLabel(language, key);
+  const resultNumber = localizedNumberFormat(language);
   const photoPercent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
   const coverageText = mediaCoverage?.missing?.length
     ? missingCategories.replace('{categories}', mediaCoverage.missing.slice(0, 4).map(item => photoCategory(item.key)).join(' · '))
@@ -3329,21 +3333,21 @@ function ContentWorkspace() {
                                   {String(post.status || '').toLowerCase() === 'published' ? (
                                     <div className="mt-3 rounded-xl bg-white p-3 ring-1 ring-slate-100">
                                       <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-600 tabular-nums">
-                                        <span>Просмотры {Number(post.views || post.reach || 0)}</span>
-                                        <span>Реакции {Number(post.likes || 0) + Number(post.comments || 0) + Number(post.shares || 0)}</span>
-                                        <span>Обращения {Number(post.inquiries || 0)}</span>
-                                        <span>Заявки {Number(post.leads || 0)}</span>
+                                        <span>{resultCopy[0]} {resultNumber.format(Number(post.views || post.reach || 0))}</span>
+                                        <span>{resultCopy[1]} {resultNumber.format(Number(post.likes || 0) + Number(post.comments || 0) + Number(post.shares || 0))}</span>
+                                        <span>{resultCopy[2]} {resultNumber.format(Number(post.inquiries || 0))}</span>
+                                        <span>{resultCopy[3]} {resultNumber.format(Number(post.leads || 0))}</span>
                                       </div>
                                       <div className="mt-2 flex flex-wrap gap-2">
                                         <Button type="button" variant="outline" size="sm" onClick={() => { void recordPublishedResult(post, 'inquiry'); }} disabled={Boolean(busyAction)} className="min-h-10 rounded-xl px-3 text-xs active:scale-[0.96] transition-transform">
-                                          + Обращение
+                                          + {resultCopy[4]}
                                         </Button>
                                         <Button type="button" variant="outline" size="sm" onClick={() => { void recordPublishedResult(post, 'lead'); }} disabled={Boolean(busyAction)} className="min-h-10 rounded-xl px-3 text-xs active:scale-[0.96] transition-transform">
-                                          + Заявка
+                                          + {resultCopy[5]}
                                         </Button>
                                         {post.provider_post_url ? (
                                           <a href={post.provider_post_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center rounded-xl px-3 text-xs font-semibold text-sky-700 hover:bg-sky-50">
-                                            Открыть пост
+                                            {resultCopy[6]}
                                           </a>
                                         ) : null}
                                       </div>
