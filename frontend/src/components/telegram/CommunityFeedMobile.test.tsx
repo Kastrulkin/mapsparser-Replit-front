@@ -3,6 +3,8 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { CommunityFeedMobile } from './CommunityFeedMobile';
 
 describe('CommunityFeedMobile', () => {
@@ -23,12 +25,12 @@ describe('CommunityFeedMobile', () => {
     expect(screen.getByRole('heading', { name: 'Лента' })).toBeInTheDocument();
     expect(screen.getByText('Растут цены на красители')).toBeInTheDocument();
     expect(screen.getByText('Главные темы в динамике')).toBeInTheDocument();
-    expect(screen.getByText('27%')).toBeInTheDocument();
+    expect(screen.getByText(/27\s*%/)).toBeInTheDocument();
     expect(screen.getAllByRole('progressbar')).toHaveLength(5);
     expect(screen.getAllByText('Открыть сообщение')).toHaveLength(2);
 
     await user.click(screen.getByRole('tab', { name: 'Квартал' }));
-    expect(await screen.findByText('23%')).toBeInTheDocument();
+    expect(await screen.findByText(/23\s*%/)).toBeInTheDocument();
 
     await user.click(screen.getAllByText('Открыть сообщение')[0]);
     expect(openTelegramLink).toHaveBeenCalledWith('https://t.me/beauty_business/101');
@@ -60,4 +62,23 @@ describe('CommunityFeedMobile', () => {
     expect(await screen.findByText('Новое сообщение')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining('scope_type=network&scope_id=network-1'), expect.anything());
   });
+});
+
+it('localizes a Spanish mobile feed while retaining the source text', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({
+    success: true,
+    items: [{ id: 'm1', platform: 'telegram', text: 'Текст из канала', url: 'https://t.me/channel/1' }],
+    available_actions: ['community_sources.manage'],
+  }), { status: 200 })));
+  const openSources = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <CommunityFeedMobile openSources={openSources} />
+    </LanguageContext.Provider>,
+  );
+  expect(await screen.findByText('Текст из канала')).toBeInTheDocument();
+  expect(screen.getByText('Abrir mensaje')).toBeInTheDocument();
+  expect(screen.getByText('Actualizado: hora no disponible')).toBeInTheDocument();
+  await userEvent.click(screen.getByRole('button', { name: 'Fuentes del feed' }));
+  expect(openSources).toHaveBeenCalledOnce();
 });
