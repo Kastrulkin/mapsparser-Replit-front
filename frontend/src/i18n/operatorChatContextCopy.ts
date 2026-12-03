@@ -35,3 +35,20 @@ export const operatorResultSummaryCopy: Record<Language, readonly [
   ha: ["Kiredit da aka cire", "Wallafawa da hannu", "Canje-canjen da aka ba da shawara ga ayyuka", "Ayyuka daga jerinku", "An sabunta ayyuka", "Canje-canjen da aka aiwatar", "Daftarin amsoshi"],
   kk: ["Ұсталған кредиттер", "Қолмен жариялау", "Қызметтерге ұсынылған өзгерістер", "Тізіміңіздегі қызметтер", "Қызметтер жаңартылды", "Қолданылған өзгерістер", "Жауап нобайлары"],
 };
+
+export const operatorSearchApprovalCopy: Record<Language, readonly [
+  expiredTerms: string, notStarted: string, reviewHint: string, start: string,
+]> = {
+  ru: ["Условия поиска устарели. Проверьте актуальную стоимость в кредитах LocalOS.", "Поиск ещё не начался", "Проверьте условия и лимиты выше, затем подтвердите запуск.", "Начать поиск"],
+  en: ["The search terms have expired. Check the current cost in LocalOS credits.", "Search hasn’t started", "Review the criteria and limits above, then confirm to start.", "Start search"],
+  de: ["Die Suchbedingungen sind abgelaufen. Prüfe die aktuellen Kosten in LocalOS-Credits.", "Die Suche hat noch nicht begonnen", "Prüfe die Kriterien und Limits oben und bestätige den Start.", "Suche starten"],
+  fr: ["Les conditions de recherche ont expiré. Vérifiez le coût actuel en crédits LocalOS.", "La recherche n’a pas commencé", "Vérifiez les critères et les limites ci-dessus, puis confirmez le lancement.", "Lancer la recherche"],
+  es: ["Las condiciones de búsqueda han caducado. Consulta el coste actual en créditos de LocalOS.", "La búsqueda aún no ha empezado", "Revisa los criterios y límites anteriores y confirma el inicio.", "Iniciar búsqueda"],
+  el: ["Οι όροι αναζήτησης έχουν λήξει. Ελέγξτε το τρέχον κόστος σε πιστώσεις LocalOS.", "Η αναζήτηση δεν έχει ξεκινήσει", "Ελέγξτε τα κριτήρια και τα όρια παραπάνω και επιβεβαιώστε την έναρξη.", "Έναρξη αναζήτησης"],
+  tr: ["Arama koşullarının süresi doldu. LocalOS kredileriyle güncel maliyeti kontrol edin.", "Arama henüz başlamadı", "Yukarıdaki ölçütleri ve sınırları kontrol edin, ardından başlatmayı onaylayın.", "Aramayı başlat"],
+  ar: ["انتهت صلاحية شروط البحث. تحقّق من التكلفة الحالية بأرصدة LocalOS.", "لم يبدأ البحث بعد", "راجع المعايير والحدود أعلاه، ثم أكّد بدء البحث.", "بدء البحث"],
+  th: ["เงื่อนไขการค้นหาเดิมหมดอายุแล้ว ดูจำนวนเครดิต LocalOS ที่ต้องใช้ล่าสุด", "ยังไม่ได้เริ่มค้นหา", "ตรวจเงื่อนไขและขีดจำกัดด้านบน แล้วกดยืนยันเพื่อเริ่มค้นหา", "เริ่มค้นหา"],
+  hy: ["Որոնման պայմանների ժամկետը լրացել է։ Ստուգեք ընթացիկ արժեքը LocalOS-ի կրեդիտներով։", "Որոնումը դեռ չի սկսել", "Ստուգեք վերևի չափանիշներն ու սահմանաչափերը, ապա հաստատեք որոնման մեկնարկը։", "Սկսել որոնումը"],
+  ha: ["Sharuɗɗan binciken sun ƙare. Duba kuɗin binciken na yanzu a kiredit na LocalOS.", "Ba a fara binciken ba tukuna", "Duba ƙa’idoji da iyakokin da ke sama, sannan ka tabbatar da fara binciken.", "Fara bincike"],
+  kk: ["Іздеу шарттарының мерзімі өтті. LocalOS кредитімен есептелген қазіргі құнын тексеріңіз.", "Іздеу әлі басталған жоқ", "Жоғарыдағы шарттар мен шектеулерді тексеріп, іздеуді бастауды растаңыз.", "Іздеуді бастау"],
+};

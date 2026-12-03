@@ -6,7 +6,7 @@ import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
-import { operatorChatContextCopy, operatorResultSummaryCopy } from "@/i18n/operatorChatContextCopy";
+import { operatorChatContextCopy, operatorResultSummaryCopy, operatorSearchApprovalCopy } from "@/i18n/operatorChatContextCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
@@ -1025,7 +1025,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                   )}
                 >
                   {message.role === 'operator' ? <OperatorReply animate={message.fresh} text={message.result && 'approval' in message.result && message.result.approval?.capability === 'partnerships.continue_outreach' && !('credit_quote' in message.result && message.result.credit_quote)
-                    ? 'Прежние условия поиска устарели. Откройте актуальную стоимость в кредитах LocalOS.'
+                    ? operatorSearchApprovalCopy[language][0]
                     : operatorReplyText(message)} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
                   {message.role === 'operator' && currentBusinessId && message.result && 'task' in message.result && message.result.task?.id && message.result.task.id !== selectedSearchId && (!message.result.task.business_id || message.result.task.business_id === currentBusinessId) && <Button size="sm" variant="ghost" onClick={() => {
                     const task = searchTaskFromResult(message.result); if (!task) return;
@@ -1292,6 +1292,7 @@ const OperatorResultActions = ({
       : [],
   ) : [];
   const [showCapabilities, hideCapabilities] = operatorCapabilityPanelCopy[language];
+  const [, searchNotStarted, confirmSearchHint, startSearch] = operatorSearchApprovalCopy[language];
   const [creditsCharged, manualPublication, suggestedEdits, listedServices, updatedServices, appliedChanges, replyDrafts] = operatorResultSummaryCopy[language];
   const isOperatorHelp =
     ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0 || fallbackCapabilities.length > 0;
@@ -1336,10 +1337,10 @@ const OperatorResultActions = ({
 
       {searchPreview && canStartPreview && !approval?.action_id ? (
         <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-sky-950">
-          <p className="font-medium">Поиск ещё не начался</p>
-          <p className="mt-1">Условия и лимиты показаны выше. Подтвердите запуск.</p>
+          <p className="font-medium">{searchNotStarted}</p>
+          <p className="mt-1">{confirmSearchHint}</p>
           <Button type="button" size="sm" className="mt-2" onClick={() => void onSendCommand('Начни поиск по показанным условиям')}>
-            Начать поиск
+            {startSearch}
           </Button>
         </div>
       ) : null}
@@ -1492,7 +1493,7 @@ const OperatorResultActions = ({
               disabled={loading.confirmingActionId === approval.action_id || loading.rejectingActionId === approval.action_id}
             >
               {loading.confirmingActionId === approval.action_id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-              {searchPreview ? 'Начать поиск' : 'Подтвердить'}
+              {searchPreview ? startSearch : 'Подтвердить'}
             </Button>
             <Button
               type="button"
