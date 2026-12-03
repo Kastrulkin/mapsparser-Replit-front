@@ -18,3 +18,20 @@ export const financeTransactionsCopy: Record<Language, readonly [
   ha: ['Tarihin ma’amaloli', 'Sabbin bayanai har 100', 'Raba ayyuka da waƙafi', 'Bayani', 'Soke', 'Adana', 'A goge ma’amalar {amount}? Hakan zai canza rahotannin kuɗi.', 'Kuɗi a kiredit', 'Kasuwanci', 'Na yanzu', 'Ajiye', 'Tabbatar da gogewa', 'Ma’amala', 'Babu kwanan wata', 'Gyara', 'Goge', 'Babu ma’amaloli tukuna.', 'Kwanan watan ma’amala', 'Adadin kuɗi'],
   kk: ['Операциялар тарихы', 'Соңғы 100 жазбаға дейін', 'Қызметтерді үтірмен бөліңіз', 'Ескертпе', 'Бас тарту', 'Сақтау', '{amount} сомасындағы операцияны жою керек пе? Бұл қаржы есептерін өзгертеді.', 'Құны, кредитпен', 'Бизнес', 'Ағымдағы', 'Қалдыру', 'Жоюды растау', 'Операция', 'Күні көрсетілмеген', 'Өзгерту', 'Жою', 'Операциялар әзірге жоқ.', 'Операция күні', 'Сома'],
 };
+
+export const financeTransactionErrors: Record<Language, readonly [
+  load: string, save: string, preview: string, remove: string,
+]> = {
+  ru: ['Не удалось загрузить операции.', 'Не удалось сохранить операцию.', 'Не удалось проверить операцию перед удалением.', 'Не удалось удалить операцию.'],
+  en: ['Couldn’t load transactions.', 'Couldn’t save the transaction.', 'Couldn’t check the transaction before deletion.', 'Couldn’t delete the transaction.'],
+  es: ['No se pudieron cargar las operaciones.', 'No se pudo guardar la operación.', 'No se pudo comprobar la operación antes de eliminarla.', 'No se pudo eliminar la operación.'],
+  fr: ['Impossible de charger les opérations.', 'Impossible d’enregistrer l’opération.', 'Impossible de vérifier l’opération avant sa suppression.', 'Impossible de supprimer l’opération.'],
+  de: ['Die Buchungen konnten nicht geladen werden.', 'Die Buchung konnte nicht gespeichert werden.', 'Die Buchung konnte vor dem Löschen nicht geprüft werden.', 'Die Buchung konnte nicht gelöscht werden.'],
+  el: ['Δεν ήταν δυνατή η φόρτωση των συναλλαγών.', 'Δεν ήταν δυνατή η αποθήκευση της συναλλαγής.', 'Δεν ήταν δυνατός ο έλεγχος της συναλλαγής πριν από τη διαγραφή.', 'Δεν ήταν δυνατή η διαγραφή της συναλλαγής.'],
+  tr: ['İşlemler yüklenemedi.', 'İşlem kaydedilemedi.', 'İşlem silinmeden önce kontrol edilemedi.', 'İşlem silinemedi.'],
+  ar: ['تعذّر تحميل المعاملات.', 'تعذّر حفظ المعاملة.', 'تعذّر التحقّق من المعاملة قبل حذفها.', 'تعذّر حذف المعاملة.'],
+  th: ['โหลดธุรกรรมไม่สำเร็จ', 'บันทึกธุรกรรมไม่สำเร็จ', 'ตรวจสอบธุรกรรมก่อนลบไม่สำเร็จ', 'ลบธุรกรรมไม่สำเร็จ'],
+  hy: ['Չհաջողվեց բեռնել գործարքները։', 'Չհաջողվեց պահպանել գործարքը։', 'Չհաջողվեց ստուգել գործարքը ջնջելուց առաջ։', 'Չհաջողվեց ջնջել գործարքը։'],
+  ha: ['An kasa loda ma’amaloli.', 'An kasa adana ma’amalar.', 'An kasa duba ma’amalar kafin gogewa.', 'An kasa goge ma’amalar.'],
+  kk: ['Операциялар жүктелмеді.', 'Операция сақталмады.', 'Операцияны жою алдында тексеру мүмкін болмады.', 'Операцияны жою мүмкін болмады.'],
+};
