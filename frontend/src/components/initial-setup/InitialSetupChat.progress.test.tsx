@@ -48,7 +48,7 @@ it('retains the map result as the progress moves from SEO to partner search and 
     status: 'ready', has_location: true, city: 'Ижевск', partner_count: 0, creator_count: 0,
     gap_reported: true, map_search_failed: false, map_search_started: false, map_search_budget_used: true,
   } }));
-  expect(screen.getByText(/Для поиска на карте нужен доступный лимит/)).toBeVisible();
+  expect(screen.getByText(/Лимит чтения карт уже использован/)).toBeVisible();
   expect(screen.getByText(/Создали задачу на поиск/)).toBeVisible();
   expect(screen.getByText('1 запрос')).toBeVisible();
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();

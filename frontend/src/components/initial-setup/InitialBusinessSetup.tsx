@@ -341,7 +341,9 @@ function SetupDetails({ label, title, description, children }: {
   children: ReactNode;
 }) {
   return <Dialog>
-    <DialogTrigger asChild><Button size="sm" variant="outline">{label}</Button></DialogTrigger>
+    <DialogTrigger asChild>
+      <Button size="sm" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left">{label}</Button>
+    </DialogTrigger>
     <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg sm:max-w-2xl">
       <DialogHeader className="pr-7 text-left">
         <DialogTitle>{title}</DialogTitle>
@@ -503,7 +505,7 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
         : opportunities.partner_count > 0
         ? `Подобрали ${counted(opportunities.partner_count, 'кандидата', 'кандидатов', 'кандидатов')}.`
         : opportunities.map_search_failed ? 'В базе подборка пуста. Поиск на карте прервался.'
-        : opportunities.map_search_budget_used ? 'В базе подходящих компаний нет. Для поиска на карте нужен доступный лимит.'
+        : opportunities.map_search_budget_used ? 'В базе подходящих компаний нет. Лимит чтения карт уже использован для карточки.'
         : opportunities.map_search_started ? 'Поиск в базе и на карте пока не дал подходящих кандидатов.'
         : 'В базе LocalOS подходящих кандидатов рядом пока нет.'}</p>
     </SetupReply>
