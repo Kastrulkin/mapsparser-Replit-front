@@ -6,7 +6,7 @@ import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
 import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
-import { operatorChatContextCopy } from "@/i18n/operatorChatContextCopy";
+import { operatorChatContextCopy, operatorResultSummaryCopy } from "@/i18n/operatorChatContextCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
@@ -1292,6 +1292,7 @@ const OperatorResultActions = ({
       : [],
   ) : [];
   const [showCapabilities, hideCapabilities] = operatorCapabilityPanelCopy[language];
+  const [creditsCharged, manualPublication, suggestedEdits, listedServices, updatedServices, appliedChanges, replyDrafts] = operatorResultSummaryCopy[language];
   const isOperatorHelp =
     ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0 || fallbackCapabilities.length > 0;
   const hasUsefulResultRef = !searchPreview && (!('capability' in result) || result.capability !== 'communications.control_email' || Boolean(resultRef?.entity_id)) && Boolean(resultRef?.href && resultRef.href !== '/dashboard/operator');
@@ -1323,8 +1324,8 @@ const OperatorResultActions = ({
             ? status === 'approval_required' ? 'Ожидает подтверждения запуска' : 'Поиск сохранён'
             : status === 'clarification_required' ? 'Нужно уточнение' : status === 'unsupported' ? 'Не выполнено' : status === 'blocked' ? 'Требуется действие' : status === 'approval_required' ? 'Ожидает подтверждения' : ('delivery_status' in result && result.delivery_status === 'queued') ? 'В очереди' : ({ completed: 'Выполнено', processing: 'Выполняется', received: 'Команда получена', failed: 'Ошибка', cancelled: 'Отменено', rejected: 'Отклонено', history: 'Из истории' }[status] || 'Результат')}
         </span>
-        {'credit_charged' in result && result.credit_charged ? <span>Списано {result.charged_credits || 0} кредитов</span> : null}
-        {'manual_publication_only' in result && result.manual_publication_only ? <span>Публикация вручную</span> : null}
+        {'credit_charged' in result && result.credit_charged ? <span>{creditsCharged}: {result.charged_credits || 0}</span> : null}
+        {'manual_publication_only' in result && result.manual_publication_only ? <span>{manualPublication}</span> : null}
         {'billing_state' in result && result.billing_state?.label ? <span>{result.billing_state.label}</span> : null}
         {aiRouter?.credit_charged ? (
           <span className="rounded-full bg-sky-50 px-2 py-1 text-sky-800 ring-1 ring-sky-200">
@@ -1404,7 +1405,7 @@ const OperatorResultActions = ({
 
       {serviceSuggestions.length > 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-          <div className="font-semibold text-slate-950">Предложения по услугам</div>
+          <div className="font-semibold text-slate-950">{suggestedEdits}</div>
           <ServiceProposals items={serviceSuggestions.map((item, index) => ({
             key: item.id || item.service_id || String(index),
             original: item.before_name || '',
@@ -1419,7 +1420,7 @@ const OperatorResultActions = ({
 
       {services.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="font-semibold text-slate-950">Услуги из списка</div>
+          <div className="font-semibold text-slate-950">{listedServices}</div>
           {services.map((service, index) => (
             <div key={service.id || `${service.name}-${index}`} className="rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-slate-950/5">
               <div className="flex items-start gap-3">
@@ -1439,14 +1440,14 @@ const OperatorResultActions = ({
 
       {appliedItems.length > 0 ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
-          <div className="font-semibold">Услуги обновлены</div>
-          <div>Применено: {'applied_count' in result ? result.applied_count || appliedItems.length : appliedItems.length}</div>
+          <div className="font-semibold">{updatedServices}</div>
+          <div>{appliedChanges}: {'applied_count' in result ? result.applied_count || appliedItems.length : appliedItems.length}</div>
         </div>
       ) : null}
 
       {drafts.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="font-semibold text-slate-950">Черновики ответов</div>
+          <div className="font-semibold text-slate-950">{replyDrafts}</div>
           {drafts.map((draft) => (
             <div key={draft.id || draft.review_id} className="rounded-lg bg-white px-3 py-2">
               <div className="whitespace-pre-wrap text-slate-700">{draft.generated_text}</div>

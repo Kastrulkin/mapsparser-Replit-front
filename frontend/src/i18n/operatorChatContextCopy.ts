@@ -17,3 +17,21 @@ export const operatorChatContextCopy: Record<Language, readonly [
   ha: ["Abokin hulɗa da aka zaɓa", "Duba buƙatarka kafin ka aika ta a hira. Mataimakin zai shirya daftarin imel.", "Koma ga abokin hulɗa", "Buɗe hanyar haɗin kasuwancin da kake son saitawa.", "Koma hirar aiki", "Sake gwadawa", "Nuna sakamakon bincike na yanzu"],
   kk: ["Таңдалған серіктес", "Сұрауды чатқа жібермес бұрын тексеріңіз. Көмекші хаттың нобайын дайындайды.", "Серіктеске оралу", "Баптағыңыз келетін бизнестің сілтемесін ашыңыз.", "Жұмыс чатына оралу", "Қайта көру", "Ағымдағы іздеу нәтижелерін көрсету"],
 };
+
+export const operatorResultSummaryCopy: Record<Language, readonly [
+  credits: string, manual: string, suggestions: string, services: string,
+  updated: string, applied: string, replyDrafts: string,
+]> = {
+  ru: ["Списано кредитов", "Публикация вручную", "Предложения по услугам", "Услуги из списка", "Услуги обновлены", "Применено изменений", "Черновики ответов"],
+  en: ["Credits charged", "Manual publication", "Suggested service edits", "Services from your list", "Services updated", "Changes applied", "Reply drafts"],
+  de: ["Abgebuchte Credits", "Manuelle Veröffentlichung", "Vorgeschlagene Änderungen an Dienstleistungen", "Dienstleistungen aus deiner Liste", "Dienstleistungen aktualisiert", "Übernommene Änderungen", "Antwortentwürfe"],
+  fr: ["Crédits débités", "Publication manuelle", "Modifications proposées pour les prestations", "Prestations de votre liste", "Prestations mises à jour", "Modifications appliquées", "Brouillons de réponse"],
+  es: ["Créditos cobrados", "Publicación manual", "Cambios sugeridos en los servicios", "Servicios de tu lista", "Servicios actualizados", "Cambios aplicados", "Borradores de respuesta"],
+  el: ["Πιστώσεις που χρεώθηκαν", "Χειροκίνητη δημοσίευση", "Προτεινόμενες αλλαγές στις υπηρεσίες", "Υπηρεσίες από τη λίστα σας", "Οι υπηρεσίες ενημερώθηκαν", "Αλλαγές που εφαρμόστηκαν", "Προσχέδια απαντήσεων"],
+  tr: ["Kullanılan kredi", "Elle yayınlama", "Hizmetler için önerilen değişiklikler", "Listenizdeki hizmetler", "Hizmetler güncellendi", "Uygulanan değişiklikler", "Yanıt taslakları"],
+  ar: ["الأرصدة المخصومة", "النشر اليدوي", "تعديلات مقترحة على الخدمات", "خدمات من قائمتك", "تم تحديث الخدمات", "التعديلات المطبّقة", "مسودات الردود"],
+  th: ["เครดิตที่หัก", "เผยแพร่ด้วยตนเอง", "ข้อเสนอแก้ไขรายการบริการ", "บริการจากรายการของคุณ", "อัปเดตรายการบริการแล้ว", "จำนวนรายการที่แก้ไข", "ร่างคำตอบ"],
+  hy: ["Գանձված կրեդիտներ", "Ձեռքով հրապարակում", "Ծառայությունների առաջարկվող փոփոխություններ", "Ծառայություններ ձեր ցանկից", "Ծառայությունները թարմացվել են", "Կիրառված փոփոխություններ", "Պատասխանների սևագրեր"],
+  ha: ["Kiredit da aka cire", "Wallafawa da hannu", "Canje-canjen da aka ba da shawara ga ayyuka", "Ayyuka daga jerinku", "An sabunta ayyuka", "Canje-canjen da aka aiwatar", "Daftarin amsoshi"],
+  kk: ["Ұсталған кредиттер", "Қолмен жариялау", "Қызметтерге ұсынылған өзгерістер", "Тізіміңіздегі қызметтер", "Қызметтер жаңартылды", "Қолданылған өзгерістер", "Жауап нобайлары"],
+};
