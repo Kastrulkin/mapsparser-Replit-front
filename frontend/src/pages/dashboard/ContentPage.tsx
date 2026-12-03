@@ -1,3 +1,4 @@
+import { publicationScheduleCopy } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
@@ -2837,19 +2838,20 @@ function ContentWorkspace() {
       && !hasUnsavedItemChanges
       && needsReviewChannelCount > 0
       && needsRewriteChannelCount === 0;
+    const scheduleCopy = publicationScheduleCopy[language];
     const approveButtonLabel = busyAction === 'approve'
-      ? 'Утверждаем...'
+      ? scheduleCopy[0]
       : hasUnsavedDraftChanges && canApproveSelectedItem
-        ? 'Сохранить и утвердить'
+        ? scheduleCopy[1]
       : canApproveSelectedItem
-        ? 'Утвердить'
-        : 'Текст утверждён';
+        ? scheduleCopy[2]
+        : scheduleCopy[3];
     const queueButtonLabel = busyAction === 'queue'
-      ? 'Ставим...'
+      ? scheduleCopy[4]
       : scheduledPostCount > 0 && approvedPostCount === 0
-        ? 'Запланировано'
-        : 'Запланировать отправку';
-    const queueTooltip = 'Отправляет автоматически через выбранные каналы. Если канал не подключён или не выбран, LocalOS покажет, что нужно настроить.';
+        ? publicationChannelStatus[language][1]
+        : scheduleCopy[5];
+    const queueTooltip = scheduleCopy[6];
     const queueHelpText = unresolvedPostCount > 0
       ? 'Откройте каналы и проверьте результат отправки на площадке. Не публикуйте повторно: пост уже мог выйти.'
       : canQueueSelectedItem
