@@ -239,6 +239,57 @@ def test_profile_management_schema_exposes_only_owner_controls(managed,monkeypat
     assert {'admin','master','viewer'} <= {role['key'] for role in response.json['roles']}
 
 
+def test_team_catalog_search_reaches_late_businesses_and_respects_access(managed, monkeypatch):
+    from flask import Blueprint, Flask
+    from api import business_management_api
+
+    conn, cursor = managed
+    cursor.execute("INSERT INTO businesses(id,name,owner_id) SELECT 'bulk-'||n, 'Ааа', 'u' FROM generate_series(1,1100) n")
+    cursor.execute("INSERT INTO users(id,email) VALUES ('other','other@example.ru')")
+    cursor.execute("""INSERT INTO businesses(id,name,owner_id,is_active) VALUES
+        ('platform','ЛокалОС','u',TRUE), ('other-platform','ЛокалОС чужой','other',TRUE),
+        ('archived-platform','ЛокалОС архив','u',FALSE)""")
+    cursor.execute("INSERT INTO business_members(id,business_id,user_id,role) VALUES ('access','b','other','viewer')")
+    conn.commit()
+    session = {'user_id':'u'}
+
+    class Database:
+        def __init__(self):
+            self.conn = conn
+
+        def rollback_and_close(self):
+            conn.rollback()
+
+    monkeypatch.setattr(business_management_api, 'DatabaseManager', Database)
+    monkeypatch.setattr(business_management_api, 'require_auth_from_request', lambda: session)
+    app = Flask(__name__)
+    blueprint = Blueprint('management', __name__)
+    business_management_api.register_business_management_routes(blueprint)
+    app.register_blueprint(blueprint)
+    client = app.test_client()
+
+    initial = client.get('/business-management?business_id=b')
+    assert initial.status_code == 200 and initial.json['businesses_has_more']
+    assert initial.json['businesses'][0]['id'] == 'b'
+    assert all(item['id'] != 'platform' for item in initial.json['businesses'])
+
+    def search(query):
+        return client.get('/business-management', query_string={'business_id':'b','team_business_query':query})
+
+    response = search('локалос')
+    assert response.status_code == 200
+    assert response.json == {'businesses':[{'id':'platform','name':'ЛокалОС','network_id':None}],'has_more':False}
+    response = search('Ааа')
+    assert response.json['has_more'] and len(response.json['businesses']) == 50
+    assert search('%').json['businesses'] == []
+    assert search('  ').status_code == 400
+    session.update(session_kind='demo', scope_business_id='b')
+    assert search('ЛокалОС').json['businesses'] == []
+    session.clear()
+    session.update(user_id='other')
+    assert search('ЛокалОС').status_code == 403
+
+
 @pytest.mark.parametrize('channel',['web','telegram'])
 def test_named_lookup_and_selected_network_work_beyond_catalog_limit(managed,channel):
     _,c=managed

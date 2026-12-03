@@ -36,12 +36,18 @@ def save_receipt(cursor, action_id, user_id, anchor_id, payload, result):
                    (action_id, user_id, anchor_id, digest(payload), json.dumps(result, ensure_ascii=False)))
 
 
-def owned_businesses(cursor, user):
+def owned_businesses(cursor, user, *, query='', anchor_id=None, limit=1000):
+    """Find businesses where the actor can manage the team, before limiting results."""
     cursor.execute("""SELECT b.id, b.name, b.network_id FROM businesses b
         LEFT JOIN networks n ON n.id=b.network_id
         WHERE (b.is_active=TRUE OR b.is_active IS NULL)
           AND (b.owner_id=%s OR n.owner_id=%s OR %s)
-        ORDER BY b.name, b.id LIMIT 1000""", (user['user_id'], user['user_id'], bool(user.get('is_superadmin'))))
+          AND (NOT %s OR b.id=%s)
+          AND (%s='' OR POSITION(LOWER(%s) IN LOWER(b.name))>0)
+        ORDER BY CASE WHEN b.id=%s THEN 0 ELSE 1 END, b.name, b.id LIMIT %s""",
+        (user['user_id'], user['user_id'], bool(user.get('is_superadmin')),
+         user.get('session_kind') == 'demo', user.get('scope_business_id'),
+         query, query, anchor_id, limit))
     return [row(cursor, raw) for raw in cursor.fetchall()]
 
 

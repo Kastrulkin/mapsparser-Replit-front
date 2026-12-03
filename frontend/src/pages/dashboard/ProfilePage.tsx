@@ -24,74 +24,21 @@ import { errorMessage } from '@/lib/errorMessage';
 import { getCapabilityAccessForBusiness } from '@/lib/subscriptionAccess';
 import { cn } from '@/lib/utils';
 import type { BusinessRecord, DashboardOutletContext } from '@/types/business';
-import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, Edit2, ExternalLink, FileSearch, Info, Mail, MapPin, Network, Phone, Plus, ShieldCheck, Trash2, User } from 'lucide-react';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { AlertTriangle, ArrowRight, Building2, CheckCircle2, Clock, Edit2, ExternalLink, FileSearch, Info, Mail, MapPin, Phone, Plus, ShieldCheck, Trash2, User } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 import { InitialSetupMenuResult } from '@/components/initial-setup/InitialBusinessSetup';
 import { Link, useLocation, useNavigate, useOutletContext } from 'react-router-dom';
 
-type ProfileStatusItem = {
-  label: string;
-  value: ReactNode;
-  hint?: string;
-  tone?: 'default' | 'positive' | 'warning';
-};
+type ProfileSection = 'business' | 'team' | 'subscription' | 'account' | 'knowledge';
 
-const ProfileStatusStrip = ({
-  items,
-  action,
-  note,
-  title,
-}: {
-  items: ProfileStatusItem[];
-  action: ReactNode;
-  note: ReactNode;
-  title: string;
-}) => (
-  <section className="overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
-    <div className="flex flex-col gap-4 border-b border-slate-100 px-5 py-4 lg:flex-row lg:items-center lg:justify-between">
-      <div>
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
-          {title}
-        </div>
-        <div className="mt-1 text-sm leading-6 text-slate-600">
-          {note}
-        </div>
-      </div>
-      <div className="flex shrink-0 flex-wrap gap-2">
-        {action}
-      </div>
-    </div>
-    <div className="grid gap-px bg-slate-100 md:grid-cols-2 2xl:grid-cols-4">
-      {items.map((item) => (
-        <div key={item.label} className="min-w-0 bg-white px-5 py-4">
-          <div className="flex items-center gap-2">
-            <span
-              className={cn(
-                'h-2.5 w-2.5 rounded-full',
-                item.tone === 'positive'
-                  ? 'bg-emerald-400'
-                  : item.tone === 'warning'
-                    ? 'bg-amber-400'
-                    : 'bg-slate-300'
-              )}
-            />
-            <div className="truncate text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
-              {item.label}
-            </div>
-          </div>
-          <div className="mt-2 truncate text-lg font-semibold text-slate-950">
-            {item.value}
-          </div>
-          {item.hint ? (
-            <div className="mt-1 line-clamp-2 text-sm leading-5 text-slate-600">
-              {item.hint}
-            </div>
-          ) : null}
-        </div>
-      ))}
-    </div>
-  </section>
-);
+function getProfileSection(params: URLSearchParams, hash: string): ProfileSection {
+  const section = params.get('section');
+  if (section === 'knowledge' || section === 'team' || section === 'subscription' || section === 'account') return section;
+  if (hash === '#subscription' || params.get('focus') === 'subscription' || params.has('payment') || params.get('yookassa_return') === '1') {
+    return 'subscription';
+  }
+  return 'business';
+}
 
 const defaultBusinessTypeOptions: Array<{ type_key: string; label: string }> = [
   { type_key: 'beauty_salon', label: 'Салон красоты' },
@@ -167,6 +114,21 @@ const isGoogleMapUrl = (value: string) => {
 export const ProfilePage = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const section = getProfileSection(new URLSearchParams(location.search), location.hash);
+  const [subscriptionOpened, setSubscriptionOpened] = useState(section === 'subscription');
+  useEffect(() => {
+    if (section === 'subscription') setSubscriptionOpened(true);
+  }, [section]);
+  const profileHref = (next: ProfileSection) => {
+    const current = new URLSearchParams(location.search);
+    const params = new URLSearchParams();
+    for (const key of ['business_id', 'scope_type']) {
+      const value = current.get(key);
+      if (value) params.set(key, value);
+    }
+    if (next !== 'business') params.set('section', next);
+    return params.size ? `/dashboard/profile?${params}` : '/dashboard/profile';
+  };
   const { user, currentBusinessId, currentBusiness, controlScope, updateBusiness, businesses, setBusinesses, reloadBusinesses, onBusinessChange } = useOutletContext<DashboardOutletContext>();
   const [editMode, setEditMode] = useState(false);
   const [editClientInfo, setEditClientInfo] = useState(false);
@@ -178,7 +140,6 @@ export const ProfilePage = () => {
   const { toast } = useToast();
   const isRu = language === 'ru';
   const previousParseStatusRef = useRef<string>('idle');
-  const businessInfoSectionRef = useRef<HTMLElement | null>(null);
   const subscriptionSectionRef = useRef<HTMLDivElement | null>(null);
 
   // Функция для преобразования значения типа бизнеса в читаемый текст
@@ -190,6 +151,7 @@ export const ProfilePage = () => {
   };
   const [savingClientInfo, setSavingClientInfo] = useState(false);
   const [form, setForm] = useState({ email: "", phone: "", name: "" });
+  const [savingProfile, setSavingProfile] = useState(false);
   const profileFormBeforeEditRef = useRef(form);
   const profileEditButtonRef = useRef<HTMLButtonElement>(null);
   const businessEditButtonRef = useRef<HTMLButtonElement>(null);
@@ -389,9 +351,6 @@ export const ProfilePage = () => {
       : 'After saving the link, go to Maps workspace to refresh listing data.';
   })();
 
-  const businessInfoHelperText = isRu
-    ? 'Добавьте ваш город, тип бизнеса и ссылку на бизнес на картах. Это нужно для сбора данных по заполнению вашей карточки, расчёта показателей, SEO-оптимизации и создания аудита.'
-    : 'Add your city, business type, and business map link. This is needed to collect listing data, calculate metrics, prepare SEO optimization, and generate the audit.';
   const fieldHints = {
     businessName: isRu
       ? 'Название используется в карточке бизнеса, аудите и аналитике.'
@@ -418,16 +377,17 @@ export const ProfilePage = () => {
 
   useEffect(() => {
     const params = new URLSearchParams(location.search);
-    const shouldFocusSubscription = (
+    const shouldFocusSubscription = section === 'subscription' && (
       location.hash === '#subscription' ||
       params.get('focus') === 'subscription' ||
       params.get('payment') === 'required'
     );
     if (!shouldFocusSubscription) return;
-    window.setTimeout(() => {
+    const timer = window.setTimeout(() => {
       subscriptionSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }, 120);
-  }, [location.hash, location.search]);
+    return () => window.clearTimeout(timer);
+  }, [location.hash, location.search, section]);
 
   useEffect(() => {
     const checkIfNetworkMaster = async () => {
@@ -448,47 +408,13 @@ export const ProfilePage = () => {
 
 
 
-  const loadOwnerData = useLatestCallback(async () => {
-    if (!currentBusinessId) return;
-
-    try {
-      const data = await newAuth.makeRequest(`/client-info?business_id=${currentBusinessId}`);
-      if (data.owner) {
-        // Показываем данные владельца бизнеса
-        setForm({
-          email: data.owner.email || "",
-          phone: data.owner.phone || "",
-          name: data.owner.name || ""
-        });
-      }
-    } catch (error) {
-      console.error('Ошибка загрузки данных владельца:', error);
-    }
-  });
-
   useEffect(() => {
-    // Если есть currentBusiness и это не наш бизнес, загружаем данные владельца
-    if (currentBusiness && currentBusiness.owner_id && currentBusiness.owner_id !== user?.id) {
-      // Показываем данные владельца из currentBusiness (если есть) или загружаем
-      if (currentBusiness.owner_email || currentBusiness.owner_name) {
-        setForm({
-          email: currentBusiness.owner_email || "",
-          phone: currentBusiness.owner_phone || "",
-          name: currentBusiness.owner_name || ""
-        });
-      } else {
-        // Загружаем данные владельца бизнеса через API
-        loadOwnerData();
-      }
-    } else if (user) {
-      // Показываем данные текущего пользователя
-      setForm({
-        email: user.email || "",
-        phone: user.phone || "",
-        name: user.name || ""
-      });
-    }
-  }, [user, currentBusiness, currentBusinessId, loadOwnerData]);
+    if (!user) return;
+    const cachedUser = newAuth.getCurrentUserSync();
+    const account = cachedUser?.id === user.id ? cachedUser : user;
+    setForm({ email: account.email || '', phone: account.phone || '', name: account.name || '' });
+    setEditMode(false);
+  }, [user]);
 
   useEffect(() => {
     const loadBusinessTypes = async () => {
@@ -514,15 +440,6 @@ export const ProfilePage = () => {
         const qs = currentBusinessId ? `?business_id=${currentBusinessId}` : '';
         const data = await newAuth.makeRequest(`/client-info${qs}`);
         if (!active) return;
-
-        // Если есть данные владельца бизнеса и это не наш бизнес, обновляем форму
-        if (data.owner && currentBusiness && currentBusiness.owner_id && currentBusiness.owner_id !== user?.id) {
-          setForm({
-            email: data.owner.email || "",
-            phone: data.owner.phone || "",
-            name: data.owner.name || ""
-          });
-        }
 
         // Загружаем точки сети ТОЛЬКО если текущий бизнес является частью сети
         if (currentBusiness?.network_id) {
@@ -668,37 +585,24 @@ export const ProfilePage = () => {
   };
 
   const handleUpdateProfile = async () => {
+    if (!user || user.demo_mode || savingProfile) return;
+    setSavingProfile(true);
+    setError(null);
+    setSuccess(null);
     try {
-      if (currentBusinessId) {
-        const data = await newAuth.makeRequest(`/business/${currentBusinessId}/profile`, {
-          method: 'POST',
-          body: JSON.stringify({
-            contact_name: form.name,
-            contact_phone: form.phone,
-            contact_email: form.email
-          })
-        });
-
-        // newAuth.makeRequest throws if not success/ok, assuming success
-        setEditMode(false);
-        setSuccess(t.dashboard.profile.profileUpdated);
-      } else {
-        const { user: updatedUser, error } = await newAuth.updateProfile({
-          name: form.name,
-          phone: form.phone
-        });
-
-        if (error) {
-          setError(error);
-          return;
-        }
-
-        setEditMode(false);
-        setSuccess(t.dashboard.profile.profileUpdated);
+      const { error: updateError } = await newAuth.updateProfile({ name: form.name, phone: form.phone });
+      if (updateError) {
+        setError(updateError);
+        return;
       }
+      setEditMode(false);
+      setSuccess(t.dashboard.profile.profileUpdated);
+      requestAnimationFrame(() => profileEditButtonRef.current?.focus());
     } catch (error: unknown) {
       console.error('Ошибка обновления профиля:', error);
       setError(errorMessage(error) || t.dashboard.profile.errorSave);
+    } finally {
+      setSavingProfile(false);
     }
   };
 
@@ -917,22 +821,6 @@ export const ProfilePage = () => {
     };
   };
 
-  const profileCompletion = (() => {
-    const fieldsTotal = 10;
-    let filled = 0;
-    if ((form.email || '').trim()) filled++;
-    if ((form.phone || '').trim()) filled++;
-    if ((form.name || '').trim()) filled++;
-    if (savedClientInfo.businessName.trim()) filled++;
-    if (savedClientInfo.businessType.trim()) filled++;
-    if (savedClientInfo.address.trim()) filled++;
-    if (savedClientInfo.city.trim()) filled++;
-    if (savedClientInfo.website.trim()) filled++;
-    if (savedClientInfo.workingHours.trim()) filled++;
-    if (hasSavedMapLinks) filled++;
-    return Math.round((filled / fieldsTotal) * 100);
-  })();
-
   const availableBusinessTypeOptions = businessTypes.length > 0 ? businessTypes : defaultBusinessTypeOptions;
   const savedBusinessType = clientInfo.businessType || currentBusiness?.business_type;
   const businessTypeOptions = savedBusinessType && !availableBusinessTypeOptions.some(item=>item.type_key===savedBusinessType)
@@ -953,21 +841,11 @@ export const ProfilePage = () => {
 
   const isAuditReady = parseStatus === 'completed' || parseStatus === 'done';
   const primaryProfileAction = (() => {
-    if (hasUnsavedClientInfoChanges) {
-      return {
-        label: isRu ? 'Сохранить изменения' : 'Save changes',
-        title: isRu ? 'Сохранит данные бизнеса перед запуском аудита.' : 'Saves business data before running the audit.',
-        onClick: handleSaveClientInfo,
-        disabled: savingClientInfo,
-        icon: CheckCircle2,
-      };
-    }
     if (!hasSavedMapLinks) {
       return {
         label: isRu ? 'Добавить ссылку на карту' : 'Add map link',
         title: isRu ? 'Откроет редактирование блока бизнеса и ссылок на карты.' : 'Opens business and map link editing.',
         onClick: scrollToBusinessInfo,
-        disabled: false,
         icon: MapPin,
       };
     }
@@ -976,7 +854,6 @@ export const ProfilePage = () => {
         label: isRu ? 'Открыть прогресс' : 'Open progress',
         title: isRu ? 'Откроет аудит, показатели и историю изменений.' : 'Opens audit, metrics, and change history.',
         onClick: () => navigate('/dashboard/progress?section=maps&audit=open'),
-        disabled: false,
         icon: FileSearch,
       };
     }
@@ -984,77 +861,49 @@ export const ProfilePage = () => {
       label: isRu ? 'Открыть доступ к аудиту' : 'Unlock the audit',
       title: isRu ? 'Выберите тариф «Карты», чтобы запустить аудит.' : 'Choose the Maps plan to run the audit.',
       onClick: () => navigate('/dashboard/profile?focus=subscription&tier=starter&return_to=%2Fdashboard%2Fcard#subscription'),
-      disabled: false,
       icon: ShieldCheck,
     };
     return {
       label: isRu ? 'К картам' : 'Maps',
       title: isRu ? 'Открывает раздел работы с картами, где запускается обновление данных карточки.' : 'Opens maps management where listing data refresh is started.',
       onClick: () => navigate('/dashboard/card'),
-      disabled: false,
       icon: ArrowRight,
     };
   })();
 
   const PrimaryProfileIcon = primaryProfileAction.icon;
-  const profileStatusItems: ProfileStatusItem[] = [
-    {
-      label: t.dashboard.profile.completion,
-      value: `${profileCompletion}%`,
-      hint: profileCompletion === 100
-        ? (isRu ? 'Данные заполнены.' : 'Details completed.')
-        : (isRu ? 'Осталось заполнить базовые поля.' : 'Complete the remaining basics.'),
-      tone: profileCompletion >= 85 ? 'positive' : 'warning',
-    },
-    {
-      label: isRu ? 'Карта' : 'Map',
-      value: hasSavedMapLinks ? (isRu ? 'Ссылка сохранена' : 'Link saved') : (isRu ? 'Нужна ссылка' : 'Link needed'),
-      hint: hasSavedMapLinks
-        ? (hasMapsAccess ? (isRu ? 'Можно обновлять данные.' : 'Data can be refreshed.') : (isRu ? 'Для аудита нужен тариф «Карты».' : 'The Maps plan is required for the audit.'))
-        : (isRu ? 'Добавьте Яндекс, 2ГИС или Google.' : 'Add Yandex, 2GIS, or Google.'),
-      tone: hasSavedMapLinks ? 'positive' : 'warning',
-    },
-    {
-      label: isRu ? 'Аудит' : 'Audit',
-      value: parseStatusLabel,
-      hint: parseStatusHelpText,
-      tone: isAuditReady ? 'positive' : hasSavedMapLinks ? 'default' : 'warning',
-    },
-    {
-      label: isRu ? 'Режим' : 'Mode',
-      value: isNetworkMaster ? (isRu ? 'Сеть' : 'Network') : isNetwork ? (isRu ? 'Точка сети' : 'Location') : (isRu ? 'Один бизнес' : 'Single business'),
-      hint: isNetworkMaster
-        ? (isRu ? 'Данные собираются по точкам сети.' : 'Data is collected by location.')
-        : (isRu ? 'Обычный режим кабинета.' : 'Standard dashboard mode.'),
-    },
+  const profileTabs: { id: ProfileSection; label: string }[] = [
+    { id: 'business', label: isRu ? 'Бизнес' : 'Business' },
+    { id: 'team', label: isRu ? 'Команда' : 'Team' },
+    { id: 'subscription', label: isRu ? 'Подписка' : 'Subscription' },
   ];
 
-  if (new URLSearchParams(location.search).get('section') === 'knowledge') {
+  if (section === 'knowledge') {
     const knowledgeScope = controlScope?.kind === 'platform' ? null : controlScope?.kind === 'network' ? {type:'network',id:controlScope.id} : currentBusinessId ? {type:'business',id:currentBusinessId} : null;
-    return <div className="space-y-4"><Button variant="ghost" onClick={()=>navigate('/dashboard/profile')}>{isRu?'Бизнес и команда':'Business and team'}</Button>{user?.demo_mode ? <DemoBusinessKnowledge /> : <BusinessKnowledge scope={knowledgeScope?.type==='network'?{type:'network',id:knowledgeScope.id}:knowledgeScope?{type:'business',id:knowledgeScope.id}:null} onBusinessChange={onBusinessChange} />}</div>;
+    return <div className="mx-auto max-w-5xl space-y-4"><Button variant="ghost" asChild><Link to={profileHref('business')}>{isRu?'Бизнес и команда':'Business and team'}</Link></Button>{user?.demo_mode ? <DemoBusinessKnowledge /> : <BusinessKnowledge scope={knowledgeScope?.type==='network'?{type:'network',id:knowledgeScope.id}:knowledgeScope?{type:'business',id:knowledgeScope.id}:null} onBusinessChange={onBusinessChange} />}</div>;
   }
 
   return (
-    <div className="space-y-6 pb-10">
+    <div className="mx-auto max-w-5xl space-y-4 pb-10 sm:space-y-5">
       <DashboardPageHeader
-        title={workNavigationCopy(language).label('profile')}
-        actions={(
-          <div className="flex flex-wrap gap-2">
-          <Button type="button" variant="outline" onClick={()=>navigate('/dashboard/profile?section=knowledge')}>{isRu?'Знания о бизнесе':'Business knowledge'}</Button>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={() => navigate('/dashboard/card')}
-            title={isRu ? 'Открывает раздел работы с картами, услугами, отзывами и SEO.' : 'Opens the maps workspace with services, reviews, and SEO tools.'}
-          >
-            <ArrowRight className="mr-2 h-4 w-4" />
-            {isRu ? 'Работа с картами' : 'Maps workspace'}
-          </Button>
-          </div>
+        title={section === 'account' ? (isRu ? 'Мой профиль' : 'My profile') : workNavigationCopy(language).label('profile')}
+        description={section === 'account' ? undefined : currentBusiness?.name || (isRu ? 'Выберите бизнес вверху' : 'Select a business above')}
+        actions={section === 'account' ? (
+          <Button asChild variant="outline"><Link to={profileHref('business')}>{isRu ? 'Бизнес и команда' : 'Business and team'}</Link></Button>
+        ) : (
+          <Button asChild variant="ghost" className="sm:hidden"><Link to={profileHref('account')}>{isRu ? 'Мой профиль' : 'My profile'}</Link></Button>
         )}
       />
+      {section !== 'account' && <nav aria-label={isRu ? 'Разделы бизнеса' : 'Business sections'}
+        className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1 sm:inline-grid">
+        {profileTabs.map(tab => <Link key={tab.id} to={profileHref(tab.id)} aria-current={section === tab.id ? 'page' : undefined}
+          className={cn('inline-flex min-h-11 items-center justify-center rounded-lg px-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring sm:px-5',
+            section === tab.id ? 'bg-background text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground')}>
+          {tab.label}
+        </Link>)}
+      </nav>}
 
-      {!user?.demo_mode && <InitialSetupMenuResult businessId={effectiveBusinessId} section="profile" />}
+      {section === 'business' && !user?.demo_mode && <InitialSetupMenuResult businessId={effectiveBusinessId} section="profile" />}
       {error && (
         <div role="alert" className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50/80 px-4 py-3 text-red-700">
           <AlertTriangle className="w-5 h-5 shrink-0" />
@@ -1069,33 +918,10 @@ export const ProfilePage = () => {
         </div>
       )}
 
-      <ProfileStatusStrip
-        items={profileStatusItems}
-        title={isRu ? 'Статус профиля' : 'Profile status'}
-        note={
-          isRu
-            ? 'Здесь задаются исходные данные бизнеса. После сохранения LocalOS использует их в картах, аудите, новостях и SEO.'
-            : 'This page stores the business source data used for maps, audits, posts, and SEO.'
-        }
-        action={(
-          <Button
-            type="button"
-            onClick={primaryProfileAction.onClick}
-            disabled={primaryProfileAction.disabled || clientInfoLoad !== 'ready'}
-            className="bg-slate-900 text-white hover:bg-slate-800 disabled:bg-slate-300"
-            title={primaryProfileAction.title}
-          >
-            <PrimaryProfileIcon className="mr-2 h-4 w-4" />
-            {primaryProfileAction.label}
-          </Button>
-        )}
-      />
-
       {/* Профиль пользователя */}
-      <DashboardSection
-        title={t.dashboard.profile.userProfile}
-        description={isRu ? 'Кто управляет аккаунтом и получает рабочие уведомления.' : 'Who manages the account and receives work notifications.'}
-        actions={!editMode && currentBusiness && currentBusiness.owner_id === user?.id ? (
+      {section === 'account' && <DashboardSection
+        title={isRu ? 'Данные аккаунта' : 'Account details'}
+        actions={!editMode && user && !user.demo_mode ? (
           <Button ref={profileEditButtonRef} onClick={() => {
             profileFormBeforeEditRef.current = form;
             setEditMode(true);
@@ -1105,15 +931,6 @@ export const ProfilePage = () => {
           </Button>
         ) : null}
       >
-        <div className="mb-6 flex justify-end">
-          {currentBusiness && currentBusiness.owner_id && currentBusiness.owner_id !== user?.id && (
-            <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-gray-100 text-gray-500 text-sm font-medium">
-              <ShieldCheck className="w-4 h-4" />
-              {t.dashboard.profile.notEditable}
-            </div>
-          )}
-        </div>
-
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -1136,7 +953,7 @@ export const ProfilePage = () => {
               type="text"
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
-              disabled={!editMode || (currentBusiness && currentBusiness.owner_id && currentBusiness.owner_id !== user?.id)}
+              disabled={!editMode || savingProfile}
               className={cn(
                 "w-full px-4 py-2.5 border rounded-xl transition-all duration-200",
                 editMode ? "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white" : "border-gray-200 bg-gray-50/50"
@@ -1152,7 +969,7 @@ export const ProfilePage = () => {
               type="tel"
               value={form.phone}
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              disabled={!editMode || (currentBusiness && currentBusiness.owner_id && currentBusiness.owner_id !== user?.id)}
+              disabled={!editMode || savingProfile}
               className={cn(
                 "w-full px-4 py-2.5 border rounded-xl transition-all duration-200",
                 editMode ? "border-gray-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-200 bg-white" : "border-gray-200 bg-gray-50/50"
@@ -1162,12 +979,12 @@ export const ProfilePage = () => {
         </div>
         {editMode && (
           <div className="mt-8 flex justify-end gap-3 border-t border-slate-100 pt-6">
-            <Button onClick={() => {
+            <Button disabled={savingProfile} onClick={() => {
               setForm(profileFormBeforeEditRef.current);
               setEditMode(false);
               requestAnimationFrame(() => profileEditButtonRef.current?.focus());
             }} variant="ghost">{t.dashboard.profile.cancel}</Button>
-            <Button onClick={handleUpdateProfile}>{t.dashboard.profile.save}</Button>
+            <Button disabled={savingProfile} onClick={handleUpdateProfile}>{t.dashboard.profile.save}</Button>
           </div>
         )}
         <div role="group" aria-labelledby="profile-messengers-title" className="mt-6 space-y-3 border-t border-slate-100 pt-5">
@@ -1188,10 +1005,9 @@ export const ProfilePage = () => {
             </Button>
           </div>
         </div>
-      </DashboardSection>
+      </DashboardSection>}
 
-      {/* Предупреждение, если бизнес не выбран */}
-      {currentBusinessId && <ContentRules key={currentBusinessId} businessId={currentBusinessId} />}
+      {section === 'business' && <>
       {!currentBusinessId && businesses && businesses.length > 1 && (
         <div className="bg-amber-50 rounded-2xl p-6 border border-amber-100 flex gap-4">
           <div className="p-3 bg-amber-100 rounded-full h-fit">
@@ -1215,52 +1031,15 @@ export const ProfilePage = () => {
 
       {/* Информация о бизнесе */}
       <DashboardSection
-        ref={businessInfoSectionRef}
-        title={t.dashboard.profile.businessInfo}
-        description={businessInfoHelperText}
-        actions={
-          <div className="flex flex-wrap gap-2">
-            {user?.is_superadmin && currentBusinessId && !editClientInfo && (
-              <Button
-                variant="outline"
-                onClick={async () => {
-                  if (!currentBusinessId) return;
-                  setSendingCredentials(true);
-                  setError(null);
-                  setSuccess(null);
-                  try {
-                    const data = await newAuth.makeRequest(`/superadmin/businesses/${currentBusinessId}/send-credentials`, {
-                      method: 'POST'
-                    });
-                    setSuccess(data.message || 'Credentials sent');
-                  } catch (err: unknown) {
-                    setError(t.common.error + ': ' + errorMessage(err));
-                  } finally {
-                    setSendingCredentials(false);
-                  }
-                }}
-                disabled={sendingCredentials}
-                className="gap-2"
-              >
-                <Mail className="w-4 h-4" />
-                {sendingCredentials ? t.dashboard.profile.sending : t.dashboard.profile.sendCredentials}
-              </Button>
-            )}
-            {!editClientInfo && (
-              <Button
-                ref={businessEditButtonRef}
-                onClick={() => setEditClientInfo(true)}
-                disabled={clientInfoLoad !== 'ready'}
-                variant="outline"
-                className="gap-2"
-                title={isRu ? 'Открывает редактирование данных бизнеса, ссылки на карту и параметров для аудита.' : 'Opens business details, map link, and audit-related settings for editing.'}
-              >
-                <Edit2 className="w-4 h-4" />
-                {t.dashboard.profile.edit}
-              </Button>
-            )}
-          </div>
-        }
+        title={isRu ? 'Данные бизнеса' : 'Business details'}
+        actions={!editClientInfo && (
+          <Button ref={businessEditButtonRef} onClick={() => setEditClientInfo(true)} className="gap-2"
+            disabled={clientInfoLoad !== 'ready'}
+            title={isRu ? 'Открывает редактирование данных бизнеса, ссылки на карту и параметров для аудита.' : 'Opens business details, map link, and audit-related settings for editing.'}>
+            <Edit2 className="size-4" />
+            {isRu ? 'Редактировать данные' : 'Edit business details'}
+          </Button>
+        )}
       >
         {clientInfoLoad === 'loading' && <p role="status" className="mb-4 text-sm text-muted-foreground">
           {isRu ? 'Загружаем данные бизнеса…' : 'Loading business details…'}
@@ -1273,20 +1052,25 @@ export const ProfilePage = () => {
             {isRu ? 'Повторить загрузку профиля' : 'Reload business details'}
           </Button>
         </div>}
-        {isNetwork && (
-          <div className="mb-6 inline-flex items-center gap-1.5 rounded-full bg-orange-50 px-3 py-1.5 text-sm font-semibold text-orange-700 ring-1 ring-orange-100">
-            <Network className="h-4 w-4" />
-            {isRu ? 'Точка сети' : 'Network location'}
-          </div>
-        )}
-        {hasUnsavedClientInfoChanges && (
-          <div className="mb-6 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-sm leading-6 text-amber-900">
-            {isRu
-              ? 'Следующий шаг: сначала сохраните изменения в информации о бизнесе. После этого запуск аудита и обновление данных будут использовать актуальную ссылку на карту.'
-              : 'Next step: save the business information changes first. After that, audit start and data refresh will use the current map link.'}
-          </div>
-        )}
+        {!editClientInfo && clientInfoLoad === 'ready' && <dl className="divide-y divide-border text-sm">
+          {[
+            { label: t.dashboard.profile.businessName, value: savedClientInfo.businessName },
+            { label: t.dashboard.profile.businessType, value: getBusinessTypeLabel(savedClientInfo.businessType) },
+            { label: t.dashboard.profile.address, value: [savedClientInfo.city, savedClientInfo.address].filter(Boolean).join(' · ') },
+            { label: t.dashboard.profile.workingHours, value: savedClientInfo.workingHours },
+            { label: isRu ? 'Сайт' : 'Website', value: savedClientInfo.website && (
+              <a href={websiteHref} target="_blank" rel="noreferrer" className="inline-flex max-w-full items-center gap-1.5 underline-offset-4 hover:underline focus-visible:underline">
+                <span className="min-w-0 break-all">{savedClientInfo.website}</span><ExternalLink className="size-4 shrink-0" />
+              </a>
+            ) },
+            { label: isRu ? 'Валюта и часовой пояс' : 'Currency and time zone', value: [savedClientInfo.currency, savedClientInfo.timezone].filter(Boolean).join(' · ') },
+          ].map(({ label, value }) => <div key={label} className="grid gap-1 py-3 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4">
+            <dt className="text-muted-foreground">{label}</dt>
+            <dd className="min-w-0 break-words font-medium">{value || <span className="font-normal text-muted-foreground">{isRu ? 'Не указано' : 'Not set'}</span>}</dd>
+          </div>)}
+        </dl>}
 
+        {editClientInfo && clientInfoLoad === 'ready' && <>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
           <div className="space-y-2">
             <label className="text-sm font-semibold text-gray-700 flex items-center gap-2">
@@ -1563,39 +1347,9 @@ export const ProfilePage = () => {
               </Button>
             )}
 
-            {hasMapLinks && (
-              <div className="mt-4 flex flex-col gap-3 rounded-2xl border border-sky-200 bg-sky-50/70 p-4 sm:flex-row sm:items-center sm:justify-between">
-                <div className="min-w-0">
-                  <div className="text-sm font-semibold text-sky-950">
-                    {hasUnsavedClientInfoChanges ? (isRu ? 'Ссылка ещё не сохранена' : 'Link not saved yet') : (isRu ? 'Ссылка сохранена' : 'Link saved')}
-                  </div>
-                  <div className="mt-1 text-sm leading-6 text-sky-900/85">
-                    {hasUnsavedClientInfoChanges
-                      ? (isRu ? 'Сохраните изменения, чтобы использовать эту ссылку для аудита.' : 'Save changes to use this link for the audit.')
-                      : hasMapsAccess
-                        ? (isRu ? 'Откройте работу с картами, чтобы обновить данные карточки.' : 'Open Maps to refresh listing data.')
-                        : (isRu ? 'Ссылка уже сохранена. Для аудита нужен тариф «Карты».' : 'The link is already saved. The Maps plan is required for the audit.')}
-                  </div>
-                </div>
-                <div className="flex shrink-0 flex-wrap gap-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={primaryProfileAction.onClick}
-                    disabled={primaryProfileAction.disabled}
-                    className="border-sky-200 bg-white text-sky-900 hover:bg-sky-100"
-                    title={primaryProfileAction.title}
-                  >
-                    <ArrowRight className="mr-2 h-4 w-4" />
-                    {primaryProfileAction.label}
-                  </Button>
-                </div>
-              </div>
-            )}
           </div>
         </div>
 
-        {editClientInfo && (
           <div className="mt-8 flex justify-end gap-3 border-t border-slate-100 pt-6">
             <Button
               onClick={() => {
@@ -1613,35 +1367,91 @@ export const ProfilePage = () => {
             </Button>
             <Button
               onClick={handleSaveClientInfo}
+              disabled={savingClientInfo}
               title={isRu ? 'Сохраняет данные бизнеса, чтобы их можно было использовать в картах, прогрессе и аудите.' : 'Saves business data so it can be used in maps management, progress, and the audit.'}
             >
-              {t.dashboard.profile.save}
+              {isRu ? 'Сохранить изменения' : 'Save changes'}
             </Button>
           </div>
-        )}
+        </>}
       </DashboardSection>
 
-<details className="rounded-xl border p-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{workCoherenceCopy(language).locations}</summary><NetworkManagement key={effectiveBusinessId} /></details>
-      <BusinessMembers businessId={effectiveBusinessId} isRu={isRu} />
-      <BusinessAdditionalSettings businessId={effectiveBusinessId} isRu={isRu} />
+      {!editClientInfo && clientInfoLoad !== 'error' && <section aria-label={isRu ? 'Карта и аудит' : 'Listing and audit'}
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-background px-4 py-3 sm:px-5">
+        <div className="min-w-0 space-y-0.5">
+          <h2 className="text-sm font-medium">{isRu ? 'Карта и аудит' : 'Listing and audit'}</h2>
+          <p className="text-pretty text-sm text-muted-foreground">
+            {clientInfoLoad === 'ready' ? parseStatusLabel : (isRu ? 'Загружаем статус…' : 'Loading status…')}
+          </p>
+        </div>
+        <Button type="button" variant="outline" onClick={primaryProfileAction.onClick}
+          disabled={clientInfoLoad !== 'ready'} title={clientInfoLoad === 'ready' ? parseStatusHelpText : primaryProfileAction.title}>
+          <PrimaryProfileIcon className="mr-2 size-4" />
+          {primaryProfileAction.label}
+        </Button>
+      </section>}
+      <BusinessAdditionalSettings key={effectiveBusinessId} businessId={effectiveBusinessId} isRu={isRu} />
+      {effectiveBusinessId && <div className="divide-y divide-border rounded-xl border border-border bg-background px-4 sm:px-5">
+        <Link to={profileHref('knowledge')} className="flex min-h-11 items-center justify-between gap-3 py-2 text-sm font-medium hover:underline focus-visible:underline">
+          {isRu ? 'Знания о бизнесе' : 'Business knowledge'}<ArrowRight className="size-4 shrink-0 text-muted-foreground" />
+        </Link>
+        <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">
+            {workCoherenceCopy(language).locations}
+            {(isNetworkMaster || isNetwork) && <span className="ml-2 font-normal text-muted-foreground">
+              {isNetworkMaster ? (isRu ? 'Сеть' : 'Network') : (isRu ? 'Точка сети' : 'Network location')}
+            </span>}
+          </summary>
+          <div className="pb-4"><NetworkManagement key={effectiveBusinessId} /></div>
+        </details>
+        {currentBusinessId && <details>
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{isRu ? 'Правила для контента' : 'Content rules'}</summary>
+          <div className="pb-4"><ContentRules key={currentBusinessId} businessId={currentBusinessId} /></div>
+        </details>}
+      </div>}
+      </>}
 
-      {/* Тарифы */}
+      {section === 'team' && <>
+        <BusinessMembers key={effectiveBusinessId} businessId={effectiveBusinessId} businessName={currentBusiness?.name} isRu={isRu} />
+        {user?.is_superadmin && currentBusinessId && <details className="rounded-xl border border-border bg-background px-4 sm:px-5">
+          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium">{isRu ? 'Действия суперадминистратора' : 'Platform administration'}</summary>
+          <div className="pb-4">
+            <Button type="button" variant="outline" disabled={sendingCredentials} className="gap-2" onClick={async () => {
+              setSendingCredentials(true);
+              setError(null);
+              setSuccess(null);
+              try {
+                const data = await newAuth.makeRequest(`/superadmin/businesses/${currentBusinessId}/send-credentials`, { method: 'POST' });
+                setSuccess(data.message || 'Credentials sent');
+              } catch (err: unknown) {
+                setError(t.common.error + ': ' + errorMessage(err));
+              } finally {
+                setSendingCredentials(false);
+              }
+            }}>
+              <Mail className="size-4" />
+              {sendingCredentials ? t.dashboard.profile.sending : t.dashboard.profile.sendCredentials}
+            </Button>
+          </div>
+        </details>}
+      </>}
+      {(section === 'subscription' || subscriptionOpened) && <div hidden={section !== 'subscription'} className="space-y-4 sm:space-y-5">
       <div id="subscription" ref={subscriptionSectionRef} className="scroll-mt-24">
         <DashboardSection
-          title="Подписка и доступ"
-          description="Тариф, срок действия и доступные возможности для текущего бизнеса."
+          title={isRu ? 'Подписка и оплата' : 'Subscription and billing'}
+          description={isRu ? 'Тариф и оплата выбранного бизнеса.' : 'Plan and payment for the selected business.'}
         >
           <SubscriptionManagement businessId={currentBusinessId} business={currentBusiness} />
         </DashboardSection>
       </div>
 
-      {/* Счётчик кредитов */}
       <UserTokenUsageSummary
         businessId={currentBusinessId}
         subscriptionTier={currentBusiness?.subscription_tier}
         subscriptionEndsAt={currentBusiness?.subscription_ends_at}
         trialEndsAt={currentBusiness?.trial_ends_at}
       />
+      </div>}
     </div>
   );
 };

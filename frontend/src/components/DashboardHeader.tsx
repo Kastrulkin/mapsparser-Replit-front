@@ -1,4 +1,3 @@
-import { workNavigationCopy } from '@/lib/workNavigation';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import type { User } from '@/lib/auth_new';
 import type { BusinessRecord } from '@/types/business';
@@ -176,7 +175,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {isAuthenticated && currentUser ? (
             <div className="hidden items-center gap-3 pl-2 sm:flex">
-              <Link to="/dashboard/profile" aria-label={workNavigationCopy(language).label('profile')} className="flex items-center gap-2 group">
+              <Link to="/dashboard/profile?section=account" aria-label={language === 'ru' ? 'Мой профиль' : 'My profile'} className="flex min-h-11 items-center gap-2 group">
                 <div className="h-9 w-9 rounded-full border border-slate-200 bg-white p-[2px] shadow-sm transition-all group-hover:border-slate-300 group-hover:shadow-md">
                   <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-50">
                     <UserCircle className="h-5 w-5 text-slate-600" />

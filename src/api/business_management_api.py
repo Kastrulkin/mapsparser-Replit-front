@@ -36,15 +36,24 @@ def register_business_management_routes(bp):
             actor.update({key: user[key] for key in ('session_kind', 'scope_business_id') if key in user})
             roles = actor_roles(cursor, business_id, actor)
             if request.method == 'GET':
-                targets = owned_businesses(cursor, actor) if roles_allow(roles, 'team.manage') else []
-                if actor.get('session_kind') == 'demo':
-                    targets = [item for item in targets if item['id'] == actor.get('scope_business_id')]
+                can_manage_team = roles_allow(roles, 'team.manage')
+                query = request.args.get('team_business_query')
+                if query is not None:
+                    if not can_manage_team:
+                        return jsonify({'error': 'Нет права управлять пользователями бизнеса'}), 403
+                    query = query.strip()
+                    if not query or len(query) > 160:
+                        return jsonify({'error': 'Введите название бизнеса (до 160 символов)'}), 400
+                    matches = owned_businesses(cursor, actor, query=query, limit=51)
+                    return jsonify({'businesses': matches[:50], 'has_more': len(matches) > 50})
+                targets = owned_businesses(cursor, actor, anchor_id=business_id, limit=1001) if can_manage_team else []
                 cursor.execute('SELECT n.owner_id FROM networks n JOIN businesses b ON b.network_id=n.id WHERE b.id=%s', (business_id,))
                 from services.business_chat_changes import row
                 network_owner = row(cursor,cursor.fetchone()).get('owner_id')
                 can_manage_network = bool(network_owner and (network_owner == user_id or actor.get('is_superadmin')) and actor.get('session_kind') != 'demo')
                 return jsonify({'fields': public_registry(), 'roles': role_options(), 'profile': read_profile(cursor,business_id),
-                    'businesses': targets, 'can_manage_network':can_manage_network, 'can_manage_team': roles_allow(roles,'team.manage'), 'can_edit': roles_allow(roles,'business.settings.write')})
+                    'businesses': targets[:1000], 'businesses_has_more': len(targets) > 1000, 'can_manage_network':can_manage_network,
+                    'can_manage_team': can_manage_team, 'can_edit': roles_allow(roles,'business.settings.write')})
             kind = payload.get('kind')
             if kind not in {'settings', 'team'}:
                 return jsonify({'error': 'Выберите действие'}), 400
