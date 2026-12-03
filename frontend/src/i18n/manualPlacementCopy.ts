@@ -16,3 +16,18 @@ export const manualPlacementCopy: Record<Language, readonly [
   ha: ['Na duba kuma rubutu da hotunan da aka zaɓa suna bayyana daidai a dandamalin.', 'Buɗe a dandamalin', 'Kwafi rubutu', 'An kwafi rubutun.', 'An kasa kwafin rubutun.', 'Sauke hoto', 'Yi alama cewa an wallafa'],
   kk: ['Платформада мәтін мен таңдалған фотолардың дұрыс көрінетінін тексердім.', 'Платформада ашу', 'Мәтінді көшіру', 'Мәтін көшірілді.', 'Мәтінді көшіру мүмкін болмады.', 'Фотоны жүктеп алу', 'Жарияланған деп белгілеу'],
 };
+
+export const manualPreparationCopy: Record<Language, readonly [prepare: string, preparing: string, ready: string, failed: string]> = {
+  ru: ['Разместить вручную', 'Готовим…', '{platform}: подготовлено для ручного размещения.', 'Не удалось подготовить ручное размещение.'],
+  en: ['Publish manually', 'Preparing…', 'Ready to publish manually on {platform}.', 'Couldn’t prepare the post for manual publishing.'],
+  es: ['Publicar manualmente', 'Preparando…', 'Listo para publicar manualmente en {platform}.', 'No se pudo preparar la publicación manual.'],
+  fr: ['Publier manuellement', 'Préparation…', 'Prêt à être publié manuellement sur {platform}.', 'Impossible de préparer la publication manuelle.'],
+  de: ['Manuell veröffentlichen', 'Wird vorbereitet…', 'Bereit zur manuellen Veröffentlichung auf {platform}.', 'Der Beitrag konnte nicht für die manuelle Veröffentlichung vorbereitet werden.'],
+  el: ['Μη αυτόματη δημοσίευση', 'Προετοιμασία…', 'Έτοιμο για μη αυτόματη δημοσίευση στο {platform}.', 'Δεν ήταν δυνατή η προετοιμασία για μη αυτόματη δημοσίευση.'],
+  tr: ['Elle yayımla', 'Hazırlanıyor…', 'Gönderi {platform} üzerinde elle yayımlanmaya hazır.', 'Gönderi elle yayımlanmak üzere hazırlanamadı.'],
+  ar: ['النشر يدويًا', 'جارٍ التجهيز…', 'المنشور جاهز للنشر يدويًا على {platform}.', 'تعذّر تجهيز المنشور للنشر يدويًا.'],
+  th: ['เผยแพร่ด้วยตนเอง', 'กำลังเตรียม…', 'พร้อมเผยแพร่ด้วยตนเองบน {platform}', 'เตรียมโพสต์สำหรับเผยแพร่ด้วยตนเองไม่ได้'],
+  hy: ['Հրապարակել ձեռքով', 'Նախապատրաստվում է…', 'Պատրաստ է ձեռքով հրապարակման {platform} հարթակում։', 'Չհաջողվեց պատրաստել գրառումը ձեռքով հրապարակման համար։'],
+  ha: ['Wallafa da hannu', 'Ana shiryawa…', 'An shirya wallafar don wallafawa da hannu a {platform}.', 'An kasa shirya wallafar don wallafawa da hannu.'],
+  kk: ['Қолмен жариялау', 'Дайындалып жатыр…', '{platform} платформасында қолмен жариялауға дайын.', 'Жазбаны қолмен жариялауға дайындау мүмкін болмады.'],
+};

@@ -1,6 +1,6 @@
 import { publicationConfirmationCopy } from '@/i18n/publicationConfirmationCopy';
 import { publicationResultCopy } from '@/i18n/publicationResultCopy';
-import { manualPlacementCopy } from '@/i18n/manualPlacementCopy';
+import { manualPlacementCopy, manualPreparationCopy } from '@/i18n/manualPlacementCopy';
 import { contentPhotoCopyFeedback, contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
 import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
@@ -1797,6 +1797,7 @@ function ContentWorkspace() {
     }
   };
 
+  const preparationCopy = manualPreparationCopy[language];
   const openManualPublish = async (post: SocialPost) => {
     if (!currentPlan?.id) return;
     setBusyAction(`manual-publish-${post.id}`);
@@ -1807,10 +1808,10 @@ function ContentWorkspace() {
         body: JSON.stringify({ reason: 'Ручное размещение выбрано в контент-плане.' }),
       });
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(`${platformShortLabel(post)}: подготовлено для ручного размещения.`);
+      setActionMessage(preparationCopy[2].replace('{platform}', platformShortLabel(post)));
       setChannelDetailsOpen(true);
     } catch (manualError) {
-      setError(manualError instanceof Error ? manualError.message : 'Не удалось выбрать ручное размещение');
+      setError(language === 'ru' && manualError instanceof Error ? manualError.message : preparationCopy[3]);
     } finally {
       setBusyAction('');
     }
@@ -3406,7 +3407,7 @@ function ContentWorkspace() {
                                         disabled={Boolean(busyAction)}
                                         className="min-h-10 rounded-xl bg-white px-3 text-xs active:scale-[0.96] transition-transform"
                                       >
-                                        {busyAction === `manual-publish-${post.id}` ? 'Готовим...' : 'Разместить вручную'}
+                                        {busyAction === `manual-publish-${post.id}` ? preparationCopy[1] : preparationCopy[0]}
                                       </Button>
                                     </div>
                                   ) : null}
