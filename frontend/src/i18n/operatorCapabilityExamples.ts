@@ -13,6 +13,7 @@ const featureKeys = [
   'operator.help', 'operator.product_explain', 'operator.query', 'reviews.manual.add',
   'business.knowledge', 'work.schedule', 'work.day_brief', 'work.colleague', 'work.policy', 'team.manage',
   'finance.daily.write', 'finance.manage', 'average_ticket.manage', 'appointments.read', 'support.manage', 'support.read',
+  'settings.input', 'network.manage', 'network.read', 'settings.manage', 'settings.read',
 ];
 type Example = readonly [title: string, command: string];
 
@@ -25,6 +26,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
   Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example,
+  Example, Example, Example, Example, Example,
 ]> = {
   en: [
     ['Listing status', 'Show my listing status'],
@@ -78,6 +80,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Client appointments", "Show tomorrow’s appointments"],
     ["Support and troubleshooting", "Why isn’t the integration working?"],
     ["LocalOS status", "What needs my attention right now?"],
+    ["Business city, currency and time zone", "Set the business currency and time zone"],
+    ["Manage business locations", "Show me which locations need attention"],
+    ["Location status", "Which locations need attention?"],
+    ["Settings and integrations", "Check our integrations"],
+    ["Integration status", "Which integrations are working?"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -131,6 +138,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Kundentermine", "Zeig mir die Termine für morgen"],
     ["Support und Fehlerbehebung", "Warum funktioniert die Anbindung nicht?"],
     ["LocalOS-Status", "Was muss ich gerade prüfen?"],
+    ["Stadt, Währung und Zeitzone des Betriebs", "Lege die Währung und Zeitzone des Betriebs fest"],
+    ["Standorte verwalten", "Zeig mir, bei welchen Standorten Handlungsbedarf besteht"],
+    ["Status der Standorte", "Welche Standorte brauchen Aufmerksamkeit?"],
+    ["Einstellungen und Anbindungen", "Prüfe unsere Anbindungen"],
+    ["Status der Anbindungen", "Welche Anbindungen funktionieren?"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -184,6 +196,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Rendez-vous clients", "Montre-moi les rendez-vous de demain"],
     ["Assistance et dépannage", "Pourquoi la connexion ne fonctionne-t-elle pas ?"],
     ["État de LocalOS", "Qu’est-ce qui demande mon attention en ce moment ?"],
+    ["Ville, devise et fuseau horaire de l’établissement", "Définis la devise et le fuseau horaire de l’établissement"],
+    ["Gestion des établissements", "Montre-moi les établissements qui demandent un suivi"],
+    ["État des établissements", "Quels établissements demandent un suivi ?"],
+    ["Paramètres et intégrations", "Vérifie nos intégrations"],
+    ["État des intégrations", "Quelles intégrations fonctionnent ?"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -237,6 +254,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Citas de clientes", "Muéstrame las citas de mañana"],
     ["Ayuda y resolución de problemas", "¿Por qué no funciona la integración?"],
     ["Estado de LocalOS", "¿Qué requiere mi atención ahora?"],
+    ["Ciudad, moneda y zona horaria del negocio", "Configura la moneda y la zona horaria del negocio"],
+    ["Gestión de centros", "Muéstrame qué centros necesitan atención"],
+    ["Estado de los centros", "¿Qué centros necesitan atención?"],
+    ["Ajustes e integraciones", "Revisa nuestras integraciones"],
+    ["Estado de las integraciones", "¿Qué integraciones funcionan?"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -290,6 +312,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Ραντεβού πελατών", "Δείξε μου τα αυριανά ραντεβού"],
     ["Υποστήριξη και επίλυση προβλημάτων", "Γιατί δεν λειτουργεί η σύνδεση;"],
     ["Κατάσταση του LocalOS", "Τι χρειάζεται την προσοχή μου τώρα;"],
+    ["Πόλη, νόμισμα και ζώνη ώρας της επιχείρησης", "Όρισε το νόμισμα και τη ζώνη ώρας της επιχείρησης"],
+    ["Διαχείριση καταστημάτων", "Δείξε μου ποια καταστήματα χρειάζονται έλεγχο"],
+    ["Κατάσταση καταστημάτων", "Ποια καταστήματα χρειάζονται έλεγχο;"],
+    ["Ρυθμίσεις και συνδέσεις", "Έλεγξε τις συνδέσεις μας"],
+    ["Κατάσταση συνδέσεων", "Ποιες συνδέσεις λειτουργούν;"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -343,6 +370,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Müşteri randevuları", "Yarının randevularını göster"],
     ["Destek ve sorun giderme", "Entegrasyon neden çalışmıyor?"],
     ["LocalOS durumu", "Şu anda neyi kontrol etmeliyim?"],
+    ["İşletmenin şehri, para birimi ve saat dilimi", "İşletmenin para birimini ve saat dilimini ayarla"],
+    ["Şube yönetimi", "Hangi şubeleri kontrol etmem gerektiğini göster"],
+    ["Şube durumu", "Hangi şubelerin kontrol edilmesi gerekiyor?"],
+    ["Ayarlar ve entegrasyonlar", "Entegrasyonlarımızı kontrol et"],
+    ["Entegrasyon durumu", "Hangi entegrasyonlar çalışıyor?"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -396,6 +428,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["مواعيد العملاء", "اعرض مواعيد الغد"],
     ["الدعم وحل المشكلات", "لماذا لا يعمل الربط؟"],
     ["حالة LocalOS", "ما الذي يحتاج إلى انتباهي الآن؟"],
+    ["مدينة النشاط التجاري وعملته ومنطقته الزمنية", "حدّد العملة والمنطقة الزمنية للنشاط التجاري"],
+    ["إدارة الفروع", "اعرض الفروع التي تحتاج إلى متابعة"],
+    ["حالة الفروع", "ما الفروع التي تحتاج إلى متابعة؟"],
+    ["الإعدادات وعمليات الربط", "تحقّق من عمليات الربط لدينا"],
+    ["حالة الربط", "ما عمليات الربط التي تعمل؟"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -449,6 +486,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["นัดหมายลูกค้า", "ขอดูนัดหมายของวันพรุ่งนี้"],
     ["ความช่วยเหลือและการแก้ปัญหา", "ทำไมการเชื่อมต่อจึงใช้งานไม่ได้"],
     ["สถานะ LocalOS", "ตอนนี้มีอะไรที่ต้องตรวจสอบบ้าง"],
+    ["เมือง สกุลเงิน และเขตเวลาของธุรกิจ", "ตั้งค่าสกุลเงินและเขตเวลาของธุรกิจ"],
+    ["จัดการสาขา", "แสดงสาขาที่ต้องตรวจสอบ"],
+    ["สถานะของแต่ละสาขา", "สาขาไหนต้องตรวจสอบบ้าง"],
+    ["การตั้งค่าและการเชื่อมต่อ", "ตรวจสอบการเชื่อมต่อให้หน่อย"],
+    ["สถานะการเชื่อมต่อ", "การเชื่อมต่อไหนใช้งานได้บ้าง"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -502,6 +544,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Հաճախորդների ամրագրումներ", "Ցույց տուր վաղվա ամրագրումները։"],
     ["Աջակցություն և խնդիրների լուծում", "Ինչո՞ւ միացումը չի աշխատում։"],
     ["LocalOS-ի կարգավիճակ", "Ի՞նչն այժմ իմ ուշադրության կարիքն ունի։"],
+    ["Բիզնեսի քաղաքը, արժույթը և ժամային գոտին", "Սահմանիր բիզնեսի արժույթն ու ժամային գոտին։"],
+    ["Մասնաճյուղերի կառավարում", "Ցույց տուր, թե որ մասնաճյուղերն են ուշադրության կարիք ունենում։"],
+    ["Մասնաճյուղերի վիճակը", "Ո՞ր մասնաճյուղերին է պետք ուշադրություն դարձնել։"],
+    ["Կարգավորումներ և միացումներ", "Ստուգիր մեր միացումները։"],
+    ["Միացումների վիճակը", "Ո՞ր միացումներն են աշխատում։"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -555,6 +602,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Lokutan da kwastomomi suka kama", "Nuna min lokutan da kwastomomi suka kama gobe"],
     ["Taimako da warware matsaloli", "Me ya sa haɗin ba ya aiki?"],
     ["Halin LocalOS", "Me ya kamata in duba yanzu?"],
+    ["Birni, kuɗi da yankin lokacin kasuwanci", "Saita kuɗin da kasuwancin ke amfani da shi da yankin lokacinsa"],
+    ["Kula da rassa", "Nuna min rassan da ke buƙatar kulawa"],
+    ["Halin rassa", "Waɗanne rassa ne ke buƙatar kulawa?"],
+    ["Saituna da haɗin manhajoji", "Duba haɗin manhajojinmu"],
+    ["Halin haɗin manhajoji", "Waɗanne haɗi ne suke aiki?"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
@@ -608,6 +660,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Клиенттердің жазбалары", "Ертеңге жазылған клиенттерді көрсет"],
     ["Қолдау және ақауларды анықтау", "Байланыс неге жұмыс істемей тұр?"],
     ["LocalOS күйі", "Қазір нені тексеруім керек?"],
+    ["Бизнестің қаласы, валютасы мен уақыт белдеуі", "Бизнестің валютасы мен уақыт белдеуін орнат"],
+    ["Филиалдарды басқару", "Тексеруді қажет ететін филиалдарды көрсет"],
+    ["Филиалдардың күйі", "Қай филиалдарды тексеру керек?"],
+    ["Баптаулар мен қосылымдар", "Қосылымдарымызды тексер"],
+    ["Қосылымдардың күйі", "Қай қосылымдар жұмыс істеп тұр?"],
   ],
 };
 
