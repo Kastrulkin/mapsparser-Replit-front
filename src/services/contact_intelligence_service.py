@@ -78,6 +78,7 @@ CONTACT_PAGE_HINTS = (
 )
 EMAIL_PATTERN = re.compile(r"(?<![\w.+-])([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})(?![\w.-])", re.I)
 PHONE_PATTERN = re.compile(r"(?:\+?\d[\d\s().-]{8,}\d)")
+MEDICAL_SERVICE_CODE = re.compile(r"(?<![\d.+])(?:[ABАВ]\s*)?\d{2}\.\d{2}\.\d{3}\.\d{3}(?!\d|\.\d)", re.I)
 EXTERNAL_SERVICE_EMAIL_DOMAINS = {"dikidi.net"}
 EXTERNAL_SERVICE_TELEGRAM_USERNAMES = {"dikidi_business"}
 UNSUPPORTED_PROMISE_PATTERNS = (
@@ -157,8 +158,14 @@ def json_safe(value: Any) -> Any:
     return value
 
 
+def is_medical_service_code(value: Any) -> bool:
+    return bool(MEDICAL_SERVICE_CODE.fullmatch(str(value or "").strip()))
+
+
 def normalize_phone(value: Any) -> str:
     raw = str(value or "").strip()
+    if is_medical_service_code(raw):
+        return ""
     digits = re.sub(r"\D", "", raw)
     if not raw.startswith("+") and len(digits) not in {10, 11}:
         return ""
@@ -689,8 +696,10 @@ def extract_contacts_from_html(html: str, page_url: str) -> list[dict[str, Any]]
     text = soup.get_text(" ", strip=True)
     for email in EMAIL_PATTERN.findall(text):
         add("email", email)
-    for match in PHONE_PATTERN.finditer(text):
-        if _looks_like_non_phone_identifier(text, match.start(), match.end()):
+    # HTML text can place a catalogue code directly after a valid phone.
+    phone_text = MEDICAL_SERVICE_CODE.sub(";", text)
+    for match in PHONE_PATTERN.finditer(phone_text):
+        if _looks_like_non_phone_identifier(phone_text, match.start(), match.end()):
             continue
         add("phone", match.group(0))
     for anchor in soup.select("a[href]"):

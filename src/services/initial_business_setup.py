@@ -19,6 +19,7 @@ from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
 from services import initial_setup_photos, map_card_initial_audit
+from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import clean, dated, read_map, read_social, read_website, source_url
 from services.website_seo_audit import unavailable as audit_unavailable
 
@@ -804,17 +805,20 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
 
 
 def source_findings(row, kind):
-    findings = {}
-    for source in row['data'].get('sources', {}).values():
-        if source['status'] != 'ready' or source.get('competitor'):
-            continue
-        for finding in source.get(kind, []):
-            key = fingerprint(finding.get('field'), finding['text'], finding['url'])
-            findings[key] = finding
+    data = row['data']
+    items = [
+        finding
+        for source in data.get('sources', {}).values()
+        if source['status'] == 'ready' and not source.get('competitor')
+        for finding in source.get(kind, [])
+    ]
     if kind == 'profile':
-        for finding in row['data'].get('lead_contacts', []):
-            findings[fingerprint(finding.get('field'), finding['text'], finding['url'])] = finding
-    return findings
+        items.extend(data.get('lead_contacts', []))
+    return {
+        fingerprint(finding.get('field'), finding['text'], finding['url']): finding
+        for finding in items
+        if finding.get('field') != 'contact_phone' or not is_medical_service_code(finding['text'])
+    }
 
 
 def _profile_fill_values(row, profile):
