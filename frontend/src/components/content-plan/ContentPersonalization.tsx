@@ -1,3 +1,4 @@
+import { contentSettingsCopy } from '@/i18n/contentSettingsCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
 import { useContext, useEffect, useRef, useState } from 'react';
@@ -13,7 +14,6 @@ type Profile = {
   preferences?: { business_description?: string; audience_description?: string; tone_instruction?: string; editorial_notes?: Array<{ id: string; kind: string; text: string }> };
   examples?: Array<{ id: string; text: string }>;
 };
-const steps = ['О бизнесе', 'О клиентах', 'Как писать'];
 
 /** One content setup for web, Telegram and MAX. Facts and examples retain their existing storage. */
 export function ContentPersonalization({ businessId, open, onOpenChange, headers, onOpenKnowledge }: {
@@ -28,10 +28,12 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
   const [example, setExample] = useState('');
   const [step, setStep] = useState(0);
   const referenceLanguage = useContext(LanguageContext)?.language ?? 'ru';
+  const copy = contentSettingsCopy[referenceLanguage];
+  const steps = [copy.businessStep, copy.audienceStep, copy.toneStep];
   const [references, setReferences] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
-  const [saved, setSaved] = useState('');
+  const [error, setError] = useState<{ key: 'loadError' | 'saveError' | 'exampleError'; detail?: string } | null>(null);
+  const [saved, setSaved] = useState(false);
   const [pendingClose, setPendingClose] = useState<'close' | 'knowledge' | null>(null);
   const [savedFields, setSavedFields] = useState({ business: '', audience: '', tone: '' });
   const generation = useRef(0);
@@ -39,7 +41,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
   useEffect(() => {
     const version = ++generation.current;
     setProfile(null); setBusiness(''); setAudience(''); setTone(''); setStory(''); setExample('');
-    setError(''); setSaved(''); setStep(0); setReferences(false); setBusy(false); setPendingClose(null);
+    setError(null); setSaved(false); setStep(0); setReferences(false); setBusy(false); setPendingClose(null);
     if (!open || !businessId) return;
     setBusy(true);
     void contentRequest<{ profile: Profile }>(endpoint, undefined, headers).then(({ profile: loaded }) => {
@@ -47,7 +49,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
       setSavedFields({ business: loaded.preferences?.business_description || '', audience: loaded.preferences?.audience_description || '', tone: loaded.preferences?.tone_instruction || loaded.summary || '' });
       setProfile(loaded); setBusiness(loaded.preferences?.business_description || '');
       setAudience(loaded.preferences?.audience_description || ''); setTone(loaded.preferences?.tone_instruction || loaded.summary || '');
-    }).catch(reason => { if (generation.current === version) setError(reason instanceof Error ? reason.message : 'Не удалось загрузить настройки.'); })
+    }).catch(reason => { if (generation.current === version) setError({ key: 'loadError', detail: reason instanceof Error ? reason.message : undefined }); })
       .finally(() => { if (generation.current === version) setBusy(false); });
     return () => { generation.current += 1; };
   }, [businessId, open, endpoint, headers]);
@@ -55,7 +57,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
   const save = async () => {
     if (!profile || busy) return;
     const version = generation.current;
-    setBusy(true); setError(''); setSaved('');
+    setBusy(true); setError(null); setSaved(false);
     try {
       const result = await contentRequest<{ profile: Profile }>('/content-voice', {
         method: 'PATCH', body: JSON.stringify({ business_id: businessId, expected_version: profile.version,
@@ -64,24 +66,24 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
       }, headers);
       if (generation.current !== version) return;
       setProfile(result.profile); setStory(''); setSavedFields({ business, audience, tone });
-      setSaved('Сохранено для будущих текстов. Готовые посты не изменены.');
+      setSaved(true);
     } catch (reason) {
       if (generation.current === version) {
-        setError(reason instanceof Error ? reason.message : 'Не удалось сохранить.');
+        setError({ key: 'saveError', detail: reason instanceof Error ? reason.message : undefined });
         if (reason instanceof ContentAccessError) { setProfile(null); setBusiness(''); setAudience(''); setStory(''); setTone(''); setExample(''); }
       }
     } finally { if (generation.current === version) setBusy(false); }
   };
   const changeExample = async (id?: string) => {
     const version = generation.current;
-    setBusy(true); setError('');
+    setBusy(true); setError(null);
     try {
       await contentRequest(id ? '/content-voice/examples/' + encodeURIComponent(id) : '/content-voice/examples', {
         method: id ? 'DELETE' : 'POST', ...(!id ? { body: JSON.stringify({ business_id: businessId, text: example, origin: 'manual', quality_status: 'reference' }) } : {}),
       }, headers);
       const result = await contentRequest<{ profile: Profile }>(endpoint, undefined, headers);
       if (generation.current === version) { setProfile(result.profile); setExample(''); }
-    } catch (reason) { if (generation.current === version) setError(reason instanceof Error ? reason.message : 'Не удалось сохранить пример.'); }
+    } catch (reason) { if (generation.current === version) setError({ key: 'exampleError', detail: reason instanceof Error ? reason.message : undefined }); }
     finally { if (generation.current === version) setBusy(false); }
   };
   const dirty = Boolean(profile && (business !== savedFields.business || audience !== savedFields.audience || tone !== savedFields.tone || story.trim() || example.trim()));
@@ -101,40 +103,40 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
   return <>
     <Dialog open={open && !references} onOpenChange={value => { if (!value) requestClose('close'); }}>
       <DialogContent className={`flex max-h-[90dvh] flex-col overflow-hidden text-foreground sm:max-w-xl ${headers ? 'dark' : ''}`}>
-        <DialogHeader><DialogTitle>Настроить контент</DialogTitle><DialogDescription>Три коротких шага, чтобы тексты были похожи на вас и понятны вашим клиентам.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{copy.title}</DialogTitle><DialogDescription>{copy.intro}</DialogDescription></DialogHeader>
         <Button id="content-references-button" variant="outline" disabled={busy} onClick={() => setReferences(true)}>{referenceLanguage === 'ru' ? 'Источники и подходы' : contentReferencePanelCopy[referenceLanguage][4]}</Button>
-        <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" disabled={busy} onClick={() => requestClose('knowledge')}>Общие сведения и документы о бизнесе</Button>
-        <nav aria-label="Шаги настройки контента" className="grid grid-cols-3 gap-2">{steps.map((label, index) => <Button key={label} className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs" variant={step === index ? 'default' : 'outline'} aria-current={step === index ? 'step' : undefined} disabled={busy} onClick={() => setStep(index)}>{label}</Button>)}</nav>
-        {busy && !profile && <p role="status">Загружаем настройки…</p>}
-        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {saved && <p role="status" className="text-sm">{saved}</p>}
+        <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" disabled={busy} onClick={() => requestClose('knowledge')}>{copy.knowledge}</Button>
+        <nav aria-label={copy.navigation} className="grid grid-cols-3 gap-2">{steps.map((label, index) => <Button key={label} className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs" variant={step === index ? 'default' : 'outline'} aria-current={step === index ? 'step' : undefined} disabled={busy} onClick={() => setStep(index)}>{label}</Button>)}</nav>
+        {busy && !profile && <p role="status">{copy.loading}</p>}
+        {error && <p role="alert" className="text-sm text-destructive">{(referenceLanguage === 'ru' && error.detail) || copy[error.key]}</p>}
+        {saved && <p role="status" className="text-sm">{copy.saved}</p>}
         {profile && <div className="min-h-0 flex-1 space-y-4 overflow-y-auto">
           {step === 0 && <>
-            <label className="block space-y-2"><span>Что важно знать о бизнесе</span><Textarea disabled={busy} value={business} maxLength={6000} onChange={event => setBusiness(event.target.value)} placeholder="Чем занимаетесь, чем отличаетесь и что нельзя искажать в текстах" /></label>
-            <label className="block space-y-2"><span>История основателя</span><Textarea disabled={busy} value={story} maxLength={6000} onChange={event => setStory(event.target.value)} placeholder="Добавьте реальный эпизод: почему открыли компанию, во что верите, что делаете лично" /></label>
-            <p className="text-sm text-muted-foreground">История сохраняется как ваши сведения для контента. Примеры чужих компаний добавляйте в ориентиры.</p>
+            <label className="block space-y-2"><span>{copy.business}</span><Textarea disabled={busy} value={business} maxLength={6000} onChange={event => setBusiness(event.target.value)} placeholder={copy.businessHint} /></label>
+            <label className="block space-y-2"><span>{copy.story}</span><Textarea disabled={busy} value={story} maxLength={6000} onChange={event => setStory(event.target.value)} placeholder={copy.storyHint} /></label>
+            <p className="text-sm text-muted-foreground">{copy.storyHelp}</p>
             {(profile.preferences?.editorial_notes || []).filter(note => note.kind === 'founder_story' || note.kind === 'company_fact').map(note => <p key={note.id} className="whitespace-pre-wrap border-l-2 pl-3 text-sm">{note.text}</p>)}
           </>}
-          {step === 1 && <label className="block space-y-2"><span>Кто ваши клиенты</span><Textarea disabled={busy} value={audience} maxLength={6000} onChange={event => setAudience(event.target.value)} placeholder="Их ситуации, вопросы и причины выбрать вас" /></label>}
+          {step === 1 && <label className="block space-y-2"><span>{copy.audience}</span><Textarea disabled={busy} value={audience} maxLength={6000} onChange={event => setAudience(event.target.value)} placeholder={copy.audienceHint} /></label>}
           {step === 2 && <>
-            <label className="block space-y-2"><span>Как должны звучать тексты</span><Textarea disabled={busy} value={tone} maxLength={600} onChange={event => setTone(event.target.value)} placeholder="Например: конкретно, тепло, без рекламных вопросов" /></label>
-            <details><summary className="min-h-11 cursor-pointer py-2">Примеры понравившихся постов · {profile.examples?.length || 0}</summary>
-              <label className="block space-y-2"><span>Полный текст примера</span><Textarea disabled={busy} value={example} maxLength={12000} onChange={event => setExample(event.target.value)} /></label>
-              <Button variant="outline" disabled={busy || example.trim().length < 20} onClick={() => void changeExample()}>Добавить пример</Button>
-              {profile.examples?.map(item => <div key={item.id} className="border-b py-3"><p className="whitespace-pre-wrap text-sm">{item.text}</p><Button variant="ghost" disabled={busy} onClick={() => void changeExample(item.id)}>Удалить пример</Button></div>)}
+            <label className="block space-y-2"><span>{copy.tone}</span><Textarea disabled={busy} value={tone} maxLength={600} onChange={event => setTone(event.target.value)} placeholder={copy.toneHint} /></label>
+            <details><summary className="min-h-11 cursor-pointer py-2">{copy.examples} · {new Intl.NumberFormat(referenceLanguage).format(profile.examples?.length ?? 0)}</summary>
+              <label className="block space-y-2"><span>{copy.example}</span><Textarea disabled={busy} value={example} maxLength={12000} onChange={event => setExample(event.target.value)} /></label>
+              <Button variant="outline" disabled={busy || example.trim().length < 20} onClick={() => void changeExample()}>{copy.add}</Button>
+              {profile.examples?.map(item => <div key={item.id} className="border-b py-3"><p className="whitespace-pre-wrap text-sm">{item.text}</p><Button variant="ghost" disabled={busy} onClick={() => void changeExample(item.id)}>{copy.remove}</Button></div>)}
             </details>
           </>}
         </div>}
         <DialogFooter className="shrink-0 border-t pt-3">
-          {step > 0 ? <Button variant="outline" disabled={busy} onClick={() => setStep(step - 1)}>Назад</Button> : <Button variant="outline" disabled={busy} onClick={() => requestClose('close')}>Закрыть</Button>}
-          {step < 2 ? <Button disabled={busy} onClick={() => setStep(step + 1)}>Дальше</Button> : <Button disabled={busy || !profile} onClick={() => void save()}>{busy ? 'Сохраняем…' : 'Сохранить'}</Button>}
+          {step > 0 ? <Button variant="outline" disabled={busy} onClick={() => setStep(step - 1)}>{copy.back}</Button> : <Button variant="outline" disabled={busy} onClick={() => requestClose('close')}>{copy.close}</Button>}
+          {step < 2 ? <Button disabled={busy} onClick={() => setStep(step + 1)}>{copy.next}</Button> : <Button disabled={busy || !profile} onClick={() => void save()}>{busy ? copy.saving : copy.save}</Button>}
         </DialogFooter>
       </DialogContent>
     </Dialog>
     <AlertDialog open={pendingClose !== null} onOpenChange={value => { if (!value) setPendingClose(null); }}>
       <AlertDialogContent className={headers ? 'dark text-foreground' : undefined}>
-        <AlertDialogHeader><AlertDialogTitle>Закрыть без сохранения?</AlertDialogTitle><AlertDialogDescription>Сведения о компании, основателе и стиле ещё не сохранены. Можно вернуться к заполнению или закрыть форму без этих изменений.</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel>Продолжить заполнение</AlertDialogCancel><AlertDialogAction onClick={() => { if (pendingClose) finishClose(pendingClose); }}>Не сохранять и закрыть</AlertDialogAction></AlertDialogFooter>
+        <AlertDialogHeader><AlertDialogTitle>{contentReferencePanelCopy[referenceLanguage][13]}</AlertDialogTitle><AlertDialogDescription>{copy.unsaved}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel>{contentReferencePanelCopy[referenceLanguage][15]}</AlertDialogCancel><AlertDialogAction onClick={() => { if (pendingClose) finishClose(pendingClose); }}>{contentReferencePanelCopy[referenceLanguage][16]}</AlertDialogAction></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
     <ContentReferences businessId={businessId} open={open && references} onOpenChange={setReferences} headers={headers} />

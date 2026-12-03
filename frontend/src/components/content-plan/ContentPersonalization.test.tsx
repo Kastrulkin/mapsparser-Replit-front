@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ContentPersonalization } from './ContentPersonalization';
@@ -29,6 +31,17 @@ it.each(['telegram','max'])('uses only the %s mini-app session for shared settin
   expect(fetch.mock.calls[0][0]).toBe('/api/content-voice?business_id=meliora');
   expect(fetch.mock.calls[0][1].headers.get('Authorization')).toBe('Bearer mini-session');
   expect(request).not.toHaveBeenCalled();
+});
+
+it('localizes the setup and save error in Kazakh', async () => {
+  request.mockResolvedValueOnce({ profile }).mockRejectedValueOnce(new Error('Настройки изменились'));
+  render(<LanguageContext.Provider value={{ language: 'kk', setLanguage: vi.fn(), t: en }}>
+    <ContentPersonalization businessId="meliora" open onOpenChange={vi.fn()} />
+  </LanguageContext.Provider>);
+  expect(await screen.findByLabelText('Құрылтайшының оқиғасы')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Жазу стилі' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Сақтау' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('Баптауларды сақтау мүмкін болмады.');
 });
 
 it('keeps a typed edit after a conflict and never pretends it was saved', async () => {
