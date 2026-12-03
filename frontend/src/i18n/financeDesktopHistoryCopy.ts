@@ -16,3 +16,18 @@ export const financeDesktopHistoryCopy: Record<Language, readonly [
   ha: ['Tarihin lokuta', 'Ƙara bayanan watanni da dama don ganin tarihi.', 'Babu canji', '{amount} idan aka kwatanta da lokacin baya', '{amount} maki na kashi ɗari', "Nuna canje-canje", "Ɓoye canje-canje", "Babu bayanan kwatantawa", 'Ba a iya loda tarihin ba. Sake gwadawa.'],
   kk: ['Кезеңдер тарихы', 'Тарихты көру үшін бірнеше айдың деректерін қосыңыз.', 'Өзгеріс жоқ', 'Өткен кезеңмен салыстырғанда {amount}', '{amount} п. т.', "Өзгерістерді көрсету", "Өзгерістерді жасыру", "Салыстыруға дерек жоқ", 'Тарихты жүктеу мүмкін болмады. Қайталап көріңіз.'],
 };
+
+export const financeHistoryPeriods: Record<Language, readonly [three: string, six: string, twelve: string]> = {
+  ru: ['3 мес.', '6 мес.', '12 мес.'],
+  en: ['3 months', '6 months', '12 months'],
+  es: ['3 meses', '6 meses', '12 meses'],
+  fr: ['3 mois', '6 mois', '12 mois'],
+  de: ['3 Monate', '6 Monate', '12 Monate'],
+  el: ['3 μήνες', '6 μήνες', '12 μήνες'],
+  tr: ['3 ay', '6 ay', '12 ay'],
+  ar: ['٣ أشهر', '٦ أشهر', '١٢ شهرًا'],
+  th: ['3 เดือน', '6 เดือน', '12 เดือน'],
+  hy: ['3 ամիս', '6 ամիս', '12 ամիս'],
+  ha: ['Watanni 3', 'Watanni 6', 'Watanni 12'],
+  kk: ['3 ай', '6 ай', '12 ай'],
+};

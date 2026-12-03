@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
 import { financeExampleCopy } from '@/i18n/financeExampleCopy';
-import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
+import { financeDesktopHistoryCopy, financeHistoryPeriods } from '@/i18n/financeDesktopHistoryCopy';
 import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
@@ -225,8 +225,7 @@ it.each(languages)('localizes manual examples and history failures in %s', async
     </LanguageContext.Provider>,
   );
 
-  const months = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
-  fireEvent.click(screen.getByRole('button', { name: name => name.replace(/\s+/g, ' ') === months.format(6).replace(/\s+/g, ' ') }));
+  fireEvent.click(screen.getByRole('button', { name: financeHistoryPeriods[language][1], exact: true }));
   expect(await screen.findByText(financeDesktopHistoryCopy[language][8])).toBeVisible();
 
   fireEvent.mouseDown(screen.getByRole('tab', { name: ui.tabs[1] }), { button: 0, ctrlKey: false });

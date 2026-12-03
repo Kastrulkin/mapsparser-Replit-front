@@ -1,6 +1,6 @@
 import { financeExampleCopy } from '@/i18n/financeExampleCopy';
 import { financeActionImpactCopy, miniAppFinanceOverviewCopy } from '@/i18n/miniAppFinanceOverviewCopy';
-import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
+import { financeDesktopHistoryCopy, financeHistoryPeriods } from '@/i18n/financeDesktopHistoryCopy';
 import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
@@ -1361,7 +1361,6 @@ const FinanceRevenueChart: React.FC<{
 }> = ({ history, months, onChangeMonths }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
-  const monthsFormat = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
   const compact = localizedNumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 });
   const { money } = financeRecordFormats(language);
   const month = new Intl.DateTimeFormat(language, { month: 'short', year: '2-digit', calendar: 'gregory', timeZone: 'UTC' });
@@ -1381,9 +1380,9 @@ const FinanceRevenueChart: React.FC<{
           <div className="mt-1 text-sm text-slate-500">{copy.chartDescription}</div>
         </div>
         <div className="flex gap-1">
-          {[3, 6, 12].map((item) => (
+          {[3, 6, 12].map((item, index) => (
             <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
-              {monthsFormat.format(item)}
+              {financeHistoryPeriods[language][index]}
             </Button>
           ))}
         </div>
@@ -1932,7 +1931,6 @@ const HistoryPanel: React.FC<{
   const copy = getFinanceWorkspaceCopy(language);
   const [title, empty] = financeDesktopHistoryCopy[language];
   const { money, percent } = financeRecordFormats(language);
-  const monthsFormat = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
   const month = new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
   const display = (value: KpiValue, format: typeof money, scale = 1) => {
     const numeric = toFiniteNumber(value);
@@ -1943,9 +1941,9 @@ const HistoryPanel: React.FC<{
       <CardTitle className="flex flex-wrap items-center justify-between gap-3 text-base">
         <span>{title}</span>
         <div className="flex gap-1">
-          {[3, 6, 12].map((item) => (
+          {[3, 6, 12].map((item, index) => (
             <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
-              {monthsFormat.format(item)}
+              {financeHistoryPeriods[language][index]}
             </Button>
           ))}
         </div>
