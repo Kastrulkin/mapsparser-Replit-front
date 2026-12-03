@@ -18,3 +18,18 @@ export const miniAppFinanceOverviewCopy: Record<Language, readonly [
   ha: ['Ingancin bayanai', 'Kuɗin shiga', 'Matsakaicin kuɗin rasit', 'Riba', 'Kason riba', 'Ƙara bayanan kashe kuɗi', 'Yawan amfani', 'Ƙara awannin aiki', 'Lokacin da babu aiki: awa {hours}', 'Sake yin alƙawari', 'Ziyara ta gaba', 'Sauyin kuɗin shiga', 'A lokacin da aka zaɓa', 'Jadawalin zai bayyana bayan ka shigar da kuɗin shiga.', 'Babu bayanan kuɗi tukuna', 'Ƙara kuɗin shiga da kashewa don ganin rahotonka na farko.'],
   kk: ['Деректер сапасы', 'Түсім', 'Орташа чек', 'Пайда', 'Маржа', 'Шығын деректерін қосыңыз', 'Жүктеме', 'Жұмыс сағаттарын қосыңыз', 'Бос уақыт: {hours} сағ', 'Қайта жазылу', 'Келесі келу', 'Түсім динамикасы', 'Таңдалған кезеңде', 'Түсімді енгізгеннен кейін график пайда болады.', 'Қаржы деректері әзірге жоқ', 'Алғашқы есепті көру үшін түсім мен шығындарды қосыңыз.'],
 };
+
+export const financeActionImpactCopy: Record<Language, readonly [title: string, count: string, empty: string]> = {
+  ru: ['Что изменилось после действий', 'Выполнено действий', 'Для сравнения нужны данные за два сопоставимых периода.'],
+  en: ['What changed after your actions', 'Completed actions', 'A comparison needs data from two comparable periods.'],
+  es: ['Qué cambió después de tus acciones', 'Acciones completadas', 'Para comparar hacen falta datos de dos períodos comparables.'],
+  fr: ['Ce qui a changé après vos actions', 'Actions terminées', 'La comparaison nécessite des données sur deux périodes comparables.'],
+  de: ['Was sich nach Ihren Maßnahmen geändert hat', 'Abgeschlossene Maßnahmen', 'Für einen Vergleich sind Daten aus zwei vergleichbaren Zeiträumen nötig.'],
+  el: ['Τι άλλαξε μετά τις ενέργειές σας', 'Ολοκληρωμένες ενέργειες', 'Για τη σύγκριση χρειάζονται δεδομένα από δύο συγκρίσιμες περιόδους.'],
+  tr: ['İşlemlerinizden sonra neler değişti?', 'Tamamlanan işlemler', 'Karşılaştırma için karşılaştırılabilir iki dönemin verileri gerekir.'],
+  ar: ['ما الذي تغيّر بعد إجراءاتك؟', 'الإجراءات المكتملة', 'تتطلب المقارنة بيانات من فترتين قابلتين للمقارنة.'],
+  th: ['สิ่งที่เปลี่ยนไปหลังดำเนินการ', 'การดำเนินการที่เสร็จแล้ว', 'การเปรียบเทียบต้องใช้ข้อมูลจากสองช่วงเวลาที่เทียบกันได้'],
+  hy: ['Ի՞նչ փոխվեց ձեր գործողություններից հետո', 'Ավարտված գործողություններ', 'Համեմատության համար անհրաժեշտ են երկու համադրելի ժամանակահատվածների տվյալներ։'],
+  ha: ['Abin da ya canza bayan matakanka', 'Matakan da aka kammala', 'Ana buƙatar bayanan lokuta biyu masu kama da juna don kwatantawa.'],
+  kk: ['Әрекеттерден кейін не өзгерді?', 'Орындалған әрекеттер', 'Салыстыру үшін өзара салыстыруға болатын екі кезеңнің деректері қажет.'],
+};
