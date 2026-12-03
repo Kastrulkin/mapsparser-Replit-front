@@ -52,3 +52,20 @@ export const financeImportResultCopy: Record<Language, readonly [
   ha: ['An kasa loda tarihin shigo da bayanai.', 'An kasa duba fayil ɗin.', 'An kasa shigo da fayil ɗin.', 'Sake duba fayil ɗin bayan ka canza daidaitawar ginshiƙai.', 'An shigo da {imported} · Maimaitattu: {skipped} · Kurakurai: {failed}'],
   kk: ['Импорт тарихын жүктеу мүмкін болмады.', 'Файлды тексеру мүмкін болмады.', 'Файлды импорттау мүмкін болмады.', 'Бағандардың сәйкестігін өзгерткеннен кейін файлды қайта тексеріңіз.', 'Импортталды: {imported} · Қайталанғаны: {skipped} · Қателер: {failed}'],
 };
+
+export const financeImportSectionsCopy: Record<Language, readonly [
+  crm: string, file: string, settings: string, history: string, unnamedImport: string,
+]> = {
+  ru: ['Подключить CRM', 'Загрузить файл вместо сообщения', 'Дополнительные настройки финансов', 'История импорта', 'Импорт'],
+  en: ['Connect a CRM', 'Upload a file instead', 'Additional finance settings', 'Import history', 'Import'],
+  es: ['Conectar un CRM', 'Subir un archivo', 'Más ajustes financieros', 'Historial de importación', 'Importación'],
+  fr: ['Connecter un CRM', 'Importer depuis un fichier', 'Paramètres financiers supplémentaires', 'Historique des imports', 'Import'],
+  de: ['CRM verbinden', 'Stattdessen eine Datei hochladen', 'Weitere Finanzeinstellungen', 'Importverlauf', 'Import'],
+  el: ['Σύνδεση CRM', 'Μεταφόρτωση αρχείου', 'Πρόσθετες οικονομικές ρυθμίσεις', 'Ιστορικό εισαγωγών', 'Εισαγωγή'],
+  tr: ['CRM bağla', 'Bunun yerine dosya yükle', 'Diğer finans ayarları', 'İçe aktarma geçmişi', 'İçe aktarma'],
+  ar: ['ربط نظام CRM', 'رفع ملف بدلًا من ذلك', 'إعدادات مالية إضافية', 'سجل الاستيراد', 'استيراد'],
+  th: ['เชื่อมต่อ CRM', 'อัปโหลดไฟล์แทน', 'การตั้งค่าการเงินเพิ่มเติม', 'ประวัติการนำเข้า', 'นำเข้า'],
+  hy: ['Միացնել CRM-ը', 'Տվյալները ներմուծել ֆայլից', 'Լրացուցիչ ֆինանսական կարգավորումներ', 'Ներմուծումների պատմություն', 'Ներմուծում'],
+  ha: ['Haɗa CRM', 'Loda fayil maimakon saƙo', 'Ƙarin saitunan kuɗi', 'Tarihin shigo da bayanai', 'Shigo da bayanai'],
+  kk: ['CRM қосу', 'Хабарлама орнына файл жүктеу', 'Қосымша қаржы баптаулары', 'Импорт тарихы', 'Импорт'],
+};
