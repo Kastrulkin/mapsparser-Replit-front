@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
 import { useContentResult } from './useContentResult';
 import { resultDate } from '@/lib/mobileWorkResults';
 import { OperatorPhotoPreview } from '@/components/operator/OperatorPhotoGallery';
@@ -22,7 +24,7 @@ Sparkles,
 Trash2,
 WandSparkles
 } from 'lucide-react';
-import { lazy,useEffect,useMemo,useRef,useState } from 'react';
+import { useContext, lazy,useEffect,useMemo,useRef,useState } from 'react';
 import { Empty,InlineError } from './shared';
 import type { ModuleData,ModuleItem } from './types';
 const readJson = readMobileJson;
@@ -60,6 +62,7 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
   const [management, setManagement] = useState(false);
   useEffect(() => { setSelectedPlanId(''); setHistoryOpen(false); setManagement(false); }, [scope?.kind, scope?.id]);
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const referenceLanguage = useContext(LanguageContext)?.language ?? 'ru';
   const [sourcesOpen, setSourcesOpen] = useState(false);
   const [editing, setEditing] = useState('');
   useEffect(() => { onEditingChange?.(Boolean(editing)); return () => onEditingChange?.(false); }, [editing, onEditingChange]);
@@ -180,11 +183,11 @@ export const ContentModule = ({ focusItemId, scope, items: allItems, filters, bu
   if (result.denied) return <InlineError text={result.error || 'Нет доступа к планам. Откройте LocalOS заново.'} />;
   return <>{scope?.kind === 'business' && scope.id && <><ContentReferences key={`sources:${scope.id}`} businessId={scope.id} open={sourcesOpen} onOpenChange={setSourcesOpen} headers={authOnlyHeaders} returnFocusId="content-sources-entry" /><ContentPersonalization key={scope.id} businessId={scope.id} open={settingsOpen} onOpenChange={setSettingsOpen} headers={authOnlyHeaders} onOpenKnowledge={openKnowledge} /></>}<AnimatePresence initial={false} mode="wait">
     <motion.div key="content" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -5 }} transition={spring}>
-      {!planTitle && scope?.kind === 'business' && <section className="mb-4 space-y-3 rounded-2xl bg-white/[0.04] p-4"><h2 className="font-semibold">Контент-плана пока нет</h2><p className="text-sm text-zinc-400">Расскажите о компании и изучите источники. Затем подготовьте первый план — он появится здесь.</p><div className="flex flex-wrap gap-2"><Button id="content-sources-entry" variant="outline" onClick={() => setSourcesOpen(true)}>Источники и подходы</Button><Button variant="outline" onClick={() => setSettingsOpen(true)}>О компании, основателе и стиле</Button><Button onClick={() => setPlanAction('new')}>Новый план</Button><Button variant="outline" onClick={() => setHistoryOpen(!historyOpen)}>История планов</Button></div></section>}
+      {!planTitle && scope?.kind === 'business' && <section className="mb-4 space-y-3 rounded-2xl bg-white/[0.04] p-4"><h2 className="font-semibold">Контент-плана пока нет</h2><p className="text-sm text-zinc-400">Расскажите о компании и изучите источники. Затем подготовьте первый план — он появится здесь.</p><div className="flex flex-wrap gap-2"><Button id="content-sources-entry" variant="outline" onClick={() => setSourcesOpen(true)}>{referenceLanguage === 'ru' ? 'Источники и подходы' : contentReferencePanelCopy[referenceLanguage][4]}</Button><Button variant="outline" onClick={() => setSettingsOpen(true)}>О компании, основателе и стиле</Button><Button onClick={() => setPlanAction('new')}>Новый план</Button><Button variant="outline" onClick={() => setHistoryOpen(!historyOpen)}>История планов</Button></div></section>}
       {planTitle ? <section className="mb-3 space-y-3 rounded-2xl bg-white/[0.04] p-4 ring-1 ring-white/[0.07]">
         <h2 className="font-semibold">{activePlanId === result.currentId ? 'Текущий контент-план' : 'План из истории'}</h2><p className="text-base font-semibold">{planTitle}</p><p className="text-sm text-zinc-400">{items.length} публикаций · Создан {resultDate(result.plans.find(plan => plan.id === activePlanId)?.created_at)}</p>
         <p className="text-xs text-zinc-400">Откройте пост ниже, чтобы прочитать текст и посмотреть фото. Просмотр ничего не публикует.</p>
-        <div className="flex flex-wrap gap-2"><Button id="content-sources-entry" variant="outline" disabled={Boolean(editing)} onClick={() => setSourcesOpen(true)}>Источники и подходы</Button><Button variant="outline" disabled={Boolean(editing)} onClick={() => setHistoryOpen(!historyOpen)} aria-expanded={historyOpen}>История планов</Button><Button variant="outline" disabled={Boolean(editing) || result.plans.find(plan => plan.id === activePlanId)?.plan_status === 'archived'} onClick={() => setManagement(!management)}>{management ? 'Завершить редактирование' : 'Изменить план'}</Button><Button variant="outline" disabled={Boolean(editing)} onClick={() => setPlanAction('new')}>Новый план</Button></div>
+        <div className="flex flex-wrap gap-2"><Button id="content-sources-entry" variant="outline" disabled={Boolean(editing)} onClick={() => setSourcesOpen(true)}>{referenceLanguage === 'ru' ? 'Источники и подходы' : contentReferencePanelCopy[referenceLanguage][4]}</Button><Button variant="outline" disabled={Boolean(editing)} onClick={() => setHistoryOpen(!historyOpen)} aria-expanded={historyOpen}>История планов</Button><Button variant="outline" disabled={Boolean(editing) || result.plans.find(plan => plan.id === activePlanId)?.plan_status === 'archived'} onClick={() => setManagement(!management)}>{management ? 'Завершить редактирование' : 'Изменить план'}</Button><Button variant="outline" disabled={Boolean(editing)} onClick={() => setPlanAction('new')}>Новый план</Button></div>
         {activePlanId !== result.currentId && result.currentId && <Button variant="outline" disabled={Boolean(editing)} onClick={() => setSelectedPlanId(result.currentId || '')}>Вернуться к текущему плану</Button>}
       </section> : null}
       {historyOpen && <section aria-label="История планов" className="mb-4 space-y-2"><p className="text-xs text-zinc-400">Открытие прошлого плана не заменяет текущий и не запускает генерацию.</p>{result.plans.map(plan => <Button key={plan.id} variant="outline" disabled={Boolean(editing)} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" onClick={() => { setSelectedPlanId(plan.id); setHistoryOpen(false); setManagement(false); }}>{plan.title || 'Контент-план'} · {resultDate(plan.created_at)} · {plan.items_count || 0} публикаций{plan.plan_status === 'archived' ? ' · архив' : ''}</Button>)}</section>}

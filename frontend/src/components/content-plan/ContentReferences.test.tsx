@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContentReferences } from './ContentReferences';
@@ -27,6 +29,18 @@ describe('content references', () => {
     expect(request).not.toHaveBeenCalled();
     expect(fetchMock.mock.calls[0][0]).toBe('/api/content-voice/references?business_id=a');
     expect(fetchMock.mock.calls[0][1].headers.get('X-LocalOS-Session')).toBe(`${surface}-test-session`);
+  });
+
+  it('uses the mini app language when no explicit language is passed', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(new Response(JSON.stringify(catalogue), {
+      status: 200, headers: { 'Content-Type': 'application/json' },
+    }));
+    vi.stubGlobal('fetch', fetchMock);
+    render(<LanguageContext.Provider value={{ language: 'kk', setLanguage: vi.fn(), t: en }}>
+      <ContentReferences businessId="a" open onOpenChange={vi.fn()} headers={() => ({ 'X-LocalOS-Session': 'mini-app' })} />
+    </LanguageContext.Provider>);
+    expect(await screen.findByLabelText('Компанияның немесе мысалдың атауы')).toBeVisible();
+    expect(request).not.toHaveBeenCalled();
   });
 
   it('does not load a hidden settings panel', () => {

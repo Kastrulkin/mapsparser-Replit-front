@@ -1,7 +1,7 @@
 import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
-import type { Language } from '@/i18n/LanguageContext.logic';
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { contentReferenceFormCopy } from '@/i18n/contentReferenceFormCopy';
-import { useEffect, useRef, useState } from 'react';
+import { useContext, useEffect, useRef, useState } from 'react';
 import { ExternalLink, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -20,9 +20,11 @@ type Catalogue = {
   can_manage: boolean; can_moderate: boolean; pending: Reference[];
 };
 
-export function ContentReferences({ businessId, open, onOpenChange, language = 'ru', headers, returnFocusId }: {
+export function ContentReferences({ businessId, open, onOpenChange, language: requestedLanguage, headers, returnFocusId }: {
   businessId: string; open: boolean; onOpenChange: (open: boolean) => void; language?: Language; headers?: () => HeadersInit; returnFocusId?: string;
 }) {
+  const languageContext = useContext(LanguageContext);
+  const language = requestedLanguage ?? languageContext?.language ?? 'ru';
   const ru = language === 'ru';
   const [panelSaved, panelSaveFailed, panelOpen, panelClose, panelTitle, panelDescription, panelLoading, panelRetry, panelModeration, panelReview, panelNote, panelApprove, panelReject, panelConfirm, panelUnsaved, panelKeep, panelDiscard, panelLoadFailed] = contentReferencePanelCopy[language];
   const [formHeading, formName, formUrl, formGuidance, formExample, formShare, formSaving, formSave] = contentReferenceFormCopy[language];

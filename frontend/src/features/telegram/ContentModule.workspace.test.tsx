@@ -1,7 +1,17 @@
-import { Suspense } from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { Suspense, type ReactElement, type ReactNode } from 'react';
+import { fireEvent, render as renderInDom, screen } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { ContentModule } from './ContentModule';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
+
+function render(element: ReactElement) {
+  function Wrapper({ children }: { children: ReactNode }) {
+    return <LanguageContext.Provider value={{ language: 'ru', setLanguage: vi.fn(), t: en }}>{children}</LanguageContext.Provider>;
+  }
+  return renderInDom(element, { wrapper: Wrapper });
+}
+
 const item={id:'46d70108-0df5-42e1-a4a3-b0560caa7f3c',business_id:'meliora',title:'Пост Мелиоры',draft_text:'Реальный текст для проверки',scheduled_for:'2060-01-01',version:'version-1'};
 const props={items:[item],busy:'',generate:vi.fn(),reload:vi.fn(),update:vi.fn()};
 it('keeps unsaved text and its original version after a concurrent update and save rejection', async () => {
