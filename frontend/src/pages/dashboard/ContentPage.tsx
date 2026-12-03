@@ -1,3 +1,4 @@
+import { publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
@@ -2779,6 +2780,7 @@ function ContentWorkspace() {
   };
 
   const [handoffLabel] = publicationHandoffCopy[language];
+  const variantCopy = publicationVariantCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3515,13 +3517,13 @@ function ContentWorkspace() {
                                 disabled={Boolean(busyAction)}
                                 className="min-h-10 w-full rounded-xl bg-white px-3 text-xs"
                               >
-                                {busyAction === 'prepare' ? 'Обновляем версии...' : 'Переписать автоматические версии'}
+                                {busyAction === 'prepare' ? variantCopy[0] : variantCopy[1]}
                               </Button>
                             ) : null}
                           </div>
                         ) : (
                           <div className="border-t border-slate-100 pt-3 text-xs leading-5 text-slate-500">
-                            LocalOS создаст только выбранные варианты. Наружу ничего не отправится.
+                            {variantCopy[2]}
                           </div>
                         )}
                       </div>
@@ -3529,10 +3531,10 @@ function ContentWorkspace() {
                   </div>
                   {!hasPosts ? (
                     <div className="mt-4">
-                      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Статус</div>
+                      <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{variantCopy[3]}</div>
                       <div className="mt-2 flex flex-wrap gap-2">
                         <span className={cn('rounded-full px-3 py-1 text-xs font-semibold ring-1', getStatusClassName(itemHasUsableText(item) ? 'Нужно проверить' : 'Черновик'))}>
-                          {itemHasUsableText(item) ? 'Нужно проверить' : 'Черновик'}
+                          {itemHasUsableText(item) ? publicationChannelSummary[language][2] : publicationChannelStatus[language][4]}
                         </span>
                       </div>
                     </div>
@@ -3547,10 +3549,10 @@ function ContentWorkspace() {
                   {needsPlatformPreparation ? (
                     <Button type="button" onClick={() => { void prepareSelectedItem(); }} disabled={Boolean(busyAction)} className="min-h-12 rounded-2xl bg-slate-950 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500 active:scale-[0.96] transition-transform">
                       {busyAction === 'prepare'
-                        ? 'Подготавливаем версии...'
+                        ? variantCopy[4]
                         : hasPosts
-                          ? 'Обновить версии для каналов'
-                          : 'Подготовить версии для каналов'}
+                          ? variantCopy[5]
+                          : variantCopy[6]}
                     </Button>
                   ) : null}
                   {canApproveSelectedItem && !needsContext ? (
