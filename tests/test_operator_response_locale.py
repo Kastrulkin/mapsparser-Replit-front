@@ -29,3 +29,18 @@ def test_unknown_locale_cannot_become_a_prompt_instruction():
     assert bad_locale not in _planner_prompt({"response_locale": bad_locale})
     assert unsupported_operator_message(bad_locale) == unsupported_operator_message()
     assert unsupported_operator_message("KK_kz") != unsupported_operator_message()
+
+
+def test_operator_help_uses_selected_locale_and_existing_actions():
+    from services.operator_capabilities import build_operator_help_response, classify_operator_help_intent
+
+    assert classify_operator_help_intent("ayuda")
+    assert not classify_operator_help_intent("ayuda con esta publicación")
+    spanish = build_operator_help_response("es-MX")
+    russian = build_operator_help_response()
+    assert spanish["chat_response"].startswith("Describe lo que necesitas")
+    assert spanish["ui_actions"][1]["label"] == "Abrir suscripción y créditos"
+    assert spanish["features"] == russian["features"]
+    assert [action["href"] for action in spanish["ui_actions"]] == [action["href"] for action in russian["ui_actions"]]
+    assert spanish["external_writes_performed"] is False
+    assert spanish["credit_charged"] is False

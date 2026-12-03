@@ -918,7 +918,7 @@ def _operator_tool_catalog(
     limit: Any,
     refresh_handler: Callable[..., dict[str, Any]],
     action_orchestrator: ActionOrchestrator | None = None,
-    work_request_key=None, work_message_id=None, work_saved=None, actor_context=None, selected_search_task=None,
+    work_request_key=None, work_message_id=None, work_saved=None, actor_context=None, selected_search_task=None, response_locale=None,
 ) -> list[dict[str, Any]]:
     def group_arguments(arguments):
         if not selected_search_task or arguments.get('task_id') or arguments.get('operation') in {'create', 'preview', 'list'} and arguments.get('config'):
@@ -1769,7 +1769,7 @@ def _operator_tool_catalog(
             "input_schema": {"type": "object", "properties": {}},
             "risk_class": "read_only",
             "approval_required": False,
-            "execute": lambda _arguments: build_operator_help_response(),
+            "execute": lambda _arguments: build_operator_help_response(response_locale),
         },
     ]
     from services import operator_business_knowledge
@@ -2910,25 +2910,26 @@ def route_operator_message(
             "operator.product_explain",
         ), {}
     if classify_operator_help_intent(clean_message):
-        result = build_operator_help_response()
+        from core.operator_help_copy import operator_help_copy
+
+        _, heading, access, _, _, reviews, services, content, editorial, finance, daily, journal = operator_help_copy(response_locale)
+        result = build_operator_help_response(response_locale)
         result["capability_catalog"] = operator_capability_catalog(business_id, subscription_access)
         from services.operator_request_history import enabled
         if enabled(business_id):
             options = []
-            for capability, text in [('reviews.read', 'Показать отзывы и подготовить ответы'),
-                ('services.create', 'Добавить услугу с ценой, показать статус обновления карт'),
-                ('content.read', 'Показать актуальный контент-план или выбранный пост'),
-                ('content.item.edit', 'Изменить тему поста, подготовить черновик и учесть сведения о компании'),
-                ('finance.read', 'Показать финансовые данные')]:
+            for capability, text in [
+                ('reviews.read', reviews), ('services.create', services), ('content.read', content),
+                ('content.item.edit', editorial), ('finance.read', finance),
+            ]:
                 if not operator_subscription_block(subscription_access, capability):
                     options.append(text)
             from services import finance_daily, work_journal
             if finance_daily.enabled(business_id) and not operator_subscription_block(subscription_access, 'finance.daily.write'):
-                options.append('Внести дневной итог, расход или возврат после подтверждения')
+                options.append(daily)
             if work_journal.enabled(business_id):
-                options.append('Сохранить рабочую заметку, показать доступные рекомендации допродаж')
-            result['chat_response'] = 'В выбранном бизнесе можно:\n' + '\n'.join('• ' + text for text in options)
-            result['chat_response'] += '\n\nДоступ к данным и изменениям зависит от вашей роли. Финансы, изменение правил и защищённые действия требуют подтверждения. Публикации и обновления внешних карт зависят от подключённой интеграции; неподдерживаемую запись передам на ручной шаг.'
+                options.append(journal)
+            result['chat_response'] = heading + '\n' + '\n'.join('• ' + text for text in options) + '\n\n' + access
         return standardize_operator_result(result, "operator.help"), {}
     if classify_unanswered_reviews_status_intent(clean_message) and not tool_loop_active:
         return standardize_operator_result(
@@ -3011,7 +3012,7 @@ def route_operator_message(
             limit=limit,
             refresh_handler=run_refresh,
             action_orchestrator=action_orchestrator,
-            actor_context=actor_context, selected_search_task=selected_search_task,
+            actor_context=actor_context, selected_search_task=selected_search_task, response_locale=response_locale,
             work_request_key=str((action_payload or {}).get("request_id") or work_message_id or uuid.uuid4()),work_message_id=work_message_id,work_saved=work_saved,
         )
         tools = [tool for tool in tools if not operator_subscription_block(subscription_access, tool.get('capability') or tool['name'])]
@@ -3080,7 +3081,7 @@ def route_operator_message(
             "services_optimize": ("services.optimize", lambda: optimize_services_from_operator(cursor, business_id=business_id, user_id=user_id, limit=limit, channel=channel)),
             "social_post_generate": ("social_post.generate", lambda: generate_social_post_draft_from_operator(cursor, business_id=business_id, user_id=user_id, message=clean_message, channel=channel)),
             "news_generate": ("news.generate", lambda: generate_news_draft_from_operator(cursor, business_id=business_id, user_id=user_id, message=clean_message, channel=channel)),
-            "operator_help": ("operator.help", build_operator_help_response),
+            "operator_help": ("operator.help", lambda: build_operator_help_response(response_locale)),
         }
         selected = handlers.get(ai_intent)
         if selected:

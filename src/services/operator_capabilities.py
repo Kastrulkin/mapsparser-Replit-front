@@ -2,6 +2,8 @@ from __future__ import annotations
 
 from typing import Any
 
+from core.operator_help_copy import operator_help_copy
+from core.operator_response_copy import operator_response_locale
 from services.operator_manual_review import _build_ui_action, _clean_text, _row_to_dict
 from services.operator_product_knowledge import build_product_catalog_response
 
@@ -20,7 +22,7 @@ def classify_operator_help_intent(message: Any) -> bool:
         or "что может" in text
         or "какие команды" in text
         or "помощ" in text
-        or text in {"help", "/help"}
+        or text in {"help", "/help", "ayuda", "aide", "hilfe", "yardım", "مساعدة", "βοήθεια", "ช่วยเหลือ", "օգնություն", "taimako", "көмек"}
     )
 
 
@@ -43,8 +45,11 @@ def classify_unanswered_reviews_status_intent(message: Any) -> bool:
     return has_reviews and asks_status and mentions_unanswered and not asks_generation and not asks_fresh_refresh
 
 
-def build_operator_help_response() -> dict[str, Any]:
+def build_operator_help_response(locale: str | None = None) -> dict[str, Any]:
     response = build_product_catalog_response()
+    intro, _, access, open_operator, open_billing, *_ = operator_help_copy(locale)
+    if operator_response_locale(locale) not in {None, "ru"}:
+        response["chat_response"] = f"{intro}\n\n{access}"
     return {
         **response,
         "capabilities": list(response.get("features") or []),
@@ -52,8 +57,8 @@ def build_operator_help_response() -> dict[str, Any]:
         "manual_publication_only": True,
         "blocked_reasons": [],
         "ui_actions": [
-            _build_ui_action("open_operator", "Открыть Оператор", href="/dashboard/operator"),
-            _build_ui_action("open_billing", "Открыть подписку и кредиты", href=BILLING_URL),
+            _build_ui_action("open_operator", open_operator, href="/dashboard/operator"),
+            _build_ui_action("open_billing", open_billing, href=BILLING_URL),
         ],
     }
 
