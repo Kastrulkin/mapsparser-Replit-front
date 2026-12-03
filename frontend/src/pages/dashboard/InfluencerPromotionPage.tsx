@@ -1,3 +1,4 @@
+import { influencerTaxonomyCopy } from '@/i18n/influencerTaxonomyCopy';
 import { influencerResultCopy } from '@/i18n/influencerResultCopy';
 import { influencerSearchStatusCopy } from '@/i18n/influencerSearchStatusCopy';
 import { influencerSearchCopy } from '@/i18n/influencerSearchCopy';
@@ -259,17 +260,6 @@ const audienceCount = (metrics?: Record<string, number>) => {
   return null;
 };
 const checkpointLabel = { '24h': '24 часа', '7d': '7 дней', '14d': '14 дней' };
-const topicLabel: Record<string, string> = {
-  family_parenting: 'родители и дети', food_cafes: 'кафе и еда', local_places: 'места в городе',
-  events_entertainment: 'события', beauty_wellness: 'красота и уход', travel: 'путешествия',
-  fashion: 'мода', sports_fitness: 'спорт', education: 'образование', auto_transport: 'авто и транспорт',
-  business: 'бизнес', home_design: 'дом и интерьер', pets: 'питомцы',
-};
-const styleLabel: Record<string, string> = {
-  reviews: 'обзоры', guides_and_selections: 'гайды и подборки', expert: 'экспертная подача',
-  personal_lifestyle: 'личный блог', news_and_information: 'новости и информация',
-  deals_and_promotions: 'акции и предложения', visual_ugc: 'визуальный UGC',
-};
 const geographyNames = (items?: Array<{ kind?: string; name?: string }>, kind?: string) => (items || [])
   .filter((item) => !kind || item.kind === kind)
   .map((item) => item.name)
@@ -369,8 +359,10 @@ export const InfluencerPromotionPage = () => {
     mid: `${numbers.format(100_000)}–${numbers.format(500_000)}`,
     macro: `≥ ${numbers.format(500_000)}`,
   };
+  const taxonomy = influencerTaxonomyCopy[language];
   const resultStyles: Record<string, string> = {
-    ...styleLabel,
+    news_and_information: taxonomy.news_and_information,
+    deals_and_promotions: taxonomy.deals_and_promotions,
     reviews: searchCopy.reviews,
     guides_and_selections: searchCopy.guides,
     expert: searchCopy.expert,
@@ -1056,7 +1048,7 @@ export const InfluencerPromotionPage = () => {
                 <div key={group} className="space-y-3"><h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{resultGroups[group] || group} · <span className="tabular-nums">{formatNumber(items.length)}</span></h3><div className="grid gap-3 lg:grid-cols-2">{items.map((result) => (
                   <article key={result.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]">
                     <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-lg font-semibold text-amber-900">{String(result.display_name || '?').slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h4 className="text-balance font-semibold text-slate-950">{result.display_name}</h4><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span>{searchCopy.channel}: <span className="font-medium text-slate-700">{result.platform === 'website' ? resultCopy.website : result.platform && result.platform !== 'other' ? platformLabel[result.platform] || result.platform : resultCopy.other}</span></span><span>{searchCopy.audience}: <span className="font-medium text-slate-700 tabular-nums">{audienceCount(result.public_metrics) ? formatNumber(audienceCount(result.public_metrics)) : resultCopy.audienceUnknown}</span></span>{result.home_city ? <span>{resultCopy.location}: {[result.home_city, result.home_district].filter(Boolean).join(', ')}</span> : <span>{resultCopy.locationUnknown}</span>}</div></div><span className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white tabular-nums">{result.score || 0}</span></div></div></div>
-                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{topicLabel[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{resultStyles[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `${searchCopy.audience}: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBands[result.audience_size_band || 'unknown'] || resultCopy.audienceUnknown}</span></div>
+                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{taxonomy[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{resultStyles[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `${searchCopy.audience}: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBands[result.audience_size_band || 'unknown'] || resultCopy.audienceUnknown}</span></div>
                     {(geographyNames(result.content_geographies) || result.metro_stations?.length || geographyNames(result.audience_geography)) ? <div className="mt-3 grid gap-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{geographyNames(result.content_geographies) ? <span><span className="font-semibold text-slate-800">{resultCopy.covers}:</span> {geographyNames(result.content_geographies)}</span> : null}{result.metro_stations?.length ? <span><span className="font-semibold text-slate-800">{resultCopy.stations}:</span> {result.metro_stations.join(', ')}</span> : null}{geographyNames(result.audience_geography) ? <span><span className="font-semibold text-slate-800">{searchCopy.audience}:</span> {geographyNames(result.audience_geography)}</span> : null}</div> : <p className="mt-3 text-xs leading-5 text-amber-700">{resultCopy.geographyUnknown}</p>}
                     <ul className="mt-4 space-y-2 text-sm leading-5 text-slate-600">{(result.reasons || []).slice(0, 4).map((reason) => <li key={reason} className="flex gap-2 text-pretty"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" /><span>{reason}</span></li>)}</ul>
                     {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary ? <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">{resultCopy.evidence}:</span> {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary}</div> : null}

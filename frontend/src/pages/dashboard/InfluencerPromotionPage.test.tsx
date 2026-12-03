@@ -241,11 +241,15 @@ describe('InfluencerPromotionPage accessibility states', () => {
       return { search: { id: 'search-es', status: 'ready', results: [{
         id: 'creator-es', display_name: 'Barrio vivo', platform: 'website',
         canonical_url: 'https://example.com/', channel_verification_status: 'verified',
+        primary_topic: 'food_cafes', content_styles: ['news_and_information', 'reviews'],
       }] } };
     });
     renderPage('/dashboard/influencers/operations', 'es');
     expect(await screen.findByRole('heading', { name: 'Candidatos' })).toBeInTheDocument();
     expect(screen.getByText('Sitio web')).toBeInTheDocument();
+    expect(screen.getByText('cafeterías y gastronomía')).toBeInTheDocument();
+    expect(screen.getByText('noticias e información')).toBeInTheDocument();
+    expect(screen.getByText('Reseñas de lugares')).toBeInTheDocument();
     expect(screen.getByText('Fuente: Verificada')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Abrir fuente: Barrio vivo' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Añadir a la preselección: Barrio vivo' })).toBeInTheDocument();
