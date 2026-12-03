@@ -69,6 +69,19 @@ describe('ActionPreviewSheet', () => {
     expect(confirm).toHaveBeenCalledTimes(1);
   });
 
+  it('shows the selected service and localized archive consequences before confirmation', () => {
+    const confirm = vi.fn();
+    render(<ActionPreviewSheet preview={{
+      action_id: 'archive', capability: 'services.archive',
+      objects: [{ id: 'service', name: 'Маникюр' }], changes: [{ label: 'Убрать услугу в архив' }],
+    }} busy={false} serviceLanguage="fr" onCancel={vi.fn()} onConfirm={confirm} />);
+    expect(screen.getByRole('dialog', { name: 'Archiver cette prestation ?' })).toBeVisible();
+    expect(screen.getByText('Маникюр')).toBeVisible();
+    expect(screen.getByText(/quittera la liste active/)).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Archiver' })).toBeVisible();
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
   it('blocks dismissal while confirmation is running', async () => {
     const cancel = vi.fn();
     const user = userEvent.setup();

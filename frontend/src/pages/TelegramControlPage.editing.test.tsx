@@ -57,12 +57,19 @@ it('opens and edits a service in French without translating stored values', asyn
       navigation: [{ key: 'today', label: 'Aujourd’hui', group: 'primary', status: 'available' }, { key: 'services', label: 'Services', group: 'tools', status: 'available' }],
     });
     if (url.includes('/mobile/modules/services?')) return respond({ status: 'available', items: [{ id: 'service-qa', title: 'Маникюр', status: 'active' }] });
+    if (url.endsWith('/actions/preview')) return respond({
+      preview: { action_id: 'services-preview', analysis: { before_count: 7, after_count: 5 }, objects: [] },
+    });
     return respond({ items: [], jobs: [], summary: { attention_items: [] } });
   }));
   const user = userEvent.setup();
   render(<LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: ru }}><TelegramControlPage /></LanguageContext.Provider>);
   await waitFor(() => expect(screen.getByText('Prix non renseigné')).toBeVisible());
   expect(screen.getByText('Active')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: /Simplifier la liste/ }));
+  expect(await screen.findByText(/contient 7 entrées.*en restera environ 5/)).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Annuler' }));
+
   await user.click(screen.getByRole('button', { name: 'Modifier' }));
   expect(screen.getByRole('textbox', { name: 'Nom de la prestation' })).toHaveValue('Маникюр');
   expect(screen.getByRole('button', { name: 'Enregistrer les modifications' })).toBeVisible();
