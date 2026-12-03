@@ -2,6 +2,9 @@ import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { vi, test, expect, afterEach } from 'vitest';
 import { OperatorPhotoGallery } from './OperatorPhotoGallery';
 import { API_URL } from '@/config/api';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
+
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { getToken: () => 'test-token' } }));
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); });
@@ -58,4 +61,18 @@ test.each(['telegram','max'])('uses only the %s miniapp session to read a select
  await waitFor(()=>expect(screen.getByAltText('1. Фото поста')).toBeInTheDocument());
  expect(fetchPhoto).toHaveBeenCalledWith(expect.stringContaining('/photos/selected-photo/file?variant=preview'),expect.objectContaining({headers:headers()}));
  expect(fetchPhoto.mock.calls.some(([,options])=>options.headers.Authorization==='Bearer test-token')).toBe(false);
+});
+
+test('localizes the gallery, unnamed captions and failed previews', async () => {
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('', { status: 403 })));
+  render(
+    <LanguageContext.Provider value={{ language: 'es', setLanguage: vi.fn(), t: en }}>
+      <OperatorPhotoGallery photos={Array.from({ length: 10 }, (_, index) => ({ asset_id: String(index) }))} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByRole('region', { name: 'Opciones de fotos' })).toBeInTheDocument();
+  expect(screen.getByText('1. Foto sin título')).toBeInTheDocument();
+  expect(screen.getByText('Fotos 1–9 de 10')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Fotos siguientes' })).toBeEnabled();
+  expect(await screen.findAllByText('No se pudo cargar la foto')).toHaveLength(9);
 });
