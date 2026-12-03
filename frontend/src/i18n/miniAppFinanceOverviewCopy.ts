@@ -33,3 +33,20 @@ export const financeActionImpactCopy: Record<Language, readonly [title: string, 
   ha: ['Abin da ya canza bayan matakanka', 'Matakan da aka kammala', 'Ana buƙatar bayanan lokuta biyu masu kama da juna don kwatantawa.'],
   kk: ['Әрекеттерден кейін не өзгерді?', 'Орындалған әрекеттер', 'Салыстыру үшін өзара салыстыруға болатын екі кезеңнің деректері қажет.'],
 };
+
+export const financeOverviewRecommendationsCopy: Record<Language, readonly [
+  attention: string, intro: string, tasks: string, next: string, addData: string, addHint: string, openTasks: string,
+]> = {
+  ru: ['На что обратить внимание', 'Проверьте неявки, повторные записи и загрузку рабочих мест.', 'Задачи', 'Следующий шаг', 'Дополните финансовые данные', 'Добавьте выручку, расходы и данные о команде.', 'Открыть задачи'],
+  en: ['What to look at first', 'Check no-shows, rebooking, and workstation utilization.', 'Tasks', 'Next step', 'Complete your financial data', 'Add revenue, expenses, and team data.', 'Open tasks'],
+  es: ['Qué revisar primero', 'Revisa las inasistencias, las nuevas reservas y la ocupación de los puestos.', 'Tareas', 'Siguiente paso', 'Completa los datos financieros', 'Añade ingresos, gastos y datos del equipo.', 'Abrir tareas'],
+  fr: ['À vérifier en priorité', 'Vérifiez les absences, les reprises de rendez-vous et l’occupation des postes.', 'Tâches', 'Prochaine étape', 'Complétez vos données financières', 'Ajoutez le chiffre d’affaires, les dépenses et les données de l’équipe.', 'Ouvrir les tâches'],
+  de: ['Was Sie zuerst prüfen sollten', 'Prüfen Sie ausgefallene Termine, Wiederbuchungen und die Arbeitsplatzauslastung.', 'Aufgaben', 'Nächster Schritt', 'Finanzdaten vervollständigen', 'Erfassen Sie Umsatz, Ausgaben und Teamdaten.', 'Aufgaben öffnen'],
+  el: ['Τι να ελέγξετε πρώτα', 'Ελέγξτε τις απουσίες, τα νέα ραντεβού και τη χρήση θέσεων εργασίας.', 'Εργασίες', 'Επόμενο βήμα', 'Συμπληρώστε τα οικονομικά στοιχεία', 'Προσθέστε έσοδα, έξοδα και στοιχεία ομάδας.', 'Άνοιγμα εργασιών'],
+  tr: ['Önce neleri kontrol etmeli?', 'Gelinen ve kaçırılan randevuları, yeniden randevuları ve çalışma alanı doluluğunu inceleyin.', 'Görevler', 'Sonraki adım', 'Finansal verileri tamamlayın', 'Gelir, gider ve ekip bilgilerini ekleyin.', 'Görevleri aç'],
+  ar: ['ما الذي تراجعه أولًا؟', 'راجع المواعيد الفائتة وإعادة الحجز وإشغال محطات العمل.', 'المهام', 'الخطوة التالية', 'أكمل البيانات المالية', 'أضف الإيرادات والمصروفات وبيانات الفريق.', 'فتح المهام'],
+  th: ['สิ่งที่ควรตรวจสอบก่อน', 'ตรวจสอบการไม่มาตามนัด การนัดซ้ำ และการใช้งานจุดให้บริการ', 'งาน', 'ขั้นตอนถัดไป', 'กรอกข้อมูลการเงินให้ครบ', 'เพิ่มรายได้ ค่าใช้จ่าย และข้อมูลทีม', 'เปิดรายการงาน'],
+  hy: ['Ի՞նչ ստուգել առաջին հերթին', 'Ստուգեք չներկայանալու դեպքերը, կրկնակի ամրագրումները և աշխատատեղերի զբաղվածությունը։', 'Առաջադրանքներ', 'Հաջորդ քայլը', 'Լրացրեք ֆինանսական տվյալները', 'Ավելացրեք հասույթը, ծախսերը և թիմի տվյալները։', 'Բացել առաջադրանքները'],
+  ha: ['Abin da za ka duba da farko', 'Duba rashin halartar alƙawari, sake yin alƙawari da amfani da wuraren aiki.', 'Ayyuka', 'Mataki na gaba', 'Cika bayanan kuɗi', 'Ƙara kuɗin shiga, kuɗaɗen kashewa da bayanan ma’aikata.', 'Buɗe ayyuka'],
+  kk: ['Алдымен нені тексеру керек?', 'Келмей қалуды, қайта жазылуды және жұмыс орындарының жүктемесін тексеріңіз.', 'Тапсырмалар', 'Келесі қадам', 'Қаржы деректерін толықтырыңыз', 'Түсімді, шығындарды және команда деректерін қосыңыз.', 'Тапсырмаларды ашу'],
+};
