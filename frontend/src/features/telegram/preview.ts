@@ -57,7 +57,7 @@ export const previewFinanceDashboard: FinanceDashboardMobile = {
   kpis: { revenue: 10100000, average_ticket: 2961, operating_profit: 3333000, operating_margin: 0.33, workplace_occupancy: 0.702, idle_workplace_hours: 3147, rebooking_rate: 0.389, no_show_rate: 0.047 },
   statuses: { operating_margin: 'green', workplace_occupancy: 'green', rebooking_rate: 'red' },
   data_quality: { score: 100, missing: [], approximate: [], precise: ['выручка', 'расходы', 'загрузка'] },
-  recommendations: [{ code: 'rebooking', target_metric: 'rebooking_rate', title: 'Клиенты уходят без следующей записи', text: 'Добавьте мягкое предложение следующего визита перед выходом клиента.', severity: 'high' }],
+  recommendations: [{ code: 'low_rebooking', target_metric: 'rebooking_rate', title: 'Клиенты уходят без следующей записи', text: 'Добавьте мягкое предложение следующего визита перед выходом клиента.', severity: 'high' }],
   action_impact: { completed_actions_count: 0, deltas: [] },
   period_history: [{ label: 'апр.', period_start: '2026-04-01', period_end: '2026-04-30', revenue: 2850000 }, { label: 'май', period_start: '2026-05-01', period_end: '2026-05-31', revenue: 3250000 }, { label: 'июнь', period_start: '2026-06-01', period_end: '2026-06-30', revenue: 3600000 }, { label: 'июль', period_start: '2026-07-01', period_end: '2026-07-24', revenue: 400000 }],
   services: [{ service_name: 'Женская стрижка', category: 'Стрижки', revenue: 420000, visits_count: 42, avg_price: 10000 }],

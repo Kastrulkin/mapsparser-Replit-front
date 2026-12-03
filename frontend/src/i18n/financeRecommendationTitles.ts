@@ -1,0 +1,28 @@
+import type { Language } from './LanguageContext.logic';
+
+const titles: Record<Exclude<Language, 'ru'>, readonly [
+  string, string, string, string, string, string, string, string, string, string, string,
+]> = {
+  en: ['Operating margin is low', 'Payroll takes up too much of your revenue', 'Material costs are high', 'Missed appointments are costing you revenue', 'Clients leave without rebooking', 'Workstations are underused', 'Busy workstations bring in too little per hour', 'Many hours are still unbooked', 'Profit per workstation hour is low', 'Too many services have low margins', 'Start by filling in missing data'],
+  es: ['El margen operativo es bajo', 'La nómina absorbe demasiado de los ingresos', 'El coste de los materiales es alto', 'Las citas perdidas reducen los ingresos', 'Los clientes se van sin volver a reservar', 'Los puestos de trabajo se aprovechan poco', 'Los puestos ocupados facturan poco por hora', 'Quedan muchas horas sin reservar', 'El beneficio por hora de cada puesto es bajo', 'Demasiados servicios tienen poco margen', 'Empieza por completar los datos'],
+  fr: ['La marge d’exploitation est faible', 'La masse salariale pèse trop sur le chiffre d’affaires', 'Le coût des fournitures est élevé', 'Les rendez-vous manqués font perdre du chiffre d’affaires', 'Des clients repartent sans reprendre rendez-vous', 'Des postes de travail restent sous-utilisés', 'Les postes occupés rapportent peu par heure', 'Il reste beaucoup de créneaux libres', 'Le bénéfice horaire par poste est faible', 'Trop de prestations dégagent une faible marge', 'Commencez par compléter les données'],
+  de: ['Die operative Marge ist niedrig', 'Die Personalkosten machen einen zu großen Teil des Umsatzes aus', 'Die Materialkosten sind hoch', 'Versäumte Termine kosten Umsatz', 'Kunden gehen ohne Folgetermin', 'Die Arbeitsplätze sind schlecht ausgelastet', 'Ausgelastete Arbeitsplätze machen zu wenig Umsatz pro Stunde', 'Viele Stunden bleiben ungebucht', 'Der Gewinn pro Arbeitsplatzstunde ist niedrig', 'Zu viele Leistungen haben eine geringe Marge', 'Ergänzen Sie zuerst die fehlenden Daten'],
+  el: ['Το λειτουργικό περιθώριο είναι χαμηλό', 'Η μισθοδοσία απορροφά μεγάλο μέρος των εσόδων', 'Το κόστος υλικών είναι υψηλό', 'Τα χαμένα ραντεβού μειώνουν τα έσοδα', 'Πελάτες φεύγουν χωρίς νέο ραντεβού', 'Οι θέσεις εργασίας μένουν συχνά κενές', 'Οι γεμάτες θέσεις αποφέρουν λίγα ανά ώρα', 'Πολλές ώρες μένουν χωρίς κράτηση', 'Το κέρδος ανά ώρα και θέση είναι χαμηλό', 'Πολλές υπηρεσίες έχουν χαμηλό περιθώριο', 'Συμπληρώστε πρώτα τα στοιχεία που λείπουν'],
+  tr: ['Faaliyet kâr marjı düşük', 'Personel giderleri gelirin çok büyük bir bölümünü alıyor', 'Malzeme maliyetleri yüksek', 'Kaçırılan randevular gelir kaybına yol açıyor', 'Müşteriler yeni randevu almadan ayrılıyor', 'Çalışma alanları yeterince kullanılmıyor', 'Dolu çalışma alanlarının saatlik geliri düşük', 'Rezervasyon yapılmamış çok sayıda saat var', 'Çalışma alanı başına saatlik kâr düşük', 'Düşük kâr marjlı hizmet sayısı fazla', 'Önce eksik verileri tamamlayın'],
+  ar: ['هامش الربح التشغيلي منخفض', 'الرواتب تستحوذ على حصة كبيرة من الإيرادات', 'تكاليف المواد مرتفعة', 'المواعيد الفائتة تقلل الإيرادات', 'عملاء يغادرون من دون حجز موعد جديد', 'أماكن العمل لا تُستخدم بما يكفي', 'إيراد أماكن العمل المشغولة منخفض لكل ساعة', 'ساعات كثيرة ما زالت بلا حجز', 'الربح في الساعة لكل مكان عمل منخفض', 'خدمات كثيرة بهوامش ربح منخفضة', 'ابدأ باستكمال البيانات الناقصة'],
+  th: ['อัตรากำไรจากการดำเนินงานต่ำ', 'ค่าแรงกินสัดส่วนรายได้สูงเกินไป', 'ต้นทุนวัสดุสูง', 'การไม่มาตามนัดทำให้เสียรายได้', 'ลูกค้ากลับโดยไม่ได้นัดครั้งถัดไป', 'จุดให้บริการยังใช้ไม่เต็มที่', 'คิวเต็มแต่รายได้ต่อชั่วโมงต่ำ', 'ยังมีอีกหลายชั่วโมงที่ไม่มีคิว', 'กำไรต่อชั่วโมงของจุดให้บริการต่ำ', 'มีบริการกำไรต่ำมากเกินไป', 'เริ่มจากกรอกข้อมูลที่ขาด'],
+  hy: ['Գործառնական շահույթի մարժան ցածր է', 'Աշխատավարձերը կազմում են հասույթի չափազանց մեծ մասը', 'Նյութերի ծախսերը բարձր են', 'Բաց թողնված այցերը նվազեցնում են հասույթը', 'Հաճախորդները հեռանում են առանց նոր ամրագրման', 'Աշխատատեղերը բավարար չափով չեն օգտագործվում', 'Զբաղված աշխատատեղերի ժամային հասույթը ցածր է', 'Շատ ժամեր դեռ չեն ամրագրվել', 'Մեկ աշխատատեղի ժամային շահույթը ցածր է', 'Չափազանց շատ ծառայություններ ունեն ցածր մարժա', 'Նախ լրացրեք բացակայող տվյալները'],
+  ha: ['Kason ribar aiki ya yi ƙasa', 'Albashi yana cin wani babban kaso na kuɗin shiga', 'Kudin kayan aiki ya yi yawa', 'Rashin zuwa lokacin alƙawari yana rage kuɗin shiga', 'Kwastomomi suna tafiya ba tare da wani sabon alƙawari ba', 'Ba a cika amfani da wuraren aiki ba', 'Kuɗin da wuraren aiki ke kawowa a awa ɗaya ya yi ƙasa duk da suna cike', 'Har yanzu akwai sa’o’i da yawa babu alƙawari', 'Ribar wurin aiki a awa ɗaya ta yi ƙasa', 'Hidimomi da yawa suna da ƙaramar riba', 'Fara da cike bayanan da suka ɓace'],
+  kk: ['Операциялық маржа төмен', 'Жалақы шығыны түсімнің тым көп бөлігін алады', 'Материал шығыны жоғары', 'Клиенттердің келмей қалуы түсімді азайтады', 'Клиенттер келесі қабылдауға жазылмай кетеді', 'Жұмыс орындары толық пайдаланылмайды', 'Жұмыс орындары бос емес, бірақ сағаттық түсім төмен', 'Кестеде бос сағат әлі көп', 'Бір жұмыс орнының сағаттық пайдасы төмен', 'Маржасы төмен қызметтер тым көп', 'Алдымен жетіспейтін деректерді толықтырыңыз'],
+};
+
+const codes = [
+  'low_operating_margin', 'high_payroll_share', 'high_material_share', 'high_no_show',
+  'low_rebooking', 'low_workplace_occupancy', 'busy_low_revenue_hour', 'idle_workplace_hours',
+  'low_profit_per_workplace_hour', 'many_low_margin_services', 'fill_data',
+];
+
+export function financeRecommendationTitle(language: Language, code: string | undefined, title: string | undefined) {
+  if (language === 'ru' || !code) return title;
+  return titles[language][codes.indexOf(code)] ?? title;
+}
