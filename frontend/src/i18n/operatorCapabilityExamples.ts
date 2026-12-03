@@ -19,6 +19,7 @@ const featureKeys = [
   'partnerships.prepare_search_drafts', 'partnerships.send_review', 'partnerships.continue_outreach',
   'agents.manage', 'agents.create', 'outreach.ai_rules', 'content.handoff',
   'agents.lifecycle', 'agents.run', 'agents.read',
+  'business.initial_setup', 'tasks.yougile',
 ];
 type Example = readonly [title: string, command: string];
 
@@ -35,6 +36,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
   Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example, Example,
+  Example, Example,
 ]> = {
   en: [
     ['Listing status', 'Show my listing status'],
@@ -111,6 +113,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Manage an AI assistant", "Pause this AI assistant"],
     ["Run an automation once", "Run this automation once"],
     ["AI assistant status", "Which AI assistants are active?"],
+    ["Initial business setup", "Use this link to set up my business"],
+    ["Team tasks in YouGile", "Create a task in YouGile"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -187,6 +191,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["KI-Assistent verwalten", "Pausiere diesen KI-Assistenten"],
     ["Automatisierung einmal ausführen", "Führe diese Automatisierung einmal aus"],
     ["Status der KI-Assistenten", "Welche KI-Assistenten sind aktiv?"],
+    ["Ersteinrichtung des Betriebs", "Richte meinen Betrieb mit diesem Link ein"],
+    ["Teamaufgaben in YouGile", "Erstelle eine Aufgabe in YouGile"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -263,6 +269,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Gérer un assistant IA", "Mets cet assistant IA en pause"],
     ["Lancer une automatisation une fois", "Lance cette automatisation une seule fois"],
     ["État des assistants IA", "Quels assistants IA sont actifs ?"],
+    ["Configuration initiale de l’établissement", "Configure mon établissement à partir de ce lien"],
+    ["Tâches d’équipe dans YouGile", "Crée une tâche dans YouGile"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -339,6 +347,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Gestionar un asistente de IA", "Pon en pausa este asistente de IA"],
     ["Ejecutar una automatización una vez", "Ejecuta esta automatización una sola vez"],
     ["Estado de los asistentes de IA", "¿Qué asistentes de IA están activos?"],
+    ["Configuración inicial del negocio", "Configura mi negocio a partir de este enlace"],
+    ["Tareas del equipo en YouGile", "Crea una tarea en YouGile"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -415,6 +425,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Διαχείριση βοηθού AI", "Θέσε σε παύση αυτόν τον βοηθό AI"],
     ["Εκτέλεση αυτοματισμού μία φορά", "Εκτέλεσε αυτόν τον αυτοματισμό μία φορά"],
     ["Κατάσταση βοηθών AI", "Ποιοι βοηθοί AI είναι ενεργοί;"],
+    ["Αρχική ρύθμιση της επιχείρησης", "Χρησιμοποίησε αυτόν τον σύνδεσμο για την αρχική ρύθμιση της επιχείρησής μου"],
+    ["Εργασίες ομάδας στο YouGile", "Δημιούργησε μια εργασία στο YouGile"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -491,6 +503,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Yapay zekâ asistanını yönetme", "Bu yapay zekâ asistanını duraklat"],
     ["Otomasyonu bir kez çalıştırma", "Bu otomasyonu bir kez çalıştır"],
     ["Yapay zekâ asistanlarının durumu", "Hangi yapay zekâ asistanları etkin?"],
+    ["İşletmenin ilk kurulumu", "Bu bağlantıyı kullanarak işletmemi kur"],
+    ["YouGile’da ekip görevleri", "YouGile’da bir görev oluştur"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -567,6 +581,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["إدارة مساعد بالذكاء الاصطناعي", "أوقف هذا المساعد مؤقتًا"],
     ["تشغيل الأتمتة مرة واحدة", "شغّل هذه المهمة الآلية مرة واحدة"],
     ["حالة مساعدي الذكاء الاصطناعي", "أيّ مساعدي الذكاء الاصطناعي نشط الآن؟"],
+    ["الإعداد الأولي للنشاط التجاري", "استخدم هذا الرابط لإعداد نشاطي التجاري"],
+    ["مهام الفريق في YouGile", "أنشئ مهمة في YouGile"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -643,6 +659,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["จัดการผู้ช่วย AI", "พักการทำงานของผู้ช่วย AI นี้"],
     ["รันงานอัตโนมัติหนึ่งครั้ง", "ให้ระบบรันงานนี้เพียงครั้งเดียว"],
     ["สถานะผู้ช่วย AI", "ผู้ช่วย AI ตัวไหนกำลังทำงานอยู่บ้าง"],
+    ["ตั้งค่าธุรกิจครั้งแรก", "ใช้ลิงก์นี้เพื่อตั้งค่าธุรกิจของฉัน"],
+    ["งานของทีมใน YouGile", "สร้างงานใน YouGile ให้หน่อย"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -719,6 +737,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["AI օգնականի կառավարում", "Ժամանակավորապես դադարեցրու այս AI օգնականի աշխատանքը։"],
     ["Ավտոմատացման մեկանգամյա գործարկում", "Մեկ անգամ գործարկիր այս ավտոմատացումը։"],
     ["AI օգնականների կարգավիճակ", "Ո՞ր AI օգնականներն են ակտիվ։"],
+    ["Բիզնեսի սկզբնական կարգավորում", "Այս հղումով կատարիր իմ բիզնեսի սկզբնական կարգավորումը։"],
+    ["Թիմի առաջադրանքները YouGile-ում", "Առաջադրանք ստեղծիր YouGile-ում։"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -795,6 +815,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Kula da mataimakin AI", "Dakatar da wannan mataimakin AI na ɗan lokaci"],
     ["Gudanar da aiki sau ɗaya", "Gudanar da wannan aiki sau ɗaya kawai"],
     ["Halin mataimakan AI", "Waɗanne mataimakan AI ne suke aiki?"],
+    ["Saitin kasuwanci na farko", "Yi amfani da wannan hanyar haɗi don saita kasuwancina"],
+    ["Ayyukan ƙungiya a YouGile", "Ƙirƙiri aiki a YouGile"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
@@ -871,6 +893,8 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["ЖИ көмекшісін басқару", "Осы ЖИ көмекшісін уақытша тоқтат"],
     ["Автоматтандыруды бір рет іске қосу", "Осы автоматтандыруды бір рет іске қос"],
     ["ЖИ көмекшілерінің күйі", "Қай ЖИ көмекшілері белсенді?"],
+    ["Бизнесті бастапқы баптау", "Осы сілтеме арқылы бизнесімді бапта"],
+    ["YouGile-дағы топ тапсырмалары", "YouGile-да тапсырма жаса"],
   ],
 };
 
