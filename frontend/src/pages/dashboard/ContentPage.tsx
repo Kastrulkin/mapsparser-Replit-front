@@ -1,5 +1,5 @@
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
-import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
+import { publicationSaveCopy, publicationVariantCopy, publicationVariantFeedback } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
 import { platformTextCopy } from '@/i18n/platformTextCopy';
@@ -1701,10 +1701,13 @@ function ContentWorkspace() {
     if (!selectedItem || !currentPlan?.id) return [];
     setBusyAction('prepare');
     setError('');
+    setActionMessage('');
+    const [preservedText, removedText, updatedText, preparedText, failedText] = publicationVariantFeedback[language];
+    const countFormat = localizedNumberFormat(language);
     try {
       const selectedPlatforms = selectedChannelKeys(publicationChannels);
       if (selectedPlatforms.length === 0) {
-        setError('Выберите хотя бы один канал публикации.');
+        setError(saveCopy[2]);
         return [];
       }
       const saveResponse = await newAuth.makeRequest(`/content-plans/items/${encodeURIComponent(selectedItem.id)}`, {
@@ -1731,16 +1734,16 @@ function ContentWorkspace() {
       const preserved = Array.isArray(response.preserved_platforms) ? response.preserved_platforms.length : 0;
       setActionMessage(
         preserved > 0
-          ? `Версии обновлены. Запланированные или опубликованные тексты сохранены: ${preserved}.`
+          ? preservedText.replace('{count}', countFormat.format(preserved))
           : removed > 0
-            ? `Версии обновлены. Ненужные черновики убраны: ${removed}.`
+            ? removedText.replace('{count}', countFormat.format(removed))
             : forceVariants
-              ? `Автоматические версии обновлены: ${selectedPlatforms.length}. Ручные правки сохранены.`
-              : `Подготовлено версий для каналов: ${selectedPlatforms.length}.`,
+              ? updatedText.replace('{count}', countFormat.format(selectedPlatforms.length))
+              : preparedText.replace('{count}', countFormat.format(selectedPlatforms.length)),
       );
       return await loadSocialPosts(currentPlan.id);
     } catch (prepareError) {
-      setError(prepareError instanceof Error ? prepareError.message : 'Не удалось подготовить каналы');
+      setError(language === 'ru' && prepareError instanceof Error ? prepareError.message : failedText);
       return [];
     } finally {
       setBusyAction('');
