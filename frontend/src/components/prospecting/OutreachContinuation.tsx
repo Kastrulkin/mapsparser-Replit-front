@@ -1,6 +1,6 @@
 import { outreachWebSearchSetupLabel } from '@/i18n/outreachWebSearchCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy, outreachSearchHistoryCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy, outreachSearchHistoryCopy, outreachSearchSavedCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -24,6 +24,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [historySettings, renameSearch, searchName, saveName, reconcile, checkingCost, sharedBalance, retryFailed, stopSearch] = outreachSearchRecoveryCopy[locale];
   const [historyTitle, imported, excluded, duplicates, awaitingCheck, checking, verificationFailed, queriesUsed,
     started, resumed, paused, stopped, renamed, settingsChanged] = outreachSearchHistoryCopy[locale];
+  const [savedCriteria, approvedRules, shortageNotice, costPerQuery, reservation, withinLimits, draftResults, reviewCampaign, needsReview] = outreachSearchSavedCopy[locale];
   const historyActions = new Map([
     ['start', started], ['resume', resumed], ['pause', paused], ['stop', stopped], ['rename', renamed],
   ]);
@@ -199,14 +200,14 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       }}>{editSearch}</Button>}
       <button className="min-h-10 text-sm underline" type="button" onClick={() => { setRenamingId(task.id); setNewName(task.display_name || task.config.audience); }}>{renameSearch}</button>
       {renamingId === task.id && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (newName.trim()) { void mutate(`/partnership/continuations/${task.id}`, { action: 'rename', revision: task.revision, display_name: newName.trim() }); setRenamingId(''); } }}><Input aria-label={searchName} maxLength={120} value={newName} onChange={(event) => setNewName(event.target.value)} /><Button type="submit" disabled={busy || !newName.trim()}>{saveName}</Button></form>}
-      <details><summary className="cursor-pointer text-sm">Условия поиска</summary>
-        <p className="text-sm">{task.config.mode === 'find_only' ? 'Только найти и проверить' : task.config.mode === 'auto_send' ? 'Аутрич по согласованным AI-правилам' : 'Найти и подготовить письма'}</p>
+      <details><summary className="cursor-pointer text-sm">{savedCriteria}</summary>
+        <p className="text-sm">{task.config.mode === 'find_only' ? searchOnly : task.config.mode === 'auto_send' ? approvedRules : draftMode}</p>
         <p className="whitespace-pre-wrap text-sm">{task.config.offer}</p>
-        {task.config.riderra_shortage_only && <p className="text-sm">Поиск начнётся только при подтверждённой нехватке готовых кандидатов Riderra.</p>}
+        {task.config.riderra_shortage_only && <p className="text-sm">{shortageNotice}</p>}
         <ul className="text-sm">{task.config.queries.map((q, i) => <li key={i}>{q.query} — {q.city}</li>)}</ul>
-        <p className="text-sm">Поисковые вызовы: до {task.config.billing_mode === 'shared_balance_actual' ? Math.ceil((task.config.search_call_cap_cents ?? 50) / 10) : Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)} кредитов за вызов. Проверка кандидата: 1 кредит. {task.config.billing_mode === 'shared_balance_actual' ? 'Средства резервируются на один вызов, затем списывается подтверждённая стоимость и остаток освобождается.' : 'Запуск разрешает работу только в указанных лимитах.'}</p>
+        <p className="text-sm">{costPerQuery.replace('{amount}', formatCount(task.config.billing_mode === 'shared_balance_actual' ? Math.ceil((task.config.search_call_cap_cents ?? 50) / 10) : Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)))} {task.config.billing_mode === 'shared_balance_actual' ? reservation : withinLimits}</p>
       </details>
-      {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">Результаты подготовки</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>Проверить кампанию</a> : `Нужна проверка: ${result.reason_code || result.status}`}</li>)}</ul></details>}
+      {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">{draftResults}</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>{reviewCampaign}</a> : `${needsReview}: ${result.reason_code || result.status}`}</li>)}</ul></details>}
       {task.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode !== 'shared_balance_actual' && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'acknowledge_search', revision: task.revision })}>{reconcile.replace('{amount}', Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10).toLocaleString(locale))}</Button>}
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode === 'shared_balance_actual' && <p className="text-sm">{checkingCost}</p>}
