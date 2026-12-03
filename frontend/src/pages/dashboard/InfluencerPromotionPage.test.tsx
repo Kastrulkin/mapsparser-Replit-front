@@ -224,13 +224,31 @@ describe('InfluencerPromotionPage accessibility states', () => {
 
     const candidateHeading = await screen.findByRole('heading', { name: 'Автор 31' });
     expect(candidateHeading.closest('article')).toHaveTextContent('Канал: Instagram');
-    expect(candidateHeading.closest('article')).toHaveTextContent(/Аудитория: 12.500 подписчиков/);
+    expect(candidateHeading.closest('article')).toHaveTextContent(/Аудитория: 12\s500/);
     expect(screen.getByRole('heading', { name: 'Кандидаты' }).parentElement).toHaveTextContent('30 из 31');
     expect(screen.getAllByRole('article')).toHaveLength(30);
 
     await user.click(screen.getByRole('button', { name: 'Показать ещё 1' }));
 
     expect(screen.getAllByRole('article')).toHaveLength(31);
+  });
+
+  it('shows localized creator card controls and verification in Spanish', async () => {
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path.startsWith('/promotion/influencers/overview')) {
+        return { overview: { ...emptyOverview.overview, latest_search: { id: 'search-es' } } };
+      }
+      return { search: { id: 'search-es', status: 'ready', results: [{
+        id: 'creator-es', display_name: 'Barrio vivo', platform: 'website',
+        canonical_url: 'https://example.com/', channel_verification_status: 'verified',
+      }] } };
+    });
+    renderPage('/dashboard/influencers/operations', 'es');
+    expect(await screen.findByRole('heading', { name: 'Candidatos' })).toBeInTheDocument();
+    expect(screen.getByText('Sitio web')).toBeInTheDocument();
+    expect(screen.getByText('Fuente: Verificada')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Abrir fuente: Barrio vivo' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Añadir a la preselección: Barrio vivo' })).toBeInTheDocument();
   });
 
   it('shows a read-only personalized invitation before campaign approval', async () => {

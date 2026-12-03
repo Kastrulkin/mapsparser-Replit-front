@@ -1,3 +1,4 @@
+import { influencerResultCopy } from '@/i18n/influencerResultCopy';
 import { influencerSearchStatusCopy } from '@/i18n/influencerSearchStatusCopy';
 import { influencerSearchCopy } from '@/i18n/influencerSearchCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -232,15 +233,6 @@ const statusLabel: Record<string, string> = {
   overdue: 'Требует внимания',
 };
 
-const groupLabel: Record<string, string> = {
-  best_fit: 'Лучшее соответствие',
-  strong_local: 'Сильная локальная площадка',
-  precise_small_audience: 'Точная нишевая аудитория',
-  needs_review: 'Нужно проверить',
-  insufficient_data: 'Недостаточно данных',
-  excluded: 'Не подходит',
-};
-
 const resultGroupOrder = ['best_fit', 'strong_local', 'precise_small_audience', 'needs_review', 'insufficient_data', 'excluded'];
 const resultsPageSize = 30;
 
@@ -278,7 +270,6 @@ const styleLabel: Record<string, string> = {
   personal_lifestyle: 'личный блог', news_and_information: 'новости и информация',
   deals_and_promotions: 'акции и предложения', visual_ugc: 'визуальный UGC',
 };
-const audienceBandLabel: Record<string, string> = { nano: 'до 10 тыс.', micro: '10–100 тыс.', mid: '100–500 тыс.', macro: 'от 500 тыс.', unknown: 'размер не подтверждён' };
 const geographyNames = (items?: Array<{ kind?: string; name?: string }>, kind?: string) => (items || [])
   .filter((item) => !kind || item.kind === kind)
   .map((item) => item.name)
@@ -355,10 +346,37 @@ export const InfluencerPromotionPage = () => {
   const [pickBusiness, title, lockedDescription, accessReason, plan, find, compare, track, back, promotion,
     description, journey, next, start, review, approval, found, shortlisted, , , , , , loadingText] = influencerWorkspaceEntryCopy[language];
   const searchCopy = influencerSearchCopy[language];
+  const resultCopy = influencerResultCopy[language];
+  const resultGroups: Record<string, string> = {
+    best_fit: resultCopy.bestFit,
+    strong_local: resultCopy.strongLocal,
+    precise_small_audience: resultCopy.precise,
+    needs_review: resultCopy.needsReview,
+    insufficient_data: resultCopy.insufficient,
+    excluded: resultCopy.reject,
+  };
+  const verificationLabels: Record<string, string> = {
+    verified: resultCopy.verified, stale: resultCopy.stale, mismatch: resultCopy.mismatch,
+    inaccessible: resultCopy.inaccessible, excluded: resultCopy.excluded,
+  };
   const [loadFailed, refreshFailed, invalidRange, searchFailed, started, completed, pendingTitle,
     pendingHelp, initialTitle, initialHelp, noMatches, noMatchesHelp] = influencerSearchStatusCopy[language];
   const numbers = new Intl.NumberFormat(language);
   const formatNumber = (value: unknown) => numbers.format(Number(value || 0));
+  const audienceBands: Record<string, string> = {
+    nano: `< ${numbers.format(10_000)}`,
+    micro: `${numbers.format(10_000)}–${numbers.format(100_000)}`,
+    mid: `${numbers.format(100_000)}–${numbers.format(500_000)}`,
+    macro: `≥ ${numbers.format(500_000)}`,
+  };
+  const resultStyles: Record<string, string> = {
+    ...styleLabel,
+    reviews: searchCopy.reviews,
+    guides_and_selections: searchCopy.guides,
+    expert: searchCopy.expert,
+    personal_lifestyle: searchCopy.personal,
+    visual_ugc: searchCopy.visual,
+  };
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardContext>();
   const [searchParams] = useSearchParams();
   const requestedCollaborationId = searchParams.get('collaboration_id');
@@ -1033,21 +1051,21 @@ export const InfluencerPromotionPage = () => {
 
           {results.length ? (
             <section className="space-y-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-balance text-2xl font-semibold text-slate-950">Кандидаты</h2><p className="mt-1 text-pretty text-sm text-slate-500">Сначала показаны shortlist и лучшие совпадения: <span className="tabular-nums">{visibleResults.length}</span> из <span className="tabular-nums">{results.length}</span>. Проверяйте доказательства и собирайте небольшой shortlist для конкретной задачи.</p></div><Button onClick={() => void createCampaign()} disabled={!shortlistedCount || busy === 'campaign'} className="min-h-11 rounded-xl bg-amber-600 px-5 text-white hover:bg-amber-700 active:scale-[0.96] transition-transform">{busy === 'campaign' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Создать кампанию · <span className="ml-1 tabular-nums">{shortlistedCount}</span></Button></div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-balance text-2xl font-semibold text-slate-950">{resultCopy.title}</h2><p className="mt-1 text-pretty text-sm text-slate-500">{resultCopy.order} <span className="tabular-nums">{resultCopy.count.replace('{visible}', formatNumber(visibleResults.length)).replace('{total}', formatNumber(results.length))}</span></p></div><Button onClick={() => void createCampaign()} disabled={!shortlistedCount || busy === 'campaign'} className="min-h-11 rounded-xl bg-amber-600 px-5 text-white hover:bg-amber-700 active:scale-[0.96] transition-transform">{busy === 'campaign' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{resultCopy.campaign} · <span className="ml-1 tabular-nums">{formatNumber(shortlistedCount)}</span></Button></div>
               {Object.entries(groupedResults).map(([group, items]) => (
-                <div key={group} className="space-y-3"><h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{groupLabel[group] || group} · <span className="tabular-nums">{items.length}</span></h3><div className="grid gap-3 lg:grid-cols-2">{items.map((result) => (
+                <div key={group} className="space-y-3"><h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{resultGroups[group] || group} · <span className="tabular-nums">{formatNumber(items.length)}</span></h3><div className="grid gap-3 lg:grid-cols-2">{items.map((result) => (
                   <article key={result.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]">
-                    <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-lg font-semibold text-amber-900">{String(result.display_name || '?').slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h4 className="text-balance font-semibold text-slate-950">{result.display_name}</h4><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span>Канал: <span className="font-medium text-slate-700">{platformLabel[result.platform || 'other'] || result.platform}</span></span><span>Аудитория: <span className="font-medium text-slate-700 tabular-nums">{audienceCount(result.public_metrics) ? `${formatNumber(audienceCount(result.public_metrics))} подписчиков` : 'количество не подтверждено'}</span></span>{result.home_city ? <span>Автор: {[result.home_city, result.home_district].filter(Boolean).join(', ')}</span> : <span>Место автора не подтверждено</span>}</div></div><span className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white tabular-nums">{result.score || 0}</span></div></div></div>
-                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{topicLabel[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{styleLabel[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `Аудитория: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBandLabel[result.audience_size_band || 'unknown'] || result.audience_size_band}</span></div>
-                    {(geographyNames(result.content_geographies) || result.metro_stations?.length || geographyNames(result.audience_geography)) ? <div className="mt-3 grid gap-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{geographyNames(result.content_geographies) ? <span><span className="font-semibold text-slate-800">Пишет про:</span> {geographyNames(result.content_geographies)}</span> : null}{result.metro_stations?.length ? <span><span className="font-semibold text-slate-800">Метро:</span> {result.metro_stations.join(', ')}</span> : null}{geographyNames(result.audience_geography) ? <span><span className="font-semibold text-slate-800">Аудитория:</span> {geographyNames(result.audience_geography)}</span> : null}</div> : <p className="mt-3 text-xs leading-5 text-amber-700">Локальная география пока не подтверждена публичным материалом.</p>}
+                    <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-lg font-semibold text-amber-900">{String(result.display_name || '?').slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h4 className="text-balance font-semibold text-slate-950">{result.display_name}</h4><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span>{searchCopy.channel}: <span className="font-medium text-slate-700">{result.platform === 'website' ? resultCopy.website : result.platform && result.platform !== 'other' ? platformLabel[result.platform] || result.platform : resultCopy.other}</span></span><span>{searchCopy.audience}: <span className="font-medium text-slate-700 tabular-nums">{audienceCount(result.public_metrics) ? formatNumber(audienceCount(result.public_metrics)) : resultCopy.audienceUnknown}</span></span>{result.home_city ? <span>{resultCopy.location}: {[result.home_city, result.home_district].filter(Boolean).join(', ')}</span> : <span>{resultCopy.locationUnknown}</span>}</div></div><span className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white tabular-nums">{result.score || 0}</span></div></div></div>
+                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{topicLabel[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{resultStyles[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `${searchCopy.audience}: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBands[result.audience_size_band || 'unknown'] || resultCopy.audienceUnknown}</span></div>
+                    {(geographyNames(result.content_geographies) || result.metro_stations?.length || geographyNames(result.audience_geography)) ? <div className="mt-3 grid gap-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{geographyNames(result.content_geographies) ? <span><span className="font-semibold text-slate-800">{resultCopy.covers}:</span> {geographyNames(result.content_geographies)}</span> : null}{result.metro_stations?.length ? <span><span className="font-semibold text-slate-800">{resultCopy.stations}:</span> {result.metro_stations.join(', ')}</span> : null}{geographyNames(result.audience_geography) ? <span><span className="font-semibold text-slate-800">{searchCopy.audience}:</span> {geographyNames(result.audience_geography)}</span> : null}</div> : <p className="mt-3 text-xs leading-5 text-amber-700">{resultCopy.geographyUnknown}</p>}
                     <ul className="mt-4 space-y-2 text-sm leading-5 text-slate-600">{(result.reasons || []).slice(0, 4).map((reason) => <li key={reason} className="flex gap-2 text-pretty"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" /><span>{reason}</span></li>)}</ul>
-                    {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary ? <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Публичное доказательство:</span> {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary}</div> : null}
-                    {result.channel_verification_status ? <div className={cn('mt-3 text-xs leading-5', result.channel_verification_status === 'verified' ? 'text-emerald-700' : ['mismatch', 'inaccessible', 'excluded'].includes(result.channel_verification_status) ? 'text-rose-700' : 'text-amber-700')}>Источник: {result.channel_verification_status === 'verified' ? 'проверен' : result.channel_verification_status === 'stale' ? 'нужна повторная проверка' : result.channel_verification_status === 'mismatch' ? 'название или тематика изменились' : result.channel_verification_status === 'inaccessible' ? 'несколько раз недоступен' : result.channel_verification_status === 'excluded' ? 'исключён' : 'ожидает проверки'}{result.channel_verification_note ? ` · ${result.channel_verification_note}` : ''}</div> : null}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">{result.canonical_url ? <a href={result.canonical_url} target="_blank" rel="noreferrer" aria-label={`Открыть источник: ${result.display_name}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">Открыть источник<ExternalLink className="h-4 w-4" /></a> : <span className="text-xs text-slate-400">Ссылка не подтверждена</span>}<div className="flex gap-2"><Button variant="outline" aria-label={`Не подходит: ${result.display_name}`} onClick={() => void updateShortlist(result, 'rejected')} disabled={busy === `result:${result.id}`} className="min-h-10 rounded-xl active:scale-[0.96] transition-transform">Не подходит</Button><Button aria-label={`${result.shortlist_status === 'shortlisted' ? 'Убрать отметку «Подходит»' : 'Отметить как подходящего'}: ${result.display_name}`} onClick={() => void updateShortlist(result, result.shortlist_status === 'shortlisted' ? 'suggested' : 'shortlisted')} disabled={busy === `result:${result.id}`} className={cn('min-h-10 rounded-xl active:scale-[0.96] transition-transform', result.shortlist_status === 'shortlisted' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-950 text-white')}>{result.shortlist_status === 'shortlisted' ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}Подходит</Button></div></div>
+                    {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary ? <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">{resultCopy.evidence}:</span> {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary}</div> : null}
+                    {result.channel_verification_status ? <div className={cn('mt-3 text-xs leading-5', result.channel_verification_status === 'verified' ? 'text-emerald-700' : ['mismatch', 'inaccessible', 'excluded'].includes(result.channel_verification_status) ? 'text-rose-700' : 'text-amber-700')}>{resultCopy.source}: {verificationLabels[result.channel_verification_status] || resultCopy.pending}{result.channel_verification_note ? ` · ${result.channel_verification_note}` : ''}</div> : null}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">{result.canonical_url ? <a href={result.canonical_url} target="_blank" rel="noreferrer" aria-label={`${resultCopy.open}: ${result.display_name}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">{resultCopy.open}<ExternalLink className="h-4 w-4" /></a> : <span className="text-xs text-slate-400">{resultCopy.missingLink}</span>}<div className="flex flex-wrap gap-2"><Button variant="outline" aria-label={`${resultCopy.reject}: ${result.display_name}`} onClick={() => void updateShortlist(result, 'rejected')} disabled={busy === `result:${result.id}`} className="min-h-10 rounded-xl active:scale-[0.96] transition-transform">{resultCopy.reject}</Button><Button aria-label={`${result.shortlist_status === 'shortlisted' ? resultCopy.unselect : resultCopy.select}: ${result.display_name}`} onClick={() => void updateShortlist(result, result.shortlist_status === 'shortlisted' ? 'suggested' : 'shortlisted')} disabled={busy === `result:${result.id}`} className={cn('min-h-10 rounded-xl active:scale-[0.96] transition-transform', result.shortlist_status === 'shortlisted' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-950 text-white')}>{result.shortlist_status === 'shortlisted' ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{resultCopy.shortlist}</Button></div></div>
                   </article>
                 ))}</div></div>
               ))}
-              {visibleResults.length < results.length ? <div className="flex justify-center"><Button variant="outline" onClick={() => setVisibleResultLimit((current) => current + resultsPageSize)} className="min-h-11 rounded-xl bg-white px-5">Показать ещё <span className="tabular-nums">{Math.min(resultsPageSize, results.length - visibleResults.length)}</span></Button></div> : null}
+              {visibleResults.length < results.length ? <div className="flex justify-center"><Button variant="outline" onClick={() => setVisibleResultLimit((current) => current + resultsPageSize)} className="min-h-11 rounded-xl bg-white px-5">{resultCopy.more} <span className="tabular-nums">{Math.min(resultsPageSize, results.length - visibleResults.length)}</span></Button></div> : null}
             </section>
           ) : ['created', 'searching', 'enriching', 'checking'].includes(searchJob?.status || '') ? <EmptyState icon={Loader2} title={pendingTitle} description={pendingHelp} /> : <EmptyState icon={Search} title={searchJob?.status === 'failed' ? searchFailed : searchJob ? noMatches : initialTitle} description={searchJob?.status === 'failed' ? '' : searchJob ? noMatchesHelp : initialHelp} />}
         </div>
