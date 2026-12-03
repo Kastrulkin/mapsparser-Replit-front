@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { partnershipResultsCopy, partnershipAgreementCopy } from '@/i18n/partnershipResultsCopy';
+import { partnershipResultsCopy, partnershipAgreementCopy, partnershipInstructionCopy } from '@/i18n/partnershipResultsCopy';
 import { PartnershipCollections, type PartnershipCollection } from './PartnershipCollections';
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -21,6 +21,7 @@ const fieldKeys = [
 export function PartnershipResults({ scope, mobile = false, openWork }: { scope: Scope; mobile?: boolean; openWork: (businessId?: string) => void }) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [backToPartners, saveTerms, editTerms, confirmAgreement, unspecified, ...fieldLabels] = partnershipAgreementCopy[language];
+  const [instructionTitle, copyInstruction, copyFailed, refreshInstruction, noInstruction, prepareInstruction, draftHint, saveDraft, approveInstruction] = partnershipInstructionCopy[language];
   const fields = fieldKeys.map((key, index) => ({ key, label: fieldLabels[index] }));
   const [resultsLabel, loadingLabel, selectScope, partners, launched, preparing, unrecorded, needsDecision,
     searchLabel, searchHint, emptySearch, workLinks, locations, noPartners, startSearch] = partnershipResultsCopy[language];
@@ -89,10 +90,10 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
         <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>{editTerms}</Button>
         {agreement.status !== 'confirmed' && agreement.terms?.details ? <Button disabled={busy} onClick={() => void change('confirm')}>{confirmAgreement}</Button> : null}
       </>}
-      <h3 className="text-lg font-semibold">Инструкция сотрудникам</h3>
-      {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError('Не удалось скопировать. Выделите текст инструкции вручную.'))}>Скопировать инструкцию</Button></> : <p>{agreement.instruction ? 'Условия изменились. Инструкцию нужно обновить.' : 'Утверждённой инструкции пока нет.'}</p>}
-      <Button variant="outline" disabled={busy || agreement.status !== 'confirmed' || editing} onClick={() => void change('prepare_instruction')}>Подготовить инструкцию</Button>
-      {agreement.instruction_draft ? <div className="space-y-2"><label className="block">Черновик — проверьте перед передачей сотрудникам<textarea className="mt-2 min-h-64 w-full rounded-md border bg-background p-3" value={instruction} onChange={event => setInstruction(event.target.value)} /></label><Button variant="outline" disabled={busy} onClick={() => void change('save_instruction')}>Сохранить черновик</Button><Button disabled={busy || instruction !== agreement.instruction_draft || agreement.status !== 'confirmed'} onClick={() => void change('approve_instruction')}>Утвердить инструкцию</Button></div> : null}
+      <h3 className="text-lg font-semibold">{instructionTitle}</h3>
+      {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError(copyFailed))}>{copyInstruction}</Button></> : <p>{agreement.instruction ? refreshInstruction : noInstruction}</p>}
+      <Button variant="outline" disabled={busy || agreement.status !== 'confirmed' || editing} onClick={() => void change('prepare_instruction')}>{prepareInstruction}</Button>
+      {agreement.instruction_draft ? <div className="space-y-2"><label className="block">{draftHint}<textarea className="mt-2 min-h-64 w-full rounded-md border bg-background p-3" value={instruction} onChange={event => setInstruction(event.target.value)} /></label><Button variant="outline" disabled={busy} onClick={() => void change('save_instruction')}>{saveDraft}</Button><Button disabled={busy || instruction !== agreement.instruction_draft || agreement.status !== 'confirmed'} onClick={() => void change('approve_instruction')}>{approveInstruction}</Button></div> : null}
       <details><summary className="min-h-11 cursor-pointer py-3">История и результаты</summary>{partner.partnership_launched_at ? <p>Запущено: {partner.partnership_launched_at}</p> : <p>Запуск ещё не отмечен</p>}{partner.partnership_outcome_json?.result ? <pre className="whitespace-pre-wrap break-words text-sm">{JSON.stringify(partner.partnership_outcome_json.result, null, 2)}</pre> : <p>Результаты ещё не внесены</p>}{agreement.history?.map((entry, index) => <div key={index} className="py-2"><p>{entry.at}</p>{entry.previous?.terms?.details ? <p>{entry.previous.terms.details}</p> : null}{entry.previous?.instruction ? <p className="whitespace-pre-wrap">{entry.previous.instruction}</p> : null}</div>)}<Button variant="outline" onClick={() => openWork(partner.client_business_id)}>Перейти к рабочим вкладкам</Button></details>
     </> : result ? <>
       {scope.kind === 'network' && <PartnershipCollections collections={result.collections || []} mobile={mobile} />}
