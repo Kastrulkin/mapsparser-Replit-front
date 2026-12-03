@@ -1,4 +1,4 @@
-import { partnershipCatalogCopy } from '@/i18n/partnershipCatalogCopy';
+import { partnershipCatalogCopy, partnershipCatalogCardCopy } from '@/i18n/partnershipCatalogCopy';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
 import { PreparedPartnershipMessages } from '@/components/prospecting/PreparedPartnershipMessages';
 import { OutreachMessageQueue } from '@/components/prospecting/OutreachMessageQueue';
@@ -533,6 +533,7 @@ export const PartnershipSearchPage: React.FC = () => {
   const { language } = useLanguage();
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
+  const [catalogLabel, unnamedPartner, missingCategory, ratingLabel, reviewCount, shortlisted, addToShortlist, upgradeTitle, upgradeHint, upgradeAction] = partnershipCatalogCardCopy[language];
   const [searchParams, setSearchParams] = useSearchParams();
   const showDemoPartner = searchParams.get('demo') === 'romashka';
   const requestedLeadId = searchParams.get('lead');
@@ -2337,7 +2338,7 @@ export const PartnershipSearchPage: React.FC = () => {
     return (
       <div className="space-y-6 pb-24">
         <header className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_18px_45px_-34px_rgba(15,23,42,0.45)] sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">Каталог партнёров</p>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">{catalogLabel}</p>
           <h1 className="mt-2 text-balance text-3xl font-semibold text-slate-950">{catalogTitle}</h1>
           <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600">{catalogIntro}</p>
           {user?.is_superadmin === true && !user?.demo_mode ? (
@@ -2363,8 +2364,8 @@ export const PartnershipSearchPage: React.FC = () => {
             {query.trim() && <Button variant="outline" className="mt-4" onClick={() => { setQuery(''); void loadLeads(''); catalogQueryRef.current?.focus(); }}>{resetSearch}</Button>}
           </section>
         )}
-        {loading && items.length === 0 ? <div className="h-64 animate-pulse rounded-[28px] bg-slate-200/70" /> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label="Каталог партнёров">{items.map((item) => <article key={item.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{item.name || 'Локальный партнёр'}</h2><p className="mt-2 text-sm text-slate-500">{[item.category, item.city].filter(Boolean).join(' · ') || 'Категория уточняется'}</p>{item.rating ? <p className="mt-4 text-sm text-slate-600">Рейтинг <span className="tabular-nums font-semibold text-slate-950">{item.rating}</span>{item.reviews_count ? ` · ${item.reviews_count} отзывов` : ''}</p> : null}<button type="button" onClick={() => void toggleCatalogShortlist(item)} disabled={loading} className={`mt-5 min-h-11 w-full rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform] active:scale-[0.96] ${item.catalog_shortlisted ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-950 text-white'}`}>{item.catalog_shortlisted ? 'В shortlist' : 'Добавить в shortlist'}</button></article>)}</div>}
-        <section className="rounded-[24px] bg-slate-950 p-5 text-white sm:flex sm:items-center sm:justify-between sm:gap-6"><div><h2 className="text-balance text-xl font-semibold">Готовы написать выбранным партнёрам?</h2><p className="mt-2 text-pretty text-sm text-slate-300">LocalOS подготовит персональные сообщения и сохранит ручное подтверждение отправки.</p></div><Link to="/dashboard/profile?focus=subscription&tier=professional&return_to=%2Fdashboard%2Fpartnerships#subscription" className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 transition-transform active:scale-[0.96] sm:mt-0">Открыть «Привлечение»</Link></section>
+        {loading && items.length === 0 ? <div className="h-64 animate-pulse rounded-[28px] bg-slate-200/70" /> : <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3" aria-label={catalogLabel}>{items.map((item) => <article key={item.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{item.name || unnamedPartner}</h2><p className="mt-2 text-sm text-slate-500">{[item.category, item.city].filter(Boolean).join(' · ') || missingCategory}</p>{item.rating ? <p className="mt-4 text-sm text-slate-600">{ratingLabel} <span className="tabular-nums font-semibold text-slate-950">{Number(item.rating).toLocaleString(language)}</span>{item.reviews_count ? ` · ${reviewCount}: ${Number(item.reviews_count).toLocaleString(language)}` : ''}</p> : null}<button type="button" onClick={() => void toggleCatalogShortlist(item)} disabled={loading} className={`mt-5 min-h-11 w-full rounded-xl px-4 text-sm font-semibold transition-[background-color,color,transform] active:scale-[0.96] ${item.catalog_shortlisted ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-950 text-white'}`}>{item.catalog_shortlisted ? shortlisted : addToShortlist}</button></article>)}</div>}
+        <section className="rounded-[24px] bg-slate-950 p-5 text-white sm:flex sm:items-center sm:justify-between sm:gap-6"><div><h2 className="text-balance text-xl font-semibold">{upgradeTitle}</h2><p className="mt-2 text-pretty text-sm text-slate-300">{upgradeHint}</p></div><Link to="/dashboard/profile?focus=subscription&tier=professional&return_to=%2Fdashboard%2Fpartnerships#subscription" className="mt-4 inline-flex min-h-11 shrink-0 items-center justify-center rounded-xl bg-white px-5 text-sm font-semibold text-slate-950 transition-transform active:scale-[0.96] sm:mt-0">{upgradeAction}</Link></section>
       </div>
     );
   }
