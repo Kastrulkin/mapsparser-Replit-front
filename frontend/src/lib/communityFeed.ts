@@ -58,13 +58,19 @@ export type CommunityFeedPayload = {
   available_actions?: string[];
 };
 
-export const communityFeedTimeLabel = (value?: string) => {
-  if (!value) return 'время не указано';
+export const communityFeedTimeLabel = (value?: string, locale = 'ru-RU', missing = 'время не указано') => {
+  if (!value) return missing;
   const parsed = new Date(value);
-  if (Number.isNaN(parsed.getTime())) return 'время не указано';
+  if (Number.isNaN(parsed.getTime())) return missing;
   const distance = Date.now() - parsed.getTime();
+  if (locale !== 'ru-RU' && locale !== 'ru' && distance >= 0 && distance < 86_400_000) {
+    const relative = new Intl.RelativeTimeFormat(locale, { numeric: 'auto', style: 'short' });
+    if (distance < 60_000) return relative.format(0, 'second');
+    if (distance < 3_600_000) return relative.format(-Math.floor(distance / 60_000), 'minute');
+    return relative.format(-Math.floor(distance / 3_600_000), 'hour');
+  }
   if (distance >= 0 && distance < 60_000) return 'только что';
   if (distance >= 0 && distance < 3_600_000) return `${Math.max(1, Math.floor(distance / 60_000))} мин назад`;
   if (distance >= 0 && distance < 86_400_000) return `${Math.floor(distance / 3_600_000)} ч назад`;
-  return parsed.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  return parsed.toLocaleString(locale, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
 };

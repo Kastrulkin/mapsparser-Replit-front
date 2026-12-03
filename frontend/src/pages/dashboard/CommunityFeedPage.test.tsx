@@ -2,17 +2,21 @@ import { render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { newAuth } from '@/lib/auth_new';
 import { CommunityFeedPage } from './CommunityFeedPage';
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
 
-const renderPage = () => render(
+const renderPage = (language: Language = 'ru') => render(
+  <LanguageContext.Provider value={{ language, t: en, setLanguage: vi.fn() }}>
   <MemoryRouter initialEntries={['/dashboard/feed']}>
     <Routes>
       <Route element={<CommunityFeedPage />} path="/dashboard/feed" />
     </Routes>
-  </MemoryRouter>,
+  </MemoryRouter>
+  </LanguageContext.Provider>,
 );
 
 vi.mock('react-router-dom', async () => {
@@ -48,4 +52,12 @@ describe('CommunityFeedPage', () => {
     expect(screen.queryByText('Открыть сообщение')).not.toBeInTheDocument();
     await waitFor(() => expect(newAuth.makeRequest).toHaveBeenCalledWith(expect.stringContaining('/operator/feed?')));
   });
+});
+
+it('localizes a Spanish feed without translating source messages', async () => {
+  renderPage('es');
+  expect(await screen.findByRole('heading', { name: 'Noticias y mensajes de tu sector' })).toBeInTheDocument();
+  expect(await screen.findByText('Новое сообщение из отраслевого канала.')).toBeInTheDocument();
+  expect(screen.getByText('hora no disponible')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Actualizar' })).toBeInTheDocument();
 });
