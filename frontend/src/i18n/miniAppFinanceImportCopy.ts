@@ -17,3 +17,21 @@ export const miniAppFinanceImportCopy: Record<Language, readonly [
   ha: ['Rubutu, murya ko hoto', 'Rubuta ko faɗi jimillar a hira, ko haɗa hoton rahoton. Duba ranaku, nau’in kuɗi da adadin kuɗi kafin adanawa. Ka bar alkaluman da ba ka sani ba.', 'Idan na mako ne, saka ranar farawa da ranar ƙarewa. Idan na wata ne, saka wata da shekara.', 'Shigo da bayanan kuɗi', 'Loda fayil ɗin CSV, TSV ko Excel. Duba layuka da kurakurai kafin shigo da bayanan.', 'Nau’in samfuri', 'Sauke samfuri', 'Zaɓi fayil'],
   kk: ['Мәтін, дауыс немесе фото', 'Қорытындыларды чатқа жазыңыз, дауыспен айтыңыз немесе есептің фотосын тіркеңіз. Сақтамас бұрын күндерді, валютаны және сомаларды тексеріңіз. Белгісіз мәндерді бос қалдыруға болады.', 'Апта үшін басталу және аяқталу күндерін, ай үшін ай мен жылды көрсетіңіз.', 'Қаржы деректерін импорттау', 'CSV, TSV немесе Excel файлын жүктеңіз. Импорттау алдында жолдар мен қателерді тексеріңіз.', 'Үлгі түрі', 'Үлгіні жүктеп алу', 'Файл таңдау'],
 };
+
+export const financeImportPreviewCopy: Record<Language, readonly [
+  inspect: string, inspecting: string, title: string, total: string, valid: string,
+  errors: string, mapping: string, importing: string, recheck: string, confirm: string,
+]> = {
+  ru: ['Проверить перед импортом', 'Проверяем строки…', 'Проверка файла', 'Всего', 'Готово к импорту', 'Ошибки', 'Сопоставление колонок', 'Импортируем…', 'Снова проверить файл', 'Подтвердить импорт ({count})'],
+  en: ['Check before importing', 'Checking rows…', 'File check', 'Total', 'Ready to import', 'Errors', 'Column mapping', 'Importing…', 'Check the file again', 'Confirm import ({count})'],
+  es: ['Comprobar antes de importar', 'Comprobando filas…', 'Comprobación del archivo', 'Total', 'Listas para importar', 'Errores', 'Asignación de columnas', 'Importando…', 'Volver a comprobar el archivo', 'Confirmar importación ({count})'],
+  fr: ['Vérifier avant l’import', 'Vérification des lignes…', 'Vérification du fichier', 'Total', 'Prêtes à importer', 'Erreurs', 'Correspondance des colonnes', 'Import en cours…', 'Vérifier à nouveau le fichier', 'Confirmer l’import ({count})'],
+  de: ['Vor dem Import prüfen', 'Zeilen werden geprüft…', 'Dateiprüfung', 'Insgesamt', 'Bereit zum Import', 'Fehler', 'Spaltenzuordnung', 'Import läuft…', 'Datei erneut prüfen', 'Import bestätigen ({count})'],
+  el: ['Έλεγχος πριν από την εισαγωγή', 'Έλεγχος γραμμών…', 'Έλεγχος αρχείου', 'Σύνολο', 'Έτοιμες για εισαγωγή', 'Σφάλματα', 'Αντιστοίχιση στηλών', 'Εισαγωγή…', 'Επανέλεγχος αρχείου', 'Επιβεβαίωση εισαγωγής ({count})'],
+  tr: ['İçe aktarmadan önce kontrol et', 'Satırlar kontrol ediliyor…', 'Dosya kontrolü', 'Toplam', 'İçe aktarmaya hazır', 'Hatalar', 'Sütun eşleştirme', 'İçe aktarılıyor…', 'Dosyayı yeniden kontrol et', 'İçe aktarmayı onayla ({count})'],
+  ar: ['تحقّق قبل الاستيراد', 'جارٍ التحقّق من الصفوف…', 'التحقّق من الملف', 'الإجمالي', 'جاهزة للاستيراد', 'الأخطاء', 'مطابقة الأعمدة', 'جارٍ الاستيراد…', 'تحقّق من الملف مجددًا', 'تأكيد الاستيراد ({count})'],
+  th: ['ตรวจสอบก่อนนำเข้า', 'กำลังตรวจสอบแต่ละแถว…', 'ผลตรวจสอบไฟล์', 'ทั้งหมด', 'พร้อมนำเข้า', 'ข้อผิดพลาด', 'จับคู่คอลัมน์', 'กำลังนำเข้า…', 'ตรวจสอบไฟล์อีกครั้ง', 'ยืนยันการนำเข้า ({count})'],
+  hy: ['Ստուգել ներմուծելուց առաջ', 'Ստուգում ենք տողերը…', 'Ֆայլի ստուգում', 'Ընդամենը', 'Պատրաստ է ներմուծման', 'Սխալներ', 'Սյունակների համապատասխանեցում', 'Ներմուծում ենք…', 'Կրկին ստուգել ֆայլը', 'Հաստատել ներմուծումը ({count})'],
+  ha: ['Duba kafin shigo da bayanai', 'Ana duba layuka…', 'Binciken fayil', 'Jimilla', 'A shirye don shigo da su', 'Kurakurai', 'Daidaita ginshiƙai', 'Ana shigo da bayanai…', 'Sake duba fayil ɗin', 'Tabbatar da shigo da bayanai ({count})'],
+  kk: ['Импорттау алдында тексеру', 'Жолдар тексеріліп жатыр…', 'Файлды тексеру', 'Барлығы', 'Импорттауға дайын', 'Қателер', 'Бағандарды сәйкестендіру', 'Импортталып жатыр…', 'Файлды қайта тексеру', 'Импорттауды растау ({count})'],
+};
