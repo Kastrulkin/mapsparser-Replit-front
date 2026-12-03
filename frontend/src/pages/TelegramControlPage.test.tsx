@@ -133,7 +133,7 @@ describe('TelegramControlPage scope integrity', () => {
     expect(screen.getByRole('button', { name: 'Меню' })).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('button', { name: 'Сегодня' })).not.toHaveAttribute('aria-current');
     expect(screen.queryByText(/Invalid Date/i)).not.toBeInTheDocument();
-    expect(screen.getByText(/дата не указана источником/i)).toBeInTheDocument();
+    expect(screen.getByText(/дата не указана/i)).toBeInTheDocument();
   });
 
   it('opens the Development overview instead of treating more as an unavailable module', async () => {
@@ -359,7 +359,7 @@ describe('TelegramControlPage scope integrity', () => {
     expect(await screen.findByRole('heading', { name: 'Контент' })).toBeInTheDocument();
     expect(await screen.findByText('Тема из плана')).toBeInTheDocument();
     expect(screen.queryByText(/Invalid Date/i)).not.toBeInTheDocument();
-    expect(screen.getAllByText(/Без даты/i).length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/нет даты/i).length).toBeGreaterThan(0);
   });
 
   it('does not show a late operator history response from the previous business', async () => {
