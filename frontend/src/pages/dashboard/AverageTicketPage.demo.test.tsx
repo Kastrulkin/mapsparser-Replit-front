@@ -47,6 +47,11 @@ describe('AverageTicketPage demo mode', () => {
 
     expect(await screen.findByRole('heading', { name: 'Ortalama sepet' })).toBeInTheDocument();
     expect(screen.getByText('Kurgusal demo verileri · hiçbir şey kaydedilmez')).toBeInTheDocument();
+    const money = new Intl.NumberFormat('tr', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
+    expect(screen.getByText(money.format(1440))).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Ekip cümlesini göster' }));
+    expect(screen.getByText(new RegExp(money.format(240)))).toBeInTheDocument();
+
     await waitFor(() => {
       expect(newAuth.makeRequest).not.toHaveBeenCalled();
       expect(toastSpy).not.toHaveBeenCalled();

@@ -26,12 +26,29 @@ const textByLanguage: Record<Language, DemoShowcaseText> = {
   hy: { service: "Շների խնամք", serviceDescription: "Զգուշորեն վարսահարդարում և վերարկուի խնամք:", keyword: "շների խնամք", review: "Դեմո ակնարկ հարդարման, մասնագետի խնամքի և հեշտ ամրագրման մասին:", reply: "Շնորհակալություն Ուրախ ենք, որ գնահատեցիք մասնագետի խնամքը և հեշտ ամրագրումը:", newsTitle: "Կենդանիների ամառային խնամք", newsText: "Շոգ եղանակին վերարկուի խնամքի գործնական ուղեցույց:", competitor: 'Fluffy Style' },
   kk: { service: "Иттерге күтім жасау", serviceDescription: "Мұқият шаш қию және күту.", keyword: "ит күту", review: "Күтім, шебердің ұқыптылығы және ыңғайлы жазу туралы демонстрациялық шолу.", reply: "Пікіріңізге рахмет! Шебердің жұмысы мен ыңғайлы жазбасы ұнағанына қуаныштымыз.", newsTitle: "Үй жануарларына жазғы күтім", newsText: "Біз ыстық ауа-райында жүнді күту туралы еске салу дайындадық.", competitor: "Үлпілдек стиль" },};
 
+const demoServicePrices: Record<Language, readonly [currency: string, service: number, addOn: number]> = {
+  ru: ['RUB', 1500, 300],
+  en: ['USD', 60, 12],
+  de: ['EUR', 50, 10],
+  fr: ['EUR', 50, 10],
+  es: ['EUR', 45, 9],
+  el: ['EUR', 45, 9],
+  tr: ['TRY', 1200, 240],
+  ar: ['AED', 150, 30],
+  th: ['THB', 600, 120],
+  hy: ['AMD', 10000, 2000],
+  ha: ['NGN', 20000, 4000],
+  kk: ['KZT', 7500, 1500],
+};
+
 export const getDemoShowcaseData = (language: Language) => {
   const text = textByLanguage[language];
+  const [currency, price, addOnPrice] = demoServicePrices[language];
   const date = '2026-06-20T12:00:00Z';
   const competitorNames = [text.competitor, `${text.competitor} 2`, `${text.competitor} 3`, `${text.competitor} 4`];
   return {
-    services: [{ id: `demo-service-${language}`, name: text.service, description: text.serviceDescription, keywords: [text.keyword], seo_keywords: [text.keyword], price: 1500, currency: 'RUB', source: 'yandex', updated_at: date, is_active: true }],
+    addOnPrice,
+    services: [{ id: `demo-service-${language}`, name: text.service, description: text.serviceDescription, keywords: [text.keyword], seo_keywords: [text.keyword], price, currency, source: 'yandex', updated_at: date, is_active: true }],
     reviews: [{ id: `demo-review-${language}`, source: 'yandex', rating: 5, author_name: language === 'ru' ? 'Сергей Новиков' : 'Demo customer', text: text.review, response_text: text.reply, published_at: date, has_response: true, reply_draft_id: null, reply_draft_text: text.reply, reply_draft_status: 'draft', location_name: 'Roga i Kopyta' }],
     news: [{ id: `demo-news-${language}`, title: text.newsTitle, text: text.newsText, content: text.newsText, status: 'draft', created_at: date, published_at: null, source: 'LocalOS' }],
     keywords: [{ keyword: text.keyword, views: 420, category: text.service, updated_at: date }],

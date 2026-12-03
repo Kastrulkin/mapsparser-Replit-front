@@ -23,6 +23,7 @@ export type ServiceTableItem = {
   optimized_description?: string;
   keywords?: string[] | string;
   price?: string | number;
+  currency?: string;
   updated_at?: string | null;
   fallback_used?: boolean;
   fallback_reason?: string;
@@ -204,10 +205,17 @@ function KeywordScoreBadges({ score, language }: { score: KeywordScore; language
   );
 }
 
-function formatPrice(value: unknown, locale: Language) {
+function formatPrice(value: unknown, locale: Language, currency?: string) {
   if (value === null || value === undefined || value === '') return '—';
   const numberValue = Number(value);
   if (!Number.isFinite(numberValue)) return String(value);
+  if (currency && /^[A-Z]{3}$/.test(currency)) {
+    return new Intl.NumberFormat(locale === 'ar' && currency === 'AED' ? 'ar-AE' : locale, {
+      style: 'currency',
+      currency,
+      minimumFractionDigits: 0,
+    }).format(numberValue);
+  }
   return `${numberValue.toLocaleString(locale)} ₽`;
 }
 
@@ -422,7 +430,7 @@ export function CardServicesTable({
                     subtitle={(service.category || service.price) ? <>
                       {service.category ? <span className="truncate">{service.category}</span> : null}
                       {service.category && service.price ? <span>·</span> : null}
-                      {service.price ? <span>{formatPrice(service.price, language)}</span> : null}
+                      {service.price ? <span>{formatPrice(service.price, language, service.currency)}</span> : null}
                     </> : undefined}
                     footer={service.setupProposal && !service.setupProposal.service_id ? undefined : <>
                       <div className="flex min-w-0 items-center gap-1.5">
@@ -470,7 +478,7 @@ export function CardServicesTable({
             </>}
             metadata={<>
               {selectedService.category && <span>{selectedService.category}</span>}
-              {selectedService.price ? <span>{formatPrice(selectedService.price, language)}</span> : null}
+              {selectedService.price ? <span>{formatPrice(selectedService.price, language, selectedService.currency)}</span> : null}
               {selectedUpdatedAt && <span>{updatedLabel} {formatDate(selectedUpdatedAt, locale)}</span>}
             </>}
             description={selectedService.description || noDescription}
