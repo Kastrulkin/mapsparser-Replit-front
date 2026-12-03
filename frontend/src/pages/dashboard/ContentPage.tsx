@@ -2417,7 +2417,7 @@ function ContentWorkspace() {
                   {dayItems.slice(0, 3).map(renderCalendarCard)}
                   {dayItems.length > 3 ? (
                     <div className="rounded-xl bg-slate-100 px-2 py-1 text-xs font-medium text-slate-600">
-                      {calendarCopy.more} {dayItems.length - 3}
+                      {calendarCopy.more} {countFormat.format(dayItems.length - 3)}
                     </div>
                   ) : null}
                 </div>
@@ -2444,7 +2444,7 @@ function ContentWorkspace() {
             >
               <div className="min-w-0">
                 <div className="break-words text-sm font-semibold text-slate-950 [overflow-wrap:anywhere]">{item.theme || item.goal || calendarCopy.publication}</div>
-                <div className="mt-1 text-sm text-slate-500">{formatDate(item.scheduled_for, language)} · {language === 'ru' ? `Каналы: ${resolveItemSelectedChannels(item, posts, currentPlan).length}` : `${resolveItemSelectedChannels(item, posts, currentPlan).length} ${calendarCopy.channels}`}</div>
+                <div className="mt-1 text-sm text-slate-500">{formatDate(item.scheduled_for, language)} · {calendarCardCopy[language][2]} · {countFormat.format(resolveItemSelectedChannels(item, posts, currentPlan).length)}</div>
               </div>
               <div className="flex min-w-0 max-w-full flex-wrap gap-2 sm:justify-end">
                 <span className={cn('inline-flex max-w-full min-w-0 items-center justify-center whitespace-normal break-words rounded-full px-3 py-1 text-center text-xs font-semibold ring-1 [overflow-wrap:anywhere]', getStatusClassName(calendarState.status))}>
@@ -2556,8 +2556,8 @@ function ContentWorkspace() {
       <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
         <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{calendarCopy.today}</div>
         <div className="mt-4 space-y-3">
-          <Insight icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />} text={`${calendarCopy.createdPosts}: ${items.filter(itemHasUsableText).length}`} />
-          <Insight icon={<AlertCircle className="h-4 w-4 text-amber-600" />} text={`${calendarCopy.requiresReview}: ${needsReviewCount}`} />
+          <Insight icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />} text={`${calendarCopy.createdPosts}: ${countFormat.format(items.filter(itemHasUsableText).length)}`} />
+          <Insight icon={<AlertCircle className="h-4 w-4 text-amber-600" />} text={`${calendarCopy.requiresReview} · ${countFormat.format(needsReviewCount)}`} />
           <Insight icon={<Lightbulb className="h-4 w-4 text-blue-600" />} text={calendarCopy.eventSuggestion} detail={calendarCopy.eventReason} />
           <Insight icon={<Star className="h-4 w-4 text-violet-600" />} text={calendarCopy.competitorSuggestion} detail={calendarCopy.competitorReason} />
           <Insight icon={<Eye className="h-4 w-4 text-slate-600" />} text={calendarCopy.photoSuggestion} detail={calendarCopy.photoReason} />
@@ -3893,7 +3893,7 @@ function ContentWorkspace() {
                 ))}
               </div>
               {needsReviewCount > 0 ? <div className="text-sm font-medium text-slate-500">
-                {`${calendarCopy.needsReview}: ${needsReviewCount}`}
+                {`${calendarCopy.needsReview} · ${countFormat.format(needsReviewCount)}`}
               </div> : null}
             </div>
 
