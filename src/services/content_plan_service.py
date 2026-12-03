@@ -1863,6 +1863,7 @@ def create_generated_content_plan(
     editorial_brief: str | None = None,
     operator_request_id: str | None = None,
     continuation_context: dict[str, Any] | None = None,
+    language: str | None = None,
 ) -> dict[str, Any]:
     db = DatabaseManager()
     cursor = db.conn.cursor()
@@ -1976,6 +1977,11 @@ def create_generated_content_plan(
             skeleton = apply_direction(skeleton, context, editorial_brief, business_id, user_id)
             context = {**context, 'editorial_brief': editorial_brief}
         skeleton.setdefault('meta', {})
+        plan_language = _normalize_content_plan_language(language)
+        skeleton['meta']['language'] = plan_language
+        title_template = CONTENT_PLAN_TITLE_TEMPLATES.get(plan_language)
+        if title_template and not editorial_brief:
+            skeleton['title'] = title_template.format(days=skeleton['period_days'])
         if operator_request_id:
             skeleton['meta']['operator_request_id'] = operator_request_id
         if continuation:
@@ -2987,6 +2993,21 @@ CONTENT_PLAN_LANGUAGE_LABELS = {
     "th": "Thai",
     "ha": "Hausa",
     "kk": "Kazakh",
+}
+
+
+CONTENT_PLAN_TITLE_TEMPLATES = {
+    "en": "{days}-day content plan",
+    "es": "Plan de contenidos de {days} días",
+    "fr": "Calendrier éditorial sur {days} jours",
+    "de": "Redaktionsplan für {days} Tage",
+    "el": "Πλάνο περιεχομένου {days} ημερών",
+    "tr": "{days} günlük içerik planı",
+    "ar": "خطة محتوى لمدة {days} يومًا",
+    "th": "แผนเนื้อหา {days} วัน",
+    "hy": "{days}-օրյա բովանդակության պլան",
+    "ha": "Shirin abun ciki na kwanaki {days}",
+    "kk": "{days} күндік контент жоспары",
 }
 
 

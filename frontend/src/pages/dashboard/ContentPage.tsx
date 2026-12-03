@@ -2035,6 +2035,7 @@ function ContentWorkspace() {
           scope_type: selectedScopeOption?.scope_type || 'single_business',
           scope_target_id: selectedScopeOption?.scope_target_id || currentBusinessId,
           period_days: normalizedPeriodDays,
+          language,
           density: createDraft.frequency === 'active' ? 'active' : createDraft.frequency === 'light' ? 'light' : 'standard',
           content_mix: {
             services: true,

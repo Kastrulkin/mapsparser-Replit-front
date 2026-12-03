@@ -251,6 +251,7 @@ def content_plan_generate():
             scope_type=str(data.get("scope_type") or "single_business"),
             scope_target_id=str(data.get("scope_target_id") or "").strip() or None,
             period_days=int(data.get("period_days") or 30),
+            language=str(data.get("language") or "").strip() or None,
             density=str(data.get("density") or "standard"),
             content_mix=data.get("content_mix") if isinstance(data.get("content_mix"), dict) else {},
         )
