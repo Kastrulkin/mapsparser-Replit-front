@@ -16,3 +16,20 @@ export const calendarCardCopy: Record<Language, readonly [
   ha: ['Ja wallafar zuwa wata rana', 'An fara wallafawa ko an gama. Ba za a iya canza ranar ba.', 'Tashoshin wallafawa', 'an haɗa', 'ba a haɗa ba'],
   kk: ['Жазбаны басқа күнге сүйреңіз', 'Жариялау басталып кетті немесе аяқталды. Күнін өзгерту мүмкін емес.', 'Жариялау арналары', 'қосылған', 'қосылмаған'],
 };
+
+export const calendarEmptyCopy: Record<Language, readonly [
+  label: string, title: string, description: string, create: string, example: string,
+]> = {
+  ru: ['ИИ-маркетолог', 'Ваш календарь пока пуст', 'LocalOS подготовит план публикаций для карт и соцсетей. В календаре можно проверить темы и даты.', 'Создать первый план', 'Пост готов'],
+  en: ['AI marketing assistant', 'Your calendar is empty', 'LocalOS can plan posts for maps and social media. Review the topics and dates in your calendar.', 'Create your first plan', 'Post ready'],
+  es: ['Asistente de marketing con IA', 'Tu calendario está vacío', 'LocalOS puede planificar publicaciones para mapas y redes sociales. Revisa los temas y las fechas en tu calendario.', 'Crear tu primer plan', 'Publicación lista'],
+  fr: ['Assistant marketing IA', 'Votre calendrier est vide', 'LocalOS peut préparer un calendrier de publications pour les cartes et les réseaux sociaux. Vérifiez les sujets et les dates dans votre calendrier.', 'Créer votre premier calendrier', 'Texte prêt'],
+  de: ['KI-Marketingassistent', 'Ihr Kalender ist leer', 'LocalOS kann Beiträge für Kartendienste und soziale Medien planen. Prüfen Sie Themen und Termine im Kalender.', 'Ersten Plan erstellen', 'Beitrag fertig'],
+  el: ['Βοηθός μάρκετινγκ με ΤΝ', 'Το ημερολόγιό σας είναι κενό', 'Το LocalOS μπορεί να προγραμματίσει περιεχόμενο για χάρτες και κοινωνικά δίκτυα. Δείτε τα θέματα και τις ημερομηνίες στο ημερολόγιό σας.', 'Δημιουργία πρώτου πλάνου', 'Κείμενο έτοιμο'],
+  tr: ['Yapay zekâ pazarlama asistanı', 'Takviminiz boş', 'LocalOS haritalar ve sosyal medya için gönderi planı hazırlayabilir. Konuları ve tarihleri takvimde inceleyin.', 'İlk planı oluştur', 'Gönderi hazır'],
+  ar: ['مساعد تسويق بالذكاء الاصطناعي', 'تقويمك فارغ', 'يمكن لـ LocalOS إعداد خطة منشورات للخرائط ووسائل التواصل. راجع المواضيع والتواريخ في التقويم.', 'إنشاء خطتك الأولى', 'المنشور جاهز'],
+  th: ['ผู้ช่วยการตลาด AI', 'ปฏิทินของคุณยังว่าง', 'LocalOS ช่วยวางแผนโพสต์สำหรับแผนที่และโซเชียลมีเดียได้ คุณตรวจสอบหัวข้อและวันที่ได้ในปฏิทิน', 'สร้างแผนแรก', 'โพสต์พร้อมแล้ว'],
+  hy: ['Մարքեթինգի ԱԲ օգնական', 'Ձեր օրացույցը դատարկ է', 'LocalOS-ը կարող է պլանավորել հրապարակումներ քարտեզների և սոցիալական ցանցերի համար։ Ստուգեք թեմաներն ու ամսաթվերը օրացույցում։', 'Ստեղծել առաջին պլանը', 'Գրառումը պատրաստ է'],
+  ha: ['Mataimakin tallatawa na AI', 'Kalandarku babu komai', 'LocalOS zai iya tsara wallafe-wallafe don taswira da kafofin sada zumunta. Duba batutuwa da ranaku a kalandarku.', 'Ƙirƙiri shirinku na farko', 'Wallafa ta shirya'],
+  kk: ['ЖИ маркетинг көмекшісі', 'Күнтізбеңіз бос', 'LocalOS карталар мен әлеуметтік желілерге жазба жоспарын дайындай алады. Тақырыптар мен күндерді күнтізбеден тексеріңіз.', 'Алғашқы жоспарды жасау', 'Жазба дайын'],
+};

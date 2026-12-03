@@ -1,4 +1,4 @@
-import { calendarCardCopy } from '@/i18n/calendarCardCopy';
+import { calendarCardCopy, calendarEmptyCopy } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
@@ -2448,32 +2448,33 @@ function ContentWorkspace() {
     </div>
   );
 
+  const emptyCalendar = calendarEmptyCopy[language];
   const renderEmptyState = () => (
     <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
       <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
         <div>
           <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
             <Sparkles className="h-4 w-4" />
-            ИИ-маркетолог
+            {emptyCalendar[0]}
           </div>
           <h1 className="mt-5 text-4xl font-semibold tracking-tight text-slate-950">
-            Ваш календарь пока пуст
+            {emptyCalendar[1]}
           </h1>
           <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
-            LocalOS может подготовить месяц публикаций для карт и соцсетей. Вы увидите готовый календарь, а потом быстро проверите важное.
+            {emptyCalendar[2]}
           </p>
           <Button type="button" onClick={() => setCreateOpen(true)} className="mt-6 rounded-2xl bg-slate-950 px-5 py-6 text-base text-white hover:bg-slate-800">
-            Создать первый план
+            {emptyCalendar[3]}
           </Button>
         </div>
         <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-4 opacity-70">
           <div className="grid grid-cols-7 gap-2">
             {Array.from({ length: 28 }, (_, index) => (
               <div key={index} className="min-h-20 rounded-2xl bg-white p-2 shadow-sm">
-                <div className="text-xs font-semibold text-slate-300">{index + 1}</div>
+                <div className="text-xs font-semibold text-slate-300">{countFormat.format(index + 1)}</div>
                 {[2, 4, 7, 9, 12, 15, 18, 22, 25].includes(index) ? (
                   <div className="mt-2 rounded-xl bg-slate-900/10 px-2 py-1 text-[10px] font-semibold text-slate-500">
-                    Пост готов
+                    {emptyCalendar[4]}
                   </div>
                 ) : null}
               </div>
