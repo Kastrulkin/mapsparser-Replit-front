@@ -1675,14 +1675,18 @@ function ContentWorkspace() {
     setError('');
     setActionMessage('');
     try {
-      await newAuth.makeRequest('/social-posts/bulk-approve', {
+      const response = await newAuth.makeRequest('/social-posts/bulk-approve', {
         method: 'POST',
         body: JSON.stringify({ post_ids: reviewReadyPosts.map((post) => post.id) }),
       });
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(`Утверждено публикаций: ${reviewReadyPosts.length}. Следующий шаг — запланировать.`);
+      const approvedCount = Array.isArray(response.posts) ? response.posts.length : 0;
+      if (approvedCount > 0) {
+        setActionMessage(`${publicationApprovalFeedback[language][1]} · ${countFormat.format(approvedCount)}`);
+      }
+      if (approvedCount < reviewReadyPosts.length) setError(publicationApprovalFeedback[language][2]);
     } catch (approveError) {
-      setError(approveError instanceof Error ? approveError.message : 'Не удалось утвердить публикации');
+      setError(language === 'ru' && approveError instanceof Error ? approveError.message : publicationApprovalFeedback[language][2]);
     } finally {
       setBusyAction('');
     }
@@ -1694,14 +1698,20 @@ function ContentWorkspace() {
     setError('');
     setActionMessage('');
     try {
-      await newAuth.makeRequest('/social-posts/bulk-queue', {
+      const response = await newAuth.makeRequest('/social-posts/bulk-queue', {
         method: 'POST',
         body: JSON.stringify({ post_ids: approvedPosts.map((post) => post.id) }),
       });
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(`Запланировано публикаций: ${approvedPosts.length}. LocalOS выполнит их по датам.`);
+      const handledCount = Array.isArray(response.posts)
+        ? response.posts.filter((post: SocialPost) => isQueuedOrHandledStatus(post.status)).length
+        : 0;
+      if (handledCount > 0) {
+        setActionMessage(publicationQueueFeedback[language][0].replace('{count}', countFormat.format(handledCount)));
+      }
+      if (handledCount < approvedPosts.length) setError(publicationQueueFeedback[language][1]);
     } catch (queueError) {
-      setError(queueError instanceof Error ? queueError.message : 'Не удалось поставить публикации в расписание');
+      setError(language === 'ru' && queueError instanceof Error ? queueError.message : publicationQueueFeedback[language][1]);
     } finally {
       setBusyAction('');
     }
@@ -3833,7 +3843,7 @@ function ContentWorkspace() {
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span className="truncate">
-                      {busyAction === 'bulk-approve' ? calendarCopy.approving : `${calendarCopy.approveReady} · ${reviewReadyPosts.length}`}
+                      {busyAction === 'bulk-approve' ? calendarCopy.approving : `${calendarCopy.approveReady} · ${countFormat.format(reviewReadyPosts.length)}`}
                     </span>
                   </Button>
                   <Button
@@ -3844,7 +3854,7 @@ function ContentWorkspace() {
                   >
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     <span className="truncate">
-                      {busyAction === 'bulk-queue' ? calendarCopy.scheduling : `${calendarCopy.schedule} · ${approvedPosts.length}`}
+                      {busyAction === 'bulk-queue' ? calendarCopy.scheduling : `${calendarCopy.schedule} · ${countFormat.format(approvedPosts.length)}`}
                     </span>
                   </Button>
                   <Button
