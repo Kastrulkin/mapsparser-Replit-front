@@ -2019,6 +2019,40 @@ def operator_review_refresh_job_recovery(queue_id: str):
         db.close()
 
 
+@operator_bp.get("/activity")
+def operator_business_activity():
+    from services.business_activity import AREAS, list_activity
+    from services.business_permissions import actor_roles, roles_allow
+
+    user = require_auth_from_request()
+    if not user:
+        return jsonify(error="Требуется авторизация"), 401
+    business_id = (request.args.get("business_id") or "").strip()
+    area = request.args.get("area", "all")
+    offset = request.args.get("offset", "0")
+    if not business_id or len(business_id) > 160 or area not in AREAS:
+        return jsonify(error="Выберите бизнес и раздел журнала"), 400
+    if not offset.isascii() or not offset.isdigit() or len(offset) > 5 or int(offset) > 10000:
+        return jsonify(error="Некорректная страница журнала"), 400
+
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        cursor.execute("SET TRANSACTION READ ONLY")
+        roles = actor_roles(cursor, business_id, user)
+        if not roles_allow(roles, "business.read"):
+            return jsonify(error="Нет доступа к этому бизнесу"), 403
+        access = {"can_operate": roles_allow(roles, "operations.write")}
+        if request.args.get("access_only") == "1":
+            return jsonify(access)
+        return jsonify(**access, **list_activity(cursor, business_id, area, int(offset)))
+    except Exception:
+        logger.exception("Could not read the business activity journal")
+        return jsonify(error="Не удалось загрузить журнал"), 500
+    finally:
+        db.rollback_and_close()
+
+
 @operator_bp.route("/content-history", methods=["GET"])
 def operator_content_history():
     user_data = require_auth_from_request()

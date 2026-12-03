@@ -5,7 +5,7 @@ import { contentCopy } from '@/content/contentCopy';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workNavigationCopy } from '@/lib/workNavigation';
 import { featureFlags } from '@/config/featureFlags';
-import { Route, MessageSquare, Radar, BarChart3, ArrowRight, BookOpen } from 'lucide-react';
+import { Route, MessageSquare, Radar, BarChart3, ArrowRight, BookOpen, ClipboardList } from 'lucide-react';
 
 export const MorePage = () => {
  const { language } = useLanguage(); const copy = workNavigationCopy(language); const extra = workCoherenceCopy(language);
@@ -17,6 +17,7 @@ export const MorePage = () => {
   { path: '/dashboard/telegram-radar', icon: Radar, tour: 'nav-telegram-radar', label: extra.utilities[3] },
   ...(featureFlags.webTracking && currentBusiness?.web_tracking_available ? [{ path: '/dashboard/web-analytics', icon: BarChart3, tour: 'nav-web-analytics', label: extra.utilities[4] }] : []),
   { path: '/articles', icon: BookOpen, tour: undefined, label: contentCopy[language].navigation.articles.name },
+  { path: '/dashboard/activity', icon: ClipboardList, tour: undefined, label: language === 'ru' ? 'Журнал выполнения' : 'Activity history' },
  ];
  return <div className="space-y-6 pb-10"><DashboardPageHeader title={copy.label('more')} /><div className="divide-y rounded-xl border bg-card">{items.map((item) => <Link key={item.path} to={item.path === "/articles" && language !== "ru" ? `/articles?lang=${language}` : item.path} reloadDocument={item.path === "/articles"} data-tour-target={item.tour} className="flex min-h-16 items-center gap-4 p-4 hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><item.icon className="h-5 w-5 shrink-0" aria-hidden="true" /><span className="min-w-0 flex-1 text-sm font-medium">{item.label}</span><ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" /></Link>)}</div></div>;
 };
