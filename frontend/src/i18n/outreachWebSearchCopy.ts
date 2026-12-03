@@ -32,3 +32,7 @@ export function outreachWebSearchLabel(reason: string, language: Language) {
   if (language === 'ru') return reason;
   return copy[language][source.indexOf(reason)] ?? reason;
 }
+
+export function outreachWebSearchSetupLabel(language: Language) {
+  return language === 'ru' ? source[4] : copy[language][4];
+}

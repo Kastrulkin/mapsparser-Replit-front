@@ -3,6 +3,8 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { newAuth } from '@/lib/auth_new';
 import { OutreachContinuation } from './OutreachContinuation';
+import { LanguageContext } from "@/i18n/LanguageContext.logic";
+import { en } from "@/i18n/locales/en";
 
 const task = { id: 'task-1', revision: 'revision-1', stage: 'Проверьте план', status: 'waiting_for_review', config: { audience: 'Agencies', offer: 'Transfers', language: 'en', queries: [{ query: 'agency', city: 'Delhi' }], max_search_calls: 1, max_candidates: 5, batch_size: 5, search_budget_cents: 100 }, state: {}, presentation: {
   phase: 'companies', status: 'waiting_for_review', label: 'Ожидает запуска', active: false,
@@ -71,4 +73,27 @@ it('shows shortage replenishment only when this business supports it', async () 
   await userEvent.click(option);
   expect(option).toBeChecked();
   vi.restoreAllMocks();
+});
+
+it('shows the specific localized reason when web search is disconnected', async () => {
+  const request = vi.spyOn(newAuth, 'makeRequest').mockImplementation(async (_path, options) => (
+    options?.method === 'POST'
+      ? { status: 'blocked', reason_code: 'web_search_not_configured', chat_response: 'Веб-поиск не подключён.' }
+      : { enabled: true, items: [] }
+  ));
+  try {
+    render(<LanguageContext.Provider value={{ language: 'en', setLanguage: vi.fn(), t: en }}>
+      <OutreachContinuation businessId="b" />
+    </LanguageContext.Provider>);
+    await userEvent.click(await screen.findByRole('button', { name: 'New search' }));
+    await userEvent.type(screen.getByLabelText('Who to look for'), 'Plumbers');
+    await userEvent.type(screen.getByLabelText('Where to look'), 'London');
+    await userEvent.click(screen.getByRole('button', { name: 'Review plan' }));
+    expect(await screen.findAllByRole('alert')).toEqual(expect.arrayContaining([
+      expect.objectContaining({ textContent: expect.stringContaining('Web search isn’t connected.') }),
+    ]));
+    expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+  } finally {
+    request.mockRestore();
+  }
 });

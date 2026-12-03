@@ -1,5 +1,6 @@
+import { outreachWebSearchSetupLabel } from '@/i18n/outreachWebSearchCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -49,8 +50,10 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
     geography: invalidFields.geography && errorCopy.geography,
     requirements: invalidFields.requirements && errorCopy.requirements,
   };
-  const [errorCode, setError] = useState<keyof typeof errorCopy | ''>('');
-  const error = errorCode && errorCopy[errorCode];
+  const reasonCopy = outreachSearchReasonCopy[locale];
+  const [errorCode, setError] = useState<keyof typeof errorCopy | keyof typeof reasonCopy | 'web_search_not_configured' | ''>('');
+  const errors = { ...errorCopy, ...reasonCopy, web_search_not_configured: outreachWebSearchSetupLabel(locale) };
+  const error = errorCode && errors[errorCode];
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState<{ actionId: string; config: Config; creditLimit: number; createsNewSearch?: boolean } | null>(null);
   const [renamingId, setRenamingId] = useState('');
@@ -112,9 +115,20 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         method: 'POST', body: JSON.stringify({ business_id: businessId, operation: 'preview', request_id: requestId, config }),
       });
       if (epoch !== scope.current) return;
-      if (result.status === 'blocked' || result.status === 'clarification_required') {
+      if (result.status === 'blocked' || result.status === 'clarification_required' || result.status === 'validation_error') {
         setReview(null);
-        setError(result.status === 'clarification_required' ? 'preview' : 'source');
+        switch (result.reason_code) {
+          case 'web_search_not_configured':
+          case 'openclaw_research_not_configured':
+          case 'letter_language_required':
+          case 'invalid_language':
+          case 'audience_and_offer_required':
+          case 'public_source_url_required':
+            setError(result.reason_code);
+            break;
+          default:
+            setError(result.status === 'blocked' ? 'source' : 'preview');
+        }
         return;
       }
       if (!result.approval?.action_id) throw new Error('approval_missing');
