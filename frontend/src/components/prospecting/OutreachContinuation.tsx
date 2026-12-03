@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -42,8 +42,15 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const scope = useRef(0);
   const [language, setLanguage] = useState('en');
   const [evidenceTerms, setEvidenceTerms] = useState('');
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
-  const [error, setError] = useState('');
+  const errorCopy = outreachSearchErrorCopy[locale];
+  const [invalidFields, setFieldErrors] = useState<Partial<Record<'audience' | 'geography' | 'requirements', boolean>>>({});
+  const fieldErrors = {
+    audience: invalidFields.audience && errorCopy.audience,
+    geography: invalidFields.geography && errorCopy.geography,
+    requirements: invalidFields.requirements && errorCopy.requirements,
+  };
+  const [errorCode, setError] = useState<keyof typeof errorCopy | ''>('');
+  const error = errorCode && errorCopy[errorCode];
   const [busy, setBusy] = useState(false);
   const [review, setReview] = useState<{ actionId: string; config: Config; creditLimit: number; createsNewSearch?: boolean } | null>(null);
   const [renamingId, setRenamingId] = useState('');
@@ -66,7 +73,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       if (inFlight) return;
       inFlight = true;
       try { const result = await load(); if (active) { hasData = true; working = (result.items || []).some((item: Task) => item.presentation?.active); setItems(result.items || []); onTasksChange?.(result.items || []); setEnabled(result.enabled === true); setSupportsShortage(result.supports_shortage_replenishment === true); setError(''); } }
-      catch { if (active) setError(hasData ? 'Не удалось обновить состояние. Сохранённые данные показаны ниже.' : 'Не удалось загрузить задачи. Повторите попытку.'); }
+      catch { if (active) setError(hasData ? 'refresh' : 'load'); }
       finally { inFlight = false; }
     };
     void refresh();
@@ -88,14 +95,14 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       await newAuth.makeRequest(path, { method: 'POST', body: JSON.stringify({ business_id: businessId, ...body }) });
       if (epoch !== scope.current) return;
       const result = await load(); if (epoch === scope.current) { setItems(result.items || []); onTasksChange?.(result.items || []); setEditing(false); }
-    } catch { if (epoch === scope.current) setError('Действие не выполнено. Обновите список и проверьте условия задачи.'); }
+    } catch { if (epoch === scope.current) setError('action'); }
     finally { if (epoch === scope.current) setBusy(false); }
   };
   const preview = async (config: Config) => {
-    const errors: Record<string, string> = {};
-    if (!config.audience.trim()) errors.audience = 'Укажите, кого найти.';
-    if (!config.search_geography?.length || config.search_geography.length > 20 || config.search_geography.some(value => value.length > 120)) errors.geography = 'Укажите до 20 мест поиска, до 120 символов каждое.';
-    if ((config.requirements?.length || 0) > 10 || config.requirements?.some(value => value.length > 300)) errors.requirements = 'Не более 10 требований, до 300 символов каждое.';
+    const errors: typeof invalidFields = {};
+    if (!config.audience.trim()) errors.audience = true;
+    if (!config.search_geography?.length || config.search_geography.length > 20 || config.search_geography.some(value => value.length > 120)) errors.geography = true;
+    if ((config.requirements?.length || 0) > 10 || config.requirements?.some(value => value.length > 300)) errors.requirements = true;
     setFieldErrors(errors);
     if (Object.keys(errors).length) return;
     const epoch = scope.current;
@@ -107,12 +114,12 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       if (epoch !== scope.current) return;
       if (result.status === 'blocked' || result.status === 'clarification_required') {
         setReview(null);
-        setError(result.chat_response || 'Запуск пока недоступен. Проверьте подключение источника.');
+        setError(result.status === 'clarification_required' ? 'preview' : 'source');
         return;
       }
       if (!result.approval?.action_id) throw new Error('approval_missing');
       setReview({ actionId: result.approval.action_id, config: result.config, creditLimit: result.credit_quote.total_max, createsNewSearch: result.creates_new_search === true });
-    } catch { if (epoch === scope.current) setError('Не удалось показать условия. Проверьте поля и повторите попытку.'); }
+    } catch { if (epoch === scope.current) setError('preview'); }
     finally { if (epoch === scope.current) setBusy(false); }
   };
   const confirmReview = async () => {
@@ -131,7 +138,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       setReview(null); setEditing(false); setEditingTask(null);
       const confirmedTaskId = result.operator_result?.task?.id || result.operator_result?.job_id;
       if (confirmedTaskId) onTaskConfirmed?.(confirmedTaskId);
-    } catch { if (epoch === scope.current) setError('Поиск не запущен. Обновите условия или проверьте доступный баланс.'); }
+    } catch { if (epoch === scope.current) setError('start'); }
     finally { if (epoch === scope.current) setBusy(false); }
   };
   if (demoMode) return null;
