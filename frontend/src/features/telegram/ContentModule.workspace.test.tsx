@@ -86,6 +86,17 @@ it.each(['telegram','max'])('opens dated source analysis directly in %s without 
  window.history.replaceState({},'','/');
 });
 
+it('localizes the first plan and history actions in Kazakh', () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ plans: [] }), { status: 200 })));
+  renderInDom(<LanguageContext.Provider value={{ language: 'kk', setLanguage: vi.fn(), t: en }}>
+    <ContentModule {...props} items={[]} scope={{ kind: 'business', id: 'qa-business' }} />
+  </LanguageContext.Provider>);
+  expect(screen.getByRole('heading', { name: 'Контент жоспары әлі жоқ' })).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Жаңа жоспар' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Жоспарлар тарихы' }));
+  expect(screen.getByRole('region', { name: 'Жоспарлар тарихы' })).toBeVisible();
+});
+
 it('returns from a linked historical post to the current plan', async () => {
  const oldPost = {...item,plan_id:'old-plan',plan_title:'Старый план',draft_text:'Пост старого плана'};
  const latestPost = {...item,id:'latest-post',plan_id:'current-plan',plan_title:'Актуальный план',draft_text:'Пост текущего плана'};
