@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
@@ -74,20 +74,28 @@ describe('CommunitySourcesMobileModule destructive actions', () => {
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
 
-    render(<CommunitySourcesMobileModule businessId="business-1" />);
-    await user.click(await screen.findByRole('button', { name: 'Настроить' }));
-    await user.click(screen.getByRole('button', { name: 'Не отслеживать' }));
-    const dialog = await screen.findByRole('dialog', { name: 'Перестать следить?' });
-    await user.click(within(dialog).getByRole('button', { name: 'Не отслеживать' }));
+    render(
+      <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+        <CommunitySourcesMobileModule businessId="business-1" />
+      </LanguageContext.Provider>,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Configurar' }));
+    await user.click(screen.getByRole('button', { name: 'Dejar de seguir' }));
+    const dialog = await screen.findByRole('dialog', { name: '¿Dejar de seguir esta fuente?' });
+    await user.click(within(dialog).getByRole('button', { name: 'Dejar de seguir' }));
 
     expect(calls.some((call) => call.url === '/api/operator/mobile/actions/preview' && call.method === 'POST')).toBe(true);
     expect(calls.some((call) => call.url.includes('/community-sources/source-1') && call.method === 'DELETE')).toBe(false);
 
-    const previewDialog = await screen.findByRole('dialog', { name: 'Проверьте действие' });
-    await user.click(within(previewDialog).getByRole('button', { name: 'Не отслеживать' }));
+    const previewDialog = await screen.findByRole('dialog', { name: 'Confirma que quieres dejar de seguir la fuente' });
+    expect(within(previewDialog).getByText('Beauty Owners')).toBeInTheDocument();
+    expect(within(previewDialog).getByText('Créditos estimados')).toBeInTheDocument();
+    expect(within(previewDialog).getByRole('button', { name: 'Cancelar' })).toBeInTheDocument();
+    expect(calls.some((call) => call.url.endsWith('/confirm'))).toBe(false);
+    await user.click(within(previewDialog).getByRole('button', { name: 'Dejar de seguir' }));
 
     expect(calls.some((call) => call.url === '/api/operator/mobile/actions/action-1/confirm' && call.method === 'POST')).toBe(true);
-    expect(screen.queryByText('Beauty Owners')).not.toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByText('Beauty Owners')).not.toBeInTheDocument());
   });
 });
 
