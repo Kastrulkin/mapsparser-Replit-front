@@ -1,3 +1,5 @@
+import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
+import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
 import { financeDesktopThresholdCopy } from '@/i18n/financeDesktopThresholdCopy';
 import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
@@ -169,28 +171,18 @@ const percent = (value: KpiValue) => {
   return `${numberValue(value)}%`;
 };
 
-const formatFinanceTableCell = (key: string, value: KpiValue | string) => {
-  if (value == null || value === '') return '—';
-  if (key === 'status') {
-    const labels: Record<string, string> = {
-      star: 'Лидер',
-      stable: 'Стабильно',
-      underperformer: 'Требует внимания',
-      no_finance_data: 'Нет продаж за период',
-    };
-    return labels[String(value)] || String(value);
-  }
-  if (key.indexOf('margin') !== -1 || key.indexOf('rate') !== -1 || key === 'occupancy') return percent(value);
-  if (key === 'idle_hours') return `${numberValue(value)} ч`;
-  if (key.indexOf('hour') !== -1 || key === 'revenue' || key === 'gross_profit') return rub(value);
-  if (key === 'visits_count') return numberValue(value);
-  return String(value);
+const financeRecordFormats = (language: Language) => {
+  const number = localizedNumberFormat(language, { maximumFractionDigits: 1 });
+  const money = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+  const hours = localizedNumberFormat(language, { style: 'unit', unit: 'hour', maximumFractionDigits: 1 });
+  return { number, money, percent, hours };
 };
 
 const tooltipMoney = (value: unknown) => rub(Number(value));
-const tooltipPercent = (value: unknown) => percent(Number(value));
 
-const toFiniteNumber = (value: KpiValue) => {
+const toFiniteNumber = (value: unknown) => {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
   const parsed = Number(value);
   return Number.isFinite(parsed) ? parsed : null;
 };
@@ -262,6 +254,9 @@ const getMonthPeriod = (value: string): FinancePeriod => {
 export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusinessId, setupTools, legacyTools, dataHealth, initialTab = 'overview' }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
+  const [serviceDescription, staffDescription, workplaceDescription, hourlyRevenue] = financeDesktopRecordsCopy[language];
+  const [catalogTitle, , , , salesLabel, serviceLabel, workstationLabel] = financeRecordsCopy[language];
+  const statusLabel = financeDesktopThresholdCopy[language][3];
   const manual = financeDesktopManualCopy[language];
   const [intro, example, exampleLoaded, chooseBlock, money, moneyHint, serviceMetrics, staffMetrics, workplaceMetrics,
     , , , , , , , , , nailStation, cosmeticsRoom, massageRoom, loadError, chooseBusiness] = manual;
@@ -841,55 +836,52 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
 
           <TabsContent value="services" className="pt-5">
             <FinanceTable
-              title="Услуги из карточки"
+              title={catalogTitle}
               icon={Scissors}
               rows={dashboard?.services || []}
-              description="Тот же список, что в «Работе с картами». Здесь к нему добавлены продажи, выручка и маржа за выбранный период."
+              description={serviceDescription}
               columns={[
-                ['service_name', 'Услуга'],
-                ['revenue', 'Выручка'],
-                ['visits_count', 'Продаж'],
-                ['gross_margin', 'Маржа'],
-                ['revenue_per_hour', 'Выручка/час'],
-                ['status', 'Статус'],
+                ['service_name', serviceLabel],
+                ['revenue', revenueLabel],
+                ['visits_count', salesLabel],
+                ['gross_margin', copy.margin],
+                ['revenue_per_hour', hourlyRevenue],
+                ['status', statusLabel],
               ]}
-              formatter={formatFinanceTableCell}
             />
           </TabsContent>
 
           <TabsContent value="team" className="pt-5">
             <FinanceTable
-              title="Команда"
+              title={copy.tabs[3]}
               icon={Users}
               rows={dashboard?.staff || []}
-              description="Выручка, загрузка и повторная запись по мастерам."
+              description={staffDescription}
               columns={[
-                ['staff_name', 'Мастер'],
-                ['revenue', 'Выручка'],
-                ['visits_count', 'Визиты'],
-                ['occupancy', 'Загрузка'],
-                ['rebooking_rate', 'Повторная запись'],
-                ['no_show_rate', 'Неявки'],
+                ['staff_name', staffNameLabel],
+                ['revenue', revenueLabel],
+                ['visits_count', visitsLabel],
+                ['occupancy', copy.occupancy],
+                ['rebooking_rate', rebookingLabel],
+                ['no_show_rate', noShowLabel],
               ]}
-              formatter={formatFinanceTableCell}
             />
           </TabsContent>
 
           <TabsContent value="workplaces" className="space-y-5 pt-5">
             <FinanceVisuals history={history} workplaces={dashboard?.workplaces || []} services={dashboard?.services || []} />
             <FinanceTable
-              title="Рабочие места"
+              title={copy.tabs[4]}
               icon={Armchair}
               rows={dashboard?.workplaces || []}
-              description="Кресла, кабинеты и места: загрузка, простой и деньги за час."
+              description={workplaceDescription}
               columns={[
-                ['name', 'Место'],
-                ['revenue', 'Выручка'],
-                ['occupancy', 'Загрузка'],
-                ['revenue_per_hour', 'Выручка/час'],
-                ['idle_hours', 'Простой'],
+                ['name', workstationLabel],
+                ['revenue', revenueLabel],
+                ['occupancy', copy.occupancy],
+                ['revenue_per_hour', hourlyRevenue],
+                ['idle_hours', copy.idle],
               ]}
-              formatter={formatFinanceTableCell}
             />
           </TabsContent>
 
@@ -1956,6 +1948,26 @@ const FinanceVisuals: React.FC<{
   workplaces: Array<Record<string, KpiValue | string>>;
   services: Array<Record<string, KpiValue | string>>;
 }> = ({ history, workplaces, services }) => {
+  const { language } = useLanguage();
+  const copy = getFinanceWorkspaceCopy(language);
+  const [, , , hourlyRevenue, , , , , , , , , trend, trendSubtitle, trendEmpty,
+    workplaceSubtitle, workplaceEmpty, serviceSubtitle, serviceEmpty] = financeDesktopRecordsCopy[language];
+  const [, , , , , service, workstation] = financeRecordsCopy[language];
+  const { money, percent } = financeRecordFormats(language);
+  const compact = localizedNumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 });
+  const month = new Intl.DateTimeFormat(language, { month: 'short', year: '2-digit', calendar: 'gregory', timeZone: 'UTC' });
+  const chartMoney = (value: unknown) => {
+    const numeric = toFiniteNumber(value);
+    return numeric == null ? '—' : money.format(numeric);
+  };
+  const chartPercent = (value: unknown) => {
+    const numeric = toFiniteNumber(value);
+    return numeric == null ? '—' : percent.format(numeric / 100);
+  };
+  const historyLabel = (item: FinanceHistoryPoint) => {
+    const timestamp = Date.parse(item.period_start);
+    return Number.isFinite(timestamp) ? month.format(timestamp) : item.label;
+  };
   const shortChartLabel = (value: unknown) => {
     const text = String(value || '').replace(/^Рога и копыта\s*[—-]\s*/i, '').trim();
     if (text.length <= 14) return text;
@@ -1966,7 +1978,7 @@ const FinanceVisuals: React.FC<{
 
   const trendData = history
     .map((item) => ({
-      label: item.label,
+      label: historyLabel(item),
       revenue: toFiniteNumber(item.revenue),
       margin: toFiniteNumber(item.operating_margin),
       occupancy: toFiniteNumber(item.workplace_occupancy),
@@ -1976,7 +1988,7 @@ const FinanceVisuals: React.FC<{
 
   const workplaceData = workplaces
     .map((item) => ({
-      name: String(item.name || 'Рабочее место'),
+      name: String(item.name || workstation),
       revenuePerHour: toFiniteNumber(item.revenue_per_hour),
       occupancy: toFiniteNumber(item.occupancy),
     }))
@@ -1985,7 +1997,7 @@ const FinanceVisuals: React.FC<{
 
   const serviceData = services
     .map((item) => ({
-      name: String(item.service_name || item.name || 'Услуга'),
+      name: String(item.service_name || item.name || service),
       margin: toFiniteNumber(item.gross_margin),
       revenuePerHour: toFiniteNumber(item.revenue_per_hour),
     }))
@@ -1995,9 +2007,9 @@ const FinanceVisuals: React.FC<{
   return (
     <div className="mt-6 grid gap-4 xl:grid-cols-3">
       <VisualCard
-        title="Динамика денег"
-        subtitle="Выручка и маржа по периодам"
-        empty={trendData.length < 2 ? 'График появится после двух периодов с данными.' : null}
+        title={trend}
+        subtitle={trendSubtitle}
+        empty={trendData.length < 2 ? trendEmpty : null}
       >
         <ResponsiveContainer width="100%" height={240}>
           <AreaChart data={trendData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
@@ -2009,9 +2021,9 @@ const FinanceVisuals: React.FC<{
             </defs>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
             <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
-            <YAxis yAxisId="revenue" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => `${Math.round(Number(value) / 1000)}к`} />
-            <YAxis yAxisId="margin" orientation="right" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => `${Math.round(Number(value))}%`} />
-            <Tooltip formatter={(value, name) => [name === 'revenue' ? tooltipMoney(value) : tooltipPercent(value), name === 'revenue' ? 'Выручка' : 'Маржа']} />
+            <YAxis yAxisId="revenue" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => compact.format(Number(value))} />
+            <YAxis yAxisId="margin" orientation="right" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={chartPercent} />
+            <Tooltip formatter={(value, name) => [name === 'revenue' ? chartMoney(value) : chartPercent(value), name === 'revenue' ? copy.revenue : copy.margin]} />
             <Area yAxisId="revenue" type="monotone" dataKey="revenue" stroke="#0f172a" fill="url(#financeRevenueGradient)" strokeWidth={2} connectNulls />
             <Area yAxisId="margin" type="monotone" dataKey="margin" stroke="#059669" fill="transparent" strokeWidth={2} connectNulls />
           </AreaChart>
@@ -2019,16 +2031,16 @@ const FinanceVisuals: React.FC<{
       </VisualCard>
 
       <VisualCard
-        title="Рабочие места"
-        subtitle="Выручка за час и загрузка"
-        empty={workplaceData.length === 0 ? 'Добавьте кресла, кабинеты и часы, чтобы увидеть сравнение.' : null}
+        title={copy.tabs[4]}
+        subtitle={workplaceSubtitle}
+        empty={workplaceData.length === 0 ? workplaceEmpty : null}
       >
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={workplaceData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
             <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={shortChartLabel} interval={0} height={52} />
-            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => `${Math.round(Number(value) / 1000)}к`} />
-            <Tooltip formatter={(value, name) => [name === 'revenuePerHour' ? tooltipMoney(value) : tooltipPercent(value), name === 'revenuePerHour' ? 'Выручка/час' : 'Загрузка']} />
+            <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => compact.format(Number(value))} />
+            <Tooltip formatter={(value, name) => [name === 'revenuePerHour' ? chartMoney(value) : chartPercent(value), name === 'revenuePerHour' ? hourlyRevenue : copy.occupancy]} />
             <Bar dataKey="revenuePerHour" fill="#0f172a" radius={[8, 8, 0, 0]} />
             <Bar dataKey="occupancy" fill="#38bdf8" radius={[8, 8, 0, 0]} />
           </BarChart>
@@ -2036,16 +2048,16 @@ const FinanceVisuals: React.FC<{
       </VisualCard>
 
       <VisualCard
-        title="Услуги"
-        subtitle="Маржа и выручка за час"
-        empty={serviceData.length === 0 ? 'Заполните длительность, материалы и выплаты по услугам.' : null}
+        title={copy.tabs[2]}
+        subtitle={serviceSubtitle}
+        empty={serviceData.length === 0 ? serviceEmpty : null}
       >
         <ResponsiveContainer width="100%" height={240}>
           <BarChart data={serviceData} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
             <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
             <XAxis dataKey="name" tickLine={false} axisLine={false} tick={{ fontSize: 10, fill: '#64748b' }} tickFormatter={shortChartLabel} interval={0} height={52} />
             <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
-            <Tooltip formatter={(value, name) => [name === 'revenuePerHour' ? tooltipMoney(value) : tooltipPercent(value), name === 'revenuePerHour' ? 'Выручка/час' : 'Маржа']} />
+            <Tooltip formatter={(value, name) => [name === 'revenuePerHour' ? chartMoney(value) : chartPercent(value), name === 'revenuePerHour' ? hourlyRevenue : copy.margin]} />
             <Bar dataKey="margin" fill="#059669" radius={[8, 8, 0, 0]} />
             <Bar dataKey="revenuePerHour" fill="#0f172a" radius={[8, 8, 0, 0]} />
           </BarChart>
@@ -2266,9 +2278,27 @@ const FinanceTable: React.FC<{
   columns: Array<[string, string]>;
   description?: string;
   limit?: number;
-  formatter: (key: string, value: KpiValue | string) => string;
-}> = ({ title, icon: Icon, rows, columns, description, limit = 12, formatter }) => (
-  <Card className="border-slate-200/80 shadow-sm">
+}> = ({ title, icon: Icon, rows, columns, description, limit = 12 }) => {
+  const { language } = useLanguage();
+  const [, , , , count, empty, star, profitable, lowMargin, entryService, stable, needsAttention] = financeDesktopRecordsCopy[language];
+  const noSales = financeRecordsCopy[language][3];
+  const statuses = new Map([
+    ['star', star], ['money', profitable], ['busy_without_profit', lowMargin], ['entry_service', entryService],
+    ['stable', stable], ['underperformer', needsAttention], ['no_finance_data', noSales],
+  ]);
+  const { number, money, percent, hours } = financeRecordFormats(language);
+  const formatter = (key: string, value: KpiValue) => {
+    if (value == null || value === '') return '—';
+    if (key === 'status') return statuses.get(String(value)) ?? '—';
+    if (key === 'name' || key === 'service_name' || key === 'staff_name') return String(value);
+    const numeric = toFiniteNumber(value);
+    if (numeric == null) return '—';
+    if (key.includes('margin') || key.includes('rate') || key === 'occupancy') return percent.format(numeric / 100);
+    if (key === 'idle_hours') return hours.format(numeric);
+    if (key.includes('hour') || key === 'revenue') return money.format(numeric);
+    return number.format(numeric);
+  };
+  return <Card className="border-slate-200/80 shadow-sm">
     <CardHeader>
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div>
@@ -2279,7 +2309,7 @@ const FinanceTable: React.FC<{
           {description ? <div className="mt-1 text-sm text-slate-500">{description}</div> : null}
         </div>
         <span className="w-fit rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-          {rows.length} строк
+          {count.replace('{count}', number.format(rows.length))}
         </span>
       </div>
     </CardHeader>
@@ -2307,11 +2337,11 @@ const FinanceTable: React.FC<{
         </div>
       ) : (
         <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          Данных пока нет. Добавьте строки во вкладке «Данные».
+          {empty}
         </div>
       )}
     </CardContent>
-  </Card>
-);
+  </Card>;
+};
 
 export default FinanceFirstStep;

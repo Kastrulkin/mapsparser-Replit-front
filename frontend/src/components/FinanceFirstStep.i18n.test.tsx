@@ -3,6 +3,9 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
+import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
 import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
 import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
@@ -85,4 +88,49 @@ it.each(languages)('localizes finance manual entry and retains the numeric paylo
     business_id: 'example',
     entries: [{ type: 'revenue', category: 'sales', amount: 125 }],
   });
+});
+
+
+it.each(languages)('localizes finance tables, classification and chart messages in %s', async (language) => {
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  const ui = financeDesktopRecordsCopy[language];
+  const copy = getFinanceWorkspaceCopy(language);
+  const fields = financeManualFieldLabels[language];
+  const records = financeRecordsCopy[language];
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    json: async () => ({
+      success: true, kpis: { revenue: 50 }, recommendations: [],
+      services: [{ service_name: 'Haircut', status: 'busy_without_profit', gross_margin: 12.5, visits_count: 7 }],
+      staff: [{ staff_name: 'Sam', occupancy: 0.5 }],
+      workplaces: [],
+    }),
+  })));
+
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter><FinanceFirstStep currentBusinessId="example" /></MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  const selectTab = (name: string) => fireEvent.mouseDown(screen.getByRole('tab', { name }), { button: 0, ctrlKey: false });
+  selectTab(copy.tabs[2]);
+  const services = within(await screen.findByRole('table'));
+  expect(services.getByRole('columnheader', { name: records[5] })).toBeVisible();
+  expect(services.getByRole('cell', { name: ui[8] })).toBeVisible();
+  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+  expect(services.getAllByRole('cell').map(cell => cell.textContent)).toContain(percent.format(0.125));
+
+  selectTab(copy.tabs[3]);
+  const staff = within(await screen.findByRole('table'));
+  expect(staff.getByRole('columnheader', { name: fields[12] })).toBeVisible();
+  expect(staff.getAllByRole('cell').map(cell => cell.textContent)).toContain(percent.format(0.005));
+
+  selectTab(copy.tabs[4]);
+  expect(screen.getByText(ui[5])).toBeVisible();
+  expect(screen.getByText(ui[14])).toBeVisible();
+  expect(screen.getByText(ui[16])).toBeVisible();
 });
