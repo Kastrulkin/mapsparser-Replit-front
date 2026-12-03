@@ -9,6 +9,7 @@ const featureKeys = [
   'settings.profile', 'team.read', 'finance.prepare_transaction', 'finance.sales_import',
   'competitors.manage', 'content.create_plan', 'content.plan.refocus', 'content.memory.add',
   'services.prepare_updates', 'services.apply_updates', 'reviews.publish_external', 'content.publish_external',
+  'services.optimize', 'services.apply', 'services.existing_price', 'services.google.add', 'content.rules.network',
 ];
 type Example = readonly [title: string, command: string];
 
@@ -17,6 +18,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
   Example, Example, Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example, Example, Example,
+  Example, Example, Example, Example, Example,
 ]> = {
   en: [
     ['Listing status', 'Show my listing status'],
@@ -49,6 +51,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Apply service changes", "Apply the prepared service changes"],
     ["Publish replies on map listings", "Show me where to publish the prepared review replies"],
     ["Publish content", "Publish the reviewed post to the selected channels"],
+    ["Service list cleanup", "Find duplicate services"],
+    ["Apply suggested service edits", "Apply the suggested service edits"],
+    ["Change an existing service price", "Change the price of an existing service"],
+    ["Add a service to Google", "Add the new service to our Google profile"],
+    ["Content rules for all locations", "Apply this content rule to all locations"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -81,6 +88,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Leistungsänderungen übernehmen", "Übernimm die vorbereiteten Leistungsänderungen"],
     ["Antworten in Karteneinträgen veröffentlichen", "Zeig mir, wo ich die vorbereiteten Antworten veröffentlichen kann"],
     ["Beiträge veröffentlichen", "Veröffentliche den geprüften Beitrag in den ausgewählten Kanälen"],
+    ["Dienstleistungsliste aufräumen", "Finde doppelte Dienstleistungen"],
+    ["Vorgeschlagene Änderungen übernehmen", "Übernimm die vorgeschlagenen Änderungen an den Dienstleistungen"],
+    ["Preis einer bestehenden Dienstleistung ändern", "Ändere den Preis einer bestehenden Dienstleistung"],
+    ["Dienstleistung zu Google hinzufügen", "Füge die neue Dienstleistung zu unserem Google-Profil hinzu"],
+    ["Inhaltsregeln für alle Standorte", "Wende diese Inhaltsregel auf alle Standorte an"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -113,6 +125,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Appliquer les modifications de prestations", "Applique les modifications de prestations préparées"],
     ["Publier les réponses sur les fiches", "Montre-moi où publier les réponses aux avis déjà préparées"],
     ["Publier du contenu", "Publie le texte vérifié sur les canaux sélectionnés"],
+    ["Nettoyage de la liste des prestations", "Repère les prestations en double"],
+    ["Appliquer les modifications proposées", "Applique les modifications proposées aux prestations"],
+    ["Modifier le prix d’une prestation existante", "Modifie le prix d’une prestation existante"],
+    ["Ajouter une prestation sur Google", "Ajoute la nouvelle prestation à notre fiche Google"],
+    ["Règles de contenu pour tous les établissements", "Applique cette règle de contenu à tous nos établissements"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -145,6 +162,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Aplicar cambios en servicios", "Aplica los cambios preparados en los servicios"],
     ["Publicar respuestas en las fichas", "Muéstrame dónde publicar las respuestas a reseñas que ya están preparadas"],
     ["Publicar contenido", "Publica el texto revisado en los canales seleccionados"],
+    ["Limpieza de la lista de servicios", "Busca servicios duplicados"],
+    ["Aplicar los cambios propuestos", "Aplica los cambios propuestos en los servicios"],
+    ["Cambiar el precio de un servicio existente", "Cambia el precio de un servicio existente"],
+    ["Añadir un servicio a Google", "Añade el nuevo servicio a nuestro perfil de Google"],
+    ["Reglas de contenido para todos los centros", "Aplica esta regla de contenido a todos los centros"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -177,6 +199,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Εφαρμογή αλλαγών στις υπηρεσίες", "Εφάρμοσε τις αλλαγές υπηρεσιών που έχουν ετοιμαστεί"],
     ["Δημοσίευση απαντήσεων στις καταχωρίσεις", "Δείξε μου πού θα δημοσιεύσω τις έτοιμες απαντήσεις στις κριτικές"],
     ["Δημοσίευση περιεχομένου", "Δημοσίευσε την ελεγμένη ανάρτηση στα επιλεγμένα κανάλια"],
+    ["Τακτοποίηση της λίστας υπηρεσιών", "Βρες τις διπλές καταχωρίσεις υπηρεσιών"],
+    ["Εφαρμογή προτεινόμενων αλλαγών", "Εφάρμοσε τις προτεινόμενες αλλαγές στις υπηρεσίες"],
+    ["Αλλαγή τιμής υπάρχουσας υπηρεσίας", "Άλλαξε την τιμή μιας υπάρχουσας υπηρεσίας"],
+    ["Προσθήκη υπηρεσίας στο Google", "Πρόσθεσε τη νέα υπηρεσία στο προφίλ μας στο Google"],
+    ["Κανόνες περιεχομένου για όλα τα καταστήματα", "Εφάρμοσε αυτόν τον κανόνα περιεχομένου σε όλα τα καταστήματα"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -209,6 +236,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Hizmet değişikliklerini uygulama", "Hazırlanan hizmet değişikliklerini uygula"],
     ["Harita profilinde yanıt yayımlama", "Hazırlanan yorum yanıtlarını nerede yayımlayacağımı göster"],
     ["İçerik yayımlama", "Kontrol edilen gönderiyi seçilen kanallarda yayımla"],
+    ["Hizmet listesini düzenleme", "Yinelenen hizmetleri bul"],
+    ["Önerilen değişiklikleri uygulama", "Hizmetler için önerilen değişiklikleri uygula"],
+    ["Mevcut hizmetin fiyatını değiştirme", "Mevcut bir hizmetin fiyatını değiştir"],
+    ["Google’a hizmet ekleme", "Yeni hizmeti Google profilimize ekle"],
+    ["Tüm şubeler için içerik kuralları", "Bu içerik kuralını tüm şubelere uygula"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -241,6 +273,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["تطبيق تعديلات الخدمات", "طبّق تعديلات الخدمات المُعدّة"],
     ["نشر الردود في ملفات الخرائط", "أرني أين أنشر الردود الجاهزة على التقييمات"],
     ["نشر المحتوى", "انشر المنشور الذي تمت مراجعته في القنوات المختارة"],
+    ["تنظيم قائمة الخدمات", "ابحث عن الخدمات المكررة"],
+    ["تطبيق التعديلات المقترحة", "طبّق التعديلات المقترحة على الخدمات"],
+    ["تغيير سعر خدمة موجودة", "غيّر سعر إحدى الخدمات الموجودة"],
+    ["إضافة خدمة إلى Google", "أضف الخدمة الجديدة إلى ملفنا التجاري على Google"],
+    ["قواعد المحتوى لجميع الفروع", "طبّق قاعدة المحتوى هذه على جميع الفروع"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -273,6 +310,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["ใช้การแก้ไขรายการบริการ", "ใช้การแก้ไขรายการบริการที่เตรียมไว้"],
     ["เผยแพร่คำตอบรีวิวบนแผนที่", "ขอดูว่าต้องไปเผยแพร่คำตอบรีวิวที่เตรียมไว้ตรงไหน"],
     ["เผยแพร่เนื้อหา", "เผยแพร่โพสต์ที่ตรวจแล้วในช่องทางที่เลือก"],
+    ["จัดระเบียบรายการบริการ", "ค้นหาบริการที่ลงไว้ซ้ำ"],
+    ["ใช้การแก้ไขที่แนะนำ", "ใช้การแก้ไขที่แนะนำกับรายการบริการ"],
+    ["เปลี่ยนราคาบริการที่มีอยู่", "เปลี่ยนราคาของบริการที่มีอยู่"],
+    ["เพิ่มบริการใน Google", "เพิ่มบริการใหม่ในโปรไฟล์ธุรกิจของเราบน Google"],
+    ["กฎการลงเนื้อหาสำหรับทุกสาขา", "ใช้กฎการลงเนื้อหานี้กับทุกสาขา"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -305,6 +347,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Ծառայությունների փոփոխությունների կիրառում", "Կիրառիր ծառայությունների պատրաստված փոփոխությունները"],
     ["Պատասխանների հրապարակում քարտեզային էջերում", "Ցույց տուր, թե որտեղ հրապարակեմ կարծիքների պատրաստված պատասխանները"],
     ["Բովանդակության հրապարակում", "Ստուգված գրառումը հրապարակիր ընտրված ալիքներում"],
+    ["Ծառայությունների ցանկի կարգավորում", "Գտիր կրկնվող ծառայությունները"],
+    ["Առաջարկված փոփոխությունների կիրառում", "Կիրառիր ծառայությունների առաջարկված փոփոխությունները"],
+    ["Գործող ծառայության գնի փոփոխություն", "Փոխիր գործող ծառայության գինը"],
+    ["Ծառայության ավելացում Google-ում", "Ավելացրու նոր ծառայությունը Google-ի մեր պրոֆիլում"],
+    ["Բովանդակության կանոններ բոլոր մասնաճյուղերի համար", "Կիրառիր բովանդակության այս կանոնը բոլոր մասնաճյուղերում"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -337,6 +384,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Aiwatar da gyaran ayyuka", "Aiwatar da gyaran ayyukan da aka shirya"],
     ["Wallafa amsoshi a bayanan taswira", "Nuna mini inda zan wallafa amsoshin ra’ayoyin da aka shirya"],
     ["Wallafa abun ciki", "Wallafa saƙon da aka duba a tashoshin da aka zaɓa"],
+    ["Gyaran jerin ayyuka", "Nemo ayyukan da aka rubuta fiye da sau ɗaya"],
+    ["Aiwatar da sauye-sauyen da aka ba da shawara", "Aiwatar da sauye-sauyen da aka ba da shawara ga ayyuka"],
+    ["Canza farashin aikin da ke cikin jeri", "Canza farashin ɗaya daga cikin ayyukan da ke cikin jeri"],
+    ["Ƙara aiki a Google", "Ƙara sabon aikin a bayanan kasuwancinmu na Google"],
+    ["Dokokin wallafa ga dukkan rassa", "Aiwatar da wannan dokar wallafa ga dukkan rassa"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
@@ -369,6 +421,11 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Қызмет өзгерістерін қолдану", "Қызметтерге дайындалған өзгерістерді қолдан"],
     ["Жауаптарды картадағы парақшада жариялау", "Пікірлерге дайын жауаптарды қайда жариялайтынымды көрсет"],
     ["Мазмұнды жариялау", "Тексерілген жазбаны таңдалған арналарда жарияла"],
+    ["Қызметтер тізімін реттеу", "Қайталанатын қызметтерді тап"],
+    ["Ұсынылған өзгерістерді қолдану", "Қызметтерге ұсынылған өзгерістерді қолдан"],
+    ["Тізімдегі қызметтің бағасын өзгерту", "Тізімдегі бір қызметтің бағасын өзгерт"],
+    ["Google-ға қызмет қосу", "Жаңа қызметті Google-дағы бизнес профилімізге қос"],
+    ["Барлық филиалға ортақ жарияланым ережесі", "Осы жарияланым ережесін барлық филиалға қолдан"],
   ],
 };
 
