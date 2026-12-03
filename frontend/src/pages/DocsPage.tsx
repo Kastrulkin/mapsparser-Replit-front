@@ -7,13 +7,12 @@ import SeoMeta from "@/components/SeoMeta";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
 import {
 	Bot,
 	CheckCircle2,
 	ExternalLink,
 	FileText,
-	Languages,
 	LockKeyhole,
 	Plug,
 	ShieldCheck,
@@ -260,6 +259,13 @@ const thAgentQuickstart = enAgentQuickstart
   .replace('# 4. Create a safe test approval request', '# 4. สร้างคำขออนุมัติทดสอบ')
   .replace('# 5. Request live access after sandbox verification', '# 5. ขอสิทธิ์ใช้ระบบจริงหลังตรวจสอบผลการทดสอบ');
 
+const haAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. Karanta ƙa’idodin API na wakilai')
+  .replace('# 2. Check the security policy', '# 2. Duba manufar tsaro')
+  .replace('# 3. Run the sandbox self-test', '# 3. Gudanar da gwajin kai a muhallin gwaji')
+  .replace('# 4. Create a safe test approval request', '# 4. Ƙirƙiri buƙatar amincewa ta gwaji')
+  .replace('# 5. Request live access after sandbox verification', '# 5. Nemi damar shiga tsarin aiki bayan tabbatar da gwaji');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -401,19 +407,10 @@ const docsShellCopy: Record<Exclude<DocsLanguage, keyof typeof localizedDocs>, D
   },
 };
 
-type AvailabilityNotice = { title: string; body: string };
-
-const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityNotice> = {
-  ha: { title: "Takardun fasaha a Turanci", body: "Za a nuna muku bayanan fasaha da ke ƙasa a Turanci har sai an kammala fassarar Hausa." },
-};
-
 const DocsPage = () => {
   const { section } = useParams();
-  const { language, setLanguage } = useLanguage();
-  const availabilityNotice = language === "ru" || language === "en" || hasLocalizedDocs(language) || language === "hy" || language === "kk"
-    ? null
-    : availabilityNotices[language];
-  const docsLanguage: DocsLanguage = language === "ru" || hasLocalizedDocs(language) || language === "hy" || language === "kk" ? language : "en";
+  const { language } = useLanguage();
+  const docsLanguage: DocsLanguage = language;
   const sectionsByLanguage = { ru: ruSections, en: enSections, hy: hySections, kk: kkSections };
   const sections = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].sections : sectionsByLanguage[docsLanguage];
   const copy = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].shell : docsShellCopy[docsLanguage];
@@ -423,7 +420,7 @@ const DocsPage = () => {
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
   const agentQuickstart = {
     ru: ruAgentQuickstart, en: enAgentQuickstart, es: esAgentQuickstart, fr: frAgentQuickstart,
-    de: deAgentQuickstart, tr: trAgentQuickstart, ar: arAgentQuickstart, el: elAgentQuickstart, th: thAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
+    de: deAgentQuickstart, tr: trAgentQuickstart, ar: arAgentQuickstart, el: elAgentQuickstart, th: thAgentQuickstart, ha: haAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
   }[docsLanguage];
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;
@@ -446,39 +443,6 @@ const DocsPage = () => {
                 {copy.heroDescription}
               </p>
             </div>
-            {availabilityNotice ? (
-              <div
-                className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-start"
-                role="status"
-              >
-                <div className="flex items-start gap-3">
-                  <Languages className="mt-0.5 h-5 w-5 shrink-0 text-amber-700" aria-hidden="true" />
-                  <div className="min-w-0 space-y-2">
-                    <p className="font-semibold text-amber-950">{availabilityNotice.title}</p>
-                    <p className="text-sm leading-6 text-amber-900">{availabilityNotice.body}</p>
-                    <div className="flex flex-wrap gap-2 pt-1">
-                      <Button
-                        className="min-h-10 bg-slate-950 text-white transition-[transform,background-color] duration-200 active:scale-[0.96] hover:bg-slate-800"
-                        onClick={() => setLanguage("en")}
-                        size="sm"
-                        type="button"
-                      >
-                        English
-                      </Button>
-                      <Button
-                        className="min-h-10 bg-white transition-transform duration-200 active:scale-[0.96]"
-                        onClick={() => setLanguage("ru")}
-                        size="sm"
-                        type="button"
-                        variant="outline"
-                      >
-                        Русский
-                      </Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ) : null}
             <div className="flex flex-wrap gap-3">
               <Button asChild className="bg-slate-950 text-white hover:bg-slate-800">
                 <Link to={docsHref("/docs/capabilities")}>

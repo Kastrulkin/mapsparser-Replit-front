@@ -1,0 +1,279 @@
+{
+  "sections": [
+    {
+      "slug": "overview",
+      "title": "LocalOS ga masu amfani da wakilan AI",
+      "kicker": "Bayani a taƙaice",
+      "summary": "LocalOS yana taimaka wa ƙananan kasuwancin yankinku su ƙara riba. Za ku iya jawo sabbin kwastomomi, ƙara matsakaicin kuɗin da suke kashewa a kowace ciniki, dawo da tsofaffin kwastomomi, da bin diddigin alkaluman da za su nuna mataki na gaba.",
+      "items": [
+        {
+          "title": "Amfanin LocalOS",
+          "text": "Ku kula da bayanan kasuwanci a taswira, sharhi, ayyuka, wallafe-wallafe, haɗin gwiwa, sadarwa da kuɗi a wuri guda. Ta haka za ku ga yadda kowanne ke shafar riba."
+        },
+        {
+          "title": "Yadda ake farawa",
+          "text": "Da farko LocalOS yana tsara yadda za a auna sakamako sannan ya duba halin da ake ciki. Daga nan yana ba da shawarwarin ƙara yawan masu neman sabis, matsakaicin kuɗin ciniki, sayayya ta maimaitawa, amfani da wuraren aiki da ribar da ke ragewa."
+        },
+        {
+          "title": "Wa zai iya amfani da shi?",
+          "text": "Masu kasuwanci a unguwanni, manajojin reshe da na rukunin shaguna, ƙwararrun tallata kasuwanci a taswira, da ƙungiyoyin da ke kula da wurare da yawa."
+        },
+        {
+          "title": "Abin da wakili ya kamata ya sani",
+          "text": "Wallafa abu, gyara abubuwa da yawa lokaci guda, aika wa kwastomomi saƙo, biyan kuɗi da yin aiki a tsarin waje duk sai da amincewar mutum."
+        }
+      ]
+    },
+    {
+      "slug": "capabilities",
+      "title": "Abubuwan da ake iya yi",
+      "kicker": "Abubuwan da wakilai za su iya yi",
+      "summary": "Wakili na iya amfani da waɗannan abubuwa wajen tsara aiki. Alamar matsayi na nuna abin da ake iya amfani da shi, wanda ake gwadawa, wanda ake amfani da shi a cikin gida kawai, da wanda har yanzu ake shirin samarwa.",
+      "items": [
+        {
+          "title": "Duba bayanan kasuwanci a taswira",
+          "text": "Duba bayanan shafi, shawarwari, hotuna, sharhi, wallafe-wallafe da ayyuka. Yi amfani da abin da ka gano don sanin matsaloli da tsara yadda za a gyara su.",
+          "status": "available"
+        },
+        {
+          "title": "Inganta bayanan ayyuka",
+          "text": "Akwai shawarwarin SEO, ƙa’idojin dubawa, samfuran da suka dace da sana’o’i, da duba kalmomin bincike. Mutum zai duba ayyukan da bayanansu ba su fito fili ba.",
+          "status": "available"
+        },
+        {
+          "title": "Sharhi da amsoshi",
+          "text": "Shirya amsa da ta dace da yanayin sharhin da aikin da aka ambata. Idan ya dace, a ba da shawarar wani aiki mai alaƙa. Sai mutum ya amince kafin a wallafa amsar.",
+          "status": "available"
+        },
+        {
+          "title": "Labarai da wallafe-wallafe",
+          "text": "Shirya daftarin wallafe-wallafe da jadawalin wallafa bisa samfuran da suka dace da sana’ar. Wallafa a tsarin waje na bukatar amincewar mutum.",
+          "status": "beta"
+        },
+        {
+          "title": "Kuɗi",
+          "text": "Bi manyan ma’auni, kuɗin shiga, kuɗin fita da yadda ake amfani da wuraren aiki. Akwai shawarwari da shigo da bayanan da aka taƙaita.",
+          "status": "beta"
+        },
+        {
+          "title": "Gudanarwa ta Telegram",
+          "text": "Duba taƙaitattun bayanai, amince da buƙatu, daidaita tsari kowane wata, da amfani da umarnin babban mai gudanarwa ko mai kula da aiki.",
+          "status": "available"
+        },
+        {
+          "title": "Haɗin gwiwa da tuntuɓar abokan hulɗa",
+          "text": "Nemo abokan hulɗa, tace jerin sunaye, shirya daftarin saƙonni don amincewa, sannan a kula da aika su. Wasu matakai na cikin gida ne kawai kuma sai da sa ido.",
+          "status": "internal"
+        },
+        {
+          "title": "Ƙa’idodin MCP na jama’a",
+          "text": "Babu sabar MCP ta jama’a tukuna. OpenAPI ya bayyana ƙa’idojin tsaro na asali na API na wakilai. Har yanzu ba a samar da SDK na jama’a da ya ƙunshi dukkan matakan aiki ba.",
+          "status": "planned/gap"
+        }
+      ]
+    },
+    {
+      "slug": "approval-policy",
+      "title": "Amincewar mutum",
+      "kicker": "Manufar tsaro",
+      "summary": "LocalOS yana ba da damar sarrafa wasu ayyuka ta atomatik. Mutum ne ke da ikon amincewa da ayyukan da ake yi a madadin kasuwanci.",
+      "items": [
+        {
+          "title": "Lokutan da ake bukatar amincewa",
+          "text": "Kafin a wallafa, a gyara bayanan shafuka da yawa lokaci guda, a aika wa kwastomomi saƙo, a biya kuɗi, a goge bayanai ko a gudanar da aiki a tsarin waje."
+        },
+        {
+          "title": "Abin da za a iya shiryawa ba tare da amincewa ba",
+          "text": "Binciken bayanai, daftari, shawarwari, taƙaitattun bayanai, lissafin ma’auni, kwatanta sigogi da zaɓuɓɓukan da za a duba."
+        },
+        {
+          "title": "Yadda wakili zai ba da shawarar aiki",
+          "text": "Ya nuna abin da aka gano da inda aka samo shi, rubutun ko gyaran da yake ba da shawara, da haɗarin da ke tattare da shi. Ya kuma ba da hanyar amincewa a fili."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Tsarin tsaro",
+      "kicker": "Tsaron API na wakilai",
+      "summary": "LocalOS na rage haɗari ta hanyar rajistar abokan API, iyakance izini, ware muhallin gwaji, neman amincewa, iyakance yawan buƙatu, gano amfani ba daidai ba da adana tarihin ayyuka. Bayyana manufar amfani kaɗai ba ya ba da izinin shiga.",
+      "items": [
+        {
+          "title": "A fara a muhallin gwaji",
+          "text": "Sabbin abokan API na wakilai suna farawa da bayanan gwaji. Ba za su iya wallafa abubuwa na gaske ba, aika saƙo ga kwastomomi, samun bayanan kuɗi na zahiri ko shaidar shiga tsarin waje, ko aiwatar da aikin da zai lalata bayanai.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Izini mafi ƙaranci",
+          "text": "Izinin farko ya haɗa da audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create da publish:request.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Ayyukan da sai an amince",
+          "text": "Wakili ya ƙirƙiri buƙatar amincewa kafin wallafawa, biyan kuɗi, gogewa, gyara abubuwa da yawa lokaci guda, aika saƙo ko yin aiki a tsarin waje.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Gano amfani ba daidai ba",
+          "text": "Alamomi sun haɗa da gwada ƙimomin business_id ɗaya bayan ɗaya, shiga bayanan wani kasuwanci, gazawar tantance izini, rashin izinin da ake bukata, fitar da bayanai fiye da yadda aka saba, ƙoƙarin tsallake amincewa da amfani da ya saɓa wa manufar da aka bayyana.",
+          "status": "planned"
+        },
+        {
+          "title": "Tarihin ayyuka",
+          "text": "Kowane kiran wakili ya kamata ya rubuta abokin API, kasuwanci, aiki, haɗari, taƙaitaccen bayanin shigarwa da sakamako, approval_id, matsayi, adireshin IP, user_agent da created_at.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API da haɗa tsaruka",
+      "kicker": "Haɗa tsaruka",
+      "summary": "LocalOS yana amfani da API na cikin gida. Har yanzu ana bukatar daidaita ƙa’idodin jama’a don masu haɓakawa na waje da MCP.",
+      "items": [
+        {
+          "title": "Tabbatar da shaidar shiga",
+          "text": "Masu amfani suna shiga da imel da kalmar sirri, sannan su kammala matakin tabbatarwa. Har yanzu ba a bai wa wakilai na waje damar samun maɓallan API na jama’a gaba ɗaya ba.",
+          "status": "available / gap"
+        },
+        {
+          "title": "API na kuɗi",
+          "text": "API na cikin gida suna tallafa wa allon bayanai, duba ingancin bayanai, shawarwari, shigar da bayanai da hannu, samfoti da aiwatar da shigo da bayanai, da samfotin daidaitawa da CRM.",
+          "status": "beta"
+        },
+        {
+          "title": "Amincewa",
+          "text": "Akwai matakan amincewa a ƙarƙashin kulawa don Telegram, samfura da wasu matakan aiki. Samun damar shiga daga waje har yanzu yana bukatar ƙa’idodin jama’a masu ɗorewa.",
+          "status": "internal"
+        },
+        {
+          "title": "Haɗin tsarin waje",
+          "text": "Akwai haɗi da sabis na taswira, Telegram da masu haɗa CRM. Kowane sabon tsarin waje yana bukatar a saita shi sannan a tabbatar da cewa ya bi ƙa’idoji.",
+          "status": "beta"
+        },
+        {
+          "title": "Saita sabon wakili",
+          "text": "A saita abokin API a muhallin gwaji, a tanadi agent_key, a gudanar da gwajin kai, a ƙirƙiri buƙatar amincewa ta gwaji sannan a tabbatar da abin da aka rubuta a tarihi.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Gwajin kai a muhallin gwaji",
+          "text": "POST /api/agent-api/self-test yana tabbatar da maɓalli, matsayi da izinin wakili. Yana nuna ayyukan aminci da ake iya yi sannan ya rubuta sakamakon gwaji a tarihin ayyuka.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "agent-use-cases",
+      "title": "Hanyoyi 10 na amfani da wakilan AI",
+      "kicker": "Misalan amfani",
+      "summary": "Ku fara da waɗannan misalai. Idan aiki zai shafi kwastomomi ko tsarin waje, dole ne wakili ya nemi amincewa.",
+      "items": [
+        {
+          "title": "1. Duba shafin kasuwanci",
+          "text": "Tattara bayanai, nuna ƙarfi, gano matsaloli uku kuma bayar da shawarar matakin farko."
+        },
+        {
+          "title": "2. Tsara yadda za a ƙara kuɗin shiga",
+          "text": "Rarrabe abin da za a yi yau, cikin mako guda da abin da za a yi akai-akai. Yi amfani da shafukan kasuwanci, sharhi, ayyuka da wallafe-wallafe don ƙara yawan masu tuntuɓar kasuwancin."
+        },
+        {
+          "title": "3. Shirya wallafe-wallafe",
+          "text": "Rubuta daftarin wallafe-wallafe uku zuwa biyar bisa ayyuka, yanayin kakar shekara da halin yankin."
+        },
+        {
+          "title": "4. Amsa sharhi",
+          "text": "Rubuta gajerun amsoshi da suka ambaci aikin da aka yi wa sharhi. Idan ya dace, a ambaci wani aiki mai alaƙa."
+        },
+        {
+          "title": "5. Nazarin bayanan ayyuka",
+          "text": "Gano guraben SEO. Ba da shawarar kalmomi masu haske da ba sa sauya ainihin bayanan aikin."
+        },
+        {
+          "title": "6. Duba kuɗi",
+          "text": "Duba kuɗin shiga, kuɗin fita, yadda ake amfani da wuraren aiki da alamomin matsala."
+        },
+        {
+          "title": "7. Nemo abokan hulɗa a kusa",
+          "text": "Tace jerin sunaye kuma a tsara daftarin shawarwarin haɗin gwiwa. A nemi amincewa kafin aika su."
+        },
+        {
+          "title": "8. Shirya taƙaitaccen bayani don Telegram",
+          "text": "Taƙaita sakamakon dubawa, nazarin kuɗi ko nazarin samfura a gajeren saƙo ga babban mai gudanarwa."
+        },
+        {
+          "title": "9. Sake samar da abubuwa da yawa lokaci guda",
+          "text": "Gano abubuwan da ke da matsala, bayyana dalilinsu, sannan a fara sarrafa su tare bayan an amince."
+        },
+        {
+          "title": "10. Daidaita samfura kowane wata",
+          "text": "Tattara sabbin salailan da aka gani a watan, sannan a miƙa wa mutum don ya amince ko ya ƙi."
+        }
+      ]
+    },
+    {
+      "slug": "gaps",
+      "title": "Abin da har yanzu ake bukata don API na wakilai",
+      "kicker": "Ayyukan da suka rage",
+      "summary": "Ana iya karanta takardun da ake da su yanzu. Ga abin da ya rage kafin wakilai na waje su yi amfani da LocalOS a matsayin dandali na jama’a mai ɗorewa.",
+      "items": [
+        {
+          "title": "Ƙa’idodin OpenAPI da MCP na jama’a",
+          "text": "Abokan API na waje suna bukatar tsarin bayanai mai ɗorewa, tabbatar da shaidar shiga, iyakance yawan buƙatu, sarrafa sigogi da misalai."
+        },
+        {
+          "title": "API na amincewa guda ɗaya",
+          "text": "Ana bukatar ƙa’idojin API ko kayan aiki masu ɗorewa don neman amincewa, karɓa, ƙi, sake dubawa da binciken abubuwan da aka amince da su."
+        },
+        {
+          "title": "Fara aiki ga masu haɓakawa",
+          "text": "Masu haɓakawa na waje suna bukatar maɓallan API, muhalli da bayanan gwaji, tarihin sauye-sauye na kowace siga da ƙa’idojin dacewa tsakanin sigogi."
+        },
+        {
+          "title": "Bayanan da kwamfuta za ta iya karantawa",
+          "text": "A kula da jerin abubuwan da ake iya yi, manufar tsaro da rajistar API a matsayin bayanan JSON ko takardun bayani da ake sabuntawa."
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "badge": "Takardu ga masu amfani da wakilan AI",
+    "heroTitle": "Takardun LocalOS ga masu amfani, masu haɗa tsaruka da wakilan AI",
+    "heroDescription": "Duba yadda LocalOS ke aiki, abubuwan da ake iya yi yanzu, da ayyukan da suke bukatar amincewar mutum.",
+    "capabilitiesButton": "Duba abubuwan da ake iya yi",
+    "agentTextButton": "Jagorar wakilai (Turanci)",
+    "policyButton": "Manufar wakilai (JSON)",
+    "toolsButton": "Kayan aikin wakilai (JSON)",
+    "agentRuleLabel": "Doka ga wakilai",
+    "agentRuleTitle": "A nemi amincewa kafin yin aiki",
+    "agentRuleBody": "Wakili na iya nazarin bayanai, shirya daftari da bayyana haɗari. Wallafa abu, aika saƙonni, biyan kuɗi da gyara abubuwa da yawa lokaci guda sai da amincewar mutum.",
+    "publicLabel": "Na jama’a",
+    "quickstartBadge": "Saurin farawa a muhallin gwaji",
+    "quickstartTitle": "Yadda ake haɗa wakili",
+    "quickstartBody": "Fara a muhallin gwaji. Tabbatar da maɓalli, ƙirƙiri buƙatar amincewa ta gwaji sannan a duba sakamakon kafin neman damar shiga tsarin aiki na gaske. Ana rubuta kowane aiki a tarihi.",
+    "overviewCard": "Bayani a taƙaice",
+    "overviewCardBody": "Me LocalOS yake yi, kuma yaushe ya dace a yi amfani da shi?",
+    "integrationsCard": "Haɗa tsaruka",
+    "integrationsCardBody": "Abin da za a iya haɗawa da inda ake bukatar ƙa’idoji masu ɗorewa.",
+    "approvalsCard": "Amincewa",
+    "approvalsCardBody": "Waɗanne ayyuka ne mutum zai amince da su?",
+    "gapsCard": "Ayyukan da suka rage",
+    "gapsCardBody": "Abin da ya rage kafin a daidaita API na jama’a.",
+    "machineTitle": "Bayanan da kwamfuta za ta iya karantawa",
+    "machineIntro": "Cikakkiyar jagorar wakilai a Turanci:",
+    "policyIntro": "Manufar tsaro:",
+    "toolsIntro": "Jerin abubuwan da ake iya yi:",
+    "pageTitleSuffix": "Takardun LocalOS"
+  },
+  "statuses": {
+    "available": "Akwai",
+    "beta": "Ana gwadawa",
+    "internal": "Na cikin gida",
+    "planned": "A cikin shiri",
+    "planned/gap": "A cikin shiri · ana bukatar ƙarin aiki",
+    "available / gap": "Akwai a wani ɓangare",
+    "beta/internal": "Na gwaji · na cikin gida"
+  },
+  "navigationTitle": "Sassan takardu",
+  "openApiLabel": "OpenAPI na wakilai"
+}
