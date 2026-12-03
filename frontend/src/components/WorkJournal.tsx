@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -109,10 +110,9 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     await request(`/work-journal/${reviewing.id}/decision`,{method:'POST',body:JSON.stringify({business_id:business,version:reviewing.version,status:resolution,decision:reason,assigned_to:assignee || null,request_id:crypto.randomUUID()})});
     if(scope.current===business){setReviewing(null);setReviewStatus(resolution);setReviewNotice(resolution==='in_progress'?'Запись принята в работу. Теперь можно назначить задачу.':'Решение сохранено.');await loadInbox(resolution);await load();}
   };
-  if (!businessId) return <p>Выберите бизнес, чтобы открыть планёрку и журнал.</p>;
+  if (!businessId) return <div className="space-y-4">{!embedded && <DashboardPageHeader title="Планёрка и журнал" />}<p>Выберите бизнес, чтобы открыть планёрку и журнал.</p></div>;
   return <div className="space-y-5">
-    {!embedded && <h1 className="text-2xl font-semibold">Планёрка и журнал</h1>}
-    <p className="text-sm text-muted-foreground">Планёрка — что делаем сегодня. Журнал — что произошло в работе.</p>
+    {!embedded && <DashboardPageHeader title="Планёрка и журнал" />}
     <Tabs value={briefingOpen ? 'briefing' : 'journal'} onValueChange={value => { setBriefingOpen(value === 'briefing'); if (value === 'briefing') setBriefingVisited(true); }}>
       <TabsList className="grid h-auto min-h-11 w-full grid-cols-2" aria-label="Планёрка и журнал">
         <TabsTrigger className="min-h-11" value="briefing">Планёрка</TabsTrigger>

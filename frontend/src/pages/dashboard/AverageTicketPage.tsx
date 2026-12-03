@@ -1,7 +1,7 @@
+import { workNavigationCopy } from '@/lib/workNavigation';
 import {
 	BadgeCheck,
 	CalendarDays,
-	CircleDollarSign,
 	Edit3,
 	Loader2,
 	MessageSquareText,
@@ -504,14 +504,11 @@ const BusinessAverageTicketPage = () => {
   };
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-10">
+    <div className="space-y-6 pb-10">
       {policyApproval && policyApproval.businessId === currentBusinessId && <section className="space-y-3 rounded-xl border bg-card p-4"><p className="whitespace-pre-wrap">{policyApproval.text}</p><Button disabled={saving} onClick={async () => { setSaving(true); try { const result = await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/confirm`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); if (result.status === 'blocked' || result.operator_result?.status === 'blocked') throw new Error(result.chat_response || result.operator_result?.chat_response || 'Подготовьте новое подтверждение.'); setPolicyApproval(null); await loadOverview(); } catch (error) { toast({ title: 'Не удалось подтвердить', description: error instanceof Error ? error.message : 'Повторите запрос.', variant: 'destructive' }); } finally { setSaving(false); } }}>Подтвердить изменение связок</Button><Button variant="outline" disabled={saving} onClick={async () => { setSaving(true); try { await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/reject`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); setPolicyApproval(null); } catch (error) { toast({ title: 'Не удалось отклонить', description: error instanceof Error ? error.message : 'Повторите запрос.', variant: 'destructive' }); } finally { setSaving(false); } }}>Отклонить</Button></section>}
 
       <DashboardPageHeader
-        eyebrow="LocalOS"
-        title={copy.title}
-        description={copy.description}
-        icon={CircleDollarSign}
+        title={workNavigationCopy(language).label('upsells')}
         actions={
           <>
             <Button variant="outline" className="gap-2" onClick={() => setManualLinkOpen(true)} disabled={!matrix}>

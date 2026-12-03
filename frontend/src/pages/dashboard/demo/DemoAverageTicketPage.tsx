@@ -28,11 +28,7 @@ export function DemoAverageTicketPage() {
 
   return (
     <div className="space-y-5 pb-16" data-tour-target="average-ticket-demo">
-      <DashboardPageHeader
-        eyebrow={copy.eyebrow}
-        title={workNavigationCopy(language).label('upsells')}
-        description={copy.description}
-      />
+      <DashboardPageHeader title={workNavigationCopy(language).label('upsells')} />
 
       <DashboardSection title={copy.examplePlan} description={copy.description}>
         <div className="flex flex-wrap items-center gap-2">

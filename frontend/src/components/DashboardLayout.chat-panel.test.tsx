@@ -98,10 +98,11 @@ it('continues a request while collapsed and scopes the next workspace to the new
     business_id: 'hamik', conversation_id: 'chat-hamik', message: 'Проверь кабинет',
   })));
   fireEvent.keyDown(input, { key: 'Escape' });
-  expect(button).toHaveFocus();
-  expect(button).toHaveAttribute('aria-expanded', 'false');
+  const collapsedLauncher = await launcher();
+  expect(collapsedLauncher).toHaveFocus();
+  expect(collapsedLauncher).toHaveAttribute('aria-expanded', 'false');
   await act(async () => reply.resolve({ data: { conversation_id: 'chat-hamik', operator_result: { status: 'completed', chat_response: 'Кабинет проверен' } } }));
-  fireEvent.click(button);
+  fireEvent.click(collapsedLauncher);
   expect((await screen.findAllByText('Кабинет проверен')).length).toBeGreaterThan(0);
   fireEvent.change(await textbox(), { target: { value: 'Приватный черновик Хамика' } });
   fireEvent.click(screen.getByRole('button', { name: 'Выбрать Jinlian' }));

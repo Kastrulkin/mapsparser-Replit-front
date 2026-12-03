@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -26,7 +26,7 @@ describe('TodayPage', () => {
     window.localStorage.clear();
   });
 
-  it.each([false, true])('keeps the chosen direction one click away when only other work exists (urgent=%s)', async (urgent) => {
+  it.each([false, true])('keeps the chosen direction available beside a task from another area (urgent=%s)', async (urgent) => {
     const otherWork = { id: 'review-1', title: 'Ответьте на отзыв', flow: 'maps', urgency: urgent ? 'urgent' : 'normal', action: { label: 'Открыть отзыв', url: '/dashboard/card?tab=reviews' } };
     vi.mocked(newAuth.makeRequest).mockResolvedValue({
       preference: { scope_type: 'business', scope_id: 'business-1', primary_flow: 'influencers', suggestions_enabled: true, revision: 1 },
@@ -38,8 +38,8 @@ describe('TodayPage', () => {
       <Route path="/dashboard/influencers" element={<LocationProbe />} />
     </Route></Routes></MemoryRouter>);
     const action = await screen.findByRole('button', { name: 'Открыть инфлюенсеров' });
-    const titles = screen.getAllByRole('heading').map((heading) => heading.textContent);
-    expect(titles[1]).toBe('Ответьте на отзыв');
+    const attention = screen.getByRole('region', { name: 'Требует внимания' });
+    expect(within(attention).getByRole('heading', { name: 'Ответьте на отзыв' })).toBeVisible();
     fireEvent.click(action);
     expect(screen.getByText('/dashboard/influencers')).toBeInTheDocument();
   });
@@ -74,18 +74,20 @@ describe('TodayPage', () => {
     renderPage();
     expect(screen.getByText('Загружаем новые события и текущие задачи.')).toBeInTheDocument();
     resolveRequest({ active_work: [], changes_24h: [], completed_results: [] });
-    await screen.findByText('В доступных данных нет начатых задач.');
+    await screen.findByRole('heading', { name: 'Что сделали' });
+    expect(screen.queryByRole('heading', { name: 'Продолжить работу' })).not.toBeInTheDocument();
   });
 
   it('shows an evidence-led empty state without inventing changes or active work', async () => {
     vi.mocked(newAuth.makeRequest).mockResolvedValue({ active_work: [], changes_24h: [], completed_results: [] });
     renderPage();
-    expect(await screen.findByText('В доступных данных нет начатых задач.')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Что сделали' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Продолжить работу' })).not.toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Что изменилось' })).not.toBeInTheDocument();
     expect(screen.queryByText('Что LocalOS делает сейчас')).not.toBeInTheDocument();
     expect(screen.queryByText('1. Действие')).not.toBeInTheDocument();
     expect(screen.getAllByRole('button', { name: 'Открыть прогресс' })).toHaveLength(1);
-    expect(screen.getByRole('heading', { name: 'Нужно ваше решение' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Требует внимания' })).toBeInTheDocument();
   });
 
   it('uses a single-column-first responsive layout for narrow screens', async () => {
@@ -108,8 +110,9 @@ describe('TodayPage', () => {
     renderPage();
 
     expect(await screen.findByText('Получен новый отзыв')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Завершено' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Публикация подтверждена' })).toBeInTheDocument();
+    const results = screen.getByRole('region', { name: 'Что сделали' });
+    expect(within(results).getByRole('button', { name: /Публикация подтверждена/ })).toBeVisible();
+    expect(within(results).queryByText('Получен новый отзыв')).not.toBeInTheDocument();
   });
 
   it('does not say there is no work while a primary decision is on screen', async () => {
@@ -120,17 +123,17 @@ describe('TodayPage', () => {
     renderPage();
     expect(await screen.findByRole('heading', { name: 'Подтвердите черновик' })).toBeInTheDocument();
     expect(screen.queryByText('Сейчас у LocalOS нет активных задач.')).not.toBeInTheDocument();
-    expect(screen.getByText('Следующий шаг показан выше. Других записей в этом разделе нет.')).toBeInTheDocument();
+    expect(screen.queryByText('Другие задачи')).not.toBeInTheDocument();
     expect(screen.queryByText('В доступных данных нет задач, ожидающих вашего решения.')).not.toBeInTheDocument();
   });
 
-  it('shows the static decision heading and instruction in Spanish without rewriting API decision text', async () => {
+  it('shows the Spanish section heading and preserves the decision text from the API', async () => {
     languageMock.current = 'es';
     vi.mocked(newAuth.makeRequest).mockResolvedValue({
       preference: { scope_type: 'business', scope_id: 'business-1', primary_flow: 'content', suggestions_enabled: true, revision: 1 },
       work_sections: {
         needs_decision: [
-          { id: 'decision-primary', title: 'Проверьте подготовленный ответ', description: 'Это подпись из API.' },
+          { id: 'decision-primary', urgency: 'urgent', title: 'Проверьте подготовленный ответ', description: 'Это подпись из API.' },
           { id: 'decision-follow-up', title: 'Выберите следующий шаг', description: 'Это подпись из API.' },
         ],
         continue_work: [],
@@ -142,7 +145,8 @@ describe('TodayPage', () => {
     renderPage();
 
     expect(await screen.findByText('Requiere tu decisión')).toBeInTheDocument();
-    expect(screen.getByText('Revisa el resultado preparado y elige el siguiente paso.')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Проверьте подготовленный ответ' })).toBeVisible();
+    fireEvent.click(screen.getByText('Mostrar más'));
     expect(screen.getByText('Выберите следующий шаг')).toBeInTheDocument();
     expect(vi.mocked(newAuth.makeRequest)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(newAuth.makeRequest)).toHaveBeenCalledWith('/operator/today?scope_type=business&scope_id=business-1', { method: 'GET' });
@@ -178,7 +182,7 @@ describe('TodayPage', () => {
           message_code: 'today.automation.provider_failed',
         }],
         continue_work: [{ id: 'work-3', title: 'Моя работа', description: 'Выполняется запись в таблицу.', message_code: 'today.automation.provider_executing' }],
-        results: [{ id: 'result-4', status: 'completed', occurred_at: '2026-10-11T10:00:00Z', screen: 'agents', title: 'Мой результат', description: 'Пользовательский текст без перевода', message_code: 'future.unknown' }],
+        results: [{ id: 'result-4', status: 'completed', occurred_at: '2026-10-11T10:00:00Z', action: { url: '/dashboard/agents' }, title: 'Мой результат', description: 'Пользовательский текст без перевода', message_code: 'future.unknown' }],
       },
     });
     render(<MemoryRouter initialEntries={['/dashboard/today']}><Routes><Route element={<ContextRoute />}>
@@ -190,7 +194,7 @@ describe('TodayPage', () => {
     expect(screen.getByText('Se desconoce el resultado de la escritura. Revisa la hoja antes de continuar.')).toBeInTheDocument();
     expect(screen.getByText('La escritura requiere atención. Abre el resultado para comprobar la causa.')).toBeInTheDocument();
     expect(screen.getByText('Se está escribiendo en la hoja.')).toBeInTheDocument();
-    expect(screen.getByText('Пользовательский текст без перевода')).toBeInTheDocument();
+    expect(screen.getByText(/^Пользовательский текст без перевода/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Revisar' }));
     expect(screen.getByText(target)).toBeInTheDocument();
     expect(newAuth.makeRequest).toHaveBeenCalledTimes(1);
@@ -498,7 +502,8 @@ describe('TodayPage', () => {
   it('loads the neutral today endpoint for the selected network scope', async () => {
     vi.mocked(newAuth.makeRequest).mockResolvedValue({ active_work: [], changes_24h: [], completed_results: [] });
     render(<MemoryRouter><Routes><Route element={<NetworkContextRoute />}><Route index element={<TodayPage />} /></Route></Routes></MemoryRouter>);
-    await screen.findByText('В доступных данных нет начатых задач.');
+    await screen.findByRole('heading', { name: 'Что сделали' });
+    expect(screen.queryByRole('heading', { name: 'Продолжить работу' })).not.toBeInTheDocument();
     expect(vi.mocked(newAuth.makeRequest)).toHaveBeenCalledWith('/operator/today?scope_type=network&scope_id=network-1', { method: 'GET' });
   });
 
@@ -521,15 +526,14 @@ describe('TodayPage', () => {
     const { container } = renderPage();
 
     expect(await screen.findByText('Финансовая сводка ещё не загружена.')).toBeInTheDocument();
-    expect(screen.getByText(/После загрузки здесь появятся выручка/).closest('details')).not.toHaveAttribute('open');
     expect(screen.getByText('Данные для анализа')).toBeInTheDocument();
     expect(screen.getByText('Данные для анализа').closest('details')).not.toHaveAttribute('open');
     expect(screen.getByText('Сравнение показателей по неделям: загрузите сводку')).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Завершено' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Что сделали' })).toBeVisible();
     expect(screen.queryByText('Контент-план создан')).not.toBeInTheDocument();
-    expect(screen.queryByText('Что обсуждают в ваших источниках')).not.toBeInTheDocument();
+    expect(within(screen.getByRole('region', { name: 'Пульс сообщества' })).getByText('Вопрос из Telegram')).toBeVisible();
     expect(screen.getByText('Источник финансовых данных:', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('Источник не указан', { exact: false })).toBeInTheDocument();
-    expect(container.textContent).not.toMatch(/выбранного контура|ритм данных|финансовую картину|точки роста|доказательные рекомендации|пульс сообщества|путь роста/i);
+    expect(container.textContent).not.toMatch(/выбранного контура|ритм данных|финансовую картину|точки роста|доказательные рекомендации|путь роста/i);
   });
 });

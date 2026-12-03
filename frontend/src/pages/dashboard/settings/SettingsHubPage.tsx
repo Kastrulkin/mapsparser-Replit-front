@@ -1,6 +1,7 @@
+import { workNavigationCopy } from '@/lib/workNavigation';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
-import { Cable, ClipboardCheck, Settings } from 'lucide-react';
+import { Cable, ClipboardCheck } from 'lucide-react';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useOutletContext } from 'react-router-dom';
 
@@ -194,18 +195,8 @@ export const SettingsHubPage = () => {
   const activeDetailCopy = detailCopy(activeDetail, copy);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 pb-10" data-settings-hub-version="v2">
-      <DashboardPageHeader
-        eyebrow={copy.page.eyebrow}
-        title={copy.page.title}
-        description={copy.page.description}
-        icon={Settings}
-        actions={(
-          <Button type="button" variant="outline" asChild>
-            <Link to="/dashboard/settings/integrations">{copy.page.openDetails}</Link>
-          </Button>
-        )}
-      />
+    <div className="space-y-6 pb-10" data-settings-hub-version="v2">
+      <DashboardPageHeader title={workNavigationCopy(language).label('settings')} />
 
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
@@ -265,7 +256,6 @@ export const SettingsPublicationsPage = () => {
   return (
     <div className="mx-auto max-w-6xl space-y-7 pb-10">
       <DashboardPageHeader
-        eyebrow={copy.routes.settingsEyebrow}
         title={copy.routes.publicationsTitle}
         description={copy.routes.publicationsDescription}
         icon={ClipboardCheck}
@@ -333,7 +323,6 @@ export const SettingsIntegrationsPage = () => {
     <div className="mx-auto max-w-6xl space-y-7 pb-10">
       <ConnectionHelpButton businessId={currentBusinessId} business={currentBusiness?.name} address={currentBusiness?.address} />
       <DashboardPageHeader
-        eyebrow={copy.routes.settingsEyebrow}
         title={copy.routes.integrationsTitle}
         description={copy.routes.integrationsDescription}
         icon={Cable}

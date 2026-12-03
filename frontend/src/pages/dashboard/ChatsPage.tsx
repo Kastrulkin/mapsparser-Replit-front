@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { ClientDialogueGraph } from './agents/ClientDialogueGraph';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { Button } from '@/components/ui/button';
@@ -51,15 +52,15 @@ interface SandboxMessage {
   };
 }
 
-export const ChatsPage: React.FC = () => {
+export const ChatsPage = ({ embedded = false }: { embedded?: boolean }) => {
  const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
- return <ChatsWorkspace key={currentBusinessId} />;
+ return <ChatsWorkspace key={currentBusinessId} embedded={embedded} />;
 };
 export const EmployeeChatTest = () => {
  const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
  return <ChatsWorkspace key={currentBusinessId} testing />;
 };
-const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
+const ChatsWorkspace = ({ testing = false, embedded = false }: { testing?: boolean; embedded?: boolean }) => {
   const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
@@ -378,18 +379,23 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
     }
   };
 
+  const title = language === 'ru'
+    ? (testing ? 'Проверить диалог сотрудника' : 'Сообщения клиентов')
+    : (testing ? 'Test employee conversation' : 'Customer messages');
+  const heading = embedded ? <h2 className="text-lg font-medium">{title}</h2> : <DashboardPageHeader title={title} />;
   if (loading) {
     return (
-      <div data-tour-target="chats-overview" className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div data-tour-target="chats-overview" className="space-y-4" aria-busy="true">
+        {heading}
+        <div className="h-48 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
       </div>
     );
   }
 
   return (
     <div data-tour-target="chats-overview" className="flex h-full min-h-0 flex-col gap-4">
+      {heading}
       {sourceError ? <div role="alert"><p className="text-sm text-destructive">{sourceError}</p><Button variant="outline" onClick={() => { setSourceError(''); void loadAgents(); if(selectedAgentId) void loadConversations(); if(selectedConversationId) void loadMessages(); }}>{workCoherenceCopy(language).retry}</Button></div> : null}
-      <h1 className="text-2xl font-semibold">{language === 'ru' ? (testing ? 'Проверить диалог сотрудника' : 'Сообщения клиентов') : (testing ? 'Test employee conversation' : 'Customer messages')}</h1>
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
       {/* Левая панель: Агенты */}
       <div className="w-full shrink-0 bg-white rounded-lg border border-gray-200 p-4 lg:w-64">

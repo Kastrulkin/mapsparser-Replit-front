@@ -1,5 +1,5 @@
 import { publicMenuCopy, publicMenuDetails } from "@/i18n/publicMenuCopy";
-import logo from "@/assets/images/logo.png"; // Импортируем логотип
+import { LocalOSLogo } from "./LocalOSLogo";
 import { contentCopy } from "@/content/contentCopy";
 import { ChevronDown, LogIn, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
@@ -88,24 +88,12 @@ const Header = () => {
         : "border-transparent bg-[#f7f7f5]/72"
         }`}
     >
-      <svg width="0" height="0" className="absolute pointer-events-none" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="public-logo-clear-background" colorInterpolationFilters="sRGB">
-            <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 3" />
-            <feComponentTransfer><feFuncA type="linear" slope="1.2" intercept="-0.12" /></feComponentTransfer>
-          </filter>
-        </defs>
-      </svg>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex min-h-[4.5rem] flex-wrap justify-between items-center py-2.5">
           <div className="flex items-center">
             <div className="flex-shrink-0">
-              <Link to={`/${promotionLinkSearch(location.search)}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-h-11 items-center rounded-lg pr-2 transition-opacity hover:opacity-75" style={{ textDecoration: 'none' }}>
-                <span className="public-logo-crop"><img
-                  src={logo}
-                  alt="Local OS"
-                  className="public-logo-image"
-                /></span>
+              <Link reloadDocument to={`/${promotionLinkSearch(location.search)}`} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })} className="flex min-h-11 items-center rounded-lg pr-2 transition-opacity hover:opacity-75" style={{ textDecoration: 'none' }}>
+                <LocalOSLogo alt="Local OS" />
               </Link>
             </div>
           </div>
@@ -114,15 +102,15 @@ const Header = () => {
             {navigation.map((item) => item.href === '#directions' ? (
               <DropdownMenu key={item.href}>
                 <DropdownMenuTrigger aria-current={currentDirection ? 'true' : undefined} className={`inline-flex min-h-11 items-center gap-1 text-sm font-semibold ${currentDirection ? 'text-primary' : 'text-slate-600'} hover:text-slate-950`}>{directionLabel}<ChevronDown size={14} aria-hidden="true" /></DropdownMenuTrigger>
-                <DropdownMenuContent align="start" className="w-64 rounded-xl p-2">{directions.map((page) => <DropdownMenuItem key={page.key} asChild><Link className={`min-h-11 ${page.key === currentDirection ? 'bg-secondary font-semibold' : ''}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)}>{directionLabels[page.key]}</Link></DropdownMenuItem>)}</DropdownMenuContent>
+                <DropdownMenuContent align="start" className="w-64 rounded-xl p-2">{directions.map((page) => <DropdownMenuItem key={page.key} asChild><Link reloadDocument className={`min-h-11 ${page.key === currentDirection ? 'bg-secondary font-semibold' : ''}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)}>{directionLabels[page.key]}</Link></DropdownMenuItem>)}</DropdownMenuContent>
               </DropdownMenu>
-            ) : <Link key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className={`inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-slate-950 ${location.pathname === item.href.split('?')[0] ? 'text-primary underline underline-offset-8' : 'text-slate-600'}`}>{item.name}</Link>)}
+            ) : <Link reloadDocument key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className={`inline-flex min-h-11 items-center text-sm font-semibold transition-colors hover:text-slate-950 ${location.pathname === item.href.split('?')[0] ? 'text-primary underline underline-offset-8' : 'text-slate-600'}`}>{item.name}</Link>)}
             <DropdownMenu>
               <DropdownMenuTrigger className="flex min-h-11 items-center gap-1 text-sm font-semibold text-slate-600 hover:text-slate-950">{materialsCopy.materials}<ChevronDown size={14} aria-hidden="true" /></DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-72 rounded-xl p-2">
                 {materialsNavigation.map((item) => (
                   <DropdownMenuItem key={item.href} className="group grid gap-1 px-4 py-3" asChild>
-                    <Link to={item.href}>
+                    <Link reloadDocument to={item.href}>
                       <span className="font-semibold">{item.name}</span>
                       <span className="text-xs text-muted-foreground group-focus:text-accent-foreground">{item.description}</span>
                     </Link>
@@ -140,7 +128,7 @@ const Header = () => {
               size="sm"
               className="flex min-h-10 items-center gap-2 rounded-xl bg-white/60 transition-[background-color,scale] active:scale-[0.96]"
             >
-              <Link to="/login">
+              <Link reloadDocument to="/login">
                 <LogIn className="w-4 h-4" />
                 <span>{t.header.login}</span>
               </Link>
@@ -169,8 +157,8 @@ const Header = () => {
           <div id="public-mobile-menu" className="absolute left-0 right-0 max-h-[calc(100dvh-4.5rem)] overflow-y-auto border-b border-black/5 bg-[#f7f7f5] shadow-[0_18px_45px_rgba(15,23,42,0.12)] sm:hidden">
             <div className="px-2 pt-2 pb-3 space-y-1 sm:px-3">
               {navigation.map((item) => item.href === '#directions' ? (
-                <details key={item.href} className="px-3"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-muted-foreground">{directionLabel}<ChevronDown size={14} aria-hidden="true" /></summary><div className="border-s border-border ps-3">{directions.map((page) => <Link key={page.key} className={`flex min-h-11 items-center text-sm ${page.key === currentDirection ? 'font-semibold text-primary underline underline-offset-4' : 'text-foreground'}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)} onClick={() => setIsMenuOpen(false)}>{directionLabels[page.key]}</Link>)}</div></details>
-              ) : <Link key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className="flex min-h-11 items-center px-3 text-muted-foreground hover:text-foreground" onClick={() => setIsMenuOpen(false)}>{item.name}</Link>)}
+                <details key={item.href} className="px-3"><summary className="flex min-h-11 cursor-pointer items-center gap-2 text-muted-foreground">{directionLabel}<ChevronDown size={14} aria-hidden="true" /></summary><div className="border-s border-border ps-3">{directions.map((page) => <Link reloadDocument key={page.key} className={`flex min-h-11 items-center text-sm ${page.key === currentDirection ? 'font-semibold text-primary underline underline-offset-4' : 'text-foreground'}`} aria-current={page.key === currentDirection ? 'page' : undefined} to={page.path + promotionLinkSearch(location.search)} onClick={() => setIsMenuOpen(false)}>{directionLabels[page.key]}</Link>)}</div></details>
+              ) : <Link reloadDocument key={item.href} to={item.href} aria-current={location.pathname === item.href.split('?')[0] ? 'page' : undefined} className="flex min-h-11 items-center px-3 text-muted-foreground hover:text-foreground" onClick={() => setIsMenuOpen(false)}>{item.name}</Link>)}
               <div className="border-t border-border pt-3">
                 <div className="px-3 py-2 text-xs font-semibold uppercase tracking-[0.2em] text-muted-foreground">
                   {materialsCopy.materials}
@@ -196,7 +184,7 @@ const Header = () => {
                   size="sm"
                   className="mx-3 w-[calc(100%-1.5rem)] justify-start"
                 >
-                  <Link to="/login" onClick={() => setIsMenuOpen(false)}>
+                  <Link reloadDocument to="/login" onClick={() => setIsMenuOpen(false)}>
                     <LogIn className="w-4 h-4 mr-2" />
                     {t.header.login}
                   </Link>

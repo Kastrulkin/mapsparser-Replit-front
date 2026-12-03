@@ -1,0 +1,67 @@
+"""Check the active entry points for the public home and dashboard shell."""
+
+import json
+import re
+import sys
+from pathlib import Path
+
+
+def read_entry(dist: Path, html_name: str) -> str:
+    html = (dist / html_name).read_text(encoding="utf-8")
+    entry = re.search(r'\bsrc="/assets/(index-[\w-]+\.js)"', html)
+    if not entry:
+        raise ValueError(f"Missing frontend entry in {html_name}")
+    return (dist / "assets" / entry[1]).read_text(encoding="utf-8")
+
+
+def read_chunks(dist: Path, entry: str, component: str) -> list[str]:
+    names = set(re.findall(rf'["/]({component}-[\w-]+\.js)["\']', entry))
+    return [
+        (dist / "assets" / name).read_text(encoding="utf-8")
+        for name in sorted(names)
+    ]
+
+
+def check(dist: Path) -> None:
+    dashboard_entry = read_entry(dist, "index.html")
+    headers = read_chunks(dist, dashboard_entry, "Header")
+    if not headers or not all(
+        re.search(r'reloadDocument:(?:!0|true)\b[^;]{0,500}alt:"Local OS"', header)
+        for header in headers
+    ):
+        raise ValueError("The login logo must request the public home document")
+
+    layouts = read_chunks(dist, dashboard_entry, "DashboardLayout")
+    if not layouts or not all(
+        re.search(r'"aria-controls":"dashboard-chat-panel"[^;]{0,500}\bfixed bottom-24 right-0\b', layout)
+        for layout in layouts
+    ):
+        raise ValueError("The dashboard chat launcher must be docked at the bottom right")
+
+    dashboard_sources = "\n".join([dashboard_entry, *layouts])
+    chats = read_chunks(dist, dashboard_sources, "OperatorPage")
+    if not chats or not all("operator-chat-surface" in chat for chat in chats):
+        raise ValueError("The dashboard must load the current chat surface")
+    composers = read_chunks(dist, "\n".join(chats), "OperatorWorkdayInput")
+    if not composers or not all("Настройки материалов" in composer and "sideOffset:8" in composer for composer in composers):
+        raise ValueError("The dashboard must load the current chat surface and materials menu")
+
+    logos = read_chunks(dist, dashboard_sources, "LocalOSLogo")
+    if not logos or not all("public-logo-crop--mark" in logo for logo in logos):
+        raise ValueError("The dashboard must load the transparent LocalOS brand mark")
+
+    manifest = json.loads((dist / "public-page-fallbacks.json").read_text(encoding="utf-8"))
+    if manifest.get("publicShell") != "public-seo-index.html" or not manifest.get("routes", {}).get("/", {}).get("heading"):
+        raise ValueError("Missing public shell or home fallback in the public route manifest")
+    public_entry = read_entry(dist, "public-seo-index.html")
+    if not read_chunks(dist, public_entry, "PromotionLanding"):
+        raise ValueError("The public entry must load the current promotion home page")
+
+
+if __name__ == "__main__":
+    try:
+        check(Path(sys.argv[1]))
+    except (ValueError, OSError) as error:
+        print(str(error), file=sys.stderr)
+        sys.exit(1)
+    print("Public home and dashboard chat release checks passed")

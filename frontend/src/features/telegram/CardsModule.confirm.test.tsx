@@ -12,8 +12,8 @@ it('offers a setup step instead of refresh controls when the business has no map
   expect(screen.getByRole('heading', { name: 'Карточки не подключены' })).toBeInTheDocument();
   expect(screen.getByText(/добавьте ссылку на Яндекс или 2ГИС/)).toBeInTheDocument();
   expect(screen.queryByText('Актуально')).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'Обновить', exact: true })).not.toBeInTheDocument();
-  expect(screen.queryByRole('button', { name: 'График', exact: true })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Обновить' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'График' })).not.toBeInTheDocument();
 });
 
 it('shows a rejected refresh inside its still-open confirmation instead of behind it', async () => {

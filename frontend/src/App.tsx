@@ -35,7 +35,6 @@ const WizardYandex = lazy(() => import("./pages/WizardYandex"));
 const Sprint = lazy(() => import("./pages/Sprint"));
 const ServicePhrases = lazy(() => import("./pages/ServicePhrases"));
 const CardRecommendations = lazy(() => import("./pages/CardRecommendations"));
-const Dashboard = lazy(() => import("./pages/Dashboard"));
 const ROUTE_LOAD_TIMEOUT_MS = 12_000;
 const CHUNK_RELOAD_STORAGE_KEY = "localos_chunk_reload_attempted";
 
@@ -391,7 +390,7 @@ const AppShell = () => {
             <Route path="bazich/journeys" element={<JourneyAdminPage />} />
           </Route>
           <Route path="/bazich" element={<AdminPage />} />
-          <Route path="/dashboard-old" element={<Dashboard />} />
+          <Route path="/dashboard-old" element={<WorkRouteAlias path="/dashboard/today" />} />
 
           <Route path="/wizard" element={<WizardYandex />} />
           <Route path="/sprint" element={<Sprint />} />

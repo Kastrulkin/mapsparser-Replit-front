@@ -506,7 +506,7 @@ export const ProgressPage = () => {
   if (!overview) {
     return (
       <div className="space-y-6">
-        <DashboardPageHeader title={copy.title} description={copy.fallbackDescription} />
+        <DashboardPageHeader title={copy.title} />
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-700" />
@@ -528,7 +528,6 @@ export const ProgressPage = () => {
     <div className="space-y-6" data-tour-target="progress-overview">
       <DashboardPageHeader
         title={copy.title}
-        description={copy.description}
         actions={(
           <Button type="button" variant="outline" onClick={refreshAll} disabled={loading} className="active:scale-[0.96] transition-transform">
             <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
@@ -550,7 +549,7 @@ export const ProgressPage = () => {
             { value: overview.summary.active_areas, label: copy.activeAreas },
             { value: overview.summary.needs_attention, label: copy.needAttention }].map((item) => <div key={item.label} className="flex items-center justify-between gap-3 sm:block">
               <dt className="text-sm text-muted-foreground sm:min-h-10">{item.label}</dt>
-              <dd className="text-3xl font-semibold tabular-nums sm:mt-2">{item.value ?? '—'}</dd>
+              <dd className="text-2xl font-medium tabular-nums sm:mt-2">{item.value ?? '—'}</dd>
             </div>)}
         </dl>
         <details className="mt-5 border-t border-border pt-3" open={stagesOpen} onToggle={(event) => setStagesOpen(event.currentTarget.open)}>

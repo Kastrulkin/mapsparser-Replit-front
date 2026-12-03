@@ -1,6 +1,6 @@
 import { PreparedCabinetInvite } from '@/components/PreparedCabinetInvite';
 import React, { Suspense, lazy, useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
+import { useLocation, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom';
 import type { DashboardOutletContext } from '@/types/business';
 import { Button } from '../../components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '../../components/ui/card';
@@ -730,6 +730,7 @@ export const AdminPage: React.FC = () => {
     onConfirm: () => { },
   });
   const navigate = useNavigate();
+  const embedded = useLocation().pathname.startsWith('/dashboard/');
   const { toast } = useToast();
   const [initialSetupAccess, setInitialSetupAccess] = useState<{ business_ids: string[]; lead_ids: string[] } | null>(null);
   useEffect(() => {
@@ -1312,28 +1313,24 @@ export const AdminPage: React.FC = () => {
     return 'Черновик';
   };
 
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="text-center space-y-4">
-          <div className="relative">
-            <div className="animate-spin rounded-full h-16 w-16 border-4 border-primary/20 border-t-primary mx-auto"></div>
-            <div className="absolute inset-0 rounded-full border-4 border-transparent border-r-primary/40 animate-spin" style={{ animationDirection: 'reverse', animationDuration: '1.5s' }}></div>
-          </div>
-          <p className="text-muted-foreground font-medium">Загрузка данных...</p>
-        </div>
+  const contentClassName = embedded
+    ? 'flex flex-col gap-6'
+    : 'mx-auto flex w-full max-w-screen-2xl flex-col gap-6 px-4 py-6 sm:px-6';
+  if (loading) return (
+    <div className={contentClassName} aria-busy="true">
+      <DashboardPageHeader title="Панель администратора" />
+      <div role="status" className="space-y-3 text-sm text-muted-foreground">
+        Загрузка данных…
+        <div className="h-48 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" aria-hidden="true" />
       </div>
-    );
-  }
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-slate-50/60">
-      <div className="mx-auto flex w-full max-w-[1680px] flex-col gap-6 px-4 py-6 sm:px-6 lg:px-8">
+    <div className={embedded ? undefined : 'min-h-screen bg-muted/40'}>
+      <div className={contentClassName}>
         <DashboardPageHeader
-          eyebrow="Bazich admin"
           title="Панель администратора"
-          description="Единое место для контроля пользователей, бизнесов, агентов, парсинга и операционных настроек."
-          icon={Settings}
           actions={(
             <div className="flex flex-wrap gap-2">
               {featureFlags.journeyAdminBuilder ? <Button type="button" variant="outline" onClick={() => navigate('/dashboard/bazich/journeys')} className="min-h-11 rounded-2xl">
@@ -1351,12 +1348,12 @@ export const AdminPage: React.FC = () => {
               {
                 label: 'Пользователи',
                 value: users.length,
-                hint: filteredUsers.length === users.length ? 'Всего в панели' : `Показано ${filteredUsers.length}`,
+                hint: filteredUsers.length === users.length ? undefined : `Показано ${filteredUsers.length}`,
               },
               {
                 label: 'Бизнесы',
                 value: adminStats.businessCount,
-                hint: adminStats.leadBusinessCount > 0 ? `Лид-бизнесы скрыты: ${adminStats.leadBusinessCount}` : 'Рабочие аккаунты',
+                hint: adminStats.leadBusinessCount > 0 ? `Лид-бизнесы скрыты: ${adminStats.leadBusinessCount}` : undefined,
                 tone: 'positive',
               },
               {

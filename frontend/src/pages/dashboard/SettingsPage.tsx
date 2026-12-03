@@ -1,3 +1,4 @@
+import { workNavigationCopy } from '@/lib/workNavigation';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import { ExternalIntegrations } from '@/components/ExternalIntegrations';
 import FinanceCrmPanel from '@/components/FinanceCrmPanel';
@@ -17,7 +18,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { featureFlags } from '@/config/featureFlags';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { Bot, Settings } from 'lucide-react';
+import { Bot } from 'lucide-react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useOutletContext } from 'react-router-dom';
 import {
@@ -47,7 +48,7 @@ const LegacySettingsPage = () => {
     currentBusinessId?: string | null;
     currentBusiness?: SettingsBusiness | null;
   }>();
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
 
   const hasNetwork = Boolean(currentBusiness?.network_id);
   const hasTelegramBot = Boolean(String(currentBusiness?.telegram_bot_token || '').trim());
@@ -79,27 +80,9 @@ const LegacySettingsPage = () => {
   }, [channelsFocused, integrationsFocused, telegramPublishFocused]);
 
   return (
-    <div className="mx-auto max-w-6xl space-y-7 pb-10">
+    <div className="space-y-6 pb-10">
       <ConnectionHelpButton businessId={currentBusinessId} business={currentBusiness?.name} address={currentBusiness?.address} />
-      <DashboardPageHeader
-        eyebrow="LocalOS"
-        title={t.dashboard.settings.title}
-        description={t.dashboard.settings.subtitle}
-        icon={Settings}
-      />
-
-      <DashboardActionPanel
-        title="Настройки без лишнего шума"
-        description="Сначала подключите каналы связи, затем внешние кабинеты, после этого включайте ИИ-агента и сетевые сценарии. Так проще понять, что уже готово к работе, а где ещё нужен ручной шаг."
-        tone="sky"
-        status={
-          <div className="grid gap-2 text-sm sm:grid-cols-3">
-            <div><span className="font-semibold text-slate-950">1.</span> Каналы связи</div>
-            <div><span className="font-semibold text-slate-950">2.</span> Данные и интеграции</div>
-            <div><span className="font-semibold text-slate-950">3.</span> Автоматизация</div>
-          </div>
-        }
-      />
+      <DashboardPageHeader title={workNavigationCopy(language).label('settings')} />
 
       <DashboardCompactMetricsRow
         items={[

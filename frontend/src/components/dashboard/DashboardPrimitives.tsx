@@ -21,25 +21,25 @@ export const DashboardPageHeader: React.FC<DashboardPageHeaderProps> = ({
   actions,
   className,
 }) => (
-  <div className={cn("flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between", className)}>
-    <div className="min-w-0 space-y-3">
+  <header className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-5 gap-y-3", className)}>
+    <div className="min-w-0 flex-1 basis-56">
       {eyebrow ? (
-        <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-500">
+        <div className="mb-1 text-xs text-muted-foreground">
           {eyebrow}
         </div>
       ) : null}
-      <div className="flex items-start gap-4">
+      <div className="flex items-start gap-3">
         {Icon ? (
-          <div className="mt-1 flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-white shadow-sm ring-1 ring-slate-900/10">
-            <Icon className="h-6 w-6" />
+          <div aria-hidden="true" className="flex size-9 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+            <Icon className="size-5" />
           </div>
         ) : null}
-        <div className="min-w-0 space-y-2">
-          <h1 className="text-3xl font-semibold tracking-tight text-slate-950 sm:text-4xl">
+        <div className="min-w-0 space-y-1">
+          <h1 className="text-balance break-words text-2xl font-medium tracking-tight text-foreground sm:text-3xl">
             {title}
           </h1>
           {description ? (
-            <p className="max-w-3xl text-sm leading-7 text-slate-600 sm:text-base">
+            <p className="max-w-2xl text-pretty text-sm leading-5 text-muted-foreground">
               {description}
             </p>
           ) : null}
@@ -47,11 +47,11 @@ export const DashboardPageHeader: React.FC<DashboardPageHeaderProps> = ({
       </div>
     </div>
     {actions ? (
-      <div className="flex shrink-0 flex-wrap items-center gap-2">
+      <div className="flex w-full min-w-0 max-w-full flex-wrap items-center gap-2 sm:w-auto">
         {actions}
       </div>
     ) : null}
-  </div>
+  </header>
 );
 
 export type DashboardMetricItem = {
@@ -171,7 +171,7 @@ export const DashboardSection = React.forwardRef<HTMLElement, DashboardSectionPr
         <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             {title ? (
-              <h2 className="text-lg font-semibold text-slate-950">{title}</h2>
+              <h2 className="text-lg font-medium text-foreground">{title}</h2>
             ) : null}
             {description ? (
               <p className="text-sm leading-6 text-slate-600">{description}</p>

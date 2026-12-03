@@ -1,3 +1,4 @@
+import { workNavigationCopy } from '@/lib/workNavigation';
 import DemoBusinessKnowledge from './demo/DemoBusinessKnowledge';
 import { NetworkManagement } from '@/components/NetworkManagement';
 import { BusinessKnowledge } from '@/components/business-knowledge/BusinessKnowledge';
@@ -1034,12 +1035,9 @@ export const ProfilePage = () => {
   }
 
   return (
-    <div className="space-y-8 max-w-7xl mx-auto pb-10">
+    <div className="space-y-6 pb-10">
       <DashboardPageHeader
-        eyebrow={isRu ? 'Профиль LocalOS' : 'LocalOS profile'}
-        icon={User}
-        title={t.dashboard.profile.title}
-        description={t.dashboard.profile.subtitle}
+        title={workNavigationCopy(language).label('profile')}
         actions={(
           <div className="flex flex-wrap gap-2">
           <Button type="button" variant="outline" onClick={()=>navigate('/dashboard/profile?section=knowledge')}>{isRu?'Знания о бизнесе':'Business knowledge'}</Button>

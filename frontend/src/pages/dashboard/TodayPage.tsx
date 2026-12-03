@@ -1,12 +1,11 @@
-import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
-import { ArrowRight, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
+import { ArrowRight, Check, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
 import type { ControlScope } from '@/components/DashboardLayout';
-import { DashboardEmptyState, DashboardPageHeader, DashboardSection } from '@/components/dashboard/DashboardPrimitives';
+import { DashboardEmptyState, DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
 import { featureFlags } from '@/config/featureFlags';
 import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
@@ -16,7 +15,7 @@ import { newAuth } from '@/lib/auth_new';
 import { readLeadJourneyToken, resolveStoredLeadJourney } from '@/lib/leadJourney';
 import { cn } from '@/lib/utils';
 import { todayClarityCopy } from '@/i18n/todayClarityCopy';
-import { workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
+import { isInternalCreatorGap, isPreparedPost, todayResultHighlights, workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
 import { localizedFocusAction, localizedGrowthText } from './progressPageCopy';
 
 type DashboardContext = { currentBusinessId?: string | null; controlScope?: ControlScope | null; onControlScopeChange?: (scope: ControlScope) => void; onBusinessChange?: (businessId: string) => void };
@@ -99,6 +98,13 @@ const resultSourceLabel = (copy: TodayPageCopy, source?: string) => {
   return source;
 };
 
+const readResultVersions = (key: string) => {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(key) || '[]');
+    return Array.isArray(stored) ? stored.filter((entry): entry is string => typeof entry === 'string').slice(-80) : [];
+  } catch { return []; }
+};
+
 const localeByLanguage: Record<Language, string> = { ru: 'ru-RU', en: 'en-GB', fr: 'fr-FR', es: 'es-ES', el: 'el-GR', de: 'de-DE', th: 'th-TH', ar: 'ar', ha: 'ha-NG', tr: 'tr-TR' ,
   hy: 'hy-AM',
   kk: 'kk-KZ',};
@@ -148,6 +154,10 @@ export const TodayPage = () => {
   const preferenceRequestSequence = useRef(0);
   const loadedScope = useRef<string | null>(null);
   const scopeKey = currentBusinessId ? `${controlScope?.kind || 'business'}:${controlScope?.id || currentBusinessId}` : null;
+  const viewerId = newAuth.getCurrentUserSync?.()?.id;
+  const seenKey = scopeKey && viewerId ? `localos:today-seen:v1:${viewerId}:${scopeKey}` : '';
+  const [viewed, setViewed] = useState<{ key: string; versions: string[] }>({ key: '', versions: [] });
+  const seenResults = viewed.key === seenKey ? viewed.versions : [];
   const currentScopeKey = useRef(scopeKey);
   currentScopeKey.current = scopeKey;
   // Guard the first render of a new scope, before effects clear cached state.
@@ -200,6 +210,8 @@ export const TodayPage = () => {
 
   useEffect(() => { load(); }, [currentBusinessId, controlScope?.id, controlScope?.kind, load]);
 
+  useEffect(() => { setViewed({ key: seenKey, versions: seenKey ? readResultVersions(seenKey) : [] }); }, [seenKey]);
+
   useEffect(() => {
     preferenceRequestSequence.current += 1;
     setPreferenceSaving(false);
@@ -239,7 +251,7 @@ export const TodayPage = () => {
     navigate(missionRoute(selectedMission));
   };
 
-  const mission = missionCopy(language, overview?.focus_action, copy);
+  const mission = isInternalCreatorGap(overview?.focus_action) ? null : missionCopy(language, overview?.focus_action, copy);
   const emptyPrimaryMissions: Partial<Record<TodayPreference['primary_flow'], Mission>> = {
     content: { ...operationalCopy.emptyMissions.content, expected_outcome: '', cta_label: operationalCopy.emptyMissions.content.cta, screen: 'content' },
     influencers: { ...operationalCopy.emptyMissions.influencers, expected_outcome: '', cta_label: operationalCopy.emptyMissions.influencers.cta, screen: 'influencers' },
@@ -257,7 +269,7 @@ export const TodayPage = () => {
   const observedAt = validDate(overview?.as_of) ? Date.parse(overview?.as_of || '') : Date.now();
   const sections = workSections(overview || {}, observedAt);
   const primaryItem = sections.primary;
-  const journeyAction = overview?.journey_actions?.find(action => action.business_id === currentBusinessId && controlScope?.kind !== 'network' && !['completed', 'superseded', 'cancelled'].includes(action.status));
+  const journeyAction = overview?.journey_actions?.find(action => action.business_id === currentBusinessId && controlScope?.kind !== 'network' && !isInternalCreatorGap(action) && !['completed', 'superseded', 'cancelled'].includes(action.status));
   const journeyMission: Mission | null = journeyAction ? {
     id: journeyAction.id, title: journeyAction.title, reason: journeyAction.access?.allowed === false ? journeyAction.access.reason || ui.unavailable : journeyAction.description,
     expected_outcome: '', cta_label: journeyAction.access?.allowed === false ? journeyAction.access.cta_label || ui.setup : journeyAction.cta_label,
@@ -266,8 +278,15 @@ export const TodayPage = () => {
   const availableFlows = overview?.preference?.available_flows || flowOrder;
   const unavailableSources = Object.entries(overview?.work_source_states || {}).filter(([flow, state]) => state?.status === 'error' || (state?.status === 'unavailable' && availableFlows.some(available => available === flow)));
   const starterFlow = availableFlows.find(flow => emptyPrimaryMissions[flow]);
-  const starterMission = !unavailableSources.length && !sections.decisions.length && !sections.continuing.length && !sections.results.length && starterFlow ? emptyPrimaryMissions[starterFlow] : null;
+  const highlights = todayResultHighlights(overview || {}, sections.results, observedAt, primaryItem?.title || journeyMission?.title || mission?.title);
+  const starterMission = !unavailableSources.length && !sections.decisions.length && !sections.continuing.length && !highlights.items.length && starterFlow ? emptyPrimaryMissions[starterFlow] : null;
   const nextMission = journeyMission || displayedMission || starterMission;
+  const primaryStatus = primaryItem ? statusKey(primaryItem, observedAt) : 'unknown';
+  const primaryDue = formatDate(language, primaryItem?.due_at, primaryItem?.timezone || overview?.timezone);
+  const pulse = overview?.community_pulse?.[0];
+  const isRussian = language === 'ru';
+  const attentionTitle = isRussian ? 'Требует внимания' : ui.decisions;
+  const pulseTitle = isRussian ? 'Пульс сообщества' : 'Community pulse';
   const changes = overview?.changes_24h || [];
   const problemLocations = overview?.problem_locations || [];
   const dataHealth = overview?.data_health;
@@ -276,15 +295,36 @@ export const TodayPage = () => {
   const preferenceCopy = operationalCopy.preference;
   const sourceName = (source?: string) => ({ demo_grooming_network: ui.sourceDemo, manual: ui.sourceManual, yclients: 'YCLIENTS', YCLIENTS: 'YCLIENTS', 'Прогресс LocalOS': ui.sourceHistory, LocalOS: 'LocalOS' }[source || ''] || ui.sourceUnknown);
   const expand = (key: string) => setExpandedSections(current => current.includes(key) ? current.filter(value => value !== key) : [...current, key]);
-  const itemLabel = (item: TodayItem, result = false) => item.action?.label && item.action.label !== 'Открыть'
+  const itemLabel = (item: TodayItem) => item.action?.label && item.action.label !== 'Открыть'
     ? todayWorkActionLabel(language, item.action.label_code, item.action.label)
-    : result ? ui.viewResult : needsHuman(item) ? ui.review : ui.open;
+    : needsHuman(item) ? ui.review : ui.open;
   const openWork = (item: TodayItem) => {
     const route = workRoute(item);
     if (!route) return;
     openItem(undefined, item.business_id, item.business_name, route);
   };
-  const row = (item: TodayItem, result = false) => {
+  const resultRow = (item: TodayItem) => {
+    const version = JSON.stringify([item.id, item.business_id, item.occurred_at, item.status]);
+    const seen = seenResults.includes(version);
+    const date = formatDate(language, item.occurred_at, overview?.timezone);
+    const detail = item.description || item.stage || (isPreparedPost(item) ? (isRussian ? 'Пост подготовлен' : 'Post prepared') : '');
+    return <h3 key={version} className="min-w-0">
+      <button type="button" className="flex min-h-12 w-full items-center gap-3 rounded-sm py-2.5 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring" onClick={() => {
+        const versions = [...seenResults.filter(value => value !== version), version].slice(-80);
+        setViewed({ key: seenKey, versions });
+        try { if (seenKey) localStorage.setItem(seenKey, JSON.stringify(versions)); } catch { /* Local storage is optional. */ }
+        openWork(item);
+      }}>
+        <span aria-hidden="true" className={cn('size-2 shrink-0 rounded-full bg-primary', seen && 'opacity-30')} />
+        <span className="min-w-0 flex-1">
+          <span className="block break-words text-sm font-medium">{localizedGrowthText(language, item.title)}</span>
+          <span className="block break-words text-xs font-normal text-muted-foreground">{[controlScope?.kind === 'network' && item.business_name, detail, (highlights.recent || !detail) && date].filter(Boolean).join(' · ')}</span>
+        </span>
+        <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-muted-foreground" />
+      </button>
+    </h3>;
+  };
+  const row = (item: TodayItem) => {
     const route = workRoute(item);
     const status = statusKey(item, observedAt);
     return <div key={item.id} className="min-w-0 py-4 first:pt-0 last:pb-0">
@@ -293,10 +333,10 @@ export const TodayPage = () => {
           <div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted-foreground">
             {item.business_name ? <span>{item.business_name}</span> : null}
             <span className={cn(needsHuman(item) && 'font-medium text-amber-800')}>{ui[status === 'completed' ? 'completedStatus' : status]}</span>
-            {formatDate(language, result ? item.occurred_at : item.due_at, item.timezone || overview?.timezone) ? <span>{result ? '' : `${ui.due}: `}{formatDate(language, result ? item.occurred_at : item.due_at, item.timezone || overview?.timezone)}{!validTimezone(item.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
+            {formatDate(language, item.due_at, item.timezone || overview?.timezone) ? <span>{ui.due} {formatDate(language, item.due_at, item.timezone || overview?.timezone)}{!validTimezone(item.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
           </div>
         </div>
-        {route ? <Button type="button" variant="outline" className="min-h-11 max-w-full whitespace-normal text-left" onClick={() => openWork(item)} aria-label={`${itemLabel(item, result)}: ${item.title}`}>{itemLabel(item, result)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : null}
+        {route ? <Button type="button" variant="outline" className="min-h-11 max-w-full whitespace-normal text-left" onClick={() => openWork(item)} aria-label={`${itemLabel(item)}: ${item.title}`}>{itemLabel(item)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : null}
         {route && item.business_id ? <Button variant="ghost" onClick={() => navigate(workChatRoute(route, item.business_id || '', item.entity_type === 'journey_action' ? item.entity_id : undefined))}>{workNavigationCopy(language).discuss}</Button> : null}
       </div>
       {!route ? <p className="mt-2 text-sm text-muted-foreground">{ui.blockedAction}</p> : null}
@@ -307,15 +347,8 @@ export const TodayPage = () => {
       </details> : null}
     </div>;
   };
-  const workSection = (key: string, title: string, items: TodayItem[], empty: string, result = false) => {
-    const remaining = items.filter(item => item.id !== primaryItem?.id);
-    const visible = expandedSections.includes(key) ? remaining : remaining.slice(0, 3);
-    return <section aria-label={title} className="border-t border-border pt-5"><h2 className="mb-4 text-lg font-semibold text-foreground">{title}</h2>{key === 'decisions' ? <p className="mb-3 text-sm text-muted-foreground">{operationalCopy.decisionDescription}</p> : null}
-      {remaining.length ? <div className="divide-y divide-border">{visible.map(item => row(item, result))}</div> : <p className="text-sm leading-6 text-muted-foreground">{unavailableSources.length ? ui.unavailable : items.some(item => item.id === primaryItem?.id) ? workCoherenceCopy(language).currentWorkAbove : empty}</p>}
-      {remaining.length > 3 ? <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => expand(key)} aria-expanded={expandedSections.includes(key)}>{expandedSections.includes(key) ? ui.details : ui.more} ({remaining.length})</Button> : null}
-      {remaining.length ? <p className="mt-3 text-xs text-muted-foreground">{ui.limited}</p> : null}
-    </section>;
-  };
+  const continuing = sections.continuing.filter(item => item.id !== primaryItem?.id);
+  const expandedWork = expandedSections.includes('continuing');
 
   const updatePreference = async (action: 'set' | 'accept' | 'decline' | 'snooze' | 'opt_out' | 'enable' | 'undo', options: { primary_flow?: TodayPreference['primary_flow']; proposal_id?: string } = {}) => {
     const preference = overview?.preference;
@@ -346,41 +379,62 @@ export const TodayPage = () => {
     }
   };
 
-  if (!currentBusinessId) return <DashboardEmptyState title={copy.selectBusiness} description={copy.selectBusinessHint} />;
+  if (!currentBusinessId) return <div className="space-y-5"><DashboardPageHeader title={copy.title} /><DashboardEmptyState title={copy.selectBusiness} description={copy.selectBusinessHint} /></div>;
 
   if (loading && !overview) {
-    return <div className="space-y-6" aria-busy="true" data-tour-target="today-overview"><DashboardPageHeader eyebrow="LocalOS" title={copy.title} description={copy.loading} /><div className="h-44 animate-pulse rounded-3xl bg-slate-100" /><div className="h-72 animate-pulse rounded-3xl bg-slate-100" /></div>;
+    return <div className="space-y-6" aria-busy="true" data-tour-target="today-overview"><DashboardPageHeader title={copy.title} description={copy.loading} /><div className="h-44 animate-pulse rounded-3xl bg-slate-100" /><div className="h-72 animate-pulse rounded-3xl bg-slate-100" /></div>;
   }
 
   if (error && !overview) {
-    return <div className="space-y-6" data-tour-target="today-overview"><DashboardPageHeader eyebrow="LocalOS" title={copy.title} description={copy.loadError} /><DashboardEmptyState title={copy.unavailable} description={accessError ? ui.accessUnavailable : copy.retryHint} action={<Button type="button" onClick={load} className="min-h-11 gap-2 transition-transform active:scale-[0.96]"><RefreshCw className="h-4 w-4" />{copy.retry}</Button>} /></div>;
+    return <div className="space-y-6" data-tour-target="today-overview"><DashboardPageHeader title={copy.title} description={copy.loadError} /><DashboardEmptyState title={copy.unavailable} description={accessError ? ui.accessUnavailable : copy.retryHint} action={<Button type="button" onClick={load} className="min-h-11 gap-2 transition-transform active:scale-[0.96]"><RefreshCw className="h-4 w-4" />{copy.retry}</Button>} /></div>;
   }
 
   return (
-    <div key={scopeKey} className="mx-auto max-w-5xl space-y-6 pb-10" data-tour-target="today-overview">
-      <DashboardPageHeader title={copy.title} description={ui.description} icon={Clock3} actions={<Button type="button" variant="outline" onClick={load} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{copy.refresh}</Button>} />
-      {formatDate(language, overview?.as_of, overview?.timezone) ? <p className="text-xs text-muted-foreground">{ui.reportDate}: {formatDate(language, overview?.as_of, overview?.timezone)}{!validTimezone(overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</p> : null}
+    <div key={scopeKey} className="space-y-6 pb-10" data-tour-target="today-overview">
+      <DashboardPageHeader title={copy.title} icon={Clock3} actions={<Button type="button" variant="outline" onClick={load} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{copy.refresh}</Button>} />
       {error && overview ? <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950"><span>{copy.retryHint}</span><Button type="button" variant="outline" onClick={load} disabled={loading}>{copy.retry}</Button></div> : null}
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
-      <section aria-label={ui.next} className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-        <p className="text-sm font-medium text-muted-foreground">{ui.next}</p>
-        <h2 className="mt-2 break-words text-xl font-semibold text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title || copy.openProgress}</h2>
+      <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 id="today-highlights" className="text-lg font-semibold">{isRussian ? 'Что сделали' : ui.completed}</h2>
+          {highlights.recent ? <span className="text-xs text-muted-foreground">{isRussian ? 'Недавние результаты' : 'Recent results'}</span> : null}
+        </div>
+        {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : isRussian ? 'За сутки новых результатов нет' : 'No new results in the past 24 hours'}</p>}
+        <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
+      </section>
+      <section aria-labelledby="today-attention-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
+        <h2 id="today-attention-title" className="text-lg font-semibold">{attentionTitle}</h2>
+        {primaryItem || nextMission ? <h3 className="mt-2 break-words text-xl font-semibold text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
         {primaryItem ? <>
-          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground"><span>{ui[statusKey(primaryItem, observedAt)]}</span>{primaryItem.business_name ? <span>{primaryItem.business_name}</span> : null}{formatDate(language, primaryItem.due_at, primaryItem.timezone || overview?.timezone) ? <span>{ui.due}: {formatDate(language, primaryItem.due_at, primaryItem.timezone || overview?.timezone)}{!validTimezone(primaryItem.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}</div>
-          <p className="mt-3 break-words text-sm leading-6 text-muted-foreground">{todayWorkDescription(language, primaryItem.message_code, localizedGrowthText(language, primaryItem.description || primaryItem.stage))}</p>
+          <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
+            {primaryItem.urgency === 'urgent' && primaryStatus !== 'overdue' ? <span className="font-medium text-amber-800">{isRussian ? 'Срочно' : copy.now}</span> : null}
+            <span className={cn(primaryStatus === 'overdue' && 'font-medium text-amber-800')}>{ui[primaryStatus]}</span>
+            {primaryItem.business_name ? <span>{primaryItem.business_name}</span> : null}
+            {primaryDue ? <span>{ui.due}: {primaryDue}{!validTimezone(primaryItem.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
+          </div>
+          {primaryItem.description || primaryItem.stage ? <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">{todayWorkDescription(language, primaryItem.message_code, localizedGrowthText(language, primaryItem.description || primaryItem.stage))}</p> : null}
           {workRoute(primaryItem) ? <Button type="button" onClick={() => openWork(primaryItem)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{itemLabel(primaryItem)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : <><p className="mt-3 text-sm text-muted-foreground">{ui.blockedAction}</p><Button type="button" className="mt-4 min-h-11" onClick={() => navigate('/dashboard/operator')}>{ui.openManagement}<ArrowRight className="ml-2 h-4 w-4" /></Button></>}
           {workRoute(primaryItem) && primaryItem.business_id ? <Button variant="ghost" className="mt-2" onClick={() => navigate(workChatRoute(workRoute(primaryItem) || '', primaryItem.business_id || '', primaryItem.entity_type === 'journey_action' ? primaryItem.entity_id : undefined))}>{workNavigationCopy(language).discuss}</Button> : null}
-        </> : <>
-          <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{nextMission?.reason || (unavailableSources.length ? ui.unavailable : ui.emptyDecisions)}</p>
-          <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{(nextMission?.cta_url?.startsWith('/dashboard/profile') || nextMission?.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission?.cta_label || copy.openProgress}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
-          {nextMission?.expected_outcome ? <details className="mt-3 text-sm"><summary className="min-h-10 cursor-pointer py-2 text-muted-foreground">{ui.details}</summary><p className="text-muted-foreground">{copy.after} {nextMission.expected_outcome}</p></details> : null}
-        </>}
+        </> : nextMission ? <>
+          {nextMission.reason ? <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">{nextMission.reason}</p> : null}
+          <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{(nextMission.cta_url?.startsWith('/dashboard/profile') || nextMission.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission.cta_label || ui.open}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
+        </> : <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">{!unavailableSources.length && <Check aria-hidden="true" className="size-4 shrink-0" />}{unavailableSources.length ? ui.unavailable : isRussian ? 'Сегодня ничего не ждёт вашего решения' : ui.emptyDecisions}</p>}
+        {sections.decisions.some(item => item.id !== primaryItem?.id) ? <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{isRussian ? 'Другие задачи' : ui.more}</summary><div className="divide-y divide-border">{sections.decisions.filter(item => item.id !== primaryItem?.id).map(item => row(item))}</div></details> : null}
       </section>
-      {workSection('decisions', ui.decisions, sections.decisions, ui.emptyDecisions)}
-      {workSection('continuing', ui.continue, sections.continuing, ui.emptyContinue)}
-      {workSection('results', ui.completed, sections.results, ui.emptyResults, true)}
+      <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
+        <div className="flex flex-wrap items-center justify-between gap-x-3">
+          <h2 id="today-pulse" className="text-lg font-semibold">{pulseTitle}</h2>
+          <Button type="button" variant="ghost" className="min-h-11" onClick={() => navigate('/dashboard/feed')}>{isRussian ? 'Вся лента' : 'Open feed'}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
+        </div>
+        {pulse ? <div className="border-t border-border py-2"><p className="break-words text-sm font-medium">{pulse.title}</p><p className="text-xs text-muted-foreground">{[pulse.source_name, formatDate(language, pulse.last_discussed_at || pulse.occurred_at, overview?.timezone)].filter(Boolean).join(' · ')}</p></div> : <p className="pb-2 text-sm text-muted-foreground">{isRussian ? 'Свежих тем пока нет' : 'No recent topics'}</p>}
+      </section>
+      {continuing.length ? <section aria-labelledby="today-continuing" className="border-t border-border pt-5">
+        <h2 id="today-continuing" className="mb-4 text-lg font-semibold">{ui.continue}</h2>
+        <div className="divide-y divide-border">{(expandedWork ? continuing : continuing.slice(0, 3)).map(row)}</div>
+        {continuing.length > 3 ? <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => expand('continuing')} aria-expanded={expandedWork}>{expandedWork ? ui.details : ui.more} ({continuing.length})</Button> : null}
+      </section> : null}
       <div className="space-y-3 border-t border-border pt-5">
-        {changes.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{copy.changesTitle}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mb-3 text-sm text-muted-foreground">{copy.changesHint}</p><div className="divide-y divide-border">{changes.map(item => row(item))}</div></details> : <p className="text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : copy.noChanges}</p>}
+        {changes.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{copy.changesTitle}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mb-3 text-sm text-muted-foreground">{copy.changesHint}</p><div className="divide-y divide-border">{changes.map(item => row(item))}</div></details> : null}
         {controlScope?.kind === 'network' ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.locations} · {overview?.network_summary?.locations_count ?? '—'}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mt-2 text-sm text-muted-foreground">{ui.networkHint}</p><div className="mt-3 divide-y divide-border">{(expandedSections.includes('locations') ? problemLocations : problemLocations.slice(0, 3)).map(location => <button key={location.business_id} type="button" onClick={() => openItem(location.focus_action, location.business_id, location.business_name)} className="flex min-h-16 w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"><span className="min-w-0"><strong className="block break-words text-sm">{location.business_name}</strong><span className="block text-sm text-muted-foreground">{localizedGrowthText(language, location.problem || copy.locationAttention)}</span></span><ArrowRight className="h-4 w-4 shrink-0" /></button>)}</div>{problemLocations.length > 3 ? <Button type="button" variant="ghost" className="min-h-11" onClick={() => expand('locations')} aria-expanded={expandedSections.includes('locations')}>{ui.more} ({problemLocations.length})</Button> : null}</details> : null}
         {dataHealth || dataRhythm || analyticsModules.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.data}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><div className="mt-3 space-y-3 text-sm text-muted-foreground"><p>{copy.dataHint}</p><p>{copy.financeSource} {sourceName(dataHealth?.source_label || dataHealth?.source)}{formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at) ? ` · ${formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at)}` : ''}</p>
           {dataRhythm?.completed_periods_8w != null ? <p>{fillTodayTemplate(copy.summaries, { count: dataRhythm.completed_periods_8w })}</p> : null}
@@ -393,8 +447,6 @@ export const TodayPage = () => {
 
       {overview?.priority_proposal && overview.preference?.suggestions_enabled ? <section className="rounded-2xl bg-slate-50 p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]"><p className="text-sm font-semibold text-slate-950">{preferenceCopy.proposalTitle} «{flowLabels[language][overview.priority_proposal.flow]}»</p><p className="mt-1 text-sm text-slate-600">{preferenceCopy.proposalDescription}</p><div className="mt-3 flex flex-wrap gap-2"><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('accept', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.accept}</Button><Button type="button" size="sm" variant="outline" disabled={preferenceSaving} onClick={() => updatePreference('decline', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.decline}</Button><Button type="button" size="sm" variant="ghost" disabled={preferenceSaving} onClick={() => updatePreference('snooze', { proposal_id: overview.priority_proposal?.id })}>{preferenceCopy.snooze}</Button></div></section> : null}
 
-        <details className="rounded-xl border border-border p-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{ui.how}</summary><p className="mt-2 text-sm leading-6 text-muted-foreground">{ui.description} {copy.after} {copy.readyHint}</p></details>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => navigate('/dashboard/progress')}>{copy.openProgress}<ArrowRight className="ml-2 h-4 w-4" /></Button>
       </div>
     </div>
   );

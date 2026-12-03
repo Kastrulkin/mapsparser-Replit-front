@@ -21,8 +21,9 @@ export type TodayOverview = {
   data_health?: { status?: string; source?: string; source_label?: string; source_updated_at?: string | null; updated_at?: string | null; last_updated_at?: string | null; stale?: boolean; is_stale?: boolean; missing?: string[] } | null;
   active_work?: TodayItem[];
   changes_24h?: TodayItem[];
-  community_pulse?: TodayItem[];
+  community_pulse?: Array<TodayItem & { source_name?: string; last_discussed_at?: string }>;
   completed_results?: TodayItem[];
+  recent_completed_results?: TodayItem[];
   network_summary?: { locations_count?: number; problem_locations_count?: number; healthy_locations_count?: number; finance?: { missing?: number; stale?: number; due?: number; fresh?: number } } | null;
   problem_locations?: ProblemLocation[];
   data_rhythm?: { status?: string; coverage?: number; completed_periods_8w?: number; next_due_at?: string | null } | null;
@@ -44,6 +45,12 @@ export const isOverdue = (item: TodayItem, observedAt: number) => !completedStat
 
 export const workRoute = (item: TodayItem): string | undefined => {
   if (item.action?.url?.startsWith('/dashboard/')) return item.action.url;
+  if (item.kind === 'search_queries_collected') return '/dashboard/card?tab=keywords';
+  const contentType = item.entity_type || item.id.split(':')[0];
+  if (contentType === 'content_plan' || contentType === 'content_item') {
+    const id = item.entity_id || item.id.split(':')[1];
+    if (id) return `/dashboard/content?${new URLSearchParams({ [contentType === 'content_plan' ? 'plan_id' : 'item_id']: id })}`;
+  }
   const routes: Record<string, string> = { cards: '/dashboard/card', reviews: '/dashboard/card?tab=reviews&review_filter=needs_reply', services: '/dashboard/card?tab=services', content: '/dashboard/content', finance: '/dashboard/finance', partnerships: '/dashboard/partnerships', influencers: '/dashboard/influencers', agents: '/dashboard/agents', tasks: '/dashboard/operator', operator: '/dashboard/operator', progress: '/dashboard/progress' };
   if (item.kind === 'owner_action' && item.entity_id) return `/dashboard/operator?journey_action=${encodeURIComponent(item.entity_id)}`;
   return routes[item.screen || ''];
@@ -55,12 +62,52 @@ export const orderWork = (items: TodayItem[], primaryFlow: TodayPreference['prim
 });
 
 const workIdentity = (item: TodayItem) => JSON.stringify([item.business_id, item.entity_type || item.kind, item.entity_id || item.id]);
+
+const preparedPostStatuses = new Set(['draft', 'draft_generated', 'edited', 'ready']);
+export const isPreparedPost = (item: TodayItem) => item.entity_type === 'content_item'
+  && preparedPostStatuses.has(item.status || '') && !item.requires_decision && item.urgency !== 'urgent';
+
+const summaryKinds = new Set(['partners_found', 'search_queries_collected', 'services_prepared', 'services_updated', 'content_plan_prepared', 'map_card_created']);
+export const isInternalCreatorGap = (item?: { title?: string; description?: string; reason?: string } | null) =>
+  item?.title?.startsWith('Найти блогеров в городе ') && (item.description || item.reason || '').includes('для первичной настройки');
+
+export const todayResultHighlights = (overview: TodayOverview, results: TodayItem[], observedAt: number, focusTitle?: string) => {
+  const cutoff = observedAt - 24 * 60 * 60 * 1000;
+  const select = (items: TodayItem[]) => {
+    const related = new Set<string>();
+    const topics = new Set<string>();
+    return [...items].sort((a, b) => Number(summaryKinds.has(b.kind || '')) - Number(summaryKinds.has(a.kind || ''))
+      || (Date.parse(b.occurred_at || '') || 0) - (Date.parse(a.occurred_at || '') || 0)).filter(item => {
+      if (!validDate(item.occurred_at) || !workRoute(item) || item.title === focusTitle) return false;
+      if (!summaryKinds.has(item.kind || '') && !isPreparedPost(item) && item.kind !== 'post_result'
+        && (['aggregate', 'summary', 'growth_achievement', 'work_observation', 'observation'].includes(item.kind || '')
+          || item.entity_type === 'work_observation' || (!completedStatuses.has(item.status || '') && item.kind !== 'confirmed_action'))) return false;
+      const identity = JSON.stringify([item.business_id, item.entity_id || item.id.replace(/^canonical_work:/, '')]);
+      if (related.has(identity)) return false;
+      if (item.kind === 'post_result' || isPreparedPost(item)) {
+        const topic = JSON.stringify([item.business_id, item.title.trim().toLocaleLowerCase()]);
+        if (topics.has(topic)) return false;
+        topics.add(topic);
+      }
+      related.add(identity);
+      return true;
+    });
+  };
+  const preparedPosts = (overview.work_sections?.needs_decision || []).filter(item => isPreparedPost(item) && item.preview);
+  const evidence = [...(overview.completed_results || []), ...results, ...preparedPosts];
+  const fresh = select(evidence.filter(item => Date.parse(item.occurred_at || '') >= cutoff));
+  if (fresh.length) return { items: fresh, recent: false };
+  const recent = select([...(overview.recent_completed_results || []), ...evidence]);
+  return { items: recent, recent: recent.length > 0 };
+};
+
 export const workSections = (overview: TodayOverview, observedAt: number) => {
   const sections = overview.work_sections;
   const current = sections
-    ? [...(sections.needs_decision || []).map(item => ({ ...item, requires_decision: true })), ...(sections.continue_work || [])]
+    ? [...(sections.needs_decision || []).filter(item => !isPreparedPost(item)).map(item => ({ ...item, requires_decision: true })), ...(sections.continue_work || [])]
     : overview.active_work || [];
-  const unique = [...new Map([...current].reverse().map(item => [workIdentity(item), { ...item, status: item.work_status || item.status }])).values()].filter(item => !completedStatuses.has(item.status || ''));
+  const unique = [...new Map([...current].reverse().map(item => [workIdentity(item), { ...item, status: item.work_status || item.status }])).values()]
+    .filter(item => !completedStatuses.has(item.status || '') && !isPreparedPost(item) && !isInternalCreatorGap(item));
   const ordered = orderWork(unique, overview.preference?.primary_flow, observedAt);
   const decisions = ordered.filter(needsHuman);
   const continuing = ordered.filter(item => !needsHuman(item));

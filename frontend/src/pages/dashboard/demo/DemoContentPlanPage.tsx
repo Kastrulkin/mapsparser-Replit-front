@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { demoWalkthroughCopy, DEMO_CARE_ITEM_ID } from './demoWalkthroughCopy';
 import { Input } from '@/components/ui/input';
 import { CalendarDays, Check, ChevronRight, ShieldCheck, Sparkles } from 'lucide-react';

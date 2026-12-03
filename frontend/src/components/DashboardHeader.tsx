@@ -127,9 +127,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {/* Fallback Title if no switchers active */}
           {!demoMode && !isSuperadmin && !currentBusiness?.network_id && currentBusiness && (
-            <h1 className="hidden text-lg font-semibold text-slate-800 md:block">
+            <span className="hidden text-sm font-medium text-foreground md:block">
               {currentBusiness.name}
-            </h1>
+            </span>
           )}
         </div>
 

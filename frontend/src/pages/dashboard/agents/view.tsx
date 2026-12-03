@@ -1,7 +1,6 @@
 import { AgentSettingsPage } from './settings-v2';
 import {
 	Archive,
-	Bot,
 	Loader2,
 	ReceiptText,
 	RefreshCw,
@@ -14,7 +13,6 @@ import { useState } from 'react';
 import {
 	DashboardActionPanel,
 	DashboardEmptyState,
-	DashboardPageHeader,
 	DashboardSection,
 } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
@@ -165,47 +163,36 @@ export const AgentBlueprintsView = ({ scope }) => {
   };
   return (
     <div className="space-y-5">
-      <DashboardPageHeader
-        eyebrow="LocalOS"
-        title={pageCopy.title}
-        description={pageCopy.description}
-        icon={Bot}
-        actions={(
-          <>
-            <span className="inline-flex min-h-8 items-center rounded-full bg-slate-100 px-3 text-xs font-semibold text-slate-600 ring-1 ring-slate-200">Beta</span>
-            <Button type="button" variant="outline" onClick={loadBlueprints} disabled={loading || !currentBusinessId}>
-              <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
-              {pageCopy.refresh}
-            </Button>
-            {currentBusinessId ? (
-              <AgentTemplateCatalogDialog
-                key={currentBusinessId}
-                error={error}
-                language={language}
-                templates={agentTemplates}
-                loading={templatesLoading}
-                usingTemplateKey={usingTemplateKey}
-                onUse={useAgentTemplate}
-                companyAgents={blueprints}
-                onOpenAdded={(id) => {
-                  setAgentSearch('');
-                  setAgentRegistryFilter('all');
-                  setSelectedBlueprintId(id);
-                  setActiveRun(null);
-                  setDecisionNotice(null);
-                  setWorkspaceMode('overview');
-                }}
-              />
-            ) : null}
-            <Button type="button" variant="outline" onClick={() => setCreateWizardOpen(true)} disabled={actionLoading || !currentBusinessId}>
-              <Sparkles className="mr-2 h-4 w-4" />
-              {pageCopy.create}
-            </Button>
-          </>
-        )}
-      />
-
-
+      <div className="flex flex-wrap items-center gap-2">
+        <Button type="button" variant="outline" onClick={loadBlueprints} disabled={loading || !currentBusinessId}>
+          <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
+          {pageCopy.refresh}
+        </Button>
+        {currentBusinessId ? (
+          <AgentTemplateCatalogDialog
+            key={currentBusinessId}
+            error={error}
+            language={language}
+            templates={agentTemplates}
+            loading={templatesLoading}
+            usingTemplateKey={usingTemplateKey}
+            onUse={useAgentTemplate}
+            companyAgents={blueprints}
+            onOpenAdded={(id) => {
+              setAgentSearch('');
+              setAgentRegistryFilter('all');
+              setSelectedBlueprintId(id);
+              setActiveRun(null);
+              setDecisionNotice(null);
+              setWorkspaceMode('overview');
+            }}
+          />
+        ) : null}
+        <Button type="button" onClick={() => setCreateWizardOpen(true)} disabled={actionLoading || !currentBusinessId}>
+          <Sparkles className="mr-2 h-4 w-4" />
+          {pageCopy.create}
+        </Button>
+      </div>
 
       <Dialog open={createWizardOpen} onOpenChange={(open) => {
         setCreateWizardOpen(open);

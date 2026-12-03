@@ -19,7 +19,16 @@ server_scp_prefix=(scp "${ssh_options[@]}")
 server_project_dir="/opt/seo-app"
 app_container_name="${APP_CONTAINER_NAME:-seo-app-app-1}"
 public_domain="${PUBLIC_DOMAIN:-https://localos.pro}"
-remote_tmp="/tmp/localos_frontend_dist_deploy"
+expected_entry="${DEPLOY_EXPECTED_ENTRY:-}"
+entry_guard=""
+if [[ -n "${expected_entry}" ]]; then
+  if [[ ! "${expected_entry}" =~ ^index-[A-Za-z0-9_-]+\.js$ ]]; then
+    echo "Invalid expected frontend entry" >&2
+    exit 1
+  fi
+  entry_guard="grep -Fq '/assets/${expected_entry}' frontend/dist/index.html && "
+fi
+remote_tmp="/tmp/localos_frontend_dist_deploy_$(date +%s)_$$"
 
 build_dist=0
 skip_remote=0
@@ -59,6 +68,30 @@ cleanup_snapshot() {
 
 trap cleanup_snapshot EXIT
 
+remote_exec() {
+  "${server_ssh_prefix[@]}" "cd ${server_project_dir} && $1"
+}
+
+read -r -d '' remote_revision_command <<'BASH' || true
+(
+  for file in frontend/dist/index.html frontend/dist/public-seo-index.html frontend/dist/public-page-fallbacks.json frontend/public-dist/public-audit/index.html; do
+    if [ -f "$file" ]; then
+      sha256sum "$file" || exit 1
+    else
+      printf 'missing %s\n' "$file"
+    fi
+  done
+) | sha256sum | cut -d' ' -f1
+BASH
+
+if [[ "${skip_remote}" -eq 0 ]]; then
+  live_revision="$(remote_exec "set -o pipefail; ${remote_revision_command}")"
+  if [[ ! "${live_revision}" =~ ^[0-9a-f]{64}$ ]]; then
+    echo "Could not determine the live frontend revision" >&2
+    exit 1
+  fi
+fi
+
 if [[ "${build_dist}" -eq 1 ]]; then
   (
     cd "${frontend_dir}"
@@ -70,21 +103,22 @@ snapshot_root="$(mktemp -d "${TMPDIR:-/tmp}/localos_frontend_snapshot.XXXXXX")"
 snapshot_dist_dir="${snapshot_root}/dist"
 snapshot_public_dist_dir="${snapshot_root}/public-dist"
 mkdir -p "${snapshot_dist_dir}" "${snapshot_public_dist_dir}"
-cp -R "${dist_dir}/." "${snapshot_dist_dir}/"
-cp -R "${public_dist_dir}/." "${snapshot_public_dist_dir}/"
+snapshot_copy=(-R)
+if [[ "$(uname -s)" == Darwin ]]; then
+  snapshot_copy=(-cR)
+fi
+cp "${snapshot_copy[@]}" "${dist_dir}/." "${snapshot_dist_dir}/"
+cp "${snapshot_copy[@]}" "${public_dist_dir}/." "${snapshot_public_dist_dir}/"
 
 "${repo_root}/scripts/verify_frontend_dist_integrity.sh" "${snapshot_dist_dir}"
-python3 "${repo_root}/scripts/verify_public_site_release.py" --dist "${snapshot_dist_dir}"
+python3 "${repo_root}/scripts/check_frontend_shell_release.py" "${snapshot_dist_dir}"
+python3 "${repo_root}/scripts/check_outreach_navigation_release.py" "${snapshot_dist_dir}"
 "${repo_root}/scripts/verify_frontend_dist_integrity.sh" "${snapshot_public_dist_dir}" "${snapshot_public_dist_dir}/public-audit/index.html"
 
 if [[ "${skip_remote}" -eq 1 ]]; then
   echo "Local integrity check passed. Remote deploy skipped."
   exit 0
 fi
-
-remote_exec() {
-  "${server_ssh_prefix[@]}" "cd ${server_project_dir} && $1"
-}
 
 remote_ensure_app_running() {
   remote_exec "\
@@ -119,23 +153,47 @@ retry_command() {
   done
 }
 
+upload_dist() {
+  COPYFILE_DISABLE=1 tar -C "$1" -czf - . | remote_exec "tar -xzf - -C $2"
+}
+
 echo "Deploying frontend dist to ${server_host}:${server_project_dir}"
 echo "Keeping previous asset files in place to avoid breaking open tabs that still reference older lazy chunks."
 
 retry_command "remote temp dir prepare" remote_exec "rm -rf ${remote_tmp} ${remote_tmp}-public && mkdir -p ${remote_tmp} ${remote_tmp}-public"
-retry_command "upload frontend dist" "${server_scp_prefix[@]}" -r "${snapshot_dist_dir}/." "${server_host}:${remote_tmp}/"
-retry_command "upload public dist" "${server_scp_prefix[@]}" -r "${snapshot_public_dist_dir}/." "${server_host}:${remote_tmp}-public/"
+retry_command "upload frontend dist" upload_dist "${snapshot_dist_dir}" "${remote_tmp}"
+retry_command "upload public dist" upload_dist "${snapshot_public_dist_dir}" "${remote_tmp}-public"
 retry_command "upload integrity verifier" "${server_scp_prefix[@]}" "${repo_root}/scripts/verify_frontend_dist_integrity.sh" "${server_host}:${remote_tmp}/verify_frontend_dist_integrity.sh"
+retry_command "upload frontend shell verifier" "${server_scp_prefix[@]}" "${repo_root}/scripts/check_frontend_shell_release.py" "${server_host}:${remote_tmp}/check_frontend_shell_release.py"
 retry_command "ensure app service is running" remote_ensure_app_running
+if [[ "${public_domain}" == "https://localos.pro" ]]; then
+  retry_command "upload IndexNow notifier" "${server_scp_prefix[@]}" "${repo_root}/scripts/notify_indexnow_articles.py" "${server_host}:${remote_tmp}/notify_indexnow_articles.py"
+  retry_command "save previous sitemap" remote_exec "if [ -f frontend/dist/sitemap.xml ]; then cp frontend/dist/sitemap.xml ${remote_tmp}/previous-sitemap.xml; fi"
+fi
 
-retry_command "sync frontend dist into server runtime" remote_exec "\
-  mkdir -p frontend/dist && \
+
+remote_exec "\
+  set -o pipefail && \
+  exec 9>/tmp/localos-frontend-deploy.lock && \
+  flock -w 30 9 && \
+  current_revision=\$( ${remote_revision_command} ) && \
+  { if [ \"\$current_revision\" != '${live_revision}' ]; then
+      echo 'Another frontend release went live. Rebuild from the current source before deploying.' >&2
+      exit 1
+    fi; } && \
+  python3 ${remote_tmp}/check_frontend_shell_release.py ${remote_tmp} && \
+  ${entry_guard}mkdir -p frontend/dist && \
   mkdir -p frontend/public-dist && \
   cp -R ${remote_tmp}/. frontend/dist/ && \
   cp -R ${remote_tmp}-public/. frontend/public-dist/ && \
-  tar -C frontend/dist -cf - . | docker compose exec -T app sh -lc 'mkdir -p /app/frontend/dist && tar -xf - -C /app/frontend/dist' && \
-  docker compose exec -T app sh -lc 'mkdir -p /app/dist && cp -R /app/frontend/dist/. /app/dist/' && \
-  tar -C frontend/public-dist -cf - . | docker compose exec -T app sh -lc 'mkdir -p /app/frontend/public-dist && tar -xf - -C /app/frontend/public-dist'"
+  runtime_mounts=\$(docker inspect '${app_container_name}' --format '{{range .Mounts}}{{println .Source .Destination}}{{end}}') && \
+  { if ! grep -Fxq '${server_project_dir}/frontend/dist /app/frontend/dist' <<< \"\$runtime_mounts\"; then
+    tar -C ${remote_tmp} -cf - . | docker compose exec -T app sh -lc 'mkdir -p /app/frontend/dist && tar -xf - -C /app/frontend/dist'
+  fi; } && \
+  tar -C ${remote_tmp} -cf - . | docker compose exec -T app sh -lc 'mkdir -p /app/dist && tar -xf - -C /app/dist' && \
+  { if ! grep -Fxq '${server_project_dir}/frontend/public-dist /app/frontend/public-dist' <<< \"\$runtime_mounts\"; then
+    tar -C ${remote_tmp}-public -cf - . | docker compose exec -T app sh -lc 'mkdir -p /app/frontend/public-dist && tar -xf - -C /app/frontend/public-dist'
+  fi; }"
 
 echo "Verification:"
 echo "1) docker compose ps"
@@ -148,8 +206,14 @@ echo "4) targeted frontend checks"
 retry_command "runtime index check" remote_exec "docker compose exec -T app sh -lc 'grep -n \"/assets/index-\" /app/frontend/dist/index.html'"
 retry_command "public-audit index check" remote_exec "docker compose exec -T app sh -lc 'grep -n \"/public-audit/assets/index-\" /app/frontend/public-dist/public-audit/index.html'"
 retry_command "deployed runtime asset integrity" remote_exec "bash ${remote_tmp}/verify_frontend_dist_integrity.sh frontend/dist"
+retry_command "deployed frontend shell check" remote_exec "python3 ${remote_tmp}/check_frontend_shell_release.py frontend/dist"
 retry_command "deployed public asset integrity" remote_exec "bash ${remote_tmp}/verify_frontend_dist_integrity.sh frontend/public-dist frontend/public-dist/public-audit/index.html"
 retry_command "live html check" remote_exec "curl -s ${public_domain}/ | grep -n \"/assets/index-\" | head -n 1"
-retry_command "live public site consistency" python3 "${repo_root}/scripts/verify_public_site_release.py" --url "${public_domain}"
+
+if [[ "${public_domain}" == "https://localos.pro" ]]; then
+  if ! remote_exec "python3 ${remote_tmp}/notify_indexnow_articles.py ${remote_tmp}/previous-sitemap.xml frontend/dist"; then
+    echo "IndexNow submission failed. The verified site deployment remains live." >&2
+  fi
+fi
 
 echo "Frontend dist deployed to ${server_project_dir}/frontend/dist and ${server_project_dir}/frontend/public-dist"

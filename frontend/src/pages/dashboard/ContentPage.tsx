@@ -47,21 +47,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { API_URL } from '@/config/api';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { fillContentCalendarTemplate, getContentCalendarCopy, getDemoContentCalendarThemes, localizeContentCalendarStatus } from '@/i18n/contentCalendarCopy';
 import { getContentWorkspaceControlsCopy, getContentWorkspaceCopy } from '@/i18n/contentWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
 import { cn } from '@/lib/utils';
 import { DemoContentPlanPage } from './demo/DemoContentPlanPage';
-import { localizeDemoBusinessName } from './operatorPageCopy';
-
-type DashboardBusiness = {
-  id: string;
-  name?: string;
-};
 
 type DashboardOutletContext = {
   currentBusinessId?: string | null;
-  currentBusiness?: DashboardBusiness | null;
   demoMode?: boolean;
 };
 
@@ -836,7 +830,7 @@ function ContentWorkspace() {
   const contentCopy = getContentWorkspaceCopy(language);
   const calendarCopy = getContentCalendarCopy(language);
   const contentControls = getContentWorkspaceControlsCopy(language);
-  const { currentBusinessId, currentBusiness, demoMode } = useOutletContext<DashboardOutletContext>();
+  const { currentBusinessId, demoMode } = useOutletContext<DashboardOutletContext>();
   const [context, setContext] = useState<ContentPlanContext | null>(null);
   const [plans, setPlans] = useState<PlanPayload[]>([]);
   const [currentPlan, setCurrentPlan] = useState<PlanPayload | null>(null);
@@ -2422,39 +2416,15 @@ function ContentWorkspace() {
   );
 
   const renderEmptyState = () => (
-    <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
-            <Sparkles className="h-4 w-4" />
-            ИИ-маркетолог
-          </div>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-slate-950">
-            Ваш календарь пока пуст
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
-            LocalOS может подготовить месяц публикаций для карт и соцсетей. Вы увидите готовый календарь, а потом быстро проверите важное.
-          </p>
-          <Button type="button" onClick={() => setCreateOpen(true)} className="mt-6 rounded-2xl bg-slate-950 px-5 py-6 text-base text-white hover:bg-slate-800">
-            Создать первый план
-          </Button>
-        </div>
-        <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-4 opacity-70">
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: 28 }, (_, index) => (
-              <div key={index} className="min-h-20 rounded-2xl bg-white p-2 shadow-sm">
-                <div className="text-xs font-semibold text-slate-300">{index + 1}</div>
-                {[2, 4, 7, 9, 12, 15, 18, 22, 25].includes(index) ? (
-                  <div className="mt-2 rounded-xl bg-slate-900/10 px-2 py-1 text-[10px] font-semibold text-slate-500">
-                    Пост готов
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
+    <section className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card px-5 py-7">
+      <CalendarDays className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div>
+        <h2 className="text-lg font-medium text-foreground">{language === 'ru' ? 'Календарь пока пуст' : 'Your calendar is empty'}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {language === 'ru' ? 'Выберите каналы и период для первого плана.' : 'Choose channels and dates for your first plan.'}
+        </p>
       </div>
-    </div>
+    </section>
   );
 
   const renderGenerating = () => (
@@ -3612,7 +3582,8 @@ function ContentWorkspace() {
 
   if (!currentBusinessId) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="space-y-5">
+        <DashboardPageHeader title={contentCopy.title} />
         <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-slate-600">
           Сначала выберите бизнес, чтобы открыть контент.
         </div>
@@ -3621,21 +3592,14 @@ function ContentWorkspace() {
   }
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-6">
+    <div className="space-y-6 pb-10">
       {renderPlanModal()}
       {renderDeletePlanDialog()}
       <ContentReferences key={`sources:${currentBusinessId}`} businessId={currentBusinessId} open={sourcesOpen} onOpenChange={setSourcesOpen} language={language} returnFocusId="content-sources-entry" />
       <ContentPersonalization key={currentBusinessId} businessId={currentBusinessId} open={voiceOpen} onOpenChange={setVoiceOpen} />
       {renderDrawer()}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{contentCopy.eyebrow}</div>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{contentCopy.title}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {localizeDemoBusinessName(currentBusiness?.name || contentCopy.fallbackSubtitle, language)}
-          </p>
-        </div>
+      <DashboardPageHeader title={contentCopy.title} actions={(
         <div className="flex flex-wrap gap-2">
           <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
           <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl bg-white px-4 active:scale-[0.96] transition-transform">
@@ -3645,7 +3609,7 @@ function ContentWorkspace() {
             <Plus className="mr-2 h-4 w-4" />{contentCopy.createPlan}
           </Button>
         </div>
-      </div>
+      )} />
 
       <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-slate-100 p-1">
         {[
@@ -3656,9 +3620,10 @@ function ContentWorkspace() {
           <button
             key={String(key)}
             type="button"
+            aria-pressed={section === key}
             onClick={() => setSection(key === 'media' || key === 'audience' ? key : 'calendar')}
             className={cn(
-              'inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
+              'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
               section === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950',
             )}
           >

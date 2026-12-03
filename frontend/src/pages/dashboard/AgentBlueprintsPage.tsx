@@ -1,3 +1,5 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
+import { getAgentsWorkspaceCopy } from '@/i18n/agentsWorkspaceCopy';
 import { RiderraAcquisitionAutomation } from './agents/RiderraAcquisitionAutomation';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
@@ -32,7 +34,8 @@ export const AgentBlueprintsPage = () => {
     setParams(next);
   };
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {!demoMode && <DashboardPageHeader title={getAgentsWorkspaceCopy(language).title} />}
       {!demoMode && <nav aria-label="Направления автоматизации" className="flex flex-wrap gap-2">
         <Button variant={communication ? 'outline' : 'default'} aria-pressed={!communication} onClick={() => selectSection(false)}>Задачи и обработка данных</Button>
         <Button variant={communication ? 'default' : 'outline'} aria-pressed={communication} onClick={() => selectSection(true)}>Общение с клиентами</Button>

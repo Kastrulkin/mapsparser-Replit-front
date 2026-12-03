@@ -853,7 +853,7 @@ const CardOverviewWorkspace = () => {
 
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto pb-10" data-tour-target="card-overview">
+    <div className="space-y-6 pb-10" data-tour-target="card-overview">
       {/* Blur Overlay for Network Master Accounts */}
       {isNetworkMaster && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 backdrop-blur-md">

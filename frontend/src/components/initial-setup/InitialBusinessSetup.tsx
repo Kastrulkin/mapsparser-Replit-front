@@ -1,3 +1,4 @@
+import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 import { useState } from 'react';
 import { setupUrl, useInitialBusinessSetup, visibleError, type Action, type Comparison, type Invite, type PhotoReport, type Setup, type Source, type WebsiteAudit } from './useInitialBusinessSetup';
 import { Link } from 'react-router-dom';
@@ -259,7 +260,7 @@ function Handoff({ state }: { state: Setup }) {
 
 export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType<typeof useInitialBusinessSetup>; isStaff: boolean; onExit: () => void }) {
   const { state, send, available, loading, canEdit, error, notice, busy, reading } = setup;
-  if (loading || available === undefined && !error) return <p role="status">Открываем настройку компании…</p>;
+  if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
     {error && <Button variant="outline" onClick={() => void setup.refresh()}>Повторить</Button>}
     <Button variant="ghost" onClick={onExit}>Вернуться к рабочему чату</Button></div>;

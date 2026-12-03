@@ -1,3 +1,5 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
+import './OperatorPage.css';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
 import { businessResultHref } from '@/components/operator/businessResultHref';
@@ -374,7 +376,11 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       const node = workspaceRef.current;
       if (!node) return;
       const viewport = window.visualViewport;
-      setWorkspaceHeight(Math.max(160, (viewport?.height || window.innerHeight) + (viewport?.offsetTop || 0) - node.getBoundingClientRect().top - 12 - (window.matchMedia("(max-width: 767px)").matches ? 40 : 0)));
+      const shell = node.closest('main');
+      const bottomPadding = shell ? parseFloat(window.getComputedStyle(shell).paddingBottom) || 0 : 0;
+      const workspaceTop = node.getBoundingClientRect().top + window.scrollY;
+      const viewportBottom = (viewport?.height || window.innerHeight) + (viewport?.offsetTop || 0);
+      setWorkspaceHeight(Math.max(160, viewportBottom - workspaceTop - Math.max(12, bottomPadding)));
     };
     resize();
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(resize) : null;
@@ -917,13 +923,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const expandLabel = language === 'ru' ? 'Развернуть чат' : 'Expand chat';
   const collapseLabel = language === 'ru' ? 'Свернуть чат' : 'Collapse chat';
 
-  return (
-    <div ref={workspaceRef} style={panel ? undefined : { height: workspaceHeight }} className={cn("flex min-h-0 min-w-0 flex-col gap-2", panel && "h-full")} data-tour-target={panel ? undefined : "operator-overview"}>
-      <header className={cn("flex shrink-0 items-center justify-between gap-2", panel && "border-b px-3 pb-2 pt-3")}>
-        {panel ? <div className="min-w-0">
-          <h2 className="font-semibold">{panelTitle}</h2>
-          <p className="truncate text-xs text-muted-foreground" title={controlScope?.name || businessName}>{controlScope?.name || businessName}</p>
-        </div> : <div className="flex items-center gap-2"><h1 className="text-xl font-semibold">{copy.title}</h1><span className="rounded-full bg-muted px-2 py-1 text-xs text-muted-foreground">Beta</span></div>}
+  const toolbarActions = (
         <div className="flex items-center gap-1">
           <Sheet open={tasksOpen} onOpenChange={setTasksOpen}>
             <SheetTrigger asChild><Button variant="ghost"><ListTodo aria-hidden="true" />{toolbar.tasks}</Button></SheetTrigger>
@@ -948,7 +948,17 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
             <Button size="icon" variant="ghost" type="button" aria-label={collapseLabel} title={collapseLabel} onClick={onCollapse}><PanelRightClose aria-hidden="true" /></Button>
           </>}
         </div>
-      </header>
+  );
+
+  return (
+    <div ref={workspaceRef} style={panel ? undefined : { height: workspaceHeight }} className={cn("flex min-h-0 min-w-0 flex-col gap-2", panel && "h-full")} data-tour-target={panel ? undefined : "operator-overview"}>
+      {panel ? <header className="flex shrink-0 items-center justify-between gap-2 border-b px-3 pb-2 pt-3">
+        <div className="min-w-0">
+          <h2 className="font-medium">{panelTitle}</h2>
+          <p className="truncate text-xs text-muted-foreground" title={controlScope?.name || businessName}>{controlScope?.name || businessName}</p>
+        </div>
+        {toolbarActions}
+      </header> : <DashboardPageHeader title={copy.title} actions={toolbarActions} className="shrink-0" />}
       {selectedWork?.type === 'partner' && workRef && <section aria-label="Выбранный партнёр" className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
         <p className="font-medium">Обсуждаем партнёра{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
         <p className="mt-1 text-muted-foreground">Проверьте запрос и отправьте его в чат. Подготовка письма ничего не отправляет партнёру.</p>
@@ -963,7 +973,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           setChatMessage(command);
           chatInputRef.current?.focus();
         }} /></div>}
-        <div ref={chatScroll.ref} data-testid="operator-message-list" className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 px-3 py-4 [overflow-wrap:anywhere]">
+        <div className="operator-chat-surface relative isolate flex min-h-0 min-w-0 flex-1 bg-muted/30">
+        <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
             <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true} onExit={exitInitialSetup} /> :
             <div className="space-y-2 p-4"><p role="status">Выберите кабинет из ссылки, чтобы открыть его настройку.</p>
@@ -1064,13 +1075,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           {pendingChatMessage && <OperatorActivity phase={pendingChatPhase} accepted={commandAccepted} waiting={commandWaiting} />}
           </>}
         </div>
+        </div>
 
         {chatScroll.readingHistory && <div className="flex shrink-0 justify-center border-t border-border py-1"><Button size="sm" variant="ghost" onClick={chatScroll.scrollToLatest}><ArrowDown aria-hidden="true" />{chatScroll.hasNewMessages ? 'Новые сообщения · К последним' : 'К последним сообщениям'}</Button></div>}
-        <div className="shrink-0 space-y-2 border-t border-border bg-background px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
-          <div className="flex max-h-[30dvh] flex-wrap items-start gap-2 overflow-y-auto">
-            {visible && !setupMode && currentBusinessId && <OperatorVoiceInput compact key={currentBusinessId} businessId={currentBusinessId} channel="web" conversationId={conversationId} disabled={demoMode || chatLoading || historyLoading} onSubmit={sendOperatorChatMessage} />}
-            {!setupMode && currentBusinessId && <OperatorWorkdayInput compact key={`inputs:${currentBusinessId}`} businessId={currentBusinessId} channel="web" conversationId={conversationId} disabled={demoMode || chatLoading || historyLoading} onConversation={setConversationId} />}
-          </div>
+        <div className="relative shrink-0 space-y-2 border-t border-border bg-background px-3 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          {!setupMode && currentBusinessId && <div className="grid min-w-0 grid-cols-[max-content_minmax(0,1fr)] items-center gap-x-1">
+            {visible && <OperatorVoiceInput compact key={currentBusinessId} businessId={currentBusinessId} channel="web" conversationId={conversationId} disabled={demoMode || chatLoading || historyLoading} onSubmit={sendOperatorChatMessage} />}
+            <OperatorWorkdayInput compact key={`inputs:${currentBusinessId}`} businessId={currentBusinessId} channel="web" conversationId={conversationId} disabled={demoMode || chatLoading || historyLoading} onConversation={setConversationId} />
+          </div>}
           {demoMode && <p id="operator-demo-readonly" role="note" className="text-sm text-muted-foreground">{demoNotice}</p>}
           <div className="flex min-w-0 items-end gap-2">
             <textarea
@@ -1079,7 +1091,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               aria-describedby={demoMode ? 'operator-demo-readonly' : undefined}
               rows={1}
               aria-label={setupMode ? 'Сообщение для первичной настройки' : toolbar.input}
-              className="min-h-12 max-h-36 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-input bg-background px-3 py-3 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
+              className="min-h-12 max-h-36 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
               placeholder={setupMode ? 'Вставьте ссылку или дополните данные компании…' : language === 'ru' ? 'Напишите, что нужно сделать…' : copy.placeholder}
@@ -1101,7 +1113,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                       onClick={() => void sendOperatorChatMessage()}
                       disabled={demoMode || panelHistoryLoading || chatLoading || (!currentBusinessId && controlScope?.kind !== 'platform') || !chatMessage.trim() || (setupMode && (!initialSetup.state || !initialSetup.canEdit || initialSetup.busy))}
                     >
-                      {chatLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}
+                      {chatLoading ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <Send aria-hidden="true" />}
                       <span className="hidden sm:inline">{copy.send}</span>
                     </Button>
                   </span>

@@ -1,7 +1,8 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { Textarea } from '@/components/ui/textarea';
 import { demoWalkthroughCopy } from './demoWalkthroughCopy';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
-import { Bot, CheckCircle2, Clock3, FileCheck2, MapPinned, MessageCircle, Newspaper, Play, ShieldCheck } from 'lucide-react';
+import { CheckCircle2, Clock3, FileCheck2, MapPinned, MessageCircle, Newspaper, Play, ShieldCheck } from 'lucide-react';
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -68,14 +69,11 @@ export function DemoAgentsPage() {
   const run = () => { setDrafts(selected === 0 ? sample.reviewTexts : [selected === 1 ? sample.taskBody : sample.observationBody]); setStage('running'); };
 
   return <div className="space-y-5 pb-16" data-tour-target="agents-workspace">
-    <section className="rounded-2xl bg-gradient-to-br from-orange-50 to-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(249,115,22,0.16)]">
-      <div className="flex items-start gap-4"><div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-slate-950 text-white"><Bot className="h-6 w-6" /></div><div><div className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-500">{t.eyebrow}</div><h1 className="mt-1 text-balance text-3xl font-semibold text-slate-950">{t.title}</h1><p className="mt-2 max-w-4xl text-pretty text-sm leading-6 text-slate-600">{t.description}</p></div></div>
-      <div className="mt-4 rounded-xl bg-white/80 px-4 py-3 text-sm font-semibold text-slate-700 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.07)]">{t.flow}</div>
-    </section>
+    <DashboardPageHeader title={t.title} />
     <p role="note" className="rounded-lg border bg-muted p-4 text-sm">{demoNavigationCopy(language).example}</p>
     <section data-tour-target="agents-today" className="rounded-2xl bg-white px-5 py-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600"><strong className="text-slate-950">{t.today}</strong><span><b className="tabular-nums text-slate-950">7</b> {t.completed}</span><span><b className="tabular-nums text-slate-950">3</b> {t.prepared}</span><span className="text-amber-800"><b className="tabular-nums">1</b> {t.decisions}</span></div></section>
     <div className="grid gap-5 lg:grid-cols-[22rem_minmax(0,1fr)]">
-      <section data-tour-target="agents-employees" className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{t.employees}</h2><p className="mt-1 text-pretty text-sm text-slate-500">{t.employeesHint}</p><div className="mt-4 space-y-2">{t.cards.map((card, index) => <button key={card.name} type="button" onClick={() => { setSelected(index); setStage('idle'); }} className={cn('min-h-20 w-full rounded-xl px-3 py-3 text-start transition-[background-color,box-shadow,scale] active:scale-[0.96]', selected === index ? 'bg-orange-50 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.35)]' : 'bg-slate-50 hover:bg-slate-100')}><span className="block text-sm font-semibold text-slate-950">{card.name}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{card.job}</span><span className="mt-2 inline-flex rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">{card.status}</span></button>)}</div></section>
+      <section data-tour-target="agents-employees" className="rounded-2xl bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><h2 className="text-balance text-lg font-semibold text-slate-950">{t.employees}</h2><div className="mt-4 space-y-2">{t.cards.map((card, index) => <button key={card.name} type="button" onClick={() => { setSelected(index); setStage('idle'); }} className={cn('min-h-20 w-full rounded-xl px-3 py-3 text-start transition-[background-color,box-shadow,scale] active:scale-[0.96]', selected === index ? 'bg-orange-50 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.35)]' : 'bg-slate-50 hover:bg-slate-100')}><span className="block text-sm font-semibold text-slate-950">{card.name}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{card.job}</span><span className="mt-2 inline-flex rounded-full bg-white px-2 py-1 text-[11px] font-semibold text-slate-700">{card.status}</span></button>)}</div></section>
       <main data-tour-target="agents-control" className="min-w-0 space-y-4">
 
         <section className="rounded-2xl bg-white p-5 shadow-[0_1px_2px_rgba(15,23,42,0.06),0_0_0_1px_rgba(15,23,42,0.08)]"><div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between"><div><h2 className="text-balance text-xl font-semibold text-slate-950">{agent.name}</h2><p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{agent.job}</p></div><span className="inline-flex w-fit rounded-full bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">{agent.status}</span></div><div className="mt-5 grid gap-3 sm:grid-cols-2"><Info icon={<MapPinned />} label={t.input} value={agent.sources} /><Info icon={<Clock3 />} label={t.schedule} value={agent.schedule} /></div></section>

@@ -3,7 +3,6 @@ import {
 	ArrowDownRight,
 	ArrowRight,
 	ArrowUpRight,
-	BarChart3,
 	Check,
 	Clipboard,
 	ExternalLink,
@@ -201,10 +200,7 @@ export const WebAnalyticsPage = () => {
   return (
     <div className="space-y-6 pb-10">
       <DashboardPageHeader
-        eyebrow={copy.eyebrow}
         title={copy.title}
-        description={copy.description}
-        icon={BarChart3}
         actions={(
           <div className="inline-flex rounded-xl bg-slate-100 p-1 shadow-inner">
             {[7, 30, 90].map((days) => (

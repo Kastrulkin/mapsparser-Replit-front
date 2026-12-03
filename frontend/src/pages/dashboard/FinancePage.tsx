@@ -1,4 +1,4 @@
-import { CheckCircle2, FileSpreadsheet, MessageCircle, Send, Wallet } from 'lucide-react';
+import { CheckCircle2, FileSpreadsheet, MessageCircle, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
 
@@ -90,13 +90,8 @@ export const FinancePage = () => {
   }, [currentBusinessId]);
 
   return (
-    <div className="mx-auto max-w-7xl space-y-6 pb-10">
-      <DashboardPageHeader
-        eyebrow="LocalOS"
-        title={copy.title}
-        description={copy.description}
-        icon={Wallet}
-      />
+    <div className="space-y-6 pb-10">
+      <DashboardPageHeader title={copy.title} />
 
       <FinanceDailyPanel businessId={currentBusinessId} onActive={setDailyActive} />
       {dailyActive && <FinanceImportPanel currentBusinessId={currentBusinessId} />}

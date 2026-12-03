@@ -26,7 +26,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logo from '../assets/images/logo.png';
+import { LocalOSLogo } from './LocalOSLogo';
 import { featureFlags } from '../config/featureFlags';
 import { useLanguage } from '../i18n/LanguageContext.logic';
 import { getDashboardNavigationCopy } from '../i18n/dashboardNavigationCopy';
@@ -68,7 +68,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   unreadMenus = [],
 }) => {
   const location = useLocation();
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const demoCopy = getDemoWorkspaceCopy(language).sidebar;
   const navigationCopy = getDashboardNavigationCopy(language);
   const shellCopy = getDashboardShellCopy(language);
@@ -113,32 +113,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             )}
             aria-label="LocalOS"
           >
-            {collapsed && !isMobile ? (
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                  <span className="absolute inset-0 rounded-2xl bg-slate-900/5 blur-md" />
-                  <img
-                  src="/favicon.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="relative z-10 h-8 w-8"
-                />
-              </span>
-            ) : (
-              <>
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                  <span className="absolute inset-0 bg-slate-900/5 blur-md" />
-                  <img
-                    src={logo}
-                    alt=""
-                    aria-hidden="true"
-                    className="relative z-10 h-11 w-11 object-cover object-top drop-shadow-sm transition-transform duration-300 hover:scale-105"
-                  />
-                </span>
-                <span className="hidden truncate text-xl font-semibold tracking-tight text-slate-950 lg:block">
-                  LocalOS
-                </span>
-              </>
-            )}
+            <LocalOSLogo mark alt="" />
+            {(!collapsed || isMobile) && <span className="truncate text-lg font-medium tracking-tight text-foreground">LocalOS</span>}
           </Link>
           {!isMobile && onToggleCollapse ? (
             <Button
@@ -215,18 +191,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         })}
       </nav>
 
-      <div className={cn(
-        "m-4 rounded-2xl border border-slate-200 bg-slate-50/90 p-4",
-        collapsed && !isMobile && "mx-3 px-2 py-3"
-      )}>
-        <div className="mb-2 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-slate-700" />
-          <span className={cn("text-xs font-semibold uppercase tracking-[0.16em] text-slate-700", collapsed && !isMobile && "hidden")}>LocalOS</span>
-        </div>
-        <p className={cn("text-xs leading-relaxed text-slate-500", collapsed && !isMobile && "hidden")}>
-          {t.dashboard.sidebar.greeting}
-        </p>
-      </div>
     </div>
   );
 

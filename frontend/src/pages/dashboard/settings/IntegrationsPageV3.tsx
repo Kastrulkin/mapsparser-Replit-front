@@ -1,3 +1,4 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import MaxChannelConnection from '@/components/MaxChannelConnection';
 import { ReactNode, useEffect, useMemo, useState } from 'react';
@@ -9,7 +10,6 @@ import {
   Database,
   Info,
   KeyRound,
-  ListFilter,
   Mail,
   MapPinned,
   MessageCircle,
@@ -43,6 +43,7 @@ import {
 } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/use-toast';
+import { workNavigationCopy } from '@/lib/workNavigation';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { newAuth } from '@/lib/auth_new';
 import { browserAuthenticationAvailable, browserBearerToken } from '@/lib/browserSessionFetch';
@@ -247,6 +248,7 @@ const safeDashboardReturnTo = (value?: string | null) => {
 };
 
 export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMode = false, focus, returnTo, senderScope = 'business' }: IntegrationsPageV3Props) => {
+  const { language } = useLanguage();
   const { toast } = useToast();
   const [loadState, setLoadState] = useState<RegistryLoadState>(emptyLoadState);
   const [loading, setLoading] = useState(false);
@@ -1178,13 +1180,8 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   );
 
   return (
-    <div className="mx-auto max-w-6xl space-y-6 pb-10" data-settings-integrations-version="v3">
-      <DashboardPageHeader
-        eyebrow="Настройки"
-        title="Подключения"
-        description="Подключите сервис, проверьте его состояние и посмотрите границы безопасных действий."
-        icon={ListFilter}
-      />
+    <div className="space-y-6 pb-10" data-settings-integrations-version="v3">
+      <DashboardPageHeader title={workNavigationCopy(language).label('settings')} />
 
       {helpButton()}
 

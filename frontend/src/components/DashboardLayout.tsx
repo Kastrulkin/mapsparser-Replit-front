@@ -1,9 +1,10 @@
 import { PreparedCabinetPanel } from './PreparedCabinet';
 import { usePreparedCabinet } from './usePreparedCabinet';
-import logo from '@/assets/images/logo.png';
+import { LocalOSLogo } from './LocalOSLogo';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { workNavigationCopy } from '@/lib/workNavigation';
+import { workDestinations, workNavigationCopy } from '@/lib/workNavigation';
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { ErrorBoundary } from '@/components/ErrorBoundary';
 import { Button } from '@/components/ui/button';
 import { WorkReturnNotice } from '@/components/WorkReturnNotice';
@@ -61,20 +62,23 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты входят в тариф «Управление»', hint: 'Подключение и обработка сообщений доступны на старшем тарифе.', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'], nextAction: 'После оплаты подключите первый канал и проверьте тестовый диалог.' },
 ];
 
-const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string }) => (
-  <section className="mx-auto max-w-4xl py-4 sm:py-8" aria-labelledby="locked-section-title">
-    <div className="rounded-[28px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_2px_5px_rgba(15,23,42,0.05),0_18px_48px_rgba(15,23,42,0.08)] sm:p-8">
+const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string }) => {
+  const { language } = useLanguage();
+  const destination = workDestinations.find(item => item.path === section.path);
+  return (
+  <section className="space-y-5" aria-labelledby="locked-section-title">
+    <DashboardPageHeader title={destination ? workNavigationCopy(language).label(destination.id) : section.title} />
+    <div className="max-w-4xl rounded-2xl border border-border bg-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center gap-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
         <span className="rounded-full bg-slate-100 px-3 py-1.5">Сейчас: {currentTierName}</span>
         <span className="rounded-full bg-amber-50 px-3 py-1.5 text-amber-800">Откроется после повышения</span>
       </div>
-      <h1 id="locked-section-title" className="mt-5 max-w-2xl text-balance text-2xl font-bold tracking-[-0.025em] text-slate-950 sm:text-3xl">{section.title}</h1>
+      <h2 id="locked-section-title" className="mt-4 text-balance text-lg font-medium text-foreground">{section.title}</h2>
       <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600 sm:text-base">{section.hint}</p>
 
       <div className="mt-7 grid gap-3 sm:grid-cols-3" aria-label="Пример результата">
-        {section.previewItems.map((item, index) => (
+        {section.previewItems.map(item => (
           <div key={item} className="rounded-2xl bg-slate-50 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.05)]">
-            <span className="tabular-nums text-xs font-bold text-slate-400">0{index + 1}</span>
             <p className="mt-2 text-pretty text-sm font-semibold leading-5 text-slate-800">{item}</p>
           </div>
         ))}
@@ -100,7 +104,8 @@ const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { secti
       </div>
     </div>
   </section>
-);
+  );
+};
 
 export const DashboardLayout = () => {
   const location = useLocation();
@@ -376,7 +381,7 @@ export const DashboardLayout = () => {
   const fullChat = chatRoute && canUseOperator;
   const dockedChat = !chatRoute && canOpenChat && chatOpen;
   const chatVisible = fullChat || dockedChat;
-  const chatLauncherLabel = language === 'ru' ? 'Чат с помощником ЛокалОС' : 'Chat with the LocalOS assistant';
+  const chatLauncherLabel = workCoherenceCopy(language).chat;
   const scopeKey = `${currentBusinessId || 'none'}:${controlScope?.kind || 'none'}:${controlScope?.id || 'none'}`;
   const operatorContext = { user, currentBusinessId, currentBusiness, controlScope };
   const paywallReturnTo = `${location.pathname}${location.search}`;
@@ -435,7 +440,7 @@ export const DashboardLayout = () => {
                 hidden={!chatVisible}
                 role={fullChat ? undefined : 'region'}
                 aria-label={fullChat ? undefined : language === 'ru' ? 'Боковой чат' : 'Chat panel'}
-                className={fullChat ? 'mt-4' : dockedChat ? 'fixed inset-y-0 right-0 z-40 hidden w-96 border-l border-border bg-background shadow-xl md:block' : 'hidden'}
+                className={fullChat ? 'min-w-0' : dockedChat ? 'fixed inset-y-0 right-0 z-40 hidden w-96 border-l border-border bg-background shadow-xl md:block' : 'hidden'}
                 onKeyDown={event => {
                   if (dockedChat && event.key === 'Escape' && !event.defaultPrevented) {
                     event.stopPropagation();
@@ -475,9 +480,7 @@ export const DashboardLayout = () => {
           }}
           className="group fixed bottom-24 right-0 z-40 hidden h-14 w-16 items-center justify-center rounded-l-full border border-r-0 border-border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none md:flex"
         >
-          <span className="relative size-10 overflow-hidden rounded-full bg-white" aria-hidden="true">
-            <img src={logo} alt="" className="absolute left-1/2 top-1/2 size-[4.5rem] max-w-none -translate-x-1/2 -translate-y-[42%] [clip-path:inset(0_0_33%_0)]" />
-          </span>
+          <LocalOSLogo mark alt="" />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-sm font-medium text-popover-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"

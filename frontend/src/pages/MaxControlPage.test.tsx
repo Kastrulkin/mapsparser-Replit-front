@@ -178,10 +178,10 @@ it('keeps content plan items out of cards when the cards request fails', async (
   const user = userEvent.setup();
   const menu = async () => user.click(within(await screen.findByRole('navigation', { name: 'Главное меню' })).getByRole('button', { name: 'Меню' }));
   await menu();
-  await user.click(await screen.findByRole('button', { name: 'Контент', exact: true }));
+  await user.click(await screen.findByRole('button', { name: 'Контент' }));
   expect(await screen.findByText('Fixture content plan')).toBeInTheDocument();
   await menu();
-  await user.click(await screen.findByRole('button', { name: 'Карты и отзывы', exact: true }));
+  await user.click(await screen.findByRole('button', { name: 'Карты и отзывы' }));
   await screen.findByRole('heading', { name: 'Карты и отзывы' });
   expect(await screen.findByText(/Сервис временно вернул некорректный ответ/)).toBeInTheDocument();
   expect(screen.queryByText('Post that is not a map card')).not.toBeInTheDocument();
