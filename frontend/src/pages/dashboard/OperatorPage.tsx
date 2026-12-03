@@ -1,3 +1,4 @@
+import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
@@ -1262,6 +1263,11 @@ const OperatorResultActions = ({
   const services = 'services' in result ? result.services || [] : [];
   const appliedItems = 'applied_items' in result ? result.applied_items || [] : [];
   const drafts = 'drafts' in result ? result.drafts || [] : [];
+  const { language } = useLanguage();
+  const billingActionLabel = 'ui_actions' in result
+    ? result.ui_actions?.find((action) => action.action === 'open_billing')?.label
+    : undefined;
+  const billingLabel = outreachActionLabel(billingActionLabel?.trim() || 'Пополнить баланс', language);
   const billingUrl = 'billing_url' in result ? result.billing_url : undefined;
   const savedResultRef = 'result_ref' in result ? result.result_ref : undefined;
   const resultRef = 'capability' in result && result.capability === 'communications.control_email' && savedResultRef?.entity_id
@@ -1590,7 +1596,7 @@ const OperatorResultActions = ({
         {billingUrl ? (
           <Button type="button" size="sm" variant="outline" asChild>
             <Link to={businessResultHref(billingUrl, businessId)} target="_blank" rel="noopener noreferrer">
-              Пополнить счёт
+              {billingLabel}
               <ExternalLink className="ml-2 h-3.5 w-3.5" />
             </Link>
           </Button>
