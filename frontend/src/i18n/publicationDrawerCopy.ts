@@ -17,3 +17,18 @@ export const publicationDrawerCopy: Record<Language, readonly [
   ha: ['Ba a tsara lokacin aikawa ba tukuna', 'Mataki na gaba', 'Nuna tashoshi', 'A rufe ba tare da adanawa ba?', 'Akwai canje-canjen da ba a adana ba. Ku ci gaba da gyara ko ku yi watsi da canje-canjen ku rufe wallafar.', 'Ci gaba da gyara', 'Yi watsi da canje-canje kuma rufe'],
   kk: ['Жіберу әлі жоспарланған жоқ', 'Келесі қадам', 'Арналарды көрсету', 'Сақтамай жабу керек пе?', 'Жазбадағы өзгерістер сақталмаған. Өңдеуді жалғастыра аласыз немесе өзгерістерді сақтамай, жазбаны жаба аласыз.', 'Өңдеуді жалғастыру', 'Сақтамай жабу'],
 };
+
+export const publicationDetailsPrompt: Record<Language, readonly [title: string, hint: string, action: string]> = {
+  ru: ['Нужно добавить детали', 'Ответьте на несколько вопросов, чтобы LocalOS подготовил конкретный текст.', 'Добавить детали'],
+  en: ['More details needed', 'Answer a few questions so LocalOS can write a more specific draft.', 'Add details'],
+  es: ['Faltan detalles', 'Responde unas preguntas para que LocalOS pueda preparar un borrador más concreto.', 'Añadir detalles'],
+  fr: ['Il manque des précisions', 'Répondez à quelques questions pour que LocalOS puisse rédiger un brouillon plus précis.', 'Ajouter des précisions'],
+  de: ['Weitere Angaben nötig', 'Beantworten Sie ein paar Fragen, damit LocalOS einen konkreteren Entwurf schreiben kann.', 'Angaben ergänzen'],
+  el: ['Λείπουν λεπτομέρειες', 'Απαντήστε σε μερικές ερωτήσεις ώστε το LocalOS να ετοιμάσει πιο συγκεκριμένο κείμενο.', 'Προσθήκη λεπτομερειών'],
+  tr: ['Daha fazla ayrıntı gerekli', 'LocalOS’un daha somut bir taslak hazırlaması için birkaç soruyu yanıtlayın.', 'Ayrıntı ekle'],
+  ar: ['نحتاج إلى مزيد من التفاصيل', 'أجب عن بضعة أسئلة كي يتمكن LocalOS من كتابة مسودة أكثر تحديدًا.', 'إضافة التفاصيل'],
+  th: ['ต้องการรายละเอียดเพิ่มเติม', 'ตอบคำถามสั้น ๆ เพื่อให้ LocalOS เขียนฉบับร่างที่ตรงกับเรื่องของคุณมากขึ้น', 'เพิ่มรายละเอียด'],
+  hy: ['Անհրաժեշտ են լրացուցիչ մանրամասներ', 'Պատասխանեք մի քանի հարցի, որպեսզի LocalOS-ը կարողանա ավելի կոնկրետ տեքստ պատրաստել։', 'Ավելացնել մանրամասներ'],
+  ha: ['Ana buƙatar ƙarin bayani', 'Amsa wasu tambayoyi domin LocalOS ya rubuta daftari mai cikakken bayani.', 'Ƙara bayani'],
+  kk: ['Қосымша мәлімет керек', 'LocalOS нақтырақ мәтін дайындауы үшін бірнеше сұраққа жауап беріңіз.', 'Мәлімет қосу'],
+};

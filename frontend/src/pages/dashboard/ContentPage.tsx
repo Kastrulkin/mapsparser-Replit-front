@@ -1,4 +1,4 @@
-import { publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
+import { publicationDetailsPrompt, publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy, publicationVariantFeedback } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
@@ -2790,6 +2790,7 @@ function ContentWorkspace() {
 
   const [handoffLabel] = publicationHandoffCopy[language];
   const variantCopy = publicationVariantCopy[language];
+  const [detailsPromptTitle, detailsPromptHint, detailsPromptAction] = publicationDetailsPrompt[language];
   const drawerCopy = publicationDrawerCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
   const renderDrawer = () => {
@@ -3610,9 +3611,9 @@ function ContentWorkspace() {
                 ) : null}
                 {needsContext ? (
                   <div className="rounded-2xl border border-amber-200 bg-amber-50 px-3 py-3 text-xs leading-5 text-amber-950">
-                    <div className="font-semibold">Нужно добавить детали</div>
+                    <div className="font-semibold">{detailsPromptTitle}</div>
                     <div className="mt-1">
-                      {generation.message || 'Ответьте на несколько вопросов, чтобы LocalOS подготовил конкретный текст.'}
+                      {(language === 'ru' && generation.message) || detailsPromptHint}
                     </div>
                     <button
                       type="button"
@@ -3625,7 +3626,7 @@ function ContentWorkspace() {
                       }}
                       className="mt-2 inline-flex min-h-9 items-center font-semibold text-amber-950 underline decoration-amber-400 underline-offset-4 hover:decoration-amber-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     >
-                      {generation.action?.label || 'Добавить детали'}
+                      {(language === 'ru' && generation.action?.label) || detailsPromptAction}
                     </button>
                   </div>
                 ) : error ? (
