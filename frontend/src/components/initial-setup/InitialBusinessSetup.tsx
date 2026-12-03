@@ -1,12 +1,81 @@
 import { SetupRunProgress, setupRunState } from './SetupRunProgress';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
-import { useState } from 'react';
-import { setupUrl, useInitialBusinessSetup, visibleError, type Action, type Comparison, type Invite, type PhotoReport, type Setup, type Source, type WebsiteAudit } from './useInitialBusinessSetup';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { api } from '@/services/api';
-import { ServiceProposals } from './ServiceProposals';
+import { SetupFollowUp, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
+
+type Keyword = { text: string; views: number | null; source: string; dated: string };
+type Proposal = {
+  key: string;
+  original: string;
+  description: string;
+  proposed: string;
+  proposed_description: string;
+  keywords: Keyword[];
+  source_url?: string;
+  source_quote?: string;
+  source_origin?: string;
+  price_conflict?: boolean;
+  source_variants?: { url: string; description?: string; price_text?: string }[];
+  accepted?: boolean;
+};
+type Source = {
+  key: string;
+  url: string;
+  kind: 'website' | 'map' | 'social';
+  provider: string;
+  status: string;
+  note?: string;
+  found_on?: string;
+  extraction?: { status: string };
+  connection_required?: string;
+  competitor: boolean;
+  service_count: number;
+  website_audit?: { status: string };
+};
+type Finding = { key: string; text: string; url: string; accepted?: boolean; observed_at?: string; quote?: string; origin?: string };
+type Comparison = {
+  url: string;
+  name: string;
+  platform: string;
+  checked_at: string;
+  our_checked_at: string;
+  ours?: { rating?: string; reviews?: string };
+  theirs?: { rating?: string; reviews?: string };
+  our_services: string[];
+  their_services: string[];
+};
+type Setup = {
+  business_id: string;
+  revision: number;
+  can_edit: boolean;
+  origin: string;
+  provisional: boolean;
+  profile: Record<string, string | null>;
+  sources: Source[];
+  services: Proposal[];
+  seo_dirty: boolean;
+  seo_prepared: boolean;
+  saved: boolean;
+  started: boolean;
+  activity_type?: string;
+  draft_status?: string | null;
+  draft_ready?: boolean;
+  report_ready?: boolean;
+  preparation_progress?: PreparationTask[];
+  photo_report?: SetupPhotos | null;
+  category_keywords: Keyword[];
+  facts: Finding[];
+  profile_choices: (Finding & { field: string })[];
+  comparisons: Comparison[];
+  activity: { message: string; reply: string; at: string }[];
+};
+type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string };
+type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string };
+type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
 const fieldNames: Record<string, string> = {
   name: 'Название', city: 'Город', address: 'Адрес', website: 'Сайт', contact_phone: 'Телефон', contact_email: 'Email',
@@ -17,146 +86,101 @@ const statuses: Record<string, string> = {
   unavailable: 'Не удалось прочитать', link_only: 'Есть ссылка',
 };
 
+const setupUrl = (id: string) => '/operator/initial-setup/' + encodeURIComponent(id);
 const companyUrl = (path: string, businessId: string) => path + (path.includes('?') ? '&' : '?') + 'business_id=' + encodeURIComponent(businessId);
 
-function SiteAudit({ audit, onCheck, busy }: { audit?: WebsiteAudit; onCheck?: () => void; busy: boolean }) {
-  if (audit?.status === 'queued' || audit?.status === 'running') {
-    return <p role="status" className="text-muted-foreground">
-      {audit.status === 'queued' ? 'SEO-проверка в очереди' : 'Проверяем сайт для поиска'}
-    </p>;
+function visibleError(error: unknown) {
+  if (error instanceof Error && error.message) return error.message;
+  if (error && typeof error === 'object' && 'response' in error) {
+    const response = error.response;
+    if (response && typeof response === 'object' && 'data' in response) {
+      const data = response.data;
+      if (data && typeof data === 'object' && 'error' in data && typeof data.error === 'string') return data.error;
+    }
   }
-  if (audit?.status === 'ready') {
-    const total = audit.pages.reduce((sum, page) => sum + page.findings.length, 0);
-    return <details className="space-y-2 border-t pt-2">
-      <summary className="cursor-pointer font-medium">SEO-аудит сайта · {total ? `Рекомендаций: ${total}` : 'Замечаний нет'}</summary>
-      <p className="text-muted-foreground">Проверено страниц: {audit.pages.length} · {new Date(audit.checked_at).toLocaleDateString('ru-RU')}</p>
-      {audit.pages.map(page => <div key={page.url} className="space-y-1">
-        <a href={page.url} target="_blank" rel="noreferrer" className="break-all underline">{page.url}</a>
-        {page.findings.length ? <ul className="space-y-2 pb-2">
-          {page.findings.map(finding => <li key={finding.rule}>
-            <p className="font-medium">{finding.priority === 'review' ? 'Проверить' : 'Исправить'} · {finding.title}</p>
-            <p className="text-muted-foreground">{finding.fix}</p>
-          </li>)}
-        </ul> : <p className="text-muted-foreground">По проверенным элементам замечаний нет.</p>}
-      </div>)}
-      {onCheck && <Button size="sm" variant="outline" disabled={busy} onClick={onCheck}>Обновить SEO-аудит</Button>}
-    </details>;
-  }
-  return <>
-    {audit?.note && <p className="text-muted-foreground">{audit.note}</p>}
-    {onCheck && <Button size="sm" variant="outline" disabled={busy} onClick={onCheck}>
-      {audit ? 'Повторить SEO-проверку' : 'Провести SEO-аудит сайта'}
-    </Button>}
-  </>;
+  return 'Не удалось загрузить или сохранить настройку. Попробуйте ещё раз.';
 }
 
-const photoCategories = {
-  entrance: 'Вход и ориентиры', exterior: 'Фасад', interior: 'Интерьер', team: 'Команда',
-  process: 'Рабочий процесс', result: 'Примеры работ', product: 'Продукт',
-  bedroom: 'Спальня', kitchen: 'Кухня', bathroom: 'Санузел',
-};
-
-function PhotoChoice({ item, send, busy }: {
-  item: { key: string; image_url: string; provider: string };
-  send?: (action: Action) => Promise<boolean>;
-  busy: boolean;
-}) {
-  const [category, setCategory] = useState('');
-  return <li className="flex flex-wrap items-center gap-2 border-t py-2">
-    <a className="underline" href={item.image_url} target="_blank" rel="noreferrer">
-      Посмотреть фото · {platforms[item.provider] || item.provider}
-    </a>
-    {send && <>
-      <select className="min-w-0 rounded-md border bg-background p-1"
-        aria-label="Что показано на фото" value={category} onChange={event => setCategory(event.target.value)}>
-        <option value="">Выберите категорию</option>
-        {Object.entries(photoCategories).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-      </select>
-      <Button size="sm" variant="outline" disabled={busy || !category}
-        onClick={() => void send({ action: 'photo_pick', key: item.key, category })}>Добавить в подборку</Button>
-    </>}
-  </li>;
-}
-
-function PhotoCheck({ report, businessId, send, busy }: {
-  report?: PhotoReport | null;
-  businessId: string;
-  send?: (action: Action) => Promise<boolean>;
-  busy: boolean;
-}) {
-  const [copyStatus, setCopyStatus] = useState('');
-  const library = companyUrl('/dashboard/content?tab=media', businessId);
-  const pending = report?.status === 'queued' || report?.status === 'running';
-  const copyReport = async () => {
-    if (report?.status !== 'ready') return;
-    const lines = [
-      'Фотографии для карточек',
-      `В медиатеке ${report.library_count} фото.`,
-      ...(report.library_categories.length ? ['Категории в медиатеке — ' + report.library_categories.join(', ') + '.'] : []),
-      ...(report.shortlist.length ? ['Подборка с карт', ...report.shortlist.map(photo => `• ${photo.label} — ${photo.image_url}`)] : []),
-      ...(report.cover ? ['Кандидат для обложки — ' + report.cover.toLowerCase() + '.'] : []),
-      ...(report.missing.length ? ['Что доснять или подтвердить', ...report.missing.map(item => '• ' + item.tip)] : []),
-      ...(report.note ? [report.note] : []),
-      ...report.sources.map(source => (platforms[source.provider] || source.provider) + ' — '
-        + (source.status === 'sample' ? 'из галереи доступна выборка' : 'галерея не подтверждена') + '. ' + source.url),
-      'Медиатека LocalOS — ' + new URL(library, window.location.origin).href,
-      'Сохраните согласованные снимки на Яндекс Диске или Google Drive. Подключите папку в разделе «Материалы с Диска» в медиатеке.',
-      'Публикация на картах проводится после согласования.',
-    ];
+export function useInitialBusinessSetup(businessId: string | null, active: boolean) {
+  const [data, setData] = useState<SetupResponse | null>(null);
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState('');
+  const context = active ? businessId : null;
+  const generation = useRef(0);
+  const mutation = useRef(0);
+  const scope = useRef<string | null>(null);
+  const inFlight = useRef(false);
+  scope.current = context;
+  const refresh = useCallback(async (signal?: AbortSignal) => {
+    if (!context) return;
+    const issued = ++generation.current;
     try {
-      await navigator.clipboard.writeText(lines.join('\n'));
-      setCopyStatus('Отчёт скопирован.');
-    } catch {
-      setCopyStatus('Не удалось скопировать автоматически. Выделите и скопируйте текст отчёта.');
+      const response = await api.get(setupUrl(context), { signal });
+      if (scope.current === context && generation.current === issued && !signal?.aborted) {
+        setData(response.data);
+        setError('');
+      }
+    } catch (err) {
+      if (scope.current === context && generation.current === issued && !signal?.aborted) setError(visibleError(err));
+    }
+  }, [context]);
+  useEffect(() => {
+    mutation.current += 1;
+    setData(null);
+    setNotice('');
+    setError('');
+    setBusy(false);
+    inFlight.current = false;
+    if (!context) return;
+    const controller = new AbortController();
+    setLoading(true);
+    void refresh(controller.signal).finally(() => {
+      if (!controller.signal.aborted) setLoading(false);
+    });
+    return () => controller.abort();
+  }, [context, refresh]);
+
+  const state = context && data?.setup?.business_id === context ? data.setup : null;
+  const { reading, working: polling } = setupRunState(state);
+  useEffect(() => {
+    if (!context || !polling || busy) return;
+    const controller = new AbortController();
+    const interval = window.setInterval(() => {
+      if (!inFlight.current) void refresh(controller.signal);
+    }, 2500);
+    return () => { window.clearInterval(interval); controller.abort(); };
+  }, [context, polling, busy, refresh]);
+
+  const send = async (action: Action) => {
+    if (!context || inFlight.current) return false;
+    inFlight.current = true;
+    generation.current += 1;
+    const issued = ++mutation.current;
+    const isCurrent = () => scope.current === context && mutation.current === issued;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api.post(setupUrl(context), { ...action, revision: state?.revision });
+      if (!isCurrent()) return false;
+      setData(result.data);
+      setNotice(result.data.message || '');
+      return result.data.available;
+    } catch (err) {
+      if (!isCurrent()) return false;
+      await refresh();
+      if (isCurrent()) setError(visibleError(err));
+      return false;
+    } finally {
+      if (isCurrent()) {
+        inFlight.current = false;
+        setBusy(false);
+      }
     }
   };
-  return <details className="rounded-lg border p-3">
-    <summary className="cursor-pointer font-medium">Фото для карт и отчёт
-      {pending ? ' · Проверяем' : report?.status === 'ready' ? ' · Готов' : ''}
-    </summary>
-    <div className="mt-2 space-y-3 text-sm">
-      {pending && <p role="status">Проверяем снимки с карт и из медиатеки.</p>}
-      {!report && <p>Подберём ссылки на фото с карт и покажем, что стоит доснять.</p>}
-      {report?.note && <p className="text-muted-foreground">{report.note}</p>}
-      {report?.status === 'ready' && <>
-        <p>В медиатеке {report.library_count} фото.{report.library_categories.length > 0
-          && ' Подтверждено — ' + report.library_categories.join(', ') + '.'}</p>
-        {report.shortlist.length > 0 && <div>
-          <h3 className="font-medium">Подборка с карт</h3>
-          <ul>{report.shortlist.map(photo => <li key={photo.key}>
-            <a className="underline" href={photo.image_url} target="_blank" rel="noreferrer">{photo.label}</a>
-            {' · '}
-            <a className="underline" href={photo.source_url} target="_blank" rel="noreferrer">Карточка-источник</a>
-          </li>)}</ul>
-        </div>}
-        {report.cover && <p>Кандидат для обложки — {report.cover.toLowerCase()}.</p>}
-        {report.missing.length > 0 && <div>
-          <h3 className="font-medium">Что доснять или подтвердить</h3>
-          <ul className="list-disc space-y-1 pl-5">{report.missing.map(item => <li key={item.label}>{item.tip}</li>)}</ul>
-        </div>}
-        {report.sources.length > 0 && <div>
-          <h3 className="font-medium">Проверенные площадки</h3>
-          <ul>{report.sources.map(source => <li key={source.url}>
-            <a className="underline" href={source.url} target="_blank" rel="noreferrer">{platforms[source.provider] || source.provider}</a>
-            {' · '}{source.status === 'sample' ? `Снимков в выборке: ${source.count}` : 'Галерея не подтверждена'}
-          </li>)}</ul>
-        </div>}
-        {report.rejected > 0 && <p className="text-muted-foreground">Не прошли проверку качества или не открылись: {report.rejected}.</p>}
-        {report.review.length > 0 && <details>
-          <summary className="cursor-pointer">Уточнить, что показано на фото · {report.review.length}</summary>
-          <ul className="mt-2">{report.review.map(item => <PhotoChoice key={item.key} item={item} send={send} busy={busy} />)}</ul>
-        </details>}
-        <p className="text-muted-foreground">После согласования сохраните снимки на Яндекс Диске или Google Drive и подключите папку в медиатеке. Оригиналы останутся в облаке компании.</p>
-      </>}
-      <div className="flex flex-wrap items-center gap-2">
-        <Link className="underline" to={library}>Открыть медиатеку</Link>
-        {report?.status === 'ready' && <Button size="sm" variant="outline" onClick={() => void copyReport()}>Скопировать отчёт</Button>}
-        {send && !pending && <Button size="sm" variant="outline" disabled={busy}
-          onClick={() => void send({ action: 'photo_check' })}>{report ? 'Обновить проверку' : 'Проверить фото'}</Button>}
-      </div>
-      {copyStatus && <p role="status">{copyStatus}</p>}
-    </div>
-  </details>;
+  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh };
 }
 
 function ViewLinks({ businessId }: { businessId: string }) {
@@ -171,9 +195,45 @@ function ViewLinks({ businessId }: { businessId: string }) {
   </nav>;
 }
 
+function Services({ items, send, disabled }: { items: Proposal[]; send?: (action: Action) => Promise<boolean>; disabled: boolean }) {
+  return <div className="space-y-2">
+    {items.map(item => <details key={item.key} className="rounded-lg border p-3">
+      <summary className="cursor-pointer font-medium">{item.original}{item.accepted ? ' · Сохранено' : ''}</summary>
+      <div className="my-3 grid gap-4 text-sm sm:grid-cols-2">
+        <div><h4 className="font-medium">Исходный вариант</h4><p>{item.original}</p><p className="text-muted-foreground">{item.description || 'Описание отсутствует'}</p></div>
+        <div><h4 className="font-medium">Предлагаем</h4><p>{item.proposed}</p><p className="text-muted-foreground">{item.proposed_description || 'Описание пока не подготовлено'}</p></div>
+      </div>
+      <p className="mb-2 text-sm">Запросы по услуге · {item.keywords.map(keyword => keyword.text).join(', ')}</p>
+      {item.price_conflict && !item.accepted && <div className="mb-2 rounded-md border p-2 text-sm" role="note">
+        <p className="font-medium">В источниках разные цены. Проверьте и подтвердите описание услуги.</p>
+        <ul>{item.source_variants?.map((variant, index) => <li key={variant.url + index}><a className="underline" href={variant.url} target="_blank" rel="noreferrer">Источник</a> · {variant.price_text || variant.description}</li>)}</ul>
+      </div>}
+      {item.source_quote && <blockquote className="mb-2 border-l-2 pl-2 text-sm text-muted-foreground">{item.source_origin === 'owner_text' ? 'Из предоставленного текста: ' : 'В источнике: '}{item.source_quote}</blockquote>}
+      {item.source_url && <a className="text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+      {send && !item.accepted && <ServiceEdit key={item.key + item.proposed + item.proposed_description} item={item} send={send} disabled={disabled} />}
+    </details>)}
+  </div>;
+}
+
+function ServiceEdit({ item, send, disabled }: { item: Proposal; send: (action: Action) => Promise<boolean>; disabled: boolean }) {
+  const [name, setName] = useState(item.proposed);
+  const [description, setDescription] = useState(item.proposed_description);
+  return <form className="mt-3 space-y-2" onSubmit={event => {
+    event.preventDefault();
+    void send({ action: 'service', key: item.key, name, description });
+  }}>
+    <label className="block space-y-1 text-sm">Название варианта<Input value={name} maxLength={240} onChange={event => setName(event.target.value)} required /></label>
+    <label className="block space-y-1 text-sm">Описание варианта<textarea className="block w-full rounded-md border bg-background px-3 py-2" value={description} maxLength={1200} onChange={event => setDescription(event.target.value)} /></label>
+    <div className="flex flex-wrap gap-2">
+      <Button size="sm" type="submit" disabled={disabled || !name.trim()}>Сохранить вариант</Button>
+      <Button size="sm" type="button" variant="outline" disabled={disabled} onClick={() => void send({ action: 'service', key: item.key, name: item.original, description: item.description })}>Оставить исходный</Button>
+    </div>
+  </form>;
+}
+
 function Keywords({ state }: { state: Setup }) {
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground">Город компании · {state.profile.city || 'не указан'}. Частотность из Wordstat. Регион поиска может отличаться от города компании.</p>
+    <p className="text-sm text-muted-foreground">Город компании · {state.profile.city || 'не указан'}. Частотность Wordstat — из сохранённых данных. Регион частотности источника может отличаться.</p>
     {[...(state.category_keywords?.length ? [{ key: 'activity-type', original: state.activity_type ?? 'Вид деятельности', keywords: state.category_keywords }] : []), ...state.services].map(item => <details className="rounded-lg border p-3" key={item.key}>
       <summary className="cursor-pointer font-medium">{item.original}</summary>
       <ul className="mt-2 space-y-2 text-sm">
@@ -204,10 +264,19 @@ function Comparisons({ rows }: { rows: Comparison[] }) {
   </details>)}</div>;
 }
 
-export function InitialSetupMenuResult({ businessId, section }: { businessId: string | null | undefined; section: 'competitors' | 'profile' }) {
-  const setup = useInitialBusinessSetup(businessId || null, Boolean(businessId));
+export function InitialSetupMenuResult({ businessId, section }: { businessId: string | null | undefined; section: 'services' | 'keywords' | 'competitors' | 'profile' }) {
+  const setup = useInitialBusinessSetup(businessId || null, Boolean(businessId) && import.meta.env.VITE_LOCALOS_INITIAL_SETUP_ENABLED === 'true');
   const state = setup.state;
   if (!state) return null;
+  if (section === 'services' && state.services.length) return <section className="space-y-3 rounded-lg border bg-card p-4">
+    <h3 className="font-semibold">Предложения первичной настройки</h3>
+    {setup.error && <p role="alert" className="text-sm text-destructive">{setup.error}</p>}
+    {setup.notice && <p role="status" className="text-sm">{setup.notice}</p>}
+    <Services items={state.services} send={state.can_edit ? setup.send : undefined} disabled={setup.busy || state.seo_dirty} />
+  </section>;
+  if (section === 'keywords' && (state.services.length || state.category_keywords?.length)) return <section className="space-y-3 rounded-lg border bg-card p-4">
+    <h3 className="font-semibold">Семантическое ядро компании</h3><Keywords state={state} />
+  </section>;
   if (section === 'competitors' && state.comparisons.length) return <section className="space-y-3 rounded-lg border bg-card p-4">
     <h3 className="font-semibold">Сравнение по добавленным карточкам</h3><Comparisons rows={state.comparisons} />
   </section>;
@@ -259,8 +328,26 @@ function Handoff({ state }: { state: Setup }) {
   </details>;
 }
 
+
+function SourceTextForm({ source, send, disabled }: { source: Source; send: (action: Action) => Promise<boolean>; disabled: boolean }) {
+  const [text, setText] = useState('');
+  const id = 'source-text-' + source.key;
+  return <details className="mt-2 rounded-md border p-2">
+    <summary className="cursor-pointer text-sm font-medium">Вставить данные из источника</summary>
+    <form className="mt-2 space-y-2" onSubmit={async event => {
+      event.preventDefault();
+      if (await send({ action: 'source_text', key: source.key, text })) setText('');
+    }}>
+      <p className="text-xs text-muted-foreground">Вставьте описание компании, перечень услуг или прайс. После разбора проверьте предложенные значения. Текст будет отмечен как предоставленный вами.</p>
+      <label className="block text-sm" htmlFor={id}>Текст из источника</label>
+      <textarea id={id} className="block min-h-32 w-full rounded-md border bg-background px-3 py-2 text-sm" maxLength={12000} value={text} disabled={disabled} onChange={event => setText(event.target.value)} />
+      <Button size="sm" disabled={disabled || text.trim().length < 15}>Разобрать текст</Button>
+    </form>
+  </details>;
+}
+
 export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType<typeof useInitialBusinessSetup>; isStaff: boolean; onExit: () => void }) {
-  const { state, send, available, loading, canEdit, error, notice, busy, reading } = setup;
+  const { state, send, available, loading, canEdit, error, notice, busy } = setup;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
     {error && <Button variant="outline" onClick={() => void setup.refresh()}>Повторить</Button>}
@@ -304,12 +391,13 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
             </div>
             {source.found_on && <p className="text-muted-foreground">Найдено на сайте</p>}
             {source.note && <p className="text-muted-foreground">{source.note}</p>}
-            {source.kind === 'website' && source.status === 'ready' && <SiteAudit
-              audit={source.website_audit} busy={busy}
-              onCheck={state.can_edit ? () => void send({ action: 'website_audit', key: source.key }) : undefined}
-            />}
+              {source.extraction?.status === 'ready' && <p className="text-xs text-muted-foreground">Данные разобраны. Проверьте найденные поля и услуги перед сохранением.</p>}
+              {source.connection_required === 'vk' && <Link className="text-sm underline" to={companyUrl('/dashboard/settings', state.business_id)}>Подключить VK в настройках</Link>}
+              {state.can_edit && source.kind !== 'map' && !source.competitor && source.status === 'ready' && <Button size="sm" variant="outline" disabled={busy} onClick={() => void send({ action: 'source_refresh', key: source.key })}>Перечитать источник</Button>}
+              {state.can_edit && source.kind !== 'map' && !source.competitor && <SourceTextForm key={source.key} source={source} send={send} disabled={busy || source.status === 'queued' || source.status === 'running'} />}
+
             {state.can_edit && <div className="flex flex-wrap gap-1">
-              {source.status === 'unavailable' && <Button size="sm" variant="outline" disabled={busy} onClick={() => void send({ action: 'retry', key: source.key })}>Повторить чтение</Button>}
+              {(source.status === 'unavailable' || (source.status === 'link_only' && source.provider === 'vk') || (source.status === 'ready' && source.extraction?.status === 'unavailable')) && <Button size="sm" variant="outline" disabled={busy} onClick={() => void send({ action: 'retry', key: source.key })}>Повторить сбор</Button>}
               <Button size="sm" variant="ghost" disabled={busy} onClick={() => void send({ action: 'remove', key: source.key })}>Исключить из подготовки</Button>
             </div>}
           </li>)}
@@ -322,13 +410,14 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
         <summary className="cursor-pointer font-medium">Проверить найденные контакты и адрес</summary>
         <ul className="mt-2 space-y-2 text-sm">{state.profile_choices.map(item => <li key={item.key} className="space-y-1">
           <p><strong>{fieldNames[item.field] || item.field}</strong> · {item.text}</p><p className="text-muted-foreground">Сейчас · {state.profile[item.field] || 'не заполнено'}</p>
+          {item.quote && <blockquote className="border-l-2 pl-2 text-sm text-muted-foreground">{item.origin === 'owner_text' ? 'Из предоставленного текста: ' : 'В источнике: '}{item.quote}</blockquote>}
           {item.url && <a className="mr-2 underline" href={item.url} target="_blank" rel="noreferrer">Источник</a>}
           {state.can_edit && item.text !== state.profile[item.field] && <Button size="sm" variant="outline" disabled={busy} onClick={() => void send({ action: 'profile', key: item.key })}>Использовать это значение</Button>}
         </li>)}</ul>
       </details>}
       {state.services.length > 0 && <details className="rounded-lg border p-3"><summary className="mb-2 cursor-pointer font-medium">Услуги и предложенные изменения · {state.services.length}</summary>
-        <ServiceProposals key={state.business_id} items={state.services} send={state.can_edit ? send : undefined}
-          disabled={busy || state.seo_dirty} error={error} /></details>}
+        {state.services.some(item => item.price_conflict && !item.accepted) && <p className="mb-2 text-sm" role="status">Перед сохранением выберите цены в услугах с разными данными источников.</p>}
+        <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} /></details>}
       {state.seo_prepared && (state.services.length > 0 || Boolean(state.category_keywords?.length)) && <details className="space-y-2 rounded-lg border p-3">
         <summary className="cursor-pointer font-medium">Семантическое ядро</summary>
         <Keywords state={state} />
@@ -341,8 +430,6 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
         </li>)}</ul>
       </details>}
       {state.comparisons.length > 0 && <Comparisons rows={state.comparisons} />}
-      {state.started && <PhotoCheck key={state.business_id} report={state.photo_report} businessId={state.business_id}
-        busy={busy || reading} send={state.can_edit ? send : undefined} />}
       {state.can_edit && !state.started && <Button disabled={busy} onClick={() => void send({ action: 'start' })}>Начать настройку</Button>}
       {state.can_edit && state.started && !run.working && (state.sources.some(source => source.status === 'added') ?
         <Button disabled={busy} onClick={() => void send({ action: 'read' })}>Собрать данные</Button> :
@@ -353,7 +440,10 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
         !run.waitingForSource && (!state.seo_prepared || state.seo_dirty) &&
           <Button disabled={busy} onClick={() => void send({ action: 'prepare' })}>Разобрать услуги и подобрать запросы</Button>)}
       {run.review && !state.services.length && <p className="text-sm text-muted-foreground">Услуг пока не найдено. Добавьте услугу в каталоге или пришлите ссылку на источник.</p>}
-      {isStaff && state.saved && !run.working && !state.seo_dirty && <Handoff key={state.business_id} state={state} />}
+      {state.started && !run.working && (state.saved || run.review || state.photo_report || state.sources.some(source => source.status === 'ready')) && <SetupFollowUp key={'follow-up:' + state.business_id} businessId={state.business_id} revision={state.revision}
+        saved={state.saved && !state.seo_dirty} canEdit={state.can_edit} busy={busy}
+        reportReady={state.report_ready} tasks={state.preparation_progress} photos={state.photo_report} send={send} refresh={setup.refresh} />}
+      {isStaff && state.saved && !run.working && !state.seo_dirty && <Handoff key={'handoff:' + state.business_id} state={state} />}
       <ViewLinks businessId={state.business_id} />
     </>}
   </section>;

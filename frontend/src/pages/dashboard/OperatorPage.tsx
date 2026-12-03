@@ -1,3 +1,11 @@
+import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
+import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
+import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
+import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
+import { operatorChatContextCopy, operatorResultSummaryCopy, operatorSearchApprovalCopy } from "@/i18n/operatorChatContextCopy";
+import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
+import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
+import { outreachActionLabel } from '@/i18n/outreachActionCopy';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import './OperatorPage.css';
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
@@ -37,9 +45,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
-import { useInitialBusinessSetup } from '@/components/initial-setup/useInitialBusinessSetup';
-import { ServiceProposals } from '@/components/initial-setup/ServiceProposals';
+import { InitialSetupChat, useInitialBusinessSetup } from '@/components/initial-setup/InitialBusinessSetup';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from '@/lib/utils';
@@ -94,7 +100,7 @@ type OperatorChatResult = {
   conversation_id?: string;
   capability?: string;
   capability_status?: string;
-  capabilities?: string[];
+  capabilities?: Array<string | { key?: string; title?: string; status?: string }>;
   capability_catalog?: Array<{
     name?: string;
     title?: string;
@@ -164,7 +170,6 @@ type OperatorChatResult = {
     id?: string;
     service_id?: string;
     before_name?: string;
-    before_description?: string;
     optimized_name?: string;
     seo_description?: string;
   }>;
@@ -264,15 +269,6 @@ const resultText = (result: OperatorChatResult | RefreshResult | null) => {
   );
 };
 
-function operatorReplyText(message: ChatMessage) {
-  const result = message.result;
-  const text = message.text.replace(/DeepSeek/gi, 'ИИ');
-  if (!result || !('service_suggestions' in result) || !result.service_suggestions?.length) return text;
-  const comparisons = new Set(result.service_suggestions.map(item =>
-    `${item.before_name} → ${item.optimized_name}`.replace(/DeepSeek/gi, 'ИИ')));
-  return text.split('\n').filter(line => !comparisons.has(line.trim())).join('\n').trim();
-}
-
 const draftText = (result: OperatorChatResult | RefreshResult | null) => {
   if (!result) return '';
   return (
@@ -318,15 +314,12 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const selectedWorkName = selectedWork?.type === 'partner' ? workParams.get('partner_name') : null;
   const { language } = useLanguage();
   const copy = operatorPageCopyForLanguage(language);
-  const toolbar = language === 'ru'
-    ? { tasks: 'Задачи', menu: 'Меню Оператора', history: 'История обращений', help: 'Как пользоваться', input: 'Вопрос или поручение для LocalOS' }
-    : language === 'el'
-      ? { tasks: 'Εργασίες', menu: 'Μενού χειριστή', history: 'Ιστορικό αιτημάτων', help: 'Οδηγίες χρήσης', input: 'Εργασία για τον χειριστή' }
-      : { tasks: 'Tasks', menu: 'Operator menu', history: 'Request history', help: 'How to use', input: 'Task for LocalOS' };
+  const [tasks, menu, history, help, , , historyDescription, helpDescription, helpBody, closeLabel] = operatorToolbarCopy[language];
+  const [taskDescription, noTaskSelected, noSearches, searchLabel, searchStatus] = operatorTaskPickerCopy[language];
+  const [partnerLabel, partnerHint, backToPartner, setupHint, backToChat, retryLabel, showSearchResults] = operatorChatContextCopy[language];
   const demoMode = Boolean(user?.demo_mode);
   const [setupRequested, setSetupRequested] = useState(false);
-  const initialSetupEnabled = import.meta.env.VITE_LOCALOS_INITIAL_SETUP_ENABLED === 'true';
-  const setupLink = initialSetupEnabled && workParams.get('setup') === '1';
+  const setupLink = workParams.get('setup') === '1';
   const setupMode = !demoMode && Boolean(currentBusinessId) && (setupLink || setupRequested);
   const setupTarget = workParams.get('business_id');
   const setupBusinessId = setupTarget && setupTarget !== currentBusinessId ? null : currentBusinessId;
@@ -593,7 +586,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       if (ok && initialSetup.state) setChatMessage('');
       return;
     }
-    if (initialSetupEnabled && currentBusinessId && !source && /^(?:начать|начни|открой|продолжи)\s+(?:первичн\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!]?$/i.test(text)) {
+    if (currentBusinessId && !source && /^(?:начать|начни|открой|продолжи)\s+(?:первичн\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!]?$/i.test(text)) {
       setSetupRequested(true);
       setChatMessage('');
       return;
@@ -656,6 +649,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       const response = await api.post('/operator/chat', {
         business_id: currentBusinessId,
         message: text,
+        locale: language,
         journey_action_id: workActionId || undefined,
         work_ref: workRef || undefined,
         selected_object: workRef && new URL(workRef, 'https://localos.pro').searchParams.get('item_id') ? { type: 'content_item', id: new URL(workRef, 'https://localos.pro').searchParams.get('item_id') } : undefined,
@@ -681,6 +675,17 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       if(activeBusiness.current!==currentBusinessId)return;
       pendingRequest.current = { businessId: "", text: "", groupId: "", id: "" };
       appendPair(text, result);
+      if (result.capability === 'business.initial_setup' && ['queued', 'processing', 'completed'].includes(result.status)) {
+        setSetupRequested(true);
+        if (!panel) {
+          setSearchParams(current => {
+            const next = new URLSearchParams(current);
+            next.set('setup', '1');
+            next.set('business_id', currentBusinessId);
+            return next;
+          }, { replace: true });
+        }
+      }
       if (result.task?.id && (!result.task.business_id || result.task.business_id === currentBusinessId)) {
         const task = { ...result.task, business_id: currentBusinessId };
         setSavedSearchTask(task);
@@ -926,22 +931,22 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const toolbarActions = (
         <div className="flex items-center gap-1">
           <Sheet open={tasksOpen} onOpenChange={setTasksOpen}>
-            <SheetTrigger asChild><Button variant="ghost"><ListTodo aria-hidden="true" />{toolbar.tasks}</Button></SheetTrigger>
-            <SheetContent className="flex w-full max-w-full flex-col sm:max-w-md">
-              <SheetHeader><SheetTitle>{toolbar.tasks}</SheetTitle><SheetDescription>Выберите поиск, чтобы продолжить работу в чате.</SheetDescription></SheetHeader>
+            <SheetTrigger asChild><Button variant="ghost"><ListTodo aria-hidden="true" />{tasks}</Button></SheetTrigger>
+            <SheetContent closeLabel={closeLabel} className="flex w-full max-w-full flex-col sm:max-w-md">
+              <SheetHeader><SheetTitle>{tasks}</SheetTitle><SheetDescription>{taskDescription}</SheetDescription></SheetHeader>
               <div className="min-h-0 space-y-2 overflow-y-auto py-4">
-                <Button className="w-full justify-start" variant="ghost" onClick={() => { selectSearch(''); setTasksOpen(false); }}>Без выбранного поиска</Button>
-                {!searchTasks.length && <p className="text-sm text-muted-foreground">Поисков пока нет. Опишите задачу в чате.</p>}
-                {searchTasks.map(task => <button key={task.id} type="button" aria-pressed={selectedSearchId === task.id} className="w-full rounded-lg border border-input p-3 text-left hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
+                <Button className="w-full justify-start" variant="ghost" onClick={() => { selectSearch(''); setTasksOpen(false); }}>{noTaskSelected}</Button>
+                {!searchTasks.length && <p className="text-sm text-muted-foreground">{noSearches}</p>}
+                {searchTasks.map(task => <button key={task.id} type="button" aria-pressed={selectedSearchId === task.id} className="w-full rounded-lg border border-input p-3 text-start hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onClick={() => {
                   selectSearch(task.id); setTasksOpen(false);
-                }}><span className="block break-words font-medium">{task.display_name || 'Поиск компаний'}</span><span className="mt-1 block text-xs text-muted-foreground">{task.presentation?.label || 'Открыть состояние'}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString()}`}</span></button>)}
+                }}><span className="block break-words font-medium">{task.display_name || searchLabel}</span><span className="mt-1 block text-xs text-muted-foreground">{operatorTaskStatusLabel(task.presentation?.label, language) ?? searchStatus}{(task.updated_at || task.created_at) && ` · ${new Date(task.updated_at || task.created_at || '').toLocaleDateString(language)}`}</span></button>)}
               </div>
             </SheetContent>
           </Sheet>
-          <DropdownMenu><DropdownMenuTrigger asChild><Button ref={menuTriggerRef} size="icon" variant="ghost" aria-label={toolbar.menu}><MoreHorizontal aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
+          <DropdownMenu><DropdownMenuTrigger asChild><Button ref={menuTriggerRef} size="icon" variant="ghost" aria-label={menu}><MoreHorizontal aria-hidden="true" /></Button></DropdownMenuTrigger><DropdownMenuContent align="end">
             <DropdownMenuItem onSelect={() => setFeedbackOpen(true)}>{copy.feedback.button}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setHistoryOpen(true)}>{toolbar.history}</DropdownMenuItem>
-            <DropdownMenuItem onSelect={() => setHelpOpen(true)}>{toolbar.help}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setHistoryOpen(true)}>{history}</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => setHelpOpen(true)}>{help}</DropdownMenuItem>
           </DropdownMenuContent></DropdownMenu>
           {panel && <>
             <Button size="icon" variant="ghost" asChild><Link to={'/dashboard/operator' + (expandedParams.size ? '?' + expandedParams.toString() : '')} aria-label={expandLabel} title={expandLabel}><Maximize2 aria-hidden="true" /></Link></Button>
@@ -959,14 +964,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         </div>
         {toolbarActions}
       </header> : <DashboardPageHeader title={copy.title} actions={toolbarActions} className="shrink-0" />}
-      {selectedWork?.type === 'partner' && workRef && <section aria-label="Выбранный партнёр" className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
-        <p className="font-medium">Обсуждаем партнёра{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
-        <p className="mt-1 text-muted-foreground">Проверьте запрос и отправьте его в чат. Подготовка письма ничего не отправляет партнёру.</p>
-        <Button variant="link" className="h-auto px-0 py-1" asChild><Link to={workRef}>Вернуться к партнёру</Link></Button>
+      {selectedWork?.type === 'partner' && workRef && <section aria-label={partnerLabel} className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
+        <p className="font-medium">{partnerLabel}{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
+        <p className="mt-1 text-muted-foreground">{partnerHint}</p>
+        <Button variant="link" className="h-auto px-0 py-1" asChild><Link to={workRef}>{backToPartner}</Link></Button>
       </section>}
       <BetaFeedbackBanner dialogOnly onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} open={feedbackOpen} onOpenChange={setFeedbackOpen} area="operator" title={copy.title} description={copy.betaDescription} businessId={currentBusinessId} businessName={businessName} />
-      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>История обращений</DialogTitle><DialogDescription>Сохранённые команды, ответы и распознавание голоса.</DialogDescription></DialogHeader>{historyOpen && currentBusinessId && <OperatorRequestHistory key={currentBusinessId} initiallyOpen businessId={currentBusinessId} language={language} />}</DialogContent></Dialog>
-      <Dialog open={helpOpen} onOpenChange={setHelpOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }}><DialogHeader><DialogTitle>Как пользоваться</DialogTitle><DialogDescription>Напишите задачу обычным языком или запишите голосом.</DialogDescription></DialogHeader><p className="text-sm">LocalOS покажет результат или уточнит недостающее. Для продолжения поиска выберите его в «Задачах». Отправка писем и другие внешние действия требуют подтверждения.</p></DialogContent></Dialog>
+      <Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{history}</DialogTitle><DialogDescription>{historyDescription}</DialogDescription></DialogHeader>{historyOpen && currentBusinessId && <OperatorRequestHistory key={currentBusinessId} initiallyOpen businessId={currentBusinessId} language={language} />}</DialogContent></Dialog>
+      <Dialog open={helpOpen} onOpenChange={setHelpOpen}><DialogContent onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }}><DialogHeader><DialogTitle>{help}</DialogTitle><DialogDescription>{helpDescription}</DialogDescription></DialogHeader><p className="text-sm">{helpBody}</p></DialogContent></Dialog>
       <div className={cn("flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden bg-background", !panel && "rounded-xl border border-border shadow-sm")}>
         {!setupMode && currentBusinessId && activeSearchTask?.id && <div className="shrink-0 border-b border-border px-3 py-2"><OutreachTaskStatus key={`${currentBusinessId}:${activeSearchTask.id}`} businessId={currentBusinessId} initialTask={activeSearchTask} onRefresh={refreshOutreachResults} onChange={() => setTasksOpen(true)} onContinue={command => {
           setSelectedSearchId(activeSearchTask.id);
@@ -977,14 +982,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
             <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true} onExit={exitInitialSetup} /> :
-            <div className="space-y-2 p-4"><p role="status">Выберите кабинет из ссылки, чтобы открыть его настройку.</p>
-              <Button variant="ghost" onClick={exitInitialSetup}>Рабочий чат</Button></div>) : <>
+            <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
+              <Button variant="ghost" onClick={exitInitialSetup}>{backToChat}</Button></div>) : <>
           {historyError ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">
               <span>{historyError}</span>
               <Button size="sm" variant="outline" onClick={() => setHistoryRetry((current) => current + 1)} disabled={historyLoading}>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                Повторить
+                {retryLabel}
               </Button>
             </div>
           ) : null}
@@ -1000,10 +1005,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               </div>
               <h2 className="mt-4 text-lg font-semibold text-slate-950">{copy.emptyTitle}</h2>
               <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">
-                {language === 'ru' ? 'Опишите, что нужно сделать. Можно начать с примера.' : copy.emptyDescription}
+                {"Опишите, что нужно сделать. Можно начать с примера."}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {(language === 'ru' ? ['Найди 3 компании для сотрудничества', 'Подготовь пост о наших услугах', 'Покажи отзывы без ответа'] : copy.examples.slice(0, 3)).map((command) => (
+                {['Найди 3 компании для сотрудничества', 'Подготовь пост о наших услугах', 'Покажи отзывы без ответа'].map((command) => (
                   <button
                     key={command}
                     type="button"
@@ -1027,13 +1032,13 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                   )}
                 >
                   {message.role === 'operator' ? <OperatorReply animate={message.fresh} text={message.result && 'approval' in message.result && message.result.approval?.capability === 'partnerships.continue_outreach' && !('credit_quote' in message.result && message.result.credit_quote)
-                    ? 'Прежние условия поиска устарели. Откройте актуальную стоимость в кредитах LocalOS.'
-                    : operatorReplyText(message)} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
+                    ? operatorSearchApprovalCopy[language][0]
+                    : message.text.replace(/DeepSeek/gi, 'ИИ')} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
                   {message.role === 'operator' && currentBusinessId && message.result && 'task' in message.result && message.result.task?.id && message.result.task.id !== selectedSearchId && (!message.result.task.business_id || message.result.task.business_id === currentBusinessId) && <Button size="sm" variant="ghost" onClick={() => {
                     const task = searchTaskFromResult(message.result); if (!task) return;
                     setSavedSearchTask({ ...task, business_id: currentBusinessId }); setSelectedSearchId(task.id);
                     selectSearch(task.id);
-                  }}>Показать текущий результат поиска</Button>}
+                  }}>{showSearchResults}</Button>}
                   {message.role === 'operator' && currentBusinessId && <OperatorSpeech key={`${currentBusinessId}:${message.id}`} businessId={currentBusinessId} messageId={message.result?.message_id || message.id} prepare={message.result?.input_type === 'voice'} />}
                   {message.role === 'operator' && message.result ? (
                     <OperatorResultActions
@@ -1090,11 +1095,11 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               disabled={demoMode || (setupMode && (!initialSetup.state || !initialSetup.canEdit || initialSetup.busy))}
               aria-describedby={demoMode ? 'operator-demo-readonly' : undefined}
               rows={1}
-              aria-label={setupMode ? 'Сообщение для первичной настройки' : toolbar.input}
+              aria-label={setupMode ? 'Сообщение для первичной настройки' : 'Вопрос или поручение для LocalOS'}
               className="min-h-12 max-h-36 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
-              placeholder={setupMode ? 'Вставьте ссылку или дополните данные компании…' : language === 'ru' ? 'Напишите, что нужно сделать…' : copy.placeholder}
+              placeholder={setupMode ? 'Вставьте ссылку или дополните данные компании…' : 'Напишите, что нужно сделать…'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();
@@ -1146,10 +1151,9 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
   onRefreshRef.current = onRefresh;
   const [actionBusy, setActionBusy] = useState(false);
   const actionInFlight = useRef(false);
-  const initialTaskActive = Boolean(initialTask.presentation?.active);
   useEffect(() => {
     let active = true;
-    let working = initialTaskActive;
+    let working = !!initialTask.presentation?.active;
     let inFlight = false;
     const refresh = async () => {
       if (inFlight) return;
@@ -1173,9 +1177,18 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
     document.addEventListener('visibilitychange', focusRefresh);
     window.addEventListener('focus', focusRefresh);
     return () => { active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', focusRefresh); window.removeEventListener('focus', focusRefresh); };
-  }, [businessId, initialTask.id, initialTaskActive, refreshVersion]);
+  }, [businessId, initialTask.id, refreshVersion]);
+  const { language } = useLanguage();
+  const taskName = task.display_name || operatorTaskPickerCopy[language][3];
+  const [detailsTitle, criteria, target, candidates, searches, history, refreshErrorLabel, retry] = outreachSearchDetailsCopy[language];
+  const searchLimits: [string, number | undefined][] = [
+    [target, task.config?.target_count],
+    [candidates, task.config?.max_candidates],
+    [searches, task.config?.max_search_calls],
+  ];
+  const numberFormat = localizedNumberFormat(language);
   return <div className="space-y-2">
-    {onContinue ? <OutreachChatSummary name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={task.display_name || 'Выбранный поиск'} presentation={task.presentation} busy={actionBusy} onAction={async action => {
+    {onContinue ? <OutreachChatSummary language={language} name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;
       actionInFlight.current = true; setActionBusy(true);
       try {
@@ -1185,8 +1198,25 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
       } catch { setRefreshError(true); }
       finally { actionInFlight.current = false; setActionBusy(false); }
     }} />}
-    <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}><DialogContent className="max-h-[85dvh] overflow-y-auto"><DialogHeader><DialogTitle>Подробности поиска</DialogTitle><DialogDescription>{task.display_name || "Выбранный поиск"}</DialogDescription></DialogHeader><OutreachGroupCard name={task.display_name || "Выбранный поиск"} presentation={task.presentation} /><details><summary className="cursor-pointer py-2 text-sm">Условия поиска</summary><p className="text-sm text-muted-foreground">Цель: {task.config?.target_count ?? "не указана"} · До {task.config?.max_candidates ?? "—"} кандидатов · До {task.config?.max_search_calls ?? "—"} поисковых запросов</p></details><Button variant="outline" asChild><Link to={businessResultHref(`/dashboard/partnerships?search_task_id=${task.id}`, businessId)}>Компании и история поиска</Link></Button></DialogContent></Dialog>
-    {refreshError && <p role="alert" className="text-sm text-destructive">Не удалось обновить состояние. Показаны последние сохранённые данные{task.presentation?.updated_at ? ` · ${new Date(task.presentation.updated_at).toLocaleTimeString()}` : ""}. <Button size="sm" variant="ghost" onClick={() => setRefreshVersion(value => value + 1)}>Повторить</Button></p>}
+    <Dialog open={detailsOpen} onOpenChange={setDetailsOpen}>
+      <DialogContent className="max-h-[85dvh] overflow-y-auto">
+        <DialogHeader>
+          <DialogTitle>{detailsTitle}</DialogTitle>
+          <DialogDescription>{taskName}</DialogDescription>
+        </DialogHeader>
+        <OutreachGroupCard name={taskName} presentation={task.presentation} />
+        <details>
+          <summary className="cursor-pointer py-2 text-sm">{criteria}</summary>
+          <dl className="grid gap-1 text-sm text-muted-foreground">
+            {searchLimits.map(([label, value]) => <div key={label} className="flex items-start justify-between gap-3">
+              <dt>{label}</dt><dd className="tabular-nums">{value == null ? '—' : numberFormat.format(value)}</dd>
+            </div>)}
+          </dl>
+        </details>
+        <Button variant="outline" asChild><Link className="h-auto min-h-10 whitespace-normal text-center" to={businessResultHref(`/dashboard/partnerships?search_task_id=${task.id}`, businessId)}>{history}</Link></Button>
+      </DialogContent>
+    </Dialog>
+    {refreshError && <p role="alert" className="text-sm text-destructive">{refreshErrorLabel}{task.presentation?.updated_at ? ` · ${new Date(task.presentation.updated_at).toLocaleTimeString(language)}` : ''} <Button size="sm" variant="ghost" onClick={() => setRefreshVersion(value => value + 1)}>{retry}</Button></p>}
   </div>;
 }
 
@@ -1244,6 +1274,11 @@ const OperatorResultActions = ({
   const services = 'services' in result ? result.services || [] : [];
   const appliedItems = 'applied_items' in result ? result.applied_items || [] : [];
   const drafts = 'drafts' in result ? result.drafts || [] : [];
+  const { language } = useLanguage();
+  const billingActionLabel = 'ui_actions' in result
+    ? result.ui_actions?.find((action) => action.action === 'open_billing')?.label
+    : undefined;
+  const billingLabel = outreachActionLabel(billingActionLabel?.trim() || 'Пополнить баланс', language);
   const billingUrl = 'billing_url' in result ? result.billing_url : undefined;
   const savedResultRef = 'result_ref' in result ? result.result_ref : undefined;
   const resultRef = 'capability' in result && result.capability === 'communications.control_email' && savedResultRef?.entity_id
@@ -1255,9 +1290,19 @@ const OperatorResultActions = ({
   const outdatedOutreachApproval = approval?.capability === 'partnerships.continue_outreach'
     && !('credit_quote' in result && result.credit_quote?.total_max !== undefined);
   const capabilityCatalog = 'capability_catalog' in result ? result.capability_catalog || [] : [];
-  const capabilityExamples = 'capabilities' in result ? result.capabilities || [] : [];
+  const capabilityExamples = 'capabilities' in result ? (result.capabilities || []).filter(
+    (item): item is string => typeof item === 'string' && Boolean(item.trim()),
+  ) : [];
+  const fallbackCapabilities = 'capabilities' in result ? (result.capabilities || []).flatMap(item =>
+    item && typeof item === 'object' && typeof item.title === 'string'
+      ? [{ name: item.key, title: item.title, status: item.status }]
+      : [],
+  ) : [];
+  const [showCapabilities, hideCapabilities] = operatorCapabilityPanelCopy[language];
+  const [, searchNotStarted, confirmSearchHint, startSearch] = operatorSearchApprovalCopy[language];
+  const [creditsCharged, manualPublication, suggestedEdits, listedServices, updatedServices, appliedChanges, replyDrafts] = operatorResultSummaryCopy[language];
   const isOperatorHelp =
-    ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0;
+    ('intent' in result && result.intent === 'operator_help') || capabilityCatalog.length > 0 || capabilityExamples.length > 0 || fallbackCapabilities.length > 0;
   const hasUsefulResultRef = !searchPreview && (!('capability' in result) || result.capability !== 'communications.control_email' || Boolean(resultRef?.entity_id)) && Boolean(resultRef?.href && resultRef.href !== '/dashboard/operator');
   const aiRouter = result.ai_router;
   const queueId = result.queue_id;
@@ -1287,8 +1332,8 @@ const OperatorResultActions = ({
             ? status === 'approval_required' ? 'Ожидает подтверждения запуска' : 'Поиск сохранён'
             : status === 'clarification_required' ? 'Нужно уточнение' : status === 'unsupported' ? 'Не выполнено' : status === 'blocked' ? 'Требуется действие' : status === 'approval_required' ? 'Ожидает подтверждения' : ('delivery_status' in result && result.delivery_status === 'queued') ? 'В очереди' : ({ completed: 'Выполнено', processing: 'Выполняется', received: 'Команда получена', failed: 'Ошибка', cancelled: 'Отменено', rejected: 'Отклонено', history: 'Из истории' }[status] || 'Результат')}
         </span>
-        {'credit_charged' in result && result.credit_charged ? <span>Списано {result.charged_credits || 0} кредитов</span> : null}
-        {'manual_publication_only' in result && result.manual_publication_only ? <span>Публикация вручную</span> : null}
+        {'credit_charged' in result && result.credit_charged ? <span>{creditsCharged}: {result.charged_credits || 0}</span> : null}
+        {'manual_publication_only' in result && result.manual_publication_only ? <span>{manualPublication}</span> : null}
         {'billing_state' in result && result.billing_state?.label ? <span>{result.billing_state.label}</span> : null}
         {aiRouter?.credit_charged ? (
           <span className="rounded-full bg-sky-50 px-2 py-1 text-sky-800 ring-1 ring-sky-200">
@@ -1299,10 +1344,10 @@ const OperatorResultActions = ({
 
       {searchPreview && canStartPreview && !approval?.action_id ? (
         <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-3 text-sky-950">
-          <p className="font-medium">Поиск ещё не начался</p>
-          <p className="mt-1">Условия и лимиты показаны выше. Подтвердите запуск.</p>
+          <p className="font-medium">{searchNotStarted}</p>
+          <p className="mt-1">{confirmSearchHint}</p>
           <Button type="button" size="sm" className="mt-2" onClick={() => void onSendCommand('Начни поиск по показанным условиям')}>
-            Начать поиск
+            {startSearch}
           </Button>
         </div>
       ) : null}
@@ -1367,23 +1412,21 @@ const OperatorResultActions = ({
       ) : null}
 
       {serviceSuggestions.length > 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-slate-50 p-2">
-          <div className="font-semibold text-slate-950">Предложения по услугам</div>
-          <ServiceProposals items={serviceSuggestions.map((item, index) => ({
-            key: item.id || item.service_id || String(index),
-            original: item.before_name || '',
-            description: item.before_description || '',
-            proposed: item.optimized_name || item.before_name || 'Без названия',
-            proposed_description: item.seo_description || '',
-            has_original: Boolean(item.before_name),
-            keywords: [],
-          }))} />
+        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+          <div className="font-semibold text-slate-950">{suggestedEdits}</div>
+          {serviceSuggestions.map((item) => (
+            <div key={item.id || item.service_id} className="rounded-lg bg-white px-3 py-2">
+              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{item.before_name}</div>
+              <div className="font-semibold text-slate-950">{item.optimized_name}</div>
+              {item.seo_description ? <div className="text-slate-700">{item.seo_description}</div> : null}
+            </div>
+          ))}
         </div>
       ) : null}
 
       {services.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="font-semibold text-slate-950">Услуги из списка</div>
+          <div className="font-semibold text-slate-950">{listedServices}</div>
           {services.map((service, index) => (
             <div key={service.id || `${service.name}-${index}`} className="rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-slate-950/5">
               <div className="flex items-start gap-3">
@@ -1403,14 +1446,14 @@ const OperatorResultActions = ({
 
       {appliedItems.length > 0 ? (
         <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-emerald-950">
-          <div className="font-semibold">Услуги обновлены</div>
-          <div>Применено: {'applied_count' in result ? result.applied_count || appliedItems.length : appliedItems.length}</div>
+          <div className="font-semibold">{updatedServices}</div>
+          <div>{appliedChanges}: {'applied_count' in result ? result.applied_count || appliedItems.length : appliedItems.length}</div>
         </div>
       ) : null}
 
       {drafts.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="font-semibold text-slate-950">Черновики ответов</div>
+          <div className="font-semibold text-slate-950">{replyDrafts}</div>
           {drafts.map((draft) => (
             <div key={draft.id || draft.review_id} className="rounded-lg bg-white px-3 py-2">
               <div className="whitespace-pre-wrap text-slate-700">{draft.generated_text}</div>
@@ -1455,7 +1498,7 @@ const OperatorResultActions = ({
               disabled={loading.confirmingActionId === approval.action_id || loading.rejectingActionId === approval.action_id}
             >
               {loading.confirmingActionId === approval.action_id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-              {searchPreview ? 'Начать поиск' : 'Подтвердить'}
+              {searchPreview ? startSearch : 'Подтвердить'}
             </Button>
             <Button
               type="button"
@@ -1477,7 +1520,7 @@ const OperatorResultActions = ({
             aria-controls={capabilityPanelId}
             onClick={() => setCapabilitiesOpen((current) => !current)}
           >
-            {capabilitiesOpen ? 'Скрыть возможности' : resultRef?.label || 'Открыть возможности оператора'}
+            {capabilitiesOpen ? hideCapabilities : showCapabilities}
             <ChevronDown
               className={cn(
                 'ml-2 h-4 w-4 transition-transform duration-200',
@@ -1572,7 +1615,7 @@ const OperatorResultActions = ({
         {billingUrl ? (
           <Button type="button" size="sm" variant="outline" asChild>
             <Link to={businessResultHref(billingUrl, businessId)} target="_blank" rel="noopener noreferrer">
-              Пополнить счёт
+              {billingLabel}
               <ExternalLink className="ml-2 h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -1582,7 +1625,7 @@ const OperatorResultActions = ({
       {isOperatorHelp && capabilitiesOpen ? (
         <OperatorCapabilitiesPanel
           id={capabilityPanelId}
-          capabilities={capabilityCatalog}
+          capabilities={capabilityCatalog.length ? capabilityCatalog : fallbackCapabilities}
           fallbackItems={capabilityExamples}
         />
       ) : null}
@@ -1605,15 +1648,6 @@ const capabilityGroup = (status: string | undefined) => {
   return 'chat';
 };
 
-const capabilityStatusLabel = (status: string | undefined) => {
-  if (status === 'disabled') return 'Недоступно';
-  if (status === 'draft_only') return 'Готовлю черновик';
-  if (status === 'approval_required') return 'После подтверждения';
-  if (status === 'request_only' || status === 'manual') return 'Открою раздел';
-  if (status === 'gap') return 'Только вручную';
-  return 'Выполняю';
-};
-
 const OperatorCapabilitiesPanel = ({
   id,
   capabilities,
@@ -1623,12 +1657,22 @@ const OperatorCapabilitiesPanel = ({
   capabilities: OperatorCapabilityItem[];
   fallbackItems: string[];
 }) => {
+  const { language } = useLanguage();
+  const [, , chat, section, manual, disabled, draft, confirmation, capability, example, plan, pilot] = operatorCapabilityPanelCopy[language];
   const groups = [
-    { key: 'chat', title: 'Могу выполнить в чате' },
-    { key: 'section', title: 'Открою нужный раздел' },
-    { key: 'manual', title: 'Пока только вручную' },
-    { key: 'disabled', title: 'Не включено для этого бизнеса' },
+    { key: 'chat', title: chat },
+    { key: 'section', title: section },
+    { key: 'manual', title: manual },
+    { key: 'disabled', title: disabled },
   ];
+  const statusLabels = new Map([
+    ['disabled', disabled], ['draft_only', draft], ['approval_required', confirmation],
+    ['request_only', section], ['manual', section], ['gap', manual],
+  ]);
+  const unavailableReasons = new Map([
+    ['Недоступно на текущем тарифе', plan],
+    ['Пилот не включён для этого бизнеса', pilot],
+  ]);
 
   return (
     <div id={id} className="border-t border-slate-200 pt-3">
@@ -1643,20 +1687,25 @@ const OperatorCapabilitiesPanel = ({
                   {group.title}
                 </h3>
                 <div className="divide-y divide-slate-100">
-                  {items.map((item) => (
-                    <div key={item.name || item.title} className="flex flex-col gap-1 py-2 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
-                      <div className="min-w-0">
-                        <div className="font-medium text-slate-950">{item.title || 'Возможность LocalOS'}</div>
-                        {item.unavailable_reason && <p className="text-xs text-slate-500">{item.unavailable_reason}</p>}
-                        {item.examples?.[0] ? (
-                          <div className="text-pretty text-xs text-slate-500">Например: «{item.examples[0]}»</div>
-                        ) : null}
+                  {items.map((item) => {
+                    const local = operatorCapabilityExample(item.name, language);
+                    const title = local?.[0] ?? item.title ?? capability;
+                    const command = local?.[1] ?? item.examples?.[0];
+                    return (
+                      <div key={item.name || item.title} className="flex flex-col gap-1 py-2 first:pt-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                        <div className="min-w-0">
+                          <div className="font-medium text-slate-950">{title}</div>
+                          {item.unavailable_reason && <p className="text-xs text-slate-500">{unavailableReasons.get(item.unavailable_reason) ?? item.unavailable_reason}</p>}
+                          {command ? (
+                            <div className="text-pretty text-xs text-slate-500">{example}: {command}</div>
+                          ) : null}
+                        </div>
+                        <span className="shrink-0 text-xs font-medium text-slate-500">
+                          {statusLabels.get(item.status || '') ?? chat}
+                        </span>
                       </div>
-                      <span className="shrink-0 text-xs font-medium text-slate-500">
-                        {capabilityStatusLabel(item.status)}
-                      </span>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
               </section>
             );
