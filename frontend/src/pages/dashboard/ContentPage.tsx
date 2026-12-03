@@ -1,3 +1,5 @@
+import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { DiskImportPanel } from '@/components/DiskImportPanel';
 import { ExternalDriveVideos } from '@/components/ExternalDriveVideos';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -349,17 +351,6 @@ const CHANNELS = [
   { key: 'max', label: 'MAX', mode: 'controlled' },
   { key: 'instagram', label: 'Instagram', mode: 'api' },
   { key: 'facebook', label: 'Facebook', mode: 'api' },
-];
-
-const CONTENT_TYPES = [
-  { key: 'news', label: 'Новости' },
-  { key: 'promos', label: 'Акции' },
-  { key: 'faq', label: 'FAQ' },
-  { key: 'reviews', label: 'Отзывы' },
-  { key: 'cases', label: 'Кейсы' },
-  { key: 'stories', label: 'Истории' },
-  { key: 'seasonal', label: 'Сезонные публикации' },
-  { key: 'reminders', label: 'Напоминания' },
 ];
 
 const DEFAULT_CREATE_DRAFT: CreatePlanDraft = {
@@ -834,6 +825,14 @@ function ContentWorkspace() {
   const location = useLocation();
   const { language } = useLanguage();
   const contentCopy = getContentWorkspaceCopy(language);
+  const [planTitle, planIntro, goalLabel, leads, awareness, promotions, presence, frequencyLabel, twice,
+    threeTimes, daily, periodLabel, availablePeriods, formats, news, offers, faq, reviews, cases, stories,
+    seasonal, reminders, channelsLabel, controlled, connected, summary, publications, formatsCount,
+    channelsCount, back, next, create, chooseChannel, createFailed, chooseBusiness, sourcesLabel, retry] = contentPlanCreateCopy[language];
+  const countFormat = localizedNumberFormat(language);
+  const dayFormat = localizedNumberFormat(language, { style: 'unit', unit: 'day' });
+  const planCount = (template: string, count: number) => template.replace('{count}', countFormat.format(count));
+
   const calendarCopy = getContentCalendarCopy(language);
   const contentControls = getContentWorkspaceControlsCopy(language);
   const { currentBusinessId, currentBusiness, demoMode } = useOutletContext<DashboardOutletContext>();
@@ -1981,7 +1980,7 @@ function ContentWorkspace() {
   const createPlan = async () => {
     if (!currentBusinessId) return;
     if (getSelectedCount(createDraft.channels) === 0) {
-      setError('Выберите хотя бы один канал для контент-плана.');
+      setError(chooseChannel);
       return;
     }
     const generationStartedAt = Date.now();
@@ -2029,7 +2028,7 @@ function ContentWorkspace() {
       }, remainingDelay);
     } catch (createError) {
       setGenerating(false);
-      setError(createError instanceof Error ? createError.message : 'Не удалось создать план');
+      setError(language === 'ru' && createError instanceof Error ? createError.message : createFailed);
     }
   };
 
@@ -2085,27 +2084,28 @@ function ContentWorkspace() {
       <DialogContent className="max-w-3xl rounded-3xl border-slate-200 p-0">
         <div className="p-6">
           <DialogHeader>
-            <DialogTitle className="text-2xl">Создать контент-план</DialogTitle>
+            <DialogTitle className="text-2xl">{planTitle}</DialogTitle>
             <DialogDescription>
-              LocalOS подготовит публикации для месяца. Наружу ничего не отправится без проверки.
+              {planIntro}
             </DialogDescription>
           </DialogHeader>
 
           {createStep === 'setup' ? (
             <div className="mt-6 grid gap-5">
               <div>
-                <div className="text-sm font-semibold text-slate-900">Цель</div>
+                <div className="text-sm font-semibold text-slate-900">{goalLabel}</div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2">
                   {[
-                    ['leads', 'Получать заявки'],
-                    ['awareness', 'Напоминать о себе'],
-                    ['promos', 'Продвигать акции'],
-                    ['presence', 'Поддерживать активность'],
+                    ['leads', leads],
+                    ['awareness', awareness],
+                    ['promos', promotions],
+                    ['presence', presence],
                   ].map(([key, label]) => (
                     <button
                       key={key}
                       type="button"
-                      onClick={() => setCreateDraft((prev) => ({ ...prev, goal: key }))}
+                      aria-pressed={createDraft.goal === key}
+                        onClick={() => setCreateDraft((prev) => ({ ...prev, goal: key }))}
                       className={cn(
                         'rounded-2xl border px-4 py-3 text-left text-sm font-medium transition-colors',
                         createDraft.goal === key ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
@@ -2119,16 +2119,17 @@ function ContentWorkspace() {
 
               <div className="grid gap-4 md:grid-cols-2">
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">Частота</div>
+                  <div className="text-sm font-semibold text-slate-900">{frequencyLabel}</div>
                   <div className="mt-2 grid gap-2">
                     {[
-                      ['light', '2 раза в неделю'],
-                      ['standard', '3 раза в неделю'],
-                      ['active', 'Ежедневно'],
+                      ['light', twice],
+                      ['standard', threeTimes],
+                      ['active', daily],
                     ].map(([key, label]) => (
                       <button
                         key={key}
                         type="button"
+                        aria-pressed={createDraft.frequency === key}
                         onClick={() => setCreateDraft((prev) => ({ ...prev, frequency: key }))}
                         className={cn(
                           'rounded-2xl border px-4 py-3 text-left text-sm transition-colors',
@@ -2141,43 +2142,45 @@ function ContentWorkspace() {
                   </div>
                 </div>
                 <div>
-                  <div className="text-sm font-semibold text-slate-900">Период</div>
+                  <div className="text-sm font-semibold text-slate-900">{periodLabel}</div>
                   <div className="mt-2 grid grid-cols-3 gap-2">
                     {allowedPlanPeriods.map((days) => (
                       <button
                         key={days}
                         type="button"
+                        aria-pressed={createDraft.periodDays === days}
                         onClick={() => setCreateDraft((prev) => ({ ...prev, periodDays: days }))}
                         className={cn(
                           'rounded-2xl border px-3 py-3 text-sm font-medium transition-colors',
                           createDraft.periodDays === days ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
                         )}
                       >
-                        {days} дн.
+                        {dayFormat.format(days)}
                       </button>
                     ))}
                   </div>
                   <div className="mt-2 text-xs leading-5 text-slate-500">
-                    Доступно по текущему тарифу.
+                    {availablePeriods}
                   </div>
                 </div>
               </div>
 
               <div>
-                <div className="text-sm font-semibold text-slate-900">Что создавать</div>
+                <div className="text-sm font-semibold text-slate-900">{formats}</div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                  {CONTENT_TYPES.map((type) => (
+                  {[['news', news], ['promos', offers], ['faq', faq], ['reviews', reviews], ['cases', cases], ['stories', stories], ['seasonal', seasonal], ['reminders', reminders]].map(([key, label]) => (
                     <button
-                      key={type.key}
+                      key={key}
                       type="button"
-                      onClick={() => toggleContentType(type.key)}
+                      aria-pressed={Boolean(createDraft.contentTypes[key])}
+                        onClick={() => toggleContentType(key)}
                       className={cn(
                         'flex items-center gap-2 rounded-2xl border px-3 py-3 text-sm transition-colors',
-                        createDraft.contentTypes[type.key] ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
+                        createDraft.contentTypes[key] ? 'border-emerald-200 bg-emerald-50 text-emerald-800' : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50',
                       )}
                     >
-                      <Check className={cn('h-4 w-4', createDraft.contentTypes[type.key] ? 'opacity-100' : 'opacity-20')} />
-                      {type.label}
+                      <Check className={cn('h-4 w-4', createDraft.contentTypes[key] ? 'opacity-100' : 'opacity-20')} />
+                      {label}
                     </button>
                   ))}
                 </div>
@@ -2186,38 +2189,39 @@ function ContentWorkspace() {
           ) : (
             <div className="mt-6 grid gap-5">
               <div>
-                <div className="text-sm font-semibold text-slate-900">Каналы</div>
+                <div className="text-sm font-semibold text-slate-900">{channelsLabel}</div>
                 <div className="mt-2 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
                   {CHANNELS.map((channel) => (
                     <button
                       key={channel.key}
                       type="button"
-                      onClick={() => toggleChannel(channel.key)}
+                      aria-pressed={Boolean(createDraft.channels[channel.key])}
+                        onClick={() => toggleChannel(channel.key)}
                       className={cn(
                         'rounded-2xl border px-4 py-3 text-left transition-colors',
                         createDraft.channels[channel.key] ? 'border-slate-950 bg-slate-950 text-white' : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50',
                       )}
                     >
                       <div className="flex items-center justify-between gap-3 text-sm font-semibold">
-                        <span>{channel.label}</span>
+                        <span>{channel.key === 'yandex_maps' && language !== 'ru' ? 'Yandex' : channel.label}</span>
                         {createDraft.channels[channel.key] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4 opacity-40" />}
                       </div>
                       <div className={cn('mt-1 text-xs', createDraft.channels[channel.key] ? 'text-slate-300' : 'text-slate-500')}>
-                        {channel.mode === 'controlled' ? 'Контролируемое размещение' : 'После подключения'}
+                        {channel.mode === 'controlled' ? controlled : connected}
                       </div>
                     </button>
                   ))}
                 </div>
               </div>
               <div className="rounded-3xl bg-slate-950 p-5 text-white">
-                <div className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">Будет создано</div>
+                <div className="text-sm font-semibold uppercase tracking-[0.16em] text-slate-400">{summary}</div>
                 <div className="mt-3 text-3xl font-semibold">
-                  {plannedPublicationCount(createDraft.periodDays, createDraft.frequency)} публикаций
+                  {planCount(publications, plannedPublicationCount(createDraft.periodDays, createDraft.frequency))}
                 </div>
                 <div className="mt-4 grid gap-2 text-sm text-slate-300 sm:grid-cols-3">
-                  <div className="rounded-2xl bg-white/10 px-3 py-3">{getSelectedCount(createDraft.contentTypes)} типов контента</div>
-                  <div className="rounded-2xl bg-white/10 px-3 py-3">{getSelectedCount(createDraft.channels)} каналов</div>
-                  <div className="rounded-2xl bg-white/10 px-3 py-3">{createDraft.periodDays} дней</div>
+                  <div className="rounded-2xl bg-white/10 px-3 py-3">{planCount(formatsCount, getSelectedCount(createDraft.contentTypes))}</div>
+                  <div className="rounded-2xl bg-white/10 px-3 py-3">{planCount(channelsCount, getSelectedCount(createDraft.channels))}</div>
+                  <div className="rounded-2xl bg-white/10 px-3 py-3">{dayFormat.format(createDraft.periodDays)}</div>
                 </div>
               </div>
             </div>
@@ -2226,16 +2230,16 @@ function ContentWorkspace() {
         <DialogFooter className="border-t border-slate-100 px-6 py-4">
           {createStep === 'preview' ? (
             <Button type="button" variant="outline" onClick={() => setCreateStep('setup')}>
-              Назад
+              {back}
             </Button>
           ) : null}
           {createStep === 'setup' ? (
             <Button type="button" onClick={() => setCreateStep('preview')} className="bg-slate-950 text-white hover:bg-slate-800">
-              Далее
+              {next}
             </Button>
           ) : (
             <Button type="button" onClick={createPlan} disabled={getSelectedCount(createDraft.channels) === 0} className="bg-slate-950 text-white hover:bg-slate-800 disabled:bg-slate-200 disabled:text-slate-500">
-              Создать план
+              {create}
             </Button>
           )}
         </DialogFooter>
@@ -3614,7 +3618,7 @@ function ContentWorkspace() {
     return (
       <div className="mx-auto max-w-5xl px-4 py-10">
         <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-slate-600">
-          Сначала выберите бизнес, чтобы открыть контент.
+          {chooseBusiness}
         </div>
       </div>
     );
@@ -3637,7 +3641,7 @@ function ContentWorkspace() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
+          <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{sourcesLabel}</Button>
           <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl bg-white px-4 active:scale-[0.96] transition-transform">
             <Star className="mr-2 h-4 w-4" />{contentControls.configureContent}
           </Button>
@@ -3672,7 +3676,7 @@ function ContentWorkspace() {
         <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800">
           <span>{error}</span>
           <Button type="button" variant="outline" onClick={() => { void loadContent(); }} className="border-red-200 bg-white text-red-800 hover:bg-red-100">
-            Повторить
+            {retry}
           </Button>
         </div>
       ) : null}

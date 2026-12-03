@@ -1,8 +1,12 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AudienceInsights } from '@/components/AudienceInsights';
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
+import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
+import { getContentWorkspaceCopy } from '@/i18n/contentWorkspaceCopy';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { newAuth } from '@/lib/auth_new';
 import { ContentPage } from './ContentPage';
@@ -82,4 +86,52 @@ describe('Content audience workspace localization', () => {
     expect(newAuth.makeRequest).not.toHaveBeenCalled();
     await waitFor(() => expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/));
   });
+});
+
+
+const planLanguages: Language[] = ['ru', 'en', 'fr', 'es', 'el', 'de', 'th', 'ar', 'ha', 'tr', 'hy', 'kk'];
+
+it.each(planLanguages)('localizes plan creation while keeping the channel and format payload in %s', async (language) => {
+  const ui = contentPlanCreateCopy[language];
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+    if (path === '/content-plans/generate') throw new Error('Сервер недоступен');
+    if (path.startsWith('/content-plans/context')) return { context: {} };
+    return { plans: [], items: [] };
+  });
+  const ContextRoute = () => <Outlet context={{
+    currentBusinessId: 'example',
+    currentBusiness: { id: 'example', name: 'Salon' },
+    demoMode: false,
+  }} />;
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter initialEntries={['/dashboard/content']}>
+        <Routes>
+          <Route element={<ContextRoute />}>
+            <Route path="/dashboard/content" element={<ContentPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: getContentWorkspaceCopy(language).createPlan, exact: true }));
+  const dialog = within(screen.getByRole('dialog', { name: ui[0] }));
+  for (const index of [2, 7, 11, 13]) expect(dialog.getByText(ui[index])).toBeVisible();
+  fireEvent.click(dialog.getByRole('button', { name: ui[10] }));
+  expect(dialog.getByRole('button', { name: ui[10] })).toHaveAttribute('aria-pressed', 'true');
+  fireEvent.click(dialog.getByRole('button', { name: ui[15] }));
+  fireEvent.click(dialog.getByRole('button', { name: ui[30] }));
+  expect(dialog.getByText(ui[25])).toBeVisible();
+  fireEvent.click(dialog.getByRole('button', { name: /Telegram/ }));
+  fireEvent.click(dialog.getByRole('button', { name: ui[31] }));
+  expect(await screen.findByText(language === 'ru' ? 'Сервер недоступен' : ui[33])).toBeVisible();
+  const request = vi.mocked(newAuth.makeRequest).mock.calls.find(([path]) => path === '/content-plans/generate')?.[1];
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    business_id: 'example',
+    density: 'active',
+    content_mix: { sales: false },
+  });
+  expect(JSON.parse(String(request?.body)).content_mix.channels).not.toContain('telegram');
 });
