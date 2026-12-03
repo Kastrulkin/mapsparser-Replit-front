@@ -3,6 +3,8 @@ import type { FormEvent } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Check, ChevronRight, CircleAlert, ExternalLink, Loader2, Pencil, Plus, Radio, Trash2, X } from 'lucide-react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { communityFeedCopy } from '@/i18n/communityFeedCopy';
+import { communitySourceCardCopy } from '@/i18n/communitySourceCardCopy';
 import { communitySourceFormCopy } from '@/i18n/communitySourceFormCopy';
 import ActionPreviewSheet, { type MobileActionPreview } from './ActionPreviewSheet';
 
@@ -75,21 +77,29 @@ const actionPreview = (value: unknown): MobileActionPreview | null => {
     expires_at: typeof fields.expires_at === 'string' ? fields.expires_at : undefined,
   };
 };
-const dateLabel = (value?: string) => {
-  if (!value) return 'ещё не собирали';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'дата неизвестна' : date.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-};
-const intervalLabel = (value?: number) => russianIntervals.find(([key]) => key === String(value ?? 0.5))?.[1]?.toLowerCase() || 'каждые 30 минут';
-const statusMeta = (item: CommunitySource) => {
-  if (item.sync_status === 'failed' || item.last_sync_error) return { label: 'Нужна проверка', dot: 'bg-rose-400', text: 'Не получилось обновить источник' };
-  if (['queued', 'running', 'processing'].includes(item.sync_status || '')) return { label: 'Собираем', dot: 'bg-sky-300 motion-safe:animate-pulse', text: 'Новые публичные материалы уже в очереди' };
-  if (item.last_collected_at) return { label: 'Всё работает', dot: 'bg-emerald-400', text: 'Продолжаем следить за новыми обсуждениями' };
-  return { label: 'Первый сбор', dot: 'bg-amber-300 motion-safe:animate-pulse', text: 'Проверяем источник и собираем историю' };
+const sourceStatus = (item: CommunitySource) => {
+  if (item.sync_status === 'failed' || item.last_sync_error) return ['failed', 'bg-rose-400'];
+  if (['queued', 'running', 'processing'].includes(item.sync_status || '')) return ['collecting', 'bg-sky-300 motion-safe:animate-pulse'];
+  if (item.last_collected_at) return ['ready', 'bg-emerald-400'];
+  return ['initial', 'bg-amber-300 motion-safe:animate-pulse'];
 };
 
 export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: string | null }) => {
-  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const context = useContext(LanguageContext);
+  const language = context?.language ?? 'ru';
+  const [
+    added, materials, lastCheck, nextCheck, schedule, topicLabel, settings, failed,
+    collecting, ready, initial, firstSource, noPersonalSources, stop, stopTitle,
+    stopHelp, keep, disconnected, saved, saveError, removeError,
+  ] = communitySourceCardCopy[language];
+  const [, , , , , , , , , , , , , , , source, openSource, , , , , , , , timeMissing] = communityFeedCopy[language];
+  const statusLabels: Record<string, string> = { failed, collecting, ready, initial };
+  const dateLabel = (value?: string) => {
+    const date = new Date(value ?? '');
+    return Number.isNaN(date.getTime()) ? timeMissing : date.toLocaleString(language, {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+  };
   const [
     chooseBusiness, addSource, intro, urlLabel, advanced, themes, custom, interval, checking,
     follow, loadError, addError, connected, intervalTemplate, prices, marketing, clients, competitors, publicOnly, includedCount,
@@ -100,6 +110,7 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
       style: 'unit', unit: String(unit), unitDisplay: 'long',
     }).format(Number(value))),
   ]);
+  const intervalLabel = (value?: number) => intervalOptions.find(([key]) => key === String(value ?? 0.5))?.[1] ?? '—';
   const [items, setItems] = useState<CommunitySource[]>([]);
   const [industry, setIndustry] = useState<IndustryPulse | null>(null);
   const [url, setUrl] = useState('');
@@ -181,15 +192,15 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
     try {
       if (businessId === 'preview') {
         setItems((current) => current.map((item) => item.id === sourceId ? { ...item, topics_json: editTopics.split(',').map((topic) => topic.trim()).filter(Boolean), schedule_json: { interval_hours: Number(editInterval) } } : item));
-        setEditingId(''); setMessage('Настройки сохранены. Новый график уже учтён.');
+        setEditingId(''); setMessage(saved);
         return;
       }
       await fetch(`/api/business/${encodeURIComponent(businessId)}/community-sources/${encodeURIComponent(sourceId)}`, {
         method: 'PATCH', headers: headers(), body: JSON.stringify({ topics: editTopics.split(',').map((item) => item.trim()).filter(Boolean), interval_hours: Number(editInterval) }),
       }).then(read);
-      setEditingId(''); setMessage('Настройки сохранены. Новый график уже учтён.');
+      setEditingId(''); setMessage(saved);
       await load();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось сохранить настройки'); }
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : saveError); }
     finally { setBusy(''); }
   };
 
@@ -200,7 +211,7 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
     try {
       if (businessId === 'preview') {
         setItems((current) => current.filter((item) => item.id !== sourceId));
-        setRemoveId(''); setEditingId(''); setMessage('Источник больше не влияет на вашу Ленту.');
+        setRemoveId(''); setEditingId(''); setMessage(disconnected);
         return;
       }
       const payload = await fetch('/api/operator/mobile/actions/preview', {
@@ -217,7 +228,7 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
       if (!nextPreview?.action_id) throw new Error('Не удалось подготовить проверку действия');
       setRemoveId('');
       setPreview(nextPreview);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось отключить источник'); }
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : removeError); }
     finally { setBusy(''); }
   };
 
@@ -232,8 +243,8 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
       }).then(read);
       setItems((current) => current.filter((item) => item.id !== sourceId));
       setEditingId(''); setPreview(null);
-      setMessage('Источник больше не влияет на вашу Ленту.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось отключить источник'); }
+      setMessage(disconnected);
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : removeError); }
     finally { setBusy(''); }
   };
 
@@ -266,17 +277,17 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
     {error ? <div role="alert" className="flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 shadow-[0_0_0_1px_rgba(251,113,133,0.2)]"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
 
     <section>
-      <div className="flex min-h-11 items-center justify-between gap-3 px-1"><div><h2 className="text-balance text-lg font-semibold">Добавленные вами</h2></div><span className="text-sm tabular-nums text-zinc-500">{items.length}</span></div>
-      {loading ? <div className="mt-3 space-y-2" aria-busy="true">{[1, 2].map((item) => <div key={item} className="h-40 animate-pulse rounded-[24px] bg-white/[0.04] motion-reduce:animate-none" />)}</div> : items.length ? <div className="mt-3 space-y-3">{items.map((item) => { const status = statusMeta(item); const editing = editingId === item.id; return <motion.article layout key={item.id} className="rounded-[24px] bg-white/[0.04] p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16),0_0_0_1px_rgba(255,255,255,0.07)]">
-        <div className="flex items-start gap-3"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${status.dot}`} /><div className="min-w-0 flex-1"><b className="block truncate text-sm">{item.title || 'Источник Telegram'}</b><p className="mt-1 truncate text-[11px] text-zinc-600">{item.canonical_url}</p></div>{item.canonical_url ? <a href={item.canonical_url} target="_blank" rel="noreferrer" aria-label="Открыть источник" className="grid h-11 w-11 place-items-center rounded-[14px] text-zinc-500 transition-[background-color,transform] active:scale-[0.96]"><ExternalLink className="h-4 w-4" /></a> : null}</div>
-        <div className="mt-3 border-y border-white/[0.055] py-3"><div className="flex items-start justify-between gap-4"><div><b className="block text-xs text-zinc-300">{status.label}</b><p className="mt-1 text-pretty text-[11px] leading-4 text-zinc-600">{status.text}</p></div><span className="shrink-0 text-right"><b className="block text-sm tabular-nums text-zinc-300">{item.documents_count || 0}</b><small className="text-[9px] text-zinc-700">материалов</small></span></div>{item.last_sync_error ? <p className="mt-2 text-pretty text-[10px] leading-4 text-rose-300">{item.last_sync_error}</p> : null}</div>
-        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[10px] leading-4 text-zinc-600"><span><b className="block font-medium text-zinc-400">Последний сбор</b>{dateLabel(item.last_collected_at)}</span><span><b className="block font-medium text-zinc-400">Следующий</b>{dateLabel(item.next_sync_at)}</span><span className="col-span-2"><b className="font-medium text-zinc-400">Ваш график:</b> {intervalLabel(item.schedule_json?.interval_hours)}</span>{item.topics_json?.length ? <span className="col-span-2 text-pretty"><b className="font-medium text-zinc-400">Темы:</b> {item.topics_json.join(', ')}</span> : null}</div>
-        <AnimatePresence initial={false}>{editing ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="overflow-hidden"><div className="mt-4 border-t border-white/[0.055] pt-4"><label className="text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">Темы через запятую</span><input value={editTopics} onChange={(event) => setEditTopics(event.target.value)} className="min-h-12 w-full rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] focus:ring-primary/50" /></label><label className="mt-3 block text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">{interval}</span><select value={editInterval} onChange={(event) => setEditInterval(event.target.value)} className="min-h-12 w-full rounded-2xl bg-zinc-900 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07]">{intervalOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="mt-3 grid grid-cols-[1fr_48px] gap-2"><button type="button" disabled={busy === `save:${item.id}`} onClick={() => void save(item.id)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold transition-transform active:scale-[0.96] disabled:opacity-45">{busy === `save:${item.id}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}Сохранить</button><button type="button" aria-label="Не отслеживать" onClick={() => setRemoveId(item.id)} className="grid h-12 w-12 place-items-center rounded-2xl text-rose-300 shadow-[0_0_0_1px_rgba(251,113,133,0.16)] transition-transform active:scale-[0.96]"><Trash2 className="h-4 w-4" /></button></div></div></motion.div> : null}</AnimatePresence>
-        {!editing ? <button type="button" onClick={() => startEditing(item)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-white/[0.045] text-xs font-semibold text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-[background-color,transform] active:scale-[0.96]"><Pencil className="h-4 w-4" />Настроить</button> : null}
-      </motion.article>; })}</div> : <div className="mt-3 rounded-[24px] bg-white/[0.025] p-7 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"><Radio className="mx-auto h-7 w-7 text-zinc-700" /><b className="mt-3 block">{defaultSourcesCount ? 'Отраслевая Лента уже работает' : 'Добавьте первый источник'}</b><p className="mx-auto mt-2 max-w-xs text-pretty text-xs leading-5 text-zinc-600">{defaultSourcesCount ? 'Свои каналы добавлять необязательно. Добавьте их, если хотите видеть в Ленте конкретные источники.' : 'Добавьте отраслевой канал или публичный канал бизнеса по ссылке выше.'}</p></div>}
+      <div className="flex min-h-11 items-center justify-between gap-3 px-1"><div><h2 className="text-balance text-lg font-semibold">{added}</h2></div><span className="text-sm tabular-nums text-zinc-500">{new Intl.NumberFormat(language).format(items.length)}</span></div>
+      {loading ? <div className="mt-3 space-y-2" aria-busy="true">{[1, 2].map((item) => <div key={item} className="h-40 animate-pulse rounded-[24px] bg-white/[0.04] motion-reduce:animate-none" />)}</div> : items.length ? <div className="mt-3 space-y-3">{items.map((item) => { const [status, dot] = sourceStatus(item); const editing = editingId === item.id; return <motion.article layout key={item.id} className="rounded-[24px] bg-white/[0.04] p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16),0_0_0_1px_rgba(255,255,255,0.07)]">
+        <div className="flex items-start gap-3"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${dot}`} /><div className="min-w-0 flex-1"><b className="block truncate text-sm">{item.title || source}</b><p className="mt-1 truncate text-[11px] text-zinc-600">{item.canonical_url}</p></div>{item.canonical_url ? <a href={item.canonical_url} target="_blank" rel="noreferrer" aria-label={openSource} className="grid h-11 w-11 place-items-center rounded-[14px] text-zinc-500 transition-[background-color,transform] active:scale-[0.96]"><ExternalLink className="h-4 w-4" /></a> : null}</div>
+        <div className="mt-3 border-y border-white/[0.055] py-3"><div className="flex items-start justify-between gap-4"><div><b className="block text-xs text-zinc-300">{statusLabels[status]}</b></div><span className="shrink-0 text-end"><b className="block text-sm tabular-nums text-zinc-300">{new Intl.NumberFormat(language).format(item.documents_count || 0)}</b><small className="text-[9px] text-zinc-700">{materials}</small></span></div>{language === 'ru' && item.last_sync_error ? <p className="mt-2 text-pretty text-[10px] leading-4 text-rose-300">{item.last_sync_error}</p> : null}</div>
+        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[10px] leading-4 text-zinc-600"><span><b className="block font-medium text-zinc-400">{lastCheck}</b>{dateLabel(item.last_collected_at)}</span><span><b className="block font-medium text-zinc-400">{nextCheck}</b>{dateLabel(item.next_sync_at)}</span><span className="col-span-2"><b className="font-medium text-zinc-400">{schedule}:</b> {intervalLabel(item.schedule_json?.interval_hours)}</span>{item.topics_json?.length ? <span className="col-span-2 text-pretty"><b className="font-medium text-zinc-400">{topicLabel}:</b> {item.topics_json.join(', ')}</span> : null}</div>
+        <AnimatePresence initial={false}>{editing ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="overflow-hidden"><div className="mt-4 border-t border-white/[0.055] pt-4"><label className="text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">{custom}</span><input value={editTopics} onChange={(event) => setEditTopics(event.target.value)} className="min-h-12 w-full rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] focus:ring-primary/50" /></label><label className="mt-3 block text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">{interval}</span><select value={editInterval} onChange={(event) => setEditInterval(event.target.value)} className="min-h-12 w-full rounded-2xl bg-zinc-900 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07]">{intervalOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="mt-3 grid grid-cols-[1fr_48px] gap-2"><button type="button" disabled={busy === `save:${item.id}`} onClick={() => void save(item.id)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold transition-transform active:scale-[0.96] disabled:opacity-45">{busy === `save:${item.id}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}{context?.t.common.save ?? 'Сохранить'}</button><button type="button" aria-label={stop} onClick={() => setRemoveId(item.id)} className="grid h-12 w-12 place-items-center rounded-2xl text-rose-300 shadow-[0_0_0_1px_rgba(251,113,133,0.16)] transition-transform active:scale-[0.96]"><Trash2 className="h-4 w-4" /></button></div></div></motion.div> : null}</AnimatePresence>
+        {!editing ? <button type="button" onClick={() => startEditing(item)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-white/[0.045] text-xs font-semibold text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-[background-color,transform] active:scale-[0.96]"><Pencil className="h-4 w-4" />{settings}</button> : null}
+      </motion.article>; })}</div> : <div className="mt-3 rounded-[24px] bg-white/[0.025] p-7 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"><Radio className="mx-auto h-7 w-7 text-zinc-700" /><b className="mt-3 block">{defaultSourcesCount ? noPersonalSources : firstSource}</b><p className="mx-auto mt-2 max-w-xs text-pretty text-xs leading-5 text-zinc-600">{intro}</p></div>}
     </section>
 
-    <AnimatePresence initial={false}>{removeId ? <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setRemoveId('')}><motion.section role="dialog" aria-modal="true" aria-labelledby="remove-source-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-xl rounded-[28px] bg-zinc-900 p-5 shadow-[0_28px_100px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.1)]" initial={{ y: 32 }} animate={{ y: 0 }} exit={{ y: 24 }} transition={spring}><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-rose-400/10 text-rose-300"><Trash2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><h2 id="remove-source-title" className="text-balance text-lg font-semibold">Перестать следить?</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">Источник исчезнет из вашей Ленты. Уже собранные публичные материалы не удаляются.</p></div><button type="button" aria-label="Закрыть" onClick={() => setRemoveId('')} className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-zinc-500 active:scale-[0.96]"><X className="h-4 w-4" /></button></div><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={() => setRemoveId('')} className="min-h-12 rounded-2xl bg-white/[0.05] text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.07)] active:scale-[0.96]">Оставить</button><button type="button" disabled={busy === `remove:${removeId}`} onClick={() => void prepareRemove()} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-rose-500 text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{busy === `remove:${removeId}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}Не отслеживать</button></div></motion.section></motion.div> : null}</AnimatePresence>
-    <ActionPreviewSheet preview={preview} busy={Boolean(preview?.action_id && busy === `confirm:${preview.action_id}`)} confirmLabel="Не отслеживать" onCancel={() => setPreview(null)} onConfirm={() => void confirmRemove()} />
+    <AnimatePresence initial={false}>{removeId ? <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setRemoveId('')}><motion.section role="dialog" aria-modal="true" aria-labelledby="remove-source-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-xl rounded-[28px] bg-zinc-900 p-5 shadow-[0_28px_100px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.1)]" initial={{ y: 32 }} animate={{ y: 0 }} exit={{ y: 24 }} transition={spring}><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-rose-400/10 text-rose-300"><Trash2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><h2 id="remove-source-title" className="text-balance text-lg font-semibold">{stopTitle}</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">{stopHelp}</p></div><button type="button" aria-label={context?.t.common.cancel ?? keep} onClick={() => setRemoveId('')} className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-zinc-500 active:scale-[0.96]"><X className="h-4 w-4" /></button></div><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={() => setRemoveId('')} className="min-h-12 rounded-2xl bg-white/[0.05] text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.07)] active:scale-[0.96]">{keep}</button><button type="button" disabled={busy === `remove:${removeId}`} onClick={() => void prepareRemove()} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-rose-500 text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{busy === `remove:${removeId}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}{stop}</button></div></motion.section></motion.div> : null}</AnimatePresence>
+    <ActionPreviewSheet preview={preview} busy={Boolean(preview?.action_id && busy === `confirm:${preview.action_id}`)} confirmLabel={stop} onCancel={() => setPreview(null)} onConfirm={() => void confirmRemove()} />
   </div>;
 };

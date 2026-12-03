@@ -103,3 +103,19 @@ it('localizes the source form, including its schedule and topic presets', async 
   expect(screen.getByRole('button', { name: 'Precios y costes' })).toBeInTheDocument();
   expect(screen.getByRole('option', { name: 'Intervalo: 30 minutos' })).toBeInTheDocument();
 });
+
+it('localizes a connected source card and its unsubscribe dialog', async () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <CommunitySourcesMobileModule businessId="preview" />
+    </LanguageContext.Provider>,
+  );
+  expect(await screen.findByText('La fuente se actualiza según la frecuencia elegida')).toBeInTheDocument();
+  expect(screen.getAllByText('Última revisión')).toHaveLength(2);
+  await userEvent.click(screen.getAllByRole('button', { name: 'Configurar' })[0]);
+  await userEvent.click(screen.getByRole('button', { name: 'Dejar de seguir' }));
+  const dialog = screen.getByRole('dialog', { name: '¿Dejar de seguir esta fuente?' });
+  expect(within(dialog).getByText(/Se conservarán las publicaciones públicas/)).toBeInTheDocument();
+  await userEvent.click(within(dialog).getByRole('button', { name: 'Seguir siguiendo' }));
+  expect(screen.getByText('Beauty Business Club')).toBeInTheDocument();
+});
