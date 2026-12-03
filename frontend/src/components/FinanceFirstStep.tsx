@@ -1,3 +1,7 @@
+import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
+import { financeDesktopThresholdCopy } from '@/i18n/financeDesktopThresholdCopy';
+import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
+import { financeTransactionsCopy } from '@/i18n/financeTransactionsCopy';
 import { financeRecommendationMetric } from '@/i18n/financeRecommendationMetric';
 import { financeRecommendationAdvice, financeRecommendationTitle } from '@/i18n/financeRecommendationTitles';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -45,7 +49,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
 import { cn } from '@/lib/utils';
 
@@ -200,21 +204,6 @@ const statusTone = (status?: string) => {
   return 'border-slate-200 bg-white text-slate-900';
 };
 
-const workplaceLabels: Record<string, string> = {
-  hair_chair: 'Парикмахерское кресло',
-  nail_place: 'Nail-место',
-  cosmetology_room: 'Кабинет косметологии',
-  massage_room: 'Массажный кабинет',
-  other: 'Другое',
-};
-
-const dataInputModes = [
-  { key: 'entry', title: 'Деньги', text: 'Выручка и расходы' },
-  { key: 'service', title: 'Услуга', text: 'Цена, маржа, длительность' },
-  { key: 'staff', title: 'Мастер', text: 'Визиты и часы' },
-  { key: 'workplace', title: 'Рабочее место', text: 'Доступность и загрузка' },
-];
-
 const dateToInputValue = (date: Date) => date.toISOString().slice(0, 10);
 
 const getDefaultFinancePeriod = (): FinancePeriod => {
@@ -273,6 +262,21 @@ const getMonthPeriod = (value: string): FinancePeriod => {
 export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusinessId, setupTools, legacyTools, dataHealth, initialTab = 'overview' }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
+  const manual = financeDesktopManualCopy[language];
+  const [intro, example, exampleLoaded, chooseBlock, money, moneyHint, serviceMetrics, staffMetrics, workplaceMetrics,
+    , , , , , , , , , nailStation, cosmeticsRoom, massageRoom, loadError, chooseBusiness] = manual;
+  const [revenueLabel, rentLabel, payrollLabel, materialLabel, marketingLabel, taxesLabel, serviceNameLabel,
+    categoryLabel, visitsLabel, priceLabel, durationLabel, payoutLabel, staffNameLabel, roleLabel, bookedLabel,
+    availableLabel, noShowLabel, rebookingLabel, workplaceNameLabel, profitLabel] = financeManualFieldLabels[language];
+  const [, , , , serviceHint, , , , chooseService, workplaceKind, chair, , , other, saved, saveError] = financeManualFormCopy[language];
+  const connectionError = financeDesktopThresholdCopy[language][7];
+  const workplaceLabels = { hair_chair: chair, nail_place: nailStation, cosmetology_room: cosmeticsRoom, massage_room: massageRoom, other };
+  const dataInputModes = [
+    { key: 'entry', title: money, text: moneyHint },
+    { key: 'service', title: serviceNameLabel, text: serviceMetrics },
+    { key: 'staff', title: staffNameLabel, text: staffMetrics },
+    { key: 'workplace', title: workplaceNameLabel, text: workplaceMetrics },
+  ];
   const [dashboard, setDashboard] = useState<FinanceDashboard | null>(null);
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -351,18 +355,18 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       );
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось загрузить финансовые данные');
+        setMessage(language === 'ru' && data.error ? data.error : loadError);
         return;
       }
       setDashboard(data);
       setHistory(data.period_history || []);
       setImpact(data.action_impact || null);
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(connectionError);
     } finally {
       setLoading(false);
     }
-  }, [currentBusinessId, period.end, period.start, periodPreset]);
+  }, [currentBusinessId, period.end, period.start, periodPreset, language, loadError, connectionError]);
 
   useEffect(() => {
     setActiveFinanceTab(initialTab);
@@ -474,17 +478,18 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось сохранить данные');
+        setMessage(language === 'ru' && data.error ? data.error : saveError);
         return;
       }
-      setMessage('Данные сохранены, показатели пересчитаны');
+
       if (mode === 'entry') setEntry({ revenue: '', rent: '', payroll: '', materials: '', marketing: '', taxes: '' });
       if (mode === 'service') setService({ service_name: '', category: '', revenue: '', visits_count: '', avg_price: '', duration_minutes: '', material_cost: '', staff_payout: '' });
       if (mode === 'staff') setStaff({ staff_name: '', role: '', revenue: '', visits_count: '', booked_hours: '', available_hours: '', no_show_count: '', rebooking_count: '' });
       if (mode === 'workplace') setWorkplace({ name: '', type: 'hair_chair', available_hours: '', booked_hours: '', revenue: '', gross_profit: '' });
       await loadDashboard();
+      setMessage(saved);
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(connectionError);
     } finally {
       setSaving(false);
     }
@@ -571,7 +576,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
       gross_profit: '280000',
     });
     setActiveInputStep('entry');
-    setMessage('Заполнил пример салона в формах. Можно посмотреть структуру данных или сохранить блоки по очереди.');
+    setMessage(exampleLoaded);
   };
 
   const runPrimaryAction = () => {
@@ -589,7 +594,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
     <div className="space-y-6">
       {!currentBusinessId ? (
         <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-          Сначала выберите бизнес в верхнем переключателе.
+          {chooseBusiness}
         </div>
       ) : null}
 
@@ -708,15 +713,15 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
                   <div>
                     <CardTitle className="flex items-center gap-2 text-base">
                       <ClipboardList className="h-4 w-4 text-slate-500" />
-                      Добавить данные
+                      {copy.tabs[1]}
                     </CardTitle>
                     <div className="mt-1 text-sm text-slate-500">
-                      Вносите по одному блоку: деньги, услугу, мастера или рабочее место.
+                      {intro}
                     </div>
                   </div>
                   <Button variant="outline" onClick={fillDemoSalon} className="gap-2">
                     <PlayCircle className="h-4 w-4" />
-                    Пример
+                    {example}
                   </Button>
                 </CardHeader>
                 <CardContent>
@@ -726,7 +731,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
                   />
                   <div className="mb-4">
                     <div className="mb-2 text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">
-                      Что добавить
+                      {chooseBlock}
                     </div>
                     <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
                     {dataInputModes.map((step) => (
@@ -754,64 +759,64 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
                   <Tabs value={activeInputStep} onValueChange={setActiveInputStep}>
                     <TabsContent value="entry" className="space-y-4 pt-0">
                       <div className="grid gap-3 md:grid-cols-3">
-                        <MoneyField label="Выручка" value={entry.revenue} onChange={(value) => setEntry({ ...entry, revenue: value })} />
-                        <MoneyField label="Аренда" value={entry.rent} onChange={(value) => setEntry({ ...entry, rent: value })} />
-                        <MoneyField label="ФОТ" value={entry.payroll} onChange={(value) => setEntry({ ...entry, payroll: value })} />
-                        <MoneyField label="Материалы" value={entry.materials} onChange={(value) => setEntry({ ...entry, materials: value })} />
-                        <MoneyField label="Маркетинг" value={entry.marketing} onChange={(value) => setEntry({ ...entry, marketing: value })} />
-                        <MoneyField label="Налоги" value={entry.taxes} onChange={(value) => setEntry({ ...entry, taxes: value })} />
+                        <MoneyField label={revenueLabel} value={entry.revenue} onChange={(value) => setEntry({ ...entry, revenue: value })} />
+                        <MoneyField label={rentLabel} value={entry.rent} onChange={(value) => setEntry({ ...entry, rent: value })} />
+                        <MoneyField label={payrollLabel} value={entry.payroll} onChange={(value) => setEntry({ ...entry, payroll: value })} />
+                        <MoneyField label={materialLabel} value={entry.materials} onChange={(value) => setEntry({ ...entry, materials: value })} />
+                        <MoneyField label={marketingLabel} value={entry.marketing} onChange={(value) => setEntry({ ...entry, marketing: value })} />
+                        <MoneyField label={taxesLabel} value={entry.taxes} onChange={(value) => setEntry({ ...entry, taxes: value })} />
                       </div>
                       <SaveButton disabled={saving} onClick={() => saveManualData('entry')} />
                     </TabsContent>
 
                     <TabsContent value="service" className="space-y-4 pt-0">
-                      <p className="text-sm text-slate-600">Выберите услугу из карточки бизнеса. Финансы дополняют её показателями за период и не создают отдельный список.</p>
+                      <p className="text-sm text-slate-600">{serviceHint}</p>
                       <div className="grid gap-3 md:grid-cols-4">
                         <div className="space-y-2 md:col-span-2">
-                          <Label>Услуга из карточки</Label>
+                          <Label>{serviceNameLabel}</Label>
                           <Select value={service.service_name} onValueChange={selectFinanceService}>
-                            <SelectTrigger><SelectValue placeholder="Выберите услугу" /></SelectTrigger>
+                            <SelectTrigger aria-label={serviceNameLabel}><SelectValue placeholder={chooseService} /></SelectTrigger>
                             <SelectContent>
                               {(dashboard?.services || []).map((item, index) => (
                                 <SelectItem key={`${item.service_id || item.service_name}-${index}`} value={String(item.service_name || '')}>
-                                  {String(item.service_name || 'Услуга')}
+                                  {String(item.service_name || serviceNameLabel)}
                                 </SelectItem>
                               ))}
                             </SelectContent>
                           </Select>
                         </div>
-                        <TextField label="Категория" value={service.category} onChange={(value) => setService({ ...service, category: value })} />
-                        <MoneyField label="Выручка" value={service.revenue} onChange={(value) => setService({ ...service, revenue: value })} />
-                        <NumberField label="Продаж" value={service.visits_count} onChange={(value) => setService({ ...service, visits_count: value })} />
-                        <MoneyField label="Средняя цена" value={service.avg_price} onChange={(value) => setService({ ...service, avg_price: value })} />
-                        <NumberField label="Минут" value={service.duration_minutes} onChange={(value) => setService({ ...service, duration_minutes: value })} />
-                        <MoneyField label="Материалы" value={service.material_cost} onChange={(value) => setService({ ...service, material_cost: value })} />
-                        <MoneyField label="Выплата мастеру" value={service.staff_payout} onChange={(value) => setService({ ...service, staff_payout: value })} />
+                        <TextField label={categoryLabel} value={service.category} onChange={(value) => setService({ ...service, category: value })} />
+                        <MoneyField label={revenueLabel} value={service.revenue} onChange={(value) => setService({ ...service, revenue: value })} />
+                        <NumberField label={visitsLabel} value={service.visits_count} onChange={(value) => setService({ ...service, visits_count: value })} />
+                        <MoneyField label={priceLabel} value={service.avg_price} onChange={(value) => setService({ ...service, avg_price: value })} />
+                        <NumberField label={durationLabel} value={service.duration_minutes} onChange={(value) => setService({ ...service, duration_minutes: value })} />
+                        <MoneyField label={materialLabel} value={service.material_cost} onChange={(value) => setService({ ...service, material_cost: value })} />
+                        <MoneyField label={payoutLabel} value={service.staff_payout} onChange={(value) => setService({ ...service, staff_payout: value })} />
                       </div>
                       <SaveButton disabled={saving || !service.service_name} onClick={() => saveManualData('service')} />
                     </TabsContent>
 
                     <TabsContent value="staff" className="space-y-4 pt-0">
                       <div className="grid gap-3 md:grid-cols-4">
-                        <TextField label="Мастер" value={staff.staff_name} onChange={(value) => setStaff({ ...staff, staff_name: value })} />
-                        <TextField label="Роль" value={staff.role} onChange={(value) => setStaff({ ...staff, role: value })} />
-                        <MoneyField label="Выручка" value={staff.revenue} onChange={(value) => setStaff({ ...staff, revenue: value })} />
-                        <NumberField label="Визиты" value={staff.visits_count} onChange={(value) => setStaff({ ...staff, visits_count: value })} />
-                        <NumberField label="Занято часов" value={staff.booked_hours} onChange={(value) => setStaff({ ...staff, booked_hours: value })} />
-                        <NumberField label="Доступно часов" value={staff.available_hours} onChange={(value) => setStaff({ ...staff, available_hours: value })} />
-                        <NumberField label="Неявки" value={staff.no_show_count} onChange={(value) => setStaff({ ...staff, no_show_count: value })} />
-                        <NumberField label="Повторные записи" value={staff.rebooking_count} onChange={(value) => setStaff({ ...staff, rebooking_count: value })} />
+                        <TextField label={staffNameLabel} value={staff.staff_name} onChange={(value) => setStaff({ ...staff, staff_name: value })} />
+                        <TextField label={roleLabel} value={staff.role} onChange={(value) => setStaff({ ...staff, role: value })} />
+                        <MoneyField label={revenueLabel} value={staff.revenue} onChange={(value) => setStaff({ ...staff, revenue: value })} />
+                        <NumberField label={visitsLabel} value={staff.visits_count} onChange={(value) => setStaff({ ...staff, visits_count: value })} />
+                        <NumberField label={bookedLabel} value={staff.booked_hours} onChange={(value) => setStaff({ ...staff, booked_hours: value })} />
+                        <NumberField label={availableLabel} value={staff.available_hours} onChange={(value) => setStaff({ ...staff, available_hours: value })} />
+                        <NumberField label={noShowLabel} value={staff.no_show_count} onChange={(value) => setStaff({ ...staff, no_show_count: value })} />
+                        <NumberField label={rebookingLabel} value={staff.rebooking_count} onChange={(value) => setStaff({ ...staff, rebooking_count: value })} />
                       </div>
                       <SaveButton disabled={saving} onClick={() => saveManualData('staff')} />
                     </TabsContent>
 
                     <TabsContent value="workplace" className="space-y-4 pt-0">
                       <div className="grid gap-3 md:grid-cols-3">
-                        <TextField label="Название места" value={workplace.name} onChange={(value) => setWorkplace({ ...workplace, name: value })} />
+                        <TextField label={workplaceNameLabel} value={workplace.name} onChange={(value) => setWorkplace({ ...workplace, name: value })} />
                         <div className="space-y-2">
-                          <Label>Тип</Label>
+                          <Label>{workplaceKind}</Label>
                           <Select value={workplace.type} onValueChange={(value) => setWorkplace({ ...workplace, type: value })}>
-                            <SelectTrigger><SelectValue /></SelectTrigger>
+                            <SelectTrigger aria-label={workplaceKind}><SelectValue /></SelectTrigger>
                             <SelectContent>
                               {Object.entries(workplaceLabels).map(([value, label]) => (
                                 <SelectItem key={value} value={value}>{label}</SelectItem>
@@ -819,10 +824,10 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
                             </SelectContent>
                           </Select>
                         </div>
-                        <NumberField label="Доступно часов" value={workplace.available_hours} onChange={(value) => setWorkplace({ ...workplace, available_hours: value })} />
-                        <NumberField label="Занято часов" value={workplace.booked_hours} onChange={(value) => setWorkplace({ ...workplace, booked_hours: value })} />
-                        <MoneyField label="Выручка" value={workplace.revenue} onChange={(value) => setWorkplace({ ...workplace, revenue: value })} />
-                        <MoneyField label="Валовая прибыль" value={workplace.gross_profit} onChange={(value) => setWorkplace({ ...workplace, gross_profit: value })} />
+                        <NumberField label={availableLabel} value={workplace.available_hours} onChange={(value) => setWorkplace({ ...workplace, available_hours: value })} />
+                        <NumberField label={bookedLabel} value={workplace.booked_hours} onChange={(value) => setWorkplace({ ...workplace, booked_hours: value })} />
+                        <MoneyField label={revenueLabel} value={workplace.revenue} onChange={(value) => setWorkplace({ ...workplace, revenue: value })} />
+                        <MoneyField label={profitLabel} value={workplace.gross_profit} onChange={(value) => setWorkplace({ ...workplace, gross_profit: value })} />
                       </div>
                       <SaveButton disabled={saving} onClick={() => saveManualData('workplace')} />
                     </TabsContent>
@@ -908,7 +913,7 @@ type FieldProps = {
 const TextField: React.FC<FieldProps> = ({ label, value, onChange }) => (
   <div className="space-y-2">
     <Label>{label}</Label>
-    <Input value={value} onChange={(event) => onChange(event.target.value)} />
+    <Input aria-label={label} value={value} onChange={(event) => onChange(event.target.value)} />
   </div>
 );
 
@@ -924,6 +929,12 @@ const ManualPeriodContext: React.FC<{
   value: ManualPeriodValue;
   onChange: (value: ManualPeriodValue) => void;
 }> = ({ value, onChange }) => {
+  const { language } = useLanguage();
+  const [, , , , , , , , , manual, edit, hide, periodTypeLabel, day, month, monthDate,
+    start, end] = financeDesktopManualCopy[language];
+  const { period, presets } = getFinanceWorkspaceCopy(language);
+  const date = financeManualFormCopy[language][7];
+  const comment = financeTransactionsCopy[language][3];
   const [open, setOpen] = React.useState(false);
 
   const changeType = (periodType: string) => {
@@ -956,38 +967,38 @@ const ManualPeriodContext: React.FC<{
     <Collapsible open={open} onOpenChange={setOpen} className="mb-5 rounded-2xl border border-slate-200 bg-slate-50/70 p-3">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Период данных</div>
+          <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{period}</div>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-sm text-slate-700">
-            <span className="font-medium text-slate-950">{formatPeriodLabel({ start: value.start, end: value.end })}</span>
+            <span className="font-medium text-slate-950">{formatPeriodLabel({ start: value.start, end: value.end }, language)}</span>
             <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-              Источник: вручную
+              {manual}
             </span>
           </div>
         </div>
         <CollapsibleTrigger asChild>
           <Button variant="outline" size="sm" className="gap-2">
             <ChevronDown className={cn('h-4 w-4 transition-transform', open ? 'rotate-180' : '')} />
-            {open ? 'Скрыть период' : 'Изменить период'}
+            {open ? hide : edit}
           </Button>
         </CollapsibleTrigger>
       </div>
       <CollapsibleContent>
         <div className="mt-4 grid gap-3 md:grid-cols-5">
           <div className="space-y-2">
-            <Label>Тип периода</Label>
+            <Label>{periodTypeLabel}</Label>
             <Select value={value.periodType} onValueChange={changeType}>
-              <SelectTrigger className="bg-white"><SelectValue /></SelectTrigger>
+              <SelectTrigger aria-label={periodTypeLabel} className="bg-white"><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="day">День</SelectItem>
-                <SelectItem value="month">Месяц</SelectItem>
-                <SelectItem value="custom">Произвольный период</SelectItem>
+                <SelectItem value="day">{day}</SelectItem>
+                <SelectItem value="month">{month}</SelectItem>
+                <SelectItem value="custom">{presets[6]}</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <DateField label={value.periodType === 'month' ? 'Месяц по дате' : 'Дата'} value={value.date} onChange={changeDate} />
-          <DateField label="Начало периода" value={value.start} onChange={(start) => onChange({ ...value, periodType: 'custom', start })} />
-          <DateField label="Конец периода" value={value.end} onChange={(end) => onChange({ ...value, periodType: 'custom', end })} />
-          <TextField label="Комментарий" value={value.comment} onChange={(comment) => onChange({ ...value, comment })} />
+          <DateField label={value.periodType === 'month' ? monthDate : date} value={value.date} onChange={changeDate} />
+          <DateField label={start} value={value.start} onChange={(start) => onChange({ ...value, periodType: 'custom', start })} />
+          <DateField label={end} value={value.end} onChange={(end) => onChange({ ...value, periodType: 'custom', end })} />
+          <TextField label={comment} value={value.comment} onChange={(comment) => onChange({ ...value, comment })} />
         </div>
       </CollapsibleContent>
     </Collapsible>
@@ -997,30 +1008,33 @@ const ManualPeriodContext: React.FC<{
 const DateField: React.FC<FieldProps> = ({ label, value, onChange }) => (
   <div className="space-y-2">
     <Label>{label}</Label>
-    <Input type="date" value={value} onChange={(event) => onChange(event.target.value)} />
+    <Input aria-label={label} type="date" value={value} onChange={(event) => onChange(event.target.value)} />
   </div>
 );
 
 const NumberField: React.FC<FieldProps> = ({ label, value, onChange }) => (
   <div className="space-y-2">
     <Label>{label}</Label>
-    <Input type="number" min="0" value={value} onChange={(event) => onChange(event.target.value)} />
+    <Input aria-label={label} type="number" min="0" value={value} onChange={(event) => onChange(event.target.value)} />
   </div>
 );
 
 const MoneyField: React.FC<FieldProps> = ({ label, value, onChange }) => (
   <div className="space-y-2">
     <Label>{label}</Label>
-    <Input type="number" min="0" value={value} onChange={(event) => onChange(event.target.value)} placeholder="₽" />
+    <Input aria-label={label} type="number" min="0" value={value} onChange={(event) => onChange(event.target.value)} placeholder="₽" />
   </div>
 );
 
-const SaveButton: React.FC<{ disabled: boolean; onClick: () => void }> = ({ disabled, onClick }) => (
-  <Button onClick={onClick} disabled={disabled} className="gap-2">
-    <Save className="h-4 w-4" />
-    Сохранить и пересчитать
-  </Button>
-);
+const SaveButton: React.FC<{ disabled: boolean; onClick: () => void }> = ({ disabled, onClick }) => {
+  const { language } = useLanguage();
+  return (
+    <Button onClick={onClick} disabled={disabled} className="gap-2">
+      <Save className="h-4 w-4" />
+      {financeManualFormCopy[language][18]}
+    </Button>
+  );
+};
 
 type FinanceDataState = 'empty' | 'partial' | 'ready';
 
@@ -1152,12 +1166,14 @@ const getFinanceImpactDelta = (impact: FinanceImpact | null, metric: string) => 
   };
 };
 
-const formatPeriodLabel = (period: { start: string; end: string }) => (
-  !period.start || !period.end
-    ? 'Всё время'
-    :
-  `${new Date(period.start).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short' })} - ${new Date(period.end).toLocaleDateString('ru-RU', { day: '2-digit', month: 'short', year: 'numeric' })}`
-);
+const formatPeriodLabel = (period: { start: string; end: string }, language: Language) => {
+  if (!period.start || !period.end) return getFinanceWorkspaceCopy(language).presets[5];
+  const start = Date.parse(period.start);
+  const end = Date.parse(period.end);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return '—';
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+  return start <= end ? date.formatRange(start, end) : `${date.format(start)} – ${date.format(end)}`;
+};
 
 const shortMissingLabel = (missing: string[]) => {
   if (missing.indexOf('расходы') !== -1) return 'не хватает расходов';
@@ -1224,7 +1240,7 @@ const FinanceHeader: React.FC<{
           </>
         ) : null}
         <span className="rounded-full bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
-          {isAllTime ? copy.presets[5] : formatPeriodLabel(displayedPeriod)}
+          {isAllTime ? copy.presets[5] : formatPeriodLabel(displayedPeriod, language)}
         </span>
         <span className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
           {copy.quality}: {quality ? `${quality.score}/100` : '—'}

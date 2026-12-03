@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen, within } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
+import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
+import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
 import { en } from '@/i18n/locales/en';
 import { financeRecommendationMetric } from '@/i18n/financeRecommendationMetric';
 import { financeRecommendationAdvice, financeRecommendationTitle } from '@/i18n/financeRecommendationTitles';
@@ -43,4 +46,43 @@ it.each(languages)('shows the actual localized priority and target in %s', async
     expect(Array.from(container.querySelectorAll('#finance-next-action bdi'), node => node.textContent)).toEqual([target.value, target.target]);
   }
   expect(screen.getAllByText(title || '').length).toBeGreaterThanOrEqual(2);
+});
+
+
+it.each(languages)('localizes finance manual entry and retains the numeric payload in %s', async (language) => {
+  const ui = financeDesktopManualCopy[language];
+  const fields = financeManualFieldLabels[language];
+  const form = financeManualFormCopy[language];
+  const fetchMock = vi.fn(async (_url: string, _request?: RequestInit) => ({
+    json: async () => ({ success: true, kpis: { revenue: 50 }, services: [], recommendations: [] }),
+  }));
+  vi.stubGlobal('fetch', fetchMock);
+
+  const { container } = render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter><FinanceFirstStep currentBusinessId="example" /></MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  const data = await screen.findByRole('tab', { name: getFinanceWorkspaceCopy(language).tabs[1] });
+  fireEvent.mouseDown(data, { button: 0, ctrlKey: false });
+  const panel = within(container.querySelector('#finance-quick-input') ?? container);
+  fireEvent.click(await panel.findByRole('button', { name: ui[10] }));
+  expect(panel.getByRole('combobox', { name: ui[12] })).toBeVisible();
+  expect(panel.getByLabelText(ui[16])).toBeVisible();
+  expect(panel.getByLabelText(ui[17])).toBeVisible();
+
+  for (const [field, hint, input] of [[6, 6, 10], [12, 7, 17], [18, 8, 19]]) {
+    fireEvent.click(panel.getByRole('button', { name: fields[field] + ' ' + ui[hint] }));
+    expect(panel.getByRole('spinbutton', { name: fields[input] })).toBeVisible();
+  }
+  fireEvent.click(panel.getByRole('button', { name: ui[4] + ' ' + ui[5] }));
+  fireEvent.change(panel.getByRole('spinbutton', { name: fields[0] }), { target: { value: '125' } });
+  fireEvent.click(panel.getByRole('button', { name: form[18] }));
+  expect(await screen.findByText(form[14])).toBeVisible();
+  const request = fetchMock.mock.calls.find(([url]) => url === '/api/finance/manual-entry')?.[1];
+  expect(JSON.parse(String(request?.body))).toMatchObject({
+    business_id: 'example',
+    entries: [{ type: 'revenue', category: 'sales', amount: 125 }],
+  });
 });
