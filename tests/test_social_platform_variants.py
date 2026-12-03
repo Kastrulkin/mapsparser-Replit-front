@@ -145,6 +145,7 @@ def test_build_platform_variants_honors_channel_language(monkeypatch):
     assert len(prompts) == 1
     assert "google_business: write in English" in prompts[0]
     assert "vk: write in Russian" in prompts[0]
+    assert "сохраняй язык исходного текста" in prompts[0]
 
 
 def test_configured_channel_language_never_falls_back_to_the_source_language(monkeypatch):
