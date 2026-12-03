@@ -45,6 +45,8 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { averageTicketFeedbackCopy } from '@/i18n/averageTicketFeedbackCopy';
+import { averageTicketDetailsCopy } from '@/i18n/averageTicketDetailsCopy';
 import { averageTicketFormCopy } from '@/i18n/averageTicketFormCopy';
 import { averageTicketDailyCopy } from '@/i18n/averageTicketDailyCopy';
 import { averageTicketMatrixCopy } from '@/i18n/averageTicketMatrixCopy';
@@ -205,15 +207,6 @@ const pct = (value?: number | null) => {
 
 const serviceName = (item?: ServiceItem) => item?.optimized_name || item?.name || '';
 
-const eventLabel: Record<string, string> = {
-  offered: 'Предложили',
-  bought: 'Купил',
-  declined: 'Отказ',
-  next_visit_booked: 'Следующий визит',
-  package_offered: 'Пакет предложен',
-  package_bought: 'Пакет куплен',
-};
-
 const flattenLinks = (matrix?: AverageTicketMatrix | null): LinkWithRow[] => {
   const rows = Array.isArray(matrix?.upsell_matrix) ? matrix.upsell_matrix : [];
   return rows.flatMap((row) =>
@@ -272,6 +265,16 @@ const BusinessAverageTicketPage = () => {
     chooseService, addOnService, chooseAddOn, editBundle, newBundle, bundleHelp,
     bundleName, serviceIds, bundlePrice, bonus, positioning, salesScript, saveBundle, createBundle,
   ] = averageTicketFormCopy[language];
+  const [
+    sources, sourcesHelp, activePairs, scriptsHelp, receptionist, specialist, noScript,
+    bundlesHelp, unnamedBundle, noPositioning, noServices, listTotal, noBundles,
+    noBundlesHelp, conversionsHelp, priorities,
+  ] = averageTicketDetailsCopy[language];
+  const [
+    fallbackTitle, generatedTitle, fallbackHelp, reviewDraft, generateError, saveLinkError,
+    addLinkError, checkServices, bundleError, checkBundle, confirmLabel, confirmError,
+    rejectLabel, rejectError, renewApproval,
+  ] = averageTicketFeedbackCopy[language];
   const timingLabel: Record<string, string> = { before_visit: beforeVisit, during_visit: duringVisit, checkout, next_visit: nextVisit };
   const compatibilityLabel: Record<string, string> = { same_visit: sameVisit, next_visit: nextVisit, consultation_required: consultation, avoid };
   const statusLabel: Record<string, string> = { draft, active, disabled };
@@ -329,13 +332,13 @@ const BusinessAverageTicketPage = () => {
     } catch (error) {
       toast({
         title: copy.loadError,
-        description: error instanceof Error ? error.message : copy.retry,
+        description: language === 'ru' && error instanceof Error ? error.message : copy.retry,
         variant: 'destructive',
       });
     } finally {
       setLoading(false);
     }
-  }, [copy.loadError, copy.retry, currentBusinessId, isDemoMode, toast]);
+  }, [copy.loadError, copy.retry, currentBusinessId, isDemoMode, language, toast]);
 
   useEffect(() => {
     void loadOverview();
@@ -361,16 +364,16 @@ const BusinessAverageTicketPage = () => {
       });
       refreshFromResponse(data);
       toast({
-        title: data.generation_mode === 'fallback' ? 'Матрица собрана локально' : 'Матрица сгенерирована',
+        title: data.generation_mode === 'fallback' ? fallbackTitle : generatedTitle,
         description: data.generation_mode === 'fallback'
-          ? 'GigaChat не дал валидный результат, поэтому LocalOS собрал безопасный черновик по правилам.'
-          : 'Черновик связок готов к проверке.',
+          ? fallbackHelp
+          : reviewDraft,
       });
       void loadOverview();
     } catch (error) {
       toast({
-        title: 'Генерация не удалась',
-        description: error instanceof Error ? error.message : 'Попробуйте позже.',
+        title: generateError,
+        description: language === 'ru' && error instanceof Error ? error.message : retryOutcome,
         variant: 'destructive',
       });
     } finally {
@@ -391,8 +394,8 @@ const BusinessAverageTicketPage = () => {
       setEditLink(null);
     } catch (error) {
       toast({
-        title: 'Связка не сохранилась',
-        description: error instanceof Error ? error.message : 'Попробуйте ещё раз.',
+        title: saveLinkError,
+        description: language === 'ru' && error instanceof Error ? error.message : retryOutcome,
         variant: 'destructive',
       });
     } finally {
@@ -413,8 +416,8 @@ const BusinessAverageTicketPage = () => {
       setManualLinkOpen(false);
     } catch (error) {
       toast({
-        title: 'Связка не добавилась',
-        description: error instanceof Error ? error.message : 'Проверьте услуги и попробуйте ещё раз.',
+        title: addLinkError,
+        description: language === 'ru' && error instanceof Error ? error.message : checkServices,
         variant: 'destructive',
       });
     } finally {
@@ -442,8 +445,8 @@ const BusinessAverageTicketPage = () => {
       setPackageDraft({ name: '', service_ids: '', package_price: '', bonus_text: '', positioning: '', script: '', status: 'draft' });
     } catch (error) {
       toast({
-        title: 'Пакет не сохранился',
-        description: error instanceof Error ? error.message : 'Проверьте состав пакета.',
+        title: bundleError,
+        description: language === 'ru' && error instanceof Error ? error.message : checkBundle,
         variant: 'destructive',
       });
     } finally {
@@ -506,7 +509,7 @@ const BusinessAverageTicketPage = () => {
 
   return (
     <div className="mx-auto max-w-7xl space-y-6 pb-10">
-      {policyApproval && policyApproval.businessId === currentBusinessId && <section className="space-y-3 rounded-xl border bg-card p-4"><p className="whitespace-pre-wrap">{policyApproval.text}</p><Button disabled={saving} onClick={async () => { setSaving(true); try { const result = await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/confirm`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); if (result.status === 'blocked' || result.operator_result?.status === 'blocked') throw new Error(result.chat_response || result.operator_result?.chat_response || 'Подготовьте новое подтверждение.'); setPolicyApproval(null); await loadOverview(); } catch (error) { toast({ title: 'Не удалось подтвердить', description: error instanceof Error ? error.message : 'Повторите запрос.', variant: 'destructive' }); } finally { setSaving(false); } }}>Подтвердить изменение связок</Button><Button variant="outline" disabled={saving} onClick={async () => { setSaving(true); try { await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/reject`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); setPolicyApproval(null); } catch (error) { toast({ title: 'Не удалось отклонить', description: error instanceof Error ? error.message : 'Повторите запрос.', variant: 'destructive' }); } finally { setSaving(false); } }}>Отклонить</Button></section>}
+      {policyApproval && policyApproval.businessId === currentBusinessId && <section className="space-y-3 rounded-xl border bg-card p-4"><p className="whitespace-pre-wrap">{policyApproval.text}</p><Button disabled={saving} onClick={async () => { setSaving(true); try { const result = await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/confirm`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); if (result.status === 'blocked' || result.operator_result?.status === 'blocked') throw new Error(result.chat_response || result.operator_result?.chat_response || renewApproval); setPolicyApproval(null); await loadOverview(); } catch (error) { toast({ title: confirmError, description: language === 'ru' && error instanceof Error ? error.message : retryOutcome, variant: 'destructive' }); } finally { setSaving(false); } }}>{confirmLabel}</Button><Button variant="outline" disabled={saving} onClick={async () => { setSaving(true); try { await newAuth.makeRequest(`/operator/actions/${policyApproval.id}/reject`, { method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }) }); setPolicyApproval(null); } catch (error) { toast({ title: rejectError, description: language === 'ru' && error instanceof Error ? error.message : retryOutcome, variant: 'destructive' }); } finally { setSaving(false); } }}>{rejectLabel}</Button></section>}
 
       <DashboardPageHeader
         eyebrow="LocalOS"
@@ -566,7 +569,7 @@ const BusinessAverageTicketPage = () => {
             />
           ) : (
             <Tabs defaultValue="daily" className="space-y-6">
-              {!!matrix.business_knowledge_sources?.length && <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring">Сведения о бизнесе при подготовке рекомендаций</summary><ul className="mt-3 grid gap-2">{matrix.business_knowledge_sources.map(source=><li key={source.id}><Link className="underline" to={source.href}>{source.label||source.source}</Link></li>)}</ul><p className="mt-3 text-muted-foreground">Справочные сведения не подтверждают доступность места, мастера и времени и не заменяют финансовые данные.</p></details>}
+              {!!matrix.business_knowledge_sources?.length && <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring">{sources}</summary><ul className="mt-3 grid gap-2">{matrix.business_knowledge_sources.map(source=><li key={source.id}><Link className="underline" to={source.href}>{source.label||source.source}</Link></li>)}</ul><p className="mt-3 text-muted-foreground">{sourcesHelp}</p></details>}
               <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:grid-cols-4">
                 <TabsTrigger value="daily">{daily}</TabsTrigger>
                 <TabsTrigger value="matrix">{matrixTitle}</TabsTrigger>
@@ -627,7 +630,7 @@ const BusinessAverageTicketPage = () => {
               <TabsContent value="matrix" className="space-y-6">
                 <DashboardSection
                   title={matrixTitle}
-                  description={`Активные связки: ${activeLinks}/${totalLinks}. Можно редактировать причину, скрипты, момент предложения и совместимость.`}
+                  description={activePairs.replace('{count}', `${activeLinks}/${totalLinks}`)}
                 >
                   <div className="overflow-x-auto">
                     <Table>
@@ -680,7 +683,7 @@ const BusinessAverageTicketPage = () => {
               </TabsContent>
 
               <TabsContent value="scripts" className="space-y-6">
-                <DashboardSection title={scripts} description="Скрипты привязаны к связке, чтобы администратор и мастер говорили об одной ценности.">
+                <DashboardSection title={scripts} description={scriptsHelp}>
                   <div className="grid gap-4 lg:grid-cols-2">
                     {links.slice(0, 24).map(({ row, addon }) => (
                       <div key={`script-${addon.id}`} className="rounded-lg border border-slate-200 bg-slate-50/70 p-4">
@@ -692,8 +695,8 @@ const BusinessAverageTicketPage = () => {
                           <MessageSquareText className="h-5 w-5 shrink-0 text-slate-400" />
                         </div>
                         <div className="mt-4 space-y-3 text-sm leading-6 text-slate-700">
-                          <p><span className="font-medium text-slate-950">Администратор:</span> {addon.admin_script || 'Скрипт не заполнен.'}</p>
-                          <p><span className="font-medium text-slate-950">Мастер:</span> {addon.master_script || 'Скрипт не заполнен.'}</p>
+                          <p><span className="font-medium text-slate-950">{receptionist}:</span> {addon.admin_script || noScript}</p>
+                          <p><span className="font-medium text-slate-950">{specialist}:</span> {addon.master_script || noScript}</p>
                         </div>
                       </div>
                     ))}
@@ -704,15 +707,15 @@ const BusinessAverageTicketPage = () => {
               <TabsContent value="packages" className="space-y-6">
                 <DashboardSection
                   title={bundles}
-                  description="Пакеты собираются вручную из услуг “Работы с картами”, с расчётом суммы по прайсу и отдельной пакетной ценой или бонусом."
-                  actions={<Button className="gap-2" onClick={() => openPackageEditor()}><Plus className="h-4 w-4" />Пакет</Button>}
+                  description={bundlesHelp}
+                  actions={<Button className="gap-2" onClick={() => openPackageEditor()}><Plus className="h-4 w-4" />{newBundle}</Button>}
                 >
                   {packages.length > 0 ? (
                     <div className="grid gap-4 md:grid-cols-2">
                       {packages.map((item, index) => (
                         <div key={item.id || `${item.name || 'package'}-${index}`} className="rounded-lg border border-slate-200 p-4">
                           <div className="flex items-start justify-between gap-3">
-                            <h3 className="font-semibold text-slate-950">{item.name || 'Пакет без названия'}</h3>
+                            <h3 className="font-semibold text-slate-950">{item.name || unnamedBundle}</h3>
                             <div className="flex items-center gap-2">
                               <Button size="sm" variant="outline" onClick={() => openPackageEditor(item)}>
                                 <Edit3 className="mr-2 h-4 w-4" />
@@ -721,21 +724,21 @@ const BusinessAverageTicketPage = () => {
                               <PackageCheck className="h-5 w-5 shrink-0 text-slate-400" />
                             </div>
                           </div>
-                          <p className="mt-2 text-sm leading-6 text-slate-600">{item.positioning || 'Позиционирование не заполнено.'}</p>
+                          <p className="mt-2 text-sm leading-6 text-slate-600">{item.positioning || noPositioning}</p>
                           <div className="mt-3 text-sm text-slate-700">
-                            {(item.service_names || item.services || []).join(' + ') || 'Состав не заполнен'}
+                            {(item.service_names || item.services || []).join(' + ') || noServices}
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                            <Badge variant="outline">Сумма: {rub(item.base_total)}</Badge>
-                            <Badge variant="outline">Пакет: {rub(item.package_price)}</Badge>
+                            <Badge variant="outline">{listTotal}: {rub(item.base_total)}</Badge>
+                            <Badge variant="outline">{bundlePrice}: {rub(item.package_price)}</Badge>
                             <Badge variant={item.status === 'active' ? 'default' : 'secondary'}>{statusLabel[item.status || 'draft'] || item.status}</Badge>
                           </div>
-                          <p className="mt-3 text-sm leading-6 text-slate-700">{item.script || item.bonus_text || 'Скрипт не заполнен.'}</p>
+                          <p className="mt-3 text-sm leading-6 text-slate-700">{item.script || item.bonus_text || noScript}</p>
                         </div>
                       ))}
                     </div>
                   ) : (
-                    <DashboardEmptyState title="Пакеты пока не собраны" description="Создайте первый пакет из существующих услуг: система посчитает сумму и сохранит пакетную цену." />
+                    <DashboardEmptyState title={noBundles} description={noBundlesHelp} />
                   )}
                 </DashboardSection>
               </TabsContent>
@@ -743,13 +746,13 @@ const BusinessAverageTicketPage = () => {
           )}
 
           {Array.isArray(overview?.kpis?.by_category) && overview.kpis.by_category.length ? (
-            <DashboardSection title="Конверсии" description="Первые агрегаты по событиям: предложили, купили и конверсия по категориям.">
+            <DashboardSection title={copy.conversion} description={conversionsHelp}>
               <div className="grid gap-3 md:grid-cols-3">
                 {overview.kpis.by_category.slice(0, 6).map((item) => (
                   <div key={item.category} className="rounded-lg bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
                     <div className="font-semibold text-slate-950">{item.category}</div>
-                    <div className="mt-2 text-slate-600">Предложили: {item.offered} · Купили: {item.bought}</div>
-                    <div className="mt-1 text-slate-600">Конверсия: {pct(item.conversion)}</div>
+                    <div className="mt-2 text-slate-600">{offered}: {item.offered} · {bought}: {item.bought}</div>
+                    <div className="mt-1 text-slate-600">{copy.conversion}: {pct(item.conversion)}</div>
                   </div>
                 ))}
               </div>
@@ -757,7 +760,7 @@ const BusinessAverageTicketPage = () => {
           ) : null}
 
           {Array.isArray(matrix?.implementation_priorities) && matrix.implementation_priorities.length ? (
-            <DashboardSection title="Что улучшить в первую очередь">
+            <DashboardSection title={priorities}>
               <div className="grid gap-3 md:grid-cols-3">
                 {matrix.implementation_priorities.map((item) => (
                   <div key={item} className="flex gap-3 rounded-lg bg-slate-50 p-4 text-sm leading-6 text-slate-700 ring-1 ring-slate-200">

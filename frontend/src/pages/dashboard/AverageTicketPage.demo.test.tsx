@@ -81,5 +81,8 @@ it('renders the working matrix tabs in the selected language', async () => {
   expect(screen.getByRole('dialog', { name: 'Añadir una combinación manualmente' })).toBeInTheDocument();
   expect(screen.getByPlaceholderText('Por qué encajan estos servicios')).toBeInTheDocument();
   expect(screen.getByRole('button', { name: 'Añadir' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Cancelar' }));
+  fireEvent.mouseDown(screen.getByRole('tab', { name: 'Paquetes' }), { button: 0, ctrlKey: false });
+  expect(await screen.findByText('Todavía no hay paquetes')).toBeInTheDocument();
 
 });
