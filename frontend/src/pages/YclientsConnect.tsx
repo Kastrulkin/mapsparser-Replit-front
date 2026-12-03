@@ -318,8 +318,8 @@ const YclientsConnect = () => {
           </p>
         </section>
 
-        <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-          <Card>
+        <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+          <Card className="min-w-0 break-words">
             <CardHeader>
               <CardTitle>{copy.connect}</CardTitle>
             </CardHeader>
@@ -371,7 +371,7 @@ const YclientsConnect = () => {
 
               <div className="flex flex-wrap gap-3">
                 {!hasAuth && (
-                  <Button asChild>
+                  <Button asChild className="h-auto min-h-10 max-w-full whitespace-normal text-start">
                     <Link to={language === "ru" ? "/login" : `/login?lang=${language}`}>
                       <LogIn className="me-2 h-4 w-4" />
                       {copy.signIn}
@@ -379,22 +379,22 @@ const YclientsConnect = () => {
                   </Button>
                 )}
                 {hasAuth && !hasBusiness && (
-                  <Button asChild>
+                  <Button asChild className="h-auto min-h-10 max-w-full whitespace-normal text-start">
                     <Link to={language === "ru" ? "/dashboard" : `/dashboard?lang=${language}`}>
                       {copy.chooseBusiness}
                       <ArrowRight className="ms-2 h-4 w-4 rtl:rotate-180" />
                     </Link>
                   </Button>
                 )}
-                <Button onClick={connectYclients} disabled={!canConnect}>
+                <Button className="h-auto min-h-10 max-w-full whitespace-normal text-start" onClick={connectYclients} disabled={!canConnect}>
                   {isConnecting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="me-2 h-4 w-4" />}
                   {copy.saveConnection}
                 </Button>
-                <Button variant="secondary" onClick={importServices} disabled={!canImport}>
+                <Button variant="secondary" className="h-auto min-h-10 max-w-full whitespace-normal text-start" onClick={importServices} disabled={!canImport}>
                   {isImporting ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <Download className="me-2 h-4 w-4" />}
                   {copy.importServices}
                 </Button>
-                <Button variant="outline" onClick={loadStatus} disabled={!hasAuth || !hasBusiness || isLoading}>
+                <Button variant="outline" className="h-auto min-h-10 max-w-full whitespace-normal text-start" onClick={loadStatus} disabled={!hasAuth || !hasBusiness || isLoading}>
                   {isLoading ? <Loader2 className="me-2 h-4 w-4 animate-spin" /> : <RefreshCw className="me-2 h-4 w-4" />}
                   {copy.refresh}
                 </Button>
@@ -404,7 +404,7 @@ const YclientsConnect = () => {
             </CardContent>
           </Card>
 
-          <Card>
+          <Card className="min-w-0 break-words">
             <CardHeader>
               <CardTitle>{copy.readiness}</CardTitle>
             </CardHeader>
@@ -439,7 +439,7 @@ const YclientsConnect = () => {
         </div>
 
         {(accounts.length > 0 || importedServices.length > 0) && (
-          <Card>
+          <Card className="min-w-0 break-words">
             <CardHeader>
               <CardTitle>{copy.result}</CardTitle>
             </CardHeader>
