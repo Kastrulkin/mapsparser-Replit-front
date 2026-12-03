@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { partnershipResultsCopy } from '@/i18n/partnershipResultsCopy';
+import { partnershipResultsCopy, partnershipAgreementCopy } from '@/i18n/partnershipResultsCopy';
 import { PartnershipCollections, type PartnershipCollection } from './PartnershipCollections';
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -13,14 +13,15 @@ type Partner = { id: string; name: string; business_name: string; client_busines
 type Results = { items: Partner[]; collections?: PartnershipCollection[]; locations?: Array<{ id: string; name: string; address?: string }>; counts: { partners: number; launched: number; preparing: number; launch_unrecorded?: number; needs_decision: number } };
 const isPartner = (item: Partner) => item.agreement_json?.relationship_status === 'confirmed' || item.agreement_json?.status === 'confirmed';
 const launchLabel = (item: Partner) => item.partnership_launched_at ? 'Запущено' : item.agreement_json?.launch_status === 'preparing' ? 'Готовится к запуску' : 'Запуск не отмечен';
-const fields = [
-  ['details', 'О чём договорились'], ['our_actions', 'Что делаем мы'], ['partner_actions', 'Что делает партнёр'],
-  ['client_benefit', 'Выгода клиента'], ['validity', 'Сроки действия'], ['responsible', 'Ответственный'], ['contact', 'Контакт ответственного'],
-  ['trigger', 'Когда предлагать клиенту'], ['record_result', 'Где отмечать результат'], ['promo_code', 'Промокод'],
+const fieldKeys = [
+  'details', 'our_actions', 'partner_actions', 'client_benefit', 'validity',
+  'responsible', 'contact', 'trigger', 'record_result', 'promo_code',
 ];
 
 export function PartnershipResults({ scope, mobile = false, openWork }: { scope: Scope; mobile?: boolean; openWork: (businessId?: string) => void }) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [backToPartners, saveTerms, editTerms, confirmAgreement, unspecified, ...fieldLabels] = partnershipAgreementCopy[language];
+  const fields = fieldKeys.map((key, index) => ({ key, label: fieldLabels[index] }));
   const [resultsLabel, loadingLabel, selectScope, partners, launched, preparing, unrecorded, needsDecision,
     searchLabel, searchHint, emptySearch, workLinks, locations, noPartners, startSearch] = partnershipResultsCopy[language];
   const formatCount = (value: number | undefined) => (value ?? 0).toLocaleString(language);
@@ -79,14 +80,14 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
     {loading ? <p role="status">{loadingLabel}</p> : null}
     {!scope.id ? <p>{selectScope}</p> : null}
     {partner ? <>
-      <Button variant="ghost" className="min-h-11" onClick={() => setSelected('')}>Назад к партнёрам</Button>
+      <Button variant="ghost" className="min-h-11" onClick={() => setSelected('')}>{backToPartners}</Button>
       <h2 className="text-xl font-semibold text-balance">{partner.name}</h2><p>{partner.business_name}</p>
       <p>{agreement.status === 'confirmed' ? 'Договорённость подтверждена' : isPartner(partner) ? 'Партнёр подтверждён. Условия нужно уточнить' : 'Условия требуют подтверждения'}. Это внутренняя запись, не подписание договора.</p>
       {agreement.source_summary ? <p className="text-sm text-muted-foreground text-pretty">{agreement.source_summary}</p> : null}
-      {editing ? <div className="space-y-3">{fields.map(([key, label]) => <label key={key} className="block text-sm">{label}<textarea className="mt-1 min-h-20 w-full rounded-md border bg-background p-3" value={terms[key] || ''} onChange={event => setTerms({ ...terms, [key]: event.target.value })} /></label>)}<Button disabled={busy} onClick={() => void change('save')}>Сохранить условия</Button></div> : <>
-        <dl className="space-y-3">{fields.filter(([key]) => Boolean(agreement.terms?.[key])).map(([key, label]) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap text-pretty">{agreement.terms?.[key] || 'Не указано'}</dd></div>)}</dl>
-        <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>Изменить условия</Button>
-        {agreement.status !== 'confirmed' && agreement.terms?.details ? <Button disabled={busy} onClick={() => void change('confirm')}>Подтвердить договорённость</Button> : null}
+      {editing ? <div className="space-y-3">{fields.map(({ key, label }) => <label key={key} className="block text-sm">{label}<textarea className="mt-1 min-h-20 w-full rounded-md border bg-background p-3" value={terms[key] || ''} onChange={event => setTerms({ ...terms, [key]: event.target.value })} /></label>)}<Button disabled={busy} onClick={() => void change('save')}>{saveTerms}</Button></div> : <>
+        <dl className="space-y-3">{fields.filter(({ key }) => Boolean(agreement.terms?.[key])).map(({ key, label }) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap text-pretty">{agreement.terms?.[key] || unspecified}</dd></div>)}</dl>
+        <Button variant="outline" disabled={busy} onClick={() => setEditing(true)}>{editTerms}</Button>
+        {agreement.status !== 'confirmed' && agreement.terms?.details ? <Button disabled={busy} onClick={() => void change('confirm')}>{confirmAgreement}</Button> : null}
       </>}
       <h3 className="text-lg font-semibold">Инструкция сотрудникам</h3>
       {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError('Не удалось скопировать. Выделите текст инструкции вручную.'))}>Скопировать инструкцию</Button></> : <p>{agreement.instruction ? 'Условия изменились. Инструкцию нужно обновить.' : 'Утверждённой инструкции пока нет.'}</p>}
