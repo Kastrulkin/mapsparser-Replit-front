@@ -2038,3 +2038,22 @@ def test_cultural_venue_topics_translate_and_keep_the_original_schedule(language
         assert translated["template_key"] == source["template_key"] == "culture_event_center"
         assert translated["scheduled_for"] == source["scheduled_for"]
         assert translated["theme"] != source["theme"]
+
+
+@pytest.mark.parametrize("language", "en es fr de el tr ar th hy ha kk".split())
+@pytest.mark.parametrize("description, key", [("кафе кебаб", "fast_food_kebab"), ("заправка", "gas_station")])
+def test_local_service_plan_topics_are_localized(language, description, key):
+    context = {"business": {"name": "Nova", "description": description}}
+    settings = {
+        "period_days": 14,
+        "density": "active",
+        "period_start": date(2026, 12, 1),
+        "content_mix": {"seasonal": False},
+    }
+    original = build_content_plan_skeleton(context, **settings)
+    localized = build_content_plan_skeleton(context, language=language, **settings)
+    assert original["items"]
+    for source, translated in zip(original["items"], localized["items"]):
+        assert translated["template_key"] == source["template_key"] == key
+        assert translated["scheduled_for"] == source["scheduled_for"]
+        assert translated["theme"] != source["theme"]

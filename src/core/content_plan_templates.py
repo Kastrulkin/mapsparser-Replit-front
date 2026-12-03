@@ -405,9 +405,40 @@ CULTURE_TEMPLATE_TOPIC_TITLES = {
 }
 
 
+QUICK_SERVICE_TEMPLATE_TOPIC_TITLES = {
+    "en": ("What to order for a quick lunch", "A kebab near work, school or on the way", "Fresh food, fast service and an easy choice"),
+    "es": ("Qué pedir para un almuerzo rápido", "Un kebab cerca del trabajo, de clase o de camino", "Comida fresca, servicio rápido y un menú fácil de elegir"),
+    "fr": ("Que prendre pour déjeuner sur le pouce ?", "Un kebab près du travail, de l’école ou sur le trajet", "Des plats frais, un service rapide et un choix simple"),
+    "de": ("Was passt für ein schnelles Mittagessen?", "Ein Döner nahe der Arbeit, der Schule oder auf dem Weg", "Frisches Essen, schneller Service und eine einfache Auswahl"),
+    "el": ("Τι να παραγγείλετε για ένα γρήγορο μεσημεριανό", "Κεμπάπ κοντά στη δουλειά, στη σχολή ή στη διαδρομή σας", "Φρέσκο φαγητό, γρήγορη εξυπηρέτηση και εύκολη επιλογή"),
+    "tr": ("Hızlı bir öğle yemeğinde ne sipariş edilir?", "İşe, okula veya yolunuza yakın bir kebapçı", "Taze yemek, hızlı servis ve kolay seçim"),
+    "ar": ("ماذا تطلب لوجبة غداء سريعة؟", "كباب قرب العمل أو الدراسة أو على الطريق", "طعام طازج وخدمة سريعة وخيارات واضحة"),
+    "th": ("สั่งอะไรดีสำหรับมื้อกลางวันแบบเร่งด่วน", "เคบับใกล้ที่ทำงาน ที่เรียน หรือระหว่างทาง", "อาหารสด บริการไว เลือกเมนูง่าย"),
+    "hy": ("Ի՞նչ պատվիրել արագ ճաշի համար", "Քեբաբ աշխատավայրի, ուսումնական հաստատության մոտ կամ ճանապարհին", "Թարմ սնունդ, արագ սպասարկում և հեշտ ընտրություն"),
+    "ha": ("Me za ku oda don abincin rana cikin sauri?", "Kebab kusa da aiki, makaranta ko a kan hanya", "Sabon abinci, hidima mai sauri da zaɓi mai sauƙi"),
+    "kk": ("Тез түскі асқа не алуға болады?", "Жұмысқа, оқуға жақын немесе жолай кебаб алу", "Балғын тағам, жылдам қызмет және оңай таңдау"),
+}
+
+FUEL_STATION_TEMPLATE_TOPIC_TITLES = {
+    "en": ("A quick fuel stop on your route", "What makes a fuel stop clean, quick and easy", "When to stop at this fuel station"),
+    "es": ("Una parada rápida para repostar de camino", "Limpieza, rapidez y comodidad al repostar", "Cuándo conviene parar en esta gasolinera"),
+    "fr": ("Un arrêt rapide pour faire le plein sur la route", "Propreté, rapidité et simplicité à la station", "Quand s’arrêter à cette station-service ?"),
+    "de": ("Ein kurzer Tankstopp auf Ihrer Route", "Sauber, schnell und unkompliziert tanken", "Wann sich ein Stopp an dieser Tankstelle anbietet"),
+    "el": ("Μια γρήγορη στάση για καύσιμα στη διαδρομή σας", "Καθαριότητα, ταχύτητα και ευκολία στο πρατήριο", "Πότε βολεύει να σταματήσετε σε αυτό το πρατήριο"),
+    "tr": ("Yol üzerinde hızlı bir yakıt molası", "İstasyonda temizlik, hız ve kolaylık", "Bu istasyona ne zaman uğramak uygun?"),
+    "ar": ("توقّف سريع للتزوّد بالوقود على طريقك", "النظافة والسرعة والسهولة في المحطة", "متى يناسبك التوقّف في هذه المحطة؟"),
+    "th": ("แวะเติมน้ำมันระหว่างทางแบบรวดเร็ว", "ความสะอาด ความรวดเร็ว และความสะดวกที่ปั๊ม", "แวะปั๊มนี้ช่วงไหนสะดวก"),
+    "hy": ("Արագ կանգառ երթուղու վրա՝ վառելիք լցնելու համար", "Մաքրություն, արագություն և հարմարավետություն լցակայանում", "Ե՞րբ է հարմար կանգ առնել այս լցակայանում"),
+    "ha": ("Tsayawa a kan hanya don shan mai cikin sauri", "Tsafta, sauri da sauƙin amfani a gidan mai", "Yaushe ya dace a tsaya a wannan gidan mai?"),
+    "kk": ("Жолай жанармай құюға жылдам аялдау", "Бекеттегі тазалық, жылдамдық және қолайлылық", "Бұл бекетке қашан кірген ыңғайлы?"),
+}
+
+
 LOCALIZED_TEMPLATE_TOPICS = {
     "beauty_salon": (BEAUTY_TEMPLATE_TOPIC_TYPES, BEAUTY_TEMPLATE_TOPIC_TITLES),
     "culture_event_center": (CULTURE_TEMPLATE_TOPIC_TYPES, CULTURE_TEMPLATE_TOPIC_TITLES),
+    "fast_food_kebab": (("product", "local", "trust"), QUICK_SERVICE_TEMPLATE_TOPIC_TITLES),
+    "gas_station": (("service", "trust", "local"), FUEL_STATION_TEMPLATE_TOPIC_TITLES),
 }
 
 
