@@ -499,6 +499,7 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
   }
   if (opportunities.status !== 'ready') return null;
   const task = opportunities.gap_task;
+  const collectingCreators = !opportunities.creator_count && opportunities.gap_reported;
   const manualTaskStatus: Record<string, string> = {
     in_progress: 'Ручной подбор в работе.',
     waiting: 'Ручной подбор ожидает продолжения.',
@@ -518,20 +519,20 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
         : 'В базе LocalOS подходящих кандидатов рядом пока нет.'}</p>
     </SetupReply>
     <SetupReply>
-      <p className="font-medium">Проверили каталог блогеров{opportunities.city ? ` · ${opportunities.city}` : ''}</p>
-      <p>{opportunities.creator_count > 0
+      <p className="font-medium">
+        {collectingCreators ? 'Начали подбор блогеров' : 'Проверили каталог блогеров'}
+        {opportunities.city ? ` · ${opportunities.city}` : ''}
+      </p>
+      {!collectingCreators && <p>{opportunities.creator_count > 0
         ? `Подобрали ${counted(opportunities.creator_count, 'автора', 'авторов', 'авторов')}.`
-        : 'Подходящих авторов в базе пока нет.'}</p>
+        : 'Подходящих авторов пока не нашли.'}</p>}
       {!opportunities.creator_count && task && <>
-        <p>{manualTaskStatus[task.status] || 'Задача ждёт ручного подбора.'}
-          {!task.search_available && task.status === 'ready' && ' Автоматический поиск в этом кабинете пока закрыт.'}</p>
+        <p>{manualTaskStatus[task.status] || 'Срочная задача для суперадмина.'}</p>
         <Button size="sm" variant="outline" asChild><Link
           to={companyUrl((task.search_available ? '/dashboard/influencers/operations' : '/dashboard/influencers')
             + '?journey_action=' + encodeURIComponent(task.id), task.business_id)}
         >Открыть задачу</Link></Button>
       </>}
-      {!opportunities.creator_count && !task && opportunities.gap_reported &&
-        <p>Передали администратору запрос на ручной подбор авторов.</p>}
     </SetupReply>
   </>;
 }

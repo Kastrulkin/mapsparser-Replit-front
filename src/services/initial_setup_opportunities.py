@@ -9,6 +9,7 @@ from psycopg2.extras import Json
 from services import initial_business_setup as setup
 from services.business_permissions import load_actor, require_permission
 from services.company_registry_service import observe_company_candidate, resolve_company_coordinates
+from services.lead_journey_service import CREATOR_GAP_PREFIX
 from services.operator_async_jobs import create_operator_async_job
 
 KIND = 'initial_setup_opportunities'
@@ -140,13 +141,15 @@ def creator_shortlist(cursor, business_id, actor_id, city, topics):
 
 
 def _catalog_gap_key(city):
-    return 'initial-setup-creator-gap:' + city.casefold()
+    return CREATOR_GAP_PREFIX + city.casefold()
 
 
 def catalog_gap_task_for_viewer(cursor, city, viewer_id):
     cursor.execute("""SELECT j.id, j.business_id, j.status FROM journey_actions j
         JOIN businesses b ON b.id=j.business_id AND b.is_active IS NOT FALSE
-        WHERE j.dedupe_key=%s AND j.user_id=%s AND j.entity_type='owner_task' LIMIT 1""",
+        JOIN users u ON u.id=j.user_id AND u.is_superadmin IS TRUE AND u.is_active IS NOT FALSE
+        WHERE j.dedupe_key=%s AND j.user_id=%s AND j.entity_type='owner_task'
+        ORDER BY (j.status IN ('ready','in_progress','waiting','blocked')) DESC, j.created_at DESC LIMIT 1""",
                    (_catalog_gap_key(city), viewer_id))
     task = cursor.fetchone()
     if not task:
@@ -164,21 +167,21 @@ def catalog_gap_task_for_viewer(cursor, city, viewer_id):
 def notify_catalog_gap(cursor, business_id, city):
     from subscription_manager import SUPERADMIN_EMAIL
     key = _catalog_gap_key(city)
-    cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",(key,))
     cursor.execute("""INSERT INTO journey_actions(id,business_id,user_id,flow_type,entity_type,entity_id,
-        action_type,status,title,description,cta_label,cta_target_json,payload_json,dedupe_key,due_at)
-        SELECT %s,%s,u.id,'work_journal','owner_task',%s,'owner_action','ready',%s,%s,'Открыть базу блогеров',
-               %s,%s,%s,NOW()
-        FROM users u WHERE LOWER(u.email)=%s AND u.is_active IS NOT FALSE
-          AND NOT EXISTS (SELECT 1 FROM journey_actions WHERE dedupe_key=%s)
-        ON CONFLICT DO NOTHING RETURNING id""",
+        action_type,status,title,description,cta_label,cta_target_json,payload_json,dedupe_key,due_at,priority)
+        SELECT %s,%s,u.id,'work_journal','owner_task',%s,'owner_action','ready',%s,%s,'Открыть задачу',
+               %s,%s,%s,NOW(),100
+        FROM users u WHERE LOWER(u.email)=%s AND u.is_superadmin IS TRUE AND u.is_active IS NOT FALSE
+        ON CONFLICT (dedupe_key) WHERE status IN ('ready','in_progress','waiting','blocked') DO UPDATE
+        SET payload_json=journey_actions.payload_json || EXCLUDED.payload_json,
+            priority=GREATEST(journey_actions.priority, EXCLUDED.priority),
+            cta_label=EXCLUDED.cta_label
+        WHERE journey_actions.user_id=EXCLUDED.user_id AND journey_actions.entity_type='owner_task'
+        RETURNING id""",
         (str(uuid.uuid4()),business_id,city,'Найти блогеров в городе '+city,
-         'В базе LocalOS пока нет подходящих авторов для первичной настройки.',
+         'Нужно подобрать авторов для компании, которая проходит первичную настройку.',
          Json({'href':'/dashboard/influencers','business_id':business_id}),
-         Json({'kind':'task','delivery':'in_app','city':city}),key,SUPERADMIN_EMAIL,key))
-    if cursor.fetchone():
-        return True
-    cursor.execute("SELECT 1 FROM journey_actions WHERE dedupe_key=%s", (key,))
+         Json({'kind':'task','delivery':'telegram','city':city}),key,SUPERADMIN_EMAIL))
     return bool(cursor.fetchone())
 
 

@@ -100,7 +100,7 @@ export function SetupFollowUp({ businessId, revision, saved, canEdit, busy, repo
             {!journey.opportunities.has_location && <p>Для поиска партнёров в радиусе 2 км нужен точный адрес или координаты компании.</p>}
             {journey.opportunities.partners?.map(item => <p key={item.id}><a className="underline" href={item.url} target="_blank" rel="noreferrer">{item.name}</a>{item.distance_m !== undefined && ` · ${item.distance_m} м`}</p>)}
             {journey.opportunities.creators?.map(item => <a className="block underline" key={item.url} href={item.url} target="_blank" rel="noreferrer">{item.name}</a>)}
-            {!journey.opportunities.creators?.length && <p>В проверенном каталоге подходящих блогеров не найдено.{journey.opportunities.gap_reported && ' Сохранена задача на пополнение каталога.'}</p>}
+            {!journey.opportunities.creators?.length && <p>{journey.opportunities.gap_reported ? 'Начали подбор блогеров.' : 'Подходящих авторов пока не нашли.'}</p>}
           </>}
           {journey?.can_edit && <Button size="sm" variant="outline" disabled={disabled || pending(journey.opportunities?.status)} onClick={() => void act('refresh_opportunities')}>Найти партнёров и блогеров</Button>}
         </div>
