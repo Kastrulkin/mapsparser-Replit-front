@@ -34,3 +34,18 @@ export const financeCrmStatusCopy: Record<Language, readonly [
   ha: ['Ana nazari', 'An tsara', 'An haɗa', 'Ba a tallafawa a yanzu', 'An rufe buƙatar', 'An karɓi buƙatar'],
   kk: ['Қаралып жатыр', 'Жоспарланған', 'Қосылды', 'Әзірге қолдау көрсетілмейді', 'Сұрау жабылды', 'Сұрау қабылданды'],
 };
+
+export const financeCrmConnectionIntro: Record<Language, string> = {
+  ru: 'Выберите CRM и подключите филиал. Проверьте полученные данные перед подтверждением импорта. Если вашей CRM нет в списке, укажите её ниже.',
+  en: 'Choose a CRM and connect your location. Review the data before confirming the import. If your CRM is missing, request it below.',
+  es: 'Elige un CRM y conecta tu sede. Revisa los datos antes de confirmar la importación. Si tu CRM no aparece, solicítalo abajo.',
+  fr: 'Choisissez un CRM et connectez votre établissement. Vérifiez les données avant de confirmer l’import. Si votre CRM ne figure pas dans la liste, indiquez-le ci-dessous.',
+  de: 'Wählen Sie ein CRM und verbinden Sie Ihren Standort. Prüfen Sie die Daten, bevor Sie den Import bestätigen. Fehlt Ihr CRM in der Liste, können Sie es unten anfragen.',
+  el: 'Επιλέξτε CRM και συνδέστε το κατάστημά σας. Ελέγξτε τα δεδομένα πριν επιβεβαιώσετε την εισαγωγή. Αν το CRM σας λείπει, ζητήστε να προστεθεί παρακάτω.',
+  tr: 'Bir CRM seçin ve şubenizi bağlayın. İçe aktarmayı onaylamadan önce verileri kontrol edin. CRM sisteminiz listede yoksa aşağıdan bildirin.',
+  ar: 'اختر نظام CRM واربط فرعك به. راجع البيانات قبل تأكيد الاستيراد. إذا لم يكن نظامك مدرجًا، فاطلب إضافته أدناه.',
+  th: 'เลือก CRM แล้วเชื่อมต่อสาขาของคุณ ตรวจสอบข้อมูลก่อนยืนยันการนำเข้า หากไม่มี CRM ของคุณในรายการ ให้ส่งคำขอด้านล่าง',
+  hy: 'Ընտրեք CRM-ը և միացրեք ձեր մասնաճյուղը։ Ստուգեք տվյալները նախքան ներմուծումը հաստատելը։ Եթե ձեր CRM-ը ցուցակում չկա, նշեք այն ստորև։',
+  ha: 'Zaɓi CRM ka haɗa reshen kasuwancinka. Duba bayanan kafin ka tabbatar da shigo da su. Idan CRM ɗinka ba ya cikin jerin, nemi a ƙara shi a ƙasa.',
+  kk: 'CRM жүйесін таңдап, филиалыңызды қосыңыз. Импортты растамас бұрын деректерді тексеріңіз. CRM жүйеңіз тізімде болмаса, оны төменде көрсетіңіз.',
+};
