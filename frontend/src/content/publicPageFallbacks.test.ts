@@ -1,3 +1,4 @@
+import docsEs from "./docs-es.json";
 import { ruSections } from "./publicDocsContent";
 import { publishedArticles } from "./articles";
 import { publishedDocuments } from "./documents";
@@ -23,6 +24,21 @@ describe("public page fallback manifest", () => {
       for (const section of page.sections) {
         for (const link of section.links ?? []) expect(link.href.startsWith("/") || link.href.startsWith("https://")).toBe(true);
       }
+    }
+  });
+
+  it("serves Spanish documentation for every existing section", () => {
+    const { routes } = buildPublicPageFallbacks();
+    for (const section of docsEs.sections) {
+      const base = section.slug === "overview" ? "/docs" : `/docs/${section.slug}`;
+      const localized = `${base}?lang=es`;
+      const alternates = { ru: base, es: localized };
+      expect(routes[base].alternates).toEqual(alternates);
+      expect(routes[localized]).toMatchObject({
+        language: "es", heading: section.title, description: section.summary, alternates,
+      });
+      expect(routes[localized].sections.at(-1)?.links).toHaveLength(docsEs.sections.length);
+      expect(routes[localized].sections.at(-1)?.links?.every(({ href }) => href.endsWith("?lang=es"))).toBe(true);
     }
   });
 

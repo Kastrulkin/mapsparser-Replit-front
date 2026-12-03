@@ -147,15 +147,7 @@ const statusLabel = (status: string | undefined, language: DocsLanguage) => {
   if (!status) return "";
   if (language === "en") return status;
   if (language === "es") {
-    const labels: Record<string, string> = {
-      available: "Disponible",
-      beta: "Beta",
-      internal: "Uso interno",
-      planned: "Previsto",
-      "planned/gap": "Previsto · requiere desarrollo",
-      "available / gap": "Disponibilidad parcial",
-      "beta/internal": "Beta · uso interno",
-    };
+    const labels: Record<string, string> = docsEs.statuses;
     return labels[status] ?? status;
   }
   if (language === "kk") {
@@ -404,7 +396,7 @@ const DocsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
-      <SeoMeta title={pageTitle} description={activeSection.summary} path={pagePath} />
+      <SeoMeta title={pageTitle} description={activeSection.summary} path={docsLanguage === "es" ? docsHref(pagePath) : pagePath} />
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <section className="grid gap-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-6">

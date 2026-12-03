@@ -1,3 +1,4 @@
+import docsEs from "./docs-es.json";
 import { ru } from "../i18n/locales/ru";
 import { en } from "../i18n/locales/en";
 import { ar } from "../i18n/locales/ar";
@@ -159,6 +160,41 @@ export const buildPublicPageFallbacks = (): PublicPageFallbackManifest => {
     const route = section.slug === "overview" ? "/docs" : `/docs/${section.slug}`;
     routes[route] = { title: `${section.title} - Документация LocalOS`, description: section.summary, heading: section.title, intro: [section.summary], sections: [...section.items.map((item) => ({ heading: item.title, paragraphs: [item.text, ...(item.status ? [item.status] : [])] })), { heading: "Как подключить агента", paragraphs: [ruAgentQuickstart], links: [{ href: "/api/agent-api/openapi.json", label: "Контракт Agent API" }, { href: "/localos-agents-ru.txt", label: "Инструкция для агентов" }] }, { heading: "Разделы документации", links: ruSections.map((item) => ({ href: item.slug === "overview" ? "/docs" : `/docs/${item.slug}`, label: item.title })) }] };
   }
+
+  const spanishDocsPath = (slug: string) => slug === "overview" ? "/docs" : `/docs/${slug}`;
+  const spanishDocsStatuses: Record<string, string> = docsEs.statuses;
+  for (const section of docsEs.sections) {
+    const path = spanishDocsPath(section.slug);
+    const localized = `${path}?lang=es`;
+    const alternates = { ru: path, es: localized };
+    routes[path].alternates = alternates;
+    routes[localized] = {
+      language: "es", alternates,
+      title: `${section.title} - ${docsEs.shell.pageTitleSuffix}`,
+      description: section.summary, heading: section.title, intro: [section.summary],
+      sections: [
+        ...section.items.map(({ title, text, status }) => ({
+          heading: title,
+          paragraphs: status ? [text, spanishDocsStatuses[status]] : [text],
+        })),
+        {
+          heading: docsEs.shell.machineTitle,
+          links: [
+            { href: "/api/agent-api/openapi.json", label: "OpenAPI de agentes" },
+            { href: "/localos-agents.txt", label: docsEs.shell.agentTextButton },
+          ],
+        },
+        {
+          heading: "Secciones de la documentación",
+          links: docsEs.sections.map((item) => ({
+            href: `${spanishDocsPath(item.slug)}?lang=es`,
+            label: item.title,
+          })),
+        },
+      ],
+    };
+  }
+
   const promotion = promotionContent();
   const trust = promotionTrust();
   const pricing = promotionPricing();

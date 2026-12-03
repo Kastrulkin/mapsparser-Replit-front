@@ -264,5 +264,14 @@
     "policyIntro": "Política de seguridad:",
     "toolsIntro": "Catálogo de funciones:",
     "pageTitleSuffix": "Documentación de LocalOS"
+  },
+  "statuses": {
+    "available": "Disponible",
+    "beta": "Beta",
+    "internal": "Uso interno",
+    "planned": "Previsto",
+    "planned/gap": "Previsto · requiere desarrollo",
+    "available / gap": "Disponibilidad parcial",
+    "beta/internal": "Beta · uso interno"
   }
 }
