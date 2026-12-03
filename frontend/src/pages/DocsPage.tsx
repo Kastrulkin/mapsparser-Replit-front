@@ -409,13 +409,13 @@ const DocsPage = () => {
     <div className="min-h-screen bg-slate-50 text-slate-950">
       <SeoMeta title={pageTitle} description={activeSection.summary} path={hasLocalizedDocs(docsLanguage) ? docsHref(pagePath) : pagePath} />
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        <section className="grid gap-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="grid grid-cols-1 gap-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-6">
             <Badge className="w-fit border-slate-200 bg-slate-100 text-slate-700 hover:bg-slate-100">
               {copy.badge}
             </Badge>
             <div className="space-y-4">
-              <h1 className="max-w-3xl text-4xl font-bold tracking-normal text-slate-950 sm:text-5xl">
+              <h1 className="max-w-3xl break-words text-4xl font-bold tracking-normal text-slate-950 sm:text-5xl">
                 {activeSection.title}
               </h1>
               <p className="max-w-3xl text-lg leading-8 text-slate-600">
