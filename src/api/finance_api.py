@@ -2560,7 +2560,8 @@ def get_transactions():
                 client_type,
                 services,
                 notes,
-                created_at
+                created_at,
+                currency
             FROM FinancialTransactions
             WHERE user_id = ?
         """
@@ -2615,7 +2616,8 @@ def get_transactions():
                 "client_type": client_type_val,
                 "services": services_list,
                 "notes": notes_val,
-                "created_at": created_at_val
+                "created_at": created_at_val,
+                "currency": t[8]
             })
 
         db.close()

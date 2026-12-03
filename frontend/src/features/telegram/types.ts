@@ -212,4 +212,4 @@ export type FinanceImportPreview = { file_name?: string; rows_total?: number; va
 
 export type FinanceThreshold = { metric_key?: string; label?: string; unit?: string; source?: string; green_min?: FinanceValue; green_max?: FinanceValue; yellow_min?: FinanceValue; yellow_max?: FinanceValue; red_rule?: string };
 
-export type FinanceTransaction = { id?: string; transaction_date?: string | null; amount?: number; services?: string[] | null; notes?: string | null; client_type?: string | null };
+export type FinanceTransaction = { id?: string; transaction_date?: string | null; amount?: number; currency?: string | null; services?: string[] | null; notes?: string | null; client_type?: string | null };
