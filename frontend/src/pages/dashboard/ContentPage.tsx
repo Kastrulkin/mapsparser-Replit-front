@@ -1,4 +1,4 @@
-import { publicationApprovalFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
+import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
 import { publicationChannelStatus, publicationChannelSummary, publicationDetailsCopy, publicationHandoffCopy, publicationPhotoActionCopy } from '@/i18n/publicationDetailsCopy';
@@ -1928,6 +1928,8 @@ function ContentWorkspace() {
 
   const queueSelectedItem = async () => {
     if (!selectedItem || !currentPlan?.id) return;
+    const [prepare, , approve, blocked, scheduled, noneReady] = publicationScheduleHelp[language];
+    const [handled, failed] = publicationQueueFeedback[language];
     setBusyAction('queue');
     setError('');
     setActionMessage('');
@@ -1939,22 +1941,22 @@ function ContentWorkspace() {
         .filter(Boolean);
       if (postIds.length === 0) {
         if (posts.length === 0) {
-          setError('Сначала подготовьте версии для каналов. После этого их можно проверить и утвердить.');
+          setError(prepare);
         } else if (posts.some((post) => String(post.status || '').toLowerCase() === 'needs_review')) {
-          setError('Сначала проверьте текст и нажмите «Утвердить». После этого появится расписание.');
+          setError(approve);
         } else if (posts.some((post) => isAutomaticSendBlockedStatus(post.status) || isPlatformRuleBlocked(post))) {
           const blockedPosts = posts.filter((post) => isAutomaticSendBlockedStatus(post.status) || isPlatformRuleBlocked(post));
           const blockedLabels = blockedPosts.map((post) => platformShortLabel(post)).filter(Boolean).join(', ');
           const firstError = getPrimaryBlockedPostMessage(blockedPosts);
           setError(
-            firstError
+            language !== 'ru' ? [blockedLabels, blocked].filter(Boolean).join(' · ') : firstError
               ? `${blockedLabels || 'Каналы'} не готовы: ${firstError}`
               : `${blockedLabels || 'Каналы'} не готовы. Подключите API-каналы или используйте контролируемое размещение.`,
           );
         } else if (posts.some((post) => isQueuedOrHandledStatus(post.status))) {
-          setError('Эта публикация уже поставлена в расписание или ждёт контролируемого размещения.');
+          setError(scheduled);
         } else {
-          setError('Сначала выберите и подготовьте каналы для этой публикации.');
+          setError(noneReady);
         }
         return;
       }
@@ -1970,17 +1972,17 @@ function ContentWorkspace() {
         const blockedLabels = blockedPosts.map((post: SocialPost) => platformShortLabel(post)).filter(Boolean).join(', ');
         const firstError = getPrimaryBlockedPostMessage(blockedPosts);
         setError(
-          firstError
+          language !== 'ru' ? [blockedLabels, blocked].filter(Boolean).join(' · ') : firstError
             ? `${blockedLabels || 'Каналы'} не готовы: ${firstError}`
             : `${blockedLabels || 'Каналы'} не готовы. Сначала подключите API-ключи, выберите канал или разрешите контролируемое размещение.`,
         );
         return;
       }
       if (handledPosts.length > 0) {
-        setActionMessage(`Отправка запланирована: ${handledPosts.length}.`);
+        setActionMessage(handled.replace('{count}', localizedNumberFormat(language).format(handledPosts.length)));
       }
     } catch (queueError) {
-      setError(queueError instanceof Error ? queueError.message : 'Не удалось поставить в расписание');
+      setError(language === 'ru' && queueError instanceof Error ? queueError.message : failed);
     } finally {
       setBusyAction('');
     }

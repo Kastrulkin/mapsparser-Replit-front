@@ -51,3 +51,18 @@ export const publicationApprovalFeedback: Record<Language, readonly [
   ha: ['An adana canje-canje kuma an amince da wallafe-wallafen.', 'An amince da wallafe-wallafen.', 'An kasa amincewa da duk wallafe-wallafen.'],
   kk: ['Өзгерістер сақталды, жазбалар бекітілді.', 'Жазбалар бекітілді.', 'Барлық жазбаны бекіту мүмкін болмады.'],
 };
+
+export const publicationQueueFeedback: Record<Language, readonly [handled: string, failed: string]> = {
+  ru: ['Каналов в расписании или ожидающих размещения: {count}.', 'Не удалось поставить в расписание'],
+  en: ['Channels scheduled or awaiting placement: {count}.', 'Couldn’t schedule the post.'],
+  es: ['Canales programados o pendientes de publicación: {count}.', 'No se pudo programar la publicación.'],
+  fr: ['Canaux programmés ou en attente de publication : {count}.', 'Impossible de programmer la publication.'],
+  de: ['Kanäle mit geplantem oder ausstehendem Beitrag: {count}.', 'Der Beitrag konnte nicht eingeplant werden.'],
+  el: ['Κανάλια με προγραμματισμένη ή εκκρεμή δημοσίευση: {count}.', 'Δεν ήταν δυνατός ο προγραμματισμός της δημοσίευσης.'],
+  tr: ['Zamanlanan veya yayımlanmayı bekleyen kanal sayısı: {count}.', 'Gönderi zamanlanamadı.'],
+  ar: ['عدد القنوات التي جُدول النشر فيها أو تنتظر النشر: {count}.', 'تعذّرت جدولة المنشور.'],
+  th: ['ช่องทางที่ตั้งเวลาแล้วหรือรอเผยแพร่: {count} ช่องทาง', 'ตั้งเวลาเผยแพร่ไม่ได้'],
+  hy: ['Ալիքներ, որոնց գրառումը պլանավորված է կամ սպասում է հրապարակման՝ {count}։', 'Չհաջողվեց պլանավորել հրապարակումը։'],
+  ha: ['Tashoshin da aka tsara lokacinsu ko suke jiran wallafawa: {count}.', 'An kasa tsara lokacin wallafar.'],
+  kk: ['Жоспарланған немесе жариялауды күтіп тұрған арналар: {count}.', 'Жариялауды жоспарлау мүмкін болмады.'],
+};
