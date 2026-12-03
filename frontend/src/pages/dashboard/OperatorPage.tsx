@@ -5,7 +5,7 @@ import { localizedNumberFormat } from "@/i18n/localizedNumberFormat";
 import { outreachSearchDetailsCopy } from "@/i18n/outreachSearchDetailsCopy";
 import { operatorTaskPickerCopy, operatorTaskStatusLabel } from "@/i18n/operatorTaskPickerCopy";
 import { workCoherenceCopy } from "@/i18n/workCoherenceCopy";
-import { operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
+import { operatorChatContextCopy, operatorToolbarCopy } from "@/i18n/operatorToolbarCopy";
 import { dashboardShellCopy } from "@/i18n/dashboardShellCopy";
 import { demoNavigationCopy } from '@/components/guided-tour/demoNavigationCopy';
 import { canonicalWorkRoute, safeWorkReturn, workNavigationCopy, selectedWorkObject } from '@/lib/workNavigation';
@@ -325,6 +325,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const selectedWorkName = selectedWork?.type === 'partner' ? workParams.get('partner_name') : null;
   const { language } = useLanguage();
   const copy = operatorPageCopyForLanguage(language);
+  const [partnerLabel, partnerHint, backToPartner, setupHint, backToChat, retryLabel, showSearchResults] = operatorChatContextCopy[language];
   const [tasks, menu, history, help, input, expandLabel, historyDescription, helpDescription, helpBody, closeLabel] = operatorToolbarCopy[language];
   const toolbar = { tasks, menu, history, help, input };
   const [taskDescription, noTaskSelected, noSearches, searchLabel, searchStatus] = operatorTaskPickerCopy[language];
@@ -956,10 +957,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           </>}
         </div>
       </header>
-      {selectedWork?.type === 'partner' && workRef && <section aria-label="Выбранный партнёр" className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
-        <p className="font-medium">Обсуждаем партнёра{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
-        <p className="mt-1 text-muted-foreground">Проверьте запрос и отправьте его в чат. Подготовка письма ничего не отправляет партнёру.</p>
-        <Button variant="link" className="h-auto px-0 py-1" asChild><Link to={workRef}>Вернуться к партнёру</Link></Button>
+      {selectedWork?.type === 'partner' && workRef && <section aria-label={partnerLabel} className="shrink-0 rounded-xl border border-border bg-muted/30 px-3 py-2 text-sm">
+        <p className="font-medium">{partnerLabel}{selectedWorkName ? `: ${selectedWorkName}` : ''}</p>
+        <p className="mt-1 text-muted-foreground">{partnerHint}</p>
+        <Button variant="link" className="h-auto px-0 py-1" asChild><Link to={workRef}>{backToPartner}</Link></Button>
       </section>}
       <BetaFeedbackBanner dialogOnly onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} open={feedbackOpen} onOpenChange={setFeedbackOpen} area="operator" title={copy.title} description={copy.betaDescription} businessId={currentBusinessId} businessName={businessName} />
       <Dialog open={historyOpen} onOpenChange={setHistoryOpen}><DialogContent closeLabel={closeLabel} onCloseAutoFocus={event => { event.preventDefault(); menuTriggerRef.current?.focus(); }} className="max-h-[90dvh] max-w-3xl overflow-y-auto"><DialogHeader><DialogTitle>{history}</DialogTitle><DialogDescription>{historyDescription}</DialogDescription></DialogHeader>{historyOpen && currentBusinessId && <OperatorRequestHistory key={currentBusinessId} initiallyOpen businessId={currentBusinessId} language={language} />}</DialogContent></Dialog>
@@ -973,14 +974,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain bg-muted/30 px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
             <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true} onExit={exitInitialSetup} /> :
-            <div className="space-y-2 p-4"><p role="status">Выберите кабинет из ссылки, чтобы открыть его настройку.</p>
-              <Button variant="ghost" onClick={exitInitialSetup}>Рабочий чат</Button></div>) : <>
+            <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
+              <Button variant="ghost" onClick={exitInitialSetup}>{backToChat}</Button></div>) : <>
           {historyError ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">
               <span>{historyError}</span>
               <Button size="sm" variant="outline" onClick={() => setHistoryRetry((current) => current + 1)} disabled={historyLoading}>
                 <RefreshCw className="mr-2 h-4 w-4" />
-                Повторить
+                {retryLabel}
               </Button>
             </div>
           ) : null}
@@ -1029,7 +1030,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                     const task = searchTaskFromResult(message.result); if (!task) return;
                     setSavedSearchTask({ ...task, business_id: currentBusinessId }); setSelectedSearchId(task.id);
                     selectSearch(task.id);
-                  }}>Показать текущий результат поиска</Button>}
+                  }}>{showSearchResults}</Button>}
                   {message.role === 'operator' && currentBusinessId && <OperatorSpeech key={`${currentBusinessId}:${message.id}`} businessId={currentBusinessId} messageId={message.result?.message_id || message.id} prepare={message.result?.input_type === 'voice'} />}
                   {message.role === 'operator' && message.result ? (
                     <OperatorResultActions
