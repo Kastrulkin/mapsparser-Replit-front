@@ -10,6 +10,7 @@ const featureKeys = [
   'competitors.manage', 'content.create_plan', 'content.plan.refocus', 'content.memory.add',
   'services.prepare_updates', 'services.apply_updates', 'reviews.publish_external', 'content.publish_external',
   'services.optimize', 'services.apply', 'services.existing_price', 'services.google.add', 'content.rules.network',
+  'operator.help', 'operator.product_explain', 'operator.query', 'reviews.manual.add',
 ];
 type Example = readonly [title: string, command: string];
 
@@ -19,6 +20,7 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
   Example, Example, Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example, Example, Example, Example,
   Example, Example, Example, Example, Example,
+  Example, Example, Example, Example,
 ]> = {
   en: [
     ['Listing status', 'Show my listing status'],
@@ -56,6 +58,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Change an existing service price", "Change the price of an existing service"],
     ["Add a service to Google", "Add the new service to our Google profile"],
     ["Content rules for all locations", "Apply this content rule to all locations"],
+    ["Operator capabilities", "What can you do?"],
+    ["LocalOS help", "How does the finance section work?"],
+    ["Search LocalOS data", "Show me the latest review"],
+    ["Add a review and draft a reply", "Add this review and draft a reply"],
   ],
   de: [
     ['Status des Karteneintrags', 'Zeig mir den Status meines Karteneintrags'],
@@ -93,6 +99,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Preis einer bestehenden Dienstleistung ändern", "Ändere den Preis einer bestehenden Dienstleistung"],
     ["Dienstleistung zu Google hinzufügen", "Füge die neue Dienstleistung zu unserem Google-Profil hinzu"],
     ["Inhaltsregeln für alle Standorte", "Wende diese Inhaltsregel auf alle Standorte an"],
+    ["Funktionen des Operators", "Was kannst du?"],
+    ["Hilfe zu LocalOS", "Wie funktioniert der Finanzbereich?"],
+    ["LocalOS-Daten durchsuchen", "Zeig mir die neueste Bewertung"],
+    ["Bewertung hinzufügen und Antwort entwerfen", "Füge diese Bewertung hinzu und entwirf eine Antwort"],
   ],
   fr: [
     ['État de la fiche', 'Montre-moi l’état de ma fiche'],
@@ -130,6 +140,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Modifier le prix d’une prestation existante", "Modifie le prix d’une prestation existante"],
     ["Ajouter une prestation sur Google", "Ajoute la nouvelle prestation à notre fiche Google"],
     ["Règles de contenu pour tous les établissements", "Applique cette règle de contenu à tous nos établissements"],
+    ["Fonctions de l’assistant", "Que peux-tu faire ?"],
+    ["Aide LocalOS", "Comment fonctionne la rubrique Finances ?"],
+    ["Rechercher dans LocalOS", "Montre-moi le dernier avis"],
+    ["Ajouter un avis et préparer une réponse", "Ajoute cet avis et prépare un brouillon de réponse"],
   ],
   es: [
     ['Estado de la ficha', 'Muéstrame el estado de mi ficha'],
@@ -167,6 +181,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Cambiar el precio de un servicio existente", "Cambia el precio de un servicio existente"],
     ["Añadir un servicio a Google", "Añade el nuevo servicio a nuestro perfil de Google"],
     ["Reglas de contenido para todos los centros", "Aplica esta regla de contenido a todos los centros"],
+    ["Funciones del asistente", "¿Qué puedes hacer?"],
+    ["Ayuda de LocalOS", "¿Cómo funciona la sección de finanzas?"],
+    ["Buscar en LocalOS", "Muéstrame la reseña más reciente"],
+    ["Añadir una reseña y preparar una respuesta", "Añade esta reseña y redacta una respuesta"],
   ],
   el: [
     ['Κατάσταση καταχώρισης', 'Δείξε μου την κατάσταση της καταχώρισής μου'],
@@ -204,6 +222,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Αλλαγή τιμής υπάρχουσας υπηρεσίας", "Άλλαξε την τιμή μιας υπάρχουσας υπηρεσίας"],
     ["Προσθήκη υπηρεσίας στο Google", "Πρόσθεσε τη νέα υπηρεσία στο προφίλ μας στο Google"],
     ["Κανόνες περιεχομένου για όλα τα καταστήματα", "Εφάρμοσε αυτόν τον κανόνα περιεχομένου σε όλα τα καταστήματα"],
+    ["Δυνατότητες του βοηθού", "Τι μπορείς να κάνεις;"],
+    ["Βοήθεια για το LocalOS", "Πώς λειτουργεί η ενότητα οικονομικών;"],
+    ["Αναζήτηση στο LocalOS", "Δείξε μου την πιο πρόσφατη κριτική"],
+    ["Προσθήκη κριτικής και σύνταξη απάντησης", "Πρόσθεσε αυτή την κριτική και ετοίμασε μια απάντηση"],
   ],
   tr: [
     ['Harita profili durumu', 'Harita profilimin durumunu göster'],
@@ -241,6 +263,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Mevcut hizmetin fiyatını değiştirme", "Mevcut bir hizmetin fiyatını değiştir"],
     ["Google’a hizmet ekleme", "Yeni hizmeti Google profilimize ekle"],
     ["Tüm şubeler için içerik kuralları", "Bu içerik kuralını tüm şubelere uygula"],
+    ["Operatörün yapabilecekleri", "Neler yapabilirsin?"],
+    ["LocalOS yardımı", "Finans bölümü nasıl çalışıyor?"],
+    ["LocalOS verilerinde arama", "En son yorumu göster"],
+    ["Yorum ekleme ve yanıt taslağı hazırlama", "Bu yorumu ekle ve bir yanıt taslağı hazırla"],
   ],
   ar: [
     ['حالة الملف على الخرائط', 'اعرض حالة ملف نشاطي على الخرائط'],
@@ -278,6 +304,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["تغيير سعر خدمة موجودة", "غيّر سعر إحدى الخدمات الموجودة"],
     ["إضافة خدمة إلى Google", "أضف الخدمة الجديدة إلى ملفنا التجاري على Google"],
     ["قواعد المحتوى لجميع الفروع", "طبّق قاعدة المحتوى هذه على جميع الفروع"],
+    ["إمكانات المساعد", "ماذا يمكنك أن تفعل؟"],
+    ["دليل LocalOS", "كيف يعمل قسم الشؤون المالية؟"],
+    ["البحث في بيانات LocalOS", "اعرض لي أحدث مراجعة"],
+    ["إضافة مراجعة وإعداد مسودة رد", "أضف هذه المراجعة وجهّز مسودة رد عليها"],
   ],
   th: [
     ['สถานะข้อมูลบนแผนที่', 'ขอดูสถานะข้อมูลธุรกิจบนแผนที่'],
@@ -315,6 +345,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["เปลี่ยนราคาบริการที่มีอยู่", "เปลี่ยนราคาของบริการที่มีอยู่"],
     ["เพิ่มบริการใน Google", "เพิ่มบริการใหม่ในโปรไฟล์ธุรกิจของเราบน Google"],
     ["กฎการลงเนื้อหาสำหรับทุกสาขา", "ใช้กฎการลงเนื้อหานี้กับทุกสาขา"],
+    ["สิ่งที่ผู้ช่วยทำได้", "คุณช่วยทำอะไรได้บ้าง"],
+    ["คู่มือ LocalOS", "ส่วนการเงินใช้งานอย่างไร"],
+    ["ค้นหาข้อมูลใน LocalOS", "แสดงรีวิวล่าสุดให้หน่อย"],
+    ["เพิ่มรีวิวและร่างคำตอบ", "เพิ่มรีวิวนี้และร่างคำตอบให้หน่อย"],
   ],
   hy: [
     ['Քարտեզային էջի վիճակը', 'Ցույց տուր իմ քարտեզային էջի վիճակը'],
@@ -352,6 +386,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Գործող ծառայության գնի փոփոխություն", "Փոխիր գործող ծառայության գինը"],
     ["Ծառայության ավելացում Google-ում", "Ավելացրու նոր ծառայությունը Google-ի մեր պրոֆիլում"],
     ["Բովանդակության կանոններ բոլոր մասնաճյուղերի համար", "Կիրառիր բովանդակության այս կանոնը բոլոր մասնաճյուղերում"],
+    ["Օգնականի հնարավորությունները", "Ի՞նչ կարող ես անել։"],
+    ["LocalOS-ի ուղեցույց", "Ինչպե՞ս է աշխատում ֆինանսների բաժինը։"],
+    ["Որոնում LocalOS-ի տվյալներում", "Ցույց տուր ամենավերջին կարծիքը։"],
+    ["Կարծիքի ավելացում և պատասխանի սևագիր", "Ավելացրու այս կարծիքը և պատասխանի սևագիր պատրաստիր։"],
   ],
   ha: [
     ['Yanayin bayanan taswira', 'Nuna mini yanayin bayanan kasuwancina a taswira'],
@@ -389,6 +427,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Canza farashin aikin da ke cikin jeri", "Canza farashin ɗaya daga cikin ayyukan da ke cikin jeri"],
     ["Ƙara aiki a Google", "Ƙara sabon aikin a bayanan kasuwancinmu na Google"],
     ["Dokokin wallafa ga dukkan rassa", "Aiwatar da wannan dokar wallafa ga dukkan rassa"],
+    ["Abin da mataimaki zai iya yi", "Me za ka iya yi?"],
+    ["Taimako kan LocalOS", "Yaya sashen kuɗi yake aiki?"],
+    ["Bincika bayanan LocalOS", "Nuna min ra’ayi na baya-bayan nan"],
+    ["Ƙara ra’ayi da shirya amsa", "Ƙara wannan ra’ayin ka rubuta daftarin amsa"],
   ],
   kk: [
     ['Картадағы парақшаның күйі', 'Парақшамның күйін көрсет'],
@@ -426,6 +468,10 @@ const examples: Record<Exclude<Language, 'ru'>, readonly [
     ["Тізімдегі қызметтің бағасын өзгерту", "Тізімдегі бір қызметтің бағасын өзгерт"],
     ["Google-ға қызмет қосу", "Жаңа қызметті Google-дағы бизнес профилімізге қос"],
     ["Барлық филиалға ортақ жарияланым ережесі", "Осы жарияланым ережесін барлық филиалға қолдан"],
+    ["Көмекшінің мүмкіндіктері", "Не істей аласың?"],
+    ["LocalOS анықтамасы", "Қаржы бөлімі қалай жұмыс істейді?"],
+    ["LocalOS деректерінен іздеу", "Ең соңғы пікірді көрсет"],
+    ["Пікір қосу және жауап дайындау", "Осы пікірді қосып, жауап нобайын дайында"],
   ],
 };
 
