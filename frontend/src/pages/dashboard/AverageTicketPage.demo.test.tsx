@@ -50,7 +50,7 @@ describe('AverageTicketPage demo mode', () => {
     const money = new Intl.NumberFormat('tr', { style: 'currency', currency: 'TRY', maximumFractionDigits: 0 });
     expect(screen.getByText(money.format(1440))).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Ekip cümlesini göster' }));
-    expect(screen.getByText(new RegExp(money.format(240)))).toBeInTheDocument();
+    expect(screen.getByText((value) => value.startsWith('Köpek tıraşından sonra') && value.includes(money.format(240)))).toBeInTheDocument();
 
     await waitFor(() => {
       expect(newAuth.makeRequest).not.toHaveBeenCalled();
