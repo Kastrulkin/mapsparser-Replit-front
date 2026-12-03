@@ -1,3 +1,4 @@
+import { contentPhotoRecommendationCopy } from '@/i18n/contentPhotoRecommendationCopy';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -248,7 +249,7 @@ it.each(planLanguages)('localizes photo selection and preview in %s without requ
     if (path.startsWith('/content-plans?')) return { plans: [plan] };
     if (path === '/content-plans/plan-1') return { plan };
     if (path.startsWith('/media-intelligence/posts/')) return {
-      recommendation: { selected_asset: { id: 'selected', original_url: 'https://example.test/fixture.jpg' } },
+      recommendation: { status: 'weak', selected_asset: { id: 'selected', category: 'interior', original_url: 'https://example.test/fixture.jpg' } },
     };
     if (path.startsWith('/media-intelligence/photos?')) return {
       photos: [{ id: 'candidate', category: 'interior', analysis_status: 'analysis_failed' }],
@@ -270,6 +271,7 @@ it.each(planLanguages)('localizes photo selection and preview in %s without requ
     </LanguageContext.Provider>,
   );
 
+  expect(await screen.findByText(contentPhotoRecommendationCopy[language][5])).toBeVisible();
   fireEvent.click(await screen.findByRole('button', { name: ui[10] }));
   const preview = within(screen.getByRole('dialog', { name: ui[12], exact: true }));
   fireEvent.error(preview.getByRole('img'));

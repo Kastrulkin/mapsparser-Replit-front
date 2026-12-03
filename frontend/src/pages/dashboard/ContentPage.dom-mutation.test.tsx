@@ -495,9 +495,9 @@ describe('Content page manual photo handoff', () => {
     const source = readFileSync('src/pages/dashboard/ContentPage.tsx', 'utf-8');
 
     expect(source).toContain('variant=original');
-    expect(source).toContain('Скачать оригинал');
+    expect(source).toContain('photoAdvice[19] : downloadLabel');
     expect(source).toContain('Скачать фото');
-    expect(source).toContain('Скопировать фото');
+    expect(source).toContain('photoAdvice[20] : photoAdvice[21]');
     expect(source).toContain('Исходное фото скачано без уменьшения качества.');
   });
 

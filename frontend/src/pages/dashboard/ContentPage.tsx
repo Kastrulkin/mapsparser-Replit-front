@@ -1,3 +1,4 @@
+import { contentPhotoRecommendationCopy, localizeContentPhotoHints } from '@/i18n/contentPhotoRecommendationCopy';
 import { contentPhotoPickerCopy } from '@/i18n/contentPhotoPickerCopy';
 import { contentMediaActionCopy } from '@/i18n/contentMediaActionCopy';
 import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
@@ -274,14 +275,11 @@ type MediaRecommendation = {
   status?: string;
   title?: string;
   message?: string;
+  selection_source?: string;
   selected_asset?: PhotoAsset | null;
   selected_assets?: PhotoAsset[];
   alternatives?: PhotoAsset[];
-  coverage?: {
-    coverage_percent?: number;
-    missing_text?: string;
-    total_assets?: number;
-  };
+  coverage?: MediaCoverage;
   platform_hints?: string[];
 };
 
@@ -2723,6 +2721,7 @@ function ContentWorkspace() {
   );
 
   const pickerCopy = contentPhotoPickerCopy[language];
+  const photoAdvice = contentPhotoRecommendationCopy[language];
 
   const renderDrawer = () => {
     const item = selectedItem;
@@ -2821,6 +2820,22 @@ function ContentWorkspace() {
     const channelDetailsId = item ? `content-channels-${item.id}` : 'content-channels';
     const mediaRecommendation = item ? mediaRecommendations[item.id] : null;
     const selectedPhoto = mediaRecommendation?.selected_asset || null;
+    const photoSelection = mediaRecommendation?.selection_source;
+    const photoStatus = mediaRecommendation?.status;
+    const photoTitle = photoStatus === 'unavailable' ? photoAdvice[6]
+      : photoSelection === 'manual' ? photoAdvice[4]
+      : photoStatus === 'weak' ? photoAdvice[5]
+      : selectedPhoto ? photoAdvice[3] : photoAdvice[2];
+    const missingPhotoCategories = mediaRecommendation?.coverage?.missing?.slice(0, 4)
+      .map(category => photoCategory(category.key));
+    const photoCoverageHint = missingPhotoCategories?.length
+      ? missingCategories.replace('{categories}', missingPhotoCategories.join(' · '))
+      : undefined;
+    const photoReason = photoSelection === 'manual' ? photoAdvice[9]
+      : photoStatus === 'weak' ? photoAdvice[10]
+      : selectedPhoto ? photoAdvice[11].replace('{category}', photoCategory(selectedPhoto.category))
+      : photoAdvice[8];
+    const photoHints = localizeContentPhotoHints(language, mediaRecommendation?.platform_hints);
     const photoPicker = (
       <Dialog open={photoPickerOpen} onOpenChange={setPhotoPickerOpen}>
         <DialogContent className="max-h-[88vh] overflow-y-auto rounded-3xl border-slate-200 sm:max-w-3xl">
@@ -3039,28 +3054,28 @@ function ContentWorkspace() {
                       <div>
                         <div className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">
                           <ImageIcon className="h-4 w-4" />
-                          Фото
+                          {photoCount}
                         </div>
                         <div className="mt-2 text-lg font-semibold text-slate-950">
-                          {mediaLoadingItemId === item.id ? 'Подбираем фото...' : mediaRecommendation?.title || 'Фото не выбрано'}
+                          {mediaLoadingItemId === item.id ? photoAdvice[0] : photoTitle}
                         </div>
                         <div className="mt-1 text-sm leading-6 text-slate-500">
                           {mediaLoadingItemId === item.id
-                            ? 'LocalOS смотрит доступные фото и подскажет, что лучше использовать.'
-                            : mediaRecommendation?.message || 'Добавьте фото к бизнесу, и LocalOS подскажет лучший визуал для публикации.'}
+                            ? photoAdvice[1]
+                            : photoStatus === 'unavailable' ? photoAdvice[7] : photoReason}
                         </div>
                       </div>
                       <Button type="button" variant="outline" onClick={() => { void loadMediaRecommendation(item.id); }} disabled={mediaLoadingItemId === item.id} className="shrink-0 rounded-2xl">
-                        {mediaLoadingItemId === item.id ? 'Проверяем...' : 'Обновить'}
+                        {mediaLoadingItemId === item.id ? refreshingLabel : contentCopy.refresh}
                       </Button>
                     </div>
                     {currentBusinessId && <ExternalDriveVideos key={`${currentBusinessId}-${item.id}`} businessId={currentBusinessId} itemId={item.id} onChanged={() => { void loadContent(); }} />}
                     {(mediaRecommendation?.selected_assets?.length || 0) > 1 ? (
                       <div className="mt-4">
-                        <div className="text-sm font-semibold">Фото в комплекте: {mediaRecommendation?.selected_assets?.length}</div>
+                        <div className="text-sm font-semibold">{planCount(photoAdvice[12], mediaRecommendation?.selected_assets?.length || 0)}</div>
                         <div className="mt-2 grid grid-cols-2 gap-3">
-                          {mediaRecommendation?.selected_assets?.map((asset, index) => (
-                            <AuthenticatedImage key={asset.id} src={photoImageSrc(asset)} alt={`Выбранное фото ${index + 1}`} className="h-40 w-full rounded-2xl object-contain ring-1 ring-black/10" />
+                          {mediaRecommendation?.selected_assets?.map((asset) => (
+                            <AuthenticatedImage key={asset.id} src={photoImageSrc(asset)} alt={photoCategory(asset.category)} className="h-40 w-full rounded-2xl object-contain ring-1 ring-black/10" />
                           ))}
                         </div>
                       </div>
@@ -3069,10 +3084,10 @@ function ContentWorkspace() {
                       <div className="mt-4 grid gap-4 sm:grid-cols-[140px_1fr]">
                         <PublicationPhotoPreview key={`${currentBusinessId}:${item.id}:${selectedPhoto.id}`} src={photoImageSrc(selectedPhoto)} />
                         <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-600">
-                          <div className="font-semibold text-slate-900">Почему подходит</div>
-                          <div className="mt-1 leading-6">{selectedPhoto.why || mediaRecommendation?.message || 'Фото подходит по задаче публикации.'}</div>
+                          <div className="font-semibold text-slate-900">{photoAdvice[13]}</div>
+                          <div className="mt-1 leading-6">{photoReason}</div>
                           <div className="mt-3 flex flex-wrap gap-2">
-                            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{selectedPhoto.analysis_status && selectedPhoto.analysis_status !== 'analyzed' ? 'Качество ещё не оценено' : `качество ${Math.round(Number(selectedPhoto.quality_score || 0))}%`}</span>
+                            <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{selectedPhoto.analysis_status && selectedPhoto.analysis_status !== 'analyzed' ? photoAdvice[14] : photoAdvice[15].replace('{score}', photoPercent.format(Number(selectedPhoto.quality_score || 0) / 100))}</span>
                             {selectedPhoto.category ? <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-slate-700 ring-1 ring-slate-200">{photoCategory(selectedPhoto.category)}</span> : null}
                           </div>
                           <Button
@@ -3082,7 +3097,7 @@ function ContentWorkspace() {
                             disabled={busyAction === 'photo-usage'}
                             className="mt-3 rounded-2xl bg-white"
                           >
-                            {busyAction === 'photo-usage' ? 'Сохраняем...' : 'Использовать фото'}
+                            {busyAction === 'photo-usage' ? pickerCopy[6] : photoAdvice[16]}
                           </Button>
                           <div className="mt-2 flex flex-wrap gap-2">
                             <Button
@@ -3094,7 +3109,7 @@ function ContentWorkspace() {
                               className="min-h-10 rounded-xl bg-white px-3 text-xs"
                             >
                               <Download className="mr-2 h-4 w-4" />
-                              {busyAction === 'photo-download' ? 'Скачиваем...' : 'Скачать оригинал'}
+                              {busyAction === 'photo-download' ? photoAdvice[19] : downloadLabel}
                             </Button>
                             <Button
                               type="button"
@@ -3105,7 +3120,7 @@ function ContentWorkspace() {
                               className="min-h-10 rounded-xl bg-white px-3 text-xs"
                             >
                               <Copy className="mr-2 h-4 w-4" />
-                              {busyAction === 'photo-copy' ? 'Копируем...' : 'Скопировать фото'}
+                              {busyAction === 'photo-copy' ? photoAdvice[20] : photoAdvice[21]}
                             </Button>
                           </div>
                         </div>
@@ -3113,7 +3128,7 @@ function ContentWorkspace() {
                     ) : null}
                     {Array.isArray(mediaRecommendation?.alternatives) && mediaRecommendation.alternatives.length > 0 ? (
                       <div className="mt-4">
-                        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Альтернативы</div>
+                        <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{photoAdvice[17]}</div>
                         <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
                           {mediaRecommendation.alternatives.slice(0, 3).map((asset) => (
                             <button
@@ -3125,27 +3140,27 @@ function ContentWorkspace() {
                               className="w-28 shrink-0 rounded-2xl bg-slate-50 p-2 text-left transition-colors hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-900 disabled:opacity-50"
                             >
                               {photoImageSrc(asset) ? (
-                                <AuthenticatedImage src={photoImageSrc(asset)} alt="Альтернативное фото" className="h-20 w-full rounded-xl object-cover ring-1 ring-black/10" />
+                                <AuthenticatedImage src={photoImageSrc(asset)} alt={photoCategory(asset.category)} className="h-20 w-full rounded-xl object-cover ring-1 ring-black/10" />
                               ) : (
                                 <div className="flex h-20 items-center justify-center rounded-xl bg-slate-100 text-slate-400">
                                   <ImageIcon className="h-5 w-5" />
                                 </div>
                               )}
                               <div className="mt-1 truncate text-[11px] font-medium text-slate-600">{photoCategory(asset.category)}</div>
-                              <div className="mt-1 text-[11px] font-semibold text-slate-900">Выбрать</div>
+                              <div className="mt-1 text-[11px] font-semibold text-slate-900">{pickerCopy[4]}</div>
                             </button>
                           ))}
                         </div>
                       </div>
                     ) : null}
-                    {mediaRecommendation?.coverage?.missing_text ? (
+                    {photoCoverageHint ? (
                       <div className="mt-4 rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900">
-                        {mediaRecommendation.coverage.missing_text}
+                        {photoCoverageHint}
                       </div>
                     ) : null}
-                    {Array.isArray(mediaRecommendation?.platform_hints) && mediaRecommendation.platform_hints.length > 0 ? (
+                    {photoHints.length > 0 ? (
                       <div className="mt-3 space-y-1 text-xs leading-5 text-slate-500">
-                        {mediaRecommendation.platform_hints.slice(0, 2).map((hint) => (
+                        {[...new Set(photoHints)].slice(0, 2).map((hint) => (
                           <div key={hint}>• {hint}</div>
                         ))}
                       </div>
@@ -3168,7 +3183,7 @@ function ContentWorkspace() {
                       }}
                       className="mt-4 rounded-2xl"
                     >
-                      Открыть медиатеку
+                      {photoAdvice[18]}
                     </Button>
                   </div>
                   {failedPost ? (
