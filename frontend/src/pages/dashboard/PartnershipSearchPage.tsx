@@ -1,4 +1,4 @@
-import { partnershipCatalogCopy, partnershipCatalogCardCopy } from '@/i18n/partnershipCatalogCopy';
+import { partnershipCatalogCopy, partnershipCatalogCardCopy, partnershipCatalogStatusCopy } from '@/i18n/partnershipCatalogCopy';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
 import { PreparedPartnershipMessages } from '@/components/prospecting/PreparedPartnershipMessages';
 import { OutreachMessageQueue } from '@/components/prospecting/OutreachMessageQueue';
@@ -534,6 +534,7 @@ export const PartnershipSearchPage: React.FC = () => {
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
   const [catalogLabel, unnamedPartner, missingCategory, ratingLabel, reviewCount, shortlisted, addToShortlist, upgradeTitle, upgradeHint, upgradeAction] = partnershipCatalogCardCopy[language];
+  const [partnerLoadError, shortlistError, adminCatalogHint] = partnershipCatalogStatusCopy[language];
   const [searchParams, setSearchParams] = useSearchParams();
   const showDemoPartner = searchParams.get('demo') === 'romashka';
   const requestedLeadId = searchParams.get('lead');
@@ -899,7 +900,7 @@ export const PartnershipSearchPage: React.FC = () => {
         setSelectedLeadId(null);
       }
     } catch (e: unknown) {
-      if (version === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) setError(errorMessage(e) || 'Не удалось загрузить список партнёров');
+      if (version === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) setError(partnershipAccess.allowed && language === 'ru' ? errorMessage(e) || partnerLoadError : partnerLoadError);
     } finally {
       if (!silent && version === leadsRequestVersion.current) setLoading(false);
     }
@@ -2318,8 +2319,8 @@ export const PartnershipSearchPage: React.FC = () => {
         body: JSON.stringify({ business_id: currentBusinessId, selected }),
       });
       setItems((current) => current.map((item) => item.id === lead.id ? { ...item, catalog_shortlisted: selected } : item));
-    } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось обновить shortlist.');
+    } catch {
+      setError(shortlistError);
     } finally {
       setLoading(false);
     }
@@ -2343,7 +2344,7 @@ export const PartnershipSearchPage: React.FC = () => {
           <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600">{catalogIntro}</p>
           {user?.is_superadmin === true && !user?.demo_mode ? (
             <div className="mt-5 space-y-3">
-              <p className="text-sm leading-6 text-slate-600">Для рассылок от LocalOS используйте общий реестр. Здесь показаны партнёры выбранного бизнеса и его тариф.</p>
+              <p className="text-sm leading-6 text-slate-600">{adminCatalogHint}</p>
               <Button variant="outline" className="min-h-11" asChild>
                 <Link to="/dashboard/bazich?tab=prospecting">{adminLeads}</Link>
               </Button>

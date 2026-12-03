@@ -35,3 +35,20 @@ export const partnershipCatalogCardCopy: Record<Language, readonly [
   ha: ["Kundin abokan hulɗa", "Abokin hulɗa na kusa", "Ba a bayyana rukuni ba", "Ƙimar taurari", "Ra’ayoyi", "Yana cikin jerin zaɓaɓɓu", "Ƙara a jerin zaɓaɓɓu", "Kana son tuntuɓar abokan hulɗar da ka zaɓa?", "LocalOS zai shirya saƙo na musamman ga kowane abokin hulɗa, ka duba kuma ka amince kafin aikawa.", "Duba tsarin Jawo kwastomomi"],
   kk: ["Серіктестер каталогы", "Жергілікті серіктес", "Санаты көрсетілмеген", "Рейтинг", "Пікірлер", "Үміткерлер тізімінде", "Үміткерлер тізіміне қосу", "Таңдалған серіктестерге жазғыңыз келе ме?", "LocalOS әр серіктеске жеке хабарлама дайындайды. Жібермес бұрын хабарламаны қарап, растай аласыз.", "«Клиент тарту» тарифін қарау"],
 };
+
+export const partnershipCatalogStatusCopy: Record<Language, readonly [
+  loadError: string, shortlistError: string, adminHint: string,
+]> = {
+  ru: ["Не удалось загрузить список партнёров. Попробуйте ещё раз.", "Не удалось обновить список кандидатов. Попробуйте ещё раз.", "Для рассылок от LocalOS используйте общий реестр. Здесь показаны партнёры выбранного бизнеса и его тариф."],
+  en: ["Couldn’t load the partner list. Try again.", "Couldn’t update your shortlist. Try again.", "Use the shared registry for outreach on behalf of LocalOS. This page shows the selected business’s partners and plan."],
+  de: ["Die Partnerliste konnte nicht geladen werden. Versuchen Sie es erneut.", "Die Auswahlliste konnte nicht aktualisiert werden. Versuchen Sie es erneut.", "Nutzen Sie das gemeinsame Verzeichnis für Anfragen im Namen von LocalOS. Hier sehen Sie die Partner und den Tarif des ausgewählten Betriebs."],
+  fr: ["Impossible de charger la liste des partenaires. Réessayez.", "Impossible de mettre à jour la présélection. Réessayez.", "Utilisez le registre partagé pour les prises de contact au nom de LocalOS. Cette page affiche les partenaires et l’offre de l’établissement sélectionné."],
+  es: ["No se pudo cargar la lista de socios. Inténtalo de nuevo.", "No se pudo actualizar la lista de candidatos. Inténtalo de nuevo.", "Usa el registro compartido para contactar en nombre de LocalOS. Aquí se muestran los socios y el plan del negocio seleccionado."],
+  el: ["Η λίστα συνεργατών δεν φορτώθηκε. Δοκιμάστε ξανά.", "Η λίστα επιλογής δεν ενημερώθηκε. Δοκιμάστε ξανά.", "Χρησιμοποιήστε το κοινό μητρώο για επικοινωνία εκ μέρους του LocalOS. Εδώ εμφανίζονται οι συνεργάτες και το πρόγραμμα της επιλεγμένης επιχείρησης."],
+  tr: ["İş ortağı listesi yüklenemedi. Tekrar deneyin.", "Aday listesi güncellenemedi. Tekrar deneyin.", "LocalOS adına iletişim kurmak için ortak kayıt listesini kullanın. Bu sayfada seçili işletmenin iş ortakları ve planı gösterilir."],
+  ar: ["تعذّر تحميل قائمة الشركاء. حاول مجددًا.", "تعذّر تحديث القائمة المختصرة. حاول مجددًا.", "استخدم السجل المشترك للتواصل باسم LocalOS. تعرض هذه الصفحة شركاء النشاط التجاري المحدد وباقته."],
+  th: ["โหลดรายชื่อพาร์ตเนอร์ไม่ได้ ลองอีกครั้ง", "อัปเดตรายชื่อที่คัดไว้ไม่ได้ ลองอีกครั้ง", "ใช้ทะเบียนกลางเมื่อติดต่อในนาม LocalOS หน้านี้แสดงพาร์ตเนอร์และแพ็กเกจของธุรกิจที่เลือก"],
+  hy: ["Չհաջողվեց բեռնել գործընկերների ցանկը։ Կրկին փորձեք։", "Չհաջողվեց թարմացնել ընտրվածների ցանկը։ Կրկին փորձեք։", "LocalOS-ի անունից կապ հաստատելու համար օգտվեք ընդհանուր գրանցամատյանից։ Այստեղ ցուցադրվում են ընտրված բիզնեսի գործընկերներն ու փաթեթը։"],
+  ha: ["An kasa loda jerin abokan hulɗa. Sake gwadawa.", "An kasa sabunta jerin zaɓaɓɓu. Sake gwadawa.", "Yi amfani da kundin gama-gari idan za ka tuntuɓi kamfanoni da sunan LocalOS. Wannan shafin yana nuna abokan hulɗa da tsarin biyan kuɗi na kasuwancin da aka zaɓa."],
+  kk: ["Серіктестер тізімін жүктеу мүмкін болмады. Қайталап көріңіз.", "Үміткерлер тізімін жаңарту мүмкін болмады. Қайталап көріңіз.", "LocalOS атынан хабарласу үшін ортақ тізілімді пайдаланыңыз. Бұл бетте таңдалған бизнестің серіктестері мен тарифі көрсетілген."],
+};
