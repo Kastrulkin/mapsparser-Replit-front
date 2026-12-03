@@ -1,3 +1,4 @@
+import { contentSourceEvidenceCopy } from '@/i18n/contentSourceEvidenceCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { researchDate } from './researchDate';
 
@@ -16,30 +17,31 @@ export type SourceResearch = {
 };
 
 export function ContentSourceEvidence({ report, referenceId, ru, language = ru ? 'ru' : 'en' }: { report: SourceResearch; referenceId: string; ru: boolean; language?: Language }) {
+  const [missing, reviewed, observation, quote, approach, application, adapt, example, clarify, question, details] = contentSourceEvidenceCopy[language];
   const evidence = report.sources.find(source => source.reference_id === referenceId);
-  if (!evidence) return <p className="mt-3 text-sm text-muted-foreground">{ru ? 'Разбор этого источника ещё не добавлен.' : 'No dated research saved for this source.'}</p>;
+  if (!evidence) return <p className="mt-3 text-sm text-muted-foreground">{missing}</p>;
   const proposal = report.purpose === 'pre_plan_source_research';
   return <div className="space-y-4 text-sm leading-6">
-    <p className="text-xs text-muted-foreground"><time dateTime={evidence.checked_at}>{ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at, language)}</time></p>
+    <p className="text-xs text-muted-foreground"><time dateTime={evidence.checked_at}>{reviewed} {researchDate(evidence.checked_at, language)}</time></p>
     <div>
-      <h5 className="font-semibold">{ru ? 'Как пишет источник' : 'How the source presents it'}</h5>
+      <h5 className="font-semibold">{observation}</h5>
       <p className="mt-2">{evidence.observation}</p>
-      <blockquote className="mt-3 border-l-2 border-primary pl-3"><p>«{evidence.quote}»</p><footer className="mt-1 text-xs text-muted-foreground">{evidence.name} · {ru ? 'цитата со страницы' : 'page quotation'}</footer></blockquote>
+      <blockquote className="mt-3 border-l-2 border-primary pl-3"><p>«{evidence.quote}»</p><footer className="mt-1 text-xs text-muted-foreground">{evidence.name} · {quote}</footer></blockquote>
     </div>
     <div className="rounded-lg bg-muted/40 p-3">
-      <h5 className="font-semibold">{ru ? 'Что предлагаем взять' : 'Approach to consider'}</h5>
+      <h5 className="font-semibold">{approach}</h5>
       {evidence.approach_kind && <p className="mt-1 text-xs text-muted-foreground">{evidence.approach_kind}</p>}
       <p className="mt-1">{evidence.conclusion}</p>
     </div>
-    <div><h5 className="font-semibold">{ru ? 'Как использовать в ваших постах' : 'How to adapt it for your company'}</h5><p className="mt-2">{proposal ? evidence.application : (ru ? 'Обсудите приём с владельцем и подберите собственные фотографии и факты.' : 'Discuss adaptation with the owner, select appropriate material and confirm company facts.')}</p></div>
+    <div><h5 className="font-semibold">{application}</h5><p className="mt-2">{proposal ? evidence.application : adapt}</p></div>
     {evidence.suggested_example && <div>
-      <h5 className="font-semibold">{ru ? 'Пример темы' : 'Illustrative example'}</h5>
-      <p className="mt-1 text-xs text-muted-foreground">{ru ? 'Детали уточним у компании.' : 'Our illustrative example, not a finished post or a company fact.'}</p>
+      <h5 className="font-semibold">{example}</h5>
+      <p className="mt-1 text-xs text-muted-foreground">{clarify}</p>
       <p className="mt-2 whitespace-pre-wrap rounded-lg border p-3">{evidence.suggested_example}</p>
     </div>}
-    {evidence.agreement_question && <p><strong>{ru ? 'Вопрос владельцу: ' : 'Discuss with the owner: '}</strong>{evidence.agreement_question}</p>}
-    <details className="border-t pt-2"><summary className="min-h-11 cursor-pointer py-2 font-medium">{ru ? 'Источник и дата проверки' : 'Date, context and limitations'}</summary>
-      <p className="text-xs text-muted-foreground">{evidence.page_title} · {ru ? 'Изучено' : 'Reviewed'} {researchDate(evidence.checked_at, language)}. {evidence.publication_note}</p>
+    {evidence.agreement_question && <p><strong>{question}</strong> {evidence.agreement_question}</p>}
+    <details className="border-t pt-2"><summary className="min-h-11 cursor-pointer py-2 font-medium">{details}</summary>
+      <p className="text-xs text-muted-foreground">{evidence.page_title} · {reviewed} {researchDate(evidence.checked_at, language)}. {evidence.publication_note}</p>
       <p className="mt-2 text-muted-foreground">{evidence.limits}</p><p className="mt-2 text-muted-foreground">{evidence.retrieval}</p>
     </details>
   </div>;

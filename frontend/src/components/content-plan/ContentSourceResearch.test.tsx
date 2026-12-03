@@ -30,6 +30,13 @@ describe('source approaches before planning', () => {
     fireEvent.click(screen.getByText('Источник и дата проверки'));
     expect(screen.getByText(/20.10.2026.*Дата публикации не указана/)).toBeVisible();
   });
+  it('uses the selected language for the evidence and its empty state', () => {
+    const view = render(<ContentSourceEvidence report={report} referenceId="source" ru={false} language="kk" />);
+    expect(screen.getByText('Дереккөз тақырыпты қалай баяндайды?')).toBeVisible();
+    expect(screen.getByText('«Test the sample first»')).toBeVisible();
+    view.rerender(<ContentSourceEvidence report={report} referenceId="missing" ru={false} language="kk" />);
+    expect(screen.getByText('Бұл дереккөзге талдау әлі қосылмады.')).toBeVisible();
+  });
   it('labels missing evidence rather than inventing it', () => {
     render(<ContentSourceEvidence report={report} referenceId="missing" ru />);
     expect(screen.getByText(/Разбор этого источника ещё не добавлен/)).toBeVisible();
