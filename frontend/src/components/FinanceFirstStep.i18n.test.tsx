@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
+import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
+import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -163,4 +165,46 @@ it.each(languages)('localizes financial data quality from server labels in %s', 
   expect(screen.getByText(label('себестоимость материалов'))).toBeVisible();
   expect(screen.getByText(quality.can_analyze.map(label).join(' · '))).toBeVisible();
   expect(screen.getByText(label('валовая маржа услуг'))).toBeVisible();
+});
+
+
+it.each(languages)('localizes finance comparisons, percentages and period history in %s', async (language) => {
+  vi.stubGlobal('ResizeObserver', class {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  });
+  const ui = financeDesktopHistoryCopy[language];
+  const copy = getFinanceWorkspaceCopy(language);
+  vi.stubGlobal('fetch', vi.fn(async () => ({
+    json: async () => ({
+      success: true, kpis: { revenue: 12500, rebooking_rate: 0.5 }, recommendations: [],
+      period_history: [{ period_start: '2026-11-01', period_end: '2026-11-30', label: '2026-11', revenue: 12500 }],
+      action_impact: {
+        completed_actions_count: 1,
+        deltas: [
+          { metric: 'revenue', current: 12500, previous: 10000, delta: 2500, direction: 'up' },
+          { metric: 'rebooking_rate', current: 0.5, previous: 0, delta: 0.5, direction: 'up' },
+        ],
+      },
+    }),
+  })));
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter><FinanceFirstStep currentBusinessId="example" /></MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  const currency = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+  const normalize = (text: string) => text.replace(/\s+/g, ' ');
+  expect(await screen.findByText(normalize(ui[3].replace('{amount}', currency.format(2500))))).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: ui[5], exact: true }));
+  expect(screen.getByText(financeThresholdMetricLabel(language, 'rebooking_rate'))).toBeVisible();
+  const number = localizedNumberFormat(language, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  expect(screen.getByText(normalize(ui[4].replace('{amount}', number.format(0.5))))).toBeVisible();
+
+  fireEvent.mouseDown(screen.getByRole('tab', { name: copy.tabs[5] }), { button: 0, ctrlKey: false });
+  expect(screen.getByText(ui[0])).toBeVisible();
+  const month = new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+  expect(screen.getByRole('cell', { name: normalize(month.format(Date.parse('2026-11-01'))) })).toBeVisible();
 });

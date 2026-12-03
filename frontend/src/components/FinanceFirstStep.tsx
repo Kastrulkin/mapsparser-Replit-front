@@ -1,3 +1,6 @@
+import { financeActionImpactCopy, miniAppFinanceOverviewCopy } from '@/i18n/miniAppFinanceOverviewCopy';
+import { financeDesktopHistoryCopy } from '@/i18n/financeDesktopHistoryCopy';
+import { financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeDataQualityCopy, financeQualityLabels } from '@/i18n/financeDataQualityCopy';
 import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
@@ -180,7 +183,6 @@ const financeRecordFormats = (language: Language) => {
   return { number, money, percent, hours };
 };
 
-const tooltipMoney = (value: unknown) => rub(Number(value));
 
 const toFiniteNumber = (value: unknown) => {
   if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
@@ -1143,16 +1145,18 @@ const getQuietStatusBorder = (status?: string) => {
   return 'border-slate-200';
 };
 
-const getFinanceImpactDelta = (impact: FinanceImpact | null, metric: string) => {
+const getFinanceImpactDelta = (impact: FinanceImpact | null, metric: string, language: Language) => {
+  const [, , unchanged, comparison] = financeDesktopHistoryCopy[language];
   const item = (impact?.deltas || []).find((delta) => delta.metric === metric);
   if (!item || item.delta == null) return null;
-  const delta = Number(item.delta);
-  if (!Number.isFinite(delta) || delta === 0) {
-    return { label: 'без изменений', tone: 'bg-slate-50 text-slate-600 ring-1 ring-slate-200' };
+  const delta = toFiniteNumber(item.delta);
+  if (delta == null) return null;
+  if (delta === 0) {
+    return { label: unchanged, tone: 'bg-slate-50 text-slate-600 ring-1 ring-slate-200' };
   }
-  const sign = delta > 0 ? '+' : '';
+  const money = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
   return {
-    label: `${sign}${rub(delta)} к прошлому периоду`,
+    label: comparison.replace('{amount}', money.format(delta)),
     tone: delta > 0
       ? 'bg-emerald-50 text-emerald-700 ring-1 ring-emerald-100'
       : 'bg-rose-50 text-rose-700 ring-1 ring-rose-100',
@@ -1252,29 +1256,41 @@ const FinanceKpiGrid: React.FC<{
 }> = ({ kpis, statuses, explanations, impact }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
-  const revenueDelta = getFinanceImpactDelta(impact, 'revenue');
+  const [, , , , , missingExpenses, , missingHours, idle, , nextVisit] = miniAppFinanceOverviewCopy[language];
+  const missingVisits = `${financeDataQualityCopy[language][0]} · ${financeQualityLabels(language)('визиты и записи')}`;
+  const { number, money, percent } = financeRecordFormats(language);
+  const displayMoney = (value: KpiValue) => {
+    const numeric = toFiniteNumber(value);
+    return numeric == null ? copy.noData : money.format(numeric);
+  };
+  const displayPercent = (value: KpiValue) => {
+    const numeric = toFiniteNumber(value);
+    return numeric == null ? copy.noData : percent.format(numeric / 100);
+  };
+  const idleHours = toFiniteNumber(kpis.idle_workplace_hours);
+  const revenueDelta = getFinanceImpactDelta(impact, 'revenue', language);
   const cards = [
     {
       label: copy.profit,
       value: kpis.operating_profit,
-      display: metricDisplay(kpis.operating_profit, rub),
-      hint: kpis.operating_margin != null ? `${copy.margin} ${percent(kpis.operating_margin)}` : copy.missingExpenses,
+      display: displayMoney(kpis.operating_profit),
+      hint: kpis.operating_margin != null ? `${copy.margin} ${displayPercent(kpis.operating_margin)}` : missingExpenses,
       status: statuses.operating_margin,
       icon: Calculator,
     },
     {
       label: copy.occupancy,
       value: kpis.workplace_occupancy,
-      display: metricDisplay(kpis.workplace_occupancy, percent),
-      hint: kpis.idle_workplace_hours != null ? `${copy.idle} ${numberValue(kpis.idle_workplace_hours)} ${copy.hours}` : copy.noWorkplaceHours,
+      display: displayPercent(kpis.workplace_occupancy),
+      hint: idleHours != null ? idle.replace('{hours}', number.format(idleHours)) : missingHours,
       status: statuses.workplace_occupancy,
       icon: Gauge,
     },
     {
       label: copy.rebooking,
       value: kpis.rebooking_rate,
-      display: metricDisplay(kpis.rebooking_rate, percent),
-      hint: explanations.rebooking_rate ? copy.recordsNeeded : copy.nextVisit,
+      display: displayPercent(kpis.rebooking_rate),
+      hint: explanations.rebooking_rate ? missingVisits : nextVisit,
       status: statuses.rebooking_rate,
       icon: RefreshCw,
     },
@@ -1287,13 +1303,13 @@ const FinanceKpiGrid: React.FC<{
           <div>
             <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{copy.revenue}</div>
             <div className="mt-3 text-3xl font-semibold tracking-tight text-slate-950">
-              {kpis.revenue == null ? copy.noData : rub(kpis.revenue)}
+              {displayMoney(kpis.revenue)}
             </div>
           </div>
           <CircleDollarSign className="h-5 w-5 text-slate-400" />
         </div>
         <div className="mt-4 flex flex-wrap items-center gap-2 text-sm text-slate-600">
-          <span>{copy.averageTicket}: {kpis.average_ticket != null ? rub(kpis.average_ticket) : '—'}</span>
+          <span>{copy.averageTicket}: {displayMoney(kpis.average_ticket)}</span>
           {revenueDelta ? (
             <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium', revenueDelta.tone)}>
               {revenueDelta.label}
@@ -1337,9 +1353,13 @@ const FinanceRevenueChart: React.FC<{
 }> = ({ history, months, onChangeMonths }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
+  const monthsFormat = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
+  const compact = localizedNumberFormat(language, { notation: 'compact', maximumFractionDigits: 1 });
+  const { money } = financeRecordFormats(language);
+  const month = new Intl.DateTimeFormat(language, { month: 'short', year: '2-digit', calendar: 'gregory', timeZone: 'UTC' });
   const trendData = history
     .map((item) => ({
-      label: item.label,
+      label: financeHistoryMonth(item, month),
       revenue: toFiniteNumber(item.revenue),
     }))
     .filter((item) => item.revenue != null)
@@ -1355,7 +1375,7 @@ const FinanceRevenueChart: React.FC<{
         <div className="flex gap-1">
           {[3, 6, 12].map((item) => (
             <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
-              {item} {copy.months}
+              {monthsFormat.format(item)}
             </Button>
           ))}
         </div>
@@ -1372,8 +1392,8 @@ const FinanceRevenueChart: React.FC<{
               </defs>
               <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#e2e8f0" />
               <XAxis dataKey="label" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} />
-              <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => `${Math.round(Number(value) / 1000)}к`} />
-              <Tooltip formatter={(value) => [tooltipMoney(value), copy.revenue]} />
+              <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#64748b' }} tickFormatter={(value) => compact.format(Number(value))} />
+              <Tooltip formatter={(value) => [money.format(Number(value)), copy.revenue]} />
               <Area type="monotone" dataKey="revenue" stroke="#0f172a" fill="url(#financeHeroRevenueGradient)" strokeWidth={2} connectNulls />
             </AreaChart>
           </ResponsiveContainer>
@@ -1829,26 +1849,29 @@ const MiniTrendBars: React.FC<{ history: FinanceHistoryPoint[] }> = ({ history }
   );
 };
 
-const metricLabels: Record<string, string> = {
-  revenue: 'Выручка',
-  operating_margin: 'Маржа',
-  no_show_rate: 'Неявки',
-  rebooking_rate: 'Повторная запись',
-  workplace_occupancy: 'Загрузка',
-  revenue_per_workplace_hour: 'Выручка/час',
-  gross_profit_per_workplace_hour: 'Прибыль/час',
-};
-
-const formatMetric = (metric: string, value: KpiValue) => {
-  if (metric.includes('revenue') || metric.includes('profit')) return rub(value);
-  if (metric.includes('margin') || metric.includes('rate') || metric.includes('occupancy')) return percent(value);
-  return numberValue(value);
+const financeHistoryMonth = (item: FinanceHistoryPoint, formatter: Intl.DateTimeFormat) => {
+  const timestamp = Date.parse(item.period_start);
+  return Number.isFinite(timestamp) ? formatter.format(timestamp) : item.label;
 };
 
 const ImpactPanel: React.FC<{ impact: FinanceImpact | null }> = ({ impact }) => {
   const [open, setOpen] = useState(false);
   const { language } = useLanguage();
-  const copy = getFinanceWorkspaceCopy(language);
+  const { revenue: financeRevenue } = getFinanceWorkspaceCopy(language);
+  const [title, completed, empty] = financeActionImpactCopy[language];
+  const { number, money, percent } = financeRecordFormats(language);
+  const signedNumber = localizedNumberFormat(language, { maximumFractionDigits: 1, signDisplay: 'exceptZero' });
+  const signedMoney = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0, signDisplay: 'exceptZero' });
+  const [, , , , points, show, hide, noComparison] = financeDesktopHistoryCopy[language];
+  const formatMetric = (metric: string, value: KpiValue, delta = false) => {
+    const numeric = toFiniteNumber(value);
+    if (numeric == null) return '—';
+    if (metric.includes('revenue') || metric.includes('profit')) return (delta ? signedMoney : money).format(numeric);
+    if (metric.includes('margin') || metric.includes('rate') || metric.includes('occupancy')) {
+      return delta ? points.replace('{amount}', signedNumber.format(numeric)) : percent.format(numeric / 100);
+    }
+    return (delta ? signedNumber : number).format(numeric);
+  };
   const completedCount = impact?.completed_actions_count || 0;
 
   return (
@@ -1856,17 +1879,17 @@ const ImpactPanel: React.FC<{ impact: FinanceImpact | null }> = ({ impact }) => 
       <Card className="border-slate-200/80 shadow-sm">
         <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <CardTitle className="text-base">{copy.impactTitle}</CardTitle>
+            <CardTitle className="text-base">{title}</CardTitle>
             <div className="mt-1 text-sm text-slate-500">
               {impact
-                ? copy.impactWithData.replace('{count}', String(completedCount))
-                : copy.impactEmpty}
+                ?  `${completed} · ${number.format(completedCount)}`
+                : empty}
             </div>
           </div>
           <CollapsibleTrigger asChild>
             <Button variant="outline" size="sm" className="gap-2" disabled={!impact}>
               <ChevronDown className={cn('h-4 w-4 transition-transform', open ? 'rotate-180' : '')} />
-              {open ? copy.hide : copy.show}
+              {open ? hide : show}
             </Button>
           </CollapsibleTrigger>
         </CardHeader>
@@ -1876,10 +1899,10 @@ const ImpactPanel: React.FC<{ impact: FinanceImpact | null }> = ({ impact }) => 
               <div className="grid gap-2 sm:grid-cols-2">
                 {(impact.deltas || []).slice(0, 6).map((item) => (
                   <div key={item.metric} className="rounded-2xl border border-slate-200 bg-white p-3">
-                    <div className="text-xs uppercase tracking-[0.12em] text-slate-500">{metricLabels[item.metric] || item.metric}</div>
+                    <div className="text-xs uppercase tracking-[0.12em] text-slate-500">{item.metric === 'revenue' ? financeRevenue : financeThresholdMetricLabel(language, item.metric)}</div>
                     <div className="mt-1 font-semibold text-slate-950">{formatMetric(item.metric, item.current)}</div>
                     <div className={cn('mt-1 text-xs', item.direction === 'up' ? 'text-emerald-700' : item.direction === 'down' ? 'text-rose-700' : 'text-slate-500')}>
-                      {item.delta == null ? copy.noComparison : `${item.direction === 'up' ? '+' : ''}${formatMetric(item.metric, item.delta)}`}
+                      {item.delta == null ? noComparison : formatMetric(item.metric, item.delta, true)}
                     </div>
                   </div>
                 ))}
@@ -1896,15 +1919,25 @@ const HistoryPanel: React.FC<{
   history: FinanceHistoryPoint[];
   months: number;
   onChangeMonths: (months: number) => void;
-}> = ({ history, months, onChangeMonths }) => (
-  <Card className="border-slate-200/80 shadow-sm">
+}> = ({ history, months, onChangeMonths }) => {
+  const { language } = useLanguage();
+  const copy = getFinanceWorkspaceCopy(language);
+  const [title, empty] = financeDesktopHistoryCopy[language];
+  const { money, percent } = financeRecordFormats(language);
+  const monthsFormat = localizedNumberFormat(language, { style: 'unit', unit: 'month' });
+  const month = new Intl.DateTimeFormat(language, { month: 'short', year: 'numeric', calendar: 'gregory', timeZone: 'UTC' });
+  const display = (value: KpiValue, format: typeof money, scale = 1) => {
+    const numeric = toFiniteNumber(value);
+    return numeric == null ? '—' : format.format(numeric / scale);
+  };
+  return <Card className="border-slate-200/80 shadow-sm">
     <CardHeader>
       <CardTitle className="flex flex-wrap items-center justify-between gap-3 text-base">
-        <span>История периодов</span>
+        <span>{title}</span>
         <div className="flex gap-1">
           {[3, 6, 12].map((item) => (
             <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
-              {item} мес.
+              {monthsFormat.format(item)}
             </Button>
           ))}
         </div>
@@ -1916,21 +1949,21 @@ const HistoryPanel: React.FC<{
           <table className="w-full text-sm">
             <thead>
               <tr className="text-left text-xs uppercase tracking-[0.12em] text-slate-500">
-                <th className="pb-3 pr-3">Период</th>
-                <th className="pb-3 pr-3">Выручка</th>
-                <th className="pb-3 pr-3">Маржа</th>
-                <th className="pb-3 pr-3">Неявки</th>
-                <th className="pb-3 pr-3">Загрузка</th>
+                <th className="pb-3 pr-3">{copy.period}</th>
+                <th className="pb-3 pr-3">{copy.revenue}</th>
+                <th className="pb-3 pr-3">{copy.margin}</th>
+                <th className="pb-3 pr-3">{copy.noShows}</th>
+                <th className="pb-3 pr-3">{copy.occupancy}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100">
               {history.map((item) => (
                 <tr key={item.period_start}>
-                  <td className="py-3 pr-3 font-medium text-slate-900">{item.label}</td>
-                  <td className="py-3 pr-3">{rub(item.revenue)}</td>
-                  <td className="py-3 pr-3">{percent(item.operating_margin)}</td>
-                  <td className="py-3 pr-3">{percent(item.no_show_rate)}</td>
-                  <td className="py-3 pr-3">{percent(item.workplace_occupancy)}</td>
+                  <td className="py-3 pr-3 font-medium text-slate-900">{financeHistoryMonth(item, month)}</td>
+                  <td className="py-3 pr-3">{display(item.revenue, money)}</td>
+                  <td className="py-3 pr-3">{display(item.operating_margin, percent, 100)}</td>
+                  <td className="py-3 pr-3">{display(item.no_show_rate, percent, 100)}</td>
+                  <td className="py-3 pr-3">{display(item.workplace_occupancy, percent, 100)}</td>
                 </tr>
               ))}
             </tbody>
@@ -1938,12 +1971,12 @@ const HistoryPanel: React.FC<{
         </div>
       ) : (
         <div className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-500">
-          История появится после ввода или импорта данных за несколько месяцев.
+          {empty}
         </div>
       )}
     </CardContent>
-  </Card>
-);
+  </Card>;
+};
 
 const FinanceVisuals: React.FC<{
   history: FinanceHistoryPoint[];
@@ -1966,10 +1999,6 @@ const FinanceVisuals: React.FC<{
     const numeric = toFiniteNumber(value);
     return numeric == null ? '—' : percent.format(numeric / 100);
   };
-  const historyLabel = (item: FinanceHistoryPoint) => {
-    const timestamp = Date.parse(item.period_start);
-    return Number.isFinite(timestamp) ? month.format(timestamp) : item.label;
-  };
   const shortChartLabel = (value: unknown) => {
     const text = String(value || '').replace(/^Рога и копыта\s*[—-]\s*/i, '').trim();
     if (text.length <= 14) return text;
@@ -1980,7 +2009,7 @@ const FinanceVisuals: React.FC<{
 
   const trendData = history
     .map((item) => ({
-      label: historyLabel(item),
+      label: financeHistoryMonth(item, month),
       revenue: toFiniteNumber(item.revenue),
       margin: toFiniteNumber(item.operating_margin),
       occupancy: toFiniteNumber(item.workplace_occupancy),
