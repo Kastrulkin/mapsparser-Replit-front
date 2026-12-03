@@ -1,3 +1,6 @@
+import { financeCrmPreviewCopy } from '@/i18n/financeCrmPreviewCopy';
+import { financeImportPreviewCopy } from '@/i18n/miniAppFinanceImportCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { financeCrmSyncCopy } from '@/i18n/financeCrmSyncCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { financeCrmCredentialsCopy } from '@/i18n/financeCrmRequestCopy';
@@ -237,7 +240,10 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
         return;
       }
       setPreviews((current) => ({ ...current, [provider]: data }));
-      setMessage(`Preview готов: валидных строк ${data.valid_rows}, ошибок ${data.failed_rows}. В финансы ничего не записано.`);
+      const [title] = financeCrmPreviewCopy[language];
+      const [, , , , valid, errors] = financeImportPreviewCopy[language];
+      const number = localizedNumberFormat(language);
+      setMessage(`${title} · ${valid}: ${number.format(data.valid_rows)} · ${errors}: ${number.format(data.failed_rows)}`);
       await loadProviders();
     } catch (error) {
       setMessage('Ошибка соединения с сервером');
@@ -426,66 +432,59 @@ export const FinanceCrmPanel: React.FC<FinanceCrmPanelProps> = ({ currentBusines
   );
 };
 
-const crmDatasetLabels: Record<string, string> = {
-  appointments: 'Записи',
-  payments: 'Оплаты',
-  clients: 'Клиенты',
-  services: 'Услуги',
-  staff: 'Мастера',
-  workplaces: 'Рабочие места',
-};
-
-const normalizedLabels: Record<string, string> = {
-  entry: 'Доходы/расходы',
-  service: 'Услуги',
-  staff: 'Мастера',
-  workplace: 'Рабочие места',
-};
-
-const CrmPreviewSummary: React.FC<{ preview: CrmPreview }> = ({ preview }) => (
+const CrmPreviewSummary: React.FC<{ preview: CrmPreview }> = ({ preview }) => {
+  const { language } = useLanguage();
+  const [title, ready, writes, checking, received, recognized, rowLabel,
+    appointments, payments, clients, services, staff, workplaces, entries] = financeCrmPreviewCopy[language];
+  const [, , , total, valid, errors] = financeImportPreviewCopy[language];
+  const number = localizedNumberFormat(language);
+  const datasetLabels = { appointments, payments, clients, services, staff, workplaces };
+  const normalizedLabels = { entry: entries, service: services, staff, workplace: workplaces };
+  return (
   <div className="space-y-3 rounded-2xl border border-sky-100 bg-sky-50/70 p-3 text-foreground">
     <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
-      <div className="font-medium text-foreground">Preview без записи в финансы</div>
+      <div className="font-medium text-foreground">{title}</div>
       <div className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-700">
-        {preview.preview_token ? 'готово к подтверждению' : preview.will_write ? 'будет запись' : 'только проверка'}
+        {preview.preview_token ? ready : preview.will_write ? writes : checking}
       </div>
     </div>
     <div className="grid gap-2 sm:grid-cols-3">
-      <PreviewMetric label="Всего строк" value={preview.rows_total} />
-      <PreviewMetric label="Готово к импорту" value={preview.valid_rows} />
-      <PreviewMetric label="Ошибок" value={preview.failed_rows} tone={preview.failed_rows > 0 ? 'warning' : 'default'} />
+      <PreviewMetric label={total} value={number.format(preview.rows_total)} />
+      <PreviewMetric label={valid} value={number.format(preview.valid_rows)} />
+      <PreviewMetric label={errors} value={number.format(preview.failed_rows)} tone={preview.failed_rows > 0 ? 'warning' : 'default'} />
     </div>
     <div className="grid gap-3 lg:grid-cols-2">
-      <PreviewCounts title="CRM отдала" counts={preview.dataset_counts} labels={crmDatasetLabels} />
-      <PreviewCounts title="LocalOS распознал" counts={preview.normalized_counts} labels={normalizedLabels} />
+      <PreviewCounts title={received} counts={preview.dataset_counts} labels={datasetLabels} format={number.format} />
+      <PreviewCounts title={recognized} counts={preview.normalized_counts} labels={normalizedLabels} format={number.format} />
     </div>
     {preview.errors?.length ? (
       <div className="rounded-xl bg-background p-3 text-xs leading-5 text-rose-700 ring-1 ring-rose-100">
         {preview.errors.slice(0, 3).map((error, index) => (
           <div key={`${error.row || 'row'}-${index}`}>
-            Строка {error.row || '?'}: {(error.errors || []).join(', ')}
+            {rowLabel} {error.row ? number.format(error.row) : '?'}: {(error.errors || []).join(', ')}
           </div>
         ))}
       </div>
     ) : null}
   </div>
 );
+};
 
-const PreviewMetric: React.FC<{ label: string; value: number; tone?: 'default' | 'warning' }> = ({ label, value, tone = 'default' }) => (
+const PreviewMetric: React.FC<{ label: string; value: string; tone?: 'default' | 'warning' }> = ({ label, value, tone = 'default' }) => (
   <div className={cn('rounded-xl bg-background px-3 py-2 ring-1', tone === 'warning' ? 'ring-amber-200' : 'ring-sky-100')}>
     <div className="text-xs text-muted-foreground">{label}</div>
     <div className="text-lg font-semibold text-foreground">{value}</div>
   </div>
 );
 
-const PreviewCounts: React.FC<{ title: string; counts: Record<string, number>; labels: Record<string, string> }> = ({ title, counts, labels }) => (
+const PreviewCounts: React.FC<{ title: string; counts: Record<string, number>; labels: Record<string, string>; format: (value: number) => string }> = ({ title, counts, labels, format }) => (
   <div className="rounded-xl bg-background p-3 ring-1 ring-sky-100">
     <div className="mb-2 text-xs font-semibold uppercase tracking-[0.14em] text-muted-foreground">{title}</div>
     <div className="space-y-1">
       {Object.entries(counts || {}).map(([key, value]) => (
         <div key={key} className="flex items-center justify-between gap-3 text-xs">
           <span>{labels[key] || key}</span>
-          <span className="font-semibold text-foreground">{value}</span>
+          <span className="font-semibold text-foreground">{format(value)}</span>
         </div>
       ))}
     </div>
