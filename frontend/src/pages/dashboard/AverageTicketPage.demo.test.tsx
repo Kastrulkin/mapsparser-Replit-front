@@ -73,6 +73,7 @@ it('renders the working matrix tabs in the selected language', async () => {
   );
 
   const matrixTab = await screen.findByRole('tab', { name: 'Matriz de ventas adicionales' });
+  expect(screen.getByText('Hoy no hay citas que coincidan')).toBeInTheDocument();
   fireEvent.mouseDown(matrixTab, { button: 0, ctrlKey: false });
   expect(await screen.findByRole('columnheader', { name: 'Servicio principal' })).toBeInTheDocument();
   expect(screen.getByRole('columnheader', { name: 'Compatibilidad' })).toBeInTheDocument();

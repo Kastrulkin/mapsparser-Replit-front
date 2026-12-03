@@ -45,6 +45,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { averageTicketDailyCopy } from '@/i18n/averageTicketDailyCopy';
 import { averageTicketMatrixCopy } from '@/i18n/averageTicketMatrixCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { getDemoWorkspaceCopy } from '@/i18n/demoWorkspaceCopy';
@@ -261,6 +262,10 @@ const BusinessAverageTicketPage = () => {
     sameVisit, consultation, avoid, draft, active, disabled, primary, addOn, timing,
     compatibility, status, actions, editLabel, disable, enable, noPrice,
   ] = averageTicketMatrixCopy[language];
+  const [
+    dailyDescription, noTime, clientLabel, noService, booking, offer, offered, bought,
+    declined, booked, noBookings, noBookingsHelp, outcomeError, retryOutcome,
+  ] = averageTicketDailyCopy[language];
   const timingLabel: Record<string, string> = { before_visit: beforeVisit, during_visit: duringVisit, checkout, next_visit: nextVisit };
   const compatibilityLabel: Record<string, string> = { same_visit: sameVisit, next_visit: nextVisit, consultation_required: consultation, avoid };
   const statusLabel: Record<string, string> = { draft, active, disabled };
@@ -476,8 +481,8 @@ const BusinessAverageTicketPage = () => {
       await loadOverview();
     } catch (error) {
       toast({
-        title: 'Результат не сохранился',
-        description: error instanceof Error ? error.message : 'Попробуйте ещё раз.',
+        title: outcomeError,
+        description: language === 'ru' && error instanceof Error ? error.message : retryOutcome,
         variant: 'destructive',
       });
     } finally {
@@ -566,7 +571,7 @@ const BusinessAverageTicketPage = () => {
               <TabsContent value="daily" className="space-y-6">
                 <DashboardSection
                   title={daily}
-                  description="Реальные записи на сегодня: время, клиент, основная услуга, предложение, скрипт и фиксация результата."
+                  description={dailyDescription}
                 >
                   {(overview?.daily_plan || []).length > 0 ? (
                     <div className="grid gap-3">
@@ -576,26 +581,26 @@ const BusinessAverageTicketPage = () => {
                             <div>
                               <div className="flex items-center gap-2 text-sm font-semibold text-slate-950">
                                 <CalendarDays className="h-4 w-4 text-slate-400" />
-                                {item.time || 'Время не указано'} · {item.client || 'Клиент'}
+                                {item.time || noTime} · {item.client || clientLabel}
                               </div>
-                              <div className="mt-1 text-sm text-slate-600">{item.service_name || 'Услуга не указана'}</div>
+                              <div className="mt-1 text-sm text-slate-600">{item.service_name || noService}</div>
                             </div>
-                            <Badge variant="outline">{item.status || 'запись'}</Badge>
+                            <Badge variant="outline">{item.status || booking}</Badge>
                           </div>
                           <div className="mt-4 grid gap-3">
                             {(Array.isArray(item.recommendations) ? item.recommendations : []).map((addon) => (
                               <div key={`${item.booking_id}-${addon.id}`} className="rounded-lg bg-slate-50 p-3">
                                 <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
                                   <div className="max-w-3xl">
-                                    <div className="font-medium text-slate-950">Предложить: {addon.service}</div>
+                                    <div className="font-medium text-slate-950">{offer.replace('{service}', () => addon.service)}</div>
                                     <div className="mt-1 text-xs text-slate-500">{timingLabel[addon.offer_timing] || addon.offer_timing} · {addon.price || noPrice}</div>
                                     <p className="mt-2 text-sm leading-6 text-slate-700">{addon.admin_script || addon.master_script || addon.reason}</p>
                                   </div>
                                   <div className="flex flex-wrap gap-2">
-                                    <Button size="sm" variant="outline" disabled={saving} onClick={() => recordEvent('offered', item, addon)}>Предложили</Button>
-                                    <Button size="sm" disabled={saving} onClick={() => recordEvent('bought', item, addon)}>Купил</Button>
-                                    <Button size="sm" variant="ghost" disabled={saving} onClick={() => recordEvent('declined', item, addon)}>Отказ</Button>
-                                    <Button size="sm" variant="outline" disabled={saving} onClick={() => recordEvent('next_visit_booked', item, addon)}>Следующий визит</Button>
+                                    <Button size="sm" variant="outline" disabled={saving} onClick={() => recordEvent('offered', item, addon)}>{offered}</Button>
+                                    <Button size="sm" disabled={saving} onClick={() => recordEvent('bought', item, addon)}>{bought}</Button>
+                                    <Button size="sm" variant="ghost" disabled={saving} onClick={() => recordEvent('declined', item, addon)}>{declined}</Button>
+                                    <Button size="sm" variant="outline" disabled={saving} onClick={() => recordEvent('next_visit_booked', item, addon)}>{booked}</Button>
                                   </div>
                                 </div>
                               </div>
@@ -606,8 +611,8 @@ const BusinessAverageTicketPage = () => {
                     </div>
                   ) : (
                     <DashboardEmptyState
-                      title="На сегодня нет подходящих записей"
-                      description="Нужны реальные записи и активные связки матрицы. Включите связки или проверьте расписание."
+                      title={noBookings}
+                      description={noBookingsHelp}
                     />
                   )}
                 </DashboardSection>
