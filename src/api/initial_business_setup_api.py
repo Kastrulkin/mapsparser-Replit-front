@@ -33,6 +33,10 @@ def setup_for_viewer(cursor, row, profile, can_edit, actor_id):
     if not row:
         return None
     result = setup.status(cursor, row, profile, can_edit)
+    opportunities = result.get('opportunities')
+    if opportunities and opportunities.get('gap_reported') and opportunities.get('city'):
+        from services.initial_setup_opportunities import catalog_gap_task_for_viewer
+        opportunities['gap_task'] = catalog_gap_task_for_viewer(cursor, opportunities['city'], actor_id)
     result['viewer_is_owner'] = str(profile['owner_id']) == str(actor_id)
     return result
 

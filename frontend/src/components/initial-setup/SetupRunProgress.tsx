@@ -28,6 +28,7 @@ export type SetupOpportunitySummary = {
   partner_count: number;
   creator_count: number;
   gap_reported: boolean;
+  gap_task?: { id: string; business_id: string; status: string; search_available: boolean } | null;
   map_search_failed: boolean;
   map_search_started: boolean;
   phase?: string;
@@ -90,7 +91,7 @@ export function counted(count: number, one: string, few: string, many: string) {
 export function SetupReply({ children, active = false }: { children: ReactNode; active?: boolean }) {
   return <div className="flex items-start gap-2 sm:gap-3">
     <span className="relative z-10 inline-flex shrink-0 rounded-full bg-background"><LocalOSChatAvatar /></span>
-    <div className={`min-w-0 max-w-[85%] space-y-2 rounded-2xl border bg-card px-4 py-3 text-sm text-card-foreground shadow-sm sm:max-w-[75%]${active ? ' border-info/40' : ''}`}>
+    <div className={`min-w-0 max-w-[85%] space-y-2 rounded-2xl border bg-card px-4 py-3 text-sm text-card-foreground shadow-sm sm:max-w-[75%]${active ? ' border-warning/60' : ''}`}>
       {children}
     </div>
   </div>;
@@ -177,7 +178,7 @@ export function SetupRunProgress({ state, sourceActions, children }: {
     {children}
     {workingMessage && <SetupReply active>
       <p role="status" className="flex items-center gap-2">
-        <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 text-info motion-safe:animate-spin" />
+        <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 text-warning motion-safe:animate-spin" />
         {workingMessage}
       </p>
     </SetupReply>}

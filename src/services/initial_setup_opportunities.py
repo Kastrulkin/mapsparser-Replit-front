@@ -139,9 +139,31 @@ def creator_shortlist(cursor, business_id, actor_id, city, topics):
                                'platform':item['platform']} for item in matches[:brief['result_limit']]]
 
 
+def _catalog_gap_key(city):
+    return 'initial-setup-creator-gap:' + city.casefold()
+
+
+def catalog_gap_task_for_viewer(cursor, city, viewer_id):
+    cursor.execute("""SELECT j.id, j.business_id, j.status FROM journey_actions j
+        JOIN businesses b ON b.id=j.business_id AND b.is_active IS NOT FALSE
+        WHERE j.dedupe_key=%s AND j.user_id=%s AND j.entity_type='owner_task' LIMIT 1""",
+                   (_catalog_gap_key(city), viewer_id))
+    task = cursor.fetchone()
+    if not task:
+        return None
+    from services.creator_promotion_service import creator_feature_state
+    business_id = str(task['business_id'])
+    return {
+        'id': str(task['id']),
+        'business_id': business_id,
+        'status': task['status'],
+        'search_available': creator_feature_state(business_id)['discovery'],
+    }
+
+
 def notify_catalog_gap(cursor, business_id, city):
     from subscription_manager import SUPERADMIN_EMAIL
-    key = 'initial-setup-creator-gap:' + city.casefold()
+    key = _catalog_gap_key(city)
     cursor.execute("SELECT pg_advisory_xact_lock(hashtextextended(%s,0))",(key,))
     cursor.execute("""INSERT INTO journey_actions(id,business_id,user_id,flow_type,entity_type,entity_id,
         action_type,status,title,description,cta_label,cta_target_json,payload_json,dedupe_key,due_at)

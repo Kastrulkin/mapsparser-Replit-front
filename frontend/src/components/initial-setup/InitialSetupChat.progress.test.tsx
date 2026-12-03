@@ -49,7 +49,19 @@ it('retains the map result as the progress moves from SEO to partner search and 
     gap_reported: true, map_search_failed: false, map_search_started: false, map_search_budget_used: true,
   } }));
   expect(screen.getByText(/Лимит чтения карт уже использован/)).toBeVisible();
-  expect(screen.getByText(/Создали задачу на поиск/)).toBeVisible();
+  expect(screen.getByText(/Передали администратору запрос на ручной подбор/)).toBeVisible();
+  expect(screen.queryByRole('link', {name: 'Открыть задачу'})).not.toBeInTheDocument();
+
+  view.rerender(pending({ ...ready, saved: true, opportunities: {
+    status: 'ready', has_location: true, city: 'Ижевск', partner_count: 0, creator_count: 0,
+    gap_reported: true, map_search_failed: false, map_search_started: false, map_search_budget_used: true,
+    gap_task: {id: 'task-ij', business_id: 'assigned-workspace', status: 'ready', search_available: false},
+  } }));
+  expect(screen.getByText(/Задача ждёт ручного подбора/)).toBeVisible();
+  expect(screen.getByText(/Автоматический поиск в этом кабинете пока закрыт/)).toBeVisible();
+  expect(screen.getByRole('link', {name: 'Открыть задачу'})).toHaveAttribute(
+    'href', '/dashboard/influencers?journey_action=task-ij&business_id=assigned-workspace',
+  );
   expect(screen.getByText('1 запрос')).toBeVisible();
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
 });
