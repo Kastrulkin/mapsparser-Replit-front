@@ -1,3 +1,4 @@
+import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
 import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
 import { financeRecommendationMetric } from '@/i18n/financeRecommendationMetric';
@@ -11,7 +12,7 @@ import { financeRoiCopy } from '@/i18n/financeRoiCopy';
 import { financeThresholdCopy, financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
 import { financeCrmConnectionIntro } from '@/i18n/financeCrmRequestCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { miniAppFinanceChatCopy } from '@/i18n/miniAppFinanceChatCopy';
 import { financeImportPreviewCopy, financeImportResultCopy, financeImportSectionsCopy, miniAppFinanceImportCopy } from '@/i18n/miniAppFinanceImportCopy';
 import FinanceCrmPanel from '@/components/FinanceCrmPanel';
@@ -53,9 +54,24 @@ const financePeriod = (preset: string) => { const end = new Date(); const start 
 
 const financeNumeric = (value: FinanceValue) => { const numeric = Number(value); return Number.isFinite(numeric) ? numeric : 0; };
 
-const financeMoney = (value: FinanceValue) => value === null || value === undefined ? 'Нет данных' : `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 0 }).format(financeNumeric(value))} ₽`;
+const financeValueFormatters = (language: Language) => {
+  const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
+  const money = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+  const { noData } = getFinanceWorkspaceCopy(language);
+  const format = (value: FinanceValue, formatter: typeof number, scale = 1) => {
+    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return noData;
+    const numeric = Number(value);
+    return Number.isFinite(numeric) ? formatter.format(numeric / scale) : noData;
+  };
 
-const financePercent = (value: FinanceValue) => { if (value === null || value === undefined) return 'Нет данных'; const numeric = financeNumeric(value); const percent = Math.abs(numeric) <= 1 ? numeric * 100 : numeric; return `${new Intl.NumberFormat('ru-RU', { maximumFractionDigits: 1 }).format(percent)}%`; };
+  return {
+    number,
+    displayNumber: (value: FinanceValue) => format(value, number),
+    displayMoney: (value: FinanceValue) => format(value, money),
+    displayPercent: (value: FinanceValue) => format(value, percent, 100),
+  };
+};
 
 const financeText = (row: Record<string, FinanceValue>, keys: string[], fallback = '—') => { for (const key of keys) { const value = row[key]; if (value !== null && value !== undefined && String(value).trim()) return String(value); } return fallback; };
 
@@ -111,17 +127,7 @@ const FinanceOverview = ({ dashboard, openTasks, openEntry }: { dashboard: Finan
   const { language } = useLanguage();
   const [quality, revenue, ticket, profit, margin, expenses, occupancy, hours, idle, rebooking,
     nextVisit, trend, period, noChart, empty, emptyHint] = miniAppFinanceOverviewCopy[language];
-  const number = localizedNumberFormat(language, { maximumFractionDigits: 2 });
-  const money = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
-  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
-  const { noData } = getFinanceWorkspaceCopy(language);
-  const formatKpi = (value: FinanceValue, formatter: typeof number, scale = 1) => {
-    if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return noData;
-    const numeric = Number(value);
-    return Number.isFinite(numeric) ? formatter.format(numeric / scale) : noData;
-  };
-  const displayMoney = (value: FinanceValue) => formatKpi(value, money);
-  const displayPercent = (value: FinanceValue) => formatKpi(value, percent, 100);
+  const { number, displayMoney, displayPercent } = financeValueFormatters(language);
   const [impactTitle, impactCount, impactEmpty] = financeActionImpactCopy[language];
   const deltaNumber = localizedNumberFormat(language, { maximumFractionDigits: 2, signDisplay: 'exceptZero' });
   const [attentionTitle, attentionIntro, tasks, nextStep, addData, addHint, openTasksLabel] = financeOverviewRecommendationsCopy[language];
@@ -210,9 +216,39 @@ const FinanceManualForm = ({ mode, businessId, dashboard, reload }: { mode: Fina
 };
 
 const FinanceRecordsSection = ({ mode, title, rows, businessId, dashboard, reload }: { mode: Exclude<FinanceManualMode, 'entry'>; title: string; rows: Array<Record<string, FinanceValue>>; businessId: string; dashboard: FinanceDashboardMobile | null; reload: () => Promise<void> }) => {
-  const details = (row: Record<string, FinanceValue>) => mode === 'service' ? row.has_finance_data === false ? [`Цена в карточке ${financeMoney(row.catalog_price)}`, 'Нет продаж за период'] : [`Выручка ${financeMoney(row.revenue)}`, `Продаж ${financeText(row, ['visits_count'], '0')}`, `Цена ${financeMoney(row.avg_price)}`] : mode === 'staff' ? [`Выручка ${financeMoney(row.revenue)}`, `Визиты ${financeText(row, ['visits_count'], '0')}`, `Загрузка ${financePercent(row.occupancy)}`] : [`Выручка ${financeMoney(row.revenue)}`, `Загрузка ${financePercent(row.occupancy)}`, `Простой ${financeText(row, ['idle_hours'], '0')} ч`];
-  const rowTitle = (row: Record<string, FinanceValue>) => mode === 'service' ? financeText(row, ['service_name', 'name'], 'Услуга') : mode === 'staff' ? financeText(row, ['staff_name', 'name'], 'Сотрудник') : financeText(row, ['name', 'workplace_name'], 'Рабочее место');
-  return <div className="space-y-4"><section><div className="mb-3 flex items-end justify-between px-1"><div><small className="text-[10px] font-semibold uppercase tracking-[0.13em] text-primary">{mode === 'service' ? 'Услуги из карточки' : 'Показатели'}</small><h2 className="mt-1 text-lg font-semibold">{title}</h2></div><span className="text-xs tabular-nums text-zinc-600">{rows.length}</span></div>{rows.length ? <div className="space-y-2">{rows.map((row, index) => <article key={`${rowTitle(row)}-${index}`} className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><b className="block text-sm">{rowTitle(row)}</b><small className="mt-1 block text-zinc-600">{mode === 'service' ? financeText(row, ['category'], 'Без категории') : mode === 'staff' ? financeText(row, ['role'], 'Роль не указана') : financeText(row, ['type'], 'Тип не указан')}</small></div>{mode === 'service' ? <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${row.has_finance_data === false ? 'bg-zinc-800 text-zinc-500' : 'bg-emerald-500/10 text-emerald-300'}`}>{row.has_finance_data === false ? 'Нет продаж' : 'Рассчитано'}</span> : null}</div><div className="mt-3 flex flex-wrap gap-2">{details(row).map((detail) => <span key={detail} className="rounded-full bg-black/20 px-3 py-2 text-[10px] tabular-nums text-zinc-400 ring-1 ring-inset ring-white/[0.05]">{detail}</span>)}</div>{mode === 'service' ? <small className="mt-3 block text-[10px] text-zinc-700">Источник: {financeText(row, ['source'], 'ЛокалОС')} · обновлено {dateLabel(String(row.updated_at || ''))}</small> : null}</article>)}</div> : <Empty icon={mode === 'staff' ? Users : mode === 'workplace' ? Building2 : LayoutGrid} title={`${title} пока не добавлены`} text={mode === 'service' ? 'Добавьте услуги в карточку бизнеса — здесь появится тот же список.' : 'Добавьте первые показатели — они сразу появятся в финансовом обзоре.'} />}</section><FinanceManualForm mode={mode} businessId={businessId} dashboard={dashboard} reload={reload} /></div>;
+  const { language } = useLanguage();
+  const [catalog, metrics, catalogPrice, noSalesPeriod, sales, service, workstation,
+    noCategory, noRole, noType, noSales, calculated, source, updated, empty,
+    catalogHint, metricsHint] = financeRecordsCopy[language];
+  const { revenue, occupancy, idle, hours } = getFinanceWorkspaceCopy(language);
+  const [, , , , , , , , visits, price, , , staff] = financeManualFieldLabels[language];
+  const [, , , , , , , , , , chair, room, table, other] = financeManualFormCopy[language];
+  const workplaceTypes: Record<string, string> = { hair_chair: chair, beauty_room: room, table, other };
+  const { number, displayNumber, displayMoney, displayPercent } = financeValueFormatters(language);
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', calendar: 'gregory', timeZone: 'UTC' });
+
+  const details = (row: Record<string, FinanceValue>) => {
+    if (mode === 'service' && row.has_finance_data === false) return [`${catalogPrice} · ${displayMoney(row.catalog_price)}`, noSalesPeriod];
+    const revenueDetail = `${revenue} · ${displayMoney(row.revenue)}`;
+    const occupancyDetail = `${occupancy} · ${displayPercent(row.occupancy)}`;
+    if (mode === 'service') return [revenueDetail, `${sales} · ${displayNumber(row.visits_count)}`, `${price} · ${displayMoney(row.avg_price)}`];
+    if (mode === 'staff') return [revenueDetail, `${visits} · ${displayNumber(row.visits_count)}`, occupancyDetail];
+    return [revenueDetail, occupancyDetail, `${idle} · ${displayNumber(row.idle_hours)} ${hours}`];
+  };
+  const rowTitle = (row: Record<string, FinanceValue>) => mode === 'service' ? financeText(row, ['service_name', 'name'], service) : mode === 'staff' ? financeText(row, ['staff_name', 'name'], staff) : financeText(row, ['name', 'workplace_name'], workstation);
+  const rowSubtitle = (row: Record<string, FinanceValue>) => {
+    if (mode === 'service') return financeText(row, ['category'], noCategory);
+    if (mode === 'staff') return financeText(row, ['role'], noRole);
+    const type = financeText(row, ['type'], noType);
+    return Object.prototype.hasOwnProperty.call(workplaceTypes, type) ? workplaceTypes[type] : type;
+  };
+  const serviceSource = (row: Record<string, FinanceValue>) => {
+    const name = financeText(row, ['source'], 'LocalOS');
+    const timestamp = Date.parse(String(row.updated_at || ''));
+    const label = `${source} · ${name.toLowerCase() === 'localos' ? 'LocalOS' : name}`;
+    return Number.isFinite(timestamp) ? `${label} · ${updated} ${date.format(timestamp)}` : label;
+  };
+  return <div className="space-y-4"><section><div className="mb-3 flex items-end justify-between px-1"><div><small className="text-[10px] font-semibold uppercase tracking-[0.13em] text-primary">{mode === 'service' ? catalog : metrics}</small><h2 className="mt-1 text-lg font-semibold">{title}</h2></div><span className="text-xs tabular-nums text-zinc-600">{number.format(rows.length)}</span></div>{rows.length ? <div className="space-y-2">{rows.map((row, index) => <article key={`${rowTitle(row)}-${index}`} className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><b className="block text-sm">{rowTitle(row)}</b><small className="mt-1 block text-zinc-600">{rowSubtitle(row)}</small></div>{mode === 'service' ? <span className={`shrink-0 rounded-full px-2 py-1 text-[9px] font-semibold ${row.has_finance_data === false ? 'bg-zinc-800 text-zinc-500' : 'bg-emerald-500/10 text-emerald-300'}`}>{row.has_finance_data === false ? noSales : calculated}</span> : null}</div><div className="mt-3 flex flex-wrap gap-2">{details(row).map((detail) => <span key={detail} className="rounded-full bg-black/20 px-3 py-2 text-[10px] tabular-nums text-zinc-400 ring-1 ring-inset ring-white/[0.05]">{detail}</span>)}</div>{mode === 'service' ? <small className="mt-3 block text-[10px] text-zinc-700">{serviceSource(row)}</small> : null}</article>)}</div> : <Empty icon={mode === 'staff' ? Users : mode === 'workplace' ? Building2 : LayoutGrid} title={empty} text={mode === 'service' ? catalogHint : metricsHint} />}</section><FinanceManualForm mode={mode} businessId={businessId} dashboard={dashboard} reload={reload} /></div>;
 };
 
 const FinanceImport = ({ businessId, dashboard, reload, preferredProfile, trackProduct }: { businessId: string; dashboard: FinanceDashboardMobile | null; reload: () => Promise<void>; preferredProfile?: string; trackProduct: (eventName: 'statistics_preview_created' | 'statistics_preview_confirmed', objectId?: string) => void }) => {
