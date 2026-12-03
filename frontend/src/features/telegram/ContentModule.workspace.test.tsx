@@ -119,6 +119,19 @@ it('localizes day labels and month navigation in the French calendar', () => {
   expect(screen.getByRole('button', { name: '1 février · Aucune publication' })).toBeVisible();
 });
 
+it('edits a saved draft in the selected interface language', () => {
+  renderInDom(<LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: en }}>
+    <ContentModule {...props} />
+  </LanguageContext.Provider>);
+  fireEvent.click(screen.getByRole('button', { name: 'Modifier le plan' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Modifier le texte' }));
+  expect(screen.getByRole('textbox', { name: 'Texte de la publication' })).toHaveValue(item.draft_text);
+  expect(screen.getByLabelText('Date de publication')).toHaveValue(item.scheduled_for);
+  expect(screen.getByRole('button', { name: 'Enregistrer' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Abandonner les modifications' }));
+  expect(screen.queryByRole('textbox', { name: 'Texte de la publication' })).not.toBeInTheDocument();
+});
+
 it('returns from a linked historical post to the current plan', async () => {
  const oldPost = {...item,plan_id:'old-plan',plan_title:'Старый план',draft_text:'Пост старого плана'};
  const latestPost = {...item,id:'latest-post',plan_id:'current-plan',plan_title:'Актуальный план',draft_text:'Пост текущего плана'};
