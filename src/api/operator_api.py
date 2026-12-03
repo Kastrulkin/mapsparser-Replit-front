@@ -668,6 +668,28 @@ def operator_telegram_bootstrap():
     db = DatabaseManager()
     try:
         cursor = db.conn.cursor()
+        claimed_business = None
+        activation = payload.get("activation")
+        platform = _control_platform()
+        if activation is not None:
+            from services.business_access_invites import redeem
+            from services.max_webapp_auth import validate_max_init_data
+
+            if payload.get("personal_data_consent") is not True:
+                return jsonify(success=False, error="Подтвердите согласие на обработку данных."), 400
+            check_identity = validate_max_init_data if platform == "max" else validate_telegram_webapp_init_data
+            verified = check_identity(payload.get("init_data"), max_age_seconds=900)
+            if not verified:
+                return jsonify(success=False, error="Откройте приглашение заново в своём мессенджере."), 401
+            external_id = verified["max_id" if platform == "max" else "telegram_id"]
+            try:
+                invitation = redeem(cursor, channel=platform, start=activation, external_id=external_id)
+            except (ValueError, PermissionError) as error:
+                db.conn.rollback()
+                return jsonify(success=False, code="invalid_cabinet_invitation", error=str(error)), 409
+            claimed_business = invitation["business_id"]
+            db.conn.commit()
+
         verified, user = _telegram_control_actor(cursor, payload)
         if not verified or not user:
             return jsonify({"success": False, "error": "Свяжите аккаунт LocalOS с MAX" if verified else "Сессия недействительна. Откройте приложение заново.", "code": "max_link_required" if verified and _control_platform() == "max" else "invalid_session"}), 401
@@ -682,13 +704,21 @@ def operator_telegram_bootstrap():
             business_cursor=business_cursor,
         )
         requested_kind, requested_id = _scope_request_values(payload)
+        if claimed_business:
+            requested_kind, requested_id = "business", claimed_business
         selected = resolve_control_scope(
             cursor,
             user_id=user_id,
             requested_kind=requested_kind,
             requested_id=requested_id,
             platform=_control_platform(),
+            persist=bool(claimed_business),
+            telegram_id=external_id if claimed_business else "",
         )
+        if claimed_business:
+            if not selected:
+                return jsonify(success=False, error="Приглашённый кабинет недоступен."), 403
+            db.conn.commit()
         if not selected and requested_kind:
             selected = resolve_control_scope(cursor, user_id=user_id, platform=_control_platform())
         summary = build_operator_scope_summary(cursor, scope=selected, user_id=user_id) if selected else None

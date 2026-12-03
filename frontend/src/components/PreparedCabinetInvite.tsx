@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { BusinessAccessInviteForm } from '@/components/BusinessAccessInviteForm';
 import { newAuth } from '@/lib/auth_new';
 
 type Candidate = { title: string; text: string; source_id: string; has_draft?: boolean };
@@ -65,9 +66,10 @@ function CabinetDialog({ businessId, disabled }: { businessId: string; disabled:
     </DialogTrigger>
     <DialogContent className="max-h-[90vh] max-w-3xl overflow-y-auto">
       <DialogHeader>
-        <DialogTitle>Подготовить кабинет владельцу</DialogTitle>
-        <DialogDescription>Выберите готовые материалы компании, проверьте тексты и откройте их владельцу. Затем скопируйте приглашение.</DialogDescription>
+        <DialogTitle>Доступ к кабинету</DialogTitle>
+        <DialogDescription>Подготовьте вход для клиента или откройте владельцу готовые материалы.</DialogDescription>
       </DialogHeader>
+      <BusinessAccessInviteForm businessId={businessId} />
       <div className="space-y-4" aria-busy={busy}>
         <Button variant="outline" disabled={busy} onClick={() => void action(refresh)}>Обновить предпросмотр</Button>
         {preview?.sections.map(section => {

@@ -5,7 +5,7 @@ import { SavedPostDraft } from '@/features/telegram/SavedPostDraft';
 import { Button } from '@/components/ui/button';
 import MaxChannelConnection from "@/components/MaxChannelConnection";
 import MaxNotificationDelivery from "@/components/telegram/MaxNotificationDelivery";
-import { miniAppPlatform, miniAppPath, miniAppChannel, miniAppLabel, miniWebApp, miniAppLaunchParams } from "@/lib/miniAppPlatform";
+import { miniAppPlatform, miniAppPath, miniAppChannel, miniAppLabel, miniWebApp, miniAppLaunchParams, miniAppStartParam } from "@/lib/miniAppPlatform";
 import MaxAccountLink from "@/components/MaxAccountLink";
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { workDestinations, workNavigationCopy } from '@/lib/workNavigation';
@@ -88,7 +88,12 @@ export const TelegramControlWorkspace = () => {
   const initData = webApp()?.initData || '';
   const launchParams = miniAppLaunchParams();
   const rawJourneyParam = launchParams.get('journey_token') || launchParams.get('tgWebAppStartParam') || webApp()?.initDataUnsafe?.start_param || '';
-  const journeyToken = rawJourneyParam.startsWith('connect_') ? '' : rawJourneyParam.startsWith('journey_') ? rawJourneyParam.slice(8) : /^[A-Za-z0-9_-]{32,}$/.test(rawJourneyParam) ? rawJourneyParam : '';
+  const startParam = miniAppStartParam();
+  const activation = startParam.startsWith('cabinet_')
+    ? startParam : new URLSearchParams(window.location.hash.slice(1)).get('CabinetActivation') || '';
+  const activated = useRef('');
+  const [activationConsent, setActivationConsent] = useState(false);
+  const journeyToken = rawJourneyParam.startsWith('connect_') || rawJourneyParam.startsWith('cabinet_') || activation ? '' : rawJourneyParam.startsWith('journey_') ? rawJourneyParam.slice(8) : /^[A-Za-z0-9_-]{32,}$/.test(rawJourneyParam) ? rawJourneyParam : '';
   const [bootstrap, setBootstrap] = useState<Bootstrap | null>(preview ? previewBootstrap : null);
   const [workspace, setWorkspace] = useState<Workspace | null>(preview ? { items: previewBootstrap.summary?.attention_items, summary: previewBootstrap.summary } : null);
   const [todayData, setTodayData] = useState<TodayPayload | null>(preview ? previewToday : null);
@@ -248,6 +253,7 @@ export const TelegramControlWorkspace = () => {
         signal: controller.signal,
         method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
           init_data: initData,
+          ...(!catalogOnly && activation && activated.current !== activation ? { activation, personal_data_consent: activationConsent } : {}),
           q: query,
           cursor,
           scope_type: deepLink.get('scope_type'),
@@ -266,6 +272,7 @@ export const TelegramControlWorkspace = () => {
         return readJson<Bootstrap>(response);
       });
       if (catalogOnly && requestVersion !== catalogSearchVersion.current) return;
+      if (!catalogOnly && activation) activated.current = activation;
       if (result.web_session_token) window.sessionStorage.setItem('localos_mini_session', result.web_session_token);
       if (!catalogOnly && journeyToken && result.selected_scope?.kind === 'business' && result.selected_scope.id) {
         saveLeadJourneyToken(journeyToken);
@@ -317,7 +324,11 @@ export const TelegramControlWorkspace = () => {
   const loadWorkspaceEffect = useLatestCallback(loadWorkspace);
   const trackMobileInteractionEffect = useLatestCallback(trackMobileInteraction);
 
-  useEffect(() => { webApp()?.ready?.(); webApp()?.expand?.(); void loadBootstrapEffect(); }, [loadBootstrapEffect]);
+  useEffect(() => {
+    webApp()?.ready?.();
+    webApp()?.expand?.();
+    if (!activation) void loadBootstrapEffect();
+  }, [activation, loadBootstrapEffect]);
 
   useEffect(() => {
     if (!onboardingKey) return;
@@ -854,6 +865,23 @@ export const TelegramControlWorkspace = () => {
   };
 
   if (!initData && !preview) return <TelegramGate />;
+  if (activation && !bootstrap) return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-4 text-zinc-100">
+    <section className="miniapp-panel w-full max-w-sm space-y-4 p-5">
+      <h1 className="text-xl font-semibold">Доступ к кабинету</h1>
+      <p className="text-sm text-stone-300">Примите приглашение, чтобы открыть кабинет в своём {miniAppLabel()}.</p>
+      <label className="flex items-start gap-3 text-sm text-stone-300">
+        <input type="checkbox" className="mt-1 size-4 shrink-0 accent-amber-400" checked={activationConsent} onChange={event => setActivationConsent(event.target.checked)} />
+        <span>Я согласен на обработку персональных данных и принимаю <a href="/policy" target="_blank" rel="noreferrer" className="underline">политику сервиса</a>.</span>
+      </label>
+      {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      <Button type="button" className="miniapp-bronze-active min-h-11 w-full" variant="ghost" disabled={!activationConsent || loading && slowLoading} onClick={() => {
+        if (!activationConsent || loading && slowLoading) return;
+        setSlowLoading(true);
+        setLoading(true);
+        void loadBootstrap();
+      }}>Принять приглашение</Button>
+    </section>
+  </main>;
   if (linkRequired) return <MaxAccountLink initData={initData} onLinked={() => { setLinkRequired(false); void loadBootstrap(); }} />;
   if (loading && !bootstrap) return <LoadingScreen slow={slowLoading} />;
   if (error && !bootstrap) return <main className="grid min-h-[100dvh] place-items-center bg-zinc-950 p-6 text-white"><section className="max-w-sm text-center"><h1 className="text-xl font-semibold">Не удалось открыть LocalOS</h1><p role="alert" className="mt-3 text-sm text-zinc-400">{error}</p><button type="button" className="mt-6 min-h-12 rounded-2xl bg-primary px-5 font-semibold" onClick={() => { setLoading(true); void loadBootstrap(); }}>Повторить загрузку</button></section></main>;

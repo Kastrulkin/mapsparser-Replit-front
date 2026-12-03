@@ -43,6 +43,40 @@ def _require_superadmin(db=None):
     return user_data, None
 
 
+@superadmin_business_bp.post("/api/superadmin/businesses/<business_id>/access-invitations")
+@superadmin_business_bp.delete("/api/superadmin/businesses/<business_id>/access-invitations/<invite_id>")
+def admin_business_access_invitation(business_id, invite_id=None):
+    from services import business_access_invites
+
+    db = DatabaseManager()
+    actor, error = _require_superadmin(db)
+    if error:
+        return error
+    cursor = db.conn.cursor()
+    try:
+        if invite_id:
+            if not business_access_invites.revoke(cursor, business_id=business_id, actor_id=actor["user_id"], invite_id=invite_id):
+                return jsonify(error="Ссылка уже использована или отозвана."), 409
+            result = {"success": True}
+        else:
+            data = request.get_json(silent=True)
+            if not isinstance(data, dict):
+                return jsonify(error="Укажите получателя и способ входа."), 400
+            result = business_access_invites.issue(cursor, business_id=business_id, actor_id=actor["user_id"], data=data)
+        db.conn.commit()
+        response = jsonify(result)
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except PermissionError as error:
+        db.conn.rollback()
+        return jsonify(error=str(error)), 403
+    except ValueError as error:
+        db.conn.rollback()
+        return jsonify(error=str(error)), 400
+    finally:
+        db.close()
+
+
 @superadmin_business_bp.route("/api/superadmin/businesses/<business_id>/prepared-cabinet", methods=["GET", "PUT"])
 @superadmin_business_bp.route("/api/superadmin/businesses/<business_id>/prepared-cabinet/invitation", methods=["POST", "DELETE"])
 def admin_prepared_cabinet(business_id):

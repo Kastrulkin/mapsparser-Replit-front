@@ -297,3 +297,32 @@ it.each(['max', 'telegram'])('returns through the menu hierarchy in %s', async (
     delete window.Telegram;
   }
 }, 18_000);
+
+it.each(['max', 'telegram'])('accepts a cabinet invite inside %s after the user confirms', async platform => {
+  const invite = 'cabinet_' + 'A'.repeat(43);
+  window.history.replaceState({}, '', platform === 'max'
+    ? '/max/control?WebAppStartParam=' + invite
+    : '/telegram/control#CabinetActivation=' + invite);
+  if (platform === 'telegram') window.Telegram = { WebApp: { initData: 'signed-telegram-data' } };
+  const fetchMock = vi.fn((input: RequestInfo | URL, options?: RequestInit) => {
+    if (String(input) === `/api/operator/${platform}/bootstrap`) {
+      expect(JSON.parse(String(options?.body))).toMatchObject({ activation: invite, personal_data_consent: true });
+      return json(bootstrap);
+    }
+    return json({ items: [], summary: { attention_items: [] } });
+  });
+  vi.stubGlobal('fetch', fetchMock);
+  try {
+    renderControl();
+    const user = userEvent.setup();
+    const confirm = screen.getByRole('button', { name: 'Принять приглашение' });
+    expect(confirm).toBeDisabled();
+    expect(fetchMock).not.toHaveBeenCalled();
+    await user.click(screen.getByRole('checkbox'));
+    await user.click(confirm);
+    expect(await screen.findByRole('button', { name: /MAX Business/ })).toBeVisible();
+    expect(fetchMock.mock.calls.some(([input]) => String(input).includes('/journeys/claim'))).toBe(false);
+  } finally {
+    delete window.Telegram;
+  }
+});

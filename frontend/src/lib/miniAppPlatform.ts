@@ -24,9 +24,17 @@ export const miniAppLabel = () => miniAppPlatform() === 'max' ? 'MAX' : 'Telegra
 export const miniAppSdkUrl = () => miniAppPlatform() === 'max'
   ? 'https://st.max.ru/js/max-web-app.js' : 'https://telegram.org/js/telegram-web-app.js?63';
 
+export const miniAppStartParam = () => {
+  const key = miniAppPlatform() === 'max' ? 'WebAppStartParam' : 'tgWebAppStartParam';
+  return miniWebApp()?.initDataUnsafe?.start_param
+    || new URLSearchParams(window.location.search).get(key)
+    || new URLSearchParams(window.location.hash.slice(1)).get(key)
+    || '';
+};
+
 export const miniAppLaunchParams = () => {
   const params = new URLSearchParams(window.location.search);
-  const start = miniWebApp()?.initDataUnsafe?.start_param || params.get(miniAppPlatform() === 'max' ? 'WebAppStartParam' : 'tgWebAppStartParam');
+  const start = miniAppStartParam();
   if (start?.startsWith('nav_') && start.length <= 512) {
     try {
       const encoded = start.slice(4).replace(/-/g, '+').replace(/_/g, '/');

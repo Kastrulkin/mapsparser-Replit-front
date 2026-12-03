@@ -3734,6 +3734,17 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     try:
         if args and len(args) > 0:
             bind_token = args[0]
+            if bind_token.startswith('cabinet_') and owner_bot_platform() == 'telegram':
+                if not update.effective_chat or update.effective_chat.type != 'private':
+                    await _reply_effective_message(update, 'Откройте приглашение в личном чате с LocalOS.')
+                    return
+                if not re.fullmatch(r'cabinet_[A-Za-z0-9_-]{43}', bind_token):
+                    await _reply_effective_message(update, 'Попросите новую ссылку на кабинет.')
+                    return
+                url = TELEGRAM_MINI_APP_URL.split('#', 1)[0] + '#CabinetActivation=' + bind_token
+                await _reply_effective_message(update, 'Примите приглашение в LocalOS.',
+                    reply_markup=InlineKeyboardMarkup([[InlineKeyboardButton('Открыть приглашение', web_app=WebAppInfo(url=url))]]))
+                return
             if bind_token.startswith('content_'):
                 from services.operator_work_handoff import mobile_work_url
                 try:
