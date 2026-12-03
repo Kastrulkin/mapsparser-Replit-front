@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
+import { es } from '@/i18n/locales/es';
 import { TelegramControlPage } from './TelegramControlPage';
 
 const jsonResponse = (payload: unknown) => Promise.resolve(new Response(JSON.stringify(payload), {
@@ -854,13 +855,13 @@ describe('TelegramControlPage scope integrity', () => {
     vi.stubGlobal('fetch', fetchMock);
     const user = userEvent.setup();
 
-    render(<LanguageContext.Provider value={{language:'ru',setLanguage:vi.fn(),t:en}}><TelegramControlPage /></LanguageContext.Provider>);
-    await openOperator(user);
-    await user.click(await screen.findByRole('button', { name: 'Подтвердить' }));
+    render(<LanguageContext.Provider value={{language:'es',setLanguage:vi.fn(),t:es}}><TelegramControlPage /></LanguageContext.Provider>);
+    await user.click(await screen.findByRole('button', { name: 'Chat' }));
+    await user.click(await screen.findByRole('button', { name: 'Confirmar' }));
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Временно не удалось подтвердить.');
-    expect(screen.getByRole('button', { name: 'Подтвердить' })).toBeEnabled();
-    expect(screen.getByRole('button', { name: 'Отклонить' })).toBeEnabled();
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo guardar tu decisión. Inténtalo de nuevo.');
+    expect(screen.getByRole('button', { name: 'Confirmar' })).toBeEnabled();
+    expect(screen.getByRole('button', { name: 'Rechazar' })).toBeEnabled();
   });
 
 });

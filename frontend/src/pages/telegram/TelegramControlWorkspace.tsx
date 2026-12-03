@@ -1,3 +1,4 @@
+import { miniAppChatActionCopy } from '@/i18n/miniAppChatActionCopy';
 import { miniAppWorkspaceErrors } from '@/i18n/miniAppWorkspaceErrors';
 import { miniAppDiagnosticsCopy } from '@/i18n/miniAppDiagnosticsCopy';
 import { miniAppScopePickerCopy } from '@/i18n/miniAppScopePickerCopy';
@@ -108,6 +109,8 @@ const isTab = (value: string | null): value is Tab => Boolean(value && ['today',
 
 export const TelegramControlWorkspace = () => {
   const { language } = useLanguage();
+  const [chooseChatLocation, chatResultInTasks, chatDecisionError] = miniAppChatActionCopy[language];
+  const [, chatDone, chatRejected] = miniAppChatCopy[language];
   const [
     editingNotice, todayError, locationsError, switchError, historyError, progressError,
     sectionError, serviceError, draftError, contentError, retryError, stopError, sendError,
@@ -707,7 +710,7 @@ export const TelegramControlWorkspace = () => {
   };
 
   const createCrmRequest = async ({ crmName, crmUrl, contact, comment }: { crmName: string; crmUrl: string; contact: string; comment: string }) => {
-    if (scope?.kind !== 'business' || !scope.id) throw new Error('Для запроса выберите одну точку.');
+    if (scope?.kind !== 'business' || !scope.id) throw new Error(chooseChatLocation);
     if (preview) return;
     await fetch(`/api/business/${scope.id}/crm-integration-requests`, {
       method: 'POST',
@@ -730,7 +733,7 @@ export const TelegramControlWorkspace = () => {
 
   const sendOperator = async (text: string, source?: VoiceSubmission) => {
     if (!text.trim() || operatorSending.current) return;
-    if (scope?.kind !== 'business' || !scope.id) { setPicker(true); setError('Для команды выберите одну точку.'); return; }
+    if (scope?.kind !== 'business' || !scope.id) { setPicker(true); setError(chooseChatLocation); return; }
     const version = scopeRequestVersion.current;
     if (pendingOperatorRequest.current.businessId !== scope.id || pendingOperatorRequest.current.text !== `${selectedContent?.selection_type || 'content_item'}:${selectedContent?.id || ''}:${text}`) pendingOperatorRequest.current = { businessId: scope.id, text: `${selectedContent?.selection_type || 'content_item'}:${selectedContent?.id || ''}:${text}`, id: crypto.randomUUID() };
     operatorHistoryVersion.current++;
@@ -749,7 +752,7 @@ export const TelegramControlWorkspace = () => {
       pendingOperatorRequest.current = { businessId: "", text: "", id: "" };
       setOperatorConversationId(result.conversation_id || null);
       setMessages((current) => [...current, { role: 'user', text }, { role: 'operator', id: result.operator_result?.message_id,
-        input_type: result.operator_result?.input_type, text: result.operator_result?.chat_response || result.operator_result?.summary || 'Проверьте результат в заданиях.',
+        input_type: result.operator_result?.input_type, text: result.operator_result?.chat_response || result.operator_result?.summary || chatResultInTasks,
         status: result.operator_result?.status, capability: result.operator_result?.capability, screen: result.operator_result?.mobile_route?.screen, action_id: result.operator_result?.approval?.action_id }]);
       setCommand(''); await loadWorkspace();
     } catch (failure) {
@@ -773,7 +776,7 @@ export const TelegramControlWorkspace = () => {
       const operatorResult = result.operator_result;
       setMessages((current) => current.map((item) => item.action_id === actionId ? {
         ...item,
-        text: operatorResult?.chat_response || operatorResult?.summary || (decision === 'confirm' ? 'Действие выполнено.' : 'Действие отклонено.'),
+        text: operatorResult?.chat_response || operatorResult?.summary || (decision === 'confirm' ? chatDone : chatRejected),
         status: operatorResult?.status || (decision === 'confirm' ? 'completed' : 'rejected'),
         action_id: undefined,
         action_error: undefined,
@@ -781,7 +784,7 @@ export const TelegramControlWorkspace = () => {
       await loadWorkspace();
       if (financeChatFor === scope.id && decision === 'confirm') await loadToday(scope, bootstrap?.today_v2_enabled !== false, true);
     } catch (requestError) {
-      const message = requestError instanceof Error ? requestError.message : 'Не удалось обработать решение.';
+      const message = language === 'ru' && requestError instanceof Error ? requestError.message : chatDecisionError;
       setMessages((current) => current.map((item) => item.action_id === actionId ? { ...item, action_error: message } : item));
     } finally {
       setOperatorActionBusy(null);
