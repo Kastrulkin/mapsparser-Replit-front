@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { partnershipResultsCopy, partnershipAgreementCopy, partnershipInstructionCopy } from '@/i18n/partnershipResultsCopy';
+import { partnershipResultsCopy, partnershipAgreementCopy, partnershipInstructionCopy, partnershipActivityCopy } from '@/i18n/partnershipResultsCopy';
 import { PartnershipCollections, type PartnershipCollection } from './PartnershipCollections';
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -12,7 +12,6 @@ type Agreement = { relationship_status?: string; source_summary?: string; launch
 type Partner = { id: string; name: string; business_name: string; client_business_id: string; company_id?: string; agreement_json: Agreement; partnership_launched_at?: string; partnership_outcome_json?: { mechanic?: string; result?: unknown } };
 type Results = { items: Partner[]; collections?: PartnershipCollection[]; locations?: Array<{ id: string; name: string; address?: string }>; counts: { partners: number; launched: number; preparing: number; launch_unrecorded?: number; needs_decision: number } };
 const isPartner = (item: Partner) => item.agreement_json?.relationship_status === 'confirmed' || item.agreement_json?.status === 'confirmed';
-const launchLabel = (item: Partner) => item.partnership_launched_at ? 'Запущено' : item.agreement_json?.launch_status === 'preparing' ? 'Готовится к запуску' : 'Запуск не отмечен';
 const fieldKeys = [
   'details', 'our_actions', 'partner_actions', 'client_benefit', 'validity',
   'responsible', 'contact', 'trigger', 'record_result', 'promo_code',
@@ -25,6 +24,14 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
   const fields = fieldKeys.map((key, index) => ({ key, label: fieldLabels[index] }));
   const [resultsLabel, loadingLabel, selectScope, partners, launched, preparing, unrecorded, needsDecision,
     searchLabel, searchHint, emptySearch, workLinks, locations, noPartners, startSearch] = partnershipResultsCopy[language];
+  const [confirmedAgreement, clarifyAgreement, unconfirmedAgreement, internalRecord, historyTitle,
+    noResults, openWorkTabs, noTerms, clarifyTerms, termsAndInstruction, recordAgreement] = partnershipActivityCopy[language];
+  const launchLabel = (item: Partner) => item.partnership_launched_at ? launched
+    : item.agreement_json?.launch_status === 'preparing' ? preparing : unrecorded;
+  const formatDate = (value: string) => {
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? value : date.toLocaleString(language);
+  };
   const formatCount = (value: number | undefined) => (value ?? 0).toLocaleString(language);
   const [result, setResult] = useState<Results | null>(null);
   const [selected, setSelected] = useState('');
@@ -83,7 +90,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
     {partner ? <>
       <Button variant="ghost" className="min-h-11" onClick={() => setSelected('')}>{backToPartners}</Button>
       <h2 className="text-xl font-semibold text-balance">{partner.name}</h2><p>{partner.business_name}</p>
-      <p>{agreement.status === 'confirmed' ? 'Договорённость подтверждена' : isPartner(partner) ? 'Партнёр подтверждён. Условия нужно уточнить' : 'Условия требуют подтверждения'}. Это внутренняя запись, не подписание договора.</p>
+      <p>{agreement.status === 'confirmed' ? confirmedAgreement : isPartner(partner) ? clarifyAgreement : unconfirmedAgreement} {internalRecord}</p>
       {agreement.source_summary ? <p className="text-sm text-muted-foreground text-pretty">{agreement.source_summary}</p> : null}
       {editing ? <div className="space-y-3">{fields.map(({ key, label }) => <label key={key} className="block text-sm">{label}<textarea className="mt-1 min-h-20 w-full rounded-md border bg-background p-3" value={terms[key] || ''} onChange={event => setTerms({ ...terms, [key]: event.target.value })} /></label>)}<Button disabled={busy} onClick={() => void change('save')}>{saveTerms}</Button></div> : <>
         <dl className="space-y-3">{fields.filter(({ key }) => Boolean(agreement.terms?.[key])).map(({ key, label }) => <div key={key}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="whitespace-pre-wrap text-pretty">{agreement.terms?.[key] || unspecified}</dd></div>)}</dl>
@@ -94,7 +101,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
       {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError(copyFailed))}>{copyInstruction}</Button></> : <p>{agreement.instruction ? refreshInstruction : noInstruction}</p>}
       <Button variant="outline" disabled={busy || agreement.status !== 'confirmed' || editing} onClick={() => void change('prepare_instruction')}>{prepareInstruction}</Button>
       {agreement.instruction_draft ? <div className="space-y-2"><label className="block">{draftHint}<textarea className="mt-2 min-h-64 w-full rounded-md border bg-background p-3" value={instruction} onChange={event => setInstruction(event.target.value)} /></label><Button variant="outline" disabled={busy} onClick={() => void change('save_instruction')}>{saveDraft}</Button><Button disabled={busy || instruction !== agreement.instruction_draft || agreement.status !== 'confirmed'} onClick={() => void change('approve_instruction')}>{approveInstruction}</Button></div> : null}
-      <details><summary className="min-h-11 cursor-pointer py-3">История и результаты</summary>{partner.partnership_launched_at ? <p>Запущено: {partner.partnership_launched_at}</p> : <p>Запуск ещё не отмечен</p>}{partner.partnership_outcome_json?.result ? <pre className="whitespace-pre-wrap break-words text-sm">{JSON.stringify(partner.partnership_outcome_json.result, null, 2)}</pre> : <p>Результаты ещё не внесены</p>}{agreement.history?.map((entry, index) => <div key={index} className="py-2"><p>{entry.at}</p>{entry.previous?.terms?.details ? <p>{entry.previous.terms.details}</p> : null}{entry.previous?.instruction ? <p className="whitespace-pre-wrap">{entry.previous.instruction}</p> : null}</div>)}<Button variant="outline" onClick={() => openWork(partner.client_business_id)}>Перейти к рабочим вкладкам</Button></details>
+      <details><summary className="min-h-11 cursor-pointer py-3">{historyTitle}</summary>{partner.partnership_launched_at ? <p>{launched}: {formatDate(partner.partnership_launched_at)}</p> : <p>{unrecorded}</p>}{partner.partnership_outcome_json?.result ? <pre className="whitespace-pre-wrap break-words text-sm">{JSON.stringify(partner.partnership_outcome_json.result, null, 2)}</pre> : <p>{noResults}</p>}{agreement.history?.map((entry, index) => <div key={index} className="py-2"><p>{formatDate(entry.at)}</p>{entry.previous?.terms?.details ? <p>{entry.previous.terms.details}</p> : null}{entry.previous?.instruction ? <p className="whitespace-pre-wrap">{entry.previous.instruction}</p> : null}</div>)}<Button variant="outline" onClick={() => openWork(partner.client_business_id)}>{openWorkTabs}</Button></details>
     </> : result ? <>
       {scope.kind === 'network' && <PartnershipCollections collections={result.collections || []} mobile={mobile} />}
       <h2 className="text-xl font-semibold">{partners}: <span className="tabular-nums">{formatCount(result.counts.partners)}</span></h2>
@@ -103,8 +110,8 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
       {search.trim() && !matching.length ? <p role="status">{emptySearch}</p> : null}
       <Button variant="outline" className="min-h-11" onClick={() => scope.kind === 'network' ? setChooseLocation(true) : openWork()}>{workLinks}</Button>
       {scope.kind === 'network' ? <><Button variant="outline" onClick={() => setChooseLocation(!chooseLocation)}>{locations}</Button>{chooseLocation ? <div>{result.locations?.map(location => <Button key={location.id} variant="ghost" className="block min-h-11" onClick={() => openWork(location.id)}>{location.address || location.name}</Button>)}</div> : null}</> : null}
-      {!confirmed.length && !search.trim() ? <div><p>{noPartners}</p><Button className="mt-3" onClick={() => scope.kind === 'network' ? setChooseLocation(true) : openWork()}>{startSearch}</Button></div> : confirmed.map(item => <button key={item.id} className="block min-h-11 w-full border-b py-4 text-left active:scale-[0.96]" onClick={() => open(item)}><b>{item.name}</b><p className="text-sm text-muted-foreground">{item.business_name} · {launchLabel(item)}</p><p className="text-pretty">{item.agreement_json.terms?.details || 'Условия пока не внесены'}</p>{item.agreement_json.status !== 'confirmed' ? <p className="text-sm text-muted-foreground">Уточнить условия и инструкцию</p> : null}<span className="text-sm underline">Условия и инструкция</span></button>)}
-      {pending.length ? <details open={search.trim() ? true : undefined}><summary className="min-h-11 cursor-pointer py-3">Зафиксировать договорённость ({pending.length})</summary>{pending.map(item => <Button key={item.id} variant="ghost" className="block min-h-11" onClick={() => open(item)}>{item.name} · {item.business_name}</Button>)}</details> : null}
+      {!confirmed.length && !search.trim() ? <div><p>{noPartners}</p><Button className="mt-3" onClick={() => scope.kind === 'network' ? setChooseLocation(true) : openWork()}>{startSearch}</Button></div> : confirmed.map(item => <button key={item.id} className="block min-h-11 w-full border-b py-4 text-left active:scale-[0.96]" onClick={() => open(item)}><b>{item.name}</b><p className="text-sm text-muted-foreground">{item.business_name} · {launchLabel(item)}</p><p className="text-pretty">{item.agreement_json.terms?.details || noTerms}</p>{item.agreement_json.status !== 'confirmed' ? <p className="text-sm text-muted-foreground">{clarifyTerms}</p> : null}<span className="text-sm underline">{termsAndInstruction}</span></button>)}
+      {pending.length ? <details open={search.trim() ? true : undefined}><summary className="min-h-11 cursor-pointer py-3">{recordAgreement} ({formatCount(pending.length)})</summary>{pending.map(item => <Button key={item.id} variant="ghost" className="block min-h-11" onClick={() => open(item)}>{item.name} · {item.business_name}</Button>)}</details> : null}
     </> : null}
   </section>;
 }
