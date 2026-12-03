@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [title, intro, , , newSearch, editSearch, reviewCriteria, instructions, reviewPlan, cancel] = outreachSearchFormCopy[locale];
   const [criteriaTitle, audienceLabel, audienceHint, countLabel, geographyLabel, geographyHint, requirementsLabel, requirementsHint] = outreachSearchCriteriaCopy[locale];
   const [outcomeLabel, contactsOnly, contactsAndEmails, currentRules, sendingHint, emailTitle, offerLabel, emailLanguage, languageHint] = outreachSearchEmailCopy[locale];
+  const [shortageLabel, limitTitle, queryLabel, queryHint, evidenceLabel, evidenceHint, searchCountLabel, budgetLabel, estimate, emailCost, searchOnly] = outreachSearchLimitsCopy[locale];
   const [enabled, setEnabled] = useState(false);
   const [supportsShortage, setSupportsShortage] = useState(false);
   const [shortageOnly, setShortageOnly] = useState(false);
@@ -203,9 +204,9 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       <div><Label htmlFor="continuation-offer">{offerLabel}</Label><Textarea id="continuation-offer" required maxLength={2000} value={offer} onChange={e => setOffer(e.target.value)} /></div>
       <div><Label htmlFor="continuation-language">{emailLanguage}</Label><Input id="continuation-language" required value={language} onChange={e => setLanguage(e.target.value)} placeholder={languageHint} /></div>
       </fieldset>}
-      {supportsShortage && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={shortageOnly} onChange={event => setShortageOnly(event.target.checked)} />Пополнять базу только при нехватке готовых кандидатов Riderra</label>}
-      <details><summary className="cursor-pointer text-sm">Настройки поиска и ограничения</summary><Label htmlFor="continuation-query">Поисковый запрос</Label><Input id="continuation-query" maxLength={300} value={query} onChange={e => setQuery(e.target.value)} placeholder="Можно оставить пустым — составим из аудитории и требований" /><Label htmlFor="continuation-evidence">Что искать на сайте компании</Label><Input id="continuation-evidence" value={evidenceTerms} onChange={e => setEvidenceTerms(e.target.value)} placeholder="Например, оптовые поставки, выезд на дом" /><Label htmlFor="continuation-searches">Не более поисковых запросов</Label><Input id="continuation-searches" type="number" min={1} max={20} required value={maxSearchCalls} onChange={e => { const calls = Number(e.target.value); setMaxSearchCalls(calls); setSearchCreditsPerCall(value => Math.min(value, Math.floor(100 / Math.max(1, calls)))); }} /><Label htmlFor="continuation-budget">Кредитов на один поисковый вызов</Label><Input id="continuation-budget" type="number" min={1} max={Math.floor(100 / Math.max(1, maxSearchCalls))} required value={searchCreditsPerCall} onChange={e => setSearchCreditsPerCall(Number(e.target.value))} /></details>
-      <p className="text-sm text-muted-foreground">Ориентир — до {maxSearchCalls * searchCreditsPerCall + targetCount * 5} кредитов за поиск и проверку. Списание по выполненным действиям с общего баланса. {mode !== 'find_only' ? 'Письма оплачиваются отдельно. Отправка требует отдельного согласования.' : 'Без писем и отправки.'}</p>
+      {supportsShortage && <label className="flex items-start gap-2 text-sm"><input type="checkbox" checked={shortageOnly} onChange={event => setShortageOnly(event.target.checked)} />{shortageLabel}</label>}
+      <details><summary className="cursor-pointer text-sm">{limitTitle}</summary><Label htmlFor="continuation-query">{queryLabel}</Label><Input id="continuation-query" maxLength={300} value={query} onChange={e => setQuery(e.target.value)} placeholder={queryHint} /><Label htmlFor="continuation-evidence">{evidenceLabel}</Label><Input id="continuation-evidence" value={evidenceTerms} onChange={e => setEvidenceTerms(e.target.value)} placeholder={evidenceHint} /><Label htmlFor="continuation-searches">{searchCountLabel}</Label><Input id="continuation-searches" type="number" min={1} max={20} required value={maxSearchCalls} onChange={e => { const calls = Number(e.target.value); setMaxSearchCalls(calls); setSearchCreditsPerCall(value => Math.min(value, Math.floor(100 / Math.max(1, calls)))); }} /><Label htmlFor="continuation-budget">{budgetLabel}</Label><Input id="continuation-budget" type="number" min={1} max={Math.floor(100 / Math.max(1, maxSearchCalls))} required value={searchCreditsPerCall} onChange={e => setSearchCreditsPerCall(Number(e.target.value))} /></details>
+      <p className="text-sm text-muted-foreground">{estimate.replace('{amount}', (maxSearchCalls * searchCreditsPerCall + targetCount * 5).toLocaleString(locale))} {mode !== 'find_only' ? emailCost : searchOnly}</p>
       <div className="flex gap-2"><Button disabled={busy}>{reviewPlan}</Button><Button type="button" variant="ghost" onClick={() => setEditing(false)}>{cancel}</Button></div>
     </form>}
     </DialogContent></Dialog>
