@@ -52,7 +52,7 @@ describe('CommunityFeedPage', () => {
 
     const navigation = screen.getByRole('navigation', { name: 'Расположение в кабинете' });
     expect(within(navigation).getByText('Лента')).toHaveAttribute('aria-current', 'page');
-    const back = within(navigation).getByRole('link', { name: 'Сегодня', exact: true });
+    const back = within(navigation).getByRole('link', { name: 'Сегодня' });
     await user.tab();
     expect(back).toHaveFocus();
     await user.keyboard('{Enter}');
