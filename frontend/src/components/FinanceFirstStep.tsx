@@ -1,3 +1,7 @@
+import { financeRecommendationMetric } from '@/i18n/financeRecommendationMetric';
+import { financeRecommendationAdvice, financeRecommendationTitle } from '@/i18n/financeRecommendationTitles';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import type { FinanceThreshold } from '@/features/telegram/types';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import {
 	AlertTriangle,
@@ -70,6 +74,7 @@ type FinanceDashboard = {
   staff: Array<Record<string, KpiValue | string>>;
   workplaces: Array<Record<string, KpiValue | string>>;
   statuses: Record<string, string>;
+  thresholds?: Record<string, FinanceThreshold>;
 };
 
 type FinanceRecommendation = {
@@ -526,6 +531,7 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
   }, [dashboard?.recommendations, hasFinanceData, quality?.missing]);
   const primaryAction = getPrimaryFinanceAction(dataState, quality?.missing || []);
   const nextRecommendation = (dashboard?.recommendations || [])[0];
+  const nextMetric = financeRecommendationMetric(language, nextRecommendation?.target_metric, kpis, dashboard?.thresholds);
 
   const fillDemoSalon = () => {
     setEntry({
@@ -668,8 +674,16 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
                   <div className="flex flex-col gap-4 rounded-2xl bg-slate-50 p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)] sm:flex-row sm:items-center sm:justify-between">
                     <div className="min-w-0">
                       <div className="text-xs font-semibold uppercase tracking-[0.12em] text-orange-700">{copy.priority}</div>
-                      <div className="mt-2 text-balance font-semibold text-slate-950">{language === 'ru' ? nextRecommendation.title : copy.priorityTitle}</div>
-                      <p className="mt-1 max-w-3xl text-pretty text-sm leading-6 text-slate-600">{language === 'ru' ? nextRecommendation.text : copy.priorityText}</p>
+                      <div className="mt-2 text-balance font-semibold text-slate-950">{financeRecommendationTitle(language, nextRecommendation.code, language === 'ru' ? nextRecommendation.title : undefined) || copy.priorityTitle}</div>
+                      {nextMetric ? (
+                        <p className="mt-1 text-sm text-slate-600">
+                          {nextMetric.label}: <bdi>{nextMetric.value}</bdi>
+                          {nextMetric.target ? <> · {nextMetric.targetLabel}: <bdi dir="ltr">{nextMetric.target}</bdi></> : null}
+                        </p>
+                      ) : null}
+                      <p className="mt-1 max-w-3xl text-pretty text-sm leading-6 text-slate-600">
+                        {financeRecommendationAdvice(language, nextRecommendation.code, language === 'ru' ? nextRecommendation.text : undefined) || copy.priorityText}
+                      </p>
                     </div>
                     <Button asChild className="min-h-11 shrink-0 gap-2 transition-transform active:scale-[0.96]">
                       <Link to="/dashboard/progress">
@@ -1377,27 +1391,30 @@ const FinanceAttentionCards: React.FC<{
 }> = ({ recommendations, kpis, onOpenPlan }) => {
   const { language } = useLanguage();
   const copy = getFinanceWorkspaceCopy(language);
-  const findRecommendation = (markers: string[]) => recommendations.find((item) => {
-    const value = `${item.code} ${item.target_metric} ${item.title} ${item.text}`.toLowerCase();
-    return markers.some((marker) => value.includes(marker));
-  });
+  const percentFormat = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+  const metricValue = (value: KpiValue) => value == null || value === '' || !Number.isFinite(Number(value))
+    ? copy.noData : percentFormat.format(Number(value) / 100);
+  const problemFor = (metric: string, fallback: string) => {
+    const recommendation = recommendations.find(item => item.target_metric === metric);
+    return financeRecommendationTitle(language, recommendation?.code, language === 'ru' ? recommendation?.title : undefined) || fallback;
+  };
   const attention = [
     {
       title: copy.noShows,
-      value: percent(kpis.no_show_rate),
-      problem: language === 'ru' ? (findRecommendation(['no_show', 'неяв'])?.title || copy.noShowsProblem) : copy.noShowsProblem,
+      value: metricValue(kpis.no_show_rate),
+      problem: problemFor('no_show_rate', copy.noShowsProblem),
       impact: copy.noShowsImpact,
     },
     {
       title: copy.rebooking,
-      value: percent(kpis.rebooking_rate),
-      problem: language === 'ru' ? (findRecommendation(['rebooking', 'повтор'])?.title || copy.rebookingProblem) : copy.rebookingProblem,
+      value: metricValue(kpis.rebooking_rate),
+      problem: problemFor('rebooking_rate', copy.rebookingProblem),
       impact: copy.rebookingImpact,
     },
     {
       title: copy.occupancy,
-      value: percent(kpis.workplace_occupancy),
-      problem: language === 'ru' ? (findRecommendation(['workplace', 'occupancy', 'загруз'])?.title || copy.occupancyProblem) : copy.occupancyProblem,
+      value: metricValue(kpis.workplace_occupancy),
+      problem: problemFor('workplace_occupancy', copy.occupancyProblem),
       impact: copy.occupancyImpact,
     },
   ];
