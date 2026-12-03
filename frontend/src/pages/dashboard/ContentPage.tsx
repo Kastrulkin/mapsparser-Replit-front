@@ -1,3 +1,4 @@
+import { calendarDeleteCopy } from '@/i18n/calendarDeleteCopy';
 import { calendarGenerationCopy } from '@/i18n/calendarGenerationCopy';
 import { calendarCardCopy, calendarEmptyCopy } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
@@ -2055,6 +2056,7 @@ function ContentWorkspace() {
     }
   };
 
+  const deletePlanCopy = calendarDeleteCopy[language];
   const deleteCurrentPlan = async () => {
     if (!currentBusinessId || !currentPlan?.id) return;
     setBusyAction('delete-plan');
@@ -2075,9 +2077,9 @@ function ContentWorkspace() {
       } else {
         setCurrentPlan(null);
       }
-      setActionMessage('Контент-план удалён.');
+      setActionMessage(deletePlanCopy[6]);
     } catch (deleteError) {
-      setError(deleteError instanceof Error ? deleteError.message : 'Не удалось удалить контент-план');
+      setError(language === 'ru' && deleteError instanceof Error ? deleteError.message : deletePlanCopy[7]);
     } finally {
       setBusyAction('');
     }
@@ -2274,14 +2276,14 @@ function ContentWorkspace() {
     <Dialog open={deletePlanOpen} onOpenChange={setDeletePlanOpen}>
       <DialogContent className="max-w-lg rounded-3xl border-slate-200">
         <DialogHeader>
-          <DialogTitle>Удалить контент-план?</DialogTitle>
+          <DialogTitle>{deletePlanCopy[0]}</DialogTitle>
           <DialogDescription>
-            План «{currentPlan?.title || 'Контент-план'}» и все его публикации будут удалены из календаря. Уже опубликованные внешние посты это действие не удаляет.
+            {deletePlanCopy[1].replace('{plan}', () => currentPlan?.title || deletePlanCopy[2])}
           </DialogDescription>
         </DialogHeader>
         <DialogFooter className="gap-2 sm:gap-0">
           <Button type="button" variant="outline" onClick={() => setDeletePlanOpen(false)} disabled={busyAction === 'delete-plan'}>
-            Оставить
+            {deletePlanCopy[3]}
           </Button>
           <Button
             type="button"
@@ -2289,7 +2291,7 @@ function ContentWorkspace() {
             disabled={busyAction === 'delete-plan'}
             className="bg-red-600 text-white hover:bg-red-700"
           >
-            {busyAction === 'delete-plan' ? 'Удаляем...' : 'Удалить план'}
+            {busyAction === 'delete-plan' ? deletePlanCopy[5] : deletePlanCopy[4]}
           </Button>
         </DialogFooter>
       </DialogContent>

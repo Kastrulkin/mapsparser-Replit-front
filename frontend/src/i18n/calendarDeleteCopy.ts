@@ -1,0 +1,18 @@
+import type { Language } from './LanguageContext.logic';
+
+export const calendarDeleteCopy: Record<Language, readonly [
+  title: string, description: string, plan: string, keep: string, remove: string, removing: string, removed: string, failed: string,
+]> = {
+  ru: ['Удалить контент-план?', 'План «{plan}» и его записи исчезнут из календаря. Посты, которые уже вышли, останутся на площадках.', 'Контент-план', 'Оставить', 'Удалить план', 'Удаляем...', 'Контент-план удалён.', 'Не удалось удалить контент-план'],
+  en: ['Delete content plan?', '“{plan}” and its entries will disappear from the calendar. Posts that are already live will stay on their platforms.', 'Content plan', 'Keep plan', 'Delete plan', 'Deleting…', 'Content plan deleted.', 'Couldn’t delete the content plan.'],
+  es: ['¿Eliminar el plan de contenidos?', '«{plan}» y sus entradas desaparecerán del calendario. Las publicaciones que ya están visibles seguirán en sus plataformas.', 'Plan de contenidos', 'Conservar el plan', 'Eliminar el plan', 'Eliminando…', 'Plan de contenidos eliminado.', 'No se pudo eliminar el plan de contenidos.'],
+  fr: ['Supprimer le calendrier éditorial ?', '« {plan} » et ses entrées seront retirés du calendrier. Les publications déjà en ligne resteront sur leurs plateformes.', 'Calendrier éditorial', 'Conserver', 'Supprimer le calendrier', 'Suppression…', 'Calendrier éditorial supprimé.', 'Impossible de supprimer le calendrier éditorial.'],
+  de: ['Redaktionsplan löschen?', '„{plan}“ und seine Einträge verschwinden aus dem Kalender. Bereits veröffentlichte Beiträge bleiben auf den Plattformen.', 'Redaktionsplan', 'Plan behalten', 'Plan löschen', 'Wird gelöscht…', 'Redaktionsplan gelöscht.', 'Der Redaktionsplan konnte nicht gelöscht werden.'],
+  el: ['Διαγραφή πλάνου περιεχομένου;', 'Το «{plan}» και οι καταχωρίσεις του θα αφαιρεθούν από το ημερολόγιο. Οι αναρτήσεις που έχουν ήδη δημοσιευτεί θα παραμείνουν στις πλατφόρμες τους.', 'Πλάνο περιεχομένου', 'Διατήρηση πλάνου', 'Διαγραφή πλάνου', 'Διαγραφή…', 'Το πλάνο διαγράφηκε.', 'Δεν ήταν δυνατή η διαγραφή του πλάνου.'],
+  tr: ['İçerik planı silinsin mi?', '“{plan}” ve içindeki kayıtlar takvimden kaldırılır. Yayımlanmış gönderiler platformlarda kalır.', 'İçerik planı', 'Planı tut', 'Planı sil', 'Siliniyor…', 'İçerik planı silindi.', 'İçerik planı silinemedi.'],
+  ar: ['هل تريد حذف خطة المحتوى؟', 'ستختفي خطة «{plan}» وعناصرها من التقويم. ستبقى المنشورات المنشورة بالفعل على منصاتها.', 'خطة المحتوى', 'الاحتفاظ بالخطة', 'حذف الخطة', 'جارٍ الحذف…', 'تم حذف خطة المحتوى.', 'تعذّر حذف خطة المحتوى.'],
+  th: ['ลบแผนเนื้อหาหรือไม่', 'แผน “{plan}” และรายการในแผนจะหายไปจากปฏิทิน โพสต์ที่เผยแพร่แล้วจะยังอยู่บนแพลตฟอร์มเดิม', 'แผนเนื้อหา', 'เก็บแผนไว้', 'ลบแผน', 'กำลังลบ…', 'ลบแผนเนื้อหาแล้ว', 'ลบแผนเนื้อหาไม่ได้'],
+  hy: ['Ջնջե՞լ բովանդակության պլանը։', '«{plan}» պլանն ու դրա գրառումները կհեռացվեն օրացույցից։ Արդեն հրապարակված գրառումները կմնան իրենց հարթակներում։', 'Բովանդակության պլան', 'Պահել պլանը', 'Ջնջել պլանը', 'Ջնջվում է…', 'Բովանդակության պլանը ջնջվել է։', 'Չհաջողվեց ջնջել պլանը։'],
+  ha: ['A goge shirin abun ciki?', 'Shirin “{plan}” da abubuwan da ke cikinsa za su ɓace daga kalanda. Wallafe-wallafen da suka riga suka fito za su ci gaba da kasancewa a dandamalinsu.', 'Shirin abun ciki', 'Riƙe shirin', 'Goge shirin', 'Ana gogewa…', 'An goge shirin abun ciki.', 'An kasa goge shirin.'],
+  kk: ['Контент жоспарын жою керек пе?', '«{plan}» жоспары мен жазбалары күнтізбеден өшіріледі. Жарияланып қойған жазбалар платформаларда қалады.', 'Контент жоспары', 'Жоспарды қалдыру', 'Жоспарды жою', 'Жойылып жатыр…', 'Контент жоспары жойылды.', 'Контент жоспарын жою мүмкін болмады.'],
+};
