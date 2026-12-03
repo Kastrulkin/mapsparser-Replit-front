@@ -1,6 +1,6 @@
 import { outreachWebSearchSetupLabel } from '@/i18n/outreachWebSearchCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy } from '@/i18n/outreachSearchFormCopy';
+import { outreachSearchFormCopy, outreachSearchCriteriaCopy, outreachSearchEmailCopy, outreachSearchLimitsCopy, outreachSearchReviewCopy, outreachSearchErrorCopy, outreachSearchReasonCopy, outreachSearchRecoveryCopy, outreachSearchHistoryCopy } from '@/i18n/outreachSearchFormCopy';
 import { useContext, useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
 import { Button } from '@/components/ui/button';
@@ -22,6 +22,12 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [shortageLabel, limitTitle, queryLabel, queryHint, evidenceLabel, evidenceHint, searchCountLabel, budgetLabel, estimate, emailCost, searchOnly] = outreachSearchLimitsCopy[locale];
   const [reviewTitle, reviewTarget, geography, draftMode, quotedCost, reviewRequirements, defaultRequirements, tours, newSearchNotice, awaitingApproval, approveContinue, startNewSearch, changeCriteria] = outreachSearchReviewCopy[locale];
   const [historySettings, renameSearch, searchName, saveName, reconcile, checkingCost, sharedBalance, retryFailed, stopSearch] = outreachSearchRecoveryCopy[locale];
+  const [historyTitle, imported, excluded, duplicates, awaitingCheck, checking, verificationFailed, queriesUsed,
+    started, resumed, paused, stopped, renamed, settingsChanged] = outreachSearchHistoryCopy[locale];
+  const historyActions = new Map([
+    ['start', started], ['resume', resumed], ['pause', paused], ['stop', stopped], ['rename', renamed],
+  ]);
+  const formatCount = (value: number | undefined) => (value ?? 0).toLocaleString(locale);
   const [enabled, setEnabled] = useState(false);
   const [supportsShortage, setSupportsShortage] = useState(false);
   const [shortageOnly, setShortageOnly] = useState(false);
@@ -168,13 +174,15 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         else void mutate(`/partnership/continuations/${task.id}`, { action: action.action, revision: task.revision });
       }} />
       <details open={!compact}><summary className="min-h-10 cursor-pointer py-2 text-sm">{historySettings}</summary><div className="space-y-3">
-      <details><summary className="min-h-10 cursor-pointer py-2 text-sm">История поиска</summary>
+      <details><summary className="min-h-10 cursor-pointer py-2 text-sm">{historyTitle}</summary>
         <div className="space-y-2 py-2 text-sm text-muted-foreground">
-          <p>{task.stage.replace(/DeepSeek/gi, 'ИИ')}</p>
-          <p>Новые записи: {task.report?.imported ?? 0} · Исключено: {task.report?.excluded ?? 0} · Дубли: {task.report?.duplicates ?? 0}</p>
-          <p>Ждут проверки: {task.report?.awaiting_check ?? 0} · Проверяются: {task.report?.checking ?? 0} · Не удалось проверить: {task.report?.verification_failed ?? 0}</p>
-          {!!task.state.history?.length && <ol className="space-y-1">{task.state.history.map((entry, index) => <li key={index}>{({ start: 'Поиск запущен', resume: 'Работа продолжена', pause: 'На паузе', stop: 'Поиск остановлен', rename: 'Название изменено' }[entry.action] || 'Условия обновлены')}{entry.at ? ` · ${new Date(entry.at).toLocaleString('ru-RU')}` : ''}</li>)}</ol>}
-          <p>Поисковых запросов: {task.state.search_calls || 0} из {task.config.max_search_calls}</p>
+          {locale === 'ru' && <p>{task.stage.replace(/DeepSeek/gi, 'ИИ')}</p>}
+          <p>{imported}: {formatCount(task.report?.imported)} · {excluded}: {formatCount(task.report?.excluded)} · {duplicates}: {formatCount(task.report?.duplicates)}</p>
+          <p>{awaitingCheck}: {formatCount(task.report?.awaiting_check)} · {checking}: {formatCount(task.report?.checking)} · {verificationFailed}: {formatCount(task.report?.verification_failed)}</p>
+          {!!task.state.history?.length && <ol className="space-y-1">{task.state.history.map((entry, index) => <li key={index}>
+            {historyActions.get(entry.action) ?? settingsChanged}{entry.at ? ` · ${new Date(entry.at).toLocaleString(locale)}` : ''}
+          </li>)}</ol>}
+          <p>{queriesUsed}: {formatCount(task.state.search_calls)} / {formatCount(task.config.max_search_calls)}</p>
         </div>
       </details>
       {!['running', 'queued', 'cancelled'].includes(task.status) && <Button variant="outline" disabled={busy} onClick={(event) => {
