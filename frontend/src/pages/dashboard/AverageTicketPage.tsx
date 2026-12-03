@@ -45,6 +45,7 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
+import { averageTicketFormCopy } from '@/i18n/averageTicketFormCopy';
 import { averageTicketDailyCopy } from '@/i18n/averageTicketDailyCopy';
 import { averageTicketMatrixCopy } from '@/i18n/averageTicketMatrixCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -266,6 +267,11 @@ const BusinessAverageTicketPage = () => {
     dailyDescription, noTime, clientLabel, noService, booking, offer, offered, bought,
     declined, booked, noBookings, noBookingsHelp, outcomeError, retryOutcome,
   ] = averageTicketDailyCopy[language];
+  const [
+    editLinkTitle, reasonLabel, adminScript, specialistScript, addLinkTitle, linkHelp,
+    chooseService, addOnService, chooseAddOn, editBundle, newBundle, bundleHelp,
+    bundleName, serviceIds, bundlePrice, bonus, positioning, salesScript, saveBundle, createBundle,
+  ] = averageTicketFormCopy[language];
   const timingLabel: Record<string, string> = { before_visit: beforeVisit, during_visit: duringVisit, checkout, next_visit: nextVisit };
   const compatibilityLabel: Record<string, string> = { same_visit: sameVisit, next_visit: nextVisit, consultation_required: consultation, avoid };
   const statusLabel: Record<string, string> = { draft, active, disabled };
@@ -768,21 +774,21 @@ const BusinessAverageTicketPage = () => {
       <Dialog open={Boolean(editLink)} onOpenChange={(open) => !open && setEditLink(null)}>
         <DialogContent className="max-w-3xl">
           <DialogHeader>
-            <DialogTitle>Редактировать связку</DialogTitle>
+            <DialogTitle>{editLinkTitle}</DialogTitle>
             <DialogDescription>{editLink?.row.main_service} → {editLink?.addon.service}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-2">
-              <Label>Причина</Label>
+              <Label>{reasonLabel}</Label>
               <Textarea value={editDraft.reason} onChange={(event) => setEditDraft({ ...editDraft, reason: event.target.value })} />
             </div>
             <div className="grid gap-2 md:grid-cols-2">
               <div className="grid gap-2">
-                <Label>Скрипт администратора</Label>
+                <Label>{adminScript}</Label>
                 <Textarea value={editDraft.admin_script} onChange={(event) => setEditDraft({ ...editDraft, admin_script: event.target.value })} />
               </div>
               <div className="grid gap-2">
-                <Label>Скрипт мастера</Label>
+                <Label>{specialistScript}</Label>
                 <Textarea value={editDraft.master_script} onChange={(event) => setEditDraft({ ...editDraft, master_script: event.target.value })} />
               </div>
             </div>
@@ -811,10 +817,10 @@ const BusinessAverageTicketPage = () => {
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setEditLink(null)}>Отмена</Button>
+            <Button variant="outline" onClick={() => setEditLink(null)}>{t.common.cancel}</Button>
             <Button disabled={saving} onClick={() => patchLink({ link_id: editDraft.id, reason: editDraft.reason, admin_script: editDraft.admin_script, master_script: editDraft.master_script, offer_timing: editDraft.offer_timing, compatibility: editDraft.compatibility, status: editDraft.status })}>
               <Save className="mr-2 h-4 w-4" />
-              Сохранить
+              {t.common.save}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -823,33 +829,33 @@ const BusinessAverageTicketPage = () => {
       <Dialog open={manualLinkOpen} onOpenChange={setManualLinkOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Добавить связку вручную</DialogTitle>
-            <DialogDescription>Выберите две услуги из “Работы с картами” и задайте правила предложения.</DialogDescription>
+            <DialogTitle>{addLinkTitle}</DialogTitle>
+            <DialogDescription>{linkHelp}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
             <div className="grid gap-3 md:grid-cols-2">
               <div className="grid gap-2">
                 <Label>{primary}</Label>
                 <Select value={manualLink.main_service_id} onValueChange={(value) => setManualLink({ ...manualLink, main_service_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Выберите услугу" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={chooseService} /></SelectTrigger>
                   <SelectContent>{services.map((item) => <SelectItem key={item.id} value={item.id}>{serviceName(item)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
               <div className="grid gap-2">
-                <Label>Допуслуга</Label>
+                <Label>{addOnService}</Label>
                 <Select value={manualLink.addon_service_id} onValueChange={(value) => setManualLink({ ...manualLink, addon_service_id: value })}>
-                  <SelectTrigger><SelectValue placeholder="Выберите допуслугу" /></SelectTrigger>
+                  <SelectTrigger><SelectValue placeholder={chooseAddOn} /></SelectTrigger>
                   <SelectContent>{services.map((item) => <SelectItem key={item.id} value={item.id}>{serviceName(item)}</SelectItem>)}</SelectContent>
                 </Select>
               </div>
             </div>
-            <Textarea placeholder="Причина" value={manualLink.reason} onChange={(event) => setManualLink({ ...manualLink, reason: event.target.value })} />
-            <Textarea placeholder="Скрипт администратора" value={manualLink.admin_script} onChange={(event) => setManualLink({ ...manualLink, admin_script: event.target.value })} />
-            <Textarea placeholder="Скрипт мастера" value={manualLink.master_script} onChange={(event) => setManualLink({ ...manualLink, master_script: event.target.value })} />
+            <Textarea placeholder={reasonLabel} value={manualLink.reason} onChange={(event) => setManualLink({ ...manualLink, reason: event.target.value })} />
+            <Textarea placeholder={adminScript} value={manualLink.admin_script} onChange={(event) => setManualLink({ ...manualLink, admin_script: event.target.value })} />
+            <Textarea placeholder={specialistScript} value={manualLink.master_script} onChange={(event) => setManualLink({ ...manualLink, master_script: event.target.value })} />
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setManualLinkOpen(false)}>Отмена</Button>
-            <Button disabled={saving || !manualLink.main_service_id || !manualLink.addon_service_id} onClick={createManualLink}>Добавить</Button>
+            <Button variant="outline" onClick={() => setManualLinkOpen(false)}>{t.common.cancel}</Button>
+            <Button disabled={saving || !manualLink.main_service_id || !manualLink.addon_service_id} onClick={createManualLink}>{t.common.add}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -860,32 +866,32 @@ const BusinessAverageTicketPage = () => {
       }}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>{editingPackageId ? 'Редактировать пакет' : 'Новый пакет'}</DialogTitle>
-            <DialogDescription>Состав укажите ID услуг через запятую. ID видны в списке ниже, источник тот же: “Работа с картами”.</DialogDescription>
+            <DialogTitle>{editingPackageId ? editBundle : newBundle}</DialogTitle>
+            <DialogDescription>{bundleHelp}</DialogDescription>
           </DialogHeader>
           <div className="grid gap-4">
-            <Input placeholder="Название пакета" value={packageDraft.name} onChange={(event) => setPackageDraft({ ...packageDraft, name: event.target.value })} />
-            <Textarea placeholder="ID услуг через запятую" value={packageDraft.service_ids} onChange={(event) => setPackageDraft({ ...packageDraft, service_ids: event.target.value })} />
-            <Input placeholder="Пакетная цена" value={packageDraft.package_price} onChange={(event) => setPackageDraft({ ...packageDraft, package_price: event.target.value })} />
-            <Input placeholder="Бонус" value={packageDraft.bonus_text} onChange={(event) => setPackageDraft({ ...packageDraft, bonus_text: event.target.value })} />
+            <Input placeholder={bundleName} value={packageDraft.name} onChange={(event) => setPackageDraft({ ...packageDraft, name: event.target.value })} />
+            <Textarea placeholder={serviceIds} value={packageDraft.service_ids} onChange={(event) => setPackageDraft({ ...packageDraft, service_ids: event.target.value })} />
+            <Input placeholder={bundlePrice} value={packageDraft.package_price} onChange={(event) => setPackageDraft({ ...packageDraft, package_price: event.target.value })} />
+            <Input placeholder={bonus} value={packageDraft.bonus_text} onChange={(event) => setPackageDraft({ ...packageDraft, bonus_text: event.target.value })} />
             <Select value={packageDraft.status} onValueChange={(value) => setPackageDraft({ ...packageDraft, status: value })}>
               <SelectTrigger><SelectValue /></SelectTrigger>
               <SelectContent>
-                <SelectItem value="draft">Черновик</SelectItem>
-                <SelectItem value="active">Активен</SelectItem>
-                <SelectItem value="disabled">Отключен</SelectItem>
+                <SelectItem value="draft">{draft}</SelectItem>
+                <SelectItem value="active">{active}</SelectItem>
+                <SelectItem value="disabled">{disabled}</SelectItem>
               </SelectContent>
             </Select>
-            <Textarea placeholder="Позиционирование" value={packageDraft.positioning} onChange={(event) => setPackageDraft({ ...packageDraft, positioning: event.target.value })} />
-            <Textarea placeholder="Скрипт продажи" value={packageDraft.script} onChange={(event) => setPackageDraft({ ...packageDraft, script: event.target.value })} />
+            <Textarea placeholder={positioning} value={packageDraft.positioning} onChange={(event) => setPackageDraft({ ...packageDraft, positioning: event.target.value })} />
+            <Textarea placeholder={salesScript} value={packageDraft.script} onChange={(event) => setPackageDraft({ ...packageDraft, script: event.target.value })} />
             <div className="max-h-40 overflow-auto rounded-lg border border-slate-200 p-3 text-xs text-slate-600">
               {services.slice(0, 120).map((item) => <div key={item.id}>{item.id} · {serviceName(item)} · {item.price || noPrice}</div>)}
             </div>
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setPackageOpen(false)}>Отмена</Button>
+            <Button variant="outline" onClick={() => setPackageOpen(false)}>{t.common.cancel}</Button>
             <Button disabled={saving || !packageDraft.name || !packageDraft.service_ids} onClick={savePackage}>
-              {editingPackageId ? 'Сохранить пакет' : 'Создать пакет'}
+              {editingPackageId ? saveBundle : createBundle}
             </Button>
           </DialogFooter>
         </DialogContent>

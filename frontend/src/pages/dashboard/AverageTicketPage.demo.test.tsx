@@ -77,4 +77,9 @@ it('renders the working matrix tabs in the selected language', async () => {
   fireEvent.mouseDown(matrixTab, { button: 0, ctrlKey: false });
   expect(await screen.findByRole('columnheader', { name: 'Servicio principal' })).toBeInTheDocument();
   expect(screen.getByRole('columnheader', { name: 'Compatibilidad' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Vínculo' }));
+  expect(screen.getByRole('dialog', { name: 'Añadir una combinación manualmente' })).toBeInTheDocument();
+  expect(screen.getByPlaceholderText('Por qué encajan estos servicios')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Añadir' })).toBeDisabled();
+
 });
