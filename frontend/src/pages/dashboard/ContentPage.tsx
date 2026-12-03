@@ -1,3 +1,4 @@
+import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
 import { publicationDetailsPrompt, publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
@@ -2806,6 +2807,7 @@ function ContentWorkspace() {
     ['source', sourceQuestion],
     ['story_facts', storyQuestion],
   ]);
+  const alternativesCopy = draftAlternativesCopy[language];
   const draftEditor = draftEditorCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3092,20 +3094,20 @@ function ContentWorkspace() {
                     <div className="space-y-2">
                       <Button type="button" variant="outline" disabled={Boolean(busyAction) || hasUnsavedItemChanges} onClick={() => void generateSelectedDraft(true)}>
                         {busyAction === 'generate-alternatives' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Wand2 className="mr-2 h-4 w-4" />}
-                        {busyAction === 'generate-alternatives' ? 'Готовим варианты...' : 'Подготовить ещё 2 варианта'}
+                        {busyAction === 'generate-alternatives' ? alternativesCopy[0] : alternativesCopy[1]}
                       </Button>
-                      <p className="text-sm text-slate-500">{hasUnsavedItemChanges ? 'Сначала сохраните изменения материала.' : 'Отдельный AI-запрос. Текущий текст останется без изменений; новый вариант можно выбрать после проверки.'}</p>
+                      <p className="text-sm text-slate-500">{hasUnsavedItemChanges ? alternativesCopy[2] : alternativesCopy[3]}</p>
                     </div>
                   ) : null}
                   {generationAlternatives.length > 1 ? (
                     <details className="rounded-2xl bg-white shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-slate-800">
-                        Другой подход <ChevronDown className="h-4 w-4 text-slate-400" />
+                        {alternativesCopy[4]} <ChevronDown className="h-4 w-4 text-slate-400" />
                       </summary>
                       <div className="space-y-2 px-3 pb-3">
                         {generationAlternatives.map((variant) => (
                           <button key={variant.id} type="button" onClick={() => { void selectDraftVariant(variant); }} className="w-full rounded-2xl bg-slate-50 p-3 text-left transition-colors hover:bg-slate-100 active:scale-[0.96] transition-transform">
-                            <span className="text-sm font-semibold text-slate-900">{variant.angle || 'Другой вариант'}</span>
+                            <span className="text-sm font-semibold text-slate-900">{variant.angle || alternativesCopy[5]}</span>
                             <span className="mt-1 line-clamp-3 block text-pretty text-sm leading-6 text-slate-600">{variant.text}</span>
                           </button>
                         ))}
@@ -3115,14 +3117,14 @@ function ContentWorkspace() {
                   {generationBrief ? (
                     <details className="rounded-2xl bg-slate-50 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.06)]">
                       <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 px-4 text-sm font-semibold text-slate-700">
-                        На чём основан текст <span className="text-xs font-normal text-slate-500">{generationSources.length} источника</span>
+                        {alternativesCopy[6]} <span className="text-xs font-normal text-slate-500">{alternativesCopy[7]} · {countFormat.format(generationSources.length)}</span>
                       </summary>
                       <div className="space-y-3 px-4 pb-4 text-sm leading-6 text-slate-600">
-                        {generationBrief.event ? <p><b className="text-slate-900">Инфоповод:</b> {generationBrief.event}</p> : null}
-                        {generationBrief.main_idea ? <p><b className="text-slate-900">Главная мысль:</b> {generationBrief.main_idea}</p> : null}
-                        {generationBrief.expected_action ? <p><b className="text-slate-900">Ожидаемое действие:</b> {generationBrief.expected_action}</p> : null}
+                        {generationBrief.event ? <p><b className="text-slate-900">{alternativesCopy[8]}</b> {generationBrief.event}</p> : null}
+                        {generationBrief.main_idea ? <p><b className="text-slate-900">{alternativesCopy[9]}</b> {generationBrief.main_idea}</p> : null}
+                        {generationBrief.expected_action ? <p><b className="text-slate-900">{alternativesCopy[10]}</b> {generationBrief.expected_action}</p> : null}
                         <div className="flex flex-wrap gap-2">
-                          {generationSources.map((source) => <span key={source.id || source.label} title={source.fact} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">{source.label || 'Источник'}</span>)}
+                          {generationSources.map((source) => <span key={source.id || source.label} title={source.fact} className="rounded-full bg-white px-3 py-1 text-xs font-medium text-slate-600 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">{(language === 'ru' && source.label) || alternativesCopy[11]}</span>)}
                         </div>
                       </div>
                     </details>
@@ -3130,7 +3132,7 @@ function ContentWorkspace() {
                   <div className="rounded-3xl border border-slate-200 bg-slate-50 p-5">
                     <div className="mb-3 text-sm font-semibold uppercase tracking-[0.16em] text-slate-500">{calendarCopy.preview}</div>
                     <div className="rounded-2xl bg-white p-4 text-sm leading-6 text-slate-700 shadow-sm">
-                      {draftEdits[item.id] || item.draft_text || 'Здесь появится текст, который увидит клиент.'}
+                      {draftEdits[item.id] || item.draft_text || alternativesCopy[12]}
                     </div>
                   </div>
                   <div className="rounded-3xl border border-slate-200 bg-white p-5">
