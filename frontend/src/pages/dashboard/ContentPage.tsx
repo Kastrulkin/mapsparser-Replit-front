@@ -1,3 +1,5 @@
+import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
+import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
 import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { DiskImportPanel } from '@/components/DiskImportPanel';
@@ -1274,7 +1276,7 @@ function ContentWorkspace() {
       setMediaCoverage(response.coverage || null);
       setPhotoAnalysisQuota(response.photo_quota || null);
     } catch (mediaLoadError) {
-      setMediaError(mediaLoadError instanceof Error ? mediaLoadError.message : 'Не удалось загрузить медиатеку');
+      setMediaError(language === 'ru' && mediaLoadError instanceof Error ? mediaLoadError.message : contentMediaLibraryCopy[language][35]);
     } finally {
       setMediaLoading(false);
     }
@@ -2540,6 +2542,18 @@ function ContentWorkspace() {
     </aside>
   );
 
+  const [mediaTitle, mediaIntro, quotaText, uploadLabel, uploadingLabel, refreshingLabel, coverageLabel,
+    noCoverage, photoCount, photoUse, toShoot, suggestions, analyzeOnce, picks, reuse, allPhotos, mapPhotos,
+    postPhotos, weakPhotos, loadingMedia, analyzed, analysisFailed, waitingAnalysis, newPhoto,
+    platformsPending, cloudOriginal, downloadLabel, analyzingLabel, analyzeLabel, emptyMedia, startPhotos,
+    emptyHint, missingCategories, coverageComplete, noMatches] = contentMediaLibraryCopy[language];
+  const photoCategory = (key?: string) => contentPhotoCategoryLabel(language, key);
+  const photoPercent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
+  const coverageText = mediaCoverage?.missing?.length
+    ? missingCategories.replace('{categories}', mediaCoverage.missing.slice(0, 4).map(item => photoCategory(item.key)).join(' · '))
+    : mediaCoverage && (mediaCoverage.total_assets ?? mediaAssets.length) > 0 && mediaCoverage.missing?.length === 0
+      ? coverageComplete : undefined;
+
   const renderMediaLibrary = () => (
     <div className="space-y-5">
       {currentBusinessId && <><DiskImportPanel key={currentBusinessId} businessId={currentBusinessId} onImported={() => { void loadMediaAssets(); }} /><ExternalDriveVideos key={`videos-${currentBusinessId}`} businessId={currentBusinessId} /></>}
@@ -2547,14 +2561,14 @@ function ContentWorkspace() {
         <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
           <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
             <div>
-              <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Медиатека</div>
-              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">Фото для карт и постов</h2>
+              <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{contentCopy.media}</div>
+              <h2 className="mt-2 text-3xl font-semibold tracking-tight text-slate-950">{mediaTitle}</h2>
               <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                Загрузите фото бизнеса. LocalOS подскажет, что подходит для публикаций, а чего не хватает.
+                {mediaIntro}
               </p>
               {photoAnalysisQuota ? (
                 <p className="mt-2 text-sm font-medium text-emerald-700">
-                  Для сети доступно бесплатно: <span className="tabular-nums">{Number(photoAnalysisQuota.remaining_analyses || 0)}</span> из <span className="tabular-nums">{Number(photoAnalysisQuota.granted_analyses || 0)}</span> анализов фото.
+                  {quotaText.replace('{remaining}', countFormat.format(Number(photoAnalysisQuota.remaining_analyses || 0))).replace('{total}', countFormat.format(Number(photoAnalysisQuota.granted_analyses || 0)))}
                 </p>
               ) : null}
             </div>
@@ -2574,36 +2588,34 @@ function ContentWorkspace() {
                 className="rounded-2xl bg-slate-950 px-5 py-6 text-white hover:bg-slate-800"
               >
                 {mediaUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                {mediaUploading ? mediaUploadProgress || 'Загружаем...' : 'Загрузить фото'}
+                {mediaUploading ? mediaUploadProgress || uploadingLabel : uploadLabel}
               </Button>
               <Button type="button" variant="outline" onClick={loadMediaAssets} disabled={mediaLoading} className="rounded-2xl px-5 py-6">
-                {mediaLoading ? 'Обновляем...' : 'Обновить'}
+                {mediaLoading ? refreshingLabel : contentCopy.refresh}
               </Button>
             </div>
           </div>
           <div className="mt-6 grid gap-3 md:grid-cols-3 xl:grid-cols-[1.1fr_1fr_1.1fr]">
             <div className="rounded-3xl bg-slate-950 p-5 text-white">
-              <div className="text-sm text-slate-400">Покрытие</div>
-              <div className="mt-2 text-4xl font-semibold tabular-nums">{Number(mediaCoverage?.coverage_percent || 0)}%</div>
-              <div className="mt-2 text-sm leading-6 text-slate-300">{mediaCoverage?.missing_text || 'Загрузите фото, чтобы увидеть покрытие.'}</div>
+              <div className="text-sm text-slate-400">{coverageLabel}</div>
+              <div className="mt-2 text-4xl font-semibold tabular-nums">{photoPercent.format(Number(mediaCoverage?.coverage_percent || 0) / 100)}</div>
+              <div className="mt-2 text-sm leading-6 text-slate-300">{coverageText || noCoverage}</div>
             </div>
             <div className="rounded-3xl bg-slate-50 p-5">
-              <div className="text-sm text-slate-500">Фото</div>
-              <div className="mt-2 text-4xl font-semibold text-slate-950 tabular-nums">{mediaAssets.length}</div>
-              <div className="mt-2 text-sm leading-6 text-slate-500">Используются для рекомендаций в публикациях.</div>
+              <div className="text-sm text-slate-500">{photoCount}</div>
+              <div className="mt-2 text-4xl font-semibold text-slate-950 tabular-nums">{countFormat.format(mediaAssets.length)}</div>
+              <div className="mt-2 text-sm leading-6 text-slate-500">{photoUse}</div>
             </div>
             <div className="rounded-3xl bg-amber-50 p-5">
-              <div className="text-sm text-amber-800">Что доснять</div>
+              <div className="text-sm text-amber-800">{toShoot}</div>
               <div className="mt-2 text-sm leading-6 text-amber-900">
-                {mediaCoverage?.missing_text || 'Вход, команда, процесс и результат помогают закрыть карты и соцсети.'}
+                {coverageText || suggestions}
               </div>
             </div>
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
             {[
-              'Анализируем фото один раз',
-              'Подбираем лучшее к публикации',
-              'Повторное использование без списания',
+              analyzeOnce, picks, reuse,
             ].map((text) => (
               <div key={text} className="rounded-2xl bg-slate-50 px-4 py-3 text-sm font-medium leading-5 text-slate-600">
                 {text}
@@ -2631,14 +2643,15 @@ function ContentWorkspace() {
         <div className="rounded-[28px] border border-slate-200 bg-white p-3 shadow-sm">
           <div className="flex flex-wrap gap-2">
             {[
-              ['all', `Все · ${mediaAssets.length}`],
-              ['maps', 'Для карт'],
-              ['posts', 'Для постов'],
-              ['weak', 'Лучше заменить'],
+              ['all', `${allPhotos} · ${countFormat.format(mediaAssets.length)}`],
+              ['maps', mapPhotos],
+              ['posts', postPhotos],
+              ['weak', weakPhotos],
             ].map(([key, label]) => (
               <button
                 key={String(key)}
                 type="button"
+                aria-pressed={mediaFilter === key}
                 onClick={() => setMediaFilter(key === 'maps' ? 'maps' : key === 'posts' ? 'posts' : key === 'weak' ? 'weak' : 'all')}
                 className={cn(
                   'min-h-10 rounded-2xl px-4 py-2 text-sm font-semibold transition-colors',
@@ -2653,7 +2666,7 @@ function ContentWorkspace() {
 
         {mediaLoading ? (
           <div className="rounded-[28px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
-            Загружаем медиатеку...
+            {loadingMedia}
           </div>
         ) : filteredMediaAssets.length > 0 ? (
           <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -2664,7 +2677,7 @@ function ContentWorkspace() {
               return (
                 <div key={asset.id} className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-sm">
                   {imageSrc ? (
-                    <AuthenticatedImage src={imageSrc} alt="Фото бизнеса" lazy={asset.source === 'disk_reference'} className="h-48 w-full object-cover ring-1 ring-black/10" />
+                    <AuthenticatedImage src={imageSrc} alt={photoCategory(asset.category)} lazy={asset.source === 'disk_reference'} className="h-48 w-full object-cover ring-1 ring-black/10" />
                   ) : (
                     <div className="flex h-48 items-center justify-center bg-slate-100 text-slate-400">
                       <ImageIcon className="h-8 w-8" />
@@ -2673,40 +2686,30 @@ function ContentWorkspace() {
                   <div className="space-y-3 p-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
-                        <div className="text-sm font-semibold text-slate-950">{formatPhotoCategoryLabel(asset.category)}</div>
+                        <div className="text-sm font-semibold text-slate-950">{photoCategory(asset.category)}</div>
                         <div className="mt-1 text-xs text-slate-500">
-                          {status === 'analyzed' ? 'Проанализировано' : status === 'analysis_failed' ? 'Не удалось проанализировать' : 'Ждёт анализа'}
+                          {status === 'analyzed' ? analyzed : status === 'analysis_failed' ? analysisFailed : waitingAnalysis}
                         </div>
                       </div>
                       <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold ring-1', quality >= 55 ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : quality > 0 ? 'bg-amber-50 text-amber-800 ring-amber-100' : 'bg-slate-100 text-slate-600 ring-slate-200')}>
-                        {quality > 0 ? `${quality}%` : 'новое'}
+                        {quality > 0 ? photoPercent.format(quality / 100) : newPhoto}
                       </span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {(asset.suitable_platforms || []).slice(0, 4).map((platform) => (
                         <span key={platform} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
-                          {formatPlatformLabel(platform)}
+                          {language !== 'ru' && platform === 'yandex_maps' ? 'Yandex' : language !== 'ru' && platform === 'two_gis' ? '2GIS' : formatPlatformLabel(platform)}
                         </span>
                       ))}
                       {(asset.suitable_platforms || []).length === 0 ? (
-                        <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">каналы появятся после анализа</span>
+                        <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">{platformsPending}</span>
                       ) : null}
                     </div>
                     {asset.source === 'disk_reference' && <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">Оригинал в облаке компании</p>
+                      <p className="text-xs text-muted-foreground">{cloudOriginal}</p>
                       <Button type="button" variant="outline" size="sm" disabled={Boolean(busyAction)}
-                        onClick={() => void downloadOriginalPhoto(asset, true)}>Скачать оригинал</Button>
+                        onClick={() => void downloadOriginalPhoto(asset, true)}>{downloadLabel}</Button>
                     </div>}
-                    <div className="flex flex-wrap gap-1.5">
-                      {(asset.suitable_platforms || []).slice(0, 4).map((platform) => (
-                        <span key={platform} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
-                          {formatPlatformLabel(platform)}
-                        </span>
-                      ))}
-                      {(asset.suitable_platforms || []).length === 0 ? (
-                        <span className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">каналы появятся после анализа</span>
-                      ) : null}
-                    </div>
                     {status !== 'analyzed' ? (
                       <Button
                         type="button"
@@ -2715,7 +2718,7 @@ function ContentWorkspace() {
                         disabled={mediaAnalyzingId === asset.id}
                         className="w-full rounded-2xl"
                       >
-                        {mediaAnalyzingId === asset.id ? 'Анализируем...' : 'Проанализировать'}
+                        {mediaAnalyzingId === asset.id ? analyzingLabel : analyzeLabel}
                       </Button>
                     ) : null}
                   </div>
@@ -2723,25 +2726,27 @@ function ContentWorkspace() {
               );
             })}
           </div>
+        ) : mediaAssets.length > 0 ? (
+          <div className="rounded-[28px] border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">{noMatches}</div>
         ) : (
           <div className="rounded-[32px] border border-dashed border-slate-200 bg-white p-8 shadow-sm">
             <div className="grid gap-6 lg:grid-cols-[0.8fr_1.2fr] lg:items-center">
               <div>
                 <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
                   <ImageIcon className="h-4 w-4" />
-                  Фото ещё не загружены
+                  {emptyMedia}
                 </div>
-                <h3 className="mt-4 text-2xl font-semibold text-slate-950">Начните с 10 реальных фото</h3>
+                <h3 className="mt-4 text-2xl font-semibold text-slate-950">{startPhotos}</h3>
                 <p className="mt-2 text-sm leading-6 text-slate-500">
-                  Лучше всего подойдут вход, интерьер, процесс, результат, команда и живые детали. Анализ списывает 2 кредита за новое фото.
+                  {emptyHint}
                 </p>
                 <Button type="button" onClick={() => mediaUploadInputRef.current?.click()} disabled={mediaUploading} className="mt-5 rounded-2xl bg-slate-950 px-5 py-6 text-white hover:bg-slate-800 disabled:bg-slate-300">
                   {mediaUploading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
-                  {mediaUploading ? mediaUploadProgress || 'Загружаем...' : 'Загрузить фото'}
+                  {mediaUploading ? mediaUploadProgress || uploadingLabel : uploadLabel}
                 </Button>
               </div>
               <div className="grid grid-cols-3 gap-3 opacity-70">
-                {['вход', 'процесс', 'результат', 'команда', 'интерьер', 'детали'].map((label) => (
+                {['entrance', 'process', 'result', 'team', 'interior', 'details'].map(photoCategory).map((label) => (
                   <div key={label} className="flex h-28 items-end rounded-3xl bg-slate-100 p-3 text-xs font-semibold text-slate-500">
                     {label}
                   </div>

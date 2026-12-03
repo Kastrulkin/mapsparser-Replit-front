@@ -5,6 +5,8 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { AudienceInsights } from '@/components/AudienceInsights';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
+import { contentMediaLibraryCopy } from '@/i18n/contentMediaLibraryCopy';
+import { contentPhotoCategoryLabel } from '@/i18n/contentPhotoCategoryCopy';
 import { contentPlanCreateCopy } from '@/i18n/contentPlanCreateCopy';
 import { getContentWorkspaceCopy } from '@/i18n/contentWorkspaceCopy';
 import { LanguageProvider } from '@/i18n/LanguageContext';
@@ -134,4 +136,42 @@ it.each(planLanguages)('localizes plan creation while keeping the channel and fo
     content_mix: { sales: false },
   });
   expect(JSON.parse(String(request?.body)).content_mix.channels).not.toContain('telegram');
+});
+
+
+it.each(planLanguages)('localizes photo categories, coverage and empty filters in %s', async (language) => {
+  const ui = contentMediaLibraryCopy[language];
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+    if (path.startsWith('/media-intelligence/photos?')) return {
+      photos: [{ id: 'one', category: 'interior', analysis_status: 'analyzed', quality_score: 80, suitable_platforms: ['telegram'] }],
+      coverage: { coverage_percent: 67, total_assets: 1, missing: [{ key: 'team', label: 'команда' }], missing_text: 'Не хватает: команда' },
+    };
+    return { context: {}, plans: [], items: [] };
+  });
+  const ContextRoute = () => <Outlet context={{
+    currentBusinessId: 'example',
+    currentBusiness: { id: 'example', name: 'Salon' },
+    demoMode: false,
+  }} />;
+  render(
+    <LanguageContext.Provider value={{ language, setLanguage: vi.fn(), t: en }}>
+      <MemoryRouter initialEntries={['/dashboard/content']}>
+        <Routes>
+          <Route element={<ContextRoute />}>
+            <Route path="/dashboard/content" element={<ContentPage />} />
+          </Route>
+        </Routes>
+      </MemoryRouter>
+    </LanguageContext.Provider>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: getContentWorkspaceCopy(language).media, exact: true }));
+  expect(await screen.findByText(ui[20])).toBeVisible();
+  expect(screen.getByText(contentPhotoCategoryLabel(language, 'interior'))).toBeVisible();
+  expect(screen.getAllByText(ui[32].replace('{categories}', contentPhotoCategoryLabel(language, 'team')))).toHaveLength(2);
+  expect(screen.getAllByText('Telegram', { exact: true })).toHaveLength(1);
+  fireEvent.click(screen.getByRole('button', { name: ui[18], exact: true }));
+  expect(screen.getByText(ui[34])).toBeVisible();
+  expect(screen.queryByText(ui[29])).not.toBeInTheDocument();
 });
