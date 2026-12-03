@@ -1,6 +1,8 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { PartnershipResults } from './PartnershipResults';
+import { LanguageContext } from "@/i18n/LanguageContext.logic";
+import { en } from "@/i18n/locales/en";
 const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: mocks.request } }));
 beforeEach(() => mocks.request.mockReset());
@@ -49,4 +51,19 @@ it('network asks for a point without silently selecting the first', async () => 
   fireEvent.click(screen.getByText('Перейти к поиску и переговорам'));
   fireEvent.click(screen.getByText('Вторая точка'));
   expect(openWork).toHaveBeenCalledWith('b2');
+});
+
+it('explains a conflicting agreement revision in the selected language', async () => {
+  mocks.request.mockResolvedValueOnce({
+    counts: { partners: 1, launched: 0, preparing: 0, needs_decision: 0 },
+    items: [{ id: 'p1', name: 'Coffee shop', business_name: 'Salon', agreement_json: {
+      status: 'confirmed', terms: { details: 'Coffee coupon' },
+    } }],
+  }).mockRejectedValueOnce(new Error('Договорённость изменилась. Откройте её заново.'));
+  render(<LanguageContext.Provider value={{ language: 'en', setLanguage: vi.fn(), t: en }}>
+    <PartnershipResults scope={{ kind: 'business', id: 'b1' }} openWork={vi.fn()} />
+  </LanguageContext.Provider>);
+  fireEvent.click(await screen.findByText('Coffee shop'));
+  fireEvent.click(screen.getByRole('button', { name: 'Prepare instructions' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('The agreement has changed. Refresh the list and reopen it.');
 });

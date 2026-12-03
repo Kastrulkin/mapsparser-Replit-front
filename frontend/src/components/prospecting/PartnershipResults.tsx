@@ -1,5 +1,5 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
-import { partnershipResultsCopy, partnershipAgreementCopy, partnershipInstructionCopy, partnershipActivityCopy } from '@/i18n/partnershipResultsCopy';
+import { partnershipResultsCopy, partnershipAgreementCopy, partnershipInstructionCopy, partnershipActivityCopy, partnershipResultErrorCopy } from '@/i18n/partnershipResultsCopy';
 import { PartnershipCollections, type PartnershipCollection } from './PartnershipCollections';
 import { Button } from '@/components/ui/button';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -38,7 +38,30 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
   const [terms, setTerms] = useState<Record<string, string>>({});
   const [instruction, setInstruction] = useState('');
   const [editing, setEditing] = useState(false);
-  const [error, setError] = useState('');
+  const [retry, loadFailed, saveFailed, conflict, unavailable, termsRequired, confirmFirst, refreshDraft] = partnershipResultErrorCopy[language];
+  const [failureKind, setError] = useState<'load' | 'save' | 'conflict' | 'unavailable' | 'terms' | 'confirm' | 'refreshDraft' | 'copy' | ''>('');
+  const error = failureKind && {
+    load: loadFailed, save: saveFailed, conflict, unavailable, terms: termsRequired,
+    confirm: confirmFirst, refreshDraft, copy: copyFailed,
+  }[failureKind];
+  const agreementErrors = new Map([
+    ['Договорённость изменилась. Откройте её заново.', 'conflict'],
+    ['Партнёр недоступен', 'unavailable'], ['Нет доступа к точке', 'unavailable'],
+    ['Запишите условия договорённости', 'terms'], ['Сначала сохраните условия', 'terms'],
+    ['Сначала подтвердите условия', 'confirm'],
+    ['Сначала подготовьте черновик по актуальным условиям', 'refreshDraft'],
+    ['Обновите черновик по подтверждённым условиям', 'refreshDraft'],
+  ]);
+  const showError = (failure: unknown, fallback: 'load' | 'save') => {
+    const code = failure instanceof Error ? agreementErrors.get(failure.message) : undefined;
+    switch (code) {
+      case 'conflict': case 'unavailable': case 'terms': case 'confirm': case 'refreshDraft':
+        setError(code);
+        break;
+      default:
+        setError(fallback);
+    }
+  };
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
   const [chooseLocation, setChooseLocation] = useState(false);
@@ -54,7 +77,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
       const data = await request(`/partnership/results?${query}`);
       if (!Array.isArray(data?.items) || !data?.counts) throw new Error('Не удалось прочитать договорённости. Повторите загрузку.');
       if (current === version.current) { setResult(data); setError(''); }
-    } catch (failure) { if (current === version.current) { setResult(null); setSelected(''); setTerms({}); setInstruction(''); setError(failure instanceof Error ? failure.message : 'Не удалось загрузить договорённости'); } }
+    } catch (failure) { if (current === version.current) { setResult(null); setSelected(''); setTerms({}); setInstruction(''); showError(failure, 'load'); } }
     finally { if (current === version.current) setLoading(false); }
   });
   useEffect(() => {
@@ -74,7 +97,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
       await request(`/partnership/results/${encodeURIComponent(partner.id)}`, { method: 'POST', body: JSON.stringify({ scope_type: scope.kind, scope_id: scope.id, command, revision: agreement.revision || 0, terms, text: instruction, ...(command === 'prepare_instruction' ? { language } : {}) }) });
       if (current !== version.current) return;
       await load(current); setEditing(false);
-    } catch (failure) { if (current === version.current) setError(failure instanceof Error ? failure.message : 'Не удалось сохранить'); }
+    } catch (failure) { if (current === version.current) showError(failure, 'save'); }
     finally { if (current === version.current) setBusy(false); }
   };
   useEffect(() => { setInstruction(agreement.instruction_draft || ''); }, [selected, agreement.revision, agreement.instruction_draft]);
@@ -84,7 +107,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
   const pending = matching.filter(item => !isPartner(item));
   const stale = agreement.status !== 'confirmed' || agreement.instruction_terms_version !== agreement.terms_version;
   return <section className="space-y-4 rounded-2xl bg-background p-4 text-foreground shadow-sm" aria-label={resultsLabel}>
-    {error ? <div role="alert">{error}<Button variant="outline" onClick={() => void load()}>Повторить</Button></div> : null}
+    {error ? <div role="alert">{error}<Button variant="outline" onClick={() => void load()}>{retry}</Button></div> : null}
     {loading ? <p role="status">{loadingLabel}</p> : null}
     {!scope.id ? <p>{selectScope}</p> : null}
     {partner ? <>
@@ -98,7 +121,7 @@ export function PartnershipResults({ scope, mobile = false, openWork }: { scope:
         {agreement.status !== 'confirmed' && agreement.terms?.details ? <Button disabled={busy} onClick={() => void change('confirm')}>{confirmAgreement}</Button> : null}
       </>}
       <h3 className="text-lg font-semibold">{instructionTitle}</h3>
-      {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError(copyFailed))}>{copyInstruction}</Button></> : <p>{agreement.instruction ? refreshInstruction : noInstruction}</p>}
+      {agreement.instruction && !stale ? <><p className="whitespace-pre-wrap">{agreement.instruction}</p><Button variant="outline" onClick={() => void navigator.clipboard.writeText(agreement.instruction || '').catch(() => setError('copy'))}>{copyInstruction}</Button></> : <p>{agreement.instruction ? refreshInstruction : noInstruction}</p>}
       <Button variant="outline" disabled={busy || agreement.status !== 'confirmed' || editing} onClick={() => void change('prepare_instruction')}>{prepareInstruction}</Button>
       {agreement.instruction_draft ? <div className="space-y-2"><label className="block">{draftHint}<textarea className="mt-2 min-h-64 w-full rounded-md border bg-background p-3" value={instruction} onChange={event => setInstruction(event.target.value)} /></label><Button variant="outline" disabled={busy} onClick={() => void change('save_instruction')}>{saveDraft}</Button><Button disabled={busy || instruction !== agreement.instruction_draft || agreement.status !== 'confirmed'} onClick={() => void change('approve_instruction')}>{approveInstruction}</Button></div> : null}
       <details><summary className="min-h-11 cursor-pointer py-3">{historyTitle}</summary>{partner.partnership_launched_at ? <p>{launched}: {formatDate(partner.partnership_launched_at)}</p> : <p>{unrecorded}</p>}{partner.partnership_outcome_json?.result ? <pre className="whitespace-pre-wrap break-words text-sm">{JSON.stringify(partner.partnership_outcome_json.result, null, 2)}</pre> : <p>{noResults}</p>}{agreement.history?.map((entry, index) => <div key={index} className="py-2"><p>{formatDate(entry.at)}</p>{entry.previous?.terms?.details ? <p>{entry.previous.terms.details}</p> : null}{entry.previous?.instruction ? <p className="whitespace-pre-wrap">{entry.previous.instruction}</p> : null}</div>)}<Button variant="outline" onClick={() => openWork(partner.client_business_id)}>{openWorkTabs}</Button></details>
