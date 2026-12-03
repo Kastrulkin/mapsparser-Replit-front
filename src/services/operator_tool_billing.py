@@ -67,6 +67,9 @@ def run_paid_operator_tool_loop(
     planner=None,
     response_locale: str | None = None,
 ) -> dict[str, Any]:
+    from core.operator_billing_copy import operator_billing_copy
+
+    insufficient_copy, unavailable_copy, top_up_copy, reservation_copy, failure_copy = operator_billing_copy(response_locale)
     preflight = build_paid_action_preflight(
         cursor,
         business_id=business_id,
@@ -81,15 +84,11 @@ def run_paid_operator_tool_loop(
             "status": "blocked",
             "intent": "operator_tool_loop",
             "capability": "operator.help",
-            "chat_response": (
-                "Не хватает кредитов для разбора свободной команды. Пополните счёт или сформулируйте одну из доступных команд точнее."
-                if insufficient
-                else "Безопасный планировщик Оператора сейчас недоступен."
-            ),
+            "chat_response": insufficient_copy if insufficient else unavailable_copy,
             "blocked_reasons": blocked_reasons,
             "preflight": preflight,
             "billing_url": BILLING_URL if insufficient else "",
-            "ui_actions": ([{"action": "open_billing", "label": "Пополнить счёт", "href": BILLING_URL, "payload": {}}] if insufficient else []),
+            "ui_actions": ([{"action": "open_billing", "label": top_up_copy, "href": BILLING_URL, "payload": {}}] if insufficient else []),
             "charged_credits": 0,
             "credit_charged": False,
             "paid_actions_performed": False,
@@ -116,7 +115,7 @@ def run_paid_operator_tool_loop(
             "status": "blocked",
             "intent": "operator_tool_loop",
             "capability": "operator.help",
-            "chat_response": "Не удалось зарезервировать кредиты для планировщика Оператора.",
+            "chat_response": reservation_copy,
             "blocked_reasons": list(reservation.get("blocked_reasons") or ["operator_tool_reservation_failed"]),
             "preflight": preflight,
             "reservation_result": reservation,
@@ -163,7 +162,7 @@ def run_paid_operator_tool_loop(
             "status": "blocked",
             "intent": "operator_tool_loop",
             "capability": "operator.help",
-            "chat_response": "Оператор не смог завершить безопасный план. Кредиты за планирование не списаны.",
+            "chat_response": failure_copy,
             "blocked_reasons": ["operator_tool_loop_failed"],
             "preflight": preflight,
             "reservation_result": reservation,

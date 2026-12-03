@@ -143,3 +143,25 @@ def test_paid_tool_loop_releases_reservation_on_unexpected_failure(monkeypatch):
     assert result["status"] == "blocked"
     assert result["blocked_reasons"] == ["operator_tool_loop_failed"]
     assert finalized[0]["finalization_mode"] == "release"
+
+
+def test_insufficient_credit_message_and_action_use_the_response_locale(monkeypatch):
+    monkeypatch.setattr(
+        operator_tool_billing,
+        "build_paid_action_preflight",
+        lambda *_args, **_kwargs: {
+            "status": "blocked",
+            "blocked_reasons": ["insufficient_balance"],
+        },
+    )
+
+    result = operator_tool_billing.run_paid_operator_tool_loop(
+        object(), business_id="business-1", user_id="owner-1",
+        message="Check appointments", tools=[], response_locale="es-MX",
+    )
+
+    assert result["chat_response"].startswith("No tienes suficientes créditos")
+    assert result["ui_actions"][0]["label"] == "Añadir créditos"
+    assert result["ui_actions"][0]["href"] == operator_tool_billing.BILLING_URL
+    assert result["blocked_reasons"] == ["insufficient_balance"]
+    assert result["credit_charged"] is False
