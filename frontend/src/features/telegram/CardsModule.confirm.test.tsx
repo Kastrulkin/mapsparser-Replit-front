@@ -1,6 +1,6 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, expect, it, vi } from 'vitest';
 import { CardsModule } from './CardsModule';
@@ -34,6 +34,15 @@ it('shows a rejected refresh inside its still-open confirmation instead of behin
 
 it('displays French metrics and recalculates the scheduled refresh cost', async () => {
   const user = userEvent.setup();
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({
+    success: true, preview: {
+      action_id: 'schedule', capability: 'cards.schedule.update', estimated_credits: 0,
+      target_businesses: [{ id: 'alpha', name: 'Salon' }],
+      objects: [{ id: 'alpha', enabled: true, interval_hours: 48 }],
+      changes: [{ label: 'Включить проверку карточек', interval_hours: 48 }],
+    },
+  }), { status: 200 }));
+  vi.stubGlobal('fetch', fetcher);
   render(<LanguageContext.Provider value={{ language: 'fr', setLanguage: vi.fn(), t: en }}>
     <CardsModule scope={{ kind: 'business', id: 'alpha' }} items={[{
       id: 'alpha', business_name: 'Salon', status: 'fresh', provider_sources: ['google'],
@@ -45,4 +54,11 @@ it('displays French metrics and recalculates the scheduled refresh cost', async 
   await user.click(screen.getByRole('button', { name: 'Fréquence' }));
   await user.selectOptions(screen.getByRole('combobox', { name: 'Fréquence de vérification' }), '48');
   expect(screen.getByText('Ce rythme utilise jusqu’à 150 crédits sur 30 jours.')).toBeVisible();
+  await user.click(screen.getByRole('button', { name: 'Enregistrer la fréquence' }));
+  const dialog = await screen.findByRole('dialog', { name: 'Enregistrer la fréquence de vérification ?' });
+  await waitFor(() => expect(within(dialog).getByText('Salon')).toBeVisible());
+  expect(within(dialog).getByText('Tous les 2 jours')).toBeVisible();
+  expect(within(dialog).getByText('0', { selector: 'b' })).toBeVisible();
+  await user.click(within(dialog).getByRole('button', { name: 'Annuler' }));
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
