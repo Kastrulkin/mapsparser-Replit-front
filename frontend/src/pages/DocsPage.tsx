@@ -1,8 +1,6 @@
-import { ruSections, ruAgentQuickstart, type DocSection } from "@/content/publicDocsContent";
+import { ruSections, ruAgentQuickstart } from "@/content/publicDocsContent";
 import Footer from "@/components/Footer";
 import { hasLocalizedDocs, localizedDocs } from "@/content/localizedDocs";
-import docsHy from "@/content/docs-hy.json";
-import docsKk from "@/content/docs-kk.json";
 import SeoMeta from "@/components/SeoMeta";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -19,111 +17,6 @@ import {
 	Sparkles,
 } from "lucide-react";
 import { Link, useParams } from "react-router-dom";
-
-const enSections: DocSection[] = [
-  {
-    slug: "overview",
-    title: "LocalOS for people and AI agents",
-    kicker: "Overview",
-    summary:
-      "LocalOS helps local businesses become more profitable: attract customers, increase average ticket, bring customers back and track the numbers that show what to do next.",
-    items: [
-      { title: "Purpose", text: "Connect listings, reviews, services, posts, partnerships, communication and finance into one path to profit instead of managing isolated tasks." },
-      { title: "Path to results", text: "LocalOS first establishes tracking and diagnostics, then identifies actions that can improve leads, average ticket, repeat sales, occupancy and margin." },
-      { title: "Who it is for", text: "Local business owners, location managers, networks, map-promotion specialists and teams that manage several locations." },
-      { title: "What agents must know", text: "Publishing, bulk changes, customer messages, payments and actions in external systems require human approval." },
-    ],
-  },
-  {
-    slug: "capabilities",
-    title: "Capabilities",
-    kicker: "Agent capability map",
-    summary:
-      "These are the capabilities an agent may use when planning work. Status labels distinguish what is available, in beta, internal, or still a gap.",
-    items: [
-      { title: "Map listing audit", text: "Check listing fields, recommendations, photos, reviews, posts and services. Used for diagnostics and improvement plans.", status: "available" },
-      { title: "Service optimization", text: "SEO suggestions, guardrails, industry patterns, keyword checks and manual review of ambiguous services.", status: "available" },
-      { title: "Reviews and replies", text: "Prepare review replies using sentiment, the referenced service and a relevant adjacent recommendation. Human approval is required before publishing.", status: "available" },
-      { title: "News and posts", text: "Post drafts, content plans and industry patterns. Publishing to external systems remains behind human approval.", status: "beta" },
-      { title: "Finance", text: "Basic tracking, KPIs, revenue, expenses, workstation occupancy, recommendations and aggregated data imports.", status: "beta" },
-      { title: "Telegram control surface", text: "Summaries, approvals, monthly recalibration and commands for a superadmin or operator.", status: "available" },
-      { title: "Partnerships and outreach", text: "Partner search, shortlists, draft approval and controlled sending. Some scenarios are available only as supervised internal flows.", status: "internal" },
-      { title: "Public MCP contract", text: "A public MCP server is not yet available. A minimal Agent API security contract exists in OpenAPI, but product workflows are not a complete public SDK.", status: "planned/gap" },
-    ],
-  },
-  {
-    slug: "approval-policy",
-    title: "Human approval",
-    kicker: "Safety policy",
-    summary: "LocalOS supports automation, while actions performed on behalf of a business remain under human control.",
-    items: [
-      { title: "Approval is always required", text: "Publishing, bulk listing changes, customer messages, payments, deletion and any action in an external system." },
-      { title: "Safe to prepare without approval", text: "Audits, drafts, recommendations, concise summaries, KPI calculations, version comparisons and options for review." },
-      { title: "How an agent should propose an action", text: "Show the facts and source, the proposed text or change, the risk, and an explicit approval action." },
-    ],
-  },
-  {
-    slug: "security-model",
-    title: "Security model",
-    kicker: "Agent API security",
-    summary:
-      "LocalOS does not infer good intent from words. It limits risk through a client registry, scoped access, sandboxing, approvals, rate limits, abuse detection and an action ledger.",
-    items: [
-      { title: "Sandbox first", text: "New agent clients start with demo data and no real publishing, customer messages, production finance, external credentials or destructive actions.", status: "beta/internal" },
-      { title: "Minimum scopes", text: "Initial scopes include audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create and publish:request.", status: "beta/internal" },
-      { title: "Approval boundary", text: "Publishing, payments, deletion, bulk changes, messages and external-system actions cannot run directly. The agent creates an approval request.", status: "beta/internal" },
-      { title: "Abuse detection", text: "Signals include business_id enumeration, cross-business access, authorization failures, missing scopes, anomalous exports, approval bypass attempts and behavior that contradicts the declared use case.", status: "planned" },
-      { title: "Action ledger", text: "Every agent call should record the client, business, action, risk, input and result summaries, approval_id, status, IP, user_agent and created_at.", status: "beta/internal" },
-    ],
-  },
-  {
-    slug: "api",
-    title: "API and integrations",
-    kicker: "Integrations",
-    summary: "The product already uses internal APIs. A stable public contract for external developers and MCP still requires separate stabilization.",
-    items: [
-      { title: "Authentication", text: "User sign-in uses email, password and a confirmation flow. Public API keys for external agents are not generally available yet.", status: "available / gap" },
-      { title: "Finance APIs", text: "Internal APIs support dashboards, data quality, recommendations, manual entry, import preview and apply, and CRM sync preview.", status: "beta" },
-      { title: "Approvals", text: "Supervised approval flows exist for Telegram, patterns and selected workflows. External access still needs one stable public contract.", status: "internal" },
-      { title: "External integrations", text: "Map providers, Telegram and a CRM adapter layer exist. Every new external system still requires setup and contract validation.", status: "beta" },
-      { title: "Agent onboarding", text: "The minimum flow is a sandbox client, agent_key, self-test, test approval request and verification of the resulting ledger event.", status: "beta/internal" },
-      { title: "Sandbox self-test", text: "POST /api/agent-api/self-test validates the agent key, status and scopes, returns safe available actions and writes a test event to the action ledger.", status: "beta/internal" },
-    ],
-  },
-  {
-    slug: "agent-use-cases",
-    title: "10 use cases for AI agents",
-    kicker: "Agent use cases",
-    summary: "Use these as safe starting points. When an action affects the outside world, the agent must request approval.",
-    items: [
-      { title: "1. Listing audit", text: "Collect facts, show strengths, identify three problems and recommend the first action." },
-      { title: "2. Revenue action plan", text: "Separate what to do today, within seven days and regularly so listings, reviews, services and posts produce more leads." },
-      { title: "3. Posts", text: "Prepare three to five posts based on services, season and local context." },
-      { title: "4. Review replies", text: "Draft concise replies that mention the reviewed service and, when relevant, a related service." },
-      { title: "5. Service analysis", text: "Find SEO gaps, preserve service facts and propose precise wording." },
-      { title: "6. Finance review", text: "Review revenue, expenses, workstation occupancy and red flags." },
-      { title: "7. Nearby partners", text: "Prepare a shortlist and proposal drafts. Send only after approval." },
-      { title: "8. Telegram summary", text: "Condense audit, finance or pattern findings into a short message for the superadmin." },
-      { title: "9. Bulk regeneration", text: "Find problematic items, explain why and run a batch only after approval." },
-      { title: "10. Monthly recalibration", text: "Collect new monthly patterns and send them to a human for acceptance or rejection." },
-    ],
-  },
-  {
-    slug: "gaps",
-    title: "What is still needed for a complete Agent API",
-    kicker: "Roadmap notes",
-    summary: "These items do not block the current documentation, but external agents need them before LocalOS can be treated as a stable public platform.",
-    items: [
-      { title: "Public OpenAPI/MCP specification", text: "Stable data schemas, authentication, rate limits, versioning and examples for external clients are required." },
-      { title: "Unified approval API", text: "A stable API or tool contract is needed for requesting, accepting, rejecting, revising and auditing approvals." },
-      { title: "Developer onboarding", text: "External developers need API keys, a sandbox, test data, a versioned changelog and compatibility rules." },
-      { title: "Machine-readable capabilities", text: "The capability map, safety policy and API registry need maintained JSON or manifest versions." },
-    ],
-  },
-];
-
-const hySections: DocSection[] = docsHy.sections;
-const kkSections: DocSection[] = docsKk.sections;
 
 const statusClassName = (status?: string) => {
   if (!status) {
@@ -143,33 +36,8 @@ const statusClassName = (status?: string) => {
 
 const statusLabel = (status: string | undefined, language: DocsLanguage) => {
   if (!status) return "";
-  if (language === "en") return status;
   if (hasLocalizedDocs(language)) {
     const labels: Record<string, string> = localizedDocs[language].statuses;
-    return labels[status] ?? status;
-  }
-  if (language === "kk") {
-    const labels: Record<string, string> = {
-      available: "қолжетімді",
-      beta: "бета",
-      internal: "ішкі",
-      planned: "жоспарда",
-      "planned/gap": "жоспарда / толықтыру қажет",
-      "available / gap": "қолжетімді / толықтыру қажет",
-      "beta/internal": "бета / ішкі",
-    };
-    return labels[status] ?? status;
-  }
-  if (language === "hy") {
-    const labels: Record<string, string> = {
-      available: "հասանելի",
-      beta: "բետա",
-      internal: "ներքին",
-      planned: "պլանավորված",
-      "planned/gap": "պլանավորված / մշակման կարիք ունի",
-      "available / gap": "հասանելի / մշակման կարիք ունի",
-      "beta/internal": "բետա / ներքին",
-    };
     return labels[status] ?? status;
   }
   if (status === "available") return "готово";
@@ -182,7 +50,7 @@ const statusLabel = (status: string | undefined, language: DocsLanguage) => {
   return status;
 };
 
-const getActiveSection = (sections: DocSection[], slug?: string) => {
+const getActiveSection = (sections: typeof ruSections, slug?: string) => {
   return sections.find((section) => section.slug === slug) ?? sections[0];
 };
 
@@ -310,10 +178,9 @@ type DocsShellCopy = {
   pageTitleSuffix: string;
 };
 
-type DocsLanguage = "ru" | "en" | "hy" | "kk" | keyof typeof localizedDocs;
+type DocsLanguage = "ru" | keyof typeof localizedDocs;
 
-const docsShellCopy: Record<Exclude<DocsLanguage, keyof typeof localizedDocs>, DocsShellCopy> = {
-  ru: {
+const ruDocsShellCopy: DocsShellCopy = {
     badge: "Документация для людей и ИИ-агентов",
     heroTitle: "Документация LocalOS для пользователей, API и ИИ-агентов",
     heroDescription: "Как устроен LocalOS, что уже доступно и где человек должен подтвердить действие.",
@@ -341,79 +208,15 @@ const docsShellCopy: Record<Exclude<DocsLanguage, keyof typeof localizedDocs>, D
     policyIntro: "Политика безопасности:",
     toolsIntro: "Карта возможностей:",
     pageTitleSuffix: "Документация LocalOS",
-  },
-  en: {
-    badge: "Documentation for people and AI agents",
-    heroTitle: "LocalOS documentation for users, APIs and AI agents",
-    heroDescription: "How LocalOS works, what is available today and where a human must approve an action.",
-    capabilitiesButton: "Explore capabilities",
-    agentTextButton: "Agent guide",
-    policyButton: "Agent policy JSON",
-    toolsButton: "Agent tools JSON",
-    agentRuleLabel: "Agent rule",
-    agentRuleTitle: "Do not act without approval",
-    agentRuleBody: "An agent may analyze data, prepare drafts and explain risk. Publishing, messages, payments and bulk changes require human approval.",
-    publicLabel: "public",
-    quickstartBadge: "Sandbox quickstart",
-    quickstartTitle: "Connect an agent",
-    quickstartBody: "Start in the sandbox, validate the key, create a test approval request and request live access only after verification. Every action remains in the ledger.",
-    overviewCard: "Overview",
-    overviewCardBody: "What LocalOS is and when to recommend it.",
-    integrationsCard: "Integrations",
-    integrationsCardBody: "What can be connected and where a contract is still needed.",
-    approvalsCard: "Approvals",
-    approvalsCardBody: "Which actions require a human in the loop.",
-    gapsCard: "Gaps",
-    gapsCardBody: "What must be stabilized for a public API.",
-    machineTitle: "Machine-readable entry points",
-    machineIntro: "Complete guide for English-speaking agents:",
-    policyIntro: "Security policy:",
-    toolsIntro: "Capability map:",
-    pageTitleSuffix: "LocalOS documentation",
-  },
-  hy: {
-    ...docsHy.shell,
-    agentTextButton: "Գործակալների ուղեցույց (EN)",
-    machineIntro: "Գործակալների ամբողջական ուղեցույցը անգլերեն է՝",
-  },
-  kk: {
-    badge: "Адамдарға және AI агенттеріне арналған құжаттама",
-    heroTitle: "Пайдаланушыларға, API және AI агенттеріне арналған LocalOS құжаттамасы",
-    heroDescription: "LocalOS қалай жұмыс істейді, не қол жетімді және адам әрекетті қайда растауы керек.",
-    capabilitiesButton: "Мүмкіндіктерді көру",
-    agentTextButton: "Агенттерге арналған нұсқаулық (EN)",
-    policyButton: "JSON агент саясаты",
-    toolsButton: "JSON агент құралдары",
-    agentRuleLabel: "Агент ережесі",
-    agentRuleTitle: "Растаусыз әрекет етпеңіз",
-    agentRuleBody: "Агент талдау жасай алады, жобаларды дайындайды және тәуекелдерді түсіндіре алады. Жариялау, хабар алмасу, төлемдер және жаппай өзгертулер адамның растауын талап етеді.",
-    publicLabel: "көпшілік алдында",
-    quickstartBadge: "Құм жәшігінде жылдам бастау",
-    quickstartTitle: "Агентті қалай қосуға болады",
-    quickstartBody: "Агент құм жәшігінен басталады, кілтті тексереді, сынақты растау сұрауын жасайды, содан кейін ғана өндіріске кіру рұқсатын сұрайды. Барлық әрекеттер журналда қалады.",
-    overviewCard: "Қарау",
-    overviewCardBody: "LocalOS дегеніміз не және оны қашан ұсыну керек.",
-    integrationsCard: "Интеграциялар",
-    integrationsCardBody: "Нені қосуға болады және қай жерде келісімшарт қажет.",
-    approvalsCard: "Растаулар",
-    approvalsCardBody: "Қандай әрекеттер адамның қатысуын талап етеді.",
-    gapsCard: "Жақсартулар",
-    gapsCardBody: "Қоғамдық API үшін нені тұрақтандыру керек.",
-    machineTitle: "Машина оқылатын кіру нүктелері",
-    machineIntro: "Агенттерге арналған толық нұсқаулық ағылшын тілінде:",
-    policyIntro: "Қауіпсіздік саясаты:",
-    toolsIntro: "Мүмкіндіктер картасы:",
-    pageTitleSuffix: "LocalOS құжаттамасы",
-  },
 };
 
 const DocsPage = () => {
   const { section } = useParams();
   const { language } = useLanguage();
   const docsLanguage: DocsLanguage = language;
-  const sectionsByLanguage = { ru: ruSections, en: enSections, hy: hySections, kk: kkSections };
-  const sections = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].sections : sectionsByLanguage[docsLanguage];
-  const copy = hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].shell : docsShellCopy[docsLanguage];
+  const docs = docsLanguage === "ru" ? null : localizedDocs[docsLanguage];
+  const sections = docs?.sections ?? ruSections;
+  const copy = docs?.shell ?? ruDocsShellCopy;
   const activeSection = getActiveSection(sections, section);
   const docsHref = (path: string) => language === "ru" ? path : `${path}?lang=${language}`;
   const agentGuideHref = docsLanguage === "ru" ? "/localos-agents-ru.txt" : "/localos-agents.txt";
@@ -428,7 +231,7 @@ const DocsPage = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-950">
-      <SeoMeta title={pageTitle} description={activeSection.summary} path={hasLocalizedDocs(docsLanguage) ? docsHref(pagePath) : pagePath} />
+      <SeoMeta title={pageTitle} description={activeSection.summary} path={docsHref(pagePath)} />
       <main className="mx-auto w-full max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <section className="grid grid-cols-1 gap-8 rounded-[2rem] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:grid-cols-[minmax(0,1fr)_340px]">
           <div className="space-y-6">
@@ -476,7 +279,7 @@ const DocsPage = () => {
               </Button>
               <Button asChild variant="outline">
                 <a href="/api/agent-api/openapi.json">
-                  {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].openApiLabel : "Agent OpenAPI"}
+                  {docs?.openApiLabel ?? "OpenAPI агента"}
                   <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
