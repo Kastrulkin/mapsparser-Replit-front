@@ -239,6 +239,13 @@ const trAgentQuickstart = enAgentQuickstart
   .replace('# 4. Create a safe test approval request', '# 4. Bir test onay isteği oluşturun')
   .replace('# 5. Request live access after sandbox verification', '# 5. Testi doğruladıktan sonra canlı ortam erişimi isteyin');
 
+const arAgentQuickstart = enAgentQuickstart
+  .replace('# 1. Read the Agent API contract', '# 1. اطّلع على مواصفات واجهة برمجة تطبيقات الوكلاء')
+  .replace('# 2. Check the security policy', '# 2. راجع سياسة الأمان')
+  .replace('# 3. Run the sandbox self-test', '# 3. شغّل الاختبار الذاتي في بيئة الاختبار')
+  .replace('# 4. Create a safe test approval request', '# 4. أنشئ طلب موافقة تجريبيًا')
+  .replace('# 5. Request live access after sandbox verification', '# 5. اطلب الوصول إلى بيئة الإنتاج بعد التحقق من الاختبار');
+
 const hyAgentQuickstart = enAgentQuickstart
   .replace('# 1. Read the Agent API contract', '# 1. Կարդացեք Agent API-ի պայմանագիրը')
   .replace('# 2. Check the security policy', '# 2. Ստուգեք անվտանգության քաղաքականությունը')
@@ -385,7 +392,6 @@ type AvailabilityNotice = { title: string; body: string };
 const availabilityNotices: Record<Exclude<Language, DocsLanguage>, AvailabilityNotice> = {
   el: { title: "Γλώσσες τεχνικής τεκμηρίωσης", body: "Η πλήρης τεχνική τεκμηρίωση είναι προς το παρόν διαθέσιμη στα αγγλικά και στα ρωσικά. Το τεχνικό περιεχόμενο παρακάτω εμφανίζεται στα αγγλικά." },
   th: { title: "ภาษาของเอกสารทางเทคนิค", body: "ขณะนี้เอกสารทางเทคนิคฉบับเต็มมีให้บริการเป็นภาษาอังกฤษและภาษารัสเซีย เนื้อหาทางเทคนิคด้านล่างจะแสดงเป็นภาษาอังกฤษ" },
-  ar: { title: "لغات الوثائق التقنية", body: "تتوفر الوثائق التقنية الكاملة حاليًا باللغتين الإنجليزية والروسية. يُعرض المحتوى التقني أدناه باللغة الإنجليزية." },
   ha: { title: "Harsunan takardun fasaha", body: "Cikakkun takardun fasaha suna samuwa a Turanci da Rashanci a halin yanzu. Ana nuna bayanan fasaha da ke ƙasa a Turanci." },
 };
 
@@ -405,7 +411,7 @@ const DocsPage = () => {
   const llmsHref = docsLanguage === "ru" ? "/llms-ru.txt" : "/llms.txt";
   const agentQuickstart = {
     ru: ruAgentQuickstart, en: enAgentQuickstart, es: esAgentQuickstart, fr: frAgentQuickstart,
-    de: deAgentQuickstart, tr: trAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
+    de: deAgentQuickstart, tr: trAgentQuickstart, ar: arAgentQuickstart, hy: hyAgentQuickstart, kk: kkAgentQuickstart,
   }[docsLanguage];
 
   const pageTitle = `${activeSection.title} - ${copy.pageTitleSuffix}`;
@@ -465,37 +471,37 @@ const DocsPage = () => {
               <Button asChild className="bg-slate-950 text-white hover:bg-slate-800">
                 <Link to={docsHref("/docs/capabilities")}>
                   {copy.capabilitiesButton}
-                  <Sparkles className="ml-2 h-4 w-4" />
+                  <Sparkles className="ms-2 h-4 w-4" />
                 </Link>
               </Button>
               <Button asChild variant="outline">
                 <a href={llmsHref}>
                   {llmsHref.slice(1)}
-                  <ExternalLink className="ml-2 h-4 w-4" />
+                  <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline">
                 <a href={agentGuideHref}>
                   {copy.agentTextButton}
-                  <ExternalLink className="ml-2 h-4 w-4" />
+                  <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline">
                 <a href="/localos-agent-policy.json">
                   {copy.policyButton}
-                  <ExternalLink className="ml-2 h-4 w-4" />
+                  <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline">
                 <a href="/localos-agent-tools.json">
                   {copy.toolsButton}
-                  <ExternalLink className="ml-2 h-4 w-4" />
+                  <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
               <Button asChild variant="outline">
                 <a href="/api/agent-api/openapi.json">
                   {docsLanguage === "ru" ? "OpenAPI агента" : docsLanguage === "hy" ? "Գործակալի OpenAPI" : docsLanguage === "kk" ? "Агенттің OpenAPI-і" : hasLocalizedDocs(docsLanguage) ? localizedDocs[docsLanguage].openApiLabel : "Agent OpenAPI"}
-                  <ExternalLink className="ml-2 h-4 w-4" />
+                  <ExternalLink className="ms-2 h-4 w-4" />
                 </a>
               </Button>
             </div>
@@ -585,11 +591,11 @@ const DocsPage = () => {
                   <Button asChild className="bg-white text-slate-950 hover:bg-slate-100">
                     <a href="/api/agent-api/openapi.json">
                       OpenAPI
-                      <ExternalLink className="ml-2 h-4 w-4" />
+                      <ExternalLink className="ms-2 h-4 w-4" />
                     </a>
                   </Button>
                 </div>
-                <pre className="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-black/30 p-4 text-xs leading-6 text-slate-100">
+                <pre dir="ltr" className="mt-5 overflow-x-auto rounded-2xl border border-white/10 bg-black/30 p-4 text-xs leading-6 text-slate-100">
                   <code>{agentQuickstart}</code>
                 </pre>
               </section>
