@@ -48,3 +48,18 @@ export const calendarMoveCopy: Record<Language, readonly [moved: string, failed:
   ha: ['An matsar da wallafar zuwa {date}.', 'An kasa matsar da wallafar.'],
   kk: ['Жазба {date} күніне ауыстырылды.', 'Жазбаны ауыстыру мүмкін болмады.'],
 };
+
+export const contentLoadFailure: Record<Language, string> = {
+  ru: 'Не удалось загрузить контент.',
+  en: 'Couldn’t load your content.',
+  es: 'No se pudo cargar el contenido.',
+  fr: 'Impossible de charger votre contenu.',
+  de: 'Ihre Inhalte konnten nicht geladen werden.',
+  el: 'Δεν ήταν δυνατή η φόρτωση του περιεχομένου σας.',
+  tr: 'İçerikleriniz yüklenemedi.',
+  ar: 'تعذّر تحميل المحتوى.',
+  th: 'โหลดเนื้อหาไม่ได้',
+  hy: 'Չհաջողվեց բեռնել բովանդակությունը։',
+  ha: 'An kasa loda abun cikinku.',
+  kk: 'Контентті жүктеу мүмкін болмады.',
+};

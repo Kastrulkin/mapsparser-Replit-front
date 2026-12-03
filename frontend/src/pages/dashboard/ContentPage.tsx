@@ -1,6 +1,6 @@
 import { calendarDeleteCopy } from '@/i18n/calendarDeleteCopy';
 import { calendarGenerationCopy } from '@/i18n/calendarGenerationCopy';
-import { calendarCardCopy, calendarEmptyCopy, calendarMoveCopy } from '@/i18n/calendarCardCopy';
+import { calendarCardCopy, calendarEmptyCopy, calendarMoveCopy, contentLoadFailure } from '@/i18n/calendarCardCopy';
 import { draftAlternativesCopy } from '@/i18n/draftAlternativesCopy';
 import { draftFactsCopy } from '@/i18n/draftFactsCopy';
 import { draftEditorCopy, draftGenerationCopy } from '@/i18n/draftGenerationCopy';
@@ -1063,7 +1063,7 @@ function ContentWorkspace() {
       }
     } catch (loadError) {
       if (loadSequence === contentLoadSequenceRef.current) {
-        setError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить контент');
+        setError(language === 'ru' && loadError instanceof Error ? loadError.message : contentLoadFailure[language]);
       }
     } finally {
       if (loadSequence === contentLoadSequenceRef.current) setLoading(false);
@@ -1570,7 +1570,7 @@ function ContentWorkspace() {
   const generateSelectedDraft = async (additionalVariants = false) => {
     if (!selectedItem) return;
     if (additionalVariants && String(draftEdits[selectedItem.id] ?? selectedItem.draft_text ?? '') !== String(selectedItem.draft_text || '')) {
-      setError('Сначала сохраните изменения текста, затем запросите другие варианты.');
+      setError(draftAlternativesCopy[language][2]);
       return;
     }
     const startedAt = Date.now();
