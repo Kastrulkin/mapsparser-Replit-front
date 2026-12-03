@@ -34,6 +34,24 @@ describe('ActionPreviewSheet', () => {
     expect(confirm).toHaveBeenCalledTimes(1);
   });
 
+  it('localizes a plan deletion and keeps cancellation separate from confirmation', async () => {
+    const confirm = vi.fn();
+    const cancel = vi.fn();
+    const user = userEvent.setup();
+    render(<ActionPreviewSheet preview={{
+      action_id: 'delete-plan', capability: 'content.plan.delete',
+      objects: [{ id: 'plan', title: 'Printemps', items_count: 2 }],
+      changes: [{ label: 'Удалить контент-план' }],
+    }} busy={false} deleteLanguage="fr" onCancel={cancel} onConfirm={confirm} />);
+    expect(screen.getByRole('dialog', { name: 'Supprimer le calendrier éditorial ?' })).toBeVisible();
+    expect(screen.getByText(/Printemps.*resteront sur leurs plateformes/)).toBeVisible();
+    expect(screen.getByText('Publications : 2')).toBeVisible();
+    expect(screen.queryByText('Удалить контент-план')).not.toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Annuler' }));
+    expect(cancel).toHaveBeenCalledTimes(1);
+    expect(confirm).not.toHaveBeenCalled();
+  });
+
   it('blocks dismissal while confirmation is running', async () => {
     const cancel = vi.fn();
     const user = userEvent.setup();
