@@ -106,7 +106,7 @@ export const FinancePage = () => {
         initialTab={searchParams.get('tab') === 'import' ? 'settings' : 'overview'}
         setupTools={(
           <div className="space-y-6">
-            <FinanceThresholdsPanel currentBusinessId={currentBusinessId} />
+            <FinanceThresholdsPanel currentBusinessId={currentBusinessId} language={language} />
             <FinanceImportPanel currentBusinessId={currentBusinessId} language={language} />
             <DashboardSection
               title={copy.prepareTitle}

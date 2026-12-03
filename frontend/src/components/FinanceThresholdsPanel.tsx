@@ -1,5 +1,10 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { financeDesktopThresholdCopy } from '@/i18n/financeDesktopThresholdCopy';
+import { financeThresholdCopy, financeThresholdMetricLabel } from '@/i18n/financeThresholdCopy';
+import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useId, useMemo, useState } from 'react';
 import { RefreshCw, RotateCcw, Save, SlidersHorizontal } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
@@ -34,6 +39,7 @@ type FinanceThreshold = {
 
 type FinanceThresholdsPanelProps = {
   currentBusinessId?: string | null;
+  language?: Language;
   onChanged?: () => void;
 };
 
@@ -71,7 +77,13 @@ const sourceTone = (source?: string) => (
     : 'bg-slate-50 text-slate-600 ring-slate-200'
 );
 
-export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ currentBusinessId, onChanged }) => {
+export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ currentBusinessId, language = 'ru', onChanged }) => {
+  const [title, count, customized, custom, standard, greenMin, greenMax, yellowMin, yellowMax,
+    , reset, savingLabel, save, saved, resetDone, loadError, saveError, resetError] = financeThresholdCopy[language];
+  const [description, configure, selectBusiness, status, loadingLabel, ready, dialogHint,
+    connectionError] = financeDesktopThresholdCopy[language];
+  const { refresh, noData } = getFinanceWorkspaceCopy(language);
+  const number = localizedNumberFormat(language);
   const [thresholds, setThresholds] = useState<Record<string, FinanceThreshold>>({});
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -96,16 +108,16 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось загрузить нормы KPI');
+        setMessage(language === 'ru' && data.error ? data.error : loadError);
         return;
       }
       setThresholds(data.thresholds || {});
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(connectionError);
     } finally {
       setLoading(false);
     }
-  }, [currentBusinessId]);
+  }, [currentBusinessId, language, loadError, connectionError]);
 
   useEffect(() => {
     loadThresholds();
@@ -145,14 +157,14 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось сохранить нормы KPI');
+        setMessage(language === 'ru' && data.error ? data.error : saveError);
         return;
       }
       setThresholds(data.thresholds || {});
-      setMessage('Нормы KPI сохранены. Рекомендации пересчитаются по новым правилам.');
+      setMessage(saved);
       onChanged?.();
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(connectionError);
     } finally {
       setSaving(false);
     }
@@ -174,14 +186,14 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
       });
       const data = await response.json();
       if (!data.success) {
-        setMessage(data.error || 'Не удалось сбросить нормы KPI');
+        setMessage(language === 'ru' && data.error ? data.error : resetError);
         return;
       }
       setThresholds(data.thresholds || {});
-      setMessage('Нормы сброшены к базовому профилю.');
+      setMessage(resetDone);
       onChanged?.();
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      setMessage(connectionError);
     } finally {
       setSaving(false);
     }
@@ -192,33 +204,33 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
   return (
     <>
       <DashboardSection
-        title="Нормы KPI"
-        description="Красные, жёлтые и зелёные зоны влияют на статусы и рекомендации. Настройки открываются отдельно, чтобы не перегружать экран."
+        title={title}
+        description={description}
         actions={
           <Button onClick={() => setOpen(true)} disabled={!currentBusinessId} className="gap-2">
             <SlidersHorizontal className="h-4 w-4" />
-            Настроить нормы
+            {configure}
           </Button>
         }
       >
         {!currentBusinessId ? (
           <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900">
-            Сначала выберите бизнес, чтобы настроить нормы KPI.
+            {selectBusiness}
           </div>
         ) : (
           <div className="grid gap-3 text-sm text-slate-700 md:grid-cols-3">
             <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Показателей</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-950">{orderedKeys.length || 'н/д'}</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{count}</div>
+              <div className="mt-2 text-2xl font-semibold text-slate-950">{orderedKeys.length ? number.format(orderedKeys.length) : noData}</div>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Свои нормы</div>
-              <div className="mt-2 text-2xl font-semibold text-slate-950">{customCount}</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{customized}</div>
+              <div className="mt-2 text-2xl font-semibold text-slate-950">{number.format(customCount)}</div>
             </div>
             <div className="rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">Статус</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.12em] text-slate-500">{status}</div>
               <div className="mt-2 text-sm font-medium text-slate-950">
-                {loading ? 'Загружаем нормы' : 'Готово к настройке'}
+                {loading ? loadingLabel : ready}
               </div>
             </div>
           </div>
@@ -228,9 +240,9 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[88vh] max-w-5xl overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Нормы KPI</DialogTitle>
+            <DialogTitle>{title}</DialogTitle>
             <DialogDescription>
-              Настройте пороги под конкретный бизнес. После сохранения статусы и управленческие рекомендации пересчитаются.
+              {dialogHint}
             </DialogDescription>
           </DialogHeader>
 
@@ -249,32 +261,32 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
                     <CardTitle className="flex items-start justify-between gap-3 text-base">
                       <span className="flex items-center gap-2">
                         <SlidersHorizontal className="h-4 w-4 text-slate-500" />
-                        {threshold.label || metricKey}
+                        {financeThresholdMetricLabel(language, metricKey, threshold.label)}
                       </span>
                       <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium ring-1', sourceTone(threshold.source))}>
-                        {threshold.source === 'custom' ? 'своя норма' : 'базовая'}
+                        {threshold.source === 'custom' ? custom : standard}
                       </span>
                     </CardTitle>
                   </CardHeader>
                   <CardContent className="space-y-4">
                     <div className="grid gap-3 md:grid-cols-2">
                       <ThresholdField
-                        label={`Зелёная зона от ${unitLabel(threshold.unit)}`}
+                        label={[greenMin, unitLabel(threshold.unit)].filter(Boolean).join(" · ")}
                         value={threshold.green_min}
                         onChange={(value) => updateThreshold(metricKey, 'green_min', numOrNull(value))}
                       />
                       <ThresholdField
-                        label={`Зелёная зона до ${unitLabel(threshold.unit)}`}
+                        label={[greenMax, unitLabel(threshold.unit)].filter(Boolean).join(" · ")}
                         value={threshold.green_max}
                         onChange={(value) => updateThreshold(metricKey, 'green_max', numOrNull(value))}
                       />
                       <ThresholdField
-                        label={`Жёлтая зона от ${unitLabel(threshold.unit)}`}
+                        label={[yellowMin, unitLabel(threshold.unit)].filter(Boolean).join(" · ")}
                         value={threshold.yellow_min}
                         onChange={(value) => updateThreshold(metricKey, 'yellow_min', numOrNull(value))}
                       />
                       <ThresholdField
-                        label={`Жёлтая зона до ${unitLabel(threshold.unit)}`}
+                        label={[yellowMax, unitLabel(threshold.unit)].filter(Boolean).join(" · ")}
                         value={threshold.yellow_max}
                         onChange={(value) => updateThreshold(metricKey, 'yellow_max', numOrNull(value))}
                       />
@@ -288,15 +300,15 @@ export const FinanceThresholdsPanel: React.FC<FinanceThresholdsPanelProps> = ({ 
           <DialogFooter className="gap-2 sm:space-x-0">
             <Button variant="outline" onClick={loadThresholds} disabled={loading || !currentBusinessId} className="gap-2">
               <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
-              Обновить
+              {refresh}
             </Button>
             <Button variant="outline" onClick={resetThresholds} disabled={saving || !currentBusinessId} className="gap-2">
               <RotateCcw className="h-4 w-4" />
-              Сбросить
+              {reset}
             </Button>
             <Button onClick={saveThresholds} disabled={saving || !currentBusinessId} className="gap-2">
               <Save className="h-4 w-4" />
-              Сохранить
+              {saving ? savingLabel : save}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -309,15 +321,17 @@ const ThresholdField: React.FC<{
   label: string;
   value: ThresholdValue;
   onChange: (value: string) => void;
-}> = ({ label, value, onChange }) => (
-  <div className="space-y-2">
-    <Label>{label}</Label>
+}> = ({ label, value, onChange }) => {
+  const id = useId();
+  return <div className="space-y-2">
+    <Label htmlFor={id}>{label}</Label>
     <Input
+      id={id}
       type="number"
       value={inputValue(value)}
       onChange={(event) => onChange(event.target.value)}
     />
-  </div>
-);
+  </div>;
+};
 
 export default FinanceThresholdsPanel;
