@@ -1,3 +1,4 @@
+import { publicationDrawerCopy } from '@/i18n/publicationDrawerCopy';
 import { publicationApprovalFeedback, publicationQueueFeedback, publicationScheduleCopy, publicationScheduleHelp } from '@/i18n/publicationScheduleCopy';
 import { publicationSaveCopy, publicationVariantCopy, publicationVariantFeedback } from '@/i18n/publicationVariantCopy';
 import { publicationNextActionCopy } from '@/i18n/publicationNextActionCopy';
@@ -2789,6 +2790,7 @@ function ContentWorkspace() {
 
   const [handoffLabel] = publicationHandoffCopy[language];
   const variantCopy = publicationVariantCopy[language];
+  const drawerCopy = publicationDrawerCopy[language];
   const detailsCopy = publicationDetailsCopy[language];
   const renderDrawer = () => {
     const item = selectedItem;
@@ -3602,7 +3604,7 @@ function ContentWorkspace() {
                 </div>
                 {queueNeedsAttention ? (
                   <div className="rounded-2xl border border-amber-100 bg-amber-50 px-3 py-2 text-xs leading-5 text-amber-900">
-                    <div className="font-semibold">{unresolvedPostCount > 0 ? 'Проверить результат отправки' : 'Отправка пока не запланирована'}</div>
+                    <div className="font-semibold">{unresolvedPostCount > 0 ? (language === 'ru' ? getPostStatusLabel('publishing') : confirmChannel) : drawerCopy[0]}</div>
                     <div className="mt-1">{queueHelpText}</div>
                   </div>
                 ) : null}
@@ -3628,7 +3630,7 @@ function ContentWorkspace() {
                   </div>
                 ) : error ? (
                   <div className="rounded-2xl border border-red-100 bg-red-50 px-3 py-2 text-xs leading-5 text-red-800">
-                    <div className="font-semibold">Что нужно сделать</div>
+                    <div className="font-semibold">{drawerCopy[1]}</div>
                     <div className="mt-1">{error}</div>
                     {hasPosts ? (
                       <button
@@ -3636,7 +3638,7 @@ function ContentWorkspace() {
                         onClick={() => setChannelDetailsOpen(true)}
                         className="mt-2 inline-flex min-h-9 items-center font-semibold underline decoration-red-300 underline-offset-4 hover:decoration-red-700 focus-visible:rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-500"
                       >
-                        Показать каналы
+                        {drawerCopy[2]}
                       </button>
                     ) : null}
                   </div>
@@ -3656,12 +3658,12 @@ function ContentWorkspace() {
           <AlertDialog open={discardPublicationOpen} onOpenChange={setDiscardPublicationOpen}>
             <AlertDialogContent>
               <AlertDialogHeader>
-                <AlertDialogTitle>Закрыть без сохранения?</AlertDialogTitle>
-                <AlertDialogDescription>Изменения публикации ещё не сохранены. Можно вернуться к редактированию или закрыть пост без этих правок.</AlertDialogDescription>
+                <AlertDialogTitle>{drawerCopy[3]}</AlertDialogTitle>
+                <AlertDialogDescription>{drawerCopy[4]}</AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
-                <AlertDialogCancel>Продолжить редактирование</AlertDialogCancel>
-                <AlertDialogAction onClick={() => { setDiscardPublicationOpen(false); setSelectedItemId(''); setPhotoPickerOpen(false); }}>Не сохранять и закрыть</AlertDialogAction>
+                <AlertDialogCancel>{drawerCopy[5]}</AlertDialogCancel>
+                <AlertDialogAction onClick={() => { setDiscardPublicationOpen(false); setSelectedItemId(''); setPhotoPickerOpen(false); }}>{drawerCopy[6]}</AlertDialogAction>
               </AlertDialogFooter>
             </AlertDialogContent>
           </AlertDialog>
