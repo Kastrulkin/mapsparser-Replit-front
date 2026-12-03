@@ -99,7 +99,10 @@ describe('OperatorPage localization', () => {
         conversation: { id: 'saved-conversation' },
         messages: [{ id: 'help-reply', role: 'operator', content: 'Describe lo que necesitas.', result_json: {
           status: 'completed', intent: 'operator_help', chat_response: 'Describe lo que necesitas.',
-          capabilities: [{ key: 'reviews.read', title: 'Отзывы без ответа', status: 'approval_required' }],
+          capabilities: [
+            { key: 'reviews.read', title: 'Отзывы без ответа', status: 'approval_required' },
+            { key: 'services.create', title: 'Добавление услуги', status: 'available' },
+          ],
         } }],
       },
     });
@@ -109,6 +112,8 @@ describe('OperatorPage localization', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Ver funciones del Operador' }));
     expect(screen.getByRole('heading', { name: 'Disponible en el chat' })).toBeVisible();
     expect(screen.getByText('Reseñas sin respuesta')).toBeVisible();
+    expect(screen.getByText('Añadir un servicio')).toBeVisible();
+    expect(screen.getByText('Ejemplo: Añade una consulta por 25 euros')).toBeVisible();
     expect(screen.getByText('Ejemplo: Muéstrame las reseñas sin respuesta')).toBeVisible();
     expect(screen.getByText('Requiere confirmación')).toBeVisible();
   });
