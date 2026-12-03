@@ -2345,6 +2345,9 @@ def route_operator_message(
     action_orchestrator: ActionOrchestrator | None = None,
     subscription_access: dict | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any]]:
+    from core.operator_response_copy import operator_response_locale, unsupported_operator_message
+
+    response_locale = operator_response_locale((action_payload or {}).get("locale"))
     clean_message = str(message or "").strip()
     from services import work_journal, operator_work_journal
     literal=operator_work_journal.literal_note(clean_message)
@@ -3023,6 +3026,7 @@ def route_operator_message(
                 actor_context=actor_context,
                 pending_approvals=pending_approvals,
                 business_timezone=business_timezone,
+                response_locale=response_locale,
                 tools=tools,
             )
         else:
@@ -3035,6 +3039,7 @@ def route_operator_message(
                 actor_context=actor_context,
                 pending_approvals=pending_approvals,
                 business_timezone=business_timezone,
+                response_locale=response_locale,
                 tools=tools,
                 planner=tool_planner,
             )
@@ -3111,7 +3116,7 @@ def route_operator_message(
     unsupported = {
         "status": "unsupported",
         "intent": "unknown",
-        "chat_response": "Не понял задачу. Уточните, что нужно изменить или создать. Я не буду выполнять действие по догадке.",
+        "chat_response": unsupported_operator_message(response_locale),
         "blocked_reasons": ["unsupported_operator_chat_intent"],
         "external_writes_performed": False,
         "paid_actions_performed": False,

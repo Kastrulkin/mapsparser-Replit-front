@@ -654,6 +654,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       const response = await api.post('/operator/chat', {
         business_id: currentBusinessId,
         message: text,
+        locale: language,
         journey_action_id: workActionId || undefined,
         work_ref: workRef || undefined,
         selected_object: workRef && new URL(workRef, 'https://localos.pro').searchParams.get('item_id') ? { type: 'content_item', id: new URL(workRef, 'https://localos.pro').searchParams.get('item_id') } : undefined,

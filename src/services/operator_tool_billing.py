@@ -65,6 +65,7 @@ def run_paid_operator_tool_loop(
     input_context: Any = None,
     business_timezone: str | None = "Europe/Moscow",
     planner=None,
+    response_locale: str | None = None,
 ) -> dict[str, Any]:
     preflight = build_paid_action_preflight(
         cursor,
@@ -142,6 +143,7 @@ def run_paid_operator_tool_loop(
             input_context=input_context,
             tools=tools,
             business_timezone=business_timezone,
+            response_locale=response_locale,
         )
         if savepoint_active:
             cursor.execute("RELEASE SAVEPOINT operator_tool_plan")
