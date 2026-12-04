@@ -210,10 +210,10 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
     {items.length ? <div className="space-y-3">
       {items.map((item) => <article key={item.id} className="miniapp-panel">
         <button type="button" onClick={() => openExternal(item.url)} className="w-full rounded-2xl px-4 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-transform motion-safe:active:scale-[0.99]">
-          <span className="flex items-center gap-2 text-[11px] text-zinc-600"><span className="font-semibold text-zinc-400">{item.source_name || 'Telegram'}</span><span>·</span><time dateTime={item.published_at}>{communityFeedTimeLabel(item.published_at)}</time></span>
+          <span className="flex items-center gap-2 text-[11px] text-zinc-400"><span className="font-semibold text-zinc-400">{item.source_name || 'Telegram'}</span><span>·</span><time dateTime={item.published_at}>{communityFeedTimeLabel(item.published_at)}</time></span>
           {item.title ? <h3 className="mt-2 text-balance text-[15px] font-semibold leading-5">{item.title}</h3> : null}
           <p className="mt-2 line-clamp-6 whitespace-pre-line text-pretty text-sm leading-6 text-zinc-400">{item.text}</p>
-          <span className="mt-3 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-primary">Открыть сообщение <ArrowUpRight className="h-4 w-4" /></span>
+          <span className="mt-3 inline-flex min-h-10 items-center gap-2 text-xs font-semibold text-amber-200">Открыть сообщение <ArrowUpRight className="h-4 w-4" /></span>
         </button>
       </article>)}
     </div> : <div className="mt-3 rounded-[24px] bg-white/[0.025] px-6 py-10 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"><MessageSquareText className="mx-auto h-7 w-7 text-zinc-700" /><h3 className="mt-3 font-semibold">Сообщений пока нет</h3><p className="mx-auto mt-2 max-w-xs text-pretty text-sm leading-6 text-zinc-600">ЛокалОС покажет здесь новые публичные сообщения из ваших и отраслевых источников.</p>{canManageSources ? <button type="button" onClick={openSources} className="mt-4 min-h-11 rounded-[14px] bg-primary px-4 text-xs font-semibold text-white transition-transform active:scale-[0.96]">Добавить источник</button> : null}</div>}
