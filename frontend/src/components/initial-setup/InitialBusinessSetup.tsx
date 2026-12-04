@@ -531,9 +531,17 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
         : opportunities.partner_count > 0
         ? `Подобрали ${counted(opportunities.partner_count, 'кандидата', 'кандидатов', 'кандидатов')}.`
         : opportunities.map_search_failed ? 'В базе подборка пуста. Поиск на карте прервался.'
-        : opportunities.map_search_budget_used ? 'В базе подходящих компаний нет. Лимит чтения карт уже использован для карточки.'
+        : opportunities.map_search_budget_used ? 'Резервный поиск на картах исчерпал лимит.'
         : opportunities.map_search_started ? 'Поиск в базе и на карте пока не дал подходящих кандидатов.'
         : 'В базе LocalOS подходящих кандидатов рядом пока нет.'}</p>
+      {Boolean(opportunities.partners?.length) && <SetupDetails label="Посмотреть партнёров" title="Партнёры рядом"
+        description="Кандидаты в радиусе 2 км">
+        <ul className="space-y-2 text-sm">{opportunities.partners?.map(partner => <li key={partner.id}>
+          {partner.url ? <a href={partner.url} target="_blank" rel="noreferrer" className="font-medium underline">{partner.name}</a>
+            : <span className="font-medium">{partner.name}</span>}
+          <p className="text-muted-foreground">{[partner.category, `${partner.distance_m} м`].filter(Boolean).join(' · ')}</p>
+        </li>)}</ul>
+      </SetupDetails>}
     </SetupReply>
     <SetupReply>
       <p className="font-medium">

@@ -905,10 +905,11 @@ def _opportunity_summary(cursor, row, jobs):
         'city': opportunities.get('city'),
         'has_location': opportunities.get('has_location'),
         'partner_count': partners,
+        'partners': opportunities.get('partners') or [],
         'creator_count': len(opportunities.get('creators') or []),
         'gap_reported': bool(opportunities.get('gap_reported')),
         'map_search_failed': bool(opportunities.get('partner_search_unavailable')),
-        'map_search_started': bool(opportunities.get('provider_started')),
+        'map_search_started': bool(opportunities.get('map_search_attempted') or opportunities.get('provider_started')),
         'map_search_budget_used': blocked_by_budget,
     }
 

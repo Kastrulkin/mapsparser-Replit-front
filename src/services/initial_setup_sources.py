@@ -459,6 +459,55 @@ def _map_source_links(source, raw, website):
     return list(links.values())[:15]
 
 
+def read_yandex_places(city, category, latitude, longitude, lat_span, lon_span):
+    """Read the public search results from the built-in Yandex Maps reader."""
+    center = f'{longitude:.6f},{latitude:.6f}'
+    query = urlencode({
+        'text': f'{category} {city}', 'll': center, 'sll': center,
+        'spn': f'{lon_span:.6f},{lat_span:.6f}', 'z': '14',
+    })
+    response = outbound_network.public_pinned_get(
+        'https://yandex.ru/maps/?' + query, {'Accept': 'text/html'}, timeout=8, max_bytes=2_000_000,
+    )
+    if response.status_code != 200 or len(response.body) >= 2_000_000:
+        raise ValueError('Yandex Maps search page unavailable')
+    state = BeautifulSoup(response.body, 'html.parser').select_one('script.state-view[type="application/json"]')
+    if not state or not state.string:
+        raise ValueError('Yandex Maps search results unavailable')
+    data = json.loads(state.string)
+    stack = data.get('stack') if isinstance(data, dict) else None
+    if not isinstance(stack, list):
+        raise ValueError('Yandex Maps did not return a search page')
+    results = next((entry['results'] for entry in stack if isinstance(entry, dict)
+                    and isinstance(entry.get('results'), dict)), {})
+    items = results.get('items')
+    if not isinstance(items, list):
+        raise ValueError('Yandex Maps did not return a result list')
+    candidates = []
+    for item in items[:25]:
+        if not isinstance(item, dict) or item.get('type') != 'business':
+            continue
+        identifier = clean(item.get('id'), 32)
+        name = clean(item.get('title'), 250)
+        if not re.fullmatch(r'[0-9]{1,24}', identifier) or not name:
+            continue
+        coordinates = item.get('coordinates')
+        lon, lat = coordinates if isinstance(coordinates, list) and len(coordinates) == 2 else (None, None)
+        categories = item.get('categories')
+        labels = [clean(rubric.get('name'), 140) for rubric in categories if isinstance(rubric, dict)] if isinstance(categories, list) else []
+        slug = clean(item.get('seoname'), 150)
+        location_path = f'{slug}/{identifier}' if re.fullmatch(r'[a-zA-Z0-9_-]+', slug) else identifier
+        category_name = next((label for label in labels if category.casefold() in label.casefold()), '')
+        candidates.append({
+            'name': name, 'address': clean(item.get('address'), 500), 'city': city,
+            'category': category_name or next((label for label in labels if label), ''),
+            'source': 'yandex_maps', 'source_external_id': identifier,
+            'source_url': f'https://yandex.ru/maps/org/{location_path}/',
+            'longitude': lon, 'latitude': lat,
+        })
+    return candidates
+
+
 def read_map(source, snapshot, *, capture_method=None):
     provider, url = source['provider'], source['url']
     if snapshot:

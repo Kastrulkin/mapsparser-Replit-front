@@ -1,14 +1,17 @@
 """First local opportunities, using the company and creator catalogs."""
 import math
+import re
 import time
 import uuid
 from urllib.parse import urlsplit
 
 from psycopg2.extras import Json
+from urllib3.exceptions import HTTPError
 
 from services import initial_business_setup as setup
 from services.business_permissions import load_actor, require_permission
-from services.company_registry_service import observe_company_candidate, resolve_company_coordinates
+from services.company_registry_service import normalize_identity_url, observe_company_candidate, resolve_company_coordinates
+from services.initial_setup_sources import read_yandex_places
 from services.lead_journey_service import CREATOR_GAP_PREFIX
 from services.operator_async_jobs import create_operator_async_job
 
@@ -17,8 +20,11 @@ RADIUS_KM = 2
 RESULT_LIMIT = 5
 SEARCH_LIMIT = 8
 SEARCH_PROVIDER = 'apify_yandex'
+PARTNER_APIFY_CAP_CENTS = 4
+DEFAULT_CATEGORIES = ('коворкинг', 'бизнес-центр', 'организация мероприятий')
 PARTNER_CATEGORIES = {
     'automotive': ('автомойка', 'шиномонтаж', 'автозапчасти', 'прокат автомобилей', 'автоподбор'),
+    'healthcare': ('медицинская лаборатория', 'фитнес-клуб', 'аптека'),
     'beauty': ('студия йоги', 'фитнес', 'магазин косметики', 'фотостудия', 'ювелирный'),
     'food': ('коворкинг', 'фитнес', 'школа', 'магазин продуктов', 'организация мероприятий'),
     'lodging': ('экскурсии', 'прокат', 'кафе', 'туристическое агентство', 'трансфер'),
@@ -30,6 +36,7 @@ def categories(activity):
     name = activity.casefold()
     for kind, stems in (
         ('automotive', ('auto_service', 'автосервис', 'кузов', 'авторемонт')),
+        ('healthcare', ('healthcare', 'клиник', 'медицин', 'эндокрин', 'стоматолог')),
         ('beauty', ('beauty','salon','красот','космет','лазер','массаж')),
         ('food', ('food','cafe','коф','морожен','кондитер','ресторан','ice cream')),
         ('lodging', ('hotel','апартамент','аренд','гостиниц','гостев')),
@@ -37,7 +44,7 @@ def categories(activity):
     ):
         if any(stem in name for stem in stems):
             return PARTNER_CATEGORIES[kind]
-    return ('коворкинг', 'бизнес-центр', 'организация мероприятий')
+    return DEFAULT_CATEGORIES
 
 
 
@@ -71,9 +78,6 @@ def queue(cursor, row, profile, actor_id, *, refresh=False):
         stage='Ищем партнёров и блогеров', payload={}, max_attempts=1)
     if previous.get('scope') != scope:
         previous = {}
-    elif refresh and previous.get('provider_started') is True and previous.get('partner_search_unavailable'):
-        # An explicit retry can use the Yandex route after a failed legacy Google attempt.
-        previous = {**previous, 'provider_started': False}
     data['opportunities'] = {**previous, 'status': 'queued', 'job_id': job['id'], 'scope': scope, 'phase': 'database'}
 
 
@@ -89,7 +93,14 @@ def map_center(profile, sources):
     return None, None
 
 
-def nearby(cursor, business_id, lat, lon, suitable):
+def _partner_name(name):
+    words = re.sub(r'[^а-яёa-z0-9]+', ' ', name.casefold()).split()
+    if words and words[0] in ('клиника', 'автосервис', 'салон', 'ооо', 'ип'):
+        words = words[1:]
+    return ' '.join(words)
+
+
+def nearby(cursor, business_id, lat, lon, suitable, *, own_name=''):
     dy = RADIUS_KM / 110
     dx = dy / max(0.01, math.cos(math.radians(lat)))
     cursor.execute("""SELECT c.id,c.canonical_name name,c.primary_category category,l.address,l.latitude,l.longitude,
@@ -105,7 +116,10 @@ def nearby(cursor, business_id, lat, lon, suitable):
         (lat-dy, lat+dy, lon-dx, lon+dx, business_id, ['%'+category+'%' for category in suitable], lat, lon))
     from api.prospecting.search_routes import _geo_distance_km
     selected = {}
+    own_name = _partner_name(own_name)
     for row in cursor.fetchall():
+        if own_name and _partner_name(row['name']) == own_name:
+            continue
         distance = _geo_distance_km(lat, lon, float(row['latitude']), float(row['longitude']))
         if distance <= RADIUS_KM:
             company_id = str(row['id'])
@@ -114,7 +128,18 @@ def nearby(cursor, business_id, lat, lon, suitable):
             item.pop('longitude')
             if company_id not in selected or item['distance_m'] < selected[company_id]['distance_m']:
                 selected[company_id] = item
-    return sorted(selected.values(), key=lambda item: item['distance_m'])[:RESULT_LIMIT]
+    primary, secondary, names = {}, [], set()
+    for item in sorted(selected.values(), key=lambda candidate: candidate['distance_m']):
+        name = _partner_name(item['name'])
+        if name in names:
+            continue
+        names.add(name)
+        category = next((value for value in suitable if value in (item['category'] or '').casefold()), '')
+        if category and category not in primary:
+            primary[category] = item
+        else:
+            secondary.append(item)
+    return [*primary.values(), *secondary][:RESULT_LIMIT]
 
 
 def creator_shortlist(cursor, business_id, actor_id, city, topics):
@@ -185,25 +210,90 @@ def notify_catalog_gap(cursor, business_id, city):
     return bool(cursor.fetchone())
 
 
-def _map_search(city, address, suitable, latitude, longitude):
+def _map_span(latitude):
+    return 2 * RADIUS_KM / 110, 2 * RADIUS_KM / (110 * max(0.01, math.cos(math.radians(latitude))))
+
+
+def _native_map_search(city, suitable, latitude, longitude):
+    lat_span, lon_span = _map_span(latitude)
+    candidates = []
+    successful_reads = 0
+    for category in suitable:
+        try:
+            candidates.extend(read_yandex_places(city, category, latitude, longitude, lat_span, lon_span))
+            successful_reads += 1
+        except (HTTPError, OSError, ValueError):
+            continue
+    return candidates, successful_reads > 0
+
+
+def _map_search(city, suitable, latitude, longitude, *, record):
     from services.outreach_continuation import _start_search, _poll_search
-    config = {'search_source':'apify','billing_mode':'shared_balance_actual',
-              'search_call_cap_cents':int(setup.SETUP_APIFY_CAP * 100),
-              'max_candidates':SEARCH_LIMIT,'batch_size':SEARCH_LIMIT,
-              'queries':[{'query':suitable[0],'city':', '.join(part for part in (address,city) if part)}]}
-    lat_span = 2 * RADIUS_KM / 110
-    lon_span = lat_span / max(0.01, math.cos(math.radians(latitude)))
+    config = {'search_source': 'apify', 'billing_mode': 'shared_balance_actual',
+              'search_call_cap_cents': PARTNER_APIFY_CAP_CENTS,
+              'max_candidates': SEARCH_LIMIT, 'batch_size': SEARCH_LIMIT,
+              'queries': [{'query': suitable[0], 'city': city}]}
+    lat_span, lon_span = _map_span(latitude)
     run = _start_search(config, 0, apify_source=SEARCH_PROVIDER, map_input={
         'query': list(suitable), 'coordinates': f'{longitude},{latitude}',
         'viewportSpan': f'{lon_span:.6f},{lat_span:.6f}', 'includeReviews': False,
     })
-    deadline = time.monotonic()+90
-    while time.monotonic()<deadline:
-        results = _poll_search(run, SEARCH_LIMIT, apify_source=SEARCH_PROVIDER)
-        if results is not None:
-            return results
-        time.sleep(3)
+    record(run)
+    deadline = time.monotonic() + 90
+    try:
+        while time.monotonic() < deadline:
+            results = _poll_search(run, SEARCH_LIMIT, apify_source=SEARCH_PROVIDER)
+            if results is not None:
+                run['provider_status'] = 'SUCCEEDED'
+                return results
+            time.sleep(3)
+    finally:
+        record(run)
     raise TimeoutError('Поиск рядом ещё не завершился.')
+
+
+def _observe_search_results(conn, candidates):
+    observations = {}
+    for candidate in candidates:
+        url = normalize_identity_url(candidate.get('source_url'))
+        if urlsplit(url).scheme in ('http', 'https') and urlsplit(url).hostname and candidate.get('name'):
+            observations.setdefault(url, candidate)
+    cursor = conn.cursor()
+    try:
+        # Match the lock used by setup source collection. Different cabinets can
+        # discover a common business at the same time.
+        for url, candidate in sorted(observations.items()):
+            cursor.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', ('setup-company-source:' + url,))
+            observe_company_candidate(conn, candidate, source='initial_setup_nearby')
+    finally:
+        cursor.close()
+
+
+def _reserve_partner_apify(cursor, claimed):
+    business_id = claimed['business_id']
+    # The setup row is locked before checking this receipt. Resets and refreshes
+    # retain job history, including a reservation whose POST outcome is unknown.
+    cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE business_id=%s AND kind=%s
+        AND jsonb_exists(payload_json,'partner_apify_reserved') LIMIT 1""", (business_id, KIND))
+    if cursor.fetchone():
+        return False
+    cursor.execute("""UPDATE operator_async_jobs SET payload_json=payload_json || %s
+        WHERE id=%s AND business_id=%s AND status='running' AND lease_token=%s RETURNING id""",
+        (Json({'partner_apify_reserved': True, 'partner_apify_cap_cents': PARTNER_APIFY_CAP_CENTS}),
+         claimed['id'], business_id, claimed['lease_token']))
+    return bool(cursor.fetchone())
+
+
+def _record_partner_apify(cursor, claimed, run):
+    receipt = {'partner_apify_run_id': run['id']}
+    if 'usage_total_usd' in run:
+        receipt['partner_apify_usage_usd'] = run['usage_total_usd']
+    if run.get('provider_status'):
+        receipt['partner_apify_status'] = run['provider_status']
+    cursor.execute("""UPDATE operator_async_jobs SET payload_json=payload_json || %s
+        WHERE id=%s AND business_id=%s AND jsonb_exists(payload_json,'partner_apify_reserved')""",
+        (Json(receipt), claimed['id'], claimed['business_id']))
+    cursor.connection.commit()
 
 
 def _save_neighbors(cursor, profile, partners):
@@ -231,8 +321,12 @@ def process(claimed):
             return {'status':'obsolete'}
         city = str(profile.get('city') or '').strip()
         activity = row['data'].get('activity_type') or str(profile.get('business_type') or '')
-        suitable = categories(activity)
         sources = list(row['data'].get('sources', {}).values())
+        suitable = categories(activity)
+        if suitable == DEFAULT_CATEGORIES:
+            source_names = ' '.join(source.get('name') or '' for source in sources
+                                    if source.get('status') == 'ready' and not source.get('competitor'))
+            suitable = categories(source_names)
         lat, lon = map_center(profile, sources)
         if lat is None and profile.get('address'):
             from services.initial_setup_geocoding import resolve_address
@@ -261,26 +355,46 @@ def process(claimed):
                 setup.persist(cursor, row)
         if lat is not None:
             profile.update(latitude=lat, longitude=lon)
-        partners = nearby(cursor,business_id,lat,lon,suitable) if lat is not None else []
-        read_budget_used = setup.setup_map_read_budget_used(cursor, business_id)
-        can_search = lat is not None and city and not partners and not current.get('provider_started') and not read_budget_used
-        if can_search:
-            current.update(provider_started=SEARCH_PROVIDER, phase='map')
-            setup.persist(cursor,row)
+        partners = nearby(cursor,business_id,lat,lon,suitable,own_name=profile['name']) if lat is not None else []
+        should_search = lat is not None and city and not partners
+        if should_search:
+            current.update(map_search_attempted=True, phase='map')
+            setup.persist(cursor, row)
         db.conn.commit()
-        provider_error = bool(current.get('partner_search_unavailable')) and not partners
-        if can_search:
-            try:
-                for candidate in _map_search(city,str(profile.get('address') or ''),suitable,lat,lon):
-                    url = str(candidate.get('source_url') or '')
-                    if urlsplit(url).scheme in ('http','https') and candidate.get('name'):
-                        observe_company_candidate(db.conn,candidate,source='initial_setup_nearby')
-            except Exception:
-                db.conn.rollback()
-                provider_error = True
-            else:
-                provider_error = False
-                partners = nearby(cursor,business_id,lat,lon,suitable)
+        provider_error = False
+        partner_budget_used = False
+        if should_search:
+            candidates, native_available = _native_map_search(city, suitable, lat, lon)
+            row = setup.load(cursor, business_id, lock=True)
+            current = row.get('data', {}).get('opportunities') or {}
+            if current.get('job_id') != str(claimed['id']):
+                return {'status': 'obsolete'}
+            _observe_search_results(db.conn, candidates)
+            partners = nearby(cursor, business_id, lat, lon, suitable, own_name=profile['name'])
+            provider_error = not native_available and not partners
+            if not partners:
+                reserve = not current.get('provider_started') and _reserve_partner_apify(cursor, claimed)
+                partner_budget_used = not reserve
+                if reserve:
+                    current['provider_started'] = SEARCH_PROVIDER
+                    setup.persist(cursor, row)
+                db.conn.commit()
+                if reserve:
+                    try:
+                        candidates = _map_search(
+                            city, suitable, lat, lon,
+                            record=lambda run: _record_partner_apify(cursor, claimed, run),
+                        )
+                    except Exception:
+                        db.conn.rollback()
+                        provider_error = True
+                    else:
+                        row = setup.load(cursor, business_id, lock=True)
+                        if (row.get('data', {}).get('opportunities') or {}).get('job_id') != str(claimed['id']):
+                            return {'status': 'obsolete'}
+                        _observe_search_results(db.conn, candidates)
+                        partners = nearby(cursor, business_id, lat, lon, suitable, own_name=profile['name'])
+                        provider_error = False
         row = setup.load(cursor,business_id,lock=True)
         current = row.get('data', {}).get('opportunities') or {}
         if current.get('job_id') != str(claimed['id']):
@@ -298,7 +412,7 @@ def process(claimed):
         if partners:
             _save_neighbors(cursor,profile,partners)
         row['data']['opportunities'] = {**current, 'status':'ready','city':city,'partner_search_unavailable':provider_error,
-                                        'map_search_budget_used': read_budget_used and not current.get('provider_started'),
+                                        'map_search_budget_used': partner_budget_used,
                                         'partners':partners,'creators':creators,'creator_search_id':creator_job,
                                         'gap_reported':gap_reported,
                                         'has_location':lat is not None,'suggested_categories':list(suitable)}

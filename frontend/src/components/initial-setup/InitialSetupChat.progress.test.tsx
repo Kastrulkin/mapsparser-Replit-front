@@ -48,7 +48,7 @@ it('retains the map result as the progress moves from SEO to partner search and 
     status: 'ready', has_location: true, city: 'Ижевск', partner_count: 0, creator_count: 0,
     gap_reported: true, map_search_failed: false, map_search_started: false, map_search_budget_used: true,
   } }));
-  expect(screen.getByText(/Лимит чтения карт уже использован/)).toBeVisible();
+  expect(screen.getByText(/Резервный поиск на картах исчерпал лимит/)).toBeVisible();
   expect(screen.getByText('Начали подбор блогеров · Ижевск')).toBeVisible();
   expect(screen.queryByText(/Срочная задача для суперадмина/)).not.toBeInTheDocument();
   expect(screen.queryByRole('link', {name: 'Открыть задачу'})).not.toBeInTheDocument();
@@ -90,4 +90,20 @@ it('shows recognized photos in chat and lets an editor correct a category', () =
   fireEvent.change(fields[0], {target: {value: 'process'}});
   fireEvent.click(dialog.getByRole('button', {name: 'Сохранить категорию'}));
   expect(send).toHaveBeenCalledWith({action: 'photo_pick', key: 'hall', category: 'process'});
+});
+
+it('opens the actual nearby partner candidates from the chat result', () => {
+  render(pending({
+    ...base,
+    opportunities: {
+      status: 'ready', has_location: true, city: 'Ижевск', partner_count: 1, creator_count: 0,
+      gap_reported: false, map_search_failed: false, map_search_started: true, map_search_budget_used: false,
+      partners: [{id: 'partner-1', name: 'Фитнес рядом', category: 'Фитнес-клуб', distance_m: 540,
+        url: 'https://yandex.ru/maps/org/12345/'}],
+    },
+  }));
+  fireEvent.click(screen.getByRole('button', {name: 'Посмотреть партнёров'}));
+  const result = within(screen.getByRole('dialog', {name: 'Партнёры рядом'}));
+  expect(result.getByRole('link', {name: 'Фитнес рядом'})).toHaveAttribute('href', 'https://yandex.ru/maps/org/12345/');
+  expect(result.getByText('Фитнес-клуб · 540 м')).toBeVisible();
 });

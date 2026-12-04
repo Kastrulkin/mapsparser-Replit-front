@@ -26,6 +26,7 @@ export type SetupOpportunitySummary = {
   city?: string;
   has_location?: boolean;
   partner_count: number;
+  partners?: { id: string; name: string; category?: string; url?: string | null; distance_m: number }[];
   creator_count: number;
   gap_reported: boolean;
   gap_task?: { id: string; business_id: string; status: string; search_available: boolean } | null;
