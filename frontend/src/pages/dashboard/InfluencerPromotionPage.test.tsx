@@ -368,10 +368,12 @@ describe('InfluencerPromotionPage accessibility states', () => {
     vi.mocked(newAuth.makeRequest).mockResolvedValue({
       overview: { ...emptyOverview.overview, collaborations: [{ id: 'collaboration-42', display_name: 'Автор из ссылки', status: 'replied', campaign_title: 'Осенний запуск' }] },
     });
-    renderPage('/dashboard/influencers/operations?section=collaborations&collaboration_id=collaboration-42&business_id=business-1');
-    const collaboration = await screen.findByLabelText('Коллаборация: Автор из ссылки');
+    renderPage('/dashboard/influencers/operations?section=collaborations&collaboration_id=collaboration-42&business_id=business-1', 'es');
+    const collaboration = await screen.findByLabelText('Colaboración: Автор из ссылки');
     expect(collaboration).toHaveAttribute('id', 'collaboration-collaboration-42');
     expect(collaboration.className).toContain('ring-2');
+    expect(screen.getByText('Respuesta recibida')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Empezar a negociar' })).toBeInTheDocument();
   });
 
   it('explains when a collaboration deep link is not available in this business', async () => {

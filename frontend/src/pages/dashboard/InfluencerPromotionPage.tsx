@@ -1,3 +1,4 @@
+import { influencerCollaborationCopy } from '@/i18n/influencerCollaborationCopy';
 import { influencerMetricsCopy } from '@/i18n/influencerMetricsCopy';
 import { influencerInviteCopy } from '@/i18n/influencerInviteCopy';
 import { influencerCampaignCopy } from '@/i18n/influencerCampaignCopy';
@@ -216,38 +217,8 @@ type Overview = {
 const defaultCampaignCurrency = (location: string) => /tallinn|таллин/i.test(location) ? 'EUR' : 'RUB';
 type WorkspaceSection = 'search' | 'campaigns' | 'collaborations' | 'results';
 
-const statusLabel: Record<string, string> = {
-  ready: 'Поиск завершён',
-  partial: 'Найдена часть кандидатов',
-  draft: 'Черновик',
-  approved: 'Условия подтверждены',
-  active: 'Активна',
-  shortlisted: 'Подходит',
-  invitation_ready: 'Можно готовить сообщение',
-  invited: 'Приглашён',
-  replied: 'Получен ответ',
-  negotiating: 'Переговоры',
-  agreed: 'Условия согласованы',
-  published: 'Опубликовано',
-  measuring: 'Собираем результат',
-  completed: 'Завершено',
-  declined: 'Отказ',
-  overdue: 'Требует внимания',
-};
-
 const resultGroupOrder = ['best_fit', 'strong_local', 'precise_small_audience', 'needs_review', 'insufficient_data', 'excluded'];
 const resultsPageSize = 30;
-
-const nextCollaborationStatus: Record<string, { status: string; label: string }> = {
-  draft: { status: 'invited', label: 'Отметить приглашённым' },
-  invited: { status: 'replied', label: 'Зафиксировать ответ' },
-  replied: { status: 'negotiating', label: 'Начать согласование' },
-  negotiating: { status: 'agreed', label: 'Условия согласованы' },
-  agreed: { status: 'awaiting_content', label: 'Ожидаем материал' },
-  awaiting_content: { status: 'published', label: 'Материал опубликован' },
-  published: { status: 'measuring', label: 'Собирать результат' },
-  measuring: { status: 'completed', label: 'Завершить' },
-};
 
 const platformLabel: Record<string, string> = {
   instagram: 'Instagram', telegram: 'Telegram', threads: 'Threads', youtube: 'YouTube',
@@ -341,6 +312,35 @@ export const InfluencerPromotionPage = () => {
   const searchCopy = influencerSearchCopy[language];
   const campaignCopy = influencerCampaignCopy[language];
   const inviteCopy = influencerInviteCopy[language];
+  const collaborationCopy = influencerCollaborationCopy[language];
+  const campaignStatuses: Record<string, string> = {
+    draft: campaignCopy.draft, needs_review: campaignCopy.needsReview,
+    approved: campaignCopy.approved, active: campaignCopy.active, completed: campaignCopy.completed,
+  };
+  const statusLabel: Record<string, string> = {
+    ...campaignStatuses,
+    shortlisted: influencerResultCopy[language].shortlist,
+    invitation_ready: collaborationCopy.invitationReady,
+    invited: collaborationCopy.invited,
+    replied: collaborationCopy.replied,
+    negotiating: collaborationCopy.negotiating,
+    agreed: collaborationCopy.agreed,
+    awaiting_content: collaborationCopy.awaitingContent,
+    published: collaborationCopy.published,
+    measuring: collaborationCopy.measuring,
+    declined: collaborationCopy.declined,
+    overdue: collaborationCopy.overdue,
+  };
+  const nextCollaborationStatus: Record<string, { status: string; label: string }> = {
+    draft: { status: 'invited', label: collaborationCopy.markInvited },
+    invited: { status: 'replied', label: inviteCopy.reply },
+    replied: { status: 'negotiating', label: collaborationCopy.startNegotiating },
+    negotiating: { status: 'agreed', label: collaborationCopy.markAgreed },
+    agreed: { status: 'awaiting_content', label: collaborationCopy.markAwaiting },
+    awaiting_content: { status: 'published', label: collaborationCopy.markPublished },
+    published: { status: 'measuring', label: collaborationCopy.startMeasuring },
+    measuring: { status: 'completed', label: collaborationCopy.finish },
+  };
   const contactStatuses: Record<string, string> = {
     confirmed: inviteCopy.confirmed,
     public_unverified: inviteCopy.unverified,
@@ -353,10 +353,6 @@ export const InfluencerPromotionPage = () => {
     'формат': searchCopy.formats, 'бюджет или бартер': inviteCopy.compensation,
     'сроки': campaignCopy.period, 'права на материал': campaignCopy.rights,
     'принадлежность контакта автору': inviteCopy.ownership,
-  };
-  const campaignStatuses: Record<string, string> = {
-    draft: campaignCopy.draft, needs_review: campaignCopy.needsReview,
-    approved: campaignCopy.approved, active: campaignCopy.active, completed: campaignCopy.completed,
   };
   const resultCopy = influencerResultCopy[language];
   const resultGroups: Record<string, string> = {
@@ -1112,15 +1108,15 @@ export const InfluencerPromotionPage = () => {
       ) : null}
 
       {!loading && section === 'collaborations' ? (
-        <div id="influencer-panel-collaborations" role="tabpanel" aria-labelledby="influencer-tab-collaborations" className="space-y-4">{requestedCollaborationId && !loading && (!businessMatchesLink || !(overview?.collaborations || []).some((collaboration) => collaboration.id === requestedCollaborationId)) ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950">Коллаборация из ссылки недоступна в выбранном бизнесе. Проверьте выбор бизнеса и доступ.</p> : null}{(overview?.collaborations || []).length ? (overview?.collaborations || []).map((collaboration) => {
+        <div id="influencer-panel-collaborations" role="tabpanel" aria-labelledby="influencer-tab-collaborations" className="space-y-4">{requestedCollaborationId && !loading && (!businessMatchesLink || !(overview?.collaborations || []).some((collaboration) => collaboration.id === requestedCollaborationId)) ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950">{collaborationCopy.unavailable}</p> : null}{(overview?.collaborations || []).length ? (overview?.collaborations || []).map((collaboration) => {
           const draft = deliverableDrafts[collaboration.id] || emptyDeliverableDraft();
           const nextStatus = nextCollaborationStatus[collaboration.status];
-          return <section key={collaboration.id} id={`collaboration-${collaboration.id}`} tabIndex={-1} aria-label={`Коллаборация: ${collaboration.display_name}`} className={cn('rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06)] focus-visible:outline focus-visible:outline-2', requestedCollaborationId === collaboration.id && businessMatchesLink && 'ring-2 ring-slate-900')}>
+          return <section key={collaboration.id} id={`collaboration-${collaboration.id}`} tabIndex={-1} aria-label={`${collaborationCopy.title}: ${collaboration.display_name}`} className={cn('rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06)] focus-visible:outline focus-visible:outline-2', requestedCollaborationId === collaboration.id && businessMatchesLink && 'ring-2 ring-slate-900')}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div><div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{statusLabel[collaboration.status] || collaboration.status}</div><h2 className="mt-2 text-balance text-lg font-semibold text-slate-950">{collaboration.display_name}</h2></div>
-              <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600 tabular-nums">Материалов: {collaboration.deliverables?.length || 0}</div><Button variant="outline" onClick={() => void createCreatorRoom(collaboration)} disabled={busy === `room:${collaboration.id}`} className="min-h-10 rounded-xl">{busy === `room:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />}{collaboration.public_room_ready ? 'Обновить ссылку' : 'Создать ссылку автору'}</Button>{nextStatus ? <Button onClick={() => void updateCollaborationStatus(collaboration, nextStatus.status)} disabled={busy === `collaboration-status:${collaboration.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `collaboration-status:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ChevronRight className="mr-2 h-4 w-4" />}{nextStatus.label}</Button> : null}</div>
+              <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600 tabular-nums">{collaborationCopy.materials}: {formatNumber(collaboration.deliverables?.length)}</div><Button variant="outline" onClick={() => void createCreatorRoom(collaboration)} disabled={busy === `room:${collaboration.id}`} className="min-h-10 rounded-xl">{busy === `room:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />}{collaboration.public_room_ready ? collaborationCopy.refreshLink : collaborationCopy.createLink}</Button>{nextStatus ? <Button onClick={() => void updateCollaborationStatus(collaboration, nextStatus.status)} disabled={busy === `collaboration-status:${collaboration.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `collaboration-status:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ChevronRight className="mr-2 h-4 w-4" />}{nextStatus.label}</Button> : null}</div>
             </div>
-            {roomLinks[collaboration.id] ? <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center"><Input readOnly value={roomLinks[collaboration.id]} className="min-h-10 rounded-xl bg-white text-xs" /><Button variant="outline" onClick={() => void navigator.clipboard.writeText(roomLinks[collaboration.id])} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />Копировать</Button></div> : null}
+            {roomLinks[collaboration.id] ? <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center"><Input readOnly aria-label={collaborationCopy.createLink} value={roomLinks[collaboration.id]} className="min-h-10 rounded-xl bg-white text-xs" /><Button variant="outline" onClick={() => void navigator.clipboard.writeText(roomLinks[collaboration.id])} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />{collaborationCopy.copy}</Button></div> : null}
             {collaboration.deliverables?.length ? <div className="mt-4 divide-y divide-slate-100">{collaboration.deliverables.map((deliverable) => {
               const metricDraft = metricDrafts[deliverable.id] || { reach: '', clicks: '', inquiries: '', bookings: '', placementCost: '' };
               const updateMetric = (field: keyof MetricDraft, value: string) => setMetricDrafts((current) => ({ ...current, [deliverable.id]: { ...metricDraft, [field]: value } }));
@@ -1132,7 +1128,7 @@ export const InfluencerPromotionPage = () => {
             })}</div> : <p className="mt-4 text-pretty text-sm text-slate-500">Добавьте ожидаемый материал заранее или сохраните ссылку после публикации. Права на повторное использование останутся неподтверждёнными.</p>}
             <div className="mt-5 rounded-2xl bg-slate-50 p-4"><div className="text-sm font-semibold text-slate-900">Добавить материал</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label="Платформа" value={draft.platform} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, platform: event.target.value } }))} placeholder="telegram" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Формат материала" value={draft.deliverableType} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, deliverableType: event.target.value } }))} placeholder="пост, видео, обзор" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Ссылка на публикацию" value={draft.publicationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, publicationUrl: event.target.value } }))} placeholder="Ссылка — можно добавить позже" className="min-h-11 rounded-xl bg-white" /></div><div className="mt-4 border-t border-slate-200 pt-4"><div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Как измерим результат</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label="Ссылка бизнеса для UTM" value={draft.destinationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, destinationUrl: event.target.value } }))} placeholder="Ссылка бизнеса для UTM" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Промокод" value={draft.promoCode} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, promoCode: event.target.value } }))} placeholder="Промокод, если нужен" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Призыв к действию" value={draft.cta} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, cta: event.target.value } }))} placeholder="CTA: записаться, запросить расчёт…" className="min-h-11 rounded-xl bg-white" /></div><p className="mt-2 text-xs leading-5 text-slate-500">После подтверждения публикации LocalOS поставит снимки показателей через 24 часа, 7 и 14 дней.</p></div><Button onClick={() => void addDeliverable(collaboration)} disabled={busy === `deliverable:${collaboration.id}` || !draft.platform.trim() || !draft.deliverableType.trim()} className="mt-3 min-h-10 rounded-xl bg-slate-950 text-white">{busy === `deliverable:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Сохранить материал и измерение</Button></div>
           </section>;
-        }) : <EmptyState icon={Users} title="Активных коллабораций нет" description="Коллаборация появится после ответа автора и согласования условий. До этого кандидаты остаются внутри кампании." />}</div>
+        }) : <EmptyState icon={Users} title={collaborationCopy.empty} description={collaborationCopy.emptyHelp} />}</div>
       ) : null}
 
       {!loading && section === 'results' ? (
