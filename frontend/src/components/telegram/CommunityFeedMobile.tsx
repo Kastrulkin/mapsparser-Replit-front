@@ -207,9 +207,9 @@ export const CommunityFeedMobile = ({ scope, preview = false, openSources, openT
       {pending.length ? <motion.button type="button" initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0, y: -5 }} transition={spring} onClick={revealNew} className="sticky top-3 z-10 mb-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[15px] bg-primary px-4 text-xs font-semibold text-white shadow-[0_12px_32px_rgba(255,92,51,0.28)] transition-transform active:scale-[0.96]"><RefreshCw className="h-4 w-4" /><span className="tabular-nums">Новых сообщений: {pending.length}</span></motion.button> : null}
     </AnimatePresence>
 
-    {items.length ? <div className="divide-y divide-white/[0.06]">
-      {items.map((item) => <article key={item.id} className="py-5">
-        <button type="button" onClick={() => openExternal(item.url)} className="w-full text-left transition-[opacity,transform] active:scale-[0.96]">
+    {items.length ? <div className="space-y-3">
+      {items.map((item) => <article key={item.id} className="miniapp-panel">
+        <button type="button" onClick={() => openExternal(item.url)} className="w-full rounded-2xl px-4 py-4 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring motion-safe:transition-transform motion-safe:active:scale-[0.99]">
           <span className="flex items-center gap-2 text-[11px] text-zinc-600"><span className="font-semibold text-zinc-400">{item.source_name || 'Telegram'}</span><span>·</span><time dateTime={item.published_at}>{communityFeedTimeLabel(item.published_at)}</time></span>
           {item.title ? <h3 className="mt-2 text-balance text-[15px] font-semibold leading-5">{item.title}</h3> : null}
           <p className="mt-2 line-clamp-6 whitespace-pre-line text-pretty text-sm leading-6 text-zinc-400">{item.text}</p>

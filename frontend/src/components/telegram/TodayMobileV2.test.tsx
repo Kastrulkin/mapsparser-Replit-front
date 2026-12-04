@@ -36,7 +36,7 @@ describe('TodayMobileV2', () => {
       }] } }}
       loading={false} slowLoading={false} command="" setCommand={vi.fn()} ask={vi.fn()}
       openTarget={openTarget} openProgress={vi.fn()} track={vi.fn()} />);
-    expect(screen.getByRole('region', { name: 'Требует внимания' })).toBeVisible();
+    expect(screen.getByRole('region', { name: 'Требуют внимания' })).toBeVisible();
     expect(screen.getByText(/Пост согласован/)).toBeVisible();
     expect(screen.queryByText(/нет задач|ничего не требуется/i)).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Открыть пост', exact: true }));
@@ -136,7 +136,7 @@ describe('TodayMobileV2', () => {
 
     expect(screen.getByText('Сегодня ничего не ждёт вашего решения')).toBeVisible();
     expect(screen.getByText('За сутки новых результатов нет')).toBeVisible();
-    expect(screen.queryByRole('region', { name: 'Требует внимания' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Требуют внимания' })).not.toBeInTheDocument();
     expect(screen.queryByText('Показатели бизнеса')).not.toBeInTheDocument();
     expect(screen.getByRole('region', { name: 'Пульс сообщества' })).toBeVisible();
     expect(screen.getByRole('textbox', { name: 'Сообщение в чат' })).toBeVisible();
@@ -156,7 +156,7 @@ describe('TodayMobileV2', () => {
     expect(updates.getAllByText('Подобрали потенциальных партнёров')).toHaveLength(1);
     expect(updates.queryByText('Найден потенциальный партнёр')).not.toBeInTheDocument();
     expect(updates.getByText('Готовый черновик')).toBeVisible();
-    const attention = within(screen.getByRole('region', { name: 'Требует внимания' }));
+    const attention = within(screen.getByRole('region', { name: 'Требуют внимания' }));
     expect(attention.getByRole('button', { name: /Добавьте факты о бизнесе/ })).toBeVisible();
     expect(attention.queryByText('Готовый черновик')).not.toBeInTheDocument();
   });

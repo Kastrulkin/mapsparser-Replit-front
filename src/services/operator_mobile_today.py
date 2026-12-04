@@ -1239,7 +1239,7 @@ def list_mobile_result_history(
         if _table_exists(cursor, "prospectingleads"):
             cursor.execute("""
                 SELECT l.business_id, MAX(l.created_at) AS occurred_at, b.name AS business_name,
-                       COUNT(DISTINCT COALESCE(l.company_id::text, l.id::text)) AS count, MIN(NULLIF(l.name, '')) AS example
+                       COUNT(DISTINCT COALESCE(l.company_id::text, l.id::text)) AS count
                 FROM prospectingleads l JOIN businesses b ON b.id=l.business_id
                 WHERE l.business_id=ANY(%s) AND l.intent='partnership_outreach'
                   AND COALESCE(l.disqualification_reason,'')='' AND COALESCE(l.status,'') NOT IN ('excluded','rejected','archived')
@@ -1251,7 +1251,7 @@ def list_mobile_result_history(
                 count = _count_label(int(item["count"]), "потенциального партнёра", "потенциальных партнёра", "потенциальных партнёров")
                 results.append(_scoped_result(
                     item, item_id=f"partners:{item['business_id']}", kind="partners_found", screen="partnerships",
-                    title=f"Подобрали {count}", description=f"Среди них {item['example']}" if item.get("example") else "",
+                    title=f"Подобрали {count}",
                 ))
     if isinstance(progress, dict):
         for item in progress.get("recent_achievements") or []:

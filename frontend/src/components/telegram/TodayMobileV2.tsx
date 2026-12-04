@@ -329,8 +329,8 @@ export const TodayMobileV2 = ({
         </div>
       </section>}
 
-      {(showFocus || otherDecisions.length > 0) ? <section aria-label="Требует внимания">
-        <h2 className="mb-2 text-base font-semibold">Требует внимания</h2>
+      {(showFocus || otherDecisions.length > 0) ? <section aria-label="Требуют внимания">
+        <h2 className="mb-2 text-base font-semibold">Требуют внимания</h2>
         <div className="miniapp-panel p-4">
           {focusJourney?.business_id ? <JourneyActionCard action={focusJourney} businessId={focusJourney.business_id} surface={miniAppChannel()} dark onUpdated={focusJourney.id === linkedJourney?.id ? updateLinkedJourney || (() => refresh?.()) : () => refresh?.()} /> : focus?.screen !== 'journey_action' && focus && <>
             <p className="text-xs text-muted-foreground">{statusLabel(shownDecision)}</p>
