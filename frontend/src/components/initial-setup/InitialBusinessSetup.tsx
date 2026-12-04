@@ -54,6 +54,7 @@ type Setup = {
   seo_prepared: boolean;
   saved: boolean;
   owner_bot_links?: OwnerBotLinks;
+  viewer_is_owner?: boolean;
   started: boolean;
   activity_type?: string;
   draft_status?: string | null;
@@ -284,30 +285,37 @@ export function InitialSetupMenuResult({ businessId, section }: { businessId: st
   return null;
 }
 
-function OwnerBotLinks({ links }: { links: OwnerBotLinks }) {
+function SetupMiniAppLinks({ links, forClient }: { links: OwnerBotLinks; forClient: boolean }) {
   const [status, setStatus] = useState('');
-  const bots = [
-    { name: 'Telegram', url: links.telegram },
-    { name: 'MAX', url: links.max },
-  ].filter(bot => bot.url);
-  if (!bots.length) return null;
+  const maxUrl = links.max ? `${links.max}?startapp` : '';
+  if (!links.telegram && !maxUrl) return null;
 
   const copyLinks = async () => {
+    const lines = [
+      links.telegram && `Telegram — ${links.telegram} (в боте нажмите «LocalOS»)`,
+      maxUrl && `MAX — ${maxUrl}`,
+    ].filter(Boolean);
     try {
-      await navigator.clipboard.writeText(bots.map(bot => `${bot.name} — ${bot.url}`).join('\n'));
+      await navigator.clipboard.writeText(lines.join('\n'));
       setStatus('Ссылки скопированы.');
     } catch {
       setStatus('Скопируйте адрес через меню ссылки.');
     }
   };
   return <div className="space-y-2">
-    <p className="font-medium">Боты для владельца</p>
+    <p className="font-medium">Вход в мини-приложение</p>
     <div className="flex flex-wrap items-center gap-2">
-      {bots.map(bot => <Button key={bot.name} size="sm" variant="outline" asChild>
-        <a href={bot.url} target="_blank" rel="noreferrer">{bot.name}</a>
-      </Button>)}
-      <Button size="sm" variant="ghost" onClick={() => void copyLinks()}>Скопировать ссылки</Button>
+      {links.telegram && <Button size="sm" variant="outline" asChild>
+        <a href={links.telegram} target="_blank" rel="noreferrer">Через бота в Telegram</a>
+      </Button>}
+      {maxUrl && <Button size="sm" variant="outline" asChild>
+        <a href={maxUrl} target="_blank" rel="noreferrer">Открыть в MAX</a>
+      </Button>}
+      <Button size="sm" variant="ghost" onClick={() => void copyLinks()}>
+        {forClient ? 'Скопировать ссылки для клиента' : 'Скопировать ссылки'}
+      </Button>
     </div>
+    {links.telegram && <p className="text-muted-foreground">В боте Telegram нажмите «LocalOS».</p>}
     {status && <p role="status" className="text-muted-foreground">{status}</p>}
   </div>;
 }
@@ -679,6 +687,8 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     <Button variant="ghost" onClick={onExit}>Вернуться к рабочему чату</Button></div>;
 
   const run = setupRunState(state);
+  const ownCabinet = state?.viewer_is_owner === true && !state.provisional;
+  const forClient = isStaff && !ownCabinet;
   const sentSources = state?.sources.filter(source => !source.found_on) ?? [];
   const activity = state?.activity.filter(item => item.message !== 'Добавлены ссылки к настройке') ?? [];
   const hasAddedSources = state?.sources.some(source => source.status === 'added');
@@ -723,15 +733,16 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
       })}>{hasAddedSources ? 'Прочитать ссылки' : run.preparingFailed ? 'Повторить подготовку' : 'Подготовить черновик'}</Button>
     </SetupReply>}
     {state && allowReview && <SetupReply>
-      <p className="font-medium">{state.saved ? 'Кабинет сохранён.' : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
+      <p className="font-medium">{state.saved ? (ownCabinet ? 'Ваш кабинет готов.' : 'Кабинет сохранён.')
+        : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
       <div className="flex flex-wrap gap-2">
         <ReviewDetails state={state} send={send} busy={busy} />
         {canEdit && state.saved && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
       </div>
-      {state.saved && state.owner_bot_links && <OwnerBotLinks links={state.owner_bot_links} />}
-      {isStaff && state.saved && !state.seo_dirty && <SetupDetails label="Доступ владельцу"
-        title="Доступ владельцу" description="Подготовьте ссылку для входа в кабинет">
+      {state.saved && state.owner_bot_links && <SetupMiniAppLinks links={state.owner_bot_links} forClient={forClient} />}
+      {forClient && state.saved && !state.seo_dirty && <SetupDetails label="Подготовить доступ по почте"
+        title="Доступ для владельца" description="Подготовьте ссылку для входа в кабинет">
         <Handoff key={state.business_id} state={state} />
       </SetupDetails>}
     </SetupReply>}
