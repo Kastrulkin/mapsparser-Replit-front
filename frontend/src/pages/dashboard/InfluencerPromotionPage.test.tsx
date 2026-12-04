@@ -302,21 +302,21 @@ describe('InfluencerPromotionPage accessibility states', () => {
       }
       return {};
     });
-    renderPage();
-    await screen.findByRole('heading', { name: 'Подходящих авторов ещё не искали' });
-    await user.click(screen.getByRole('tab', { name: 'Кампании' }));
+    renderPage('/dashboard/influencers/operations', 'es');
+    await screen.findByRole('heading', { name: 'Todavía no has buscado creadores' });
+    await user.click(screen.getByRole('tab', { name: 'Campañas' }));
 
-    expect(screen.getByRole('button', { name: 'Подготовить контакт: Локальный автор' })).toBeDisabled();
-    await user.click(screen.getByRole('button', { name: 'Черновик приглашения: Локальный автор' }));
+    expect(screen.getByRole('button', { name: 'Preparar contacto: Локальный автор' })).toBeDisabled();
+    await user.click(screen.getByRole('button', { name: 'Borrador de invitación: Локальный автор' }));
 
     expect(await screen.findByText(/локальном wellness/)).toBeInTheDocument();
-    expect(screen.getByText(/принадлежность не подтверждена/)).toBeInTheDocument();
-    expect(screen.getByText(/бюджет или бартер, сроки, права на материал/)).toBeInTheDocument();
-    const confirmButton = screen.getByRole('button', { name: 'Подтвердить контакт' });
+    expect(screen.getByText(/titularidad sin verificar/)).toBeInTheDocument();
+    expect(screen.getByText(/presupuesto o intercambio, Plazos, Derechos de uso/)).toBeInTheDocument();
+    const confirmButton = screen.getByRole('button', { name: 'Verificar contacto' });
     expect(confirmButton).toBeDisabled();
     await user.click(screen.getByRole('checkbox'));
     await user.click(confirmButton);
-    expect(await screen.findByText('Контакт подтверждён')).toBeInTheDocument();
+    expect(await screen.findByText('Contacto verificado')).toBeInTheDocument();
   });
 
   it('prefills safe timing and rights without inventing a budget', async () => {
