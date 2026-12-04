@@ -368,7 +368,7 @@ def _mobile_active_job(cursor, *, user_id: str, scope: dict, is_superadmin: bool
         FROM operator_async_jobs
         WHERE user_id = %s
           AND status IN ('queued', 'running', 'waiting_for_review')
-          AND NOT (payload_json ? 'team_task_delivery')
+          AND (payload_json->'team_task_delivery') IS NULL
           AND (%s OR business_id = ANY(%s))
         ORDER BY updated_at DESC
         LIMIT 1
@@ -453,7 +453,7 @@ def _mobile_background_tasks(cursor, scope: dict) -> list[dict]:
         FROM operator_async_jobs job
         LEFT JOIN businesses business ON business.id = job.business_id
         WHERE (%s OR job.business_id = ANY(%s))
-          AND NOT (job.payload_json ? 'team_task_delivery')
+          AND (job.payload_json->'team_task_delivery') IS NULL
         ORDER BY job.updated_at DESC
         LIMIT 25
         """,

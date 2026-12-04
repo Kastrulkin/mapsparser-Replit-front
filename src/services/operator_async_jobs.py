@@ -138,7 +138,7 @@ def load_operator_async_job(
     scope: dict[str, Any],
     is_superadmin: bool = False,
 ) -> dict[str, Any] | None:
-    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s AND NOT (payload_json ? 'team_task_delivery')", (job_id,))
+    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s AND (payload_json->'team_task_delivery') IS NULL", (job_id,))
     row = _row(cursor, cursor.fetchone())
     if not row:
         return None
@@ -162,7 +162,7 @@ def list_operator_async_jobs(
     limit: int = 25,
 ) -> dict[str, Any]:
     clean_limit = max(1, min(100, int(limit)))
-    clauses = ["NOT (job.payload_json ? 'team_task_delivery')"]
+    clauses = ["(job.payload_json->'team_task_delivery') IS NULL"]
     params: list[Any] = []
     if not (is_superadmin and scope.get("kind") == "platform"):
         clauses.append("job.user_id = %s")
