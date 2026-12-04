@@ -24,3 +24,24 @@ it('renders breadcrumbs above the setup chat and returns to the selected workspa
   fireEvent.click(chat);
   expect(await breadcrumb.findByRole('link', { name: 'Чат с LocalOS' })).toHaveAttribute('aria-current', 'page');
 });
+
+it.each([
+  'Запусти первичную настройку',
+  'Запусти апервичную настройку',
+  'Проведи первчиную настройку',
+  'Начать первичную настройку',
+])('opens the setup instead of asking for clarification for “%s”', async (request) => {
+  window.localStorage.setItem('language', 'ru');
+  vi.mocked(api.post).mockClear();
+  vi.mocked(api.get).mockResolvedValue({ data: { messages: [], available: true, can_edit: true, setup: null } });
+  render(<MemoryRouter initialEntries={['/dashboard/operator?business_id=company']}>
+    <LanguageProvider>
+      <OperatorWorkspace context={{ currentBusinessId: 'company', currentBusiness: { id: 'company', name: 'Компания' } }} />
+    </LanguageProvider>
+  </MemoryRouter>);
+  const input = await screen.findByRole('textbox', { name: 'Вопрос или поручение для LocalOS' });
+  fireEvent.change(input, { target: { value: request } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  expect(await screen.findByText('Пришлите ссылку на карты, сайт или соцсеть.')).toBeVisible();
+  expect(api.post).not.toHaveBeenCalled();
+});

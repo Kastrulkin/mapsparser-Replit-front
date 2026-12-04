@@ -328,6 +328,18 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   useEffect(() => {
     if (setupLink && setupBusinessId) setSetupRequested(true);
   }, [setupLink, setupBusinessId]);
+  const openInitialSetup = () => {
+    if (!currentBusinessId) return;
+    setSetupRequested(true);
+    if (!panel) {
+      setSearchParams(current => {
+        const next = new URLSearchParams(current);
+        next.set('setup', '1');
+        next.set('business_id', currentBusinessId);
+        return next;
+      }, { replace: true });
+    }
+  };
   const exitInitialSetup = () => {
     setSetupRequested(false);
     setChatMessage('');
@@ -582,15 +594,15 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     const text = (overrideText || chatMessage).trim();
     const platformScope = controlScope?.kind === 'platform';
     if ((!currentBusinessId && !platformScope) || !text || chatSendInFlightRef.current) return;
+    if (currentBusinessId && !source && /^(?:начать|начни|открой|открыть|продолжи|продолжить|проведи|провести|запусти|запустить|сделай|сделать)\s+(?:а?перв(?:ич|чи)н\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!?]?$/i.test(text)) {
+      openInitialSetup();
+      setChatMessage('');
+      return;
+    }
     if (setupMode && !source) {
       const action = initialSetup.state ? 'message' : 'start';
       const ok = await initialSetup.send({ action, message: text, auto: true });
       if (ok) setChatMessage('');
-      return;
-    }
-    if (currentBusinessId && !source && /^(?:начать|начни|открой|продолжи)\s+(?:первичн\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!]?$/i.test(text)) {
-      setSetupRequested(true);
-      setChatMessage('');
       return;
     }
     const asksAllClients = /всем\s+клиент|все\s+клиент|всем\s+бизнес|все\s+бизнес|по\s+всем\s+(компан|точк)|all\s+(clients|businesses)|every\s+client/i.test(text);
@@ -678,15 +690,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
       pendingRequest.current = { businessId: "", text: "", groupId: "", id: "" };
       appendPair(text, result);
       if (result.capability === 'business.initial_setup' && ['queued', 'processing', 'completed'].includes(result.status)) {
-        setSetupRequested(true);
-        if (!panel) {
-          setSearchParams(current => {
-            const next = new URLSearchParams(current);
-            next.set('setup', '1');
-            next.set('business_id', currentBusinessId);
-            return next;
-          }, { replace: true });
-        }
+        openInitialSetup();
       }
       if (result.task?.id && (!result.task.business_id || result.task.business_id === currentBusinessId)) {
         const task = { ...result.task, business_id: currentBusinessId };
