@@ -12,6 +12,6 @@ describe('content calendar truthful readiness', () => {
     expect(source).toContain("selectedPhoto.analysis_status !== 'analyzed' ? 'Качество ещё не оценено'");
   });
   it('shows a review state instead of ready when review is pending', () => {
-    expect(source).toContain('needsReviewCount > 0 ? calendarCopy.needsReview : calendarCopy.contentReady');
+    expect(source).toContain('needsReviewCount > 0 ? calendarCopy.needsReview : items.some(itemHasUsableText) ? calendarCopy.contentReady');
   });
 });

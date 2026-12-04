@@ -1,7 +1,6 @@
 import { DiskImportPanel } from '@/components/DiskImportPanel';
 import { ExternalDriveVideos } from '@/components/ExternalDriveVideos';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
-import { AnimatePresence, motion, type Transition } from 'framer-motion';
 import {
 	AlertCircle,
 	CalendarDays,
@@ -15,8 +14,8 @@ import {
 	FileText,
   GripVertical,
 	ImageIcon,
-	Lightbulb,
 	Loader2,
+	Lightbulb,
 	MessageCircleQuestion,
 	MapPinned,
 	MessageCircle,
@@ -47,21 +46,15 @@ import { Textarea } from '@/components/ui/textarea';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { API_URL } from '@/config/api';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { fillContentCalendarTemplate, getContentCalendarCopy, getDemoContentCalendarThemes, localizeContentCalendarStatus } from '@/i18n/contentCalendarCopy';
 import { getContentWorkspaceControlsCopy, getContentWorkspaceCopy } from '@/i18n/contentWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
 import { cn } from '@/lib/utils';
 import { DemoContentPlanPage } from './demo/DemoContentPlanPage';
-import { localizeDemoBusinessName } from './operatorPageCopy';
-
-type DashboardBusiness = {
-  id: string;
-  name?: string;
-};
 
 type DashboardOutletContext = {
   currentBusinessId?: string | null;
-  currentBusiness?: DashboardBusiness | null;
   demoMode?: boolean;
 };
 
@@ -294,7 +287,6 @@ type CreatePlanDraft = {
 
 const CONTENT_VIEW_STORAGE_KEY = 'localos_content_view_v1';
 const CONTENT_SECTION_STORAGE_KEY = 'localos_content_section_v1';
-const PLAN_GENERATION_MIN_DURATION_MS = 6500;
 const DEFAULT_PLAN_PERIODS = [30];
 
 const russianCountLabel = (value: number, forms: [string, string, string]) => {
@@ -816,18 +808,14 @@ const placementTargetUrl = (post: SocialPost) => String(
   || '',
 ).trim();
 
-const draftFeedbackSpring: Transition = { type: 'spring', duration: 0.3, bounce: 0 };
-
-const DraftGenerationFeedback = ({ ready }: { ready: boolean }) => {
-  const [progress, setProgress] = useState(12);
-  useEffect(() => {
-    if (ready) { setProgress(100); return; }
-    const interval = window.setInterval(() => setProgress((value) => Math.min(92, value + 4)), 220);
-    return () => window.clearInterval(interval);
-  }, [ready]);
-  const stage = progress < 38 ? 'Изучаем тему и данные бизнеса' : progress < 72 ? 'Собираем полезный текст' : progress < 100 ? 'Проверяем тон и факты' : 'Текст готов к вашей проверке';
-  return <motion.div aria-live="polite" initial={{ opacity: 0, y: 8, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} transition={draftFeedbackSpring} className={`rounded-2xl px-4 py-3 shadow-[0_0_0_1px_rgba(148,163,184,0.16),0_12px_32px_rgba(15,23,42,0.06)] transition-[background-color,box-shadow] ${ready ? 'bg-emerald-50' : 'bg-orange-50'}`}><div className="flex items-center gap-3"><span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${ready ? 'bg-emerald-100 text-emerald-700' : 'bg-orange-100 text-orange-700'}`}><AnimatePresence initial={false} mode="popLayout">{ready ? <motion.span key="done" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Check className="h-5 w-5" /></motion.span> : <motion.span key="work" initial={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }} exit={{ opacity: 0, scale: 0.25, filter: 'blur(4px)' }} transition={draftFeedbackSpring}><Sparkles className="h-5 w-5" /></motion.span>}</AnimatePresence></span><div className="min-w-0 flex-1"><div className="text-sm font-semibold text-slate-950">{ready ? 'Готово — можно редактировать' : 'LocalOS готовит черновик'}</div><div className="mt-1 text-xs text-slate-600">{stage}</div></div><b className={`tabular-nums text-xs ${ready ? 'text-emerald-700' : 'text-orange-700'}`}>{progress}%</b></div><div className="mt-3 h-1.5 overflow-hidden rounded-full bg-white/80"><motion.div className={`h-full rounded-full ${ready ? 'bg-emerald-500' : 'bg-orange-500'}`} animate={{ width: `${progress}%` }} transition={draftFeedbackSpring} /></div></motion.div>;
-};
+const DraftGenerationFeedback = ({ ready }: { ready: boolean }) => (
+  <div role="status" className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 px-4 py-3 text-foreground">
+    {ready ? <Check aria-hidden="true" className="mt-0.5 size-5 shrink-0" /> : <Loader2 aria-hidden="true" className="mt-0.5 size-5 shrink-0 animate-spin motion-reduce:animate-none" />}
+    <div><p className="text-sm font-medium">{ready ? 'Текст готов к вашей проверке' : 'LocalOS готовит черновик'}</p>
+      <p className="mt-1 text-xs text-muted-foreground">{ready ? 'Проверьте факты и формулировки перед утверждением.' : 'Ожидаем результат подготовки. Текст появится здесь.'}</p>
+    </div>
+  </div>
+);
 
 function ContentWorkspace() {
   const navigate = useNavigate();
@@ -836,7 +824,7 @@ function ContentWorkspace() {
   const contentCopy = getContentWorkspaceCopy(language);
   const calendarCopy = getContentCalendarCopy(language);
   const contentControls = getContentWorkspaceControlsCopy(language);
-  const { currentBusinessId, currentBusiness, demoMode } = useOutletContext<DashboardOutletContext>();
+  const { currentBusinessId, demoMode } = useOutletContext<DashboardOutletContext>();
   const [context, setContext] = useState<ContentPlanContext | null>(null);
   const [plans, setPlans] = useState<PlanPayload[]>([]);
   const [currentPlan, setCurrentPlan] = useState<PlanPayload | null>(null);
@@ -899,8 +887,6 @@ function ContentWorkspace() {
   const [createStep, setCreateStep] = useState<ModalStep>('setup');
   const [createDraft, setCreateDraft] = useState<CreatePlanDraft>(DEFAULT_CREATE_DRAFT);
   const [generating, setGenerating] = useState(false);
-  const [generationProgress, setGenerationProgress] = useState(0);
-  const [generationCards, setGenerationCards] = useState(0);
   const mediaUploadInputRef = useRef<HTMLInputElement | null>(null);
   const requestedContentTarget = useMemo(() => {
     const params = new URLSearchParams(location.search);
@@ -938,11 +924,6 @@ function ContentWorkspace() {
     return periods.length > 0 ? Array.from(new Set(periods)).sort((left, right) => left - right) : DEFAULT_PLAN_PERIODS;
   }, [context]);
 
-  const filledDays = useMemo(() => {
-    const filled = new Set(items.filter((item) => itemHasUsableText(item)).map(getItemDateKey).filter(Boolean));
-    return filled.size;
-  }, [items]);
-  const totalDays = Number(currentPlan?.period_days || 30);
   const needsReviewCount = Number(socialSummary?.needs_review || 0) || items.filter((item) => itemHasUsableText(item) && getItemStatusLabel(item, postsByItem[item.id] || [], currentPlan) === 'Нужно проверить').length;
   const nextItem = useMemo(() => {
     const today = toIsoDate(new Date());
@@ -1038,6 +1019,7 @@ function ContentWorkspace() {
     setCurrentPlan(null);
     setSocialPosts([]);
     setSocialSummary(null);
+    setGenerating(false);
     setSelectedItemId('');
     if (!currentBusinessId) {
       setContext(null);
@@ -1132,15 +1114,6 @@ function ContentWorkspace() {
       return { ...prev, periodDays: allowedPlanPeriods[0] || 30 };
     });
   }, [allowedPlanPeriods]);
-
-  useEffect(() => {
-    if (!generating) return;
-    const interval = window.setInterval(() => {
-      setGenerationProgress((value) => Math.min(value + 7, 92));
-      setGenerationCards((value) => Math.min(value + 2, 28));
-    }, 420);
-    return () => window.clearInterval(interval);
-  }, [generating]);
 
   const openItem = (item: PlanItem, trigger: HTMLButtonElement) => {
     publicationTriggerRef.current = trigger;
@@ -1979,19 +1952,18 @@ function ContentWorkspace() {
   };
 
   const createPlan = async () => {
-    if (!currentBusinessId) return;
+    if (!currentBusinessId || generating) return;
     if (getSelectedCount(createDraft.channels) === 0) {
       setError('Выберите хотя бы один канал для контент-плана.');
       return;
     }
-    const generationStartedAt = Date.now();
+    const generationScope = contentLoadSequenceRef.current;
+    const isCurrentGeneration = () => generationScope === contentLoadSequenceRef.current;
     const normalizedPeriodDays = allowedPlanPeriods.includes(createDraft.periodDays)
       ? createDraft.periodDays
       : allowedPlanPeriods[0] || 30;
     setGenerating(true);
     setCreateOpen(false);
-    setGenerationProgress(8);
-    setGenerationCards(2);
     setCreateDraft((prev) => ({ ...prev, periodDays: normalizedPeriodDays }));
     setError('');
     try {
@@ -2013,21 +1985,19 @@ function ContentWorkspace() {
           },
         }),
       });
+      if (!isCurrentGeneration()) return;
       const plan = response.plan || null;
       setCurrentPlan(plan);
       if (plan?.id) {
-        await loadSocialPosts(plan.id);
+        await loadSocialPosts(plan.id, generationScope);
+        if (!isCurrentGeneration()) return;
       }
       const plansResponse = await newAuth.makeRequest(`/content-plans?business_id=${encodeURIComponent(currentBusinessId)}`, { method: 'GET' });
+      if (!isCurrentGeneration()) return;
       setPlans(workingContentPlans(Array.isArray(plansResponse.plans) ? plansResponse.plans : []));
-      const elapsed = Date.now() - generationStartedAt;
-      const remainingDelay = Math.max(750, PLAN_GENERATION_MIN_DURATION_MS - elapsed);
-      window.setTimeout(() => {
-        setGenerationProgress(100);
-        setGenerationCards(Math.max(32, normalizedPeriodDays));
-        setGenerating(false);
-      }, remainingDelay);
+      setGenerating(false);
     } catch (createError) {
+      if (!isCurrentGeneration()) return;
       setGenerating(false);
       setError(createError instanceof Error ? createError.message : 'Не удалось создать план');
     }
@@ -2082,8 +2052,8 @@ function ContentWorkspace() {
 
   const renderPlanModal = () => (
     <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-      <DialogContent className="max-w-3xl rounded-3xl border-slate-200 p-0">
-        <div className="p-6">
+      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border-border p-0">
+        <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl">Создать контент-план</DialogTitle>
             <DialogDescription>
@@ -2223,7 +2193,7 @@ function ContentWorkspace() {
             </div>
           )}
         </div>
-        <DialogFooter className="border-t border-slate-100 px-6 py-4">
+        <DialogFooter className="shrink-0 border-t border-border px-4 py-4 sm:px-6">
           {createStep === 'preview' ? (
             <Button type="button" variant="outline" onClick={() => setCreateStep('setup')}>
               Назад
@@ -2422,118 +2392,31 @@ function ContentWorkspace() {
   );
 
   const renderEmptyState = () => (
-    <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
-      <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-        <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-sm font-medium text-slate-700">
-            <Sparkles className="h-4 w-4" />
-            ИИ-маркетолог
-          </div>
-          <h1 className="mt-5 text-4xl font-semibold tracking-tight text-slate-950">
-            Ваш календарь пока пуст
-          </h1>
-          <p className="mt-4 max-w-xl text-base leading-7 text-slate-600">
-            LocalOS может подготовить месяц публикаций для карт и соцсетей. Вы увидите готовый календарь, а потом быстро проверите важное.
-          </p>
-          <Button type="button" onClick={() => setCreateOpen(true)} className="mt-6 rounded-2xl bg-slate-950 px-5 py-6 text-base text-white hover:bg-slate-800">
-            Создать первый план
-          </Button>
-        </div>
-        <div className="rounded-[28px] border border-slate-200 bg-slate-50 p-4 opacity-70">
-          <div className="grid grid-cols-7 gap-2">
-            {Array.from({ length: 28 }, (_, index) => (
-              <div key={index} className="min-h-20 rounded-2xl bg-white p-2 shadow-sm">
-                <div className="text-xs font-semibold text-slate-300">{index + 1}</div>
-                {[2, 4, 7, 9, 12, 15, 18, 22, 25].includes(index) ? (
-                  <div className="mt-2 rounded-xl bg-slate-900/10 px-2 py-1 text-[10px] font-semibold text-slate-500">
-                    Пост готов
-                  </div>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
+    <section className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card px-5 py-7">
+      <CalendarDays className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+      <div>
+        <h2 className="text-lg font-medium text-foreground">{language === 'ru' ? 'Календарь пока пуст' : 'Your calendar is empty'}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">
+          {language === 'ru' ? 'Выберите каналы и период для первого плана.' : 'Choose channels and dates for your first plan.'}
+        </p>
       </div>
-    </div>
+    </section>
   );
 
   const renderGenerating = () => (
-    <div className="grid gap-5 lg:grid-cols-[1fr_320px]">
-      <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">Подготавливаем контент</div>
-            <div className="mt-3 text-3xl font-semibold text-slate-950">{generationCards} из {Math.max(32, createDraft.periodDays)} публикаций</div>
-          </div>
-          <div className="text-sm font-medium text-slate-500">{generationProgress}%</div>
-        </div>
-        <Progress
-          value={generationProgress}
-          aria-label="Подготовка контент-плана"
-          className="mt-5 h-3 bg-slate-100"
-        />
-        <div className="mt-6 grid grid-cols-7 gap-2">
-          {Array.from({ length: 35 }, (_, index) => {
-            const filled = index < generationCards;
-            return (
-              <div key={index} className="min-h-24 rounded-2xl border border-slate-200 bg-slate-50 p-2">
-                <div className="text-xs font-semibold text-slate-300">{index + 1}</div>
-                {filled ? (
-                  <div className="mt-2 animate-in fade-in slide-in-from-bottom-1 rounded-xl bg-slate-950 px-2 py-1.5 text-[10px] font-semibold text-white">
-                    Публикация
-                  </div>
-                ) : null}
-              </div>
-            );
-          })}
-        </div>
+    <section role="status" aria-live="polite" className="localos-work-surface flex items-start gap-3 rounded-2xl border border-warning/40 bg-card p-5 text-card-foreground sm:p-6">
+      <Loader2 aria-hidden="true" className="mt-1 size-5 shrink-0 animate-spin motion-reduce:animate-none" />
+      <div><h2 className="text-lg font-medium">{language === 'ru' ? 'Подготавливаем контент-план' : 'Preparing your content plan'}</h2>
+        <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">{language === 'ru' ? 'Ожидаем результат подготовки. Покажем материалы, когда они будут готовы. Публикация потребует вашего подтверждения.' : 'Waiting for the preparation result. Materials will appear when ready. Publication requires your approval.'}</p>
       </div>
-      <div className="rounded-[28px] border border-slate-200 bg-slate-950 p-5 text-white shadow-sm">
-        <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">Что делает ИИ</div>
-        <div className="mt-5 space-y-4 text-sm">
-          {[
-            ['Анализируем отзывы', generationProgress > 10],
-            ['Проверяем праздники', generationProgress > 24],
-            ['Анализируем конкурентов', generationProgress > 38],
-            ['Подбираем темы', generationProgress > 52],
-            ['Пишем публикации', generationProgress > 66],
-          ].map(([label, done]) => (
-            <div key={String(label)} className="flex items-center gap-3">
-              {done ? <CheckCircle2 className="h-5 w-5 text-emerald-300" /> : <Loader2 className="h-5 w-5 animate-spin text-slate-500" />}
-              <span className={done ? 'text-white' : 'text-slate-400'}>{label}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
+    </section>
   );
 
   const renderAiSidebar = () => (
-    <aside className="space-y-4">
-      <div className="rounded-[28px] border border-slate-200 bg-white p-5 shadow-sm">
-        <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{calendarCopy.today}</div>
-        <div className="mt-4 space-y-3">
-          <Insight icon={<CheckCircle2 className="h-4 w-4 text-emerald-600" />} text={`${calendarCopy.createdPosts}: ${items.filter(itemHasUsableText).length}`} />
-          <Insight icon={<AlertCircle className="h-4 w-4 text-amber-600" />} text={`${calendarCopy.requiresReview}: ${needsReviewCount}`} />
-          <Insight icon={<Lightbulb className="h-4 w-4 text-blue-600" />} text={calendarCopy.eventSuggestion} detail={calendarCopy.eventReason} />
-          <Insight icon={<Star className="h-4 w-4 text-violet-600" />} text={calendarCopy.competitorSuggestion} detail={calendarCopy.competitorReason} />
-          <Insight icon={<Eye className="h-4 w-4 text-slate-600" />} text={calendarCopy.photoSuggestion} detail={calendarCopy.photoReason} />
-        </div>
-      </div>
-      <div className="rounded-[28px] border border-slate-200 bg-slate-950 p-5 text-white shadow-sm">
-        <div className="text-sm font-semibold text-slate-300">{calendarCopy.nextAction}</div>
-        <div className="mt-2 text-xl font-semibold">
-          {needsReviewCount > 0 ? calendarCopy.reviewPosts : nextItem ? calendarCopy.nearestReady : calendarCopy.createPlan}
-        </div>
-        <p className="mt-2 text-sm leading-6 text-slate-300">
-          {needsReviewCount > 0
-            ? calendarCopy.reviewHint
-            : nextItem
-              ? fillContentCalendarTemplate(calendarCopy.nextHint, { date: formatDate(nextItem.scheduled_for, language) })
-              : calendarCopy.prepareHint}
-        </p>
-      </div>
-    </aside>
+    <details className="rounded-2xl border border-border bg-card px-4 py-2 text-card-foreground">
+      <summary className="flex min-h-11 cursor-pointer items-center justify-between gap-2 text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{calendarCopy.nextAction}<ChevronDown aria-hidden="true" className="size-4" /></summary>
+      <p className="pb-3 text-sm leading-6 text-muted-foreground">{needsReviewCount > 0 ? calendarCopy.reviewHint : nextItem ? (language === 'ru' ? 'Откройте ближайший материал и проверьте текст, дату и каналы.' : 'Open the next material and review its text, date and channels.') : calendarCopy.prepareHint}</p>
+    </details>
   );
 
   const renderMediaLibrary = () => (
@@ -3612,7 +3495,8 @@ function ContentWorkspace() {
 
   if (!currentBusinessId) {
     return (
-      <div className="mx-auto max-w-5xl px-4 py-10">
+      <div className="space-y-5">
+        <DashboardPageHeader title={contentCopy.title} />
         <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-slate-600">
           Сначала выберите бизнес, чтобы открыть контент.
         </div>
@@ -3621,31 +3505,24 @@ function ContentWorkspace() {
   }
 
   return (
-    <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-6">
+    <div className="space-y-6 pb-10">
       {renderPlanModal()}
       {renderDeletePlanDialog()}
       <ContentReferences key={`sources:${currentBusinessId}`} businessId={currentBusinessId} open={sourcesOpen} onOpenChange={setSourcesOpen} language={language} returnFocusId="content-sources-entry" />
       <ContentPersonalization key={currentBusinessId} businessId={currentBusinessId} open={voiceOpen} onOpenChange={setVoiceOpen} />
       {renderDrawer()}
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-500">{contentCopy.eyebrow}</div>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight text-slate-950">{contentCopy.title}</h1>
-          <p className="mt-1 text-sm text-slate-500">
-            {localizeDemoBusinessName(currentBusiness?.name || contentCopy.fallbackSubtitle, language)}
-          </p>
-        </div>
+      <DashboardPageHeader title={contentCopy.title} actions={(
         <div className="flex flex-wrap gap-2">
-          <Button id="content-sources-entry" type="button" variant="outline" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Примеры для постов' : 'References for posts'}</Button>
-          <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl bg-white px-4 active:scale-[0.96] transition-transform">
+          <Button id="content-sources-entry" type="button" variant="outline" className="min-h-12 rounded-2xl px-4" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
+          <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl px-4">
             <Star className="mr-2 h-4 w-4" />{contentControls.configureContent}
           </Button>
-          <Button type="button" onClick={() => { setCreateStep('setup'); setCreateOpen(true); }} className="min-h-12 rounded-2xl bg-slate-950 px-5 text-white hover:bg-slate-800 active:scale-[0.96] transition-transform">
+          <Button type="button" onClick={() => { setCreateStep('setup'); setCreateOpen(true); }} disabled={generating || loading} variant={items.length > 0 ? 'outline' : 'default'} className="min-h-12 rounded-2xl px-4">
             <Plus className="mr-2 h-4 w-4" />{contentCopy.createPlan}
           </Button>
         </div>
-      </div>
+      )} />
 
       <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-slate-100 p-1">
         {[
@@ -3656,10 +3533,11 @@ function ContentWorkspace() {
           <button
             key={String(key)}
             type="button"
+            aria-pressed={section === key}
             onClick={() => setSection(key === 'media' || key === 'audience' ? key : 'calendar')}
             className={cn(
-              'inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-              section === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950',
+              'inline-flex min-h-10 items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors',
+              section === key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-600 hover:text-slate-950',
             )}
           >
             <Icon className="h-4 w-4" />
@@ -3669,7 +3547,7 @@ function ContentWorkspace() {
       </div>
 
       {error ? (
-        <div className="flex items-center justify-between gap-3 rounded-2xl border border-red-100 bg-red-50 px-4 py-3 text-sm text-red-800">
+        <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/10 px-4 py-3 text-sm text-foreground">
           <span>{error}</span>
           <Button type="button" variant="outline" onClick={() => { void loadContent(); }} className="border-red-200 bg-white text-red-800 hover:bg-red-100">
             Повторить
@@ -3692,46 +3570,35 @@ function ContentWorkspace() {
       {section === 'calendar' && !generating && !loading && items.length === 0 ? renderEmptyState() : null}
 
       {section === 'calendar' && !generating && (loading || items.length > 0) ? (
-        <div className="grid gap-5 lg:grid-cols-[1fr_340px]" data-tour-target="content-calendar">
+        <div className="space-y-5" data-tour-target="content-calendar">
           <main className="min-w-0 space-y-5">
-            <div className="rounded-[32px] border border-slate-200 bg-slate-950 p-6 text-white shadow-sm">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-                <div className="max-w-2xl">
-                  <div className="text-sm font-semibold uppercase tracking-[0.18em] text-slate-400">{calendarCopy.aiResult}</div>
-                  <h2 className="mt-3 text-4xl font-semibold tracking-tight">
-                    {filledDays > 0 ? needsReviewCount > 0 ? calendarCopy.needsReview : calendarCopy.contentReady : calendarCopy.preparingCalendar}
-                  </h2>
-                  <div className="mt-4 max-w-xl text-lg text-slate-300">
-                    {fillContentCalendarTemplate(calendarCopy.filledDays, { filled: filledDays, total: totalDays })}
-                  </div>
-                  <Progress
-                    value={Math.min(100, Math.round((filledDays / Math.max(totalDays, 1)) * 100))}
-                    aria-label={filledDays > 0 ? needsReviewCount > 0 ? calendarCopy.needsReview : calendarCopy.contentReady : calendarCopy.preparingCalendar}
-                    className="mt-5 h-3 bg-white/10"
-                  />
-                </div>
-                <div className="rounded-3xl bg-white/10 px-5 py-4">
-                  <div className="text-sm text-slate-400">{calendarCopy.nextPublication}</div>
-                  <div className="mt-1 text-2xl font-semibold">{nextItem ? formatDate(nextItem.scheduled_for, language) : calendarCopy.noDate}</div>
-                </div>
-              </div>
-            </div>
+            <section aria-label={calendarCopy.aiResult} className="localos-work-surface rounded-2xl border border-border bg-card p-4 text-card-foreground sm:p-6">
+              <p className="text-xs text-muted-foreground">{language === 'ru' ? 'Контент-план' : calendarCopy.content}</p>
+              <h2 className="mt-2 text-balance text-xl font-medium sm:text-2xl">{loading ? calendarCopy.preparingCalendar : needsReviewCount > 0 ? calendarCopy.needsReview : items.some(itemHasUsableText) ? calendarCopy.contentReady : (language === 'ru' ? 'Темы готовы — подготовьте текст' : 'Topics are ready — prepare the text')}</h2>
+              <p className="mt-2 text-sm leading-6 text-muted-foreground">{language === 'ru' ? 'Проверьте тексты и факты перед согласованием.' : calendarCopy.reviewHint}</p>
+              <dl className="mt-5 grid grid-cols-2 gap-4 border-t border-border pt-4 sm:grid-cols-4">
+                {[{ label: language === 'ru' ? 'Подготовлено текстов' : calendarCopy.createdPosts, value: loading ? '…' : items.filter(itemHasUsableText).length },
+                  { label: calendarCopy.requiresReview, value: loading ? '…' : needsReviewCount },
+                  { label: language === 'ru' ? 'Утверждено · каналы' : 'Approved · channels', value: loading ? '…' : approvedPosts.length },
+                  { label: language === 'ru' ? 'Ближайший материал' : 'Next material', value: loading ? '…' : nextItem ? formatDate(nextItem.scheduled_for, language) : calendarCopy.noDate }].map(metric => <div key={metric.label} className="min-w-0"><dt className="text-xs text-muted-foreground">{metric.label}</dt><dd className="mt-1 break-words text-lg font-semibold tabular-nums">{metric.value}</dd></div>)}
+              </dl>
+            </section>
 
-            <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="rounded-[28px] border border-border bg-card p-4 shadow-sm">
               <div className="space-y-4">
                 <div>
-                  <div className="text-sm font-semibold text-slate-950">{calendarCopy.whatNow}</div>
-                  <div className="mt-1 max-w-2xl text-sm leading-6 text-slate-500">
+                  <div className="text-sm font-semibold text-foreground">{calendarCopy.whatNow}</div>
+                  <div className="mt-1 max-w-2xl text-sm leading-6 text-muted-foreground">
                     {calendarCopy.whatNowHint}
                   </div>
                 </div>
                 <div className="grid w-full min-w-0 gap-2 md:grid-cols-4">
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="default"
                     onClick={openNearestReview}
                     disabled={!items.length || Boolean(busyAction)}
-                    className="h-12 min-w-0 justify-center gap-2 rounded-2xl border-slate-200 bg-white px-4 text-slate-800 transition-transform hover:bg-slate-50 active:scale-[0.96]"
+                    className="h-12 min-w-0 justify-center gap-2 rounded-lg ring-1 ring-warning/50"
                   >
                     <Eye className="h-4 w-4 shrink-0" />
                     <span className="truncate">{calendarCopy.reviewNearest}</span>
@@ -3741,7 +3608,7 @@ function ContentWorkspace() {
                     variant="outline"
                     onClick={approveReadyPosts}
                     disabled={reviewReadyPosts.length === 0 || Boolean(busyAction)}
-                    className="h-12 min-w-0 justify-center gap-2 rounded-2xl border-slate-200 bg-white px-4 text-slate-800 transition-transform hover:bg-slate-50 active:scale-[0.96] disabled:opacity-45"
+                    className="h-12 min-w-0 justify-center gap-2 rounded-lg border-border disabled:opacity-45"
                   >
                     <CheckCircle2 className="h-4 w-4 shrink-0" />
                     <span className="truncate">
@@ -3750,9 +3617,10 @@ function ContentWorkspace() {
                   </Button>
                   <Button
                     type="button"
+                    variant="outline"
                     onClick={queueApprovedPosts}
                     disabled={approvedPosts.length === 0 || Boolean(busyAction)}
-                    className="h-12 min-w-0 justify-center gap-2 rounded-2xl bg-slate-950 px-4 text-white transition-transform hover:bg-slate-800 active:scale-[0.96] disabled:bg-slate-300"
+                    className="h-12 min-w-0 justify-center gap-2 rounded-lg px-4"
                   >
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     <span className="truncate">
@@ -3764,7 +3632,7 @@ function ContentWorkspace() {
                     variant="outline"
                     onClick={() => setDeletePlanOpen(true)}
                     disabled={!currentPlan?.id || Boolean(busyAction)}
-                    className="h-12 min-w-0 justify-center gap-2 rounded-2xl border-red-100 bg-white px-4 text-red-700 transition-transform hover:bg-red-50 hover:text-red-800 active:scale-[0.96] disabled:opacity-45"
+                    className="h-12 min-w-0 justify-center gap-2 rounded-2xl border-red-100 bg-card px-4 text-red-700 transition-transform hover:bg-red-50 hover:text-red-800 active:scale-[0.96] disabled:opacity-45"
                   >
                     <Trash2 className="h-4 w-4 shrink-0" />
                     <span className="truncate">{calendarCopy.deletePlan}</span>
@@ -3773,8 +3641,8 @@ function ContentWorkspace() {
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 rounded-[28px] border border-slate-200 bg-white p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
-              <div className="inline-flex rounded-2xl bg-slate-100 p-1">
+            <div className="flex flex-col gap-3 rounded-[28px] border border-border bg-card p-3 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+              <div className="inline-flex rounded-2xl bg-muted p-1">
                 {[
                   { key: 'month', label: calendarCopy.month, Icon: CalendarDays },
                   { key: 'week', label: calendarCopy.week, Icon: Clock3 },
@@ -3783,10 +3651,11 @@ function ContentWorkspace() {
                   <button
                     key={String(key)}
                     type="button"
+                    aria-pressed={view === key}
                     onClick={() => setView(key === 'week' ? 'week' : key === 'list' ? 'list' : 'month')}
                     className={cn(
                       'inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
-                      view === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950',
+                      view === key ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
                     )}
                   >
                     <Icon className="h-4 w-4" />
@@ -3794,7 +3663,7 @@ function ContentWorkspace() {
                   </button>
                 ))}
               </div>
-              {needsReviewCount > 0 ? <div className="text-sm font-medium text-slate-500">
+              {needsReviewCount > 0 ? <div className="text-sm font-medium text-muted-foreground">
                 {`${calendarCopy.needsReview}: ${needsReviewCount}`}
               </div> : null}
             </div>
@@ -3886,20 +3755,6 @@ function AuthenticatedImage({ src, alt, className, lazy = false, onFailure }: { 
     </div>
   );
   return <img src={resolvedSrc} alt={alt} className={className} onError={() => { setFailed(true); onFailure?.(true); }} />;
-}
-
-function Insight({ icon, text, detail }: { icon: React.ReactNode; text: string; detail?: string }) {
-  return (
-    <div className="rounded-2xl bg-slate-50 px-3 py-3">
-      <div className="flex items-start gap-3">
-        <div className="mt-0.5">{icon}</div>
-        <div>
-          <div className="text-sm font-semibold text-slate-900">{text}</div>
-          {detail ? <div className="mt-1 text-xs leading-5 text-slate-500">{detail}</div> : null}
-        </div>
-      </div>
-    </div>
-  );
 }
 
 export default ContentPage;
