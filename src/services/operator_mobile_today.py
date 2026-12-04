@@ -1319,7 +1319,7 @@ def _load_journey_actions(cursor: Any, scope: dict[str, Any]) -> list[dict[str, 
         WHERE business_id = ANY(%s)
           AND status IN ('ready', 'in_progress', 'waiting', 'blocked')
           AND COALESCE(dedupe_key, '') NOT LIKE 'initial-setup-creator-gap:%%'
-          AND NOT (entity_type='operator_colleague' AND action_type='day_brief')
+          AND NOT (entity_type='operator_colleague' AND action_type IN ('day_brief','team_task'))
         ORDER BY CASE WHEN due_at IS NOT NULL AND due_at <= NOW() THEN 0 ELSE 1 END,
                  priority DESC, due_at NULLS LAST, created_at
         LIMIT 20

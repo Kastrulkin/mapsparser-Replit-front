@@ -3,6 +3,7 @@ import { miniAppLaunchParams } from '@/lib/miniAppPlatform';
 import { useEffect, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { TeamTasks } from './TeamTasks';
 import { OperatorVoiceInput, type VoiceSubmission } from './OperatorVoice';
 import { WorkDiscussion } from '@/components/telegram/WorkDiscussion';
 import { ChevronDown } from 'lucide-react';
@@ -100,6 +101,7 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
         ? data.can_manage && ` · ${assigned ? 'Передано' : 'Черновик'}`
         : ` · ${assigned ? 'Задачи переданы в кабинеты' : data.can_manage ? 'Черновик до подтверждения' : 'Мои задачи'}`}
       </p>
+      <TeamTasks key={businessId + channel} businessId={businessId} channel={channel} headers={headers} />
       {data.can_manage && <>
         <label className={compact ? "block space-y-2" : "block space-y-2 rounded-xl border bg-card p-4 text-card-foreground"}><span className="block font-medium">Фокус дня</span>
           <Textarea aria-label="Фокус дня" disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} className={compact ? "min-h-20 border-white/15 bg-black/10" : undefined} placeholder={compact ? undefined : "Например, встречаем новых клиентов и проверяем витрину перед открытием."} />

@@ -35,7 +35,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
   const [linked,setLinked]=useState<Record<string,LinkedAction[]>>({});
   const [searchEntryId,setSearchEntryId]=useState(''); const [taskEntry,setTaskEntry]=useState<Entry | null>(null); const [taskTitle,setTaskTitle]=useState(''); const [taskText,setTaskText]=useState(''); const [taskAssignee,setTaskAssignee]=useState(''); const taskRequest=useRef(crypto.randomUUID());
   const [digestTime,setDigestTime]=useState('18:00'); const [digestEnabled,setDigestEnabled]=useState(false); const [reviewerId,setReviewerId]=useState('');
-  const [briefingOpen, setBriefingOpen] = useState(() => initialView === 'day_brief' || miniAppLaunchParams().get('item_type') === 'day_brief');
+  const [briefingOpen, setBriefingOpen] = useState(() => initialView === 'day_brief' || ['day_brief', 'team_task'].includes(miniAppLaunchParams().get('item_type') || ''));
   const [briefingVisited, setBriefingVisited] = useState(briefingOpen);
   const [tab,setTab]=useState('journal'); const [inbox,setInbox]=useState<Entry[]>([]);
   const [reviewStatus,setReviewStatus]=useState('new'); const [reviewCategory,setReviewCategory]=useState('');

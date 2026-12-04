@@ -100,6 +100,7 @@ def create_operator_async_job(
     idempotency_key: str,
     stage: str,
     max_attempts: int = 3,
+    next_attempt_at: datetime | None = None,
 ) -> dict[str, Any]:
     job_id = str(uuid.uuid4())
     cursor.execute(
@@ -108,7 +109,7 @@ def create_operator_async_job(
             id, action_id, user_id, business_id, kind, status, progress, stage,
             payload_json, idempotency_key, max_attempts, next_attempt_at
         )
-        VALUES (%s, %s, %s, %s, %s, 'queued', 0, %s, %s::jsonb, %s, %s, NOW())
+        VALUES (%s, %s, %s, %s, %s, 'queued', 0, %s, %s::jsonb, %s, %s, COALESCE(%s, NOW()))
         ON CONFLICT (user_id, idempotency_key)
         DO UPDATE SET updated_at = operator_async_jobs.updated_at
         RETURNING *
@@ -123,6 +124,7 @@ def create_operator_async_job(
             json.dumps(payload, ensure_ascii=False, default=str),
             idempotency_key,
             max(1, min(10, int(max_attempts))),
+            next_attempt_at,
         ),
     )
     return _public_job(_row(cursor, cursor.fetchone()))
@@ -136,7 +138,7 @@ def load_operator_async_job(
     scope: dict[str, Any],
     is_superadmin: bool = False,
 ) -> dict[str, Any] | None:
-    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s", (job_id,))
+    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s AND NOT (payload_json ? 'team_task_delivery')", (job_id,))
     row = _row(cursor, cursor.fetchone())
     if not row:
         return None
@@ -160,7 +162,7 @@ def list_operator_async_jobs(
     limit: int = 25,
 ) -> dict[str, Any]:
     clean_limit = max(1, min(100, int(limit)))
-    clauses = ["1 = 1"]
+    clauses = ["NOT (job.payload_json ? 'team_task_delivery')"]
     params: list[Any] = []
     if not (is_superadmin and scope.get("kind") == "platform"):
         clauses.append("job.user_id = %s")

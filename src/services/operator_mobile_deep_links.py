@@ -170,7 +170,7 @@ def resolve_mobile_deep_link(
             "fallback_reason": fallback_reason or None,
         }
 
-    if clean_type == "day_brief":
+    if clean_type in {"day_brief", "team_task"}:
         import uuid
         try:
             uuid.UUID(clean_id)
@@ -178,11 +178,16 @@ def resolve_mobile_deep_link(
             user_id = None
         item = {}
         if user_id and 'work_journal' in manifest:
-            cursor.execute("""SELECT business_id FROM operatorconversations
-                WHERE id=%s AND user_id=%s AND transport_key LIKE 'day-brief:%%'
-                UNION ALL SELECT business_id FROM journey_actions
-                WHERE id::text=%s AND user_id=%s AND entity_type='operator_colleague' AND action_type='day_brief' LIMIT 1""",
-                (clean_id, user_id, clean_id, user_id))
+            if clean_type == 'team_task':
+                cursor.execute("""SELECT business_id FROM journey_actions
+                    WHERE id=%s AND entity_type='operator_colleague' AND action_type='team_task'
+                    AND (user_id=%s OR payload_json->>'owner_id'=%s)""", (clean_id, user_id, user_id))
+            else:
+                cursor.execute("""SELECT business_id FROM operatorconversations
+                    WHERE id=%s AND user_id=%s AND transport_key LIKE 'day-brief:%%'
+                    UNION ALL SELECT business_id FROM journey_actions
+                    WHERE id::text=%s AND user_id=%s AND entity_type='operator_colleague' AND action_type='day_brief' LIMIT 1""",
+                    (clean_id, user_id, clean_id, user_id))
             item = _row(cursor, cursor.fetchone())
         if item and _business_allowed(scope, str(item['business_id'])):
             return {'screen': 'work_journal', 'item_type': clean_type, 'item_id': clean_id, 'filters': filters or {}, 'fallback_applied': False, 'fallback_reason': None}
@@ -212,8 +217,9 @@ def resolve_mobile_deep_link(
     target_screen, table_name, business_column = spec
     if target_screen not in manifest:
         return {"screen": "today", "item_type": None, "item_id": None, "filters": {}, "fallback_applied": True, "fallback_reason": "screen_unavailable"}
+    private_filter = " AND NOT (entity_type='operator_colleague' AND action_type IN ('day_brief','team_task'))" if clean_type == 'journey_action' else ''
     cursor.execute(
-        f"SELECT id, {business_column} AS business_id FROM {table_name} WHERE id = %s LIMIT 1",
+        f"SELECT id, {business_column} AS business_id FROM {table_name} WHERE id = %s{private_filter} LIMIT 1",
         (clean_id,),
     )
     item = _row(cursor, cursor.fetchone())

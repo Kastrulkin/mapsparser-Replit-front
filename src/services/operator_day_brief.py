@@ -275,7 +275,9 @@ def process_job(job):
         c = db.conn.cursor()
         c.execute('SELECT payload_json FROM operator_async_jobs WHERE id=%s AND business_id=%s FOR UPDATE', (job['id'], job['business_id']))
         stored = _row(c, c.fetchone())
-        value = (stored.get('payload_json') or {}).get('briefing_delivery')
+        payload = stored.get('payload_json') or {}
+        task_delivery = payload.get('team_task_delivery')
+        value = task_delivery or payload.get('briefing_delivery')
         if not value:
             raise ValueError('Уведомление не найдено.')
         if value['state'] == 'sent':
@@ -284,36 +286,44 @@ def process_job(job):
             return {'status': 'blocked', 'delivery_state': value['state'], 'chat_response': 'Результат отправки требует проверки. Автоматического повтора нет.'}
         business, user = job['business_id'], job['user_id']
         authorize(c, business, user, owner=True)
-        current = draft(c, business, user, identifier=value['record_id'])
-        if not current or current['version'] != value['version'] or current['status'] != 'assigned':
-            raise ValueError('Планёрка изменена. Отправка остановлена.')
-        available = {str(row['id']): row for row in members(c, business)}
-        recipient = available.get(value['recipient_user_id']) or {}
         platform = value['platform']
-        binding = recipient.get('telegram_id') if platform == 'telegram' else recipient.get('max_id') if recipient.get('notifications_enabled') else None
-        if not binding or str(binding) != value['binding']:
-            raise PermissionError('Получатель или подключение изменились. Отправка остановлена.')
         if not delivery_enabled():
-            raise PermissionError('Доставка планёрок пока выключена.')
-        c.execute("SELECT status,payload_json FROM journey_actions WHERE id=%s AND business_id=%s AND user_id=%s", (value['action_id'], business, value['recipient_user_id']))
-        action = _row(c, c.fetchone())
-        if not action or action['status'] in {'superseded', 'cancelled'}:
-            raise ValueError('Задачи больше не действуют.')
-        # Recompute wording/rules before dispatch. Never send a now-forbidden offer.
-        suggestions, note = tips(c, business, value['recipient_user_id'], current['date'])
-        if suggestions != action['payload_json']['tips'] or note != action['payload_json']['note']:
-            raise ValueError('Правила допродаж изменились. Подготовьте планёрку заново.')
+            raise PermissionError('Доставка уведомлений пока выключена.')
+        if task_delivery:
+            from services.operator_team_tasks import prepare_delivery
+            notification = prepare_delivery(c, business, user, value)
+            if notification is None:
+                return {'status': 'completed', 'delivery_state': 'stopped'}
+            item_type, label, binding = 'team_task', 'Открыть задачу', value['binding']
+        else:
+            current = draft(c, business, user, identifier=value['record_id'])
+            if not current or current['version'] != value['version'] or current['status'] != 'assigned':
+                raise ValueError('Планёрка изменена. Отправка остановлена.')
+            available = {str(row['id']): row for row in members(c, business)}
+            recipient = available.get(value['recipient_user_id']) or {}
+            binding = recipient.get('telegram_id') if platform == 'telegram' else recipient.get('max_id') if recipient.get('notifications_enabled') else None
+            if not binding or str(binding) != value['binding']:
+                raise PermissionError('Получатель или подключение изменились. Отправка остановлена.')
+            c.execute("SELECT status,payload_json FROM journey_actions WHERE id=%s AND business_id=%s AND user_id=%s", (value['action_id'], business, value['recipient_user_id']))
+            action = _row(c, c.fetchone())
+            if not action or action['status'] in {'superseded', 'cancelled'}:
+                raise ValueError('Задачи больше не действуют.')
+            # Recompute wording/rules before dispatch. Never send a now-forbidden offer.
+            suggestions, note = tips(c, business, value['recipient_user_id'], current['date'])
+            if suggestions != action['payload_json']['tips'] or note != action['payload_json']['note']:
+                raise ValueError('Правила допродаж изменились. Подготовьте планёрку заново.')
+            item_type, label, notification = 'day_brief', 'Мои задачи дня', value['text']
         from services.operator_work_handoff import mobile_work_url
-        url = mobile_work_url(business, value['action_id'], platform, 'work_journal', 'day_brief')
+        url = mobile_work_url(business, value['action_id'], platform, 'work_journal', item_type)
         if platform == 'telegram':
             if not os.getenv('TELEGRAM_BOT_TOKEN'):
                 raise ValueError('Telegram не настроен.')
-            markup = {'inline_keyboard': [[{'text': 'Мои задачи дня', 'web_app': {'url': url}}]]}
+            markup = {'inline_keyboard': [[{'text': label, 'web_app': {'url': url}}]]}
         else:
             if not os.getenv('MAX_BOT_TOKEN') or not os.getenv('MAX_BOT_USERNAME'):
                 raise ValueError('MAX не настроен.')
             from services.max_owner_dialogues import platform_url
-            markup = [{'type': 'inline_keyboard', 'payload': {'buttons': [[{'type': 'link', 'text': 'Мои задачи дня', 'url': platform_url(url, web_app=True)}]]}}]
+            markup = [{'type': 'inline_keyboard', 'payload': {'buttons': [[{'type': 'link', 'text': label, 'url': platform_url(url, web_app=True)}]]}}]
         value['state'] = 'unknown'
         def persist():
             c.execute('UPDATE operator_async_jobs SET payload_json=%s::jsonb WHERE id=%s', (json.dumps(stored['payload_json'], ensure_ascii=False), job['id']))
@@ -321,11 +331,11 @@ def process_job(job):
         persist()
         try:
             if platform == 'max':
-                body = MaxTransport().send(binding, value['text'], attachments=markup)
+                body = MaxTransport().send(binding, notification, attachments=markup)
                 message_id = body['message']['body']['mid']
             else:
                 response = operator_colleagues.requests.post('https://api.telegram.org/bot' + os.environ['TELEGRAM_BOT_TOKEN'] + '/sendMessage',
-                    json={'chat_id': str(binding), 'text': value['text'], 'reply_markup': markup}, timeout=(10, 30),
+                    json={'chat_id': str(binding), 'text': notification, 'reply_markup': markup}, timeout=(10, 30),
                     **build_requests_proxy_kwargs())
                 body = response.json()
                 if response.status_code != 200 or not body.get('ok'):

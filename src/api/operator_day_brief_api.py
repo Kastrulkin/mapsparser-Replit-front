@@ -1,8 +1,9 @@
 """Daily team brief on the existing authenticated Operator boundary."""
-from flask import request, jsonify
+from io import BytesIO
+from flask import request, jsonify, Response, send_file
 from core.auth_helpers import require_auth_from_request
 from database_manager import DatabaseManager
-from services import operator_day_brief
+from services import operator_day_brief, operator_team_tasks
 from services.operator_conversations import create_pending_operator_action
 
 
@@ -23,7 +24,7 @@ def register_day_brief_routes(bp):
             c = db.conn.cursor()
             value = handler(c, business, uid, payload)
             db.conn.commit()
-            response = jsonify(value)
+            response = value if isinstance(value, Response) else jsonify(value)
             response.headers['Cache-Control'] = 'no-store'
             return response
         except (ValueError, PermissionError):
@@ -63,3 +64,25 @@ def register_day_brief_routes(bp):
     def day_brief_task():
         return run(lambda c, b, u, p: operator_day_brief.complete_task(c, business=b, user=u,
             action_id=p.get('action_id'), task_id=p.get('task_id'), version=p.get('version'), done=p.get('done')))
+
+    @bp.get('/team-tasks')
+    def team_tasks():
+        return run(lambda c, b, u, p: operator_team_tasks.overview(c, b, u, request.args.get('item_id')))
+
+    @bp.post('/team-tasks')
+    def team_task_create():
+        return run(lambda c, b, u, p: operator_team_tasks.create(c, b, u, p))
+
+    @bp.post('/team-tasks/<uuid:task_id>/result')
+    def team_task_result(task_id):
+        return run(lambda c, b, u, p: operator_team_tasks.transition(
+            c, b, u, task_id, request.form if request.mimetype == 'multipart/form-data' else p,
+            request.files.getlist('photos')))
+
+    @bp.get('/team-tasks/<uuid:task_id>/attachments/<uuid:attachment_id>')
+    def team_task_photo(task_id, attachment_id):
+        def handle(c, b, u, p):
+            item, content = operator_team_tasks.attachment(c, b, u, task_id, str(attachment_id))
+            return send_file(BytesIO(content), mimetype=item['mime_type'], as_attachment=True,
+                             download_name=item['original_name'], max_age=0)
+        return run(handle)

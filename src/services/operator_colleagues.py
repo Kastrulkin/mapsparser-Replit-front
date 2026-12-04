@@ -67,7 +67,7 @@ def enqueue(cursor,business,user,envelope,action_id):
 
 
 def process_job(job):
-    if job.get('payload_json', {}).get('briefing_delivery'):
+    if any(job.get('payload_json', {}).get(key) for key in ('team_task_delivery', 'briefing_delivery')):
         from services.operator_day_brief import process_job
         return process_job(job)
     db=DatabaseManager()
