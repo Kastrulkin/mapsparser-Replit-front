@@ -187,6 +187,16 @@ const PartnershipSearchPage = lazy(() =>
     default: module.PartnershipSearchPage,
   })),
 );
+const BusinessActivityPage = lazy(() =>
+  import("./pages/dashboard/BusinessActivityPage").then((module) => ({
+    default: module.BusinessActivityPage,
+  })),
+);
+const PartnershipActivityBoundary = lazy(() =>
+  import("./pages/dashboard/BusinessActivityPage").then((module) => ({
+    default: module.PartnershipActivityBoundary,
+  })),
+);
 const PromotionHubPage = lazy(() =>
   import("./pages/dashboard/PromotionHubPage").then((module) => ({
     default: module.PromotionHubPage,
@@ -366,13 +376,14 @@ const AppShell = () => {
             <Route path="content" element={<JourneyWorkspaceFocus><ContentPage /></JourneyWorkspaceFocus>} />
             <Route path="content-plan" element={<WorkRouteAlias path="/dashboard/content" />} />
             <Route path="progress" element={<DemoRoute area="progress"><ProgressPage /></DemoRoute>} />
+            <Route path="activity" element={<BusinessActivityPage />} />
             <Route path="finance" element={<DemoRoute area="finance"><FinancePage /></DemoRoute>} />
             <Route path="web-analytics" element={featureFlags.webTracking ? <WebAnalyticsPage /> : <Navigate to="/dashboard/progress" replace />} />
             <Route path="average-ticket" element={<AverageTicketPage />} />
             <Route path="work-journal" element={<DemoRoute area="journal"><WorkJournalPage /></DemoRoute>} />
             <Route path="ai-chat-promotion" element={<AIChatPromotionPage />} />
             <Route path="settings/*" element={<SettingsPage />} />
-            <Route path="partnerships" element={<JourneyWorkspaceFocus><PartnershipSearchPage /></JourneyWorkspaceFocus>} />
+            <Route path="partnerships" element={<PartnershipActivityBoundary><JourneyWorkspaceFocus><PartnershipSearchPage /></JourneyWorkspaceFocus></PartnershipActivityBoundary>} />
             <Route path="promotion" element={<WorkRouteAlias path="/dashboard/growth-paths" group="clients" />} />
             <Route path="promotion/partnerships" element={<WorkRouteAlias path="/dashboard/partnerships" />} />
             <Route path="influencers" element={<DemoRoute area="influencers"><JourneyWorkspaceFocus><InfluencersPage /></JourneyWorkspaceFocus></DemoRoute>} />

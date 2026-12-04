@@ -147,6 +147,15 @@
     font-variant-numeric: tabular-nums;
   }
 
+
+  .dark .dashboard-workspace {
+    background-color: theme(colors.zinc.950);
+    background-image: radial-gradient(ellipse at top, color-mix(in srgb, theme(colors.amber.600) 25%, transparent), transparent 74%);
+    background-position: top center;
+    background-repeat: no-repeat;
+    background-size: min(100%, 48rem) 18rem;
+  }
+
   .miniapp-panel {
     @apply rounded-2xl border border-white/25 border-t-white/20 border-b-white/30 bg-black/25;
     box-shadow: inset 0 3px 9px rgb(0 0 0 / 0.56), inset 0 -1px 0 rgb(255 255 255 / 0.06);

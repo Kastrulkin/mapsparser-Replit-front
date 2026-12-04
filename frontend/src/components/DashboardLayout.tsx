@@ -404,7 +404,7 @@ export const DashboardLayout = () => {
           user={user}
         />
         {user.demo_mode ? <DemoModeBanner /> : null}
-        <main className="flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:pb-4 lg:p-6"><WorkReturnNotice />
+        <main className="dashboard-workspace flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:pb-4 lg:p-6"><WorkReturnNotice />
           <div className="mx-auto w-full max-w-[1600px]">
             <div className="relative min-h-[60vh]">
               {membershipReloadError ? (
