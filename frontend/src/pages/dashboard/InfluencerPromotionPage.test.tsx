@@ -334,17 +334,17 @@ describe('InfluencerPromotionPage accessibility states', () => {
         }],
       },
     });
-    renderPage();
-    await screen.findByRole('heading', { name: 'Подходящих авторов ещё не искали' });
-    await user.click(screen.getByRole('tab', { name: 'Кампании' }));
-    await user.click(screen.getByRole('button', { name: 'Изменить условия' }));
+    renderPage('/dashboard/influencers/operations', 'es');
+    await screen.findByRole('heading', { name: 'Todavía no has buscado creadores' });
+    await user.click(screen.getByRole('tab', { name: 'Campañas' }));
+    await user.click(screen.getByRole('button', { name: 'Editar condiciones' }));
 
-    expect(screen.getByLabelText('Валюта бюджета')).toHaveValue('EUR');
-    expect(screen.getByPlaceholderText('Например, 15 000')).toHaveValue('500');
-    await user.click(screen.getByRole('button', { name: 'Заполнить рекомендуемые условия' }));
-    expect(screen.getByDisplayValue(/14 дней после согласования/)).toBeInTheDocument();
-    expect(screen.getByDisplayValue(/90 дней с указанием автора/)).toBeInTheDocument();
-    expect(screen.getByPlaceholderText('Например, 15 000')).toHaveValue('500');
+    expect(screen.getByLabelText('Moneda del presupuesto')).toHaveValue('EUR');
+    expect(screen.getByLabelText('Presupuesto máximo')).toHaveValue('500');
+    await user.click(screen.getByRole('button', { name: 'Usar condiciones sugeridas' }));
+    expect(screen.getByDisplayValue(/14 días tras el acuerdo/)).toBeInTheDocument();
+    expect(screen.getByDisplayValue(/90 días con mención al creador/)).toBeInTheDocument();
+    expect(screen.getByLabelText('Presupuesto máximo')).toHaveValue('500');
   });
 
   it('opens and focuses the exact collaboration from a Today deep link', async () => {
