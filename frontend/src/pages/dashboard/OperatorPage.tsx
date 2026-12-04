@@ -45,6 +45,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle, SheetTr
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
+import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { InitialSetupChat, useInitialBusinessSetup } from '@/components/initial-setup/InitialBusinessSetup';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -925,6 +926,11 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   if (controlScope?.kind === 'network') expandedParams.set('scope_type', 'network');
   if (setupMode) expandedParams.set('setup', '1');
   if (selectedSearchId) expandedParams.set('search_task_id', selectedSearchId);
+  const breadcrumbParams = new URLSearchParams();
+  if (currentBusinessId) breadcrumbParams.set('business_id', currentBusinessId);
+  if (controlScope?.kind === 'network') breadcrumbParams.set('scope_type', 'network');
+  const breadcrumbSuffix = breadcrumbParams.size ? '?' + breadcrumbParams.toString() : '';
+  const breadcrumbLinkClass = 'inline-flex min-h-9 items-center rounded-sm font-medium underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring';
   const panelTitle = language === 'ru' ? 'Чат' : 'Chat';
   const expandLabel = language === 'ru' ? 'Развернуть чат' : 'Expand chat';
   const collapseLabel = language === 'ru' ? 'Свернуть чат' : 'Collapse chat';
@@ -958,6 +964,26 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
 
   return (
     <div ref={workspaceRef} style={panel ? undefined : { height: workspaceHeight }} className={cn("flex min-h-0 min-w-0 flex-col gap-2", panel && "h-full")} data-tour-target={panel ? undefined : "operator-overview"}>
+      {!panel && <Breadcrumb aria-label={language === 'ru' ? 'Расположение в кабинете' : 'Page location'} className="shrink-0">
+        <BreadcrumbList>
+          <BreadcrumbItem><BreadcrumbLink asChild className={breadcrumbLinkClass}>
+            <Link to={'/dashboard/today' + breadcrumbSuffix}>{workNavigationCopy(language).label('today')}</Link>
+          </BreadcrumbLink></BreadcrumbItem>
+          <BreadcrumbSeparator />
+          {setupMode ? <>
+            <BreadcrumbItem><BreadcrumbLink asChild className={breadcrumbLinkClass}>
+              <Link to={'/dashboard/operator' + breadcrumbSuffix} onClick={event => {
+                if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  setSetupRequested(false);
+                  setChatMessage('');
+                }
+              }}>{copy.title}</Link>
+            </BreadcrumbLink></BreadcrumbItem>
+            <BreadcrumbSeparator />
+            <BreadcrumbItem><BreadcrumbPage>{language === 'ru' ? 'Первичная настройка' : 'Initial setup'}</BreadcrumbPage></BreadcrumbItem>
+          </> : <BreadcrumbItem><BreadcrumbPage>{copy.title}</BreadcrumbPage></BreadcrumbItem>}
+        </BreadcrumbList>
+      </Breadcrumb>}
       {panel ? <header className="flex shrink-0 items-center justify-between gap-2 border-b px-3 pb-2 pt-3">
         <div className="min-w-0">
           <h2 className="font-medium">{panelTitle}</h2>

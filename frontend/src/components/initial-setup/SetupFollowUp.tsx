@@ -1,6 +1,7 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
+import { Textarea } from '@/components/ui/textarea';
 import { api } from '@/services/api';
 import { HttpError, newAuth } from '@/lib/auth_new';
 import { SetupReply } from './SetupRunProgress';
@@ -14,7 +15,7 @@ export type SetupPhotos = {
 };
 type Journey = {
   step: string; can_edit: boolean; can_plan: boolean; viewer_is_owner: boolean; facts_version: string;
-  facts: { id: string; text: string }[]; job?: { status: string } | null; working?: boolean;
+  can_edit_facts?: boolean; facts: { id: string; text: string }[]; job?: { status: string } | null; working?: boolean;
   opportunities?: { status?: string; partner_search_unavailable?: boolean };
   plan?: { id: string; title: string; version: string; reviewed: boolean; topics: string[]; needs_text: number;
     needs_post_review: number; channels?: string[] } | null;
@@ -26,6 +27,68 @@ const pending = (status?: string) => status === 'queued' || status === 'running'
 function errorText(error: unknown) {
   if (error instanceof HttpError && error.status !== null && error.code !== 'INVALID_RESPONSE') return error.message;
   return 'Не удалось загрузить следующий шаг. Повторите попытку.';
+}
+
+function SetupFactsReview({ journey, canConfirm, disabled, act }: {
+  journey: Journey; canConfirm: boolean; disabled: boolean;
+  act: (action: string, fields: Record<string, string>) => Promise<boolean>;
+}) {
+  const [draft, setDraft] = useState<{ id?: string; text: string; version: string } | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const fieldId = useId();
+  const canEdit = canConfirm && journey.can_edit_facts;
+  const stale = Boolean(draft && draft.version !== journey.facts_version);
+  const close = () => {
+    setDraft(null);
+    requestAnimationFrame(() => trigger.current?.focus());
+  };
+
+  const editor = draft && canEdit && <form className="w-full space-y-2 rounded-lg border p-3" onSubmit={async event => {
+    event.preventDefault();
+    if (disabled || stale || !draft.text.trim()) return;
+    const fields = { text: draft.text.trim(), version: draft.version };
+    const saved = await (draft.id ? act('edit_fact', { ...fields, fact_id: draft.id }) : act('add_fact', fields));
+    if (saved) close();
+  }}>
+    <label className="block font-medium" htmlFor={fieldId}>{draft.id ? 'Изменить факт' : 'Новый факт о компании'}</label>
+    <Textarea id={fieldId} maxLength={700} value={draft.text} autoFocus disabled={disabled}
+      onChange={event => setDraft({ ...draft, text: event.target.value })} />
+    {stale && <p role="status">Список обновился. Откройте факт заново.</p>}
+    <div className="flex flex-wrap gap-2">
+      <Button type="submit" size="sm" disabled={disabled || stale || !draft.text.trim()}>Сохранить факт</Button>
+      <Button type="button" variant="ghost" size="sm" disabled={disabled} onClick={close}>Отмена</Button>
+    </div>
+  </form>;
+
+  return <div className="space-y-3">
+    {(journey.facts.length > 0 || canEdit) && <details>
+      <summary className="cursor-pointer text-sm underline underline-offset-4">
+        {canEdit ? 'Посмотреть и исправить факты' : 'Посмотреть факты'} · {journey.facts.length}
+      </summary>
+      <ul className="mt-2 divide-y text-sm">
+        {journey.facts.map((fact, index) => <li key={fact.id} className="flex flex-wrap items-start justify-between gap-1 py-2">
+          <p className="min-w-0 flex-1 whitespace-pre-wrap break-words [flex-basis:13rem]">{fact.text}</p>
+          {canEdit && <Button type="button" variant="ghost" size="sm" className="shrink-0" disabled={disabled || Boolean(draft)}
+            aria-label={`Изменить факт ${index + 1}`}
+            onClick={event => {
+              trigger.current = event.currentTarget;
+              setDraft({ id: fact.id, text: fact.text, version: journey.facts_version });
+            }}>Изменить</Button>}
+          {draft?.id === fact.id && editor}
+        </li>)}
+      </ul>
+      {canEdit && <Button type="button" variant="outline" size="sm" disabled={disabled || Boolean(draft)}
+        onClick={event => {
+          trigger.current = event.currentTarget;
+          setDraft({ text: '', version: journey.facts_version });
+        }}>Добавить факт</Button>}
+      {draft && !draft.id && editor}
+    </details>}
+    {canConfirm && <Button type="button" size="sm" disabled={disabled || Boolean(draft)}
+      onClick={() => void act('confirm_facts', { version: journey.facts_version })}>
+      {journey.facts.length ? 'Подтвердить факты' : 'Продолжить по услугам'}
+    </Button>}
+  </div>;
 }
 
 export function SetupNextStep({ businessId, revision, canEdit, busy, refresh }: {
@@ -72,7 +135,7 @@ export function SetupNextStep({ businessId, revision, canEdit, busy, refresh }: 
     return () => { controller.abort(); window.clearInterval(timer); };
   }, [waiting, working, load]);
   const act = async (action: string, extra: Record<string, string> = {}) => {
-    if (writing.current || busy || !canEdit || !journey?.can_edit) return;
+    if (writing.current || busy || !canEdit || !journey?.can_edit) return false;
     writing.current = true;
     request.current += 1;
     setWorking(true);
@@ -83,8 +146,10 @@ export function SetupNextStep({ businessId, revision, canEdit, busy, refresh }: 
         setJourney(response.data);
         await refresh();
       }
+      return true;
     } catch (issue) {
       if (active.current) setError(errorText(issue));
+      return false;
     } finally {
       writing.current = false;
       if (active.current) setWorking(false);
@@ -111,13 +176,7 @@ export function SetupNextStep({ businessId, revision, canEdit, busy, refresh }: 
     </div>;
   } else if (journey?.step === 'facts' && journey.can_plan) {
     text = 'Проверьте факты, на которых будет основан контент-план.';
-    controls = <div className="space-y-2">
-      {journey.facts.length > 0 && <details>
-        <summary className="cursor-pointer text-sm underline">Посмотреть факты · {journey.facts.length}</summary>
-        <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{journey.facts.map(fact => <li key={fact.id}>{fact.text}</li>)}</ul>
-      </details>}
-      {canChange && command('confirm_facts', 'Подтвердить факты', { version: journey.facts_version })}
-    </div>;
+    controls = <SetupFactsReview journey={journey} canConfirm={canChange} disabled={disabled || waiting} act={act} />;
   } else if (journey?.step === 'plan' && journey.can_plan) {
     const failed = journey.job?.status === 'failed' || journey.job?.status === 'cancelled';
     text = failed ? 'Подготовка контент-плана прервалась.' : 'Можно подготовить темы публикаций на 30 дней.';

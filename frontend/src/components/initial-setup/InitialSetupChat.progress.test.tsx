@@ -143,3 +143,28 @@ it('offers a read-only report and omits the action when the viewer cannot change
   expect(report.getByText('1')).toBeVisible();
   expect(report.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled();
 });
+
+it('corrects a fact before confirming the new version of the list', async () => {
+  const facts = { ...maps, step: 'facts', can_edit_facts: true, facts: [{ id: 'a', text: 'Исходный факт' }] };
+  vi.mocked(api.get).mockResolvedValue({ data: facts });
+  vi.mocked(api.post).mockResolvedValueOnce({
+    data: { ...facts, facts_version: 'v2', facts: [{ id: 'a', text: 'Уточнённый факт' }] },
+  }).mockResolvedValueOnce({ data: { ...facts, step: 'plan' } });
+  render(pending({ ...base, seo_dirty: false, saved: true, draft_ready: true }));
+  fireEvent.click(await screen.findByText('Посмотреть и исправить факты · 1'));
+  fireEvent.click(screen.getByRole('button', { name: 'Изменить факт 1' }));
+  const input = screen.getByRole('textbox', { name: 'Изменить факт' });
+  expect(input).toHaveValue('Исходный факт');
+  expect(screen.getByRole('button', { name: 'Подтвердить факты' })).toBeDisabled();
+  fireEvent.change(input, { target: { value: 'Уточнённый факт' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Сохранить факт' }));
+  expect(await screen.findByText('Уточнённый факт', { selector: 'p' })).toBeVisible();
+  expect(api.post).toHaveBeenNthCalledWith(1, '/operator/initial-setup/check/next-steps', {
+    action: 'edit_fact', fact_id: 'a', text: 'Уточнённый факт', version: 'v1',
+  });
+  fireEvent.click(screen.getByRole('button', { name: 'Подтвердить факты' }));
+  expect(await screen.findByRole('button', { name: 'Подготовить контент-план' })).toBeVisible();
+  expect(api.post).toHaveBeenNthCalledWith(2, '/operator/initial-setup/check/next-steps', {
+    action: 'confirm_facts', version: 'v2',
+  });
+});

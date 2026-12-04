@@ -116,6 +116,8 @@ def state(cursor, row, profile, actor, can_edit):
     photos = cursor.fetchone()
     job = _job(cursor, business_id)
     facts = business_knowledge.planning_facts(cursor, business_id, actor['user_id'])
+    can_edit_facts = (can_edit and business_knowledge.installed(cursor)
+                      and business_knowledge.access(cursor, 'business', business_id, actor)['can_edit'])
     facts_version = setup.fingerprint([(fact['id'], fact['version']) for fact in facts])
     opportunities = dict(row['data'].get('opportunities') or {})
     if opportunities.get('job_id') and opportunities.get('status') == 'queued':
@@ -168,8 +170,8 @@ def state(cursor, row, profile, actor, can_edit):
         and not any(draft['status'] in ('queued', 'running') for draft in drafts.values())
     ))
     return {'step': step, 'plan': plan, 'photos': photos, 'draft_photos': draft_photos,
-            'fact_count': len(facts), 'job': job,
-            'facts': [{'id': fact['id'], 'text': fact['text']} for fact in facts], 'facts_version': facts_version,
+            'fact_count': len(facts), 'can_edit_facts': can_edit_facts, 'job': job,
+            'facts': facts, 'facts_version': facts_version,
             'opportunities': {key:value for key,value in opportunities.items() if key not in {'job_id','provider_started'}},
             'working': any(draft['status'] in ('queued','running') for draft in drafts.values()),
             'socials': socials, 'map_channels': sorted(map_channels), 'viewer_is_owner': owner,
@@ -206,6 +208,39 @@ def _enqueue_draft(cursor,business_id,owner_id,plan_id,item):
         (job['id'], business_id))
 
 
+def _edit_planning_fact(cursor, business_id, actor, current, data):
+    if not current['can_edit_facts']:
+        raise PermissionError('Редактирование фактов доступно владельцу и назначенным редакторам.')
+    if current['step'] != 'facts' or not current['can_plan'] or data.get('version') != current['facts_version']:
+        raise setup.Conflict('Список фактов изменился. Откройте актуальную версию.')
+    fact = next((item for item in current['facts'] if item['id'] == data.get('fact_id')), None)
+    if not fact:
+        raise setup.Conflict('Факт больше не входит в список для контент-плана.')
+    value = data.get('text')
+    if not isinstance(value, str) or not value.strip() or len(value.strip()) > 700:
+        raise ValueError('Укажите текст факта до 700 символов.')
+    text = setup.clean(value, 700)
+    if not text:
+        raise ValueError('Укажите текст факта.')
+    try:
+        record = business_knowledge.record(cursor, fact['id'])
+        if record['version'] != fact['version'] or record['archived'] or record['audience'] != 'team':
+            raise setup.Conflict('Факт изменился. Откройте актуальную версию.')
+        payload = {**record['payload_json'], 'text': text}
+        request = {
+            'operation': 'rule',
+            'request_id': 'setup-edit-fact:' + setup.fingerprint([fact['id'], current['facts_version'], text]),
+            'payload': payload,
+        }
+        if record['scope_type'] == 'business' and record['scope_id'] == business_id:
+            request.update(id=fact['id'], version=fact['version'])
+        else:
+            payload['origin_id'] = fact['id']
+        business_knowledge.mutate(cursor, 'business', business_id, actor, request)
+    except (business_knowledge.Conflict, LookupError):
+        raise setup.Conflict('Факт изменился. Откройте актуальную версию.') from None
+
+
 def update(cursor, row, profile, actor, can_edit, data):
     if not can_edit:
         raise PermissionError('У вас нет права менять настройки кабинета.')
@@ -234,7 +269,11 @@ def update(cursor, row, profile, actor, can_edit, data):
         from services.initial_setup_opportunities import queue
         queue(cursor, row, profile, actor['user_id'], refresh=True)
         setup.persist(cursor, row)
+    elif action == 'edit_fact':
+        _edit_planning_fact(cursor, business_id, actor, current, data)
     elif action == 'add_fact':
+        if data.get('version') and (current['step'] != 'facts' or data['version'] != current['facts_version']):
+            raise setup.Conflict('Список фактов изменился. Откройте актуальную версию.')
         text = setup.clean(data.get('text'), 700)
         if not text:
             raise ValueError('Добавьте факт о компании.')
