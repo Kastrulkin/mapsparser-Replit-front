@@ -19,7 +19,7 @@ export const InfluencerCreatorCard = ({ creator, dark = false, busy = false, onT
     .slice(0, 4);
   const evidence = (creator.evidence || []).find((item) => item.summary);
   return (
-    <article className={cn('rounded-2xl p-4', dark ? 'bg-white/[0.04] ring-1 ring-inset ring-white/[0.07]' : 'border border-slate-200 bg-white shadow-sm')}>
+    <article className={cn('p-4', dark ? 'miniapp-panel' : 'rounded-2xl border border-slate-200 bg-white shadow-sm')}>
       <div className="flex items-start gap-3">
         <span className={cn('grid h-11 w-11 shrink-0 place-items-center rounded-xl', dark ? 'bg-primary/15 text-primary' : 'bg-orange-50 text-orange-700')}><Users className="h-5 w-5" aria-hidden="true" /></span>
         <div className="min-w-0 flex-1">
