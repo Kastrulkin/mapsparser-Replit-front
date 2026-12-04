@@ -564,15 +564,7 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
     return <SetupReply><p>Для поиска партнёров рядом нужен город и точный адрес или ссылка на карту.</p></SetupReply>;
   }
   if (opportunities.status !== 'ready') return null;
-  const task = opportunities.gap_task;
   const collectingCreators = !opportunities.creator_count && opportunities.gap_reported;
-  const manualTaskStatus: Record<string, string> = {
-    in_progress: 'Ручной подбор в работе.',
-    waiting: 'Ручной подбор ожидает продолжения.',
-    completed: 'Задача по пополнению базы закрыта.',
-    cancelled: 'Задача по пополнению базы отменена.',
-    superseded: 'Задача по пополнению базы заменена.',
-  };
   return <>
     <SetupReply>
       <p className="font-medium">{opportunities.has_location ? 'Проверили партнёров в радиусе 2 км' : 'Нужна точка для поиска партнёров'}</p>
@@ -597,16 +589,10 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
         {collectingCreators ? 'Начали подбор блогеров' : 'Проверили каталог блогеров'}
         {opportunities.city ? ` · ${opportunities.city}` : ''}
       </p>
-      {!collectingCreators && <p>{opportunities.creator_count > 0
+      <p>{collectingCreators ? 'Подбор может занять время. Часть работы делаем вручную.'
+        : opportunities.creator_count > 0
         ? `Подобрали ${counted(opportunities.creator_count, 'автора', 'авторов', 'авторов')}.`
-        : 'Подходящих авторов пока не нашли.'}</p>}
-      {!opportunities.creator_count && task && <>
-        <p>{manualTaskStatus[task.status] || 'Срочная задача для суперадмина.'}</p>
-        <Button size="sm" variant="outline" asChild><Link
-          to={companyUrl((task.search_available ? '/dashboard/influencers/operations' : '/dashboard/influencers')
-            + '?journey_action=' + encodeURIComponent(task.id), task.business_id)}
-        >Открыть задачу</Link></Button>
-      </>}
+        : 'Подходящих авторов пока не нашли.'}</p>
     </SetupReply>
   </>;
 }

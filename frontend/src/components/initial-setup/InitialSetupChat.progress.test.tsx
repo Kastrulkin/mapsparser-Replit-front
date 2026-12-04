@@ -59,6 +59,7 @@ it('retains the map result as the progress moves from SEO to partner search and 
   } }));
   expect(screen.getByText(/Резервный поиск на картах исчерпал лимит/)).toBeVisible();
   expect(screen.getByText('Начали подбор блогеров · Ижевск')).toBeVisible();
+  expect(screen.getByText('Подбор может занять время. Часть работы делаем вручную.')).toBeVisible();
   expect(screen.queryByText(/Срочная задача для суперадмина/)).not.toBeInTheDocument();
   expect(screen.queryByRole('link', {name: 'Открыть задачу'})).not.toBeInTheDocument();
 
@@ -68,10 +69,9 @@ it('retains the map result as the progress moves from SEO to partner search and 
     gap_task: {id: 'task-ij', business_id: 'assigned-workspace', status: 'ready', search_available: false},
   } }));
   expect(screen.getByText('Начали подбор блогеров · Ижевск')).toBeVisible();
-  expect(screen.getByText('Срочная задача для суперадмина.')).toBeVisible();
-  expect(screen.getByRole('link', {name: 'Открыть задачу'})).toHaveAttribute(
-    'href', '/dashboard/influencers?journey_action=task-ij&business_id=assigned-workspace',
-  );
+  expect(screen.getByText('Подбор может занять время. Часть работы делаем вручную.')).toBeVisible();
+  expect(screen.queryByText(/Срочная задача для суперадмина/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('link', {name: 'Открыть задачу'})).not.toBeInTheDocument();
   expect(screen.getByText('1 запрос')).toBeVisible();
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
 });
