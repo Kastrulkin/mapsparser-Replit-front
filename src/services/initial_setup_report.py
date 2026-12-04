@@ -10,7 +10,7 @@ from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
 from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer
+from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
 
 from services.content_plan_export import display_date
 
@@ -70,10 +70,19 @@ def render_report(state):
     """Render current results on demand without persisting another copy of the business data."""
     buffer = BytesIO()
     font = _font()
-    body = ParagraphStyle('body', fontName=font, fontSize=10, leading=14, spaceAfter=6, splitLongWords=True)
-    small = ParagraphStyle('small', parent=body, fontSize=9, leading=12, textColor=colors.HexColor('#475569'))
+    ink = colors.HexColor('#0f172a')
+    muted = colors.HexColor('#475569')
+    gold = colors.HexColor('#f59e0b')
+    pale = colors.HexColor('#f5f7fa')
+    rule = colors.HexColor('#dce3ec')
+    body = ParagraphStyle('body', fontName=font, fontSize=10, leading=14, textColor=ink,
+                          spaceAfter=6, splitLongWords=True)
+    small = ParagraphStyle('small', parent=body, fontSize=9, leading=12, textColor=muted)
     heading = ParagraphStyle('heading', parent=body, fontSize=14, leading=18, spaceBefore=12, spaceAfter=7, keepWithNext=True)
-    title_style = ParagraphStyle('title', parent=heading, fontSize=24, leading=29)
+    title_style = ParagraphStyle('title', parent=heading, fontSize=25, leading=30, spaceBefore=2)
+    metric = ParagraphStyle('metric', parent=body, fontSize=20, leading=24)
+    section_title = ParagraphStyle('section_title', parent=heading, borderColor=rule, borderWidth=.6,
+                                   borderPadding=(6, 10, 6, 10), backColor=pale)
     group = ParagraphStyle('entry', parent=body, spaceBefore=6, textColor=colors.HexColor('#253e61'), keepWithNext=True)
     story = []
     written_queries = set()
@@ -83,6 +92,9 @@ def render_report(state):
 
     def rich(html, style=body):
         story.append(Paragraph(html, style))
+
+    def section(label):
+        paragraph(label, section_title)
 
     def localos(path, **params):
         return 'https://localos.pro/dashboard/' + path + '?' + urlencode({'business_id': state['business_id'], **params})
@@ -100,8 +112,8 @@ def render_report(state):
     profile = state['profile']
     follow_up = state.get('report_follow_up') or {}
     business_name = profile.get('name') or 'Компания'
+    paragraph('Первичная настройка LocalOS', small)
     paragraph(business_name, title_style)
-    paragraph('Первичная настройка LocalOS', heading)
     paragraph('Кабинет сохранён' if state.get('saved') else 'Черновик для согласования', small)
     address = profile.get('address')
     if address and follow_up.get('address_label'):
@@ -113,7 +125,24 @@ def render_report(state):
     services = state['services']
     queries = {item['text'].strip().casefold() for item in state['category_keywords']}
     queries.update(item['text'].strip().casefold() for service in services for item in service['keywords'])
-    paragraph(f'Источники · {len(sources)}    Услуги · {len(services)}    Поисковые запросы · {len(queries)}')
+    ready_sources = sum(source['status'] == 'ready' and not source.get('competitor') for source in sources)
+    metrics = [(ready_sources, 'Источники прочитаны'), (len(services), 'Услуги в подборке'),
+               (len(queries), 'Поисковые запросы')]
+    summary = Table([[(Paragraph(str(number), metric), Paragraph(label, small)) for number, label in metrics]],
+                    colWidths=[(A4[0] - 96) / len(metrics)] * len(metrics))
+    summary.setStyle(TableStyle([
+        ('BACKGROUND', (0, 0), (-1, -1), pale),
+        ('BOX', (0, 0), (-1, -1), .6, rule),
+        ('INNERGRID', (0, 0), (-1, -1), .6, rule),
+        ('LINEABOVE', (0, 0), (-1, 0), 1.5, gold),
+        ('VALIGN', (0, 0), (-1, -1), 'TOP'),
+        ('LEFTPADDING', (0, 0), (-1, -1), 10),
+        ('TOPPADDING', (0, 0), (-1, -1), 8),
+        ('BOTTOMPADDING', (0, 0), (-1, -1), 8),
+    ]))
+    story.append(summary)
+    story.append(Spacer(1, 8))
+    rich(_link('Открыть чат настройки', localos('operator', setup=1, scope_type='business')))
     rich(' &nbsp;·&nbsp; '.join([
         _link('Профиль', localos('profile')), _link('Услуги', localos('card', tab='services')),
         _link('Поисковые запросы', localos('card', tab='keywords')), _link('Медиатека', localos('content', tab='media')),
@@ -121,20 +150,19 @@ def render_report(state):
 
     requests = follow_up.get('requests') or {}
     if any(requests.values()):
-        paragraph('Что нужно от вас', heading)
+        section('Открытые пункты')
         for key, label in [('photos', 'Фото'), ('data', 'Данные'), ('access', 'Доступы')]:
             if value := requests.get(key):
                 rich(f'<b>{_text(label)}</b> · {_text(value)}')
 
     if state.get('preparation_progress'):
-        paragraph('Состояние подготовки', heading)
+        section('Что проверили')
         status_labels = {'ready': 'Проверено', 'working': 'В работе', 'needs_input': 'Нужны данные', 'needs_attention': 'Требует внимания'}
         for task in state['preparation_progress']:
-            paragraph(task['label'] + ' · ' + status_labels.get(task['status'], task['status']))
+            paragraph(task['label'] + ' · ' + status_labels.get(task['status'], task['status']), group)
             paragraph(task['detail'], small)
-        paragraph('Контент-план и доступ владельца проверяются в чате настройки; сохранённый профиль не означает завершение всех этапов.', small)
 
-    paragraph('Карты, сайт и контакты', heading)
+    section('Карты, сайт и контакты')
     findings = follow_up.get('listings', [])
     for finding in findings:
         rich(_link(finding['label'], finding.get('url')) + ' · ' + _text(finding['text']))
@@ -165,7 +193,7 @@ def render_report(state):
         paragraph('Добавьте подтверждённый список услуг для подготовки предложений.', small)
 
     photo = state.get('photo_report') or {}
-    paragraph('Фото для карт', heading)
+    section('Фото для карт')
     if photo.get('status') == 'ready':
         paragraph(f'В медиатеке · {photo["library_count"]}' +
                   (' · ' + ', '.join(photo['library_categories']) if photo['library_categories'] else ''))
@@ -181,7 +209,7 @@ def render_report(state):
         paragraph(photo.get('note') or 'Фото ещё нужно проверить.')
     plan = state.get('content_plan')
     if plan:
-        paragraph('Контент-план на 30 дней', heading)
+        section('Контент-план на 30 дней')
         paragraph(f'Подготовлено тем · {len(plan.get("topics", []))}. ' +
                   ('Темы утверждены владельцем.' if plan.get('reviewed') else 'Темы ожидают проверки и утверждения владельцем.'))
         paragraph(f'Тексты ещё не подготовлены · {plan.get("needs_text", 0)}. Публикации не запускались этим сценарием.', small)
@@ -189,11 +217,11 @@ def render_report(state):
             paragraph(f'{index}. {topic}', small)
         rich(_link('Открыть контент-план в LocalOS', localos('content')), small)
     if state['facts']:
-        paragraph('Факты для контента', heading)
+        section('Факты для контента')
         for item in state['facts']:
             rich(_text(item['text']) + (' · ' + _link('Источник', item['url']) if item.get('url') else ''), small)
     if state['comparisons']:
-        paragraph('Сравнение с конкурентами', heading)
+        section('Сравнение с конкурентами')
         for item in state['comparisons']:
             rich(_link(item['name'] or 'Конкурент', item.get('url')))
             for label, values in [('Компания', item.get('ours')), ('Конкурент', item.get('theirs'))]:
@@ -202,7 +230,7 @@ def render_report(state):
 
     opportunities = state.get('opportunities') or {}
     if opportunities.get('status') == 'ready':
-        paragraph('Продвижение рядом', heading)
+        section('Продвижение рядом')
         if opportunities.get('suggested_categories'):
             paragraph('Для совместных акций подойдут ' + ', '.join(opportunities['suggested_categories']) + '.')
         for item in opportunities.get('partners', []):
@@ -214,7 +242,7 @@ def render_report(state):
 
     if services or state['category_keywords']:
         story.append(Spacer(1, 6))
-        paragraph('Приложение. Услуги и поисковые запросы', heading)
+        section('Приложение. Услуги и поисковые запросы')
         if state['category_keywords']:
             paragraph('Запросы по виду деятельности', group)
             keywords(state['category_keywords'])
@@ -231,7 +259,21 @@ def render_report(state):
             keywords(service['keywords'])
 
     def footer(canvas, document):
-        canvas.setFillColor(colors.HexColor('#475569'))
+        width, height = A4
+        canvas.setStrokeColor(rule)
+        canvas.setLineWidth(.6)
+        for y, offset in ((height - 25, 0), (height - 32, 21), (height - 39, 42)):
+            start = width - 186 + offset
+            path = canvas.beginPath()
+            path.moveTo(start, y)
+            path.lineTo(start + 52, y)
+            path.lineTo(start + 65, y + 7)
+            path.lineTo(width - 42, y + 7)
+            canvas.drawPath(path)
+            canvas.setFillColor(gold)
+            canvas.circle(start, y, 1.3, fill=1, stroke=0)
+        canvas.line(42, 34, width - 42, 34)
+        canvas.setFillColor(muted)
         canvas.setFont(font, 9)
         canvas.drawString(42, 24, 'LocalOS')
         canvas.drawRightString(A4[0] - 42, 24, str(document.page))

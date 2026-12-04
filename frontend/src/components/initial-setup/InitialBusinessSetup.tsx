@@ -2,11 +2,12 @@ import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel,
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/services/api';
-import { SetupFollowUp, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
+import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
 type Proposal = {
@@ -334,22 +335,27 @@ function SourceTextForm({ source, send, disabled }: { source: Source; send: (act
   </details>;
 }
 
-function SetupDetails({ label, title, description, children }: {
+function SetupDetails({ label, title, description, children, report = false }: {
   label: string;
   title: string;
   description: string;
   children: ReactNode;
+  report?: boolean;
 }) {
   return <Dialog>
     <DialogTrigger asChild>
       <Button size="sm" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left">{label}</Button>
     </DialogTrigger>
-    <DialogContent className="max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg sm:max-w-2xl">
-      <DialogHeader className="pr-7 text-left">
-        <DialogTitle>{title}</DialogTitle>
-        <DialogDescription>{description}</DialogDescription>
+    <DialogContent className={report
+      ? 'max-h-[85dvh] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-2xl border-warning/30 p-0 sm:max-w-3xl'
+      : 'max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg sm:max-w-2xl'}>
+      <DialogHeader className={report
+        ? 'operator-chat-surface relative overflow-hidden border-b bg-muted/50 px-5 py-5 pr-10 text-left sm:px-6'
+        : 'pr-7 text-left'}>
+        <DialogTitle className={report ? 'relative text-2xl tracking-tight' : undefined}>{title}</DialogTitle>
+        <DialogDescription className={report ? 'relative' : undefined}>{description}</DialogDescription>
       </DialogHeader>
-      {children}
+      {report ? <div className="space-y-4 px-4 py-4 sm:px-6 sm:py-5">{children}</div> : children}
     </DialogContent>
   </Dialog>;
 }
@@ -416,38 +422,81 @@ function SourceActions({ source, state, send, busy }: {
   </div>;
 }
 
-function ReviewDetails({ state, send, busy, refresh }: {
+function ReportSection({ title, children, defaultOpen = false }: {
+  title: string; children: ReactNode; defaultOpen?: boolean;
+}) {
+  return <details className="group rounded-xl border bg-card" open={defaultOpen || undefined}>
+    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-sm font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring [&::-webkit-details-marker]:hidden">
+      {title}<ChevronDown aria-hidden="true" className="h-4 w-4 shrink-0 text-muted-foreground group-open:rotate-180" />
+    </summary>
+    <div className="space-y-3 border-t px-3 py-3">{children}</div>
+  </details>;
+}
+
+function ReviewDetails({ state, send, busy }: {
   state: Setup;
   send: (action: Action) => Promise<boolean>;
   busy: boolean;
-  refresh: () => Promise<void>;
 }) {
-  return <SetupDetails label={state.saved ? 'Открыть результаты и следующие шаги' : 'Проверить черновик'}
+  const tiles = [
+    { label: 'Источники прочитаны', number: state.sources.filter(source => source.status === 'ready' && !source.competitor).length },
+    { label: 'Услуги в подборке', number: state.services.length },
+    { label: 'Фото для карт', number: state.photo_report?.shortlist?.length ?? 0 },
+    { label: 'Кандидаты в партнёры', number: state.opportunities?.partner_count ?? 0 },
+  ];
+  const statuses: Record<string, string> = {
+    ready: 'Проверено', working: 'В работе', needs_input: 'Нужны данные', needs_attention: 'Требует внимания',
+  };
+  const showKeywords = state.seo_prepared && (state.services.length > 0 || state.category_keywords.length > 0);
+  return <SetupDetails report label={state.saved ? 'Открыть отчёт' : 'Проверить черновик'}
     title={state.saved ? 'Результаты настройки' : 'Черновик кабинета'}
-    description="Профиль, услуги и источники">
-    <ProfileChoices state={state} choices={state.profile_choices} send={send} busy={busy} />
-    {state.services.length > 0 && <section className="space-y-2">
-      <h3 className="font-medium">Услуги</h3>
-      {state.services.some(item => item.price_conflict && !item.accepted) &&
-        <p className="text-sm" role="status">В источниках разные цены. Выберите актуальные перед сохранением.</p>}
-      <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+    description={state.profile.name || 'Первичная настройка компании'}>
+    <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+      {tiles.map(tile => <div key={tile.label} className="flex min-w-0 flex-col-reverse justify-end rounded-lg border border-t-warning/60 bg-card p-3">
+        <dt className="mt-1 text-xs text-muted-foreground">{tile.label}</dt>
+        <dd className="text-2xl font-semibold tabular-nums leading-none">{tile.number}</dd>
+      </div>)}
+    </dl>
+    {Boolean(state.preparation_progress?.length) && <section className="rounded-xl border bg-muted/30 px-3 py-3" aria-label="Что проверили">
+      <ul className="space-y-3">
+        {state.preparation_progress?.map(task => <li key={task.key} className="relative border-l-2 border-warning/45 pl-3 text-sm">
+          <div className="flex flex-wrap items-baseline gap-x-2">
+            <p className="font-medium">{task.label}</p>
+            <p className="text-xs text-muted-foreground">{statuses[task.status] || task.status}</p>
+          </div>
+          <p className="text-xs text-muted-foreground">{task.detail}</p>
+        </li>)}
+      </ul>
     </section>}
-    {state.seo_prepared && (state.services.length > 0 || state.category_keywords.length > 0) &&
-      <section className="space-y-2"><h3 className="font-medium">Поисковые запросы</h3><Keywords state={state} /></section>}
-    {state.facts.length > 0 && <section className="space-y-2">
-      <h3 className="font-medium">Факты для контента</h3>
-      <ul className="space-y-3 text-sm">{state.facts.map(fact => <li key={fact.key}>
-        <p>{fact.text}</p>
-        <a className="mr-2 underline" href={fact.url} target="_blank" rel="noreferrer">Источник</a>
-        {fact.accepted ? <span>Сохранено</span> : state.can_edit && <Button size="sm" variant="outline"
-          disabled={busy} onClick={() => void send({ action: 'fact', key: fact.key })}>Подтвердить факт</Button>}
-      </li>)}</ul>
-    </section>}
-    {state.comparisons.length > 0 && <Comparisons rows={state.comparisons} />}
+    <div className="space-y-2">
+      {state.profile_choices.length > 0 && <ReportSection title="Профиль и источники" defaultOpen={!state.saved}>
+        <ProfileChoices state={state} choices={state.profile_choices} send={send} busy={busy} />
+      </ReportSection>}
+      {(state.services.length > 0 || showKeywords) && <ReportSection title="Услуги и SEO" defaultOpen={!state.saved}>
+        {state.services.some(item => item.price_conflict && !item.accepted) &&
+          <p className="text-sm" role="status">В источниках разные цены. Выберите актуальную перед сохранением.</p>}
+        {state.services.length > 0 &&
+          <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />}
+        {showKeywords && <section className="space-y-2"><h3 className="font-medium">Поисковые запросы</h3><Keywords state={state} /></section>}
+        {state.can_edit && <Button size="sm" variant="outline"
+          disabled={busy || state.preparation_progress?.some(task => task.status === 'working' && task.key === 'seo')}
+          onClick={() => void send({ action: 'prepare' })}>Обновить услуги и SEO</Button>}
+      </ReportSection>}
+      {state.facts.length > 0 && <ReportSection title="Факты для контента">
+        <ul className="space-y-3 text-sm">{state.facts.map(fact => <li key={fact.key}>
+          <p>{fact.text}</p>
+          <a className="mr-2 underline" href={fact.url} target="_blank" rel="noreferrer">Источник</a>
+          {fact.accepted ? <span>Сохранено</span> : state.can_edit && <Button size="sm" variant="outline"
+            disabled={busy} onClick={() => void send({ action: 'fact', key: fact.key })}>Подтвердить факт</Button>}
+        </li>)}</ul>
+      </ReportSection>}
+      {state.photo_report && <ReportSection title="Фото для карт">
+        <SetupPhotoResults photos={state.photo_report} disabled={busy} />
+      </ReportSection>}
+      {state.comparisons.length > 0 && <ReportSection title="Сравнение с конкурентами"><Comparisons rows={state.comparisons} /></ReportSection>}
+    </div>
     <ViewLinks businessId={state.business_id} />
-    <SetupFollowUp businessId={state.business_id} revision={state.revision} saved={state.saved && !state.seo_dirty}
-      canEdit={state.can_edit} busy={busy} reportReady={state.report_ready} tasks={state.preparation_progress}
-      photos={state.photo_report} send={send} refresh={refresh} />
+    <SetupReportDownload key={state.business_id} businessId={state.business_id} ready={state.report_ready} />
   </SetupDetails>;
 }
 
@@ -605,7 +654,7 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
       <OpportunityReplies opportunities={state.opportunities} />
     </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
-    {notice && !run.working && <SetupReply><p role="status">{notice}</p></SetupReply>}
+    {notice && !run.working && !(state?.saved && notice.startsWith('Данные сохранены.')) && <SetupReply><p role="status">{notice}</p></SetupReply>}
     {state && !run.working && run.waitingForSource && <SetupReply><p>Для черновика нужна ссылка, которую получится прочитать. Попробуйте сайт или соцсеть.</p></SetupReply>}
     {state && canPrepare && (hasAddedSources || run.preparingFailed || hasResults || hasCompanyDetails || activity.length > 0) && <SetupReply>
       <p>{run.preparingFailed ? 'Не удалось подготовить черновик.' : hasAddedSources ? 'Есть ссылки для чтения.' : 'Можно подготовить черновик кабинета.'}</p>
@@ -616,7 +665,7 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
     {state && allowReview && <SetupReply>
       <p className="font-medium">{state.saved ? 'Кабинет сохранён.' : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
       <div className="flex flex-wrap gap-2">
-        <ReviewDetails state={state} send={send} busy={busy} refresh={setup.refresh} />
+        <ReviewDetails state={state} send={send} busy={busy} />
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
       </div>
       {isStaff && state.saved && !state.seo_dirty && <SetupDetails label="Доступ владельцу"
@@ -624,5 +673,8 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
         <Handoff key={state.business_id} state={state} />
       </SetupDetails>}
     </SetupReply>}
+    {state && allowReview && state.saved && !state.seo_dirty &&
+      <SetupNextStep key={state.business_id} businessId={state.business_id} revision={state.revision}
+        canEdit={canEdit} busy={busy} refresh={setup.refresh} />}
   </section>;
 }

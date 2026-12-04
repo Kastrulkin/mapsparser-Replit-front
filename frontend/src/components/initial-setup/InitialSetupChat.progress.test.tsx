@@ -1,11 +1,20 @@
 import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
-import { expect, it, vi } from 'vitest';
+import { beforeEach, expect, it, vi } from 'vitest';
+import { api } from '@/services/api';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
 
 type SetupProps = Parameters<typeof InitialSetupChat>[0]['setup'];
 type State = NonNullable<SetupProps['state']>;
+
+vi.mock('@/services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
+
+const maps = { step: 'maps', can_edit: true, can_plan: true, viewer_is_owner: true, facts_version: 'v1', facts: [] };
+beforeEach(() => {
+  vi.resetAllMocks();
+  vi.mocked(api.get).mockResolvedValue({ data: maps });
+});
 
 const card: State['sources'][number] = {
   key: 'map', kind: 'map', provider: 'yandex', status: 'ready', competitor: false,
@@ -106,4 +115,31 @@ it('opens the actual nearby partner candidates from the chat result', () => {
   const result = within(screen.getByRole('dialog', {name: 'Партнёры рядом'}));
   expect(result.getByRole('link', {name: 'Фитнес рядом'})).toHaveAttribute('href', 'https://yandex.ru/maps/org/12345/');
   expect(result.getByText('Фитнес-клуб · 540 м')).toBeVisible();
+});
+
+it('offers the next action inline after saving and advances without opening the report', async () => {
+  vi.mocked(api.post).mockResolvedValue({
+    data: { ...maps, step: 'facts', facts: [{ id: 'a', text: 'УЗИ в клинике' }] },
+  });
+  render(pending({ ...base, seo_dirty: false, saved: true, draft_ready: true, report_ready: true }));
+  expect(await screen.findByRole('link', { name: 'Открыть карты и отзывы' })).toHaveAttribute(
+    'href', '/dashboard/card?business_id=check',
+  );
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Перейти к контент-плану' }));
+  expect(await screen.findByRole('button', { name: 'Подтвердить факты' })).toBeVisible();
+  expect(api.post).toHaveBeenCalledWith('/operator/initial-setup/check/next-steps', { action: 'maps_done' });
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+});
+
+it('offers a read-only report and omits the action when the viewer cannot change the setup', async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: { ...maps, can_edit: false } });
+  render(pending({ ...base, can_edit: false, seo_dirty: false, saved: true, draft_ready: true, report_ready: true }));
+  await screen.findByRole('link', { name: 'Открыть карты и отзывы' });
+  expect(screen.queryByRole('button', { name: 'Перейти к контент-плану' })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Открыть отчёт' }));
+  const report = within(screen.getByRole('dialog', { name: 'Результаты настройки' }));
+  expect(report.getByText('Источники прочитаны')).toBeVisible();
+  expect(report.getByText('1')).toBeVisible();
+  expect(report.getByRole('button', { name: 'Скачать PDF' })).toBeEnabled();
 });

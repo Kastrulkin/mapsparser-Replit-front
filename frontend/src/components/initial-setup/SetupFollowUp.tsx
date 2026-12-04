@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { api } from '@/services/api';
-import { newAuth } from '@/lib/auth_new';
+import { HttpError, newAuth } from '@/lib/auth_new';
+import { SetupReply } from './SetupRunProgress';
 
 export type PreparationTask = { key: string; label: string; status: string; detail: string };
 type SetupPhoto = { key: string; image_url: string; label?: string; category?: string };
@@ -11,120 +12,207 @@ export type SetupPhotos = {
   status: string; library_count?: number; note?: string; recognized_count?: number;
   missing?: { label: string; tip: string }[]; shortlist?: SetupPhoto[]; review?: SetupPhoto[];
 };
-type Journey = { step: string; can_edit: boolean; can_plan: boolean; viewer_is_owner: boolean; facts_version: string;
-  facts: { id: string; text: string }[]; job?: { status: string } | null;
-  opportunities?: { status: string; has_location?: boolean; gap_reported?: boolean; suggested_categories?: string[];
-    partners?: { id: string; name: string; url?: string; distance_m?: number }[]; creators?: { name: string; url: string }[] };
-  plan?: { id: string; title: string; version: string; reviewed: boolean; topics: string[]; needs_text: number; needs_post_review: number; channels?: string[] } | null };
-const channelLabels: Record<string, string> = { vk: 'ВКонтакте', telegram: 'Telegram', yandex_maps: 'Яндекс Карты' };
-const labels: Record<string, string> = { ready: 'Проверено', working: 'В работе', needs_input: 'Нужны данные', needs_attention: 'Требует внимания' };
+type Journey = {
+  step: string; can_edit: boolean; can_plan: boolean; viewer_is_owner: boolean; facts_version: string;
+  facts: { id: string; text: string }[]; job?: { status: string } | null; working?: boolean;
+  opportunities?: { status?: string; partner_search_unavailable?: boolean };
+  plan?: { id: string; title: string; version: string; reviewed: boolean; topics: string[]; needs_text: number;
+    needs_post_review: number; channels?: string[] } | null;
+};
+const channelLabels: Record<string, string> = {
+  vk: 'ВКонтакте', telegram: 'Telegram', yandex_maps: 'Яндекс Карты', google_business: 'Google', two_gis: '2ГИС',
+};
 const pending = (status?: string) => status === 'queued' || status === 'running';
-const errorText = (error: unknown) => error instanceof Error ? error.message : 'Не удалось выполнить действие. Повторите попытку.';
+function errorText(error: unknown) {
+  if (error instanceof HttpError && error.status !== null && error.code !== 'INVALID_RESPONSE') return error.message;
+  return 'Не удалось загрузить следующий шаг. Повторите попытку.';
+}
 
-export function SetupFollowUp({ businessId, revision, saved, canEdit, busy, reportReady, tasks, photos, send, refresh }: {
-  businessId: string; revision: number; saved: boolean; canEdit: boolean; busy: boolean; reportReady?: boolean;
-  tasks?: PreparationTask[]; photos?: SetupPhotos | null;
-  send: PhotoAction; refresh: () => Promise<void>;
+export function SetupNextStep({ businessId, revision, canEdit, busy, refresh }: {
+  businessId: string; revision: number; canEdit: boolean; busy: boolean; refresh: () => Promise<void>;
 }) {
   const [journey, setJourney] = useState<Journey | null>(null);
   const [error, setError] = useState('');
   const [working, setWorking] = useState(false);
-  const context = useRef(businessId); context.current = businessId;
-  const path = '/operator/initial-setup/' + encodeURIComponent(businessId);
-  const load = useCallback(async (signal?: AbortSignal) => {
-    try {
-      const response = await api.get(path + '/next-steps', { signal });
-      if (context.current === businessId && !signal?.aborted) { setJourney(response.data); setError(''); }
-    } catch (issue) { if (context.current === businessId && !signal?.aborted) setError(errorText(issue)); }
-  }, [businessId, path]);
+  const request = useRef(0);
+  const writing = useRef(false);
+  const active = useRef(false);
+  const path = '/operator/initial-setup/' + encodeURIComponent(businessId) + '/next-steps';
+  const businessUrl = (route: string) => route + (route.includes('?') ? '&' : '?') + 'business_id=' + encodeURIComponent(businessId);
   useEffect(() => {
-    setJourney(null); setError(''); setWorking(false);
-    if (!saved) return;
-    const controller = new AbortController(); void load(controller.signal);
+    active.current = true;
+    return () => { active.current = false; request.current += 1; };
+  }, []);
+  const load = useCallback(async (signal?: AbortSignal) => {
+    if (writing.current) return;
+    const id = ++request.current;
+    try {
+      const response = await api.get(path, { signal });
+      if (active.current && id === request.current && !signal?.aborted) {
+        setJourney(response.data);
+        setError('');
+      }
+    } catch (issue) {
+      if (active.current && id === request.current && !signal?.aborted) {
+        if (issue instanceof HttpError && [401, 403, 404, 409].includes(issue.status ?? 0)) setJourney(null);
+        setError(errorText(issue));
+      }
+    }
+  }, [path]);
+  useEffect(() => {
+    const controller = new AbortController();
+    void load(controller.signal);
     return () => controller.abort();
-  }, [businessId, saved, revision, load]);
-  const waiting = pending(journey?.job?.status) || pending(journey?.opportunities?.status);
+  }, [revision, load]);
+  const waiting = Boolean(journey?.working || pending(journey?.job?.status));
   useEffect(() => {
     if (!waiting || working) return;
     const controller = new AbortController();
-    const timer = window.setInterval(() => { void load(controller.signal); void refresh(); }, 3000);
+    const timer = window.setInterval(() => void load(controller.signal), 3000);
     return () => { controller.abort(); window.clearInterval(timer); };
-  }, [waiting, working, load, refresh]);
+  }, [waiting, working, load]);
   const act = async (action: string, extra: Record<string, string> = {}) => {
-    if (working) return; setWorking(true); setError('');
+    if (writing.current || busy || !canEdit || !journey?.can_edit) return;
+    writing.current = true;
+    request.current += 1;
+    setWorking(true);
+    setError('');
     try {
-      const response = await api.post(path + '/next-steps', { action, ...extra });
-      if (context.current === businessId) { setJourney(response.data); await refresh(); }
-    } catch (issue) { if (context.current === businessId) setError(errorText(issue)); }
-    finally { if (context.current === businessId) setWorking(false); }
+      const response = await api.post(path, { action, ...extra });
+      if (active.current) {
+        setJourney(response.data);
+        await refresh();
+      }
+    } catch (issue) {
+      if (active.current) setError(errorText(issue));
+    } finally {
+      writing.current = false;
+      if (active.current) setWorking(false);
+    }
   };
+
+  if (journey?.step === 'opportunities') return null;
+  const disabled = busy || working || !canEdit || !journey?.can_edit;
+  const primaryLink = (route: string, label: string, secondary = false) =>
+    <Button size="sm" variant={secondary ? 'outline' : 'default'} className="h-auto min-h-9 whitespace-normal text-left" asChild><Link to={businessUrl(route)}>{label}</Link></Button>;
+  const command = (action: string, label: string, extra?: Record<string, string>, secondary = false) =>
+    <Button size="sm" variant={secondary ? 'outline' : 'default'} className="h-auto min-h-9 whitespace-normal text-left" disabled={disabled || waiting}
+      onClick={() => void act(action, extra)}>{label}</Button>;
+  const plan = journey?.plan;
+  const planVersion = plan ? { version: plan.version, plan_id: plan.id } : undefined;
+  const canChange = canEdit && Boolean(journey?.can_edit);
+  let text: string | undefined;
+  let controls: ReactNode = null;
+  if (journey?.step === 'maps') {
+    text = 'Проверьте данные, услуги и фото в карточках компании.';
+    controls = <div className="flex flex-wrap gap-2">
+      {primaryLink('/dashboard/card', 'Открыть карты и отзывы')}
+      {canChange && journey.can_plan && command('maps_done', 'Перейти к контент-плану', undefined, true)}
+    </div>;
+  } else if (journey?.step === 'facts' && journey.can_plan) {
+    text = 'Проверьте факты, на которых будет основан контент-план.';
+    controls = <div className="space-y-2">
+      {journey.facts.length > 0 && <details>
+        <summary className="cursor-pointer text-sm underline">Посмотреть факты · {journey.facts.length}</summary>
+        <ul className="mt-2 list-disc space-y-1 pl-4 text-sm">{journey.facts.map(fact => <li key={fact.id}>{fact.text}</li>)}</ul>
+      </details>}
+      {canChange && command('confirm_facts', 'Подтвердить факты', { version: journey.facts_version })}
+    </div>;
+  } else if (journey?.step === 'plan' && journey.can_plan) {
+    const failed = journey.job?.status === 'failed' || journey.job?.status === 'cancelled';
+    text = failed ? 'Подготовка контент-плана прервалась.' : 'Можно подготовить темы публикаций на 30 дней.';
+    controls = canChange && command(failed ? 'retry' : 'generate', failed ? 'Повторить подготовку' : 'Подготовить контент-план');
+  } else if (journey?.step === 'generating') {
+    text = 'Готовим темы контент-плана…';
+  } else if (journey?.step === 'photos') {
+    text = 'Добавьте фото для будущих публикаций или перейдите к проверке тем.';
+    controls = <div className="flex flex-wrap gap-2">
+      {primaryLink('/dashboard/content?tab=media', 'Открыть медиатеку')}
+      {canChange && command('photos_skipped', 'К проверке тем', undefined, true)}
+    </div>;
+  } else if (journey?.step === 'review' && plan) {
+    text = 'Темы контент-плана готовы к проверке.';
+    controls = <div className="space-y-2">
+      <details>
+        <summary className="cursor-pointer text-sm underline">Посмотреть темы · {plan.topics.length}</summary>
+        <ol className="mt-2 list-decimal space-y-1 pl-4">{plan.topics.map((topic, index) => <li key={index}>{topic}</li>)}</ol>
+      </details>
+      {Boolean(plan.channels?.length) && <p className="text-muted-foreground">{plan.channels?.map(channel => channelLabels[channel] || channel).join(', ')}</p>}
+      {canChange && journey.viewer_is_owner && command('approve', 'Утвердить темы', planVersion)}
+      {!journey.viewer_is_owner && <p>Темы утверждает владелец компании.</p>}
+      {canChange && journey.can_plan && <details>
+        <summary className="cursor-pointer text-sm underline">Уточнить план</summary>
+        <div className="mt-2 flex flex-wrap gap-2">
+          {command('use_source_channels', 'Использовать площадки из настройки', planVersion, true)}
+          {command('refine_topics', 'Пересобрать темы по услугам', planVersion, true)}
+        </div>
+      </details>}
+    </div>;
+  } else if (journey?.step === 'texts') {
+    text = journey.working ? 'Готовим тексты по утверждённым темам…' : 'Откройте план и проверьте черновики перед публикацией.';
+    controls = <div className="flex flex-wrap gap-2">
+      {primaryLink('/dashboard/content', 'Открыть контент-план')}
+      {canChange && journey.can_plan && Boolean(plan?.needs_text) && !journey.working &&
+        command('draft_posts', 'Подготовить оставшиеся тексты', planVersion, true)}
+      {canChange && !journey.working && command('texts_deferred', 'Вернуться к текстам позже', undefined, true)}
+    </div>;
+  } else if (journey?.step === 'socials') {
+    text = 'Подключите площадки, на которых будете размещать материалы.';
+    controls = <div className="flex flex-wrap gap-2">
+      {primaryLink('/dashboard/settings/integrations', 'Открыть подключения')}
+      {canChange && command('socials_deferred', 'Подключить позже', undefined, true)}
+    </div>;
+  } else if (journey?.step === 'monthly') {
+    text = 'Контент-план доступен в кабинете.';
+    controls = primaryLink('/dashboard/content', 'Открыть контент-план');
+  } else if (journey && !journey.can_plan) {
+    text = 'Для следующего шага нужен доступ к разделу «Контент».';
+    controls = primaryLink('/dashboard/content', 'Открыть контент');
+  }
+
+  return <SetupReply active>
+    <p className="font-semibold">Следующий шаг</p>
+    {text && <p role={waiting ? 'status' : undefined}>{text}</p>}
+    {controls}
+    {!journey && !error && <p role="status">Загружаем следующий шаг…</p>}
+    {error && <p role="alert" className="text-destructive">{error}</p>}
+    {error && <Button size="sm" variant="outline" onClick={() => void load()}>Обновить следующий шаг</Button>}
+    {!error && canChange && (journey?.opportunities?.status === 'failed' || journey?.opportunities?.partner_search_unavailable) &&
+      command('refresh_opportunities', 'Повторить подбор партнёров', undefined, true)}
+  </SetupReply>;
+}
+
+export function SetupReportDownload({ businessId, ready }: { businessId: string; ready?: boolean }) {
+  const [working, setWorking] = useState(false);
+  const [error, setError] = useState('');
   const report = async () => {
-    setWorking(true); setError('');
+    setWorking(true);
+    setError('');
     try {
       const token = newAuth.getToken();
-      const headers: Record<string, string> = {}; if (token) headers.Authorization = 'Bearer ' + token;
-      const response = await fetch('/api' + path + '/report', { headers, credentials: 'include' });
-      if (!response.ok) throw new Error('Отчёт ещё не готов. Обновите результаты и повторите.');
+      const headers: Record<string, string> = {};
+      if (token) headers.Authorization = 'Bearer ' + token;
+      const response = await fetch('/api/operator/initial-setup/' + encodeURIComponent(businessId) + '/report',
+        { headers, credentials: 'include' });
+      if (!response.ok) throw new Error('Отчёт ещё не готов.');
       const url = URL.createObjectURL(await response.blob());
-      const link = document.createElement('a'); link.href = url; link.download = 'localos-initial-setup.pdf'; link.click();
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'localos-initial-setup.pdf';
+      link.click();
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    } catch (issue) { if (context.current === businessId) setError(errorText(issue)); }
-    finally { if (context.current === businessId) setWorking(false); }
+    } catch {
+      setError('Не удалось скачать отчёт. Повторите попытку.');
+    } finally {
+      setWorking(false);
+    }
   };
-  const disabled = busy || working || !canEdit;
-  return <section className="space-y-3 border-t pt-3" aria-label="Результаты первичной настройки">
+  return <div className="space-y-2">
+    <Button size="sm" variant="outline" disabled={!ready || working} onClick={() => void report()}>
+      {working ? 'Готовим PDF…' : 'Скачать PDF'}
+    </Button>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {!!tasks?.length && <details className="rounded-lg border p-3">
-      <summary className="cursor-pointer font-medium">Детали проверки</summary>
-      <ul className="mt-2 space-y-2 text-sm">{tasks.map(task => <li key={task.key}>
-        <strong>{task.label}</strong> · {labels[task.status] || task.status}<p className="text-muted-foreground">{task.detail}</p>
-      </li>)}</ul>
-    </details>}
-    <div className="flex flex-wrap gap-2">
-      {canEdit && <Button size="sm" variant="outline" disabled={disabled || tasks?.some(task => task.key === 'seo' && task.status === 'working')} onClick={() => void send({ action: 'prepare' })}>Обновить услуги и SEO</Button>}
-      <Button size="sm" variant="outline" disabled={!reportReady || working} onClick={() => void report()}>Скачать отчёт о подготовке</Button>
-    </div>
-    <details className="rounded-lg border p-3"><summary className="cursor-pointer font-medium">Фото и задание на съёмку</summary>
-      <div className="mt-2 space-y-2 text-sm">
-        <SetupPhotoResults photos={photos} send={canEdit ? send : undefined} disabled={disabled} />
-        <Link className="block underline" to={'/dashboard/content?tab=media&business_id=' + encodeURIComponent(businessId)}>Открыть медиатеку</Link>
-      </div>
-    </details>
-    {saved ? <>
-      <details className="rounded-lg border p-3" open><summary className="cursor-pointer font-medium">Партнёры и блогеры</summary>
-        <div className="mt-2 space-y-2 text-sm">
-          {pending(journey?.opportunities?.status) && <p role="status">Ищем партнёров и блогеров…</p>}
-          {journey?.opportunities?.status === 'ready' && <>
-            {!journey.opportunities.has_location && <p>Для поиска партнёров в радиусе 2 км нужен точный адрес или координаты компании.</p>}
-            {journey.opportunities.partners?.map(item => <p key={item.id}><a className="underline" href={item.url} target="_blank" rel="noreferrer">{item.name}</a>{item.distance_m !== undefined && ` · ${item.distance_m} м`}</p>)}
-            {journey.opportunities.creators?.map(item => <a className="block underline" key={item.url} href={item.url} target="_blank" rel="noreferrer">{item.name}</a>)}
-            {!journey.opportunities.creators?.length && <p>{journey.opportunities.gap_reported ? 'Начали подбор блогеров.' : 'Подходящих авторов пока не нашли.'}</p>}
-          </>}
-          {journey?.can_edit && <Button size="sm" variant="outline" disabled={disabled || pending(journey.opportunities?.status)} onClick={() => void act('refresh_opportunities')}>Найти партнёров и блогеров</Button>}
-        </div>
-      </details>
-      <details className="rounded-lg border p-3" open><summary className="cursor-pointer font-medium">Контент-план и передача владельцу</summary>
-        <div className="mt-2 space-y-2 text-sm">
-          {!journey && <p>Загружаем следующие шаги…</p>}
-          {journey?.step === 'facts' && <><p>Проверьте факты, которые будут использованы для контента.</p><ul className="list-disc pl-4">{journey.facts.map(item => <li key={item.id}>{item.text}</li>)}</ul>
-            {canEdit && <Button size="sm" disabled={disabled} onClick={() => void act('confirm_facts', { version: journey.facts_version })}>Подтвердить факты для контент-плана</Button>}</>}
-          {journey && !journey.can_plan && <p>Для подготовки контент-плана нужен доступ к разделу «Контент».</p>}
-          {journey?.step === 'plan' && journey.can_plan && <Button size="sm" disabled={disabled} onClick={() => void act('generate')}>Подготовить контент-план на 30 дней</Button>}
-          {pending(journey?.job?.status) && <p role="status">Готовим темы контент-плана…</p>}
-          {journey?.job?.status === 'failed' && <Button size="sm" variant="outline" disabled={disabled} onClick={() => void act('retry')}>Повторить подготовку контент-плана</Button>}
-          {journey?.plan && <><p className="font-medium">{journey.plan.title}</p>
-            <p>Площадки черновиков: {journey.plan.channels?.map(channel => (channelLabels[channel] || channel)).join(', ') || 'не выбраны'}. Для публикации нужно подключение площадки.</p>
-            {!journey.plan.reviewed && canEdit && <Button size="sm" variant="outline" disabled={disabled || pending(journey.job?.status)} onClick={() => void act('use_source_channels', { version: journey.plan!.version })}>Использовать площадки из настройки</Button>}
-            {!journey.plan.reviewed && canEdit && <Button size="sm" variant="outline" disabled={disabled || pending(journey.job?.status)} onClick={() => void act('refine_topics', { version: journey.plan!.version })}>Пересобрать темы по услугам</Button>}<ul className="list-disc pl-4">{journey.plan.topics.map((topic, index) => <li key={index}>{topic}</li>)}</ul>
-            {!journey.plan.reviewed && (journey.viewer_is_owner ? <Button size="sm" disabled={disabled || pending(journey.job?.status)} onClick={() => void act('approve', { plan_id: journey.plan!.id, version: journey.plan!.version })}>Утвердить темы</Button> : <p>Темы подготовлены. Их должен проверить и утвердить владелец компании.</p>)}
-            {journey.plan.reviewed && <p>Темы утверждены. Тексты и фото проверяются перед публикацией.</p>}
-          </>}
-          <Link className="block underline" to={'/dashboard/content?business_id=' + encodeURIComponent(businessId)}>Открыть контент компании</Link>
-          <p className="text-muted-foreground">Публикации, отправка доступа и включение расписания требуют отдельного решения владельца.</p>
-        </div>
-      </details>
-    </> : <p className="text-sm text-muted-foreground">После проверки и сохранения кабинета откроются подбор партнёров и подготовка контент-плана.</p>}
-  </section>;
+  </div>;
 }
 
 export function SetupPhotoResults({ photos, disabled, send }: {
