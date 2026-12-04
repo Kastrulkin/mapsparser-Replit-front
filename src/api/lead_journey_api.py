@@ -563,7 +563,7 @@ def actions_list():
         return error
     try:
         access = _subscription_access(cursor, business_id, user_data)
-        actions = _actions_with_access(list_actions(cursor, business_id=business_id), access)
+        actions = _actions_with_access(list_actions(cursor, business_id=business_id, viewer_id=_user_id(user_data)), access)
         db.conn.commit()
         return jsonify({"success": True, "focus_action": actions[0] if actions else None, "actions": actions})
     finally:
@@ -637,7 +637,7 @@ def action_history():
         return error
     try:
         access = _subscription_access(cursor, business_id, user_data)
-        actions = _actions_with_access(list_actions(cursor, business_id=business_id, history=True), access)
+        actions = _actions_with_access(list_actions(cursor, business_id=business_id, history=True, viewer_id=_user_id(user_data)), access)
         return jsonify({"success": True, "actions": actions})
     finally:
         db.close()
@@ -654,7 +654,7 @@ def action_detail(action_id: str):
         return error
     try:
         access = _subscription_access(cursor, business_id, user_data)
-        action = serialize_action(load_action(cursor, action_id=action_id, business_id=business_id))
+        action = serialize_action(load_action(cursor, action_id=action_id, business_id=business_id, viewer_id=_user_id(user_data)))
         return jsonify({"success": True, "action": _action_with_access(action, access)})
     except JourneyError as exc:
         return _error(exc)
@@ -679,7 +679,7 @@ def action_command(action_id: str):
     if surface not in {"web", "telegram_mini_app", "max_mini_app"}:
         return jsonify({"success": False, "error": "Поверхность не поддерживается"}), 400
     try:
-        current_action = load_action(cursor, action_id=action_id, business_id=business_id)
+        current_action = load_action(cursor, action_id=action_id, business_id=business_id, viewer_id=_user_id(user_data))
         if current_action.get("flow_type") != "upgrade" and not journey_flow_enabled(str(current_action.get("flow_type") or "")):
             return jsonify({"success": False, "error": "Это направление пока не включено", "code": "flow_disabled"}), 404
         required_capability = FLOW_CAPABILITIES.get(str(current_action.get("flow_type") or ""))

@@ -25,9 +25,10 @@ def check_operator(dist: Path) -> None:
             body = (dist / 'assets' / name).read_text()
             copy += body
             pending.extend(re.findall(r'\./([\w.-]+\.js)', body))
-        for marker in ['Меню Оператора', 'Текущая задача:', 'К последним сообщениям', 'outreach_result_event_id']:
-            if marker not in copy:
-                raise ValueError('Outdated Operator: ' + marker)
+        for labels in [('Меню Оператора', 'Меню помощника'), ('Текущая задача',),
+                       ('К последним сообщениям',), ('outreach_result_event_id',)]:
+            if not any(label in copy for label in labels):
+                raise ValueError('Outdated Operator: ' + labels[0])
 
 
 def check_demo(dist: Path) -> None:
@@ -56,9 +57,10 @@ def check(dist: Path) -> None:
         raise ValueError('Active partnerships page is missing')
     for page in pages:
         body = (dist / 'assets' / page).read_text()
-        for marker in ['Этапы аутрича', 'Компании', 'Письма', 'search_task_id']:
-            if marker not in body:
-                raise ValueError('Outdated partnerships page: ' + marker)
+        for labels in [('Этапы аутрича', 'Маршрут кампании'), ('Компании',),
+                       ('Письма',), ('search_task_id',)]:
+            if not any(label in body for label in labels):
+                raise ValueError('Outdated partnerships page: ' + labels[0])
         if 'btn-iridescent' not in body and '"brand"' not in body:
             raise ValueError('Missing shared brand treatment in partnerships')
     check_operator(dist)

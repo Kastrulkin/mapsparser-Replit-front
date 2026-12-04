@@ -14,6 +14,14 @@ from psycopg2.extras import Json
 
 ACTIVE_ACTION_STATUSES = {"ready", "in_progress", "waiting", "blocked"}
 FINAL_ACTION_STATUSES = {"completed", "superseded", "cancelled"}
+CREATOR_GAP_PREFIX = "initial-setup-creator-gap:"
+_CREATOR_GAP_ACCESS = """(
+    NOT (entity_type='owner_task' AND dedupe_key LIKE %s)
+    OR (user_id=%s AND EXISTS (
+        SELECT 1 FROM users recipient WHERE recipient.id=journey_actions.user_id
+          AND recipient.is_superadmin IS TRUE AND recipient.is_active IS NOT FALSE
+    ))
+)"""
 FLOW_TYPES = {"influencer", "partnership", "maps", "content", "automation", "average_ticket"}
 FLOW_FLAGS = {
     "influencer": "INFLUENCER_JOURNEY_ENABLED",
@@ -839,21 +847,21 @@ def reconcile_map_actions(cursor: Any, *, business_ids: list[str]) -> None:
     )
 
 
-def list_actions(cursor: Any, *, business_id: str, history: bool = False) -> list[dict[str, Any]]:
+def list_actions(cursor: Any, *, business_id: str, history: bool = False, viewer_id: str | None = None) -> list[dict[str, Any]]:
     if not history:
         reconcile_map_actions(cursor, business_ids=[business_id])
     statuses = tuple(sorted(FINAL_ACTION_STATUSES if history else ACTIVE_ACTION_STATUSES))
     cursor.execute(
-        """
+        f"""
         SELECT * FROM journey_actions
-        WHERE business_id = %s AND status = ANY(%s)
+        WHERE business_id = %s AND status = ANY(%s) AND {_CREATOR_GAP_ACCESS}
           AND NOT (entity_type='operator_colleague' AND action_type='day_brief')
         ORDER BY
           CASE WHEN due_at IS NOT NULL AND due_at <= NOW() THEN 0 ELSE 1 END,
           priority DESC, due_at NULLS LAST, created_at
         LIMIT %s
         """,
-        (business_id, list(statuses), 100 if history else 30),
+        (business_id, list(statuses), CREATOR_GAP_PREFIX + "%", viewer_id, 100 if history else 30),
     )
     return [serialize_action(_row(cursor, value)) for value in (cursor.fetchall() or [])]
 
@@ -953,11 +961,11 @@ def build_growth_paths(*, actions: list[dict[str, Any]], capabilities: set[str])
     return result
 
 
-def load_action(cursor: Any, *, action_id: str, business_id: str, lock: bool = False) -> dict[str, Any]:
+def load_action(cursor: Any, *, action_id: str, business_id: str, lock: bool = False, viewer_id: str | None = None) -> dict[str, Any]:
     lock_clause = "FOR UPDATE" if lock else ""
     cursor.execute(
-        f"SELECT * FROM journey_actions WHERE id = %s AND business_id = %s AND NOT (entity_type='operator_colleague' AND action_type='day_brief') {lock_clause}",
-        (action_id, business_id),
+        f"SELECT * FROM journey_actions WHERE id = %s AND business_id = %s AND {_CREATOR_GAP_ACCESS} AND NOT (entity_type='operator_colleague' AND action_type='day_brief') {lock_clause}",
+        (action_id, business_id, CREATOR_GAP_PREFIX + "%", viewer_id),
     )
     action = _row(cursor, cursor.fetchone())
     if not action:
@@ -1355,11 +1363,11 @@ def execute_command(
     surface: str,
     payload: dict[str, Any],
 ) -> dict[str, Any]:
-    action = load_action(cursor, action_id=action_id, business_id=business_id, lock=True)
+    action = load_action(cursor, action_id=action_id, business_id=business_id, lock=True, viewer_id=user_id)
     cursor.execute("SELECT * FROM journey_action_events WHERE action_id = %s AND idempotency_key = %s", (action_id, idempotency_key))
     existing_event = _row(cursor, cursor.fetchone())
     if existing_event:
-        current = load_action(cursor, action_id=action_id, business_id=business_id)
+        current = load_action(cursor, action_id=action_id, business_id=business_id, viewer_id=user_id)
         cursor.execute(
             """
             SELECT * FROM journey_actions

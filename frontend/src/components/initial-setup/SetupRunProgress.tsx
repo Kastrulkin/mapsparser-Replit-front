@@ -1,16 +1,40 @@
-import { Check, CircleAlert, Loader2 } from 'lucide-react';
+import { CircleAlert, Loader2 } from 'lucide-react';
+import type { ReactNode } from 'react';
+import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 
-type Source = {
+export type SetupProgressSource = {
   key: string;
+  url: string;
   kind: 'website' | 'map' | 'social';
   provider: string;
   status: string;
   note?: string;
+  name?: string;
+  found_on?: string;
+  checked_at?: string;
+  working_hours?: string;
   competitor: boolean;
+  service_count: number;
   website_audit?: { status: string };
+  extraction?: { status: string };
 };
 
 type Query = { text: string };
+
+export type SetupOpportunitySummary = {
+  status?: string;
+  city?: string;
+  has_location?: boolean;
+  partner_count: number;
+  partners?: { id: string; name: string; category?: string; url?: string | null; distance_m: number }[];
+  creator_count: number;
+  gap_reported: boolean;
+  gap_task?: { id: string; business_id: string; status: string; search_available: boolean } | null;
+  map_search_failed: boolean;
+  map_search_started: boolean;
+  phase?: string;
+  map_search_budget_used: boolean;
+};
 
 export type SetupRunState = {
   started: boolean;
@@ -19,18 +43,20 @@ export type SetupRunState = {
   seo_dirty: boolean;
   draft_status?: string | null;
   draft_ready?: boolean;
-  sources: Source[];
+  sources: SetupProgressSource[];
   services: { keywords: Query[] }[];
   category_keywords: Query[];
   facts: unknown[];
+  profile_choices: { field: string; url: string; text: string }[];
   photo_report?: { status: string; note?: string } | null;
+  opportunities?: SetupOpportunitySummary | null;
 };
 
 const platforms: Record<string, string> = {
   yandex: 'Яндекс Карты', '2gis': '2ГИС', google: 'Google Maps', telegram: 'Telegram', vk: 'ВКонтакте',
 };
 
-function sourceLabel(source: Source) {
+export function setupSourceLabel(source: SetupProgressSource) {
   return platforms[source.provider] || (source.kind === 'website' ? 'Сайт' : 'Соцсеть');
 }
 
@@ -44,6 +70,7 @@ export function setupRunState(state: SetupRunState | null) {
   const checkingSite = Boolean(state?.sources.some(source => pending(source.website_audit?.status)));
   const checkingPhotos = pending(state?.photo_report?.status);
   const working = reading || drafting || checkingSite || checkingPhotos;
+  const searchingOpportunities = pending(state?.opportunities?.status);
   const ownSources = state?.sources.filter(source => !source.competitor) ?? [];
   const waitingForSource = state?.draft_status === 'needs_source'
     || Boolean(state?.draft_ready === undefined && !state?.services.length && ownSources.length
@@ -52,71 +79,109 @@ export function setupRunState(state: SetupRunState | null) {
   const awaitingSources = state?.sources.some(source => source.status === 'added');
   const review = Boolean(state && !working && !awaitingSources && !waitingForSource && !preparingFailed
     && (state.draft_ready ?? (state.seo_prepared && !state.seo_dirty)));
-  return { reading, drafting, checkingSite, checkingPhotos, working, waitingForSource, preparingFailed, review };
+  return { reading, drafting, checkingSite, checkingPhotos, searchingOpportunities, working, waitingForSource, preparingFailed, review };
 }
 
-type Step = { key: string; label: string; status: 'working' | 'done' | 'attention'; detail?: string };
+const ruPlural = new Intl.PluralRules('ru');
 
-export function SetupRunProgress({ state }: { state: SetupRunState }) {
+export function counted(count: number, one: string, few: string, many: string) {
+  const forms: Record<string, string> = { one, few, many, other: many };
+  return count.toLocaleString('ru-RU') + ' ' + forms[ruPlural.select(count)];
+}
+
+export function SetupReply({ children, active = false }: { children: ReactNode; active?: boolean }) {
+  return <div className="flex items-start gap-2 sm:gap-3">
+    <span className="relative z-10 inline-flex shrink-0 rounded-full bg-background"><LocalOSChatAvatar /></span>
+    <div className={`min-w-0 max-w-[85%] space-y-2 rounded-2xl border bg-card px-4 py-3 text-sm text-card-foreground shadow-sm sm:max-w-[75%]${active ? ' border-warning/60' : ''}`}>
+      {children}
+    </div>
+  </div>;
+}
+
+function sourceHost(source: SetupProgressSource) {
+  try {
+    return new URL(source.url).hostname.replace(/^www\./, '');
+  } catch {
+    return '';
+  }
+}
+
+function SourceReply({ source, choices, children }: {
+  source: SetupProgressSource;
+  choices: SetupRunState['profile_choices'];
+  children?: ReactNode;
+}) {
+  const label = setupSourceLabel(source);
+  const hostname = sourceHost(source);
+  const name = source.name || choices.find(item => item.url === source.url && item.field === 'name')?.text;
+  const address = choices.find(item => item.url === source.url && item.field === 'address')?.text;
+  const websiteTitle = (source.found_on ? 'Нашли сайт ' : 'Прочитали сайт ') + hostname;
+  const title = source.kind === 'map' ? 'Прочитали карточку · ' + label
+    : source.kind === 'website' && hostname ? websiteTitle
+    : (source.found_on ? 'Нашли ' : 'Прочитали ') + label;
+  const summary = [
+    name,
+    source.service_count > 0 && counted(source.service_count, 'услуга', 'услуги', 'услуг'),
+    address,
+    source.working_hours && ('Часы работы · ' + source.working_hours),
+  ].filter(Boolean);
+
+  if (source.status === 'ready') {
+    return <SetupReply>
+      <p className="font-medium">{source.competitor ? label + ' · карточка конкурента' : title}</p>
+      {summary.length > 0 && <p className="break-words">{summary.join(' · ')}</p>}
+      {source.website_audit?.status === 'ready' && <p>Проверили SEO сайта.</p>}
+      {source.extraction?.status === 'unavailable' && <p>Можно повторить разбор содержимого.</p>}
+      {children}
+    </SetupReply>;
+  }
+
+  return <SetupReply>
+    <p className="flex items-center gap-2 font-medium">
+      {source.status === 'unavailable' && <CircleAlert aria-hidden="true" className="h-4 w-4 shrink-0 text-destructive" />}
+      {source.status === 'link_only' ? 'Нашли ссылку на ' + label : 'Не удалось прочитать источник · ' + label}
+    </p>
+    {source.note && <p className="text-muted-foreground">{source.note}</p>}
+    {children}
+  </SetupReply>;
+}
+
+function workingText(source: SetupProgressSource) {
+  if (source.kind === 'website') return 'Читаем сайт…';
+  if (source.kind === 'map') return 'Читаем карточку на картах…';
+  return 'Читаем ' + setupSourceLabel(source) + '…';
+}
+
+export function SetupRunProgress({ state, sourceActions, children }: {
+  state: SetupRunState;
+  sourceActions: (source: SetupProgressSource) => ReactNode;
+  children?: ReactNode;
+}) {
   const run = setupRunState(state);
-  const steps: Step[] = [];
+  const completed = state.sources.filter(source => ['ready', 'link_only', 'unavailable'].includes(source.status))
+    .sort((left, right) => (left.checked_at || '\uffff').localeCompare(right.checked_at || '\uffff'));
+  const current = state.sources.find(source => source.status === 'running')
+    || state.sources.find(source => source.status === 'queued');
+  const workingMessage = current ? workingText(current)
+    : run.checkingSite ? 'Проверяем SEO сайта…'
+    : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
+    : run.checkingPhotos ? 'Распознаём фотографии для карт…'
+    : run.searchingOpportunities ? (state.opportunities?.phase === 'map'
+      ? 'Ищем партнёров на карте в радиусе 2 км…'
+      : state.opportunities?.phase === 'creators' ? 'Проверяем каталог блогеров…'
+      : 'Ищем партнёров рядом в базе LocalOS…')
+    : null;
 
-  for (const source of state.sources) {
-    const label = source.competitor ? sourceLabel(source) + ' · конкурент' : sourceLabel(source);
-    if (pending(source.status)) {
-      steps.push({ key: source.key, label, status: 'working', detail: source.status === 'queued' ? 'В очереди на чтение' : 'Читаем источник' });
-    } else if (source.status === 'ready') {
-      steps.push({ key: source.key, label, status: 'done', detail: 'Источник прочитан' });
-    } else if (source.status === 'unavailable' || source.status === 'link_only') {
-      steps.push({ key: source.key, label, status: 'attention', detail: source.note || 'Не удалось прочитать источник' });
-    }
-  }
-
-  if (run.checkingSite) steps.push({ key: 'website-audit', label: 'Проверяем SEO сайта', status: 'working' });
-  if (run.drafting && !run.reading) {
-    steps.push({ key: 'draft', label: 'Готовим каталог услуг и подбираем поисковые запросы', status: 'working' });
-  }
-
-  if (state.seo_prepared && !state.seo_dirty && !run.drafting && !run.waitingForSource && !run.preparingFailed) {
-    if (state.services.length) steps.push({ key: 'services', label: `Подготовили услуги · ${state.services.length}`, status: 'done' });
-    const queries = new Set([...state.category_keywords, ...state.services.flatMap(service => service.keywords)]
-      .map(query => query.text.trim().toLocaleLowerCase()).filter(Boolean));
-    if (queries.size) steps.push({ key: 'keywords', label: `Подобрали поисковые запросы · ${queries.size}`, status: 'done' });
-  }
-
-  if (state.facts.length) steps.push({ key: 'facts', label: `Собрали факты для контента · ${state.facts.length}`, status: 'done' });
-  if (run.checkingPhotos) {
-    steps.push({ key: 'photos', label: 'Проверяем фотографии для карт', status: 'working' });
-  } else if (state.photo_report?.status === 'ready') {
-    steps.push({ key: 'photos', label: 'Подготовили отчёт по фото', status: 'done' });
-  } else if (state.photo_report?.status === 'unavailable') {
-    steps.push({ key: 'photos', label: 'Проверка фото прервалась', status: 'attention', detail: state.photo_report.note });
-  }
-
-  if (!run.working && run.preparingFailed) {
-    steps.push({ key: 'draft-failed', label: 'Подготовка черновика прервалась', status: 'attention' });
-  }
-  if (!run.working && run.waitingForSource) {
-    steps.push({ key: 'needs-source', label: 'Для черновика нужен ещё один источник', status: 'attention', detail: 'Повторите чтение или пришлите другую ссылку.' });
-  }
-  if (run.review) {
-    steps.push({ key: 'review', label: state.saved ? 'Кабинет сохранён' : 'Черновик готов к проверке', status: 'done' });
-  }
-
-  if (!steps.length) return null;
-  const active = steps.find(step => step.status === 'working')?.key;
-  return <ol aria-label="Ход первичной настройки" aria-live="polite" className="divide-y border-y text-sm">
-    {steps.map(step => {
-      const Icon = step.status === 'working' ? Loader2 : step.status === 'done' ? Check : CircleAlert;
-      return <li key={step.key} aria-current={step.key === active ? 'step' : undefined}
-        className="flex items-start gap-2.5 px-1 py-2.5">
-        <Icon aria-hidden="true" className={`mt-0.5 h-4 w-4 shrink-0 ${step.status === 'working'
-          ? 'motion-safe:animate-spin' : step.status === 'attention' ? 'text-destructive' : 'text-muted-foreground'}`} />
-        <div className="min-w-0">
-          <span className="font-medium">{step.label}</span>
-          {step.detail && <p className="break-words text-muted-foreground">{step.detail}</p>}
-        </div>
-      </li>;
-    })}
-  </ol>;
+  return <div className="relative space-y-3 before:absolute before:inset-y-5 before:left-5 before:w-px before:bg-border before:content-['']" aria-label="Ход первичной настройки" aria-live="polite">
+    {completed.map(source => <SourceReply key={source.key} source={source} choices={state.profile_choices}>
+      {sourceActions(source)}
+    </SourceReply>)}
+    {children}
+    {workingMessage && <SetupReply active>
+      <p role="status" className="flex items-center gap-2">
+        <Loader2 aria-hidden="true" className="h-4 w-4 shrink-0 text-warning motion-safe:animate-spin" />
+        {workingMessage}
+      </p>
+    </SetupReply>}
+  </div>;
 }

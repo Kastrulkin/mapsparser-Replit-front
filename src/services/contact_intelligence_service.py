@@ -78,6 +78,7 @@ CONTACT_PAGE_HINTS = (
 )
 EMAIL_PATTERN = re.compile(r"(?<![\w.+-])([A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,})(?![\w.-])", re.I)
 PHONE_PATTERN = re.compile(r"(?:\+?\d[\d\s().-]{8,}\d)")
+MEDICAL_SERVICE_CODE = re.compile(r"(?<![\d.+])(?:[ABАВ]\s*)?\d{2}\.\d{2}\.\d{3}\.\d{3}(?!\d|\.\d)", re.I)
 EXTERNAL_SERVICE_EMAIL_DOMAINS = {"dikidi.net"}
 EXTERNAL_SERVICE_TELEGRAM_USERNAMES = {"dikidi_business"}
 UNSUPPORTED_PROMISE_PATTERNS = (
@@ -157,8 +158,14 @@ def json_safe(value: Any) -> Any:
     return value
 
 
+def is_medical_service_code(value: Any) -> bool:
+    return bool(MEDICAL_SERVICE_CODE.fullmatch(str(value or "").strip()))
+
+
 def normalize_phone(value: Any) -> str:
     raw = str(value or "").strip()
+    if is_medical_service_code(raw):
+        return ""
     digits = re.sub(r"\D", "", raw)
     if not raw.startswith("+") and len(digits) not in {10, 11}:
         return ""
@@ -689,8 +696,10 @@ def extract_contacts_from_html(html: str, page_url: str) -> list[dict[str, Any]]
     text = soup.get_text(" ", strip=True)
     for email in EMAIL_PATTERN.findall(text):
         add("email", email)
-    for match in PHONE_PATTERN.finditer(text):
-        if _looks_like_non_phone_identifier(text, match.start(), match.end()):
+    # HTML text can place a catalogue code directly after a valid phone.
+    phone_text = MEDICAL_SERVICE_CODE.sub(";", text)
+    for match in PHONE_PATTERN.finditer(phone_text):
+        if _looks_like_non_phone_identifier(phone_text, match.start(), match.end()):
             continue
         add("phone", match.group(0))
     for anchor in soup.select("a[href]"):
@@ -740,7 +749,7 @@ def extract_contacts_from_html(html: str, page_url: str) -> list[dict[str, Any]]
     return found
 
 
-def _contact_pages(html: str, website_url: str, limit: int = 5) -> list[str]:
+def _contact_pages(html: str, website_url: str, limit: int = 5, extra_hints=()) -> list[str]:
     soup = BeautifulSoup(html or "", "html.parser")
     base_host = urlparse(website_url).netloc.lower().removeprefix("www.")
     pages: list[str] = []
@@ -751,7 +760,7 @@ def _contact_pages(html: str, website_url: str, limit: int = 5) -> list[str]:
         parsed = urlparse(absolute)
         host = parsed.netloc.lower().removeprefix("www.")
         haystack = f"{text} {parsed.path.lower()}"
-        if host == base_host and any(hint in haystack for hint in CONTACT_PAGE_HINTS):
+        if host == base_host and any(hint in haystack for hint in (*CONTACT_PAGE_HINTS, *extra_hints)):
             clean = absolute.split("#", 1)[0]
             if clean not in pages:
                 pages.append(clean)
@@ -773,6 +782,7 @@ def collect_public_website_intelligence(
     website: Any,
     *,
     observe_page=None,
+    page_hints=(),
 ) -> tuple[list[dict[str, Any]], list[dict[str, Any]], list[str]]:
     safe_url = _public_http_url(website)
     if not safe_url:
@@ -810,7 +820,7 @@ def collect_public_website_intelligence(
             contacts.extend(extract_contacts_from_html(html, page_url))
             crm_observations.extend(extract_booking_crm_observations_from_html(html, page_url))
             if len(visited) == 1:
-                queue.extend(_contact_pages(html, page_url))
+                queue.extend(_contact_pages(html, page_url, extra_hints=page_hints))
         except (ValueError, requests.RequestException, Urllib3HTTPError):
             warnings.append(f"Не удалось проверить {page_url}")
     unique: dict[tuple[str, str], dict[str, Any]] = {}
@@ -1906,6 +1916,24 @@ def upsert_native_research(
         )
         manual_radar_signals = [dict(row) for row in cursor.fetchall() or []]
         artifact["radar_signals"] = (artifact.get("radar_signals") or []) + manual_radar_signals
+    # Keep sourced, checksum-validated imported observations during contact refresh.
+    # Invalid or modified rows contribute no facts and retain the normal evidence gate.
+    imported = (lead.get("search_payload_json") or {}).get("ready_email_import")
+    if workstream.get("workstream_type") == "localos_sales" and isinstance(imported, dict):
+        from services.ready_email_import_service import validate_ready_emails
+        try:
+            imported_row = validate_ready_emails([imported])[0]
+        except (ValueError, TypeError):
+            imported_row = None
+        if imported_row and imported_row.get("observation") and imported_row.get("observation_source_url"):
+            fact_date = re.search(r"(20\d{6})", imported_row.get("observation_basis") or "")
+            observed_at = (fact_date.group(1)[:4] + "-" + fact_date.group(1)[4:6] + "-" + fact_date.group(1)[6:8] + "T00:00:00+00:00") if fact_date else None
+            artifact["public_research_facts"] = list(artifact.get("public_research_facts") or []) + [{
+                "fact": imported_row["observation"],
+                "source_url": imported_row["observation_source_url"],
+                "observed_at": observed_at,
+                "basis": imported_row.get("observation_basis"),
+            }]
     payload = build_native_research_payload(lead, workstream, artifact)
     cursor.execute(
         """
@@ -2669,6 +2697,7 @@ def enqueue_enrichment_job(
     allow_paid_enrichment: bool = False,
     requested_by_user_id: str = "",
     prepare_draft: bool = True,
+    automation_context: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     cursor.execute(
         "SELECT pg_advisory_xact_lock(hashtext(%s))",
@@ -2685,7 +2714,25 @@ def enqueue_enrichment_job(
     )
     latest = cursor.fetchone()
     actor = str(requested_by_user_id or "").strip()
-    if not actor:
+    if actor and automation_context:
+        raise PermissionError("enrichment_request_source_ambiguous")
+    if automation_context:
+        generation_request = _approved_automation_generation_request(
+            cursor,
+            workstream_id=workstream_id,
+            automation_context=automation_context,
+            allow_paid_enrichment=allow_paid_enrichment,
+            prepare_draft=prepare_draft,
+        )
+    elif actor:
+        generation_request = {
+            "source": "user_request",
+            "actor_user_id": actor,
+            "prepare_draft": prepare_draft,
+            "requested_at": datetime.now(timezone.utc).isoformat(),
+            "workstream_id": workstream_id,
+        }
+    else:
         return {**dict(latest or {}), "reused": True, "skipped": True,
                 "reason": "manual_request_required", "workstream_id": workstream_id}
     if latest and str(latest.get("status") if isinstance(latest, dict) else latest[2]) in ACTIVE_JOB_STATUSES:
@@ -2716,13 +2763,209 @@ def enqueue_enrichment_job(
         ) VALUES (%s, %s, 'queued', 'collecting', 0, 2, NOW(), %s, %s, NOW(), NOW())
         RETURNING *
         """,
-        (job_id, workstream_id, allow_paid_enrichment, Json({'generation_request': {
-            'source': 'user_request', 'actor_user_id': actor, 'prepare_draft': prepare_draft,
-            'requested_at': datetime.now(timezone.utc).isoformat(), 'workstream_id': workstream_id}})),
+        (job_id, workstream_id, allow_paid_enrichment,
+         Json({"generation_request": generation_request})),
     )
     payload = dict(cursor.fetchone())
     payload["reused"] = False
     return payload
+
+
+def _approved_automation_generation_request(
+    cursor,
+    *,
+    workstream_id: str,
+    automation_context: dict[str, Any],
+    allow_paid_enrichment: bool,
+    prepare_draft: bool,
+) -> dict[str, Any]:
+    """Bind contact research to one active, reviewed automation execution.
+
+    An active run alone is not authority. The workstream must already belong to
+    the exact continuation job created by the active blueprint version, and the
+    reviewed continuation configuration must still have the same hash. Automated
+    contact research is public-source-only and cannot prepare a draft or spend on
+    a paid enrichment provider.
+    """
+    required = (
+        "business_id",
+        "actor_user_id",
+        "automation_blueprint_id",
+        "automation_blueprint_version_id",
+        "automation_run_id",
+        "automation_step_id",
+        "continuation_job_id",
+        "config_hash",
+    )
+    context = {
+        key: str(automation_context.get(key) or "").strip()
+        for key in required
+    }
+    if any(not context[key] for key in required):
+        raise PermissionError("approved_automation_context_incomplete")
+    if allow_paid_enrichment:
+        raise PermissionError("approved_automation_paid_enrichment_forbidden")
+    if prepare_draft:
+        raise PermissionError("approved_automation_draft_forbidden")
+
+    cursor.execute(
+        """
+        SELECT ws.id AS workstream_id, ws.lead_id,
+               continuation.id AS continuation_job_id,
+               continuation.business_id, continuation.user_id,
+               continuation.kind AS continuation_kind,
+               continuation.status AS continuation_status,
+               continuation.payload_json AS continuation_config,
+               continuation.result_json AS continuation_state,
+               run.id AS automation_run_id,
+               run.status AS automation_run_status,
+               run.blueprint_id AS automation_blueprint_id,
+               run.blueprint_version_id AS automation_blueprint_version_id,
+               run.created_by_user_id AS automation_actor_user_id,
+               blueprint.status AS automation_blueprint_status,
+               blueprint.metadata_json AS automation_blueprint_metadata,
+               version.runtime_config_json AS automation_runtime_config,
+               version.capability_allowlist_json AS automation_capabilities,
+               version.execution_mode AS automation_execution_mode,
+               version.trigger AS automation_trigger,
+               step.id AS automation_step_id,
+               step.status AS automation_step_status,
+               step.output_json AS automation_step_output,
+               trigger_event.id AS automation_trigger_event_id
+        FROM lead_workstreams ws
+        JOIN operator_async_jobs continuation
+          ON continuation.id = %s
+         AND continuation.business_id = ws.client_business_id
+        JOIN agent_runs run
+          ON run.id = %s
+         AND run.business_id = ws.client_business_id
+        JOIN agent_blueprints blueprint
+          ON blueprint.id = run.blueprint_id
+         AND blueprint.business_id = run.business_id
+        JOIN agent_blueprint_versions version
+          ON version.id = run.blueprint_version_id
+         AND version.blueprint_id = blueprint.id
+        JOIN agent_run_steps step
+          ON step.id = %s
+         AND step.run_id = run.id
+        JOIN agent_trigger_run_links trigger_link
+          ON trigger_link.run_id = run.id
+         AND trigger_link.blueprint_id = blueprint.id
+         AND trigger_link.blueprint_version_id = version.id
+         AND trigger_link.status = 'run_started'
+        JOIN agent_trigger_events trigger_event
+          ON trigger_event.id = trigger_link.trigger_event_id
+         AND trigger_event.business_id = run.business_id
+         AND trigger_event.blueprint_id = blueprint.id
+         AND trigger_event.blueprint_version_id = version.id
+         AND trigger_event.run_id = run.id
+         AND trigger_event.source = 'scheduler'
+         AND trigger_event.status = 'run_started'
+         AND trigger_event.event_type = version.trigger
+        WHERE ws.id = %s
+        LIMIT 1
+        """,
+        (
+            context["continuation_job_id"],
+            context["automation_run_id"],
+            context["automation_step_id"],
+            workstream_id,
+        ),
+    )
+    binding = dict(cursor.fetchone() or {})
+    if not binding:
+        raise PermissionError("approved_automation_binding_missing")
+    exact_fields = {
+        "business_id": "business_id",
+        "actor_user_id": "user_id",
+        "automation_blueprint_id": "automation_blueprint_id",
+        "automation_blueprint_version_id": "automation_blueprint_version_id",
+        "automation_run_id": "automation_run_id",
+        "automation_step_id": "automation_step_id",
+        "continuation_job_id": "continuation_job_id",
+    }
+    if any(context[source] != str(binding.get(target) or "")
+           for source, target in exact_fields.items()):
+        raise PermissionError("approved_automation_binding_changed")
+    if str(binding.get("automation_actor_user_id") or "") != context["actor_user_id"]:
+        raise PermissionError("approved_automation_actor_changed")
+    metadata = binding.get("automation_blueprint_metadata") or {}
+    capabilities = binding.get("automation_capabilities") or []
+    runtime_config = binding.get("automation_runtime_config") or {}
+    acquisition = runtime_config.get("riderra_acquisition") or {}
+    step_output = binding.get("automation_step_output") or {}
+    continuation_state = binding.get("continuation_state") or {}
+    if (
+        binding.get("continuation_kind") != "outreach_continue"
+        or binding.get("continuation_status") not in {"queued", "running"}
+        or binding.get("automation_run_status") != "waiting_provider"
+        or binding.get("automation_blueprint_status") != "active"
+        or str(metadata.get("active_version_id") or "")
+            != context["automation_blueprint_version_id"]
+        or "outreach.continue" not in capabilities
+        or binding.get("automation_execution_mode") != "scheduled"
+        or binding.get("automation_trigger") not in {"schedule.daily", "schedule.weekly"}
+        or acquisition.get("schema") != "riderra_acquisition_v1"
+        or acquisition.get("scenario") not in {
+            "supplier_by_city", "buyer_by_criteria",
+        }
+        or acquisition.get("relationship_role") not in {"supplier", "buyer"}
+        or acquisition.get("notification_policy") != "attention_only"
+        or acquisition.get("public_sources_only") is not True
+        or context["config_hash"] != str(acquisition.get("config_hash") or "")
+        or binding.get("automation_step_status") != "waiting_provider"
+        or str(step_output.get("job_id") or "") != context["continuation_job_id"]
+        or str(continuation_state.get("agent_run_id") or "")
+            != context["automation_run_id"]
+        or str(continuation_state.get("agent_step_id") or "")
+            != context["automation_step_id"]
+        or workstream_id not in {
+            str(value) for value in continuation_state.get("workstream_ids") or []
+        }
+        or str(binding.get("lead_id") or "") not in {
+            str(value) for value in continuation_state.get("lead_ids") or []
+        }
+    ):
+        raise PermissionError("approved_automation_not_current")
+
+    from services.outreach_continuation import (
+        _require_current_actor,
+        normalize_config,
+    )
+    from services.riderra_acquisition_automation import validate_persisted
+    reviewed_config = runtime_config.get("outreach_config")
+    normalized_config = normalize_config(reviewed_config)
+    if normalized_config != reviewed_config:
+        raise PermissionError("approved_automation_config_not_reviewed")
+    if normalized_config != (binding.get("continuation_config") or {}):
+        raise PermissionError("approved_automation_config_changed")
+    validated_acquisition = validate_persisted(
+        acquisition,
+        normalized_config,
+        business_id=context["business_id"],
+    )
+    if validated_acquisition["config_hash"] != context["config_hash"]:
+        raise PermissionError("approved_automation_config_hash_changed")
+    _require_current_actor(
+        cursor,
+        {
+            "id": context["continuation_job_id"],
+            "business_id": context["business_id"],
+            "user_id": context["actor_user_id"],
+            "result_json": continuation_state,
+        },
+    )
+    return {
+        "source": "approved_automation",
+        "actor_user_id": context["actor_user_id"],
+        "prepare_draft": False,
+        "requested_at": datetime.now(timezone.utc).isoformat(),
+        "workstream_id": workstream_id,
+        "acquisition_type": validated_acquisition["scenario"],
+        "relationship_role": acquisition["relationship_role"],
+        **context,
+    }
+
 
 
 def sync_parsed_lead_contacts(cursor, lead: dict[str, Any]) -> dict[str, int]:
@@ -2741,8 +2984,92 @@ def claim_next_enrichment_job(cursor, *, reviewed_sources_only: bool = False) ->
         FROM lead_enrichment_jobs job
         WHERE job.status IN ('queued', 'retry_wait')
           AND job.next_attempt_at <= NOW()
-          AND job.result_json->'generation_request'->>'source' = 'user_request'
-          AND COALESCE(job.result_json->'generation_request'->>'actor_user_id','') <> ''
+          AND (
+            (
+              job.result_json->'generation_request'->>'source' = 'user_request'
+              AND COALESCE(job.result_json->'generation_request'->>'actor_user_id','') <> ''
+            )
+            OR (
+              job.result_json->'generation_request'->>'source' = 'approved_automation'
+              AND COALESCE(job.result_json->'generation_request'->>'actor_user_id','') <> ''
+              AND COALESCE(job.result_json->'generation_request'->>'prepare_draft','') = 'false'
+              AND EXISTS (
+                SELECT 1
+                FROM lead_workstreams ws
+                JOIN operator_async_jobs continuation
+                  ON continuation.id = job.result_json->'generation_request'->>'continuation_job_id'
+                 AND continuation.business_id = ws.client_business_id
+                 AND continuation.kind = 'outreach_continue'
+                 AND continuation.status IN ('queued', 'running')
+                JOIN agent_runs run
+                  ON run.id = job.result_json->'generation_request'->>'automation_run_id'
+                 AND run.business_id = ws.client_business_id
+                 AND run.status = 'waiting_provider'
+                 AND run.created_by_user_id = job.result_json->'generation_request'->>'actor_user_id'
+                JOIN agent_blueprints blueprint
+                  ON blueprint.id = run.blueprint_id
+                 AND blueprint.business_id = run.business_id
+                 AND blueprint.id = job.result_json->'generation_request'->>'automation_blueprint_id'
+                 AND blueprint.status = 'active'
+                 AND blueprint.metadata_json->>'active_version_id' = run.blueprint_version_id
+                JOIN agent_blueprint_versions version
+                  ON version.id = run.blueprint_version_id
+                 AND version.blueprint_id = blueprint.id
+                 AND version.id = job.result_json->'generation_request'->>'automation_blueprint_version_id'
+                 AND version.execution_mode = 'scheduled'
+                 AND version.trigger IN ('schedule.daily', 'schedule.weekly')
+                 AND jsonb_exists(version.capability_allowlist_json, 'outreach.continue')
+                 AND version.runtime_config_json->'riderra_acquisition'->>'schema' = 'riderra_acquisition_v1'
+                 AND version.runtime_config_json->'riderra_acquisition'->>'scenario'
+                       IN ('supplier_by_city', 'buyer_by_criteria')
+                 AND version.runtime_config_json->'riderra_acquisition'->>'relationship_role'
+                       = CASE version.runtime_config_json->'riderra_acquisition'->>'scenario'
+                           WHEN 'supplier_by_city' THEN 'supplier'
+                           WHEN 'buyer_by_criteria' THEN 'buyer'
+                         END
+                 AND version.runtime_config_json->'riderra_acquisition'->>'notification_policy'
+                       = 'attention_only'
+                 AND version.runtime_config_json->'riderra_acquisition'->>'public_sources_only'
+                       = 'true'
+                 AND version.runtime_config_json->'riderra_acquisition'->'exclude_companies'
+                       @> '["Scandi Travel"]'::jsonb
+                 AND version.runtime_config_json->'riderra_acquisition'->>'config_hash'
+                       = job.result_json->'generation_request'->>'config_hash'
+                JOIN agent_run_steps step
+                  ON step.id = job.result_json->'generation_request'->>'automation_step_id'
+                 AND step.run_id = run.id
+                 AND step.status = 'waiting_provider'
+                 AND step.output_json->>'job_id' = continuation.id
+                JOIN agent_trigger_run_links trigger_link
+                  ON trigger_link.run_id = run.id
+                 AND trigger_link.blueprint_id = blueprint.id
+                 AND trigger_link.blueprint_version_id = version.id
+                 AND trigger_link.status = 'run_started'
+                JOIN agent_trigger_events trigger_event
+                  ON trigger_event.id = trigger_link.trigger_event_id
+                 AND trigger_event.business_id = run.business_id
+                 AND trigger_event.blueprint_id = blueprint.id
+                 AND trigger_event.blueprint_version_id = version.id
+                 AND trigger_event.run_id = run.id
+                 AND trigger_event.source = 'scheduler'
+                 AND trigger_event.status = 'run_started'
+                 AND trigger_event.event_type = version.trigger
+                WHERE ws.id = job.workstream_id
+                  AND ws.client_business_id = job.result_json->'generation_request'->>'business_id'
+                  AND continuation.user_id = job.result_json->'generation_request'->>'actor_user_id'
+                  AND continuation.result_json->>'agent_run_id' = run.id
+                  AND continuation.result_json->>'agent_step_id' = step.id
+                  AND jsonb_exists(
+                        continuation.result_json->'workstream_ids',
+                        ws.id::text
+                      )
+                  AND jsonb_exists(
+                        continuation.result_json->'lead_ids',
+                        ws.lead_id::text
+                      )
+              )
+            )
+          )
           AND (NOT %s OR EXISTS (
               SELECT 1 FROM operator_async_jobs parent
               WHERE parent.kind='outreach_continue' AND parent.status IN ('queued','running')
@@ -2940,8 +3267,27 @@ def _manual_preparation(function):
     def execute(cursor, job):
         authorization = (job.get('result_json') or {}).get('generation_request') or {}
         actor = str(authorization.get('actor_user_id') or '').strip()
-        if (authorization.get('source') != 'user_request' or not actor
-                or authorization.get('workstream_id') != str(job.get('workstream_id') or '')):
+        workstream_id = str(job.get('workstream_id') or '')
+        source = authorization.get('source')
+        if (not actor or authorization.get('workstream_id') != workstream_id):
+            raise PersonalizationGenerationError('manual_request_required',
+                'Переподготовка обращений разрешена только по вашей команде.', retryable=False)
+        if source == 'approved_automation':
+            try:
+                _approved_automation_generation_request(
+                    cursor,
+                    workstream_id=workstream_id,
+                    automation_context=authorization,
+                    allow_paid_enrichment=bool(job.get('allow_paid_enrichment')),
+                    prepare_draft=authorization.get('prepare_draft') is not False,
+                )
+            except (PermissionError, ValueError) as error:
+                raise PersonalizationGenerationError(
+                    'approved_automation_changed',
+                    str(error),
+                    retryable=False,
+                ) from error
+        elif source != 'user_request':
             raise PersonalizationGenerationError('manual_request_required',
                 'Переподготовка обращений разрешена только по вашей команде.', retryable=False)
         with request_scope(operation_id=str(job['id']), user_id=actor,
