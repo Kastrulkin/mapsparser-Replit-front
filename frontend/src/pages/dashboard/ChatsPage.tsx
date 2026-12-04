@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { ClientDialogueGraph } from './agents/ClientDialogueGraph';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { Button } from '@/components/ui/button';
@@ -51,15 +52,15 @@ interface SandboxMessage {
   };
 }
 
-export const ChatsPage: React.FC = () => {
+export const ChatsPage = ({ embedded = false }: { embedded?: boolean }) => {
  const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
- return <ChatsWorkspace key={currentBusinessId} />;
+ return <ChatsWorkspace key={currentBusinessId} embedded={embedded} />;
 };
 export const EmployeeChatTest = () => {
  const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
  return <ChatsWorkspace key={currentBusinessId} testing />;
 };
-const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
+const ChatsWorkspace = ({ testing = false, embedded = false }: { testing?: boolean; embedded?: boolean }) => {
   const { currentBusinessId } = useOutletContext<{ currentBusinessId: string }>();
   const [agents, setAgents] = useState<AgentInfo[]>([]);
   const [selectedAgentId, setSelectedAgentId] = useState<string | null>(null);
@@ -378,18 +379,23 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
     }
   };
 
+  const title = language === 'ru'
+    ? (testing ? 'Проверить диалог сотрудника' : 'Сообщения клиентов')
+    : (testing ? 'Test employee conversation' : 'Customer messages');
+  const heading = embedded ? <h2 className="text-lg font-medium">{title}</h2> : <DashboardPageHeader title={title} />;
   if (loading) {
     return (
-      <div data-tour-target="chats-overview" className="flex items-center justify-center h-64">
-        <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600"></div>
+      <div data-tour-target="chats-overview" className="space-y-4" aria-busy="true">
+        {heading}
+        <div className="h-48 animate-pulse rounded-xl bg-muted motion-reduce:animate-none" />
       </div>
     );
   }
 
   return (
     <div data-tour-target="chats-overview" className="flex h-full min-h-0 flex-col gap-4">
-      {sourceError ? <div role="alert"><p className="text-sm text-destructive">{sourceError}</p><Button variant="outline" onClick={() => { setSourceError(''); void loadAgents(); if(selectedAgentId) void loadConversations(); if(selectedConversationId) void loadMessages(); }}>{workCoherenceCopy(language).retry}</Button></div> : null}
-      <h1 className="text-2xl font-semibold">{language === 'ru' ? (testing ? 'Проверить диалог сотрудника' : 'Сообщения клиентов') : (testing ? 'Test employee conversation' : 'Customer messages')}</h1>
+      {heading}
+      {sourceError ? <div role="alert"><p className="text-sm text-destructive">{sourceError}</p><Button variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => { setSourceError(''); void loadAgents(); if(selectedAgentId) void loadConversations(); if(selectedConversationId) void loadMessages(); }}>{workCoherenceCopy(language).retry}</Button></div> : null}
       <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row">
       {/* Левая панель: Агенты */}
       <div className="w-full shrink-0 bg-white rounded-lg border border-gray-200 p-4 lg:w-64">
@@ -398,20 +404,22 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
           {agents.map((agent) => (
             <button
               key={agent.id}
+              type="button"
+              aria-pressed={selectedAgentId === agent.id}
               onClick={() => {
                 setSelectedAgentId(agent.id);
                 setSelectedConversationId(null); setConversations([]); setMessages([]);
               }}
-              className={`w-full text-left p-3 rounded-lg border transition-colors ${selectedAgentId === agent.id
-                  ? 'bg-blue-50 border-blue-200 text-blue-700'
-                  : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+              className={`min-h-11 w-full text-left p-3 rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selectedAgentId === agent.id
+                  ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90'
+                  : 'bg-card border-border text-foreground hover:bg-accent'
                 }`}
             >
               <div className="flex items-center gap-2">
                 <Bot className="w-4 h-4" />
-                <div className="flex-1">
-                  <div className="font-medium">{agent.name || (agent.type === 'booking' ? copy.bookingAgent : copy.marketingAgent)}</div>
-                  <div className="text-xs text-gray-500">
+                <div className="min-w-0 flex-1">
+                  <div className="break-words font-medium">{agent.name || (agent.type === 'booking' ? copy.bookingAgent : copy.marketingAgent)}</div>
+                  <div className={`text-xs ${selectedAgentId === agent.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
                     {agent.type === 'marketing' ? copy.marketingAgent : copy.bookingAgent}
                   </div>
                 </div>
@@ -438,18 +446,20 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
               conversations.map((conv) => (
                 <button
                   key={conv.id}
+                  type="button"
+                  aria-pressed={selectedConversationId === conv.id}
                   onClick={() => {setSelectedConversationId(conv.id); setMessages([]);}}
-                  className={`w-full text-left p-3 rounded-lg border mb-2 transition-colors ${selectedConversationId === conv.id
-                      ? 'bg-blue-50 border-blue-200'
-                      : 'bg-gray-50 border-gray-200 hover:bg-gray-100'
+                  className={`min-h-11 w-full text-left p-3 rounded-lg border mb-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${selectedConversationId === conv.id
+                      ? 'bg-primary border-primary text-primary-foreground hover:bg-primary/90'
+                      : 'bg-card border-border text-foreground hover:bg-accent'
                     }`}
                 >
                   <div className="flex items-center justify-between">
                     <div className="flex-1 min-w-0">
-                      <div className="font-medium text-gray-900 truncate">
+                      <div className={`font-medium truncate ${selectedConversationId === conv.id ? 'text-primary-foreground' : 'text-foreground'}`}>
                         {conv.client_name || conv.client_phone}
                       </div>
-                      <div className="text-xs text-gray-500">
+                      <div className={`text-xs ${selectedConversationId === conv.id ? 'text-primary-foreground/80' : 'text-muted-foreground'}`}>
                         {new Date(conv.last_message_at).toLocaleString(chatDateLocale[language])}
                       </div>
                     </div>
@@ -465,7 +475,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
       </div>
 
       {/* Правая панель: Детали чата */}
-      <div className="min-h-[28rem] flex-1 bg-white rounded-lg border border-gray-200 flex flex-col">
+      <div className="min-h-[28rem] min-w-0 flex-1 bg-white rounded-lg border border-gray-200 flex flex-col">
         {isSandbox ? (
           <>
             <div className="p-4 border-b border-gray-200 flex items-center gap-2">
@@ -512,7 +522,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                             {msg.role === 'user' ? copy.user : copy.agent}
                           </span>
                         </div>
-                        <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
+                        <div className="break-words text-sm whitespace-pre-wrap">{msg.content}</div>
                         {msg.role === 'assistant' && msg.meta && (
                           <div className="mt-2 rounded border border-green-200 bg-white/70 p-2 text-xs">
                             <div className="text-[11px] text-gray-600">
@@ -565,6 +575,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                 />
                 <Button
                   onClick={handleSandboxSend}
+                  className="min-h-11 rounded-lg px-4"
                   disabled={sandboxLoading || !sandboxInput.trim() || !selectedAgentId}
                 >
                   <Send className="w-4 h-4" />
@@ -579,9 +590,9 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
           </>
         ) : selectedConversation ? (
           <>
-            <div className="p-4 border-b border-gray-200 flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border p-4">
               <div>
-                <h3 className="text-lg font-semibold text-gray-900">
+                <h3 className="break-words text-lg font-semibold text-foreground">
                   {selectedConversation.client_name || selectedConversation.client_phone}
                 </h3>
                 <div className="text-sm text-gray-500">
@@ -593,6 +604,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                   <Button
                     size="sm"
                     variant="outline"
+                    className="min-h-11 rounded-lg px-4"
                     onClick={() => handleToggleAgent(selectedConversation.id, false)}
                   >
                     <Play className="w-4 h-4 mr-2" />
@@ -602,6 +614,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                   <Button
                     size="sm"
                     variant="outline"
+                    className="min-h-11 rounded-lg px-4"
                     onClick={() => handleToggleAgent(selectedConversation.id, true)}
                   >
                     <Pause className="w-4 h-4 mr-2" />
@@ -645,7 +658,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                               : t.dashboard.chats.roles.agent}
                         </span>
                       </div>
-                      <div className="text-sm whitespace-pre-wrap">{msg.content}</div>
+                      <div className="break-words text-sm whitespace-pre-wrap">{msg.content}</div>
                       <div className="text-xs text-gray-500 mt-1">
                         {new Date(msg.created_at).toLocaleString(chatDateLocale[language])}
                       </div>
@@ -672,6 +685,7 @@ const ChatsWorkspace = ({ testing = false }: { testing?: boolean }) => {
                 />
                 <Button
                   onClick={handleSendMessage}
+                  className="min-h-11 rounded-lg px-4"
                   disabled={sending || !newMessage.trim() || selectedConversation.is_agent_paused !== 1}
                 >
                   <Send className="w-4 h-4" />
