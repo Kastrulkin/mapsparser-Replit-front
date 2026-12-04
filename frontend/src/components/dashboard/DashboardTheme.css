@@ -287,3 +287,6 @@
 .dark:root:has(.dashboard-workspace) :where(.bg-sky-50\/75) { background-color: hsl(var(--info) / 0.1); }
 .dark:root:has(.dashboard-workspace) :where(.border-amber-100) { border-color: hsl(var(--warning) / 0.25); }
 .dark:root:has(.dashboard-workspace) :where(.border-rose-100) { border-color: hsl(var(--destructive) / 0.25); }
+
+.dark:root:has(.dashboard-workspace) :where(.text-orange-900, .text-orange-950) { color: theme(colors.amber.200); }
+.dark:root:has(.dashboard-workspace) :where(.text-indigo-950) { color: theme(colors.indigo.200); }
