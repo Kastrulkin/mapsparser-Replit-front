@@ -3,6 +3,16 @@
 
 <head>
   <meta charset="UTF-8" />
+  <script>
+    // Apply an explicit dashboard preference before styles paint. Public pages stay light.
+    try {
+      if (/^\/dashboard(?:\/|$)/.test(location.pathname)) {
+        var localOSDashboardTheme = localStorage.getItem('localos-dashboard-theme') === 'dark' ? 'dark' : 'light';
+        document.documentElement.classList.add(localOSDashboardTheme);
+        document.documentElement.style.colorScheme = localOSDashboardTheme;
+      }
+    } catch (_) {}
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="google" content="notranslate" />
   <script>
@@ -115,6 +125,7 @@
       }
     }
   ]</script>
+  <link rel="stylesheet" href="/assets/partnership-tabs-black-beaf9382.css" />
 </head>
 
 <body>

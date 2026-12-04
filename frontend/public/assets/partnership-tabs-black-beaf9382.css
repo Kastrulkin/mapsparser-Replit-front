@@ -1,0 +1,17 @@
+/* Scoped correction: keep the deployed web and Mini App module graph unchanged. */
+nav:is([aria-label="Этапы аутрича"], [aria-label="Outreach stages"]) button {
+  border-radius: var(--radius);
+}
+nav:is([aria-label="Этапы аутрича"], [aria-label="Outreach stages"]) button[aria-current="page"] {
+  background-image: none;
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: var(--radius);
+  border-width: 0;
+  box-shadow: none;
+  transform: none;
+}
+nav:is([aria-label="Этапы аутрича"], [aria-label="Outreach stages"]) button[aria-current="page"]:hover {
+  background-color: hsl(var(--primary) / 0.9);
+  transform: none;
+}
