@@ -1,3 +1,4 @@
+import { influencerMetricsCopy } from '@/i18n/influencerMetricsCopy';
 import { influencerInviteCopy } from '@/i18n/influencerInviteCopy';
 import { influencerCampaignCopy } from '@/i18n/influencerCampaignCopy';
 import { localizeInfluencerReason } from '@/i18n/influencerReasonCopy';
@@ -335,6 +336,8 @@ export const InfluencerPromotionPage = () => {
   const { language, t } = useLanguage();
   const [pickBusiness, title, lockedDescription, accessReason, plan, find, compare, track, back, promotion,
     description, journey, next, start, review, approval, found, shortlisted, , , , , , loadingText] = influencerWorkspaceEntryCopy[language];
+  const [metricCollaborations, metricVerified, metricReach, metricInquiries, metricPending,
+    metricPerformance, metricCost, metricRevenue, metricHelp, metricUnavailable] = influencerMetricsCopy[language];
   const searchCopy = influencerSearchCopy[language];
   const campaignCopy = influencerCampaignCopy[language];
   const inviteCopy = influencerInviteCopy[language];
@@ -1134,12 +1137,14 @@ export const InfluencerPromotionPage = () => {
 
       {!loading && section === 'results' ? (
         <div id="influencer-panel-results" role="tabpanel" aria-labelledby="influencer-tab-results" className="space-y-5"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{[
-          ['Коллаборации', overview?.metrics?.collaborations || 0],
-          ['Подтверждённые материалы', overview?.metrics?.verified_deliverables || 0],
-          ['Локальный охват', overview?.metrics?.reach || 0],
-          ['Обращения', overview?.metrics?.inquiries || 0],
-          ['Снимки по графику', overview?.metrics?.measurement_checkpoints?.pending || 0],
-        ].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]"><div className="text-sm text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">{formatNumber(value)}</div></div>)}</div><section className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><h2 className="text-balance text-xl font-semibold text-slate-950">Сопоставимая эффективность</h2><div className="mt-5 grid gap-4 sm:grid-cols-3"><div><div className="text-sm text-slate-500">CPM</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cpm == null ? '—' : `${formatNumber(overview.metrics.calculated.cpm)} ₽`}</div></div><div><div className="text-sm text-slate-500">Стоимость обращения</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cost_per_inquiry == null ? '—' : `${formatNumber(overview.metrics.calculated.cost_per_inquiry)} ₽`}</div></div><div><div className="text-sm text-slate-500">Подтверждённая выручка</div><div className="mt-1 text-xl font-semibold tabular-nums">{formatNumber(overview?.metrics?.confirmed_revenue || 0)} ₽</div></div></div><p className="mt-6 text-pretty text-xs leading-5 text-slate-500">{overview?.metrics?.disclaimer || 'Расчётные показатели отделены от подтверждённой выручки.'}</p></section></div>
+          [metricCollaborations, overview?.metrics?.collaborations || 0],
+          [metricVerified, overview?.metrics?.verified_deliverables || 0],
+          [metricReach, overview?.metrics?.reach || 0],
+          [metricInquiries, overview?.metrics?.inquiries || 0],
+          [metricPending, overview?.metrics?.measurement_checkpoints?.pending || 0],
+        ].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]"><div className="text-sm text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">{formatNumber(value)}</div></div>)}</div><section className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><h2 className="text-balance text-xl font-semibold text-slate-950">{metricPerformance}</h2><div className="mt-5 grid gap-4 sm:grid-cols-3"><div><div className="text-sm text-slate-500">CPM</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cpm == null ? '—' : `${formatNumber(overview.metrics.calculated.cpm)} ₽`}</div></div><div><div className="text-sm text-slate-500">{metricCost}</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cost_per_inquiry == null ? '—' : `${formatNumber(overview.metrics.calculated.cost_per_inquiry)} ₽`}</div></div><div><div className="text-sm text-slate-500">{metricRevenue}</div><div className="mt-1 text-xl font-semibold tabular-nums">{formatNumber(overview?.metrics?.confirmed_revenue || 0)} ₽</div></div></div><p className="mt-6 text-pretty text-xs leading-5 text-slate-500">{metricHelp}</p>{overview?.metrics?.calculated?.cpm == null && overview?.metrics?.calculated?.cost_per_inquiry == null ? (
+          <p className="mt-2 text-pretty text-xs leading-5 text-slate-500">{metricUnavailable}</p>
+        ) : null}</section></div>
       ) : null}
     </div>
   );

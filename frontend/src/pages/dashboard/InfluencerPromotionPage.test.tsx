@@ -347,6 +347,23 @@ describe('InfluencerPromotionPage accessibility states', () => {
     expect(screen.getByLabelText('Presupuesto máximo')).toHaveValue('500');
   });
 
+  it('shows campaign metrics and explains missing cost data in Spanish', async () => {
+    const user = userEvent.setup();
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({
+      overview: {
+        ...emptyOverview.overview,
+        metrics: { reach: 12500, confirmed_revenue: 500, disclaimer: 'Текст сервера' },
+      },
+    });
+    renderPage('/dashboard/influencers/operations', 'es');
+    await user.click(await screen.findByRole('tab', { name: 'Resultados' }));
+    expect(await screen.findByRole('heading', { name: 'Rendimiento de las campañas' })).toBeInTheDocument();
+    expect(screen.getByText('12.500')).toBeInTheDocument();
+    expect(screen.getByText('500 ₽')).toBeInTheDocument();
+    expect(screen.getByText(/Todavía faltan datos/)).toBeInTheDocument();
+    expect(screen.queryByText('Текст сервера')).not.toBeInTheDocument();
+  });
+
   it('opens and focuses the exact collaboration from a Today deep link', async () => {
     vi.mocked(newAuth.makeRequest).mockResolvedValue({
       overview: { ...emptyOverview.overview, collaborations: [{ id: 'collaboration-42', display_name: 'Автор из ссылки', status: 'replied', campaign_title: 'Осенний запуск' }] },
