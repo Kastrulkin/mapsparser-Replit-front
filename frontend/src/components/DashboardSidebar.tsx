@@ -26,7 +26,7 @@ import {
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import logo from '../assets/images/logo.png';
+import { LocalOSLogo } from './LocalOSLogo';
 import { featureFlags } from '../config/featureFlags';
 import { useLanguage } from '../i18n/LanguageContext.logic';
 import { getDashboardNavigationCopy } from '../i18n/dashboardNavigationCopy';
@@ -68,7 +68,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   unreadMenus = [],
 }) => {
   const location = useLocation();
-  const { t, language } = useLanguage();
+  const { language } = useLanguage();
   const demoCopy = getDemoWorkspaceCopy(language).sidebar;
   const navigationCopy = getDashboardNavigationCopy(language);
   const shellCopy = getDashboardShellCopy(language);
@@ -98,7 +98,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   const sidebarContent = (
     <div data-navigation="guided-v1" className={cn(
       "h-full flex flex-col border-r border-slate-200/70 transition-all duration-300",
-      "bg-white/86 backdrop-blur-xl supports-[backdrop-filter]:bg-white/78",
+      "bg-card/86 backdrop-blur-xl supports-[backdrop-filter]:bg-card/78",
       "shadow-[8px_0_32px_-20px_rgba(15,23,42,0.18)]"
     )}>
       {/* Logo Area */}
@@ -113,32 +113,8 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
             )}
             aria-label="LocalOS"
           >
-            {collapsed && !isMobile ? (
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                  <span className="absolute inset-0 rounded-2xl bg-slate-900/5 blur-md" />
-                  <img
-                  src="/favicon.svg"
-                  alt=""
-                  aria-hidden="true"
-                  className="relative z-10 h-8 w-8"
-                />
-              </span>
-            ) : (
-              <>
-                <span className="relative flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                  <span className="absolute inset-0 bg-slate-900/5 blur-md" />
-                  <img
-                    src={logo}
-                    alt=""
-                    aria-hidden="true"
-                    className="relative z-10 h-11 w-11 object-cover object-top drop-shadow-sm transition-transform duration-300 hover:scale-105"
-                  />
-                </span>
-                <span className="hidden truncate text-xl font-semibold tracking-tight text-slate-950 lg:block">
-                  LocalOS
-                </span>
-              </>
-            )}
+            <LocalOSLogo mark alt="" />
+            {(!collapsed || isMobile) && <span className="truncate text-lg font-medium tracking-tight text-foreground"><span className="dark:hidden">LocalOS</span><span className="hidden dark:inline">LocalOS.pro</span></span>}
           </Link>
           {!isMobile && onToggleCollapse ? (
             <Button
@@ -176,7 +152,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           const unread = unreadMenus.includes(item.id);
           return (
             <div key={item.id}>
-            {menuItems[index - 1]?.group !== item.group ? <p className={cn("px-3 pb-1 pt-4 text-xs font-medium text-slate-500", collapsed && !isMobile && "sr-only")}>{workCopy.groups[item.group]}</p> : null}
+            {menuItems[index - 1]?.group !== item.group ? <p className={cn("px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground", collapsed && !isMobile && "sr-only")}>{workCopy.groups[item.group]}</p> : null}
             <Tooltip>
               <TooltipTrigger asChild>
                 <Link
@@ -190,19 +166,19 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
                     collapsed && !isMobile ? "justify-center px-2 py-3 hover:translate-x-0" : "px-4 py-3",
                     active
                       ? "bg-slate-900 text-white shadow-sm"
-                      : "text-slate-600 hover:bg-slate-100/90 hover:text-slate-950"
+                      : "text-foreground hover:bg-slate-100/90 hover:text-foreground"
                   )}
                 >
                   <div className={cn(
                     "p-2 rounded-lg transition-colors duration-300",
-                    active ? "bg-white/14 text-white" : "bg-transparent text-slate-500 group-hover:bg-white group-hover:text-slate-700"
+                    active ? "bg-card/14 text-white" : "bg-transparent text-muted-foreground group-hover:bg-card group-hover:text-foreground"
                   )}>
                     <Icon className="w-5 h-5" aria-hidden="true" />
                   </div>
                   <span className={cn("tracking-wide", collapsed && !isMobile && "hidden")}>{item.label}</span>
 
                   {unread ? <span className="absolute right-2 top-2 inline-flex"><PreparedDot /></span> : active && (
-                    <div className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-white/90" />
+                    <div className="absolute right-3 top-1/2 h-2.5 w-2.5 -translate-y-1/2 rounded-full bg-card/90" />
                   )}
                 </Link>
               </TooltipTrigger>
@@ -215,18 +191,6 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
         })}
       </nav>
 
-      <div className={cn(
-        "m-4 rounded-2xl border border-slate-200 bg-slate-50/90 p-4",
-        collapsed && !isMobile && "mx-3 px-2 py-3"
-      )}>
-        <div className="mb-2 flex items-center gap-2">
-          <Sparkles className="h-4 w-4 text-slate-700" />
-          <span className={cn("text-xs font-semibold uppercase tracking-[0.16em] text-slate-700", collapsed && !isMobile && "hidden")}>LocalOS</span>
-        </div>
-        <p className={cn("text-xs leading-relaxed text-slate-500", collapsed && !isMobile && "hidden")}>
-          {t.dashboard.sidebar.greeting}
-        </p>
-      </div>
     </div>
   );
 

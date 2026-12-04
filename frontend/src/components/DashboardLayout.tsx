@@ -1,6 +1,7 @@
 import { PreparedCabinetPanel } from './PreparedCabinet';
 import { usePreparedCabinet } from './usePreparedCabinet';
-import logo from '@/assets/images/logo.png';
+import { LocalOSLogo } from './LocalOSLogo';
+import './dashboard/DashboardTheme.css';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { workNavigationCopy } from '@/lib/workNavigation';
@@ -475,9 +476,7 @@ export const DashboardLayout = () => {
           }}
           className="group fixed bottom-24 right-0 z-40 hidden h-14 w-16 items-center justify-center rounded-l-full border border-r-0 border-border bg-card text-card-foreground shadow-lg transition-shadow hover:shadow-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none md:flex"
         >
-          <span className="relative size-10 overflow-hidden rounded-full bg-white" aria-hidden="true">
-            <img src={logo} alt="" className="absolute left-1/2 top-1/2 size-[4.5rem] max-w-none -translate-x-1/2 -translate-y-[42%] [clip-path:inset(0_0_33%_0)]" />
-          </span>
+          <LocalOSLogo mark alt="" />
           <span
             aria-hidden="true"
             className="pointer-events-none absolute right-full mr-2 whitespace-nowrap rounded-md border border-border bg-popover px-3 py-2 text-sm font-medium text-popover-foreground opacity-0 shadow-sm transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100 motion-reduce:transition-none"
