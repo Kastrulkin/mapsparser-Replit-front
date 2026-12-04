@@ -195,16 +195,24 @@ def render_report(state):
     photo = state.get('photo_report') or {}
     section('Фото для карт')
     if photo.get('status') == 'ready':
-        paragraph(f'В медиатеке · {photo["library_count"]}' +
-                  (' · ' + ', '.join(photo['library_categories']) if photo['library_categories'] else ''))
+        shortlist = photo.get('shortlist') or []
+        review = photo.get('review') or []
+        library_count = photo.get('library_count') or 0
+        if shortlist:
+            paragraph(f'Подборка из источников · {len(shortlist)} фото', group)
+            for item in shortlist:
+                rich(_link(item['label'], item['image_url']) + ' · ' + _link('Источник', item['source_url']), small)
+        if review:
+            paragraph(f'На проверке · {len(review)} фото', small)
+        if library_count:
+            categories = ', '.join(photo.get('library_categories') or [])
+            paragraph(f'В медиатеке · {library_count} фото' + (f' · {categories}' if categories else ''))
+        if not (shortlist or review or library_count):
+            paragraph('Пока не нашли фото для подборки.')
         if photo['missing'] and not requests.get('photos'):
             paragraph('Что доснять', group)
             for item in photo['missing']:
                 paragraph(item['tip'])
-        for item in photo['shortlist']:
-            rich(_link(item['label'], item['image_url']) + ' · ' + _link('Источник', item['source_url']), small)
-        if photo.get('review'):
-            paragraph(f'Нужно уточнить содержание снимков · {len(photo["review"])}', small)
     else:
         paragraph(photo.get('note') or 'Фото ещё нужно проверить.')
     plan = state.get('content_plan')
