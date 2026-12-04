@@ -376,6 +376,26 @@ describe('InfluencerPromotionPage accessibility states', () => {
     expect(screen.getByRole('button', { name: 'Empezar a negociar' })).toBeInTheDocument();
   });
 
+  it('localizes publication fields and scheduled measurements in Spanish', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({
+      overview: {
+        ...emptyOverview.overview,
+        collaborations: [{
+          id: 'collaboration-1', display_name: 'Barrio vivo', status: 'published',
+          deliverables: [{
+            id: 'post-1', platform: 'instagram', deliverable_type: 'post',
+            verification_status: 'verified', measurement_checkpoints: [{ checkpoint: '7d', status: 'pending' }],
+          }],
+        }],
+      },
+    });
+    renderPage('/dashboard/influencers/operations?section=collaborations', 'es');
+    expect(await screen.findByText('Estadísticas de la publicación')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: '7 días' })).toBeEnabled();
+    expect(screen.getByLabelText('Formato del contenido')).toHaveValue('post');
+    expect(screen.getByLabelText('Enlace de la publicación')).toHaveAttribute('placeholder', 'Puedes añadir el enlace más tarde');
+  });
+
   it('explains when a collaboration deep link is not available in this business', async () => {
     renderPage('/dashboard/influencers/operations?section=collaborations&collaboration_id=missing&business_id=business-1');
     expect(await screen.findByRole('alert')).toHaveTextContent('Коллаборация из ссылки недоступна');
