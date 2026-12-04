@@ -1,4 +1,3 @@
-import { workNavigationCopy } from '@/lib/workNavigation';
 import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
 import type { User } from '@/lib/auth_new';
 import type { BusinessRecord } from '@/types/business';
@@ -91,13 +90,13 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
   return (
     <header className={cn(
       "sticky top-0 z-30 px-4 py-4 transition-all duration-300 sm:px-6",
-      "border-b border-slate-200/70 bg-white/82 backdrop-blur-xl supports-[backdrop-filter]:bg-white/74"
+      "border-b border-slate-200/70 bg-card/82 backdrop-blur-xl supports-[backdrop-filter]:bg-card/74"
     )}>
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 sm:gap-4">
         {/* Left Side: Context Switchers */}
         <div className="flex min-w-0 flex-auto flex-wrap items-center gap-2 sm:gap-3">
           {demoMode && currentBusiness && (
-            <div data-tour-target="network-switcher" className="min-w-0 text-sm font-medium text-slate-800">
+            <div data-tour-target="network-switcher" className="min-w-0 text-sm font-medium text-foreground">
               {currentBusiness.name}
             </div>
           )}
@@ -127,9 +126,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {/* Fallback Title if no switchers active */}
           {!demoMode && !isSuperadmin && !currentBusiness?.network_id && currentBusiness && (
-            <h1 className="hidden text-lg font-semibold text-slate-800 md:block">
+            <span className="hidden text-sm font-medium text-foreground md:block">
               {currentBusiness.name}
-            </h1>
+            </span>
           )}
         </div>
 
@@ -141,7 +140,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
               variant="ghost"
               size="icon"
               onClick={() => navigate('/dashboard/bazich')}
-              className="text-slate-500 hover:bg-slate-100 hover:text-slate-900"
+              className="text-muted-foreground hover:bg-slate-100 hover:text-foreground"
               title="Bazich Settings"
             >
               <Settings className="w-5 h-5" />
@@ -160,7 +159,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 aria-label={shellCopy.currency}
                 className="min-h-10 w-14 border-0 bg-transparent hover:bg-slate-100/80 focus:ring-0"
               >
-                <span className="text-base font-medium text-slate-700">
+                <span className="text-base font-medium text-foreground">
                   {currency === 'RUB' ? '₽' : currency === 'USD' ? '$' : '€'}
                 </span>
               </SelectTrigger>
@@ -176,13 +175,13 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
 
           {isAuthenticated && currentUser ? (
             <div className="hidden items-center gap-3 pl-2 sm:flex">
-              <Link to="/dashboard/profile" aria-label={workNavigationCopy(language).label('profile')} className="flex items-center gap-2 group">
-                <div className="h-9 w-9 rounded-full border border-slate-200 bg-white p-[2px] shadow-sm transition-all group-hover:border-slate-300 group-hover:shadow-md">
+              <Link to="/dashboard/profile?section=account" aria-label={language === 'ru' ? 'Мой профиль' : 'My profile'} className="flex items-center gap-2 group">
+                <div className="h-9 w-9 rounded-full border border-slate-200 bg-card p-[2px] shadow-sm transition-all group-hover:border-slate-300 group-hover:shadow-md">
                   <div className="flex h-full w-full items-center justify-center rounded-full bg-slate-50">
-                    <UserCircle className="h-5 w-5 text-slate-600" />
+                    <UserCircle className="h-5 w-5 text-foreground" />
                   </div>
                 </div>
-                <span className="hidden text-sm font-medium text-slate-700 transition-colors group-hover:text-slate-950 lg:block">
+                <span className="hidden text-sm font-medium text-foreground transition-colors group-hover:text-foreground lg:block">
                   {currentUser.email?.split('@')[0]}
                 </span>
               </Link>
@@ -191,7 +190,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                 size="icon"
                 onClick={handleLogout}
                 aria-label={workCoherenceCopy(language).logout}
-                className="text-slate-400 transition-colors hover:bg-rose-50 hover:text-rose-500"
+                className="text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-500"
               >
                 <LogOut className="w-5 h-5" />
               </Button>
