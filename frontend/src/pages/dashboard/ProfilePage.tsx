@@ -1035,7 +1035,7 @@ export const ProfilePage = () => {
       <DashboardSection
         title={isRu ? 'Данные бизнеса' : 'Business details'}
         actions={!editClientInfo && (
-          <Button ref={businessEditButtonRef} variant="gold" onClick={() => setEditClientInfo(true)} className="gap-2"
+          <Button ref={businessEditButtonRef} variant="default" onClick={() => setEditClientInfo(true)} className="gap-2"
             disabled={clientInfoLoad !== 'ready'}
             title={isRu ? 'Открывает редактирование данных бизнеса, ссылки на карту и параметров для аудита.' : 'Opens business details, map link, and audit-related settings for editing.'}>
             <Edit2 className="size-4" />
