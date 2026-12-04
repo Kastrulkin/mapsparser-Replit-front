@@ -18,7 +18,7 @@ export const AgentTemplateCatalogDialog = ({ onUse, onOpenAdded, error, ...galle
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button ref={trigger} type="button"><Sparkles className="mr-2 h-4 w-4" />{ru ? 'Добавить агента' : 'Add agent'}</Button>
+        <Button ref={trigger} type="button" className="min-h-12 rounded-2xl px-4"><Sparkles className="mr-2 h-4 w-4" />{ru ? 'Добавить агента' : 'Add agent'}</Button>
       </DialogTrigger>
       <DialogContent className="max-h-[88dvh] max-w-5xl overflow-y-auto rounded-2xl p-4 pt-10 sm:p-6 sm:pt-10" onCloseAutoFocus={(event) => {
         event.preventDefault();

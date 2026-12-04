@@ -238,7 +238,7 @@ const AreaRow = ({ area, expanded, onToggle, onOpen, details, language, copy }: 
           {area.problem ? <p className="text-sm leading-6 text-amber-800">{localizedGrowthText(language, area.problem)}</p> : null}
           {details || <div className="space-y-3">
             <p className="text-sm leading-6 text-muted-foreground">{localizedGrowthText(language, area.expected_outcome)}</p>
-            {(area.action.cta_url || area.action.screen) && area.status !== 'unavailable' ? <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => onOpen(area.action)}>
+            {(area.action.cta_url || area.action.screen) && area.status !== 'unavailable' ? <Button type="button" variant="outline" className="min-h-11 w-full rounded-lg px-4 sm:w-auto" onClick={() => onOpen(area.action)}>
               {localizedGrowthText(language, area.action.cta_label)}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
             </Button> : null}
           </div>}
@@ -506,14 +506,14 @@ export const ProgressPage = () => {
   if (!overview) {
     return (
       <div className="space-y-6">
-        <DashboardPageHeader title={copy.title} description={copy.fallbackDescription} />
+        <DashboardPageHeader title={copy.title} />
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-5">
           <div className="flex items-start gap-3">
             <AlertTriangle className="mt-0.5 h-5 w-5 text-amber-700" />
             <div className="min-w-0 flex-1">
               <h2 className="font-semibold text-amber-950">{copy.loadErrorTitle}</h2>
               <p className="mt-1 text-sm leading-6 text-amber-900">{localizedGrowthText(language, error) || copy.loadErrorDescription}</p>
-              <Button type="button" variant="outline" className="mt-4 active:scale-[0.96] transition-transform" onClick={refreshAll}>
+              <Button type="button" variant="outline" className="mt-4 min-h-11 rounded-lg px-4" onClick={refreshAll}>
                 <RefreshCw className="mr-2 h-4 w-4" />
                 {copy.retry}
               </Button>
@@ -528,9 +528,8 @@ export const ProgressPage = () => {
     <div className="space-y-6" data-tour-target="progress-overview">
       <DashboardPageHeader
         title={copy.title}
-        description={copy.description}
         actions={(
-          <Button type="button" variant="outline" onClick={refreshAll} disabled={loading} className="active:scale-[0.96] transition-transform">
+          <Button type="button" variant="outline" onClick={refreshAll} disabled={loading} className="min-h-12 rounded-2xl px-4">
             <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
             {copy.refresh}
           </Button>
@@ -550,7 +549,7 @@ export const ProgressPage = () => {
             { value: overview.summary.active_areas, label: copy.activeAreas },
             { value: overview.summary.needs_attention, label: copy.needAttention }].map((item) => <div key={item.label} className="flex items-center justify-between gap-3 sm:block">
               <dt className="text-sm text-muted-foreground sm:min-h-10">{item.label}</dt>
-              <dd className="text-3xl font-semibold tabular-nums sm:mt-2">{item.value ?? '—'}</dd>
+              <dd className="text-2xl font-medium tabular-nums sm:mt-2">{item.value ?? '—'}</dd>
             </div>)}
         </dl>
         <details className="mt-5 border-t border-border pt-3" open={stagesOpen} onToggle={(event) => setStagesOpen(event.currentTarget.open)}>
@@ -566,7 +565,7 @@ export const ProgressPage = () => {
         <span className="flex items-center gap-2 text-amber-800"><AlertTriangle className="h-4 w-4 shrink-0" aria-hidden="true" />
           {localizedGrowthArea(language, attentionArea.key, attentionArea.label)}: {localizedGrowthStatus(language, attentionArea.status, 'Нужно внимание')}
         </span>
-        <Button type="button" variant="outline" className="min-h-11" onClick={() => { setExpandedArea(attentionArea.key); document.getElementById(`progress-area-${attentionArea.key}`)?.focus(); }}>
+        <Button type="button" variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => { setExpandedArea(attentionArea.key); document.getElementById(`progress-area-${attentionArea.key}`)?.focus(); }}>
           {copy.inspectArea}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
         </Button>
       </div> : null}
@@ -582,9 +581,9 @@ export const ProgressPage = () => {
           details={area.key === 'maps' ? <div className="space-y-4">
             <p className="text-sm text-muted-foreground">{mapAuditMilestone?.status === 'done' ? `${copy.auditReady}${mapAuditMilestone.achieved_at ? ` · ${formatDate(mapAuditMilestone.achieved_at, language)}` : ''}` : copy.auditPending}</p>
             {sourcesBlocked || area.status === 'unavailable' ? <p className="text-sm text-amber-800">{managedCopy.sourceBlocked}</p> : mapAuditMilestone?.status === 'done' ? (
-              <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={openFullAudit}>{copy.viewFullAudit}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
+              <Button type="button" variant="outline" className="min-h-11 w-full rounded-lg px-4 sm:w-auto" onClick={openFullAudit}>{copy.viewFullAudit}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
             ) : (area.action.cta_url || area.action.screen) ? (
-              <Button type="button" variant="outline" className="min-h-11 w-full sm:w-auto" onClick={() => openAreaAction(area.action)}>{localizedGrowthText(language, area.action.cta_label)}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
+              <Button type="button" variant="outline" className="min-h-11 w-full rounded-lg px-4 sm:w-auto" onClick={() => openAreaAction(area.action)}>{localizedGrowthText(language, area.action.cta_label)}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
             ) : null}
             {hasManagedCardGrowth ? <ManagedCardGrowthPanel embedded key={scopeKey} businessId={currentBusinessId} growth={overview} onUpdated={refreshAll} canEditGoal={scopeKind === 'business' && area.status !== 'unavailable'} /> : null}
           </div> : undefined}
@@ -625,7 +624,7 @@ export const ProgressPage = () => {
               <button
                 type="button"
                 onClick={closeFullAudit}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-300 transition-[background-color,color,transform] hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-400 active:scale-[0.96]"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg text-slate-300 transition-[background-color,color,transform] hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring active:scale-[0.96]"
                 aria-label={copy.hideFullAudit}
               >
                 <X className="h-5 w-5" />
@@ -649,7 +648,7 @@ export const ProgressPage = () => {
               <div className="divide-y divide-slate-200">
                 {selectedManagedLocation.providers.map((provider) => (
                   <details key={provider.provider} className="px-5 py-4 md:px-6">
-                    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500">
+                    <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <span className="font-semibold text-slate-950">{managedProviderLabel(provider.provider, provider.provider_label)}</span>
                       <span className="text-xs text-slate-500">{managedCopy.snapshot(formatDate(provider.observed_at, language) || managedCopy.snapshotMissing)}</span>
                     </summary>
@@ -681,7 +680,7 @@ export const ProgressPage = () => {
               type="button"
               onClick={() => setHistoryOpen((current) => !current)}
               aria-expanded={historyOpen}
-              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-orange-500 md:px-6"
+              className="flex min-h-12 w-full items-center justify-between gap-3 px-4 py-3 text-left font-semibold text-slate-900 transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring md:px-6"
             >
               <span>{copy.cardHistory}</span>
               <ChevronDown className={cn('h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200', historyOpen && 'rotate-180')} />
@@ -744,12 +743,12 @@ export const ProgressPage = () => {
         <summary className="min-h-11 cursor-pointer py-4 font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">{copy.networkDetails}</summary>
         {networkOpen ? <div className="space-y-4 border-t border-border py-4">
           {overview.network_summary ? <p className="text-sm text-muted-foreground">{overview.network_summary.locations_count} {runtime.networkLocations} · {overview.network_summary.problem_locations_count} {runtime.attention}</p> : null}
-          {overview.problem_locations?.length ? <div className="flex flex-wrap gap-2">{overview.problem_locations.map((location) => <Button key={location.business_id} type="button" variant="outline" className="min-h-11 whitespace-normal text-left" onClick={() => openProblemLocation(location)}>{location.business_name}<ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" /></Button>)}</div> : null}
+          {overview.problem_locations?.length ? <div className="flex flex-wrap gap-2">{overview.problem_locations.map((location) => <Button key={location.business_id} type="button" variant="outline" className="min-h-11 whitespace-normal rounded-lg px-4 text-left" onClick={() => openProblemLocation(location)}>{location.business_name}<ArrowRight className="ml-2 h-4 w-4 shrink-0" aria-hidden="true" /></Button>)}</div> : null}
           <NetworkDashboardPage embedded businessId={currentBusinessId} />
         </div> : null}
       </details> : null}
 
-      <Button type="button" variant="outline" className="min-h-11" onClick={() => navigate('/dashboard/today')}>{copy.today}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
+      <Button type="button" variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => navigate('/dashboard/today')}>{copy.today}<ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" /></Button>
     </div>
   );
 };
