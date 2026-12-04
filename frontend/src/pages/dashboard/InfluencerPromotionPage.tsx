@@ -1,3 +1,4 @@
+import { influencerPublicationFeedback } from '@/i18n/influencerPublicationFeedback';
 import { influencerDeliverableCopy } from '@/i18n/influencerDeliverableCopy';
 import { influencerCollaborationCopy } from '@/i18n/influencerCollaborationCopy';
 import { influencerMetricsCopy } from '@/i18n/influencerMetricsCopy';
@@ -314,6 +315,8 @@ export const InfluencerPromotionPage = () => {
   const inviteCopy = influencerInviteCopy[language];
   const collaborationCopy = influencerCollaborationCopy[language];
   const deliverableCopy = influencerDeliverableCopy[language];
+  const [savedLink, savedPlan, publicationVerified, savedCheckpoint, savedMetrics,
+    addPublicationFailed, verifyPublicationFailed, saveMetricsFailed] = influencerPublicationFeedback[language];
   const hours = new Intl.NumberFormat(language, { style: 'unit', unit: 'hour', unitDisplay: 'long' });
   const days = new Intl.NumberFormat(language, { style: 'unit', unit: 'day', unitDisplay: 'long' });
   const checkpointLabel = { '24h': hours.format(24), '7d': days.format(7), '14d': days.format(14) };
@@ -853,10 +856,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: emptyDeliverableDraft() }));
-      setNotice(draft.publicationUrl.trim() ? 'Ссылка сохранена. Проверьте публикацию и подтвердите proof.' : 'Материал и план измерения сохранены. Права на повторное использование не назначены.');
+      setNotice(draft.publicationUrl.trim() ? savedLink : savedPlan);
       await loadOverview();
     } catch (deliverableError) {
-      setError(deliverableError instanceof Error ? deliverableError.message : 'Не удалось добавить материал.');
+      setError(language === 'ru' && deliverableError instanceof Error ? deliverableError.message : addPublicationFailed);
     } finally {
       setBusy('');
     }
@@ -875,10 +878,10 @@ export const InfluencerPromotionPage = () => {
           proof: { publication_url: deliverable.publication_url },
         }),
       });
-      setNotice('Публикация подтверждена. Теперь можно добавлять статистику размещения.');
+      setNotice(publicationVerified);
       await loadOverview();
     } catch (verificationError) {
-      setError(verificationError instanceof Error ? verificationError.message : 'Не удалось подтвердить материал.');
+      setError(language === 'ru' && verificationError instanceof Error ? verificationError.message : verifyPublicationFailed);
     } finally {
       setBusy('');
     }
@@ -904,10 +907,10 @@ export const InfluencerPromotionPage = () => {
           checkpoint,
         }),
       });
-      setNotice(checkpoint ? `Снимок «${checkpointLabel[checkpoint]}» сохранён как данные бизнеса.` : 'Статистика сохранена как данные бизнеса. Источник показателей зафиксирован.');
+      setNotice(checkpoint ? savedCheckpoint.replace('{checkpoint}', () => checkpointLabel[checkpoint]) : savedMetrics);
       await loadOverview();
     } catch (metricsError) {
-      setError(metricsError instanceof Error ? metricsError.message : 'Не удалось сохранить статистику.');
+      setError(language === 'ru' && metricsError instanceof Error ? metricsError.message : saveMetricsFailed);
     } finally {
       setBusy('');
     }

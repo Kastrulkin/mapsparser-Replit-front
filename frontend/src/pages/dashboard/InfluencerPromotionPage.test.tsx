@@ -391,9 +391,22 @@ describe('InfluencerPromotionPage accessibility states', () => {
     });
     renderPage('/dashboard/influencers/operations?section=collaborations', 'es');
     expect(await screen.findByText('Estadísticas de la publicación')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: '7 días' })).toBeEnabled();
+    const checkpoint = screen.getByRole('button', { name: '7 días' });
+    expect(checkpoint).toBeEnabled();
     expect(screen.getByLabelText('Formato del contenido')).toHaveValue('post');
     expect(screen.getByLabelText('Enlace de la publicación')).toHaveAttribute('placeholder', 'Puedes añadir el enlace más tarde');
+    const metricsPath = '/promotion/influencers/deliverables/post-1/metrics';
+    const overviewResponse = await vi.mocked(newAuth.makeRequest)('/promotion/influencers/overview');
+    let failures = 1;
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path === metricsPath && failures-- > 0) throw new Error('Внутренняя ошибка');
+      return overviewResponse;
+    });
+    const user = userEvent.setup();
+    await user.click(checkpoint);
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudieron guardar las estadísticas.');
+    await user.click(checkpoint);
+    expect(await screen.findByText('La medición de 7 días se guardó como dato aportado por el negocio.')).toBeInTheDocument();
   });
 
   it('explains when a collaboration deep link is not available in this business', async () => {
