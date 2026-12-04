@@ -142,11 +142,15 @@ def await_initial_read(cursor, business_id, audit):
     return audit
 
 
-def initial_native_readers():
+def initial_native_readers(*, content_only=False):
     # Reuse the exact bounded readers used by the existing parsing worker.
     # Import only when an actual unsaved native task is claimed.
     def read_yandex(url):
         from worker import _parse_yandex_card_with_playwright_fallback
+        if content_only:
+            return _parse_yandex_card_with_playwright_fallback(
+                url, keep_open_on_captcha=False, timeout_sec=90, headless=True, parse_mode='content_snapshot',
+            )
         return _parse_yandex_card_with_playwright_fallback(url, keep_open_on_captcha=False, timeout_sec=90, force_subprocess=True, headless=True)
 
     def read_2gis(url):
@@ -342,7 +346,7 @@ def read_google(cursor, payload):
     return data, (data.get('metadata') or {}).get('mapsUri') or '', {}
 
 
-def read_apify(payload, save_provider_run):
+def read_apify(payload, save_provider_run, *, max_charge=APIFY_CAP, enrich_yandex=False):
     """Reuse current HTTP transport/input/normalization, never SDK POST retries."""
     from services.prospecting_service import ProspectingService
     service = ProspectingService(source='apify_'+payload['provider'])
@@ -360,8 +364,10 @@ def read_apify(payload, save_provider_run):
         pricing = max(versions, key=lambda p: str(p.get('startedAt') or ''), default={})
     if pricing.get('pricingModel') != 'PAY_PER_EVENT':
         raise AuditReadError('Для выбранного Apify-парсера не подтверждён тариф с ограничением расходов за события. Платный запуск остановлен.')
-    if Decimal(str(pricing.get('minimalMaxTotalChargeUsd') or 0)) > APIFY_CAP:
+    if Decimal(str(pricing.get('minimalMaxTotalChargeUsd') or 0)) > max_charge:
         raise AuditReadError('Минимальный лимит Apify выше согласованного. Запуск остановлен.')
+    if pricing.get('isPPEPlatformUsagePaidByUser') is True and max_charge < APIFY_CAP:
+        raise AuditReadError('Apify указал отдельную плату за ресурсы. Запуск с этим лимитом остановлен.')
     run_input = service._build_run_input_for_map_url(payload['url'], limit=1)
     run_input.update({'maxReviews':20, 'maxImages':20, 'maxPhotos':20,
                       'startUrls':[{'url':payload['url']}]})
@@ -372,12 +378,12 @@ def read_apify(payload, save_provider_run):
         # name query can consume the budget on a namesake in a different city.
         run_input.update(query=[], category='', location='',
             businessIds=[entity_key('yandex', payload['url'])],
-            enrichBusinessData=False, includeReviews=True, maxPosts=10)
+            enrichBusinessData=enrich_yandex, includeReviews=True, maxPosts=10)
     # Existing requests transport has no retry adapter; redirects are forbidden
     # as 307/308 could resend the paid POST. Never call the SDK start method.
     save_provider_run(None)  # Durable ambiguous-POST boundary, even without run ID.
     response = service._apify_request('POST', 'https://api.apify.com/v2/acts/'+actor_id+'/runs',
-        params={'token':service.api_token,'maxTotalChargeUsd':str(APIFY_CAP),'maxItems':1,
+        params={'token':service.api_token,'maxTotalChargeUsd':str(max_charge),'maxItems':1,
                 'timeout':180,'restartOnError':'false','waitForFinish':0},
         json=run_input, timeout=30, allow_redirects=False)
     if not 200 <= response.status_code < 300:
@@ -400,11 +406,28 @@ def read_apify(payload, save_provider_run):
     save_provider_run({'apify_run_id':run_id,'usage_total_usd':final.get('usageTotalUsd'),'apify_run_status':final.get('status')})
     if final.get('status') != 'SUCCEEDED':
         raise AuditReadError('Apify не завершил чтение. Автоматический повтор остановлен.')
-    candidates = service.fetch_dataset_items(final.get('defaultDatasetId') or '')
+    return _apify_dataset_card(service, payload, final), payload['url'], {
+        'apify_run_id': run_id, 'usage_total_usd': final.get('usageTotalUsd'),
+    }
+
+
+def read_completed_apify_card(payload, run_id):
+    """Read the result of a previous run without starting or modifying it."""
+    from services.prospecting_service import ProspectingService
+
+    service = ProspectingService(source='apify_' + payload['provider'])
+    run = service.get_run(run_id)
+    if run.get('id') != run_id or run.get('status') != 'SUCCEEDED':
+        raise AuditReadError('Результат предыдущего чтения недоступен.')
+    return _apify_dataset_card(service, payload, run)
+
+
+def _apify_dataset_card(service, payload, run):
+    candidates = service.fetch_dataset_items(run.get('defaultDatasetId') or '')
     candidates = [i for i in candidates if matches_entity(service, payload, i)]
     if len(candidates) != 1:
         raise AuditReadError('Apify не подтвердил единственную нужную карточку. Результат не используется.')
-    return candidates[0], payload['url'], {'apify_run_id':run_id,'usage_total_usd':final.get('usageTotalUsd')}
+    return candidates[0]
 
 
 def matches_entity(service, payload, item):

@@ -320,6 +320,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const [partnerLabel, partnerHint, backToPartner, setupHint, backToChat, retryLabel, showSearchResults] = operatorChatContextCopy[language];
   const demoMode = Boolean(user?.demo_mode);
   const [setupRequested, setSetupRequested] = useState(false);
+  const [setupRestartRequest, setSetupRestartRequest] = useState<string | null>(null);
   const setupLink = workParams.get('setup') === '1';
   const setupMode = !demoMode && Boolean(currentBusinessId) && (setupLink || setupRequested);
   const setupTarget = workParams.get('business_id');
@@ -328,6 +329,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   useEffect(() => {
     if (setupLink && setupBusinessId) setSetupRequested(true);
   }, [setupLink, setupBusinessId]);
+  useEffect(() => {
+    if (setupRestartRequest && (setupRestartRequest !== currentBusinessId
+        || initialSetup.available === true && !initialSetup.state?.saved)) setSetupRestartRequest(null);
+  }, [setupRestartRequest, currentBusinessId, initialSetup.available, initialSetup.state?.saved]);
   const openInitialSetup = () => {
     if (!currentBusinessId) return;
     setSetupRequested(true);
@@ -341,6 +346,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     }
   };
   const exitInitialSetup = () => {
+    setSetupRestartRequest(null);
     setSetupRequested(false);
     setChatMessage('');
     if (!panel && routeParams.has('setup')) {
@@ -594,7 +600,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     const text = (overrideText || chatMessage).trim();
     const platformScope = controlScope?.kind === 'platform';
     if ((!currentBusinessId && !platformScope) || !text || chatSendInFlightRef.current) return;
-    if (currentBusinessId && !source && /^(?:начать|начни|открой|открыть|продолжи|продолжить|проведи|провести|запусти|запустить|сделай|сделать)\s+(?:а?перв(?:ич|чи)н\S*\s+)?настройк\S*(?:\s+компани\S*)?[.!?]?$/i.test(text)) {
+    const setupCommand = !source && /^(начать|начни|открой|открыть|продолжи|продолжить|проведи|провести|запусти|запустить|сделай|сделать|повтори|повторить|перезапусти|перезапустить)\s+(?:заново\s+|повторно\s+)?(?:а?перв(?:ич|чи)н\S*\s+)?настройк\S*(?:\s+компани\S*)?(?:\s+заново|\s+повторно|\s+ещё раз|\s+еще раз)?[.!?]?$/i.exec(text);
+    if (currentBusinessId && setupCommand) {
+      const opensOnly = /^(?:откро|продолж)/i.test(setupCommand[1]);
+      setSetupRestartRequest(opensOnly ? null : currentBusinessId);
       openInitialSetup();
       setChatMessage('');
       return;
@@ -978,6 +987,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
             <BreadcrumbItem><BreadcrumbLink asChild className={breadcrumbLinkClass}>
               <Link to={'/dashboard/operator' + breadcrumbSuffix} onClick={event => {
                 if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  setSetupRestartRequest(null);
                   setSetupRequested(false);
                   setChatMessage('');
                 }
@@ -1012,7 +1022,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div className="operator-chat-surface relative isolate flex min-h-0 min-w-0 flex-1 bg-muted/30">
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
-            <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true} onExit={exitInitialSetup} /> :
+            <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true}
+              onExit={exitInitialSetup} restartRequested={Boolean(setupBusinessId && setupRestartRequest === setupBusinessId)}
+              onRestartDismiss={() => setSetupRestartRequest(null)} /> :
             <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
               <Button variant="ghost" onClick={exitInitialSetup}>{backToChat}</Button></div>) : <>
           {historyError ? (

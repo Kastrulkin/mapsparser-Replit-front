@@ -17,6 +17,7 @@ export type SetupProgressSource = {
   service_count: number;
   website_audit?: { status: string };
   extraction?: { status: string };
+  review_import?: { status: string; count?: number; total?: number | null; note?: string };
 };
 
 type Query = { text: string };
@@ -69,7 +70,8 @@ export function setupRunState(state: SetupRunState | null) {
   const drafting = pending(state?.draft_status);
   const checkingSite = Boolean(state?.sources.some(source => pending(source.website_audit?.status)));
   const checkingPhotos = pending(state?.photo_report?.status);
-  const working = reading || drafting || checkingSite || checkingPhotos;
+  const checkingReviews = Boolean(state?.sources.some(source => pending(source.review_import?.status)));
+  const working = reading || drafting || checkingSite || checkingPhotos || checkingReviews;
   const searchingOpportunities = pending(state?.opportunities?.status);
   const ownSources = state?.sources.filter(source => !source.competitor) ?? [];
   const waitingForSource = state?.draft_status === 'needs_source'
@@ -79,7 +81,7 @@ export function setupRunState(state: SetupRunState | null) {
   const awaitingSources = state?.sources.some(source => source.status === 'added');
   const review = Boolean(state && !working && !awaitingSources && !waitingForSource && !preparingFailed
     && (state.draft_ready ?? (state.seo_prepared && !state.seo_dirty)));
-  return { reading, drafting, checkingSite, checkingPhotos, searchingOpportunities, working, waitingForSource, preparingFailed, review };
+  return { reading, drafting, checkingSite, checkingPhotos, checkingReviews, searchingOpportunities, working, waitingForSource, preparingFailed, review };
 }
 
 const ruPlural = new Intl.PluralRules('ru');
@@ -132,6 +134,11 @@ function SourceReply({ source, choices, children }: {
       {summary.length > 0 && <p className="break-words">{summary.join(' · ')}</p>}
       {source.website_audit?.status === 'ready' && <p>Проверили SEO сайта.</p>}
       {source.extraction?.status === 'unavailable' && <p>Можно повторить разбор содержимого.</p>}
+      {source.review_import?.status === 'ready' && <p>{source.review_import.count
+        ? 'Загрузили ' + counted(source.review_import.count, 'отзыв', 'отзыва', 'отзывов') + '.'
+        : 'На карточке пока нет отзывов.'}</p>}
+      {source.review_import?.status === 'partial' && <p>Загрузили {source.review_import.count} из {source.review_import.total} отзывов.</p>}
+      {source.review_import?.status === 'unavailable' && <p>{source.review_import.note || 'Не удалось загрузить тексты отзывов.'}</p>}
       {children}
     </SetupReply>;
   }
@@ -163,6 +170,7 @@ export function SetupRunProgress({ state, sourceActions, children }: {
   const current = state.sources.find(source => source.status === 'running')
     || state.sources.find(source => source.status === 'queued');
   const workingMessage = current ? workingText(current)
+    : run.checkingReviews ? 'Загружаем отзывы с Яндекс Карт…'
     : run.checkingSite ? 'Проверяем SEO сайта…'
     : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
     : run.checkingPhotos ? 'Распознаём фотографии для карт…'

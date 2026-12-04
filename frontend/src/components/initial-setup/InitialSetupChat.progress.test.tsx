@@ -168,3 +168,17 @@ it('corrects a fact before confirming the new version of the list', async () => 
     action: 'confirm_facts', version: 'v2',
   });
 });
+
+it('loads reviews for an already read map card and shows the saved count', () => {
+  const send = vi.fn(async () => true);
+  const view = render(pending({ ...base, saved: true }, send));
+  fireEvent.click(screen.getByRole('button', { name: 'Загрузить отзывы' }));
+  expect(send).toHaveBeenCalledWith({ action: 'reviews_retry', key: card.key });
+
+  view.rerender(pending({ ...base, sources: [{ ...card, review_import: { status: 'running' } }] }));
+  expect(screen.getByText('Загружаем отзывы с Яндекс Карт…')).toBeVisible();
+
+  view.rerender(pending({ ...base, sources: [{ ...card, review_import: { status: 'ready', count: 38 } }] }));
+  expect(screen.getByText('Загрузили 38 отзывов.')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', '/dashboard/card?tab=reviews&business_id=check');
+});

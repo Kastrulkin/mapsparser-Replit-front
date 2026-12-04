@@ -216,7 +216,8 @@ def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False):
     job_scope = 'website-seo' if audit_only else 'initial-setup'
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'], kind=JOB_KIND,
-        payload={'source_key': key, 'attempt': attempt, 'audit_only': audit_only},
+        payload={'source_key': key, 'attempt': attempt, 'audit_only': audit_only,
+                 'refresh_snapshot': bool(item.get('refresh_snapshot'))},
         idempotency_key=setup_job_key(row, job_scope, key, attempt, item.get('input_version', 0)),
         stage='Ожидает SEO-проверки' if audit_only else 'Ожидает чтения', max_attempts=1,
     )
@@ -376,7 +377,8 @@ def process_source(claimed):
         if approved_apify and (not actor.get('is_superadmin') or not _is_own_yandex_card(item)
                                or item.get('apify_job_id') != str(claimed['id'])):
             return {'state': 'obsolete'}
-        item_snapshot = snapshot(cursor, business_id, item) if item['kind'] == 'map' else None
+        stored_snapshot = snapshot(cursor, business_id, item) if item['kind'] == 'map' else None
+        item_snapshot = None if payload.get('refresh_snapshot') and not approved_apify else stored_snapshot
         from services.initial_setup_vk import load_binding
         vk_binding = load_binding(cursor, business_id) if item['provider'] == 'vk' and not item.get('manual_text') else None
         db.conn.rollback()
@@ -417,6 +419,13 @@ def process_source(claimed):
         except Exception:
             result = {'status': 'unavailable', 'note': 'Не удалось прочитать источник. Попробуйте ещё раз позже.'}
         db.conn.rollback()
+        if not item_snapshot and stored_snapshot and result['status'] == 'unavailable':
+            try:
+                cached = read_map(item, stored_snapshot)
+                if cached['status'] == 'ready':
+                    result = cached
+            except Exception as exc:
+                logger.info('Stored setup map snapshot could not be read (%s)', type(exc).__name__)
         if not approved_apify and not item_snapshot and result['status'] == 'unavailable' and _is_own_yandex_card(item):
             previous_run = _completed_apify_run(cursor, claimed, key)
             used = _previous_apify_launch(cursor, claimed)
@@ -463,6 +472,10 @@ def process_source(claimed):
                 WHERE id=%s AND jsonb_exists(payload_json, 'apify_started')""",
                            (Json({'map_snapshot': result}), claimed['id']))
         current['checked_at'] = datetime.now(timezone.utc).isoformat()
+        if current['status'] == 'ready':
+            current.pop('refresh_snapshot', None)
+            from services.initial_setup_reviews import queue as queue_reviews
+            queue_reviews(cursor, row, actor_id, key)
         if not current.get('competitor'):
             row['data']['seo_dirty'] = True
         for link in result.get('links', []):
@@ -923,6 +936,7 @@ def status(cursor, row, profile, can_edit):
     draft_job = data.get('draft_job', {}).get('id')
     if draft_job:
         ids.append(draft_job)
+    ids += [item['reviews_job']['id'] for item in items.values() if item.get('reviews_job', {}).get('id')]
     photo_job = data.get('photo_job', {}).get('id')
     if photo_job:
         ids.append(photo_job)
@@ -938,7 +952,7 @@ def status(cursor, row, profile, can_edit):
     for key, item in items.items():
         visible = {k: v for k, v in item.items() if k not in (
             'profile', 'facts', 'links', 'catalog', 'job_id', 'evidence', 'manual_text', 'photo_candidates', 'website_audit_job',
-            'apify_job_id', 'capture_method',
+            'apify_job_id', 'capture_method', 'reviews_job', 'refresh_snapshot',
         )}
         if 'apify' in (visible.get('note') or '').lower():
             visible['note'] = ('Карточка прочитана.' if item['status'] == 'ready'
@@ -954,6 +968,13 @@ def status(cursor, row, profile, can_edit):
             audit_state = jobs.get(audit_job)
             visible['website_audit'] = ({'status': audit_state} if audit_state in ('queued', 'running') else
                                         audit_unavailable('SEO-проверка была прервана. Можно повторить.'))
+        review_job = item.get('reviews_job', {}).get('id')
+        if review_job:
+            review_state = jobs.get(review_job)
+            visible['review_import'] = (
+                {'status': review_state} if review_state in ('queued', 'running') else
+                {'status': 'unavailable', 'note': 'Загрузка отзывов прервалась. Можно повторить.'}
+            )
         visible.update(key=key, service_count=len(item.get('catalog', [])),
                        photo_candidate_count=len(item.get('photo_candidates', [])))
         sources.append(visible)
@@ -1241,11 +1262,43 @@ def _source_is_reading(cursor, business_id, item):
     return bool(job and job['status'] in ('queued', 'running'))
 
 
+def restart_setup(cursor, row, actor_id, profile, confirmed):
+    if confirmed is not True:
+        raise ValueError('Подтвердите повторный запуск первичной настройки.')
+    data = row['data']
+    if not _cabinet_saved(row, profile):
+        raise Conflict('Сначала завершите текущую настройку.')
+    cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE business_id=%s
+        AND starts_with(kind, 'initial_setup_') AND status IN ('queued','running') LIMIT 1""", (row['business_id'],))
+    if cursor.fetchone():
+        raise Conflict('Дождитесь завершения текущих проверок.')
+    for field in ('draft_job', 'photo_job', 'photo_report', 'photo_report_scope', 'opportunities',
+                  'services', 'category_keywords', 'seo_profile_scope'):
+        data.pop(field, None)
+    data.update(job_run_id=uuid.uuid4().hex, started=True, saved=False, seo_dirty=True, seo_prepared=False)
+    for key, item in list(data.get('sources', {}).items()):
+        data['sources'][key] = {field: item[field] for field in (
+            'url', 'provider', 'kind', 'competitor', 'found_on', 'manual_text',
+        ) if field in item}
+        data['sources'][key].update(status='added', refresh_snapshot=True)
+    if not data.get('sources'):
+        seed_profile_sources(cursor, row, profile)
+    queue_added(cursor, row, actor_id)
+    queue_draft(cursor, row, actor_id)
+    return 'Начали повторную настройку. Перепроверяем сохранённые источники.'
+
+
 def operate(cursor, row, actor, profile, payload):
     action = payload.get('action')
     actor_id = actor['user_id']
     if action == 'message':
         return intake_message(cursor, row, actor, profile, payload)
+    if action == 'restart':
+        return restart_setup(cursor, row, actor_id, profile, payload.get('confirmed'))
+    if action == 'reviews_retry':
+        from services.initial_setup_reviews import queue as queue_reviews
+        queue_reviews(cursor, row, actor_id, payload.get('key'), retry=True)
+        return 'Загрузка отзывов запущена.'
     if action == 'draft_retry':
         queue_added(cursor, row, actor_id)
         queue_draft(cursor, row, actor_id, retry=True)

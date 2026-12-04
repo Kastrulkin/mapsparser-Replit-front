@@ -5,6 +5,7 @@ import { Link } from 'react-router-dom';
 import { ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/services/api';
 import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
@@ -66,7 +67,7 @@ type Setup = {
   activity: { message: string; reply: string; at: string }[];
 };
 type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string };
-type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean };
+type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
 type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
 const fieldNames: Record<string, string> = {
@@ -398,6 +399,14 @@ function SourceActions({ source, state, send, busy }: {
   return <div className="flex flex-wrap gap-2">
     {state.can_edit && canRetry && <Button size="sm" variant="outline" disabled={busy}
       onClick={() => void send({ action: 'retry', key: source.key })}>Повторить чтение</Button>}
+    {own && ready && source.provider === 'yandex' && state.can_edit &&
+      (!source.review_import || ['partial', 'unavailable'].includes(source.review_import.status)) &&
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => void send({ action: 'reviews_retry', key: source.key })}>
+        {source.review_import ? 'Повторить загрузку отзывов' : 'Загрузить отзывы'}
+      </Button>}
+    {Boolean(source.review_import?.count) && <Button size="sm" variant="outline" asChild>
+      <Link to={companyUrl('/dashboard/card?tab=reviews', state.business_id)}>Открыть отзывы</Link>
+    </Button>}
     <SetupDetails label={ready ? label : 'Открыть источник'} title={platform}
       description={source.competitor ? 'Карточка для сравнения' : 'Что нашли по этой ссылке'}>
       <a href={source.url} target="_blank" rel="noreferrer" className="break-all text-sm underline underline-offset-4">Открыть исходную ссылку</a>
@@ -597,7 +606,42 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
   </>;
 }
 
-export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType<typeof useInitialBusinessSetup>; isStaff: boolean; onExit: () => void }) {
+function RestartSetup({ setup, requested, onDismiss }: {
+  setup: ReturnType<typeof useInitialBusinessSetup>;
+  requested?: boolean;
+  onDismiss?: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const changeOpen = (next: boolean) => {
+    setOpen(next);
+    if (!next) onDismiss?.();
+  };
+  return <AlertDialog open={open || Boolean(requested)} onOpenChange={changeOpen}>
+    <AlertDialogTrigger asChild><Button size="sm" variant="outline">Повторить настройку</Button></AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Повторить первичную настройку?</AlertDialogTitle>
+        <AlertDialogDescription>Заново проверим сохранённые источники и подготовим обновлённый черновик. Данные в кабинете сохранятся.</AlertDialogDescription>
+        {setup.error && <p role="alert" className="text-sm text-destructive">{setup.error}</p>}
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel disabled={setup.busy}>Отмена</AlertDialogCancel>
+        <AlertDialogAction disabled={setup.busy} onClick={async event => {
+          event.preventDefault();
+          if (await setup.send({ action: 'restart', confirmed: true })) changeOpen(false);
+        }}>Запустить заново</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>;
+}
+
+export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onRestartDismiss }: {
+  setup: ReturnType<typeof useInitialBusinessSetup>;
+  isStaff: boolean;
+  onExit: () => void;
+  restartRequested?: boolean;
+  onRestartDismiss?: () => void;
+}) {
   const { state, send, available, loading, canEdit, error, notice, busy } = setup;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
@@ -652,6 +696,7 @@ export function InitialSetupChat({ setup, isStaff, onExit }: { setup: ReturnType
       <p className="font-medium">{state.saved ? 'Кабинет сохранён.' : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
       <div className="flex flex-wrap gap-2">
         <ReviewDetails state={state} send={send} busy={busy} />
+        {canEdit && state.saved && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
       </div>
       {isStaff && state.saved && !state.seo_dirty && <SetupDetails label="Доступ владельцу"

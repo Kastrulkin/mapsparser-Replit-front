@@ -302,7 +302,7 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
           AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
-          AND (kind <> 'initial_setup_draft' OR NOT EXISTS (
+          AND (kind NOT IN ('initial_setup_draft', 'initial_setup_reviews') OR NOT EXISTS (
             SELECT 1 FROM operator_async_jobs source_job
             WHERE source_job.business_id = operator_async_jobs.business_id
               AND source_job.kind = 'initial_setup_source'
@@ -552,6 +552,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             result = process(claimed)
             status = 'cancelled' if result.get('status') == 'cancelled' else 'completed'
             stage, progress = 'Подбор фото завершён', 100
+        elif kind == 'initial_setup_reviews':
+            from services.initial_setup_reviews import process
+            result = process(claimed)
+            status = 'cancelled' if result['state'] == 'obsolete' else 'failed' if result['state'] == 'unavailable' else 'completed'
+            stage, progress = 'Загрузка отзывов проверена', 100
         elif kind == 'initial_setup_opportunities':
             from services.initial_setup_opportunities import process
             result = process(claimed)

@@ -45,3 +45,33 @@ it.each([
   expect(await screen.findByText('Пришлите ссылку на карты, сайт или соцсеть.')).toBeVisible();
   expect(api.post).not.toHaveBeenCalled();
 });
+
+it('asks before repeating a saved setup and cancels without starting a job', async () => {
+  window.localStorage.setItem('language', 'ru');
+  vi.mocked(api.post).mockClear();
+  vi.mocked(api.get).mockResolvedValue({ data: { messages: [], available: true, setup: {
+    business_id: 'company', revision: 7, can_edit: true, saved: true, started: false,
+    profile: { name: 'Компания' }, sources: [], services: [], facts: [], activity: [],
+    category_keywords: [], profile_choices: [], comparisons: [], seo_prepared: true, seo_dirty: false,
+  } } });
+  vi.mocked(api.post).mockResolvedValue({ data: { available: true, setup: null } });
+  render(<MemoryRouter initialEntries={['/dashboard/operator?business_id=company']}>
+    <LanguageProvider>
+      <OperatorWorkspace context={{ currentBusinessId: 'company', currentBusiness: { id: 'company', name: 'Компания' } }} />
+    </LanguageProvider>
+  </MemoryRouter>);
+  const input = await screen.findByRole('textbox', { name: 'Вопрос или поручение для LocalOS' });
+  fireEvent.change(input, { target: { value: 'Запусти первичную настройку ещё раз' } });
+  fireEvent.keyDown(input, { key: 'Enter' });
+  const confirmation = await screen.findByRole('alertdialog', { name: 'Повторить первичную настройку?' });
+  expect(api.post).not.toHaveBeenCalled();
+  fireEvent.click(within(confirmation).getByRole('button', { name: 'Отмена' }));
+  expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument();
+  expect(api.post).not.toHaveBeenCalled();
+
+  fireEvent.click(screen.getByRole('button', { name: 'Повторить настройку' }));
+  fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Запустить заново' }));
+  expect(api.post).toHaveBeenCalledExactlyOnceWith('/operator/initial-setup/company', {
+    action: 'restart', confirmed: true, revision: 7,
+  });
+});

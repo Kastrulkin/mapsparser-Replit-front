@@ -71,3 +71,34 @@ def test_saved_map_budget_status_and_failed_legacy_job_are_visible():
     row["data"]["opportunities"].update(status="queued", job_id="finished-old-job", phase="database")
     assert setup._opportunity_summary(None, row, {"finished-old-job": "completed"})["status"] == "failed"
     assert setup._opportunity_summary(None, row, {"finished-old-job": "running"})["status"] == "running"
+
+
+def test_saved_setup_only_starts_a_fresh_run_after_confirmation():
+    from copy import deepcopy
+    from unittest.mock import Mock
+
+    import pytest
+
+    profile = {'name': 'Клиника'}
+    cursor = Mock()
+    cursor.fetchone.return_value = None
+    row = {'business_id': 'test-business', 'data': {'job_run_id': 'first'}}
+    key = setup.register_source(row, 'https://clinic.example/')
+    row['data']['saved'] = True
+    row['data']['sources'][key].update(status='ready', job_id='old-job', manual_text='Описание от владельца')
+    snapshot = deepcopy(row)
+    with patch.object(setup, 'queue_added') as sources, patch.object(setup, 'queue_draft') as draft:
+        with pytest.raises(ValueError, match='Подтвердите повторный запуск'):
+            setup.restart_setup(cursor, row, 'person', profile, False)
+        assert row == snapshot
+        sources.assert_not_called()
+        draft.assert_not_called()
+        setup.restart_setup(cursor, row, 'person', profile, True)
+        sources.assert_called_once_with(cursor, row, 'person')
+        draft.assert_called_once_with(cursor, row, 'person')
+    assert row['data']['job_run_id'] != 'first'
+    assert not row['data']['saved']
+    assert row['data']['sources'][key]['status'] == 'added'
+    assert 'job_id' not in row['data']['sources'][key]
+    assert row['data']['sources'][key]['manual_text'] == 'Описание от владельца'
+    assert profile == {'name': 'Клиника'}

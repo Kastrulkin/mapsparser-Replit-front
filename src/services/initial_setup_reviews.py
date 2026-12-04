@@ -1,0 +1,158 @@
+"""Import reviews for an approved setup source through the existing review store."""
+import logging
+
+from services import map_card_initial_audit
+from services.yandex_review_delta_sync import apply_yandex_review_delta, normalize_native_review
+
+KIND = 'initial_setup_reviews'
+MAX_REVIEWS = 200
+logger = logging.getLogger(__name__)
+
+
+def supports(source):
+    return (
+        source.get('provider') == 'yandex'
+        and source.get('kind') == 'map'
+        and not source.get('competitor')
+        and source.get('status') == 'ready'
+        and bool(map_card_initial_audit.public_url('yandex', source.get('url') or ''))
+    )
+
+
+def queue(cursor, row, actor_id, key, *, retry=False):
+    from services import initial_business_setup as setup
+    from services.operator_async_jobs import create_operator_async_job
+
+    sources = row['data'].get('sources', {})
+    item = sources.get(key) or {} if isinstance(key, str) else {}
+    if not supports(item):
+        if retry:
+            raise ValueError('Сначала прочитайте карточку компании на Яндекс Картах.')
+        return
+    tracker = item.setdefault('reviews_job', {})
+    if tracker.get('id'):
+        cursor.execute('SELECT status FROM operator_async_jobs WHERE id=%s AND business_id=%s',
+                       (tracker['id'], row['business_id']))
+        old = cursor.fetchone()
+        if old and old['status'] in ('queued', 'running'):
+            return
+    if not retry and (tracker or item.get('review_import')):
+        return
+    attempt = int(tracker.get('attempt') or 0) + 1
+    job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
+        kind=KIND, payload={'source_key': key},
+        idempotency_key=setup.setup_job_key(row, 'initial-setup-reviews', key, attempt),
+        stage='Ожидает загрузки отзывов', max_attempts=1)
+    tracker.update(id=job['id'], attempt=attempt)
+
+
+def _cached_reviews(item, prior):
+    if not prior:
+        return []
+    captured = map_card_initial_audit.read_completed_apify_card(item, prior['run_id'])
+    raw = map_card_initial_audit.record(captured.get('raw_payload_json'))
+    reviews = raw.get('reviews') or captured.get('reviews_json')
+    if not isinstance(reviews, list):
+        return []
+    return [
+        {**review, 'author': review.get('author') or review.get('authorName'),
+         'response_date': review.get('response_date') or review.get('businessCommentDate')}
+        for review in reviews[:MAX_REVIEWS] if isinstance(review, dict)
+    ]
+
+
+def _native_reviews(item):
+    from worker import _parse_yandex_card_with_playwright_fallback
+
+    url = item['url']
+    result = _parse_yandex_card_with_playwright_fallback(
+        url, keep_open_on_captcha=False, force_subprocess=True, timeout_sec=65,
+        headless=True, parse_mode='reviews_full',
+    )
+    if not isinstance(result, dict) or result.get('error') or result.get('captcha_required'):
+        reason = 'Яндекс временно ограничил загрузку отзывов.' if (
+            isinstance(result, dict) and result.get('error') == 'yandex_rate_limited'
+        ) else 'Площадка не отдала тексты отзывов.'
+        return [], reason
+    expected = map_card_initial_audit.entity_key('yandex', url)
+    parsed_id = result.get('source_external_id') or result.get('businessId') or result.get('org_id')
+    reported_url = map_card_initial_audit.public_url('yandex', result.get('url') or result.get('source_url') or '')
+    if (parsed_id and str(parsed_id) != expected or reported_url
+            and map_card_initial_audit.entity_key('yandex', reported_url) != expected):
+        return [], 'Парсер не подтвердил нужную карточку.'
+    items = result.get('reviews')
+    return [r for r in items[:MAX_REVIEWS] if isinstance(r, dict)] if isinstance(items, list) else [], ''
+
+
+def read_reviews(item, prior):
+    raw_total = str((item.get('metrics') or {}).get('reviews') or '').replace(' ', '')
+    total = int(raw_total) if raw_total.isdecimal() and len(raw_total) <= 7 else None
+    try:
+        cached = _cached_reviews(item, prior)
+    except Exception as error:
+        logger.info('Saved setup reviews were unavailable (%s)', type(error).__name__)
+        cached = []
+    valid = {}
+    for review in cached:
+        if parsed := normalize_native_review(review):
+            valid[parsed['external_review_id']] = review
+    note = ''
+    if not valid or total is not None and len(valid) < min(total, MAX_REVIEWS):
+        try:
+            reviews, note = _native_reviews(item)
+        except Exception as error:
+            logger.info('Native setup review reader stopped (%s)', type(error).__name__)
+            reviews, note = [], 'Не удалось загрузить отзывы.'
+        for review in reviews:
+            if parsed := normalize_native_review(review):
+                valid[parsed['external_review_id']] = review
+    rows = list(valid.values())[:MAX_REVIEWS]
+    if rows:
+        status = 'partial' if total is not None and len(rows) < total else 'ready'
+    elif total == 0 and not note:
+        status = 'ready'
+    else:
+        status = 'unavailable'
+    return rows, {'status': status, 'total': total, 'count': len(rows), 'note': note}
+
+
+def process(job):
+    from database_manager import DatabaseManager
+    from services import initial_business_setup as setup
+    from services.business_permissions import load_actor, require_permission
+
+    business_id, user_id = job['business_id'], job['user_id']
+    key = job['payload_json']['source_key']
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        if not setup.runtime_allowed(cursor, business_id):
+            return {'state': 'obsolete'}
+        require_permission(cursor, business_id, load_actor(cursor, user_id), 'business.settings.write')
+        row = setup.load(cursor, business_id)
+        item = row.get('data', {}).get('sources', {}).get(key) or {}
+        if not supports(item) or item.get('reviews_job', {}).get('id') != str(job['id']):
+            return {'state': 'obsolete'}
+        prior = setup._completed_apify_run(cursor, job, key)
+        db.conn.rollback()
+        items, result = read_reviews(item, prior)
+        profile = setup.read_business(cursor, business_id, lock=True)
+        row = setup.load(cursor, business_id, lock=True)
+        current = row.get('data', {}).get('sources', {}).get(key) or {}
+        require_permission(cursor, business_id, load_actor(cursor, user_id), 'business.settings.write')
+        cursor.execute("SELECT 1 FROM operator_async_jobs WHERE id=%s AND lease_token=%s AND status='running' FOR UPDATE",
+                       (job['id'], job['lease_token']))
+        if (not cursor.fetchone() or not profile or not supports(current)
+                or current.get('reviews_job', {}).get('id') != str(job['id'])
+                or current['url'] != item['url'] or not setup.runtime_allowed(cursor, business_id)):
+            return {'state': 'obsolete'}
+        if items:
+            written = apply_yandex_review_delta(cursor, business_id=business_id, reviews=items)
+            result['count'] = written['upserted']
+        current['reviews_job'].pop('id')
+        current['review_import'] = result
+        setup.persist(cursor, row)
+        db.conn.commit()
+        return {'state': result['status'], 'reviews': result['count']}
+    finally:
+        db.rollback_and_close()
