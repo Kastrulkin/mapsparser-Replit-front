@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { JournalServiceSearch } from '@/components/operator/JournalServiceSearch';
 import { teamWorkJson } from '@/lib/teamWorkRequest';
 import { DayBriefing } from '@/components/operator/DayBriefing';
@@ -110,18 +111,18 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
     await request(`/work-journal/${reviewing.id}/decision`,{method:'POST',body:JSON.stringify({business_id:business,version:reviewing.version,status:resolution,decision:reason,assigned_to:assignee || null,request_id:crypto.randomUUID()})});
     if(scope.current===business){setReviewing(null);setReviewStatus(resolution);setReviewNotice(resolution==='in_progress'?'Запись принята в работу. Теперь можно назначить задачу.':'Решение сохранено.');await loadInbox(resolution);await load();}
   };
-  if (!businessId) return <p>Выберите бизнес, чтобы открыть планёрку и журнал.</p>;
+  if (!businessId) return <div className="space-y-4">{!embedded && <DashboardPageHeader title="Планёрка и журнал" />}<p>Выберите бизнес, чтобы открыть планёрку и журнал.</p></div>;
   const disclosureClass = 'flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden';
   const disclosureIcon = <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />;
-  const sectionClass = embedded ? 'group border-t border-white/10 pt-2' : 'rounded-xl border bg-card p-4 text-card-foreground';
-  const tabClass = embedded ? 'min-h-11 rounded-lg data-[state=active]:bg-white/10 data-[state=active]:shadow-none' : 'min-h-11';
+  const sectionClass = embedded ? 'miniapp-panel group px-4' : 'rounded-xl border bg-card p-4 text-card-foreground';
+  const tabClass = embedded ? 'min-h-11 rounded-lg data-[state=active]:bg-amber-700/20 data-[state=active]:text-amber-50 data-[state=active]:shadow-none' : 'min-h-11';
   const filters = <div className={embedded ? "flex flex-wrap items-end gap-3" : "flex flex-wrap gap-3"}>
     <label className={embedded ? "min-w-0 flex-1" : undefined}>Поиск<Input value={query} onChange={(e) => setQuery(e.target.value)} /></label>
     <label>Дата<Input type="date" value={day} onChange={(e) => setDay(e.target.value)} /></label>
     <Button variant="outline" disabled={busy} onClick={() => void run(() => load())}>Обновить</Button>
   </div>;
-  return <div className="space-y-5">
-    {!embedded && <h1 className="text-2xl font-semibold">Планёрка и журнал</h1>}
+  return <div className={embedded ? "space-y-3" : "space-y-5"}>
+    {!embedded && <DashboardPageHeader title="Планёрка и журнал" />}
     <Tabs value={briefingOpen ? 'briefing' : 'journal'} onValueChange={value => { setBriefingOpen(value === 'briefing'); if (value === 'briefing') setBriefingVisited(true); }}>
       <TabsList className={embedded ? "grid h-auto min-h-11 w-full grid-cols-2 rounded-xl border border-white/10 bg-black/10" : "grid h-auto min-h-11 w-full grid-cols-2"} aria-label="Планёрка и журнал">
         <TabsTrigger className={tabClass} value="briefing">Планёрка</TabsTrigger>
@@ -130,15 +131,15 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
       <TabsContent forceMount value="briefing" hidden={!briefingOpen} className="space-y-4 data-[state=inactive]:hidden">
         {briefingVisited && <DayBriefing key={businessId} compact={embedded} businessId={businessId} headers={headers} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} />}
       </TabsContent>
-      <TabsContent forceMount value="journal" hidden={briefingOpen} className="space-y-4 data-[state=inactive]:hidden">
+      <TabsContent forceMount value="journal" hidden={briefingOpen} className="space-y-3 data-[state=inactive]:hidden">
     {error && <p role="alert">{error}</p>}
     {data && !data.enabled && <p role="status">{embedded ? "Журнал доступен для чтения." : "Новый ввод пока отключён. Сохранённая история доступна."}</p>}
-    {data?.role==='viewer' && <p role="status">{embedded ? "Доступ для просмотра" : "У вас доступ для просмотра. Для записи наблюдений попросите владельца предоставить право сотрудника."}</p>}
-    {data?.enabled && data.role!=='viewer' && <section className={embedded ? "space-y-3" : "space-y-3 rounded-xl border bg-card p-4 text-card-foreground"}>
+    {data?.role==='viewer' && (!embedded || data.enabled) && <p role="status">{embedded ? "Доступ для просмотра" : "У вас доступ для просмотра. Для записи наблюдений попросите владельца предоставить право сотрудника."}</p>}
+    {data?.enabled && data.role!=='viewer' && <section className={embedded ? "miniapp-panel space-y-2 p-4" : "space-y-3 rounded-xl border bg-card p-4 text-card-foreground"}>
       {selectedObservation && <p className="text-sm">По записи: {selectedObservation.facts_json.quote}<Button variant="ghost" onClick={()=>{setSelectedObservation(null);setSelectedTask(null);setTaskEntry(null);setSearchEntryId('');setTaskTitle('');setTaskText('');setTaskAssignee('');}}>Убрать привязку</Button></p>}
-      <label className="block">Что заметили?<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} className={embedded ? "mt-1 min-h-16 border-white/15 bg-black/10" : undefined} placeholder={embedded ? undefined : "Например, два клиента спросили про запись на воскресенье."} /></label>
+      <label className="block text-sm font-medium">{embedded ? 'Новая запись' : 'Что заметили?'}<Textarea value={text} onChange={(e) => {setText(e.target.value);journalRequest.current=crypto.randomUUID();}} className={embedded ? "mt-2 min-h-16 miniapp-bronze-field" : undefined} placeholder={embedded ? undefined : "Например, два клиента спросили про запись на воскресенье."} /></label>
       <Button className={embedded ? "min-h-11 dark:bg-zinc-100 dark:text-zinc-950 dark:hover:bg-zinc-200" : undefined} disabled={busy || !text.trim()} onClick={() => void run(() => submit(text))}>Сохранить запись</Button>
-      <OperatorVoiceInput compact={embedded} contextKey="work_journal" directSubmit={false} submitLabel="Сохранить наблюдение" draftLabel="Проверьте запись для журнала" disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
+      <OperatorVoiceInput compact={embedded} contextKey="work_journal" directSubmit={false} submitLabel={embedded ? "Вставить текст" : "Сохранить наблюдение"} draftLabel={embedded ? "Запись голосом" : "Проверьте запись для журнала"} disabled={busy} businessId={businessId} conversationId={conversation} channel={headers === defaultHeaders ? 'web' : miniAppChannel()} headers={headers} onSubmit={submit} />
       {answer?.chat_response && <p className="whitespace-pre-wrap" role="status">{answer.chat_response}</p>}
       {answer?.approval?.action_id && answer.approval.status === 'pending' && <div className="flex gap-2"><Button disabled={busy} onClick={() => void run(() => decision(true))}>Подтвердить изменение</Button><Button variant="outline" disabled={busy} onClick={() => void run(() => decision(false))}>Отклонить</Button></div>}
     </section>}
@@ -165,8 +166,8 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
       </article>)}
       {reviewing && <section className="space-y-3 rounded-xl border bg-card p-4" aria-label="Решение по наблюдению"><p>{reviewing.facts_json.quote}</p><label className="block">Решение<select autoFocus className="block rounded-md border bg-background p-2" value={resolution} onChange={e=>setResolution(e.target.value)}><option value="in_progress">Принять в работу</option><option value="clarification">Уточнить</option><option value="observing">Наблюдать</option><option value="rejected">Отклонить</option><option value="completed">Закрыть с результатом</option></select></label><label className="block">Ответственный<select className="block rounded-md border bg-background p-2" value={assignee} onChange={e=>setAssignee(e.target.value)}><option value="">Не назначен</option>{data.members?.map(member=><option key={member.user_id} value={member.user_id}>{member.name}</option>)}</select></label><label className="block">Комментарий руководства<Textarea value={reason} onChange={e=>setReason(e.target.value)} placeholder="Причина решения или подтверждённый результат" /></label><Button disabled={busy || (['rejected','completed'].includes(resolution) && !reason.trim())} onClick={()=>void run(saveReview)}>Сохранить решение</Button><Button variant="ghost" onClick={()=>setReviewing(null)}>Отмена</Button></section>}
     </section>}
-    {tab==='journal' && <>{embedded ? <details className="group border-t border-white/10">
-      <summary className={disclosureClass}>{query || day ? 'Фильтры включены' : 'Поиск и фильтры'}{disclosureIcon}</summary>
+    {tab==='journal' && <>{embedded ? <details className="miniapp-panel group px-4">
+      <summary className={disclosureClass}>{query || day ? 'Фильтры включены' : 'Поиск по журналу'}{disclosureIcon}</summary>
       {filters}
     </details> : filters}
     {data?.items.length === 0 && (query || day ? <div className="space-y-2"><p>{embedded ? "Записей не найдено." : "По этим условиям записей нет. Измените поиск или дату."}</p><Button variant="outline" onClick={() => { setQuery(''); setDay(''); }}>Сбросить фильтры</Button></div> : <p>Записей пока нет.</p>)}
@@ -179,7 +180,7 @@ export function WorkJournal({ businessId, headers = defaultHeaders, embedded = f
         <Button variant="ghost" onClick={() => void run(async () => { const business = businessId; const value = await request(`/work-journal/${entry.id}/history?business_id=${business}`); if (scope.current === business) setHistory((previous) => ({ ...previous, [entry.id]: value.items })); })}>История</Button>
         {history[entry.id]?.map((item) => <p key={`${item.created_at}:${item.after_json.version}`} className="text-sm">{new Date(item.created_at).toLocaleString(language)} · {item.after_json.is_voided ? 'Отменено' : item.after_json.facts_json?.quote || item.after_json.decision || 'Решение обновлено'}</p>)}
       </>;
-      return <article id={`journal-${entry.id}`} key={entry.id} className={embedded ? "space-y-1 border-b border-white/10 pb-2" : "space-y-2 rounded-xl border bg-card p-4 text-card-foreground"}>
+      return <article id={`journal-${entry.id}`} key={entry.id} className={embedded ? "miniapp-panel space-y-1 p-4" : "space-y-2 rounded-xl border bg-card p-4 text-card-foreground"}>
         {!embedded && proposal}
         <p className="whitespace-pre-wrap break-words">{entry.facts_json.quote || entry.original_text}</p>
         {embedded ? <p className="text-sm text-muted-foreground">

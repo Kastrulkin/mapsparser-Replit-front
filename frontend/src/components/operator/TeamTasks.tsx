@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { ChevronDown, Link2, Plus } from 'lucide-react';
+import { ChevronDown, Link2, Plus, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -30,6 +30,11 @@ type TaskRequest = (path?: string, body?: object | FormData) => Promise<Task>;
 
 const platforms: Record<string, string> = { max: 'MAX', telegram: 'Telegram' };
 const statuses: Record<string, string> = { in_progress: 'В работе', waiting: 'На проверке', completed: 'Принято' };
+const statusClasses: Record<string, string> = {
+  in_progress: 'bg-white/10 text-zinc-200',
+  waiting: 'miniapp-bronze-active',
+  completed: 'bg-emerald-500/10 text-emerald-300',
+};
 const selectClass = 'min-h-11 w-full rounded-lg border border-white/15 bg-background px-3 text-base text-foreground';
 const accent = 'miniapp-primary-action min-h-11';
 const INTEGRATIONS_URL = 'https://localos.pro/dashboard/settings/integrations';
@@ -121,9 +126,9 @@ function NewTask({ data, channel, request, created, cancel }: {
   </form>;
 }
 
-function TaskDetails({ task, canSubmit, channel, request, updated, open, changeOpen, headers, businessId }: {
+function TaskDetails({ task, canSubmit, channel, request, updated, open, changeOpen, headers, businessId, compact }: {
   task: Task; canSubmit: boolean; channel: string; request: TaskRequest; updated: (task: Task) => void;
-  open: boolean; changeOpen: () => void; headers: () => Record<string, string>; businessId: string;
+  open: boolean; changeOpen: () => void; headers: () => Record<string, string>; businessId: string; compact: boolean;
 }) {
   const [report, setReport] = useState('');
   const [feedback, setFeedback] = useState('');
@@ -183,13 +188,17 @@ function TaskDetails({ task, canSubmit, channel, request, updated, open, changeO
     <button type="button" aria-expanded={open} onClick={changeOpen} className="flex min-h-14 w-full items-center gap-3 py-2.5 text-left">
       <span className="min-w-0 flex-1">
         <span className="block break-words text-sm font-medium">{task.title}</span>
-        <span className="mt-1 block text-xs text-muted-foreground">{task.assigned_by_me ? task.assignee_name : task.owner_name} <span aria-hidden="true">·</span> {statuses[task.status] || task.status}</span>
+        <span className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
+          {compact && <span className={`rounded-md px-1.5 py-0.5 font-medium ${statusClasses[task.status] || ''}`}>{statuses[task.status] || task.status}</span>}
+          <span className="min-w-0 break-words">{task.assigned_by_me ? task.assignee_name : task.owner_name}</span>
+          {!compact && <><span aria-hidden="true">·</span> {statuses[task.status] || task.status}</>}
+        </span>
       </span>
       <ChevronDown aria-hidden="true" className={open ? 'size-4 shrink-0 rotate-180' : 'size-4 shrink-0'} />
     </button>
     {open && <div className="space-y-3 pb-4 text-sm">
       <p className="text-muted-foreground">До {new Date(task.due_at).toLocaleString('ru-RU', { dateStyle: 'medium', timeStyle: 'short' })}{task.reminder && task.status === 'in_progress' ? ` · каждые 2 часа в ${platforms[task.platform]}` : ''}</p>
-      {task.expected && <p className="whitespace-pre-wrap break-words"><strong>На проверку</strong><br />{task.expected}</p>}
+      {task.expected && <p className="whitespace-pre-wrap break-words"><strong>{compact ? 'Что сдать' : 'На проверку'}</strong><br />{task.expected}</p>}
       {task.feedback && <p className="whitespace-pre-wrap break-words"><strong>Что исправить</strong><br />{task.feedback}</p>}
       {task.result && <div className="space-y-2">
         {task.result.text && <p className="whitespace-pre-wrap break-words">{task.result.text}</p>}
@@ -211,7 +220,7 @@ function TaskDetails({ task, canSubmit, channel, request, updated, open, changeO
         </Button>
       </div>}
       {canSubmit && task.assigned_by_me && task.status === 'waiting' && <div className="space-y-2">
-        <Textarea aria-label="Что исправить" value={feedback} onChange={event => setFeedback(event.target.value)} maxLength={500} placeholder="Если нужна доработка, напишите что исправить" />
+        <Textarea aria-label="Что исправить" value={feedback} onChange={event => setFeedback(event.target.value)} maxLength={500} placeholder={compact ? 'Что исправить?' : 'Если нужна доработка, напишите что исправить'} />
         <div className="flex flex-wrap gap-2">
           <Button disabled={busy} className={accent} onClick={() => void change('accept')}>Принять</Button>
           <Button disabled={busy || !feedback.trim()} variant="outline" className="min-h-11" onClick={() => void change('return')}>Вернуть</Button>
@@ -222,7 +231,9 @@ function TaskDetails({ task, canSubmit, channel, request, updated, open, changeO
   </li>;
 }
 
-export function TeamTasks({ businessId, channel, headers }: { businessId: string; channel: string; headers: () => Record<string, string> }) {
+export function TeamTasks({ businessId, channel, headers, compact = false }: {
+  businessId: string; channel: string; headers: () => Record<string, string>; compact?: boolean;
+}) {
   const launch = miniAppLaunchParams();
   const selected = launch.get('item_type') === 'team_task' ? launch.get('item_id') || '' : '';
   const [openTask, setOpenTask] = useState(selected);
@@ -279,14 +290,32 @@ export function TeamTasks({ businessId, channel, headers }: { businessId: string
       : [task, ...current.tasks] }));
   }
 
-  return <section aria-label="Отдельные поручения" className="space-y-3 rounded-2xl border border-current/10 bg-black/5 p-3 sm:p-4">
+  const tasks = data?.tasks || [];
+  const archived = (task: Task) => compact && task.status === 'completed' && task.id !== openTask;
+  const accepted = tasks.filter(archived);
+  const visible = tasks.filter(task => !archived(task));
+  const renderTask = (task: Task) => <TaskDetails key={task.id + ':' + task.version} task={task}
+    canSubmit={Boolean(data?.can_submit)} channel={channel} businessId={businessId} open={openTask === task.id}
+    changeOpen={() => setOpenTask(openTask === task.id ? '' : task.id)} headers={headers} request={request}
+    updated={updated} compact={compact} />;
+
+  return <section aria-label="Отдельные поручения" className={compact
+    ? "miniapp-panel space-y-3 p-4" : "space-y-3 rounded-2xl border border-current/10 bg-black/5 p-3 sm:p-4"}>
     <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-      <h3 className="font-semibold">Поручения</h3>
-      {data?.can_manage && !showForm && !!data.members.length && <Button variant="outline" className="min-h-11" onClick={() => { setShowForm(true); setNotice(''); }}>
+      <div className="flex min-w-0 items-center gap-1">
+        <h3 className="font-semibold">Поручения</h3>
+        {compact && (error || tasks.length > 0) && <Button type="button" variant="ghost" size="icon"
+          className="size-11 shrink-0 text-muted-foreground" aria-label="Обновить поручения" onClick={() => void reload()}>
+          <RefreshCw aria-hidden="true" className="size-4" />
+        </Button>}
+      </div>
+      {data?.can_manage && !showForm && !!data.members.length && <Button variant={compact ? "ghost" : "outline"}
+        className={compact ? "miniapp-bronze-active min-h-11 rounded-xl px-3" : "min-h-11"}
+        onClick={() => { setShowForm(true); setNotice(''); }}>
         <Plus aria-hidden="true" className="mr-1 size-4" />Поставить задачу
       </Button>}
     </div>
-    {data?.can_manage && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
+    {!compact && data?.can_manage && <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
       <span className="inline-flex items-center gap-2"><Link2 aria-hidden="true" className="size-4" />YouGile или Trello</span>
       <a className="inline-flex min-h-10 items-center text-foreground underline underline-offset-4" href={INTEGRATIONS_URL} target="_blank" rel="noreferrer">Настроить подключение</a>
     </div>}
@@ -297,12 +326,20 @@ export function TeamTasks({ businessId, channel, headers }: { businessId: string
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {!data && !error && <p className="text-sm text-muted-foreground">Загрузка поручений…</p>}
-    {data && !data.tasks.length && !showForm && <p className="text-sm text-muted-foreground">Поручений пока нет.</p>}
-    {!!data?.tasks.length && <ul>
-      {data.tasks.map(task => <TaskDetails key={task.id + ':' + task.version} task={task} canSubmit={data.can_submit} channel={channel}
-        businessId={businessId} open={openTask === task.id} changeOpen={() => setOpenTask(openTask === task.id ? '' : task.id)}
-        headers={headers} request={request} updated={updated} />)}
-    </ul>}
-    {(error || !!data?.tasks.length) && <Button variant="ghost" className="min-h-11" onClick={() => void reload()}>Обновить поручения</Button>}
+    {data && !tasks.length && !showForm && <p className="text-sm text-muted-foreground">Поручений пока нет.</p>}
+    {visible.length > 0 && <ul>{visible.map(renderTask)}</ul>}
+    {accepted.length > 0 && <details className="group border-t border-white/10">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 py-2 text-sm text-muted-foreground [&::-webkit-details-marker]:hidden">
+        Принятые · {accepted.length}
+        <ChevronDown aria-hidden="true" className="size-4 shrink-0 group-open:rotate-180" />
+      </summary>
+      <ul>{accepted.map(renderTask)}</ul>
+    </details>}
+    {compact && data?.can_manage && !showForm && <a
+      className="flex min-h-11 items-center gap-2 border-t border-white/10 pt-2 text-xs text-muted-foreground hover:text-foreground"
+      href={INTEGRATIONS_URL} target="_blank" rel="noreferrer">
+      <Link2 aria-hidden="true" className="size-4 shrink-0" />Подключить YouGile или Trello
+    </a>}
+    {!compact && (error || tasks.length > 0) && <Button variant="ghost" className="min-h-11" onClick={() => void reload()}>Обновить поручения</Button>}
   </section>;
 }

@@ -34,6 +34,23 @@ describe('TeamTasks', () => {
     expect(screen.getByText('Два фото')).toBeVisible();
   });
 
+  it('opens a completed task directly from a messenger notification', async () => {
+    const link = '/max/control?screen=work_journal&item_type=team_task&item_id=selected';
+    window.history.replaceState(null, '', link);
+    try {
+      const task = { id: 'selected', title: 'Проверить окно', version: 3, status: 'completed',
+        due_at: '2099-12-30T12:00:00Z', expected: 'Фото', assignee_name: 'Анна',
+        assigned_to_me: false, assigned_by_me: true, feedback: '',
+        result: { text: 'Работа принята', attachments: [] } };
+      vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify({ ...owner, tasks: [task] }))));
+      render(<TeamTasks businessId="business" channel="max_mini_app" headers={headers} compact />);
+      expect(await screen.findByText('Работа принята')).toBeVisible();
+      expect(screen.getByRole('button', { name: /Проверить окно.*Принято/ })).toHaveAttribute('aria-expanded', 'true');
+    } finally {
+      window.history.replaceState(null, '', '/');
+    }
+  });
+
   it('allows a teammate to send a photo report and shows the pending review', async () => {
     const task = { id: 'task', title: 'Проверить окно', version: 1, status: 'in_progress', due_at: '2099-12-30T12:00:00Z',
       expected: 'Фото', owner_name: 'Мария', assigned_to_me: true, assigned_by_me: false, review_platform: 'max', feedback: '' };

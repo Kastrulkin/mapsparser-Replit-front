@@ -30,7 +30,9 @@ def test_assign_submit_photo_review_and_cancel_obsolete_reminder(team, monkeypat
     assigned, reminder = cursor.fetchall()
     assert reminder['next_attempt_at'] - assigned['next_attempt_at'] > timedelta(minutes=119)
     job = reminder['payload_json']['team_task_delivery']
-    assert operator_team_tasks.prepare_delivery(cursor, 'b', 'u', assigned['payload_json']['team_task_delivery'])
+    assert operator_team_tasks.prepare_delivery(
+        cursor, 'b', 'u', assigned['payload_json']['team_task_delivery']
+    ) == 'Новая задача\nПроверить окно'
     assert job['platform'] == 'max'
 
     source = BytesIO()
@@ -45,7 +47,7 @@ def test_assign_submit_photo_review_and_cancel_obsolete_reminder(team, monkeypat
     cursor.execute("SELECT payload_json->'team_task_delivery' AS delivery FROM operator_async_jobs WHERE payload_json->'team_task_delivery'->>'event'='review'")
     review = cursor.fetchone()['delivery']
     assert review['recipient_user_id'] == 'u' and review['platform'] == 'telegram'
-    assert operator_team_tasks.prepare_delivery(cursor, 'b', 'u', review)
+    assert operator_team_tasks.prepare_delivery(cursor, 'b', 'u', review) == 'Результат на проверке\nПроверить окно'
     photo = waiting['result']['attachments'][0]
     assert operator_team_tasks.attachment(cursor, 'b', 'u', task['id'], photo['id'])[1].startswith(b'\x89PNG')
     with pytest.raises(PermissionError):

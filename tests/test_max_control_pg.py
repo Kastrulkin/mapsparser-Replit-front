@@ -328,11 +328,12 @@ def test_review_notification_is_unique_and_opens_reviews_for_the_right_business(
     monkeypatch.setattr(database_manager, 'DatabaseManager', Database)
     monkeypatch.setattr(max_guest_audits, 'collect_guest_audit_results', lambda cursor: None)
     monkeypatch.setattr(work_review_notifications, 'collect', lambda cursor: None)
+    monkeypatch.setattr(max_notifications, 'collect_work_journal_notifications', lambda *args, **kwargs: None)
     monkeypatch.setattr(max_bot, 'resolve_control_scope', lambda *args, **kwargs: scope)
     monkeypatch.setattr(telegram_control_scope, 'resolve_control_scope', lambda *args, **kwargs: scope)
     monkeypatch.setattr(auth_helpers, 'verify_business_access', lambda cursor, business_id, actor: ((business_id, actor['id']) in permitted, None))
     monkeypatch.setattr(telegram_control_scope, 'load_control_preferences',
-                        lambda *args, **kwargs: {'notification_preferences_json': {'business:b1': {'reviews': True, 'tasks': False}}})
+                        lambda *args, **kwargs: {'notification_preferences_json': {'business:b1': {'reviews': True, 'tasks': True}}})
     sent = []
 
     def send(self, user_id, text, attachments):
@@ -346,7 +347,13 @@ def test_review_notification_is_unique_and_opens_reviews_for_the_right_business(
     cursor.execute('UPDATE max_identities SET notifications_enabled=TRUE')
     cursor.execute('CREATE TABLE businesses (id TEXT PRIMARY KEY, name TEXT)')
     cursor.execute("INSERT INTO businesses VALUES ('b1', 'Fixture Business')")
-    cursor.execute('CREATE TABLE operator_async_jobs (id TEXT, user_id TEXT, business_id TEXT, kind TEXT, status TEXT, completed_at TIMESTAMPTZ)')
+    cursor.execute("""CREATE TABLE operator_async_jobs (
+        id TEXT, user_id TEXT, business_id TEXT, kind TEXT, status TEXT,
+        completed_at TIMESTAMPTZ, payload_json JSONB
+    )""")
+    cursor.execute("""INSERT INTO operator_async_jobs VALUES
+        ('team-task', 'u1', 'b1', 'operator_colleague_send', 'completed', NOW(), '{"team_task_delivery":{}}')
+    """)
     cursor.execute('CREATE TABLE externalbusinessreviews (id TEXT, business_id TEXT, created_at TIMESTAMPTZ)')
     cursor.execute("INSERT INTO externalbusinessreviews VALUES ('r1', 'b1', NOW())")
     connection.commit()

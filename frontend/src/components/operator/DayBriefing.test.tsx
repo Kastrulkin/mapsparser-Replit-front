@@ -34,17 +34,18 @@ describe('DayBriefing', () => {
       return original!(input,init);
     });
     render(<DayBriefing businessId="business" channel={channel} headers={headers} compact />);
+    fireEvent.click(await screen.findByText('План на день'));
     const member=await screen.findByRole('checkbox',{name:'Анна'});
     expect(member).toBeEnabled();
     fireEvent.change(screen.getByLabelText('Фокус дня'),{target:{value:'Проверить тестовое окно'}});
     fireEvent.click(member);
-    fireEvent.click(screen.getByRole('button',{name:'Проверить задачи'}));
-    await screen.findByRole('button',{name:'Передать задачи'});
+    fireEvent.click(screen.getByRole('button',{name:'Перед отправкой'}));
+    await screen.findByRole('button',{name:'Отправить план'});
     expect(calls.find(call=>call.path.endsWith('/day-brief'))?.body.recipients).toEqual([{user_id:'employee',platforms:[],tasks:[{text:'Проверить тестовое окно'}]}]);
     expect(screen.getByRole('region',{name:'Проверка планёрки'})).toHaveTextContent('Кабинет LocalOS');
     expect(screen.getByRole('region',{name:'Проверка планёрки'})).not.toHaveTextContent('Уведомления будут поставлены');
     expect(calls.some(call=>call.path.endsWith('/confirm'))).toBe(false);
-    fireEvent.click(screen.getByRole('button',{name:'Передать задачи'}));
+    fireEvent.click(screen.getByRole('button',{name:'Отправить план'}));
     await waitFor(()=>expect(calls.filter(call=>call.path.endsWith('/confirm'))).toHaveLength(1));
   });
   for (const channel of ['telegram_mini_app', 'max_mini_app']) it(channel + ': voice draft requires recipient review and explicit approval', async () => {
@@ -136,6 +137,7 @@ it('shows separate assignments if the daily briefing requires a business time zo
   vi.stubGlobal('fetch', vi.fn(async () => new Response(
     JSON.stringify({error: 'Сохраните часовой пояс бизнеса.'}), {status: 400})));
   render(<DayBriefing businessId="business" channel="telegram_mini_app" headers={headers} compact />);
-  await screen.findByRole('alert');
   expect(screen.getByRole('region', {name: 'Поручения'})).toBeVisible();
+  fireEvent.click(screen.getByText('План на день'));
+  await screen.findByRole('alert');
 });

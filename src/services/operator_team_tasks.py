@@ -265,6 +265,12 @@ def prepare_delivery(cursor, business, owner, delivery):
         raise PermissionError('Мессенджер получателя больше не подключён.')
     if event == 'reminder':
         queue_reminder(cursor, row, max(datetime.now(timezone.utc), datetime.fromisoformat(delivery['when'])))
-    # Keep task content in the cabinet; message previews and lock screens show only the status.
-    return {'assigned': 'В LocalOS вам поставили задачу.', 'reminder': 'Напоминание о задаче в LocalOS.',
-            'review': 'Результат задачи в LocalOS готов к проверке.'}[event]
+    headline = {
+        'assigned': 'Новая задача',
+        'reminder': 'Напоминание о задаче',
+        'review': 'Результат на проверке',
+    }[event]
+    title = ' '.join(row['title'].split())
+    if len(title) > 120:
+        title = title[:119].rstrip() + '…'
+    return f'{headline}\n{title}'

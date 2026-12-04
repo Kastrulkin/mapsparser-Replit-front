@@ -52,6 +52,7 @@ def collect_max_notifications():
                 categories = {**DEFAULT_MAX_NOTIFICATIONS, **(prefs.get('notification_preferences_json', {}).get(context['kind'] + ':' + str(context['id'])) or {})}
                 cursor.execute('''SELECT id,kind,status FROM operator_async_jobs
                     WHERE user_id=%s AND business_id=%s AND status IN ('completed','failed')
+                    AND (payload_json->'team_task_delivery') IS NULL
                     AND NOT EXISTS(SELECT 1 FROM max_webhook_events e WHERE e.event_key='notify:' || operator_async_jobs.user_id || ':job:' || operator_async_jobs.id || ':' || operator_async_jobs.status)
                     AND completed_at>NOW()-INTERVAL '24 hours' ORDER BY completed_at DESC LIMIT 30''', (user_id, business_id))
                 jobs = [dict(row) for row in cursor.fetchall()]

@@ -90,18 +90,17 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
   const recipientsReady = targets.length > 0 && targets.every(target => target.tasks.some(task => task.text.trim()));
   function updateTarget(id: string, transform: (target: Target) => Target) { edited(); setTargets(values => values.map(row => row.user_id === id ? transform(row) : row)); }
 
-  return <section className="space-y-4" aria-label="Планёрка дня">
-    {!compact && <h2 className="text-xl font-semibold">{data?.can_manage === false ? 'Мои задачи на день' : 'Задачи на день'}</h2>}
-    <TeamTasks key={businessId + channel} businessId={businessId} channel={channel} headers={headers} />
+  const briefing = <>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-    {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">Если планёрка изменена в другом окне</summary><p className="text-muted-foreground">Можно загрузить сохранённую версию. Это заменит фокус и задачи в форме; сначала скопируйте несохранённые правки, если они нужны.</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice('Загружена сохранённая версия планёрки.'); })}>Загрузить сохранённую версию</Button></details>}
-    {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? 'Повторить загрузку' : 'Загрузка планёрки…'}</Button>}
+    {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">{compact ? 'Восстановить план' : 'Если планёрка изменена в другом окне'}</summary><p className="text-muted-foreground">{compact ? 'Загрузка заменит несохранённые изменения.' : 'Можно загрузить сохранённую версию. Это заменит фокус и задачи в форме; сначала скопируйте несохранённые правки, если они нужны.'}</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice('Загружена сохранённая версия планёрки.'); })}>Загрузить сохранённую версию</Button></details>}
+    {!data && (error
+      ? <Button variant="outline" disabled={busy} onClick={() => void perform(() => reload(true))}>Повторить загрузку</Button>
+      : <p role="status" className="text-sm text-muted-foreground">Загружаем план…</p>)}
     {notice && <p role="status" className="text-sm">{notice}</p>}
     {data && <>
-      <p className="text-sm text-muted-foreground">{dayLabel}{compact
-        ? data.can_manage && ` · ${assigned ? 'Передано' : 'Черновик'}`
-        : ` · ${assigned ? 'Задачи переданы в кабинеты' : data.can_manage ? 'Черновик до подтверждения' : 'Мои задачи'}`}
-      </p>
+      {!compact && <p className="text-sm text-muted-foreground">
+        {dayLabel}{assigned ? ' · План передан' : saved ? ' · План сохранён' : ''}
+      </p>}
       {data.can_manage && <>
         <label className={compact ? "block space-y-2" : "block space-y-2 rounded-xl border bg-card p-4 text-card-foreground"}><span className="block font-medium">Фокус дня</span>
           <Textarea aria-label="Фокус дня" disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} className={compact ? "min-h-20 border-white/15 bg-black/10" : undefined} placeholder={compact ? undefined : "Например, встречаем новых клиентов и проверяем витрину перед открытием."} />
@@ -129,7 +128,7 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
         {!data.delivery_enabled && (!compact || targets.length > 0) && <p className="text-sm text-muted-foreground">{compact ? "Только в кабинеты LocalOS" : "Уведомления в мессенджеры пока выключены. После подтверждения задачи появятся в кабинетах сотрудников."}</p>}
         <div className="flex flex-wrap gap-2">{!preview && <Button className={primaryClass} disabled={busy || !focus.trim() || !recipientsReady} onClick={() => void perform(async () => {
           const value = await save(); setPreview(await request<Preview>('day-brief/preview', { business_id: businessId, record_id: value.id, version: value.version }));
-        })}>Проверить задачи</Button>}<Button variant={compact ? "ghost" : "outline"} className={compact ? "min-h-11 px-3" : undefined} disabled={busy || !focus.trim()} onClick={() => void perform(async () => { await save(); setNotice(compact ? 'Черновик сохранён.' : 'Черновик сохранён. Сотрудникам ничего не передано.'); })}>Сохранить черновик</Button></div>
+        })}>{compact ? 'Перед отправкой' : 'Проверить задачи'}</Button>}<Button variant={compact ? "ghost" : "outline"} className={compact ? "min-h-11 px-3" : undefined} disabled={busy || !focus.trim()} onClick={() => void perform(async () => { await save(); setNotice(compact ? 'План сохранён.' : 'Черновик сохранён. Сотрудникам ничего не передано.'); })}>{compact ? 'Сохранить план' : 'Сохранить черновик'}</Button></div>
         {saved && <WorkDiscussion businessId={businessId} itemId={saved.id} updatedAt={String(saved.version)} itemType="day_brief" disabled={dirty || busy} />}
         {preview && <div className="space-y-4 border-t pt-4" aria-label="Проверка планёрки" role="region" ref={previewFocus} tabIndex={-1}>
           <h3 className="font-semibold">Задачи и получатели</h3>
@@ -139,10 +138,10 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
             const result = await request<{ operator_result?: { chat_response?: string; status?: string }; chat_response?: string }>('actions/' + preview.approval.action_id + '/confirm', { business_id: businessId });
             if (result.operator_result?.status && result.operator_result.status !== 'completed') throw new Error(result.operator_result.chat_response || 'Передача не подтверждена. Обновите планёрку.');
             setNotice(result.operator_result?.chat_response || result.chat_response || 'Проверьте результат передачи.'); setPreview(null); await reload(true);
-          })}>Передать задачи</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice('Передача отменена. Черновик сохранён.'); })}>Отмена</Button></div>
+          })}>{compact ? 'Отправить план' : 'Передать задачи'}</Button><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await request('actions/' + preview.approval.action_id + '/reject', { business_id: businessId }); setPreview(null); setNotice('Передача отменена. Черновик сохранён.'); })}>Отмена</Button></div>
         </div>}
       </>}
-      <div className="space-y-4 border-t pt-4"><h3 className="font-semibold">{data.can_manage ? (compact ? 'Переданные задачи' : 'Переданные задачи команды') : 'Мои задачи'}</h3>
+      {(!compact || data.assignments.length > 0) && <div className="space-y-3 border-t border-current/10 pt-3"><h3 className="font-semibold">{data.can_manage ? (compact ? 'Переданные задачи' : 'Переданные задачи команды') : 'Мои задачи'}</h3>
         {!data.assignments.length && <p className="text-sm text-muted-foreground">Задач пока нет.</p>}
         {data.assignments.map(action => <div key={action.id} className="space-y-2 border-b pb-3"><p className="font-medium">{data.members.find(member => member.id === action.user_id)?.name || 'Мои задачи'} · {action.payload_json.date}</p><p className="text-sm">Фокус: {action.payload_json.focus}</p>
           {action.payload_json.tasks.map(task => <label key={task.id} className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={pendingCompletion?.action === action.id && pendingCompletion.task === task.id ? pendingCompletion.done : Boolean(task.done)} disabled={busy || !data.can_complete || action.user_id !== data.user_id} onChange={event => { const done = event.target.checked; const expected = scope.current; setPendingCompletion({ action: action.id, task: task.id, done }); void perform(async () => { try { await request('day-brief/task', { business_id: businessId, action_id: action.id, task_id: task.id, version: action.version, done }); await reload(); } finally { if (scope.current === expected) setPendingCompletion(null); } }); }} /><span className="min-w-0 break-words">{task.text}</span></label>)}
@@ -165,7 +164,25 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
           </>}
         </div>)}
         <Button variant={compact ? "ghost" : "outline"} disabled={busy} onClick={() => void perform(() => reload())}>Обновить задачи</Button>
-      </div>
+      </div>}
+    </>}
+  </>;
+
+  return <section className="space-y-3" aria-label="Планёрка дня">
+    <TeamTasks key={businessId + channel} businessId={businessId} channel={channel} headers={headers} compact={compact} />
+    {compact ? <details className="miniapp-panel group px-4" open={itemId ? true : undefined}>
+      <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 py-2 [&::-webkit-details-marker]:hidden">
+        <span className="min-w-0 text-sm font-semibold">План на день</span>
+        <span className="flex shrink-0 items-center gap-2.5 text-xs text-muted-foreground">
+          {dayLabel}
+          {assigned && <span className="text-emerald-300">Передан</span>}
+          <ChevronDown aria-hidden="true" className="size-4 group-open:rotate-180" />
+        </span>
+      </summary>
+      <div className="space-y-3 border-t border-current/10 py-3">{briefing}</div>
+    </details> : <>
+      <h2 className="text-xl font-semibold">План на день</h2>
+      {briefing}
     </>}
   </section>;
 }
