@@ -40,6 +40,7 @@ type Comparison = {
   our_services: string[];
   their_services: string[];
 };
+type OwnerBotLinks = { telegram?: string; max?: string };
 type Setup = {
   business_id: string;
   revision: number;
@@ -52,6 +53,7 @@ type Setup = {
   seo_dirty: boolean;
   seo_prepared: boolean;
   saved: boolean;
+  owner_bot_links?: OwnerBotLinks;
   started: boolean;
   activity_type?: string;
   draft_status?: string | null;
@@ -280,6 +282,34 @@ export function InitialSetupMenuResult({ businessId, section }: { businessId: st
       <ul className="space-y-1">{savedSocial.map(source => <li key={source.key}><a className="text-sm underline" href={source.url} rel="noreferrer" target="_blank">{platforms[source.provider] || source.provider}</a>{source.found_on && <span className="ml-2 text-sm text-muted-foreground">Найдено на сайте</span>}</li>)}</ul></>}
   </section>;
   return null;
+}
+
+function OwnerBotLinks({ links }: { links: OwnerBotLinks }) {
+  const [status, setStatus] = useState('');
+  const bots = [
+    { name: 'Telegram', url: links.telegram },
+    { name: 'MAX', url: links.max },
+  ].filter(bot => bot.url);
+  if (!bots.length) return null;
+
+  const copyLinks = async () => {
+    try {
+      await navigator.clipboard.writeText(bots.map(bot => `${bot.name} — ${bot.url}`).join('\n'));
+      setStatus('Ссылки скопированы.');
+    } catch {
+      setStatus('Скопируйте адрес через меню ссылки.');
+    }
+  };
+  return <div className="space-y-2">
+    <p className="font-medium">Боты для владельца</p>
+    <div className="flex flex-wrap items-center gap-2">
+      {bots.map(bot => <Button key={bot.name} size="sm" variant="outline" asChild>
+        <a href={bot.url} target="_blank" rel="noreferrer">{bot.name}</a>
+      </Button>)}
+      <Button size="sm" variant="ghost" onClick={() => void copyLinks()}>Скопировать ссылки</Button>
+    </div>
+    {status && <p role="status" className="text-muted-foreground">{status}</p>}
+  </div>;
 }
 
 function Handoff({ state }: { state: Setup }) {
@@ -699,6 +729,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
         {canEdit && state.saved && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
       </div>
+      {state.saved && state.owner_bot_links && <OwnerBotLinks links={state.owner_bot_links} />}
       {isStaff && state.saved && !state.seo_dirty && <SetupDetails label="Доступ владельцу"
         title="Доступ владельцу" description="Подготовьте ссылку для входа в кабинет">
         <Handoff key={state.business_id} state={state} />

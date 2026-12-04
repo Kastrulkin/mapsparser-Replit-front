@@ -1,5 +1,6 @@
 """First setup endpoints on the existing LocalOS chat surface."""
 import logging
+import os
 import re
 
 from flask import Blueprint, jsonify, request, send_file
@@ -29,6 +30,19 @@ def payload():
     return value
 
 
+def owner_bot_links():
+    from services.max_webapp_auth import max_enabled
+
+    telegram = (os.getenv('TELEGRAM_BOT_USERNAME') or 'LocalOspro_bot').strip().removeprefix('@')
+    max_bot = os.getenv('MAX_BOT_USERNAME', '').strip().removeprefix('@')
+    links = {}
+    if re.fullmatch(r'[A-Za-z0-9_]+', telegram):
+        links['telegram'] = 'https://t.me/' + telegram
+    if max_enabled() and re.fullmatch(r'[A-Za-z0-9_]+', max_bot):
+        links['max'] = 'https://max.ru/' + max_bot
+    return links
+
+
 def setup_for_viewer(cursor, row, profile, can_edit, actor_id):
     if not row:
         return None
@@ -38,6 +52,8 @@ def setup_for_viewer(cursor, row, profile, can_edit, actor_id):
         from services.initial_setup_opportunities import catalog_gap_task_for_viewer
         opportunities['gap_task'] = catalog_gap_task_for_viewer(cursor, opportunities['city'], actor_id)
     result['viewer_is_owner'] = str(profile['owner_id']) == str(actor_id)
+    if result['saved']:
+        result['owner_bot_links'] = owner_bot_links()
     return result
 
 

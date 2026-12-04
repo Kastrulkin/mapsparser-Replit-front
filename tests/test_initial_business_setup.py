@@ -453,3 +453,27 @@ def test_staff_lead_draft_is_idempotent_and_handoff_requires_review(pilot, monke
     assert client.get(SETUP + business).get_json()['setup']['provisional'] is False
     cursor.execute('SELECT relation_role FROM business_company_links WHERE business_id=%s', (business,))
     assert cursor.fetchone()['relation_role'] == 'owner'
+
+
+def test_saved_setup_offers_public_links_to_the_configured_bots(monkeypatch):
+    monkeypatch.delenv('TELEGRAM_BOT_USERNAME', raising=False)
+    monkeypatch.setenv('MAX_ENABLED', 'true')
+    monkeypatch.setenv('MAX_BOT_USERNAME', ' @company_max_bot ')
+    monkeypatch.setattr(setup, 'status', lambda *args: {'saved': True})
+    result = initial_business_setup_api.setup_for_viewer(None, {'data': {}}, {'owner_id': 'owner'}, True, 'owner')
+    assert result['owner_bot_links'] == {
+        'telegram': 'https://t.me/LocalOspro_bot',
+        'max': 'https://max.ru/company_max_bot',
+    }
+
+    monkeypatch.setattr(setup, 'status', lambda *args: {'saved': False})
+    draft = initial_business_setup_api.setup_for_viewer(None, {'data': {}}, {'owner_id': 'owner'}, True, 'owner')
+    assert 'owner_bot_links' not in draft
+
+
+@pytest.mark.parametrize('enabled, username', [('false', 'company_bot'), ('true', 'outside.example/path')])
+def test_setup_omits_max_link_when_disabled_or_misconfigured(monkeypatch, enabled, username):
+    monkeypatch.setenv('MAX_ENABLED', enabled)
+    monkeypatch.setenv('MAX_BOT_USERNAME', username)
+    monkeypatch.setenv('TELEGRAM_BOT_USERNAME', '@telegram_example_bot')
+    assert initial_business_setup_api.owner_bot_links() == {'telegram': 'https://t.me/telegram_example_bot'}

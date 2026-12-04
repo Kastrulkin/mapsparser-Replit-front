@@ -182,3 +182,26 @@ it('loads reviews for an already read map card and shows the saved count', () =>
   expect(screen.getByText('Загрузили 38 отзывов.')).toBeVisible();
   expect(screen.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', '/dashboard/card?tab=reviews&business_id=check');
 });
+
+it('offers shareable bot links and copies them together after setup is saved', async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  try {
+    const state = { ...base, seo_dirty: false, draft_ready: true, owner_bot_links: {
+      telegram: 'https://t.me/LocalOspro_bot', max: 'https://max.ru/example_bot',
+    } };
+    const view = render(pending(state));
+    expect(screen.queryByText('Боты для владельца')).not.toBeInTheDocument();
+
+    view.rerender(pending({ ...state, saved: true }));
+    expect(screen.getByRole('link', { name: 'Telegram' })).toHaveAttribute('href', state.owner_bot_links.telegram);
+    expect(screen.getByRole('link', { name: 'MAX' })).toHaveAttribute('href', state.owner_bot_links.max);
+    fireEvent.click(screen.getByRole('button', { name: 'Скопировать ссылки' }));
+    expect(await screen.findByText('Ссылки скопированы.')).toBeVisible();
+    expect(writeText).toHaveBeenCalledWith('Telegram — https://t.me/LocalOspro_bot\nMAX — https://max.ru/example_bot');
+  } finally {
+    if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
+    else Reflect.deleteProperty(navigator, 'clipboard');
+  }
+});
