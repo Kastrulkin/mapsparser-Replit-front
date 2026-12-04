@@ -1,7 +1,7 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { DayBriefing } from './DayBriefing';
-vi.mock('./TeamTasks', () => ({ TeamTasks: () => null }));
+vi.mock('./TeamTasks', () => ({ TeamTasks: () => <section aria-label="Поручения" /> }));
 vi.mock('./OperatorVoice', () => ({ OperatorVoiceInput: ({ onSubmit }: { onSubmit: (text: string, source: object) => void }) => <button onClick={() => onSubmit('Голосовой фокус дня', { transcription_id: 'voice', conversation_id: 'audio-conversation', request_id: 'voice-request' })}>Надиктовать фокус</button> }));
 vi.mock('@/components/telegram/WorkDiscussion', () => ({ WorkDiscussion: () => <p>Продолжить в боте</p> }));
 const headers = () => ({ Authorization: 'Bearer fixture' });
@@ -129,4 +129,13 @@ it('keeps the focus and recipient after an internal failure without exposing dat
   expect(error).not.toHaveTextContent('private_internal_table');
   expect(screen.getByLabelText('Фокус дня')).toHaveValue('Проверить окна');
   expect(screen.getByLabelText('Анна')).toBeChecked();
+});
+
+
+it('shows separate assignments if the daily briefing requires a business time zone', async () => {
+  vi.stubGlobal('fetch', vi.fn(async () => new Response(
+    JSON.stringify({error: 'Сохраните часовой пояс бизнеса.'}), {status: 400})));
+  render(<DayBriefing businessId="business" channel="telegram_mini_app" headers={headers} compact />);
+  await screen.findByRole('alert');
+  expect(screen.getByRole('region', {name: 'Поручения'})).toBeVisible();
 });

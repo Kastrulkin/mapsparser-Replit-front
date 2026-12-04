@@ -92,6 +92,7 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
 
   return <section className="space-y-4" aria-label="Планёрка дня">
     {!compact && <h2 className="text-xl font-semibold">{data?.can_manage === false ? 'Мои задачи на день' : 'Задачи на день'}</h2>}
+    <TeamTasks key={businessId + channel} businessId={businessId} channel={channel} headers={headers} />
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {error && data?.can_manage && <details className="text-sm"><summary className="cursor-pointer py-2">Если планёрка изменена в другом окне</summary><p className="text-muted-foreground">Можно загрузить сохранённую версию. Это заменит фокус и задачи в форме; сначала скопируйте несохранённые правки, если они нужны.</p><Button variant="outline" disabled={busy} onClick={() => void perform(async () => { await reload(true); setPreview(null); setVoice(null); requestId.current = crypto.randomUUID(); setNotice('Загружена сохранённая версия планёрки.'); })}>Загрузить сохранённую версию</Button></details>}
     {!data && <Button variant="outline" disabled={busy || !error} onClick={() => void perform(() => reload(true))}>{error ? 'Повторить загрузку' : 'Загрузка планёрки…'}</Button>}
@@ -101,7 +102,6 @@ export function DayBriefing({ businessId, headers, channel, compact = false }: {
         ? data.can_manage && ` · ${assigned ? 'Передано' : 'Черновик'}`
         : ` · ${assigned ? 'Задачи переданы в кабинеты' : data.can_manage ? 'Черновик до подтверждения' : 'Мои задачи'}`}
       </p>
-      <TeamTasks key={businessId + channel} businessId={businessId} channel={channel} headers={headers} />
       {data.can_manage && <>
         <label className={compact ? "block space-y-2" : "block space-y-2 rounded-xl border bg-card p-4 text-card-foreground"}><span className="block font-medium">Фокус дня</span>
           <Textarea aria-label="Фокус дня" disabled={busy} maxLength={1500} value={focus} onChange={event => { edited(); setFocus(event.target.value); }} className={compact ? "min-h-20 border-white/15 bg-black/10" : undefined} placeholder={compact ? undefined : "Например, встречаем новых клиентов и проверяем витрину перед открытием."} />
