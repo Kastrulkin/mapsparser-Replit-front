@@ -687,6 +687,7 @@ def candidate_outreach_preview(campaign_id: str, candidate_id: str):
             business_id=business_id,
             campaign_id=campaign_id,
             candidate_id=candidate_id,
+            language=request.args.get("language", "ru"),
         )
         return jsonify({"success": True, "preview": preview})
     except LookupError as exc:

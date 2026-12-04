@@ -14,6 +14,7 @@ from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from psycopg2.extras import Json, RealDictCursor
 
 from services.creator_catalog_service import canonical_creator_url, creator_platform, upsert_creator_catalog_entity
+from services.creator_invitation_locale import localized_creator_invitation
 from services.creator_city_service import canonicalize_city, canonicalize_geography, city_matches
 from services.lead_workstream_service import CREATOR_COLLABORATION, create_workstream
 from subscription_manager import build_subscription_capabilities, capability_access_payload
@@ -1594,6 +1595,7 @@ def preview_candidate_outreach(
     business_id: str,
     campaign_id: str,
     candidate_id: str,
+    language: str = "ru",
 ) -> dict[str, Any]:
     cursor.execute(
         """
@@ -1685,6 +1687,18 @@ def preview_candidate_outreach(
             "Если вам это интересно, сначала отдельно согласуем формат, бюджет, даты и права на материал. До подтверждения ничего публиковать не нужно.",
             "Подскажите, рассматриваете ли вы такие локальные коллаборации?",
         ]
+    localized_parts = localized_creator_invitation(
+        language,
+        creator=str(candidate.get("display_name") or ""),
+        business=representation,
+        localos_sender=candidate.get("sender_mode") == "localos_for_partner",
+        formats=", ".join(_text_list(formats)),
+        offer=offer_text,
+        goal=str(candidate.get("goal") or "").strip(),
+        evidence=evidence_summary,
+    )
+    if localized_parts is not None:
+        message_parts = localized_parts
     contact = str(candidate.get("preferred_contact") or "").strip()
     confirmation_status = str(candidate.get("contact_confirmation_status") or "observed")
     candidate_snapshot = _json(candidate.get("score_snapshot_json"), {})
@@ -1791,6 +1805,7 @@ def confirm_candidate_contact(
         business_id=business_id,
         campaign_id=campaign_id,
         candidate_id=candidate_id,
+        language=str(payload.get("language") or "ru"),
     )
 
 

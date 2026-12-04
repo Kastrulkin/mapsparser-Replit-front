@@ -752,7 +752,7 @@ export const InfluencerPromotionPage = () => {
     setBusy(`preview:${candidate.id}`);
     setError('');
     try {
-      const response = await request(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/outreach-preview`);
+      const response = await request(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/outreach-preview?language=${language}`);
       if (response.preview) setOutreachPreviews((current) => ({ ...current, [previewKey]: response.preview }));
     } catch (previewError) {
       setError(previewError instanceof Error ? previewError.message : 'Не удалось подготовить превью сообщения.');
@@ -772,6 +772,7 @@ export const InfluencerPromotionPage = () => {
         body: JSON.stringify({
           business_id: currentBusinessId,
           confirmed: true,
+          language,
           confirmation_note: 'Контакт вручную сопоставлен с автором, каналом или указанным представителем.',
           confirmation_source_url: preview.contact?.source_url || preview.personalization?.source_url || undefined,
         }),
