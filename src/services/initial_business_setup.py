@@ -18,7 +18,7 @@ from core.service_safe_wordstat import normalize_query_text
 from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
-from services import initial_setup_photos, map_card_initial_audit
+from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit
 from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import clean, dated, read_map, read_social, read_website, source_url
 from services.website_seo_audit import unavailable as audit_unavailable
@@ -240,6 +240,10 @@ def seed_profile_sources(cursor, row, profile):
     candidates = [profile.get('website')]
     cursor.execute('SELECT url FROM businessmaplinks WHERE business_id=%s ORDER BY created_at DESC LIMIT 8', (row['business_id'],))
     candidates.extend(item['url'] for item in cursor.fetchall())
+    for url in initial_setup_registry_sources.source_urls(cursor, row['business_id']):
+        _, provider, _ = source_url(url)
+        if not any(_link_matches(provider, candidate, url) for candidate in candidates):
+            candidates.append(url)
     for value in candidates:
         if value:
             try:
@@ -267,19 +271,24 @@ def _link_matches(provider, left, right):
     return left_id.isdigit() and left_id == right_id
 
 
+def _usable_map_snapshot(card):
+    title = clean(card.get('name') or card.get('title') or card.get('title_or_name'), 260)
+    return bool(title and title.casefold() != 'untitled' and not card.get('error') and not card.get('captcha_required'))
+
+
 def snapshot(cursor, business_id, source):
     if source.get('competitor'):
         return None
     from services.card_growth_service import _latest_sources
     _, parses = _latest_sources(cursor, business_id)
     card = parses.get(source['provider'])
-    if card and _link_matches(source['provider'], card.get('url'), source['url']):
+    if card and _link_matches(source['provider'], card.get('url'), source['url']) and _usable_map_snapshot(card):
         return card
     cursor.execute('SELECT * FROM cards WHERE business_id=%s ORDER BY created_at DESC LIMIT 25', (business_id,))
     for item in cursor.fetchall():
-        if _link_matches(source['provider'], item.get('url'), source['url']):
+        if _link_matches(source['provider'], item.get('url'), source['url']) and _usable_map_snapshot(item):
             return dict(item)
-    return None
+    return initial_setup_registry_sources.snapshot(cursor, business_id, source)
 
 
 def setup_map_read_budget_used(cursor, business_id):
@@ -412,7 +421,11 @@ def process_source(claimed):
                         pass
                     finally:
                         db.conn.rollback()
-                result = read_map(item, item_snapshot)
+                method = 'registry' if item_snapshot and item_snapshot.get('registry_capture') else None
+                result = read_map(item, item_snapshot, capture_method=method) if method else read_map(item, item_snapshot)
+                if item_snapshot and result['status'] == 'unavailable' and item['provider'] in ('yandex', '2gis'):
+                    item_snapshot = None
+                    result = read_map(item, None)
             if not audit_only and not item.get('competitor') and item['kind'] in ('website', 'social'):
                 from services.initial_setup_extraction import enrich_source
                 result = enrich_source(result, business_id=business_id, user_id=actor_id, job_id=str(claimed['id']))

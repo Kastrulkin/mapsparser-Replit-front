@@ -29,6 +29,9 @@ def sync_setup_company(cursor, row, *, confirmed=False):
             raise ValueError('Источник уже связан с компанией в общем реестре. Проверьте связь кабинета перед объединением.')
     identity = ensure_company_for_business(cursor.connection, business, source='initial_business_setup')
     for item in sources:
+        if item.get('capture_method') == 'registry':
+            # The verified profile already exists. Reading it never refreshes its collection date.
+            continue
         url = normalize_identity_url(item['url'])
         owner_text = bool(item.get('manual_text'))
         ready = item.get('status') == 'ready' and not owner_text

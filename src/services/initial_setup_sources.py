@@ -547,10 +547,11 @@ def read_map(source, snapshot, *, capture_method=None):
                      if (text := clean(raw.get(field), 300)) and re.search(
                          r'(?i)\b(?:пн|вт|ср|чт|пт|сб|вс|понедельник|ежедневно|круглосуточно|mon|monday|daily)\b|24\s*/\s*7',
                          text)), '')
+    review_count = raw.get('reviews_count')
     return {'status': 'ready', 'note': message, 'name': title, 'catalog': catalog_rows(raw, url), 'profile': profile,
             'working_hours': clean(schedule, 300), 'latitude': latitude, 'longitude': longitude,
             'links': _map_source_links(source, raw, website),
             'facts': [dated(description, url)] if description else [],
-            'metrics': {'rating': clean(raw.get('rating'), 20), 'reviews': clean(raw.get('reviews_count'), 20)},
+            'metrics': {'rating': clean(raw.get('rating'), 20), 'reviews': '0' if review_count == 0 else clean(review_count, 20)},
             'observed_at': clean(observed_at, 60), 'photo_candidates': photos,
             'capture_method': method}

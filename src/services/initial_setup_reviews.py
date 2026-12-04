@@ -1,7 +1,7 @@
 """Import reviews for an approved setup source through the existing review store."""
 import logging
 
-from services import map_card_initial_audit
+from services import initial_setup_registry_sources, map_card_initial_audit
 from services.yandex_review_delta_sync import apply_yandex_review_delta, normalize_native_review
 
 KIND = 'initial_setup_reviews'
@@ -46,19 +46,27 @@ def queue(cursor, row, actor_id, key, *, retry=False):
     tracker.update(id=job['id'], attempt=attempt)
 
 
+def _public_review_rows(rows):
+    return [
+        {'reviewId': review.get('reviewId') or review.get('external_review_id') or review.get('id'),
+         'text': review.get('text') or review.get('reviewText') or review.get('comment'),
+         'rating': review.get('rating') or review.get('score'),
+         'author': review.get('authorName') or review.get('author') or review.get('author_name'),
+         'authorProfileUrl': review.get('authorProfileUrl') or review.get('author_profile_url'),
+         'date': review.get('date') or review.get('published_at'),
+         'businessComment': review.get('businessComment') or review.get('business_comment') or review.get('response_text'),
+         'response_date': review.get('response_date') or review.get('businessCommentDate') or review.get('response_at')}
+        for review in rows[:MAX_REVIEWS] if isinstance(review, dict)
+    ]
+
+
 def _cached_reviews(item, prior):
     if not prior:
         return []
     captured = map_card_initial_audit.read_completed_apify_card(item, prior['run_id'])
     raw = map_card_initial_audit.record(captured.get('raw_payload_json'))
     reviews = raw.get('reviews') or captured.get('reviews_json')
-    if not isinstance(reviews, list):
-        return []
-    return [
-        {**review, 'author': review.get('author') or review.get('authorName'),
-         'response_date': review.get('response_date') or review.get('businessCommentDate')}
-        for review in reviews[:MAX_REVIEWS] if isinstance(review, dict)
-    ]
+    return _public_review_rows(reviews) if isinstance(reviews, list) else []
 
 
 def _native_reviews(item):
@@ -84,20 +92,28 @@ def _native_reviews(item):
     return [r for r in items[:MAX_REVIEWS] if isinstance(r, dict)] if isinstance(items, list) else [], ''
 
 
-def read_reviews(item, prior):
+def read_reviews(item, prior, registry_rows=()):
     raw_total = str((item.get('metrics') or {}).get('reviews') or '').replace(' ', '')
     total = int(raw_total) if raw_total.isdecimal() and len(raw_total) <= 7 else None
-    try:
-        cached = _cached_reviews(item, prior)
-    except Exception as error:
-        logger.info('Saved setup reviews were unavailable (%s)', type(error).__name__)
-        cached = []
     valid = {}
-    for review in cached:
+    for review in _public_review_rows(registry_rows):
         if parsed := normalize_native_review(review):
             valid[parsed['external_review_id']] = review
+
+    def needs_reviews():
+        return len(valid) < min(total, MAX_REVIEWS) if total is not None else not valid
+
+    if prior and needs_reviews():
+        try:
+            cached = _cached_reviews(item, prior)
+        except Exception as error:
+            logger.info('Saved setup reviews were unavailable (%s)', type(error).__name__)
+            cached = []
+        for review in cached:
+            if parsed := normalize_native_review(review):
+                valid[parsed['external_review_id']] = review
     note = ''
-    if not valid or total is not None and len(valid) < min(total, MAX_REVIEWS):
+    if needs_reviews():
         try:
             reviews, note = _native_reviews(item)
         except Exception as error:
@@ -134,8 +150,9 @@ def process(job):
         if not supports(item) or item.get('reviews_job', {}).get('id') != str(job['id']):
             return {'state': 'obsolete'}
         prior = setup._completed_apify_run(cursor, job, key)
+        registry_rows = initial_setup_registry_sources.reviews(cursor, business_id, item)
         db.conn.rollback()
-        items, result = read_reviews(item, prior)
+        items, result = read_reviews(item, prior, registry_rows)
         profile = setup.read_business(cursor, business_id, lock=True)
         row = setup.load(cursor, business_id, lock=True)
         current = row.get('data', {}).get('sources', {}).get(key) or {}
