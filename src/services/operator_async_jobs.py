@@ -299,9 +299,15 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
         SELECT *
         FROM operator_async_jobs
         WHERE status = 'queued'
-          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file'))
-          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file'))
+          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','setup_content_photos'))
+          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
+          AND (kind <> 'initial_setup_draft' OR NOT EXISTS (
+            SELECT 1 FROM operator_async_jobs source_job
+            WHERE source_job.business_id = operator_async_jobs.business_id
+              AND source_job.kind = 'initial_setup_source'
+              AND source_job.status IN ('queued', 'running')
+          ))
         ORDER BY CASE WHEN kind IN ('disk_import_scan','disk_import_file') THEN
           COALESCE((SELECT MAX(previous.updated_at) FROM operator_async_jobs previous
             WHERE previous.business_id=operator_async_jobs.business_id
@@ -531,6 +537,31 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             result = process_source(claimed)
             status = "failed" if result.get("state") == "unavailable" else "completed"
             stage, progress = "Чтение источника проверено", 100
+        elif kind == "initial_setup_draft":
+            from services.initial_business_setup import process_draft
+            result = process_draft(claimed)
+            status = "cancelled" if result.get("state") == "obsolete" else "completed"
+            stage = "Нужен источник данных" if result.get("state") == "needs_source" else "Черновик кабинета подготовлен"
+            progress = 100
+        elif kind == "initial_setup_photos":
+            from services.initial_business_setup import process_photos
+            result = process_photos(claimed)
+            status, stage, progress = "completed", "Проверка фото завершена", 100
+        elif kind == 'setup_content_photos':
+            from services.setup_content_photos import process
+            result = process(claimed)
+            status = 'cancelled' if result.get('status') == 'cancelled' else 'completed'
+            stage, progress = 'Подбор фото завершён', 100
+        elif kind == 'initial_setup_opportunities':
+            from services.initial_setup_opportunities import process
+            result = process(claimed)
+            status, stage, progress = 'completed', 'Подборки проверены', 100
+        elif kind == "content_plan_generate" and payload.get('setup_content') is True:
+            from services.setup_content_journey import generate_for_review
+            result = generate_for_review(claimed)
+            status = 'cancelled' if result.get('status') == 'cancelled' else 'waiting_for_review'
+            stage = 'Подготовка остановлена' if status == 'cancelled' else 'Темы контент-плана ждут утверждения'
+            progress = 100
         elif kind == "content_plan_generate":
             from services.content_plan_service import create_generated_content_plan
 
@@ -544,6 +575,14 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 content_mix=payload.get("content_mix") if isinstance(payload.get("content_mix"), dict) else {},
             )
             status, stage, progress = "completed", "Контент-план готов", 100
+        elif kind == "content_draft_generate" and payload.get('setup_content') is True:
+            from services.setup_content_drafts import for_review
+            result = for_review(user_id, str(payload.get("item_id") or ""), str(payload.get("language") or "ru"), payload['version'])
+            outcome = (result.get('generation') or {}).get('status')
+            status, stage, progress = "completed", {
+                'needs_context': 'Нужны детали для поста',
+                'failed': 'Текст не подготовился',
+            }.get(outcome, 'Текст публикации готов'), 100
         elif kind == "content_draft_generate":
             from services.content_plan_service import generate_draft_for_plan_item
 

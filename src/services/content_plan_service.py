@@ -1863,6 +1863,8 @@ def create_generated_content_plan(
     editorial_brief: str | None = None,
     operator_request_id: str | None = None,
     continuation_context: dict[str, Any] | None = None,
+    period_start: date | None = None,
+    needs_setup_review: bool = False,
 ) -> dict[str, Any]:
     db = DatabaseManager()
     cursor = db.conn.cursor()
@@ -1904,6 +1906,9 @@ def create_generated_content_plan(
         )
         if not bool(context.get("subscription", {}).get("maps_content_access")):
             raise PermissionError("Новости для карт входят в тариф «Карты»")
+        if needs_setup_review and len(scope_resolution['business_ids']) == 1:
+            from services.business_knowledge import planning_facts
+            context['business_facts'] = planning_facts(cursor, str(scope_resolution['business_ids'][0]), user_id)
         knowledge_metadata: dict[str, Any] = {}
         raw_knowledge_foundation = (
             content_mix.get("knowledge_foundation")
@@ -1947,7 +1952,7 @@ def create_generated_content_plan(
             period_days=normalized_period,
             density=str(density or "standard"),
             content_mix=content_mix if isinstance(content_mix, dict) else {},
-            period_start=continuation['period_start'] if continuation else None,
+            period_start=continuation['period_start'] if continuation else period_start,
         )
         if continuation_context:
             dates = continuation['dates']
@@ -1978,6 +1983,10 @@ def create_generated_content_plan(
         skeleton.setdefault('meta', {})
         if operator_request_id:
             skeleton['meta']['operator_request_id'] = operator_request_id
+        if needs_setup_review:
+            skeleton['meta']['initial_setup_review'] = {'required': True}
+            from services.setup_content_drafts import prefer_catalog_topics
+            prefer_catalog_topics(skeleton, context.get('services') or [])
         if continuation:
             skeleton['meta']['previous_plan_id'] = continuation['previous_plan_id']
             skeleton['meta']['excluded_themes_count'] = len(continuation['excluded_themes'])
@@ -2320,7 +2329,9 @@ class ContentPlanItemConflict(ValueError):
     """The item changed after the caller last loaded it."""
 
 
-def update_content_plan_item(user_id: str, item_id: str, payload: dict[str, Any], *, auth_context=None) -> dict[str, Any]:
+def update_content_plan_item(
+    user_id: str, item_id: str, payload: dict[str, Any], *, auth_context=None, setup_catalog_draft=False
+) -> dict[str, Any]:
     if auth_context is not None and auth_context.user_id != user_id:
         raise PermissionError("Несовпадение пользователя операции")
     db = DatabaseManager()
@@ -2375,10 +2386,10 @@ def update_content_plan_item(user_id: str, item_id: str, payload: dict[str, Any]
                 field_updates["status"] = next_status
         if "draft_text" in payload:
             field_updates["draft_text"] = payload.get("draft_text")
-            field_updates["status"] = "edited"
+            field_updates["status"] = "draft_generated" if setup_catalog_draft else "edited"
             metadata_patch.update(
                 {
-                    "generation_source": "manual",
+                    "generation_source": "setup_catalog" if setup_catalog_draft else "manual",
                     "generation_error_reason": "",
                     "last_generation_failed_at": "",
                 }
@@ -4986,11 +4997,16 @@ def _build_content_brief_v1(
     goal = _clean_brief_answer(item.get("goal"), 700)
     source_kind = _clean_brief_answer(item.get("source_kind"), 80).lower()
     source_ref = _clean_brief_answer(item.get("source_ref"), 800)
+    if source_kind == 'business_fact':
+        fact_id = source_ref
+        source_ref = next((str(source.get('fact') or '') for source in evidence_sources or [] if source.get('id') == fact_id), '')
     seo_keyword = _clean_brief_answer(item.get("seo_keyword"), 300)
     content_type = _clean_brief_answer(item.get("content_type"), 80).lower()
     owner_event = _clean_brief_answer(answers.get("infopovod") or answers.get("event") or "", 12000)
     event = owner_event
-    if not event and source_kind not in {"seo_keyword", "audit_signal", "search", "seasonal"}:
+    if not event and source_kind == 'business_fact':
+        event = source_ref
+    elif not event and source_kind not in {"seo_keyword", "audit_signal", "search", "seasonal"}:
         event = source_ref or theme
     detail_answer = _clean_brief_answer(answers.get("confirmed_details") or answers.get("details") or "", 4000)
     story_facts = _clean_brief_answer(answers.get("story_facts"), 12000)
@@ -5458,7 +5474,7 @@ def _content_generation_v2_prompt(
     )
 
 
-def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | None = None, *, additional_variants: bool = False, expected_draft_text: str | None = None, request_id: str = "") -> dict[str, Any]:
+def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | None = None, *, additional_variants: bool = False, expected_draft_text: str | None = None, request_id: str = "", expected_item_version: str | None = None) -> dict[str, Any]:
     normalized_language = _normalize_content_plan_language(language)
     if type(additional_variants) is not bool:
         raise ValueError("Неверный режим генерации")
@@ -5474,7 +5490,7 @@ def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | Non
             SELECT i.id, i.plan_id, i.business_id, i.theme, i.goal, i.content_type, i.source_kind, i.source_ref,
                    i.seo_keyword, i.seo_views, i.service_id, i.transaction_id, i.location_scope,
                    i.usernews_id, i.draft_text, i.status, i.metadata_json,
-                   p.business_id AS root_business_id, p.plan_status
+                   p.business_id AS root_business_id, p.plan_status, i.updated_at::text AS item_version
             FROM contentplanitems i
             JOIN contentplans p ON p.id = i.plan_id
             WHERE i.id = %s
@@ -5493,6 +5509,8 @@ def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | Non
             cursor.execute("SELECT COALESCE(is_superadmin, FALSE) FROM users WHERE id = %s", (user_id,))
             if not bool(_row_get(cursor.fetchone(), "coalesce", 0, False)):
                 raise PermissionError("Нет доступа к элементу плана")
+        if expected_item_version and item['item_version'] != expected_item_version:
+            raise ContentPlanItemConflict("Текст уже изменился. Проверьте актуальную версию.")
         if additional_variants:
             if not str(item.get("draft_text") or "").strip():
                 raise ValueError("Сначала создайте или сохраните основной текст")
@@ -5560,6 +5578,13 @@ def generate_draft_for_plan_item(user_id: str, item_id: str, language: str | Non
         content_evidence = _load_business_content_evidence(cursor, item, limit=6) if generation_v2 else []
         from services.operator_editorial import editorial_evidence
         content_evidence = editorial_evidence(cursor,str(item.get('business_id') or '')) + content_evidence
+        if source_kind == 'business_fact':
+            from services.business_knowledge import planning_facts
+            fact = next((fact for fact in planning_facts(cursor, str(item['business_id']), user_id)
+                         if fact['id'] == item.get('source_ref')), None)
+            if fact:
+                content_evidence.insert(0, {'id': fact['id'], 'type': 'business_fact',
+                                           'label': 'Факт о компании', 'fact': fact['text']})
         content_brief = _build_content_brief_v1(item, business_facts, content_evidence)
         editorial_patterns = _load_editorial_pattern_library(cursor, item, limit=5, industry_key=industry_key) if generation_v2 else []
         editorial_pattern_context = _format_editorial_pattern_context(editorial_patterns)
