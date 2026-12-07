@@ -1,9 +1,22 @@
 import petersburgMap from '@/assets/promotion/petersburg-map-clean-v2.webp';
+import homeInfographic from '@/assets/promotion/home-infographic.png';
 import { Building2, Star } from 'lucide-react';
 import { promotionCreatorExamples, promotionExamples, type PromotionKey } from '@/content/promotionContent';
 
 export function PromotionIllustration({ english = false, labels }: { direction: PromotionKey; english?: boolean; labels?: readonly [string, string, string] }) {
   const l = (ru: string, en: string) => english ? en : ru;
+  if (!english) {
+    return <figure className="promotion-supplied-visual promotion-supplied-visual-home">
+      <img
+        src={homeInfographic}
+        alt="Инфографика LocalOS: карточка салона на карте, местный блогер, партнёр и статистика маршрутов"
+        width={768}
+        height={512}
+        loading="eager"
+        decoding="async"
+      />
+    </figure>;
+  }
   return <div className="promotion-visual" role="img" aria-label={l(
     'Объёмная карта квартала: ваш бизнес с пятью звёздами, партнёр и блогер.',
     'Three-dimensional neighbourhood map: your business with five stars, a partner and a blogger.',
