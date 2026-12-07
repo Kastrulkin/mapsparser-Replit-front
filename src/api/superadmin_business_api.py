@@ -326,6 +326,7 @@ def create_business():
         name = data.get("name")
         description = data.get("description", "")
         industry = data.get("industry", "")
+        business_type = str(data.get("business_type") or "").strip() or None
         owner_id = data.get("owner_id")
         owner_email = str(data.get("owner_email") or "").strip().lower()
         owner_name = data.get("owner_name", "")
@@ -334,6 +335,15 @@ def create_business():
         if not name:
             db.close()
             return jsonify({"error": "Название бизнеса обязательно"}), 400
+
+        if business_type:
+            cursor = db.conn.cursor()
+            cursor.execute("""SELECT 1 FROM businesstypes
+                WHERE type_key=%s AND COALESCE(LOWER(is_active::text), '1') IN ('1', 'true', 't')""",
+                (business_type,))
+            if not cursor.fetchone():
+                db.close()
+                return jsonify({"error": "Выберите доступный тип бизнеса из списка"}), 400
 
         if owner_email and not owner_id:
             existing_user = db.get_user_by_email(owner_email)
@@ -376,11 +386,14 @@ def create_business():
             is_network = data.get("is_network") is True
             if is_network:
                 business_id = db.create_network(name, owner_id, description, commit=False)
-                if data.get("business_type"):
+                if business_type:
                     db.conn.cursor().execute("UPDATE businesses SET business_type=%s WHERE id=%s",
-                                             (data["business_type"], business_id))
+                                             (business_type, business_id))
             else:
-                business_id = db.create_business(name, description, industry, owner_id)
+                business_id = db.create_business(name, description, industry or business_type or "", owner_id,
+                                                 business_type=business_type)
+            from services.initial_business_setup import begin_new_cabinet
+            begin_new_cabinet(db.conn.cursor(), business_id, 'staff')
             db.conn.commit()
             db.close()
             return jsonify({"success": True, "business_id": business_id, "owner_id": owner_id, "is_network": is_network})
