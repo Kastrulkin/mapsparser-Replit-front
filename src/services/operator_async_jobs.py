@@ -302,7 +302,8 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
           AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
-          AND (kind NOT IN ('initial_setup_draft', 'initial_setup_reviews') OR NOT EXISTS (
+          AND (kind NOT IN ('initial_setup_draft', 'initial_setup_reviews')
+            OR (kind='initial_setup_reviews' AND payload_json->>'network_import'='true') OR NOT EXISTS (
             SELECT 1 FROM operator_async_jobs source_job
             WHERE source_job.business_id = operator_async_jobs.business_id
               AND source_job.kind = 'initial_setup_source'
@@ -561,6 +562,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             from services.initial_setup_opportunities import process
             result = process(claimed)
             status, stage, progress = 'completed', 'Подборки проверены', 100
+        elif kind == 'initial_setup_network_discover':
+            from services.initial_setup_network import process_discovery
+            result = process_discovery(claimed)
+            status = 'cancelled' if result['state'] == 'obsolete' else 'completed'
+            stage, progress = 'Поиск точек завершён', 100
         elif kind == "content_plan_generate" and payload.get('setup_content') is True:
             from services.setup_content_journey import generate_for_review
             result = generate_for_review(claimed)

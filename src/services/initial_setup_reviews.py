@@ -40,7 +40,7 @@ def queue(cursor, row, actor_id, key, *, retry=False):
         return
     attempt = int(tracker.get('attempt') or 0) + 1
     job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
-        kind=KIND, payload={'source_key': key},
+        kind=KIND, payload={'source_key': key, **({'network_import': True} if row['data'].get('network_import') else {})},
         idempotency_key=setup.setup_job_key(row, 'initial-setup-reviews', key, attempt),
         stage='Ожидает загрузки отзывов', max_attempts=1)
     tracker.update(id=job['id'], attempt=attempt)
@@ -168,6 +168,13 @@ def process(job):
             result['count'] = written['upserted']
         current['reviews_job'].pop('id')
         current['review_import'] = result
+        if (row['data'].get('network_import') and result['status'] in ('partial', 'unavailable')
+                and result.get('note', '').startswith('Яндекс временно ограничил')
+                and int(current['reviews_job'].get('attempt') or 0) < 3):
+            from services.initial_setup_network import delay_job
+            queue(cursor, row, user_id, key, retry=True)
+            delay_job(cursor, current['reviews_job'].get('id'),
+                      300 if current['reviews_job']['attempt'] == 2 else 900)
         setup.persist(cursor, row)
         db.conn.commit()
         return {'state': result['status'], 'reviews': result['count']}

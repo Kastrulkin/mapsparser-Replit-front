@@ -10,7 +10,7 @@ import { Label } from './ui/label';
 interface CreateBusinessModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onSuccess: (businessId: string) => void;
+  onSuccess: (businessId: string, isNetwork: boolean) => void;
 }
 
 export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
@@ -22,6 +22,7 @@ export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
     name: '',
     description: '',
     business_type: '',
+    is_network: false,
     owner_email: '',
     owner_name: '',
     owner_phone: ''
@@ -66,6 +67,7 @@ export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
           name: formData.name,
           description: formData.description || '',
           business_type: formData.business_type || undefined,
+          is_network: formData.is_network,
           owner_email: formData.owner_email,
           owner_name: formData.owner_name || '',
           owner_phone: formData.owner_phone || ''
@@ -78,12 +80,13 @@ export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
       }
 
       const businessData = await businessResponse.json();
-      onSuccess(businessData.business_id);
+      onSuccess(businessData.business_id, businessData.is_network === true);
       onClose();
       setFormData({
         name: '',
         description: '',
         business_type: '',
+        is_network: false,
         owner_email: '',
         owner_name: '',
         owner_phone: ''
@@ -160,6 +163,12 @@ export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
             </div>}
           </div>
 
+          <label className="flex min-h-10 items-center gap-2 text-sm font-medium">
+            <input type="checkbox" checked={formData.is_network} disabled={loading}
+              onChange={event => setFormData({ ...formData, is_network: event.target.checked })} />
+            Это сеть с несколькими точками
+          </label>
+
           <div className="border-t pt-4">
             <h3 className="text-sm font-medium text-gray-700 mb-3">Владелец бизнеса</h3>
 
@@ -204,7 +213,7 @@ export const CreateBusinessModal: React.FC<CreateBusinessModalProps> = ({
               Отмена
             </Button>
             <Button type="submit" disabled={loading}>
-              {loading ? 'Создание...' : 'Создать бизнес'}
+              {loading ? 'Создание...' : formData.is_network ? 'Создать сеть' : 'Создать бизнес'}
             </Button>
           </div>
         </form>

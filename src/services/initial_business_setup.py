@@ -95,7 +95,7 @@ def fingerprint(*fields):
 
 
 def read_business(cursor, business_id, lock=False):
-    cursor.execute("""SELECT b.id,b.owner_id,b.name,b.address,b.city,to_jsonb(b)->>'country' AS country,to_jsonb(b)->>'business_type' AS business_type,
+    cursor.execute("""SELECT b.id,b.owner_id,b.network_id,b.name,b.address,b.city,to_jsonb(b)->>'country' AS country,to_jsonb(b)->>'business_type' AS business_type,
         to_jsonb(b)->>'geo_lat' AS geo_lat, to_jsonb(b)->>'geo_lon' AS geo_lon,
         to_jsonb(b)->>'latitude' AS latitude, to_jsonb(b)->>'longitude' AS longitude,
         COALESCE(NULLIF(to_jsonb(b)->>'website',''), NULLIF(to_jsonb(b)->>'site',''),'') AS website,
@@ -439,7 +439,8 @@ def process_source(claimed):
                     result = cached
             except Exception as exc:
                 logger.info('Stored setup map snapshot could not be read (%s)', type(exc).__name__)
-        if not approved_apify and not item_snapshot and result['status'] == 'unavailable' and _is_own_yandex_card(item):
+        if (not row['data'].get('network_import') and not approved_apify and not item_snapshot
+                and result['status'] == 'unavailable' and _is_own_yandex_card(item)):
             previous_run = _completed_apify_run(cursor, claimed, key)
             used = _previous_apify_launch(cursor, claimed)
             db.conn.rollback()
@@ -489,6 +490,9 @@ def process_source(claimed):
             current.pop('refresh_snapshot', None)
             from services.initial_setup_reviews import queue as queue_reviews
             queue_reviews(cursor, row, actor_id, key)
+        if row['data'].get('network_import'):
+            from services.initial_setup_network import finish_card
+            finish_card(cursor, row, actor_id, key)
         if not current.get('competitor'):
             row['data']['seo_dirty'] = True
         for link in result.get('links', []):

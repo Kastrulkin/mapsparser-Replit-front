@@ -70,7 +70,7 @@ def queue(cursor, row, profile, actor_id, *, refresh=False):
         if (cursor.fetchone() or {}).get('status') in ('queued','running'):
             return
     city = str(profile.get('city') or '').strip()
-    if not city:
+    if not city and not (data.get('network_import') and map_center(profile, data.get('sources', {}).values())[0] is not None):
         data['opportunities'] = {**previous, 'status': 'needs_city'}
         return
     job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
@@ -100,7 +100,7 @@ def _partner_name(name):
     return ' '.join(words)
 
 
-def nearby(cursor, business_id, lat, lon, suitable, *, own_name=''):
+def nearby(cursor, business_id, lat, lon, suitable, *, own_name='', network_id=None):
     dy = RADIUS_KM / 110
     dx = dy / max(0.01, math.cos(math.radians(lat)))
     cursor.execute("""SELECT c.id,c.canonical_name name,c.primary_category category,l.address,l.latitude,l.longitude,
@@ -111,9 +111,12 @@ def nearby(cursor, business_id, lat, lon, suitable, *, own_name=''):
           AND l.latitude BETWEEN %s AND %s AND l.longitude BETWEEN %s AND %s
           AND NOT EXISTS (SELECT 1 FROM business_company_links b
             WHERE b.business_id=%s AND b.company_id=c.id)
+          AND NOT EXISTS (SELECT 1 FROM business_company_links b
+            JOIN businesses sibling ON sibling.id=b.business_id
+            WHERE sibling.network_id=%s AND sibling.is_active IS NOT FALSE AND b.company_id=c.id)
           AND c.primary_category ILIKE ANY(%s)
         ORDER BY ABS(l.latitude-%s) + ABS(l.longitude-%s),c.id LIMIT 60""",
-        (lat-dy, lat+dy, lon-dx, lon+dx, business_id, ['%'+category+'%' for category in suitable], lat, lon))
+        (lat-dy, lat+dy, lon-dx, lon+dx, business_id, network_id, ['%'+category+'%' for category in suitable], lat, lon))
     from api.prospecting.search_routes import _geo_distance_km
     selected = {}
     own_name = _partner_name(own_name)
@@ -355,8 +358,11 @@ def process(claimed):
                 setup.persist(cursor, row)
         if lat is not None:
             profile.update(latitude=lat, longitude=lon)
-        partners = nearby(cursor,business_id,lat,lon,suitable,own_name=profile['name']) if lat is not None else []
-        should_search = lat is not None and city and not partners
+        network_point = row['data'].get('network_import')
+        network_context = {'network_id': profile['network_id']} if network_point else {}
+        partners = nearby(cursor,business_id,lat,lon,suitable,own_name=profile['name'],
+                          **network_context) if lat is not None else []
+        should_search = lat is not None and city and not partners and not network_point
         if should_search:
             current.update(map_search_attempted=True, phase='map')
             setup.persist(cursor, row)
@@ -403,12 +409,13 @@ def process(claimed):
         setup.persist(cursor, row)
         db.conn.commit()
         # Catalog qualification can be slow; do not hold the setup row while it runs.
-        creator_job, creators = creator_shortlist(cursor,business_id,actor_id,city,[activity] if activity else [])
+        creator_job, creators = (None, []) if network_point else creator_shortlist(
+            cursor,business_id,actor_id,city,[activity] if activity else [])
         db.conn.commit()
         row = setup.load(cursor,business_id,lock=True)
         if (row.get('data', {}).get('opportunities') or {}).get('job_id') != str(claimed['id']):
             return {'status':'obsolete'}
-        gap_reported = not creators and notify_catalog_gap(cursor,business_id,city)
+        gap_reported = not network_point and not creators and notify_catalog_gap(cursor,business_id,city)
         if partners:
             _save_neighbors(cursor,profile,partners)
         row['data']['opportunities'] = {**current, 'status':'ready','city':city,'partner_search_unavailable':provider_error,

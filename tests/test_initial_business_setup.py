@@ -113,6 +113,106 @@ def action(client, business_id, name, state=None, **kwargs):
     return response.get_json()['setup']
 
 
+def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch):
+    from services import initial_setup_company_registry, initial_setup_network, initial_setup_registry_sources, initial_setup_reviews
+    from services.operator_async_jobs import update_operator_async_job
+
+    client, conn = pilot
+    with conn.cursor() as cursor:
+        cursor.execute("""
+            ALTER TABLE networks ADD COLUMN name text, ADD COLUMN entity_group text;
+            ALTER TABLE businesses ADD COLUMN geo_lat double precision, ADD COLUMN geo_lon double precision;
+            CREATE TABLE companies (id uuid, canonical_name text, merged_into_company_id uuid, status text);
+            CREATE TABLE company_locations (id uuid, company_id uuid, display_name text, address text, status text);
+            CREATE TABLE company_external_profiles (id uuid, company_location_id uuid, provider text, external_id text,
+                canonical_url text, status text);
+            CREATE TABLE externalbusinessreviews (id text PRIMARY KEY, business_id text, source text,
+                external_review_id text, rating real, author_name text, author_profile_url text, text text,
+                response_text text, response_at timestamptz, published_at timestamptz, raw_payload jsonb,
+                is_current boolean, last_seen_at timestamptz, created_at timestamptz, updated_at timestamptz);
+            INSERT INTO networks VALUES ('network','owner','Бисквит','client');
+            INSERT INTO businesses(id,owner_id,name,network_id) VALUES ('network','owner','Бисквит','network');
+            INSERT INTO network_members VALUES ('network','other','viewer','active');
+        """)
+    conn.commit()
+    endpoint = SETUP + 'network/network-points'
+    assert client.get(SETUP + 'network').get_json()['network_business_id'] == 'network'
+    assert client.get(SETUP + HAMIK + '/network-points').get_json()['network'] is None
+    assert client.get(endpoint, headers={'X-Pilot-Actor': 'other'}).get_json()['network']['can_manage'] is False
+    assert client.post(endpoint, json={'action': 'discover'}, headers={'X-Pilot-Actor': 'other'}).status_code == 403
+    urls = [f'https://yandex.ru/maps/org/biscuit/{10000+i}' for i in range(20)]
+    request_rows = [{'links': [url]} for url in urls] + [{'links': ['https://yandex.ru/maps/']}]
+    preview = client.post(endpoint, json={'action': 'preview', 'rows': request_rows}).get_json()['rows']
+    assert [item['status'] for item in preview] == ['new'] * 20 + ['invalid']
+    assert client.get(endpoint).get_json()['network']['points'] == []
+    payload = {'action': 'apply', 'confirmed': True, 'rows': request_rows, 'selected': list(range(1, 22))}
+    result = client.post(endpoint, json=payload)
+    assert result.status_code == 200, result.get_json()
+    assert len(result.get_json()['network']['points']) == 20
+    assert result.get_json()['network']['working'] is True
+    assert client.post(endpoint, json=payload).status_code == 200
+    with conn.cursor() as cursor:
+        cursor.execute("""SELECT count(*) AS jobs, count(DISTINCT next_attempt_at) AS slots
+            FROM operator_async_jobs WHERE kind='initial_setup_source'""")
+        assert cursor.fetchone() == {'jobs': 20, 'slots': 20}
+        cursor.execute("SELECT count(*) AS points FROM businesses WHERE network_id='network' AND id<>'network'")
+        assert cursor.fetchone()['points'] == 20
+    conn.commit()
+
+    monkeypatch.setattr(setup, 'snapshot', lambda *args: None)
+    monkeypatch.setattr(initial_setup_company_registry, 'sync_setup_company', lambda *args: None)
+    monkeypatch.setattr(setup, 'read_map', lambda *args: {
+        'status': 'ready', 'name': 'Бисквит · тестовая точка', 'profile': [], 'metrics': {'reviews': '1'},
+    })
+    monkeypatch.setattr(setup, '_completed_apify_run', lambda *args: None)
+    monkeypatch.setattr(initial_setup_registry_sources, 'reviews', lambda *args: [])
+    monkeypatch.setattr(initial_setup_reviews, '_native_reviews', lambda item: ([
+        {'reviewId': 'fixture-review', 'text': 'Тестовый отзыв', 'rating': 5},
+    ], ''))
+
+    card = claim_next_operator_async_job(conn.cursor())
+    conn.commit()
+    assert card['kind'] == 'initial_setup_source'
+    card_result = setup.process_source(card)
+    assert card_result['state'] == 'ready'
+    update_operator_async_job(conn.cursor(), job_id=card['id'], status='completed', progress=100,
+                              stage='Прочитано', result=card_result, lease_token=card['lease_token'])
+    conn.commit()
+    review = claim_next_operator_async_job(conn.cursor())
+    conn.commit()
+    assert review['kind'] == 'initial_setup_reviews'
+    assert review['business_id'] == card['business_id']
+    assert initial_setup_reviews.process(review) == {'state': 'ready', 'reviews': 1}
+    with conn.cursor() as cursor:
+        cursor.execute('SELECT business_id, text FROM externalbusinessreviews')
+        assert cursor.fetchone() == {'business_id': card['business_id'], 'text': 'Тестовый отзыв'}
+    snapshot = client.get(endpoint).get_json()['network']
+    checked = next(point for point in snapshot['points'] if point['id'] == card['business_id'])
+    assert checked['cards'][0]['reviews']['count'] == 1
+
+    with conn.cursor() as cursor:
+        cursor.execute("UPDATE businesses SET city='Орёл',geo_lat=52.97,geo_lon=36.06 WHERE id=%s", (card['business_id'],))
+        cursor.execute("""INSERT INTO companies VALUES ('00000000-0000-0000-0000-000000000100','Бисквит',NULL,'observed');
+            INSERT INTO company_locations VALUES ('00000000-0000-0000-0000-000000000101',
+                '00000000-0000-0000-0000-000000000100','Бисквит','Новый адрес','active');
+            INSERT INTO company_external_profiles VALUES ('00000000-0000-0000-0000-000000000102',
+                '00000000-0000-0000-0000-000000000101','yandex','30001',
+                'https://yandex.ru/maps/org/biscuit/30001','active')""")
+    conn.commit()
+    searched = []
+    monkeypatch.setattr(initial_setup_sources, 'read_yandex_places', lambda city, *args: searched.append(city) or [])
+    discovery = client.post(endpoint, json={'action': 'discover'}).get_json()['network']['discovery']
+    assert discovery['status'] == 'queued'
+    claim = claim_next_operator_async_job(conn.cursor())
+    conn.commit()
+    assert claim['kind'] == initial_setup_network.DISCOVERY_JOB
+    found = initial_setup_network.process_discovery(claim)
+    assert searched == ['Орёл']
+    assert found['cities_checked'] == 1
+    assert [item['address'] for item in found['rows']] == ['Новый адрес']
+    assert len(client.get(endpoint).get_json()['network']['points']) == 20
+
+
 def process_next(conn):
     claimed = claim_next_operator_async_job(conn.cursor())
     assert claimed is not None

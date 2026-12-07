@@ -1149,8 +1149,8 @@ export const AdminPage: React.FC = () => {
     });
   };
 
-  const handleCreateSuccess = async (businessId: string) => {
-    toast({ title: 'Бизнес создан' });
+  const handleCreateSuccess = async (businessId: string, isNetwork = false) => {
+    toast({ title: isNetwork ? 'Сеть создана' : 'Бизнес создан' });
     void loadUsers(false);
     await dashboard?.reloadBusinesses();
     if (canSetUpBusiness(businessId)) openInitialSetup(businessId);

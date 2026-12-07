@@ -1,0 +1,471 @@
+"""Preview and collect branches for an existing LocalOS network."""
+
+import csv
+import io
+import uuid
+from pathlib import PurePath
+from urllib.parse import urlsplit
+
+from services.initial_setup_registry_sources import MAP_PROVIDERS, card_id
+from services.initial_setup_sources import clean, source_url
+
+MAX_POINTS = 50
+MAX_INPUT_BYTES = 512_000
+CARD_INTERVAL_SECONDS = 45
+DISCOVERY_JOB = 'initial_setup_network_discover'
+HEADERS = {
+    'название': 'name', 'name': 'name', 'адрес': 'address', 'address': 'address',
+    'яндекс': 'link', 'яндекс карты': 'link', '2гис': 'link', '2gis': 'link',
+    'google': 'link', 'google maps': 'link', 'ссылка': 'link', 'url': 'link',
+}
+
+
+def point_identity(provider, url):
+    identity = card_id(provider, url)
+    if identity or provider != 'google':
+        return identity
+    path = urlsplit(url).path
+    # Google also serves stable /maps/place/... URLs whose identifier is part of the path.
+    return url if path.startswith('/maps/place/') and '/data=' in path else ''
+
+
+def network_context(cursor, business_id, actor, *, lock=False):
+    # Only the network's canonical parent can expose or change its full list.
+    cursor.execute("""SELECT n.id,n.name,n.owner_id,n.entity_group,
+        (%s OR n.owner_id=%s) AS can_manage
+        FROM networks n JOIN businesses b ON b.id=n.id AND b.network_id=n.id
+        WHERE b.id=%s AND b.is_active IS NOT FALSE AND
+          (%s OR n.owner_id=%s OR EXISTS (SELECT 1 FROM network_members m
+           WHERE m.network_id=n.id AND m.user_id=%s AND m.status='active'))"""
+        + (' FOR UPDATE OF n' if lock else ''),
+        (bool(actor.get('is_superadmin')), actor['user_id'], business_id,
+         bool(actor.get('is_superadmin')), actor['user_id'], actor['user_id']))
+    return dict(cursor.fetchone() or {})
+
+
+def file_text(name, data):
+    from services.agent_source_ingestion import extract_text_from_agent_source_bytes
+
+    if PurePath(name).suffix.lower() not in ('.xlsx', '.csv', '.tsv', '.txt'):
+        raise ValueError('Загрузите XLSX, CSV, TSV или TXT.')
+    if len(data) > MAX_INPUT_BYTES:
+        raise ValueError('Размер файла не должен превышать 500 КБ.')
+    text, error = extract_text_from_agent_source_bytes(data, name)
+    if error:
+        raise ValueError(error['message'])
+    return text
+
+
+def parse_rows(text):
+    if not isinstance(text, str) or len(text.encode('utf-8')) > MAX_INPUT_BYTES:
+        raise ValueError('Список слишком длинный.')
+    lines = [line for line in text.lstrip('\ufeff').splitlines() if line.strip() and not line.startswith('sheet: ')]
+    if not lines:
+        raise ValueError('Вставьте ссылки или загрузите файл.')
+    delimiter = '\t' if '\t' in lines[0] else ';' if ';' in lines[0] else ','
+    try:
+        table = list(csv.reader(lines, delimiter=delimiter))
+    except csv.Error:
+        raise ValueError('Не удалось прочитать таблицу. Проверьте формат файла.') from None
+    headers = [HEADERS.get(cell.strip().casefold()) for cell in table[0]]
+    has_header = 'link' in headers and all(header is not None for header in headers)
+    body = table[1:] if has_header else table
+    if len(body) > MAX_POINTS:
+        raise ValueError(f'За один импорт можно добавить до {MAX_POINTS} точек.')
+    rows = []
+    for cells in body:
+        values = dict(zip(headers, cells)) if has_header else {}
+        links = [cell.strip() for index, cell in enumerate(cells)
+                 if cell.strip() and (not has_header or index < len(headers) and headers[index] == 'link')]
+        rows.append({'name': values.get('name', ''), 'address': values.get('address', ''), 'links': links})
+    if not rows:
+        raise ValueError('В файле нет строк с точками.')
+    return rows
+
+
+def normalized_rows(rows):
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_POINTS:
+        raise ValueError(f'Добавьте от 1 до {MAX_POINTS} точек.')
+    result, seen = [], set()
+    for index, raw in enumerate(rows, 1):
+        raw = raw if isinstance(raw, dict) else {}
+        entry = {'row': index, 'name': clean(raw.get('name'), 200), 'address': clean(raw.get('address'), 300),
+                 'links': [], 'status': 'new'}
+        values = raw.get('links')
+        identities, providers = set(), set()
+        if not isinstance(values, list) or not 1 <= len(values) <= 3:
+            entry.update(status='invalid', note='Укажите от одной до трёх прямых ссылок на карты.')
+            values = []
+        for value in values:
+            try:
+                kind, provider, url = source_url(value)
+                identity = point_identity(provider, url) if kind == 'map' else ''
+                if not identity or provider in providers:
+                    raise ValueError
+            except ValueError:
+                entry.update(status='invalid', note='Нужна прямая ссылка на точку, по одной на площадку.')
+                continue
+            providers.add(provider)
+            identities.add((provider, identity))
+            entry['links'].append({'provider': provider, 'url': url, 'identity': identity})
+        if entry['status'] != 'invalid':
+            if identities & seen:
+                entry.update(status='duplicate', note='Эта карточка уже есть в списке.')
+            else:
+                seen |= identities
+        result.append(entry)
+    return result
+
+
+def _existing_points(cursor, network_id):
+    cursor.execute("""SELECT b.id,b.name,b.address,COALESCE(array_agg(m.url)
+        FILTER (WHERE m.url IS NOT NULL),'{}') urls, s.data->'sources' AS sources,
+        s.data->'opportunities' AS opportunities
+        FROM businesses b LEFT JOIN businessmaplinks m ON m.business_id=b.id
+        LEFT JOIN initial_business_setups s ON s.business_id=b.id
+        WHERE b.network_id=%s AND b.id<>%s AND b.is_active IS NOT FALSE
+        GROUP BY b.id,s.data->'sources',s.data->'opportunities' ORDER BY b.name,b.id""", (network_id, network_id))
+    return cursor.fetchall()
+
+
+def _identities(point):
+    for source in (point.get('sources') or {}).values():
+        if source.get('kind') == 'map' and not source.get('competitor'):
+            yield source['provider'], source['url']
+    for url in point['urls']:
+        try:
+            kind, provider, canonical = source_url(url)
+        except ValueError:
+            continue
+        if kind == 'map':
+            yield provider, canonical
+
+
+def preview(cursor, network, rows):
+    from services.company_registry_service import normalize_identity_url
+
+    result = normalized_rows(rows)
+    matches, point_maps = {}, {}
+    for point in _existing_points(cursor, network['id']):
+        for provider, url in _identities(point):
+            if identity := point_identity(provider, url):
+                point_id = str(point['id'])
+                matches.setdefault((provider, identity), set()).add(point_id)
+                point_maps.setdefault(point_id, {}).setdefault(provider, set()).add(identity)
+    seen_locations = set()
+    for entry in result:
+        if entry['status'] != 'new':
+            continue
+        known_points, registry_locations = set(), {}
+        for link in entry['links']:
+            provider, identity, url = link['provider'], link['identity'], link['url']
+            known_points |= matches.get((provider, identity), set())
+            cursor.execute("""SELECT DISTINCT l.id,l.company_id,l.display_name,l.address,
+                EXISTS (SELECT 1 FROM business_company_links bc JOIN businesses other ON other.id=bc.business_id
+                    WHERE bc.company_location_id=l.id AND other.is_active IS NOT FALSE
+                      AND other.network_id IS DISTINCT FROM %s AND other.owner_id IS DISTINCT FROM %s) AS outside_owner
+                FROM company_external_profiles p JOIN company_locations l ON l.id=p.company_location_id
+                WHERE p.provider=ANY(%s) AND p.status='active' AND l.status='active'
+                  AND (p.external_id=%s OR p.canonical_url=%s)
+                LIMIT 6""",
+                (network['id'], network['owner_id'], list(MAP_PROVIDERS[provider]), identity, normalize_identity_url(url)))
+            for location in cursor.fetchall():
+                registry_locations[str(location['id'])] = dict(location)
+        if len(known_points) > 1 or len(registry_locations) > 1 or any(
+            loc['outside_owner'] for loc in registry_locations.values()
+        ):
+            entry.update(status='conflict', note='Карточки связаны с разными точками или другим кабинетом.')
+            continue
+        if known_points:
+            point_id = next(iter(known_points))
+            stored = point_maps[point_id]
+            if any(link['provider'] in stored and link['identity'] not in stored[link['provider']]
+                   for link in entry['links']):
+                entry.update(status='conflict', note='У точки уже другая карточка на этой площадке.')
+                continue
+            entry.update(status='existing', point_id=point_id)
+        if registry_locations:
+            location = next(iter(registry_locations.values()))
+            location_id = str(location['id'])
+            if location_id in seen_locations:
+                entry.update(status='duplicate', note='Эта точка уже указана в другой строке списка.')
+                continue
+            seen_locations.add(location_id)
+            entry.update(location_id=location_id, company_id=str(location['company_id']),
+                         name=entry['name'] or location['display_name'] or '',
+                         address=entry['address'] or location['address'] or '')
+    return result
+
+
+def apply(cursor, network, actor, rows, selected):
+    from services import initial_business_setup as setup
+
+    if not isinstance(selected, list) or any(type(number) is not int for number in selected):
+        raise ValueError('Выберите строки для добавления.')
+    accepted = {number for number in selected}
+    candidates = preview(cursor, network, rows)
+    cursor.execute("""SELECT COALESCE(GREATEST(0,CEIL(EXTRACT(EPOCH FROM MAX(j.next_attempt_at)-NOW()))::int
+        + %s),0) AS delay
+        FROM operator_async_jobs j JOIN businesses b ON b.id=j.business_id
+        WHERE b.network_id=%s AND j.kind='initial_setup_source' AND j.status='queued'""",
+        (CARD_INTERVAL_SECONDS, network['id']))
+    schedule = cursor.fetchone()['delay'] or 0
+    applied = 0
+    for point in candidates:
+        if point['row'] not in accepted or point['status'] not in ('new', 'existing'):
+            continue
+        point_id = point.get('point_id')
+        label_pending = False
+        if not point_id:
+            label_pending = not point['name']
+            point_id = str(uuid.uuid4())
+            cursor.execute("""INSERT INTO businesses(id,owner_id,network_id,name,address,entity_group,is_active)
+                VALUES (%s,%s,%s,%s,%s,%s,TRUE)""",
+                (point_id, network['owner_id'], network['id'], point['name'] or f"{network['name']} · точка",
+                 point['address'] or None, network['entity_group'] or 'client'))
+        if point.get('location_id'):
+            cursor.execute("""INSERT INTO business_company_links
+                (business_id,company_id,company_location_id,relation_role,is_primary)
+                SELECT %s,%s,%s,'owner',TRUE WHERE NOT EXISTS
+                (SELECT 1 FROM business_company_links WHERE business_id=%s AND is_primary IS TRUE)
+                ON CONFLICT DO NOTHING""", (point_id, point['company_id'], point['location_id'], point_id))
+        child = setup.init(cursor, point_id, 'staff' if actor.get('is_superadmin') else 'owner')
+        child['data'].update(started=True, network_import=True)
+        if label_pending:
+            child['data']['network_label_pending'] = True
+        for link in point['links']:
+            prior = next((source for source in child['data'].get('sources', {}).values()
+                         if not source.get('competitor') and source.get('provider') == link['provider']
+                   and point_identity(link['provider'], source['url']) == link['identity']
+                         ), None)
+            cursor.execute('SELECT url FROM businessmaplinks WHERE business_id=%s', (point_id,))
+            stored = cursor.fetchall()
+            if not any(point_identity(link['provider'], item['url']) == link['identity'] for item in stored):
+                cursor.execute("""INSERT INTO businessmaplinks (id,business_id,user_id,url,map_type)
+                    VALUES (%s,%s,%s,%s,%s)""",
+                    (str(uuid.uuid4()), point_id, network['owner_id'], link['url'], link['provider']))
+            if prior:
+                continue
+            key = setup.register_source(child, link['url'])
+            setup.queue_source(cursor, child, actor['user_id'], key)
+            delay_job(cursor, child['data']['sources'][key].get('job_id'), schedule)
+            schedule += CARD_INTERVAL_SECONDS
+        setup.persist(cursor, child)
+        applied += 1
+    return applied
+
+
+def finish_card(cursor, row, actor_id, key):
+    from services import initial_business_setup as setup, initial_setup_opportunities
+
+    source = row['data']['sources'][key]
+    if source['kind'] != 'map' or source.get('competitor'):
+        return
+    if source['status'] == 'unavailable' and source.get('note', '').startswith('Яндекс временно ограничил'):
+        attempt = int(source.get('attempt', 0))
+        if attempt < 3:
+            setup.queue_source(cursor, row, actor_id, key, retry=True)
+            delay_job(cursor, source['job_id'], 300 if attempt == 1 else 900)
+            source['note'] = 'Яндекс временно ограничил чтение. Повторим позже.'
+        return
+    if source['status'] != 'ready':
+        return
+    observations = {entry['field']: entry['text'] for entry in source.get('profile', [])}
+    name = source.get('name') if row['data'].pop('network_label_pending', False) else None
+    cursor.execute("""UPDATE businesses SET name=COALESCE(%s,name),
+        address=COALESCE(NULLIF(address,''),%s), city=COALESCE(NULLIF(city,''),%s),
+        geo_lat=COALESCE(geo_lat,%s), geo_lon=COALESCE(geo_lon,%s), updated_at=NOW()
+        WHERE id=%s""", (name, observations.get('address'),
+                          observations.get('city'), source.get('latitude'), source.get('longitude'),
+                          row['business_id']))
+    profile = setup.read_business(cursor, row['business_id'])
+    if source.get('latitude') is not None and source.get('longitude') is not None:
+        initial_setup_opportunities.queue(cursor, row, profile, actor_id)
+
+
+def retry(cursor, network_id, actor, point_id, key, kind):
+    from services import initial_business_setup as setup, initial_setup_reviews
+
+    if not isinstance(point_id, str) or not isinstance(key, str):
+        raise ValueError('Выберите карточку точки.')
+    cursor.execute("""SELECT id FROM businesses WHERE id=%s AND network_id=%s AND id<>%s
+        AND is_active IS NOT FALSE FOR UPDATE""", (point_id, network_id, network_id))
+    if not cursor.fetchone():
+        raise ValueError('Точка недоступна.')
+    child = setup.load(cursor, point_id, lock=True)
+    source = (child.get('data', {}).get('sources') or {}).get(key, {})
+    if not source or source.get('competitor') or source.get('kind') != 'map':
+        raise ValueError('Карточка недоступна.')
+    if kind == 'reviews':
+        initial_setup_reviews.queue(cursor, child, actor['user_id'], key, retry=True)
+    elif source.get('status') in ('unavailable', 'queued', 'link_only'):
+        if setup._source_is_reading(cursor, point_id, source):
+            return
+        source['status'] = 'unavailable'
+        setup.queue_source(cursor, child, actor['user_id'], key, retry=True)
+    else:
+        raise ValueError('Повторное чтение этой карточки сейчас недоступно.')
+    setup.persist(cursor, child)
+
+
+def view(cursor, network):
+    points = _existing_points(cursor, network['id'])
+    job_ids = set()
+    for point in points:
+        for item in (point['sources'] or {}).values():
+            job_ids.update((item.get('job_id'), (item.get('reviews_job') or {}).get('id')))
+        job_ids.add((point['opportunities'] or {}).get('job_id'))
+    job_ids.discard(None)
+    jobs = {}
+    if job_ids:
+        cursor.execute("""SELECT id,status FROM operator_async_jobs WHERE id=ANY(%s)
+            AND business_id=ANY(%s)""", (list(job_ids), [str(point['id']) for point in points]))
+        jobs = {str(job['id']): job['status'] for job in cursor.fetchall()}
+    result, partners = [], {}
+    for point in points:
+        point_sources, represented = [], set()
+        for key, source in (point['sources'] or {}).items():
+            if source['kind'] != 'map' or source.get('competitor'):
+                continue
+            provider = source['provider']
+            represented.add((provider, point_identity(provider, source['url'])))
+            status = source['status']
+            if status == 'queued':
+                job_status = jobs.get(source.get('job_id'))
+                status = job_status if job_status in ('queued', 'running') else 'unavailable'
+            review = source.get('review_import')
+            if review_id := (source.get('reviews_job') or {}).get('id'):
+                job_status = jobs.get(review_id)
+                review = {'status': job_status if job_status in ('queued', 'running') else 'unavailable',
+                          'count': (review or {}).get('count')}
+            if not review:
+                review = {'status': 'unsupported' if provider != 'yandex' else 'waiting_for_card'}
+            point_sources.append({'key': key, 'url': source['url'], 'provider': provider, 'status': status,
+                                  'note': source.get('note'), 'reviews': review})
+        for provider, url in _identities(point):
+            identity = point_identity(provider, url)
+            if identity and (provider, identity) not in represented:
+                represented.add((provider, identity))
+                point_sources.append({'url': url, 'provider': provider, 'status': 'saved'})
+        opportunity = point['opportunities'] or {}
+        partner_state = opportunity.get('status') or 'waiting_for_address'
+        if partner_state in ('queued', 'running'):
+            job_status = jobs.get(opportunity.get('job_id'))
+            partner_state = job_status if job_status in ('queued', 'running') else 'failed'
+        if partner_state == 'ready' and not opportunity.get('has_location'):
+            partner_state = 'waiting_for_address'
+        for candidate in opportunity.get('partners') or []:
+            previous = partners.get(candidate['id'])
+            if previous is None or candidate['distance_m'] < previous['distance_m']:
+                partners[candidate['id']] = {**candidate, 'point_name': point['name']}
+        result.append({'id': str(point['id']), 'name': point['name'], 'address': point['address'],
+                       'cards': point_sources, 'partners': partner_state})
+    cursor.execute("""SELECT id,status,result_json FROM operator_async_jobs
+        WHERE business_id=%s AND kind=%s ORDER BY created_at DESC LIMIT 1""", (network['id'], DISCOVERY_JOB))
+    job = cursor.fetchone() or {}
+    discovery = {'id': str(job['id']), 'status': job['status'], **(job['result_json'] or {})} if job else None
+    return {'name': network['name'], 'can_manage': network['can_manage'], 'points': result,
+            'partners': sorted(partners.values(), key=lambda item: item['distance_m']),
+            'discovery': discovery,
+            'working': job.get('status') in ('queued', 'running') or any(point['partners'] in ('queued', 'running') or any(
+                card['status'] in ('queued', 'running') or (card.get('reviews') or {}).get('status') in ('queued', 'running')
+                for card in point['cards']) for point in result)}
+
+
+def delay_job(cursor, job_id, seconds):
+    if job_id and seconds > 0:
+        cursor.execute("""UPDATE operator_async_jobs
+            SET next_attempt_at=NOW()+make_interval(secs => %s)
+            WHERE id=%s AND status='queued'""", (seconds, job_id))
+
+
+def discover(cursor, network):
+    """Exact brand matches in the existing public map registry; return suggestions for review."""
+    cursor.execute("""SELECT l.id,l.display_name,l.address,array_agg(p.canonical_url ORDER BY p.provider,p.id) urls
+        FROM companies c JOIN company_locations l ON l.company_id=c.id AND l.status='active'
+        JOIN company_external_profiles p ON p.company_location_id=l.id
+          AND p.status='active' AND p.canonical_url IS NOT NULL AND p.provider=ANY(%s)
+        WHERE c.merged_into_company_id IS NULL AND c.status IN ('active','observed')
+          AND (LOWER(BTRIM(c.canonical_name))=LOWER(BTRIM(%s)) OR EXISTS (
+          SELECT 1 FROM business_company_links bc JOIN businesses b ON b.id=bc.business_id
+          WHERE b.network_id=%s AND bc.company_id=c.id AND b.is_active IS NOT FALSE))
+          AND NOT EXISTS (SELECT 1 FROM business_company_links bc JOIN businesses b ON b.id=bc.business_id
+          WHERE bc.company_location_id=l.id AND b.network_id=%s AND b.is_active IS NOT FALSE)
+        GROUP BY l.id,l.display_name,l.address ORDER BY l.display_name,l.id LIMIT %s""",
+        ([alias for group in MAP_PROVIDERS.values() for alias in group], network['name'],
+         network['id'], network['id'], MAX_POINTS))
+    rows = []
+    for location in cursor.fetchall():
+        links = {}
+        for url in location['urls']:
+            try:
+                kind, provider, canonical = source_url(url)
+            except ValueError:
+                continue
+            if kind == 'map' and point_identity(provider, canonical):
+                links.setdefault(provider, canonical)
+        if links:
+            rows.append({'name': location['display_name'], 'address': location['address'], 'links': list(links.values())})
+    return rows
+
+
+def start_discovery(cursor, network, actor):
+    from services.operator_async_jobs import create_operator_async_job
+
+    cursor.execute("""SELECT id FROM operator_async_jobs WHERE business_id=%s AND kind=%s
+        AND (status IN ('queued','running') OR created_at > NOW()-INTERVAL '1 minute') LIMIT 1""",
+        (network['id'], DISCOVERY_JOB))
+    if not cursor.fetchone():
+        create_operator_async_job(cursor, user_id=actor['user_id'], action_id=None, business_id=network['id'],
+            kind=DISCOVERY_JOB, payload={}, idempotency_key='network-point-discovery:' + uuid.uuid4().hex,
+            stage='Ищем остальные точки', max_attempts=1)
+
+
+def process_discovery(job):
+    from database_manager import DatabaseManager
+    from services.business_permissions import load_actor
+    from services.initial_setup_opportunities import _observe_search_results
+    from services.initial_setup_sources import read_yandex_places
+    from urllib3.exceptions import HTTPError
+
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        actor = load_actor(cursor, job['user_id'])
+        network = network_context(cursor, job['business_id'], actor)
+        if not network.get('can_manage'):
+            return {'state': 'obsolete'}
+        cursor.execute("""SELECT DISTINCT ON (city) city, geo_lat,geo_lon FROM businesses
+            WHERE network_id=%s AND is_active IS NOT FALSE AND NULLIF(BTRIM(city),'') IS NOT NULL
+              AND geo_lat BETWEEN -90 AND 90 AND geo_lon BETWEEN -180 AND 180
+            ORDER BY city,id LIMIT 3""", (network['id'],))
+        centers = cursor.fetchall()
+        db.conn.rollback()
+        found = {}
+        checked = 0
+        for center in centers:
+            try:
+                candidates = read_yandex_places(center['city'], network['name'], float(center['geo_lat']),
+                                               float(center['geo_lon']), 0.5, 0.5)
+            except (HTTPError, OSError, ValueError):
+                continue
+            checked += 1
+            for candidate in candidates:
+                if candidate['name'].strip().casefold() == network['name'].strip().casefold():
+                    found.setdefault(candidate['source_url'], candidate)
+        network = network_context(cursor, job['business_id'], load_actor(cursor, job['user_id']))
+        if not network.get('can_manage'):
+            return {'state': 'obsolete'}
+        cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE id=%s AND lease_token=%s
+            AND status='running' FOR UPDATE""", (job['id'], job['lease_token']))
+        if not cursor.fetchone():
+            return {'state': 'obsolete'}
+        if found:
+            _observe_search_results(db.conn, list(found.values())[:MAX_POINTS])
+        rows = discover(cursor, network)
+        candidates = preview(cursor, network, rows) if rows else []
+        db.conn.commit()
+        return {'state': 'ready', 'cities_checked': checked, 'cities_available': len(centers),
+                'rows': [row for row in candidates if row['status'] != 'existing']}
+    finally:
+        db.rollback_and_close()

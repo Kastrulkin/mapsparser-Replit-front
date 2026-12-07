@@ -9,6 +9,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { api } from '@/services/api';
 import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
+import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from './NetworkSetupPanel';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
 type Proposal = {
@@ -69,7 +70,7 @@ type Setup = {
   comparisons: Comparison[];
   activity: { message: string; reply: string; at: string }[];
 };
-type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string };
+type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null };
 type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
 type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
@@ -98,6 +99,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(false);
   const [notice, setNotice] = useState('');
+  const [networkRequest, setNetworkRequest] = useState<NetworkSetupRequest | null>(null);
   const context = active ? businessId : null;
   const generation = useRef(0);
   const mutation = useRef(0);
@@ -121,6 +123,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
     mutation.current += 1;
     setData(null);
     setNotice('');
+    setNetworkRequest(null);
     setError('');
     setBusy(false);
     inFlight.current = false;
@@ -147,6 +150,13 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
 
   const send = async (action: Action) => {
     if (!context || inFlight.current) return false;
+    if (data?.network_business_id === context && (state?.can_edit ?? data.can_edit) && action.message) {
+      const request = networkChatRequest(action.message);
+      if (request) {
+        setNetworkRequest(request);
+        return true;
+      }
+    }
     inFlight.current = true;
     generation.current += 1;
     const issued = ++mutation.current;
@@ -173,7 +183,8 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
       }
     }
   };
-  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh };
+  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh,
+    networkBusinessId: data?.network_business_id === context ? context : null, networkRequest };
 }
 
 function ViewLinks({ businessId }: { businessId: string }) {
@@ -645,7 +656,7 @@ function OpportunityReplies({ opportunities }: { opportunities?: SetupOpportunit
 }
 
 function RestartSetup({ setup, requested, onDismiss }: {
-  setup: ReturnType<typeof useInitialBusinessSetup>;
+  setup: Pick<ReturnType<typeof useInitialBusinessSetup>, 'error' | 'busy' | 'send'>;
   requested?: boolean;
   onDismiss?: () => void;
 }) {
@@ -673,8 +684,11 @@ function RestartSetup({ setup, requested, onDismiss }: {
   </AlertDialog>;
 }
 
+type SetupController = ReturnType<typeof useInitialBusinessSetup>;
+
 export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onRestartDismiss }: {
-  setup: ReturnType<typeof useInitialBusinessSetup>;
+  setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest'>
+    & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest'>>;
   isStaff: boolean;
   onExit: () => void;
   restartRequested?: boolean;
@@ -699,10 +713,17 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
 
   return <section className="mx-auto max-w-4xl space-y-3" aria-labelledby="initial-setup-title">
     <header className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
-      <h2 id="initial-setup-title" className="text-sm font-semibold">Первичная настройка</h2>
+      <h2 id="initial-setup-title" className="text-sm font-semibold">{setup.networkBusinessId ? 'Первичная настройка сети' : 'Первичная настройка'}</h2>
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
-    {!state?.sources.length && !state?.saved && !run.working && <SetupReply>
+    {setup.networkBusinessId && <NetworkSetupPanel key={setup.networkBusinessId}
+      businessId={setup.networkBusinessId} request={setup.networkRequest ?? null} />}
+    {!setup.networkBusinessId && state?.opportunities && <section aria-label="Партнёрства" className="space-y-2 border-b pb-3">
+      <h3 className="px-1 text-sm font-semibold">Партнёрства</h3>
+      {run.searchingOpportunities ? <SetupReply active><p role="status">Ищем партнёров рядом…</p></SetupReply>
+        : <OpportunityReplies opportunities={state.opportunities} />}
+    </section>}
+    {!setup.networkBusinessId && !state?.sources.length && !state?.saved && !run.working && <SetupReply>
       <p>Пришлите ссылку на карты, сайт или соцсеть.</p>
       {canEdit && !state?.started && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void send({ action: 'start' })}>Начать без ссылки</Button>}
     </SetupReply>}
@@ -721,7 +742,6 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
         <p>Они пригодятся для первого контент-плана.</p>
       </SetupReply>}
       <PhotoReply photos={state.photo_report} send={state.can_edit ? send : undefined} busy={busy} />
-      <OpportunityReplies opportunities={state.opportunities} />
     </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
     {notice && !run.working && !(state?.saved && notice.startsWith('Данные сохранены.')) && <SetupReply><p role="status">{notice}</p></SetupReply>}

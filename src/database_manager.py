@@ -1472,7 +1472,7 @@ class DatabaseManager:
         )
         return [dict(row) for row in cursor.fetchall()]
     
-    def create_network(self, name: str, owner_id: str, description: str = None) -> str:
+    def create_network(self, name: str, owner_id: str, description: str = None, *, commit: bool = True) -> str:
         """Создать новую сеть"""
         network_id = str(uuid.uuid4())
         cursor = self.conn.cursor()
@@ -1486,7 +1486,8 @@ class DatabaseManager:
             network_name=name,
             description=description,
         )
-        self.conn.commit()
+        if commit:
+            self.conn.commit()
         return network_id
 
     def ensure_network_parent_business(

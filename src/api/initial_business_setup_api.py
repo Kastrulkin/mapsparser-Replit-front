@@ -7,7 +7,7 @@ from flask import Blueprint, jsonify, request, send_file
 
 from core.auth_helpers import require_auth_from_request
 from database_manager import DatabaseManager
-from services import initial_business_setup as setup
+from services import initial_business_setup as setup, initial_setup_network
 from services.business_permissions import actor_roles, roles_allow
 
 
@@ -57,6 +57,64 @@ def setup_for_viewer(cursor, row, profile, can_edit, actor_id):
     return result
 
 
+@initial_setup_bp.route('/<business_id>/network-points', methods=['GET', 'POST'])
+def setup_network_points(business_id):
+    actor = require_auth_from_request()
+    if not actor or actor.get('session_kind') == 'demo':
+        return reply({'error': 'Требуется вход.'}, 401)
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        if not setup.actor_allowed(cursor, business_id, actor):
+            return reply({'network': None})
+        form = request.mimetype == 'multipart/form-data'
+        if request.method == 'POST' and form and (request.content_length or 0) > initial_setup_network.MAX_INPUT_BYTES + 8192:
+            return reply({'error': 'Размер файла не должен превышать 500 КБ.'}, 400)
+        value = payload() if request.method == 'POST' and not form else {}
+        action = 'preview' if form else value.get('action')
+        network = initial_setup_network.network_context(cursor, business_id, actor, lock=action in ('apply', 'retry', 'discover'))
+        if not network:
+            return reply({'network': None})
+        if request.method == 'GET':
+            return reply({'network': initial_setup_network.view(cursor, network)})
+        if not network['can_manage']:
+            return reply({'error': 'Добавлять точки может владелец сети или сотрудник LocalOS.'}, 403)
+        if form:
+            upload = request.files.get('file')
+            if not upload:
+                raise ValueError('Выберите файл со списком точек.')
+            text = initial_setup_network.file_text(upload.filename or '', upload.read(initial_setup_network.MAX_INPUT_BYTES + 1))
+            rows = initial_setup_network.parse_rows(text)
+        else:
+            rows = value.get('rows')
+        if action == 'discover':
+            initial_setup_network.start_discovery(cursor, network, actor)
+            db.conn.commit()
+            return reply({'network': initial_setup_network.view(cursor, network)})
+        if action == 'preview':
+            if rows is None:
+                rows = initial_setup_network.parse_rows(value.get('text'))
+            return reply({'rows': initial_setup_network.preview(cursor, network, rows)})
+        if action == 'apply' and value.get('confirmed') is True:
+            count = initial_setup_network.apply(cursor, network, actor, rows, value.get('selected'))
+            db.conn.commit()
+            return reply({'added': count, 'network': initial_setup_network.view(cursor, network)})
+        if action == 'retry':
+            initial_setup_network.retry(cursor, network['id'], actor, value.get('point_id'), value.get('key'), value.get('kind'))
+            db.conn.commit()
+            return reply({'network': initial_setup_network.view(cursor, network)})
+        raise ValueError('Укажите действие или подтвердите добавление точек.')
+    except ValueError as error:
+        return reply({'error': str(error)}, 400)
+    except PermissionError:
+        return reply({'error': 'Нет права на это действие.'}, 403)
+    except Exception as error:
+        logger.warning('Network point setup failed: %s', type(error).__name__)
+        return reply({'error': 'Не удалось обработать точки. Попробуйте позже.'}, 503)
+    finally:
+        db.rollback_and_close()
+
+
 @initial_setup_bp.get('/availability')
 def staff_availability():
     actor = require_auth_from_request()
@@ -91,6 +149,7 @@ def business_setup(business_id):
             if not profile:
                 return reply({'error': 'Компания недоступна.'}, 404)
             return reply({'available': True, 'can_edit': can_edit,
+                          'network_business_id': business_id if profile.get('network_id') == business_id else None,
                           'setup': setup_for_viewer(cursor, row, profile, can_edit, actor['user_id'])})
         if not can_edit:
             return reply({'error': 'Настройку может сохранить владелец или сотрудник с правом настройки.'}, 403)
@@ -118,7 +177,8 @@ def business_setup(business_id):
         profile = setup.read_business(cursor, business_id)
         result = setup_for_viewer(cursor, row, profile, can_edit, actor['user_id'])
         db.conn.commit()
-        return reply({'available': True, 'setup': result, 'message': message})
+        return reply({'available': True, 'setup': result, 'message': message,
+                      'network_business_id': business_id if profile.get('network_id') == business_id else None})
     except setup.Conflict as error:
         return reply({'error': str(error)}, 409)
     except PermissionError:

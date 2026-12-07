@@ -373,10 +373,17 @@ def create_business():
             return jsonify({"error": "Необходимо указать owner_id или owner_email для создания бизнеса"}), 400
 
         try:
-            business_id = db.create_business(name, description, industry, owner_id)
+            is_network = data.get("is_network") is True
+            if is_network:
+                business_id = db.create_network(name, owner_id, description, commit=False)
+                if data.get("business_type"):
+                    db.conn.cursor().execute("UPDATE businesses SET business_type=%s WHERE id=%s",
+                                             (data["business_type"], business_id))
+            else:
+                business_id = db.create_business(name, description, industry, owner_id)
             db.conn.commit()
             db.close()
-            return jsonify({"success": True, "business_id": business_id, "owner_id": owner_id})
+            return jsonify({"success": True, "business_id": business_id, "owner_id": owner_id, "is_network": is_network})
         except Exception:
             exc = sys.exc_info()[1]
             db.conn.rollback()
