@@ -670,3 +670,23 @@ def test_worker_syncs_telegram_and_email_before_dispatch():
     assert "sync_email_replies" in sync_block
     assert worker_block.index("_sync_outreach_replies_if_due") < worker_block.index("dispatch_due_outreach_queue")
     assert "OUTREACH_REPLY_SYNC_FAIL_CLOSED" in sync_block
+
+
+def test_quoted_contact_does_not_bind_an_unconfirmed_sender():
+    candidates = [{'id': 'queue', 'provider_message_id': '<original@example.test>',
+                   'recipient_value': 'lead@example.test'}]
+    assert _match_queue_item({'from_email': 'different@example.test',
+        'body': 'Contact lead@example.test; quoted <original@example.test>'}, candidates) is None
+    assert _match_queue_item({'from_email': 'different@example.test',
+        'in_reply_to': '<original@example.test>', 'body': 'Actual response'}, candidates)['id'] == 'queue'
+
+
+def test_recipient_match_does_not_guess_between_campaigns():
+    candidates = [{'id': 'one', 'recipient_value': 'same@example.test',
+                   'provider_message_id': '<one@example.test>'},
+                  {'id': 'two', 'recipient_value': 'same@example.test',
+                   'provider_message_id': '<two@example.test>'}]
+    assert _match_queue_item({'from_email': 'same@example.test'}, candidates) is None
+    assert _match_queue_item({'from_email': 'same@example.test',
+        'in_reply_to': '<two@example.test>',
+        'references': '<one@example.test> <two@example.test>'}, candidates)['id'] == 'two'

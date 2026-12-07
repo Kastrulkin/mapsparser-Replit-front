@@ -5,6 +5,8 @@ import { Link, useOutletContext } from 'react-router-dom';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
 import { HttpError, newAuth } from '@/lib/auth_new';
+import { readPartnership } from '@/components/prospecting/readPartnership';
+import { PartnershipReadOnlyContext } from '@/components/prospecting/PartnershipReadOnly';
 
 type ActivityContext = { currentBusinessId?: string | null };
 type Area = 'all' | 'outreach' | 'operator' | 'automation' | 'content';
@@ -142,7 +144,7 @@ export function PartnershipActivityBoundary({ children }: { children: ReactNode 
   useEffect(() => {
     if (!currentBusinessId) return;
     const controller = new AbortController();
-    void newAuth.makeRequest(activityURL(currentBusinessId, { access_only: '1' }), { signal: controller.signal })
+    void readPartnership(activityURL(currentBusinessId, { access_only: '1' }), { signal: controller.signal })
       .then((data: { can_operate: boolean }) => {
         if (!controller.signal.aborted) setAccess({ businessId: currentBusinessId, canOperate: data.can_operate });
       })
@@ -155,7 +157,10 @@ export function PartnershipActivityBoundary({ children }: { children: ReactNode 
   if (!currentBusinessId) return children;
   if (access?.businessId !== currentBusinessId) return <p role="status">Загружаем партнёрства…</p>;
   if (access.canOperate === true) return children;
-  if (access.canOperate === false) return <BusinessActivityPage outreachOnly />;
+  if (access.canOperate === false) return <PartnershipReadOnlyContext.Provider value={true}>
+    <p role="status" className="text-sm text-muted-foreground">Режим наблюдения: доступны списки, история и сохранённые черновики. Изменения и отправка недоступны.</p>
+    {children}
+  </PartnershipReadOnlyContext.Provider>;
   return <div role="alert" className="space-y-2">
     <p>Не удалось проверить доступ к этому бизнесу.</p>
     <Button type="button" variant="outline" onClick={() => { setAccess(null); setAttempt(value => value + 1); }}>Повторить</Button>

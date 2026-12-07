@@ -17,7 +17,7 @@ describe('Outreach continuation', () => {
     render(<OutreachContinuation businessId="b" />);
     await act(async () => {});
     expect(screen.queryByRole('button', { name: 'Новый поиск' })).not.toBeInTheDocument();
-    expect(request).toHaveBeenCalledWith('/partnership/continuations?business_id=b');
+    expect(request).toHaveBeenCalledWith('/partnership/continuations?business_id=b', expect.objectContaining({ signal: expect.any(AbortSignal) }));
     expect(request).toHaveBeenCalledTimes(1);
   });
   it('starts only after explicit review action with current revision', async () => {
@@ -70,5 +70,26 @@ it('shows shortage replenishment only when this business supports it', async () 
   expect(option).not.toBeChecked();
   await userEvent.click(option);
   expect(option).toBeChecked();
+  vi.restoreAllMocks();
+});
+
+it('shows saved tasks to an observer without offering mutation controls', async () => {
+  const request = vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ enabled: true, can_write: false, items: [task] });
+  render(<OutreachContinuation businessId="b" />);
+  expect(await screen.findByText('Agencies')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Начать поиск' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Переименовать' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Изменить условия поиска' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Новый поиск' })).not.toBeInTheDocument();
+  expect(request.mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
+  vi.restoreAllMocks();
+});
+
+it('keeps saved collections readable when new search is disabled', async () => {
+  vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ enabled: false, items: [task] });
+  render(<OutreachContinuation businessId="b" />);
+  expect(await screen.findByText('Agencies')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Начать поиск' })).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Новый поиск' })).not.toBeInTheDocument();
   vi.restoreAllMocks();
 });

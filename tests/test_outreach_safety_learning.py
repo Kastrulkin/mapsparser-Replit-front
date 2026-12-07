@@ -958,3 +958,15 @@ def test_worker_dispatch_is_limited_to_versioned_campaign_cohort():
     assert "q.campaign_touch_id IS NOT NULL" in dispatcher
     assert "campaign.business_id IN" in dispatcher
     assert "campaign.scope_type = 'platform'" in dispatcher
+
+
+def test_automatic_receipt_confirmation_and_explicit_warmup_are_not_human():
+    for payload in [
+        {'body': '+++ Eingangsbestätigung +++ Wir bestätigen den Eingang Ihrer E-Mail.'},
+        {'body': 'We confirm that your email has been received. Your request is being processed.'},
+        {'classification': 'warmup', 'body': 'Hi, how are you?'},
+    ]:
+        result = classify_inbound_event(payload)
+        assert result['is_human'] is False
+        assert result['stops_campaign'] is False
+    assert classify_inbound_event({'body': 'We do all across the globe'})['is_human'] is True

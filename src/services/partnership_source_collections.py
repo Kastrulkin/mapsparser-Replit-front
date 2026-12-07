@@ -38,7 +38,7 @@ def collection_view(cursor, row, *, viewer_id):
 
 
 def saved_collection_response(cursor, *, business_id, viewer_id, task_id=None):
-    """Caller retains normal tenant, business-write and tariff checks."""
+    """Caller authorizes tenant-scoped reads; mutations retain separate write checks."""
     rows = load_collections(cursor, business_id=business_id, task_id=task_id)
     if task_id:
         if not rows:

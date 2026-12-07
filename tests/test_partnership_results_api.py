@@ -88,3 +88,12 @@ def test_denied_point_never_queries_or_exposes_collection_summaries(monkeypatch)
         raise AssertionError('Collections require existing location permissions')
     monkeypatch.setattr(partnership_source_collections, 'collection_summaries', no_read)
     assert browser.get('/api/partnership/results?scope_type=network&scope_id=n1').status_code == 403
+
+
+
+def test_read_keeps_the_existing_paid_capability_boundary(monkeypatch):
+    client = setup(monkeypatch)
+    from flask import jsonify
+    monkeypatch.setattr(partnership_leads_api.service, '_partnership_write_access',
+                        lambda *args: (jsonify(error='payment_required'), 402))
+    assert client.get('/api/partnership/results?scope_id=b1').status_code == 402

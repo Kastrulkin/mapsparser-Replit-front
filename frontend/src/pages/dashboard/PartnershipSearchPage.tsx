@@ -952,24 +952,36 @@ export const PartnershipSearchPage: React.FC = () => {
   const loadDrafts = async () => {
     if (!currentBusinessId) return;
     const epoch = leadsRequestVersion.current;
-    const data = await loadPartnershipDrafts(currentBusinessId, selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined);
-    if (epoch !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
-    setDrafts(Array.isArray(data.drafts) ? data.drafts : []);
-    setSelectedDraftIds((prev) => prev.filter((id) => (data.drafts || []).some((x: { id: string }) => x.id === id)));
+    try {
+      const data = await loadPartnershipDrafts(currentBusinessId, selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined);
+      if (epoch !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
+      setDrafts(Array.isArray(data.drafts) ? data.drafts : []);
+      setSelectedDraftIds((prev) => prev.filter((id) => (data.drafts || []).some((x: { id: string }) => x.id === id)));
+    } catch (issue) {
+      if (epoch === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) {
+        setError(getRequestErrorMessage(issue, 'Не удалось загрузить черновики. Повторите попытку.'));
+      }
+    }
   };
 
   const loadBatches = async () => {
     if (!currentBusinessId) return;
     const epoch = leadsRequestVersion.current;
-    const data = await loadPartnershipBatches(currentBusinessId, selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined);
-    if (epoch !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
-    setBatches(Array.isArray(data.batches) ? data.batches : []);
-    const queueIds = (Array.isArray(data.batches) ? data.batches : [])
-      .flatMap((batch: PartnershipBatch) => (Array.isArray(batch.items) ? batch.items : []))
-      .map((item: { id: string }) => item.id);
-    setSelectedQueueIds((prev) => prev.filter((id) => queueIds.includes(id)));
-    setQueueReadyDrafts(Array.isArray(data.ready_drafts) ? data.ready_drafts : []);
-    setReactions(Array.isArray(data.reactions) ? data.reactions : []);
+    try {
+      const data = await loadPartnershipBatches(currentBusinessId, selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined);
+      if (epoch !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
+      setBatches(Array.isArray(data.batches) ? data.batches : []);
+      const queueIds = (Array.isArray(data.batches) ? data.batches : [])
+        .flatMap((batch: PartnershipBatch) => (Array.isArray(batch.items) ? batch.items : []))
+        .map((item: { id: string }) => item.id);
+      setSelectedQueueIds((prev) => prev.filter((id) => queueIds.includes(id)));
+      setQueueReadyDrafts(Array.isArray(data.ready_drafts) ? data.ready_drafts : []);
+      setReactions(Array.isArray(data.reactions) ? data.reactions : []);
+    } catch (issue) {
+      if (epoch === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) {
+        setError(getRequestErrorMessage(issue, 'Не удалось загрузить очередь отправки. Повторите попытку.'));
+      }
+    }
   };
 
   const loadLearningMetrics = async () => {

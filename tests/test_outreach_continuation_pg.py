@@ -225,9 +225,15 @@ def test_api_create_read_start_and_viewer_denial(execution,monkeypatch):
     from flask import Flask
     from api import partnership_leads_api
     from api.prospecting import access_schema
+    from api import admin_prospecting
+    from services import partnership_group_view
     from services import partnership_leads_service
-    monkeypatch.setattr(access_schema,'_require_auth',lambda:({'user_id':'u','is_active':True},None))
-    monkeypatch.setattr(access_schema,'_resolve_business_for_user',lambda cursor,user,requested:requested)
+    monkeypatch.setattr(admin_prospecting, '_require_auth', lambda: ({'user_id': 'u', 'is_active': True}, None))
+    monkeypatch.setattr(access_schema, '_require_auth', admin_prospecting._require_auth)
+    # Aggregation has its own integration tests; keep this fixture focused on
+    # actual membership resolution, persisted jobs and mutation authorization.
+    monkeypatch.setattr(outreach_continuation, 'delivery_report', lambda *args: {})
+    monkeypatch.setattr(partnership_group_view, 'enrich_group', lambda *args, **kwargs: None)
     monkeypatch.setattr(partnership_leads_service,'_partnership_write_access',lambda *args:None)
     app=Flask(__name__)
     app.register_blueprint(partnership_leads_api.partnership_leads_bp)
@@ -236,11 +242,32 @@ def test_api_create_read_start_and_viewer_denial(execution,monkeypatch):
     assert response.status_code==200,response.json
     task=response.json
     assert task['status']=='waiting_for_review'
-    assert client.get('/api/partnership/continuations?business_id=b').json['items'][0]['id']==task['id']
+    listing = client.get('/api/partnership/continuations?business_id=b')
+    assert listing.status_code == 200, listing.json
+    assert listing.json['items'][0]['id'] == task['id']
     assert client.post('/api/partnership/continuations/'+task['id'],json={'business_id':'b','action':'start','revision':task['revision']}).json['status']=='queued'
-    monkeypatch.setattr(access_schema,'_require_auth',lambda:({'user_id':'u2','is_active':True},None))
+    monkeypatch.setattr(admin_prospecting, '_require_auth', lambda: ({'user_id': 'u2', 'is_active': True}, None))
+    monkeypatch.setattr(access_schema, '_require_auth', admin_prospecting._require_auth)
     cur.execute("INSERT INTO business_members VALUES ('b','u2','viewer','active')")
     assert client.post('/api/partnership/continuations/'+task['id'],json={'business_id':'b','action':'pause','revision':task['revision']}).status_code==403
+    observer_list = client.get('/api/partnership/continuations?business_id=b')
+    assert observer_list.status_code == 200
+    assert observer_list.json['can_write'] is False
+    assert client.get('/api/partnership/continuations/'+task['id']+'?business_id=b').status_code == 200
+    assert client.get('/api/partnership/continuations?business_id=foreign').status_code == 403
+    assert client.get('/api/partnership/continuations/'+task['id']+'?business_id=foreign').status_code == 403
+    for payload in [
+        {'config': config()}, {'operation': 'preview', 'config': config()},
+        *[{'action': action, 'revision': task['revision']} for action in
+          ['start', 'resume', 'retry_failed', 'stop', 'rename', 'acknowledge_search']],
+    ]:
+        path = '/api/partnership/continuations' + ('/'+task['id'] if 'action' in payload else '')
+        assert client.post(path, json={'business_id': 'b', **payload}).status_code == 403
+    from flask import jsonify
+    monkeypatch.setattr(partnership_leads_service, '_partnership_write_access',
+                        lambda *args: (jsonify(error='payment_required'), 402))
+    assert client.get('/api/partnership/continuations?business_id=b').status_code == 402
+
 
 
 def test_misconfigured_gateway_never_starts_paid_search(execution,monkeypatch):

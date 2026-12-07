@@ -49,7 +49,7 @@ def _dict(row: Any) -> dict[str, Any]:
 def _reference_tokens(reply: dict[str, Any]) -> set[str]:
     raw = " ".join(
         str(reply.get(key) or "")
-        for key in ("in_reply_to", "references", "body", "dsn_original_message_ids")
+        for key in ("in_reply_to", "references", "dsn_original_message_ids")
     )
     return {token.strip().lower() for token in re.findall(r"<[^<>\s]+>", raw)}
 
@@ -271,10 +271,14 @@ def _load_non_author_queue_candidates(
 
 def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any] | None:
     references = _reference_tokens(reply)
-    for candidate in candidates:
-        message_id = str(candidate.get("provider_message_id") or "").strip().lower()
-        if message_id and message_id in references:
-            return candidate
+    # A quoted address or Message-ID in prose is not proof of a relationship.
+    # Prefer the immediate parent header, then require an unambiguous thread.
+    parent = _reference_tokens({'in_reply_to': reply.get('in_reply_to')})
+    for tokens in (parent, references):
+        matches = [candidate for candidate in candidates
+                   if str(candidate.get('provider_message_id') or '').strip().lower() in tokens]
+        if matches:
+            return matches[0] if len(matches) == 1 else None
     from_email = normalize_email(reply.get("from_email"))
     dsn_recipients = {
         normalize_email(value)
@@ -282,7 +286,7 @@ def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -
         if normalize_email(value)
     }
     occurred_at = reply.get("occurred_at")
-    body_lower = str(reply.get("body") or "").lower()
+    matches = []
     for candidate in candidates:
         recipient = normalize_email(candidate.get("recipient_value"))
         sent_at = candidate.get("sent_at")
@@ -291,10 +295,9 @@ def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -
         if recipient and (
             recipient == from_email
             or recipient in dsn_recipients
-            or recipient in body_lower
         ):
-            return candidate
-    return None
+            matches.append(candidate)
+    return matches[0] if len(matches) == 1 else None
 
 
 def _quarantine_unmatched_scoped_message(sender, reply, scope_candidates):

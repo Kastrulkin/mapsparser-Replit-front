@@ -13,7 +13,7 @@ import {
   RefreshCw,
   Send,
 } from 'lucide-react';
-import { newAuth } from '../../lib/auth_new';
+import { readPartnership } from './readPartnership';
 import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
@@ -214,7 +214,7 @@ export function OutreachMessageQueue({
       if (businessId) params.set('business_id', businessId);
       if (effectiveChannel) params.set('channel', effectiveChannel);
       if (effectiveStatus) params.set('status', effectiveStatus);
-      const payload: QueuePayload = await newAuth.makeRequest(`/outreach/messages?${params.toString()}`);
+      const payload: QueuePayload = await readPartnership(`/outreach/messages?${params.toString()}`);
       if (version !== requestVersion.current) return;
       setItems(Array.isArray(payload?.items) ? payload.items : []);
       setSummary(payload?.summary || {});

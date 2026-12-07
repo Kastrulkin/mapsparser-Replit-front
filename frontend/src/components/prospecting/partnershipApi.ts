@@ -1,4 +1,5 @@
 import { newAuth } from '@/lib/auth_new';
+import { readPartnership } from './readPartnership';
 
 type PartnershipRequestInit = RequestInit;
 
@@ -45,7 +46,10 @@ export const getStringIds = (value: unknown) => {
   return value.filter((item) => typeof item === 'string' && item.length > 0);
 };
 
-const request = (path: string, init?: PartnershipRequestInit) => newAuth.makeRequest(path, init);
+const request = (path: string, init?: PartnershipRequestInit) =>
+  !init?.method || init.method === 'GET'
+    ? readPartnership(path, init)
+    : newAuth.makeRequest(path, init);
 
 export const loadPartnershipLeads = ({ businessId, stage, pilotCohort, query, searchTaskId, limit, offset }: PartnershipLeadQuery & { searchTaskId?: string; limit?: number; offset?: number; companyFilter?: string }) => {
   const params = new URLSearchParams();

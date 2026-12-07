@@ -1,3 +1,4 @@
+import { usePartnershipReadOnly } from './PartnershipReadOnly';
 import { Mail } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -166,6 +167,7 @@ export function PartnershipDraftsSection({
   onApproveDraft,
   onSaveDraft,
 }: DraftsSectionProps) {
+  const readOnly = usePartnershipReadOnly();
   const approvedCount = drafts.filter((draft) => String(draft.status || '').toLowerCase() === 'approved').length;
   const waitingApprovalCount = drafts.length - approvedCount;
   const searchDraftCount = drafts.filter((draft) => draft.learning_note_json?.search_task_id && draft.learning_note_json.manual_review_required).length;
@@ -221,10 +223,10 @@ export function PartnershipDraftsSection({
           <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
             <div className="text-xs text-muted-foreground">Выбрано писем: {selectedDraftIds.length}</div>
             <div className="flex flex-wrap gap-2">
-              <Button variant="outline" onClick={onBulkApprove} disabled={loading || selectedDraftIds.length === 0}>
+              <Button variant="outline" onClick={onBulkApprove} disabled={readOnly || loading || selectedDraftIds.length === 0}>
                 Утвердить выбранные
               </Button>
-              <Button variant="outline" onClick={onBulkDelete} disabled={loading || selectedDraftIds.length === 0}>
+              <Button variant="outline" onClick={onBulkDelete} disabled={readOnly || loading || selectedDraftIds.length === 0}>
                 Удалить выбранные
               </Button>
             </div>
@@ -241,6 +243,7 @@ export function PartnershipDraftsSection({
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input
               type="checkbox"
+              disabled={readOnly}
               checked={drafts.length > 0 && drafts.every((draft) => selectedDraftIds.includes(draft.id))}
               onChange={(event) => onToggleAll(event.target.checked)}
             />
@@ -249,13 +252,14 @@ export function PartnershipDraftsSection({
           {drafts.map((draft) => {
             const draftText = draft.approved_text || draft.edited_text || draft.generated_text || '';
             const searchDraftNeedsReview = Boolean(draft.learning_note_json?.search_task_id && draft.learning_note_json?.manual_review_required);
-            const mailtoHref = searchDraftNeedsReview ? '' : buildMailtoHref(draft.email, draft.lead_name || draft.lead_id, draftText);
+            const mailtoHref = readOnly || searchDraftNeedsReview ? '' : buildMailtoHref(draft.email, draft.lead_name || draft.lead_id, draftText);
             return (
               <div key={draft.id} className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
                 <div className="flex items-start gap-3">
                   <input
                     className="mt-1"
                     type="checkbox"
+                    disabled={readOnly}
                     checked={selectedDraftIds.includes(draft.id)}
                     onChange={(event) => onToggleDraft(draft.id, event.target.checked)}
                   />
@@ -266,6 +270,7 @@ export function PartnershipDraftsSection({
                     </div>
                     {searchDraftNeedsReview ? <p className="mb-2 text-xs text-amber-800">Черновик по поиску. Компания и контакт ещё не подтверждены; отправка недоступна.</p> : null}
                     <Textarea
+                      readOnly={readOnly}
                       rows={5}
                       value={draftText}
                       onChange={(event) => onDraftTextChange(draft.id, event.target.value)}
@@ -280,12 +285,12 @@ export function PartnershipDraftsSection({
                         ) : (
                           <>
                             <Mail className="mr-2 h-4 w-4" />
-                            {searchDraftNeedsReview ? 'После проверки' : 'Нет email'}
+                            {readOnly ? 'Только просмотр' : searchDraftNeedsReview ? 'После проверки' : 'Нет email'}
                           </>
                         )}
                       </Button>
-                      {onSaveDraft && !['approved','sent','delivered'].includes(draft.status || '') && <Button size="sm" variant="outline" disabled={loading || !draftText.trim()} onClick={() => onSaveDraft(draft.id, draftText)}>Сохранить черновик</Button>}
-                      <Button size="sm" onClick={() => onApproveDraft(draft.id, draftText)} disabled={loading || searchDraftNeedsReview}>
+                      {onSaveDraft && !['approved','sent','delivered'].includes(draft.status || '') && <Button size="sm" variant="outline" disabled={readOnly || loading || !draftText.trim()} onClick={() => onSaveDraft(draft.id, draftText)}>Сохранить черновик</Button>}
+                      <Button size="sm" onClick={() => onApproveDraft(draft.id, draftText)} disabled={readOnly || loading || searchDraftNeedsReview}>
                         Утвердить для отправки
                       </Button>
                     </div>
@@ -321,6 +326,7 @@ export function PartnershipQueueSection({
   onApproveBatch,
   onRecordReaction,
 }: QueueSectionProps) {
+  const readOnly = usePartnershipReadOnly();
   const queueItemIds = getQueueItemIds(batches);
 
   return (
@@ -346,7 +352,7 @@ export function PartnershipQueueSection({
           <Button variant="outline" onClick={onRefresh} disabled={loading}>
             Обновить
           </Button>
-          <Button onClick={onCreateBatch} disabled={loading || queueReadyDraftsCount === 0}>
+          <Button onClick={onCreateBatch} disabled={readOnly || loading || queueReadyDraftsCount === 0}>
             Подготовить к отправке ({queueReadyDraftsCount})
           </Button>
         </div>
@@ -367,10 +373,10 @@ export function PartnershipQueueSection({
                   <SelectItem value="failed">Ошибка отправки</SelectItem>
                 </SelectContent>
               </Select>
-              <Button variant="outline" onClick={onBulkUpdateDelivery} disabled={loading || selectedQueueIds.length === 0}>
+              <Button variant="outline" onClick={onBulkUpdateDelivery} disabled={readOnly || loading || selectedQueueIds.length === 0}>
                 Отметить статус
               </Button>
-              <Button variant="outline" onClick={onBulkDeleteQueueItems} disabled={loading || selectedQueueIds.length === 0}>
+              <Button variant="outline" onClick={onBulkDeleteQueueItems} disabled={readOnly || loading || selectedQueueIds.length === 0}>
                 Удалить выбранные
               </Button>
             </div>
@@ -388,6 +394,7 @@ export function PartnershipQueueSection({
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input
               type="checkbox"
+              disabled={readOnly}
               checked={queueItemIds.length > 0 && queueItemIds.every((id) => selectedQueueIds.includes(id))}
               onChange={(event) => onToggleAll(event.target.checked)}
             />
@@ -403,7 +410,7 @@ export function PartnershipQueueSection({
                   </div>
                 </div>
                 {batch.status === 'draft' ? (
-                  <Button size="sm" onClick={() => onApproveBatch(batch.id)} disabled={loading}>
+                  <Button size="sm" onClick={() => onApproveBatch(batch.id)} disabled={readOnly || loading}>
                     Утвердить очередь
                   </Button>
                 ) : null}
@@ -412,13 +419,14 @@ export function PartnershipQueueSection({
                 <div className="mt-2 space-y-2">
                   {(batch.items || []).slice(0, 8).map((item) => {
                     const queueText = item.approved_text || item.generated_text || '';
-                    const mailtoHref = buildMailtoHref(item.lead_email, item.lead_name || item.id, queueText);
+                    const mailtoHref = readOnly ? '' : buildMailtoHref(item.lead_email, item.lead_name || item.id, queueText);
                     return (
                       <div key={item.id} className="rounded-xl border border-slate-100 bg-slate-50/60 p-3 text-xs text-muted-foreground">
                         <div className="flex items-start gap-2">
                           <input
                             className="mt-0.5"
                             type="checkbox"
+                            disabled={readOnly}
                             checked={selectedQueueIds.includes(item.id)}
                             onChange={(event) => onToggleQueueItem(item.id, event.target.checked)}
                           />
@@ -440,7 +448,7 @@ export function PartnershipQueueSection({
                                 ) : (
                                   <>
                                     <Mail className="mr-1.5 h-3.5 w-3.5" />
-                                    Нет email
+                                    {readOnly ? 'Только просмотр' : 'Нет email'}
                                   </>
                                 )}
                               </Button>
@@ -457,7 +465,7 @@ export function PartnershipQueueSection({
                                   variant="outline"
                                   className="h-7 px-2"
                                   onClick={() => onRecordReaction(item.id)}
-                                  disabled={Boolean(sendQueueBusy[item.id])}
+                                  disabled={readOnly || Boolean(sendQueueBusy[item.id])}
                                 >
                                   Определить результат
                                 </Button>
@@ -468,7 +476,7 @@ export function PartnershipQueueSection({
                                     variant="outline"
                                     className="h-7 px-2"
                                     onClick={() => onRecordReaction(item.id, outcome)}
-                                    disabled={Boolean(sendQueueBusy[item.id])}
+                                    disabled={readOnly || Boolean(sendQueueBusy[item.id])}
                                   >
                                     {outcomeLabel(outcome)}
                                   </Button>
@@ -501,6 +509,7 @@ export function PartnershipSentSection({
   onRefresh,
   onConfirmReaction,
 }: SentSectionProps) {
+  const readOnly = usePartnershipReadOnly();
   return (
     <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -552,7 +561,7 @@ export function PartnershipSentSection({
                   variant={(reaction.human_confirmed_outcome || reaction.classified_outcome) === outcome ? 'default' : 'outline'}
                   className="h-7 px-2"
                   onClick={() => onConfirmReaction(reaction.id, outcome)}
-                  disabled={Boolean(reactionBusy[reaction.id])}
+                  disabled={readOnly || Boolean(reactionBusy[reaction.id])}
                 >
                   {outcomeLabel(outcome)}
                 </Button>

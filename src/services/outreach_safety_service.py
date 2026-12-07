@@ -30,6 +30,7 @@ TECHNICAL_CLASSIFICATIONS = {
     "temporary_delivery_failure",
     "permanent_delivery_failure",
     "system_acknowledgement",
+    "warmup",
 }
 SUPPRESSION_CLASSIFICATIONS = {"not_interested", "unsubscribe", "complaint"}
 SENDER_BLOCKING_HEALTH = {"paused", "blocked"}
@@ -663,6 +664,8 @@ def classify_inbound_event(payload: dict[str, Any]) -> dict[str, Any]:
         "temporary_delivery_failure": "temporary_delivery_failure",
         "permanent_delivery_failure": "permanent_delivery_failure",
         "system_acknowledgement": "system_acknowledgement",
+        "warmup": "warmup",
+        "warm_up": "warmup",
     }
     classification = explicit_aliases.get(explicit)
     text = " ".join(
@@ -672,6 +675,11 @@ def classify_inbound_event(payload: dict[str, Any]) -> dict[str, Any]:
     auto_submitted = str(payload.get("auto_submitted") or payload.get("Auto-Submitted") or "").strip().lower()
     precedence = str(payload.get("precedence") or payload.get("Precedence") or "").strip().lower()
 
+    if not classification and re.search(
+        r"\b(eingangsbestätigung|we confirm that your (?:email|e-mail) has been received|"
+        r"wir bestätigen den eingang ihrer e-mail)\b", text
+    ):
+        classification = "system_acknowledgement"
     if not classification and (
         auto_submitted not in {"", "no"}
         or precedence in {"auto_reply", "bulk", "junk"}

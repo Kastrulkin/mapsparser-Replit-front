@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { newAuth } from '@/lib/auth_new';
+import { readPartnership } from './readPartnership';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -13,6 +14,8 @@ type Task = { presentation?: GroupPresentation; id: string; display_name?: strin
 
 export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange, onTaskConfirmed, compact = false, demoMode = false }: { businessId: string; selectedTaskId?: string; compact?: boolean; demoMode?: boolean; onTasksChange?: (tasks: SearchTaskGroup[]) => void; onTaskConfirmed?: (taskId: string) => void }) {
   const [enabled, setEnabled] = useState(false);
+  const [canWrite, setCanWrite] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [supportsShortage, setSupportsShortage] = useState(false);
   const [shortageOnly, setShortageOnly] = useState(false);
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
@@ -41,7 +44,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
   const [renamingId, setRenamingId] = useState('');
   const [newName, setNewName] = useState('');
   const load = useCallback(async () => {
-    return newAuth.makeRequest(`/partnership/continuations?business_id=${encodeURIComponent(businessId)}`);
+    return readPartnership(`/partnership/continuations?business_id=${encodeURIComponent(businessId)}`);
   }, [businessId]);
   useEffect(() => {
     if (demoMode) {
@@ -53,12 +56,12 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
     let hasData = false;
     let inFlight = false;
     scope.current += 1;
-    setFieldErrors({}); setItems([]); setEnabled(false); setSupportsShortage(false); setShortageOnly(false); setError(''); setEditing(false); setEditingTask(null); setBusy(false); setReview(null); setRenamingId(''); setMode('prepare_only'); setAudience(''); setOffer(''); setQuery(''); setCity(''); setAgencyCountry(''); setSoldDestination(''); setRequirements('');
+    setFieldErrors({}); setItems([]); setEnabled(false); setCanWrite(false); setLoaded(false); setSupportsShortage(false); setShortageOnly(false); setError(''); setEditing(false); setEditingTask(null); setBusy(false); setReview(null); setRenamingId(''); setMode('prepare_only'); setAudience(''); setOffer(''); setQuery(''); setCity(''); setAgencyCountry(''); setSoldDestination(''); setRequirements('');
     const refresh = async () => {
       if (inFlight) return;
       inFlight = true;
-      try { const result = await load(); if (active) { hasData = true; working = (result.items || []).some((item: Task) => item.presentation?.active); setItems(result.items || []); onTasksChange?.(result.items || []); setEnabled(result.enabled === true); setSupportsShortage(result.supports_shortage_replenishment === true); setError(''); } }
-      catch { if (active) setError(hasData ? 'Не удалось обновить состояние. Сохранённые данные показаны ниже.' : 'Не удалось загрузить задачи. Повторите попытку.'); }
+      try { const result = await load(); if (active) { hasData = true; setLoaded(true); working = (result.items || []).some((item: Task) => item.presentation?.active); setItems(result.items || []); onTasksChange?.(result.items || []); setEnabled(result.enabled === true); setCanWrite(result.enabled === true && result.can_write !== false); setSupportsShortage(result.supports_shortage_replenishment === true); setError(''); } }
+      catch { if (active) { setLoaded(true); setError(hasData ? 'Не удалось обновить состояние. Сохранённые данные показаны ниже.' : 'Не удалось загрузить задачи. Повторите попытку.'); } }
       finally { inFlight = false; }
     };
     void refresh();
@@ -74,6 +77,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
     return () => { scope.current += 1; active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', focusRefresh); window.removeEventListener('focus', focusRefresh); };
   }, [demoMode, load, onTasksChange]);
   const mutate = async (path: string, body: object) => {
+    if (!canWrite) return;
     const epoch = scope.current;
     setBusy(true); setError('');
     try {
@@ -127,16 +131,18 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
     finally { if (epoch === scope.current) setBusy(false); }
   };
   if (demoMode) return null;
-  if (!enabled) return error ? <p role="alert" className="text-sm text-destructive">{error}</p> : null;
+  if (!loaded) return <p role="status">Загружаем задачи…</p>;
+  if (!enabled && !items.length) return error ? <p role="alert" className="text-sm text-destructive">{error}</p> : <p role="status">Сохранённых задач пока нет. Создание новых задач недоступно.</p>;
   return <section aria-labelledby="outreach-continuation-title" className="space-y-3 rounded-lg border p-4">
     <h2 hidden={compact} id="outreach-continuation-title" className="text-lg font-semibold">Поиск компаний и обращения</h2>
     <p hidden={compact} className="text-sm text-muted-foreground">Найдите компании, проверьте контакты и выберите подходящих. Письма отправляются только по отдельно согласованным правилам.</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {!items.length && !error && <p role="status">Сохранённых задач пока нет.</p>}
     {items.filter(task => selectedTaskId ? task.id === selectedTaskId : !compact).map(task => <div key={task.id} className={compact ? "space-y-3" : "space-y-3 border-t pt-4"}>
-      <OutreachGroupCard compact={compact} name={task.display_name || task.config.audience} presentation={task.presentation} busy={busy} onAction={(action) => {
+      <OutreachGroupCard compact={compact} name={task.display_name || task.config.audience} presentation={task.presentation} busy={busy} onAction={canWrite ? (action) => {
         if (action.kind === 'draft_resume') void mutate(`/partnership/continuations/${task.id}`, { action: 'resume_letters', revision: task.revision });
         else void mutate(`/partnership/continuations/${task.id}`, { action: action.action, revision: task.revision });
-      }} />
+      } : undefined} />
       <details open={!compact}><summary className="min-h-10 cursor-pointer py-2 text-sm">История и настройки поиска</summary><div className="space-y-3">
       <details><summary className="min-h-10 cursor-pointer py-2 text-sm">История поиска</summary>
         <div className="space-y-2 py-2 text-sm text-muted-foreground">
@@ -147,7 +153,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
           <p>Поисковых запросов: {task.state.search_calls || 0} из {task.config.max_search_calls}</p>
         </div>
       </details>
-      {!['running', 'queued', 'cancelled'].includes(task.status) && <Button variant="outline" disabled={busy} onClick={(event) => {
+      {canWrite && !['running', 'queued', 'cancelled'].includes(task.status) && <Button variant="outline" disabled={busy} onClick={(event) => {
         returnFocus.current = event.currentTarget;
         setFieldErrors({}); setError(''); setEditingTask(task); setEditing(true); setReview(null); setRequestId(crypto.randomUUID());
         setAudience(task.config.audience); setAgencyCountry(task.config.agency_country || ''); setSoldDestination(task.config.sold_destination || '');
@@ -159,7 +165,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         setRequirements((task.config.requirements ?? (task.config.sold_destination ? [`Продают туры на ${task.config.sold_destination}`] : [])).join('\n'));
         setCity((task.config.search_geography ?? (task.config.agency_country ? [task.config.agency_country] : task.config.queries.map(value => value.city))).join('\n'));
       }}>Изменить условия поиска</Button>}
-      <button className="min-h-10 text-sm underline" type="button" onClick={() => { setRenamingId(task.id); setNewName(task.display_name || task.config.audience); }}>Переименовать</button>
+      {canWrite && <button className="min-h-10 text-sm underline" type="button" onClick={() => { setRenamingId(task.id); setNewName(task.display_name || task.config.audience); }}>Переименовать</button>}
       {renamingId === task.id && <form className="flex flex-wrap gap-2" onSubmit={(event) => { event.preventDefault(); if (newName.trim()) { void mutate(`/partnership/continuations/${task.id}`, { action: 'rename', revision: task.revision, display_name: newName.trim() }); setRenamingId(''); } }}><Input aria-label="Название поиска" maxLength={120} value={newName} onChange={(event) => setNewName(event.target.value)} /><Button type="submit" disabled={busy || !newName.trim()}>Сохранить название</Button></form>}
       <details><summary className="cursor-pointer text-sm">Условия поиска</summary>
         <p className="text-sm">{task.config.mode === 'find_only' ? 'Только найти и проверить' : task.config.mode === 'auto_send' ? 'Аутрич по согласованным AI-правилам' : 'Найти и подготовить письма'}</p>
@@ -169,7 +175,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
         <p className="text-sm">Поисковые вызовы: до {task.config.billing_mode === 'shared_balance_actual' ? Math.ceil((task.config.search_call_cap_cents ?? 50) / 10) : Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)} кредитов за вызов. Проверка кандидата: 1 кредит. {task.config.billing_mode === 'shared_balance_actual' ? 'Средства резервируются на один вызов, затем списывается подтверждённая стоимость и остаток освобождается.' : 'Запуск разрешает работу только в указанных лимитах.'}</p>
       </details>
       {Object.keys(task.state.campaign_results || {}).length > 0 && <details><summary className="cursor-pointer text-sm">Результаты подготовки</summary><ul className="text-sm">{Object.entries(task.state.campaign_results || {}).map(([id, result]) => <li key={id}>{result.campaign_id ? <a className="underline" href={`/dashboard/partnerships?lead=${encodeURIComponent(result.lead_id || "")}`}>Проверить кампанию</a> : `Нужна проверка: ${result.reason_code || result.status}`}</li>)}</ul></details>}
-      {task.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
+      {canWrite && task.status !== 'cancelled' && <div className="flex flex-wrap gap-2">
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode !== 'shared_balance_actual' && <Button variant="outline" disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'acknowledge_search', revision: task.revision })}>Учесть поиск и списать до {Math.ceil(task.config.search_budget_cents / task.config.max_search_calls / 10)} кредитов</Button>}
         {task.status === 'waiting_for_review' && task.state.inflight_search && task.config.billing_mode === 'shared_balance_actual' && <p className="text-sm">Проверяем результат вызова у провайдера. До подтверждения стоимости списания не будет.</p>}
         {task.status === 'waiting_for_review' && task.state.blocker === 'search_provider_minimum_exceeds_call_limit' && task.config.billing_mode !== 'shared_balance_actual' && <Button disabled={busy} onClick={() => void mutate(`/partnership/continuations/${task.id}`, { action: 'use_shared_balance', revision: task.revision })}>Показать новые условия оплаты с общего баланса</Button>}
@@ -178,7 +184,7 @@ export function OutreachContinuation({ businessId, selectedTaskId, onTasksChange
       </div>}
       </div></details>
     </div>)}
-    <Button variant={items.length ? 'outline' : 'default'} onClick={(event) => { returnFocus.current = event.currentTarget; setRequestId(crypto.randomUUID()); setReview(null); setEditingTask(null); setAudience(''); setOffer(''); setQuery(''); setCity(''); setAgencyCountry(''); setSoldDestination(''); setRequirements(''); setError(''); setFieldErrors({}); setTargetCount(10); setMaxSearchCalls(3); setSearchCreditsPerCall(5); setLanguage('en'); setEvidenceTerms(''); setShortageOnly(false); setMode('find_only'); setEditing(true); }}>Новый поиск</Button>
+    {canWrite && <Button variant={items.length ? 'outline' : 'default'} onClick={(event) => { returnFocus.current = event.currentTarget; setRequestId(crypto.randomUUID()); setReview(null); setEditingTask(null); setAudience(''); setOffer(''); setQuery(''); setCity(''); setAgencyCountry(''); setSoldDestination(''); setRequirements(''); setError(''); setFieldErrors({}); setTargetCount(10); setMaxSearchCalls(3); setSearchCreditsPerCall(5); setLanguage('en'); setEvidenceTerms(''); setShortageOnly(false); setMode('find_only'); setEditing(true); }}>Новый поиск</Button>}
     <Dialog open={editing} onOpenChange={(open) => { if (!busy) setEditing(open); }}><DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl" onCloseAutoFocus={(event) => { event.preventDefault(); returnFocus.current?.focus(); }}>
       <DialogTitle>{review ? 'Проверьте условия' : editingTask ? 'Изменить условия поиска' : 'Новый поиск'}</DialogTitle>
       <DialogDescription>Задайте аудиторию и требования. Работа начнётся после подтверждения.</DialogDescription>
