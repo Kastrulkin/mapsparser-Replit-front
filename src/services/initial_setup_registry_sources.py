@@ -1,5 +1,6 @@
 """Read public captures for an exact registry branch during company setup."""
 from services import map_card_initial_audit
+from services.company_registry_service import normalize_identity_url
 from services.initial_setup_sources import source_url
 
 MAP_PROVIDERS = {
@@ -68,9 +69,33 @@ def _matching_profiles(cursor, business_id, item):
         return '', []
     profiles = [profile for profile in linked_profiles(cursor, business_id)
                 if _profile_card_id(profile, provider) == identifier]
-    if len({profile['company_location_id'] for profile in profiles}) != 1:
+    if len({profile['company_location_id'] for profile in profiles}) > 1:
         return '', []
     return identifier, profiles
+
+
+def _public_profiles(cursor, item, identifier):
+    if not identifier:
+        return []
+    provider = item['provider']
+    cursor.execute('''SELECT p.id, p.provider, p.external_id, p.canonical_url, p.company_location_id,
+                      location.company_id, location.latitude, location.longitude
+        FROM company_external_profiles p
+        JOIN company_locations location ON location.id=p.company_location_id AND location.status='active'
+        JOIN companies company ON company.id=location.company_id AND company.status IN ('active','observed')
+        WHERE p.status='active' AND p.provider=ANY(%s)
+          AND (p.external_id=%s OR p.canonical_url=%s)
+          AND EXISTS (SELECT 1 FROM company_observations observation
+            WHERE observation.company_id=location.company_id AND observation.company_location_id=location.id
+              AND observation.predicate='map_card_snapshot' AND observation.source_type=%s
+              AND observation.invalidated_at IS NULL AND observation.status IN ('observed','confirmed')
+              AND (observation.value_json->'normalized'->>'source_external_id'=%s
+                   OR observation.source_url=p.canonical_url))
+        ORDER BY p.canonical_url''',
+        (list(MAP_PROVIDERS[provider]), identifier, normalize_identity_url(item['url']),
+         'apify_' + provider, identifier))
+    profiles = [profile for profile in cursor.fetchall() if _profile_card_id(profile, provider) == identifier]
+    return profiles if len({profile['company_location_id'] for profile in profiles}) == 1 else []
 
 
 def _public_capture(cursor, item, identifier, profiles, *, include_reviews):
@@ -98,18 +123,27 @@ def _public_capture(cursor, item, identifier, profiles, *, include_reviews):
 
 def snapshot(cursor, business_id, item):
     identifier, profiles = _matching_profiles(cursor, business_id, item)
+    card, capture = {}, {}
+    if profiles:
+        profile = profiles[0]
+        # Cabinet-only card rows are visible only through the cabinet's linked branch.
+        cursor.execute('''SELECT url, title, address, phone, site, rating, reviews_count,
+                          products, photos, hours, hours_full, created_at, updated_at
+            FROM cards WHERE company_location_id=%s AND external_profile_id=ANY(%s::uuid[])
+            ORDER BY created_at DESC LIMIT 16''',
+            (profile['company_location_id'], [str(record['id']) for record in profiles]))
+        card = next((dict(record) for record in cursor.fetchall()
+                     if card_id(item['provider'], record['url']) == identifier), {})
+        capture, _ = _public_capture(cursor, item, identifier, profiles, include_reviews=False)
+    if not card and not capture:
+        # Fresh cabinets can have only a placeholder location. The explicit public
+        # card ID still addresses its dated capture without merging registry entries.
+        profiles = _public_profiles(cursor, item, identifier)
+        if profiles:
+            capture, _ = _public_capture(cursor, item, identifier, profiles, include_reviews=False)
     if not profiles:
         return None
     profile = profiles[0]
-    # Read the public parser fields only. Reports and analysis belong to the original cabinet.
-    cursor.execute('''SELECT url, title, address, phone, site, rating, reviews_count,
-                      products, photos, hours, hours_full, created_at, updated_at
-        FROM cards WHERE company_location_id=%s AND external_profile_id=ANY(%s::uuid[])
-        ORDER BY created_at DESC LIMIT 16''',
-        (profile['company_location_id'], [str(record['id']) for record in profiles]))
-    card = next((dict(record) for record in cursor.fetchall()
-                 if card_id(item['provider'], record['url']) == identifier), {})
-    capture, _ = _public_capture(cursor, item, identifier, profiles, include_reviews=False)
     if not card and not capture.get('name'):
         return None
     # A dated card row preserves its own fields. Supplement fields it never collected.
@@ -130,7 +164,9 @@ def snapshot(cursor, business_id, item):
 
 def reviews(cursor, business_id, item):
     identifier, profiles = _matching_profiles(cursor, business_id, item)
-    if not profiles:
-        return []
-    _, rows = _public_capture(cursor, item, identifier, profiles, include_reviews=True)
+    _, rows = _public_capture(cursor, item, identifier, profiles, include_reviews=True) if profiles else ({}, None)
+    if not rows:
+        public_profiles = _public_profiles(cursor, item, identifier)
+        if public_profiles and public_profiles != profiles:
+            _, rows = _public_capture(cursor, item, identifier, public_profiles, include_reviews=True)
     return rows if isinstance(rows, list) else []

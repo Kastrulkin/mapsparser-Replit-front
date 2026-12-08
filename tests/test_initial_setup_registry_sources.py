@@ -46,7 +46,6 @@ def test_registry_reuses_both_card_and_reviews_and_skips_provider():
 
 def test_rejects_wrong_branch_ambiguous_profiles_competitors_and_non_card_urls():
     for item, rows in (
-        (ITEM, [profile(identifier='different-card')]),
         (ITEM, [profile(), profile(location='other-branch')]),
         ({**ITEM, 'competitor': True}, [profile()]),
         ({**ITEM, 'url': 'https://yandex.ru/maps/geo/example/41118370895/'}, [profile()]),
@@ -87,3 +86,33 @@ def test_registry_is_consulted_when_the_new_cabinet_has_no_card():
          patch.object(registry, 'snapshot', return_value=expected) as shared:
         assert setup.snapshot(cursor, 'new-cabinet', ITEM) == expected
     shared.assert_called_once_with(cursor, 'new-cabinet', ITEM)
+
+
+def test_unlinked_cabinet_uses_exact_public_capture_instead_of_empty_placeholder():
+    cursor = Mock()
+    stored = {'source_url': ALIAS, 'normalized': {'name': 'Старт-Ком', 'reviews_count': 1},
+              'observed_at': '2026-12-04', 'reviews': None}
+    public = profile(location='public-branch')
+    placeholder = profile(location='placeholder', provider='yandex')
+    review = {'reviewId': 'one', 'text': 'Сохранённый отзыв'}
+    cursor.fetchall.side_effect = [
+        [], [], [public], [stored],
+        [], [public], [{**stored, 'reviews': [review]}],
+    ]
+    with patch.object(registry, 'linked_profiles', return_value=[placeholder]), \
+         patch.object(registry.map_card_initial_audit, 'initial_native_readers') as parser:
+        card = registry.snapshot(cursor, 'new-cabinet', ITEM)
+        assert read_map(ITEM, card, capture_method='registry')['name'] == 'Старт-Ком'
+        assert registry.reviews(cursor, 'new-cabinet', ITEM) == [review]
+    parser.assert_not_called()
+    query, params = cursor.execute.call_args_list[2].args
+    assert 'p.external_id=%s' in query and params[1] == '41118370895'
+    assert 'map_card_snapshot' in query and params[3] == 'apify_yandex'
+
+
+def test_unlinked_cabinet_does_not_read_public_capture_from_ambiguous_branches():
+    cursor = Mock()
+    cursor.fetchall.return_value = [profile(), profile(location='ambiguous')]
+    with patch.object(registry, 'linked_profiles', return_value=[profile(identifier='different-card')]):
+        assert registry.snapshot(cursor, 'new-cabinet', ITEM) is None
+    cursor.execute.assert_called_once()

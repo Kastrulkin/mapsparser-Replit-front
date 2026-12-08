@@ -19,6 +19,8 @@ def sync_setup_company(cursor, row, *, confirmed=False):
     sources = [item for item in row['data'].get('sources', {}).values() if not item.get('competitor')]
     # Do not silently duplicate a source already owned by another registry company.
     for item in sorted(sources, key=lambda source: source['url']):
+        if item.get('capture_method') == 'registry':
+            continue
         url = normalize_identity_url(item['url'])
         cursor.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', ('setup-company-source:' + url,))
         cursor.execute('''SELECT p.company_location_id FROM company_external_profiles p
