@@ -20,7 +20,9 @@ from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extrac
 from wordstat_config import config
 from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit
 from services.contact_intelligence_service import is_medical_service_code
-from services.initial_setup_sources import clean, dated, read_map, read_social, read_website, source_url
+from services.initial_setup_sources import (
+    TELEGRAM_CHANNEL_HINT, TelegramChannelLinkRequired, clean, dated, read_map, read_social, read_website, source_url,
+)
 from services.website_seo_audit import unavailable as audit_unavailable
 
 
@@ -1219,12 +1221,23 @@ def message(cursor, row, actor, profile, payload):
         raise ValueError('За один раз можно добавить до пяти ссылок.')
     display = 'Уточнение по настройке'
     if links:
-        display = 'Добавлены ссылки к настройке'
         competitor = payload.get('competitor') is True or bool(re.match(r'(?i)конкурент\s*[: ]', text))
+        added, skipped_telegram = 0, False
         for value in links:
-            key = register_source(row, value, competitor=competitor)
+            try:
+                key = register_source(row, value, competitor=competitor)
+            except TelegramChannelLinkRequired:
+                skipped_telegram = True
+                continue
             queue_source(cursor, row, actor['user_id'], key)
-        reply = SOURCE_ADDED_REPLY
+            added += 1
+        if not added:
+            raise TelegramChannelLinkRequired(TELEGRAM_CHANNEL_HINT)
+        if skipped_telegram:
+            reply = 'Остальные ссылки приняты. ' + TELEGRAM_CHANNEL_HINT
+        else:
+            display = 'Добавлены ссылки к настройке'
+            reply = SOURCE_ADDED_REPLY
     elif coordinates := COORDINATES_MESSAGE.fullmatch(text):
         display = text
         reply = _save_location_point(cursor, row, actor['user_id'], profile, coordinates[1])

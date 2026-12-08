@@ -71,7 +71,9 @@ def collect_public_channel(canonical_url: str, *, timeout: int = 20) -> list[dic
     return inspect_public_channel(canonical_url, timeout=timeout)["messages"]
 
 
-def inspect_public_channel(canonical_url: str, *, timeout: int = 20) -> dict[str, Any]:
+def inspect_public_channel(
+    canonical_url: str, *, timeout: int = 20, max_bytes: int | None = None
+) -> dict[str, Any]:
     """Preflight a Telegram username without treating a personal profile as a channel."""
     preview_url = _public_preview_url(canonical_url)
     if not preview_url:
@@ -83,19 +85,24 @@ def inspect_public_channel(canonical_url: str, *, timeout: int = 20) -> dict[str
     proxy_url = str(os.getenv("TELEGRAM_HTTP_PROXY") or os.getenv("OUTBOUND_HTTP_PROXY") or "").strip()
     opener = request.build_opener(request.ProxyHandler({"http": proxy_url, "https": proxy_url})) if proxy_url else request.build_opener()
     with opener.open(http_request, timeout=timeout) as response:
-        html = response.read().decode("utf-8", errors="replace")
+        raw = response.read(max_bytes + 1) if max_bytes is not None else response.read()
+        if max_bytes is not None and len(raw) > max_bytes:
+            raise ValueError("Telegram preview exceeds the read limit")
+        html = raw.decode("utf-8", errors="replace")
         geturl = getattr(response, "geturl", None)
         final_url = str(geturl() if callable(geturl) else preview_url)
     soup = BeautifulSoup(html, "html.parser")
     messages = parse_public_channel_html(html)
     channel_node = soup.select_one("div.tgme_channel_info")
     title_node = soup.select_one("div.tgme_channel_info_header_title")
+    description_node = soup.select_one("div.tgme_channel_info_description")
     stayed_on_preview = "/s/" in final_url or final_url.rstrip("/") == preview_url.rstrip("/")
     is_public_channel = bool(channel_node or messages) and stayed_on_preview
     return {
         "is_public_channel": is_public_channel,
         "title": title_node.get_text(" ", strip=True) if title_node else "",
         "messages": messages,
+        "description": description_node.get_text(" ", strip=True) if description_node else "",
         "final_url": final_url,
         "reason": "public_preview" if is_public_channel else "not_public_channel_or_unavailable",
     }

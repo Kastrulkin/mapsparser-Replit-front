@@ -36,15 +36,29 @@ def read_connected_vk(url, binding, api=None):
                 'connection_required': 'vk_public_read'}
     call = api or vk_api_call
     slug = page[1]
+    numeric = re.fullmatch(r'(?:public|club)(\d+)', slug)
+    group_reference = numeric[1] if numeric else slug
+    fields = 'description,contacts,site,city,addresses'
     try:
-        response = call('groups.getById', binding['token'], {
-            'group_ids': slug, 'fields': 'description,contacts,site,city,addresses',
-        })
+        try:
+            response = call('groups.getById', binding['token'], {'group_ids': group_reference, 'fields': fields})
+        except VkOutreachAdapterError as error:
+            if numeric or binding.get('scope') != 'public' or error.code != 'vk_provider_failed' or error.retryable:
+                raise
+            resolved = call('utils.resolveScreenName', binding['token'], {'screen_name': slug})
+            resolved = resolved if isinstance(resolved, dict) else {}
+            if resolved.get('type') == 'user':
+                return {'status': 'link_only', 'note': 'Это личная страница ВКонтакте. Пришлите ссылку на открытое сообщество.'}
+            group_reference = str(resolved.get('object_id') or '')
+            if resolved.get('type') not in ('group', 'page', 'event') or not re.fullmatch(r'[1-9][0-9]*', group_reference):
+                return {'status': 'link_only', 'note': 'ВКонтакте не нашёл сообщество по этой ссылке. Проверьте адрес.'}
+            response = call('groups.getById', binding['token'], {'group_ids': group_reference, 'fields': fields})
         groups = response.get('groups', []) if isinstance(response, dict) else response
         group = groups[0] if isinstance(groups, list) and groups and isinstance(groups[0], dict) else {}
         group_id = str(group.get('id') or '')
-        numeric = re.fullmatch(r'(?:public|club)(\d+)', slug)
-        matches_url = group_id == numeric[1] if numeric else str(group.get('screen_name') or '').casefold() == slug
+        if not group_id:
+            return {'status': 'unavailable', 'note': 'ВКонтакте не вернул данные сообщества. Проверьте ссылку.'}
+        matches_url = group_id == group_reference if group_reference != slug else str(group.get('screen_name') or '').casefold() == slug
         if not matches_url or (binding.get('scope') != 'public' and group_id != binding.get('group_id')):
             return {'status': 'unavailable', 'note': 'Подключение VK относится к другому сообществу. Данные не использованы.'}
         if group.get('is_closed') or group.get('deactivated'):
@@ -130,6 +144,14 @@ def read_connected_vk(url, binding, api=None):
         from services.initial_setup_photos import candidates
         return {'photo_candidates': candidates('vk', {'photos': photos}), 'status': 'ready', 'note': note, 'name': name, 'profile': profile, 'catalog': catalog,
                 'facts': [dated(description[:700], url)] if description else [], 'evidence': evidence[:24], 'links': links}
-    except VkOutreachAdapterError:
-        return {'status': 'unavailable', 'note': 'VK API не разрешил чтение. Нужно проверить доступ LocalOS к публичным страницам VK.',
-                'connection_required': 'vk_public_read'}
+    except VkOutreachAdapterError as error:
+        diagnostic = [{'code': error.code}]
+        if error.code in ('vk_rate_limit', 'vk_flood_control'):
+            return {'status': 'unavailable', 'note': 'ВКонтакте временно ограничил чтение. Повторите позже.', 'diagnostics': diagnostic}
+        if error.retryable:
+            return {'status': 'unavailable', 'note': 'ВКонтакте не ответил. Повторите чтение.', 'diagnostics': diagnostic}
+        if error.code in ('vk_auth_invalid', 'vk_auth_expired'):
+            return {'status': 'unavailable', 'note': 'Нужно восстановить доступ LocalOS к публичным страницам ВКонтакте.',
+                    'connection_required': 'vk_public_read', 'diagnostics': diagnostic}
+        return {'status': 'unavailable', 'note': 'ВКонтакте не отдал данные сообщества. Проверьте ссылку или повторите чтение.',
+                'diagnostics': diagnostic}

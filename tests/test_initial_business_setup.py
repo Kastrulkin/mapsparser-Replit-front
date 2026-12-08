@@ -592,6 +592,22 @@ def test_seo_reviews_large_existing_catalog_without_changing_services(pilot, mon
     assert cursor.fetchone()['total'] == 86
 
 
+def test_message_accepts_public_sources_alongside_telegram_invitation(pilot):
+    client, conn = pilot
+    with conn.cursor() as cursor:
+        assert setup.begin_new_cabinet(cursor, HAMIK, 'staff')
+    conn.commit()
+    state = client.get(SETUP + HAMIK).get_json()['setup']
+    result = action(client, HAMIK, 'message', state, message=(
+        'https://t.me/joinchat/private_invite\nhttps://t.me/fixture_channel'
+    ))
+    assert [source['url'] for source in result['sources']] == ['https://t.me/fixture_channel']
+    assert 'Пришлите публичную ссылку' in result['activity'][-1]['reply']
+    with conn.cursor() as cursor:
+        cursor.execute("SELECT count(*) AS n FROM operator_async_jobs WHERE kind='initial_setup_source'")
+        assert cursor.fetchone()['n'] == 1
+
+
 def test_source_validation_and_website_social_discovery(monkeypatch):
     from services import contact_intelligence_service
     from services import website_seo_audit
@@ -601,7 +617,7 @@ def test_source_validation_and_website_social_discovery(monkeypatch):
     with pytest.raises(ValueError):
         initial_setup_sources.source_url('https://t.me/+private')
 
-    def read(url, observe_page):
+    def read(url, observe_page, *, page_hints=()):
         observe_page('https://another.example.com/', '<title>Another company</title>')
         observe_page(url, '''
             <meta name="description" content="Family-run vegan kitchen">

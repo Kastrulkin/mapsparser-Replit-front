@@ -3,6 +3,7 @@ import json
 import logging
 import re
 from datetime import datetime, timezone
+from urllib.error import HTTPError as UrllibHTTPError
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
@@ -20,6 +21,11 @@ SOCIALS = {
     'instagram.com': 'instagram', 'facebook.com': 'facebook', 'wa.me': 'whatsapp',
     'whatsapp.com': 'whatsapp', 'youtube.com': 'youtube', 'youtu.be': 'youtube', 'tiktok.com': 'tiktok',
 }
+TELEGRAM_CHANNEL_HINT = 'Пришлите публичную ссылку на канал Telegram вида https://t.me/имя_канала.'
+
+
+class TelegramChannelLinkRequired(ValueError):
+    pass
 
 
 def clean(value, limit=500):
@@ -57,8 +63,8 @@ def source_url(value):
         platform = SOCIALS[host]
         if platform == 'telegram':
             slug = parsed.path.removeprefix('/s/').strip('/').split('/')[0]
-            if not re.fullmatch(r'[A-Za-z0-9_]{5,32}', slug) or slug.lower() in ('share', 'login', 'proxy'):
-                raise ValueError('Укажите публичный канал Telegram.')
+            if not re.fullmatch(r'[A-Za-z0-9_]{5,32}', slug) or slug.lower() in ('share', 'login', 'proxy', 'joinchat'):
+                raise TelegramChannelLinkRequired(TELEGRAM_CHANNEL_HINT)
             url = 'https://t.me/' + slug.lower()
         return 'social', platform, url
     return 'website', 'website', url
@@ -381,16 +387,31 @@ def read_social(provider, url):
     if provider != 'telegram':
         return _read_public_social_profile(provider, url)
     from services.knowledge_public_telegram import inspect_public_channel
-    result = inspect_public_channel(url, timeout=12, max_bytes=800_000)
+    try:
+        _, _, canonical = source_url(url)
+    except ValueError:
+        return {'status': 'link_only', 'note': TELEGRAM_CHANNEL_HINT}
+    try:
+        result = inspect_public_channel(canonical, timeout=12, max_bytes=800_000)
+    except UrllibHTTPError as error:
+        note = 'Telegram временно ограничил чтение. Повторите позже.' if error.code == 429 else (
+            'Telegram не открыл публичную страницу канала. Проверьте ссылку или повторите чтение.')
+        return {'status': 'unavailable', 'note': note, 'diagnostics': [{'http_status': error.code}]}
+    except OSError:
+        return {'status': 'unavailable', 'note': 'Telegram не ответил. Повторите чтение.',
+                'diagnostics': [{'code': 'telegram_transport_failed'}]}
+    except ValueError:
+        return {'status': 'unavailable', 'note': 'Не удалось разобрать страницу Telegram. Проверьте ссылку или повторите чтение.',
+                'diagnostics': [{'code': 'telegram_preview_unreadable'}]}
     if not result['is_public_channel']:
-        return {'status': 'link_only', 'note': 'Публичные публикации по этой ссылке недоступны.'}
-    final = urlsplit(result.get('final_url') or url)
-    if final.hostname != 't.me' or final.path.rstrip('/') not in ('/s/' + urlsplit(url).path.strip('/'), urlsplit(url).path):
+        return {'status': 'link_only', 'note': 'По этой ссылке нет открытых публикаций. ' + TELEGRAM_CHANNEL_HINT}
+    final = urlsplit(result.get('final_url') or canonical)
+    slug = urlsplit(canonical).path.strip('/')
+    if final.netloc != 't.me' or final.scheme != 'https' or final.path.rstrip('/').casefold() not in ('/s/' + slug, '/' + slug):
         return {'status': 'unavailable', 'note': 'Telegram вернул другую страницу. Данные не использованы.'}
     title = clean(result.get('title'), 250)
     description = clean(result.get('description'), 5000)
     evidence = [{'url': url, 'text': title + '\n' + description}]
-    slug = urlsplit(url).path.strip('/')
     messages = sorted(result['messages'], key=lambda message: not message.get('is_pinned'))[:20]
     for message in messages:
         text = clean(message.get('content_text'), 5000)
