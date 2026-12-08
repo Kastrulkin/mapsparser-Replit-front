@@ -7,6 +7,7 @@ from math import cos, hypot, radians
 from pathlib import PurePath
 from urllib.parse import urlsplit
 
+from services.company_registry_service import normalize_identity_url, normalize_text, resolve_company_coordinates
 from services.initial_setup_registry_sources import MAP_PROVIDERS, card_id
 from services.initial_setup_sources import clean, source_url
 
@@ -14,6 +15,7 @@ MAX_POINTS = 50
 MAX_INPUT_BYTES = 512_000
 CARD_INTERVAL_SECONDS = 45
 SAME_BRANCH_DISTANCE_M = 20
+BRANCH_MAP_PROVIDERS = {'yandex', '2gis'}
 DISCOVERY_JOB = 'initial_setup_network_discover'
 HEADERS = {
     'название': 'name', 'name': 'name', 'адрес': 'address', 'address': 'address',
@@ -166,9 +168,77 @@ def _identities(point):
             yield provider, canonical
 
 
-def preview(cursor, network, rows):
-    from services.company_registry_service import normalize_identity_url
+def _branch_key(name, city, address):
+    values = tuple(normalize_text(value).replace('ё', 'е') for value in (name, city, address))
+    return values if all(values) and any(character.isdigit() for character in values[2]) else None
 
+
+def _nearby_coordinates(left, right):
+    lat1, lon1 = resolve_company_coordinates(left)
+    lat2, lon2 = resolve_company_coordinates(right)
+    if None in (lat1, lon1, lat2, lon2):
+        return False
+    distance = 111_320 * hypot(lat1 - lat2, (lon1 - lon2) * cos(radians((lat1 + lat2) / 2)))
+    return distance <= SAME_BRANCH_DISTANCE_M
+
+
+def _same_registry_branch(left, right):
+    if left['id'] == right['id']:
+        return True
+    key = _branch_key(left['display_name'], left['city'], left['address'])
+    return bool(key and key == _branch_key(right['display_name'], right['city'], right['address'])
+                and _nearby_coordinates(left, right))
+
+
+def _registry_matches(cursor, network, link):
+    cursor.execute("""SELECT DISTINCT l.id,l.company_id,l.display_name,l.address,l.city,l.latitude,l.longitude,
+        EXISTS (SELECT 1 FROM business_company_links bc JOIN businesses other ON other.id=bc.business_id
+            WHERE bc.company_location_id=l.id AND other.is_active IS NOT FALSE
+              AND other.network_id IS DISTINCT FROM %s AND other.owner_id IS DISTINCT FROM %s) AS outside_owner
+        FROM company_external_profiles p JOIN company_locations l ON l.id=p.company_location_id
+        WHERE p.provider=ANY(%s) AND p.status='active' AND l.status='active'
+          AND (p.external_id=%s OR p.canonical_url=%s)
+        LIMIT 2""",
+        (network['id'], network['owner_id'], list(MAP_PROVIDERS[link['provider']]), link['identity'],
+         normalize_identity_url(link['url'])))
+    return cursor.fetchall()
+
+
+def _group_import_rows(entries, locations):
+    """Combine separate one-card rows only when each has exactly one matching counterpart."""
+    def same_point(entry, other):
+        return any({provider, other_provider} == BRANCH_MAP_PROVIDERS and _same_registry_branch(location, other_location)
+                   for provider, location in locations[entry['row']].items()
+                   for other_provider, other_location in locations[other['row']].items())
+
+    singles = [entry for entry in entries if entry['status'] == 'new' and len(entry['links']) == 1
+               and locations[entry['row']]]
+    candidates = {entry['row']: [other for other in singles if other is not entry and same_point(entry, other)]
+                  for entry in singles}
+    for entry in singles:
+        if entry['status'] != 'new':
+            continue
+        matches = candidates[entry['row']]
+        if not matches:
+            continue
+        if len(matches) != 1 or len(candidates[matches[0]['row']]) != 1:
+            entry.update(status='conflict', note='У филиала несколько подходящих карточек. Проверьте ссылки.')
+            continue
+        other = matches[0]
+        entry['links'] += other['links']
+        locations[entry['row']].update(locations[other['row']])
+        other.update(status='duplicate', note=f"Карточка добавлена к строке {entry['row']}.")
+
+    remaining = [entry for entry in entries if entry['status'] == 'new' and locations[entry['row']]]
+    for index, entry in enumerate(remaining):
+        for other in remaining[index + 1:]:
+            if same_point(entry, other):
+                note = 'У филиала несколько подходящих карточек. Проверьте ссылки.'
+                entry.update(status='conflict', note=note)
+                other.update(status='conflict', note=note)
+
+
+def preview(cursor, network, rows):
     result = normalized_rows(rows)
     matches, point_maps = {}, {}
     for point in _existing_points(cursor, network['id']):
@@ -177,48 +247,77 @@ def preview(cursor, network, rows):
                 point_id = str(point['id'])
                 matches.setdefault((provider, identity), set()).add(point_id)
                 point_maps.setdefault(point_id, {}).setdefault(provider, set()).add(identity)
+    locations = {}
+    for entry in result:
+        if entry['status'] != 'new':
+            continue
+        registry_locations = locations[entry['row']] = {}
+        for link in entry['links']:
+            hits = _registry_matches(cursor, network, link)
+            if len(hits) > 1 or any(hit['outside_owner'] for hit in hits):
+                entry.update(status='conflict', note='Карточка связана с несколькими точками или другим кабинетом.')
+                break
+            if hits:
+                registry_locations[link['provider']] = hits[0]
+
+    _group_import_rows(result, locations)
+
+    cursor.execute("""SELECT b.id AS point_id,l.id,l.display_name,l.address,l.city,l.latitude,l.longitude
+        FROM businesses b JOIN business_company_links bc ON bc.business_id=b.id
+        JOIN company_locations l ON l.id=bc.company_location_id AND l.status='active'
+        WHERE b.network_id=%s AND b.id<>%s AND b.is_active IS NOT FALSE""", (network['id'], network['id']))
+    existing_locations = cursor.fetchall()
     seen_locations = set()
     for entry in result:
         if entry['status'] != 'new':
             continue
-        known_points, registry_locations = set(), {}
-        for link in entry['links']:
-            provider, identity, url = link['provider'], link['identity'], link['url']
-            known_points |= matches.get((provider, identity), set())
-            cursor.execute("""SELECT DISTINCT l.id,l.company_id,l.display_name,l.address,
-                EXISTS (SELECT 1 FROM business_company_links bc JOIN businesses other ON other.id=bc.business_id
-                    WHERE bc.company_location_id=l.id AND other.is_active IS NOT FALSE
-                      AND other.network_id IS DISTINCT FROM %s AND other.owner_id IS DISTINCT FROM %s) AS outside_owner
-                FROM company_external_profiles p JOIN company_locations l ON l.id=p.company_location_id
-                WHERE p.provider=ANY(%s) AND p.status='active' AND l.status='active'
-                  AND (p.external_id=%s OR p.canonical_url=%s)
-                LIMIT 6""",
-                (network['id'], network['owner_id'], list(MAP_PROVIDERS[provider]), identity, normalize_identity_url(url)))
-            for location in cursor.fetchall():
-                registry_locations[str(location['id'])] = dict(location)
-        if len(known_points) > 1 or len(registry_locations) > 1 or any(
-            loc['outside_owner'] for loc in registry_locations.values()
-        ):
-            entry.update(status='conflict', note='Карточки связаны с разными точками или другим кабинетом.')
+        registry_locations = locations[entry['row']]
+        distinct_locations = {location['id'] for location in registry_locations.values()}
+        verified_pair = (set(registry_locations) == BRANCH_MAP_PROVIDERS
+                         and _same_registry_branch(registry_locations['yandex'], registry_locations['2gis']))
+        if len(distinct_locations) > 1 and not verified_pair:
+            entry.update(status='conflict', note='Карточки относятся к разным филиалам в реестре.')
+            continue
+        location = registry_locations.get('yandex') or next(iter(registry_locations.values()), None)
+        if location:
+            entry['name'] = entry['name'] or location['display_name'] or ''
+            entry['address'] = entry['address'] or location['address'] or ''
+        exact = [matches.get((link['provider'], link['identity']), set()) for link in entry['links']]
+        known_points = set().union(*exact)
+        if len(known_points) > 1 and verified_pair and all(len(found) == 1 for found in exact):
+            entry.update(status='duplicate', note='Обе карточки уже добавлены в сеть.')
+            continue
+        if len(known_points) <= 1 and not all(exact):
+            for provider, location in registry_locations.items():
+                for existing in existing_locations:
+                    point_id = str(existing['point_id'])
+                    other_providers = point_maps.get(point_id, {}).keys()
+                    if existing['id'] == location['id'] or any(
+                        {provider, other_provider} == BRANCH_MAP_PROVIDERS and _same_registry_branch(location, existing)
+                        for other_provider in other_providers
+                    ):
+                        known_points.add(point_id)
+        if len(known_points) > 1:
+            entry.update(status='conflict', note='Карточки связаны с разными существующими кабинетами.')
             continue
         if known_points:
             point_id = next(iter(known_points))
-            stored = point_maps[point_id]
+            stored = point_maps.get(point_id, {})
             if any(link['provider'] in stored and link['identity'] not in stored[link['provider']]
                    for link in entry['links']):
                 entry.update(status='conflict', note='У точки уже другая карточка на этой площадке.')
                 continue
             entry.update(status='existing', point_id=point_id)
-        if registry_locations:
-            location = next(iter(registry_locations.values()))
-            location_id = str(location['id'])
-            if location_id in seen_locations:
+        if location:
+            if distinct_locations & seen_locations:
                 entry.update(status='duplicate', note='Эта точка уже указана в другой строке списка.')
                 continue
-            seen_locations.add(location_id)
-            entry.update(location_id=location_id, company_id=str(location['company_id']),
-                         name=entry['name'] or location['display_name'] or '',
-                         address=entry['address'] or location['address'] or '')
+            seen_locations.update(distinct_locations)
+            for link in entry['links']:
+                linked = registry_locations.get(link['provider'])
+                if linked:
+                    link.update(location_id=str(linked['id']), company_id=str(linked['company_id']))
+            entry.update(location_id=str(location['id']), company_id=str(location['company_id']))
     return result
 
 
@@ -227,8 +326,13 @@ def apply(cursor, network, actor, rows, selected):
 
     if not isinstance(selected, list) or any(type(number) is not int for number in selected):
         raise ValueError('Выберите строки для добавления.')
+    if not isinstance(rows, list) or not 1 <= len(rows) <= MAX_POINTS:
+        raise ValueError(f'Добавьте от 1 до {MAX_POINTS} точек.')
     accepted = {number for number in selected}
-    candidates = preview(cursor, network, rows)
+    selected_rows = [row for number, row in enumerate(rows, 1) if number in accepted]
+    if not selected_rows:
+        return 0
+    candidates = preview(cursor, network, selected_rows)
     cursor.execute("""SELECT COALESCE(GREATEST(0,CEIL(EXTRACT(EPOCH FROM MAX(j.next_attempt_at)-NOW()))::int
         + %s),0) AS delay
         FROM operator_async_jobs j JOIN businesses b ON b.id=j.business_id
@@ -237,7 +341,7 @@ def apply(cursor, network, actor, rows, selected):
     schedule = cursor.fetchone()['delay'] or 0
     applied = 0
     for point in candidates:
-        if point['row'] not in accepted or point['status'] not in ('new', 'existing'):
+        if point['status'] not in ('new', 'existing'):
             continue
         point_id = point.get('point_id')
         label_pending = False
@@ -248,12 +352,18 @@ def apply(cursor, network, actor, rows, selected):
                 VALUES (%s,%s,%s,%s,%s,%s,TRUE)""",
                 (point_id, network['owner_id'], network['id'], point['name'] or f"{network['name']} · точка",
                  point['address'] or None, network['entity_group'] or 'client'))
-        if point.get('location_id'):
+        # Existing primary links stay in place. In a new paired cabinet, use the
+        # Yandex location as primary and retain the exact 2GIS capture separately.
+        for link in sorted(point['links'], key=lambda item: item['provider'] != 'yandex'):
+            if not link.get('location_id'):
+                continue
             cursor.execute("""INSERT INTO business_company_links
                 (business_id,company_id,company_location_id,relation_role,is_primary)
-                SELECT %s,%s,%s,'owner',TRUE WHERE NOT EXISTS
+                SELECT %s,%s,%s,'owner',NOT EXISTS
                 (SELECT 1 FROM business_company_links WHERE business_id=%s AND is_primary IS TRUE)
-                ON CONFLICT DO NOTHING""", (point_id, point['company_id'], point['location_id'], point_id))
+                WHERE NOT EXISTS (SELECT 1 FROM business_company_links WHERE business_id=%s AND company_location_id=%s)
+                ON CONFLICT DO NOTHING""",
+                (point_id, link['company_id'], link['location_id'], point_id, point_id, link['location_id']))
         child = setup.init(cursor, point_id, 'staff' if actor.get('is_superadmin') else 'owner')
         child['data'].update(started=True, network_import=True)
         if label_pending:
@@ -270,8 +380,12 @@ def apply(cursor, network, actor, rows, selected):
                     VALUES (%s,%s,%s,%s,%s)""",
                     (str(uuid.uuid4()), point_id, network['owner_id'], link['url'], link['provider']))
             if prior:
+                if link.get('location_id'):
+                    prior.setdefault('registry_location_id', link['location_id'])
                 continue
             key = setup.register_source(child, link['url'])
+            if link.get('location_id'):
+                child['data']['sources'][key]['registry_location_id'] = link['location_id']
             setup.queue_source(cursor, child, actor['user_id'], key)
             delay_job(cursor, child['data']['sources'][key].get('job_id'), schedule)
             schedule += CARD_INTERVAL_SECONDS
@@ -335,13 +449,10 @@ def retry(cursor, network_id, actor, point_id, key, kind):
 
 def _group_point_cards(points, records):
     """Project verified cross-provider pairs as one point without changing the registry."""
-    from services.company_registry_service import normalize_text, resolve_company_coordinates
-
     locations = {}
     for point, record in zip(points, records, strict=True):
-        signature = tuple(normalize_text(value).replace('ё', 'е') for value in
-                          (point['name'], record['city'], point['address']))
-        if all(signature) and any(character.isdigit() for character in signature[2]):
+        signature = _branch_key(point['name'], record['city'], point['address'])
+        if signature:
             locations.setdefault(signature, []).append((point, record))
 
     grouped, covered = {}, set()
@@ -349,24 +460,16 @@ def _group_point_cards(points, records):
         if len(matches) != 2 or any(len(point['cards']) != 1 for point, _ in matches):
             continue
         pair = {point['cards'][0]['provider']: (point, record) for point, record in matches}
-        if set(pair) != {'yandex', '2gis'}:
+        if set(pair) != BRANCH_MAP_PROVIDERS:
             continue
         primary, other = (pair[provider][0] for provider in ('yandex', '2gis'))
-        coordinates = []
+        sources = []
         for point, record in (pair['yandex'], pair['2gis']):
             card = point['cards'][0]
             if card['status'] != 'ready' or not point_identity(card['provider'], card['url']):
                 break
-            source = (record['sources'] or {}).get(card.get('key'))
-            latitude, longitude = resolve_company_coordinates(source)
-            if latitude is None or longitude is None:
-                break
-            coordinates.append((latitude, longitude))
-        if len(coordinates) != 2:
-            continue
-        (lat1, lon1), (lat2, lon2) = coordinates
-        distance = 111_320 * hypot(lat1 - lat2, (lon1 - lon2) * cos(radians((lat1 + lat2) / 2)))
-        if distance > SAME_BRANCH_DISTANCE_M:
+            sources.append((record['sources'] or {}).get(card.get('key')))
+        if len(sources) != 2 or not _nearby_coordinates(*sources):
             continue
         partner_states = {primary['partners'], other['partners']}
         partners = next((state for state in ('running', 'queued', 'ready', 'failed')

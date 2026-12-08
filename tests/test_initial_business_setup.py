@@ -147,17 +147,16 @@ def test_groups_only_unambiguous_cross_provider_branch_cards(shift, provider, st
         assert result[0]['cards'] == entries[0]['cards'] + entries[1]['cards']
 
 
-def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch):
-    from services import initial_setup_company_registry, initial_setup_network, initial_setup_registry_sources, initial_setup_reviews
-    from services.operator_async_jobs import update_operator_async_job
-
+@pytest.fixture()
+def network_pilot(pilot):
     client, conn = pilot
     with conn.cursor() as cursor:
         cursor.execute("""
             ALTER TABLE networks ADD COLUMN name text, ADD COLUMN entity_group text;
             ALTER TABLE businesses ADD COLUMN geo_lat double precision, ADD COLUMN geo_lon double precision;
             CREATE TABLE companies (id uuid, canonical_name text, merged_into_company_id uuid, status text);
-            CREATE TABLE company_locations (id uuid, company_id uuid, display_name text, address text, status text);
+            CREATE TABLE company_locations (id uuid, company_id uuid, display_name text, address text, status text,
+                city text, latitude double precision, longitude double precision);
             CREATE TABLE company_external_profiles (id uuid, company_location_id uuid, provider text, external_id text,
                 canonical_url text, status text, sync_status text, last_collected_at timestamptz, last_sync_error text,
                 metadata_json jsonb DEFAULT '{}', updated_at timestamptz);
@@ -174,6 +173,111 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
                 VALUES ('00000000-0000-0000-0000-000000000098','website','https://biscuit.example','active');
         """)
     conn.commit()
+    return client, conn
+
+
+@pytest.mark.parametrize('import_mode', ('same-row', 'separate-rows', 'second-import'))
+def test_network_import_pairs_distinct_registry_records_in_one_cabinet(network_pilot, import_mode, monkeypatch):
+    from services import initial_setup_company_registry, initial_setup_registry_sources
+
+    client, conn = network_pilot
+    endpoint = SETUP + 'network/network-points'
+    address = 'Орёл, улица Революции, 2'
+    yandex = 'https://yandex.com/maps/org/biskvit/116015468132'
+    gis = 'https://2gis.ru/orel/firm/70000001058932510'
+    another = 'https://2gis.ru/orel/firm/70000001032210177'
+    alternative = 'https://2gis.ru/orel/firm/70000001032210178'
+
+    def outside_call(*args, **kwargs):
+        pytest.fail('Preview or import called a parser')
+
+    monkeypatch.setattr(setup, 'read_map', outside_call)
+    with conn.cursor() as cursor:
+        cursor.execute("""INSERT INTO companies VALUES
+            ('00000000-0000-0000-0000-000000000021','Бисквит',NULL,'observed'),
+            ('00000000-0000-0000-0000-000000000022','Бисквит',NULL,'observed');
+            INSERT INTO company_locations VALUES
+            ('00000000-0000-0000-0000-000000000011','00000000-0000-0000-0000-000000000021',
+             'Бисквит',%s,'active','Орёл',52.970836,36.082437),
+            ('00000000-0000-0000-0000-000000000012','00000000-0000-0000-0000-000000000022',
+             'Бисквит','Орел, улица Революции, 2','active','Орел',52.970909,36.082384),
+            ('00000000-0000-0000-0000-000000000013','00000000-0000-0000-0000-000000000023',
+             'Бисквит',%s,'active','Орёл',52.972000,36.082437),
+            ('00000000-0000-0000-0000-000000000014','00000000-0000-0000-0000-000000000024',
+             'Бисквит',%s,'active','Орёл',52.970845,36.082400);
+            INSERT INTO company_external_profiles(company_location_id,provider,external_id,canonical_url,status) VALUES
+            ('00000000-0000-0000-0000-000000000011','apify_yandex','116015468132',%s,'active'),
+            ('00000000-0000-0000-0000-000000000012','apify_2gis','70000001058932510',%s,'active'),
+            ('00000000-0000-0000-0000-000000000013','apify_2gis','70000001032210177',%s,'active'),
+            ('00000000-0000-0000-0000-000000000014','apify_2gis','70000001032210178',%s,'active')""",
+            (address, address, address, yandex, gis, another, alternative))
+    conn.commit()
+
+    def preview(rows):
+        response = client.post(endpoint, json={'action': 'preview', 'rows': rows})
+        assert response.status_code == 200, response.get_json()
+        return response.get_json()['rows']
+
+    def apply(rows):
+        response = client.post(endpoint, json={'action': 'apply', 'confirmed': True, 'rows': rows,
+                                                'selected': list(range(1, len(rows) + 1))})
+        assert response.status_code == 200, response.get_json()
+        return response.get_json()['network']['points']
+
+    assert preview([{'links': [yandex, another]}])[0]['status'] == 'conflict'
+    assert [row['status'] for row in preview([{'links': [yandex, gis]}, {'links': [alternative]}])] == ['conflict', 'conflict']
+    paired = [{'links': [yandex, gis]}]
+    separate = [{'links': [gis]}, {'links': [yandex]}]
+    if import_mode == 'second-import':
+        first = apply([{'links': [yandex]}])[0]
+        assert preview([{'links': [gis]}])[0]['point_id'] == first['id']
+        result = apply([{'links': [gis]}])
+    else:
+        rows = paired if import_mode == 'same-row' else separate
+        visible = preview(rows)
+        assert [row['status'] for row in visible] == (['new'] if import_mode == 'same-row' else ['new', 'duplicate'])
+        assert {link['url'] for link in visible[0]['links']} == {yandex, gis}
+        result = apply(rows)
+
+    assert len(result) == 1
+    point = result[0]
+    assert point['address'] == address
+    assert {card['point_id'] for card in point['cards']} == {point['id']}
+    assert {card['url'] for card in point['cards']} == {yandex, gis}
+    assert len(apply(paired)) == 1
+    assert len(apply(separate)) == 1
+    with conn.cursor() as cursor:
+        cursor.execute("""SELECT company_location_id::text AS id, is_primary FROM business_company_links
+                          WHERE business_id=%s ORDER BY is_primary DESC""", (point['id'],))
+        assert cursor.fetchall() == [
+            {'id': '00000000-0000-0000-0000-000000000011', 'is_primary': True},
+            {'id': '00000000-0000-0000-0000-000000000012', 'is_primary': False},
+        ]
+        cursor.execute("""SELECT count(*) AS jobs FROM operator_async_jobs
+                          WHERE business_id=%s AND kind='initial_setup_source'""", (point['id'],))
+        assert cursor.fetchone()['jobs'] == 2
+        row = setup.load(cursor, point['id'])
+        for source in row['data']['sources'].values():
+            _, profiles = initial_setup_registry_sources._matching_profiles(cursor, point['id'], source)
+            assert {str(profile['company_location_id']) for profile in profiles} == {source['registry_location_id']}
+        if import_mode == 'same-row':
+            monkeypatch.setattr(initial_setup_company_registry, 'ensure_company_for_business', lambda *args, **kwargs: {
+                'company_location_id': '00000000-0000-0000-0000-000000000011',
+            })
+            initial_setup_company_registry.sync_setup_company(cursor, row)
+            cursor.execute("""SELECT provider,company_location_id::text AS id FROM company_external_profiles
+                              WHERE provider IN ('yandex','2gis') ORDER BY provider""")
+            assert cursor.fetchall() == [
+                {'provider': '2gis', 'id': '00000000-0000-0000-0000-000000000012'},
+                {'provider': 'yandex', 'id': '00000000-0000-0000-0000-000000000011'},
+            ]
+
+
+def test_network_import_with_twenty_points_bad_row_and_repeat(network_pilot, monkeypatch):
+    from services import initial_setup_company_registry, initial_setup_network, initial_setup_registry_sources, initial_setup_reviews
+    from services.operator_async_jobs import update_operator_async_job
+
+    client, conn = network_pilot
     endpoint = SETUP + 'network/network-points'
     assert client.get(SETUP + 'network').get_json()['network_business_id'] == 'network'
     assert client.get(SETUP + HAMIK + '/network-points').get_json()['network'] is None
@@ -242,7 +346,8 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
     with conn.cursor() as cursor:
         cursor.execute("UPDATE businesses SET city='Орёл',geo_lat=52.97,geo_lon=36.06 WHERE id=%s", (card['business_id'],))
         cursor.execute("""INSERT INTO companies VALUES ('00000000-0000-0000-0000-000000000100','Бисквит',NULL,'observed');
-            INSERT INTO company_locations VALUES ('00000000-0000-0000-0000-000000000101',
+            INSERT INTO company_locations(id,company_id,display_name,address,status)
+                VALUES ('00000000-0000-0000-0000-000000000101',
                 '00000000-0000-0000-0000-000000000100','Бисквит','Новый адрес','active');
             INSERT INTO company_external_profiles(id,company_location_id,provider,external_id,canonical_url,status)
                 VALUES ('00000000-0000-0000-0000-000000000102',
