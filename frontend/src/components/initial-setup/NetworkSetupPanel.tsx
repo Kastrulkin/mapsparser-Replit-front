@@ -240,27 +240,16 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
         }}>Открыть последний поиск</Button>}
       </div>}
     </div>
-    {points.length > 0 && <>
-      <div role="status" className="space-y-1 text-sm tabular-nums">
-        <p className="font-medium">Карточки прочитаны · {read} из {cards.length}</p>
-        <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
-          <span>Точки · {points.length}</span><span>Сохранено отзывов · {reviewCount}</span>
-          {reading > 0 && <span>Читаем сейчас · {reading}</span>}
-          {waiting > 0 && <span>В очереди · {waiting}</span>}
-          {failed > 0 && <a href={'#' + pointsId} onClick={() => setNeedsAttention(true)} className="font-medium underline">Требуют внимания · {failed}</a>}
-        </p>
-      </div>
-      {recentCards.length > 0 && <section aria-label="Последние результаты" className="space-y-1 text-sm">
+    {recentCards.length > 0 && <section aria-label="Последние результаты" className="space-y-1 text-sm">
         <h4 className="font-semibold">Последние результаты</h4>
         <ul className="divide-y">{recentCards.map(({ point, card }) => <li key={point.id + card.url} className="py-1.5">
           <p className="break-words">{point.address || point.name}</p>
           <p className="text-muted-foreground">
             {providers[card.provider] || card.provider} · {card.capture_method === 'registry' ? 'Взяли данные из базы' : 'Карточка прочитана'}
-            {reviewLabel(card.reviews) && ' · ' + reviewLabel(card.reviews)}
+            {card.reviews && card.reviews.status !== 'unsupported' && reviewLabel(card.reviews) && ' · ' + reviewLabel(card.reviews)}
           </p>
         </li>)}</ul>
-      </section>}
-    </>}
+    </section>}
     <section aria-label="Партнёрства" className="space-y-1 border-y py-3 text-sm">
       <h4 className="font-semibold">Партнёрства</h4>
       <p role="status">
@@ -336,5 +325,14 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
         </div>)}
       </li>)}</ul>
     </details>}
+    {points.length > 0 && <div role="status" className="space-y-1 border-t pt-3 text-sm tabular-nums">
+      <p className="font-medium">Карточки прочитаны · {read} из {cards.length}</p>
+      <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+        <span>Точки · {points.length}</span><span>Сохранено отзывов · {reviewCount}</span>
+        {reading > 0 && <span>Читаем сейчас · {reading}</span>}
+        {waiting > 0 && <span>В очереди · {waiting}</span>}
+        {failed > 0 && <a href={'#' + pointsId} onClick={() => setNeedsAttention(true)} className="font-medium underline">Требуют внимания · {failed}</a>}
+      </p>
+    </div>}
   </section>;
 }

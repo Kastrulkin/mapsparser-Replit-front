@@ -44,5 +44,7 @@ it('previews the whole list, confirms only usable rows and shows partnerships be
   const recent = within(screen.getByRole('region', { name: 'Последние результаты' }));
   expect(recent.getByText(/Взяли данные из базы · Отзывов сохранено: 14 из 17/)).toBeVisible();
   const partnerships = screen.getByRole('region', { name: 'Партнёрства' });
-  expect(partnerships.compareDocumentPosition(screen.getByText('Показать точки · 1')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const points = screen.getByText('Показать точки · 1');
+  expect(partnerships.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(points.compareDocumentPosition(screen.getByText('Карточки прочитаны · 1 из 2')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
 });
