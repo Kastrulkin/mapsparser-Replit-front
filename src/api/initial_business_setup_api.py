@@ -150,6 +150,7 @@ def business_setup(business_id):
                 return reply({'error': 'Компания недоступна.'}, 404)
             return reply({'available': True, 'can_edit': can_edit,
                           'network_business_id': business_id if profile.get('network_id') == business_id else None,
+                          'can_enable_network': initial_setup_network.can_enable(cursor, profile, actor, row),
                           'setup': setup_for_viewer(cursor, row, profile, can_edit, actor['user_id'])})
         if not can_edit:
             return reply({'error': 'Настройку может сохранить владелец или сотрудник с правом настройки.'}, 403)
@@ -158,6 +159,13 @@ def business_setup(business_id):
         if not profile:
             return reply({'error': 'Компания недоступна.'}, 404)
         row = setup.load(cursor, business_id, lock=True)
+        if data.get('action') == 'enable_network':
+            if data.get('confirmed') is not True:
+                raise ValueError('Подтвердите настройку сети.')
+            initial_setup_network.enable(cursor, profile, actor, row)
+            result = setup_for_viewer(cursor, row, profile, can_edit, actor['user_id'])
+            db.conn.commit()
+            return reply({'available': True, 'can_edit': can_edit, 'network_business_id': business_id, 'setup': result})
         if data.get('action') == 'start':
             if not row:
                 row = setup.init(cursor, business_id, 'staff' if actor.get('is_superadmin') else 'owner')

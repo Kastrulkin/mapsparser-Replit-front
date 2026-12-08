@@ -70,7 +70,7 @@ type Setup = {
   comparisons: Comparison[];
   activity: { message: string; reply: string; at: string }[];
 };
-type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null };
+type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null; can_enable_network?: boolean };
 type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
 type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
@@ -184,7 +184,8 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
     }
   };
   return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh,
-    networkBusinessId: data?.network_business_id === context ? context : null, networkRequest };
+    networkBusinessId: data?.network_business_id === context ? context : null,
+    canEnableNetwork: data?.can_enable_network === true, networkRequest };
 }
 
 function ViewLinks({ businessId }: { businessId: string }) {
@@ -686,12 +687,33 @@ function RestartSetup({ setup, requested, onDismiss }: {
 
 type SetupController = ReturnType<typeof useInitialBusinessSetup>;
 
-export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onRestartDismiss }: {
-  setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest'>
-    & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest'>>;
+function EnableNetwork({ setup }: { setup: Pick<SetupController, 'busy' | 'error' | 'send'> }) {
+  return <AlertDialog>
+    <AlertDialogTrigger asChild><Button size="sm">Сделать кабинет головным</Button></AlertDialogTrigger>
+    <AlertDialogContent>
+      <AlertDialogHeader>
+        <AlertDialogTitle>Сделать кабинет головным для сети?</AlertDialogTitle>
+        <AlertDialogDescription>Владелец и данные кабинета сохранятся. После этого можно добавлять и проверять точки сети.</AlertDialogDescription>
+        {setup.error && <p role="alert" className="text-sm text-destructive">{setup.error}</p>}
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel disabled={setup.busy}>Отмена</AlertDialogCancel>
+        <AlertDialogAction disabled={setup.busy} onClick={event => {
+          event.preventDefault();
+          void setup.send({ action: 'enable_network', confirmed: true });
+        }}>Подтвердить</AlertDialogAction>
+      </AlertDialogFooter>
+    </AlertDialogContent>
+  </AlertDialog>;
+}
+
+export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onRestartDismiss, networkRequested }: {
+  setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork'>
+    & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork'>>;
   isStaff: boolean;
   onExit: () => void;
   restartRequested?: boolean;
+  networkRequested?: boolean;
   onRestartDismiss?: () => void;
 }) {
   const { state, send, available, loading, canEdit, error, notice, busy } = setup;
@@ -699,6 +721,18 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
     {error && <Button variant="outline" onClick={() => void setup.refresh()}>Повторить</Button>}
     <Button variant="ghost" onClick={onExit}>Вернуться к рабочему чату</Button></div>;
+
+  if (networkRequested && !setup.networkBusinessId) return <section aria-labelledby="initial-setup-title" className="mx-auto max-w-4xl space-y-3">
+    <header className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
+      <h2 id="initial-setup-title" className="text-sm font-semibold">Первичная настройка сети</h2>
+      <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
+    </header>
+    <SetupReply>
+      <p>{setup.canEnableNetwork ? 'Кабинет создан как отдельная компания. Сделайте его головным, чтобы добавить точки сети.'
+        : 'Для первичной настройки сети откройте её головной кабинет.'}</p>
+      {setup.canEnableNetwork && <EnableNetwork setup={setup} />}
+    </SetupReply>
+  </section>;
 
   const run = setupRunState(state);
   const ownCabinet = state?.viewer_is_owner === true && !state.provisional;
@@ -757,7 +791,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
         : run.review ? 'Черновик кабинета готов.' : 'Отчёт по фото готов к проверке.'}</p>
       <div className="flex flex-wrap gap-2">
         <ReviewDetails state={state} send={send} busy={busy} />
-        {canEdit && state.saved && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
+        {canEdit && state.saved && !setup.networkBusinessId && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
         {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
       </div>
       {state.saved && state.owner_bot_links && <SetupMiniAppLinks links={state.owner_bot_links} forClient={forClient} />}

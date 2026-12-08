@@ -577,3 +577,33 @@ def test_setup_omits_max_link_when_disabled_or_misconfigured(monkeypatch, enable
     monkeypatch.setenv('MAX_BOT_USERNAME', username)
     monkeypatch.setenv('TELEGRAM_BOT_USERNAME', '@telegram_example_bot')
     assert initial_business_setup_api.owner_bot_links() == {'telegram': 'https://t.me/telegram_example_bot'}
+
+
+def test_network_setup_enable_preserves_standalone_cabinet_and_requires_confirmation(pilot):
+    client, conn = pilot
+    with conn.cursor() as cursor:
+        cursor.execute("""
+            ALTER TABLE networks ADD COLUMN name text, ADD COLUMN entity_group text,
+                ADD COLUMN description text, ADD COLUMN created_at timestamptz, ADD COLUMN updated_at timestamptz;
+            ALTER TABLE businesses ADD COLUMN description text;
+            INSERT INTO businesses(id,owner_id,name,description,entity_group)
+                VALUES ('biscuit','owner','Бисквит','Оставить описание','client');
+        """)
+    conn.commit()
+    headers = {'X-Pilot-Actor': 'staff'}
+    endpoint = SETUP + 'biscuit'
+    assert client.get(endpoint, headers=headers).get_json()['can_enable_network'] is True
+    assert client.post(endpoint, json={'action': 'enable_network'}, headers=headers).status_code == 400
+    assert client.post(endpoint, json={'action': 'enable_network', 'confirmed': True}).status_code == 403
+    assert client.post(SETUP + HAMIK, json={'action': 'enable_network', 'confirmed': True}, headers=headers).status_code == 400
+    for _ in range(2):
+        result = client.post(endpoint, json={'action': 'enable_network', 'confirmed': True}, headers=headers)
+        assert result.status_code == 200, result.get_json()
+        assert result.get_json()['network_business_id'] == 'biscuit'
+    with conn.cursor() as cursor:
+        cursor.execute("SELECT name,owner_id,description,network_id FROM businesses WHERE id='biscuit'")
+        assert dict(cursor.fetchone()) == {'name':'Бисквит','owner_id':'owner','description':'Оставить описание','network_id':'biscuit'}
+        cursor.execute("SELECT COUNT(*) AS n FROM networks")
+        assert cursor.fetchone()['n'] == 1
+        cursor.execute("SELECT COUNT(*) AS n FROM operator_async_jobs")
+        assert cursor.fetchone()['n'] == 0

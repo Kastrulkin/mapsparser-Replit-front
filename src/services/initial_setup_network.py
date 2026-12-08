@@ -43,6 +43,29 @@ def network_context(cursor, business_id, actor, *, lock=False):
     return dict(cursor.fetchone() or {})
 
 
+def can_enable(cursor, profile, actor, row):
+    setup = (row or {}).get('data', {})
+    if (not actor.get('is_superadmin') or not profile.get('owner_id') or profile.get('network_id')
+            or (profile.get('address') or '').strip() or setup.get('started') or setup.get('saved')):
+        return False
+    cursor.execute("""SELECT NOT EXISTS (SELECT 1 FROM businessmaplinks WHERE business_id=%s)
+        AND NOT EXISTS (SELECT 1 FROM networks WHERE id=%s) AS allowed""", (profile['id'], profile['id']))
+    return bool(cursor.fetchone()['allowed'])
+
+
+def enable(cursor, profile, actor, row):
+    if not actor.get('is_superadmin'):
+        raise PermissionError('Нужны права суперадмина.')
+    business_id = profile['id']
+    if profile.get('network_id') == business_id and network_context(cursor, business_id, actor):
+        return
+    if not can_enable(cursor, profile, actor, row):
+        raise ValueError('Этот кабинет уже используется как точка. Откройте или создайте головной кабинет сети.')
+    cursor.execute("""INSERT INTO networks (id,name,owner_id,description,entity_group,created_at,updated_at)
+        SELECT id,name,owner_id,description,entity_group,NOW(),NOW() FROM businesses WHERE id=%s""", (business_id,))
+    cursor.execute('UPDATE businesses SET network_id=id,updated_at=NOW() WHERE id=%s', (business_id,))
+
+
 def file_text(name, data):
     from services.agent_source_ingestion import extract_text_from_agent_source_bytes
 

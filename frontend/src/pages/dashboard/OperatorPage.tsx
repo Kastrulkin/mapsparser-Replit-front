@@ -320,12 +320,14 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const [partnerLabel, partnerHint, backToPartner, setupHint, backToChat, retryLabel, showSearchResults] = operatorChatContextCopy[language];
   const demoMode = Boolean(user?.demo_mode);
   const [setupRequested, setSetupRequested] = useState(false);
+  const [networkSetupRequest, setNetworkSetupRequest] = useState<string | null>(null);
   const [setupRestartRequest, setSetupRestartRequest] = useState<string | null>(null);
   const setupLink = workParams.get('setup') === '1';
   const setupMode = !demoMode && Boolean(currentBusinessId) && (setupLink || setupRequested);
   const setupTarget = workParams.get('business_id');
   const setupBusinessId = setupTarget && setupTarget !== currentBusinessId ? null : currentBusinessId;
   const initialSetup = useInitialBusinessSetup(setupBusinessId, setupMode);
+  const networkSetup = Boolean(setupBusinessId && (networkSetupRequest === setupBusinessId || workParams.get('setup_scope') === 'network'));
   useEffect(() => {
     if (setupLink && setupBusinessId) setSetupRequested(true);
   }, [setupLink, setupBusinessId]);
@@ -333,25 +335,30 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     if (setupRestartRequest && (setupRestartRequest !== currentBusinessId
         || initialSetup.available === true && !initialSetup.state?.saved)) setSetupRestartRequest(null);
   }, [setupRestartRequest, currentBusinessId, initialSetup.available, initialSetup.state?.saved]);
-  const openInitialSetup = () => {
+  const openInitialSetup = (scope: 'company' | 'network' = 'company') => {
     if (!currentBusinessId) return;
     setSetupRequested(true);
+    setNetworkSetupRequest(scope === 'network' ? currentBusinessId : null);
     if (!panel) {
       setSearchParams(current => {
         const next = new URLSearchParams(current);
         next.set('setup', '1');
+        if (scope === 'network') next.set('setup_scope', 'network');
+        else next.delete('setup_scope');
         next.set('business_id', currentBusinessId);
         return next;
       }, { replace: true });
     }
   };
   const exitInitialSetup = () => {
+    setNetworkSetupRequest(null);
     setSetupRestartRequest(null);
     setSetupRequested(false);
     setChatMessage('');
     if (!panel && routeParams.has('setup')) {
       const next = new URLSearchParams(routeParams);
       next.delete('setup');
+      next.delete('setup_scope');
       setSearchParams(next, { replace: true });
     }
   };
@@ -600,11 +607,12 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     const text = (overrideText || chatMessage).trim();
     const platformScope = controlScope?.kind === 'platform';
     if ((!currentBusinessId && !platformScope) || !text || chatSendInFlightRef.current) return;
-    const setupCommand = !source && /^(начать|начни|открой|открыть|продолжи|продолжить|проведи|провести|запусти|запустить|сделай|сделать|повтори|повторить|перезапусти|перезапустить)\s+(?:заново\s+|повторно\s+)?(?:а?перв(?:ич|чи)н\S*\s+)?настройк\S*(?:\s+компани\S*)?(?:\s+заново|\s+повторно|\s+ещё раз|\s+еще раз)?[.!?]?$/i.exec(text);
+    const setupCommand = !source && /^(начать|начни|открой|открыть|продолжи|продолжить|проведи|провести|запусти|запустить|сделай|сделать|повтори|повторить|перезапусти|перезапустить)\s+(?:заново\s+|повторно\s+)?(?:а?перв(?:ич|чи)н\S*\s+)?настройк\S*(?:\s+(компани\S*|сети))?(?:\s+заново|\s+повторно|\s+ещё раз|\s+еще раз)?[.!?]?$/i.exec(text);
     if (currentBusinessId && setupCommand) {
       const opensOnly = /^(?:откро|продолж)/i.test(setupCommand[1]);
-      setSetupRestartRequest(opensOnly ? null : currentBusinessId);
-      openInitialSetup();
+      const requestsNetwork = setupCommand[2]?.toLowerCase() === 'сети';
+      setSetupRestartRequest(opensOnly || requestsNetwork || initialSetup.networkBusinessId ? null : currentBusinessId);
+      openInitialSetup(requestsNetwork ? 'network' : 'company');
       setChatMessage('');
       return;
     }
@@ -938,6 +946,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   if (currentBusinessId) expandedParams.set('business_id', currentBusinessId);
   if (controlScope?.kind === 'network') expandedParams.set('scope_type', 'network');
   if (setupMode) expandedParams.set('setup', '1');
+  if (networkSetup) expandedParams.set('setup_scope', 'network');
   if (selectedSearchId) expandedParams.set('search_task_id', selectedSearchId);
   const breadcrumbParams = new URLSearchParams();
   if (currentBusinessId) breadcrumbParams.set('business_id', currentBusinessId);
@@ -987,6 +996,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
             <BreadcrumbItem><BreadcrumbLink asChild className={breadcrumbLinkClass}>
               <Link to={'/dashboard/operator' + breadcrumbSuffix} onClick={event => {
                 if (event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+                  setNetworkSetupRequest(null);
                   setSetupRestartRequest(null);
                   setSetupRequested(false);
                   setChatMessage('');
@@ -994,7 +1004,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               }}>{copy.title}</Link>
             </BreadcrumbLink></BreadcrumbItem>
             <BreadcrumbSeparator />
-            <BreadcrumbItem><BreadcrumbPage>{language === 'ru' ? 'Первичная настройка' : 'Initial setup'}</BreadcrumbPage></BreadcrumbItem>
+            <BreadcrumbItem><BreadcrumbPage>{networkSetup || initialSetup.networkBusinessId
+              ? (language === 'ru' ? 'Первичная настройка сети' : 'Network setup')
+              : (language === 'ru' ? 'Первичная настройка' : 'Initial setup')}</BreadcrumbPage></BreadcrumbItem>
           </> : <BreadcrumbItem><BreadcrumbPage>{copy.title}</BreadcrumbPage></BreadcrumbItem>}
         </BreadcrumbList>
       </Breadcrumb>}
@@ -1023,7 +1035,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
             <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true}
-              onExit={exitInitialSetup} restartRequested={Boolean(setupBusinessId && setupRestartRequest === setupBusinessId)}
+              networkRequested={networkSetup} onExit={exitInitialSetup} restartRequested={Boolean(setupBusinessId && setupRestartRequest === setupBusinessId)}
               onRestartDismiss={() => setSetupRestartRequest(null)} /> :
             <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
               <Button variant="ghost" onClick={exitInitialSetup}>{backToChat}</Button></div>) : <>
@@ -1135,7 +1147,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           <div className="flex min-w-0 items-end gap-2">
             <textarea
               ref={chatInputRef}
-              disabled={demoMode || (setupMode && (!initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
+              disabled={demoMode || (setupMode && (networkSetup && !initialSetup.networkBusinessId || !initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
               aria-describedby={demoMode ? 'operator-demo-readonly' : undefined}
               rows={1}
               aria-label={setupMode ? 'Сообщение для первичной настройки' : 'Вопрос или поручение для LocalOS'}
@@ -1159,7 +1171,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                       className="btn-iridescent h-12 w-12 p-0 sm:w-auto sm:px-4"
                       aria-label={copy.send}
                       onClick={() => void sendOperatorChatMessage()}
-                      disabled={demoMode || panelHistoryLoading || chatLoading || (!currentBusinessId && controlScope?.kind !== 'platform') || !chatMessage.trim() || (setupMode && (!initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
+                      disabled={demoMode || panelHistoryLoading || chatLoading || (!currentBusinessId && controlScope?.kind !== 'platform') || !chatMessage.trim() || (setupMode && (networkSetup && !initialSetup.networkBusinessId || !initialSetup.canEdit || initialSetup.busy || initialSetup.loading))}
                     >
                       {chatLoading ? <Loader2 aria-hidden="true" className="motion-safe:animate-spin" /> : <Send aria-hidden="true" />}
                       <span className="hidden sm:inline">{copy.send}</span>
