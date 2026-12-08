@@ -13,7 +13,7 @@ type ImportRow = {
   links: { url: string; provider: string }[];
 };
 type Card = {
-  key?: string; url: string; provider: string; status: string; note?: string;
+  key?: string; point_id?: string; url: string; provider: string; status: string; note?: string;
   checked_at?: string; capture_method?: string;
   reviews?: { status: string; count?: number; total?: number | null; note?: string };
 };
@@ -205,10 +205,12 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
     ['unavailable', 'partial'].includes(card.reviews?.status ?? '');
   const reviewCount = cards.reduce((total, card) => total + (card.reviews?.count || 0), 0);
   const failed = cards.filter(requiresAttention).length;
-  const recentCards = points.flatMap(point => point.cards
-    .filter(card => card.status === 'ready')
-    .map(card => ({ point, card })))
-    .sort((a, b) => (b.card.checked_at ?? '').localeCompare(a.card.checked_at ?? ''))
+  const recentPoints = points.map(point => {
+    const ready = point.cards.filter(card => card.status === 'ready');
+    const checkedAt = ready.reduce((latest, card) => card.checked_at && card.checked_at > latest ? card.checked_at : latest, '');
+    return { point, cards: ready, checkedAt };
+  }).filter(item => item.cards.length)
+    .sort((a, b) => b.checkedAt.localeCompare(a.checkedAt))
     .slice(0, 3);
   const partnersChecked = points.filter(point => point.partners === 'ready').length;
   const partnersWorking = points.filter(point => ['queued', 'running'].includes(point.partners)).length;
@@ -240,14 +242,14 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
         }}>Открыть последний поиск</Button>}
       </div>}
     </div>
-    {recentCards.length > 0 && <section aria-label="Последние результаты" className="space-y-1 text-sm">
+    {recentPoints.length > 0 && <section aria-label="Последние результаты" className="space-y-1 text-sm">
         <h4 className="font-semibold">Последние результаты</h4>
-        <ul className="divide-y">{recentCards.map(({ point, card }) => <li key={point.id + card.url} className="py-1.5">
+        <ul className="divide-y">{recentPoints.map(({ point, cards }) => <li key={point.id} className="py-1.5">
           <p className="break-words">{point.address || point.name}</p>
-          <p className="text-muted-foreground">
+          {cards.map(card => <p className="text-muted-foreground" key={card.url}>
             {providers[card.provider] || card.provider} · {card.capture_method === 'registry' ? 'Взяли данные из базы' : 'Карточка прочитана'}
             {card.reviews && card.reviews.status !== 'unsupported' && reviewLabel(card.reviews) && ' · ' + reviewLabel(card.reviews)}
-          </p>
+          </p>)}
         </li>)}</ul>
     </section>}
     <section aria-label="Партнёрства" className="space-y-1 border-y py-3 text-sm">
@@ -315,11 +317,11 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
           {card.note && card.status !== 'ready' && <p className="text-muted-foreground">{card.note}</p>}
           <div className="flex flex-wrap gap-2">
             {Boolean(card.reviews?.count) && <Button size="sm" variant="outline" asChild>
-              <Link to={'/dashboard/card?tab=reviews&business_id=' + encodeURIComponent(point.id)}>Открыть отзывы</Link>
+              <Link to={'/dashboard/card?tab=reviews&business_id=' + encodeURIComponent(card.point_id ?? point.id)}>Открыть отзывы</Link>
             </Button>}
             {network.can_manage && card.key && (card.status === 'unavailable' || ['partial', 'unavailable'].includes(card.reviews?.status ?? '')) &&
               <Button size="sm" variant="outline" disabled={busy} onClick={() => void submit({
-                action: 'retry', point_id: point.id, key: card.key, kind: card.status === 'unavailable' ? 'card' : 'reviews',
+                action: 'retry', point_id: card.point_id ?? point.id, key: card.key, kind: card.status === 'unavailable' ? 'card' : 'reviews',
               })}>{card.status === 'unavailable' ? 'Повторить чтение' : 'Дочитать отзывы'}</Button>}
           </div>
         </div>)}

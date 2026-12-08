@@ -113,6 +113,40 @@ def action(client, business_id, name, state=None, **kwargs):
     return response.get_json()['setup']
 
 
+@pytest.mark.parametrize('shift, provider, status, ambiguous, expected', (
+    (0.000073, '2gis', 'ready', False, 1),
+    (0.001, '2gis', 'ready', False, 2),
+    (0.000073, 'yandex', 'ready', False, 2),
+    (0.000073, '2gis', 'queued', False, 2),
+    (0.000073, '2gis', 'ready', True, 3),
+))
+def test_groups_only_unambiguous_cross_provider_branch_cards(shift, provider, status, ambiguous, expected):
+    from services.initial_setup_network import _group_point_cards
+
+    map_urls = {'yandex': 'https://yandex.ru/maps/org/biscuit/123456',
+                '2gis': 'https://2gis.ru/orel/firm/9992890954311015'}
+    entries = [
+        {'id': 'first', 'name': 'Бисквит', 'address': 'Орёл, улица Революции, 2', 'partners': 'ready',
+         'cards': [{'key': 'map', 'point_id': 'first', 'provider': 'yandex', 'status': 'ready',
+                    'url': map_urls['yandex'], 'reviews': {'count': 3}}]},
+        {'id': 'second', 'name': 'Бисквит', 'address': 'Орел, улица Революции, 2', 'partners': 'waiting_for_address',
+         'cards': [{'key': 'map', 'point_id': 'second', 'provider': provider, 'status': status, 'url': map_urls[provider]}]},
+    ]
+    records = [
+        {'city': 'Орёл', 'sources': {'map': {'latitude': 52.970836, 'longitude': 36.082437}}},
+        {'city': 'Орел', 'sources': {'map': {'latitude': 52.970836 + shift, 'longitude': 36.082384}}},
+    ]
+    if ambiguous:
+        entries.append({**entries[1], 'id': 'third'})
+        records.append(records[1])
+    result = _group_point_cards(entries, records)
+    assert len(result) == expected
+    assert sum(len(point['cards']) for point in result) == len(entries)
+    if expected == 1:
+        assert result[0]['partners'] == 'ready'
+        assert result[0]['cards'] == entries[0]['cards'] + entries[1]['cards']
+
+
 def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch):
     from services import initial_setup_company_registry, initial_setup_network, initial_setup_registry_sources, initial_setup_reviews
     from services.operator_async_jobs import update_operator_async_job

@@ -15,6 +15,31 @@ it('keeps map groups and discovery in the network flow', () => {
   expect(networkChatRequest('Конкурент: ' + links[0])).toBeNull();
 });
 
+it('shows the two card providers under one address and opens the reviews from their own cabinet', async () => {
+  const address = 'Орёл, улица Революции, 2';
+  vi.mocked(api.get).mockResolvedValue({ data: { network: { ...blank, points: [{
+    id: 'display-point', name: 'Бисквит', address, partners: 'ready', cards: [
+      { point_id: 'yandex-cabinet', url: links[0], provider: 'yandex', status: 'ready', reviews: { status: 'ready', count: 3 } },
+      { point_id: '2gis-cabinet', url: 'https://2gis.ru/orel/firm/42', provider: '2gis', status: 'ready' },
+    ],
+  }] } } });
+
+  render(<MemoryRouter><NetworkSetupPanel businessId="parent" request={null} /></MemoryRouter>);
+  expect(await screen.findByText('Карточки прочитаны · 2 из 2')).toBeVisible();
+  expect(screen.getByText('Точки · 1')).toBeVisible();
+  const recent = within(screen.getByRole('region', { name: 'Последние результаты' }));
+  expect(recent.getAllByText(address)).toHaveLength(1);
+  expect(recent.getByText(/Яндекс Карты · Карточка прочитана/)).toBeVisible();
+  expect(recent.getByText('2ГИС · Карточка прочитана')).toBeVisible();
+  fireEvent.click(screen.getByText('Показать точки · 1'));
+  const element = screen.getByText('Бисквит · ' + address).closest('li');
+  if (!element) throw new Error('Expected an address row');
+  const row = within(element);
+  expect(row.getByRole('link', { name: 'Яндекс Карты' })).toHaveAttribute('href', links[0]);
+  expect(row.getByRole('link', { name: '2ГИС' })).toHaveAttribute('href', 'https://2gis.ru/orel/firm/42');
+  expect(row.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', '/dashboard/card?tab=reviews&business_id=yandex-cabinet');
+});
+
 it('previews the whole list, confirms only usable rows and shows partnerships before point history', async () => {
   vi.mocked(api.get).mockResolvedValue({ data: { network: blank } });
   vi.mocked(api.post)

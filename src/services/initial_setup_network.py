@@ -3,6 +3,7 @@
 import csv
 import io
 import uuid
+from math import cos, hypot, radians
 from pathlib import PurePath
 from urllib.parse import urlsplit
 
@@ -12,6 +13,7 @@ from services.initial_setup_sources import clean, source_url
 MAX_POINTS = 50
 MAX_INPUT_BYTES = 512_000
 CARD_INTERVAL_SECONDS = 45
+SAME_BRANCH_DISTANCE_M = 20
 DISCOVERY_JOB = 'initial_setup_network_discover'
 HEADERS = {
     'название': 'name', 'name': 'name', 'адрес': 'address', 'address': 'address',
@@ -141,7 +143,7 @@ def normalized_rows(rows):
 
 
 def _existing_points(cursor, network_id):
-    cursor.execute("""SELECT b.id,b.name,b.address,COALESCE(array_agg(m.url)
+    cursor.execute("""SELECT b.id,b.name,b.address,b.city,COALESCE(array_agg(m.url)
         FILTER (WHERE m.url IS NOT NULL),'{}') urls, s.data->'sources' AS sources,
         s.data->'opportunities' AS opportunities
         FROM businesses b LEFT JOIN businessmaplinks m ON m.business_id=b.id
@@ -331,6 +333,49 @@ def retry(cursor, network_id, actor, point_id, key, kind):
     setup.persist(cursor, child)
 
 
+def _group_point_cards(points, records):
+    """Project verified cross-provider pairs as one point without changing the registry."""
+    from services.company_registry_service import normalize_text, resolve_company_coordinates
+
+    locations = {}
+    for point, record in zip(points, records, strict=True):
+        signature = tuple(normalize_text(value).replace('ё', 'е') for value in
+                          (point['name'], record['city'], point['address']))
+        if all(signature) and any(character.isdigit() for character in signature[2]):
+            locations.setdefault(signature, []).append((point, record))
+
+    grouped, covered = {}, set()
+    for matches in locations.values():
+        if len(matches) != 2 or any(len(point['cards']) != 1 for point, _ in matches):
+            continue
+        pair = {point['cards'][0]['provider']: (point, record) for point, record in matches}
+        if set(pair) != {'yandex', '2gis'}:
+            continue
+        primary, other = (pair[provider][0] for provider in ('yandex', '2gis'))
+        coordinates = []
+        for point, record in (pair['yandex'], pair['2gis']):
+            card = point['cards'][0]
+            if card['status'] != 'ready' or not point_identity(card['provider'], card['url']):
+                break
+            source = (record['sources'] or {}).get(card.get('key'))
+            latitude, longitude = resolve_company_coordinates(source)
+            if latitude is None or longitude is None:
+                break
+            coordinates.append((latitude, longitude))
+        if len(coordinates) != 2:
+            continue
+        (lat1, lon1), (lat2, lon2) = coordinates
+        distance = 111_320 * hypot(lat1 - lat2, (lon1 - lon2) * cos(radians((lat1 + lat2) / 2)))
+        if distance > SAME_BRANCH_DISTANCE_M:
+            continue
+        partner_states = {primary['partners'], other['partners']}
+        partners = next((state for state in ('running', 'queued', 'ready', 'failed')
+                         if state in partner_states), 'waiting_for_address')
+        grouped[primary['id']] = {**primary, 'cards': primary['cards'] + other['cards'], 'partners': partners}
+        covered.add(other['id'])
+    return [grouped.get(point['id'], point) for point in points if point['id'] not in covered]
+
+
 def view(cursor, network):
     points = _existing_points(cursor, network['id'])
     job_ids = set()
@@ -363,7 +408,8 @@ def view(cursor, network):
                           'count': (review or {}).get('count')}
             if not review:
                 review = {'status': 'unsupported' if provider != 'yandex' else 'waiting_for_card'}
-            point_sources.append({'key': key, 'url': source['url'], 'provider': provider, 'status': status,
+            point_sources.append({'key': key, 'point_id': str(point['id']),
+                                  'url': source['url'], 'provider': provider, 'status': status,
                                   'note': source.get('note'), 'reviews': review,
                                   'checked_at': source.get('checked_at'),
                                   'capture_method': source.get('capture_method')})
@@ -371,7 +417,7 @@ def view(cursor, network):
             identity = point_identity(provider, url)
             if identity and (provider, identity) not in represented:
                 represented.add((provider, identity))
-                point_sources.append({'url': url, 'provider': provider, 'status': 'saved'})
+                point_sources.append({'point_id': str(point['id']), 'url': url, 'provider': provider, 'status': 'saved'})
         opportunity = point['opportunities'] or {}
         partner_state = opportunity.get('status') or 'waiting_for_address'
         if partner_state in ('queued', 'running'):
@@ -389,7 +435,7 @@ def view(cursor, network):
         WHERE business_id=%s AND kind=%s ORDER BY created_at DESC LIMIT 1""", (network['id'], DISCOVERY_JOB))
     job = cursor.fetchone() or {}
     discovery = {'id': str(job['id']), 'status': job['status'], **(job['result_json'] or {})} if job else None
-    return {'name': network['name'], 'can_manage': network['can_manage'], 'points': result,
+    return {'name': network['name'], 'can_manage': network['can_manage'], 'points': _group_point_cards(result, points),
             'partners': sorted(partners.values(), key=lambda item: item['distance_m']),
             'discovery': discovery,
             'working': job.get('status') in ('queued', 'running') or any(point['partners'] in ('queued', 'running') or any(
