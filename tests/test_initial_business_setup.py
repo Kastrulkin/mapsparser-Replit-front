@@ -176,7 +176,7 @@ def network_pilot(pilot):
     return client, conn
 
 
-@pytest.mark.parametrize('import_mode', ('same-row', 'separate-rows', 'second-import'))
+@pytest.mark.parametrize('import_mode', ('same-row', 'separate-rows', 'second-import', 'orphan-placeholder'))
 def test_network_import_pairs_distinct_registry_records_in_one_cabinet(network_pilot, import_mode, monkeypatch):
     from services import initial_setup_company_registry, initial_setup_registry_sources
 
@@ -211,6 +211,14 @@ def test_network_import_pairs_distinct_registry_records_in_one_cabinet(network_p
             ('00000000-0000-0000-0000-000000000013','apify_2gis','70000001032210177',%s,'active'),
             ('00000000-0000-0000-0000-000000000014','apify_2gis','70000001032210178',%s,'active')""",
             (address, address, address, yandex, gis, another, alternative))
+        if import_mode == 'orphan-placeholder':
+            cursor.execute('''INSERT INTO company_locations VALUES
+                ('00000000-0000-0000-0000-000000000015','00000000-0000-0000-0000-000000000021',
+                 'Бисквит',NULL,'active',NULL,NULL,NULL);
+                INSERT INTO company_external_profiles
+                  (company_location_id,provider,canonical_url,status,metadata_json)
+                VALUES ('00000000-0000-0000-0000-000000000015','2gis',%s,'active',
+                  '{"initial_setup":{"business_id":"removed-cabinet"}}')''', (gis,))
     conn.commit()
 
     def preview(rows):
@@ -233,9 +241,9 @@ def test_network_import_pairs_distinct_registry_records_in_one_cabinet(network_p
         assert preview([{'links': [gis]}])[0]['point_id'] == first['id']
         result = apply([{'links': [gis]}])
     else:
-        rows = paired if import_mode == 'same-row' else separate
+        rows = paired if import_mode in ('same-row', 'orphan-placeholder') else separate
         visible = preview(rows)
-        assert [row['status'] for row in visible] == (['new'] if import_mode == 'same-row' else ['new', 'duplicate'])
+        assert [row['status'] for row in visible] == (['new'] if rows is paired else ['new', 'duplicate'])
         assert {link['url'] for link in visible[0]['links']} == {yandex, gis}
         result = apply(rows)
 
@@ -260,17 +268,16 @@ def test_network_import_pairs_distinct_registry_records_in_one_cabinet(network_p
         for source in row['data']['sources'].values():
             _, profiles = initial_setup_registry_sources._matching_profiles(cursor, point['id'], source)
             assert {str(profile['company_location_id']) for profile in profiles} == {source['registry_location_id']}
-        if import_mode == 'same-row':
+        if import_mode in ('same-row', 'orphan-placeholder'):
             monkeypatch.setattr(initial_setup_company_registry, 'ensure_company_for_business', lambda *args, **kwargs: {
                 'company_location_id': '00000000-0000-0000-0000-000000000011',
             })
             initial_setup_company_registry.sync_setup_company(cursor, row)
             cursor.execute("""SELECT provider,company_location_id::text AS id FROM company_external_profiles
                               WHERE provider IN ('yandex','2gis') ORDER BY provider""")
-            assert cursor.fetchall() == [
-                {'provider': '2gis', 'id': '00000000-0000-0000-0000-000000000012'},
-                {'provider': 'yandex', 'id': '00000000-0000-0000-0000-000000000011'},
-            ]
+            assert cursor.fetchall() == ([
+                {'provider': '2gis', 'id': '00000000-0000-0000-0000-000000000015'},
+            ] if import_mode == 'orphan-placeholder' else [])
 
 
 def test_network_import_with_twenty_points_bad_row_and_repeat(network_pilot, monkeypatch):

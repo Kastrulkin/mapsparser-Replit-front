@@ -198,6 +198,11 @@ def _registry_matches(cursor, network, link):
         FROM company_external_profiles p JOIN company_locations l ON l.id=p.company_location_id
         WHERE p.provider=ANY(%s) AND p.status='active' AND l.status='active'
           AND (p.external_id=%s OR p.canonical_url=%s)
+          AND NOT (
+              p.external_id IS NULL AND COALESCE(p.metadata_json->'initial_setup'->>'business_id','')<>''
+              AND COALESCE(BTRIM(l.address),'')='' AND l.latitude IS NULL AND l.longitude IS NULL
+              AND NOT EXISTS (SELECT 1 FROM business_company_links bc WHERE bc.company_location_id=l.id)
+          )
         LIMIT 2""",
         (network['id'], network['owner_id'], list(MAP_PROVIDERS[link['provider']]), link['identity'],
          normalize_identity_url(link['url'])))

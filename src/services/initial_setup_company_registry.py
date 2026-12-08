@@ -17,9 +17,18 @@ def sync_setup_company(cursor, row, *, confirmed=False):
     business['phone'] = contacts.get('contact_phone') or business.get('phone')
     business['email'] = contacts.get('contact_email') or business.get('email')
     sources = [item for item in row['data'].get('sources', {}).values() if not item.get('competitor')]
+    attached_location_ids = set()
+    if row['data'].get('network_import') and any(item.get('registry_location_id') for item in sources):
+        cursor.execute('SELECT company_location_id FROM business_company_links WHERE business_id=%s', (business_id,))
+        attached_location_ids = {str(link['company_location_id']) for link in cursor.fetchall()}
+
+    def already_registered(item):
+        return (item.get('capture_method') == 'registry'
+                or item.get('registry_location_id') in attached_location_ids)
+
     # Do not silently duplicate a source already owned by another registry company.
     for item in sorted(sources, key=lambda source: source['url']):
-        if item.get('capture_method') == 'registry':
+        if already_registered(item):
             continue
         url = normalize_identity_url(item['url'])
         cursor.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))', ('setup-company-source:' + url,))
@@ -30,12 +39,8 @@ def sync_setup_company(cursor, row, *, confirmed=False):
         if cursor.fetchone():
             raise ValueError('Источник уже связан с компанией в общем реестре. Проверьте связь кабинета перед объединением.')
     identity = ensure_company_for_business(cursor.connection, business, source='initial_business_setup')
-    attached_location_ids = set()
-    if row['data'].get('network_import') and any(item.get('registry_location_id') for item in sources):
-        cursor.execute('SELECT company_location_id FROM business_company_links WHERE business_id=%s', (business_id,))
-        attached_location_ids = {str(link['company_location_id']) for link in cursor.fetchall()}
     for item in sources:
-        if item.get('capture_method') == 'registry':
+        if already_registered(item):
             # The verified profile already exists. Reading it never refreshes its collection date.
             continue
         url = normalize_identity_url(item['url'])
@@ -43,9 +48,7 @@ def sync_setup_company(cursor, row, *, confirmed=False):
         ready = item.get('status') == 'ready' and not owner_text
         metadata = {'initial_setup': {'business_id': business_id, 'source_url': item['url'],
                                      'status': item.get('status'), 'origin': 'owner_text' if owner_text else 'public_source', 'checked_at': item.get('checked_at')}}
-        location_id = item.get('registry_location_id')
-        if location_id not in attached_location_ids:
-            location_id = identity['company_location_id']
+        location_id = identity['company_location_id']
         cursor.execute('''INSERT INTO company_external_profiles (
                 company_location_id,provider,canonical_url,status,sync_status,last_collected_at,last_sync_error,metadata_json)
             VALUES (%s,%s,%s,'active',%s,%s,%s,%s)
