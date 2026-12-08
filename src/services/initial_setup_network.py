@@ -364,7 +364,9 @@ def view(cursor, network):
             if not review:
                 review = {'status': 'unsupported' if provider != 'yandex' else 'waiting_for_card'}
             point_sources.append({'key': key, 'url': source['url'], 'provider': provider, 'status': status,
-                                  'note': source.get('note'), 'reviews': review})
+                                  'note': source.get('note'), 'reviews': review,
+                                  'checked_at': source.get('checked_at'),
+                                  'capture_method': source.get('capture_method')})
         for provider, url in _identities(point):
             identity = point_identity(provider, url)
             if identity and (provider, identity) not in represented:

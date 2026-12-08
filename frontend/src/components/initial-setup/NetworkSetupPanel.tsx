@@ -14,6 +14,7 @@ type ImportRow = {
 };
 type Card = {
   key?: string; url: string; provider: string; status: string; note?: string;
+  checked_at?: string; capture_method?: string;
   reviews?: { status: string; count?: number; total?: number | null; note?: string };
 };
 type Point = { id: string; name: string; address?: string; cards: Card[]; partners: string };
@@ -198,11 +199,17 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
   const points = network.points;
   const cards = points.flatMap(point => point.cards);
   const read = cards.filter(card => card.status === 'ready').length;
-  const waiting = cards.filter(card => card.status === 'queued' || card.status === 'running').length;
+  const reading = cards.filter(card => card.status === 'running').length;
+  const waiting = cards.filter(card => card.status === 'queued').length;
   const requiresAttention = (card: Card) => ['link_only', 'unavailable'].includes(card.status) ||
     ['unavailable', 'partial'].includes(card.reviews?.status ?? '');
   const reviewCount = cards.reduce((total, card) => total + (card.reviews?.count || 0), 0);
   const failed = cards.filter(requiresAttention).length;
+  const recentCards = points.flatMap(point => point.cards
+    .filter(card => card.status === 'ready')
+    .map(card => ({ point, card })))
+    .sort((a, b) => (b.card.checked_at ?? '').localeCompare(a.card.checked_at ?? ''))
+    .slice(0, 3);
   const partnersChecked = points.filter(point => point.partners === 'ready').length;
   const partnersWorking = points.filter(point => ['queued', 'running'].includes(point.partners)).length;
   const partnersFailed = points.filter(point => point.partners === 'failed').length;
@@ -233,12 +240,27 @@ export function NetworkSetupPanel({ businessId, request }: { businessId: string;
         }}>Открыть последний поиск</Button>}
       </div>}
     </div>
-    <p role="status" className="flex flex-wrap gap-x-3 gap-y-1 text-sm tabular-nums">
-      <span>Точки · {points.length}</span><span>Карточки прочитаны · {read} из {cards.length}</span>
-      <span>Сохранено отзывов · {reviewCount}</span>
-      {waiting > 0 && <span>Читаем и ждём · {waiting}</span>}
-      {failed > 0 && <a href={'#' + pointsId} onClick={() => setNeedsAttention(true)} className="font-medium underline">Требуют внимания · {failed}</a>}
-    </p>
+    {points.length > 0 && <>
+      <div role="status" className="space-y-1 text-sm tabular-nums">
+        <p className="font-medium">Карточки прочитаны · {read} из {cards.length}</p>
+        <p className="flex flex-wrap gap-x-3 gap-y-1 text-muted-foreground">
+          <span>Точки · {points.length}</span><span>Сохранено отзывов · {reviewCount}</span>
+          {reading > 0 && <span>Читаем сейчас · {reading}</span>}
+          {waiting > 0 && <span>В очереди · {waiting}</span>}
+          {failed > 0 && <a href={'#' + pointsId} onClick={() => setNeedsAttention(true)} className="font-medium underline">Требуют внимания · {failed}</a>}
+        </p>
+      </div>
+      {recentCards.length > 0 && <section aria-label="Последние результаты" className="space-y-1 text-sm">
+        <h4 className="font-semibold">Последние результаты</h4>
+        <ul className="divide-y">{recentCards.map(({ point, card }) => <li key={point.id + card.url} className="py-1.5">
+          <p className="break-words">{point.address || point.name}</p>
+          <p className="text-muted-foreground">
+            {providers[card.provider] || card.provider} · {card.capture_method === 'registry' ? 'Взяли данные из базы' : 'Карточка прочитана'}
+            {reviewLabel(card.reviews) && ' · ' + reviewLabel(card.reviews)}
+          </p>
+        </li>)}</ul>
+      </section>}
+    </>}
     <section aria-label="Партнёрства" className="space-y-1 border-y py-3 text-sm">
       <h4 className="font-semibold">Партнёрства</h4>
       <p role="status">

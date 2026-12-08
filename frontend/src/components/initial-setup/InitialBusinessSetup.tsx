@@ -750,8 +750,6 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
       <h2 id="initial-setup-title" className="text-sm font-semibold">{setup.networkBusinessId ? 'Первичная настройка сети' : 'Первичная настройка'}</h2>
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
-    {setup.networkBusinessId && <NetworkSetupPanel key={setup.networkBusinessId}
-      businessId={setup.networkBusinessId} request={setup.networkRequest ?? null} />}
     {!setup.networkBusinessId && state?.opportunities && <section aria-label="Партнёрства" className="space-y-2 border-b pb-3">
       <h3 className="px-1 text-sm font-semibold">Партнёрства</h3>
       {run.searchingOpportunities ? <SetupReply active><p role="status">Ищем партнёров рядом…</p></SetupReply>
@@ -803,5 +801,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     {state && allowReview && state.saved && !state.seo_dirty &&
       <SetupNextStep key={state.business_id} businessId={state.business_id} revision={state.revision}
         canEdit={canEdit} busy={busy} refresh={setup.refresh} />}
+    {setup.networkBusinessId && <NetworkSetupPanel key={setup.networkBusinessId}
+      businessId={setup.networkBusinessId} request={setup.networkRequest ?? null} />}
   </section>;
 }

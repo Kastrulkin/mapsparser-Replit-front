@@ -490,19 +490,25 @@ def process_source(claimed):
             current.pop('refresh_snapshot', None)
             from services.initial_setup_reviews import queue as queue_reviews
             queue_reviews(cursor, row, actor_id, key)
-        if row['data'].get('network_import'):
+        network_map = row['data'].get('network_import') and current['kind'] == 'map'
+        if network_map:
             from services.initial_setup_network import finish_card
+            # Sites and social profiles linked from a branch card can belong to the
+            # whole network. Keep the links as card evidence rather than assigning
+            # each of them to the branch and repeating collection there.
+            current['links'] = result.get('links', [])
             finish_card(cursor, row, actor_id, key)
         if not current.get('competitor'):
             row['data']['seo_dirty'] = True
-        for link in result.get('links', []):
-            if len(row['data']['sources']) >= MAX_SOURCES:
-                break
-            try:
-                found = register_source(row, link['url'], found_on=link.get('found_on'))
-            except ValueError:
-                continue
-            queue_source(cursor, row, actor_id, found)
+        if not network_map:
+            for link in result.get('links', []):
+                if len(row['data']['sources']) >= MAX_SOURCES:
+                    break
+                try:
+                    found = register_source(row, link['url'], found_on=link.get('found_on'))
+                except ValueError:
+                    continue
+                queue_source(cursor, row, actor_id, found)
         from services.initial_setup_company_registry import sync_setup_company
         sync_setup_company(cursor, row)
         persist(cursor, row)

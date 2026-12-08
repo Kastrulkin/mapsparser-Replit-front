@@ -125,7 +125,10 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
             CREATE TABLE companies (id uuid, canonical_name text, merged_into_company_id uuid, status text);
             CREATE TABLE company_locations (id uuid, company_id uuid, display_name text, address text, status text);
             CREATE TABLE company_external_profiles (id uuid, company_location_id uuid, provider text, external_id text,
-                canonical_url text, status text);
+                canonical_url text, status text, sync_status text, last_collected_at timestamptz, last_sync_error text,
+                metadata_json jsonb DEFAULT '{}', updated_at timestamptz);
+            CREATE UNIQUE INDEX setup_profile_url ON company_external_profiles(provider,canonical_url)
+                WHERE canonical_url IS NOT NULL AND status<>'archived';
             CREATE TABLE externalbusinessreviews (id text PRIMARY KEY, business_id text, source text,
                 external_review_id text, rating real, author_name text, author_profile_url text, text text,
                 response_text text, response_at timestamptz, published_at timestamptz, raw_payload jsonb,
@@ -133,6 +136,8 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
             INSERT INTO networks VALUES ('network','owner','Бисквит','client');
             INSERT INTO businesses(id,owner_id,name,network_id) VALUES ('network','owner','Бисквит','network');
             INSERT INTO network_members VALUES ('network','other','viewer','active');
+            INSERT INTO company_external_profiles(company_location_id,provider,canonical_url,status)
+                VALUES ('00000000-0000-0000-0000-000000000098','website','https://biscuit.example','active');
         """)
     conn.commit()
     endpoint = SETUP + 'network/network-points'
@@ -160,9 +165,13 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
     conn.commit()
 
     monkeypatch.setattr(setup, 'snapshot', lambda *args: None)
-    monkeypatch.setattr(initial_setup_company_registry, 'sync_setup_company', lambda *args: None)
+    monkeypatch.setattr(initial_setup_company_registry, 'ensure_company_for_business', lambda *args, **kwargs: {
+        'company_location_id': '00000000-0000-0000-0000-000000000099',
+    })
+    shared_site = {'kind': 'website', 'provider': 'website', 'url': 'https://biscuit.example/'}
     monkeypatch.setattr(setup, 'read_map', lambda *args: {
         'status': 'ready', 'name': 'Бисквит · тестовая точка', 'profile': [], 'metrics': {'reviews': '1'},
+        'links': [shared_site],
     })
     monkeypatch.setattr(setup, '_completed_apify_run', lambda *args: None)
     monkeypatch.setattr(initial_setup_registry_sources, 'reviews', lambda *args: [])
@@ -184,6 +193,12 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
     assert review['business_id'] == card['business_id']
     assert initial_setup_reviews.process(review) == {'state': 'ready', 'reviews': 1}
     with conn.cursor() as cursor:
+        cursor.execute('SELECT data FROM initial_business_setups WHERE business_id=%s', (card['business_id'],))
+        sources = list(cursor.fetchone()['data']['sources'].values())
+        assert len(sources) == 1
+        assert sources[0]['links'] == [shared_site]
+        cursor.execute("SELECT company_location_id FROM company_external_profiles WHERE provider='website'")
+        assert str(cursor.fetchone()['company_location_id']) == '00000000-0000-0000-0000-000000000098'
         cursor.execute('SELECT business_id, text FROM externalbusinessreviews')
         assert cursor.fetchone() == {'business_id': card['business_id'], 'text': 'Тестовый отзыв'}
     snapshot = client.get(endpoint).get_json()['network']
@@ -195,7 +210,8 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(pilot, monkeypatch
         cursor.execute("""INSERT INTO companies VALUES ('00000000-0000-0000-0000-000000000100','Бисквит',NULL,'observed');
             INSERT INTO company_locations VALUES ('00000000-0000-0000-0000-000000000101',
                 '00000000-0000-0000-0000-000000000100','Бисквит','Новый адрес','active');
-            INSERT INTO company_external_profiles VALUES ('00000000-0000-0000-0000-000000000102',
+            INSERT INTO company_external_profiles(id,company_location_id,provider,external_id,canonical_url,status)
+                VALUES ('00000000-0000-0000-0000-000000000102',
                 '00000000-0000-0000-0000-000000000101','yandex','30001',
                 'https://yandex.ru/maps/org/biscuit/30001','active')""")
     conn.commit()

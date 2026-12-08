@@ -34,6 +34,21 @@ const pending = (state: State, send = vi.fn(async () => true), isStaff = false) 
   send, refresh: vi.fn(async () => {}),
 }} /></MemoryRouter>;
 
+it('keeps network point intake after earlier cabinet results in the chat', async () => {
+  vi.mocked(api.get).mockResolvedValue({ data: { network: {
+    name: 'Проверочная сеть', can_manage: true, working: false, points: [], partners: [],
+  } } });
+  render(<MemoryRouter><InitialSetupChat isStaff onExit={vi.fn()} setup={{
+    state: { ...base, saved: true }, networkBusinessId: 'check',
+    available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
+    send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
+  }} /></MemoryRouter>);
+
+  const points = await screen.findByRole('heading', { name: 'Точки сети' });
+  const saved = screen.getByText('Кабинет сохранён.');
+  expect(saved.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
 it('retains the map result as the progress moves from SEO to partner search and completion', () => {
   const view = render(pending({ ...base, draft_status: 'running' }));
   expect(screen.getByText('Проверочный кабинет · 60 услуг')).toBeVisible();

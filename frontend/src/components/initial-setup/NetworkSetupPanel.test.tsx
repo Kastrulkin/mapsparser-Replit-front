@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { expect, it, vi } from 'vitest';
 import { api } from '@/services/api';
@@ -24,7 +24,10 @@ it('previews the whole list, confirms only usable rows and shows partnerships be
     ] } })
     .mockResolvedValueOnce({ data: { added: 20, network: { ...blank, points: [{
       id: 'point', name: 'Бисквит', partners: 'ready',
-      cards: [{ url: links[0], provider: 'yandex', status: 'ready', reviews: { status: 'partial', count: 14, total: 17 } }],
+      cards: [
+        { url: links[0], provider: 'yandex', status: 'ready', capture_method: 'registry', reviews: { status: 'partial', count: 14, total: 17 } },
+        { url: 'https://2gis.ru/orel/firm/42', provider: '2gis', status: 'queued' },
+      ],
     }] } } });
 
   render(<MemoryRouter><NetworkSetupPanel businessId="parent" request={{ action: 'preview', text: links.join('\n') }} /></MemoryRouter>);
@@ -36,7 +39,10 @@ it('previews the whole list, confirms only usable rows and shows partnerships be
     rows: links.map(url => ({ name: '', address: '', links: [url] })),
   })));
   expect(await screen.findByText('Сохранено отзывов · 14')).toBeVisible();
+  expect(screen.getByText('Карточки прочитаны · 1 из 2')).toBeVisible();
+  expect(screen.getByText('В очереди · 1')).toBeVisible();
+  const recent = within(screen.getByRole('region', { name: 'Последние результаты' }));
+  expect(recent.getByText(/Взяли данные из базы · Отзывов сохранено: 14 из 17/)).toBeVisible();
   const partnerships = screen.getByRole('region', { name: 'Партнёрства' });
   expect(partnerships.compareDocumentPosition(screen.getByText('Показать точки · 1')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-  expect(screen.getByText(/Отзывов сохранено: 14 из 17/)).toBeInTheDocument();
 });
