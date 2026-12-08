@@ -201,11 +201,12 @@ def _registry_matches(cursor, network, link):
           AND NOT (
               p.external_id IS NULL AND COALESCE(p.metadata_json->'initial_setup'->>'business_id','')<>''
               AND COALESCE(BTRIM(l.address),'')='' AND l.latitude IS NULL AND l.longitude IS NULL
-              AND NOT EXISTS (SELECT 1 FROM business_company_links bc WHERE bc.company_location_id=l.id)
+              AND NOT EXISTS (SELECT 1 FROM business_company_links bc WHERE bc.company_location_id=l.id
+                  AND (bc.business_id<>%s OR p.metadata_json->'initial_setup'->>'business_id'<>%s))
           )
         LIMIT 2""",
         (network['id'], network['owner_id'], list(MAP_PROVIDERS[link['provider']]), link['identity'],
-         normalize_identity_url(link['url'])))
+         normalize_identity_url(link['url']), network['id'], network['id']))
     return cursor.fetchall()
 
 
@@ -460,22 +461,24 @@ def _group_point_cards(points, records):
         if signature:
             locations.setdefault(signature, []).append((point, record))
 
+    def read_cards(point, record):
+        for card in point['cards']:
+            provider = card['provider']
+            if (provider in BRANCH_MAP_PROVIDERS and card['status'] == 'ready'
+                    and point_identity(provider, card['url'])):
+                yield provider, (record['sources'] or {}).get(card.get('key'))
+
     grouped, covered = {}, set()
     for matches in locations.values():
-        if len(matches) != 2 or any(len(point['cards']) != 1 for point, _ in matches):
+        if len(matches) != 2:
             continue
-        pair = {point['cards'][0]['provider']: (point, record) for point, record in matches}
-        if set(pair) != BRANCH_MAP_PROVIDERS:
+        (first, first_record), (second, second_record) = matches
+        pair = next((provider for provider, source in read_cards(first, first_record)
+                     for other_provider, other_source in read_cards(second, second_record)
+                     if provider != other_provider and _nearby_coordinates(source, other_source)), None)
+        if pair is None:
             continue
-        primary, other = (pair[provider][0] for provider in ('yandex', '2gis'))
-        sources = []
-        for point, record in (pair['yandex'], pair['2gis']):
-            card = point['cards'][0]
-            if card['status'] != 'ready' or not point_identity(card['provider'], card['url']):
-                break
-            sources.append((record['sources'] or {}).get(card.get('key')))
-        if len(sources) != 2 or not _nearby_coordinates(*sources):
-            continue
+        primary, other = (first, second) if pair == 'yandex' else (second, first)
         partner_states = {primary['partners'], other['partners']}
         partners = next((state for state in ('running', 'queued', 'ready', 'failed')
                          if state in partner_states), 'waiting_for_address')
