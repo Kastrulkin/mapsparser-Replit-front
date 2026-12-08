@@ -734,7 +734,6 @@ export const AdminPage: React.FC = () => {
   const { toast } = useToast();
   const [initialSetupAccess, setInitialSetupAccess] = useState<{ business_ids: string[]; lead_ids: string[] } | null>(null);
   useEffect(() => {
-    if (import.meta.env.VITE_LOCALOS_INITIAL_SETUP_ENABLED !== 'true') return;
     let current = true;
     void newAuth.makeRequest('/operator/initial-setup/availability').then(result => {
       if (current && result?.available === true && Array.isArray(result.business_ids) && Array.isArray(result.lead_ids)) {
