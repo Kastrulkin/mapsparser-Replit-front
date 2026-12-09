@@ -176,9 +176,9 @@ def load_touches(cursor,campaign_id):
 def check_provider_history(cursor,item):
     """Reuse existing connected adapters, read only; unknown history is never empty history."""
     channel=item['channel']
-    cursor.execute("SELECT * FROM outreach_sender_accounts WHERE scope_type='platform' AND channel=%s AND status='connected' AND health_status='healthy' AND outreach_enabled=TRUE ORDER BY updated_at DESC",(channel,))
-    senders=[_row(cursor,r) for r in cursor.fetchall()]
     if channel=='telegram':
+        cursor.execute("SELECT * FROM outreach_sender_accounts WHERE scope_type='platform' AND channel=%s AND status='connected' AND health_status='healthy' AND outreach_enabled=TRUE ORDER BY updated_at DESC",(channel,))
+        senders=[_row(cursor,r) for r in cursor.fetchall()]
         from services.telegram_account_permissions_service import assert_account_access
         from core.telegram_userbot import load_userbot_account,inspect_telegram_entity,fetch_message_page
         sender=next((s for s in senders if assert_account_access(cursor,s['external_account_id'],business_id=None,scope_type='platform',capability='outreach')[0]),None)
@@ -192,17 +192,32 @@ def check_provider_history(cursor,item):
         if page.get('messages'):raise ValueError('В Telegram уже есть переписка с этим получателем. Компания не включена в первое обращение.')
     else:
         from services.outreach_email_adapter import fetch_complete_mailbox_window,EmailAdapterError
-        # The connected enabled platform mailbox is selected by the native availability resolver as well.
-        sender=next((s for s in senders if str(s.get('sender_identity') or '').lower()=='localosgo@gmail.com'),None)
-        if not sender:raise ValueError('Не найдена подключённая почта LocalOS для проверки истории.')
+        from services.outreach_campaign_service import PLATFORM_DEFAULT_EMAIL_SENDER
+        cursor.execute("""
+            SELECT * FROM outreach_sender_accounts
+            WHERE scope_type = 'platform' AND COALESCE(business_id, '') = ''
+              AND channel = 'email' AND status = 'connected'
+              AND lower(trim(sender_identity)) = %s
+            ORDER BY updated_at DESC
+        """, (PLATFORM_DEFAULT_EMAIL_SENDER,))
+        accounts = [_row(cursor, row) for row in cursor.fetchall()]
+        if not accounts:
+            raise ValueError('Не найдена подключённая платформенная почта LocalOS для проверки истории.')
+        permitted = [account for account in accounts if account.get('outreach_enabled')]
+        if not permitted:
+            raise ValueError('Почта LocalOS подключена, но разрешение на аутрич отключено.')
+        sender = next((account for account in permitted
+                       if account.get('health_status') in {'healthy', 'warning'}), None)
+        if not sender:
+            raise ValueError('Проверка истории заблокирована состоянием почты LocalOS. Проверьте подключение без отправки.')
         for folder in ['sent','all']:
             for attempt in range(2):
                 try:
-                    value=fetch_complete_mailbox_window(sender,mailbox=folder,since_at=datetime(2000,1,1,tzinfo=timezone.utc),until_at=datetime.now(timezone.utc),recipient_emails=[item['contact']],max_messages=20000,timeout=45,total_timeout=120)
+                    value=fetch_complete_mailbox_window(sender,mailbox=folder,since_at=datetime(2000,1,1,tzinfo=timezone.utc),until_at=datetime.now(timezone.utc),recipient_emails=[item['contact']],max_messages=20000,narrow_history_search=True,timeout=45,total_timeout=120)
                     break
                 except EmailAdapterError as error:
                     if attempt==0 and error.retryable:continue
-                    raise ValueError('Почта не завершила проверку прежней переписки. Ничего не отправлено. Повторите сохранение позже; контакт пока не считается новым.') from error
+                    raise ValueError(f'Почта не завершила проверку прежней переписки ({folder}, {error.code}). Контакт пока не считается новым.') from error
             if value.get('messages'):raise ValueError('В почте найдена прежняя переписка или уведомление о недоставке. Компания не включена в первое обращение.')
     return {'checked_at':datetime.now(timezone.utc).isoformat(),'sender_account_id':str(sender['id']),'channel':channel,'message_count':0,'complete':True}
 

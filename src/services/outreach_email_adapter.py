@@ -1106,6 +1106,20 @@ def _header_scope_kind(
     return None
 
 
+def _history_search_terms(mailbox: str, recipients: list[str]) -> list[str]:
+    # Narrow only one-recipient history checks. Other syncs retain full-folder coverage.
+    if len(recipients) != 1 or not re.fullmatch(r"[a-z0-9._+%-]+@[a-z0-9.-]+", recipients[0]):
+        return []
+    # A superset of _header_scope_kind, including reports whose subject or body
+    # does not contain the recipient. Exact matches are checked after fetching.
+    return [
+        "OR", "TO" if mailbox == "sent" else "FROM", recipients[0],
+        "OR", "HEADER", "X-Failed-Recipients", '""',
+        "OR", "HEADER", "Content-Type", "multipart/report",
+        "OR", "FROM", "mailer-daemon", "FROM", "postmaster",
+    ]
+
+
 def fetch_complete_mailbox_window(
     sender_account: dict[str, Any],
     *,
@@ -1114,6 +1128,7 @@ def fetch_complete_mailbox_window(
     until_at: datetime,
     max_messages: int = DEFAULT_COMPLETE_SYNC_MESSAGE_LIMIT,
     recipient_emails: list[str] | None = None,
+    narrow_history_search: bool = False,
     timeout: int = 20,
     total_timeout: int = DEFAULT_COMPLETE_SYNC_TOTAL_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
@@ -1187,6 +1202,8 @@ def fetch_complete_mailbox_window(
                 deadline_at=deadline_at,
                 operation_timeout=timeout,
             )
+            if narrow_history_search:
+                criteria.extend(_history_search_terms(mailbox, normalized_recipient_emails))
             status, data = client.uid("search", None, *criteria)
             _imap_deadline_remaining(
                 client,

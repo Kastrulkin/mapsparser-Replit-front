@@ -182,3 +182,41 @@ def test_empty_group_cannot_load_all_saved_letters(monkeypatch):
     class Cursor:
         def execute(self,*a):raise AssertionError('An empty group must never query all campaigns')
     assert partnership_prepared_campaigns.list_prepared(Cursor(),business_id='business',user_id='user',lead_ids=[])==[]
+
+
+@pytest.mark.parametrize('health,enabled,expected', [
+    ('warning', True, None),
+    ('healthy', True, None),
+    ('paused', True, 'состоянием'),
+    ('blocked', True, 'состоянием'),
+    ('degraded', True, 'состоянием'),
+    ('warning', False, 'разрешение'),
+])
+def test_platform_email_history_readiness(monkeypatch, health, enabled, expected):
+    from unittest.mock import Mock
+    from services import outreach_email_adapter, partnership_prepared_campaigns
+
+    cursor = Mock()
+    cursor.fetchall.return_value = [dict(id='platform-email', health_status=health, outreach_enabled=enabled)]
+    read = Mock(return_value={'messages': []})
+    monkeypatch.setattr(outreach_email_adapter, 'fetch_complete_mailbox_window', read)
+    item = {'channel': 'email', 'contact': 'partner@example.test'}
+    if expected:
+        with pytest.raises(ValueError, match=expected):
+            partnership_prepared_campaigns.check_provider_history(cursor, item)
+        read.assert_not_called()
+    else:
+        receipt = partnership_prepared_campaigns.check_provider_history(cursor, item)
+        assert receipt['sender_account_id'] == 'platform-email'
+        assert [call.kwargs['mailbox'] for call in read.call_args_list] == ['sent', 'all']
+    assert cursor.execute.call_args.args[1] == ('localosgo@gmail.com',)
+
+
+def test_history_prefilter_keeps_all_bounce_routes():
+    from services.outreach_email_adapter import _history_search_terms
+    for folder, field in [('all', 'FROM'), ('sent', 'TO')]:
+        terms = _history_search_terms(folder, ['person@example.test'])
+        assert terms[:3] == ['OR', field, 'person@example.test']
+        for term in ['X-Failed-Recipients', 'multipart/report', 'mailer-daemon', 'postmaster']:
+            assert term in terms
+    assert _history_search_terms('all', ['a"b@example.test']) == []
