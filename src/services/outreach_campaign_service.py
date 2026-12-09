@@ -5285,6 +5285,12 @@ def approve_campaign(
         raise LookupError("Campaign not found")
     if campaign.get("status") != "draft":
         raise ValueError("Only a draft campaign can be approved")
+    policy = campaign.get("policy_json") or {}
+    if policy.get("human_copy_hash") and (
+        policy.get("human_copy_review_required")
+        or not (policy.get("provider_history") or {}).get("complete")
+    ):
+        raise ValueError("Сначала подтвердите тексты и проверьте историю переписки в готовых касаниях.")
     if ((campaign.get("policy_json") or {}).get("approval_mode") == "riderra_template"
             and not riderra_template_authorization):
         raise ValueError("riderra_template_authorization_required")

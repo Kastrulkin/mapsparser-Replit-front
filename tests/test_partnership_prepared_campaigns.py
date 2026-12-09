@@ -220,3 +220,64 @@ def test_history_prefilter_keeps_all_bounce_routes():
         for term in ['X-Failed-Recipients', 'multipart/report', 'mailer-daemon', 'postmaster']:
             assert term in terms
     assert _history_search_terms('all', ['a"b@example.test']) == []
+
+
+def test_unchecked_import_cannot_be_approved_directly():
+    from services.outreach_campaign_service import approve_campaign
+
+    class Cursor:
+        def execute(self, *_args):
+            pass
+
+        def fetchone(self):
+            return {
+                'status': 'draft',
+                'policy_json': {
+                    'human_copy_hash': 'saved-copy',
+                    'human_copy_review_required': False,
+                    'provider_history': {'complete': False},
+                },
+                'touch_count': 1,
+                'quality_passed': True,
+                'senders_ready': True,
+            }
+
+    with pytest.raises(ValueError, match='проверьте историю переписки'):
+        approve_campaign(Cursor(), 'campaign', user_id='owner')
+
+
+def test_review_keeps_copy_blocked_when_provider_is_unavailable(monkeypatch):
+    from services import operator_audio, outreach_campaign_service
+    from services import partnership_prepared_campaigns as prepared
+    import subscription_manager
+
+    monkeypatch.setattr(operator_audio, 'authorize_actor', lambda *a, **k: ({}, {}))
+    monkeypatch.setattr(subscription_manager, 'capability_access_payload', lambda *a, **k: {'allowed': True})
+    monkeypatch.setattr(prepared, 'cold_guard', lambda *a: None)
+    monkeypatch.setattr(prepared, 'check_source_freshness', lambda *a: None)
+    touches = [{
+        'id': 'touch', 'channel': 'email', 'recipient': 'partner@example.test',
+        'sender_account_id': 'sender', 'sequence_index': 0,
+        'generated_text': 'Готовое письмо', 'quality_gate_json': {},
+    }]
+    monkeypatch.setattr(prepared, 'load_touches', lambda *a: touches)
+
+    def unavailable(_cursor, item):
+        assert item == {'channel': 'email', 'contact': 'partner@example.test'}
+        raise ValueError('Проверка почты недоступна')
+
+    monkeypatch.setattr(prepared, 'check_provider_history', unavailable)
+    monkeypatch.setattr(outreach_campaign_service, 'apply_draft_campaign_review',
+                        lambda *a, **k: pytest.fail('Review must not be applied'))
+
+    class Cursor:
+        def execute(self, sql, *_args):
+            assert 'UPDATE' not in sql.replace('FOR UPDATE', '')
+
+        def fetchone(self):
+            return {'lead_id': 'lead', 'workstream_id': 'work',
+                    'policy_json': {'provider_history': {'complete': False}}}
+
+    with pytest.raises(ValueError, match='Проверка почты недоступна'):
+        prepared.review_copy(Cursor(), business_id='business', user={'user_id': 'owner'},
+                             campaign_id='campaign', digest=prepared.copy_digest(touches))

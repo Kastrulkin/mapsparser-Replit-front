@@ -79,7 +79,6 @@ def prepare(cursor,*,business_id,user,item):
     cursor.execute("SELECT id,status FROM outreach_campaigns WHERE workstream_id=%s AND policy_json->>'human_copy_hash'=%s ORDER BY version DESC LIMIT 1",(selection['workstream_id'],fingerprint))
     prior=_row(cursor,cursor.fetchone())
     if prior:return {**prior,'reused':True}
-    history_receipt=check_provider_history(cursor,item)
     cursor.execute("SELECT id FROM outreach_campaigns WHERE workstream_id=%s AND status NOT IN ('draft','cancelled','completed','failed') LIMIT 1",(selection['workstream_id'],))
     if cursor.fetchone():raise ValueError('По этой компании уже есть действующая цепочка. Откройте её вместо нового запуска.')
     source_host=urlparse(item['source']).hostname or ''
@@ -101,10 +100,9 @@ def prepare(cursor,*,business_id,user,item):
     if len(touches)!=len(item['touches']):raise ValueError('Подготовка остановлена: '+', '.join(preview.get('missing') or (preview.get('decision') or {}).get('reason_codes') or [preview.get('status','нет касаний')]))
     for a,b in zip(touches,item['touches']):
         bind_exact_copy(a,b,item['channel'])
-        if str(a.get('sender_account_id') or '')!=history_receipt['sender_account_id']:raise ValueError('Изменился отправитель. Историю нужно проверить для выбранного аккаунта.')
         if a['channel_status']!='ready':raise ValueError('Канал или отправитель пока не готов: '+a['channel_status'])
     campaign=persist_preview(cursor,preview,user_id=actor)
-    cursor.execute("UPDATE outreach_campaigns SET policy_json=policy_json || %s WHERE id=%s",(Json({'human_copy_hash':fingerprint,'human_copy_review_required':True,'prepared_group':str(item.get('group') or 'Первое обращение'),'delivery_authorized':False,'provider_history':history_receipt}),campaign['id']))
+    cursor.execute("UPDATE outreach_campaigns SET policy_json=policy_json || %s WHERE id=%s",(Json({'human_copy_hash':fingerprint,'human_copy_review_required':True,'prepared_group':str(item.get('group') or 'Первое обращение'),'delivery_authorized':False,'provider_history':{'complete':False}}),campaign['id']))
     return {**campaign,'touch_count':len(touches),'readiness':'needs_manual_review'}
 
 
@@ -138,8 +136,17 @@ def review_copy(cursor,*,business_id,user,campaign_id,digest):
         gate.update(passed=True,verdict='human_accepted',reason_codes=[],blocking_reasons=[],manual_review={'passed':True,'review_version':REVIEW_PROMPT_VERSION,'source':'explicit_saved_copy_review','reviewed_by':str(user.get('user_id') or user.get('id'))})
         gate.pop('criterion_scores',None);gate.pop('total_score',None);gate.pop('score',None)
         reviewed.append({'sequence_index':touch['sequence_index'],'text':touch.get('generated_text'),'subject':touch.get('subject'),'quality_gate':gate})
+    provider_history = (c.get('policy_json') or {}).get('provider_history') or {}
+    if not provider_history.get('complete'):
+        first_touch = touches[0]
+        provider_history = check_provider_history(cursor, {
+            'channel': first_touch['channel'],
+            'contact': first_touch['recipient'],
+        })
+        if any(str(touch.get('sender_account_id') or '') != provider_history['sender_account_id'] for touch in touches):
+            raise ValueError('Изменился отправитель. Историю нужно проверить для выбранного аккаунта.')
     result=apply_draft_campaign_review(cursor,campaign_id=campaign_id,reviewed_touches=reviewed,user_id=str(user.get('user_id') or user.get('id')))
-    cursor.execute("UPDATE outreach_campaigns SET policy_json=policy_json || %s WHERE id=%s",(Json({'human_copy_review_required':False,'human_copy_reviewed_by':str(user.get('user_id') or user.get('id'))}),campaign_id))
+    cursor.execute("UPDATE outreach_campaigns SET policy_json=policy_json || %s WHERE id=%s",(Json({'provider_history':provider_history,'human_copy_review_required':False,'human_copy_reviewed_by':str(user.get('user_id') or user.get('id'))}),campaign_id))
     return result
 
 
@@ -230,7 +237,7 @@ def enqueue_preparation(cursor,*,business_id,user,item):
     actor=str(user.get('user_id') or user.get('id') or '')
     partner_selection(cursor,user_id=actor,business_id=business_id,item_id=item['lead_id'])
     key=hashlib.sha256(json.dumps([business_id,item],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
-    job=create_operator_async_job(cursor,user_id=actor,action_id=None,business_id=business_id,kind='partner_copy_prepare',payload={'item':item},idempotency_key='partner-copy:'+key,stage='Проверяем переписку и сохраняем готовые касания',max_attempts=3)
+    job=create_operator_async_job(cursor,user_id=actor,action_id=None,business_id=business_id,kind='partner_copy_prepare',payload={'item':item},idempotency_key='partner-copy:'+key,stage='Сохраняем готовые касания без отправки',max_attempts=3)
     if job['status']=='failed':
         from services.operator_async_jobs import retry_operator_async_job
         job=retry_operator_async_job(cursor,job_id=job['id'],user_id=actor,scope={'kind':'business','business_ids':[business_id]},is_superadmin=False)
