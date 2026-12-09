@@ -683,7 +683,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         locale: language,
         journey_action_id: workActionId || undefined,
         work_ref: workRef || undefined,
-        selected_object: workRef && new URL(workRef, 'https://localos.pro').searchParams.get('item_id') ? { type: 'content_item', id: new URL(workRef, 'https://localos.pro').searchParams.get('item_id') } : undefined,
+        selected_object: selectedWork,
         conversation_id: conversationId,
         channel: 'web',
         search_task_id: selectedSearchId || null,
