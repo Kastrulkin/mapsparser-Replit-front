@@ -1003,6 +1003,12 @@ def approve_social_post(user_id: str, post_id: str) -> dict[str, Any]:
         approval_id = _new_id()
         if str(post.get("publish_mode") or "").strip() == "api":
             metadata["approval_publish_snapshot"] = build_approval_snapshot(cursor, post, approval_id)
+        metadata.pop("yandex_browser_approval", None)
+        if post.get("platform") == "yandex_maps" and str(post.get("business_id")) in {
+            value.strip() for value in os.getenv("LOCALOS_YANDEX_PREFLIGHT_BUSINESSES", "").split(",") if value.strip()
+        }:
+            from services.browser_engine.preview import approval_package
+            metadata["yandex_browser_approval"] = approval_package(cursor, post, approval_id)
         cursor.execute(
             """
             UPDATE social_posts

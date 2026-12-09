@@ -1,10 +1,17 @@
 # Optional staged rollout: compose with -f docker-compose.yml -f docker-compose.workers.yml.
 # The original worker becomes parser-only so adding roles never duplicates its work.
+# Replace the inherited private profile mount on roles that do not run the publisher.
+x-no-browser-profile: &no-browser-profile
+  - type: tmpfs
+    target: /home/localos/browser-state
+
 services:
   worker:
+    volumes: *no-browser-profile
     environment:
       WORKER_ROLE: parser
   worker-agent:
+    volumes: *no-browser-profile
     extends:
       file: docker-compose.yml
       service: worker
@@ -19,6 +26,7 @@ services:
       COMPILED_SCRIPT_EXECUTE_ENABLED: ${COMPILED_SCRIPT_EXECUTE_ENABLED:-false}
       COMPILED_SCRIPT_PILOT_BUSINESS_IDS: ${COMPILED_SCRIPT_PILOT_BUSINESS_IDS:-}
   worker-operator:
+    volumes: *no-browser-profile
     extends:
       file: docker-compose.yml
       service: worker
@@ -31,6 +39,7 @@ services:
     environment:
       WORKER_ROLE: dispatcher
   worker-maintenance:
+    volumes: *no-browser-profile
     extends:
       file: docker-compose.yml
       service: worker

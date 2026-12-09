@@ -1736,7 +1736,7 @@ export default function ContentPlanTab({ businessId }: ContentPlanTabProps) {
   const {
     loadPlans, openPlan, deletePlan, loadLearningMetrics, loadSocialRuntimeStatus, loadSocialPosts, loadContext, toggleMix,
     toggleSelectedItem, clearSelectedItems, generatePlan, saveItem, generateDraft, createNews, prepareSocialPosts, openSocialApprovalPreview,
-    approveSocialPostItem, executeSocialApprovalPreview, saveSocialPostText, openSocialQueuePreview, queueSocialPostItem, executeSocialQueuePreview, markSocialPostPublished, rehearseSocialPostPublish,
+    approveSocialPostItem, executeSocialApprovalPreview, saveSocialPostText, openSocialQueuePreview, queueSocialPostItem, executeSocialQueuePreview, markSocialPostPublished, retryCabinetCheck, rehearseSocialPostPublish,
     rehearseSelectedSocialPosts, markSupervisedPostBlocked, createSupervisedPostTask, checkOpenClawBrowserReadiness, checkApiChannelPreflight, checkTelegramPublishTargetProbe, copySocialPostText, copySocialWorkerEnv,
     recordSocialPostAttribution
   } = coreActions;
@@ -1784,7 +1784,7 @@ export default function ContentPlanTab({ businessId }: ContentPlanTabProps) {
     duplicateTargetSelections, duplicateDateOverrides, setDuplicateDateOverrides, recentGeneratedItemId, draftGeneratingItemId, socialPostsByItem, socialTextEdits, setSocialTextEdits, manualPublishRefs,
     setManualPublishRefs, socialPublishRehearsals, setSelectedQueueItemId, setEditorItemId, showSelectedItemDetails, setShowSelectedItemDetails, selectedItemIds, selectedQueueItem,
     editorItem, availableItemLocations, toggleSelectedItem, saveItem, generateDraft, createNews, prepareSocialPosts, approveSocialPostItem,
-    saveSocialPostText, queueSocialPostItem, markSocialPostPublished, rehearseSocialPostPublish, markSupervisedPostBlocked, createSupervisedPostTask, copySocialPostText, recordSocialPostAttribution,
+    saveSocialPostText, queueSocialPostItem, markSocialPostPublished, retryCabinetCheck, rehearseSocialPostPublish, markSupervisedPostBlocked, createSupervisedPostTask, copySocialPostText, recordSocialPostAttribution,
     deleteItem, getDuplicateTargetLocationOptions, openDuplicateTargetPicker, toggleDuplicateTargetLocation, runItemSkip, runItemReschedule, runItemDuplicate, runItemDuplicateToOtherLocations,
     runItemDuplicateToSelectedLocations
   };

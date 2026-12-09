@@ -33,7 +33,7 @@ export const QueueItems = ({ scope }) => {
     setSocialTextEdits, manualPublishRefs, setManualPublishRefs, socialPublishRehearsals, socialBusyAction, setSelectedQueueItemId, setEditorItemId, showSelectedItemDetails,
     setShowSelectedItemDetails, selectedItemIds, readiness, isNetworkMode, visibleItems, selectedQueueItem, editorItem, availableItemLocations,
     toggleSelectedItem, saveItem, generateDraft, createNews, prepareSocialPosts, approveSocialPostItem, saveSocialPostText, queueSocialPostItem,
-    markSocialPostPublished, rehearseSocialPostPublish, markSupervisedPostBlocked, createSupervisedPostTask, copySocialPostText, recordSocialPostAttribution, deleteItem, getDuplicateTargetLocationOptions,
+    markSocialPostPublished, retryCabinetCheck, rehearseSocialPostPublish, markSupervisedPostBlocked, createSupervisedPostTask, copySocialPostText, recordSocialPostAttribution, deleteItem, getDuplicateTargetLocationOptions,
     openDuplicateTargetPicker, toggleDuplicateTargetLocation, runItemSkip, runItemReschedule, runItemDuplicate, runItemDuplicateToOtherLocations, runItemDuplicateToSelectedLocations
   } = scope;
   return (
@@ -966,6 +966,27 @@ export const QueueItems = ({ scope }) => {
                                         ) : null}
                                       </div>
                                     ) : null}
+                                    {post.platform === 'yandex_maps' && post.metadata_json?.browser_check && (
+                                      <div className="text-sm text-muted-foreground">
+                                        {isRu ? 'Проверка кабинета' : 'Cabinet check'} · {new Date(post.metadata_json.browser_check.finished_at).toLocaleString()}
+                                        {' · '}{({
+                                          form_visible: isRu ? 'Форма доступна' : 'Form available',
+                                          requires_authorization: isRu ? 'Требуется вход' : 'Sign-in required',
+                                          branch_unverified: isRu ? 'Проверьте филиал' : 'Verify branch',
+                                          provider_unavailable: isRu ? 'Яндекс недоступен' : 'Yandex unavailable',
+                                          browser_or_network_error: isRu ? 'Ошибка браузера или сети' : 'Browser or network error',
+                                        }[post.metadata_json.browser_check.result]) || (isRu ? 'Проверьте кабинет' : 'Check cabinet')}
+                                        {post.metadata_json.browser_check.retry_at ? (
+                                          <span> · {isRu ? 'Повтор' : 'Retry'} {new Date(post.metadata_json.browser_check.retry_at).toLocaleString()}</span>
+                                        ) : !['requires_authorization', 'form_visible'].includes(post.metadata_json.browser_check.result)
+                                          && ['approved', 'queued', 'needs_manual_publish', 'needs_supervised_publish'].includes(post.status) && (
+                                          <Button type="button" size="sm" variant="outline" className="ml-2"
+                                            disabled={postBusy || postTextDirty} onClick={() => void retryCabinetCheck(post)}>
+                                            {isRu ? 'Повторить проверку кабинета' : 'Retry cabinet check'}
+                                          </Button>
+                                        )}
+                                      </div>
+                                    )}
                                     {post.last_error && !publishEvidence ? (
                                       <div className="mt-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-xs leading-5 text-red-700">
                                         {post.last_error}
