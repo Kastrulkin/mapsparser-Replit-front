@@ -1,4 +1,4 @@
-import { setupRunState } from './SetupRunProgress';
+import { setupRunState } from './setupRunProgressState';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/services/api';
 import type { ServiceProposal } from './ServiceProposals';

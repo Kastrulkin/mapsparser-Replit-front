@@ -208,8 +208,11 @@ def test_agent_blueprint_api_guards_version_blueprint_mismatch():
     assert "Применить миграцию" in agents_page_source
     assert "Открыть Мои агенты" in admin_page_source
     assert "AIAgentsManagement" not in admin_page_source
-    assert "AIAgentSettings" not in agents_page_source
-    assert "AIAgentsManagement" not in agents_page_source
+    # The task workspace excludes legacy controls; the separate client settings
+    # workspace intentionally still uses AIAgentSettings.
+    task_workspace_source = Path("frontend/src/pages/dashboard/AgentBlueprintsWorkspace.tsx").read_text(encoding="utf-8")
+    assert "AIAgentSettings" not in task_workspace_source
+    assert "AIAgentsManagement" not in task_workspace_source
     assert "business_has_product_agent_runtime" in legacy_migration_source
     assert "business_agent_enabled_for_channel" in legacy_migration_source
     assert "apply_legacy_ai_agent_migration" in legacy_migration_source

@@ -46,7 +46,8 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
-import { InitialSetupChat, useInitialBusinessSetup } from '@/components/initial-setup/InitialBusinessSetup';
+import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
+import { useInitialBusinessSetup } from '@/components/initial-setup/initialBusinessSetupState';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from '@/lib/utils';
@@ -1060,10 +1061,10 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               </div>
               <h2 className="mt-4 text-lg font-semibold text-slate-950">{copy.emptyTitle}</h2>
               <p className="mt-2 text-pretty text-sm leading-6 text-slate-600">
-                {"Опишите, что нужно сделать. Можно начать с примера."}
+                {copy.emptyDescription}
               </p>
               <div className="mt-4 flex flex-wrap justify-center gap-2">
-                {['Найди 3 компании для сотрудничества', 'Подготовь пост о наших услугах', 'Покажи отзывы без ответа'].map((command) => (
+                {copy.examples.map((command) => (
                   <button
                     key={command}
                     type="button"
@@ -1232,7 +1233,7 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
     document.addEventListener('visibilitychange', focusRefresh);
     window.addEventListener('focus', focusRefresh);
     return () => { active = false; window.clearInterval(timer); document.removeEventListener('visibilitychange', focusRefresh); window.removeEventListener('focus', focusRefresh); };
-  }, [businessId, initialTask.id, refreshVersion]);
+  }, [businessId, initialTask.id, initialTask.presentation?.active, refreshVersion]);
   const { language } = useLanguage();
   const taskName = task.display_name || operatorTaskPickerCopy[language][3];
   const [detailsTitle, criteria, target, candidates, searches, history, refreshErrorLabel, retry] = outreachSearchDetailsCopy[language];
@@ -1243,7 +1244,7 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
   ];
   const numberFormat = localizedNumberFormat(language);
   return <div className="space-y-2">
-    {onContinue ? <OutreachChatSummary language={language} name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
+    {onContinue ? <OutreachChatSummary name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;
       actionInFlight.current = true; setActionBusy(true);
       try {
