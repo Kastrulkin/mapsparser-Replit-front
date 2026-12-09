@@ -175,7 +175,7 @@ def test_today_keeps_canonical_jobs_and_results_when_domain_source_fails(prefere
     monkeypatch.setattr(today_workspace,"influencer_work",lambda *_args: [])
     monkeypatch.setattr(today_workspace,"automation_work",lambda *_args: [])
     original = {"active_work":[{"id":"operator:1","title":"Проверка услуг","screen":"tasks","business_id":"b-1"}],
-        "completed_results":[{"id":"result:1","title":"Готовый отчёт","screen":"progress","business_id":"b-1"}],
+        "completed_results":[{"id":"result:1","title":"Готовый отчёт","screen":"progress","business_id":"b-1","occurred_at":NOW.isoformat()}],
         "focus_action":{"id":"reviews","title":"Срочные отзывы","screen":"reviews","priority":110}}
     view = today_workspace.attach_today_workspace(cursor,scope=SCOPE,user_id="user-1",payload=original,now=NOW)
     assert view["work_sections"]["continue_work"][0]["title"] == "Проверка услуг"
