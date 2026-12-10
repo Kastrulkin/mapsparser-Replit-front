@@ -1,3 +1,7 @@
+import { partnershipDetailSectionsCopy } from '@/i18n/partnershipDetailSectionsCopy';
+import { partnershipPreparationCopy } from '@/i18n/partnershipPreparationCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { useCloseLabel } from '@/i18n/closeLabel';
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizePartnershipMatchExplanation, localizePartnershipMatchNextAction } from '@/i18n/partnershipMatchExplanation';
@@ -247,6 +251,17 @@ export default function PartnershipLeadDetailDrawer({
   onPilotCohortChange,
 }: PartnershipLeadDetailDrawerProps) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [[requirements, fit, progress, score, unconfirmed, overlap, noOverlap, complement, unknown, ideas, noIdeas, noReasons],
+    [sourcesHeading, platform, source, externalId, placeId, coordinates, combined, extra, provider, fields,
+      confidence, audit, services]] = partnershipDetailSectionsCopy[language];
+  const [, , , [, , , , , completeProfile], [, , , , , missingSender, missingPartner]] = partnershipPreparationCopy[language];
+  const close = useCloseLabel();
+  const numberFormat = localizedNumberFormat(language);
+  const percentFormat = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
+  const completion = progress
+    .replace('{done}', numberFormat.format(matchData?.profile_completeness?.completed_count ?? 0))
+    .replace('{total}', numberFormat.format(matchData?.profile_completeness?.required_count ?? 9));
+
   const matchExplanation = localizePartnershipMatchExplanation(matchData?.score_explanation, language);
   const matchNextAction = localizePartnershipMatchNextAction(matchData?.next_action, language);
   const workstreamId = String(selectedLead.active_workstream_id || selectedLead.workstream_id || '').trim();
@@ -346,7 +361,7 @@ export default function PartnershipLeadDetailDrawer({
               </p>
             </div>
             <Button variant="outline" size="sm" onClick={onClose}>
-              Закрыть
+              {close}
             </Button>
           </div>
         </div>
@@ -420,14 +435,14 @@ export default function PartnershipLeadDetailDrawer({
 
           {matchData ? (
             <LeadDetailSection
-              title={matchNeedsSenderProfile || matchNeedsEvidence ? 'Что нужно для проверки совместимости' : 'Совместимость бизнесов'}
+              title={matchNeedsSenderProfile || matchNeedsEvidence ? requirements : fit}
               tone={matchNeedsSenderProfile || matchNeedsEvidence ? 'warning' : 'success'}
             >
               {matchNeedsSenderProfile ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
-                  <div className="text-sm font-semibold">Нужны факты об отправителе</div>
+                  <div className="text-sm font-semibold">{missingSender}</div>
                   <p className="mt-1 text-sm leading-6">
-                    LocalOS не будет придумывать опыт, кейсы или предложение. Заполнено {matchData.profile_completeness?.completed_count ?? 0} из {matchData.profile_completeness?.required_count ?? 9} обязательных пунктов.
+                    {completion}
                   </p>
                   {missingProfileItems.length > 0 ? (
                     <ul className="mt-2 list-disc space-y-1 pl-5 text-sm">
@@ -435,46 +450,46 @@ export default function PartnershipLeadDetailDrawer({
                     </ul>
                   ) : null}
                   <Button asChild size="sm" className="mt-3 bg-orange-500 text-white hover:bg-orange-600">
-                    <a href="#sender-profile-settings">Заполнить профиль отправителя</a>
+                    <a href="#sender-profile-settings">{completeProfile}</a>
                   </Button>
                 </div>
               ) : null}
               {matchNeedsEvidence ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
-                  <div className="font-semibold">Нужны дополнительные факты о партнёре</div>
+                  <div className="font-semibold">{missingPartner}</div>
                   <p className="mt-1">{matchNextAction || localizePartnershipMatchNextAction('Соберите недостающие публичные факты и повторите проверку', language)}</p>
                 </div>
               ) : null}
               <LeadDetailMetaList
                 items={[
                   {
-                    label: 'Оценка совместимости',
-                    value: matchNeedsSenderProfile || matchNeedsEvidence ? 'Пока не подтверждена' : `${matchData.match_score ?? 0}%`,
+                    label: score,
+                    value: matchNeedsSenderProfile || matchNeedsEvidence ? unconfirmed : percentFormat.format((matchData.match_score ?? 0) / 100),
                   },
-                  { label: 'Общие направления', value: (matchData.overlap || []).slice(0, 8).join(', ') || 'Не найдены' },
+                  { label: overlap, value: (matchData.overlap || []).slice(0, 8).join(', ') || noOverlap },
                   {
-                    label: 'Чем партнёр дополняет бизнес',
-                    value: ((matchData.complement || {}).partner_strength_tokens || []).slice(0, 6).join(', ') || 'Нужно уточнить',
+                    label: complement,
+                    value: ((matchData.complement || {}).partner_strength_tokens || []).slice(0, 6).join(', ') || unknown,
                   },
-                  { label: 'Варианты предложения', value: (matchData.offer_angles || []).slice(0, 3).join(' · ') || 'Нужно подготовить' },
+                  { label: ideas, value: (matchData.offer_angles || []).slice(0, 3).join(' · ') || noIdeas },
                 ]}
               />
               {matchExplanation ? <p className="text-pretty text-sm leading-6 text-foreground">{matchExplanation}</p> : null}
-              <LeadDetailChipList items={Array.isArray(matchData.reason_codes) ? matchData.reason_codes : []} emptyText="Дополнительных оснований пока нет." />
+              <LeadDetailChipList items={Array.isArray(matchData.reason_codes) ? matchData.reason_codes : []} emptyText={noReasons} />
             </LeadDetailSection>
           ) : null}
 
-          <LeadDetailSection title="Источник и контакты">
+          <LeadDetailSection title={sourcesHeading}>
             <LeadDetailMetaList
               columns={2}
               items={[
-                { label: 'Площадка', value: formatSourceLabel(selectedLead.source_provider) },
-                { label: 'Источник', value: formatSourceLabel(selectedLead.source_kind) },
-                { label: 'Внешний ID', value: selectedLead.external_source_id || '—' },
-                { label: 'ID места на карте', value: selectedLead.external_place_id || '—' },
-                { label: 'Координаты', value: `${selectedLead.lat ?? '—'}, ${selectedLead.lon ?? '—'}` },
+                { label: platform, value: formatSourceLabel(selectedLead.source_provider) },
+                { label: source, value: formatSourceLabel(selectedLead.source_kind) },
+                { label: externalId, value: selectedLead.external_source_id || '—' },
+                { label: placeId, value: selectedLead.external_place_id || '—' },
+                { label: coordinates, value: `${selectedLead.lat ?? '—'}, ${selectedLead.lon ?? '—'}` },
                 {
-                  label: 'Объединённые источники',
+                  label: combined,
                   value: Array.isArray(selectedLead.matched_sources_json) && selectedLead.matched_sources_json.length
                     ? selectedLead.matched_sources_json.join(', ')
                     : '—',
@@ -624,21 +639,21 @@ export default function PartnershipLeadDetailDrawer({
             </div>
           </LeadDetailSection>
 
-          <LeadDetailSection title="Дополнительные данные" tone="muted">
+          <LeadDetailSection title={extra} tone="muted">
             <LeadDetailMetaList
               items={[
-                { label: 'Источник данных', value: formatSourceLabel(selectedLead.enrich_payload_json?.provider) },
+                { label: provider, value: formatSourceLabel(selectedLead.enrich_payload_json?.provider) },
                 {
-                  label: 'Найденные поля',
+                  label: fields,
                   value: Array.isArray(selectedLead.enrich_payload_json?.found_fields) && selectedLead.enrich_payload_json.found_fields.length
                     ? selectedLead.enrich_payload_json.found_fields.join(', ')
                     : '—',
                 },
                 {
-                  label: 'Уверенность',
+                  label: confidence,
                   value: selectedLead.enrich_payload_json?.confidence && Object.keys(selectedLead.enrich_payload_json.confidence).length
                     ? Object.entries(selectedLead.enrich_payload_json.confidence)
-                        .map(([key, value]) => `${key} ${Math.round(Number(value || 0) * 100)}%`)
+                        .map(([key, value]) => `${key} ${percentFormat.format(Number(value || 0))}`)
                         .join(' · ')
                     : '—',
                 },
@@ -647,8 +662,8 @@ export default function PartnershipLeadDetailDrawer({
           </LeadDetailSection>
 
           {auditData ? (
-            <LeadDetailSection title="Аудит карточки" tone="success">
-              <LeadDetailMetaList items={[{ label: 'Услуг в превью', value: (auditData.services_preview || []).length || 0 }]} />
+            <LeadDetailSection title={audit} tone="success">
+              <LeadDetailMetaList items={[{ label: services, value: numberFormat.format((auditData.services_preview || []).length) }]} />
               {(selectedLeadLogo || selectedLeadPhotos.length > 0) ? (
                 <div className="space-y-2">
                   {selectedLeadLogo ? (
