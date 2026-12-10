@@ -1,3 +1,4 @@
+import { partnershipPreparationCopy } from '@/i18n/partnershipPreparationCopy';
 import { partnershipCandidateCardCopy } from '@/i18n/partnershipCandidateCardCopy';
 import { localizedCalendarDate } from '@/i18n/localizedCalendarDate';
 import { partnershipSearchSummaryCopy } from '@/i18n/partnershipSearchSummaryCopy';
@@ -215,6 +216,15 @@ const LeadPreparationGuide = ({
   onRunMatch: (leadId: string) => void;
   onOpenLead: (leadId: string) => void;
 }) => {
+  const { language } = useLanguage();
+  const [[dataLabel, dataCompleteText, wrongListing, collectingText, closedText, failedText, dataWaiting],
+    [auditLabel, auditCompleteText, auditingText, auditWaiting],
+    [matchLabel, matchCompleteText, scoreLabel, matchingText, profileProgress, evidenceText, matchWaiting],
+    [findCorrect, retry, findAndCollect, collect, audit, profile, evidence, match],
+    [heading, hint, closedHint, fitHint, view, missingProfile, missingEvidence, missingHint, otherWork, next, collecting]]
+    = partnershipPreparationCopy[language];
+  const numberFormat = localizedNumberFormat(language);
+  const percentFormat = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
   const stage = String(lead.partnership_stage || '').toLowerCase();
   const parseStatus = String(lead.parse_status || '').toLowerCase();
   const isThisLeadBusy = activeLeadAction?.leadId === lead.id;
@@ -231,6 +241,12 @@ const LeadPreparationGuide = ({
   const matchComplete = leadHasMatchResult(lead);
   const dataComplete = !identityMismatch && (['completed', 'done'].includes(parseStatus) || auditComplete || matchComplete);
   const matchScore = lead.match_summary_json?.match_score;
+  const displayedScore = typeof matchScore === 'number' && Number.isFinite(matchScore)
+    ? scoreLabel.replace('{score}', percentFormat.format(matchScore / 100))
+    : matchCompleteText;
+  const displayedProfileProgress = profileProgress
+    .replace('{done}', numberFormat.format(matchAssessment?.profile_completeness?.completed_count ?? 0))
+    .replace('{total}', numberFormat.format(matchAssessment?.profile_completeness?.required_count ?? 9));
   const offerAngles = Array.isArray(lead.match_summary_json?.offer_angles)
     ? lead.match_summary_json.offer_angles.filter(Boolean).slice(0, 3)
     : [];
@@ -241,42 +257,40 @@ const LeadPreparationGuide = ({
     state: 'complete' | 'active' | 'waiting' | 'error';
   }> = [
     {
-      label: 'Данные компании',
+      label: dataLabel,
       description: dataComplete
-        ? 'Карточка и открытые данные собраны'
+        ? dataCompleteText
         : identityMismatch
-          ? 'Найдена карточка другой компании — нужно повторить поиск'
+          ? wrongListing
           : parseRunning
-            ? 'Собираем данные — статус обновится автоматически'
+            ? collectingText
             : parseFailed
               ? terminalClosed
-                ? 'Публичная карточка сообщает, что компания закрыта'
-                : 'Сбор не завершён — можно повторить'
-              : 'Нужно собрать карточку, услуги и контакты',
+                ? closedText
+                : failedText
+              : dataWaiting,
       state: dataComplete ? 'complete' : parseRunning ? 'active' : parseFailed ? 'error' : 'waiting',
     },
     {
-      label: 'Разбор карточки',
+      label: auditLabel,
       description: auditComplete
-        ? 'Сильные стороны и факты для предложения найдены'
+        ? auditCompleteText
         : runningAction === 'audit'
-          ? 'Анализируем карточку'
-          : 'После сбора данных LocalOS найдёт факты для предложения',
+          ? auditingText
+          : auditWaiting,
       state: auditComplete ? 'complete' : runningAction === 'audit' ? 'active' : 'waiting',
     },
     {
-      label: 'Совместимость',
+      label: matchLabel,
       description: matchComplete
-        ? matchScore === undefined
-          ? 'Совместимость рассчитана'
-          : `Совместимость: ${matchScore}%`
+        ? displayedScore
         : runningAction === 'match'
-          ? 'Сопоставляем услуги и аудитории'
+          ? matchingText
           : matchNeedsSenderProfile
-            ? `Нужны факты об отправителе: ${matchAssessment?.profile_completeness?.completed_count ?? 0} из ${matchAssessment?.profile_completeness?.required_count ?? 9}`
+            ? displayedProfileProgress
             : matchNeedsEvidence
-              ? 'Нужно собрать больше публичных фактов о партнёре'
-          : 'Проверим, чем бизнесы полезны друг другу',
+              ? evidenceText
+          : matchWaiting,
       state: matchComplete ? 'complete' : runningAction === 'match' ? 'active' : 'waiting',
     },
   ];
@@ -286,29 +300,29 @@ const LeadPreparationGuide = ({
     : !dataComplete
       ? {
           label: identityMismatch
-            ? 'Найти правильную карточку'
+            ? findCorrect
             : parseFailed
-              ? 'Повторить сбор данных'
+              ? retry
               : lead.next_best_action?.code === 'resolve_and_parse'
-                ? 'Найти карточку и собрать данные'
-                : 'Собрать данные о компании',
+                ? findAndCollect
+                : collect,
           onClick: () => onRunParse(lead.id),
         }
       : !auditComplete
-        ? { label: 'Разобрать карточку', onClick: () => onRunAudit(lead.id) }
+        ? { label: audit, onClick: () => onRunAudit(lead.id) }
         : matchNeedsSenderProfile
-          ? { label: 'Заполнить профиль отправителя', onClick: () => onOpenLead(lead.id) }
+          ? { label: profile, onClick: () => onOpenLead(lead.id) }
           : matchNeedsEvidence
-            ? { label: 'Собрать недостающие факты', onClick: () => onRunParse(lead.id) }
+            ? { label: evidence, onClick: () => onRunParse(lead.id) }
             : !matchComplete
-              ? { label: 'Проверить совместимость', onClick: () => onRunMatch(lead.id) }
+              ? { label: match, onClick: () => onRunMatch(lead.id) }
           : null;
 
   return (
     <section className="mt-3 rounded-2xl bg-slate-50 p-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
       <div className="flex flex-col gap-1">
-        <div className="text-sm font-semibold text-slate-950">Подготовка предложения</div>
-        <p className="text-pretty text-xs leading-5 text-slate-600">Пройдите три шага. LocalOS покажет результат здесь и предложит, что делать дальше.</p>
+        <div className="text-sm font-semibold text-slate-950">{heading}</div>
+        <p className="text-pretty text-xs leading-5 text-slate-600">{hint}</p>
       </div>
 
       <ol className="mt-4 grid gap-3 lg:grid-cols-3">
@@ -316,7 +330,7 @@ const LeadPreparationGuide = ({
           <li key={step.label} className="flex min-w-0 gap-2.5">
             <span className="relative mt-0.5 shrink-0" aria-hidden="true">{preparationStepIcon(step.state)}</span>
             <div className="min-w-0">
-              <div className="text-xs font-semibold text-slate-900">{index + 1}. {step.label}</div>
+              <div className="text-xs font-semibold text-slate-900">{numberFormat.format(index + 1)}. {step.label}</div>
               <div className="mt-0.5 text-pretty text-[11px] leading-4 text-slate-500">{step.description}</div>
             </div>
           </li>
@@ -325,7 +339,7 @@ const LeadPreparationGuide = ({
 
       {terminalClosed ? (
         <div className="mt-4 rounded-xl bg-amber-50 p-3 text-xs leading-5 text-amber-900 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.2)]">
-          Публичная карточка сообщает, что компания закрыта. Повторный сбор не запускается — используйте действие «Неактуален» в карточке лида.
+          {closedHint}
         </div>
       ) : null}
 
@@ -334,10 +348,10 @@ const LeadPreparationGuide = ({
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0">
               <div className="text-sm font-semibold text-emerald-950">
-                {matchScore === undefined ? 'Совместимость рассчитана' : `Совместимость ${matchScore}%`}
+                {displayedScore}
               </div>
               <p className="mt-1 text-pretty text-xs leading-5 text-emerald-900">
-                {lead.match_summary_json?.score_explanation || 'LocalOS нашёл основание для совместного предложения. Откройте результат, чтобы посмотреть факты и варианты оффера.'}
+                {lead.match_summary_json?.score_explanation || fitHint}
               </p>
               {offerAngles.length > 0 ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -346,17 +360,17 @@ const LeadPreparationGuide = ({
               ) : null}
             </div>
             <Button size="sm" variant="outline" onClick={() => onOpenLead(lead.id)} className="min-h-10 shrink-0 bg-white active:scale-[0.96] transition-transform">
-              Посмотреть результат
+              {view}
             </Button>
           </div>
         </div>
       ) : matchNeedsSenderProfile || matchNeedsEvidence ? (
         <div className="mt-4 rounded-xl bg-amber-50 p-3 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.2)]">
           <div className="text-sm font-semibold text-amber-950">
-            {matchNeedsSenderProfile ? 'Нужны факты об отправителе' : 'Нужны факты о партнёре'}
+            {matchNeedsSenderProfile ? missingProfile : missingEvidence}
           </div>
           <p className="mt-1 text-pretty text-xs leading-5 text-amber-900">
-            {matchAssessment?.next_action || 'LocalOS сохранил результат проверки и показывает, чего не хватает для следующего шага.'}
+            {matchAssessment?.next_action || missingHint}
           </p>
           {nextAction ? (
             <Button onClick={nextAction.onClick} disabled={loading} className="mt-3 min-h-10">
@@ -367,7 +381,7 @@ const LeadPreparationGuide = ({
       ) : (
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
-            {parseRunning ? 'Можно заниматься другими лидами — статус обновится сам.' : 'Сейчас нужен только один следующий шаг.'}
+            {parseRunning ? otherWork : next}
           </p>
           {nextAction ? (
             <Button onClick={nextAction.onClick} disabled={loading} className="min-h-10">
@@ -375,7 +389,7 @@ const LeadPreparationGuide = ({
             </Button>
           ) : parseRunning ? (
             <Button disabled className="min-h-10 bg-sky-100 text-sky-800">
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> Собираем данные
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" /> {collecting}
             </Button>
           ) : null}
         </div>
