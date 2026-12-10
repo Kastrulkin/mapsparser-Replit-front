@@ -803,6 +803,7 @@ export const humanizeSourceState = (state?: string, language: Language = 'ru') =
     unsupported_file_type: unsupported,
     needs_text_export: needsExport,
     extraction_failed: failed,
+    failed,
   };
   if (!state) return ready;
   return Object.prototype.hasOwnProperty.call(labels, state) ? labels[state] : state;

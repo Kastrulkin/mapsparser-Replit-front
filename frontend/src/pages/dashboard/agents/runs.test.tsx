@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
-import { AgentSourcesList } from './workspace';
+import { AgentSourcesList, DatahubCatalogList } from './workspace';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -200,4 +200,27 @@ it('localizes source details and the empty state without rewriting a file name',
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Añade texto, un archivo o una fuente de LocalOS.')).toBeVisible();
+});
+
+
+it('localizes the catalog and connects a stock source by its original key', () => {
+  const language: Language = 'kk';
+  const context = { language, t: en, setLanguage: vi.fn() };
+  const onConnect = vi.fn();
+  const { rerender } = render(
+    <LanguageContext.Provider value={context}>
+      <DatahubCatalogList catalog={[{ key: 'services', title: 'Услуги', description: 'Текущий список услуг', state: 'available', available_count: 2 }]} actionLoading={false} onConnect={onConnect} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Қызметтер')).toBeVisible();
+  expect(screen.getByText('Қазіргі қызметтер мен бағалар.')).toBeVisible();
+  expect(screen.getByText('Әзірге ешбір дереккөз қосылмаған.')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Қосу' }));
+  expect(onConnect).toHaveBeenCalledWith('services');
+  rerender(
+    <LanguageContext.Provider value={context}>
+      <DatahubCatalogList catalog={[]} actionLoading={false} onConnect={onConnect} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Дереккөздерін көру үшін тапсырманы таңдаңыз.')).toBeVisible();
 });
