@@ -9,6 +9,7 @@ import { Switch } from '@/components/ui/switch';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { outreachMailboxFeedback } from '@/i18n/outreachMailboxFeedback';
+import { outreachMailboxRecovery } from '@/i18n/outreachMailboxRecovery';
 import { outreachMailboxFormCopy } from '@/i18n/outreachMailboxFormCopy';
 import { outreachMailboxCopy } from '@/i18n/outreachMailboxCopy';
 import { newAuth } from '@/lib/auth_new';
@@ -88,7 +89,7 @@ const providerReasonCopy = new Map([
   ['tls_failed', 'не удалось установить защищённое соединение'],
 ]);
 
-const mailboxFailure = (requestError: unknown, fallback: string) => {
+const mailboxFailure = (requestError: unknown, fallback: string, language: Language) => {
   const details = typeof requestError === 'object' && requestError !== null
     ? Reflect.get(requestError, 'details')
     : null;
@@ -98,9 +99,25 @@ const mailboxFailure = (requestError: unknown, fallback: string) => {
   const stageValue = body ? Reflect.get(body, 'stage') : null;
   const statusValue = body ? Reflect.get(body, 'provider_status') : null;
   const reasonValue = body ? Reflect.get(body, 'provider_reason') : null;
+  const stage = typeof stageValue === 'string' && failureStageCopy.has(stageValue) ? stageValue : '';
+  const reason = typeof reasonValue === 'string' && providerReasonCopy.has(reasonValue) ? reasonValue : '';
+  const status = typeof statusValue === 'number' && statusValue >= 100 && statusValue <= 599 ? statusValue : null;
+  if (language !== 'ru') {
+    const [server, credentials, inbox] = outreachMailboxRecovery[language];
+    const transportFailure = ['connection_failed', 'connection_timeout', 'tls_failed'].includes(reason);
+    let nextAction = '';
+    if (stage === 'imap_folder') {
+      nextAction = inbox;
+    } else if (stage.endsWith('_connect') || (stage.endsWith('_auth') && transportFailure)) {
+      nextAction = server.replace('{protocol}', stage.startsWith('smtp_') ? 'SMTP' : 'IMAP');
+    } else if (stage.endsWith('_auth')) {
+      nextAction = credentials;
+    }
+    return { message: fallback, nextAction, technical: [stage, status, reason].filter(Boolean).join(' · ') };
+  }
   const technical = [
     typeof stageValue === 'string' ? failureStageCopy.get(stageValue) : null,
-    typeof statusValue === 'number' && statusValue >= 100 && statusValue <= 599 ? `код ${statusValue}` : null,
+    status === null ? null : `код ${status}`,
     typeof reasonValue === 'string' ? providerReasonCopy.get(reasonValue) : null,
   ].filter(Boolean).join(' · ');
   return {
@@ -221,7 +238,7 @@ export const OutreachEmailSetup = ({
   const account = accounts.find((item) => item.status === 'connected') || accounts[0] || null;
 
   const showFailure = (title: string, requestError: unknown, fallback: string) => {
-    const failure = mailboxFailure(requestError, fallback);
+    const failure = mailboxFailure(requestError, fallback, language);
     setErrorTitle(title);
     setError(failure.message);
     setErrorNextAction(failure.nextAction);
@@ -576,9 +593,9 @@ export const OutreachEmailSetup = ({
       {error ? (
         <div role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-pretty text-sm leading-6 text-rose-900">
           <div className="font-semibold">{errorTitle || actionFailed}</div>
-          <p className="mt-1">{error}</p>
+          {error !== errorTitle ? <p className="mt-1">{error}</p> : null}
           {errorNextAction ? <p className="mt-2"><span className="font-semibold">{nextStep}</span> {errorNextAction}</p> : null}
-          {errorTechnical ? <p className="mt-2 text-xs text-rose-700">{technicalDetails} {errorTechnical}</p> : null}
+          {errorTechnical ? <p className="mt-2 text-xs text-rose-700">{technicalDetails} <bdi>{errorTechnical}</bdi></p> : null}
         </div>
       ) : null}
     </section>

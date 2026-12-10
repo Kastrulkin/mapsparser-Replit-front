@@ -6,6 +6,8 @@ import { readFileSync } from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { newAuth } from '@/lib/auth_new';
 
 import { OutreachEmailSetup } from './OutreachEmailSetup';
@@ -177,6 +179,34 @@ describe('OutreachEmailSetup state lifecycle', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('IMAP недоступен');
     expect(screen.getByRole('alert')).toHaveTextContent('Что сделать: Проверьте пароль приложения.');
     expect(screen.getByRole('alert')).toHaveTextContent('Технически: вход в IMAP · код 535 · провайдер отклонил вход');
+  });
+
+  it('explains an IMAP transport failure in English and retains the provider code', async () => {
+    const failure = new Error('Ошибка почты');
+    Reflect.set(failure, 'details', {
+      error: 'IMAP недоступен',
+      next_action: 'Проверьте настройки.',
+      stage: 'imap_auth',
+      provider_status: 421,
+      provider_reason: 'connection_timeout',
+    });
+    makeRequest.mockImplementation((url: string) =>
+      url.includes('/email/preflight') ? Promise.reject(failure) : Promise.resolve(accountList));
+    render(
+      <LanguageContext.Provider value={{ language: 'en', setLanguage: vi.fn(), t: en }}>
+        <OutreachEmailSetup businessId="business-1" compact />
+      </LanguageContext.Provider>,
+    );
+    await userEvent.type(await screen.findByLabelText('Sender email'), 'owner@example.test');
+    await userEvent.type(screen.getByLabelText('App password'), 'app-password');
+    await userEvent.type(screen.getByLabelText('SMTP server'), 'smtp.example.test');
+    await userEvent.type(screen.getByLabelText('IMAP server'), 'imap.example.test');
+    await userEvent.click(screen.getByRole('button', { name: /check.*without/i }));
+
+    const alert = await screen.findByRole('alert');
+    expect(alert).toHaveTextContent('Check the IMAP server, port, and SSL/STARTTLS setting.');
+    expect(alert).toHaveTextContent('imap_auth · 421 · connection_timeout');
+    expect(alert).not.toHaveTextContent('IMAP недоступен');
   });
 
   it('keeps the email setup mounted only while the integrations sheet remains open', () => {
