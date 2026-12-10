@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { outreachMailboxFeedback } from '@/i18n/outreachMailboxFeedback';
 import { outreachMailboxFormCopy } from '@/i18n/outreachMailboxFormCopy';
 import { outreachMailboxCopy } from '@/i18n/outreachMailboxCopy';
 import { newAuth } from '@/lib/auth_new';
@@ -133,6 +134,8 @@ export const OutreachEmailSetup = ({
     [checkedNotice, enabledNotice, disabledNotice, disconnectedNotice, confirmDisconnect,
       checkFailed, permissionUnchanged, permissionError, notDisconnected, disconnectError],
   ] = outreachMailboxCopy[language];
+  const [loadFailed, verified, connected, connectedWithoutSending, connectFailed, actionFailed,
+    nextStep, technicalDetails] = outreachMailboxFeedback[language];
   const [currentSender, cancel, senderEmail, senderName, nameExample, login, loginHint, password,
     passwordHint, servers, smtp, imap, port, security, allow, allowHint, connectLabel] = outreachMailboxFormCopy[language];
   const [beforeCurrentSender, afterCurrentSender] = currentSender.split('{email}');
@@ -184,14 +187,14 @@ export const OutreachEmailSetup = ({
       setAccounts(nextAccounts.filter((item: SenderAccount) => item.channel === 'email'));
     } catch (requestError) {
       if (requestVersion !== accountsRequestVersionRef.current || requestedScopeKey !== scopeKeyRef.current) return;
-      setErrorTitle('Не удалось загрузить состояние email');
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось проверить email');
+      setErrorTitle(loadFailed);
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : loadFailed);
     } finally {
       if (requestVersion === accountsRequestVersionRef.current && requestedScopeKey === scopeKeyRef.current) {
         setLoading(false);
       }
     }
-  }, [businessId, scopeKey, scopeType]);
+  }, [businessId, language, loadFailed, scopeKey, scopeType]);
 
   useEffect(() => {
     requestVersionRef.current += 1;
@@ -270,11 +273,11 @@ export const OutreachEmailSetup = ({
         || requestedScopeKey !== scopeKeyRef.current
       ) return;
       setPreflightValidation({ formRevision: requestedFormRevision, scopeKey: requestedScopeKey });
-      setNotice('SMTP и проверка ответов работают. Письмо не отправлялось.');
+      setNotice(verified);
     } catch (requestError) {
       if (requestVersion !== requestVersionRef.current || requestedScopeKey !== scopeKeyRef.current) return;
       setPreflightValidation(null);
-      showFailure('Проверка подключения не пройдена', requestError, 'Не удалось проверить почту');
+      showFailure(checkFailed, requestError, language === 'ru' ? 'Не удалось проверить почту' : checkFailed);
     } finally {
       if (requestVersion === requestVersionRef.current && requestedScopeKey === scopeKeyRef.current) setBusy('');
     }
@@ -311,14 +314,12 @@ export const OutreachEmailSetup = ({
       setEnableOutreachOnConnect(false);
       setShowConnectForm(false);
       setServerDetailsOpen(false);
-      setNotice(enableOutreachOnConnect
-        ? 'Email подключён. LocalOS сможет отправлять только подтверждённые цепочки и остановит их после ответа.'
-        : 'Email подключён без права отправки. Разрешение можно включить отдельно.');
+      setNotice(enableOutreachOnConnect ? connected : connectedWithoutSending);
       await loadAccounts();
       onChanged?.();
     } catch (requestError) {
       if (requestVersion !== requestVersionRef.current || requestedScopeKey !== scopeKeyRef.current) return;
-      showFailure('Email не подключён', requestError, 'Не удалось подключить email');
+      showFailure(connectFailed, requestError, language === 'ru' ? 'Не удалось подключить email' : connectFailed);
     } finally {
       if (requestVersion === requestVersionRef.current && requestedScopeKey === scopeKeyRef.current) setBusy('');
     }
@@ -574,10 +575,10 @@ export const OutreachEmailSetup = ({
       {notice ? <div aria-live="polite" className="mt-4 rounded-xl bg-emerald-50 px-4 py-3 text-pretty text-sm leading-6 text-emerald-900">{notice}</div> : null}
       {error ? (
         <div role="alert" className="mt-4 rounded-xl bg-rose-50 px-4 py-3 text-pretty text-sm leading-6 text-rose-900">
-          <div className="font-semibold">{errorTitle || 'Не удалось выполнить действие'}</div>
+          <div className="font-semibold">{errorTitle || actionFailed}</div>
           <p className="mt-1">{error}</p>
-          {errorNextAction ? <p className="mt-2"><span className="font-semibold">Что сделать:</span> {errorNextAction}</p> : null}
-          {errorTechnical ? <p className="mt-2 text-xs text-rose-700">Технически: {errorTechnical}</p> : null}
+          {errorNextAction ? <p className="mt-2"><span className="font-semibold">{nextStep}</span> {errorNextAction}</p> : null}
+          {errorTechnical ? <p className="mt-2 text-xs text-rose-700">{technicalDetails} {errorTechnical}</p> : null}
         </div>
       ) : null}
     </section>
