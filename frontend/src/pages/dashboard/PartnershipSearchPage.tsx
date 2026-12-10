@@ -83,7 +83,7 @@ import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { localizePartnershipGeoWarnings } from '@/i18n/partnershipGeoWarnings';
 import { partnershipDraftApprovalFeedback } from '@/i18n/partnershipDraftApprovalFeedback';
 import { partnershipDraftReviewCopy } from '@/i18n/partnershipDraftReviewCopy';
-import { partnershipCompanyListCopy } from '@/i18n/partnershipCompanyListCopy';
+import { partnershipCompanyListCopy, partnershipWorkspaceStatesCopy } from '@/i18n/partnershipCompanyListCopy';
 import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
@@ -424,6 +424,9 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const [companiesTitle, draftMessages, verifyDetails, emptyCompanyFilter, retryInsights,
+    loadingAnalytics, pipelineDiagnostics, auditedCount, readyToContactCount, deferredCount,
+    loadingPartner] = partnershipWorkspaceStatesCopy[language];
   const [draftLabels, queueLabels, reactionLabels] = partnershipOutreachFilterCopy[language];
   const [companyGroup, selectedPartnerSearch, allGroups, recordsLoaded, loadMore, attention,
     currentStep, companyFilterLabel, allCompanies, suitableCompanies, needsDecision, excludedCompanies] =
@@ -2556,15 +2559,15 @@ export const PartnershipSearchPage: React.FC = () => {
           </details>
           <div className="flex flex-wrap gap-2" role="group" aria-label={companyFilterLabel}>{[{id: 'all', label: allCompanies}, {id: 'suitable', label: suitableCompanies}, {id: 'needs_decision', label: needsDecision}, {id: 'excluded', label: excludedCompanies}].map(filter => <Button key={filter.id} variant={companyFilter === filter.id ? 'default' : 'outline'} aria-pressed={companyFilter === filter.id} onClick={() => { setCompanyFilter(filter.id); const next = new URLSearchParams(searchParams); next.set('company_filter', filter.id); setSearchParams(next, { replace: true }); }}>{filter.label}</Button>)}</div>
           <ProspectingIntakePanel
-            title="Компании"
+            title={companiesTitle}
             description=""
             badges={[]}
           >
-            {selectedTask && <Button asChild className="mb-3"><Link to={`/dashboard/operator?business_id=${encodeURIComponent(currentBusinessId || '')}&search_task_id=${encodeURIComponent(selectedTask.id)}&command=${encodeURIComponent('Подготовь письма для подходящих или выбранных компаний этого поиска')}`}>Подготовить письма</Link></Button>}
-            <p className="mb-3 text-sm text-muted-foreground">Выбор для работы не заменяет проверку сведений.</p>
+            {selectedTask && <Button asChild className="mb-3"><Link to={`/dashboard/operator?business_id=${encodeURIComponent(currentBusinessId || '')}&search_task_id=${encodeURIComponent(selectedTask.id)}&command=${encodeURIComponent('Подготовь письма для подходящих или выбранных компаний этого поиска')}`}>{draftMessages}</Link></Button>}
+            <p className="mb-3 text-sm text-muted-foreground">{verifyDetails}</p>
             {visibleRawLeads.length === 0 ? (
               <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-muted-foreground">
-                В этом фильтре пока нет компаний. Выберите «Все» или запустите новый поиск.
+                {emptyCompanyFilter}
               </div>
             ) : (
               <div className="divide-y divide-border">
@@ -2610,7 +2613,7 @@ export const PartnershipSearchPage: React.FC = () => {
               {Object.values(insightErrors).filter(Boolean).length > 0 ? (
                 <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950" role="status">
                   <span>{Object.values(insightErrors).filter(Boolean).join(' ')}</span>
-                  <Button size="sm" variant="outline" onClick={() => void refreshInsightsData()} disabled={loading}>Повторить</Button>
+                  <Button size="sm" variant="outline" onClick={() => void refreshInsightsData()} disabled={loading}>{retryInsights}</Button>
                 </div>
               ) : null}
             <PartnershipAnalyticsWorkspace
@@ -2622,7 +2625,7 @@ export const PartnershipSearchPage: React.FC = () => {
                 <Suspense
                   fallback={(
                     <div className="rounded-xl border bg-white p-4 text-sm text-muted-foreground">
-                      Загружаем дополнительную аналитику обучения...
+                      {loadingAnalytics}
                     </div>
                   )}
                 >
@@ -2737,13 +2740,13 @@ export const PartnershipSearchPage: React.FC = () => {
 
             <details className="rounded-2xl border border-slate-200 bg-white/95 p-4 shadow-sm">
               <summary className="cursor-pointer text-sm font-medium text-slate-700">
-                Вид по этапам и диагностика
+                {pipelineDiagnostics}
               </summary>
               <div className="mt-4 space-y-4">
                 <div className="flex flex-wrap gap-2">
-                  <Badge variant="secondary">С аудитом: {pipelineSummary.withAudit}</Badge>
-                  <Badge variant="secondary">Готово к контакту: {pipelineSummary.readyToContact}</Badge>
-                  <Badge variant="secondary">Отложено: {pipelineSummary.deferred}</Badge>
+                  <Badge variant="secondary">{auditedCount} · {pipelineSummary.withAudit.toLocaleString(language)}</Badge>
+                  <Badge variant="secondary">{readyToContactCount} · {pipelineSummary.readyToContact.toLocaleString(language)}</Badge>
+                  <Badge variant="secondary">{deferredCount} · {pipelineSummary.deferred.toLocaleString(language)}</Badge>
                 </div>
                 <PartnershipPipelineBoard
                   columns={partnershipBoardColumns}
@@ -2846,7 +2849,7 @@ export const PartnershipSearchPage: React.FC = () => {
               fallback={
                 <div className="fixed inset-0 z-50 bg-black/25 backdrop-blur-sm">
                   <div className="absolute inset-y-0 right-0 w-full max-w-3xl overflow-y-auto border-l border-border bg-background shadow-2xl">
-                    <div className="px-5 py-5 text-sm text-muted-foreground">Загружаем карточку партнёрского лида...</div>
+                    <div className="px-5 py-5 text-sm text-muted-foreground" role="status">{loadingPartner}</div>
                   </div>
                 </div>
               }
