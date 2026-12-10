@@ -1,5 +1,6 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { riderraTemplateDialogCopy } from '@/i18n/riderraTemplateDialogCopy';
 import { riderraTemplateCardCopy } from '@/i18n/riderraTemplateCardCopy';
 import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, FileCheck2, RefreshCw, ShieldCheck } from 'lucide-react';
@@ -83,6 +84,9 @@ export const RiderraTemplateSettings = ({
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [title, statusError, retry, active, inactive, limit, reviewActive, reviewInactive, dialogTitle] =
     riderraTemplateCardCopy[language];
+  const [intro, sender, selected, status, enabled, pending, upload, rates, companies, noFile, sample,
+    sampleTitle, recipient, chooseSample, subject, body, clear, instructions, activeInstructions,
+    revoke, revokeWarning, keep, confirmRevokeLabel, close, authorize] = riderraTemplateDialogCopy[language];
   const numberFormat = localizedNumberFormat(language);
   const [accessState, setAccessState] = useState<'checking' | 'hidden' | 'ready' | 'error'>('checking');
   const [authorization, setAuthorization] = useState<AuthorizationSummary>({ active: false, count: 0 });
@@ -404,81 +408,81 @@ export const RiderraTemplateSettings = ({
           <DialogHeader>
             <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogDescription className="text-pretty leading-6">
-              Выберите проверенную группу, прочитайте пример и только затем разрешите её. From: {RIDERRA_SENDER_IDENTITY}.
+              {intro}
             </DialogDescription>
           </DialogHeader>
 
           <div className="space-y-4">
             <div className="grid gap-3 rounded-xl bg-slate-50 p-4 sm:grid-cols-3">
-              <div><div className="text-xs text-slate-500">Отправитель</div><div className="mt-1 break-all text-sm font-semibold text-slate-900">{RIDERRA_SENDER_IDENTITY}</div></div>
-              <div><div className="text-xs text-slate-500">В выбранной группе</div><div className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{records.length || '—'} / {RIDERRA_DAILY_LIMIT}</div></div>
-              <div><div className="text-xs text-slate-500">Статус</div><div className="mt-1 text-sm font-semibold text-slate-900">{authorization.active ? 'Уже включён' : 'Ждёт вашего решения'}</div></div>
+              <div><div className="text-xs text-slate-500">{sender}</div><div className="mt-1 break-all text-sm font-semibold text-slate-900">{RIDERRA_SENDER_IDENTITY}</div></div>
+              <div><div className="text-xs text-slate-500">{selected}</div><div className="mt-1 text-sm font-semibold tabular-nums text-slate-900">{records.length ? numberFormat.format(records.length) : '—'} / {numberFormat.format(RIDERRA_DAILY_LIMIT)}</div></div>
+              <div><div className="text-xs text-slate-500">{status}</div><div className="mt-1 text-sm font-semibold text-slate-900">{authorization.active ? enabled : pending}</div></div>
             </div>
 
             <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
-              <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">Администратору: загрузить проверенные JSON</summary>
+              <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">{upload}</summary>
               <div className="grid gap-4 pt-3 sm:grid-cols-2">
                 <label className="block text-sm font-medium text-slate-800">
-                  Тарифы · snapshot005 JSON
+                  {rates}
                   <input
                     key={`snapshot-${fileInputVersion}`}
                     type="file"
-                    aria-label="Тарифы · snapshot005 JSON"
+                    aria-label={rates}
                     accept="application/json,.json"
                     disabled={Boolean(busy)}
                     onChange={(event) => void selectSnapshot(event.target.files?.[0] || null)}
                     className="mt-2 block min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
                   />
-                  <span className="mt-1 block truncate text-xs text-slate-500">{snapshotName || 'Файл не выбран'}</span>
+                  <span className="mt-1 block truncate text-xs text-slate-500">{snapshotName || noFile}</span>
                 </label>
                 <label className="block text-sm font-medium text-slate-800">
-                  Проверенные компании · JSON members
+                  {companies}
                   <input
                     key={`records-${fileInputVersion}`}
                     type="file"
-                    aria-label="Проверенные компании · JSON members"
+                    aria-label={companies}
                     accept="application/json,.json"
                     disabled={Boolean(busy)}
                     onChange={(event) => void selectRecords(event.target.files?.[0] || null)}
                     className="mt-2 block min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
                   />
-                  <span className="mt-1 block truncate text-xs text-slate-500">{recordsName || 'Файл не выбран'}</span>
+                  <span className="mt-1 block truncate text-xs text-slate-500">{recordsName || noFile}</span>
                 </label>
               </div>
             </details>
 
             {currentPreview ? (
-              <section aria-label="Пример письма" className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
+              <section aria-label={sample} className="space-y-3 rounded-xl border border-slate-200 bg-white p-4">
                 <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
                   <div>
-                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900"><FileCheck2 className="h-4 w-4" /> Пример перед разрешением</div>
-                    <p className="mt-1 text-xs text-slate-500">Адресат {previewIndex + 1} из {records.length}</p>
+                    <div className="flex items-center gap-2 text-sm font-semibold text-slate-900"><FileCheck2 className="h-4 w-4" /> {sampleTitle}</div>
+                    <p className="mt-1 text-xs text-slate-500">{recipient.replace('{index}', numberFormat.format(previewIndex + 1)).replace('{count}', numberFormat.format(records.length))}</p>
                   </div>
                   {records.length > 1 ? (
                     <select
-                      aria-label="Выбрать пример"
+                      aria-label={chooseSample}
                       value={previewIndex}
                       disabled={Boolean(busy)}
                       onChange={(event) => setPreviewIndex(Number(event.target.value))}
                       className="h-11 rounded-md border border-slate-200 bg-white px-3 text-sm"
                     >
-                      {records.map((record, index) => <option key={`${record.workstream_id}:${record.lead_id}:${record.contact_point_id}`} value={index}>{index + 1}. {record.company}</option>)}
+                      {records.map((record, index) => <option key={`${record.workstream_id}:${record.lead_id}:${record.contact_point_id}`} value={index}>{numberFormat.format(index + 1)}. {record.company}</option>)}
                     </select>
                   ) : null}
                 </div>
                 <div>
-                  <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Тема</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{subject}</div>
                   <p className="mt-1 break-words text-sm font-semibold text-slate-950">{currentPreview.subject}</p>
                 </div>
                 <div>
-                  <div className="text-xs font-medium uppercase tracking-wide text-slate-500">Текст</div>
+                  <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{body}</div>
                   <pre className="mt-1 whitespace-pre-wrap break-words font-sans text-sm leading-6 text-slate-700">{currentPreview.body}</pre>
                 </div>
-                <Button type="button" variant="outline" onClick={clearSelection} disabled={Boolean(busy)} className="min-h-10 w-full sm:w-auto">Очистить выбор</Button>
+                <Button type="button" variant="outline" onClick={clearSelection} disabled={Boolean(busy)} className="min-h-10 w-full sm:w-auto">{clear}</Button>
               </section>
             ) : (
               <div className="rounded-xl border border-dashed border-slate-300 px-4 py-5 text-pretty text-sm leading-6 text-slate-600">
-                Откройте администраторские детали и выберите два проверенных JSON-файла. До явного разрешения никаких изменений не будет.
+                {instructions}
               </div>
             )}
 
@@ -487,16 +491,16 @@ export const RiderraTemplateSettings = ({
 
             {authorization.active ? (
               <div className="rounded-xl bg-slate-50 p-4">
-                <p className="text-pretty text-sm leading-6 text-slate-700">Можно добавить следующую проверенную группу. Или отозвать разрешение для новых писем.</p>
+                <p className="text-pretty text-sm leading-6 text-slate-700">{activeInstructions}</p>
                 {!confirmRevoke ? (
-                  <Button variant="ghost" onClick={() => setConfirmRevoke(true)} disabled={Boolean(busy)} className="mt-2 min-h-10 px-3 text-rose-700 hover:text-rose-800">Отозвать разрешение</Button>
+                  <Button variant="ghost" onClick={() => setConfirmRevoke(true)} disabled={Boolean(busy)} className="mt-2 min-h-10 px-3 text-rose-700 hover:text-rose-800">{revoke}</Button>
                 ) : (
                   <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <span className="text-sm font-medium text-rose-800">Новые письма будут остановлены.</span>
+                    <span className="text-sm font-medium text-rose-800">{revokeWarning}</span>
                     <div className="flex flex-col gap-2 sm:flex-row">
-                      <Button variant="outline" onClick={() => setConfirmRevoke(false)} disabled={Boolean(busy)} className="min-h-10">Оставить</Button>
+                      <Button variant="outline" onClick={() => setConfirmRevoke(false)} disabled={Boolean(busy)} className="min-h-10">{keep}</Button>
                       <Button variant="destructive" onClick={() => void revokeAuthorization()} disabled={Boolean(busy)} className="min-h-10">
-                        {busy === 'revoke' ? <RefreshCw className="animate-spin" /> : null} Подтвердить отзыв
+                        {busy === 'revoke' ? <RefreshCw className="animate-spin" /> : null} {confirmRevokeLabel}
                       </Button>
                     </div>
                   </div>
@@ -506,14 +510,14 @@ export const RiderraTemplateSettings = ({
           </div>
 
           <DialogFooter className="gap-2 sm:gap-0">
-            <Button variant="outline" onClick={() => changeOpen(false)} disabled={Boolean(busy)} className="min-h-11 w-full sm:w-auto">Закрыть</Button>
+            <Button variant="outline" onClick={() => changeOpen(false)} disabled={Boolean(busy)} className="min-h-11 w-full sm:w-auto">{close}</Button>
             <Button
               onClick={() => void enableAuthorization()}
               disabled={Boolean(busy) || !snapshotText || records.length < 1}
               className="min-h-11 w-full sm:w-auto"
             >
               {busy === 'enable' ? <RefreshCw className="animate-spin" /> : <ShieldCheck />}
-              Разрешить эту группу по согласованному шаблону
+              {authorize}
             </Button>
           </DialogFooter>
         </DialogContent>
