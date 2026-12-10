@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { outreachMailboxFormCopy } from '@/i18n/outreachMailboxFormCopy';
 import { outreachMailboxCopy } from '@/i18n/outreachMailboxCopy';
 import { newAuth } from '@/lib/auth_new';
 
@@ -132,6 +133,9 @@ export const OutreachEmailSetup = ({
     [checkedNotice, enabledNotice, disabledNotice, disconnectedNotice, confirmDisconnect,
       checkFailed, permissionUnchanged, permissionError, notDisconnected, disconnectError],
   ] = outreachMailboxCopy[language];
+  const [currentSender, cancel, senderEmail, senderName, nameExample, login, loginHint, password,
+    passwordHint, servers, smtp, imap, port, security, allow, allowHint, connectLabel] = outreachMailboxFormCopy[language];
+  const [beforeCurrentSender, afterCurrentSender] = currentSender.split('{email}');
   const numberFormat = localizedNumberFormat(language);
   const healthLabels = new Map([
     ['healthy', healthy], ['degraded', degraded], ['blocked', blocked], ['paused', paused],
@@ -476,29 +480,29 @@ export const OutreachEmailSetup = ({
           {account ? (
             <div className="flex flex-col gap-3 rounded-xl bg-slate-50 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
               <p className="text-pretty text-sm leading-6 text-slate-700">
-                Текущий адрес {account.sender_identity} останется подключённым. Новый адрес появится отдельным отправителем для выбора в кампании.
+                {beforeCurrentSender}<bdi>{account.sender_identity}</bdi>{afterCurrentSender}
               </p>
               <Button variant="ghost" onClick={() => setShowConnectForm(false)} disabled={Boolean(busy)} className="min-h-10 shrink-0 px-3">
-                Отмена
+                {cancel}
               </Button>
             </div>
           ) : null}
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <Label htmlFor="outreach-email-address">Email отправителя</Label>
+              <Label htmlFor="outreach-email-address">{senderEmail}</Label>
               <Input id="outreach-email-address" type="email" value={form.email} onInput={(event) => updateField('email', event.currentTarget.value)} placeholder="founder@company.ru" className="mt-2 h-11" autoComplete="email" />
             </div>
             <div>
-              <Label htmlFor="outreach-email-name">Имя отправителя</Label>
-              <Input id="outreach-email-name" value={form.display_name} onInput={(event) => updateField('display_name', event.currentTarget.value)} placeholder="Имя и роль" className="mt-2 h-11" />
+              <Label htmlFor="outreach-email-name">{senderName}</Label>
+              <Input id="outreach-email-name" value={form.display_name} onInput={(event) => updateField('display_name', event.currentTarget.value)} placeholder={nameExample} className="mt-2 h-11" />
             </div>
             <div>
-              <Label htmlFor="outreach-email-login">Логин почты</Label>
-              <Input id="outreach-email-login" value={form.username} onInput={(event) => updateField('username', event.currentTarget.value)} placeholder="Обычно совпадает с email" className="mt-2 h-11" autoComplete="username" />
+              <Label htmlFor="outreach-email-login">{login}</Label>
+              <Input id="outreach-email-login" value={form.username} onInput={(event) => updateField('username', event.currentTarget.value)} placeholder={loginHint} className="mt-2 h-11" autoComplete="username" />
             </div>
             <div>
-              <Label htmlFor="outreach-email-password">Пароль приложения</Label>
-              <Input id="outreach-email-password" type="password" value={form.password} onInput={(event) => updateField('password', event.currentTarget.value)} placeholder="Хранится в зашифрованном виде" className="mt-2 h-11" autoComplete="new-password" />
+              <Label htmlFor="outreach-email-password">{password}</Label>
+              <Input id="outreach-email-password" type="password" value={form.password} onInput={(event) => updateField('password', event.currentTarget.value)} placeholder={passwordHint} className="mt-2 h-11" autoComplete="new-password" />
             </div>
           </div>
 
@@ -507,19 +511,19 @@ export const OutreachEmailSetup = ({
             onToggle={(event) => setServerDetailsOpen(event.currentTarget.open)}
             className="rounded-xl bg-slate-50 px-4 py-3"
           >
-            <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">Серверы отправки и входящих писем</summary>
+            <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">{servers}</summary>
             <div className="grid gap-4 pt-3 sm:grid-cols-2">
               <div>
-                <Label htmlFor="outreach-smtp-host">SMTP-сервер</Label>
+                <Label htmlFor="outreach-smtp-host">{smtp}</Label>
                 <Input id="outreach-smtp-host" value={form.smtp_host} onInput={(event) => updateField('smtp_host', event.currentTarget.value)} placeholder="smtp.provider.ru" className="mt-2 h-11 bg-white" />
               </div>
               <div className="grid grid-cols-[1fr_1.25fr] gap-2">
                 <div>
-                  <Label htmlFor="outreach-smtp-port">Порт</Label>
+                  <Label htmlFor="outreach-smtp-port">{port}</Label>
                   <Input id="outreach-smtp-port" inputMode="numeric" value={form.smtp_port} onInput={(event) => updateField('smtp_port', event.currentTarget.value)} className="mt-2 h-11 bg-white tabular-nums" />
                 </div>
                 <div>
-                  <Label htmlFor="outreach-smtp-security">Защита</Label>
+                  <Label htmlFor="outreach-smtp-security">{security}</Label>
                   <select id="outreach-smtp-security" value={form.smtp_security} onChange={(event) => updateField('smtp_security', event.target.value)} className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                     <option value="ssl">SSL</option>
                     <option value="starttls">STARTTLS</option>
@@ -527,16 +531,16 @@ export const OutreachEmailSetup = ({
                 </div>
               </div>
               <div>
-                <Label htmlFor="outreach-imap-host">IMAP-сервер</Label>
+                <Label htmlFor="outreach-imap-host">{imap}</Label>
                 <Input id="outreach-imap-host" value={form.imap_host} onInput={(event) => updateField('imap_host', event.currentTarget.value)} placeholder="imap.provider.ru" className="mt-2 h-11 bg-white" />
               </div>
               <div className="grid grid-cols-[1fr_1.25fr] gap-2">
                 <div>
-                  <Label htmlFor="outreach-imap-port">Порт</Label>
+                  <Label htmlFor="outreach-imap-port">{port}</Label>
                   <Input id="outreach-imap-port" inputMode="numeric" value={form.imap_port} onInput={(event) => updateField('imap_port', event.currentTarget.value)} className="mt-2 h-11 bg-white tabular-nums" />
                 </div>
                 <div>
-                  <Label htmlFor="outreach-imap-security">Защита</Label>
+                  <Label htmlFor="outreach-imap-security">{security}</Label>
                   <select id="outreach-imap-security" value={form.imap_security} onChange={(event) => updateField('imap_security', event.target.value)} className="mt-2 h-11 w-full rounded-md border border-slate-200 bg-white px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-400">
                     <option value="ssl">SSL</option>
                     <option value="starttls">STARTTLS</option>
@@ -549,8 +553,8 @@ export const OutreachEmailSetup = ({
           <div className="flex items-start gap-3 rounded-xl bg-amber-50 px-4 py-3">
             <Switch id="enable-email-outreach-on-connect" checked={enableOutreachOnConnect} onCheckedChange={setEnableOutreachOnConnect} className="mt-0.5 shrink-0" />
             <div>
-              <Label htmlFor="enable-email-outreach-on-connect" className="font-semibold text-amber-950">Разрешить отправку сообщений</Label>
-              <p className="mt-1 text-pretty text-sm leading-6 text-amber-900">Письма уходят от этого адреса только после подтверждения всей кампании. LocalOS будет проверять ответы и остановит следующие каналы.</p>
+              <Label htmlFor="enable-email-outreach-on-connect" className="font-semibold text-amber-950">{allow}</Label>
+              <p className="mt-1 text-pretty text-sm leading-6 text-amber-900">{allowHint}</p>
             </div>
           </div>
 
@@ -561,7 +565,7 @@ export const OutreachEmailSetup = ({
             </Button>
             <Button onClick={() => void connect()} disabled={Boolean(busy) || !preflightReady} className="min-h-11 bg-slate-950 text-white hover:bg-slate-800">
               {busy === 'connect' ? <RefreshCw className="animate-spin" /> : <CheckCircle2 />}
-              Подключить email
+              {connectLabel}
             </Button>
           </div>
         </fieldset>

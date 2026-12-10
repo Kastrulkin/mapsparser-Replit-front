@@ -1,0 +1,92 @@
+import type { Language } from './LanguageContext.logic';
+
+export const outreachMailboxFormCopy: Record<Language, readonly [
+  currentSender: string, cancel: string, email: string, name: string, nameExample: string,
+  login: string, loginHint: string, password: string, passwordHint: string, servers: string,
+  smtp: string, imap: string, port: string, security: string, allow: string, allowHint: string, connect: string,
+]> = {
+  ru: [
+    'Адрес {email} останется подключённым. Новый адрес можно будет выбрать в кампании отдельно.', 'Отмена',
+    'Email отправителя', 'Имя отправителя', 'Имя и роль', 'Логин почты', 'Обычно совпадает с email',
+    'Пароль приложения', 'Хранится в зашифрованном виде', 'Серверы отправки и входящих писем',
+    'SMTP-сервер', 'IMAP-сервер', 'Порт', 'Защита', 'Разрешить отправку сообщений',
+    'LocalOS отправляет письма после подтверждения кампании. Если получатель ответит, следующие касания остановятся.', 'Подключить email',
+  ],
+  en: [
+    '{email} will stay connected. You can select the new address separately in a campaign.', 'Cancel',
+    'Sender email', 'Sender name', 'Name and role', 'Mailbox username', 'Usually your email address',
+    'App password', 'Stored encrypted', 'Outgoing and incoming mail servers',
+    'SMTP server', 'IMAP server', 'Port', 'Encryption', 'Allow sending',
+    'LocalOS sends emails once you approve the campaign. If the recipient replies, follow-ups stop.', 'Connect mailbox',
+  ],
+  es: [
+    '{email} seguirá conectada. Podrás seleccionar la nueva dirección por separado en cada campaña.', 'Cancelar',
+    'Correo del remitente', 'Nombre del remitente', 'Nombre y cargo', 'Usuario del correo', 'Suele ser tu dirección de correo',
+    'Contraseña de aplicación', 'Se guarda cifrada', 'Servidores de correo saliente y entrante',
+    'Servidor SMTP', 'Servidor IMAP', 'Puerto', 'Cifrado', 'Permitir el envío',
+    'LocalOS envía los correos cuando apruebas la campaña. Si el destinatario responde, se detienen los mensajes de seguimiento.', 'Conectar correo',
+  ],
+  fr: [
+    '{email} restera connectée. Vous pourrez sélectionner la nouvelle adresse séparément dans une campagne.', 'Annuler',
+    'Adresse de l’expéditeur', 'Nom de l’expéditeur', 'Nom et fonction', 'Identifiant de messagerie', 'Souvent votre adresse e-mail',
+    'Mot de passe d’application', 'Conservé sous forme chiffrée', 'Serveurs de courrier sortant et entrant',
+    'Serveur SMTP', 'Serveur IMAP', 'Port', 'Chiffrement', 'Autoriser l’envoi',
+    'LocalOS envoie les e-mails après validation de la campagne. Les relances s’arrêtent si le destinataire répond.', 'Connecter la messagerie',
+  ],
+  de: [
+    '{email} bleibt verbunden. Die neue Adresse können Sie in einer Kampagne separat auswählen.', 'Abbrechen',
+    'E-Mail-Adresse des Absenders', 'Absendername', 'Name und Funktion', 'Benutzername des Postfachs', 'Meist Ihre E-Mail-Adresse',
+    'App-Passwort', 'Wird verschlüsselt gespeichert', 'Postausgangs- und Posteingangsserver',
+    'SMTP-Server', 'IMAP-Server', 'Port', 'Verschlüsselung', 'Versand erlauben',
+    'LocalOS verschickt E-Mails nach Freigabe der Kampagne. Sobald der Empfänger antwortet, werden keine weiteren Nachrichten verschickt.', 'Postfach verbinden',
+  ],
+  el: [
+    'Η διεύθυνση {email} θα παραμείνει συνδεδεμένη. Μπορείτε να επιλέξετε τη νέα διεύθυνση ξεχωριστά στην καμπάνια.', 'Ακύρωση',
+    'Email αποστολέα', 'Όνομα αποστολέα', 'Όνομα και ιδιότητα', 'Όνομα χρήστη email', 'Συνήθως η διεύθυνση email σας',
+    'Κωδικός εφαρμογής', 'Αποθηκεύεται κρυπτογραφημένος', 'Διακομιστές εξερχόμενης και εισερχόμενης αλληλογραφίας',
+    'Διακομιστής SMTP', 'Διακομιστής IMAP', 'Θύρα', 'Κρυπτογράφηση', 'Να επιτρέπεται η αποστολή',
+    'Το LocalOS στέλνει email μετά την έγκριση της καμπάνιας. Αν ο παραλήπτης απαντήσει, σταματούν τα επόμενα μηνύματα.', 'Σύνδεση email',
+  ],
+  tr: [
+    '{email} bağlı kalır. Yeni adresi kampanyada ayrıca seçebilirsiniz.', 'İptal',
+    'Gönderen e-posta adresi', 'Gönderen adı', 'Ad ve görev', 'Posta hesabı kullanıcı adı', 'Genellikle e-posta adresiniz',
+    'Uygulama şifresi', 'Şifrelenerek saklanır', 'Giden ve gelen posta sunucuları',
+    'SMTP sunucusu', 'IMAP sunucusu', 'Bağlantı noktası', 'Şifreleme', 'Gönderime izin ver',
+    'LocalOS, kampanyayı onayladıktan sonra e-postaları gönderir. Alıcı yanıt verirse takip mesajları durur.', 'Posta hesabını bağla',
+  ],
+  ar: [
+    'سيظل العنوان {email} متصلاً. يمكنك اختيار العنوان الجديد بشكل مستقل في الحملة.', 'إلغاء',
+    'بريد المرسل الإلكتروني', 'اسم المرسل', 'الاسم والصفة', 'اسم مستخدم البريد', 'عادةً ما يكون عنوان بريدك الإلكتروني',
+    'كلمة مرور التطبيق', 'تُحفظ بصورة مشفّرة', 'خوادم البريد الصادر والوارد',
+    'خادم SMTP', 'خادم IMAP', 'المنفذ', 'التشفير', 'السماح بالإرسال',
+    'يرسل LocalOS الرسائل بعد موافقتك على الحملة. إذا رد المستلم، يتوقف إرسال رسائل المتابعة.', 'ربط البريد الإلكتروني',
+  ],
+  th: [
+    '{email} จะยังเชื่อมต่ออยู่ คุณเลือกใช้อีเมลใหม่แยกต่างหากได้ในแคมเปญ', 'ยกเลิก',
+    'อีเมลผู้ส่ง', 'ชื่อผู้ส่ง', 'ชื่อและตำแหน่ง', 'ชื่อผู้ใช้บัญชีอีเมล', 'ปกติจะเป็นที่อยู่อีเมลของคุณ',
+    'รหัสผ่านสำหรับแอป', 'จัดเก็บแบบเข้ารหัส', 'เซิร์ฟเวอร์อีเมลขาออกและขาเข้า',
+    'เซิร์ฟเวอร์ SMTP', 'เซิร์ฟเวอร์ IMAP', 'พอร์ต', 'การเข้ารหัส', 'อนุญาตให้ส่งอีเมล',
+    'LocalOS จะส่งอีเมลเมื่อคุณอนุมัติแคมเปญแล้ว หากผู้รับตอบกลับ ระบบจะหยุดส่งข้อความติดตาม', 'เชื่อมต่ออีเมล',
+  ],
+  hy: [
+    '{email} հասցեն կմնա միացված։ Արշավում կարող եք առանձին ընտրել նոր հասցեն։', 'Չեղարկել',
+    'Ուղարկողի էլ․ հասցե', 'Ուղարկողի անուն', 'Անուն և պաշտոն', 'Փոստի օգտանուն', 'Սովորաբար ձեր էլ․ հասցեն է',
+    'Հավելվածի գաղտնաբառ', 'Պահվում է գաղտնագրված', 'Ելքային և մուտքային փոստի սերվերներ',
+    'SMTP սերվեր', 'IMAP սերվեր', 'Պորտ', 'Գաղտնագրում', 'Թույլատրել ուղարկումը',
+    'LocalOS-ը նամակներն ուղարկում է արշավը հաստատելուց հետո։ Եթե ստացողը պատասխանի, հաջորդ նամակները չեն ուղարկվի։', 'Միացնել փոստը',
+  ],
+  ha: [
+    '{email} zai ci gaba da kasancewa a haɗe. Za ka iya zaɓar sabon adireshin dabam a kamfen.', 'Soke',
+    'Imel ɗin mai aikawa', 'Sunan mai aikawa', 'Suna da muƙami', 'Sunan mai amfani na imel', 'Yawanci adireshin imel ɗinka ne',
+    'Kalmar sirri ta manhaja', 'Ana ɓoye ta ta hanyar ɓoyayyen rubutu', 'Sabobin imel mai fita da mai shigowa',
+    'Sabar SMTP', 'Sabar IMAP', 'Lambar tashar sadarwa', 'Ɓoye bayanai', 'Ba da izinin aikawa',
+    'LocalOS na aika imel bayan ka amince da kamfen. Idan mai karɓa ya amsa, za a dakatar da saƙonnin bibiyar.', 'Haɗa imel',
+  ],
+  kk: [
+    '{email} мекенжайы қосулы қалады. Науқанда жаңа мекенжайды бөлек таңдай аласыз.', 'Бас тарту',
+    'Жіберушінің эл. поштасы', 'Жіберушінің аты', 'Аты мен лауазымы', 'Пошта логині', 'Әдетте пошта мекенжайыңызбен бірдей',
+    'Қолданба құпиясөзі', 'Шифрланған түрде сақталады', 'Шығыс және кіріс пошта серверлері',
+    'SMTP сервері', 'IMAP сервері', 'Порт', 'Шифрлау', 'Хат жіберуге рұқсат беру',
+    'LocalOS науқанды растағаннан кейін хат жібереді. Алушы жауап берсе, келесі хабарламалар жіберілмейді.', 'Поштаны қосу',
+  ],
+};
