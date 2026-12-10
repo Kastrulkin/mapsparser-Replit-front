@@ -1,3 +1,4 @@
+import { localizeWeeklyTask } from '@/i18n/weeklyPlanTaskCopy';
 import { type Language, useLanguage } from '@/i18n/LanguageContext.logic';
 import { weeklyPlanCopy } from '@/i18n/weeklyPlanCopy';
 import { useCallback, useEffect, useRef, useState } from 'react';
@@ -77,21 +78,24 @@ function SprintTasks({ businessId, language }: { businessId: string; language: L
   return (
     <DashboardSection title={tasksTitle} description={taskHint} contentClassName="py-0">
       <ul className="divide-y divide-border">
-        {tasks.map(task => (
-          <li key={task.id} className="space-y-3 py-4">
-            <div className="space-y-1">
-              <h3 className="text-sm font-medium text-foreground">{task.title}</h3>
-              <p className="text-sm leading-6 text-muted-foreground">{task.description}</p>
-              <p className="text-xs text-muted-foreground">{task.deadline && `${deadline} — ${task.deadline}`}{task.deadline && task.expected_effect && ' · '}{task.expected_effect && `${goal} — ${task.expected_effect}`}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {taskActions.map(({ status, label }) => (
-                <Button key={status} type="button" size="sm" className="min-h-11" variant={task.status === status ? 'secondary' : 'outline'} aria-pressed={task.status === status}
-                  onClick={() => setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item))}>{label}</Button>
-              ))}
-            </div>
-          </li>
-        ))}
+        {tasks.map(task => {
+          const text = localizeWeeklyTask(task, language);
+          return (
+            <li key={task.id} className="space-y-3 py-4">
+              <div className="space-y-1">
+                <h3 className="text-sm font-medium text-foreground">{text.title}</h3>
+                <p className="text-sm leading-6 text-muted-foreground">{text.description}</p>
+                <p className="text-xs text-muted-foreground">{text.deadline && `${deadline} — ${text.deadline}`}{text.deadline && text.expected_effect && ' · '}{text.expected_effect && `${goal} — ${text.expected_effect}`}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {taskActions.map(({ status, label }) => (
+                  <Button key={status} type="button" size="sm" className="min-h-11" variant={task.status === status ? 'secondary' : 'outline'} aria-pressed={task.status === status}
+                    onClick={() => setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item))}>{label}</Button>
+                ))}
+              </div>
+            </li>
+          );
+        })}
       </ul>
     </DashboardSection>
   );
