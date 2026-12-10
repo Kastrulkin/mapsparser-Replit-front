@@ -8,7 +8,7 @@ import { en } from '@/i18n/locales/en';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
+import { AgentRunObservabilityPanel, AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
 import { AgentIntegrationsPanel, AgentSourcesList, DatahubCatalogList, LearningHistoryPanel, VersionSummary } from './workspace';
 import type { AgentRunObservability } from './types';
 
@@ -448,5 +448,24 @@ it('shows the French billing labels and preserves the estimate and actual values
   expect(screen.getByText('Exécution de test')).toBeVisible();
   expect(screen.getByText('Estimation 2,5 cr.')).toBeVisible();
   expect(screen.getByText('Débité 1,5 cr.')).toBeVisible();
+  expect(screen.queryByText('Пробный запуск')).not.toBeInTheDocument();
+});
+
+
+it('localizes estimates and charges in a single Spanish run', () => {
+  const noop = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: noop }}>
+      <AgentRunObservabilityPanel run={{
+        id: 'run', blueprint_id: 'agent', status: 'completed',
+        observability: { unified_billing_ledger: {
+          summary: { estimated_credits: 2.5, actual_credits: 1.5 },
+          items: [{ key: 'preview_run', label: 'Пробный запуск', estimated_credits: 2.5, charged_credits: 1.5 }],
+        } },
+      }} actionLoading={false} onPreviewNextStepAction={noop} onActivateVersion={noop} onApplyFinanceRequests={noop} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Ejecución de prueba')).toBeVisible();
+  expect(screen.getByText('Estimación 2,5 cr. · Cobrado 1,5 cr.')).toBeVisible();
   expect(screen.queryByText('Пробный запуск')).not.toBeInTheDocument();
 });

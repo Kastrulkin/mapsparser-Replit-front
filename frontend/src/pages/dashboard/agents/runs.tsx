@@ -1,3 +1,5 @@
+import { automationBillingCopy } from '@/i18n/automationBillingCopy';
+import { automationRunBillingCopy } from '@/i18n/automationRunBillingCopy';
 import { versionDiffFields, versionDiffSummary } from './workspace.logic';
 import { automationFeedbackCopy } from '@/i18n/automationFeedbackCopy';
 import { automationReviewCopy } from '@/i18n/automationReviewCopy';
@@ -68,7 +70,7 @@ import type {
 	FeedbackVersionNotice
 } from './types';
 
-import { formatBillingActualSummary, formatBillingActualValue, formatBillingEstimateSummary, formatBillingEstimateValue } from './detail.logic';
+import { billingItemLabel, formatCredits, formatBillingActualSummary, formatBillingActualValue, formatBillingEstimateSummary, formatBillingEstimateValue } from './detail.logic';
 import {
 	AgentSourcesList
 } from './workspace';
@@ -822,6 +824,10 @@ export const AgentRunObservabilityPanel = ({
   onActivateVersion: (versionId: string) => void;
   onApplyFinanceRequests: (runId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [, , , , , , estimate, charged, , noCharges] = automationBillingCopy[language];
+  const [charges, action, , , billingEntry, reserve, settle, release] = automationRunBillingCopy[language];
+  const billingEntryLabels = new Map([['reserve', reserve], ['settle', settle], ['release', release]]);
   const [downloading, setDownloading] = useState(false);
   const observability = run.observability || {};
   const billingLedger = observability.billing_ledger || {};
@@ -889,9 +895,9 @@ export const AgentRunObservabilityPanel = ({
         <AgentObservabilityMetric icon={Activity} label="История запуска" value={run.status} hint={`${observability.step_history?.count || run.steps?.length || 0} шагов`} />
         <AgentObservabilityMetric
           icon={ReceiptText}
-          label="Списания"
-          value={formatBillingActualSummary(unifiedBillingLedger)}
-          hint={`оценка ${formatBillingEstimateSummary({ summary: billingSummary })}`}
+          label={charges}
+          value={formatBillingActualSummary(unifiedBillingLedger, language)}
+          hint={`${estimate} ${formatBillingEstimateSummary({ summary: billingSummary }, language)}`}
         />
         <AgentObservabilityMetric icon={Send} label="Доставка" value={humanizeMeta(delivery.state || 'not_applicable')} hint={`${delivery.attempts_success || 0}/${delivery.attempts_total || 0} попыток`} />
         <AgentObservabilityMetric icon={ShieldCheck} label="Подтверждения" value={String(observability.domain_requests?.pending || observability.approvals?.pending || 0)} hint={`${observability.domain_requests?.count || 0} запросов`} />
@@ -928,12 +934,12 @@ export const AgentRunObservabilityPanel = ({
             />
           ))}
         </RunColumn>
-		        <RunColumn title="Списания" icon={ReceiptText}>
+		        <RunColumn title={charges} icon={ReceiptText}>
 	          {(unifiedBillingLedger.items || []).map((item) => (
 	            <TimelineItem
 	              key={item.key || item.label || 'unified-billing'}
-	              title={item.label || humanizeMeta(item.key || 'billing')}
-	              meta={`оценка ${formatBillingEstimateValue(item)} · факт ${formatBillingActualValue(item)}`}
+	              title={billingItemLabel(item.key, language) || item.label || billingEntry}
+	              meta={`${estimate} ${formatBillingEstimateValue(item, language)} · ${charged} ${formatBillingActualValue(item, language)}`}
 	              status={item.status || 'billing'}
 	            />
 	          ))}
@@ -943,9 +949,9 @@ export const AgentRunObservabilityPanel = ({
           {billingEntries.slice(0, 3).map((entry, index) => (
             <TimelineItem
               key={`${entry.action_id || 'entry'}-${entry.entry_type || index}-${entry.created_at || index}`}
-              title={humanizeMeta(entry.entry_type || 'billing_entry')}
-              meta={`${entry.action_id || entry.capability || 'действие'} · ${entry.cost ? `${entry.cost} кр.` : 'без списания'}`}
-              status={entry.entry_type || 'billing'}
+              title={billingEntryLabels.get(entry.entry_type || '') || (entry.entry_type ? humanizeMeta(entry.entry_type) : billingEntry)}
+              meta={`${entry.action_id || entry.capability || action} · ${entry.cost ? formatCredits(entry.cost, language) : noCharges}`}
+              status={billingEntryLabels.has(entry.entry_type || '') ? undefined : entry.entry_type || 'billing'}
             />
           ))}
         </RunColumn>
@@ -1462,14 +1468,14 @@ export const RunColumn = ({
   </div>
 );
 
-export const TimelineItem = ({ title, meta, status }: { title: string; meta: string; status: string }) => (
+export const TimelineItem = ({ title, meta, status }: { title: string; meta: string; status?: string }) => (
   <div className="rounded-xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200">
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
         <div className="truncate text-sm font-medium text-slate-900">{title}</div>
         <div className="mt-1 text-xs text-slate-500">{meta}</div>
       </div>
-      <StatusBadge status={status} />
+      {status ? <StatusBadge status={status} /> : null}
     </div>
   </div>
 );
@@ -1479,25 +1485,28 @@ export const BillingActionItem = ({
 }: {
   item: AgentRunBillingAction;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [costLabel, , , , , , , , , noCharges] = automationBillingCopy[language];
+  const [, action, events, noId] = automationRunBillingCopy[language];
   const cost = Number(item.total_cost || 0);
   const entryCount = Number(item.entry_count || 0);
   return (
     <div className="rounded-xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-slate-900">{item.capability || item.action_id || 'billing action'}</div>
-          <div className="mt-1 text-xs text-slate-500">{item.action_id || 'no action id'}</div>
+          <div className="truncate text-sm font-medium text-slate-900">{item.capability || item.action_id || action}</div>
+          <div className="mt-1 text-xs text-slate-500">{item.action_id || noId}</div>
         </div>
         <StatusBadge status={item.status || 'settled'} />
       </div>
       <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
         <div className="rounded-lg bg-slate-50 px-2 py-2">
-          <div className="font-semibold text-slate-900">{cost ? `${cost} кр.` : 'без списания'}</div>
-          <div className="text-slate-500">стоимость</div>
+          <div className="font-semibold text-slate-900">{cost ? formatCredits(cost, language) : noCharges}</div>
+          <div className="text-slate-500">{costLabel}</div>
         </div>
         <div className="rounded-lg bg-slate-50 px-2 py-2">
-          <div className="font-semibold text-slate-900">{entryCount}</div>
-          <div className="text-slate-500">событий</div>
+          <div className="font-semibold text-slate-900">{new Intl.NumberFormat(language).format(entryCount)}</div>
+          <div className="text-slate-500">{events}</div>
         </div>
       </div>
     </div>

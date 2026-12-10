@@ -2,7 +2,7 @@ import { automationBillingCopy } from '@/i18n/automationBillingCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import type { AgentBillingBreakdownItem, AgentUnifiedBillingLedger } from './types';
 
-const formatCredits = (credits: number, language: Language) => {
+export const formatCredits = (credits: number, language: Language) => {
   const number = new Intl.NumberFormat(language, { maximumFractionDigits: 20 }).format(credits);
   return `${number} ${automationBillingCopy[language][10]}`;
 };
