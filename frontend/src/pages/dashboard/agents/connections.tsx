@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
-import { agentPolicyFacts, connectionActionTone, providerActionLabel, providerRouteTone } from './connections.logic';
+import { agentPolicyFacts, connectionActionTone, localizedProviderRouteName, localizedProviderRouteState, providerActionLabel, providerRouteTone } from './connections.logic';
 
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
@@ -406,7 +406,8 @@ export const AgentConnectionPlanPanel = ({
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {item.provider_paths.slice(0, 4).map((path) => (
                   <span key={`${path.provider}-${path.status}`} className="rounded-full bg-slate-50 px-2 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200">
-                    {userFacingAgentTechText(path.label || connectorLabel(path.provider))}: {userFacingAgentTechText(humanizeMeta(path.status || 'unknown'))}
+                    {language === 'ru' ? userFacingAgentTechText(path.label || connectorLabel(path.provider)) : localizedProviderRouteName(path.provider, language)}
+                    {' · '}{localizedProviderRouteState(path.status || '', language)}
                   </span>
                 ))}
               </div>
@@ -432,7 +433,7 @@ export const ProviderActionPill = ({
   disabled?: boolean;
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
-  const [, , , , ready, , , , , , planned, , , , , , available, manual, unavailable, choose] = automationConnectionsCopy[language];
+  const choose = automationConnectionsCopy[language][19];
   if (!route) {
     return null;
   }
@@ -443,9 +444,8 @@ export const ProviderActionPill = ({
     providerRouteTone(state),
     canChoose ? 'transition hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60' : '',
   );
-  const states = new Map([['connected', ready], ['available', available], ['manual', manual], ['planned', planned], ['unavailable', unavailable]]);
-  const provider = language === 'ru' ? userFacingAgentTechText(route.label || connectorLabel(route.provider)) : connectorLabel(route.provider);
-  const action = language === 'ru' ? providerActionLabel(route) : canChoose ? choose : states.get(state) || unavailable;
+  const provider = language === 'ru' ? userFacingAgentTechText(route.label || connectorLabel(route.provider)) : localizedProviderRouteName(route.provider, language);
+  const action = language === 'ru' ? providerActionLabel(route) : canChoose ? choose : localizedProviderRouteState(state, language);
   const label = [provider, action].join(' · ');
   if (canChoose) {
     return (

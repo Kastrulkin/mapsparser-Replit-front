@@ -1,3 +1,7 @@
+import { localizedProviderRouteName } from './connections.logic';
+import { useContext } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { automationRouteCopy } from '@/i18n/automationRouteCopy';
 import {
 	AlertTriangle,
 	CheckCircle2,
@@ -364,16 +368,35 @@ export const RecommendedProviderRouteNote = ({
   route?: AgentProviderRoute | null;
   reason?: string;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, protectedMode, openclaw, savedKey, maton, manualReview, manualDraft,
+    localos, planned, alreadyReady, available, check] = automationRouteCopy[language];
   if (!route && !reason) {
     return null;
   }
+  const name = route?.label || route?.provider || '';
+  const service = route?.provider ? localizedProviderRouteName(route.provider, language) : name;
+  const reasons = new Map([
+    ['LocalOS сможет выполнить этот шаг в защищённом режиме.', protectedMode],
+    ['Рекомендуем OpenClaw: он даёт planner/execution boundary, а LocalOS держит policy, billing, audit и approvals.', openclaw],
+    ['Maton можно использовать после выбора сохранённого ключа.', savedKey],
+    ['Рекомендуем Maton, если нужен сохранённый API key для connector bridge внутри LocalOS policy.', maton],
+    ['Ручной режим оставит результат на проверке до действия человека.', manualReview],
+    ['Ручной fallback подходит для draft-only режима: LocalOS подготовит результат, внешний шаг выполнит человек.', manualDraft],
+    ['Рекомендуем нативный маршрут LocalOS для доменных данных и действий, которые уже живут внутри продукта.', localos],
+    ['Composio пока planned route: можно показать будущий OAuth path, но не активировать агента через него.', planned],
+    [`${name} уже закрывает этот шаг.`, alreadyReady],
+    [`${name} доступен для этого шага.`, available],
+    [`Provider route ${route?.provider} будет проверен через LocalOS preflight.`, check],
+  ]);
+  const localizedReason = reasons.get(reason || '')?.replace('{service}', () => service) || userFacingAgentTechText(reason);
   return (
     <div className="mt-2 rounded-lg bg-white px-2 py-1.5 text-[11px] leading-4 text-slate-700 ring-1 ring-slate-200">
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-medium text-slate-950">Рекомендуемый способ</span>
+        <span className="font-medium text-slate-950">{heading}</span>
         {route ? <ProviderActionPill route={route} /> : null}
       </div>
-      {reason ? <div className="mt-1">{userFacingAgentTechText(reason)}</div> : null}
+      {localizedReason ? <div className="mt-1">{localizedReason}</div> : null}
     </div>
   );
 };

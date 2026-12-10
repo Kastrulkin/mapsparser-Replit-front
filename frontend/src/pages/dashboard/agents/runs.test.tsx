@@ -1,3 +1,4 @@
+import { RecommendedProviderRouteNote } from './builder_setup';
 import { AgentConnectionPlanPanel } from './connections';
 import { buildConfidenceFacts } from './results';
 import { ActivationGateDecisionCard, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
@@ -370,4 +371,17 @@ it('opens the correct connection from the Kazakh plan', () => {
   expect(screen.getByText('Укажите таблицу.')).not.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Google Sheets сервисін баптау' }));
   expect(configure).toHaveBeenCalledWith('sheet');
+});
+
+
+it('translates a saved manual route recommendation in English', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'en', t: en, setLanguage: vi.fn() }}>
+      <RecommendedProviderRouteNote route={{ provider: 'manual', state: 'manual', label: 'Ручной режим' }}
+        reason="Ручной режим оставит результат на проверке до действия человека." />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Recommended method')).toBeVisible();
+  expect(screen.getByText('In manual mode, the result waits for review before any external action.')).toBeVisible();
+  expect(screen.queryByText(/Ручной режим/)).not.toBeInTheDocument();
 });

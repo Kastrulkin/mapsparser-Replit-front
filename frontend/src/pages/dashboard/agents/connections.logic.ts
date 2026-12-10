@@ -1,7 +1,10 @@
+import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
+import type { Language } from '@/i18n/LanguageContext.logic';
 import {
 	humanizeMeta
 } from './model';
 import {
+	connectorLabel,
 	userFacingAgentTechText
 } from './normalization';
 import type {
@@ -84,4 +87,18 @@ export const providerActionDescription = (route?: AgentProviderRoute | null) => 
     return 'Подключение через OAuth запланировано, но пока не позволяет включить агента.';
   }
   return '';
+};
+
+
+export const localizedProviderRouteName = (provider: string | undefined, language: Language) => {
+  if (language !== 'ru' && provider === 'openclaw') return 'OpenClaw';
+  if (language !== 'ru' && provider === 'manual') return automationConnectionsCopy[language][17];
+  return connectorLabel(provider);
+};
+
+export const localizedProviderRouteState = (state: string, language: Language) => {
+  const [, , , , ready, , , , , , planned, review, , , , , available, manual, unavailable] = automationConnectionsCopy[language];
+  const labels = new Map([['connected', ready], ['ready', ready], ['available', available],
+    ['manual', manual], ['planned', planned], ['unavailable', unavailable]]);
+  return labels.get(state) || review;
 };
