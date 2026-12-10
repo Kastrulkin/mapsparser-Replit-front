@@ -283,7 +283,7 @@ class GoogleBusinessSyncWorker(BaseSyncWorker):
         
         return stats
 
-    def sync_account(self, account_id: str) -> None:
+    def sync_account(self, account_id: str) -> bool:
         """Синхронизировать один аккаунт по ID"""
         db = DatabaseManager()
         try:
@@ -291,7 +291,7 @@ class GoogleBusinessSyncWorker(BaseSyncWorker):
             account = self._get_account_by_id(db, account_id)
             if not account:
                 print(f"❌ Аккаунт {account_id} не найден")
-                return
+                return False
 
             print(f"🔄 Синхронизация аккаунта {account_id}")
             try:
@@ -303,9 +303,11 @@ class GoogleBusinessSyncWorker(BaseSyncWorker):
 
                 self._update_account_sync_status(db, account['id'])
                 print(f"✅ Синхронизация аккаунта {account_id} завершена")
+                return True
             except Exception as e:
                 self._update_account_sync_status(db, account['id'], error=str(e))
                 print(f"❌ Ошибка синхронизации аккаунта {account_id}: {e}")
+                return False
         finally:
             db.close()
 

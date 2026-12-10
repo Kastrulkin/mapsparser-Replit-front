@@ -221,6 +221,19 @@ def _get_nested(obj: Any, path: str) -> Any:
     return obj
 
 
+def _select_newest_reviews(page, click, pause) -> bool:
+    """Skip hidden duplicate controls in Yandex's mounted card panels."""
+    ranking_button = next((el for el in page.query_selector_all(".rating-ranking-view") if el.is_visible()), None)
+    if not ranking_button or not click(ranking_button):
+        return False
+    pause(500, 1200)
+    newest_button = next((el for el in page.query_selector_all("text=По новизне") if el.is_visible()), None)
+    if not newest_button or not click(newest_button):
+        return False
+    pause(1200, 2600)
+    return True
+
+
 class YandexMapsInterceptionParser:
     """Парсер Яндекс.Карт через перехват сетевых запросов"""
 
@@ -264,6 +277,15 @@ class YandexMapsInterceptionParser:
         self.review_scroll_count = 0
         self.review_stop_reason = "not_started"
         self.reviews_sorted_by_newest = False
+
+    def _reset_review_capture(self) -> None:
+        # Default ranking must not supply the boundary for a newest-first delta.
+        self.review_ids_seen.clear()
+        self.review_api_response_count = 0
+        self.api_responses = {
+            url: payload for url, payload in self.api_responses.items()
+            if "fetchReviews" not in url and "reviews" not in url.lower()
+        }
 
     @staticmethod
     def _review_ids_from_payload(payload: Any) -> set[str]:
@@ -926,7 +948,7 @@ class YandexMapsInterceptionParser:
         try:
             if not collect_reviews:
                 raise LookupError("reviews_skipped_for_parser_mode")
-            reviews_tab = page.query_selector("div.tabs-select-view__title._name_reviews")
+            reviews_tab = page.query_selector("div.tabs-select-view__title._name_reviews:visible")
             if reviews_tab:
                 print("💬 Переходим во вкладку Отзывы...")
                 _human_click(reviews_tab)
@@ -937,20 +959,14 @@ class YandexMapsInterceptionParser:
                 # generate requests while scrolling the sidebar container.
                 try:
                     try:
-                        page.wait_for_selector(".rating-ranking-view", timeout=6000)
+                        page.wait_for_selector(".rating-ranking-view:visible", timeout=6000)
                     except Exception:
                         page.mouse.wheel(0, 1200)
                         _human_pause(700, 1400)
-                    ranking_button = page.query_selector(".rating-ranking-view") or page.query_selector("text=По умолчанию")
-                    if ranking_button:
-                        _human_click(ranking_button)
-                        _human_pause(500, 1200)
-                        by_time_button = page.query_selector("text=По новизне")
-                        if by_time_button:
-                            print("↕️ Сортируем отзывы по новизне для полной догрузки...")
-                            _human_click(by_time_button)
-                            self.reviews_sorted_by_newest = True
-                            _human_pause(1200, 2600)
+                    self._reset_review_capture()
+                    self.reviews_sorted_by_newest = _select_newest_reviews(page, _human_click, _human_pause)
+                    if self.reviews_sorted_by_newest:
+                        print("↕️ Сортируем отзывы по новизне для полной догрузки...")
                 except Exception:
                     pass
 

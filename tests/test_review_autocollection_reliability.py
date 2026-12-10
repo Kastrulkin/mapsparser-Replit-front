@@ -145,6 +145,7 @@ def test_connected_google_account_uses_existing_google_sync_queue(monkeypatch):
     monkeypatch.setattr(card_automation, '_business_context', lambda *_: {'owner_id': 'owner'})
     monkeypatch.setattr(card_automation, '_connected_google_review_account', lambda *_: {'id': 'bound-account', 'external_id': 'accounts/123/locations/456'})
     monkeypatch.setattr(card_automation, '_map_link_for_business', lambda *_: 'https://yandex.ru/profile/123')
+    monkeypatch.setattr(card_automation, '_review_sync_google_fallback_needed', lambda *_: True)
     result = card_automation._enqueue_review_sync(object(), 'client')
     assert captured == {'task_type': 'sync_google_business', 'url': 'https://business.google.com/locations/456'}
     assert result['source'] == 'google_business'
@@ -241,3 +242,70 @@ def test_review_tab_ready_without_header_does_not_reload_card(monkeypatch):
         parser.parse_yandex_card(page.url, types.SimpleNamespace(page=page, context=object()))
     assert page.navigations == [page.url]
     assert page.header_waits == []
+
+
+def test_existing_google_sync_reports_committed_result_and_failure():
+    source = (Path(__file__).parents[1] / 'src/google_business_sync_worker.py').read_text()
+    parent = next(n for n in ast.parse(source).body if isinstance(n, ast.ClassDef) and n.name == 'GoogleBusinessSyncWorker')
+    node = next(n for n in parent.body if isinstance(n, ast.FunctionDef) and n.name == 'sync_account')
+    writes = []
+    db = types.SimpleNamespace(close=lambda: None)
+    repository = types.SimpleNamespace(upsert_reviews=lambda rows: writes.append(rows), upsert_stats=lambda rows: None)
+    namespace = {'DatabaseManager': lambda: db, 'ExternalDataRepository': lambda _: repository,
+        'GoogleReadBudget': lambda: object(), '_google_sync_error_message': lambda _: 'sync failed'}
+    exec(compile('from __future__ import annotations\n' + ast.unparse(node), 'google-result', 'exec'), namespace)
+    worker = types.SimpleNamespace(_get_account_by_id=lambda *_: {'id': 'account'},
+        _fetch_reviews=lambda *_a, **_kw: ['read-review'], _fetch_stats=lambda *_a, **_kw: [],
+        _update_account_sync_status=lambda *_a, **_kw: None)
+    assert namespace['sync_account'](worker, 'account') is True
+    assert writes == [['read-review']]
+    def failed(*_a, **_kw):
+        raise RuntimeError('synthetic failure')
+    worker._fetch_reviews = failed; writes.clear()
+    assert namespace['sync_account'](worker, 'account') is False
+    assert writes == []
+
+
+def test_healthy_yandex_remains_primary_when_google_is_connected():
+    class Connection:
+        def __init__(self, status):
+            self.status = status
+        def cursor(self):
+            return self
+        def execute(self, *_args):
+            pass
+        def fetchone(self):
+            return {'status': self.status}
+    check = card_automation._review_sync_google_fallback_needed
+    assert check(Connection('completed'), 'client', 'https://yandex.ru/maps/org/1') is False
+    assert check(Connection('error'), 'client', 'https://yandex.ru/maps/org/1') is True
+    assert check(Connection('completed'), 'client', 'https://maps.google.com/?cid=1') is True
+
+
+def test_newest_sort_uses_visible_duplicate_controls_and_confirms_both_clicks():
+    from parser_interception import _select_newest_reviews
+    hidden = types.SimpleNamespace(is_visible=lambda: False)
+    ranking = types.SimpleNamespace(is_visible=lambda: True)
+    newest = types.SimpleNamespace(is_visible=lambda: True)
+    page = types.SimpleNamespace(query_selector_all=lambda selector: [hidden, ranking if selector == '.rating-ranking-view' else newest])
+    clicked = []
+    def click(el):
+        assert el is not hidden
+        clicked.append(el)
+        return True
+    assert _select_newest_reviews(page, click, lambda *_: None) is True
+    assert clicked == [ranking, newest]
+    assert _select_newest_reviews(page, lambda _: False, lambda *_: None) is False
+
+
+def test_default_ranking_ids_and_payload_cannot_supply_newest_delta_boundary():
+    from parser_interception import YandexMapsInterceptionParser
+    parser = YandexMapsInterceptionParser(parse_mode='reviews_delta', known_review_ids=['old-popular'])
+    parser.review_ids_seen = {'old-popular'}
+    parser.review_api_response_count = 1
+    parser.api_responses = {'https://yandex.ru/maps/api/business/fetchReviews?ranking=by_relevance': {'data': {'reviews': [{'id': 'old-popular'}]}},
+        'https://yandex.ru/maps/api/search': {'data': {'id': 'org'}}}
+    parser._reset_review_capture()
+    assert parser.review_ids_seen == set()
+    assert parser.review_api_response_count == 0
+    assert list(parser.api_responses) == ['https://yandex.ru/maps/api/search']

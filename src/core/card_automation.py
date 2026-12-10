@@ -1260,16 +1260,31 @@ def _connected_google_review_account(conn, business_id: str) -> dict[str, Any] |
     return _row_to_dict(cursor, cursor.fetchone())
 
 
+def _review_sync_google_fallback_needed(conn, business_id: str, source_url: str) -> bool:
+    if not source_url or "yandex." not in source_url.lower():
+        return True
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT status FROM parsequeue WHERE business_id = %s
+           AND task_type IN ('reviews_delta', 'reviews_full')
+           ORDER BY created_at DESC LIMIT 1""",
+        (business_id,),
+    )
+    job = _row_to_dict(cursor, cursor.fetchone())
+    return bool(job and job.get("status") == "error")
+
+
 def _enqueue_review_sync(conn, business_id: str) -> dict[str, Any]:
     ctx = _business_context(conn, business_id)
     owner_id = str(ctx.get("owner_id") or "").strip()
     if not owner_id:
         raise ValueError("У бизнеса не найден owner_id")
+    source_url = _map_link_for_business(conn, business_id)
     google_account = _connected_google_review_account(conn, business_id)
-    source_url = (
-        "https://business.google.com/locations/" + str(google_account["external_id"]).rsplit("/", 1)[-1]
-        if google_account else _map_link_for_business(conn, business_id)
-    )
+    if google_account and not _review_sync_google_fallback_needed(conn, business_id, source_url):
+        google_account = None
+    if google_account:
+        source_url = "https://business.google.com/locations/" + str(google_account["external_id"]).rsplit("/", 1)[-1]
     if not source_url:
         raise ValueError("Для бизнеса не найдена ссылка на карту")
     from api.admin_prospecting import _enqueue_parse_task_for_business
