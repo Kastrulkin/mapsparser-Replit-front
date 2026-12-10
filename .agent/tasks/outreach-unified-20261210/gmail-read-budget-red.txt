@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+__ test_inventory_reads_only_headers_while_history_still_reads_full_messages ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b8d210>
+
+    def test_inventory_reads_only_headers_while_history_still_reads_full_messages(monkeypatch):
+        from services import outreach_gmail_reader as gmail
+        requests=[]
+        class Response:
+            status_code=200
+            def json(self):return {'id':'thread-1','messages':[]}
+        def request(*args,**kwargs):requests.append(kwargs['params']);return Response()
+        monkeypatch.setattr(gmail.requests,'get',request)
+>       reader=gmail.GmailReader('private');reader.thread('thread-1',metadata=True);reader.thread('thread-1')
+                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: GmailReader.thread() got an unexpected keyword argument 'metadata'
+
+tests/test_outreach_gmail_callback_diagnostics.py:105: TypeError
+_ test_a_pass_does_not_refetch_discovered_threads_but_watches_them_after_label_removal _
+
+mail_db = (<connection object at 0x10729a500; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_2...f82fad94-b22f-40a3-ab68-0aa1ec59a0e2', 'c8333186-45a8-4d24-a874-9932a42d99c6', 'mail_75104445103f42db9eec9b5384ff79b7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x107b8c0d0>
+postgres_container = namespace(get_connection_url=<function postgres_container.<locals>.<lambda> at 0x1079b5760>)
+
+    def test_a_pass_does_not_refetch_discovered_threads_but_watches_them_after_label_removal(mail_db,monkeypatch,postgres_container):
+        from services import outreach_mail_history as service
+        conn,sender,_,schema=mail_db;conn.commit()
+        def connect():
+            db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+            db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+        monkeypatch.setattr(service,'get_db_connection',connect)
+        class Reader:
+            def __init__(self,unlabelled=False):self.calls=[];self.unlabelled=unlabelled
+            def threads(self,*args):return {'threads':[] if self.unlabelled else [{'id':'thread-1'}]}
+            def thread(self,identifier):
+                self.calls.append(identifier);data=provider_thread(extra=self.unlabelled)
+                if self.unlabelled:
+                    for message in data['messages']:message['labelIds']=[]
+                return data
+        reader=Reader();assert service.sync_connection(sender,'business','a',reader=reader)['complete']
+>       assert reader.calls==['thread-1']
+E       AssertionError: assert ['thread-1', 'thread-1'] == ['thread-1']
+E         
+E         Left contains one more item: 'thread-1'
+E         Use -v to get more diff
+
+tests/test_outreach_mail_history_pg.py:338: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_gmail_callback_diagnostics.py::test_inventory_reads_only_headers_while_history_still_reads_full_messages
+FAILED tests/test_outreach_mail_history_pg.py::test_a_pass_does_not_refetch_discovered_threads_but_watches_them_after_label_removal
+2 failed, 27 deselected in 1.25s

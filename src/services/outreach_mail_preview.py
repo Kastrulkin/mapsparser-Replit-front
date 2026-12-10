@@ -131,7 +131,7 @@ def process_job(job, reader=None, thread_limit=20):
                 save()
             identifier=checkpoint['pending'][0]
             if identifier not in seen:
-                data=reader.thread(identifier);calls+=1;guard()
+                data=reader.thread(identifier,metadata=True);calls+=1;guard()
                 cursor.execute('SELECT * FROM outreach_mail_threads WHERE sender_account_id=%s AND provider_thread_id=%s',(sender_id,identifier))
                 old=dict(cursor.fetchone() or {});labels={value for m in data.get('messages') or [] for value in m.get('labelIds') or []}
                 target,conflict=history.routing_decision(labels,routes,old)

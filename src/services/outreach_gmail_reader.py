@@ -7,13 +7,14 @@ import logging
 import os
 import re
 import secrets
-from time import sleep
+from time import sleep, monotonic
 from datetime import datetime, timezone
 from email.utils import getaddresses
 from urllib.parse import urlencode
 
 import requests
 from auth_encryption import encrypt_auth_data, decrypt_auth_data
+from pg_db_utils import get_db_connection
 from services.outreach_email_adapter import normalize_email
 
 SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
@@ -66,8 +67,9 @@ def tokens(data):
 
 
 class GmailReader:
-    def __init__(self, token):
+    def __init__(self, token, quota_key=None):
         self.token = token
+        self.quota_key = quota_key
         self.calls = 0
 
     @classmethod
@@ -75,7 +77,7 @@ class GmailReader:
         client, secret, _ = configuration()
         refresh = decrypt_auth_data(connection['token_encrypted'])
         body = tokens({'grant_type':'refresh_token','refresh_token':refresh,'client_id':client,'client_secret':secret})
-        return cls(body['access_token'])
+        return cls(body['access_token'], quota_key=connection.get('mailbox_key'))
 
     def get(self, resource, params=None):
         for attempt in range(3):
@@ -90,8 +92,7 @@ class GmailReader:
         self.calls += 1
         if self.calls > 120:
             raise GmailReadError('gmail_read_budget_exceeded')
-        response = requests.get(API+'/'+resource, params=params,
-            headers={'Authorization':'Bearer '+self.token}, timeout=(10,30))
+        response = self._request(resource, params)
         if response.status_code in {401,403}:
             reasons=set()
             try:
@@ -112,6 +113,30 @@ class GmailReader:
             raise GmailReadError('gmail_read_failed')
         return response.json()
 
+    def _request(self, resource, params):
+        def read():
+            return requests.get(API+'/'+resource, params=params,
+                headers={'Authorization':'Bearer '+self.token}, timeout=(10,30))
+        if not self.quota_key:
+            return read()
+        # Share the minute budget across workers and scopes of one mailbox.
+        # This connection owns the session lock until close, including errors.
+        if resource.startswith('threads/'):
+            cost = 40 if (params or {}).get('format') in {'metadata','minimal'} else 120
+        else:
+            cost = 10 if resource=='threads' else 1 if resource in {'labels','profile'} else 120
+        conn = get_db_connection()
+        try:
+            conn.cursor().execute('SELECT pg_advisory_lock(hashtextextended(%s,0))',
+                ('outreach-gmail-quota:'+self.quota_key,))
+            started = monotonic()
+            try:
+                return read()
+            finally:
+                sleep(max(0, cost/80.0-(monotonic()-started)))
+        finally:
+            conn.close()
+
     def labels(self):
         return self.get('labels').get('labels', [])
 
@@ -120,8 +145,10 @@ class GmailReader:
         if page_token: params['pageToken']=page_token
         return self.get('threads', params)
 
-    def thread(self, thread_id):
-        return self.get('threads/'+thread_id, {'format':'full'})
+    def thread(self, thread_id, *, metadata=False):
+        params={'format':'metadata' if metadata else 'full'}
+        if metadata:params['metadataHeaders']=['From','To','Message-ID','Subject','Date']
+        return self.get('threads/'+thread_id, params)
 
 
 def finish(cursor, state, code, authorize):

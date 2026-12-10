@@ -263,8 +263,8 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
             else:
                 cursor.execute('''SELECT id,provider_thread_id FROM outreach_mail_threads WHERE sender_account_id=%s
                     AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s AND status<>'paused'
-                    AND (%s IS NULL OR id::text>%s) ORDER BY id LIMIT 1''',
-                    (sender_id,scope,business,checkpoint.get('watch'),checkpoint.get('watch')))
+                    AND (%s IS NULL OR id::text>%s) AND NOT (provider_thread_id=ANY(%s)) ORDER BY id LIMIT 1''',
+                    (sender_id,scope,business,checkpoint.get('watch'),checkpoint.get('watch'),checkpoint.get('seen',[])))
                 watch=cursor.fetchone()
                 if not watch:
                     complete=True
@@ -278,6 +278,7 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
             counts=save_thread(cursor,sender_id,data,routes,connection['mailbox_key'],(scope,business))
             for name in result:result[name]+=counts[name]
             if checkpoint['stage']=='discover':
+                checkpoint.setdefault('seen',[]).append(external_id)
                 checkpoint['pending'].pop(0)
                 if not checkpoint['pending']:
                     if checkpoint.get('next_page'):checkpoint['page']=checkpoint['next_page']

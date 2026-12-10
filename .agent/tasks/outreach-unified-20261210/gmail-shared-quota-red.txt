@@ -1,0 +1,38 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_shared_mailbox_reads_are_serialized_across_connections_and_release_on_http_failure _
+
+preview_db = (<connection object at 0x104791fc0; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_20261210', closed: 0>, '6d1f9504-1b94-4eb9-a6eb-574d95ff20ed', '63b4aac4-d912-4d0b-b067-89fe08649df9')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1055cce90>
+
+    def test_shared_mailbox_reads_are_serialized_across_connections_and_release_on_http_failure(preview_db,monkeypatch):
+        import threading
+        from services import outreach_gmail_reader as gmail
+        conn,_,_=preview_db
+        from services import outreach_mail_preview as preview
+        monkeypatch.setattr(gmail,'get_db_connection',preview.get_db_connection,raising=False)
+        key='quota-'+uuid.uuid4().hex;first_entered=threading.Event();second_entered=threading.Event();release=threading.Event();calls=[];failures=[]
+        class Response:
+            status_code=200
+            def json(self):return {'labels':[]}
+        def request(*args,**kwargs):
+            calls.append(True)
+            (first_entered if len(calls)==1 else second_entered).set()
+            return Response()
+        def hold(delay):
+            if len(calls)==1:assert release.wait(3)
+        monkeypatch.setattr(gmail.requests,'get',request);monkeypatch.setattr(gmail,'sleep',hold)
+        def run():
+            try:gmail.GmailReader('private',quota_key=key).labels()
+            except Exception:failures.append(True)
+        first=threading.Thread(target=run);second=threading.Thread(target=run)
+>       first.start();assert first_entered.wait(3);second.start()
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert False
+E        +  where False = wait(3)
+E        +    where wait = <threading.Event at 0x10478d710: unset>.wait
+
+tests/test_outreach_mail_preview_pg.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_preview_pg.py::test_shared_mailbox_reads_are_serialized_across_connections_and_release_on_http_failure
+1 failed, 9 deselected in 10.57s

@@ -1,0 +1,11 @@
+{
+  "observed_error": "rateLimitExceeded",
+  "observed_quota_metric": "gmail.googleapis.com/total_query_cost",
+  "observed_limit": "totalQueryCostPerMinutePerUser",
+  "observed_units_per_minute": 6000,
+  "documentation": "https://developers.google.com/workspace/gmail/api/guides/quotas",
+  "threads_get_full_units": 120,
+  "threads_get_metadata_units": 40,
+  "pacing_units_per_second": 80,
+  "method": "PostgreSQL session advisory lock per normalized mailbox, close releases on success or transport error"
+}

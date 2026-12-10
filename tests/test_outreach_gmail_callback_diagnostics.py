@@ -92,3 +92,16 @@ def test_inline_retry_is_bounded_and_still_enforces_the_existing_read_budget(mon
     calls.clear();waits.clear();reader=gmail.GmailReader('private');reader.calls=119
     with pytest.raises(GmailReadError,match='gmail_read_budget_exceeded'):reader.labels()
     assert len(calls)==1 and waits==[1]
+
+
+def test_inventory_reads_only_headers_while_history_still_reads_full_messages(monkeypatch):
+    from services import outreach_gmail_reader as gmail
+    requests=[]
+    class Response:
+        status_code=200
+        def json(self):return {'id':'thread-1','messages':[]}
+    def request(*args,**kwargs):requests.append(kwargs['params']);return Response()
+    monkeypatch.setattr(gmail.requests,'get',request)
+    reader=gmail.GmailReader('private');reader.thread('thread-1',metadata=True);reader.thread('thread-1')
+    assert requests[0]['format']=='metadata' and set(requests[0]['metadataHeaders'])>={'From','To','Message-ID'}
+    assert requests[1]=={'format':'full'}

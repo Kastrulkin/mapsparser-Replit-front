@@ -35,7 +35,9 @@ for iteration in range(540):
     job=create_operator_async_job(c,user_id=actor,business_id=business or '',action_id=None,kind='outreach_mail_sync',
      payload={'sender_account_id':sender,'scope_type':kind,'business_id':business,'scope_key':key,'onboarding_version':version},
      idempotency_key='outreach-mail-onboarding:20261210:'+key+':v'+str(version),stage='Подключаем Gmail: загружаем историю',max_attempts=8)
-   row.update(state='sync_failed' if job['status']=='failed' else 'sync_running',sync_job_id=str(job['id']),sync=receipt);report.append(row)
+   job_receipt=job.get('result') or job.get('result_json') or {}
+   imported=job['status']=='completed' and job_receipt.get('complete') and job_receipt.get('version')==version
+   row.update(state='connected' if imported else 'sync_failed' if job['status']=='failed' else 'sync_running',sync_job_id=str(job['id']),sync=job_receipt if imported else receipt);report.append(row)
   conn.commit()
   state={'updated_at':datetime.now(timezone.utc).isoformat(),'version':version,'source_error':source['error_code'],'scopes':report,'complete':all(r['state']=='connected' for r in report)}
   output.write_text(json.dumps(state,ensure_ascii=False,default=str))

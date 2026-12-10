@@ -95,11 +95,17 @@ def test_committed_checkpoint_survives_provider_failure_and_resumes_without_dupl
     monkeypatch.setattr(service,'get_db_connection',connect)
     class Reader:
         def __init__(self,fail=False):self.calls=0;self.fail=fail
-        def threads(self,label_id,page=None):return {'threads':[{'id':'thread-1'}]}
+        def threads(self,label_id,page=None):return {'threads':[{'id':'thread-1'},{'id':'thread-2'}]}
         def thread(self,identifier):
             self.calls+=1
             if self.fail and self.calls==2:raise GmailReadError('gmail_temporarily_unavailable')
-            return provider_thread()
+            data=provider_thread();data['id']=identifier
+            if identifier=='thread-2':
+                for message in data['messages']:
+                    message['id']+='-second'
+                    for header in message['payload']['headers']:
+                        if header['name']=='Message-ID':header['value']=header['value'].replace('@','-second@')
+            return data
     with pytest.raises(GmailReadError):service.sync_connection(sender,'business','a',reader=Reader(True))
     c=conn.cursor();c.execute('SELECT checkpoint_json,last_success_at,error_code FROM outreach_mail_connections');row=c.fetchone()
     assert row['checkpoint_json']['business:a']['counts']['messages']==2
@@ -108,7 +114,7 @@ def test_committed_checkpoint_survives_provider_failure_and_resumes_without_dupl
     conn.commit()
     result=service.sync_connection(sender,'business','a',reader=Reader())
     assert result['complete'] is True
-    c.execute('SELECT COUNT(*) count FROM outreach_mail_messages');assert c.fetchone()['count']==2
+    c.execute('SELECT COUNT(*) count FROM outreach_mail_messages');assert c.fetchone()['count']==4
     c.execute('SELECT checkpoint_json,last_success_at,error_code FROM outreach_mail_connections');row=c.fetchone()
     assert row['checkpoint_json']=={} and row['last_success_at'] and row['error_code'] is None
 
@@ -317,3 +323,25 @@ def test_existing_native_thread_in_another_cabinet_blocks_new_body_import(mail_d
     assert row['status']=='conflict' and row['business_id']=='b' and str(row['workstream_id'])==foreign
     c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==0
     c.execute('SELECT COUNT(*) n FROM outreach_inbound_events');assert c.fetchone()['n']==0
+
+
+def test_a_pass_does_not_refetch_discovered_threads_but_watches_them_after_label_removal(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_history as service
+    conn,sender,_,schema=mail_db;conn.commit()
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+        db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    monkeypatch.setattr(service,'get_db_connection',connect)
+    class Reader:
+        def __init__(self,unlabelled=False):self.calls=[];self.unlabelled=unlabelled
+        def threads(self,*args):return {'threads':[] if self.unlabelled else [{'id':'thread-1'}]}
+        def thread(self,identifier):
+            self.calls.append(identifier);data=provider_thread(extra=self.unlabelled)
+            if self.unlabelled:
+                for message in data['messages']:message['labelIds']=[]
+            return data
+    reader=Reader();assert service.sync_connection(sender,'business','a',reader=reader)['complete']
+    assert reader.calls==['thread-1']
+    reader=Reader(True);assert service.sync_connection(sender,'business','a',reader=reader)['complete']
+    assert reader.calls==['thread-1']
+    c=conn.cursor();c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==3

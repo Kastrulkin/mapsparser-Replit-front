@@ -40,7 +40,8 @@ class Inventory:
     def threads(self,label,page=None):
         if label=='Label_A2':return {'threads':[{'id':'t'+str(i)} for i in range(1,11)]}
         return {'threads':[{'id':'t'+str(i)} for i in (range(1,26) if not page else range(26,32))],**({'nextPageToken':'next'} if not page else {})}
-    def thread(self,identifier):
+    def thread(self,identifier,*,metadata=False):
+        assert metadata is True
         from services.outreach_gmail_reader import GmailReadError
         self.calls+=1
         if self.calls==self.fail_at:raise GmailReadError('gmail_temporarily_unavailable')
@@ -94,7 +95,7 @@ def test_revoked_rights_after_provider_fetch_do_not_record_a_preview_result(prev
     from services import outreach_mail_preview as service
     conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender);revoked=[]
     class Reader(Inventory):
-        def thread(self,identifier):revoked.append(True);return super().thread(identifier)
+        def thread(self,identifier,*,metadata=False):revoked.append(True);return super().thread(identifier,metadata=metadata)
     def actor(*args,**kwargs):
         if revoked:raise PermissionError()
     monkeypatch.setattr(service.history,'authorize_sender',actor)
@@ -143,9 +144,9 @@ def test_configuration_change_after_fetch_stops_the_old_preview(preview_db):
     from services.outreach_gmail_reader import GmailReadError
     conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender)
     class Reader(Inventory):
-        def thread(self,identifier):
+        def thread(self,identifier,*,metadata=False):
             c.execute('UPDATE outreach_mail_connections SET version=version+1');conn.commit()
-            return super().thread(identifier)
+            return super().thread(identifier,metadata=metadata)
     with pytest.raises(GmailReadError,match='configuration_changed'):service.process_job(job,reader=Reader())
     c.execute('SELECT result_json FROM operator_async_jobs WHERE id=%s',(job['id'],))
     assert c.fetchone()['result_json']['threads_checked']==0
@@ -194,3 +195,35 @@ def test_conflict_resolution_commits_with_production_audit_constraint_and_reject
     c.execute('SELECT event_type,payload_json FROM outreach_sender_account_events');events=c.fetchall()
     assert len(events)==1 and events[0]['event_type']=='permission_changed'
     assert events[0]['payload_json']['operation']=='mail_scope_resolution'
+
+
+def test_shared_mailbox_reads_are_serialized_across_connections_and_release_on_http_failure(preview_db,monkeypatch):
+    import threading
+    from services import outreach_gmail_reader as gmail
+    conn,_,_=preview_db
+    from services import outreach_mail_preview as preview
+    monkeypatch.setattr(gmail,'get_db_connection',preview.get_db_connection,raising=False)
+    key='quota-'+uuid.uuid4().hex;first_entered=threading.Event();second_entered=threading.Event();release=threading.Event();calls=[];failures=[]
+    class Response:
+        status_code=200
+        def json(self):return {'labels':[]}
+    def request(*args,**kwargs):
+        calls.append(True)
+        (first_entered if len(calls)==1 else second_entered).set()
+        return Response()
+    def hold(delay):
+        if len(calls)==1:assert release.wait(3)
+    monkeypatch.setattr(gmail.requests,'get',request);monkeypatch.setattr(gmail,'sleep',hold)
+    def run():
+        try:gmail.GmailReader('private',quota_key=key).labels()
+        except Exception:failures.append(True)
+    first=threading.Thread(target=run);second=threading.Thread(target=run)
+    first.start();assert first_entered.wait(3);second.start()
+    try:assert not second_entered.wait(.15)
+    finally:release.set();first.join(3);second.join(3)
+    assert not first.is_alive() and not second.is_alive() and not failures and len(calls)==2
+    def unavailable(*args,**kwargs):raise gmail.requests.Timeout('transport failed')
+    monkeypatch.setattr(gmail.requests,'get',unavailable);monkeypatch.setattr(gmail,'sleep',lambda delay:None)
+    with pytest.raises(gmail.requests.Timeout):gmail.GmailReader('private',quota_key=key).labels()
+    monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+    assert gmail.GmailReader('private',quota_key=key).labels()==[]
