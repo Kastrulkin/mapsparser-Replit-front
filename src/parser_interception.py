@@ -788,12 +788,18 @@ class YandexMapsInterceptionParser:
             # Возвращаем специальную ошибку, чтобы воркер знал о капче
             return {"error": "captcha_detected", "captcha_url": page.url}
 
+        card_ready_selector = (
+            "h1, div.business-card-title-view, div.card-title-view__title, "
+            "div.orgpage-header-view__header, div.orgpage-header-view__header-wrapper > h1"
+        )
+        if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
+            # Review-only pages can expose the review tab before the card header.
+            card_ready_selector += ", div.tabs-select-view__title._name_reviews"
         try:
             print("⏳ Ожидание загрузки карточки организации...")
             # Ждем заголовок или название организации (добавлен user selector)
             page.wait_for_selector(
-                "h1, div.business-card-title-view, div.card-title-view__title, "
-                "div.orgpage-header-view__header, div.orgpage-header-view__header-wrapper > h1",
+                card_ready_selector,
                 timeout=15000,
             )
             print("✅ Карточка загружена")
@@ -847,6 +853,11 @@ class YandexMapsInterceptionParser:
             )
         except Exception:
             pass
+
+        if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
+            is_business_card = is_business_card or bool(
+                page.query_selector("div.tabs-select-view__title._name_reviews")
+            )
 
         if (not is_business_card) or ("yandex" in current_url and "/org/" not in current_url):
             print("⚠️ Не похоже на карточку организации! (Редирект?). Пробуем перейти по ссылке снова...")

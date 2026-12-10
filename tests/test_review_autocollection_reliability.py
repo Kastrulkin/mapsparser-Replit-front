@@ -187,3 +187,57 @@ def test_google_queue_scopes_account_and_reports_actual_success_or_failure(monke
     run({'id': 'job', 'business_id': 'client'})
     assert ('error', 'job', 'google_review_sync_failed') in calls
     assert not any(call[0] in {'success', 'queue_update'} for call in calls)
+
+
+def test_review_tab_ready_without_header_does_not_reload_card(monkeypatch):
+    import pytest
+    import parser_interception
+    class ReachedReviewCollection(Exception):
+        pass
+    class Locator:
+        def __init__(self, selector):
+            self.selector = selector
+        def is_visible(self):
+            return False
+        def count(self):
+            return 0
+        def inner_text(self, **kwargs):
+            return 'Малей, отзывы'
+    class Mouse:
+        def move(self, *args, **kwargs):
+            pass
+        def wheel(self, *args):
+            raise ReachedReviewCollection()
+    class Page:
+        url = 'https://yandex.ru/maps/org/168251198255/'
+        viewport_size = {'width': 1280, 'height': 900}
+        mouse = Mouse()
+        def __init__(self):
+            self.navigations = []
+            self.header_waits = []
+        def on(self, *args):
+            pass
+        def goto(self, url, **kwargs):
+            self.navigations.append(url)
+            return types.SimpleNamespace(status=200)
+        def title(self):
+            return 'Малей — отзывы'
+        def get_by_text(self, *args, **kwargs):
+            return Locator('text')
+        def locator(self, selector):
+            return Locator(selector)
+        def query_selector(self, selector):
+            return object() if selector == 'div.tabs-select-view__title._name_reviews' else None
+        def wait_for_timeout(self, *args):
+            pass
+        def wait_for_selector(self, selector, **kwargs):
+            if '._name_reviews' not in selector:
+                self.header_waits.append(selector)
+                raise parser_interception.PlaywrightTimeoutError('header absent')
+    page = Page()
+    parser = parser_interception.YandexMapsInterceptionParser(parse_mode='reviews_delta')
+    monkeypatch.setenv('PARSER_DEBUG_BUNDLES_ENABLED', 'false')
+    with pytest.raises(ReachedReviewCollection):
+        parser.parse_yandex_card(page.url, types.SimpleNamespace(page=page, context=object()))
+    assert page.navigations == [page.url]
+    assert page.header_waits == []
