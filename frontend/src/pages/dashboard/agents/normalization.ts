@@ -1,3 +1,9 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { automationConnectionOverviewCopy } from '@/i18n/automationConnectionOverviewCopy';
+import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
+import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
+import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
+import { formatMissingConnectionFields } from '@/i18n/automationConnectionFieldsCopy';
 import type {
   DashboardContext,
   AgentBlueprint,
@@ -79,14 +85,6 @@ import type {
   AgentBuilderSession
 } from './types';
 import { humanizeMeta } from './model';
-
-const providerRouteLabel = (state: string) => ({
-  connected: 'подключено',
-  available: 'доступно',
-  manual: 'ручной режим',
-  planned: 'позже',
-  unavailable: 'недоступно',
-}[state] || humanizeMeta(state || 'unknown'));
 
 const normalizeWorkspaceMode = (value: string): AgentWorkspaceMode | undefined => {
   switch (value) {
@@ -593,25 +591,29 @@ export const buildAgentConnectionDecision = (
   connectionPlan: AgentConnectionPlan | null,
   bindingStatus: AgentIntegrationBindingStatus[],
   canPreviewRun: boolean,
+  language: Language = 'ru',
 ): AgentConnectionDecision => {
+  const [, , , , , testIntro, beforeTest, afterLoad, choose, fill, configure] = automationConnectionOverviewCopy[language];
+  const [, openConnections] = automationNextStepCopy[language];
+  const [, runTest, , , , , , accessReady, checkAccess] = automationCockpitCopy[language];
+  const providerName = (provider?: string) => {
+    if (language !== 'ru' && provider === 'manual') return automationConnectionsCopy[language][17];
+    if (language !== 'ru' && provider === 'openclaw') return 'OpenClaw';
+    return connectorLabel(provider);
+  };
   const planItems = Array.isArray(connectionPlan?.items) ? connectionPlan.items : [];
   const nextPlanItem = planItems.find((item) => !isReadyConnectionAction(item.action));
   if (nextPlanItem) {
-    const provider = connectorLabel(nextPlanItem.provider);
-    const routes = nextPlanItem.provider_routes || [];
-    const route = routes.find((item) => item.state === 'available') || routes[0];
-    const routeAction = route?.primary_cta || providerRouteLabel(route?.state || route?.status || '');
-    const title = nextPlanItem.action === 'choose_existing'
-      ? `Выберите подключение ${provider}`
-      : nextPlanItem.action === 'complete_config'
-      ? `Заполните настройки ${provider}`
-      : `Подключите ${provider}`;
+    const provider = providerName(nextPlanItem.provider);
+    const template = nextPlanItem.action === 'choose_existing' ? choose
+      : nextPlanItem.action === 'complete_config' ? fill : configure;
+    const title = template.replace('{service}', () => provider);
     return {
       tone: nextPlanItem.action === 'choose_existing' ? 'choice' : 'needs_action',
       title,
-      description: userFacingAgentTechText(nextPlanItem.route_summary || nextPlanItem.explanation || `${routeAction}. После этого LocalOS разрешит тест без отправки.`),
+      description: formatMissingConnectionFields(nextPlanItem.missing_config || [], language) || beforeTest,
       action: 'configure',
-      cta: userFacingAgentTechText(nextPlanItem.primary_label || routeAction || 'Настроить доступ'),
+      cta: openConnections,
       bindingKey: nextPlanItem.key || '',
     };
   }
@@ -619,26 +621,26 @@ export const buildAgentConnectionDecision = (
   if (nextBinding) {
     return {
       tone: 'needs_action',
-      title: `Настройте ${connectorLabel(nextBinding.provider)}`,
-      description: bindingActionHint(nextBinding),
+      title: configure.replace('{service}', () => providerName(nextBinding.provider)),
+      description: formatMissingConnectionFields(nextBinding.missing_config || [], language) || beforeTest,
       action: 'configure',
-      cta: 'Открыть настройку',
+      cta: openConnections,
       bindingKey: nextBinding.key || '',
     };
   }
   if (canPreviewRun) {
     return {
       tone: 'ready',
-      title: 'Подключения готовы',
-      description: 'Запустите тест без отправки: LocalOS проверит доступы, лимиты и ручные подтверждения без внешней публикации.',
+      title: accessReady,
+      description: testIntro,
       action: 'preview',
-      cta: 'Проверить на примере',
+      cta: runTest,
     };
   }
   return {
     tone: 'pending',
-    title: 'Проверьте подключения',
-    description: 'LocalOS покажет следующий шаг после загрузки connection plan.',
+    title: checkAccess,
+    description: afterLoad,
     action: 'none',
     cta: '',
   };

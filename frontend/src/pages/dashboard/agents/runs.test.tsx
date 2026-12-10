@@ -398,6 +398,7 @@ it.each([
   const noop = vi.fn();
   const save = vi.fn();
   const changeSpreadsheet = vi.fn();
+  const selectConnection = vi.fn();
   render(
     <LanguageContext.Provider value={{ language: 'de', t: en, setLanguage: noop }}>
       <AgentIntegrationsPanel integrations={[]} availableIntegrations={[]} providerCatalog={[]} authOptions={[{ id: 'saved-maton-key', source: 'maton', display_name: 'Maton' }]}
@@ -413,10 +414,14 @@ it.each([
         onMatonDailyCapChange={noop} onProcessRowValuesChange={noop} onProcessPreviewMessageChange={noop}
         onSaveSheetIntegration={save} onSaveBrowserUseIntegration={save} onSaveTelegramIntegration={save}
         onSaveWhatsappIntegration={save} onSaveMatonIntegration={save} onChooseProviderRoute={noop}
-        onAttachExistingIntegration={noop} onSelectBinding={noop} onSaveCustomProcess={noop}
+        onAttachExistingIntegration={noop} onSelectBinding={selectConnection} onSaveCustomProcess={noop}
         onRunCustomProcessPreview={noop} onPreviewRun={noop} />
     </LanguageContext.Provider>,
   );
+  expect(screen.getByText('Quellen und Kanäle')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Test starten' })).toBeDisabled();
+  fireEvent.click(screen.getByRole('button', { name: 'Verbindungen öffnen' }));
+  expect(selectConnection).toHaveBeenCalledWith('sheet');
   expect(screen.getByLabelText(field)).toBeVisible();
   if (provider === 'google_sheets') {
     expect(screen.getByLabelText('Tabellenblatt')).toHaveValue('Sheet1');

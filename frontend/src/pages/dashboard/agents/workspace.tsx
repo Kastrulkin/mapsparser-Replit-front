@@ -1,3 +1,6 @@
+import { automationConnectionOverviewCopy } from '@/i18n/automationConnectionOverviewCopy';
+import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
+import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
 import { automationServiceFormsCopy } from '@/i18n/automationServiceFormsCopy';
 import { automationSheetsCopy } from '@/i18n/automationSheetsCopy';
 import { ConnectionMissingFields } from './connection-missing-fields';
@@ -629,7 +632,7 @@ export const AgentConnectionDecisionBanner = ({
             type="button"
             size="sm"
             variant={ready ? 'default' : 'outline'}
-            className={cn(!ready && 'bg-white')}
+            className={cn('h-auto min-h-9 max-w-full whitespace-normal', !ready && 'bg-white')}
             disabled={actionLoading || !canClick}
             onClick={() => {
               if (decision.action === 'preview') {
@@ -752,6 +755,10 @@ export const AgentIntegrationsPanel = ({
   onPreviewRun: () => void;
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, intro, noConnections, missing, testTitle, testIntro, beforeTest] = automationConnectionOverviewCopy[language];
+  const [, , connectionsComplete] = automationConnectionsCopy[language];
+  const [, runTest] = automationCockpitCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const [connectSheets, sheetsPreview, sheetsReadWrite, sheetsRead, sheetsWrite, spreadsheetLabel,
     sheetLabel, sheetLimit, googleAccess, automaticAccess, saveAndTest, saveSheet] = automationSheetsCopy[language];
   const [browserLabel, browserHelp, urlsLabel, pagesLimit, botMode, businessBot, controlBot, messagesLimit,
@@ -776,7 +783,7 @@ export const AgentIntegrationsPanel = ({
   const connectedBindings = bindingStatus.filter((binding) => binding.status === 'connected' || binding.status === 'ready').length;
   const missingBindings = bindingStatus.filter((binding) => binding.status !== 'connected' && binding.status !== 'ready').length;
   const canPreviewRun = !bindingStatus.length || missingBindings === 0;
-  const connectionDecision = buildAgentConnectionDecision(connectionPlan, bindingStatus, canPreviewRun);
+  const connectionDecision = buildAgentConnectionDecision(connectionPlan, bindingStatus, canPreviewRun, language);
   const selectedBinding = bindingStatus.find((binding) => binding.key === selectedBindingKey)
     || bindingStatus.find((binding) => binding.status !== 'connected' && binding.status !== 'ready')
     || bindingStatus[0];
@@ -791,12 +798,12 @@ export const AgentIntegrationsPanel = ({
   const otherBindings = bindingStatus.filter((binding) => binding.key !== selectedBinding?.key);
   return (
     <div className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Источники и каналы</div>
-          <div className="mt-1 text-xs leading-5 text-slate-500">Что запускает агента, откуда он берёт данные и куда готовит результат после подтверждения.</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{heading}</div>
+          <div className="mt-1 text-xs leading-5 text-slate-500">{intro}</div>
         </div>
-        <span className="shrink-0 text-xs text-slate-400">{bindingStatus.length ? `${connectedBindings}/${bindingStatus.length}` : 'Дополнительные подключения не требуются'}</span>
+        <span className="shrink-0 text-xs text-slate-400">{bindingStatus.length ? `${numbers.format(connectedBindings)}/${numbers.format(bindingStatus.length)}` : noConnections}</span>
       </div>
 
       <AgentConnectionDecisionBanner
@@ -808,7 +815,7 @@ export const AgentIntegrationsPanel = ({
 
       {bindingStatus.length ? (
         <div className={cn('rounded-lg px-3 py-2 text-xs leading-5 ring-1', missingBindings ? 'bg-amber-50 text-amber-900 ring-amber-200' : 'bg-emerald-50 text-emerald-900 ring-emerald-200')}>
-	          {missingBindings ? `Нужно подключить ${missingBindings} ${missingBindings === 1 ? 'доступ' : 'доступа'}, прежде чем включать агента.` : 'Все обязательные подключения готовы. Можно проверять агента на примере и включать его.'}
+	          {missingBindings ? missing.replace('{count}', numbers.format(missingBindings)) : connectionsComplete}
         </div>
       ) : null}
 
@@ -816,16 +823,16 @@ export const AgentIntegrationsPanel = ({
       <div className={cn('rounded-lg px-3 py-3 ring-1', canPreviewRun ? 'bg-emerald-50 text-emerald-950 ring-emerald-200' : 'bg-slate-50 text-slate-600 ring-slate-200')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-	            <div className="text-sm font-semibold">Тест без отправки</div>
+	            <div className="text-sm font-semibold">{testTitle}</div>
 	            <div className="mt-1 text-xs leading-5">
 	              {canPreviewRun
-	                ? 'Проверим доступы, лимиты и ручные подтверждения. Ничего не отправим наружу.'
-	                : 'Сначала заполните обязательные подключения. После этого станет доступна проверка на примере.'}
+	                ? testIntro
+	                : beforeTest}
             </div>
           </div>
           <Button type="button" size="sm" onClick={onPreviewRun} disabled={actionLoading || !canPreviewRun}>
             {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-            Проверить на примере
+            {runTest}
           </Button>
         </div>
       </div>
@@ -867,7 +874,7 @@ export const AgentIntegrationsPanel = ({
             Сохранить логику канала
           </Button>
           <Button type="button" size="sm" variant="outline" onClick={onRunCustomProcessPreview} disabled={actionLoading}>
-            Проверить на примере
+            {runTest}
           </Button>
         </div>
       </div>
@@ -1078,16 +1085,16 @@ export const AgentIntegrationsPanel = ({
       <div className={cn('rounded-lg px-3 py-3 ring-1', canPreviewRun ? 'bg-emerald-50 text-emerald-950 ring-emerald-200' : 'bg-slate-50 text-slate-600 ring-slate-200')}>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div>
-            <div className="text-sm font-semibold">Тест без отправки</div>
+            <div className="text-sm font-semibold">{testTitle}</div>
             <div className="mt-1 text-xs leading-5">
               {canPreviewRun
-                ? 'Проверим доступы, лимиты и ручные подтверждения. Ничего не отправим наружу.'
-                : 'Сначала заполните обязательные подключения. После этого станет доступна проверка на примере.'}
+                ? testIntro
+                : beforeTest}
             </div>
           </div>
           <Button type="button" size="sm" onClick={onPreviewRun} disabled={actionLoading || !canPreviewRun}>
             {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Play className="mr-2 h-4 w-4" />}
-            Проверить на примере
+            {runTest}
           </Button>
         </div>
       </div>
