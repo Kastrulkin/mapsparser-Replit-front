@@ -90,7 +90,7 @@ import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy'
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { getPartnershipWorkspaceCopy } from '@/i18n/partnershipWorkspaceCopy';
+import { getPartnershipWorkspaceCopy, partnershipCampaignOverviewCopy } from '@/i18n/partnershipWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
 import { errorMessage } from '@/lib/errorMessage';
 import { loadJourneyActions, type JourneyAction } from '@/lib/leadJourney';
@@ -426,6 +426,9 @@ export const PartnershipSearchPage: React.FC = () => {
   const [intakeOpen, fileLoaded, chooseFile, importFailed, importResult] = partnershipIntakeFeedback[language];
   const { stageOptions, bulkStageOptions, leadViewOptions, channelOptions, pilotCohortOptions } = partnershipFilterOptions(language);
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
+  const [campaignWorkflow, campaignStages, campaignIntro, refreshingCampaign, manualSending,
+    newCandidatesHint, reviewDraftsHint, sendQueueHint, noPendingHint, addCandidates,
+    openPipeline, viewCampaignReport, showAllMessages] = partnershipCampaignOverviewCopy[language];
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
   const [catalogLabel, unnamedPartner, missingCategory, ratingLabel, reviewCount, shortlisted, addToShortlist, upgradeTitle, upgradeHint, upgradeAction] = partnershipCatalogCardCopy[language];
   const [partnerLoadError, shortlistError] = partnershipCatalogStatusCopy[language];
@@ -2373,7 +2376,7 @@ export const PartnershipSearchPage: React.FC = () => {
 
       {!currentBusinessId ? (
         <div className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
-          Сначала выберите бизнес в переключателе сверху.
+          {partnershipCopy.selectBusiness}
         </div>
       ) : (
         <>
@@ -2386,14 +2389,14 @@ export const PartnershipSearchPage: React.FC = () => {
               <div className="min-w-0">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 id="demo-partner-title" className="text-xl font-semibold text-slate-950">
-                    {demoPartner?.name || 'Ромашка'}
+                    {demoPartner?.name || partnershipCopy.demoPartnerName}
                   </h2>
-                  <Badge variant="secondary">Партнёр</Badge>
+                  <Badge variant="secondary">{partnershipCopy.demoPartnerBadge}</Badge>
                   <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100">
-                    Предложение утверждено
+                    {partnershipCopy.demoApproved}
                   </Badge>
                 </div>
-                <p className="mt-2 text-sm font-medium text-slate-700">Совместный клиентский день</p>
+                <p className="mt-2 text-sm font-medium text-slate-700">{partnershipCopy.demoOfferTitle}</p>
                 <p className="mt-2 line-clamp-3 max-w-3xl text-sm leading-6 text-slate-600">
                   {demoProposalText}
                 </p>
@@ -2401,7 +2404,7 @@ export const PartnershipSearchPage: React.FC = () => {
               {demoRoomSlug ? (
                 <Button asChild className="min-h-10 active:scale-[0.96]">
                   <Link to="/demo/room">
-                    Открыть цифровую комнату
+                    {partnershipCopy.demoOpenRoom}
                   </Link>
                 </Button>
               ) : null}
@@ -2411,18 +2414,18 @@ export const PartnershipSearchPage: React.FC = () => {
           {workspaceView === 'overview' ? (
             <>
             <PartnershipResults scope={controlScope || { kind: 'business', id: currentBusinessId }} openWork={() => setWorkspaceView('pipeline')} />
-            <details><summary className="min-h-11 cursor-pointer py-3">Работа с кандидатами и отправками</summary>
+            <details><summary className="min-h-11 cursor-pointer py-3">{campaignWorkflow}</summary>
             <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_360px]">
               <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
                 <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
                   <div>
-                    <h2 className="text-xl font-semibold text-slate-950">Маршрут кампании</h2>
+                    <h2 className="text-xl font-semibold text-slate-950">{campaignStages}</h2>
                     <p className="mt-1 max-w-2xl text-sm text-slate-500">
-                      Двигайтесь по шагам: сначала собираем кандидатов, затем отбираем подходящих, проверяем письма, отправляем вручную и фиксируем ответы.
+                      {campaignIntro}
                     </p>
                   </div>
                   <Badge variant={loading ? 'secondary' : 'outline'}>
-                    {loading ? 'Обновляем данные' : 'Ручная отправка'}
+                    {loading ? refreshingCampaign : manualSending}
                   </Badge>
                 </div>
 
@@ -2430,33 +2433,33 @@ export const PartnershipSearchPage: React.FC = () => {
                   {[
                     {
                       key: 'raw',
-                      title: '1. Кандидаты',
+                      title: partnershipCopy.candidates,
                       count: rawLeadCount,
-                      text: 'Найти или импортировать компании.',
+                      text: partnershipCopy.candidatesHint,
                     },
                     {
                       key: 'pipeline',
-                      title: '2. Отбор',
+                      title: partnershipCopy.pipeline,
                       count: pipelineLeadCount,
-                      text: 'Оставить подходящих и убрать лишних.',
+                      text: partnershipCopy.pipelineHint,
                     },
                     {
                       key: 'drafts',
-                      title: '3. Письма',
+                      title: partnershipCopy.drafts,
                       count: visibleDrafts.length + canonicalLetterCount,
-                      text: 'Проверить первое письмо и КП.',
+                      text: partnershipCopy.draftsHint,
                     },
                     {
                       key: 'queue',
-                      title: '4. Отправка',
+                      title: partnershipCopy.queue,
                       count: visibleBatches.length,
-                      text: 'Открыть письмо и отметить отправку.',
+                      text: partnershipCopy.queueHint,
                     },
                     {
                       key: 'sent',
-                      title: '5. Ответы',
+                      title: partnershipCopy.replies,
                       count: visibleReactions.length,
-                      text: 'Зафиксировать интерес, вопрос или отказ.',
+                      text: partnershipCopy.repliesHint,
                     },
                   ].map((step) => (
                     <button
@@ -2467,7 +2470,7 @@ export const PartnershipSearchPage: React.FC = () => {
                     >
                       <div className="flex flex-wrap items-start gap-2">
                         <div className="min-w-0 flex-1 text-base font-semibold leading-tight text-slate-950">{step.title}</div>
-                        <Badge className="shrink-0" variant="secondary">{step.count}</Badge>
+                        <Badge className="shrink-0" variant="secondary">{companyNumberFormat.format(step.count)}</Badge>
                       </div>
                       <div className="mt-3 text-sm leading-relaxed text-slate-500">{step.text}</div>
                     </button>
@@ -2476,29 +2479,29 @@ export const PartnershipSearchPage: React.FC = () => {
               </div>
 
               <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
-                <h2 className="text-lg font-semibold text-slate-950">Что делать сейчас</h2>
+                <h2 className="text-lg font-semibold text-slate-950">{partnershipCopy.nextStep}</h2>
                 <div className="mt-3 space-y-3 text-sm text-slate-600">
                   {rawLeadCount > 0 ? (
                     <div className="rounded-2xl border border-amber-200 bg-amber-50 p-3 text-amber-900">
-                      Есть новые кандидаты. Быстрее всего начать с вкладки «Кандидаты» и перевести подходящих в отбор.
+                      {newCandidatesHint}
                     </div>
                   ) : visibleDrafts.length > 0 ? (
                     <div className="rounded-2xl border border-sky-200 bg-sky-50 p-3 text-sky-900">
-                      Есть письма на проверку. Откройте вкладку «Письма», поправьте текст и утвердите отправку.
+                      {reviewDraftsHint}
                     </div>
                   ) : visibleBatches.length > 0 ? (
                     <div className="rounded-2xl border border-emerald-200 bg-emerald-50 p-3 text-emerald-900">
-                      Есть очередь отправки. Откройте письма через mailto, отправьте вручную и отметьте результат.
+                      {sendQueueHint}
                     </div>
                   ) : (
                     <div className="rounded-2xl border border-slate-200 bg-slate-50 p-3">
-                      Кампания спокойная. Добавьте кандидатов или посмотрите отчёт по прошлым касаниям.
+                      {noPendingHint}
                     </div>
                   )}
                   <div className="flex flex-wrap gap-2">
-                    <Button size="sm" onClick={() => setWorkspaceView('raw')}>Добавить кандидатов</Button>
-                    <Button size="sm" variant="outline" onClick={() => setWorkspaceView('pipeline')}>Открыть отбор</Button>
-                    <Button size="sm" variant="outline" onClick={() => setWorkspaceView('analytics')}>Посмотреть отчёт</Button>
+                    <Button size="sm" onClick={() => setWorkspaceView('raw')}>{addCandidates}</Button>
+                    <Button size="sm" variant="outline" onClick={() => setWorkspaceView('pipeline')}>{openPipeline}</Button>
+                    <Button size="sm" variant="outline" onClick={() => setWorkspaceView('analytics')}>{viewCampaignReport}</Button>
                   </div>
                 </div>
               </div>
@@ -2768,7 +2771,7 @@ export const PartnershipSearchPage: React.FC = () => {
             onCountChange={workspaceView === 'queue' ? setCanonicalSendCount : setCanonicalLetterCount} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : null} businessId={currentBusinessId || undefined} scope="client_partnership" query="" channel="" status=""
             campaignId={searchParams.get('campaign_id')} presentation={workspaceView === 'drafts' ? 'letters' : 'send'}
             onChannelChange={() => {}} onStatusChange={() => {}} onOpenLead={(id) => setSelectedLeadId(id)} />
-          {searchParams.get('campaign_id') && <Button variant="outline" onClick={() => { const next = new URLSearchParams(searchParams); next.delete('campaign_id'); setSearchParams(next); }}>Показать все письма</Button>}
+          {searchParams.get('campaign_id') && <Button variant="outline" onClick={() => { const next = new URLSearchParams(searchParams); next.delete('campaign_id'); setSearchParams(next); }}>{showAllMessages}</Button>}
           {workspaceView === 'drafts' && visibleDrafts.length > 0 && !searchParams.get('campaign_id') ? (
           <PartnershipDraftsSection
             drafts={visibleDrafts}
