@@ -1,25 +1,33 @@
-const ServicePhrases = () => {
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { servicePhrasesPageCopy } from '@/i18n/servicePhrasesPageCopy';
+import { Link, useSearchParams } from 'react-router-dom';
+import { DashboardPageHeader, DashboardSection } from '@/components/dashboard/DashboardPrimitives';
+import { Button } from '@/components/ui/button';
+
+export default function ServicePhrases() {
+  const { language } = useLanguage();
+  const [title, examplesHeading, openServices, ...examples] = servicePhrasesPageCopy[language];
+  const [search] = useSearchParams();
+  const params = new URLSearchParams({ tab: 'services' });
+  const businessId = search.get('business_id');
+  if (businessId) params.set('business_id', businessId);
+  if (search.has('lang')) params.set('lang', language);
+
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Формулировки услуг</h1>
-          <p className="text-gray-600 mt-2">Принятые формулировки и версии. Эти тексты можно использовать в новостях и ответах.</p>
-        </div>
-
-        <div className="space-y-3">
-          {["Стрижка мужская","Окрашивание","Маникюр"].map((name) => (
-            <div key={name} className="bg-white rounded-lg border border-gray-200 p-4">
-              <div className="font-medium text-gray-900">{name}</div>
-              <div className="text-sm text-gray-600 mt-1">Актуальная формулировка: лаконичное описание услуги с выгодой.</div>
-            </div>
+    <main className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+      <DashboardPageHeader title={title} actions={
+        <Button asChild><Link to={`/dashboard/card?${params}`}>{openServices}</Link></Button>
+      } />
+      <DashboardSection title={examplesHeading} contentClassName="py-0">
+        <ul className="divide-y divide-border">
+          {examples.map(([name, text]) => (
+            <li key={name} className="space-y-1 py-4">
+              <h3 className="text-sm font-medium text-foreground">{name}</h3>
+              <p className="max-w-xl text-sm leading-6 text-muted-foreground">{text}</p>
+            </li>
           ))}
-        </div>
-      </div>
-    </div>
+        </ul>
+      </DashboardSection>
+    </main>
   );
-};
-
-export default ServicePhrases;
-
-
+}
