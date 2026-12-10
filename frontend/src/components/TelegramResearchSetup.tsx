@@ -1,3 +1,5 @@
+import { telegramResearchSourcesCopy, telegramResearchSyncCopy } from '@/i18n/telegramResearchSourcesCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { Check, ChevronRight, Loader2, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
@@ -6,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { useLanguage, type Language } from '@/i18n/LanguageContext.logic';
 import { getDemoWorkspaceCopy } from '@/i18n/demoWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
 import { cn } from '@/lib/utils';
@@ -57,14 +59,15 @@ type CatalogSource = {
   subscribed?: boolean;
 };
 
-const syncLabel = (source: ResearchSource) => {
-  if (source.sync_status === 'syncing') return 'Загружаем историю';
-  if (source.sync_status === 'queued') return 'Скоро начнём загрузку';
-  if (source.sync_status === 'partial') return 'История загружается';
-  if (source.sync_status === 'failed') return 'Нужно проверить';
-  if (source.sync_status === 'needs_account') return 'Нужно переподключить аккаунт';
-  if (source.last_collected_at) return 'Обновляется каждые 30 минут';
-  return 'Ожидает первого обновления';
+const syncLabel = (source: ResearchSource, language: Language) => {
+  const [syncing, queued, partial, failed, reconnect, recurring, waiting] = telegramResearchSyncCopy[language];
+  if (source.sync_status === 'syncing') return syncing;
+  if (source.sync_status === 'queued') return queued;
+  if (source.sync_status === 'partial') return partial;
+  if (source.sync_status === 'failed') return failed;
+  if (source.sync_status === 'needs_account') return reconnect;
+  if (source.last_collected_at) return recurring;
+  return waiting;
 };
 
 type TelegramResearchSetupProps = {
@@ -76,6 +79,11 @@ type TelegramResearchSetupProps = {
 
 export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = 'business', demoMode = false }: TelegramResearchSetupProps) => {
   const { language } = useLanguage();
+  const [sourceTitle, sourceHistory, addUrl, urlHint, checking, add, catalogue, catalogueHint,
+    found, channelSearch, catalogueLoading, noChannels, channelLabel, publicSource, posts, added, more,
+    chooseChat, chatSearch, loadingChats, noChats, privateSource, saveLabel, messages,
+    sourcesSaved, addedByUrl, addedFromCatalogue, loadError, addError, saveError] = telegramResearchSourcesCopy[language];
+  const number = localizedNumberFormat(language);
   const demoCopy = getDemoWorkspaceCopy(language).telegram;
   const [status, setStatus] = useState<ResearchStatus | null>(null);
   const [dialogs, setDialogs] = useState<TelegramDialog[]>([]);
@@ -264,10 +272,10 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
         body: JSON.stringify({ sources: selected }),
       });
       await newAuth.makeRequest(`/business/${encodeURIComponent(businessId)}/telegram-research/backfill`, { method: 'POST' });
-      setMessage('Источники сохранены. LocalOS соберёт доступные публичные материалы и будет обновлять их автоматически. Личные и закрытые чаты не собираются.');
+      setMessage(sourcesSaved);
       await loadStatus();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить источники');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : saveError);
     } finally {
       setBusy('');
     }
@@ -284,12 +292,12 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
         body: JSON.stringify({ url: sourceUrl.trim(), interval_hours: 0.5 }),
       });
       setSourceUrl('');
-      setMessage(typeof response?.message === 'string'
+      setMessage(language === 'ru' && typeof response?.message === 'string'
         ? response.message
-        : 'Канал добавлен. LocalOS соберёт историю и будет проверять новые публикации каждые 30 минут.');
+        : addedByUrl);
       await loadStatus();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось добавить канал');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : addError);
     } finally {
       setBusy('');
     }
@@ -309,11 +317,11 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
       setCatalogTotal(Number(response.total || 0));
     } catch (requestError) {
       if (catalogRequestId.current !== requestId) return;
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось открыть каталог каналов');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : loadError);
     } finally {
       if (catalogRequestId.current === requestId) setCatalogLoading(false);
     }
-  }, [businessId, demoMode]);
+  }, [businessId, demoMode, language, loadError]);
 
   useEffect(() => {
     if (mode === 'connection' || scopeType !== 'business' || !status?.account?.authorized || !status.account.radar_enabled) return;
@@ -329,12 +337,12 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
     try {
       const response = await newAuth.makeRequest(`/business/${encodeURIComponent(businessId)}/community-sources/${encodeURIComponent(source.id)}/subscribe`, { method: 'POST' });
       setCatalogSources((current) => current.map((item) => item.id === source.id ? { ...item, subscribed: true } : item));
-      setMessage(typeof response?.message === 'string'
+      setMessage(language === 'ru' && typeof response?.message === 'string'
         ? response.message
-        : 'Канал добавлен. Его материалы будут учитываться в темах и публикациях этого бизнеса.');
+        : addedFromCatalogue);
       await loadStatus();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось добавить канал из каталога');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : addError);
     } finally {
       setBusy('');
     }
@@ -496,14 +504,14 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
           <div>
             <div className="flex items-center justify-between gap-3">
               <div>
-                <p className="font-semibold text-slate-950">Какие чаты отслеживать</p>
-                <p className="mt-1 text-sm text-slate-600">Для новых источников загружаются последние 90 дней, затем новые сообщения проверяются каждые 30 минут.</p>
+                <p className="font-semibold text-slate-950">{sourceTitle}</p>
+                <p className="mt-1 text-sm text-slate-600">{sourceHistory}</p>
               </div>
             </div>
 
             <div className="mt-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
-              <Label htmlFor="telegram-research-source-url" className="font-semibold text-slate-950">Добавить публичный канал по ссылке</Label>
-              <p className="mt-1 text-xs leading-5 text-slate-600">Вставьте ссылку вида <span className="font-medium text-slate-800">https://t.me/channel</span> или <span className="font-medium text-slate-800">@channel</span>. Личные и закрытые чаты по ссылке не добавляются.</p>
+              <Label htmlFor="telegram-research-source-url" className="font-semibold text-slate-950">{addUrl}</Label>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{urlHint}</p>
               <div className="mt-3 flex flex-col gap-2 sm:flex-row">
                 <Input
                   id="telegram-research-source-url"
@@ -523,7 +531,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                 />
                 <Button type="button" onClick={() => void addSourceByUrl()} disabled={busy === 'source-url' || !sourceUrl.trim()} className="min-h-11 shrink-0 bg-slate-950 px-5 text-white transition-transform active:scale-[0.96] hover:bg-slate-800">
                   {busy === 'source-url' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
-                  {busy === 'source-url' ? 'Проверяем…' : 'Добавить'}
+                  {busy === 'source-url' ? checking : add}
                 </Button>
               </div>
             </div>
@@ -531,27 +539,27 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
             <div className="mt-5 border-t border-slate-200 pt-5">
               <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
                 <div>
-                  <p className="text-sm font-semibold text-slate-950">Каталог открытых каналов LocalOS</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-600">Выберите канал, который уже собирает LocalOS. История используется повторно, а канал добавляется только этому бизнесу.</p>
+                  <p className="text-sm font-semibold text-slate-950">{catalogue}</p>
+                  <p className="mt-1 text-xs leading-5 text-slate-600">{catalogueHint}</p>
                 </div>
-                <span className="shrink-0 text-xs tabular-nums text-slate-500">Найдено: {catalogTotal}</span>
+                <span className="shrink-0 text-xs tabular-nums text-slate-500">{found} · {number.format(catalogTotal)}</span>
               </div>
               <div className="relative mt-3">
                 <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <Input value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} placeholder="Название или тематика канала" className="min-h-11 bg-white pl-9" />
+                <Input value={catalogQuery} onChange={(event) => setCatalogQuery(event.target.value)} placeholder={channelSearch} aria-label={channelSearch} className="min-h-11 bg-white pl-9" />
               </div>
               <div className="mt-3 max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-2xl bg-white ring-1 ring-slate-200">
                 {catalogLoading && catalogSources.length === 0 ? (
-                  <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Загружаем каталог</div>
+                  <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> {catalogueLoading}</div>
                 ) : catalogSources.length === 0 ? (
-                  <div className="px-4 py-10 text-center text-sm text-slate-500">В каталоге пока нет подходящих каналов.</div>
+                  <div className="px-4 py-10 text-center text-sm text-slate-500">{noChannels}</div>
                 ) : catalogSources.map((source) => (
                   <div key={source.id} className="flex min-h-16 items-center gap-3 px-4 py-3">
                     <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-slate-900">{source.title || source.telegram_username || 'Telegram-канал'}</span>
+                      <span className="block truncate text-sm font-semibold text-slate-900">{source.title || source.telegram_username || channelLabel}</span>
                       <span className="mt-0.5 block truncate text-xs text-slate-500">
-                        {source.telegram_username ? `@${source.telegram_username}` : source.canonical_url || 'Публичный источник'}
-                        {source.documents_count ? ` · ${source.documents_count} публикаций` : ''}
+                        {source.telegram_username ? `@${source.telegram_username}` : source.canonical_url || publicSource}
+                        {source.documents_count ? ` · ${posts} ${number.format(source.documents_count)}` : ''}
                       </span>
                       {source.categories?.length ? <span className="mt-1 block truncate text-xs text-slate-500">{source.categories.slice(0, 3).join(' · ')}</span> : null}
                     </span>
@@ -563,30 +571,30 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                       className={cn('min-h-10 shrink-0 px-3 transition-transform active:scale-[0.96]', !source.subscribed && 'bg-slate-950 text-white hover:bg-slate-800')}
                     >
                       {busy === `catalog:${source.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : source.subscribed ? <Check className="mr-2 h-4 w-4 text-emerald-600" /> : <Plus className="mr-2 h-4 w-4" />}
-                      {source.subscribed ? 'Добавлен' : 'Добавить'}
+                      {source.subscribed ? added : add}
                     </Button>
                   </div>
                 ))}
               </div>
               {catalogSources.length < catalogTotal ? (
                 <Button type="button" variant="ghost" onClick={() => void loadCatalog(catalogQuery, catalogSources.length)} disabled={catalogLoading} className="mt-2 min-h-10 w-full text-slate-600">
-                  {catalogLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Показать ещё
+                  {catalogLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}{more}
                 </Button>
               ) : null}
             </div>
 
-            <p className="mt-5 text-sm font-semibold text-slate-950">Или выберите из чатов подключённого аккаунта</p>
+            <p className="mt-5 text-sm font-semibold text-slate-950">{chooseChat}</p>
             <div className="relative mt-2">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Поиск по доступным чатам" className="min-h-11 pl-9" />
+              <Input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={chatSearch} aria-label={chatSearch} className="min-h-11 pl-9" />
             </div>
           </div>
 
           <div className="max-h-80 divide-y divide-slate-100 overflow-y-auto rounded-2xl ring-1 ring-slate-200">
             {busy === 'dialogs' && dialogs.length === 0 ? (
-              <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> Загружаем список</div>
+              <div className="flex items-center justify-center gap-2 px-4 py-10 text-sm text-slate-500"><Loader2 className="h-4 w-4 animate-spin" /> {loadingChats}</div>
             ) : visibleDialogs.length === 0 ? (
-              <div className="px-4 py-10 text-center text-sm text-slate-500">Подходящих чатов не найдено.</div>
+              <div className="px-4 py-10 text-center text-sm text-slate-500">{noChats}</div>
             ) : visibleDialogs.map((dialog) => {
               const checked = selectedIds.includes(dialog.telegram_chat_id);
               return (
@@ -599,7 +607,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                   />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-semibold text-slate-900">{dialog.title || 'Telegram'}</span>
-                    <span className="block text-xs text-slate-500">{dialog.visibility === 'public' ? 'Публичный источник' : 'Закрытый источник · выводы доступны только этому бизнесу'}</span>
+                    <span className="block text-xs text-slate-500">{dialog.visibility === 'public' ? publicSource : privateSource}</span>
                   </span>
                   {checked ? <Check className="h-4 w-4 text-emerald-600" /> : <ChevronRight className="h-4 w-4 text-slate-300" />}
                 </label>
@@ -609,7 +617,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
 
           <Button type="button" onClick={() => void saveSources()} disabled={busy === 'sources'} className="min-h-11 w-full bg-slate-950 text-white hover:bg-slate-800">
             {busy === 'sources' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-            Сохранить источники · {selectedIds.length}
+            {saveLabel} · {number.format(selectedIds.length)}
           </Button>
 
           {status.sources?.length ? (
@@ -618,9 +626,9 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                 <div key={source.id} className="flex items-start justify-between gap-3 rounded-2xl bg-slate-50 px-4 py-3 ring-1 ring-slate-100">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-slate-900">{source.title}</p>
-                    <p className={cn('mt-1 text-xs', source.sync_status === 'failed' ? 'text-rose-700' : 'text-slate-500')}>{source.last_sync_error || syncLabel(source)}</p>
+                    <p className={cn('mt-1 text-xs', source.sync_status === 'failed' ? 'text-rose-700' : 'text-slate-500')}>{(language === 'ru' && source.last_sync_error) || syncLabel(source, language)}</p>
                   </div>
-                  <span className="shrink-0 text-xs tabular-nums text-slate-500">{source.documents_count || 0} сообщений</span>
+                  <span className="shrink-0 text-xs tabular-nums text-slate-500">{messages} · {number.format(source.documents_count || 0)}</span>
                 </div>
               ))}
             </div>
