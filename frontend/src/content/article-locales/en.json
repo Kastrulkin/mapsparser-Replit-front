@@ -450,7 +450,7 @@
           }
         ],
         "items": [
-          "If the price depends on duration, show a price for each option, such as a 60-minute massage and a 90-minute massage."
+          "If the price depends on duration, list each option with its own price. For example, a 60-minute massage for $60 and a 90-minute massage for $85."
         ]
       },
       {

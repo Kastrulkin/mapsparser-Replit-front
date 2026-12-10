@@ -450,7 +450,7 @@
           }
         ],
         "items": [
-          "Geben Sie bei einem Preis nach Dauer für jede Variante einen eigenen Preis an, etwa für 60 oder 90 Minuten Massage."
+          "Hängt der Preis von der Dauer ab, geben Sie für jede Variante einen eigenen Preis an. Zum Beispiel 55 € für 60 Minuten Massage und 80 € für 90 Minuten."
         ]
       },
       {

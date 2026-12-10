@@ -450,7 +450,7 @@
           }
         ],
         "items": [
-          "Si el precio depende de la duración, muestra cada opción con su importe. Por ejemplo, un masaje de 60 minutos y otro de 90."
+          "Si el precio depende de la duración, muestra el importe de cada opción. Por ejemplo, un masaje de 60 minutos por 55 € y otro de 90 minutos por 80 €."
         ]
       },
       {

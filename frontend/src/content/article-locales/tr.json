@@ -450,7 +450,7 @@
           }
         ],
         "items": [
-          "Ücret süreye göre değişiyorsa her seçeneğin fiyatını ayrı gösterin. Örneğin 60 ve 90 dakikalık masajları ayrı fiyatlandırın."
+          "Ücret süreye göre değişiyorsa her seçeneğin fiyatını ayrı gösterin. Örneğin 60 dakikalık masaj 1.500 TL, 90 dakikalık masaj 2.100 TL."
         ]
       },
       {
@@ -467,10 +467,10 @@
       },
       {
         "title": "Organika’nın 340 kalemlik listesini nasıl düzenledik?",
-        "body": "İlk incelemede 107 tekrar bulduk. Ardından bazı seçenekleri gruplandırdık, adları müşterilerin arama ifadelerine göre düzenledik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet kaldı. Balayaj ve Air Touch “Saç boyama”, farklı sürelerdeki seanslar ise “Masaj” bölümünde.",
+        "body": "İlk kontrolde 107 yinelenen kayıt bulduk. Ardından bazı seçenekleri gruplandırdık, adları müşterilerin arama ifadelerine göre düzenledik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet kaldı. Balayaj ve Air Touch “Saç boyama”, farklı sürelerdeki seanslar ise “Masaj” bölümünde.",
         "items": [
           "İlk fiyat listesinde 340 kalem",
-          "İlk incelemede bulunan 107 tekrar",
+          "İlk kontrolde bulunan 107 yinelenen kayıt",
           "Düzenlemeden sonra 13 kategoride 240 hizmet"
         ]
       },

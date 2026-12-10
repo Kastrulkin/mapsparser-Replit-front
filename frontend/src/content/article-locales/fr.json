@@ -450,7 +450,7 @@
           }
         ],
         "items": [
-          "Si le prix dépend de la durée, indiquez un tarif pour chaque option, par exemple pour un massage de 60 minutes et un massage de 90 minutes."
+          "Si le prix dépend de la durée, indiquez le tarif de chaque option. Par exemple, 55 € pour 60 minutes de massage et 80 € pour 90 minutes."
         ]
       },
       {
