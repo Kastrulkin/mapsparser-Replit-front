@@ -4,6 +4,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import SetPassword from './SetPassword';
 
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+
 vi.mock('@/lib/auth_new', () => ({
   newAuth: {
     setPassword: vi.fn(),
@@ -42,10 +44,10 @@ describe('SetPassword reset URL logging', () => {
 
     fireEvent.change(screen.getByPlaceholderText('Новый пароль'), { target: { value: password } });
     await act(async () => {
-      fireEvent.click(screen.getByRole('button', { name: 'Установить пароль' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Сохранить пароль' }));
     });
 
-    expect(screen.getByText('Пароль успешно изменен! Выполняется вход...')).toBeInTheDocument();
+    expect(screen.getByText('Пароль сохранён. Открываем следующий шаг…')).toBeInTheDocument();
     expect(fetchMock).toHaveBeenCalledWith('/api/auth/confirm-reset', {
       method: 'POST',
       headers: {
@@ -63,4 +65,16 @@ describe('SetPassword reset URL logging', () => {
     expect(capturedConsole).not.toContain(email);
     expect(capturedConsole).not.toContain(token);
   });
+});
+
+it('offers a new reset link when the email is present but the token is missing', () => {
+  window.history.replaceState({}, '', '/reset-password?email=owner%40example.test');
+  render(
+    <MemoryRouter initialEntries={['/reset-password?email=owner%40example.test']}>
+      <SetPassword />
+    </MemoryRouter>,
+  );
+  expect(screen.getByRole('alert')).toHaveTextContent('Ссылка неполная или устарела.');
+  expect(screen.getByRole('link')).toHaveAttribute('href', '/login?tab=reset&lang=ru');
+  expect(screen.queryByLabelText('Новый пароль')).not.toBeInTheDocument();
 });

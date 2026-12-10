@@ -51,16 +51,13 @@ const SetPassword: React.FC = () => {
         setToken(userToken);
       }
 
-      if (!userEmail) {
+      if (!userEmail || !userToken) {
+        setIsAuthorized(false);
         setError('invalid');
         return;
       }
 
-      if (!isResetFlow && !userToken) {
-        setError('invalid');
-        return;
-      }
-
+      setError(null);
       setIsAuthorized(true);
     };
 
