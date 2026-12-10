@@ -1,3 +1,4 @@
+import { partnershipAuditCopy } from '@/i18n/partnershipAuditCopy';
 import { partnershipStageCopy } from '@/i18n/partnershipStageCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { partnershipOutreachFilterCopy } from '@/i18n/partnershipOutreachFilterCopy';
@@ -348,49 +349,50 @@ const partnershipStagePresentation = (lead: PartnershipLead, language: Language)
   };
 };
 
-const partnershipAuditPresentation = (lead: PartnershipLead): {
+const partnershipAuditPresentation = (lead: PartnershipLead, language: Language): {
   label: string;
   variant: WorkflowBadgeVariant;
   tone: WorkflowTone;
   primary: string;
   secondary: string;
 } => {
+  const [ready, collected, failed, notStarted, updated] = partnershipAuditCopy[language];
   const stageValue = String(lead.partnership_stage || '').toLowerCase();
   if (['audited', 'matched', 'proposal_draft_ready', 'selected_for_outreach', 'channel_selected', 'approved_for_send', 'sent'].includes(stageValue)) {
     return {
-      label: 'Готов',
+      label: ready[0],
       variant: 'secondary',
       tone: 'success',
-      primary: 'Аудит уже собран и доступен для следующего шага.',
+      primary: ready[1],
       secondary: lead.parse_updated_at
-        ? `Последнее обновление данных: ${new Date(lead.parse_updated_at).toLocaleString('ru-RU')}`
-        : 'Можно продолжать матчинг, оффер и выбор канала.',
+        ? `${updated} · ${new Date(lead.parse_updated_at).toLocaleString(language)}`
+        : ready[2],
     };
   }
   if (String(lead.parse_status || '').toLowerCase() === 'completed') {
     return {
-      label: 'Данные готовы',
+      label: collected[0],
       variant: 'outline',
       tone: 'info',
-      primary: 'Парсинг завершён, аудит можно запускать без ожидания.',
-      secondary: 'Следующий шаг — собрать аудит и перейти к матчингу.',
+      primary: collected[1],
+      secondary: collected[2],
     };
   }
   if (String(lead.parse_status || '').toLowerCase() === 'error') {
     return {
-      label: 'Есть ошибка',
+      label: failed[0],
       variant: 'destructive',
       tone: 'danger',
-      primary: 'Сначала нужно разобраться с ошибкой парсинга.',
-      secondary: lead.parse_error || 'Аудит лучше запускать после успешного сбора данных.',
+      primary: failed[1],
+      secondary: lead.parse_error || failed[2],
     };
   }
   return {
-    label: 'Не создан',
+    label: notStarted[0],
     variant: 'outline',
     tone: 'default',
-    primary: 'Аудит ещё не запускался.',
-    secondary: 'Сначала обогащение и парсинг, затем аудит и подбор оффера.',
+    primary: notStarted[1],
+    secondary: notStarted[2],
   };
 };
 
@@ -2621,7 +2623,7 @@ export const PartnershipSearchPage: React.FC = () => {
                     deferredReasonInput={deferredReasonInput}
                     deferredUntilInput={deferredUntilInput}
                     stagePresentation={partnershipStagePresentation(item, language)}
-                    auditPresentation={partnershipAuditPresentation(item)}
+                    auditPresentation={partnershipAuditPresentation(item, language)}
                     onMoveToPipeline={moveLeadToPipeline}
                     onMoveToStage={moveLeadToStage}
                     onOpenLead={setSelectedLeadId}
@@ -2782,7 +2784,7 @@ export const PartnershipSearchPage: React.FC = () => {
                   deferredReasonInput={deferredReasonInput}
                   deferredUntilInput={deferredUntilInput}
                   getStagePresentation={lead => partnershipStagePresentation(lead, language)}
-                  getAuditPresentation={partnershipAuditPresentation}
+                  getAuditPresentation={lead => partnershipAuditPresentation(lead, language)}
                   getNextStage={getNextPipelineStage}
                   onColumnDragOver={handleColumnDragOver}
                   onColumnDragLeave={() => setDropColumnId(null)}
@@ -2884,7 +2886,7 @@ export const PartnershipSearchPage: React.FC = () => {
                 selectedLead={selectedLead}
                 selectedLeadFlowStatus={selectedLeadFlowStatus}
                 stagePresentation={partnershipStagePresentation(selectedLead, language)}
-                auditPresentation={partnershipAuditPresentation(selectedLead)}
+                auditPresentation={partnershipAuditPresentation(selectedLead, language)}
                 onClose={() => setSelectedLeadId(null)}
                 auditData={auditData}
                 matchData={matchData || selectedLead.match_summary_json || null}
