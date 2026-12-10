@@ -9,7 +9,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
-import { AgentSourcesList, DatahubCatalogList, LearningHistoryPanel, VersionSummary } from './workspace';
+import { AgentIntegrationsPanel, AgentSourcesList, DatahubCatalogList, LearningHistoryPanel, VersionSummary } from './workspace';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -385,4 +385,35 @@ it('translates a saved manual route recommendation in English', () => {
   expect(screen.getByText('Recommended method')).toBeVisible();
   expect(screen.getByText('In manual mode, the result waits for review before any external action.')).toBeVisible();
   expect(screen.queryByText(/Ручной режим/)).not.toBeInTheDocument();
+});
+
+
+it('saves a Google Sheets connection from the German form', () => {
+  const noop = vi.fn();
+  const save = vi.fn();
+  const changeSpreadsheet = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'de', t: en, setLanguage: noop }}>
+      <AgentIntegrationsPanel integrations={[]} availableIntegrations={[]} providerCatalog={[]} authOptions={[]}
+        bindingStatus={[{ key: 'sheet', provider: 'google_sheets', capability: 'google_sheets.read_rows', status: 'missing' }]}
+        connectionPlan={null} selectedBindingKey="sheet" sheetSpreadsheetId="existing-id" sheetName="Sheet1"
+        sheetAuthRef="" sheetDailyCap="50" browserTargetUrls="" browserDailyCap="" telegramBotMode=""
+        telegramDailyCap="" whatsappChannelMode="" whatsappDailyCap="" matonAuthRef="" matonChannel=""
+        matonDailyCap="" processRowValues="" processPreviewMessage="" actionLoading={false}
+        onSheetSpreadsheetIdChange={changeSpreadsheet} onSheetNameChange={noop} onSheetAuthRefChange={noop}
+        onSheetDailyCapChange={noop} onBrowserTargetUrlsChange={noop} onBrowserDailyCapChange={noop}
+        onTelegramBotModeChange={noop} onTelegramDailyCapChange={noop} onWhatsappChannelModeChange={noop}
+        onWhatsappDailyCapChange={noop} onMatonAuthRefChange={noop} onMatonChannelChange={noop}
+        onMatonDailyCapChange={noop} onProcessRowValuesChange={noop} onProcessPreviewMessageChange={noop}
+        onSaveSheetIntegration={save} onSaveBrowserUseIntegration={noop} onSaveTelegramIntegration={noop}
+        onSaveWhatsappIntegration={noop} onSaveMatonIntegration={noop} onChooseProviderRoute={noop}
+        onAttachExistingIntegration={noop} onSelectBinding={noop} onSaveCustomProcess={noop}
+        onRunCustomProcessPreview={noop} onPreviewRun={noop} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByLabelText('Tabellenblatt')).toHaveValue('Sheet1');
+  fireEvent.change(screen.getByLabelText('Tabellenlink oder ID'), { target: { value: 'new-id' } });
+  expect(changeSpreadsheet).toHaveBeenCalledWith('new-id');
+  fireEvent.click(screen.getByRole('button', { name: 'Speichern und zum Test' }));
+  expect(save).toHaveBeenCalledOnce();
 });

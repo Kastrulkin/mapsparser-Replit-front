@@ -1,3 +1,4 @@
+import { automationSheetsCopy } from '@/i18n/automationSheetsCopy';
 import { ConnectionMissingFields } from './connection-missing-fields';
 import { automationVersionHistoryCopy } from '@/i18n/automationVersionHistoryCopy';
 import { useContext } from 'react';
@@ -749,6 +750,9 @@ export const AgentIntegrationsPanel = ({
   onRunCustomProcessPreview: () => void;
   onPreviewRun: () => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [connectSheets, sheetsPreview, sheetsReadWrite, sheetsRead, sheetsWrite, spreadsheetLabel,
+    sheetLabel, sheetLimit, googleAccess, automaticAccess, saveAndTest, saveSheet] = automationSheetsCopy[language];
   const sheetIntegration = integrations.find((item) => item.provider === 'google_sheets');
   const browserIntegration = integrations.find((item) => item.provider === 'browser_use');
   const telegramIntegration = integrations.find((item) => item.provider === 'telegram');
@@ -763,7 +767,8 @@ export const AgentIntegrationsPanel = ({
   const needsSheetsAppend = bindingStatus.some((binding) => binding.provider === 'google_sheets' && binding.capability === 'sheets.append_row_request');
   const needsSheets = needsSheetsRead || needsSheetsAppend || bindingStatus.some((binding) => binding.provider === 'google_sheets');
   const isTelegramToSheetsProcess = needsTelegram && needsSheetsAppend;
-  const sheetsTitle = needsSheetsRead && needsSheetsAppend ? 'Google Sheets: чтение и запись' : needsSheetsRead ? 'Google Sheets: источник данных' : 'Google Sheets: запись результата';
+  const sheetsAccess = needsSheetsRead && needsSheetsAppend ? sheetsReadWrite : needsSheetsRead ? sheetsRead : sheetsWrite;
+  const sheetsTitle = `Google Sheets · ${sheetsAccess}`;
   const connectedBindings = bindingStatus.filter((binding) => binding.status === 'connected' || binding.status === 'ready').length;
   const missingBindings = bindingStatus.filter((binding) => binding.status !== 'connected' && binding.status !== 'ready').length;
   const canPreviewRun = !bindingStatus.length || missingBindings === 0;
@@ -994,18 +999,18 @@ export const AgentIntegrationsPanel = ({
           <div>
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-950">
               <Database className="h-4 w-4" />
-              Подключить Google Sheets
+              {connectSheets}
             </div>
             <div className="mt-1 text-xs leading-5 text-slate-600">
-              LocalOS прочитает строки и подготовит результат. Наружу ничего не отправится.
+              {sheetsPreview}
             </div>
           </div>
           <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-sky-800 ring-1 ring-sky-200">
-            {needsSheetsRead && needsSheetsAppend ? 'чтение и запись' : needsSheetsRead ? 'чтение строк' : 'запись строк'}
+            {sheetsAccess}
           </span>
         </div>
         <label className="block text-xs font-medium text-slate-700">
-          Ссылка на таблицу или ID
+          {spreadsheetLabel}
           <input
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-slate-400"
             value={sheetSpreadsheetId}
@@ -1015,7 +1020,7 @@ export const AgentIntegrationsPanel = ({
         </label>
         <div className="grid gap-2 sm:grid-cols-2">
           <label className="block text-xs font-medium text-slate-700">
-            Лист
+            {sheetLabel}
             <input
               className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-slate-400"
               value={sheetName}
@@ -1024,7 +1029,7 @@ export const AgentIntegrationsPanel = ({
             />
           </label>
           <label className="block text-xs font-medium text-slate-700">
-            Лимит в день
+            {sheetLimit}
             <input
               className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-slate-400"
               value={sheetDailyCap}
@@ -1035,13 +1040,13 @@ export const AgentIntegrationsPanel = ({
           </label>
         </div>
         <label className="block text-xs font-medium text-slate-700">
-          Google-доступ
+          {googleAccess}
           <select
             className="mt-1 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-normal outline-none transition focus:border-slate-400"
             value={sheetAuthRef}
             onChange={(event) => onSheetAuthRefChange(event.target.value)}
           >
-            <option value="">Выбрать доступ автоматически</option>
+            <option value="">{automaticAccess}</option>
             {authOptions.map((option) => (
               <option key={option.id} value={option.id}>
                 {option.display_name || humanizeMeta(option.source)} · {option.id.slice(0, 8)}
@@ -1049,9 +1054,9 @@ export const AgentIntegrationsPanel = ({
             ))}
           </select>
         </label>
-        <Button type="button" size="sm" className="w-full sm:w-fit" onClick={onSaveSheetIntegration} disabled={actionLoading || !sheetSpreadsheetId.trim()}>
+        <Button type="button" size="sm" className="h-auto min-h-9 w-full max-w-full whitespace-normal sm:w-fit" onClick={onSaveSheetIntegration} disabled={actionLoading || !sheetSpreadsheetId.trim()}>
           {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Database className="mr-2 h-4 w-4" />}
-          {selectedProvider === 'google_sheets' ? 'Сохранить и перейти к тесту' : 'Сохранить таблицу'}
+          {selectedProvider === 'google_sheets' ? saveAndTest : saveSheet}
         </Button>
       </div>
       ) : null}
