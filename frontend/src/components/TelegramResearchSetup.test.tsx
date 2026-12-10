@@ -64,3 +64,27 @@ it('localizes the Spanish code and two-step verification flow', async () => {
   expect(await screen.findByLabelText('Contraseña de verificación en dos pasos')).toBeVisible();
   expect(screen.getByRole('button', { name: 'Conectar cuenta' })).toBeDisabled();
 });
+
+it('shows actionable Spanish messages for permission and readiness results', async () => {
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {
+    if (path.endsWith('/preflight/radar')) return { ready: true };
+    if (path.endsWith('/preflight/outreach')) return { ready: false, reason_code: 'outreach_permission_required' };
+    return { account: { authorized: true, radar_enabled: true, outreach_enabled: false } };
+  });
+
+  render(
+    <MemoryRouter>
+      <LanguageContext.Provider value={{ language: 'es', setLanguage: vi.fn(), t: en }}>
+        <TelegramResearchSetup businessId="business-1" mode="connection" />
+      </LanguageContext.Provider>
+    </MemoryRouter>,
+  );
+
+  fireEvent.click(await screen.findByRole('button', { name: 'Comprobar disponibilidad' }));
+  expect(await screen.findByText(/Permite el envío de mensajes/)).toBeVisible();
+  expect(screen.queryByText('outreach_permission_required')).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole('switch', { name: 'Mensajes en tu nombre' }));
+  expect(await screen.findByRole('status')).toHaveTextContent('Envío de mensajes permitido.');
+  expect(screen.queryByText(/Permite el envío de mensajes/)).not.toBeInTheDocument();
+});

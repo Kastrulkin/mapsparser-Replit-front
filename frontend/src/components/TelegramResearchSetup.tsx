@@ -1,3 +1,4 @@
+import { telegramReadinessLabel, telegramResearchPermissionsCopy } from '@/i18n/telegramResearchPermissionsCopy';
 import { telegramResearchConnectionCopy } from '@/i18n/telegramResearchConnectionCopy';
 import { telegramResearchSourcesCopy, telegramResearchSyncCopy } from '@/i18n/telegramResearchSourcesCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -88,6 +89,10 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
     connectTitle, connectInstructions, phoneLabel, appIdLabel, appKeyLabel, getCode, codeLabel,
     passwordLabel, connectLabel, platformConnected, businessConnected, codeSent, passwordNeeded,
     statusError, codeError, confirmError, chatsError] = telegramResearchConnectionCopy[language];
+  const [connected, permissions, refresh, radarLabel, radarHelp, platformMessages, businessMessages,
+    messagesHelp, checkReadiness, radarSources, campaigns, disconnect, radarOffHint, , , , , , ,
+    radarEnabled, radarPaused, sendingEnabled, sendingPaused, permissionError,
+    disconnectConfirm, disconnected, disconnectError, checkError] = telegramResearchPermissionsCopy[language];
   const number = localizedNumberFormat(language);
   const demoCopy = getDemoWorkspaceCopy(language).telegram;
   const [status, setStatus] = useState<ResearchStatus | null>(null);
@@ -110,7 +115,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
   const [busy, setBusy] = useState('');
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
-  const [preflight, setPreflight] = useState<{ radar?: string; outreach?: string } | null>(null);
+  const [preflight, setPreflight] = useState<{ radar: { ready?: boolean; reason_code?: string }; outreach: { ready?: boolean; reason_code?: string } } | null>(null);
 
   const loadStatus = useCallback(async () => {
     if (!businessId) return;
@@ -160,29 +165,31 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
         method: 'PATCH',
         body: JSON.stringify({ [key]: enabled, scope_type: scopeType }),
       });
+      setPreflight(null);
       setMessage(key === 'radar_enabled'
-        ? enabled ? 'Telegram-радар включён.' : 'Радар остановлен. Собранные данные сохранены.'
-        : enabled ? 'Отправка разрешена. Проверка ответов и stop-on-reply включены обязательно.' : 'Новые Telegram-касания поставлены на паузу.');
+        ? enabled ? radarEnabled : radarPaused
+        : enabled ? sendingEnabled : sendingPaused);
       await loadStatus();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось изменить разрешение');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : permissionError);
     } finally {
       setBusy('');
     }
   };
 
   const disconnectAccount = async () => {
-    if (!businessId || !window.confirm('Отключить Telegram-аккаунт? Радар и будущие отправки будут остановлены.')) return;
+    if (!businessId || !window.confirm(disconnectConfirm)) return;
     setBusy('disconnect');
     setError('');
     try {
       await newAuth.makeRequest(`/business/${encodeURIComponent(businessId)}/telegram-account?scope_type=${encodeURIComponent(scopeType)}`, { method: 'DELETE' });
       setDialogs([]);
       setSelectedIds([]);
-      setMessage('Telegram-аккаунт отключён. История и подготовленные черновики сохранены.');
+      setPreflight(null);
+      setMessage(disconnected);
       await loadStatus();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось отключить аккаунт');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : disconnectError);
     } finally {
       setBusy('');
     }
@@ -255,12 +262,9 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
           body: JSON.stringify({ scope_type: scopeType }),
         }),
       ]);
-      setPreflight({
-        radar: radar.ready ? 'Готов' : String(radar.reason_code || 'Нужна проверка'),
-        outreach: outreach.ready ? 'Готов' : String(outreach.reason_code || 'Нужна проверка'),
-      });
+      setPreflight({ radar, outreach });
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось проверить готовность Telegram');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : checkError);
     } finally {
       setBusy('');
     }
@@ -456,53 +460,53 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
             <div className="flex items-center gap-3">
               <ShieldCheck className="h-5 w-5 shrink-0 text-emerald-700" />
               <div>
-                <p className="text-sm font-semibold text-emerald-950">Аккаунт подключён {status.account.phone ? `· ${status.account.phone}` : ''}</p>
-                <p className="text-xs text-emerald-800">Один аккаунт · два независимых разрешения</p>
+                <p className="text-sm font-semibold text-emerald-950">{connected} {status.account.phone ? `· ${status.account.phone}` : ''}</p>
+                <p className="text-xs text-emerald-800">{permissions}</p>
               </div>
             </div>
             {mode !== 'connection' && status.account.radar_enabled ? <Button type="button" variant="outline" onClick={() => void loadDialogs()} disabled={busy === 'dialogs'} className="min-h-10 bg-white">
               <RefreshCw className={cn('mr-2 h-4 w-4', busy === 'dialogs' && 'animate-spin')} />
-              Обновить список
+              {refresh}
             </Button> : null}
           </div>
 
           <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white">
             <div className="flex min-h-20 items-center gap-4 px-4 py-3">
               <div className="min-w-0 flex-1">
-                <p className="text-sm font-semibold text-slate-950">Telegram-радар</p>
-                <p className="mt-1 text-xs leading-5 text-slate-600">Читает только выбранные публичные источники и ищет сигналы. Выключение останавливает новые синхронизации, но сохраняет историю.</p>
+                <p className="text-sm font-semibold text-slate-950">{radarLabel}</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{radarHelp}</p>
               </div>
-              <Switch checked={Boolean(status.account.radar_enabled)} disabled={busy === 'radar_enabled'} onCheckedChange={(checked) => void updatePermission('radar_enabled', checked)} aria-label="Использовать для Telegram-радара" />
+              <Switch checked={Boolean(status.account.radar_enabled)} disabled={busy === 'radar_enabled'} onCheckedChange={(checked) => void updatePermission('radar_enabled', checked)} aria-label={radarLabel} />
             </div>
             <div className="flex min-h-20 items-center gap-4 px-4 py-3">
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-950">
-                  {scopeType === 'platform' ? 'Сообщения от имени LocalOS' : 'Сообщения от вашего имени'}
+                  {scopeType === 'platform' ? platformMessages : businessMessages}
                 </p>
-                <p className="mt-1 text-xs leading-5 text-slate-600">Сообщения уходят с личного аккаунта только после approval кампании. Проверка ответов и остановка следующих касаний включаются вместе.</p>
+                <p className="mt-1 text-xs leading-5 text-slate-600">{messagesHelp}</p>
               </div>
-              <Switch checked={Boolean(status.account.outreach_enabled)} disabled={busy === 'outreach_enabled'} onCheckedChange={(checked) => void updatePermission('outreach_enabled', checked)} aria-label="Разрешить одобренные сообщения" />
+              <Switch checked={Boolean(status.account.outreach_enabled)} disabled={busy === 'outreach_enabled'} onCheckedChange={(checked) => void updatePermission('outreach_enabled', checked)} aria-label={scopeType === 'platform' ? platformMessages : businessMessages} />
             </div>
           </div>
 
           <div className="flex flex-wrap gap-2">
             <Button type="button" variant="outline" onClick={() => void runPreflight()} disabled={busy === 'preflight'} className="min-h-10 bg-white">
-              <ShieldCheck className="mr-2 h-4 w-4" />{busy === 'preflight' ? 'Проверяем…' : 'Проверить готовность'}
+              <ShieldCheck className="mr-2 h-4 w-4" />{busy === 'preflight' ? checking : checkReadiness}
             </Button>
-            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/telegram-radar">Источники радара</Link></Button>
-            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/bazich?view=messages">Кампании аутрича</Link></Button>
-            {mode === 'connection' ? <Button type="button" variant="ghost" onClick={() => void disconnectAccount()} disabled={busy === 'disconnect'} className="min-h-10 text-rose-700 hover:bg-rose-50 hover:text-rose-800"><Trash2 className="mr-2 h-4 w-4" />Отключить аккаунт</Button> : null}
+            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/telegram-radar">{radarSources}</Link></Button>
+            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/bazich?view=messages">{campaigns}</Link></Button>
+            {mode === 'connection' ? <Button type="button" variant="ghost" onClick={() => void disconnectAccount()} disabled={busy === 'disconnect'} className="min-h-10 text-rose-700 hover:bg-rose-50 hover:text-rose-800"><Trash2 className="mr-2 h-4 w-4" />{disconnect}</Button> : null}
           </div>
 
           {preflight ? (
             <div className="grid gap-2 rounded-2xl bg-slate-50 p-3 text-sm text-slate-700 ring-1 ring-slate-200 sm:grid-cols-2">
-              <div><span className="font-semibold text-slate-950">Радар:</span> {preflight.radar}</div>
-              <div><span className="font-semibold text-slate-950">Аутрич и stop-on-reply:</span> {preflight.outreach}</div>
+              <div><span className="font-semibold text-slate-950">{radarLabel}</span> · {telegramReadinessLabel(language, preflight.radar)}</div>
+              <div><span className="font-semibold text-slate-950">{scopeType === 'platform' ? platformMessages : businessMessages}</span> · {telegramReadinessLabel(language, preflight.outreach)}</div>
             </div>
           ) : null}
 
           {mode !== 'connection' && !status.account.radar_enabled ? (
-            <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 ring-1 ring-amber-100">Telegram-радар выключен. Включите его выше, чтобы выбирать источники и собирать новые сигналы. Разрешённая отправка сообщений продолжает работать независимо.</div>
+            <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-900 ring-1 ring-amber-100">{radarOffHint}</div>
           ) : null}
 
           {mode !== 'connection' && status.account.radar_enabled ? <>
