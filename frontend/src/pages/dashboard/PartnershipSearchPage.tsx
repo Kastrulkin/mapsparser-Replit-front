@@ -1,3 +1,4 @@
+import { partnershipFilterOptions, partnershipLeadViews, partnershipPilotCohorts, type PartnershipLeadView, type PartnershipPilotCohort } from '@/i18n/partnershipFilterCopy';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { partnershipCatalogCopy, partnershipCatalogCardCopy, partnershipCatalogStatusCopy } from '@/i18n/partnershipCatalogCopy';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
@@ -136,47 +137,7 @@ type InsightKey = 'health' | 'funnel' | 'blockers' | 'outcomes' | 'sourceQuality
 
 
 
-const STAGE_OPTIONS = [
-  { value: 'all', label: 'Все этапы' },
-  { value: 'unprocessed', label: 'Кандидат' },
-  { value: 'in_progress', label: 'В работе' },
-  { value: 'contacted', label: 'Письмо 1 отправлено' },
-  { value: 'second_message_sent', label: 'КП отправлено' },
-  { value: 'replied', label: 'Есть ответ' },
-  { value: 'converted', label: 'Партнёр' },
-  { value: 'postponed', label: 'Отложен' },
-  { value: 'not_relevant', label: 'Неактуален' },
-];
-const BULK_STAGE_OPTIONS = [
-  { value: 'in_progress', label: 'В работе' },
-  { value: 'contacted', label: 'Письмо 1 отправлено' },
-  { value: 'second_message_sent', label: 'КП отправлено' },
-  { value: 'replied', label: 'Есть ответ' },
-  { value: 'converted', label: 'Партнёр' },
-  { value: 'postponed', label: 'Отложен' },
-  { value: 'not_relevant', label: 'Неактуален' },
-];
-const CHANNEL_OPTIONS = [
-  { value: 'telegram', label: 'Telegram' },
-  { value: 'whatsapp', label: 'WhatsApp' },
-  { value: 'email', label: 'Email' },
-  { value: 'manual', label: 'Вручную' },
-];
 const OUTCOME_OPTIONS = ['positive', 'question', 'no_response', 'hard_no'] as const;
-const LEAD_VIEW_OPTIONS = [
-  { value: 'all', label: 'Все лиды' },
-  { value: 'deferred', label: 'Только отложенные' },
-  { value: 'overdue_return', label: 'Просрочено к возврату' },
-  { value: 'no_parse', label: 'Без парсинга' },
-  { value: 'ready_for_letter', label: 'Готовы к письму' },
-  { value: 'errors', label: 'Ошибки' },
-  { value: 'last_geo_search', label: 'Последний поиск на картах' },
-  { value: 'requires_action', label: 'Требуют действия' },
-  { value: 'ready_next_step', label: 'Готовы к следующему шагу' },
-  { value: 'parsed', label: 'Парсинг завершён' },
-  { value: 'with_contacts', label: 'С контактами' },
-  { value: 'best_source', label: 'Лучший источник недели' },
-] as const;
 const PARTNERSHIP_WORKSPACE_OPTIONS = [
   { value: 'overview', label: 'Обзор' },
   { value: 'raw', label: 'Компании' },
@@ -188,7 +149,7 @@ const PARTNERSHIP_WORKSPACE_OPTIONS = [
 ] as const;
 type PartnershipWorkspaceView = (typeof PARTNERSHIP_WORKSPACE_OPTIONS)[number]['value'];
 type PartnershipBoardColumnId = 'in_progress' | 'contacted' | 'second_message_sent' | 'replied' | 'converted' | 'postponed' | 'not_relevant';
-type LeadView = (typeof LEAD_VIEW_OPTIONS)[number]['value'];
+type LeadView = PartnershipLeadView;
 type WorkflowBadgeVariant = 'default' | 'secondary' | 'outline' | 'destructive';
 type WorkflowTone = 'default' | 'success' | 'warning' | 'info' | 'danger';
 
@@ -201,8 +162,7 @@ const toPartnershipWorkspaceView = (value: string): PartnershipWorkspaceView => 
 };
 
 const toLeadView = (value: string): LeadView => {
-  const matched = LEAD_VIEW_OPTIONS.find((option) => option.value === value);
-  return matched ? matched.value : 'all';
+  return partnershipLeadViews.find((option) => option === value) ?? 'all';
 };
 
 const PIPELINE_UNPROCESSED = 'unprocessed';
@@ -492,17 +452,10 @@ const REACTION_VIEW_OPTIONS = [
   { value: 'no_response', label: 'Нет ответа' },
   { value: 'hard_no', label: 'Отказ' },
 ] as const;
-const PILOT_COHORT_OPTIONS = [
-  { value: 'all', label: 'Все группы' },
-  { value: 'pilot', label: 'Пилотная группа' },
-  { value: 'backlog', label: 'Позже' },
-  { value: 'watchlist', label: 'Наблюдение' },
-] as const;
-
 type DraftView = (typeof DRAFT_VIEW_OPTIONS)[number]['value'];
 type QueueView = (typeof QUEUE_VIEW_OPTIONS)[number]['value'];
 type ReactionView = (typeof REACTION_VIEW_OPTIONS)[number]['value'];
-type PilotCohort = (typeof PILOT_COHORT_OPTIONS)[number]['value'];
+type PilotCohort = PartnershipPilotCohort;
 
 const toDraftView = (value: string): DraftView => {
   const matched = DRAFT_VIEW_OPTIONS.find((option) => option.value === value);
@@ -520,8 +473,7 @@ const toReactionView = (value: string): ReactionView => {
 };
 
 const toPilotCohort = (value: string): PilotCohort => {
-  const matched = PILOT_COHORT_OPTIONS.find((option) => option.value === value);
-  return matched ? matched.value : 'all';
+  return partnershipPilotCohorts.find((option) => option === value) ?? 'all';
 };
 
 export const PartnershipSearchPage: React.FC = () => {
@@ -532,6 +484,7 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const { stageOptions, bulkStageOptions, leadViewOptions, channelOptions, pilotCohortOptions } = partnershipFilterOptions(language);
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
   const [catalogLabel, unnamedPartner, missingCategory, ratingLabel, reviewCount, shortlisted, addToShortlist, upgradeTitle, upgradeHint, upgradeAction] = partnershipCatalogCardCopy[language];
@@ -2744,13 +2697,13 @@ export const PartnershipSearchPage: React.FC = () => {
               onQueryChange={setQuery}
               stage={stage}
               onStageChange={setStage}
-              stageOptions={STAGE_OPTIONS}
+              stageOptions={stageOptions}
               pilotCohort={pilotCohort}
               onPilotCohortChange={(value) => setPilotCohort(toPilotCohort(value))}
-              pilotCohortOptions={PILOT_COHORT_OPTIONS}
+              pilotCohortOptions={pilotCohortOptions}
               leadView={leadView}
               onLeadViewChange={(value) => setLeadView(toLeadView(value))}
-              leadViewOptions={LEAD_VIEW_OPTIONS}
+              leadViewOptions={leadViewOptions}
               leadBucket={leadBucket}
               onLeadBucketChange={(value) => {
                 setLeadBucket(value);
@@ -2773,10 +2726,10 @@ export const PartnershipSearchPage: React.FC = () => {
               activeLeadAction={activeLeadAction}
               bulkStage={bulkStage}
               onBulkStageChange={setBulkStage}
-              bulkStageOptions={BULK_STAGE_OPTIONS}
+              bulkStageOptions={bulkStageOptions}
               bulkChannel={bulkChannel}
               onBulkChannelChange={setBulkChannel}
-              channelOptions={CHANNEL_OPTIONS}
+              channelOptions={channelOptions}
               bulkPilotCohort={bulkPilotCohort}
               onBulkPilotCohortChange={setBulkPilotCohort}
               deferredReasonInput={deferredReasonInput}
@@ -2948,7 +2901,7 @@ export const PartnershipSearchPage: React.FC = () => {
                 onPrepareSalesRoom={(dataMode) => void prepareSalesRoom(selectedLead.id, dataMode)}
                 onSenderProfileChanged={handleSenderProfileChanged}
                 currentBusinessId={currentBusinessId}
-                pilotCohortOptions={PILOT_COHORT_OPTIONS.filter((option) => option.value !== 'all')}
+                pilotCohortOptions={pilotCohortOptions.filter((option) => option.value !== 'all')}
                 onPilotCohortChange={async (value) => {
                   if (!currentBusinessId || !selectedLead) return;
                   try {

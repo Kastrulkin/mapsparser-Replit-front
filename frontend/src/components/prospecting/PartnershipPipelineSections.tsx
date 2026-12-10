@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { partnershipPipelineFilterCopy } from '@/i18n/partnershipFilterCopy';
 import type { LeadWorkstream } from './AdminLeadRegistry.logic';
 import { ContactPresenceBadges, WorkflowActionRow } from '@/components/prospecting/LeadWorkflowBlocks';
 import { Badge } from '@/components/ui/badge';
@@ -893,42 +895,45 @@ export const PartnershipPipelineList = ({
   onMoveLastGeoSearchToPilot,
   onRunLastGeoSearchFlow,
   onPrepareLastGeoSearchBatch,
-}: PartnershipPipelineListProps) => (
+}: PartnershipPipelineListProps) => {
+  const { language } = useLanguage();
+  const [heading, hint, search, stageLabel, group, filter, refresh, active, deferred] = partnershipPipelineFilterCopy[language];
+  return (
   <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm xl:col-span-12">
     <div className="mb-5 flex flex-col gap-3">
       <div className="flex flex-col gap-1">
-        <h2 className="text-xl font-semibold text-slate-950">Отбор партнёров</h2>
-        <p className="text-sm text-slate-500">Выберите подходящих, закрепите канал и подготовьте письмо. Технические детали спрятаны внутри карточки.</p>
+        <h2 className="text-xl font-semibold text-slate-950">{heading}</h2>
+        <p className="text-sm text-slate-500">{hint}</p>
       </div>
       <div className="grid gap-3 lg:grid-cols-[minmax(0,1fr)_220px_180px_240px_auto]">
-      <Input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder="Поиск по названию/ссылке" />
+      <Input value={query} onChange={(event) => onQueryChange(event.target.value)} placeholder={search} />
       <Select value={stage} onValueChange={onStageChange}>
         <SelectTrigger>
-          <SelectValue placeholder="Этап" />
+          <SelectValue placeholder={stageLabel} />
         </SelectTrigger>
         <SelectContent>
           {stageOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
         </SelectContent>
       </Select>
       <Select value={pilotCohort} onValueChange={onPilotCohortChange}>
-        <SelectTrigger><SelectValue placeholder="Когорта" /></SelectTrigger>
+        <SelectTrigger><SelectValue placeholder={group} /></SelectTrigger>
         <SelectContent>
           {pilotCohortOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
         </SelectContent>
       </Select>
       <Select value={leadView} onValueChange={onLeadViewChange}>
-        <SelectTrigger><SelectValue placeholder="Фильтр" /></SelectTrigger>
+        <SelectTrigger><SelectValue placeholder={filter} /></SelectTrigger>
         <SelectContent>
           {leadViewOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
         </SelectContent>
       </Select>
-      <Button variant="outline" onClick={onRefreshLeads} disabled={loading}>Обновить</Button>
+      <Button variant="outline" onClick={onRefreshLeads} disabled={loading}>{refresh}</Button>
       </div>
     </div>
 
     <div className="mb-3 flex flex-wrap gap-2">
-      <Button size="sm" variant={leadBucket === 'active' ? 'default' : 'outline'} onClick={() => onLeadBucketChange('active')}>В работе</Button>
-      <Button size="sm" variant={leadBucket === 'deferred' ? 'default' : 'outline'} onClick={() => onLeadBucketChange('deferred')}>Отложенные</Button>
+      <Button size="sm" variant={leadBucket === 'active' ? 'default' : 'outline'} onClick={() => onLeadBucketChange('active')}>{active}</Button>
+      <Button size="sm" variant={leadBucket === 'deferred' ? 'default' : 'outline'} onClick={() => onLeadBucketChange('deferred')}>{deferred}</Button>
       {leadViewOptions.filter((option) => ['all', 'ready_for_letter', 'with_contacts', 'deferred', 'errors'].includes(option.value)).map((option) => (
         <Button key={`lead-chip-${option.value}`} size="sm" variant={leadView === option.value ? 'default' : 'outline'} onClick={() => onLeadViewChange(option.value)}>
           {option.label}
@@ -1135,7 +1140,8 @@ export const PartnershipPipelineList = ({
       )}
     </div>
   </div>
-);
+  );
+};
 
 type PartnershipPipelineBulkBarProps = {
   selectedCount: number;
