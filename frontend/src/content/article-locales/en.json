@@ -101,7 +101,7 @@
   {
     "title": "How to raise salon prices and tell your clients",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Root coloring costs $80. The salon is going to raise the price to $90. The master receives 40% of the check, so out of the additional $10, the salon will have $6 left if the consumption of materials does not change. Before updating the price list, answer two questions. How many visits do you need at the new price to earn the same amount? And what amount will the administrator tell a client who has already signed up?",
+    "excerpt": "A root touch-up is going from $80 to $90. If the stylist earns 40% and supplies cost the same, the salon keeps $6 more per visit before overhead. Work out how many visits you need at the new price, then tell clients with upcoming bookings what they’ll pay.",
     "category": "Finance",
     "tags": [
       "Beauty salons",
@@ -113,17 +113,17 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
     "coverAlt": "Colorist weighs dye in salon",
-    "seoTitle": "How to raise prices in a beauty salon and warn customers - LocalOS",
-    "seoDescription": "How to recalculate the price of a service, warn clients and update the price list. Example of calculation for coloring roots.",
+    "seoTitle": "How to raise salon prices and tell your clients | LocalOS",
+    "seoDescription": "A root touch-up is going from $80 to $90. If the stylist earns 40% and supplies cost the same, the salon keeps $6 more per visit before overhead. Work out how many visits you need at the new price, then tell clients with upcoming bookings what they’ll pay.",
     "draft": false,
     "body": [
       {
-        "title": "Step 1. Work out the cost of one service",
-        "body": "Pull up the last few root touch-ups. Check how long each appointment took, how much color you used, and what you paid the stylist. If some appointments take 90 minutes and others take two and a half hours, calculate their costs separately. It may make sense to list them as two services with their own prices.",
+        "title": "Work out the cost of one service",
+        "body": "Review the last few root touch-ups. Check how long they took, how much dye you used and what you paid the stylist. If some visits took 90 minutes and others took two and a half hours, calculate their costs separately. It may make sense to list two services with different prices.",
         "table": {
-          "caption": "A two-hour root touch-up. Supplies cost $18, and the stylist gets 40% of the service price.",
+          "caption": "A two-hour root touch-up. Supplies cost $18 and the stylist receives 40% of the price.",
           "headers": [
-            "In one visit",
+            "Per visit",
             "Old price",
             "New price"
           ],
@@ -139,7 +139,7 @@
               "$36"
             ],
             [
-              "Cost of materials",
+              "Supplies",
               "$18",
               "$18"
             ],
@@ -151,32 +151,32 @@
           ]
         },
         "items": [
-          "At the old price, 30 appointments left the salon $900 after paying for labour and supplies. At the new price, 25 appointments would leave the same amount. Use your own figures to see how many fewer bookings you could take without reducing the amount left after these costs."
+          "At the old price, 30 visits left $900 after stylist pay and supplies. At the new price, 25 visits leave the same amount. Use your own figures to see how many fewer visits the salon can take before it earns less after those costs."
         ]
       },
       {
-        "title": "Step 2: Decide how much those who have already signed up will pay",
-        "body": "Open the journal and look for entries made at the old price. If the client has already been told $80, save this amount for her visit and indicate it in the journal. Then the administrator on shift will see what was agreed upon.",
+        "title": "Decide what clients with existing appointments will pay",
+        "body": "Check the appointment book for visits booked at the old price. If you already quoted a client $80, honor that quote and add it to the booking so whoever is on the desk can see what was agreed.",
         "items": [
-          "“Olga, good afternoon! From December 15, root coloring will cost $90. For your appointment on December 19, we keep the agreed price of $80.”",
-          "If the amount depends on the length of the hair or the dye consumption, write how much the usual option costs and when the specialist will clarify the total. For example, after consultation, before coloring begins."
+          "“Hi Olga! Root touch-ups will cost $90 from December 15. For your December 19 appointment, we’ll keep the $80 price we agreed on.”",
+          "If the price depends on hair length or the amount of dye, say what the client’s usual service costs and when the stylist will confirm the total. For example, after the consultation and before the color is applied."
         ]
       },
       {
-        "title": "Step 3: Update the price where the customer sees it",
-        "body": "On the day of the change, check the price list in the salon, the online registration form, the website, Yandex Maps, 2GIS and the fixed price list in VK. If the administrator sends prices as a ready-made message, update that too. After the edits, open the card from your phone and go to the entry confirmation screen. If there is already $90 in the card, and another $80 in the form, the client will find out about the discrepancy at the most inconvenient moment. How to maintain a price list for a beauty salon on Yandex Maps.",
+        "title": "Update the price wherever clients see it",
+        "body": "Update the salon price list, online booking, website, Yandex Maps, 2GIS and any pinned price list on VK. Update the price message your front desk sends, too. Then open the listing on your phone and follow the booking link to the confirmation screen. If the listing says $90 and the form says $80, fix the mismatch. See how to organize your salon’s price list on Yandex Maps.",
         "bodyLinks": [
           {
-            "text": "How to maintain a price list for a beauty salon on Yandex Maps",
+            "text": "how to organize your salon’s price list on Yandex Maps",
             "href": "/articles/kak-vesti-prais-list-salona-krasoty"
           }
         ]
       },
       {
-        "title": "Step 4. After a month, compare records and money",
-        "body": "Take two comparable periods and see how many entries there were, how many visits took place, and how much money was left after paying for the technician and materials. If 26 people came at the new price instead of 30, according to our example, the salon received $936 after these expenses. If 23 came, it turned out to be $828. A price increase in itself says little about the result.",
+        "title": "Compare bookings and earnings after a month",
+        "body": "Compare two similar periods. Count bookings and completed visits, then work out what was left after stylist pay and supplies. At the new price, 26 completed visits leave $936 in this example, compared with $900 for 30 visits at the old price. With 23 visits at the new price, the salon keeps $828 before overhead.",
         "items": [
-          "When there are fewer entries, ask the administrator what clients were saying. Someone could refuse because of the price, for someone the time was not right, and for others there were still a few weeks until the next coloring. The frequency of repeat visits should be assessed when regular clients reach their usual appointment deadline."
+          "If bookings fall, ask the front desk what clients said. Some may have objected to the price. Others may need a different time or may be due for a touch-up in a few weeks. Check whether regulars return when they would normally be due."
         ]
       }
     ],

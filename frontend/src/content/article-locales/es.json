@@ -118,65 +118,65 @@
     "draft": false,
     "body": [
       {
-        "title": "Paso 1. Cuente un servicio",
-        "body": "Toma las últimas manchas de raíz. Vea cuánto tiempo tardaron, cuánto tinte se usó y cuánto le pagó al técnico. Si bajo el mismo nombre hay visitas de una hora y media y dos y media, contáctelas por separado. Quizás valga la pena crearles dos posiciones con una clara diferencia de precio.",
+        "title": "Calcula el coste de un servicio",
+        "body": "Revisa los últimos retoques de raíces. Apunta cuánto duró cada cita, cuánto tinte se usó y cuánto cobró la profesional. Si unas citas duran hora y media y otras dos horas y media, calcula los costes por separado. Quizá convenga ofrecer dos servicios con precios distintos.",
         "table": {
-          "caption": "Un ejemplo de coloración de raíces de dos horas. Los materiales cuestan 18 €, el maestro recibe el 40%.",
+          "caption": "Un retoque de raíces de dos horas. Los materiales cuestan 18 € y la profesional cobra el 40 % del precio.",
           "headers": [
-            "en una visita",
+            "Por visita",
             "Precio anterior",
-            "Nuevo precio"
+            "Precio nuevo"
           ],
           "rows": [
             [
-              "El cliente paga",
+              "Paga la clienta",
               "80 €",
               "90 €"
             ],
             [
-              "Recibe el maestro",
+              "Cobra la profesional",
               "32 €",
               "36 €"
             ],
             [
-              "costo de materiales",
+              "Materiales",
               "18 €",
               "18 €"
             ],
             [
-              "Restos después del pago del artesano y los materiales.",
+              "Queda tras pagar a la profesional y los materiales",
               "30 €",
               "36 €"
             ]
           ]
         },
         "items": [
-          "Al precio anterior, 30 visitas dejaban al salón 900 € después de estos gastos. Según el nuevo, 25 visitas serán suficientes por la misma cantidad. Este es un cálculo basado en cifras condicionales antes de alquiler, impuestos y otros gastos. Sustituya sus datos para comprender qué reducción de registros soportará el nuevo precio."
+          "Al precio anterior, 30 visitas dejaban 900 € tras pagar a la profesional y los materiales. Con el precio nuevo, bastan 25. Haz el cálculo con tus cifras para saber cuántas visitas puedes perder antes de que baje lo que te queda tras esos gastos."
         ]
       },
       {
-        "title": "Paso 2: Decide cuánto pagarán los que ya se han registrado",
-        "body": "Abra el diario y busque entradas realizadas al precio anterior. Si a la clienta ya le han dicho 80 €, guarde esta cantidad para su visita e indíquelo en el diario. Luego el administrador de turno verá lo acordado.",
+        "title": "Decide cuánto pagarán quienes ya tienen cita",
+        "body": "Revisa la agenda y localiza las citas reservadas con el precio anterior. Si ya le dijiste a una clienta que pagaría 80 €, mantén ese importe y anótalo en su cita. Así, quien esté en recepción sabrá qué precio se acordó.",
         "items": [
-          "\"¡Olga, buenas tardes! A partir del 15 de diciembre la coloración de raíces costará 90 €. Para tu cita del 19 de diciembre mantenemos el precio acordado de 80 €\".",
-          "Si el monto depende del largo del cabello o del consumo de tinte, anotar cuánto cuesta la opción habitual y cuándo el especialista aclarará el total. Por ejemplo, después de la consulta, antes de comenzar a teñir."
+          "«Hola, Olga. A partir del 15 de diciembre, el retoque de raíces costará 90 €. Para tu cita del 19 de diciembre mantenemos los 80 € que acordamos».",
+          "Si el importe depende del largo del pelo o de la cantidad de tinte, indica cuánto cuesta la opción habitual y cuándo se confirmará el total. Por ejemplo, después de la consulta y antes de aplicar el tinte."
         ]
       },
       {
-        "title": "Paso 3: Actualiza el precio donde lo vea el cliente",
-        "body": "El día del cambio, consulte la lista de precios en el salón, el formulario de registro en línea, el sitio web, Yandex Maps, 2GIS y la lista de precios fijos en VK. Si el administrador envía los precios como un mensaje ya preparado, actualícelo también. Después de las ediciones, abra la tarjeta desde su teléfono y vaya a la pantalla de confirmación de entrada. Si ya hay 90 € en la tarjeta y otros 80 € en el formulario, el cliente se enterará de la discrepancia en el momento más inconveniente. Cómo mantener una lista de precios para un salón de belleza en Yandex Maps.",
+        "title": "Actualiza el precio donde lo vea el cliente",
+        "body": "Actualiza las tarifas del salón, la reserva online, la web, Yandex Maps, 2GIS y la lista de precios fijada en VK. Cambia también el mensaje de precios que envía recepción. Abre la ficha desde el móvil y sigue la reserva hasta la pantalla de confirmación. Si la ficha dice 90 € y el formulario dice 80 €, corrígelo. Consulta cómo organizar las tarifas de tu salón en Yandex Maps.",
         "bodyLinks": [
           {
-            "text": "Cómo mantener una lista de precios para un salón de belleza en Yandex Maps",
+            "text": "cómo organizar las tarifas de tu salón en Yandex Maps",
             "href": "/articles/kak-vesti-prais-list-salona-krasoty"
           }
         ]
       },
       {
-        "title": "Paso 4. Después de un mes, compare registros y dinero.",
-        "body": "Tome dos períodos comparables y vea cuántas entradas hubo, cuántas visitas se realizaron y cuánto dinero quedó después de pagar al técnico y los materiales. Si al nuevo precio acudieron 26 personas en lugar de 30, según nuestro ejemplo, el salón recibió 936 € después de estos gastos. Si llegaron 23, resultaron 828 €. Un aumento de precio por sí solo dice poco sobre el resultado.",
+        "title": "Al cabo de un mes, compara citas e ingresos",
+        "body": "Compara dos períodos similares. Cuenta las reservas y las visitas realizadas, y calcula cuánto quedó después de pagar a la profesional y los materiales. En el ejemplo, con 26 visitas al precio nuevo quedan 936 €, frente a los 900 € que dejaban 30 visitas al precio anterior. Con 23 visitas al precio nuevo quedan 828 €, antes de los gastos generales.",
         "items": [
-          "Cuando haya menos entradas, pregunte al administrador qué decían los clientes. Alguien podría negarse por el precio, para alguien no era el momento adecuado y para otros todavía faltaban algunas semanas hasta la siguiente coloración. La frecuencia de las visitas repetidas debe evaluarse cuando los clientes habituales lleguen a la fecha límite habitual para su cita."
+          "Si bajan las reservas, pregunta en recepción qué dijeron los clientes. A unos pudo frenarles el precio. Otros quizá necesitaban otro horario o aún no tenían que retocarse el color. Comprueba si tus clientes habituales vuelven cuando les toca."
         ]
       }
     ],
