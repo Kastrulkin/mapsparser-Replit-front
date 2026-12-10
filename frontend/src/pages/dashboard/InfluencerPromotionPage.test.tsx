@@ -411,6 +411,42 @@ describe('InfluencerPromotionPage accessibility states', () => {
     expect(await screen.findByText('La medición de 7 días se guardó como dato aportado por el negocio.')).toBeInTheDocument();
   });
 
+  const localeChecks: [Language, string, string, string, string][] = [
+    ['ru', 'Статистика размещения', 'Ссылка на публикацию', 'Результаты', 'Эффективность кампаний'],
+    ['en', 'Post performance', 'Publication URL', 'Results', 'Campaign performance'],
+    ['es', 'Estadísticas de la publicación', 'Enlace de la publicación', 'Resultados', 'Rendimiento de las campañas'],
+    ['fr', 'Statistiques de la publication', 'Lien de la publication', 'Résultats', 'Résultats des campagnes'],
+    ['de', 'Beitragsstatistik', 'Link zum Beitrag', 'Ergebnisse', 'Kampagnenergebnisse'],
+    ['el', 'Στατιστικά δημοσίευσης', 'Σύνδεσμος δημοσίευσης', 'Αποτελέσματα', 'Απόδοση καμπανιών'],
+    ['tr', 'Paylaşım istatistikleri', 'Yayın bağlantısı', 'Sonuçlar', 'Kampanya performansı'],
+    ['ar', 'إحصاءات المنشور', 'رابط المنشور', 'النتائج', 'أداء الحملات'],
+    ['th', 'สถิติโพสต์', 'ลิงก์โพสต์', 'ผลลัพธ์', 'ผลการทำแคมเปญ'],
+    ['hy', 'Հրապարակման վիճակագրություն', 'Հրապարակման հղում', 'Արդյունքներ', 'Արշավների արդյունքները'],
+    ['ha', 'Ƙididdigar wallafawa', 'Mahaɗin wallafawa', 'Sakamako', 'Sakamakon kamfen'],
+    ['kk', 'Жарияланым статистикасы', 'Жарияланым сілтемесі', 'Нәтижелер', 'Науқан нәтижелері'],
+  ];
+
+  it.each(localeChecks)('renders publication and results in %s', async (language, stats, publication, results, performance) => {
+    const user = userEvent.setup();
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({
+      overview: {
+        ...emptyOverview.overview,
+        collaborations: [{
+          id: 'collaboration-1', display_name: 'Studio One', status: 'published',
+          deliverables: [{
+            id: 'publication-1', platform: 'instagram', deliverable_type: 'post',
+            verification_status: 'verified',
+          }],
+        }],
+      },
+    });
+    renderPage('/dashboard/influencers/operations?section=collaborations', language);
+    expect(await screen.findByText(stats)).toBeVisible();
+    expect(screen.getByLabelText(publication)).toBeVisible();
+    await user.click(screen.getByRole('tab', { name: results }));
+    expect(screen.getByRole('heading', { name: performance })).toBeVisible();
+  });
+
   it('explains when a collaboration deep link is not available in this business', async () => {
     renderPage('/dashboard/influencers/operations?section=collaborations&collaboration_id=missing&business_id=business-1');
     expect(await screen.findByRole('alert')).toHaveTextContent('Коллаборация из ссылки недоступна');
