@@ -8,6 +8,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { outreachSenderProfileFields } from '@/i18n/outreachSenderProfileFields';
+import { outreachSenderProfileSave } from '@/i18n/outreachSenderProfileSave';
 import { outreachSenderProfileIntro } from '@/i18n/outreachSenderProfileIntro';
 import { newAuth } from '@/lib/auth_new';
 
@@ -120,6 +121,14 @@ export function OutreachSenderProfileSetup({
   const [productOutcome, services, audience, segments, desiredPartnerTypes, recipientRoles, allowedCtas,
     geography, disqualifiers, competenceStory, proofPoints, verifiedCases, allowedOffers, voiceExamples,
     forbiddenClaims, voiceTitle, partnerHint] = outreachSenderProfileFields[language];
+  const [confirmLabel, confirmHint, saveConfirmed, saveDraft, confirmedNotice, incompleteNotice,
+    draftNotice, loadFailed, saveFailed, required] = outreachSenderProfileSave[language];
+  const missingFieldLabels = new Map([
+    ['sender_identity', [name, role, company].join(' · ')],
+    ['sender_experience', competenceStory], ['sender_proof', proofPoints], ['sender_audience', audience],
+    ['sender_offer', allowedOffers], ['sender_voice', voiceExamples], ['sender_forbidden_claims', forbiddenClaims],
+    ['sender_services', services], ['desired_partner_types', desiredPartnerTypes],
+  ]);
   const numberFormat = localizedNumberFormat(language);
   const [form, setForm] = useState<FormState>({ ...emptyForm, companyName: defaultCompanyName });
   const [confirmed, setConfirmed] = useState(false);
@@ -127,7 +136,8 @@ export function OutreachSenderProfileSetup({
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
-  const [error, setError] = useState('');
+  const [failure, setFailure] = useState<{ action: 'load' | 'save'; detail: string } | null>(null);
+  const error = failure && ((language === 'ru' && failure.detail) || (failure.action === 'load' ? loadFailed : saveFailed));
 
   const load = useCallback(async () => {
     if (!businessId) {
@@ -135,7 +145,7 @@ export function OutreachSenderProfileSetup({
       return;
     }
     setLoading(true);
-    setError('');
+    setFailure(null);
     try {
       const payload = await newAuth.makeRequest(`/partnership/sender-profile?business_id=${encodeURIComponent(businessId)}`);
       const profile: SenderProfile | null = payload?.profile || null;
@@ -187,7 +197,7 @@ export function OutreachSenderProfileSetup({
         setConfirmed(false);
       }
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось загрузить профиль');
+      setFailure({ action: 'load', detail: requestError instanceof Error ? requestError.message : '' });
     } finally {
       setLoading(false);
     }
@@ -206,7 +216,7 @@ export function OutreachSenderProfileSetup({
   const save = async () => {
     if (!businessId) return;
     setSaving(true);
-    setError('');
+    setFailure(null);
     setNotice('');
     try {
       const payload = await newAuth.makeRequest('/partnership/sender-profile', {
@@ -239,22 +249,15 @@ export function OutreachSenderProfileSetup({
       });
       const savedCompleteness: ProfileCompleteness | null = payload?.profile_completeness || null;
       const profileConfirmed = Boolean(payload?.profile?.confirmed_at);
-      const missingLabels = (savedCompleteness?.missing_items || [])
-        .map((item) => String(item.label || '').trim())
-        .filter(Boolean);
       setCompleteness(savedCompleteness);
-      setNotice(profileConfirmed
-        ? 'Профиль подтверждён. LocalOS может использовать эти факты в founder-led сообщениях.'
-        : confirmed
-          ? `Профиль сохранён, но пока не подтверждён. Осталось: ${missingLabels.join('; ') || 'заполнить обязательные факты'}.`
-          : 'Профиль сохранён как черновик. Подтвердите его, когда все факты будут точными.');
+      setNotice(profileConfirmed ? confirmedNotice : confirmed ? incompleteNotice : draftNotice);
       onChanged?.({
         confirmed: profileConfirmed,
         ready: Boolean(savedCompleteness?.ready),
       });
       await load();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить профиль');
+      setFailure({ action: 'save', detail: requestError instanceof Error ? requestError.message : '' });
     } finally {
       setSaving(false);
     }
@@ -293,7 +296,7 @@ export function OutreachSenderProfileSetup({
                 {(completeness?.missing_items || []).map((item) => (
                   <li key={String(item.code || item.label)} className="flex gap-2">
                     <span aria-hidden="true">•</span>
-                    <span>{item.label}</span>
+                    <span>{language === 'ru' ? item.label : missingFieldLabels.get(item.code ?? '') ?? required}</span>
                   </li>
                 ))}
               </ul>
@@ -337,14 +340,14 @@ export function OutreachSenderProfileSetup({
           </details>
           <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">
             <div>
-              <div className="text-sm font-semibold text-slate-950">Подтверждаю факты</div>
-              <p className="mt-1 text-xs leading-5 text-slate-600">Включайте только если опыт, кейсы и предложения точны. Если чего-то не хватает, LocalOS сохранит черновик и покажет конкретный список.</p>
+              <div className="text-sm font-semibold text-slate-950">{confirmLabel}</div>
+              <p className="mt-1 text-xs leading-5 text-slate-600">{confirmHint}</p>
             </div>
-            <Switch checked={confirmed} onCheckedChange={setConfirmed} aria-label="Подтвердить факты профиля" />
+            <Switch checked={confirmed} onCheckedChange={setConfirmed} aria-label={confirmLabel} />
           </div>
           <Button onClick={() => void save()} disabled={saving || !form.displayName.trim() || !form.roleTitle.trim() || !form.companyName.trim()} className="min-h-11 w-full">
             {saving ? <RefreshCw className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-            {confirmed ? 'Сохранить и подтвердить' : 'Сохранить черновик'}
+            {confirmed ? saveConfirmed : saveDraft}
           </Button>
         </>
       )}
