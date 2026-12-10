@@ -1,3 +1,5 @@
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { localizeTelegramRadarReason, telegramRadarSignalCopy, telegramRadarSignalLabel } from '@/i18n/telegramRadarSignalCopy';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -46,6 +48,8 @@ type Props = {
 export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', sourceSetup = 'visible', demoMode = false }: Props) => {
   const { language } = useLanguage();
   const copy = getDemoWorkspaceCopy(language).telegram;
+  const number = localizedNumberFormat(language);
+  const [, , , , , , scoreLabel, , , updateError, unknownStatus] = telegramRadarSignalCopy[language];
   const [sources, setSources] = useState<RadarSource[]>([]);
   const [opportunities, setOpportunities] = useState<RadarOpportunity[]>([]);
   const [title, setTitle] = useState('');
@@ -104,7 +108,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
         setKeywords(loadedKeywords.join(', '));
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : copy.loadError);
+      setError(language === 'ru' && err instanceof Error ? err.message : copy.loadError);
     } finally {
       setLoading(false);
     }
@@ -139,7 +143,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
       setPeer('');
       await loadRadar();
     } catch (err) {
-      setError(err instanceof Error ? err.message : copy.addError);
+      setError(language === 'ru' && err instanceof Error ? err.message : copy.addError);
     } finally {
       setSaving(false);
     }
@@ -159,9 +163,9 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
       const nextKeywords = Array.isArray(response.data?.keywords) ? response.data.keywords : parseKeywords(keywords);
       setSources(nextSources);
       setKeywords(nextKeywords.join(', '));
-      setSavedMessage(`${copy.savedFor} ${response.data?.updated_sources ?? nextSources.length}`);
+      setSavedMessage(`${copy.savedFor} ${number.format(response.data?.updated_sources ?? nextSources.length)}`);
     } catch (err) {
-      setError(err instanceof Error ? err.message : copy.saveError);
+      setError(language === 'ru' && err instanceof Error ? err.message : copy.saveError);
     } finally {
       setSavingKeywords(false);
     }
@@ -169,11 +173,16 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
 
   const updateStatus = async (opportunityId: string, status: string) => {
     if (!businessId) return;
-    await api.post(`/telegram-opportunity-radar/opportunities/${opportunityId}/status`, {
-      business_id: businessId,
-      status,
-    });
-    setOpportunities((items) => items.map((item) => (item.id === opportunityId ? { ...item, status } : item)));
+    setError('');
+    try {
+      await api.post(`/telegram-opportunity-radar/opportunities/${opportunityId}/status`, {
+        business_id: businessId,
+        status,
+      });
+      setOpportunities((items) => items.map((item) => (item.id === opportunityId ? { ...item, status } : item)));
+    } catch (err) {
+      setError(language === 'ru' && err instanceof Error ? err.message : updateError);
+    }
   };
 
   const newCount = opportunities.filter((item) => item.status === 'new').length;
@@ -196,7 +205,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
                 : copy.settingsDescription}
             </p>
           </div>
-          <Badge variant={newCount > 0 ? 'default' : 'secondary'}>{newCount} {copy.newItems}</Badge>
+          <Badge variant={newCount > 0 ? 'default' : 'secondary'}>{number.format(newCount)} {copy.newItems}</Badge>
         </div>
       </CardHeader>
       <CardContent className="space-y-5">
@@ -288,7 +297,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
         </div>
 
         {error ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
         ) : null}
 
         <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
@@ -315,10 +324,10 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
                 <div key={item.id} className="space-y-3 px-4 py-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-medium text-slate-900">{item.chat_title}</div>
-                    <Badge variant={item.status === 'new' ? 'default' : 'secondary'}>{copy.statuses[item.status] || item.status}</Badge>
+                    <Badge variant={item.status === 'new' ? 'default' : 'secondary'}>{copy.statuses[item.status] || unknownStatus}</Badge>
                   </div>
                   <div className="text-sm leading-6 text-slate-700">{item.message_text}</div>
-                  <div className="text-xs text-slate-500">{item.signal_type} · score {item.score}{item.reason ? ` · ${item.reason}` : ''}</div>
+                  <div className="text-xs text-slate-500">{telegramRadarSignalLabel(language, item.signal_type)} · {scoreLabel} {number.format(item.score)}{item.reason ? ` · ${localizeTelegramRadarReason(language, item.reason)}` : ''}</div>
                   {item.reply_draft ? <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{item.reply_draft}</div> : null}
                   <div className="flex flex-wrap gap-2">
                     <Button type="button" size="sm" variant="outline" className="gap-1" onClick={() => updateStatus(item.id, 'answered')}>
