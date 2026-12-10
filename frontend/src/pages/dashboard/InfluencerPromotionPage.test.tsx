@@ -392,6 +392,7 @@ describe('InfluencerPromotionPage accessibility states', () => {
     });
     renderPage('/dashboard/influencers/operations?section=collaborations', 'es');
     expect(await screen.findByText('Estadísticas de la publicación')).toBeInTheDocument();
+    expect(screen.getByText('Instagram · Publicación')).toBeInTheDocument();
     const checkpoint = screen.getByRole('button', { name: '7 días' });
     expect(checkpoint).toBeEnabled();
     expect(screen.getByLabelText('Formato del contenido')).toHaveValue('post');
