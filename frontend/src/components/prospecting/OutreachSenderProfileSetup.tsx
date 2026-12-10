@@ -7,6 +7,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { outreachSenderProfileFields } from '@/i18n/outreachSenderProfileFields';
 import { outreachSenderProfileIntro } from '@/i18n/outreachSenderProfileIntro';
 import { newAuth } from '@/lib/auth_new';
 
@@ -116,6 +117,9 @@ export function OutreachSenderProfileSetup({
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [title, hint, loadingLabel, readyLabel, missingLabel, progress, review, name, role, company,
     audienceTitle, audienceHint] = outreachSenderProfileIntro[language];
+  const [productOutcome, services, audience, segments, desiredPartnerTypes, recipientRoles, allowedCtas,
+    geography, disqualifiers, competenceStory, proofPoints, verifiedCases, allowedOffers, voiceExamples,
+    forbiddenClaims, voiceTitle, partnerHint] = outreachSenderProfileFields[language];
   const numberFormat = localizedNumberFormat(language);
   const [form, setForm] = useState<FormState>({ ...emptyForm, companyName: defaultCompanyName });
   const [confirmed, setConfirmed] = useState(false);
@@ -304,31 +308,31 @@ export function OutreachSenderProfileSetup({
             <div className="font-semibold text-slate-950">{audienceTitle}</div>
             <p className="mt-1 text-sm leading-6 text-slate-600">{audienceHint}</p>
             <div className="mt-3 space-y-3">
-              <Textarea value={form.productOutcome} onChange={(event) => update('productOutcome', event.target.value)} placeholder="Какой результат получает клиент или партнёр" className="min-h-20 bg-white" />
-              <Textarea value={form.services} onChange={(event) => update('services', event.target.value)} placeholder="Ваши услуги — по одной на строку" className="min-h-20 bg-white" />
-              <Textarea value={form.audience} onChange={(event) => update('audience', event.target.value)} placeholder="Кому полезны ваши услуги: аудитория и её контекст" className="min-h-20 bg-white" />
+              <Textarea value={form.productOutcome} onChange={(event) => update('productOutcome', event.target.value)} placeholder={productOutcome} className="min-h-20 bg-white" />
+              <Textarea value={form.services} onChange={(event) => update('services', event.target.value)} placeholder={services} className="min-h-20 bg-white" />
+              <Textarea value={form.audience} onChange={(event) => update('audience', event.target.value)} placeholder={audience} className="min-h-20 bg-white" />
               <div className="grid gap-3 sm:grid-cols-2">
-                <Textarea value={form.segments} onChange={(event) => update('segments', event.target.value)} placeholder="Целевые сегменты — по одному на строку" className="min-h-20 bg-white" />
+                <Textarea value={form.segments} onChange={(event) => update('segments', event.target.value)} placeholder={segments} className="min-h-20 bg-white" />
                 <div>
-                  <Textarea value={form.desiredPartnerTypes} onChange={(event) => update('desiredPartnerTypes', event.target.value)} placeholder="Желаемые типы партнёров — по одному на строку" className="min-h-20 bg-white" />
-                  <p className="mt-1 text-xs leading-5 text-slate-500">LocalOS подставляет категории из вашей текущей воронки. Оставьте только те, с кем действительно хотите работать.</p>
+                  <Textarea value={form.desiredPartnerTypes} onChange={(event) => update('desiredPartnerTypes', event.target.value)} placeholder={desiredPartnerTypes} className="min-h-20 bg-white" />
+                  <p className="mt-1 text-xs leading-5 text-slate-500">{partnerHint}</p>
                 </div>
-                <Textarea value={form.recipientRoles} onChange={(event) => update('recipientRoles', event.target.value)} placeholder="Роли получателей — по одной на строку" className="min-h-20 bg-white" />
-                <Textarea value={form.allowedCtas} onChange={(event) => update('allowedCtas', event.target.value)} placeholder="Допустимые следующие шаги — по одному на строку" className="min-h-20 bg-white" />
+                <Textarea value={form.recipientRoles} onChange={(event) => update('recipientRoles', event.target.value)} placeholder={recipientRoles} className="min-h-20 bg-white" />
+                <Textarea value={form.allowedCtas} onChange={(event) => update('allowedCtas', event.target.value)} placeholder={allowedCtas} className="min-h-20 bg-white" />
               </div>
-              <Input value={form.geography} onChange={(event) => update('geography', event.target.value)} placeholder="География поиска и работы" className="min-h-11 bg-white" />
-              <Textarea value={form.disqualifiers} onChange={(event) => update('disqualifiers', event.target.value)} placeholder="Кого исключать из поиска — по одному условию на строку" className="min-h-20 bg-white" />
+              <Input value={form.geography} onChange={(event) => update('geography', event.target.value)} placeholder={geography} className="min-h-11 bg-white" />
+              <Textarea value={form.disqualifiers} onChange={(event) => update('disqualifiers', event.target.value)} placeholder={disqualifiers} className="min-h-20 bg-white" />
             </div>
           </div>
-          <Textarea value={form.competenceStory} onChange={(event) => update('competenceStory', event.target.value)} placeholder="Какой опыт делает вас релевантными для этого типа партнёров" className="min-h-24 bg-white" />
-          <Textarea value={form.proofPoints} onChange={(event) => update('proofPoints', event.target.value)} placeholder="Подтверждённые факты и результаты — по одному на строку" className="min-h-24 bg-white" />
-          <Textarea value={form.verifiedCases} onChange={(event) => update('verifiedCases', event.target.value)} placeholder="Проверенные кейсы — по одному на строку" className="min-h-24 bg-white" />
-          <Textarea value={form.allowedOffers} onChange={(event) => update('allowedOffers', event.target.value)} placeholder="Что можно предлагать — по одному варианту на строку" className="min-h-20 bg-white" />
+          <Textarea value={form.competenceStory} onChange={(event) => update('competenceStory', event.target.value)} placeholder={competenceStory} className="min-h-24 bg-white" />
+          <Textarea value={form.proofPoints} onChange={(event) => update('proofPoints', event.target.value)} placeholder={proofPoints} className="min-h-24 bg-white" />
+          <Textarea value={form.verifiedCases} onChange={(event) => update('verifiedCases', event.target.value)} placeholder={verifiedCases} className="min-h-24 bg-white" />
+          <Textarea value={form.allowedOffers} onChange={(event) => update('allowedOffers', event.target.value)} placeholder={allowedOffers} className="min-h-20 bg-white" />
           <details className="border-t border-slate-200 pt-2">
-            <summary className="min-h-10 cursor-pointer text-sm font-semibold text-slate-700">Голос и запрещённые утверждения</summary>
+            <summary className="min-h-10 cursor-pointer text-sm font-semibold text-slate-700">{voiceTitle}</summary>
             <div className="space-y-3 pt-3">
-              <Textarea value={form.voiceExamples} onChange={(event) => update('voiceExamples', event.target.value)} placeholder="Примеры ваших живых сообщений" className="min-h-20 bg-white" />
-              <Textarea value={form.forbiddenClaims} onChange={(event) => update('forbiddenClaims', event.target.value)} placeholder="Что нельзя утверждать" className="min-h-20 bg-white" />
+              <Textarea value={form.voiceExamples} onChange={(event) => update('voiceExamples', event.target.value)} placeholder={voiceExamples} className="min-h-20 bg-white" />
+              <Textarea value={form.forbiddenClaims} onChange={(event) => update('forbiddenClaims', event.target.value)} placeholder={forbiddenClaims} className="min-h-20 bg-white" />
             </div>
           </details>
           <div className="flex items-start justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4">

@@ -1,0 +1,92 @@
+import type { Language } from './LanguageContext.logic';
+
+export const outreachSenderProfileFields: Record<Language, readonly [
+  productOutcome: string, services: string, audience: string, segments: string, desiredPartnerTypes: string, recipientRoles: string,
+  allowedCtas: string, geography: string, disqualifiers: string, competenceStory: string, proofPoints: string, verifiedCases: string,
+  allowedOffers: string, voiceExamples: string, forbiddenClaims: string, voiceTitle: string, partnerHint: string,
+]> = {
+  ru: [
+    "Что получает клиент или партнёр", "Ваши услуги — по одной на строку", "Кому полезны ваши услуги", "Целевые сегменты — по одному на строку",
+    "Типы партнёров — по одному на строку", "Роли получателей — по одной на строку", "Что можно предложить в качестве следующего шага — по одному варианту на строку", "Где искать партнёров и работать с ними",
+    "Кого исключать из поиска — по одному условию на строку", "Какой ваш опыт пригодится этим партнёрам", "Подтверждённые факты и результаты — по одному на строку", "Проверенные кейсы — по одному на строку",
+    "Что можно предлагать — по одному варианту на строку", "Примеры ваших сообщений", "Что нельзя утверждать", "Тон сообщений и ограничения",
+    "LocalOS подставляет категории из вашей текущей воронки. Оставьте только те, с кем хотите работать.",
+  ],
+  en: [
+    "What customers or partners get", "Your services, one per line", "Who benefits from your services", "Target segments, one per line",
+    "Partner types, one per line", "Recipient roles, one per line", "Next steps you can offer, one per line", "Where to find and work with partners",
+    "Who to exclude, one condition per line", "What experience can help these partners?", "Verified facts and results, one per line", "Verified case studies, one per line",
+    "Offers you can make, one per line", "Examples of your messages", "Claims to avoid", "Writing style and claims to avoid",
+    "LocalOS suggests categories from your current pipeline. Keep only the types you want to work with.",
+  ],
+  es: [
+    "Qué obtiene el cliente o socio", "Tus servicios, uno por línea", "A quién ayudan tus servicios", "Segmentos objetivo, uno por línea",
+    "Tipos de socios, uno por línea", "Cargos de los destinatarios, uno por línea", "Próximos pasos que puedes proponer, uno por línea", "Dónde buscar socios y trabajar con ellos",
+    "A quién excluir, un criterio por línea", "Qué experiencia tuya puede ayudar a estos socios", "Hechos y resultados verificados, uno por línea", "Casos verificados, uno por línea",
+    "Ofertas que puedes hacer, una por línea", "Ejemplos de tus mensajes", "Afirmaciones que debes evitar", "Estilo y afirmaciones que debes evitar",
+    "LocalOS sugiere categorías de tu lista actual. Conserva solo las que te interesan.",
+  ],
+  fr: [
+    "Ce que le client ou le partenaire obtient", "Vos services, un par ligne", "À qui vos services sont utiles", "Segments cibles, un par ligne",
+    "Types de partenaires, un par ligne", "Fonctions des destinataires, une par ligne", "Suites que vous pouvez proposer, une par ligne", "Où chercher des partenaires et travailler avec eux",
+    "Qui exclure, un critère par ligne", "Quelle expérience pouvez-vous apporter à ces partenaires ?", "Faits et résultats vérifiés, un par ligne", "Cas vérifiés, un par ligne",
+    "Offres que vous pouvez faire, une par ligne", "Exemples de vos messages", "Affirmations à éviter", "Ton des messages et affirmations à éviter",
+    "LocalOS suggère des catégories issues de votre liste actuelle. Gardez uniquement celles avec lesquelles vous souhaitez travailler.",
+  ],
+  de: [
+    "Was Kunden oder Partner erhalten", "Ihre Leistungen, eine pro Zeile", "Wer von Ihren Leistungen profitiert", "Zielgruppen, eine pro Zeile",
+    "Partnertypen, einer pro Zeile", "Funktionen der Empfänger, eine pro Zeile", "Mögliche nächste Schritte, einer pro Zeile", "Wo Sie Partner suchen und mit ihnen arbeiten",
+    "Wen Sie ausschließen möchten, ein Kriterium pro Zeile", "Welche Erfahrung hilft diesen Partnern?", "Bestätigte Fakten und Ergebnisse, je eines pro Zeile", "Geprüfte Fallbeispiele, eines pro Zeile",
+    "Mögliche Angebote, eines pro Zeile", "Beispiele für Ihre Nachrichten", "Aussagen, die Sie vermeiden möchten", "Schreibstil und unerwünschte Aussagen",
+    "LocalOS schlägt Kategorien aus Ihrer aktuellen Übersicht vor. Behalten Sie nur die, mit denen Sie arbeiten möchten.",
+  ],
+  el: [
+    "Τι κερδίζει ο πελάτης ή ο συνεργάτης", "Οι υπηρεσίες σας, μία ανά γραμμή", "Ποιοι ωφελούνται από τις υπηρεσίες σας", "Ομάδες-στόχοι, μία ανά γραμμή",
+    "Τύποι συνεργατών, ένας ανά γραμμή", "Ρόλοι παραληπτών, ένας ανά γραμμή", "Επόμενα βήματα που μπορείτε να προτείνετε, ένα ανά γραμμή", "Πού αναζητάτε συνεργάτες και δραστηριοποιείστε",
+    "Ποιους να αποκλείσετε, ένα κριτήριο ανά γραμμή", "Ποια εμπειρία σας είναι χρήσιμη για αυτούς τους συνεργάτες;", "Επαληθευμένα στοιχεία και αποτελέσματα, ένα ανά γραμμή", "Επαληθευμένες μελέτες περίπτωσης, μία ανά γραμμή",
+    "Προσφορές που μπορείτε να κάνετε, μία ανά γραμμή", "Παραδείγματα μηνυμάτων σας", "Ισχυρισμοί που πρέπει να αποφεύγονται", "Ύφος και ισχυρισμοί που πρέπει να αποφεύγονται",
+    "Το LocalOS προτείνει κατηγορίες από την τρέχουσα λίστα σας. Κρατήστε μόνο όσες σας ενδιαφέρουν.",
+  ],
+  tr: [
+    "Müşteri veya iş ortağı ne kazanır?", "Hizmetleriniz, her satıra bir tane", "Hizmetlerinizden kimler yararlanır?", "Hedef gruplar, her satıra bir tane",
+    "İş ortağı türleri, her satıra bir tane", "Alıcıların görevleri, her satıra bir tane", "Önerebileceğiniz sonraki adımlar, her satıra bir tane", "İş ortağı aradığınız ve çalıştığınız bölgeler",
+    "Arama dışında tutacaklarınız, her satıra bir koşul", "Bu iş ortaklarına hangi deneyiminiz fayda sağlar?", "Doğrulanmış bilgiler ve sonuçlar, her satıra bir tane", "Doğrulanmış örnek çalışmalar, her satıra bir tane",
+    "Sunabileceğiniz teklifler, her satıra bir tane", "Mesajlarınızdan örnekler", "Kullanılmaması gereken iddialar", "Mesaj üslubu ve kaçınılacak iddialar",
+    "LocalOS mevcut listenizdeki kategorileri önerir. Yalnızca çalışmak istediklerinizi bırakın.",
+  ],
+  ar: [
+    "ما الذي يحصل عليه العميل أو الشريك؟", "خدماتك، خدمة واحدة في كل سطر", "من يستفيد من خدماتك؟", "الفئات المستهدفة، فئة واحدة في كل سطر",
+    "أنواع الشركاء، نوع واحد في كل سطر", "أدوار المستلمين، دور واحد في كل سطر", "الخطوات التالية التي يمكنك اقتراحها، خطوة في كل سطر", "أين تبحث عن شركاء وأين تعمل معهم؟",
+    "من تريد استبعاده من البحث؟ شرط واحد في كل سطر", "ما الخبرة التي يمكنك تقديمها لهؤلاء الشركاء؟", "حقائق ونتائج موثّقة، بند واحد في كل سطر", "دراسات حالة موثّقة، واحدة في كل سطر",
+    "العروض التي يمكنك تقديمها، عرض واحد في كل سطر", "أمثلة على رسائلك", "ادعاءات ينبغي تجنّبها", "أسلوب الرسائل والادعاءات التي ينبغي تجنّبها",
+    "يقترح LocalOS فئات من قائمتك الحالية. احتفظ فقط بالفئات التي ترغب في العمل معها.",
+  ],
+  th: [
+    "ลูกค้าหรือพาร์ตเนอร์จะได้อะไร", "บริการของคุณ บรรทัดละหนึ่งรายการ", "ใครได้ประโยชน์จากบริการของคุณ", "กลุ่มเป้าหมาย บรรทัดละหนึ่งกลุ่ม",
+    "ประเภทพาร์ตเนอร์ บรรทัดละหนึ่งประเภท", "ตำแหน่งของผู้รับ บรรทัดละหนึ่งตำแหน่ง", "ขั้นตอนถัดไปที่เสนอได้ บรรทัดละหนึ่งข้อ", "พื้นที่ที่คุณค้นหาและทำงานกับพาร์ตเนอร์",
+    "เกณฑ์คัดออกจากการค้นหา บรรทัดละหนึ่งข้อ", "ประสบการณ์ใดของคุณจะเป็นประโยชน์กับพาร์ตเนอร์เหล่านี้", "ข้อเท็จจริงและผลลัพธ์ที่ยืนยันแล้ว บรรทัดละหนึ่งข้อ", "กรณีศึกษาที่ตรวจสอบแล้ว บรรทัดละหนึ่งกรณี",
+    "สิ่งที่เสนอได้ บรรทัดละหนึ่งข้อ", "ตัวอย่างข้อความของคุณ", "ข้อความอ้างอิงที่ควรหลีกเลี่ยง", "สำนวนและข้อกล่าวอ้างที่ควรหลีกเลี่ยง",
+    "LocalOS แนะนำหมวดหมู่จากรายการปัจจุบันของคุณ เก็บไว้เฉพาะกลุ่มที่คุณอยากร่วมงานด้วย",
+  ],
+  hy: [
+    "Ի՞նչ է ստանում հաճախորդը կամ գործընկերը", "Ձեր ծառայությունները՝ մեկական տողում", "Ո՞ւմ են օգտակար ձեր ծառայությունները", "Թիրախային խմբերը՝ մեկական տողում",
+    "Գործընկերների տեսակները՝ մեկական տողում", "Ստացողների պաշտոնները՝ մեկական տողում", "Առաջարկվող հաջորդ քայլերը՝ մեկական տողում", "Որտե՞ղ եք փնտրում գործընկերներ և աշխատում նրանց հետ",
+    "Ո՞ւմ բացառել որոնումից՝ մեկ պայման յուրաքանչյուր տողում", "Ձեր ո՞ր փորձն է օգտակար այս գործընկերներին", "Ստուգված փաստերն ու արդյունքները՝ մեկական տողում", "Ստուգված օրինակները՝ մեկական տողում",
+    "Ձեր առաջարկները՝ մեկական տողում", "Ձեր հաղորդագրությունների օրինակները", "Պնդումներ, որոնցից պետք է խուսափել", "Գրելու ոճը և անցանկալի պնդումները",
+    "LocalOS-ն առաջարկում է կատեգորիաներ ձեր ընթացիկ ցանկից։ Պահեք միայն այն խմբերը, որոնց հետ ուզում եք աշխատել։",
+  ],
+  ha: [
+    "Abin da abokin ciniki ko abokin hulɗa zai samu", "Ayyukanka, ɗaya a kowane layi", "Wa ayyukanka za su amfana?", "Rukunin da kake nema, ɗaya a kowane layi",
+    "Nau’in abokan hulɗa, ɗaya a kowane layi", "Matsayin masu karɓa, ɗaya a kowane layi", "Matakan gaba da za ka iya bayarwa, ɗaya a kowane layi", "Inda za ka nemo abokan hulɗa da aiki tare da su",
+    "Wa za a cire daga bincike, sharadi ɗaya a kowane layi", "Wace ƙwarewarka za ta taimaki waɗannan abokan hulɗa?", "Tabbatattun bayanai da sakamako, ɗaya a kowane layi", "Misalan aikin da aka tabbatar, ɗaya a kowane layi",
+    "Abin da za ka iya tayarwa, ɗaya a kowane layi", "Misalan saƙonninka", "Iƙirarin da ya kamata a guje wa", "Salon rubutu da iƙirarin da za a guje wa",
+    "LocalOS na ba da shawarar rukuni daga jerinka na yanzu. Bar waɗanda kake son aiki da su kawai.",
+  ],
+  kk: [
+    "Клиент немесе серіктес қандай нәтиже алады?", "Қызметтеріңіз, әр жолға біреуден", "Қызметтеріңіз кімге пайдалы?", "Мақсатты топтар, әр жолға біреуден",
+    "Серіктес түрлері, әр жолға біреуден", "Хат алушылардың лауазымдары, әр жолға біреуден", "Ұсына алатын келесі қадамдар, әр жолға біреуден", "Серіктестерді қайда іздеп, қайда жұмыс істейсіз?",
+    "Іздеуден кімді алып тастау керек? Әр жолға бір шарт", "Қандай тәжірибеңіз осы серіктестерге пайдалы?", "Расталған деректер мен нәтижелер, әр жолға біреуден", "Тексерілген жұмыс мысалдары, әр жолға біреуден",
+    "Не ұсына аласыз? Әр жолға бір нұсқа", "Хабарламаларыңыздың мысалдары", "Нені айтуға болмайды?", "Жазу мәнері және айтуға болмайтын тұжырымдар",
+    "LocalOS қазіргі тізіміңіздегі санаттарды ұсынады. Тек бірге жұмыс істегіңіз келетін санаттарды қалдырыңыз.",
+  ],
+};
