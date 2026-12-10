@@ -1,8 +1,8 @@
 [
   {
-    "title": "Bir müşterinin tavsiyeye göre bir salona maliyeti ne kadardır?",
+    "title": "Tavsiye yoluyla gelen bir müşteri salona ne kadara mal olur?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "Salon, yeni bir müşteriye 250 TL indirim ve onu tavsiye edene 250 TL bonus daha veriyor. 1.250 TL tutarındaki manikürde, sanatçıya, malzemelere ve her iki bonusa da para ödedikten sonra, yalnızca 100 TL'niz kalabilir. Bu koşullar altında \"Bir arkadaş getir\" programını başlatmaya değer mi? Bir ziyareti sayın ve ardından kayıt defterine ikinci kez kaç yeni müşterinin geldiğini kontrol edin.",
+    "excerpt": "Yeni müşteriye verilen indirimi ve onu yönlendiren kişinin kullandığı indirimi ayrı ayrı kaydedin. Sonra maliyeti gerçekten gelen müşteri sayısına bölün.",
     "category": "Müşteriler",
     "tags": [
       "Güzellik salonları",
@@ -14,22 +14,22 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "Bir müşteri arkadaşını salon yöneticisiyle tanıştırıyor",
-    "seoTitle": "Bir müşterinin tavsiyeye göre bir salona maliyeti ne kadardır - LocalOS",
-    "seoDescription": "Bir tavsiyeye göre bir müşterinin değeri nasıl hesaplanır, indirimler ve bonuslar nasıl dikkate alınır ve salona kaç yeni müşterinin döndüğü kontrol edilir.",
+    "seoTitle": "Tavsiye yoluyla gelen bir müşteri salona ne kadara mal olur? | LocalOS",
+    "seoDescription": "İki indirimi, gerçekleşen randevuları ve doğrudan giderleri hesaba katarak tavsiye programınızın maliyetini bulun. Ardından kaç müşterinin tekrar geldiğine bakın.",
     "draft": false,
     "body": [
       {
-        "title": "Adım 1. Her iki bonusu da hesaplayın",
-        "body": "Diyelim ki müşteriye indirim yapılmış olsa bile usta manikür için 500 TL alıyor. Malzemelerin maliyeti 150 TL. Yeni müşteri anında 250 TL indirim alır ve onu davet eden kişi bonusunu bir sonraki ziyaretinde harcayabilir.",
+        "title": "1. Adım. İki indirimi de hesaba katın",
+        "body": "Müşteri indirim alsa bile manikür uzmanına 500 TL ödediğinizi varsayalım. Malzeme gideri 150 TL. Yeni müşteri ilk randevuda 250 TL indirim alıyor. Onu yönlendiren müşteri de sonraki randevusunda kullanabileceği 250 TL indirim kazanıyor.",
         "table": {
-          "caption": "Manikür örneğini kullanarak hesaplama",
+          "caption": "Manikür tavsiyesinin maliyeti",
           "headers": [
-            "İlk ziyaret için",
+            "İlk ziyaret",
             "Tutar"
           ],
           "rows": [
             [
-              "Fiyata göre fiyat",
+              "Liste fiyatı",
               "1.250 TL"
             ],
             [
@@ -37,11 +37,11 @@
               "−250 TL"
             ],
             [
-              "Ustanın ödemesi",
+              "Uzman ücreti",
               "−500 TL"
             ],
             [
-              "Malzemeler",
+              "Malzeme gideri",
               "−150 TL"
             ],
             [
@@ -49,48 +49,48 @@
               "350 TL"
             ],
             [
-              "Davet eden müşteri bonusunu kullanırsa",
+              "Yönlendirenin indirimi kullanılırsa",
               "−250 TL"
             ],
             [
-              "Her iki bonusu da dikkate almaya devam ediyor",
+              "İki indirimden sonra kalan",
               "100 TL"
             ]
           ]
         },
         "items": [
-          "Bu, kira, vergiler ve diğer giderlerden önceki bir tahmindir. Kaptan, müşterinin indirimden sonra ödediği tutarın bir yüzdesini alırsa, fiili ödemeyi hesaplamaya koyun.",
-          "Başlarken her iki bonusu da taahhüt edin. Sonuçları topladığınızda, yayınlananları ve halihazırda kullanılanları ayrı ayrı sayın."
+          "Bu hesapta kira, vergi ve diğer genel giderler yok. Uzmanın ücreti müşterinin indirimden sonra ödediği tutara bağlıysa hesapta bu ücreti kullanın.",
+          "Başta her iki indirime de bütçe ayırın. Sonuçlara bakarken verilen ve kullanılan indirim haklarını ayrı ayrı sayın."
         ]
       },
       {
-        "title": "Adım 2. Kimin kimi davet ettiğini yazın",
-        "body": "İlk girişte yönetici şunu sorabilir: “Söyle bana, bizi nasıl öğrendin?” Müşteri bir tavsiye yoluyla geldiyse, kaynağı günlükte işaretleyin ve bonusu kimin alması gerektiğini belirtin.",
+        "title": "2. Adım. Kimin kimi yönlendirdiğini kaydedin",
+        "body": "İlk randevu alınırken resepsiyon “Bizi nereden duydunuz?” diye sorabilir. Müşteri bir tavsiye üzerine geldiyse kaynağı ve indirim hakkını kimin kazanacağını randevu kaydına ekleyin.",
         "items": [
-          "Ne zaman şarj edeceğinize önceden karar verin. Örneğin, yeni bir müşterinin ilk ücretli ziyaretinden sonra. Bu nedenle iptal edilen bir randevu tamamlanmış bir ziyaret olarak sayılmayacaktır."
+          "İndirimin ne zaman tanımlanacağına önceden karar verin. Örneğin yeni müşterinin ilk ücretli ziyaretinden sonra tanımlayabilirsiniz. Böylece iptal edilen randevu gerçekleşmiş sayılmaz."
         ]
       },
       {
-        "title": "Adım 3. Masrafları gelenler arasında paylaştırın",
-        "body": "Diyelim ki 12 kişi bir öneriye dayanarak kaydoldu, ancak 10 kişi geldi. Salon, her biri 250 liralık on indirim verdi ve sayma sırasında davet eden müşteriler, her biri 250 liralık altı bonus kullanmıştı.",
+        "title": "3. Adım. Maliyeti gerçekleşen ziyaretlere bölün",
+        "body": "Tavsiye üzerine 12 kişinin randevu aldığını, 10 kişinin geldiğini düşünün. Gelenlerin her biri 250 TL indirim kullandı. Onları yönlendirenlerden altısı da 250 TL’lik indirim hakkını kullandı.",
         "items": [
-          "4.000 TL kullanılmış indirim ve bonus ortaya çıkıyor. Tamamlanan on ziyarete bölüyoruz ve yeni müşteri başına 400 TL alıyoruz. Kalan dört bonus da harcanırsa maliyet 500 liraya çıkacak.",
-          "Aynı zamanda tanıtım öncesi ve sırasındaki tavsiyelere göre ziyaret sayısını karşılaştırın. Daha önce ayda yaklaşık olarak aynı on kişi geldiyse, kaç ek ziyaretin size ikramiye kazandırdığını kontrol etmeye değer."
+          "Kullanılan indirimler toplam 4.000 TL tutar. Bu tutarı gerçekleşen 10 ziyarete böldüğünüzde yeni müşteri başına 400 TL çıkar. Kalan dört indirim de kullanılırsa tutar müşteri başına 500 TL’ye yükselir.",
+          "Kampanya öncesinde ve sırasında tavsiye yoluyla gerçekleşen ziyaretleri karşılaştırın. Önceden de ayda yaklaşık 10 kişi geliyorsa indirimlerin kaç ek ziyaret getirdiğine bakın."
         ]
       },
       {
-        "title": "4. Adım. Kimin ikinci kez kaydolduğunu görün",
-        "body": "Hizmetin terimini seçin. Müşteriler genellikle üç ila dört hafta sonra manikür için geri geliyorsa, ilk ziyaretten bir ay sonra günlüğü kontrol edin. Renklendirmede süre daha uzun olabilir.",
+        "title": "4. Adım. Kimlerin yeniden geldiğine bakın",
+        "body": "Manikür müşterileri üç dört hafta sonra dönüyorsa ilk ziyaretten yaklaşık bir ay sonra randevu kaydını kontrol edin. Saç boyama için daha uzun süre tanıyın.",
         "items": [
-          "Uzman ve materyaller için ödeme yaptıktan sonra kaç kişinin geri döndüğünü ve tekrarlanan ziyaretlerden kaç kişinin kaldığını karşılaştırın. Çok az sayıda tekrar ziyaret varsa ve her iki bonus da neredeyse ilkinden kalanları tüketiyorsa, daha küçük bir bonusu kontrol edin veya onu yalnızca yeni müşteri getiren kişiye bırakın."
+          "Kaç kişinin geri döndüğünü ve bu ziyaretlerden uzman ücreti ile malzeme düşüldüğünde ne kadar kaldığını hesaplayın. Dönüş azsa ve ilk ziyarette iki indirimden sonra çok az para kalıyorsa daha küçük bir indirim deneyin veya yalnızca yeni müşteriyi yönlendiren kişiye indirim verin."
         ]
       },
       {
-        "title": "Bir sonraki ziyaretin ne zaman önerileceği",
-        "body": "Müşteri zaten gelmiş ve her zamanki randevu saatini kaçırmışsa, ziyaret geçmişine bakın ve uygun bir zaman önerin. Daha fazlasını “Müşterileri salona nasıl geri getirebilirim?” başlıklı makaleden okuyun.",
+        "title": "Bir sonraki randevu ne zaman önerilir?",
+        "body": "Müşterinin her zamanki ziyaret aralığı geçtiyse geçmiş randevularına bakıp uygun bir saat önerin. Ayrıntılar için Müşterileri salona nasıl geri çağırırsınız? yazısını okuyun.",
         "bodyLinks": [
           {
-            "text": "Müşterileri salona nasıl geri getirebilirim?",
+            "text": "Müşterileri salona nasıl geri çağırırsınız?",
             "href": "/articles/kak-vernut-klientov-v-salon"
           }
         ]

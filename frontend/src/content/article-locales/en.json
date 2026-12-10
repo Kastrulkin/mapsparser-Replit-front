@@ -1,8 +1,8 @@
 [
   {
-    "title": "What does it cost a salon to get a new client through a referral?",
+    "title": "How much does a referral client cost your salon?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "A new client gets $10 off a $50 manicure, and the friend who referred her gets a $10 credit. After paying the nail tech and covering supplies and both discounts, the salon has $4 left. Before you launch the offer, run the numbers for one visit and decide how you’ll track which new clients come back.",
+    "excerpt": "Count the new client’s discount and the credit used by the person who referred them. Then divide the cost by the number of clients who actually came in.",
     "category": "Clients",
     "tags": [
       "Beauty salons",
@@ -14,17 +14,17 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "A client introduces her friend to the salon administrator",
-    "seoTitle": "How much does a salon referral cost? - LocalOS",
-    "seoDescription": "How to calculate the value of a client based on a recommendation, take into account discounts and bonuses, and check how many new clients have returned to the salon.",
+    "seoTitle": "How much does a referral client cost your salon? | LocalOS",
+    "seoDescription": "Calculate the cost of salon referrals using two discounts, completed visits and direct expenses. Then check how many clients return.",
     "draft": false,
     "body": [
       {
-        "title": "Step 1. Calculate both bonuses",
+        "title": "Step 1. Budget for both discounts",
         "body": "Say you pay the nail tech $20 per manicure, even when the client gets a discount. Supplies cost $6. The new client gets $10 off today, and the friend who referred her can use her $10 credit at her next appointment.",
         "table": {
           "caption": "Cost of a manicure referral",
           "headers": [
-            "For the first visit",
+            "First visit",
             "Amount"
           ],
           "rows": [
@@ -37,19 +37,19 @@
               "−$10"
             ],
             [
-              "Nail tech pay",
+              "Technician pay",
               "−$20"
             ],
             [
-              "Materials",
+              "Supplies",
               "−$6"
             ],
             [
-              "Remaining after direct expenses",
+              "Left after direct expenses",
               "$14"
             ],
             [
-              "If the inviting client uses her bonus",
+              "Referral credit, if used",
               "−$10"
             ],
             [
@@ -64,29 +64,29 @@
         ]
       },
       {
-        "title": "Step 2. Write down who invited whom",
-        "body": "At the first entry, the administrator may ask: “Tell me, how did you find out about us?” If the client came through a recommendation, mark the source in the journal and specify who should receive the bonus.",
+        "title": "Step 2. Record who referred whom",
+        "body": "At the first booking, the receptionist can ask “How did you hear about us?” If someone referred the client, record their name and who should receive the credit.",
         "items": [
-          "Decide in advance when to charge it. For example, after the first paid visit of a new client. Thus, an appointment that has been canceled will not be counted as a completed visit."
+          "Decide when to issue the credit. For example, you can issue it after the new client’s first paid visit so canceled appointments don’t count."
         ]
       },
       {
-        "title": "Step 3. Divide the costs among those who came",
-        "body": "Let’s say 12 people signed up based on a recommendation, but ten showed up. The salon gave ten discounts of $10 each, and by the time of counting, the inviting clients had used six bonuses of $10 each.",
+        "title": "Step 3. Divide the cost by completed referral visits",
+        "body": "Say 12 people booked through a referral, but only ten came in. All ten received a $10 discount. Six of the people who referred them have used their $10 credits so far.",
         "items": [
-          "It turns out $160 of used discounts and bonuses. We divide by ten completed visits and get $16 per new client. If the remaining four bonuses are also spent, the cost will increase to $20.",
-          "At the same time, compare the number of visits based on recommendations before and during the promotion. If previously approximately the same ten people came in a month, it’s worth checking how many additional visits gave you bonuses."
+          "The discounts and credits used total $160. Divide that by ten completed visits to get $16 per new client. If the last four credits are used, the cost rises to $20 per client.",
+          "Compare completed referral visits before and during the offer. If you already got about ten referral visits in a comparable month, check whether the offer brought in any additional visits."
         ]
       },
       {
         "title": "Step 4. Check who came back",
         "body": "Use the usual time between visits for that service. If manicure clients tend to come back every three to four weeks, check your booking records a month after the first visit. For hair color, give clients more time.",
         "items": [
-          "Compare how many people returned and how many remained from repeat visits after paying for the specialist and materials. If there are few repeat visits, and both bonuses almost eat up the remainder from the first, check a smaller bonus or leave it only for the one who brought a new client."
+          "Count who returned and how much their repeat visits brought in after technician pay and supplies. If few people return and the first visit leaves very little after both offers, try a smaller credit or give it only to the person who made the referral."
         ]
       },
       {
-        "title": "When to suggest next visit",
+        "title": "When to suggest another visit",
         "body": "If the client has already come and missed her usual appointment time, look at the visit history and suggest a suitable time. Read more in the article “How to bring clients back to the salon.”",
         "bodyLinks": [
           {
