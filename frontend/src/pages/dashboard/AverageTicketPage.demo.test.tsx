@@ -63,6 +63,7 @@ it('renders the working matrix tabs in the selected language', async () => {
   window.localStorage.setItem('language', 'es');
   vi.mocked(newAuth.makeRequest).mockResolvedValue({
     latest_matrix: { id: 'matrix', matrix: { rows: [] } },
+    kpis: { average_ticket: 1440.25, add_on_rate: 14.5 },
   });
 
   render(
@@ -78,6 +79,9 @@ it('renders the working matrix tabs in the selected language', async () => {
   );
 
   const matrixTab = await screen.findByRole('tab', { name: 'Matriz de ventas adicionales' });
+  const currency = new Intl.NumberFormat('es-ES', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+  expect(screen.getByText(currency.format(1440.25).replace(/\s+/g, ' '))).toBeVisible();
+  expect(screen.getByText('14,5 %')).toBeVisible();
   expect(screen.getByText('Hoy no hay citas que coincidan')).toBeInTheDocument();
   fireEvent.mouseDown(matrixTab, { button: 0, ctrlKey: false });
   expect(await screen.findByRole('columnheader', { name: 'Servicio principal' })).toBeInTheDocument();

@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import {
 	BadgeCheck,
 	CalendarDays,
@@ -195,16 +196,6 @@ type LinkWithRow = {
   addon: AverageTicketAddon;
 };
 
-const rub = (value?: number | null) => {
-  if (value == null) return '—';
-  return new Intl.NumberFormat('ru-RU', { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 }).format(value);
-};
-
-const pct = (value?: number | null) => {
-  if (value == null) return '—';
-  return `${value}%`;
-};
-
 const serviceName = (item?: ServiceItem) => item?.optimized_name || item?.name || '';
 
 const flattenLinks = (matrix?: AverageTicketMatrix | null): LinkWithRow[] => {
@@ -251,6 +242,12 @@ const BusinessAverageTicketPage = () => {
   const { toast } = useToast();
   const { language, t } = useLanguage();
   const copy = getDemoWorkspaceCopy(language).averageTicket;
+  const number = localizedNumberFormat(language);
+  const currency = localizedNumberFormat(language, { style: 'currency', currency: 'RUB', maximumFractionDigits: 0 });
+  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 2 });
+  const money = (value?: number | null) => value == null ? '—' : currency.format(value);
+  const pct = (value?: number | null) => value == null ? '—' : percent.format(value / 100);
+
   const [
     daily, matrixTitle, scripts, bundles, beforeVisit, duringVisit, checkout, nextVisit,
     sameVisit, consultation, avoid, draft, active, disabled, primary, addOn, timing,
@@ -546,11 +543,11 @@ const BusinessAverageTicketPage = () => {
         <>
           <DashboardCompactMetricsRow
             items={[
-              { label: copy.averageTicket, value: rub(overview?.kpis?.average_ticket), hint: `${copy.averageTicketHint}: ${pct(overview?.kpis?.average_ticket_delta_30d)}` },
+              { label: copy.averageTicket, value: money(overview?.kpis?.average_ticket), hint: `${copy.averageTicketHint}: ${pct(overview?.kpis?.average_ticket_delta_30d)}` },
               { label: copy.addOnRate, value: pct(overview?.kpis?.add_on_rate), hint: copy.addOnRateHint },
-              { label: copy.upsellRevenue, value: rub(overview?.kpis?.upsell_revenue), hint: copy.upsellRevenueHint, tone: overview?.kpis?.upsell_revenue ? 'positive' : 'default' },
-              { label: copy.packages, value: overview?.kpis?.package_sales ?? 0, hint: `${copy.conversion}: ${pct(overview?.kpis?.package_conversion)}` },
-              { label: copy.potential, value: rub(overview?.kpis?.potential_growth), hint: copy.potentialHint },
+              { label: copy.upsellRevenue, value: money(overview?.kpis?.upsell_revenue), hint: copy.upsellRevenueHint, tone: overview?.kpis?.upsell_revenue ? 'positive' : 'default' },
+              { label: copy.packages, value: number.format(overview?.kpis?.package_sales ?? 0), hint: `${copy.conversion}: ${pct(overview?.kpis?.package_conversion)}` },
+              { label: copy.potential, value: money(overview?.kpis?.potential_growth), hint: copy.potentialHint },
             ]}
           />
 
@@ -570,7 +567,7 @@ const BusinessAverageTicketPage = () => {
           ) : (
             <Tabs defaultValue="daily" className="space-y-6">
               {!!matrix.business_knowledge_sources?.length && <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring">{sources}</summary><ul className="mt-3 grid gap-2">{matrix.business_knowledge_sources.map(source=><li key={source.id}><Link className="underline" to={source.href}>{source.label||source.source}</Link></li>)}</ul><p className="mt-3 text-muted-foreground">{sourcesHelp}</p></details>}
-              <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:grid-cols-4">
+              <TabsList aria-label={copy.title} className="grid w-full grid-cols-2 lg:w-auto lg:grid-cols-4">
                 <TabsTrigger value="daily">{daily}</TabsTrigger>
                 <TabsTrigger value="matrix">{matrixTitle}</TabsTrigger>
                 <TabsTrigger value="scripts">{scripts}</TabsTrigger>
@@ -729,8 +726,8 @@ const BusinessAverageTicketPage = () => {
                             {(item.service_names || item.services || []).join(' + ') || noServices}
                           </div>
                           <div className="mt-3 flex flex-wrap gap-2 text-sm">
-                            <Badge variant="outline">{listTotal}: {rub(item.base_total)}</Badge>
-                            <Badge variant="outline">{bundlePrice}: {rub(item.package_price)}</Badge>
+                            <Badge variant="outline">{listTotal}: {money(item.base_total)}</Badge>
+                            <Badge variant="outline">{bundlePrice}: {money(item.package_price)}</Badge>
                             <Badge variant={item.status === 'active' ? 'default' : 'secondary'}>{statusLabel[item.status || 'draft'] || item.status}</Badge>
                           </div>
                           <p className="mt-3 text-sm leading-6 text-slate-700">{item.script || item.bonus_text || noScript}</p>
@@ -751,7 +748,7 @@ const BusinessAverageTicketPage = () => {
                 {overview.kpis.by_category.slice(0, 6).map((item) => (
                   <div key={item.category} className="rounded-lg bg-slate-50 p-4 text-sm ring-1 ring-slate-200">
                     <div className="font-semibold text-slate-950">{item.category}</div>
-                    <div className="mt-2 text-slate-600">{offered}: {item.offered} · {bought}: {item.bought}</div>
+                    <div className="mt-2 text-slate-600">{offered}: {number.format(item.offered)} · {bought}: {number.format(item.bought)}</div>
                     <div className="mt-1 text-slate-600">{copy.conversion}: {pct(item.conversion)}</div>
                   </div>
                 ))}
