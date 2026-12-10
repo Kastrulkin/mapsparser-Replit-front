@@ -1,6 +1,6 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, PreviewRunSummaryPanel } from './runs';
@@ -131,4 +131,19 @@ it('uses the localized warning when preview reports an external action', () => {
   expect(screen.queryByText('Sin acciones externas')).not.toBeInTheDocument();
   expect(screen.getByText('Faltan conexiones')).toBeInTheDocument();
   expect(screen.getByText('Pasos completados: 1')).toBeInTheDocument();
+});
+
+it('opens the approval from the localized next-step action', () => {
+  const onNextStepAction = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <PreviewRunSummaryPanel
+        summary={{ is_preview: true, pending_approvals: [{ status: 'pending' }] }}
+        runInput={{ external_side_effects_allowed: false }}
+        onNextStepAction={onNextStepAction}
+      />
+    </LanguageContext.Provider>,
+  );
+  fireEvent.click(screen.getByRole('button', { name: 'Revisar decisiones' }));
+  expect(onNextStepAction).toHaveBeenCalledWith('review_approvals');
 });

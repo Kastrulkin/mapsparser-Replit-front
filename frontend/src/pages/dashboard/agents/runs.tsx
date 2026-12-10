@@ -1,3 +1,4 @@
+import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
 import { automationSimulationCopy } from '@/i18n/automationSimulationCopy';
 import { automationPreviewCopy } from '@/i18n/automationPreviewCopy';
 import { automationDestinationCopy } from '@/i18n/automationDestinationCopy';
@@ -1112,8 +1113,15 @@ export const PreviewRunSummaryPanel = ({
   const safePreview = summary?.safe_preview !== false && runInput.external_side_effects_allowed === false;
   const noExternalActions = safePreview && summary?.external_actions_performed !== true;
   const nextStep = String(summary?.next_step || 'review_preview');
+  const [nextTitle, connect, fix, decisions, check, reviewRun, enable, active,
+    reviewHelp, decisionHelp, activeHelp, ready] = automationNextStepCopy[language];
+  const nextActions = new Map([
+    ['connect_required_integrations', connect], ['fix_preview_error', fix],
+    ['review_approvals', decisions], ['check_activation_gate', check], ['review_preview', reviewRun],
+  ]);
+  const localizedNextAction = nextActions.get(nextStep) || reviewRun;
   const nextStepLabel = String(summary?.next_step_label || 'Проверить preview');
-  const nextStepDescription = String(summary?.next_step_description || summary?.activation_hint || 'Проверьте результат preview и следующий шаг агента.');
+  const nextStepDescription = String((language === 'ru' && (summary?.next_step_description || summary?.activation_hint)) || reviewHelp);
   const activationVersionId = String(activationGate?.active_version_id || runInput.blueprint_version_id || '');
   const isCurrentVersionAlreadyActive = Boolean(activationVersionId && currentActiveVersionId && activationVersionId === currentActiveVersionId);
   const canActivateFromPreview = activationGate?.can_activate === true && Boolean(activationVersionId);
@@ -1163,13 +1171,13 @@ export const PreviewRunSummaryPanel = ({
       detail: canActivateFromPreview ? canActivate : nextStepDescription,
     },
   ];
-  const actionLabel = canActivateFromPreview
-    ? needsHumanDecision
-      ? 'Проверить решение'
-      : isCurrentVersionAlreadyActive
-        ? 'Версия уже активна'
-        : String(activationGate?.primary_action_label || 'Активировать версию')
-    : previewNextStepActionLabel(nextStep, nextStepLabel);
+  const actionLabel = needsHumanDecision
+    ? decisions
+    : canActivateFromPreview
+      ? isCurrentVersionAlreadyActive
+        ? active
+        : String((language === 'ru' && activationGate?.primary_action_label) || enable)
+      : language === 'ru' ? previewNextStepActionLabel(nextStep, nextStepLabel) : localizedNextAction;
   return (
     <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-6 text-sky-950">
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -1240,29 +1248,29 @@ export const PreviewRunSummaryPanel = ({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="font-semibold text-sky-900">
-              Следующий шаг: {needsHumanDecision ? 'проверить решение' : isCurrentVersionAlreadyActive ? 'версия уже активна' : userFacingAgentTechText(nextStepLabel)}
+              {nextTitle}: {needsHumanDecision ? decisions : isCurrentVersionAlreadyActive ? active : userFacingAgentTechText(language === 'ru' ? nextStepLabel : localizedNextAction)}
             </div>
             <div className="mt-1">
               {needsHumanDecision
-                ? 'Агент подготовил результат и остановился. Решите, можно ли использовать его дальше.'
+                ? decisionHelp
                 : isCurrentVersionAlreadyActive
-                  ? 'Эта версия уже активна. Следующее действие - принять или отклонить подготовленный результат, если он ждёт решения.'
+                  ? activeHelp
                   : userFacingAgentTechText(nextStepDescription)}
             </div>
             {canActivateFromPreview && !needsHumanDecision && !isCurrentVersionAlreadyActive ? (
-              <div className="mt-1 font-medium text-emerald-700">Готовность подтверждена: тест без отправки, доступы и логика прошли проверку.</div>
+              <div className="mt-1 font-medium text-emerald-700">{ready}</div>
             ) : null}
           </div>
           {needsHumanDecision && onNextStepAction ? (
-            <Button type="button" size="sm" className="shrink-0" onClick={() => onNextStepAction('review_approvals')} disabled={actionLoading}>
+            <Button type="button" size="sm" className="h-auto max-w-full whitespace-normal py-1.5" onClick={() => onNextStepAction('review_approvals')} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : canActivateFromPreview && onActivateVersion && !isCurrentVersionAlreadyActive ? (
-            <Button type="button" size="sm" className="shrink-0" onClick={() => onActivateVersion(activationVersionId)} disabled={actionLoading}>
+            <Button type="button" size="sm" className="h-auto max-w-full whitespace-normal py-1.5" onClick={() => onActivateVersion(activationVersionId)} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : onNextStepAction ? (
-            <Button type="button" size="sm" variant="outline" className="shrink-0 bg-white" onClick={() => onNextStepAction(nextStep)} disabled={actionLoading}>
+            <Button type="button" size="sm" variant="outline" className="h-auto max-w-full whitespace-normal bg-white py-1.5" onClick={() => onNextStepAction(nextStep)} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : null}
