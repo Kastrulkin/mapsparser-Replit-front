@@ -22,7 +22,7 @@ def read_chunks(dist: Path, entry: str, component: str) -> list[str]:
     ]
 
 
-def check(dist: Path) -> None:
+def check(dist: Path, dashboard_only: bool = False) -> None:
     dashboard_entry = read_entry(dist, "index.html")
     headers = read_chunks(dist, dashboard_entry, "Header")
     if not headers or not all(
@@ -55,6 +55,9 @@ def check(dist: Path) -> None:
     if not maps or any("card-refresh-cost" not in page or legacy_map_hints.search(page) for page in maps):
         raise ValueError("The dashboard must load the compact maps workspace")
 
+    if dashboard_only:
+        return
+
     manifest = json.loads((dist / "public-page-fallbacks.json").read_text(encoding="utf-8"))
     if manifest.get("publicShell") != "public-seo-index.html" or not manifest.get("routes", {}).get("/", {}).get("heading"):
         raise ValueError("Missing public shell or home fallback in the public route manifest")
@@ -65,7 +68,7 @@ def check(dist: Path) -> None:
 
 if __name__ == "__main__":
     try:
-        check(Path(sys.argv[1]))
+        check(Path(sys.argv[1]), dashboard_only="--dashboard-only" in sys.argv[2:])
     except (ValueError, OSError) as error:
         print(str(error), file=sys.stderr)
         sys.exit(1)

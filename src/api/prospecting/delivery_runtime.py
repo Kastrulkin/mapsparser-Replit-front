@@ -395,6 +395,16 @@ def _record_reaction(
         normalized_provider_name = str(provider_name or "").strip()[:64] or None
         normalized_provider_account_id = str(provider_account_id or "").strip()[:255] or None
         normalized_provider_message_id = _normalize_provider_message_id(provider_message_id)
+        # Share the RFC identity lock with Gmail history before creating reactions.
+        rfc_id = str((inbound_payload or {}).get("message_id") or "").strip().lower()
+        if normalized_provider_name == "native_email" and normalized_provider_account_id and rfc_id:
+            cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))",
+                        ("email-inbound:" + normalized_provider_account_id + ":" + rfc_id,))
+            cur.execute("""SELECT id FROM outreach_inbound_events WHERE sender_account_id=%s
+                AND channel='email' AND LOWER(raw_payload_json->>'message_id')=%s LIMIT 1""",
+                (normalized_provider_account_id, rfc_id))
+            if cur.fetchone():
+                return None, "Reaction already recorded"
         if normalized_provider_name and normalized_provider_message_id:
             if normalized_provider_name == "native_email":
                 cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))",

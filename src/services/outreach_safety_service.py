@@ -1081,6 +1081,13 @@ def run_dispatch_preflight(
     item = _dict(cursor.fetchone())
     if not item:
         return {"allowed": False, "reason_code": "queue_item_missing"}
+    if item.get('channel') == 'email':
+        from services.outreach_mail_history import gmail_preflight
+        mail_reason = gmail_preflight(cursor, str(item.get('sender_account_id') or ''),
+            item.get('scope_type') or 'business', item.get('business_id'), item.get('normalized_value'),
+            bool((item.get('policy_json') or {}).get('followup_context')) or (item.get('policy_json') or {}).get('approval_mode') == 'riderra_followup')
+        if mail_reason:
+            return {'allowed': False, 'reason_code': mail_reason, 'item': item}
     from services.riderra_acquisition_automation import excluded_company
     from services.riderra_template_authorization_service import BUSINESS_ID
     if str(item.get("business_id") or "") == BUSINESS_ID and excluded_company(
@@ -1908,6 +1915,14 @@ def run_dispatch_preflight(
         return {"allowed": True, "reason_code": "preflight_passed", "recipient_key": current_recipient_key,
                 "riderra_reply_sync_receipt_version": receipt.get("receipt_version"),
                 "validated_dispatch_payload": validated_dispatch_payload, "item": item}
+    if item.get('channel') == 'email':
+        from services.outreach_reply_sync_receipt import load_trusted_email_reply_sync_receipt
+        if author_reply_sync_started_at is None or not load_trusted_email_reply_sync_receipt(
+            cursor, str(item.get('sender_account_id') or ''),
+            required_recipient_emails=[str(item.get('normalized_value') or '')],
+            required_covered_through=author_reply_sync_started_at, max_age_seconds=300,
+        ):
+            return {'allowed': False, 'reason_code': 'email_reply_preflight_unverified', 'item': item}
     return {
         "allowed": True,
         "reason_code": "preflight_passed",

@@ -425,6 +425,9 @@ def google_oauth_callback():
     """
     code = request.args.get('code')
     state = request.args.get('state')
+    if str(state or '').startswith('gmail-read.'):
+        from api.outreach_mail_api import gmail_callback_response
+        return gmail_callback_response()
     error = request.args.get('error')
     
     frontend_url = os.getenv('FRONTEND_URL', 'http://localhost:3000')

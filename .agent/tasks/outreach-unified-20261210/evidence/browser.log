@@ -1,0 +1,15 @@
+[WebServer] (node:62463) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 4 tests using 2 workers
+
+(node:62472) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:62473) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓  1 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (9.4s)
+  ✓  2 [android-360] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (9.6s)
+  ✓  3 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (1.6s)
+  ✓  4 [android-360] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (1.4s)
+
+  4 passed (14.9s)

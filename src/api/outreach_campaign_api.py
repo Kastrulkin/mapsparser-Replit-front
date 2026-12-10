@@ -413,11 +413,16 @@ def _message_queue_status(row: dict[str, Any], *, now: datetime | None = None) -
         return "failed"
     if delivery_status in {"read", "opened"}:
         return "read"
-    if delivery_status in {"delivered", "sent", "sending", "queued"}:
+    if delivery_status in {"delivered", "sent", "sending"}:
         return delivery_status
 
     touch_status = str(row.get("touch_status") or "draft").strip().lower()
     campaign_status = str(row.get("campaign_status") or "draft").strip().lower()
+    if campaign_status == 'paused' or touch_status == 'paused' or delivery_status == 'paused':
+        return 'paused'
+    if delivery_status == 'queued':
+        return 'queued'
+
     if touch_status in MESSAGE_QUEUE_FAILED_STATUSES:
         return "failed"
     if touch_status in {"sent", "delivered", "manual_sent"}:
@@ -442,6 +447,19 @@ def _message_queue_status(row: dict[str, Any], *, now: datetime | None = None) -
     if campaign_status in {"approved", "active"} or touch_status in {"approved", "scheduled"}:
         return "scheduled"
     return touch_status or "draft"
+
+
+def _message_queue_dimensions(row: dict[str, Any], *, now: datetime | None = None) -> dict[str, Any]:
+    current = now or datetime.now(timezone.utc)
+    status = row.get('status') or _message_queue_status(row, now=current)
+    terminal = status in {'sent','delivered','read','replied','cancelled','skipped','reply_cancelled'} or row.get('campaign_status') in {'stopped','cancelled','completed'}
+    when = row.get('scheduled_at')
+    if isinstance(when, datetime) and when.tzinfo is None:
+        when = when.replace(tzinfo=timezone.utc)
+    timing = None if terminal else 'undated' if not isinstance(when, datetime) else 'future' if when > current else 'due'
+    reason = row.get('preflight_reason') or row.get('error_text')
+    readiness = 'done' if terminal else 'paused' if status == 'paused' or row.get('campaign_status') == 'paused' else 'needs_approval' if status == 'draft' else 'blocked' if reason or status == 'failed' else 'manual' if status == 'awaiting_manual_send' else 'ready' if row.get('campaign_status') in {'approved','active'} else 'needs_approval'
+    return {'timing':timing, 'readiness':readiness, 'blocking_reason':reason}
 
 
 def _read_outreach_replies(
@@ -656,6 +674,7 @@ def get_outreach_message_queue():
                 delivery.delivery_status,
                 delivery.provider_message_id,
                 delivery.error_text,
+                COALESCE(delivery.preflight_reason,touch.preflight_reason,ranked.needs_attention_reason) AS preflight_reason,
                 delivery.sent_at,
                 delivery.updated_at AS delivery_updated_at,
                 reply.id AS reply_event_id,
@@ -673,7 +692,7 @@ def get_outreach_message_queue():
             LEFT JOIN outreach_sender_accounts sender ON sender.id = touch.sender_account_id
             LEFT JOIN LATERAL (
                 SELECT queue.id, queue.delivery_status, queue.provider_message_id,
-                       queue.error_text, queue.sent_at, queue.updated_at
+                       queue.error_text, queue.preflight_reason, queue.sent_at, queue.updated_at
                 FROM outreachsendqueue queue
                 WHERE queue.campaign_touch_id = touch.id
                 ORDER BY queue.created_at DESC
@@ -698,7 +717,6 @@ def get_outreach_message_queue():
             ) receipt ON TRUE
             WHERE {' AND '.join(where_clauses)}
             ORDER BY COALESCE(delivery.sent_at, touch.scheduled_at, touch.updated_at) DESC
-            LIMIT 5000
             """,
             tuple(params),
         )
@@ -707,11 +725,23 @@ def get_outreach_message_queue():
         summary: dict[str, int] = {"all": 0}
         for item in raw_items:
             item["status"] = _message_queue_status(item)
+            item.update(_message_queue_dimensions(item))
+
             if presentation == "send" and item["status"] == "draft":
                 continue
             summary["all"] += 1
             summary[item["status"]] = summary.get(item["status"], 0) + 1
-            if requested_status and item["status"] != requested_status:
+            if item.get('timing'):
+                summary[item['timing']] = summary.get(item['timing'], 0) + 1
+            if item.get('readiness') == 'paused' and item['status'] != 'paused':
+                summary['paused'] = summary.get('paused', 0) + 1
+            if requested_status in {'future','due','undated'}:
+                if item.get('timing') != requested_status:
+                    continue
+            elif requested_status == 'paused':
+                if item.get('readiness') != 'paused':
+                    continue
+            elif requested_status and item["status"] != requested_status:
                 continue
             items.append(item)
         total = len(items)
@@ -3390,3 +3420,7 @@ def import_ready_emails():
         return jsonify({"success": True, "result": result, "sent_count": 0})
     except ValueError as exc:
         return jsonify({"success": False, "error": str(exc), "reason_code": "ready_email_import_blocked"}), 422
+
+
+from api.outreach_mail_api import register_mail_routes
+register_mail_routes(outreach_campaign_bp)

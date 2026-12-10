@@ -2653,7 +2653,7 @@ export const PartnershipSearchPage: React.FC = () => {
             description=""
             badges={[]}
           >
-            {selectedTask && <Button asChild className="mb-3"><Link to={`/dashboard/operator?business_id=${encodeURIComponent(currentBusinessId || '')}&search_task_id=${encodeURIComponent(selectedTask.id)}&command=${encodeURIComponent('Подготовь письма для подходящих или выбранных компаний этого поиска')}`}>Подготовить письма</Link></Button>}
+            {selectedTask && <Button asChild variant="brand" className="mb-3"><Link to={`/dashboard/operator?business_id=${encodeURIComponent(currentBusinessId || '')}&search_task_id=${encodeURIComponent(selectedTask.id)}&command=${encodeURIComponent('Подготовь письма для подходящих или выбранных компаний этого поиска')}`}>Подготовить письма</Link></Button>}
             <p className="mb-3 text-sm text-muted-foreground">Выбор для работы не заменяет проверку сведений.</p>
             {visibleRawLeads.length === 0 ? (
               <div className="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-4 text-sm text-muted-foreground">
@@ -2931,6 +2931,7 @@ export const PartnershipSearchPage: React.FC = () => {
               onChannelChange={() => {}} onStatusChange={() => {}} onOpenLead={setSelectedLeadId} />
           )}
           {canManageOutreach && workspaceView === 'sent' ? (
+          <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">Ранее зафиксированные результаты касаний</summary>
           <PartnershipSentSection
             reactions={visibleReactions}
             reactionView={reactionView}
@@ -2942,6 +2943,7 @@ export const PartnershipSearchPage: React.FC = () => {
             onRefresh={() => void loadBatches()}
             onConfirmReaction={(reactionId, outcome) => void confirmReaction(reactionId, outcome)}
           />
+          </details>
           ) : null}
 
           {selectedLead ? (

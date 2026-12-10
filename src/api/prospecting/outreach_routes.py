@@ -575,6 +575,13 @@ def _partnership_next_best_action(lead: dict[str, Any]) -> dict[str, Any]:
     )
     has_channel = bool(str(lead.get("selected_channel") or "").strip())
 
+    guard = lead.get('contact_guard') or {}
+    lifecycle = str(lead.get('workstream_lifecycle_status') or lead.get('pipeline_status') or '').lower()
+    if lifecycle in {'closed_lost','suppressed','disqualified','not_relevant'}:
+        return {'code':'closed_contact','label':'Контакт закрыт','hint':'Сохраните историю и причину закрытия. Новые холодные касания запрещены.','priority':'high'}
+    if guard.get('blocked') or lifecycle in {'replied','responded','waiting_reply','contacted','converted'}:
+        return {'code':'continue_conversation','label':'Проверить переписку и следующий шаг',
+                'hint':'Сначала посмотрите последнее входящее, исходящее и текущую задачу. Подготовка карточки доступна отдельно.','priority':'high'}
     if str(lead.get("parsed_identity_status") or "").strip().lower() == "mismatch":
         candidate_name = str(lead.get("parsed_candidate_name") or "другая компания").strip()
         return {
@@ -2218,6 +2225,16 @@ def partnership_prepared_messages():
     try:
         from services import partnership_prepared_campaigns as prepared
         cur=conn.cursor(cursor_factory=RealDictCursor)
+        from services import outreach_import_recovery as recovery
+        actor_id=str(user.get('user_id') or user.get('id'))
+        if request.method=='POST' and data.get('action')=='import_begin':
+            batch=recovery.begin(cur,business_id,user,data.get('items'),data.get('filename',''))
+            conn.commit()
+            return jsonify(batch=batch,messages_sent=0)
+        if request.method=='POST' and data.get('action')=='import_contact':
+            result=recovery.fix_contact(cur,business_id,user,data.get('import_job_id'),data.get('row_index'),data.get('contact'))
+            conn.commit()
+            return jsonify(result)
         if request.method=='GET' and data.get('job_id'):
             return jsonify(job=prepared.preparation_status(cur,business_id=business_id,user_id=str(user.get('user_id') or user.get('id')),job_id=str(data['job_id'])))
         if request.method=='GET':
@@ -2229,12 +2246,28 @@ def partnership_prepared_messages():
                 except GroupNotFound:
                     return jsonify(error='search_task_not_found'),404
                 lead_ids = group['lead_ids']
-            return jsonify(items=prepared.list_prepared(cur,business_id=business_id,user_id=str(user.get('user_id') or user.get('id')),lead_ids=lead_ids),jobs=prepared.list_preparation_jobs(cur,business_id=business_id,user_id=str(user.get('user_id') or user.get('id')),lead_ids=lead_ids))
+            return jsonify(items=prepared.list_prepared(cur,business_id=business_id,user_id=actor_id,lead_ids=lead_ids),jobs=prepared.list_preparation_jobs(cur,business_id=business_id,user_id=actor_id,lead_ids=lead_ids),last_import=recovery.load(cur,business_id,actor_id) if lead_ids is None else None)
         if data.get('action')=='review':
             result=prepared.review_copy(cur,business_id=business_id,user=user,campaign_id=str(data.get('campaign_id') or ''),digest=str(data.get('review_digest') or ''))
         else:
             if data.get('save') is not True:return jsonify(error='Подтвердите сохранение черновиков.'),400
-            job=prepared.enqueue_preparation(cur,business_id=business_id,user=user,item=data.get('item'))
+            batch=None
+            if data.get('import_job_id'):
+                batch=recovery.load(cur,business_id,actor_id,str(data['import_job_id']),lock=True)
+                import_row=recovery.row_for(batch,data.get('row_index'))
+                if import_row['item']!=data.get('item'):raise ValueError('Строка изменилась. Обновите результат импорта.')
+                cur.execute('SAVEPOINT import_row')
+            try:
+                job=prepared.enqueue_preparation(cur,business_id=business_id,user=user,item=data.get('item'))
+            except ValueError as row_error:
+                if not batch:raise
+                cur.execute('ROLLBACK TO SAVEPOINT import_row')
+                import_row.update(status='failed',error=str(row_error),contactIssue='Контакт' in str(row_error))
+                recovery.write(cur,batch);conn.commit()
+                return jsonify(error=str(row_error),messages_sent=0),409
+            if batch:
+                import_row.update(status='saving',job_id=job['id'],error=None,contactIssue=False)
+                recovery.write(cur,batch)
             conn.commit()
             return jsonify(success=True,job=job,messages_sent=0),202
         if data.get('save') is True:conn.commit()

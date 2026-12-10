@@ -516,7 +516,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
         if kind == "outreach_continue":
             from services.outreach_continuation import process_job
             return {"id": job_id, "kind": kind, **process_job(claimed)}
-        if kind == "partner_copy_prepare":
+        if kind == "outreach_mail_sync":
+            from services.outreach_mail_history import process_sync_job
+            result = process_sync_job(claimed)
+            status, stage, progress = ("queued", "Продолжаем проверку Gmail", 25) if result.get('status') in {'partial','busy'} else ("completed", "Проверка Gmail сохранена", 100)
+        elif kind == "partner_copy_prepare":
             from services.partnership_prepared_campaigns import process_preparation_job
             result = process_preparation_job(claimed)
             status, stage, progress = "completed", "Касания сохранены без отправки", 100
@@ -645,6 +649,8 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             )
             if kind == 'content_plan_network_renewal' and result.get('pending_sources') and updated:
                 finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '30 seconds',attempt_count=GREATEST(0,attempt_count-1) WHERE id=%s AND status='queued'", (job_id,))
+            if updated and kind == 'outreach_mail_sync' and status == 'queued':
+                finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '15 seconds' WHERE id=%s", (job_id,))
             finish_db.conn.commit()
         finally:
             finish_db.close()

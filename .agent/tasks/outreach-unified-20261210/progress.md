@@ -1,1 +1,8 @@
-O0: worktree от Maley 5882d6c30; сохранены выбранные live backend и host frontend. Не является пакетом для массового sync.
+# Ход внедрения — 10.12.2026
+
+O0: база текущего production сохранена отдельно (4b64defd9, 1c742c1bd, 932c3963c). Адресный release manifest; массовый sync запрещён.
+O1/O2: добавлены Gmail readonly OAuth, неизменные label/thread/message IDs, scoped routing, конфликты, возобновляемый импорт, watch веток, freshness guard. Включение только через явный запуск конкретного кабинета после preview.
+O3/O4: общий компонент диалогов встроен в клиентские «Ответы», карточки и собственный реестр LocalOS. Очередь: время/готовность/пауза, полные счётчики, пагинация.
+O5: существующие подборки/qualified guards сохранены; отчёт строк в operator jobs, повтор и восстановление, без пересоздания успешных строк.
+O6: локально 21 Python/PostgreSQL, 16 Vitest, 4 Playwright desktop/360px прошли. Build/integrity/navigation gate прошли. Полный typecheck имеет 8 прежних ошибок вне изменённых компонентов; новых ошибок нет. Старый расширенный backend-набор воспроизводит устаревшие SQL/source expectations и на чистой копии live.
+Production: в работе backup/адресная выкладка. OAuth и Gmail acceptance ещё не выполнены; импорт МЮЗ не заявлен. Отправки для теста не выполняются.

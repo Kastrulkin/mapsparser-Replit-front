@@ -1,3 +1,4 @@
+import { OutreachConversations } from './OutreachConversations';
 import { Link } from 'react-router-dom';
 import { workChatRoute } from '@/lib/workNavigation';
 import { ReactNode, useEffect, useState } from 'react';
@@ -346,6 +347,8 @@ export default function PartnershipLeadDetailDrawer({
         </div>
 
         <DrawerSection>
+          {currentBusinessId && workstreamId && <OutreachConversations compact businessId={currentBusinessId} workstreamId={workstreamId} stageLabel={stagePresentation.label} />}
+
           {currentBusinessId && <section aria-label="Первое письмо партнёру" className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
             <h3 className="font-semibold">Подготовить одно письмо</h3>
             <p className="text-sm text-muted-foreground">Обсудите эту компанию в чате: проверим контакт и подготовим черновик. Отправка согласуется отдельно.</p>

@@ -1,0 +1,102 @@
+[
+  {
+    "path": "alembic_migrations/versions/20261210_outreach_mail_history.py",
+    "before": null,
+    "after": "3ac1c8287cfa162dd4a7517ae4ce972b6dea7efa09a5768ec4c494371e2f786d"
+  },
+  {
+    "path": "frontend/src/components/prospecting/AdminLeadRegistry.tsx",
+    "before": "27d11acc75c62c70bbbd09e93066aad63c49d6a9d2718399be361df4d564cab0",
+    "after": "0b256269486dbaee78dfddc8098f086c4d726994863755a34dda85f99c0014a9"
+  },
+  {
+    "path": "frontend/src/components/prospecting/OutreachConversations.tsx",
+    "before": null,
+    "after": "29c7b0f84eb9201e0bd425163a60ee545a0ef8dce527ed271f6b3e890cec1d7c"
+  },
+  {
+    "path": "frontend/src/components/prospecting/OutreachMessageQueue.tsx",
+    "before": "36551ac08f68a6f1bb12abb347274f92401b0cae69367248cdb4c0c3f3957bc8",
+    "after": "e97463baec886ed4e0821fb8b13cd1fdba2494a5af6539ad99ceb94426d7e4b0"
+  },
+  {
+    "path": "frontend/src/components/prospecting/PartnershipLeadDetailDrawer.tsx",
+    "before": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f",
+    "after": "0ef039ab761bc26e5cd518d95809101e73547ecac0ea814099fe0d676ab59b2e"
+  },
+  {
+    "path": "frontend/src/components/prospecting/PartnershipOperationalSections.tsx",
+    "before": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd",
+    "after": "72a170305797784bec5c53e90fbd431e8bac9e95aa7ca87be0f3793c913852d0"
+  },
+  {
+    "path": "frontend/src/components/prospecting/PreparedPartnershipMessages.tsx",
+    "before": "0c1088c542909f38ee799cbbf125b53077b00d4af3330c9e20b401e6901d20f1",
+    "after": "d5196328f040037755295e95d21a59996a17e46d46905c3e25affa2e76094382"
+  },
+  {
+    "path": "frontend/src/pages/dashboard/PartnershipSearchPage.tsx",
+    "before": "26364a320bd4305a9cde1cf896465a83d4f5a0379fc27b7c5f3adc5f352cfba9",
+    "after": "16abb4729a1dd1efa869d1f4d8557a750434fd0b0e7433e0c68e6d33ce038b56"
+  },
+  {
+    "path": "src/api/google_business_api.py",
+    "before": "72a9f86bda904fc9640f2a02db7a96e447257a71fb099b9862701e91a3206f09",
+    "after": "21d824fddfd7e063b7f1dab434968834b21f4b67176e42fb1df1fbe70c692a08"
+  },
+  {
+    "path": "src/api/outreach_campaign_api.py",
+    "before": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+    "after": "4ea0e789999e622412fda4d7b3740eb738ce7fb583a89a69ee85b032a79aad1d"
+  },
+  {
+    "path": "src/api/outreach_mail_api.py",
+    "before": null,
+    "after": "94621f9256b5e0c1d2ffbf378e68d3eb571c172076fae971b266baab5810555e"
+  },
+  {
+    "path": "src/api/prospecting/delivery_runtime.py",
+    "before": "f749dc57b95f4b20040979025975f45c219dfd94f4d3c386c31ce87de857d276",
+    "after": "edb94e3ea60b588537842850ce4443434b69d5c7870188aa0c54a24054003d51"
+  },
+  {
+    "path": "src/api/prospecting/outreach_routes.py",
+    "before": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+    "after": "2a8da14da6fa9e7f8029213cb09368c28ce80338cf10828529bfffb49576bc94"
+  },
+  {
+    "path": "src/services/operator_async_jobs.py",
+    "before": "784ad9d19f66248d09a8fc3fc565f7cf0c22a4b5719703f7c0816459c66c5755",
+    "after": "cd7063353e513ba7b211900b063a84d602ddd7142c7eab551c49f83d078aebbf"
+  },
+  {
+    "path": "src/services/outreach_email_reply_service.py",
+    "before": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+    "after": "89e6f90b6dcc606e17698f17f2d1744a4b29a46e42900c6042a8118fbb9d075e"
+  },
+  {
+    "path": "src/services/outreach_gmail_reader.py",
+    "before": null,
+    "after": "b2acddb95e2f01f89fd2f9e660bb15f29f3d9edd3dcc5ee9de95d8107470e5b3"
+  },
+  {
+    "path": "src/services/outreach_import_recovery.py",
+    "before": null,
+    "after": "6f37c3af854c2c9427ce296998f17adebca49339cde2b12fc4681a8b8596011a"
+  },
+  {
+    "path": "src/services/outreach_mail_history.py",
+    "before": null,
+    "after": "e6a68895d5f7b533e313651c3cea73f8fd42cda7d4d46a1b648759c5fd646910"
+  },
+  {
+    "path": "src/services/outreach_safety_service.py",
+    "before": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+    "after": "8ad2e0181ae3c1bd1e66809cf61a8ebb6926f0154719b620819c27352dc77e19"
+  },
+  {
+    "path": "src/worker.py",
+    "before": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+    "after": "ee6151656f0d359bd9f9d8e37946b8c1957f09cd89bf503be88ba263f7fdccc6"
+  }
+]

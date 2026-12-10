@@ -63,8 +63,8 @@ def _load_email_senders(limit: int, sender_account_id: str | None = None) -> lis
             FROM outreach_sender_accounts
             WHERE channel = 'email'
               AND status = 'connected'
-              AND outreach_enabled = TRUE
-              AND COALESCE((capabilities_json->>'direct_send')::boolean, FALSE) = TRUE
+              AND (outreach_enabled = TRUE
+                   OR COALESCE((capabilities_json->>'inbox_sync')::boolean, FALSE) = TRUE)
               AND COALESCE((capabilities_json->>'reply_sync')::boolean, FALSE) = TRUE
         """
         params: list[Any] = []
@@ -120,6 +120,15 @@ def _load_queue_candidates(
                         AND campaign.sender_mode = 'localos_for_partner'
                     )
                     OR (
+                        (workstream.workstream_type='client_partnership'
+                         AND campaign.scope_type='business'
+                         AND campaign.business_id=workstream.client_business_id
+                         AND campaign.sender_mode IN ('partner_business','localos_for_partner'))
+                        OR (workstream.workstream_type='localos_sales'
+                            AND campaign.scope_type='platform' AND campaign.business_id IS NULL
+                            AND workstream.client_business_id IS NULL AND campaign.sender_mode='localos')
+                    )
+                    OR (
                         q.sender_account_id = %s
                         AND campaign.business_id = %s
                         AND workstream.workstream_type = 'client_partnership'
@@ -139,7 +148,7 @@ def _load_queue_candidates(
         if campaign_id:
             query += " AND touch.campaign_id = %s"
             params.append(campaign_id)
-        query += " ORDER BY q.sent_at DESC LIMIT 1000"
+        query += " ORDER BY q.sent_at DESC, q.id DESC"
         cursor.execute(query, params)
         return [dict(row) for row in cursor.fetchall()]
     finally:
@@ -174,6 +183,15 @@ def _load_email_reply_scope_candidates(
                         creator.id IS NOT NULL
                         AND workstream.workstream_type = 'creator_collaboration'
                         AND campaign.sender_mode = 'localos_for_partner'
+                    )
+                    OR (
+                        (workstream.workstream_type='client_partnership'
+                         AND campaign.scope_type='business'
+                         AND campaign.business_id=workstream.client_business_id
+                         AND campaign.sender_mode IN ('partner_business','localos_for_partner'))
+                        OR (workstream.workstream_type='localos_sales'
+                            AND campaign.scope_type='platform' AND campaign.business_id IS NULL
+                            AND workstream.client_business_id IS NULL AND campaign.sender_mode='localos')
                     )
                     OR (
                         q.sender_account_id = %s
@@ -300,6 +318,15 @@ def _load_non_author_queue_candidates(
                       AND campaign.sender_mode = 'localos_for_partner'
                       AND creator.id IS NOT NULL
                   )
+                  OR ((
+                        (workstream.workstream_type='client_partnership'
+                         AND campaign.scope_type='business'
+                         AND campaign.business_id=workstream.client_business_id
+                         AND campaign.sender_mode IN ('partner_business','localos_for_partner'))
+                        OR (workstream.workstream_type='localos_sales'
+                            AND campaign.scope_type='platform' AND campaign.business_id IS NULL
+                            AND workstream.client_business_id IS NULL AND campaign.sender_mode='localos')
+                    ) AND q.sent_at >= NOW() - INTERVAL '45 days')
                   OR (
                       q.sender_account_id = %s
                       AND campaign.business_id = %s
@@ -402,6 +429,11 @@ def _quarantine_unmatched_scoped_message(sender, reply, scope_candidates):
             AND q.channel='email' FOR UPDATE OF q""", (queue_ids,str(sender['id'])))
         rows = [dict(row) for row in cursor.fetchall()]
         if not rows or any(not all(row.get(key) for key in ['id','lead_id','workstream_id','touch_id','campaign_id']) for row in rows):
+            conn.rollback()
+            return False
+        if len({str(item['workstream_id']) for item in rows}) != 1:
+            # The shared address is not authority to expose a body to one of
+            # several clients. Fail this scoped receipt; Gmail routing can resolve it.
             conn.rollback()
             return False
         row = rows[0]
@@ -783,8 +815,9 @@ def _record_human_reply(
         prefer_ai=False,
         inbound_classification_override=classification["classification"],
         inbound_payload={
-            "subject": reply.get("subject"),
             "message_id": reply.get("message_id"),
+            "from_email": reply.get("from_email"),
+            "subject": reply.get("subject"),
             "in_reply_to": reply.get("in_reply_to"),
             "references": reply.get("references"),
             "auto_submitted": reply.get("auto_submitted"),

@@ -174,7 +174,7 @@ export function PartnershipDraftsSection({
     <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm">
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
         <div>
-          <h2 className="text-xl font-semibold text-slate-950">Письма ({drafts.length})</h2>
+          <h2 className="text-xl font-semibold text-slate-950">Ранее подготовленные черновики ({drafts.length})</h2>
           <p className="mt-1 text-sm text-slate-500">{searchDraftCount === drafts.length && drafts.length > 0
             ? 'Проверьте подготовленные тексты. Отправка станет доступна после проверки компаний и отдельного согласования.'
             : 'Проверьте первое письмо или КП, поправьте текст и утвердите его для ручной отправки.'}</p>

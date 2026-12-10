@@ -1,0 +1,45 @@
+import { test, expect } from '@playwright/test';
+
+const conversation = { id: 'thread', subject: 'Тендер', lead_name: 'Компания', workstream_id: 'work', lead_id: 'lead', status: 'active', state: 'waiting_partner', history_complete: true, last_message_at: '2026-12-10T09:00:00Z' };
+
+test('conversation keeps the task, both directions and paused touches visible', async ({ page }, testInfo) => {
+  await page.route('**/api/outreach/mail/**', async route => {
+    const url = new URL(route.request().url());
+    if (url.pathname.endsWith('/sources')) return route.fulfill({ json: { sources: [], can_configure: false } });
+    if (url.pathname.endsWith('/conversations')) return route.fulfill({ json: { items: [conversation], total: 1 } });
+    return route.fulfill({ json: { ...conversation, next_step: 'Согласовать ТЗ', next_action_at: '2026-12-20T09:00:00Z', tasks: [{ external_url: 'https://yougile.com/task/example' }],
+      messages: [{ id: 'in', direction: 'inbound', occurred_at: '2026-12-10T08:00:00Z', body_text: 'Приглашаем обсудить условия' }, { id: 'out', direction: 'outbound', occurred_at: '2026-12-10T09:00:00Z', body_text: 'Отправили уточнения к ТЗ' }],
+      future_touches: [{ id: 'touch', channel: 'email', status: 'queued', campaign_status: 'paused', scheduled_at: '2026-12-20T09:00:00Z', message_text: 'Письмо, которое стоит на паузе' }],
+    } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await expect(page.getByRole('heading', { name: 'Диалоги (1)' })).toBeVisible();
+  await page.getByRole('button', { name: /Компания.*Ждём партнёра/ }).click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText('Последнее входящее', { exact: true })).toBeVisible();
+  await expect(page.getByText('Последнее исходящее', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Следующий шаг: Согласовать ТЗ/)).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Открыть текущую задачу' })).toHaveAttribute('href', 'https://yougile.com/task/example');
+  await expect(page.getByText(/На паузе/)).toBeVisible();
+  await page.screenshot({ path: testInfo.outputPath('conversation-detail.png'), fullPage: true });
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await page.screenshot({ path: testInfo.outputPath('conversations.png'), fullPage: true });
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth);
+  expect(overflow).toBe(false);
+});
+
+
+test('revoked access clears private conversations after refresh', async ({ page }) => {
+  let revoked = false;
+  await page.route('**/api/outreach/mail/**', async route => {
+    if (revoked) return route.fulfill({ status: 403, json: { error: 'Нет доступа к переписке' } });
+    return route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [] } : { items: [conversation], total: 1 } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await expect(page.getByRole('button', { name: /Компания.*Ждём партнёра/ })).toBeVisible();
+  revoked = true;
+  await page.getByRole('button', { name: 'Обновить список' }).click();
+  await expect(page.getByRole('button', { name: /Компания.*Ждём партнёра/ })).toHaveCount(0);
+  await expect(page.getByRole('alert')).toBeVisible();
+});

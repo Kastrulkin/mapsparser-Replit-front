@@ -1754,6 +1754,17 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
                     GROUP BY q.sender_account_id
                     ORDER BY MIN(COALESCE(q.scheduled_at,q.created_at)),q.sender_account_id""")
                 pending_sender_ids = [str(row['sender_account_id']) for row in pending_sender_cursor.fetchall()]
+                # Monitoring must also cover quiet conversations and future sends.
+                # Explicit read consent can remain active while sending is paused.
+                pending_sender_cursor.execute("""
+                    SELECT id FROM outreach_sender_accounts
+                    WHERE channel='email' AND status='connected'
+                      AND (outreach_enabled=TRUE OR COALESCE((capabilities_json->>'inbox_sync')::boolean,FALSE)=TRUE)
+                      AND COALESCE((capabilities_json->>'reply_sync')::boolean,FALSE)=TRUE
+                    ORDER BY last_reply_sync_at ASC NULLS FIRST, created_at, id
+                """)
+                monitored_sender_ids = [str(row['id']) for row in pending_sender_cursor.fetchall()]
+                pending_sender_ids = list(dict.fromkeys(monitored_sender_ids + pending_sender_ids))
                 # A follow-up sync claim is not a queue and never authorizes a
                 # send.  It lets the sole native IMAP worker refresh an old,
                 # manifest-bound thread before normal follow-up approval.
@@ -1782,6 +1793,14 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
             per_sender_limit=max(1, min(int(os.getenv("OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT", "100")), 500)),
         )
         print("[OUTREACH_REPLY_SYNC_STAGE] email_done", flush=True)
+        try:
+            from services.outreach_mail_history import sync_due_connection
+            sync_due_connection()
+        except Exception:
+            # The scoped source retains its error and last complete success.
+            # Unrelated native senders keep their existing preflight protections.
+            print("[OUTREACH_GMAIL_HISTORY] sync_requires_attention", flush=True)
+
         followup_build_db = DatabaseManager()
         try:
             from services.riderra_followup_batch_service import (

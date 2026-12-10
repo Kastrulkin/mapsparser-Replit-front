@@ -1,0 +1,146 @@
+"""Read-only Gmail transport. IDs survive label renames; no send/modify methods."""
+import base64
+import hashlib
+import html
+import json
+import os
+import re
+import secrets
+from datetime import datetime, timezone
+from email.utils import getaddresses
+from urllib.parse import urlencode
+
+import requests
+from auth_encryption import encrypt_auth_data, decrypt_auth_data
+from services.outreach_email_adapter import normalize_email
+
+SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
+API = 'https://gmail.googleapis.com/gmail/v1/users/me'
+CALLBACK = 'https://localos.pro/api/outreach/gmail/oauth/callback'
+
+
+class GmailReadError(ValueError):
+    pass
+
+
+def configuration():
+    import auth_encryption
+    if not auth_encryption.CRYPTOGRAPHY_AVAILABLE or not os.getenv('EXTERNAL_AUTH_SECRET_KEY'):
+        raise GmailReadError('mailbox_encryption_not_configured')
+    client = os.getenv('GMAIL_READ_CLIENT_ID') or os.getenv('GOOGLE_CLIENT_ID')
+    secret = os.getenv('GMAIL_READ_CLIENT_SECRET') or os.getenv('GOOGLE_CLIENT_SECRET')
+    if not client or not secret:
+        raise GmailReadError('gmail_oauth_configuration_missing')
+    return client, secret, os.getenv('GMAIL_READ_REDIRECT_URI') or os.getenv('GOOGLE_REDIRECT_URI') or CALLBACK
+
+
+def begin(cursor, sender_id, user_id):
+    client, _, redirect = configuration()
+    state = 'gmail-read.'+secrets.token_urlsafe(32)
+    cursor.execute('''INSERT INTO outreach_mail_oauth_states(state_hash,sender_account_id,user_id,expires_at)
+        VALUES (%s,%s,%s,NOW()+INTERVAL '10 minutes')''',
+        (hashlib.sha256(state.encode()).hexdigest(), sender_id, user_id))
+    return 'https://accounts.google.com/o/oauth2/v2/auth?' + urlencode({
+        'response_type':'code','client_id':client,'redirect_uri':redirect,'scope':SCOPE,
+        'state':state,'access_type':'offline','prompt':'consent'})
+
+
+def tokens(data):
+    response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+    if response.status_code != 200:
+        raise GmailReadError('gmail_authorization_required')
+    result = response.json()
+    if not result.get('access_token'):
+        raise GmailReadError('gmail_authorization_required')
+    return result
+
+
+class GmailReader:
+    def __init__(self, token):
+        self.token = token
+        self.calls = 0
+
+    @classmethod
+    def connected(cls, connection):
+        client, secret, _ = configuration()
+        refresh = decrypt_auth_data(connection['token_encrypted'])
+        body = tokens({'grant_type':'refresh_token','refresh_token':refresh,'client_id':client,'client_secret':secret})
+        return cls(body['access_token'])
+
+    def get(self, resource, params=None):
+        self.calls += 1
+        if self.calls > 120:
+            raise GmailReadError('gmail_read_budget_exceeded')
+        response = requests.get(API+'/'+resource, params=params,
+            headers={'Authorization':'Bearer '+self.token}, timeout=(10,30))
+        if response.status_code in {401,403}:
+            raise GmailReadError('gmail_authorization_required')
+        if response.status_code == 429 or response.status_code >= 500:
+            raise GmailReadError('gmail_temporarily_unavailable')
+        if response.status_code != 200:
+            raise GmailReadError('gmail_read_failed')
+        return response.json()
+
+    def labels(self):
+        return self.get('labels').get('labels', [])
+
+    def threads(self, label_id, page_token=None):
+        params={'labelIds':label_id,'maxResults':25,'includeSpamTrash':'true'}
+        if page_token: params['pageToken']=page_token
+        return self.get('threads', params)
+
+    def thread(self, thread_id):
+        return self.get('threads/'+thread_id, {'format':'full'})
+
+
+def finish(cursor, state, code, authorize):
+    client, secret, redirect = configuration()
+    cursor.execute('''SELECT * FROM outreach_mail_oauth_states WHERE state_hash=%s
+        AND used_at IS NULL AND expires_at>NOW() FOR UPDATE''',(hashlib.sha256(state.encode()).hexdigest(),))
+    row = cursor.fetchone()
+    if not row: raise GmailReadError('gmail_oauth_state_expired')
+    row=dict(row)
+    sender=authorize(cursor,row['sender_account_id'],row['user_id'])
+    token=tokens({'grant_type':'authorization_code','code':code,'client_id':client,'client_secret':secret,'redirect_uri':redirect})
+    if SCOPE not in token.get('scope','').split() or not token.get('refresh_token'):
+        raise GmailReadError('gmail_read_permission_missing')
+    identity=normalize_email(GmailReader(token['access_token']).get('profile').get('emailAddress'))
+    if identity != normalize_email(sender.get('sender_identity')):
+        raise GmailReadError('gmail_mailbox_identity_mismatch')
+    authorize(cursor,row['sender_account_id'],row['user_id'])
+    cursor.execute('SELECT sender_account_id FROM outreach_mail_connections WHERE mailbox_key=%s AND sender_account_id<>%s',(identity,row['sender_account_id']))
+    if cursor.fetchone():raise GmailReadError('gmail_mailbox_already_connected')
+    cursor.execute('''INSERT INTO outreach_mail_connections(sender_account_id,mailbox_key,token_encrypted,read_enabled)
+        VALUES (%s,%s,%s,TRUE) ON CONFLICT(sender_account_id) DO UPDATE SET
+        mailbox_key=EXCLUDED.mailbox_key,token_encrypted=EXCLUDED.token_encrypted,read_enabled=TRUE,
+        version=outreach_mail_connections.version+1,checkpoint_json='{}'::jsonb,updated_at=NOW()''',
+        (row['sender_account_id'],identity,encrypt_auth_data(token['refresh_token'])))
+    cursor.execute('UPDATE outreach_mail_oauth_states SET used_at=NOW() WHERE state_hash=%s',(row['state_hash'],))
+    return row['sender_account_id']
+
+
+def message_body(payload):
+    plain=[];rich=[]
+    def walk(part):
+        data=(part.get('body') or {}).get('data')
+        if data and part.get('mimeType') in {'text/plain','text/html'}:
+            value=base64.urlsafe_b64decode(data+'='*(-len(data)%4)).decode('utf-8',errors='replace')
+            (plain if part.get('mimeType')=='text/plain' else rich).append(value)
+        for child in part.get('parts') or []: walk(child)
+    walk(payload)
+    return '\n'.join(plain) if plain else html.unescape(re.sub('<[^>]+>',' ', '\n'.join(rich)))
+
+
+def normalize_message(message, own_email):
+    payload=message.get('payload') or {}
+    headers={str(x.get('name','')).lower():str(x.get('value','')) for x in payload.get('headers') or []}
+    sender=next((normalize_email(x[1]) for x in getaddresses([headers.get('from','')]) if normalize_email(x[1])), '')
+    recipients=[normalize_email(x[1]) for x in getaddresses([headers.get('to',''),headers.get('cc','')]) if normalize_email(x[1])]
+    labels=message.get('labelIds') or []
+    outgoing='SENT' in labels or sender==normalize_email(own_email)
+    return {'provider_message_id':str(message['id']),'rfc_message_id':headers.get('message-id'),
+        'direction':'outbound' if outgoing else 'inbound','from_email':sender,'to_emails':[address for address in recipients if address!=normalize_email(own_email)],
+        'occurred_at':datetime.fromtimestamp(int(message['internalDate'])/1000,timezone.utc),
+        'subject':headers.get('subject',''),'body_text':message_body(payload),
+        'auto_submitted':headers.get('auto-submitted',''),'precedence':headers.get('precedence',''),
+        'has_attachments':any(p.get('filename') for p in payload.get('parts') or [])}

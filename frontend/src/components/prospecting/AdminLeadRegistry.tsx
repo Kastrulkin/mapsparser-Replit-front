@@ -1,3 +1,4 @@
+import { OutreachConversations } from './OutreachConversations';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -2985,6 +2986,8 @@ export function AdminLeadRegistry({ businessOptions, senderBusinessLabel = 'ва
 
       <div className="px-4 py-3 sm:px-6">
         {view === 'messages' ? (
+          <>
+          <OutreachConversations platform={scope === 'localos_sales' || scope === 'all'} businessId={scope === 'client_partnership' ? clientBusinessId : undefined} onOpenLead={(leadId, workstreamId) => { setSelectedLeadId(leadId); setSelectedWorkstreamId(workstreamId); }} />
           <OutreachMessageQueue
             query={query}
             scope={scope}
@@ -2999,6 +3002,7 @@ export function AdminLeadRegistry({ businessOptions, senderBusinessLabel = 'ва
               setNotice('');
             }}
           />
+          </>
         ) : (
           <>
             {view === 'results' ? (
@@ -3343,6 +3347,8 @@ export function AdminLeadRegistry({ businessOptions, senderBusinessLabel = 'ва
                   </div>
                 ) : null}
               </section>
+
+              {selectedWorkstream && selectedWorkstream.workstream_type !== 'creator_collaboration' && <OutreachConversations compact platform={selectedWorkstream.workstream_type === 'localos_sales'} businessId={selectedWorkstream.client_business_id || undefined} workstreamId={selectedWorkstream.id} /> }
 
               {selectedWorkstream && (
                 <LeadDrawerSection

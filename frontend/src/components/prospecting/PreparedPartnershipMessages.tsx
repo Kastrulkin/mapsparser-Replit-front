@@ -30,6 +30,7 @@ type ImportRow = {
   campaignId?: string;
   error?: string;
   contactIssue?: boolean;
+  job_id?: string;
 };
 
 function withJob(row: ImportRow, job: PreparationJob): ImportRow {
@@ -75,14 +76,15 @@ function PreparedMessagesPanel({ businessId, searchTaskId, showMessages = true, 
   const [contact, setContact] = useState('');
   const [contactError, setContactError] = useState('');
   const fileVersion = useRef(0);
+  const importBatchId = useRef('');
   const inFlightEpoch=useRef<number|null>(null);
   const mounted = useRef(true);
   const epoch = useRef(0);
-  const request = (path: string, options?: RequestInit) => mobile ? fetch(`/api${path}`, { ...options, headers: mobileJsonHeaders() }).then(readMobileJson<{ items?: Prepared[]; jobs?: unknown[]; job?: PreparationJob; error?: string }>) : options ? newAuth.makeRequest(path, options) : newAuth.makeRequest(path);
+  const request = (path: string, options?: RequestInit) => mobile ? fetch(`/api${path}`, { ...options, headers: mobileJsonHeaders() }).then(readMobileJson<{ items?: Prepared[]; jobs?: unknown[]; job?: PreparationJob; batch?: { id: string; rows: ImportRow[] }; last_import?: { id: string; rows: ImportRow[] }; error?: string }>) : options ? newAuth.makeRequest(path, options) : newAuth.makeRequest(path);
   const invalidate = useCallback(() => { epoch.current++; }, []);
   const load=useLatestCallback(async (keepError=false) => {
     if(!mounted.current || inFlightEpoch.current===epoch.current)return;const current=businessId,version=epoch.current;inFlightEpoch.current=version;setLoading(true);
-    try { const result=await request(`/partnership/prepared-messages?business_id=${encodeURIComponent(current)}${searchTaskId ? `&search_task_id=${encodeURIComponent(searchTaskId)}` : ''}`);if(!mounted.current || epoch.current!==version)return;setItems(result.items || []);onCountChange?.((result.items || []).reduce((total:number,item:Prepared)=>total+(item.hold_reason ? 0 : item.touches.length),0));setPendingJobs((result.jobs || []).length);if(!keepError)setError(''); }
+    try { const result=await request(`/partnership/prepared-messages?business_id=${encodeURIComponent(current)}${searchTaskId ? `&search_task_id=${encodeURIComponent(searchTaskId)}` : ''}`);if(!mounted.current || epoch.current!==version)return;setItems(result.items || []);onCountChange?.((result.items || []).reduce((total:number,item:Prepared)=>total+(item.hold_reason ? 0 : item.touches.length),0));setPendingJobs((result.jobs || []).length);if(!busy && result.last_import){importBatchId.current=result.last_import.id;setImportRows(result.last_import.rows || []);}if(!keepError)setError(''); }
     catch(issue) {if(epoch.current===version)setError(issue instanceof Error?issue.message:'Не удалось загрузить касания. Повторите проверку.');}
     finally {if(inFlightEpoch.current===version)inFlightEpoch.current=null;if(epoch.current===version)setLoading(false);}
   });
@@ -137,7 +139,7 @@ function PreparedMessagesPanel({ businessId, searchTaskId, showMessages = true, 
         try {
           const response = await request('/partnership/prepared-messages', {
             method: 'POST',
-            body: JSON.stringify({ business_id: businessId, item: row.item, save: true })
+            body: JSON.stringify({ business_id: businessId, item: row.item, save: true, import_job_id: importBatchId.current || undefined, row_index: row.key })
           });
           if (!response.job?.id) throw new Error('Сохранение ещё не подтверждено. Повторите эту строку.');
           const current = withJob(started, response.job);
@@ -188,6 +190,7 @@ function PreparedMessagesPanel({ businessId, searchTaskId, showMessages = true, 
         body: JSON.stringify({ business_id: businessId, [field]: value })
       });
       if (!isCurrent()) return;
+      if (importBatchId.current) await request('/partnership/prepared-messages', { method: 'POST', body: JSON.stringify({ business_id: businessId, action: 'import_contact', import_job_id: importBatchId.current, row_index: editing.key, contact: value }) });
       setImportRows(previous => previous.map(row => row.key === editing.key
         ? { ...row, item: { ...row.item, contact: value }, contactIssue: false, error: undefined, status: 'ready' }
         : row));
@@ -258,12 +261,19 @@ function PreparedMessagesPanel({ businessId, searchTaskId, showMessages = true, 
         }} />
         {fileItems.length > 0 && <>
           <p className="text-sm">{fileName} · компаний: {fileItems.length}</p>
-          <Button disabled={busy !== ''} onClick={() => {
+          <Button disabled={busy !== ''} onClick={async () => {
             const rows = fileItems.map((item, key): ImportRow => ({ key, item, name: [item.name, item.company_name].find(label => typeof label === 'string' && label.trim()) || `Компания ${key + 1}`, status: 'saving' }));
-            setImportRows(rows);
-            setFileItems([]);
-            setLastImportOnly(false);
-            void saveRows(rows);
+            setBusy('import-begin');setError('');
+            try {
+              const result = await request('/partnership/prepared-messages', { method: 'POST', body: JSON.stringify({ business_id: businessId, action: 'import_begin', items: fileItems, filename: fileName }) });
+              if (!mounted.current || !result.batch?.id) return;
+              importBatchId.current=result.batch.id;
+              const durableRows: ImportRow[] = result.batch.rows || rows;
+              setImportRows(durableRows);setFileItems([]);setLastImportOnly(false);
+              const retryRows = durableRows.filter(row => row.status === 'ready' || row.status === 'failed');
+              if (retryRows.length) await saveRows(retryRows); else await load();
+            } catch (issue) { if (mounted.current) setError(issue instanceof Error ? issue.message : 'Не удалось сохранить пакет импорта.'); }
+            finally { if (mounted.current) setBusy(''); }
           }}>Сохранить черновики</Button>
         </>}
       </div>

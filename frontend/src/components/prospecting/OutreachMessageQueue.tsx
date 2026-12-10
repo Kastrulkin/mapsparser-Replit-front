@@ -1,3 +1,4 @@
+import { OutreachConversations } from './OutreachConversations';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertCircle,
@@ -47,6 +48,9 @@ export interface OutreachMessageQueueItem {
   reply_last_sync_at?: string | null;
   receipt_at?: string | null;
   status: string;
+  timing?: string | null;
+  readiness?: string;
+  blocking_reason?: string | null;
 }
 
 interface OutreachMessageQueueProps {
@@ -117,9 +121,12 @@ const statusTone: Record<string, string> = {
 };
 
 const summaryStatuses = [
-  { value: '', label: 'Все' },
+  { value: '', label: 'Все сообщения' },
   { value: 'draft', label: 'Черновики' },
-  { value: 'scheduled', label: 'Запланировано' },
+  { value: 'future', label: 'Будущие' },
+  { value: 'due', label: 'Срок наступил' },
+  { value: 'undated', label: 'Без даты' },
+  { value: 'paused', label: 'На паузе' },
   { value: 'awaiting_manual_send', label: 'Вручную' },
   { value: 'sent', label: 'Отправлено' },
   { value: 'delivered', label: 'Доставлено' },
@@ -179,7 +186,12 @@ const StatusIcon = ({ status }: { status: string }) => {
   return <CircleDashed className={className} />;
 };
 
-export function OutreachMessageQueue({
+export function OutreachMessageQueue(props: OutreachMessageQueueProps) {
+  if (props.presentation === 'replies') return <OutreachConversations businessId={props.businessId} platform={props.scope === 'localos_sales'} onCountChange={props.onCountChange} onOpenLead={props.onOpenLead} />;
+  return <MessageQueue {...props} />;
+}
+
+function MessageQueue({
   campaignId,
   searchTaskId,
   onCountChange,
@@ -205,13 +217,16 @@ export function OutreachMessageQueue({
   const [error, setError] = useState('');
 
   const requestVersion = useRef(0);
+  const [offset, setOffset] = useState(0);
+  const [total, setTotal] = useState(0);
   const loadMessages = useCallback(async () => {
+    if (presentation === 'replies') return;
     const version = ++requestVersion.current;
     setLoading(true);
     setError('');
     onCountChange?.(undefined);
     try {
-      const params = new URLSearchParams({ limit: '500' });
+      const params = new URLSearchParams({ limit: '100', offset: String(offset) });
       if (campaignId) params.set('campaign_id', campaignId);
       if (searchTaskId) params.set('search_task_id', searchTaskId);
       if (presentation) params.set('presentation', presentation);
@@ -223,7 +238,7 @@ export function OutreachMessageQueue({
       const payload: QueuePayload = await newAuth.makeRequest(`/outreach/messages?${params.toString()}`);
       if (version !== requestVersion.current) return;
       if (!Array.isArray(payload?.items)) throw new Error('Не удалось загрузить сообщения.');
-      setItems(payload.items);
+      setItems(payload.items); setTotal(payload.total || 0);
       setSummary(payload?.summary || {});
       onCountChange?.(payload?.summary?.all || 0);
     } catch (requestError) {
@@ -234,7 +249,7 @@ export function OutreachMessageQueue({
     } finally {
       if (version === requestVersion.current) setLoading(false);
     }
-  }, [businessId, campaignId, searchTaskId, onCountChange, presentation, effectiveChannel, query, scope, effectiveStatus]);
+  }, [businessId, campaignId, searchTaskId, onCountChange, presentation, effectiveChannel, query, scope, effectiveStatus, offset]);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -336,6 +351,8 @@ export function OutreachMessageQueue({
             ) : items.map((item) => {
               const externalLink = verificationLink(item);
               const response = replyText(item);
+              const readinessLabel = item.readiness === 'paused' ? 'На паузе' : item.readiness === 'blocked' ? 'Отправка заблокирована — откройте компанию' : item.readiness === 'needs_approval' ? 'Требует подтверждения' : item.readiness === 'manual' ? 'Отправка вручную' : '';
+
               return (
                 <article
                   key={item.reply_event_id || item.touch_id}
@@ -350,6 +367,7 @@ export function OutreachMessageQueue({
                         Шаг {Number(item.sequence_index || 0) + 1} · версия {Number(item.campaign_version || 0)}
                       </span>}
                     </div>
+                    {readinessLabel && <p className="mt-2 text-xs font-medium text-muted-foreground">{readinessLabel}</p>}
                     {item.subject ? <p className="mt-2 truncate text-sm font-semibold text-slate-950">{item.subject}</p> : null}
                     <p className="mt-1 line-clamp-2 text-wrap-pretty text-sm leading-5 text-slate-600">
                       {response || item.message_text || 'Текст сообщения пока не подготовлен'}
@@ -434,9 +452,10 @@ export function OutreachMessageQueue({
 
       {!loading && visibleCount > 0 ? (
         <p className="mt-3 text-right text-xs text-slate-400">
-          Показано: <span className="tabular-nums">{visibleCount}</span>
+          Сообщения: <span className="tabular-nums">{offset + 1}–{offset + visibleCount} из {total}</span>
         </p>
       ) : null}
+      {total > 100 && <nav aria-label="Страницы сообщений" className="mt-3 flex justify-end gap-2"><Button variant="outline" disabled={offset===0 || loading} onClick={() => setOffset(value => Math.max(0,value-100))}>Назад</Button><Button variant="outline" disabled={offset+100>=total || loading} onClick={() => setOffset(value => value+100)}>Далее</Button></nav>}
     </section>
   );
 }
