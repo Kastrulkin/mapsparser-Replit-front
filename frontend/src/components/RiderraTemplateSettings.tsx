@@ -1,5 +1,6 @@
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { riderraTemplateFeedback } from '@/i18n/riderraTemplateFeedback';
 import { riderraTemplateDialogCopy } from '@/i18n/riderraTemplateDialogCopy';
 import { riderraTemplateCardCopy } from '@/i18n/riderraTemplateCardCopy';
 import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -87,6 +88,9 @@ export const RiderraTemplateSettings = ({
   const [intro, sender, selected, status, enabled, pending, upload, rates, companies, noFile, sample,
     sampleTitle, recipient, chooseSample, subject, body, clear, instructions, activeInstructions,
     revoke, revokeWarning, keep, confirmRevokeLabel, close, authorize] = riderraTemplateDialogCopy[language];
+  const [ratesFailed, groupFailed, authorized, authorizeFailed, revoked, revokeFailed] = riderraTemplateFeedback[language];
+  const failureText = (requestError: unknown, fallback: string) =>
+    language === 'ru' ? errorCopy(requestError, fallback) : fallback;
   const numberFormat = localizedNumberFormat(language);
   const [accessState, setAccessState] = useState<'checking' | 'hidden' | 'ready' | 'error'>('checking');
   const [authorization, setAuthorization] = useState<AuthorizationSummary>({ active: false, count: 0 });
@@ -214,7 +218,7 @@ export const RiderraTemplateSettings = ({
       setSnapshotName(file.name);
     } catch (requestError) {
       if (snapshotReadEpoch.current !== readEpoch) return;
-      setError(errorCopy(requestError, 'Не удалось проверить snapshot005.'));
+      setError(failureText(requestError, ratesFailed));
     }
   };
 
@@ -236,7 +240,7 @@ export const RiderraTemplateSettings = ({
       setPreviewIndex(0);
     } catch (requestError) {
       if (recordsReadEpoch.current !== readEpoch) return;
-      setError(errorCopy(requestError, 'Не удалось проверить группу.'));
+      setError(failureText(requestError, groupFailed));
     }
   };
 
@@ -312,10 +316,10 @@ export const RiderraTemplateSettings = ({
       if (accessEpoch.current !== requestAccessEpoch || selectionEpoch.current !== requestSelectionEpoch) return;
       setAuthorization({ active: true, count: selectedRecords.length });
       clearSelection();
-      setNotice(`Группа из ${selectedRecords.length} компаний разрешена. Очередь и отправка не создавались.`);
+      setNotice(authorized.replace('{count}', numberFormat.format(selectedRecords.length)));
     } catch (requestError) {
       if (accessEpoch.current !== requestAccessEpoch) return;
-      setError(errorCopy(requestError, 'Не удалось разрешить группу.'));
+      setError(failureText(requestError, authorizeFailed));
     } finally {
       if (accessEpoch.current === requestAccessEpoch) setBusy('');
     }
@@ -349,10 +353,10 @@ export const RiderraTemplateSettings = ({
       if (accessEpoch.current !== requestAccessEpoch) return;
       setAuthorization({ active: false, count: 0 });
       clearSelection();
-      setNotice('Разрешение отозвано. Новые письма по этому шаблону не будут добавлены.');
+      setNotice(revoked);
     } catch (requestError) {
       if (accessEpoch.current !== requestAccessEpoch) return;
-      setError(errorCopy(requestError, 'Не удалось отозвать разрешение.'));
+      setError(failureText(requestError, revokeFailed));
     } finally {
       if (accessEpoch.current === requestAccessEpoch) setBusy('');
     }
