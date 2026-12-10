@@ -277,8 +277,6 @@ const Login = () => {
         })
       });
 
-      const data = await response.json();
-
       if (response.ok) {
         setInfo(copy.resetSent);
       } else {
@@ -306,6 +304,7 @@ const Login = () => {
       });
       const data = await response.json();
       if (response.ok && data.success) {
+        setRegistrationReceipt((current) => current?.email === email ? { ...current, emailSent: true } : current);
         setInfo(copy.resendVerificationDone);
       } else {
         setError(copy.resendVerificationFailed);
@@ -472,7 +471,7 @@ const Login = () => {
                   <p>{registrationReceipt.pending ? copy.registerPending : copy.registerSuccess}</p>
                   <p>{copy.checkEmailHint}</p>
                 </div>
-              ) : !info && (
+              ) : (
                 <p role="alert" className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
                   {copy.emailDeliveryFailed}
                 </p>

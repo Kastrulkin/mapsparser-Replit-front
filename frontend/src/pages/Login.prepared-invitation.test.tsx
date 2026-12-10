@@ -27,6 +27,6 @@ it('lets an owner request email confirmation after activating with an invitation
   fireEvent.click(resend);
   await screen.findByRole('status');
   expect(fetchMock).toHaveBeenCalledWith('/api/auth/resend-verification', expect.objectContaining({
-    body: JSON.stringify({ email: 'owner@example.test' }),
+    body: JSON.stringify({ email: 'owner@example.test', language: 'ru' }),
   }));
 });
