@@ -1,0 +1,29 @@
+[WebServer] (node:40418) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 18 tests using 2 workers
+
+(node:40469) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:40470) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (8.8s)
+  ✓   2 [android-360] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (9.4s)
+  ✓   4 [android-360] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (1.0s)
+  ✓   3 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (1.7s)
+  ✓   6 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:48:1 › a failed native check keeps its old success visible without claiming Gmail was checked (847ms)
+  ✓   5 [android-360] › e2e/outreach-mail-history.spec.ts:48:1 › a failed native check keeps its old success visible without claiming Gmail was checked (1.0s)
+  ✓   7 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:57:1 › business Gmail setup keeps the selected cabinet in a scoped session (1.2s)
+  ✓   8 [android-360] › e2e/outreach-mail-history.spec.ts:57:1 › business Gmail setup keeps the selected cabinet in a scoped session (1.2s)
+  ✓   9 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:69:1 › first import waits for the entire preview, including later pages (4.3s)
+  ✓  10 [android-360] › e2e/outreach-mail-history.spec.ts:69:1 › first import waits for the entire preview, including later pages (4.4s)
+  ✓  11 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:98:1 › a failed preview survives reload and resumes without importing (1.4s)
+  ✓  12 [android-360] › e2e/outreach-mail-history.spec.ts:98:1 › a failed preview survives reload and resumes without importing (1.5s)
+  ✓  13 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connected=1 (605ms)
+  ✓  14 [android-360] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connected=1 (822ms)
+  ✓  15 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connection_error=1 (705ms)
+  ✓  17 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:128:1 › a redirect flag alone cannot claim Gmail is connected (599ms)
+  ✓  16 [android-360] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connection_error=1 (787ms)
+  ✓  18 [android-360] › e2e/outreach-mail-history.spec.ts:128:1 › a redirect flag alone cannot claim Gmail is connected (647ms)
+
+  18 passed (25.6s)

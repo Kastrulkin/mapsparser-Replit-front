@@ -1,0 +1,23 @@
+{
+  "entry": "index-mZIBssSA.js",
+  "active_js": 221,
+  "source_snapshot_matches": true,
+  "oauth_feedback": true,
+  "preview_report": true,
+  "first_import_review": true,
+  "sender_address_shown": true,
+  "ready": "200",
+  "closed_mail_api": "401",
+  "public_files_preserved_since_final_update": true,
+  "feature_commit": "01b0199ab",
+  "python_postgres_passed": 35,
+  "vitest_passed": 16,
+  "playwright_passed": 18,
+  "full_typecheck": "10 errors outside changed outreach files in tested merged baseline",
+  "gmail_connections": 0,
+  "gmail_messages": 0,
+  "live_acceptance": "pending owner login and Gmail readonly consent",
+  "local_disposable_database": "dropped localos_max_qa_outreach_20261210_followup",
+  "backend_runtime_hashes": "four Python files matched in app/worker/operator-worker/outreach-worker",
+  "scope": "all client business scopes plus own LocalOS platform scope"
+}

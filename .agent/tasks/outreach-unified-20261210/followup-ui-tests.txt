@@ -1,0 +1,9 @@
+
+ RUN  v4.1.11 /Users/alexdemyanov/.codex/worktrees/outreach-unified-20261210/LocalOS/frontend
+
+
+ Test Files  3 passed (3)
+      Tests  16 passed (16)
+   Start at  12:25:05
+   Duration  4.39s (transform 841ms, setup 1.59s, import 2.86s, tests 1.38s, environment 3.26s)
+
