@@ -1,7 +1,12 @@
+import { useContext } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { partnershipIntakeImportCopy } from '@/i18n/partnershipIntakeImportCopy';
 
 type GeoProvider = 'google' | 'yandex' | 'both';
 
@@ -74,43 +79,46 @@ export function PartnershipRawIntakeControls({
   onGeoSearch,
   onResetGeoSearch,
 }: PartnershipRawIntakeControlsProps) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [title, intro, links, linksHint, add, refresh, upload, columns, importFile,
+    download, file, errors, row, invalid] = partnershipIntakeImportCopy[language];
+  const numberFormat = localizedNumberFormat(language);
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
       <div className="space-y-5 rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Вариант 1</div>
-            <h2 className="mt-2 text-xl font-semibold text-slate-950">Импортировать готовый список</h2>
+            <h2 className="mt-2 text-xl font-semibold text-slate-950">{title}</h2>
             <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-              Если партнёры уже собраны, вставьте ссылки или загрузите файл. LocalOS добавит их во входящий список и сохранит контакты.
+              {intro}
             </p>
           </div>
         </div>
 
         <div className="space-y-3 rounded-2xl bg-slate-50/80 p-4">
-          <div className="text-sm font-medium text-slate-800">Ссылки на карты</div>
+          <div className="text-sm font-medium text-slate-800">{links}</div>
           <Textarea
             rows={5}
             value={linksText}
             onChange={(event) => onLinksTextChange(event.target.value)}
-            placeholder="Вставьте ссылки на Яндекс Карты, по одной на строку"
+            placeholder={linksHint}
             className="border-slate-200 bg-white"
           />
           <div className="flex flex-wrap gap-2">
             <Button className="bg-slate-950 text-white hover:bg-slate-800" onClick={onImportLinks} disabled={loading}>
-              Добавить партнёров
+              {add}
             </Button>
             <Button variant="outline" onClick={onRefreshLeads} disabled={loading}>
-              Обновить список
+              {refresh}
             </Button>
           </div>
         </div>
 
         <div className="space-y-3 rounded-2xl border border-slate-100 bg-white p-4">
           <div>
-            <h3 className="text-sm font-semibold text-slate-900">Импорт файла партнёров</h3>
+            <h3 className="text-sm font-semibold text-slate-900">{upload}</h3>
             <p className="mt-1 text-xs text-muted-foreground">
-              CSV / JSON / JSONL. Поля: <code>name, source_url, city, category, phone, email, website, telegram_url, whatsapp_url</code>.
+              CSV / JSON / JSONL. {columns}: <code dir="ltr" className="break-words">name, source_url, city, category, phone, email, website, telegram_url, whatsapp_url</code>.
             </p>
           </div>
           <div className="flex flex-col gap-2 md:flex-row md:items-center">
@@ -120,24 +128,24 @@ export function PartnershipRawIntakeControls({
               onChange={(event) => onImportFilePick(event.target.files?.[0] || null)}
             />
             <Button onClick={onImportFile} disabled={loading || !importFileContent.trim()}>
-              Импортировать файл
+              {importFile}
             </Button>
             <Button variant="outline" onClick={onDownloadCsvTemplate} disabled={loading}>
-              Скачать CSV-шаблон
+              {download}
             </Button>
           </div>
           {importFileName ? (
             <p className="text-xs text-muted-foreground">
-              Файл: {importFileName} {importFileFormat ? `(${importFileFormat.toUpperCase()})` : ''}
+              {file}: <bdi>{importFileName}</bdi> {importFileFormat ? `(${importFileFormat.toUpperCase()})` : ''}
             </p>
           ) : null}
           {importFileErrors.length > 0 ? (
             <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              <div className="mb-1 font-medium">Ошибки валидации (первые {importFileErrors.length})</div>
+              <div className="mb-1 font-medium">{errors.replace('{count}', numberFormat.format(importFileErrors.length))}</div>
               <div className="max-h-32 space-y-1 overflow-auto">
                 {importFileErrors.map((err, idx) => (
                   <div key={`${err.row || 'x'}-${idx}`}>
-                    Строка {err.row || '?'}: {err.error || 'ошибка'}
+                    {row} {err.row ? numberFormat.format(err.row) : '?'}: {err.error || invalid}
                   </div>
                 ))}
               </div>
@@ -148,7 +156,6 @@ export function PartnershipRawIntakeControls({
 
       <div className="space-y-5 rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-sm">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-[0.22em] text-slate-400">Вариант 2</div>
           <h2 className="mt-2 text-xl font-semibold text-slate-950">Найти партнёров на карте</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
             Задайте город, категорию и радиус. LocalOS найдёт компании рядом с вами и добавит их во входящий список.
