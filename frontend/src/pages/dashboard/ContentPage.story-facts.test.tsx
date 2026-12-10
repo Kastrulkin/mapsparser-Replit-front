@@ -103,6 +103,32 @@ describe('ContentPage story-facts deep link', () => {
     });
   });
 
+  it('shows Spanish publication fields and a localized recovery action', async () => {
+    window.localStorage.setItem('language', 'es');
+    const originalRequest = vi.mocked(newAuth.makeRequest).getMockImplementation();
+    vi.mocked(newAuth.makeRequest).mockImplementation(async (path, options) => {
+      if (path === '/content-plans/plan-1/social-posts') {
+        return { posts: [{
+          id: 'post-1', content_plan_item_id: 'item-1', status: 'failed', platform: 'telegram',
+          last_error: 'Подключение требует внимания.',
+        }], summary: {} };
+      }
+      return originalRequest?.(path, options);
+    });
+    render(
+      <MemoryRouter initialEntries={['/dashboard/content?plan_id=plan-1&item_id=item-1']}>
+        <LanguageProvider>
+          <Routes><Route element={<ContextRoute />}><Route path="/dashboard/content" element={<ContentPage />} /></Route></Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+
+    expect(await screen.findByRole('combobox', { name: 'Tipo de publicación' })).toBeVisible();
+    expect(screen.getByLabelText('Fecha')).toHaveValue('2026-08-28');
+    expect(await screen.findByRole('button', { name: 'Abrir ajustes de conexión' })).toBeVisible();
+    expect(screen.queryByText('Подключение требует внимания.')).not.toBeInTheDocument();
+  });
+
   it('enlarges the selected photo and returns to the unsaved publication text', async () => {
     const originalRequest = vi.mocked(newAuth.makeRequest).getMockImplementation();
     const photoPlan = { ...storyPlan, items: [{ ...storyPlan.items[0], draft_text: 'Исходный текст.', metadata_json: { generation_source: 'manual' } }] };
