@@ -1,3 +1,7 @@
+import { useContext } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { automationCatalogCopy } from '@/i18n/automationCatalogCopy';
+import { automationSourcesCopy } from '@/i18n/automationSourcesCopy';
 import {
 	CheckCircle2,
 	Clock3,
@@ -427,29 +431,33 @@ export const DatahubCatalogList = ({
   actionLoading: boolean;
   onConnect: (sourceKey: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const copy = automationCatalogCopy[language];
   const connected = catalog.filter((item) => item.connected);
   const available = catalog.filter((item) => !item.connected);
   return (
     <div className="space-y-3 rounded-xl border border-slate-200 bg-white p-3">
-      <div className="flex items-center justify-between gap-3">
-        <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Данные агента</div>
-          <div className="mt-1 text-xs text-slate-500">Сначала подключённые источники, ниже доступные источники LocalOS.</div>
-        </div>
-        <span className="text-xs text-slate-400">{catalog.length ? `${catalog.length} источников` : 'источники не загружены'}</span>
+      <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{copy.heading}</div>
+        {catalog.length > 0 && (
+          <span className="text-xs text-slate-500">
+            <span className="sr-only">{copy.heading}{' '}</span>
+            {new Intl.NumberFormat(language).format(catalog.length)}
+          </span>
+        )}
       </div>
       {catalog.length ? (
         <>
           <DatahubCatalogGroup
-            title="Подключено к агенту"
-            emptyText="У агента пока нет подключённых источников."
+            title={copy.connected}
+            emptyText={copy.noneConnected}
             items={connected}
             actionLoading={actionLoading}
             onConnect={onConnect}
           />
           <DatahubCatalogGroup
-            title="Доступно в LocalOS"
-            emptyText="Доступных источников LocalOS пока нет."
+            title={copy.available}
+            emptyText={copy.noneAvailable}
             items={available}
             actionLoading={actionLoading}
             onConnect={onConnect}
@@ -457,7 +465,7 @@ export const DatahubCatalogList = ({
         </>
       ) : (
         <div className="rounded-lg border border-dashed border-slate-200 px-3 py-3 text-sm text-slate-500">
-          Каталог появится после выбора агента.
+          {copy.empty}
         </div>
       )}
     </div>
@@ -498,19 +506,27 @@ export const DatahubCatalogItem = ({
   actionLoading: boolean;
   onConnect: (sourceKey: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const copy = automationSourcesCopy[language];
+  const sourceLabels = automationCatalogCopy[language].sources;
+  const stockLabel = Object.prototype.hasOwnProperty.call(sourceLabels, item.key) ? sourceLabels[item.key] : undefined;
+  const title = stockLabel?.[0] || (item.title === 'Источник агента' ? copy[0] : item.title) || humanizeMeta(item.key);
+  const description = stockLabel?.[1] || (item.source_type
+    ? humanizeSourceType(item.source_type, language)
+    : item.description || copy[3]);
   const state = item.extraction_state || item.state;
   return (
     <div className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2">
-      <div className="flex items-start justify-between gap-3">
+      <div className="flex flex-wrap items-start justify-between gap-2">
         <div className="min-w-0">
-          <div className="text-sm font-medium text-slate-950">{item.title || humanizeMeta(item.key)}</div>
-          <div className="mt-1 text-xs leading-5 text-slate-500">{item.description || 'Источник данных LocalOS'}</div>
+          <div className="break-words text-sm font-medium text-slate-950">{title}</div>
+          <div className="mt-1 text-xs leading-5 text-slate-500">{description}</div>
         </div>
         <span className={cn(
-          'shrink-0 rounded-full px-2 py-1 text-xs font-medium ring-1',
+          'max-w-full break-words rounded-full px-2 py-1 text-xs font-medium ring-1',
           item.connected ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : item.available_count ? 'bg-white text-slate-700 ring-slate-200' : 'bg-slate-100 text-slate-500 ring-slate-200',
         )}>
-          {item.connected ? humanizeSourceState(state) : item.available_count ? `${item.available_count}` : humanizeSourceState(state)}
+          {item.connected ? humanizeSourceState(state, language) : item.available_count ? new Intl.NumberFormat(language).format(item.available_count) : humanizeSourceState(state, language)}
         </span>
       </div>
       {item.error ? (
@@ -535,38 +551,42 @@ export const DatahubCatalogItem = ({
           onClick={() => onConnect(item.key)}
           disabled={actionLoading || Boolean(item.connected) || item.state === 'empty'}
         >
-          {item.connected ? 'Уже подключено' : 'Подключить'}
+          {item.connected ? copy[13] : copy[14]}
         </Button>
       </div>
     </div>
   );
 };
 
-export const AgentSourcesList = ({ sources, compact = false }: { sources: AgentSource[]; compact?: boolean }) => (
-  <div className={cn('space-y-2', compact && 'space-y-1')}>
-    {sources.length ? sources.map((source) => (
-      <div key={source.id || source.name || source.file_name || source.internal_source} className={cn('rounded-lg bg-white px-3 py-2 text-xs leading-5 text-slate-600 ring-1 ring-slate-200', compact && 'bg-emerald-50 ring-emerald-100')}>
-        <div className="font-medium text-slate-900">{source.name || source.file_name || source.internal_source || 'Источник'}</div>
-        <div>
-          {source.internal_source ? humanizeMeta(source.internal_source) : humanizeSourceType(source.source_type)}
-          {' · '}
-          {humanizeSourceState(source.extraction_state)}
-          {' · '}
-          {formatSourceSize(source.content_length, source.file_size_bytes)}
-        </div>
-        {source.extraction_error ? (
-          <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800">
-            {source.extraction_error}
+export const AgentSourcesList = ({ sources, compact = false }: { sources: AgentSource[]; compact?: boolean }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const copy = automationSourcesCopy[language];
+  return (
+    <div className={cn('space-y-2', compact && 'space-y-1')}>
+      {sources.length ? sources.map((source) => (
+        <div key={source.id || source.name || source.file_name || source.internal_source} className={cn('rounded-lg bg-white px-3 py-2 text-xs leading-5 text-slate-600 ring-1 ring-slate-200', compact && 'bg-emerald-50 ring-emerald-100')}>
+          <div className="font-medium text-slate-900">{(source.name === 'Источник' ? copy[0] : source.name) || source.file_name || source.internal_source || copy[0]}</div>
+          <div>
+            {source.internal_source ? copy[3] : humanizeSourceType(source.source_type, language)}
+            {' · '}
+            {humanizeSourceState(source.extraction_state, language)}
+            {' · '}
+            {formatSourceSize(source.content_length, source.file_size_bytes, language)}
           </div>
-        ) : null}
-      </div>
-    )) : (
-      <div className="rounded-lg border border-dashed border-slate-200 bg-white px-3 py-3 text-sm text-slate-500">
-        Добавьте текст, файл или источник LocalOS.
-      </div>
-    )}
-  </div>
-);
+          {source.extraction_error ? (
+            <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-amber-800">
+              {source.extraction_error}
+            </div>
+          ) : null}
+        </div>
+      )) : (
+        <div className="rounded-lg border border-dashed border-slate-200 bg-white px-3 py-3 text-sm text-slate-500">
+          {copy[12]}
+        </div>
+      )}
+    </div>
+  );
+};
 
 export const AgentConnectionDecisionBanner = ({
   decision,

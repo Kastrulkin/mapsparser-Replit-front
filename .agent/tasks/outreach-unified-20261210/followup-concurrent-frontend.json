@@ -1,0 +1,14 @@
+[
+  "frontend/src/pages/dashboard/AdminPage.tsx",
+  "frontend/src/pages/dashboard/agents/results.ts",
+  "frontend/src/pages/dashboard/agents/runs.tsx",
+  "frontend/src/pages/dashboard/agents/settings-v2.tsx",
+  "frontend/src/pages/dashboard/agents/workspace.tsx",
+  "frontend/src/components/admin/YandexBrowserConnection.tsx",
+  "frontend/src/i18n/automationCatalogCopy.ts",
+  "frontend/src/i18n/automationDataSettingsCopy.ts",
+  "frontend/src/i18n/automationFeedbackCopy.ts",
+  "frontend/src/i18n/automationLaunchCopy.ts",
+  "frontend/src/i18n/automationResultSettingsCopy.ts",
+  "frontend/src/i18n/automationSourcesCopy.ts"
+]

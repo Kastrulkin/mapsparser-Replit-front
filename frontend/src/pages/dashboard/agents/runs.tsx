@@ -1,3 +1,4 @@
+import { automationFeedbackCopy } from '@/i18n/automationFeedbackCopy';
 import { automationReviewCopy } from '@/i18n/automationReviewCopy';
 import { automationActionPlanCopy } from '@/i18n/automationActionPlanCopy';
 import { automationPreviewListsCopy } from '@/i18n/automationPreviewListsCopy';
@@ -144,6 +145,13 @@ export const AgentRunReviewPanel = ({
   const [, , , task, sources] = automationJournalCopy[language];
   const [, , , , [result]] = automationRunProgressCopy[language];
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
+  const [feedbackTitle, feedbackHelp, feedbackPrompt, save, candidate, feedback, active, rolledBack,
+    waiting, change, changes, rollback, edit, rejected, poor, error, comment] = automationFeedbackCopy[language];
+  const enable = automationNextStepCopy[language][6];
+  const feedbackLabels = new Map([
+    ['manual_edit', edit], ['approval_rejected', rejected], ['bad_outcome', poor],
+    ['runtime_error', error], ['manual_feedback', comment],
+  ]);
   const noticeVersionId = feedbackVersionNotice?.version_id || '';
   const previousVersionId = feedbackVersionNotice?.previous_version_id || '';
   const noticeState = feedbackVersionNotice?.activation_state || 'candidate';
@@ -191,14 +199,11 @@ export const AgentRunReviewPanel = ({
       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-sm font-semibold text-slate-950">Улучшение версии</div>
+            <div className="text-sm font-semibold text-slate-950">{feedbackTitle}</div>
             <div className="mt-1 text-xs leading-5 text-slate-500">
-              Правка, отклонение, плохой результат или ошибка сохраняются как обратная связь и создают новую версию со списком изменений. Активирует её человек.
+              {feedbackHelp}
             </div>
           </div>
-          <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-slate-700 ring-1 ring-slate-200">
-            версионное улучшение
-          </span>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {learningTriggerOptions.map((option) => (
@@ -209,7 +214,7 @@ export const AgentRunReviewPanel = ({
               variant={feedbackTrigger === option.value ? 'default' : 'outline'}
               onClick={() => onFeedbackTriggerChange(option.value)}
             >
-              {option.label}
+              {feedbackLabels.get(option.value) || option.label}
             </Button>
           ))}
         </div>
@@ -218,10 +223,11 @@ export const AgentRunReviewPanel = ({
             className="min-h-20 resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
             value={feedbackText}
             onChange={(event) => onFeedbackTextChange(event.target.value)}
-            placeholder="Что исправить в логике агента для следующей версии?"
+            aria-label={feedbackPrompt}
+            placeholder={feedbackPrompt}
           />
           <Button type="button" onClick={onSubmitFeedback} disabled={actionLoading || !feedbackText.trim()}>
-            Зафиксировать улучшение
+            {save}
           </Button>
         </div>
       </div>
@@ -230,17 +236,17 @@ export const AgentRunReviewPanel = ({
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <div className="font-semibold">
-                Candidate-версия {feedbackVersionNotice.version_number ? `v${feedbackVersionNotice.version_number}` : 'агента'} готова
+                {candidate}{feedbackVersionNotice.version_number ? ` · v${feedbackVersionNotice.version_number}` : ''}
               </div>
               <div className="mt-1 text-xs">
-                {feedbackVersionNotice.trigger_label || 'Обратная связь'} · {noticeState === 'active' ? 'активирована' : noticeState === 'rolled_back' ? 'откат выполнен' : 'ждёт решения'}
+                {(language === 'ru' && feedbackVersionNotice.trigger_label) || feedback} · {noticeState === 'active' ? active : noticeState === 'rolled_back' ? rolledBack : waiting}
               </div>
             </div>
             <StatusBadge status={noticeState === 'active' ? 'active' : noticeState === 'rolled_back' ? 'paused' : 'needs_approval'} />
           </div>
-          <div className="mt-1">Правка: {feedbackVersionNotice.feedback}</div>
+          <div className="mt-1">{change}: {feedbackVersionNotice.feedback}</div>
           {feedbackVersionNotice.diff?.summary ? (
-            <div className="mt-1">Diff: {feedbackVersionNotice.diff.summary}</div>
+            <div className="mt-1">{changes}: {feedbackVersionNotice.diff.summary}</div>
           ) : null}
           {feedbackVersionNotice.diff?.changed_fields?.length ? (
             <div className="mt-2 flex flex-wrap gap-1">
@@ -255,14 +261,14 @@ export const AgentRunReviewPanel = ({
           {noticeVersionId && noticeState === 'candidate' ? (
             <div className="mt-3 flex flex-wrap gap-2">
               <Button type="button" size="sm" onClick={() => onActivateFeedbackVersion(noticeVersionId)} disabled={actionLoading}>
-                Активировать версию
+                {enable}
               </Button>
             </div>
           ) : null}
           {noticeState === 'active' && previousVersionId ? (
             <div className="mt-3 flex flex-wrap gap-2">
               <Button type="button" size="sm" variant="outline" onClick={() => onRollbackFeedbackVersion(previousVersionId)} disabled={actionLoading}>
-                Откатиться к прошлой версии
+                {rollback}
               </Button>
             </div>
           ) : null}
