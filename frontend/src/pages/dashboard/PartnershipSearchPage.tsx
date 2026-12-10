@@ -76,6 +76,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
+import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { getPartnershipWorkspaceCopy } from '@/i18n/partnershipWorkspaceCopy';
@@ -486,6 +488,9 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const [linksRequired, linksFailed, linksResult, queryRequired, searchFailed,
+    searchResult, searchWarning, shownCompanies] = partnershipIntakeActionCopy[language];
+  const yandexLabel = partnershipIntakeMapCopy[language][3];
   const [intakeOpen, fileLoaded, chooseFile, importFailed, importResult] = partnershipIntakeFeedback[language];
   const { stageOptions, bulkStageOptions, leadViewOptions, channelOptions, pilotCohortOptions } = partnershipFilterOptions(language);
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
@@ -1076,19 +1081,22 @@ export const PartnershipSearchPage: React.FC = () => {
       .map((line) => line.trim())
       .filter(Boolean);
     if (links.length === 0) {
-      setError('Добавьте минимум одну ссылку');
+      setError(linksRequired);
       return;
     }
     try {
       setLoading(true);
       setError(null);
       const data = await importPartnershipLinks(currentBusinessId, links);
-      setMessage(`Импортировано: ${data.imported_count || 0}, пропущено: ${data.skipped_count || 0}`);
+      const numberFormat = localizedNumberFormat(language);
+      setMessage(linksResult
+        .replace('{added}', numberFormat.format(data.imported_count || 0))
+        .replace('{skipped}', numberFormat.format(data.skipped_count || 0)));
       setLinksText('');
       await refreshOperationalData();
       await Promise.all([loadHealth(), loadFunnel(), loadOutcomes(), loadSourceQuality()]);
     } catch (error: unknown) {
-      setError(getRequestErrorMessage(error, 'Не удалось импортировать ссылки'));
+      setError(language === 'ru' ? getRequestErrorMessage(error, linksFailed) : linksFailed);
     } finally {
       setLoading(false);
     }
@@ -1138,10 +1146,10 @@ export const PartnershipSearchPage: React.FC = () => {
     const radiusKm = Number.parseInt(geoRadiusKm, 10);
     const limit = Number.parseInt(geoLimit, 10);
     if (!city && !q) {
-      setError('Укажите город или поисковый запрос для гео-поиска');
+      setError(queryRequired);
       return;
     }
-    await runPartnershipAction('Не удалось выполнить гео-поиск', async () => {
+    await runPartnershipAction(searchFailed, async () => {
       const data = await runPartnershipGeoSearch({
         businessId: currentBusinessId,
         provider: geoProvider,
@@ -1152,19 +1160,27 @@ export const PartnershipSearchPage: React.FC = () => {
         limit,
       });
       const providerLabel =
-        geoProvider === 'google' ? 'Google' : geoProvider === 'yandex' ? 'Яндекс' : 'Google + Яндекс';
-      const baseMsg = `${providerLabel}: импортировано ${data.imported_count || 0}, объединено ${data.merged_count || 0}, пропущено ${data.skipped_count || 0}, найдено источником ${data.source_total || 0}`;
+        geoProvider === 'google' ? 'Google Maps' : geoProvider === 'yandex' ? yandexLabel : `Google Maps + ${yandexLabel}`;
+      const numberFormat = localizedNumberFormat(language);
+      const baseMsg = searchResult
+        .replace('{source}', () => providerLabel)
+        .replace('{total}', numberFormat.format(data.source_total || 0))
+        .replace('{added}', numberFormat.format(data.imported_count || 0))
+        .replace('{merged}', numberFormat.format(data.merged_count || 0))
+        .replace('{skipped}', numberFormat.format(data.skipped_count || 0));
       const importedLeadIds = getStringIds(data.lead_ids);
       setLastGeoSearchLeadIds(importedLeadIds);
       if (importedLeadIds.length > 0) {
         setLeadView('last_geo_search');
         setSelectedLeadIds(importedLeadIds);
       }
-      setMessage(
-        data.warning
-          ? `${baseMsg}. ${data.warning}${importedLeadIds.length > 0 ? ` Показаны новые лиды: ${importedLeadIds.length}.` : ''}`
-          : `${baseMsg}${importedLeadIds.length > 0 ? `. Показаны новые лиды: ${importedLeadIds.length}.` : ''}`
-      );
+      setMessage([
+        baseMsg,
+        data.warning ? (language === 'ru' ? data.warning : searchWarning) : '',
+        importedLeadIds.length > 0
+          ? shownCompanies.replace('{count}', numberFormat.format(importedLeadIds.length))
+          : '',
+      ].filter(Boolean).join(' '));
       await refreshAllPartnershipData();
     });
   };
