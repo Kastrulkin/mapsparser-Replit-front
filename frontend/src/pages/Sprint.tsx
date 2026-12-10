@@ -1,195 +1,118 @@
-import { Button } from "@/components/ui/button";
+import { type Language, useLanguage } from '@/i18n/LanguageContext.logic';
+import { weeklyPlanCopy } from '@/i18n/weeklyPlanCopy';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { DashboardEmptyState, DashboardPageHeader, DashboardSection } from '@/components/dashboard/DashboardPrimitives';
+import { Button } from '@/components/ui/button';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
-import { errorMessage } from '@/lib/errorMessage';
-import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router-dom";
 
-interface SprintTask {
+type TaskAction = 'done' | 'postponed' | 'help_needed';
+type SprintTask = {
   id: string;
   title: string;
   description: string;
   expected_effect: string;
   deadline: string;
-  status: 'pending' | 'done' | 'postponed' | 'help_needed';
-}
-
-const Sprint = () => {
-  const [searchParams] = useSearchParams();
-  const businessId = searchParams.get('business_id');
+  status: 'pending' | TaskAction;
+};
+type SprintResponse = { success?: boolean; sprint?: { tasks?: SprintTask[] } | null };
+type RequestState = 'loading' | 'ready' | 'generating' | 'sign-in' | 'unavailable' | 'error';
+function SprintTasks({ businessId, language }: { businessId: string; language: Language }) {
+  const [, , openDashboard, , , loading, generating, signInTitle, signInHint, signIn,
+    unavailable, unavailableHint, error, errorHint, retry, empty, emptyHint, generate, tasksTitle,
+    taskHint, deadline, goal, done, postpone, help] = weeklyPlanCopy[language];
+  const taskActions: { status: TaskAction; label: string }[] = [
+    { status: 'done', label: done },
+    { status: 'postponed', label: postpone },
+    { status: 'help_needed', label: help },
+  ];
+  const languageQuery = new URLSearchParams({ lang: language });
   const [tasks, setTasks] = useState<SprintTask[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [state, setState] = useState<RequestState>('loading');
+  const request = useRef<AbortController | null>(null);
 
-  useEffect(() => {
-    const loadSprint = async () => {
-      if (!businessId) {
-        setError('Бизнес не выбран');
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const token = browserBearerToken();
-        const response = await fetch(`/api/business/${businessId}/sprint`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          if (data.success && data.sprint && data.sprint.tasks) {
-            setTasks(data.sprint.tasks);
-          } else {
-            // Если спринта нет, генерируем его
-            const generateResponse = await fetch(`/api/business/${businessId}/sprint`, {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${token}`,
-                'Content-Type': 'application/json'
-              }
-            });
-
-            if (generateResponse.ok) {
-              const generateData = await generateResponse.json();
-              if (generateData.success && generateData.sprint && generateData.sprint.tasks) {
-                setTasks(generateData.sprint.tasks);
-              } else {
-                // Если генерация не удалась, используем дефолтные задачи
-                setTasks([
-                  {
-                    id: '1',
-                    title: 'Задача 1',
-                    description: 'Оптимизировать описание услуг на картах',
-                    expected_effect: '+5% к выручке',
-                    deadline: 'Пт',
-                    status: 'pending'
-                  },
-                  {
-                    id: '2',
-                    title: 'Задача 2',
-                    description: 'Обновить фото на картах',
-                    expected_effect: '+3% к конверсии',
-                    deadline: 'Пт',
-                    status: 'pending'
-                  },
-                  {
-                    id: '3',
-                    title: 'Задача 3',
-                    description: 'Ответить на неотвеченные отзывы',
-                    expected_effect: '+2% к рейтингу',
-                    deadline: 'Пт',
-                    status: 'pending'
-                  }
-                ]);
-              }
-            } else {
-              setError('Не удалось сгенерировать спринт');
-            }
-          }
-        } else {
-          setError('Не удалось загрузить спринт');
-        }
-      } catch (err: unknown) {
-        setError('Ошибка загрузки спринта: ' + errorMessage(err));
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    loadSprint();
+  const load = useCallback(async (method: 'GET' | 'POST') => {
+    if (request.current) return;
+    const controller = new AbortController();
+    request.current = controller;
+    setState(method === 'POST' ? 'generating' : 'loading');
+    try {
+      const token = browserBearerToken();
+      const headers = token ? { Authorization: `Bearer ${token}` } : undefined;
+      const response = await fetch(`/api/business/${encodeURIComponent(businessId)}/sprint`, {
+        method, headers, signal: controller.signal,
+      });
+      if (controller.signal.aborted) return;
+      if (response.status === 401) return setState('sign-in');
+      if (response.status === 403 || response.status === 404) return setState('unavailable');
+      if (!response.ok) return setState('error');
+      const data: SprintResponse = await response.json();
+      if (controller.signal.aborted) return;
+      if (data.success !== true || (data.sprint !== null && !Array.isArray(data.sprint?.tasks))) return setState('error');
+      setTasks(data.sprint?.tasks ?? []);
+      setState('ready');
+    } catch {
+      if (!controller.signal.aborted) setState('error');
+    } finally {
+      if (request.current === controller) request.current = null;
+    }
   }, [businessId]);
 
-  const handleTaskAction = async (taskId: string, action: 'done' | 'postponed' | 'help_needed') => {
-    setTasks(prevTasks =>
-      prevTasks.map(task =>
-        task.id === taskId
-          ? { ...task, status: action === 'done' ? 'done' : action === 'postponed' ? 'postponed' : 'help_needed' }
-          : task
-      )
-    );
+  useEffect(() => {
+    void load('GET');
+    return () => {
+      request.current?.abort();
+      request.current = null;
+    };
+  }, [load]);
 
-    // TODO: Сохранить изменение статуса задачи в API
-  };
-
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-gray-600">Загрузка спринта...</div>
-      </div>
-    );
-  }
-
-  if (error) {
-    return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
-        <div className="text-red-600">{error}</div>
-      </div>
-    );
-  }
+  if (state === 'loading' || state === 'generating') return (
+    <DashboardSection><p role="status" className="text-sm text-muted-foreground">{state === 'loading' ? loading : generating}</p></DashboardSection>
+  );
+  if (state === 'sign-in') return <DashboardEmptyState title={signInTitle} description={signInHint} action={<Button asChild><Link to={`/login?${languageQuery}`}>{signIn}</Link></Button>} />;
+  if (state === 'unavailable') return <DashboardEmptyState title={unavailable} description={unavailableHint} action={<Button asChild><Link to={`/dashboard/today?${languageQuery}`}>{openDashboard}</Link></Button>} />;
+  if (state === 'error') return <DashboardEmptyState title={error} description={errorHint} action={<Button onClick={() => void load('GET')}>{retry}</Button>} />;
+  if (!tasks.length) return <DashboardEmptyState title={empty} description={emptyHint} action={<Button onClick={() => void load('POST')}>{generate}</Button>} />;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="container mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-lg p-6 mb-6">
-          <h1 className="text-2xl font-bold text-gray-900">Спринт на неделю</h1>
-          <p className="text-gray-600 mt-2">Отдаём только 3–5 задач. В пятницу — короткое ретро и обновление плана.</p>
-        </div>
-
-        <div className="space-y-4">
-          {tasks.length > 0 ? (
-            tasks.map((task) => (
-              <div key={task.id} className="bg-white rounded-lg border border-gray-200 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <div className="font-medium text-gray-900">{task.title}</div>
-                    <div className="text-sm text-gray-600 mt-1">{task.description}</div>
-                    <div className="text-sm text-gray-600 mt-1">
-                      Ожидаемый эффект: {task.expected_effect} · Дедлайн: {task.deadline}
-                    </div>
-                  </div>
-                  <div className="flex gap-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleTaskAction(task.id, 'done')}
-                      className={task.status === 'done' ? 'bg-green-100' : ''}
-                    >
-                      Сделано
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleTaskAction(task.id, 'postponed')}
-                      className={task.status === 'postponed' ? 'bg-yellow-100' : ''}
-                    >
-                      Перенести
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleTaskAction(task.id, 'help_needed')}
-                      className={task.status === 'help_needed' ? 'bg-red-100' : ''}
-                    >
-                      Нужна помощь
-                    </Button>
-                  </div>
-                </div>
-              </div>
-            ))
-          ) : (
-            <div className="bg-white rounded-lg border border-gray-200 p-4 text-center text-gray-500">
-              Спринт еще не сформирован. Заполните Мастер оптимизации бизнеса для генерации задач.
+    <DashboardSection title={tasksTitle} description={taskHint} contentClassName="py-0">
+      <ul className="divide-y divide-border">
+        {tasks.map(task => (
+          <li key={task.id} className="space-y-3 py-4">
+            <div className="space-y-1">
+              <h3 className="text-sm font-medium text-foreground">{task.title}</h3>
+              <p className="text-sm leading-6 text-muted-foreground">{task.description}</p>
+              <p className="text-xs text-muted-foreground">{task.deadline && `${deadline} — ${task.deadline}`}{task.deadline && task.expected_effect && ' · '}{task.expected_effect && `${goal} — ${task.expected_effect}`}</p>
             </div>
-          )}
-        </div>
-
-        <div className="mt-6">
-          <Button onClick={() => (window.location.href = "/dashboard")}>Вернуться в кабинет</Button>
-        </div>
-      </div>
-    </div>
+            <div className="flex flex-wrap gap-2">
+              {taskActions.map(({ status, label }) => (
+                <Button key={status} type="button" size="sm" className="min-h-11" variant={task.status === status ? 'secondary' : 'outline'} aria-pressed={task.status === status}
+                  onClick={() => setTasks(current => current.map(item => item.id === task.id ? { ...item, status } : item))}>{label}</Button>
+              ))}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </DashboardSection>
   );
-};
+}
 
-export default Sprint;
+export default function Sprint() {
+  const { language } = useLanguage();
+  const [title, back, openDashboard, chooseBusiness, chooseBusinessHint] = weeklyPlanCopy[language];
+  const languageQuery = new URLSearchParams({ lang: language });
+  const [search] = useSearchParams();
+  const businessId = search.get('business_id') || localStorage.getItem('selectedBusinessId');
+  const dashboardQuery = new URLSearchParams(languageQuery);
+  if (businessId) dashboardQuery.set('business_id', businessId);
+  const dashboardHref = `/dashboard/today?${dashboardQuery}`;
+
+  return (
+    <main className="mx-auto w-full max-w-4xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
+      <DashboardPageHeader title={title} actions={businessId ? <Button variant="outline" asChild><Link to={dashboardHref}>{back}</Link></Button> : undefined} />
+      {businessId ? <SprintTasks key={businessId} businessId={businessId} language={language} /> : (
+        <DashboardEmptyState title={chooseBusiness} description={chooseBusinessHint} action={<Button asChild><Link to={`/dashboard/today?${languageQuery}`}>{openDashboard}</Link></Button>} />
+      )}
+    </main>
+  );
+}
