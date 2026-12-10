@@ -1,4 +1,5 @@
-import { AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
+import { buildConfidenceFacts } from './results';
+import { AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -315,4 +316,22 @@ it('shows and runs the appropriate action as a French automation becomes testabl
   rerender(renderCockpit(true));
   fireEvent.click(screen.getByRole('button', { name: 'Lancer un test' }));
   expect(onStartRun).toHaveBeenCalledOnce();
+});
+
+
+it('distinguishes completed checks from missing results in German', () => {
+  const facts = buildConfidenceFacts({
+    compiled_validation: { ready: true },
+    approval_policy_status: { ready: false },
+  }, [], 'de');
+  render(
+    <LanguageContext.Provider value={{ language: 'de', t: en, setLanguage: vi.fn() }}>
+      <AgentConfidencePanel facts={facts} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Prüfungen vor der Ausführung')).toBeVisible();
+  expect(screen.getByText('Ablauf geprüft')).toBeVisible();
+  expect(screen.getByText('Kein Prüfergebnis verfügbar: Verbindungen')).toBeVisible();
+  expect(screen.getByText('Manuelle Freigabe hinzufügen')).toBeVisible();
+  expect(screen.queryByText('Verbindungen geprüft')).not.toBeInTheDocument();
 });

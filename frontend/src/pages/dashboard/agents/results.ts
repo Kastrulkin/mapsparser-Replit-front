@@ -1,3 +1,4 @@
+import { automationChecksCopy } from '@/i18n/automationChecksCopy';
 import { automationSourcesCopy } from '@/i18n/automationSourcesCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { getMapCardReport } from './map-card-report.logic';
@@ -651,32 +652,25 @@ export const buildAttentionInbox = ({
 export const buildConfidenceFacts = (
   gate?: AgentActivationGate,
   integrations: AgentIntegration[] = [],
+  language: Language = 'ru',
 ): AgentConfidenceFact[] => {
-  const hasExternalApproval = gate?.approval_policy_status?.ready !== false;
+  const [, , unknown, workflow, workflowReady, workflowCheck, connections, connectionsReady, connectionsCheck,
+    approval, approvalReady, approvalCheck, active, count, noAccess] = automationChecksCopy[language];
+  const checks = [
+    { key: 'logic', ready: gate?.compiled_validation?.ready, item: workflow, passed: workflowReady, failed: workflowCheck },
+    { key: 'connections', ready: gate?.preflight?.ready, item: connections, passed: connectionsReady, failed: connectionsCheck },
+    { key: 'approval', ready: gate?.approval_policy_status?.ready, item: approval, passed: approvalReady, failed: approvalCheck },
+  ];
   return [
-    {
-      key: 'logic',
-      label: gate?.compiled_validation?.ready === false ? 'Сценарий нужно проверить' : 'Сценарий проверен',
-      ready: gate?.compiled_validation?.ready !== false,
-    },
-    {
-      key: 'connections',
-      label: gate?.preflight?.ready === false ? 'Подключения требуют внимания' : 'Подключения проверены',
-      ready: gate?.preflight?.ready !== false,
-    },
-    {
-      key: 'approval',
-      label: hasExternalApproval ? 'Перед внешним действием требуется подтверждение' : 'Нужно добавить ручное подтверждение',
-      ready: hasExternalApproval,
-    },
-    {
-      key: 'stable',
-      label: 'Агент использует опубликованный сценарий и не меняет его сам',
-      ready: true,
-    },
+    ...checks.map(({ key, ready, item, passed, failed }) => ({
+      key,
+      label: ready === true ? passed : ready === false ? failed : unknown.replace('{item}', item),
+      ready: ready === true,
+    })),
+    { key: 'stable', label: active, ready: true },
     {
       key: 'integrations',
-      label: integrations.length ? `${integrations.length} ${integrations.length === 1 ? 'доступ подключён' : 'доступа подключены'}` : 'Можно работать без лишних доступов',
+      label: integrations.length ? count.replace('{count}', new Intl.NumberFormat(language).format(integrations.length)) : noAccess,
       ready: true,
     },
   ];

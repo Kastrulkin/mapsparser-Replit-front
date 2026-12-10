@@ -1,3 +1,4 @@
+import { automationChecksCopy } from '@/i18n/automationChecksCopy';
 import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
 import { automationReadinessCopy } from '@/i18n/automationReadinessCopy';
@@ -1035,7 +1036,7 @@ export const AgentOverviewPanel = ({
         onActivateVersion={onActivateVersion}
       />
 
-      <AgentConfidencePanel facts={buildConfidenceFacts(activationGate)} />
+      <AgentConfidencePanel facts={buildConfidenceFacts(activationGate, [], language)} />
 
       {activationGate && !needsApproval ? (
         <ActivationGateDecisionCard
@@ -1213,31 +1214,35 @@ export const AgentProductCockpit = ({
   );
 };
 
-export const AgentConfidencePanel = ({ facts }: { facts: AgentConfidenceFact[] }) => (
-  <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-emerald-950">
-    <div className="flex items-start gap-3">
-      <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-      <div className="min-w-0">
-        <div className="text-sm font-semibold text-slate-950">Почему этому можно доверять</div>
-        <div className="mt-1 text-sm leading-6 text-emerald-900">
-          LocalOS запускает опубликованный сценарий, проверяет доступы и останавливается перед действиями, которые должен подтвердить человек.
+export const AgentConfidencePanel = ({ facts }: { facts: AgentConfidenceFact[] }) => {
+  const { language } = useLanguage();
+  const [heading, intro] = automationChecksCopy[language];
+  return (
+    <div className="rounded-2xl border border-emerald-200 bg-emerald-50 px-4 py-4 text-emerald-950">
+      <div className="flex items-start gap-3">
+        <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
+        <div className="min-w-0">
+          <div className="text-sm font-semibold text-slate-950">{heading}</div>
+          <div className="mt-1 text-sm leading-6 text-emerald-900">
+            {intro}
+          </div>
         </div>
       </div>
+      <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
+        {facts.map((fact) => (
+          <div key={fact.key} className="flex items-start gap-2 rounded-xl bg-white/80 px-3 py-2 text-sm leading-6 ring-1 ring-emerald-100">
+            {fact.ready ? (
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+            ) : (
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+            )}
+            <span className="text-slate-800">{fact.label}</span>
+          </div>
+        ))}
+      </div>
     </div>
-    <div className="mt-3 grid gap-2 md:grid-cols-2 xl:grid-cols-3">
-      {facts.map((fact) => (
-        <div key={fact.key} className="flex items-start gap-2 rounded-xl bg-white/80 px-3 py-2 text-sm leading-6 ring-1 ring-emerald-100">
-          {fact.ready ? (
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
-          ) : (
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-          )}
-          <span className="text-slate-800">{fact.label}</span>
-        </div>
-      ))}
-    </div>
-  </div>
-);
+  );
+};
 
 export const AgentFourAnswerStrip = ({
   task,
