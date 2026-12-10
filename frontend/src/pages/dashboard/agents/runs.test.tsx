@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
+import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -161,4 +161,20 @@ it('shows the approval requirement and counts in the Spanish action plan', () =>
   expect(screen.getByText('Plan de acciones externas')).toBeVisible();
   expect(screen.getByText('Requiere una decisión')).toBeVisible();
   expect(screen.getByText('Aprobaciones: 1 · Acciones: 2')).toBeVisible();
+});
+
+it('shows the journal setup and its empty state in Spanish', () => {
+  const noop = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: noop }}>
+      <AgentRunReviewPanel review={null} latestVersionNumber={3} feedbackText="" feedbackTrigger=""
+        feedbackVersionNotice={null} actionLoading={false}
+        onFeedbackTextChange={noop} onFeedbackTriggerChange={noop} onSubmitFeedback={noop}
+        onActivateFeedbackVersion={noop} onRollbackFeedbackVersion={noop} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Registro de ejecución')).toBeVisible();
+  expect(screen.getByText(/La siguiente ejecución usará la versión v3/)).toBeVisible();
+  expect(screen.getByText('Resultado:')).toBeVisible();
+  expect(screen.getByText('El registro aparecerá tras la ejecución')).toBeVisible();
 });

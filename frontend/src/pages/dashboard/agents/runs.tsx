@@ -1,3 +1,4 @@
+import { automationReviewCopy } from '@/i18n/automationReviewCopy';
 import { automationActionPlanCopy } from '@/i18n/automationActionPlanCopy';
 import { automationPreviewListsCopy } from '@/i18n/automationPreviewListsCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
@@ -138,6 +139,10 @@ export const AgentRunReviewPanel = ({
   onActivateFeedbackVersion: (versionId: string) => void;
   onRollbackFeedbackVersion: (versionId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [journalTitle, description, nextVersion, setup, extract, rules, unset, used, connected, empty, emptyHelp] = automationReviewCopy[language];
+  const [, , , task, sources] = automationJournalCopy[language];
+  const [, , , , [result]] = automationRunProgressCopy[language];
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const noticeVersionId = feedbackVersionNotice?.version_id || '';
   const previousVersionId = feedbackVersionNotice?.previous_version_id || '';
@@ -146,33 +151,33 @@ export const AgentRunReviewPanel = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-950">Журнал запуска</div>
+          <div className="text-sm font-semibold text-slate-950">{journalTitle}</div>
           <div className="mt-1 text-xs text-slate-500">
-            Входные данные, что агент извлёк, какие правила применил, результат и ручной контроль.
-            {latestVersionNumber ? ` Следующий запуск пойдёт на v${latestVersionNumber}.` : ''}
+            {description}
+            {latestVersionNumber ? ` ${nextVersion.replace('{version}', `v${latestVersionNumber}`)}` : ''}
           </div>
         </div>
         {review?.run_status ? <StatusBadge status={review.run_status} /> : null}
       </div>
       <div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.7fr)]">
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Как настроен агент</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{setup}</div>
           <div className="mt-2 space-y-1 text-sm leading-6 text-slate-700">
-            <div><span className="font-medium text-slate-950">Задача:</span> {userFacingAgentTechText(String(review?.setup?.workflow_description || 'не задана'))}</div>
-            <div><span className="font-medium text-slate-950">Извлечь:</span> {userFacingAgentTechText(String(review?.setup?.extraction_rules || 'не задано'))}</div>
-            <div><span className="font-medium text-slate-950">Правила:</span> {userFacingAgentTechText(String(review?.setup?.processing_rules || 'не заданы'))}</div>
-            <div><span className="font-medium text-slate-950">Результат:</span> {userFacingAgentTechText(String(review?.setup?.output_format || 'не задан'))}</div>
+            <div><span className="font-medium text-slate-950">{task}:</span> {userFacingAgentTechText(String(review?.setup?.workflow_description || unset))}</div>
+            <div><span className="font-medium text-slate-950">{extract}:</span> {userFacingAgentTechText(String(review?.setup?.extraction_rules || unset))}</div>
+            <div><span className="font-medium text-slate-950">{rules}:</span> {userFacingAgentTechText(String(review?.setup?.processing_rules || unset))}</div>
+            <div><span className="font-medium text-slate-950">{result}:</span> {userFacingAgentTechText(String(review?.setup?.output_format || unset))}</div>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Источники</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{sources}</div>
           {review?.used_sources?.length ? (
             <div className="mb-3">
-              <div className="mb-2 text-xs font-medium text-slate-700">Использовано в последнем запуске</div>
+              <div className="mb-2 text-xs font-medium text-slate-700">{used}</div>
               <AgentSourcesList sources={review.used_sources} compact />
             </div>
           ) : null}
-          <div className="mb-2 text-xs font-medium text-slate-700">Подключено к агенту</div>
+          <div className="mb-2 text-xs font-medium text-slate-700">{connected}</div>
           <AgentSourcesList sources={review?.sources || []} />
         </div>
       </div>
@@ -181,7 +186,7 @@ export const AgentRunReviewPanel = ({
           {journal.map((entry, index) => <JournalEntryCard key={`${entry.kind || 'entry'}-${entry.title || index}`} entry={entry} />)}
         </div>
       ) : (
-        <DashboardEmptyState title="Журнал появится после запуска" description="Запустите агента, чтобы увидеть входные данные, выводы, правила и результат." />
+        <DashboardEmptyState title={empty} description={emptyHelp} />
       )}
       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
