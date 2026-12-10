@@ -306,3 +306,58 @@ def test_default_ranking_ids_and_payload_cannot_supply_newest_delta_boundary():
     assert parser.review_ids_seen == set()
     assert parser.review_api_response_count == 0
     assert list(parser.api_responses) == ['https://yandex.ru/maps/api/search']
+
+
+def test_delta_interception_reads_only_requested_business_newest_responses(monkeypatch):
+    import pytest
+    from parser_interception import YandexMapsInterceptionParser
+    class ReachedCollection(Exception):
+        pass
+    ignored_reads = []
+    class IgnoredResponse:
+        def __init__(self, url):
+            self.url = url
+        @property
+        def headers(self):
+            ignored_reads.append(self.url)
+            raise AssertionError('unrelated response body/headers must not be read')
+    good_url = 'https://yandex.ru/maps/api/business/fetchReviews?businessId=168251198255&ranking=by_time'
+    good = types.SimpleNamespace(url=good_url, headers={'content-type': 'application/json'}, status=200,
+        request=types.SimpleNamespace(headers={}, method='GET'),
+        json=lambda: {'reviews': [{'reviewId': 'newest-id', 'text': 'Synthetic review'}]})
+    responses = [IgnoredResponse('https://mc.yandex.ru/watch/1'),
+        IgnoredResponse(good_url.replace('by_time', 'by_relevance')),
+        IgnoredResponse(good_url.replace('168251198255', '999')), good]
+    class Page:
+        url = 'https://yandex.ru/maps/org/168251198255/'
+        viewport_size = {'width': 1440, 'height': 900}
+        def __init__(self):
+            self.mouse = types.SimpleNamespace(move=lambda *_a, **_k: None, wheel=self.stop)
+        def stop(self, *_):
+            raise ReachedCollection()
+        def on(self, _, callback):
+            self.callback = callback
+        def goto(self, *_a, **_kw):
+            for response in responses:
+                self.callback(response)
+            return types.SimpleNamespace(status=200)
+        def title(self):
+            return 'Synthetic business'
+        def wait_for_timeout(self, *_):
+            pass
+        def wait_for_selector(self, *_a, **_k):
+            pass
+        def locator(self, *_):
+            return types.SimpleNamespace(count=lambda: 0, inner_text=lambda **_: 'Synthetic business')
+        def get_by_text(self, *_a, **_kw):
+            return types.SimpleNamespace(is_visible=lambda: False)
+        def query_selector(self, *_):
+            return object()
+    monkeypatch.setenv('PARSER_DEBUG_BUNDLES_ENABLED', 'false')
+    parser = YandexMapsInterceptionParser(parse_mode='reviews_delta')
+    with pytest.raises(ReachedCollection):
+        parser.parse_yandex_card(Page.url, types.SimpleNamespace(page=Page(), context=object()))
+    assert ignored_reads == []
+    assert list(parser.api_responses) == [good_url]
+    assert parser.review_ids_seen == {'newest-id'}
+    assert parser.review_api_response_count == 1
