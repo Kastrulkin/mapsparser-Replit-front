@@ -1,3 +1,4 @@
+import { automationActivationCopy } from '@/i18n/automationActivationCopy';
 import { automationChecksCopy } from '@/i18n/automationChecksCopy';
 import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
@@ -1319,12 +1320,37 @@ export const ActivationGateDecisionCard = ({
 }: {
   gate: AgentActivationGate;
 }) => {
+  const { language } = useLanguage();
+  const [heading, pending, readyNote, , , , , , , , version, schedule, mode, capability, details, route, service] = automationActivationCopy[language];
+  const [, , , , , awaiting, connect, fix, test, enable] = automationReadinessCopy[language];
+  const [, , , , , , , , checkAccess, , , reviewHint, connectHint, testHint] = automationCockpitCopy[language];
+  const [, , , , , workflowCheck, , , , , , approvalCheck] = automationChecksCopy[language];
   const decision = buildActivationGateDecision(gate);
   const ready = decision.tone === 'ready';
   const choice = decision.tone === 'choice';
   const blocked = decision.tone === 'blocked';
   const needsAction = decision.tone === 'needs_action';
   const blockerText = activationBlockerText(gate);
+  const titles = new Map([
+    ['connect_required_integrations', connect], ['fix_compiled_workflow', fix],
+    ['create_version', version], ['run_preview', test], ['review_approvals', awaiting],
+  ]);
+  const descriptions = new Map([
+    ['connect_required_integrations', connectHint], ['fix_compiled_workflow', workflowCheck],
+    ['run_preview', testHint], ['review_approvals', reviewHint],
+  ]);
+  const reasons = new Map([
+    ['version', version], ['schedule', schedule], ['execution_mode', mode], ['capability', capability],
+    ['compiled_validation', workflowCheck], ['approval_policy', approvalCheck], ['preview_run', testHint], ['preflight', checkAccess],
+  ]);
+  const localizedReasons = Array.from(new Set([...(gate.human_blockers || []), ...(gate.blockers || [])].flatMap((item) => {
+    if (item.type === 'connection' || item.type === 'route') {
+      const template = item.type === 'route' ? route : service;
+      return [item.provider ? template.replace('{service}', () => connectorLabel(item.provider)) : checkAccess];
+    }
+    const label = reasons.get(item.type || '');
+    return label ? [label] : [];
+  })));
   const pathSteps = buildActivationPathSteps(gate);
   return (
     <div className={cn(
@@ -1337,31 +1363,25 @@ export const ActivationGateDecisionCard = ({
     )}>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="min-w-0">
-          <div className="font-semibold">{userFacingAgentTechText(decision.title)}</div>
-          <div className="mt-1 text-xs leading-5">{userFacingAgentTechText(decision.description)}</div>
-          {blockerText && !ready ? (
-            <div className="mt-2 rounded-xl bg-white/80 px-3 py-2 text-xs leading-5 ring-1 ring-current/10">
-              Почему ждём: {userFacingAgentTechText(blockerText)}
-            </div>
+          <div className="font-semibold">{ready ? enable : titles.get(gate.next_step || '') || pending}</div>
+          {ready || descriptions.has(gate.next_step || '') ? (
+            <div className="mt-1 text-xs leading-5">{ready ? readyNote : descriptions.get(gate.next_step || '')}</div>
           ) : null}
-          <div className="mt-2 flex flex-wrap gap-1.5">
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium ring-1 ring-current/10">
-              Тест: {gate.preview_run_status?.ready ? 'пройден' : 'нужен'}
-            </span>
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium ring-1 ring-current/10">
-              Доступы: {gate.preflight?.ready ? 'готовы' : 'проверить'}
-            </span>
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium ring-1 ring-current/10">
-              Логика: {gate.compiled_validation?.ready ? 'проверена' : 'проверить'}
-            </span>
-            <span className="rounded-full bg-white/80 px-2 py-0.5 text-[11px] font-medium ring-1 ring-current/10">
-              Подтверждение: {gate.approval_policy_status?.ready ? 'готово' : 'проверить'}
-            </span>
-          </div>
+          {!ready && localizedReasons.length ? (
+            <ul className="mt-2 list-inside list-disc space-y-1 rounded-xl bg-white/80 px-3 py-2 text-xs leading-5 ring-1 ring-current/10">
+              {localizedReasons.map((reason) => <li key={reason}>{reason}</li>)}
+            </ul>
+          ) : null}
+          {!ready && blockerText ? (
+            <details className="mt-2 text-xs">
+              <summary className="cursor-pointer">{details}</summary>
+              <p className="mt-1">{userFacingAgentTechText(blockerText)}</p>
+            </details>
+          ) : null}
           <AgentActivationPathStrip steps={pathSteps} />
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium ring-1 ring-current/10">
-          Карта готовности
+          {heading}
         </span>
       </div>
       {!ready && gate.connection_plan ? (
@@ -1371,38 +1391,45 @@ export const ActivationGateDecisionCard = ({
   );
 };
 
-export const AgentActivationPathStrip = ({ steps }: { steps: AgentActivationPathStep[] }) => (
-  <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
-    {steps.map((step, index) => {
-      const done = step.status === 'done';
-      const current = step.status === 'current';
-      return (
-        <div
-          key={step.key}
-          className={cn(
-            'rounded-xl border bg-white/75 px-3 py-2 ring-1 ring-current/5',
-            done ? 'border-emerald-200 text-emerald-900' : '',
-            current ? 'border-sky-200 text-sky-900' : '',
-            !done && !current ? 'border-slate-200 text-slate-500' : '',
-          )}
-        >
-          <div className="flex items-center gap-2 text-xs font-semibold">
-            <span className={cn(
-              'flex h-5 w-5 items-center justify-center rounded-full text-[11px]',
-              done ? 'bg-emerald-100 text-emerald-700' : '',
-              current ? 'bg-sky-100 text-sky-700' : '',
-              !done && !current ? 'bg-slate-100 text-slate-500' : '',
-            )}>
-              {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
-            </span>
-            {step.label}
+export const AgentActivationPathStrip = ({ steps }: { steps: AgentActivationPathStep[] }) => {
+  const { language } = useLanguage();
+  const [, , , task, workflow, approval, activation, complete, actionNeeded, wait] = automationActivationCopy[language];
+  const [, , , , access, test] = automationCockpitCopy[language];
+  const labels = new Map([['task', task], ['compiled', workflow], ['policy', approval],
+    ['connections', access], ['preview', test], ['activate', activation]]);
+  return (
+    <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-5">
+      {steps.map((step, index) => {
+        const done = step.status === 'done';
+        const current = step.status === 'current';
+        return (
+          <div
+            key={step.key}
+            className={cn(
+              'rounded-xl border bg-white/75 px-3 py-2 ring-1 ring-current/5',
+              done ? 'border-emerald-200 text-emerald-900' : '',
+              current ? 'border-sky-200 text-sky-900' : '',
+              !done && !current ? 'border-slate-200 text-slate-500' : '',
+            )}
+          >
+            <div className="flex items-center gap-2 text-xs font-semibold">
+              <span className={cn(
+                'flex h-5 w-5 items-center justify-center rounded-full text-[11px]',
+                done ? 'bg-emerald-100 text-emerald-700' : '',
+                current ? 'bg-sky-100 text-sky-700' : '',
+                !done && !current ? 'bg-slate-100 text-slate-500' : '',
+              )}>
+                {done ? <CheckCircle2 className="h-3.5 w-3.5" /> : index + 1}
+              </span>
+              {labels.get(step.key) || step.label}
+            </div>
+            <div className="mt-1 text-[11px] leading-4 opacity-80">{step.status === 'done' ? complete : step.status === 'current' ? actionNeeded : wait}</div>
           </div>
-          <div className="mt-1 text-[11px] leading-4 opacity-80">{step.detail}</div>
-        </div>
-      );
-    })}
-  </div>
-);
+        );
+      })}
+    </div>
+  );
+};
 
 export const AgentBillingBreakdownPanel = ({ metrics }: { metrics?: AgentMetricsSummary }) => {
   const ledger = metrics?.unified_billing_ledger;

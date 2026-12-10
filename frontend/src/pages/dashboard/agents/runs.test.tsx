@@ -1,5 +1,5 @@
 import { buildConfidenceFacts } from './results';
-import { AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
+import { ActivationGateDecisionCard, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -334,4 +334,21 @@ it('distinguishes completed checks from missing results in German', () => {
   expect(screen.getByText('Kein Prüfergebnis verfügbar: Verbindungen')).toBeVisible();
   expect(screen.getByText('Manuelle Freigabe hinzufügen')).toBeVisible();
   expect(screen.queryByText('Verbindungen geprüft')).not.toBeInTheDocument();
+});
+
+
+it('explains scheduling blockers in Spanish while retaining the diagnostic detail', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <ActivationGateDecisionCard gate={{
+        can_activate: false,
+        next_step: 'fix_compiled_workflow',
+        human_blockers: [{ type: 'schedule', message: 'Укажите расписание.' }],
+      }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Preparación para la activación')).toBeVisible();
+  expect(screen.getByText('Indica la hora de ejecución y la zona horaria.')).toBeVisible();
+  expect(screen.getByText('Detalles de la comprobación')).toBeVisible();
+  expect(screen.getByText('Укажите расписание.')).not.toBeVisible();
 });
