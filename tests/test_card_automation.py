@@ -41,6 +41,7 @@ def test_scheduled_review_sync_enqueues_delta_task(monkeypatch):
         lambda _conn, _business_id: "https://yandex.ru/maps/org/test/1/",
     )
 
+    monkeypatch.setattr(card_automation, "_connected_google_review_account", lambda *_: None)
     result = card_automation._enqueue_review_sync(_FakeConn(), "business-1")
 
     assert result["task_type"] == "reviews_delta"

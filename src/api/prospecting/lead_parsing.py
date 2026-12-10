@@ -1150,7 +1150,7 @@ def _enqueue_parse_task_for_business(
     task_type: str = "parse_card",
 ) -> dict[str, Any]:
     normalized_task_type = str(task_type or "parse_card").strip().lower()
-    if normalized_task_type not in {"parse_card", "reviews_delta", "reviews_full"}:
+    if normalized_task_type not in {"parse_card", "reviews_delta", "reviews_full", "sync_google_business"}:
         raise ValueError(f"Unsupported parser task_type: {normalized_task_type}")
     conn = get_db_connection()
     try:
@@ -1160,7 +1160,7 @@ def _enqueue_parse_task_for_business(
             SELECT id, status, task_type, source, updated_at, retry_after
             FROM parsequeue
             WHERE business_id = %s
-              AND task_type IN ('parse_card', 'sync_yandex_business', 'reviews_delta', 'reviews_full')
+              AND task_type IN ('parse_card', 'sync_yandex_business', 'reviews_delta', 'reviews_full', 'sync_google_business')
               AND status IN ('pending', 'processing', 'captcha')
             ORDER BY created_at DESC
             LIMIT 1
@@ -1183,6 +1183,8 @@ def _enqueue_parse_task_for_business(
         elif is_google_map_url(normalized_url):
             source_hint = "google_maps"
         parse_source = resolve_map_source_for_queue(source_hint, bool(get_use_apify_map_parsing(conn)))
+        if normalized_task_type == "sync_google_business":
+            parse_source = "google_business"
         company_location_id = None
         external_profile_id = None
         registry_dual_write = str(os.getenv("COMPANY_PARSER_DUAL_WRITE_ENABLED", "false")).strip().lower() in {"1", "true", "yes", "on"}

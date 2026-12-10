@@ -1248,12 +1248,28 @@ Write the reply in {language_name}.
     return {"created_count": len(created_items), "items": created_items}
 
 
+def _connected_google_review_account(conn, business_id: str) -> dict[str, Any] | None:
+    cursor = conn.cursor()
+    cursor.execute(
+        """SELECT id, external_id FROM externalbusinessaccounts
+           WHERE business_id = %s AND source = 'google_business' AND is_active = TRUE
+             AND external_id LIKE 'accounts/%%/locations/%%'
+           ORDER BY updated_at DESC, id LIMIT 1""",
+        (business_id,),
+    )
+    return _row_to_dict(cursor, cursor.fetchone())
+
+
 def _enqueue_review_sync(conn, business_id: str) -> dict[str, Any]:
     ctx = _business_context(conn, business_id)
     owner_id = str(ctx.get("owner_id") or "").strip()
     if not owner_id:
         raise ValueError("У бизнеса не найден owner_id")
-    source_url = _map_link_for_business(conn, business_id)
+    google_account = _connected_google_review_account(conn, business_id)
+    source_url = (
+        "https://business.google.com/locations/" + str(google_account["external_id"]).rsplit("/", 1)[-1]
+        if google_account else _map_link_for_business(conn, business_id)
+    )
     if not source_url:
         raise ValueError("Для бизнеса не найдена ссылка на карту")
     from api.admin_prospecting import _enqueue_parse_task_for_business
@@ -1262,7 +1278,7 @@ def _enqueue_review_sync(conn, business_id: str) -> dict[str, Any]:
         business_id,
         owner_id,
         source_url,
-        task_type="reviews_delta",
+        task_type="sync_google_business" if google_account else "reviews_delta",
     )
     return {
         "task_id": task.get("id"),

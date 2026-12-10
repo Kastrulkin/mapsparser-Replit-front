@@ -3940,7 +3940,7 @@ def _handle_worker_error(queue_id: str, error_msg: str):
             if failed_review_job:
                 task_type = failed_review_job.get("task_type") if hasattr(failed_review_job, "get") else failed_review_job[1]
                 business_id = failed_review_job.get("business_id") if hasattr(failed_review_job, "get") else failed_review_job[0]
-                if task_type in {"reviews_delta", "reviews_full"}:
+                if task_type in {"reviews_delta", "reviews_full", "sync_google_business"}:
                     handle_review_sync_failure(conn, business_id, normalized_error)
         except Exception:
             conn.rollback()
@@ -5044,12 +5044,45 @@ except ModuleNotFoundError:
 from gigachat_analyzer import analyze_business_data
 
 
+def _process_sync_google_business_task(queue_dict: Dict[str, Any]) -> None:
+    """Read a connected Google location through the existing bounded sync service."""
+    from core.card_automation import _connected_google_review_account
+    from google_business_sync_worker import GoogleBusinessSyncWorker
+
+    queue_id = queue_dict["id"]
+    business_id = queue_dict["business_id"]
+    try:
+        conn = get_db_connection()
+        try:
+            account = _connected_google_review_account(conn, business_id)
+        finally:
+            conn.close()
+        if not account:
+            raise ValueError("google_review_account_not_connected")
+        if not GoogleBusinessSyncWorker().sync_account(account["id"]):
+            raise RuntimeError("google_review_sync_failed")
+        conn = get_db_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute(
+                "UPDATE parsequeue SET status = %s, error_message = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
+                (STATUS_COMPLETED, queue_id),
+            )
+            conn.commit()
+            handle_review_sync_completion(conn, business_id, triggered_by="google_business")
+        finally:
+            conn.close()
+    except Exception:
+        _handle_worker_error(queue_id, "google_review_sync_failed")
+
+
 def _special_queue_handlers() -> Dict[str, Any]:
     """Return handlers for queue tasks that bypass map-card parsing."""
     return {
         "reviews_delta": _process_yandex_reviews_delta_task,
         "reviews_full": _process_yandex_reviews_delta_task,
         "sync_yandex_business": _process_sync_yandex_business_task,
+        "sync_google_business": _process_sync_google_business_task,
         "parse_cabinet_fallback": _process_cabinet_fallback_task,
         "sync_2gis": _process_sync_2gis_task,
     }
@@ -5061,10 +5094,6 @@ def _dispatch_special_queue_task(queue_dict: Dict[str, Any]) -> bool:
     handler = _special_queue_handlers().get(task_type)
     if handler is not None:
         handler(queue_dict)
-        return True
-    if task_type == "sync_google_business":
-        print(f"⚠️ Тип задачи {task_type} пока не реализован")
-        _handle_worker_error(queue_dict["id"], f"Тип задачи {task_type} пока не реализован")
         return True
     return False
 

@@ -131,3 +131,59 @@ def test_completion_and_failure_record_actual_collection_outcomes(monkeypatch):
     settings['review_sync_enabled'] = False
     card_automation.handle_review_sync_failure(conn, 'disabled', 'timeout')
     assert len(events) == 2
+
+
+def test_connected_google_account_uses_existing_google_sync_queue(monkeypatch):
+    captured = {}
+    module = types.ModuleType('api.admin_prospecting')
+    def enqueue(*args, **kwargs):
+        captured.update(kwargs)
+        captured['url'] = args[2]
+        return {'id': 'google-job', 'task_type': kwargs['task_type'], 'source': 'google_business'}
+    module._enqueue_parse_task_for_business = enqueue
+    monkeypatch.setitem(sys.modules, 'api.admin_prospecting', module)
+    monkeypatch.setattr(card_automation, '_business_context', lambda *_: {'owner_id': 'owner'})
+    monkeypatch.setattr(card_automation, '_connected_google_review_account', lambda *_: {'id': 'bound-account', 'external_id': 'accounts/123/locations/456'})
+    monkeypatch.setattr(card_automation, '_map_link_for_business', lambda *_: 'https://yandex.ru/profile/123')
+    result = card_automation._enqueue_review_sync(object(), 'client')
+    assert captured == {'task_type': 'sync_google_business', 'url': 'https://business.google.com/locations/456'}
+    assert result['source'] == 'google_business'
+
+
+def test_google_queue_scopes_account_and_reports_actual_success_or_failure(monkeypatch):
+    source = (Path(__file__).parents[1] / 'src/worker.py').read_text()
+    node = next(n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name == '_process_sync_google_business_task')
+    calls = []
+    class Connection:
+        def cursor(self):
+            return self
+        def execute(self, query, params):
+            calls.append(('queue_update', params))
+        def commit(self):
+            calls.append(('commit',))
+        def close(self):
+            pass
+    outcome = [True]
+    class ReadSync:
+        def sync_account(self, account_id):
+            calls.append(('read_sync', account_id))
+            return outcome[0]
+    module = types.ModuleType('google_business_sync_worker')
+    module.GoogleBusinessSyncWorker = ReadSync
+    monkeypatch.setitem(sys.modules, 'google_business_sync_worker', module)
+    def account(_conn, business_id):
+        assert business_id == 'client'
+        return {'id': 'bound-account'}
+    monkeypatch.setattr(card_automation, '_connected_google_review_account', account)
+    namespace = {'get_db_connection': Connection, 'STATUS_COMPLETED': 'completed',
+        'handle_review_sync_completion': lambda _conn, business_id, **kw: calls.append(('success', business_id)),
+        '_handle_worker_error': lambda *args: calls.append(('error', *args))}
+    exec(compile('from __future__ import annotations\n' + ast.unparse(node), 'google-review-queue', 'exec'), namespace)
+    run = namespace['_process_sync_google_business_task']
+    run({'id': 'job', 'business_id': 'client', 'account_id': 'untrusted-other-client'})
+    assert ('read_sync', 'bound-account') in calls
+    assert ('success', 'client') in calls
+    calls.clear(); outcome[0] = False
+    run({'id': 'job', 'business_id': 'client'})
+    assert ('error', 'job', 'google_review_sync_failed') in calls
+    assert not any(call[0] in {'success', 'queue_update'} for call in calls)
