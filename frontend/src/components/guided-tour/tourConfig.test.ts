@@ -27,7 +27,9 @@ describe('demo matches the canonical navigation', () => {
       '/dashboard/card?tab=services', '/dashboard/card?tab=reviews&review_filter=all',
       '/dashboard/card?tab=news', '/dashboard/card?tab=keywords', '/dashboard/card?tab=competitors',
     ]);
-    tabs.forEach(step => expect(source).toContain(`data-tour-target="${step.target}"`));
+    expect(source).toContain('data-tour-target={`card-tab-${value}`}');
+    const definedTabs = source.match(/const sectionTabs = \[([\s\S]*?)\]/)?.[1] || '';
+    tabs.forEach(step => expect(definedTabs).toContain(`value: '${step.target?.replace('card-tab-', '')}'`));
     expect(GUIDED_TOUR_STEPS.some(step => step.key === 'geo-promotion' || step.key === 'progress-focus-action')).toBe(false);
   });
   it('keeps content preparation, preview, save and review separate', () => {
