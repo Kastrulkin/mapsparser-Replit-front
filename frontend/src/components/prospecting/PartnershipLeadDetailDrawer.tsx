@@ -245,6 +245,9 @@ export default function PartnershipLeadDetailDrawer({
   onPilotCohortChange,
 }: PartnershipLeadDetailDrawerProps) {
   const workstreamId = String(selectedLead.active_workstream_id || selectedLead.workstream_id || '').trim();
+  const historyKey = `${currentBusinessId || ''}:${workstreamId}`;
+  const [historyPresence, setHistoryPresence] = useState({ key: '', hasHistory: false });
+  const hasConversation = historyPresence.key === historyKey && historyPresence.hasHistory;
   const [leadContacts, setLeadContacts] = useState<LeadContactPoint[]>([]);
   const [leadTelegramSources, setLeadTelegramSources] = useState<LeadTelegramSource[]>([]);
   const [manualContactType, setManualContactType] = useState('telegram');
@@ -347,9 +350,9 @@ export default function PartnershipLeadDetailDrawer({
         </div>
 
         <DrawerSection>
-          {currentBusinessId && workstreamId && <OutreachConversations compact businessId={currentBusinessId} workstreamId={workstreamId} stageLabel={stagePresentation.label} />}
+          {currentBusinessId && workstreamId && <OutreachConversations compact businessId={currentBusinessId} workstreamId={workstreamId} stageLabel={stagePresentation.label} onCountChange={count => setHistoryPresence({ key: historyKey, hasHistory: count > 0 })} />}
 
-          {currentBusinessId && <section aria-label="Первое письмо партнёру" className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
+          {currentBusinessId && !hasConversation && <section aria-label="Первое письмо партнёру" className="space-y-2 rounded-xl border border-border bg-muted/30 p-4">
             <h3 className="font-semibold">Подготовить одно письмо</h3>
             <p className="text-sm text-muted-foreground">Обсудите эту компанию в чате: проверим контакт и подготовим черновик. Отправка согласуется отдельно.</p>
             {contactGuard?.blocked ? <Button disabled>Подготовить первое письмо</Button> : <Button asChild><Link to={`${workChatRoute(`/dashboard/partnerships?lead=${encodeURIComponent(selectedLead.id)}&item_id=${encodeURIComponent(selectedLead.id)}`, currentBusinessId)}&partner_name=${encodeURIComponent(selectedLead.name || 'Партнёр')}&command=${encodeURIComponent('Подготовь первое письмо')}`}>Подготовить первое письмо в чате</Link></Button>}
@@ -385,7 +388,7 @@ export default function PartnershipLeadDetailDrawer({
             </div>
           ) : null}
 
-          {selectedLead.next_best_action ? (
+          {selectedLead.next_best_action && !hasConversation ? (
             <StatusSummaryCard
               title="Следующий шаг"
               statusLabel="В работе"

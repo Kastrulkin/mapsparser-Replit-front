@@ -22,7 +22,7 @@
   {
     "path": "frontend/src/components/prospecting/PartnershipLeadDetailDrawer.tsx",
     "before": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f",
-    "after": "0ef039ab761bc26e5cd518d95809101e73547ecac0ea814099fe0d676ab59b2e"
+    "after": "99534854a633cd611e5a0a40da9fab572b21dc2bcf8ba67faa435be30d5e1cc1"
   },
   {
     "path": "frontend/src/components/prospecting/PartnershipOperationalSections.tsx",
