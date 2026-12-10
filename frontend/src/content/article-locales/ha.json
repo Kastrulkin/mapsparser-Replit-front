@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "Yadda za a dawo da abokan ciniki zuwa salon. Ga wane ne lokacin rubutawa?",
+    "title": "Yadda za ka sa abokan ciniki su dawo salon: wa za ka tuntuɓa, kuma yaushe?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga da Marina sun kasance a salon makonni shida da suka wuce. Olga yawanci yakan zo don gyaran fuska sau ɗaya kowane mako uku. Marina tana sabunta launin ta kowane wata uku. Olga na iya riga an ba da lokaci. Yana da ma'ana ga Marina ta rubuta kusa da ranar ƙarshe da ta saba.",
+    "excerpt": "Olga da Marina sun zo salon makonni shida da suka wuce. Olga tana zuwa gyaran farce duk bayan makonni uku, Marina kuma tana sabunta launin gashinta duk bayan wata uku. Za ka iya ba Olga lokaci yanzu. Ka jira lokacin da Marina ta saba dawowa ya kusanto kafin ka rubuta mata.",
     "category": "Abokan ciniki",
     "tags": [
-      "Kyakkyawan salon gyara gashi",
-      "Maimaita ziyara",
-      "Yin aiki tare da abokan ciniki",
-      "Kayan aiki da kai"
+      "salon kwalliya",
+      "sake ziyara",
+      "bin diddigin abokan ciniki",
+      "aiki ta atomatik"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "Mai kula da salon ƙusa yana kallon jadawalin akan kwamfutar tafi-da-gidanka.",
-    "seoTitle": "Yadda ake dawo da abokan ciniki zuwa salon kyawun ku - LocalOS",
-    "seoDescription": "Yadda za a nemo abokan cinikin da za su koma ziyara, abin da za a rubuta musu da yadda za a bincika mutane nawa ne suka dawo. Misalai don manicure da canza launi.",
+    "coverAlt": "Ma’aikaciyar karɓar baƙi a salon farce tana duba jadawalin alƙawura a kwamfutar tafi-da-gidanka",
+    "seoTitle": "Yadda za ka sa abokan ciniki su dawo salon | LocalOS",
+    "seoDescription": "Duba alƙawura uku na ƙarshe don sanin wa za ka tuntuɓa da lokacin da ya dace. Ga misalan saƙonni don gyaran farce da canza launin gashi, da yadda za ka ƙirga waɗanda suka dawo.",
     "draft": false,
     "body": [
       {
-        "title": "Mataki na 1: Buɗe ziyarar ku uku na ƙarshe",
-        "body": "Idan ka zaɓi duk wanda bai wuce wata ɗaya ba, za a haɗa su a cikin jerin. Fara da sabis ɗaya kuma duba sau nawa takamaiman abokan ciniki ke komawa gare shi.",
+        "title": "Mataki na 1. Duba ziyarori uku na ƙarshe",
+        "body": "Fara da hidima guda. Duba tazarar da ke tsakanin ziyarori uku na ƙarshe na kowace abokiyar ciniki don sanin lokacin da ta saba dawowa. Tazarar gyaran farce na iya bambanta da ta canza launin gashi.",
         "items": [
-          "Bari mu ce Olga ya zo don yankan yankan a ranar 4 ga Satumba, Satumba 25 da Oktoba 16. Dukansu tazarar makonni uku ne. Idan har yanzu bai iso a ƙarshen Nuwamba ba, duba don ganin ko tana da shigarwar gaba. Ta iya riga ta zaɓi lokaci tare da wani maigidan ko a wani reshe na makwabta. Idan babu shigarwa, ƙara Olga zuwa lissafin."
+          "Olga ta zo ranar 4 ga Satumba, 25 ga Satumba da 16 ga Oktoba. Kowace tazara makonni uku ce. A ƙarshen Nuwamba, duba ko ta riga ta yi alƙawari da wata ma’aikaciya ko a wani reshe. Idan ba ta da alƙawari, ƙara sunanta a jeri."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Littafin shiga a kan tebur mai kula da salon",
+            "alt": "Littafin alƙawura a kan teburin karɓar baƙi na salon",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Mataki 2. Bada lokaci tare da gwaninta",
-        "body": "Idan Olga yakan tafi Anna bayan aiki, sami tagogin maraice guda biyu a cikin jadawalin Anna. Duba su kafin aika saƙon ku.",
+        "title": "Mataki na 2. Ba ta lokaci da ma’aikaciyar da ta saba da ita",
+        "body": "Idan Olga ta saba zuwa wurin Anna bayan aiki, nemo lokuta biyu na yamma a jadawalin Anna. Tabbatar har yanzu duka suna da ’yanci kafin ka tura saƙo.",
         "items": [
-          "\"Olga, barka da rana! Anna yana da lokaci don gyaran fuska tare da sutura a ranar Alhamis a 18: 30 da Jumma'a a 19: 00. Wanne ya fi dacewa a gare ku?",
-          "Idan abokin ciniki yakan yi alƙawari da kanta, samar da hanyar haɗi zuwa jadawalin ƙwararrun ta. Ga abin da za ku iya rubutawa Marina lokacin da ziyarar ta ta saba ya zo.",
-          "\"Marina, barka da rana! Katya tana da alƙawari don Disamba. Idan kuna shirin sabunta launin launi, za ku iya ganin lokacin kyauta a nan: [link].\"",
-          "Ana iya aika saƙon farko ba tare da ragi ba. Bincika ko ya isa ya ba da lokaci mai dacewa daga maigidan da ya saba."
+          "“Sannu Olga, Anna tana da lokacin gyaran farce da fenti ranar Alhamis da ƙarfe 18:30 ko Juma’a da ƙarfe 19:00. Akwai lokacin da ya yi miki?”",
+          "Idan abokiyar ciniki ta saba yin alƙawari da kanta, aika mata hanyar haɗi kai tsaye zuwa jadawalin ma’aikaciyar. Ga abin da za ka iya rubutawa Marina idan lokacin da ta saba zuwa ya kusanto.",
+          "“Sannu Marina, an buɗe alƙawuran Disamba da Katya. Idan kina son sabunta launin gashinki, ga lokutan da take da su: [hanyar haɗi].”",
+          "Da farko, ba ta lokacin da ya dace da ita tare da ma’aikaciyar da ta sani. Duba amsoshin kafin ka yanke shawarar bayar da ragi."
         ]
       },
       {
-        "title": "Mataki na 3. Tattauna amsoshin tare da mai gudanarwa",
-        "body": "Idan Olga ya rubuta \"Ba zan iya yin shi bayan bakwai kawai,\" duba ko Anna yana da taga daga baya a mako mai zuwa. Idan abokan ciniki da yawa sun nemi lokaci bayan 19:00, yi la'akari da wannan lokacin zabar sa'o'i don rukuni na gaba.",
+        "title": "Mataki na 3. Duba amsoshin tare da ma’aikacin karɓar baƙi",
+        "body": "Idan Olga ta ce sai bayan 19:00, duba ko Anna tana da lokaci daga baya a mako mai zuwa. Idan abokan ciniki da yawa suna neman lokacin yamma, yi la’akari da hakan wajen zaɓar lokaci don rukuni na gaba.",
         "items": [
-          "A cikin tebur, lura daban wanda ya amsa amma bai zaɓi lokaci ba, kuma wanda bai amsa ba tukuna. Ta wannan hanyar, yayin bincike, zaku iya komawa zuwa takamaiman wasiku."
+          "Rubuta sunayen waɗanda suka amsa amma ba su yi alƙawari ba dabam da waɗanda ba su amsa tukuna. Za ka iya komawa ga hirarrakin lokacin duba sakamakon."
         ]
       },
       {
-        "title": "Mataki na 4. Kidaya abokan ciniki nawa ne suka zo",
-        "body": "Don gwajin farko, ɗauki abokan ciniki 15 na sabis ɗaya. Ka lura da wanda ka rubuta wa, wanda ya amsa, wanda ya yi rajista, da wanda ya zo. A ce a cikin mutane 15, shida sun amsa, hudu sun yi rajista, uku kuma suka zo. Duba waɗannan ziyarce-ziyarcen guda uku akan littafin log ɗin.",
+        "title": "Mataki na 4. Ƙirga waɗanda suka zo a zahiri",
+        "body": "Fara da abokan ciniki 15 na hidima guda. Rubuta wa ka tura saƙo, wa ya amsa, wa ya yi alƙawari da wa ya zo. Misali, shida sun amsa, huɗu sun yi alƙawari, uku sun zo. Tabbatar da ziyarori ukun a littafin alƙawura.",
         "items": [
-          "Idan mutane suka amsa amma da wuya su zaɓi lokaci, duba wane sa'o'in da kuka bayar. Idan sun yi rajista amma ba su bayyana ba, duba don ganin ko sun sami tabbaci tare da kwanan wata, lokaci da adireshin."
+          "Idan suna amsawa amma ba sa yawan yin alƙawari, duba lokutan da ka ba su. Idan sun yi alƙawari amma ba su zo ba, tabbatar sun samu saƙon da ya ƙunshi kwanan wata, lokaci da adireshi."
         ]
       },
       {
-        "title": "Yin aiki ta atomatik tare da abokan ciniki a cikin LocalOS",
-        "body": "Idan kuna son yin hakan akai-akai, a cikin LocalOS zaku iya keɓance aikin aiki da kai tare da abokan ciniki don salon ku. Fara da sabis ɗaya kuma saita ƙa'ida don lokacin ba da komawa ziyara. Ana aika saƙonni bayan tabbatarwa. Koyi yadda ake sarrafa sabis na abokin ciniki a LocalOS. yadda ake sarrafa aiki tare da abokan ciniki a cikin LocalOS",
+        "title": "Bin diddigin abokan ciniki da LocalOS",
+        "body": "Zaɓi hidima guda, ka yanke shawarar lokacin da za ka ba da shawarar sake ziyara. LocalOS na iya taimaka maka shirya saƙonni don ka duba ka amince da su. Duba yadda za ka tsara bin diddigin abokan ciniki a LocalOS.",
         "bodyLinks": [
           {
-            "text": "yadda ake sarrafa aiki tare da abokan ciniki a cikin LocalOS",
+            "text": "yadda za ka tsara bin diddigin abokan ciniki a LocalOS",
             "href": "/"
           }
         ]
