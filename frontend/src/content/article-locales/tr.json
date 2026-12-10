@@ -1657,146 +1657,144 @@
     ]
   },
   {
-    "title": "İncelemeler müşteri akışını nasıl etkiler?",
+    "title": "Müşteri yorumları yeni ve tekrar ziyaretleri nasıl etkiler?",
     "slug": "kak-otzyvy-vliyayut-na-potok-klientov",
-    "excerpt": "İncelemeler neden yeni bir güven biçimi haline geldi ve başvuruları, kart konumlarını, dönüşümü ve tekrar ziyaretleri doğrudan etkiliyor?",
+    "excerpt": "İnsanlar haritada bir işletme seçerken yorumlarda neye bakıyor? Güncel yorumların ve işletmenin verdiği yanıtların randevu kararını nasıl etkileyebileceğine bakalım.",
     "category": "Yorumlar",
     "tags": [
-      "yorumlar",
+      "müşteri yorumları",
       "itibar",
-      "tekrarlanan müşteriler"
+      "tekrar ziyaret"
     ],
     "publishedAt": "2026-04-15",
     "updatedAt": "2026-10-05",
-    "seoTitle": "İncelemeler müşteri akışını nasıl etkiler - LocalOS",
-    "seoDescription": "İncelemeler yerel ticari müşterilerin akışını nasıl etkiler: güven, tazelik, olumsuzluklara verilen yanıtlar, kart konumları, dönüşüm ve tekrar ziyaretler.",
+    "seoTitle": "Müşteri yorumları yeni ve tekrar ziyaretleri nasıl etkiler? | LocalOS",
+    "seoDescription": "Müşteriler haritalarda işletme seçerken hangi yorumları okuyor? Güncel yorumlara, olumsuz geri bildirimlere verilen yanıtlara ve tekrar ziyaretlere yakından bakın.",
     "draft": false,
     "body": [
       {
-        "title": "Yorumlar artık sadece yıldızlardan ibaret değil",
-        "body": "Yerel işletmelerin birçok kişinin çok geç fark ettiği bir özelliği vardır. Yorumlar artık yalnızca şirket adının yanındaki yıldız işaretleri olmaktan çıktı. Bugün müşteri akışını doğrudan etkiliyorlar."
+        "title": "Yıldız puanı ilk bakışta görülür",
+        "body": "Bir salon arayan kişi haritada önce puanı görür. Sonra yorumları açıp fiyatın randevuda değişip değişmediğine, bekleme süresine ya da çalışanların nasıl davrandığına bakar. Bu ayrıntılar, arayıp randevu alıp almayacağını etkileyebilir."
       },
       {
-        "title": "İnsanların davranışları değişti",
-        "body": "Konu yalnızca Yandex Haritalar, Google Haritalar veya 2GIS algoritmaları değil. Asıl değişiklik müşteri davranışında: İnsanlar hangi işletmeye güveneceklerini seçerken yorumları ve profilin güncelliğini daha dikkatli inceliyor."
+        "title": "Müşteri kararını nasıl veriyor?",
+        "body": "Yandex Haritalar, Google Haritalar ya da 2GIS üzerinden bir yer seçen kişi genellikle birkaç işletme profiline bakar. Yorumların ne zaman yazıldığı ve işletmenin nasıl yanıt verdiği de bu karşılaştırmaya girer."
       },
       {
-        "title": "Yorumlar yeni bir güven biçimi haline geldi",
-        "body": "Özellikle dışarıdan neredeyse tüm şirketlerin aynı göründüğü yerel işlerde. Bir salon diğerinden çok az farklıdır. Bir klinik diğerinden. Hepsinin güzel fotoğrafları, benzer vaatleri ve bireysel yaklaşımları var. Bu nedenle yorumlar yeni bir güven biçimi haline geldi."
+        "title": "Yorumlar birbirine benzeyen işletmeleri ayırt etmeyi kolaylaştırır",
+        "body": "İki salonun fotoğrafları ve hizmet listeleri birbirine benzeyebilir. Yorumlar, fotoğraftan anlaşılmayan ayrıntıları gösterir. Örneğin saç rengini seçmek için ne kadar zaman ayrıldığını ya da çocuğun ilk saç kesiminde kuaförün nasıl davrandığını anlatır."
       },
       {
-        "title": "Bir kişi yorumlarda ne arar?",
+        "title": "Müşteri yorumlarda ne arıyor?",
         "items": [
-          "burada insanlara nasıl davranılıyor",
-          "her şey ne kadar yeterli?",
-          "hizmet kalitesi nedir",
-          "hoş olmayan bir deneyim olmayacak mı?"
+          "Çalışanlar müşterilerle nasıl ilgileniyor?",
+          "Randevu ve ödeme sırasında sürpriz çıkıyor mu?",
+          "Hizmetin sonucu beklentiyi karşılıyor mu?",
+          "Bir sorun çıkarsa işletme nasıl yardımcı oluyor?"
         ]
       },
       {
-        "title": "İnsanlar puandan fazlasına bakıyor",
-        "body": "Bir kişi İşletme Profilini açtığında yalnızca puanın iyi olup olmadığına bakmaz. Yorumlarda çalışanların nasıl iletişim kurduğunu, randevu sürecinde sorun yaşanıp yaşanmadığını, ek hizmetlerin dayatılıp dayatılmadığını, mekânın temizliğini ve müşteriye gösterilen ilgiyi anlamaya çalışır."
+        "title": "Puanın yanında hangi ayrıntılar okunuyor?",
+        "body": "Yorumlarda çalışanların iletişimi, randevunun zamanında başlaması, ek hizmetlerin nasıl önerildiği ve mekânın temizliği gibi ayrıntılar aranır. Tek bir ziyareti anlatan yorum bile bunlardan birkaçına cevap verebilir."
       },
       {
-        "title": "Kullanıcı işi kendisi için dener",
-        "body": "Aslında kullanıcı daha ilk temastan önce kendisini bu işin içinde hayal etmeye çalışıyor. Bu nedenle ayrıntılı bir canlı yorum neredeyse her zaman herhangi bir reklamdan daha güçlü çalışır."
+        "title": "Ziyaretten önce neyle karşılaşacağını anlamak",
+        "body": "Henüz aramamış bir müşteri bile yorumlardan ziyaretin nasıl geçeceğini tahmin etmeye çalışır. Örneğin “Saatimde içeri girdim, işlemden önce toplam fiyatı öğrendim” cümlesi iki somut soruyu birden yanıtlar."
       },
       {
-        "title": "Spesifiklik güvene ilham verir",
-        "body": "Bir kişi şunu yazdığında: \"Usta sakin bir şekilde süreci açıkladı ve dayatma olmadan bakımın seçilmesine yardımcı oldu\", bu, \"Şehirdeki en iyi hizmet\" tarzındaki herhangi bir pazarlama formülasyonundan çok daha fazla güven uyandırır. Çünkü ayrıntılar gerçek görünüyor."
+        "title": "Ayrıntı, genel övgüden daha çok şey anlatır",
+        "body": "“Kuaför işlemi adım adım anlattı ve saçıma uygun bakımı seçmeme yardım etti” diyen bir müşterinin ne yaşadığı anlaşılır. “Şehrin en iyi hizmeti” cümlesinde ise hangi ayrıntının iyi olduğu belirsiz kalır."
       },
       {
-        "title": "İnsanlar diğer insanlara daha çok güveniyor",
-        "body": "Son yıllardaki ana değişim de bu gibi görünüyor: İnsanlar iş dünyasının kendisi hakkında söylediklerine giderek daha az, başkalarının onun hakkında söylediklerine ise giderek daha fazla güveniyorlar."
+        "title": "Başka müşterilerin deneyimi neden işe yarar?",
+        "body": "İşletme, her müşteriye özen gösterdiğini söyleyebilir. Bir yorum, bunun bir ziyarette nasıl göründüğünü anlatır. İkisini birlikte okuyan kişi kendi önceliklerine göre karar verir."
       },
       {
-        "title": "Yerel aramada karşılaştırılan duygular",
-        "body": "Bu durum yerel aramada açıkça görülür. Kullanıcı art arda birkaç profil açar ve yalnızca işletmeleri değil, bıraktıkları izlenimi de karşılaştırır. Bir profilin puanı biraz daha düşük olsa da yorumları güncel ve ayrıntılı olabilir. Diğerinin puanı 5,0'dır ama son yorum altı ay önce yazılmıştır ve işletmenin yanıtları kalıp gibi görünür.",
+        "title": "Haritada iki profili yan yana düşünün",
+        "body": "Yerel aramada müşteri art arda birkaç işletme profili açar. Birinin puanı biraz daha düşüktür ama bu haftadan, hizmeti ayrıntılı anlatan yorumları vardır. Diğerinin puanı 5,0’dır ama son yorum altı ay önce yazılmıştır.",
         "bodyLinks": [
           {
-            "text": "kullanıcı art arda birkaç İşletme Profili açar",
+            "text": "art arda birkaç işletme profili açar",
             "href": "/articles/pochemu-konkurent-vyshe-na-kartah"
           }
         ]
       },
       {
-        "title": "Canlı kart daha güvenilirdir",
-        "body": "Ve bazı nedenlerden dolayı ilk kart daha fazla güven veriyor. Çünkü canlı görünüyor."
+        "title": "Güncel yorumlar bugünkü deneyimi anlamaya yarar",
+        "body": "Bu örnekte ilk profil daha güven verici gelebilir. Yeni yorumlar, müşterinin bugün randevu aldığında nelerle karşılaşabileceğini anlamasına yardımcı olur."
       },
       {
-        "title": "Yorumların güncelliği önemli bir faktör haline geldi",
-        "body": "Yorumların ne kadar güncel olduğu hem kullanıcılar hem de platformlar için önemli. Harita hizmetleri artık yalnızca puana değil, işletmenin ne kadar etkin olduğuna da bakıyor.",
+        "title": "Yorumun tarihi neden önemli?",
+        "body": "Geçen yılki bir yorum o günün koşullarını anlatır. Kadro, fiyatlar ya da randevu şekli değiştiyse yeni yorumlar daha ilgili olabilir. Haritada işletme profillerini karşılaştırırken yorum tarihine de bakın.",
         "bodyLinks": [
           {
-            "text": "Platformlar uzun süredir puandan daha fazlasına bakıyor",
+            "text": "Haritada işletme profillerini karşılaştırırken",
             "href": "/articles/onlain-karty-stali-kanalom-prodazh"
           }
         ]
       },
       {
-        "title": "Algoritmalar ne görüyor?",
+        "title": "Güncel yorumlardan neler anlaşılabilir?",
         "items": [
-          "şirket çalışıyor",
-          "müşteriler gelmeye devam ediyor",
-          "iş ile meşguller"
+          "İşletme yakın zamanda müşteri ağırlamış mı?",
+          "Hangi hizmetler ve çalışanlar anılıyor?",
+          "Benzer sorunlar tekrar ediyor mu?"
         ]
       },
       {
-        "title": "Neden 4.8 5.0'dan yüksek olabilir?",
-        "body": "Yorumlar düzenli geliyorsa platform bunu etkinlik sinyali olarak algılar. Bu nedenle 4,8 puanlı bir işletme, sürekli yeni yorum aldığı ve profilini güncel tuttuğu için 5,0 puanlı bir işletmenin üzerinde görünebilir."
+        "title": "4,8 puanlı bir işletme neden 5,0 puanlı bir işletmenin üstünde çıkabilir?",
+        "body": "Puan, haritadaki sıralamayı tek başına belirlemez. Bu yüzden iki işletmenin sırası farklı olabilir. Müşteri açısından da 4,8 puanlı bir profil, aradığı hizmeti ele alan güncel yorumlar varsa daha ikna edici gelebilir."
       },
       {
-        "title": "İş yanıtları da okunur",
-        "body": "Ancak iş dünyasının tepkileri daha da ilginç. Çoğu şirket ya müşterilere hiç yanıt vermiyor ya da bunu çok resmi bir şekilde yapıyor: \"Geri bildiriminiz için teşekkür ederiz, sizi tekrar aramızda görmekten mutluluk duyacağız.\" Sorun şu ki insanlar da cevapları okuyor."
+        "title": "İşletmenin yanıtları da okunur",
+        "body": "“Geri bildiriminiz için teşekkür ederiz” kısa bir başlangıç olabilir. Müşteri uzun süre beklediğini yazdıysa, yanıtın bekleme süresine değinmesi işletmenin yorumu okuduğunu gösterir."
       },
       {
-        "title": "Yanıtlardan şirketin tutumu açıkça görülüyor",
-        "body": "Yanıtlar şirketin gerçekten ne kadar önemsediğini çok açık bir şekilde gösteriyor. Bir işletmenin canlı, sakin ve konuya odaklı bir şekilde tepki vermesi, normal insani iletişim hissi yaratır. Özellikle olumsuzluk söz konusu olduğunda."
+        "title": "Yanıtın tonu işletme hakkında fikir verir",
+        "body": "Sorunu açıkça kabul eden, ayrıntılara giren ve sonraki adımı açıklayan sakin bir yanıtı okuyan kişi, benzer bir durumda işletmenin kendisine nasıl davranacağını tahmin edebilir."
       },
       {
-        "title": "Olumsuzluk güveni artırabilir",
-        "body": "İyi ele alınmış olumsuz bir yorum bazen art arda gelen kusursuz puanlardan daha fazla güven yaratır. Müşteri sorun çıkabileceğini, ancak işletmenin saklanmadığını ve doğru biçimde yanıt verdiğini görür."
+        "title": "Olumsuz yoruma verilen yanıt güveni koruyabilir",
+        "body": "Bir müşterinin yaşadığı sorun herkese açık olabilir. İşletme neyi kontrol edeceğini ve müşteriye nasıl döneceğini açıkça söylerse, yeni müşteriler de sorun yaşandığında kiminle konuşabileceklerini görür."
       },
       {
-        "title": "Kusursuz görünen profiller şüphe uyandırabilir",
-        "body": "Hiç olumsuz yorum bulunmayan, bütün yorumları aynı tonda yazılmış profiller bugün müşterilerde şüphe uyandırabiliyor."
+        "title": "Birbirine benzeyen yorumlar yeterli bilgi vermez",
+        "body": "Bütün yorumlar aynı övgü cümlesinden ibaretse hizmetleri birbirinden ayırmak zorlaşır. Ziyaret, çalışan ya da sonuç hakkında ayrıntı veren yorumlar karar aşamasında daha faydalıdır."
       },
       {
-        "title": "Yorumlar yeni müşterilerden daha fazlasını etkiler",
-        "body": "Pek çok insanın hafife aldığı bir şey daha var: yorumlar yalnızca yeni müşteriler çekmek için işe yaramıyor. Ayrıca getirileri de etkilerler."
+        "title": "Yorumlar tekrar ziyareti de etkiler",
+        "body": "Bir müşteri ilk ziyaretinden sonra yaşadığı ufak bir sorunu yorumda anlatabilir. İşletme ne olduğunu öğrenip çözüm önerirse müşteri yeniden gelmeyi düşünebilir."
       },
       {
-        "title": "Cevap müşteriyi elde tutmaya yardımcı olur",
-        "body": "Bir kişi, şirketin ziyaretin ayrıntılarını hatırladığı, ayrıntılar için teşekkür ettiği ve iletişimi sürdürdüğü özenli bir yanıt aldığında, yalnızca bir hizmetin sunulduğu değil, bir ilişki hissi oluşur."
+        "title": "Yanıtta ziyaretin ayrıntısını hatırlayın",
+        "body": "Müşterinin yazdığı ayrıntıya değinin. Örneğin “Cumartesi randevusunda beklediğinizi yazmışsınız. O günkü çizelgeyi kontrol edelim. Randevu saatinizi bize özel mesajla iletebilir misiniz?”"
       },
       {
-        "title": "Bu özellikle yerel işletmeler için önemlidir",
-        "body": "Özellikle güzellik, tıp, fitness ve hizmet alanlarında, insanların yalnızca sonuçlar için değil, aynı zamanda hatırlandıkları ve takdir edildikleri duygusu için de geri döndükleri alanlar."
+        "title": "Düzenli ziyaret edilen işletmeler için neden önemli?",
+        "body": "Salonda, klinikte veya spor salonunda müşteriler çoğu zaman aynı ekiple yeniden görüşür. İlk ziyarette nasıl karşılandıkları ve bir sorun olduğunda aldıkları yanıt, bir sonraki seçimlerinde akıllarında kalır."
       },
       {
-        "title": "Yorumlar büyüme sisteminin bir parçası haline geldi",
-        "body": "Bu nedenle güçlü yerel şirketler, yorumları ikincil öneme sahip bir şey olarak algılamayı çoktan bıraktılar. Bugün zaten iş büyüme sisteminin bir parçası.",
+        "title": "Yorumları işletme profilini iyileştirmek için kullanın",
+        "body": "Birkaç yorumda aynı soru ya da sorun geçiyorsa işletme profilinize dönün. Fiyat, giriş tarifi veya randevu bağlantısı eksikse tamamlayın. Sonraki müşteri bu bilgiyi yorumlarda aramak zorunda kalmasın.",
         "bodyLinks": [
           {
-            "text": "iş büyüme sisteminin bir parçası",
+            "text": "işletme profilinize dönün",
             "href": "/articles/kak-oformit-kartochku-kompanii"
           }
         ]
       },
       {
-        "title": "Yorumlar aynı zamanda neyi etkiliyor?",
+        "title": "Yorumlar hangi kararları etkileyebilir?",
         "items": [
-          "güven üzerine",
-          "müşteri akışı hakkında",
-          "haritalardaki konum hakkında",
-          "dönüşüm için",
-          "tekrar ziyaretler için",
-          "Daha ilk aramadan önce işletmenin nasıl algılandığı hakkında"
+          "İşletmeye güvenip güvenmemek",
+          "Aramak veya randevu almak",
+          "Benzer işletmeler arasından seçim yapmak",
+          "Bir sorun yaşandıktan sonra tekrar gelmek"
         ]
       },
       {
-        "title": "Sonuç",
-        "body": "Ve belki de son yıllardaki ana değişiklik bu oldu. Daha önce yorumlar yalnızca müşterilerin görüşleriydi. Artık bir sonraki kişinin gelip gelmeyeceğini doğrudan etkiliyorlar."
+        "title": "Kendi profilinizi bir müşteri gibi okuyun",
+        "body": "En yeni üç yorumu açın. Birinde cevapsız kalan bir soru varsa yanıtlayın. Aynı konu birkaç yorumda geçiyorsa, ilgili bilgiyi işletme profilinde görünür hâle getirin."
       }
     ],
     "related": [
