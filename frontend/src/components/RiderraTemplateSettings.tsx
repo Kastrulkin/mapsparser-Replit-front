@@ -408,7 +408,7 @@ export const RiderraTemplateSettings = ({
       </div>
 
       <Dialog open={open} onOpenChange={changeOpen}>
-        <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto rounded-2xl p-4 sm:p-6">
+        <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl grid-cols-1 overflow-y-auto rounded-2xl p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogDescription className="text-pretty leading-6">
@@ -426,7 +426,7 @@ export const RiderraTemplateSettings = ({
             <details className="rounded-xl border border-slate-200 bg-white px-4 py-3">
               <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">{upload}</summary>
               <div className="grid gap-4 pt-3 sm:grid-cols-2">
-                <label className="block text-sm font-medium text-slate-800">
+                <label className="block min-w-0 text-sm font-medium text-slate-800">
                   {rates}
                   <input
                     key={`snapshot-${fileInputVersion}`}
@@ -435,11 +435,11 @@ export const RiderraTemplateSettings = ({
                     accept="application/json,.json"
                     disabled={Boolean(busy)}
                     onChange={(event) => void selectSnapshot(event.target.files?.[0] || null)}
-                    className="mt-2 block min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                    className="mt-2 block min-h-11 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
                   />
                   <span className="mt-1 block truncate text-xs text-slate-500">{snapshotName || noFile}</span>
                 </label>
-                <label className="block text-sm font-medium text-slate-800">
+                <label className="block min-w-0 text-sm font-medium text-slate-800">
                   {companies}
                   <input
                     key={`records-${fileInputVersion}`}
@@ -448,7 +448,7 @@ export const RiderraTemplateSettings = ({
                     accept="application/json,.json"
                     disabled={Boolean(busy)}
                     onChange={(event) => void selectRecords(event.target.files?.[0] || null)}
-                    className="mt-2 block min-h-11 w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
+                    className="mt-2 block min-h-11 w-full min-w-0 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-slate-100 file:px-3 file:py-1.5 file:text-sm file:font-medium"
                   />
                   <span className="mt-1 block truncate text-xs text-slate-500">{recordsName || noFile}</span>
                 </label>
@@ -518,7 +518,7 @@ export const RiderraTemplateSettings = ({
             <Button
               onClick={() => void enableAuthorization()}
               disabled={Boolean(busy) || !snapshotText || records.length < 1}
-              className="min-h-11 w-full sm:w-auto"
+              className="h-auto min-h-11 w-full whitespace-normal text-center sm:w-auto"
             >
               {busy === 'enable' ? <RefreshCw className="animate-spin" /> : <ShieldCheck />}
               {authorize}
