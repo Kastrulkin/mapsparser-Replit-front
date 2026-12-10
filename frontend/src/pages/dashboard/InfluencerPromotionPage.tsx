@@ -1,3 +1,4 @@
+import { influencerApprovalFeedback } from '@/i18n/influencerApprovalFeedback';
 import { influencerPublicationFeedback } from '@/i18n/influencerPublicationFeedback';
 import { influencerDeliverableCopy } from '@/i18n/influencerDeliverableCopy';
 import { influencerCollaborationCopy } from '@/i18n/influencerCollaborationCopy';
@@ -313,6 +314,7 @@ export const InfluencerPromotionPage = () => {
   const searchCopy = influencerSearchCopy[language];
   const campaignCopy = influencerCampaignCopy[language];
   const inviteCopy = influencerInviteCopy[language];
+  const [termsApproved, termsApprovalFailed, contactConfirmed, contactConfirmationFailed] = influencerApprovalFeedback[language];
   const collaborationCopy = influencerCollaborationCopy[language];
   const deliverableCopy = influencerDeliverableCopy[language];
   const [savedLink, savedPlan, publicationVerified, savedCheckpoint, savedMetrics,
@@ -682,10 +684,10 @@ export const InfluencerPromotionPage = () => {
       await newAuth.makeRequest(`/promotion/influencers/campaigns/${campaign.id}/approve`, {
         method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }),
       });
-      setNotice('Условия подтверждены. Это ничего не отправило — теперь можно готовить сообщение для выбранного автора.');
+      setNotice(termsApproved);
       await loadOverview();
     } catch (approvalError) {
-      setError(approvalError instanceof Error ? approvalError.message : 'Не удалось подтвердить кампанию.');
+      setError(language === 'ru' && approvalError instanceof Error ? approvalError.message : termsApprovalFailed);
     } finally {
       setBusy('');
     }
@@ -784,9 +786,9 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       if (response.preview) setOutreachPreviews((current) => ({ ...current, [previewKey]: response.preview }));
-      setNotice('Контакт подтверждён владельцем бизнеса. Сообщение не отправлено.');
+      setNotice(contactConfirmed);
     } catch (confirmationError) {
-      setError(confirmationError instanceof Error ? confirmationError.message : 'Не удалось подтвердить контакт.');
+      setError(language === 'ru' && confirmationError instanceof Error ? confirmationError.message : contactConfirmationFailed);
     } finally {
       setBusy('');
     }

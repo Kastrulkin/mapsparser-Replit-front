@@ -317,6 +317,7 @@ describe('InfluencerPromotionPage accessibility states', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(confirmButton);
     expect(await screen.findByText('Contacto verificado')).toBeInTheDocument();
+    expect(screen.getByText('Contacto verificado. Puedes revisar el mensaje antes de enviarlo.')).toBeInTheDocument();
   });
 
   it('prefills safe timing and rights without inventing a budget', async () => {
