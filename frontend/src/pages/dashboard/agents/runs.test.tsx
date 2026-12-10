@@ -1,3 +1,5 @@
+import { AgentSettingsHub } from './detail';
+import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
 import { fireEvent, render, screen } from '@testing-library/react';
@@ -262,4 +264,20 @@ it.each([
   );
   expect(screen.getByText((text) => text.includes(message))).toBeVisible();
   expect(screen.getByText(/Comentario del usuario/)).toBeVisible();
+});
+
+
+it.each([
+  ['hy', 'Կապեր', 'Քարտեզներ'],
+  ['kk', 'Қосылымдар', 'Карталар'],
+] satisfies Array<[Language, string, string]>)('opens connections from extra settings in %s', (language, button, maps) => {
+  const onOpenConnections = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language, t: en, setLanguage: vi.fn() }}>
+      <AgentSettingsHub showAdvancedTools onOpenConnections={onOpenConnections} onOpenVoice={vi.fn()} onOpenAdvanced={vi.fn()} />
+    </LanguageContext.Provider>,
+  );
+  expect(automationCategoryLabel('local_seo', language)).toBe(maps);
+  fireEvent.click(screen.getByRole('button', { name: button }));
+  expect(onOpenConnections).toHaveBeenCalledOnce();
 });

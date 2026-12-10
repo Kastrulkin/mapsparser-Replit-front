@@ -21,6 +21,7 @@ import {
 	DashboardSection
 } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
+import { automationCategoryLabel, automationDetailCopy } from '@/i18n/automationDetailCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from '@/lib/utils';
 import {
@@ -34,7 +35,6 @@ import {
 	getAgentListStatus,
 	getAgentVoiceName,
 	getApprovalPreviewItems,
-	humanizeCategory,
 	humanizeMeta,
 	humanizeStatus,
 	statusTone
@@ -349,6 +349,8 @@ export const AgentDetailPanel = ({
   onApplyFinanceRequests: (runId: string) => void;
   showAdvancedTools: boolean;
 }) => {
+  const { language } = useLanguage();
+  const [enabled, disabled, style, openSettings] = automationDetailCopy[language];
   const latestVersionNumber = getActiveVersionNumber(blueprint, blueprintDetails);
   const activeVersionId = getActiveVersionId(blueprint, blueprintDetails);
   const activationGate = blueprintDetails?.activation_gate;
@@ -393,10 +395,10 @@ export const AgentDetailPanel = ({
           {blueprint.name}
         </h2>
         <p className="mt-1 text-sm leading-6 text-slate-600">
-          {humanizeCategory(blueprint.category)} · {latestVersionNumber ? 'рабочий сценарий опубликован' : 'рабочий сценарий ещё не включён'}{voiceName ? ` · стиль: ${voiceName}` : ''}
+          {automationCategoryLabel(blueprint.category, language)} · {latestVersionNumber ? enabled : disabled}{voiceName ? <> · {style}{' '}{voiceName}</> : null}
         </p>
       </div>
-      {settingsActive ? <Button type="button" variant="outline" className="mt-4" onClick={() => onModeChange('settings')}>К настройкам</Button> : null}
+      {settingsActive ? <Button type="button" variant="outline" className="mt-4" onClick={() => onModeChange('settings')}>{openSettings}</Button> : null}
     </div>
     <div className="px-6 py-5">
     {mode === 'overview' ? (
@@ -688,6 +690,8 @@ const getSettingsHubCopy = (language: ReturnType<typeof useLanguage>['language']
     case 'ar': return { title: 'إعدادات إضافية', description: 'يمكن إدارة الاتصالات والصوت والإصدارات والتشخيص هنا من دون تشتيت عرض النتيجة.', connections: 'الاتصالات', voice: 'الصوت والأسلوب', diagnostics: 'التشخيص' };
     case 'ha': return { title: 'Ƙarin saituna', description: 'Ana samun haɗi, murya, sigogi da bincike a nan ba tare da dagula kallon sakamako ba.', connections: 'Haɗi', voice: 'Murya da salo', diagnostics: 'Bincike' };
     case 'tr': return { title: 'Diğer ayarlar', description: 'Bağlantılar, ses, sürümler ve tanılama; sonuç görünümünü kalabalıklaştırmadan burada bulunur.', connections: 'Bağlantılar', voice: 'Ses ve stil', diagnostics: 'Tanılama' };
+    case 'hy': return { title: 'Լրացուցիչ կարգավորումներ', description: 'Այստեղ կարող եք կառավարել կապերը, տոնը և տարբերակները կամ բացել ախտորոշումը։', connections: 'Կապեր', voice: 'Տոն և ոճ', diagnostics: 'Ախտորոշում' };
+    case 'kk': return { title: 'Қосымша баптаулар', description: 'Мұнда қосылымдарды, сөйлеу мәнерін және нұсқаларды басқарып, диагностика жүргізуге болады.', connections: 'Қосылымдар', voice: 'Сөйлеу мәнері', diagnostics: 'Диагностика' };
   }
 };
 
