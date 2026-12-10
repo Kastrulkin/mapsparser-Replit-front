@@ -1,3 +1,4 @@
+import { telegramResearchConnectionCopy } from '@/i18n/telegramResearchConnectionCopy';
 import { telegramResearchSourcesCopy, telegramResearchSyncCopy } from '@/i18n/telegramResearchSourcesCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { Check, ChevronRight, Loader2, MessageSquareText, Plus, RefreshCw, Search, ShieldCheck, Trash2 } from 'lucide-react';
@@ -83,6 +84,10 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
     found, channelSearch, catalogueLoading, noChannels, channelLabel, publicSource, posts, added, more,
     chooseChat, chatSearch, loadingChats, noChats, privateSource, saveLabel, messages,
     sourcesSaved, addedByUrl, addedFromCatalogue, loadError, addError, saveError] = telegramResearchSourcesCopy[language];
+  const [platformAccount, businessAccount, platformDescription, businessDescription, updatesDisabled,
+    connectTitle, connectInstructions, phoneLabel, appIdLabel, appKeyLabel, getCode, codeLabel,
+    passwordLabel, connectLabel, platformConnected, businessConnected, codeSent, passwordNeeded,
+    statusError, codeError, confirmError, chatsError] = telegramResearchConnectionCopy[language];
   const number = localizedNumberFormat(language);
   const demoCopy = getDemoWorkspaceCopy(language).telegram;
   const [status, setStatus] = useState<ResearchStatus | null>(null);
@@ -129,18 +134,18 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
       setDialogs(items);
       setSelectedIds(items.filter((item: TelegramDialog) => item.selected).map((item: TelegramDialog) => item.telegram_chat_id));
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось получить список чатов');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : chatsError);
     } finally {
       setBusy('');
     }
-  }, [businessId, demoMode]);
+  }, [businessId, demoMode, language, chatsError]);
 
   useEffect(() => {
     if (!businessId) return;
     void loadStatus().catch((requestError) => {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось проверить подключение');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : statusError);
     });
-  }, [businessId, loadStatus]);
+  }, [businessId, loadStatus, language, statusError]);
 
   useEffect(() => {
     if (scopeType === 'business' && mode !== 'connection' && status?.account?.authorized && status.account.radar_enabled && dialogs.length === 0) void loadDialogs();
@@ -193,15 +198,15 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
         body: JSON.stringify({ phone: phone.trim(), api_id: apiId.trim(), api_hash: apiHash.trim(), scope_type: scopeType }),
       });
       if (response.authorized) {
-        setMessage(scopeType === 'platform' ? 'Аккаунт LocalOS подключён. Теперь настройте два разрешения.' : 'Аккаунт уже подключён. Теперь выберите источники.');
+        setMessage(scopeType === 'platform' ? platformConnected : businessConnected);
         await loadStatus();
         if (mode !== 'connection' && scopeType === 'business') await loadDialogs();
         return;
       }
       setCodeRequested(true);
-      setMessage('Код отправлен в Telegram. Введите его ниже.');
+      setMessage(codeSent);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось отправить код');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : codeError);
     } finally {
       setBusy('');
     }
@@ -218,18 +223,18 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
       });
       if (response.password_required) {
         setPasswordRequired(true);
-        setMessage('У аккаунта включена двухэтапная проверка. Введите пароль.');
+        setMessage(passwordNeeded);
         return;
       }
       setCodeRequested(false);
       setPasswordRequired(false);
       setCode('');
       setPassword('');
-      setMessage(scopeType === 'platform' ? 'Аккаунт LocalOS подключён. Теперь настройте два разрешения.' : 'Аккаунт подключён. Теперь выберите источники.');
+      setMessage(scopeType === 'platform' ? platformConnected : businessConnected);
       await loadStatus();
       if (mode !== 'connection' && scopeType === 'business') await loadDialogs();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Не удалось завершить подключение');
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : confirmError);
     } finally {
       setBusy('');
     }
@@ -383,64 +388,64 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
         </span>
         <div className="min-w-0">
           <h3 className="text-balance text-base font-semibold text-slate-950">
-            {scopeType === 'platform' ? 'Telegram-аккаунт LocalOS' : 'Telegram-аккаунт бизнеса'}
+            {scopeType === 'platform' ? platformAccount : businessAccount}
           </h3>
           <p className="mt-1 text-sm leading-6 text-slate-600">
             {scopeType === 'platform'
-              ? 'Аккаунт используется для обращений LocalOS и подтверждённых сообщений от лица бизнеса через LocalOS. Получатель, режим обращения и разрешения проверяются перед каждой отправкой. Радар разрешается отдельно.'
-              : 'Одно подключение для радара этого бизнеса и одобренных сообщений партнёрам. Каждую функцию можно разрешить отдельно.'}
+              ? platformDescription
+              : businessDescription}
           </p>
         </div>
       </div>
 
-      {error ? <div className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-100">{error}</div> : null}
-      {message ? <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">{message}</div> : null}
+      {error ? <div role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-100">{error}</div> : null}
+      {message ? <div role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">{message}</div> : null}
       {status && status.enabled === false ? (
-        <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">Автоматическое обновление источников пока выключено. Подключение можно подготовить, а для запуска обратитесь в поддержку.</div>
+        <div className="rounded-2xl bg-amber-50 px-4 py-3 text-sm text-amber-900 ring-1 ring-amber-100">{updatesDisabled}</div>
       ) : null}
 
       {!status?.account?.authorized ? (
         <div className="space-y-4 rounded-2xl bg-slate-50 p-4 ring-1 ring-slate-200">
           <div>
-            <p className="font-semibold text-slate-950">Подключите Telegram-аккаунт</p>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Создайте Telegram API application на my.telegram.org и укажите его данные. Этот же аккаунт можно использовать для радара и сообщений; пароль 2FA не сохраняется.</p>
+            <p className="font-semibold text-slate-950">{connectTitle}</p>
+            <p className="mt-1 text-sm leading-6 text-slate-600">{connectInstructions}</p>
           </div>
           {!codeRequested ? (
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
-                <Label htmlFor="telegram-research-phone">Номер телефона</Label>
+                <Label htmlFor="telegram-research-phone">{phoneLabel}</Label>
                 <Input id="telegram-research-phone" value={phone} onChange={(event) => setPhone(event.target.value)} placeholder="+357…" className="mt-1 min-h-11" />
               </div>
               <div>
-                <Label htmlFor="telegram-research-api-id">ID приложения</Label>
+                <Label htmlFor="telegram-research-api-id">{appIdLabel}</Label>
                 <Input id="telegram-research-api-id" value={apiId} onChange={(event) => setApiId(event.target.value)} inputMode="numeric" className="mt-1 min-h-11" />
               </div>
               <div>
-                <Label htmlFor="telegram-research-api-hash">Ключ приложения</Label>
+                <Label htmlFor="telegram-research-api-hash">{appKeyLabel}</Label>
                 <Input id="telegram-research-api-hash" value={apiHash} onChange={(event) => setApiHash(event.target.value)} type="password" className="mt-1 min-h-11" />
               </div>
               <Button type="button" onClick={() => void requestCode()} disabled={busy === 'connect' || !phone.trim() || !apiId.trim() || !apiHash.trim()} className="min-h-11 bg-slate-950 text-white hover:bg-slate-800 sm:col-span-2">
                 {busy === 'connect' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Получить код
+                {getCode}
               </Button>
             </div>
           ) : (
             <div className="space-y-4">
               {!passwordRequired ? (
                 <div>
-                  <Label htmlFor="telegram-research-code">Код из Telegram</Label>
+                  <Label htmlFor="telegram-research-code">{codeLabel}</Label>
                   <Input id="telegram-research-code" value={code} onChange={(event) => setCode(event.target.value)} inputMode="numeric" autoComplete="one-time-code" className="mt-1 min-h-11" />
                 </div>
               ) : null}
               {passwordRequired ? (
                 <div>
-                  <Label htmlFor="telegram-research-password">Пароль двухэтапной проверки</Label>
+                  <Label htmlFor="telegram-research-password">{passwordLabel}</Label>
                   <Input id="telegram-research-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" className="mt-1 min-h-11" />
                 </div>
               ) : null}
               <Button type="button" onClick={() => void confirmAccount()} disabled={busy === 'confirm' || (!passwordRequired && !code.trim()) || (passwordRequired && !password)} className="min-h-11 w-full bg-slate-950 text-white hover:bg-slate-800">
                 {busy === 'confirm' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                Подключить аккаунт
+                {connectLabel}
               </Button>
             </div>
           )}

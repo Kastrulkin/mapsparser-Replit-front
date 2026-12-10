@@ -37,3 +37,30 @@ it('localizes the Spanish channel catalogue and subscription feedback', async ()
   expect(await screen.findByText(/Canal añadido. Sus publicaciones servirán/)).toBeVisible();
   expect(within(card).getByRole('button', { name: 'Añadido' })).toBeDisabled();
 });
+
+it('localizes the Spanish code and two-step verification flow', async () => {
+  vi.mocked(newAuth.makeRequest).mockReset();
+  vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {
+    if (path.endsWith('/connect')) return { authorized: false };
+    if (path.endsWith('/confirm')) return { password_required: true };
+    return { account: { authorized: false }, enabled: true };
+  });
+
+  render(
+    <MemoryRouter>
+      <LanguageContext.Provider value={{ language: 'es', setLanguage: vi.fn(), t: en }}>
+        <TelegramResearchSetup businessId="business-1" mode="connection" />
+      </LanguageContext.Provider>
+    </MemoryRouter>,
+  );
+
+  fireEvent.change(screen.getByLabelText('Número de teléfono'), { target: { value: '+12025550101' } });
+  fireEvent.change(screen.getByLabelText('ID de la aplicación'), { target: { value: '123' } });
+  fireEvent.change(screen.getByLabelText('Clave de la aplicación'), { target: { value: 'synthetic-key' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Obtener código' }));
+  fireEvent.change(await screen.findByLabelText('Código de Telegram'), { target: { value: '12345' } });
+  expect(screen.getByRole('status')).toHaveTextContent('Hemos enviado un código a Telegram.');
+  fireEvent.click(screen.getByRole('button', { name: 'Conectar cuenta' }));
+  expect(await screen.findByLabelText('Contraseña de verificación en dos pasos')).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Conectar cuenta' })).toBeDisabled();
+});
