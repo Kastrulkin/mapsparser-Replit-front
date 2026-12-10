@@ -362,12 +362,13 @@ it('opens the correct connection from the Kazakh plan', () => {
     <LanguageContext.Provider value={{ language: 'kk', t: en, setLanguage: vi.fn() }}>
       <AgentConnectionPlanPanel connectionPlan={{ items: [{
         key: 'sheet', title: 'Google Sheets', provider: 'google_sheets', action: 'complete_config',
-        primary_label: 'Заполните недостающие поля', why_blocked: 'Укажите таблицу.',
+        primary_label: 'Заполните недостающие поля', why_blocked: 'Укажите таблицу.', missing_config: ['spreadsheet_id', 'sheet_name'],
       }] }} onConfigureBinding={configure} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Қосылымдар жоспары')).toBeVisible();
   expect(screen.getByText('Жетіспейтін өрістерді толтырыңыз')).toBeVisible();
+  expect(screen.getByText(/кесте идентификаторы.*парақ атауы/)).toBeVisible();
   expect(screen.getByText('Укажите таблицу.')).not.toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Google Sheets сервисін баптау' }));
   expect(configure).toHaveBeenCalledWith('sheet');

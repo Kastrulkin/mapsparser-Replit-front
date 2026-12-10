@@ -1,3 +1,4 @@
+import { ConnectionMissingFields } from './connection-missing-fields';
 import { localizedProviderRouteName } from './connections.logic';
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
@@ -177,11 +178,7 @@ export const BuilderRequiredConnectionsPanel = ({
               <div className="mt-2 text-[11px] leading-4 text-slate-600">
 	                {userFacingAgentTechText(item.route_summary || builderConnectionCardHint(item.action, item.provider))}
               </div>
-              {missingConfig.length ? (
-                <div className="mt-2 rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800 ring-1 ring-amber-100">
-	                  Не хватает настроек: {missingConfig.map((item) => userFacingAgentTechText(humanizeMeta(item))).join(', ')}
-                </div>
-              ) : null}
+              <ConnectionMissingFields fields={missingConfig} className="mt-2 block break-words rounded-lg bg-amber-50 px-2 py-1.5 text-[11px] leading-4 text-amber-800 ring-1 ring-amber-100" />
               <RecommendedProviderRouteNote
                 route={item.recommended_route}
                 reason={item.recommended_route_reason}
@@ -709,11 +706,7 @@ export const BuilderConnectionResolverPanel = ({ resolver }: { resolver?: AgentC
                     {item.connection_count} доступ
                   </span>
                 ) : null}
-                {item.missing_config?.length ? (
-                  <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700 ring-1 ring-amber-100">
-                    нужны настройки
-                  </span>
-                ) : null}
+                <ConnectionMissingFields fields={item.missing_config} className="break-words rounded-lg bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700 ring-1 ring-amber-100" />
               </div>
               {item.resolution_hint ? (
                 <div className="mt-2 rounded-lg bg-slate-50 px-2 py-1.5 text-[11px] leading-4 text-slate-700 ring-1 ring-slate-200">

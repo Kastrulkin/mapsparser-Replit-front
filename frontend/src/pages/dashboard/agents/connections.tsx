@@ -1,3 +1,4 @@
+import { ConnectionMissingFields } from './connection-missing-fields';
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
@@ -182,7 +183,7 @@ export const AgentConnectionsPanel = ({
           <div className="mt-2 flex flex-wrap gap-2">
             {postCreateHandoff.missing_bindings.slice(0, 4).map((binding) => (
               <span key={binding.key || binding.provider} className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-amber-900 ring-1 ring-amber-200">
-                {connectorLabel(binding.provider)}{binding.missing_config?.length ? `: ${binding.missing_config.map((item) => userFacingAgentTechText(humanizeMeta(item))).join(', ')}` : ''}
+                {connectorLabel(binding.provider)}<ConnectionMissingFields fields={binding.missing_config} className="block" />
               </span>
             ))}
           </div>
@@ -325,6 +326,7 @@ export const AgentConnectionPlanPanel = ({
                 {actionLabels.get(item.action || '') || review}
               </span>
             </div>
+            <ConnectionMissingFields fields={item.missing_config} className="mt-2 block break-words text-xs leading-5 text-amber-800" />
             <details className="mt-2 text-xs" open={language === 'ru' ? true : undefined}>
               <summary className="cursor-pointer">{details}</summary>
               <div className="mt-2 text-xs leading-5 text-slate-600">{userFacingAgentTechText(item.route_summary || item.explanation || bindingActionHint({ key: item.key || '', provider: item.provider || '', status: item.binding_status || '' }))}</div>

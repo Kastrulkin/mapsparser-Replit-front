@@ -1,3 +1,4 @@
+import { ConnectionMissingFields } from './connection-missing-fields';
 import { automationVersionHistoryCopy } from '@/i18n/automationVersionHistoryCopy';
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
@@ -1103,9 +1104,7 @@ export const AgentIntegrationsPanel = ({
                   Ресурс из диалога: {resourceFacts.join(' · ')}
                 </div>
               ) : null}
-              {binding.missing_config?.length ? (
-                <div className="mt-1 text-amber-700">Нужно заполнить: {binding.missing_config.join(', ')}</div>
-              ) : null}
+              <ConnectionMissingFields fields={binding.missing_config} className="mt-1 block break-words text-amber-700" />
               {binding.approval_required ? (
                 <div className="mt-1 text-slate-500">Перед внешним действием агент остановится и попросит подтверждение.</div>
               ) : null}
@@ -1134,7 +1133,7 @@ export const AgentIntegrationsPanel = ({
           <div className="mt-2 font-semibold">Сейчас настраивается: {connectorLabel(selectedBinding.provider)}</div>
             <div className="mt-1">
             {bindingUserFacingRole(selectedBinding)}
-            {selectedBinding.missing_config?.length ? ` · заполните: ${selectedBinding.missing_config.join(', ')}` : ''}
+            <ConnectionMissingFields fields={selectedBinding.missing_config} className="block break-words" />
           </div>
           {selectedPlanItem?.route_summary ? (
             <div className="mt-2 rounded-lg bg-white/80 px-2 py-1.5 text-sky-900 ring-1 ring-sky-100">
