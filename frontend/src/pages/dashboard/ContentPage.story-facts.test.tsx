@@ -82,6 +82,27 @@ describe('ContentPage story-facts deep link', () => {
     expect(screen.getByText('Что именно произошло во время визита?')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Сохранить и подготовить текст' })).toBeInTheDocument();
   });
+  it('generates the draft in Spanish and reports generation failure in Spanish', async () => {
+    window.localStorage.setItem('language', 'es');
+    const originalRequest = vi.mocked(newAuth.makeRequest).getMockImplementation();
+    vi.mocked(newAuth.makeRequest).mockImplementation(async (path, options) => {
+      if (path.endsWith('/generate-draft')) throw new Error('Ошибка подготовки');
+      return originalRequest?.(path, options);
+    });
+    render(
+      <MemoryRouter initialEntries={['/dashboard/content?plan_id=plan-1&item_id=item-1']}>
+        <LanguageProvider>
+          <Routes><Route element={<ContextRoute />}><Route path="/dashboard/content" element={<ContentPage />} /></Route></Routes>
+        </LanguageProvider>
+      </MemoryRouter>,
+    );
+    fireEvent.click(await screen.findByRole('button', { name: 'Redactar borrador' }));
+    expect(await screen.findByText('No se pudo preparar el borrador. Inténtalo de nuevo.')).toBeVisible();
+    expect(newAuth.makeRequest).toHaveBeenCalledWith('/content-plans/items/item-1/generate-draft', {
+      method: 'POST', body: JSON.stringify({ language: 'es' }),
+    });
+  });
+
   it('enlarges the selected photo and returns to the unsaved publication text', async () => {
     const originalRequest = vi.mocked(newAuth.makeRequest).getMockImplementation();
     const photoPlan = { ...storyPlan, items: [{ ...storyPlan.items[0], draft_text: 'Исходный текст.', metadata_json: { generation_source: 'manual' } }] };
