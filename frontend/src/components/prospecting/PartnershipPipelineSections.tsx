@@ -1,3 +1,5 @@
+import { partnershipBulkCopy } from '@/i18n/partnershipBulkCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { partnershipPipelineFilterCopy } from '@/i18n/partnershipFilterCopy';
 import type { LeadWorkstream } from './AdminLeadRegistry.logic';
@@ -898,6 +900,10 @@ export const PartnershipPipelineList = ({
 }: PartnershipPipelineListProps) => {
   const { language } = useLanguage();
   const [heading, hint, search, stageLabel, group, filter, refresh, active, deferred] = partnershipPipelineFilterCopy[language];
+  const [bulkHeading, selected, bulkStageLabel, bulkChannelLabel, bulkGroup, apply, postpone, update, markIrrelevant,
+    reason, date, dateHint, empty, selectAll, selectCompany] = partnershipBulkCopy[language];
+  const numberFormat = localizedNumberFormat(language);
+
   return (
   <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm xl:col-span-12">
     <div className="mb-5 flex flex-col gap-3">
@@ -997,52 +1003,52 @@ export const PartnershipPipelineList = ({
       </div>
     ) : null}
 
-    <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+    <section aria-label={bulkHeading} className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
       <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
         <div>
-          <div className="text-sm font-semibold text-foreground">Действия с выбранными</div>
-          <div className="text-xs text-muted-foreground">Выбрано: {selectedLeadIds.length}. Основные действия оставлены на виду, остальное доступно внутри карточки.</div>
+          <div className="text-sm font-semibold text-foreground">{bulkHeading}</div>
+          <div className="text-xs text-muted-foreground">{selected.replace('{count}', numberFormat.format(selectedLeadIds.length))}</div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Select value={bulkStage} onValueChange={onBulkStageChange}>
-            <SelectTrigger className="w-[220px] bg-white"><SelectValue placeholder="Статус воронки" /></SelectTrigger>
+            <SelectTrigger aria-label={bulkStageLabel} className="w-[220px] max-w-full bg-white"><SelectValue placeholder={bulkStageLabel} /></SelectTrigger>
             <SelectContent>{bulkStageOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={bulkChannel} onValueChange={onBulkChannelChange}>
-            <SelectTrigger className="w-[200px] bg-white"><SelectValue placeholder="Канал для выбранных" /></SelectTrigger>
+            <SelectTrigger aria-label={bulkChannelLabel} className="w-[200px] max-w-full bg-white"><SelectValue placeholder={bulkChannelLabel} /></SelectTrigger>
             <SelectContent>{channelOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
           <Select value={bulkPilotCohort} onValueChange={onBulkPilotCohortChange}>
-            <SelectTrigger className="w-[180px] bg-white"><SelectValue placeholder="Когорта" /></SelectTrigger>
+            <SelectTrigger aria-label={bulkGroup} className="w-[180px] max-w-full bg-white"><SelectValue placeholder={bulkGroup} /></SelectTrigger>
             <SelectContent>{pilotCohortOptions.filter((option) => option.value !== 'all').map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}</SelectContent>
           </Select>
-          <Button variant="outline" onClick={onApplyBulkUpdate} disabled={loading || selectedLeadIds.length === 0}>Применить к выбранным</Button>
-          <Button variant="outline" onClick={onBulkDeferLeads} disabled={loading || selectedLeadIds.length === 0}>Отложить выбранные</Button>
-          <Button variant="outline" onClick={onNormalizeSelectedViaOpenClaw} disabled={loading || selectedLeadIds.length === 0}>Обновить список выбранных</Button>
-          <Button variant="outline" onClick={onBulkMarkNotRelevant} disabled={loading || selectedLeadIds.length === 0}>Неактуальны</Button>
+          <Button variant="outline" onClick={onApplyBulkUpdate} disabled={loading || selectedLeadIds.length === 0}>{apply}</Button>
+          <Button variant="outline" onClick={onBulkDeferLeads} disabled={loading || selectedLeadIds.length === 0}>{postpone}</Button>
+          <Button variant="outline" onClick={onNormalizeSelectedViaOpenClaw} disabled={loading || selectedLeadIds.length === 0}>{update}</Button>
+          <Button variant="outline" onClick={onBulkMarkNotRelevant} disabled={loading || selectedLeadIds.length === 0}>{markIrrelevant}</Button>
         </div>
       </div>
       <div className="mt-3 grid gap-2 md:grid-cols-[minmax(0,1fr)_220px_auto]">
-        <Input value={deferredReasonInput} onChange={(event) => onDeferredReasonInputChange(event.target.value)} placeholder="Причина откладывания: например, не сезон, вернуться через 2 недели, нужен другой оффер" className="bg-white" />
-        <Input type="date" value={deferredUntilInput} onChange={(event) => onDeferredUntilInputChange(event.target.value)} className="bg-white" />
-        <div className="self-center text-xs text-muted-foreground">Используется для массового и одиночного откладывания</div>
+        <Input value={deferredReasonInput} onChange={(event) => onDeferredReasonInputChange(event.target.value)} aria-label={reason} placeholder={reason} className="bg-white" />
+        <Input type="date" aria-label={date} value={deferredUntilInput} onChange={(event) => onDeferredUntilInputChange(event.target.value)} className="bg-white" />
+        <div className="self-center text-xs text-muted-foreground">{dateHint}</div>
       </div>
-    </div>
+    </section>
 
     <div className="space-y-3">
       {visibleLeads.length === 0 ? (
-        <p className="text-sm text-muted-foreground">Список пуст.</p>
+        <p className="text-sm text-muted-foreground">{empty}</p>
       ) : (
         <>
           <label className="flex items-center gap-2 text-sm text-muted-foreground">
             <input type="checkbox" checked={visibleLeads.length > 0 && visibleLeads.every((lead) => selectedLeadIds.includes(lead.id))} onChange={(event) => onToggleAllLeadSelection(event.target.checked)} />
-            Выбрать все в текущем фильтре
+            {selectAll}
           </label>
           {visibleLeads.map((lead) => (
             <div key={lead.id} className={`overflow-hidden rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md ${selectedLeadId === lead.id ? 'border-primary/70 ring-2 ring-primary/10' : 'border-slate-200'}`}>
               <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                 <div className="flex min-w-0 flex-1 items-start gap-3">
-                  <input className="mt-1" type="checkbox" checked={selectedLeadIds.includes(lead.id)} onChange={(event) => onToggleLeadSelection(lead.id, event.target.checked)} />
+                  <input className="mt-1" type="checkbox" aria-label={selectCompany.replace('{company}', lead.name || lead.id)} checked={selectedLeadIds.includes(lead.id)} onChange={(event) => onToggleLeadSelection(lead.id, event.target.checked)} />
                   <div className="min-w-0 flex-1">
                     <EditableLeadBasics lead={lead} loading={loading} onSave={onSaveLeadBasics} />
                     {lead.deferred_reason ? <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-900">Отложено: {lead.deferred_reason}</div> : null}
