@@ -105,3 +105,15 @@ it('lets an Arabic user choose text or a file as a source', () => {
   fireEvent.change(screen.getByLabelText('رفع ملف'), { target: { files: [file] } });
   expect(scope.addFileSource).toHaveBeenCalledWith(file);
 });
+
+it('lets a German user edit the result and preserves the existing processing rules', async () => {
+  const scope = makeScope('custom');
+  mount(scope, 'de');
+  expect(screen.getByRole('heading', { name: 'Ergebnis und Freigabe' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Ergebnisformat bearbeiten' }));
+  fireEvent.change(screen.getByLabelText('Welches Ergebnis soll der Agent vorbereiten?'), { target: { value: 'Wochenbericht' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }));
+  await waitFor(() => expect(scope.saveAgentSetup).toHaveBeenCalledWith({
+    dataSources: 'profile', extractionRules: 'facts', processingRules: 'rules', outputFormat: 'Wochenbericht', manualControl: 'approval',
+  }));
+});
