@@ -1,3 +1,4 @@
+import { localizeAutomationRequestReason } from '@/i18n/automationRequestReasonCopy';
 import { automationDomainRequestCopy } from '@/i18n/automationDomainRequestCopy';
 import { automationRunJournalCopy } from '@/i18n/automationRunJournalCopy';
 import { Children } from 'react';
@@ -1019,7 +1020,7 @@ export const DomainRequestItem = ({
     [imported, item.rows_imported ?? 0], [skipped, item.rows_skipped ?? 0], [failed, item.rows_failed ?? 0],
   ];
   const detailEntries = [
-    item.why_waiting ? [waiting, item.why_waiting] : null,
+    item.why_waiting ? [waiting, localizeAutomationRequestReason(item.why_waiting, language)] : null,
     item.limits ? [limits, item.limits] : null,
     item.consent ? [consent, item.consent] : null,
     item.delivery_journal ? [delivery, item.delivery_journal] : null,
