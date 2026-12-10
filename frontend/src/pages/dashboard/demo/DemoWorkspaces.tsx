@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { getDashboardShellCopy } from '@/i18n/dashboardShellCopy';
 import { demoProfileCopy } from './demoProfileCopy';
 import DemoBusinessKnowledge from './DemoBusinessKnowledge';
@@ -29,7 +30,7 @@ function DemoWorkspace({ area }: { area: DemoArea }) {
  const targets={today:'today-overview',operator:'operator-overview',influencers:'influencers-overview',journal:'work-journal-overview',finance:'finance-overview',progress:'progress-overview',growth:'growth-paths-overview',profile:'profile-overview'};
  const materialButton=<Button asChild><Link to={DEMO_CARE_ROUTE}>{t.review}</Link></Button>;
  return <section className="space-y-5 pb-16" data-tour-target={targets[area]}>
-  <header className="space-y-2"><h1 className="text-3xl font-semibold tracking-tight">{names[area]}</h1><p className="text-sm text-muted-foreground">{d.example}</p></header>
+  <DashboardPageHeader title={names[area]} description={d.example} />
   {area==='profile'?<Panel title={salonName}><p>{salonDescription}</p><Button asChild><Link to="/dashboard/profile?section=knowledge">{d.knowledgeTitle}</Link></Button></Panel>:null}
   {area==='today'?<><p className="text-sm text-muted-foreground">{t.snapshot}</p><Panel title={t.next}><h2 className="text-xl font-semibold">{t.task}</h2><p>{t.prepared} · {salonName}</p><p>{t.reason}</p><div className="flex flex-wrap gap-3">{materialButton}<Button variant="outline" asChild><Link to="/dashboard/operator?item_id=demo-coat-care">{t.discuss}</Link></Button></div></Panel><Panel title={t.decisions}><p>{t.waiting}</p></Panel><Panel title={t.continueWork}><h3>{t.partnerTask}</h3><p>{t.planned}</p><Button variant="outline" asChild><Link to="/dashboard/partnerships?demo=romashka">{t.open}</Link></Button></Panel><Panel title={t.completed}><p>{t.mapConnected}</p><time dateTime="2026-10-08">{new Date('2026-10-08T09:00:00Z').toLocaleDateString(language)}</time><Button variant="outline" asChild><Link to="/dashboard/progress?section=maps">{t.result}</Link></Button></Panel><p>{t.past}</p><Button variant="outline" asChild><Link to="/dashboard/progress">{n.label('progress')}</Link></Button></>:null}
   {area==='operator'?<><p>{t.chatHint}</p><Panel title={t.author}><p>{t.chatUser}</p></Panel><Panel title={t.assistant}><p>{t.chatReply}</p><p>{t.task}</p>{materialButton}</Panel></>:null}
