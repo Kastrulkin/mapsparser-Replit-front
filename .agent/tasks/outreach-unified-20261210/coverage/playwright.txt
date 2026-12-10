@@ -1,0 +1,53 @@
+
+> vite_react_shadcn_ts@0.0.0 test:e2e
+> playwright test outreach-mail-history.spec.ts
+
+[WebServer] (node:69841) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+[WebServer] (Use `node --trace-warnings ...` to show where the warning was created)
+
+Running 36 tests using 3 workers
+
+(node:69855) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69854) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:69856) Warning: The 'NO_COLOR' env is ignored due to the 'FORCE_COLOR' env being set.
+(Use `node --trace-warnings ...` to show where the warning was created)
+  ✓   1 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (4.4s)
+  ✓   2 [telegram-393] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (4.7s)
+  ✓   4 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (587ms)
+  ✓   5 [telegram-393] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (543ms)
+  ✓   6 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:48:1 › a failed native check keeps its old success visible without claiming Gmail was checked (456ms)
+  ✓   3 [android-360] › e2e/outreach-mail-history.spec.ts:5:1 › conversation keeps the task, both directions and paused touches visible (5.5s)
+  ✓   7 [telegram-393] › e2e/outreach-mail-history.spec.ts:48:1 › a failed native check keeps its old success visible without claiming Gmail was checked (557ms)
+  ✓   8 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:57:1 › business Gmail setup keeps the selected cabinet in a scoped session (598ms)
+  ✓   9 [android-360] › e2e/outreach-mail-history.spec.ts:33:1 › revoked access clears private conversations after refresh (837ms)
+  ✓  10 [telegram-393] › e2e/outreach-mail-history.spec.ts:57:1 › business Gmail setup keeps the selected cabinet in a scoped session (759ms)
+  ✓  12 [android-360] › e2e/outreach-mail-history.spec.ts:48:1 › a failed native check keeps its old success visible without claiming Gmail was checked (568ms)
+  ✓  14 [android-360] › e2e/outreach-mail-history.spec.ts:57:1 › business Gmail setup keeps the selected cabinet in a scoped session (528ms)
+  ✓  11 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:69:1 › first import waits for the entire preview, including later pages (4.0s)
+  ✓  13 [telegram-393] › e2e/outreach-mail-history.spec.ts:69:1 › first import waits for the entire preview, including later pages (3.9s)
+  ✓  16 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:98:1 › a failed preview survives reload and resumes without importing (535ms)
+  ✓  18 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connected=1 (389ms)
+  ✓  17 [telegram-393] › e2e/outreach-mail-history.spec.ts:98:1 › a failed preview survives reload and resumes without importing (664ms)
+  ✓  15 [android-360] › e2e/outreach-mail-history.spec.ts:69:1 › first import waits for the entire preview, including later pages (3.9s)
+  ✓  19 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connection_error=1 (341ms)
+  ✓  20 [telegram-393] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connected=1 (427ms)
+  ✓  22 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:128:1 › a redirect flag alone cannot claim Gmail is connected (424ms)
+  ✓  23 [telegram-393] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connection_error=1 (495ms)
+  ✓  21 [android-360] › e2e/outreach-mail-history.spec.ts:98:1 › a failed preview survives reload and resumes without importing (865ms)
+  ✓  24 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:136:1 › Gmail updates an open conversation and does not reuse an obsolete native transport error (694ms)
+  ✓  25 [telegram-393] › e2e/outreach-mail-history.spec.ts:128:1 › a redirect flag alone cannot claim Gmail is connected (440ms)
+  ✓  26 [android-360] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connected=1 (496ms)
+  ✓  27 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:156:1 › paused conversations and completed provider records are not presented as a new reply task (640ms)
+  ✓  29 [android-360] › e2e/outreach-mail-history.spec.ts:114:3 › OAuth return gives the next step without starting import: mail_connection_error=1 (541ms)
+  ✓  28 [telegram-393] › e2e/outreach-mail-history.spec.ts:136:1 › Gmail updates an open conversation and does not reuse an obsolete native transport error (874ms)
+  ✓  30 [desktop-chromium] › e2e/outreach-mail-history.spec.ts:171:1 › another mailboxes native failure is hidden while the selected business failure remains visible (365ms)
+  ✓  31 [android-360] › e2e/outreach-mail-history.spec.ts:128:1 › a redirect flag alone cannot claim Gmail is connected (482ms)
+  ✓  32 [telegram-393] › e2e/outreach-mail-history.spec.ts:156:1 › paused conversations and completed provider records are not presented as a new reply task (752ms)
+  ✓  34 [telegram-393] › e2e/outreach-mail-history.spec.ts:171:1 › another mailboxes native failure is hidden while the selected business failure remains visible (417ms)
+  ✓  33 [android-360] › e2e/outreach-mail-history.spec.ts:136:1 › Gmail updates an open conversation and does not reuse an obsolete native transport error (1.3s)
+  ✓  35 [android-360] › e2e/outreach-mail-history.spec.ts:156:1 › paused conversations and completed provider records are not presented as a new reply task (1.2s)
+  ✓  36 [android-360] › e2e/outreach-mail-history.spec.ts:171:1 › another mailboxes native failure is hidden while the selected business failure remains visible (351ms)
+
+  36 passed (18.7s)

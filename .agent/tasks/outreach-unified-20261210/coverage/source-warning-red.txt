@@ -1,0 +1,104 @@
+FFFF                                                                     [100%]
+=================================== FAILURES ===================================
+_ test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-False-business-riderra-False] _
+
+sender_scope = 'platform', sender_business = None, routed = False
+scope = 'business', business = 'riderra', expected = False
+
+    @pytest.mark.parametrize('sender_scope,sender_business,routed,scope,business,expected', [
+        ('platform', None, False, 'business', 'riderra', False),
+        ('business', 'riderra', False, 'business', 'riderra', True),
+        ('platform', None, True, 'business', 'meliora', True),
+        ('platform', None, False, 'platform', None, True),
+    ])
+    def test_unrouted_shared_sender_does_not_supply_another_clients_native_warning(sender_scope,sender_business,routed,scope,business,expected):
+        from services.outreach_mail_history import list_sources
+        class Cursor:
+            query = ''
+            def execute(self,query,*args):self.query=query
+            def fetchall(self):
+                return [{'id':'sender','scope_type':sender_scope,'business_id':sender_business,'routed':routed,'native_error':'stale_other_mailbox'}] if 'FROM outreach_sender_accounts' in self.query else []
+            def fetchone(self):return {'unlinked':0,'threads':0}
+>       assert list_sources(Cursor(),scope,business)['sources'][0]['native_applicable'] is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'native_applicable'
+
+tests/test_outreach_mail_history.py:158: KeyError
+_ test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[business-riderra-False-business-riderra-True] _
+
+sender_scope = 'business', sender_business = 'riderra', routed = False
+scope = 'business', business = 'riderra', expected = True
+
+    @pytest.mark.parametrize('sender_scope,sender_business,routed,scope,business,expected', [
+        ('platform', None, False, 'business', 'riderra', False),
+        ('business', 'riderra', False, 'business', 'riderra', True),
+        ('platform', None, True, 'business', 'meliora', True),
+        ('platform', None, False, 'platform', None, True),
+    ])
+    def test_unrouted_shared_sender_does_not_supply_another_clients_native_warning(sender_scope,sender_business,routed,scope,business,expected):
+        from services.outreach_mail_history import list_sources
+        class Cursor:
+            query = ''
+            def execute(self,query,*args):self.query=query
+            def fetchall(self):
+                return [{'id':'sender','scope_type':sender_scope,'business_id':sender_business,'routed':routed,'native_error':'stale_other_mailbox'}] if 'FROM outreach_sender_accounts' in self.query else []
+            def fetchone(self):return {'unlinked':0,'threads':0}
+>       assert list_sources(Cursor(),scope,business)['sources'][0]['native_applicable'] is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'native_applicable'
+
+tests/test_outreach_mail_history.py:158: KeyError
+_ test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-True-business-meliora-True] _
+
+sender_scope = 'platform', sender_business = None, routed = True
+scope = 'business', business = 'meliora', expected = True
+
+    @pytest.mark.parametrize('sender_scope,sender_business,routed,scope,business,expected', [
+        ('platform', None, False, 'business', 'riderra', False),
+        ('business', 'riderra', False, 'business', 'riderra', True),
+        ('platform', None, True, 'business', 'meliora', True),
+        ('platform', None, False, 'platform', None, True),
+    ])
+    def test_unrouted_shared_sender_does_not_supply_another_clients_native_warning(sender_scope,sender_business,routed,scope,business,expected):
+        from services.outreach_mail_history import list_sources
+        class Cursor:
+            query = ''
+            def execute(self,query,*args):self.query=query
+            def fetchall(self):
+                return [{'id':'sender','scope_type':sender_scope,'business_id':sender_business,'routed':routed,'native_error':'stale_other_mailbox'}] if 'FROM outreach_sender_accounts' in self.query else []
+            def fetchone(self):return {'unlinked':0,'threads':0}
+>       assert list_sources(Cursor(),scope,business)['sources'][0]['native_applicable'] is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'native_applicable'
+
+tests/test_outreach_mail_history.py:158: KeyError
+_ test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-False-platform-None-True] _
+
+sender_scope = 'platform', sender_business = None, routed = False
+scope = 'platform', business = None, expected = True
+
+    @pytest.mark.parametrize('sender_scope,sender_business,routed,scope,business,expected', [
+        ('platform', None, False, 'business', 'riderra', False),
+        ('business', 'riderra', False, 'business', 'riderra', True),
+        ('platform', None, True, 'business', 'meliora', True),
+        ('platform', None, False, 'platform', None, True),
+    ])
+    def test_unrouted_shared_sender_does_not_supply_another_clients_native_warning(sender_scope,sender_business,routed,scope,business,expected):
+        from services.outreach_mail_history import list_sources
+        class Cursor:
+            query = ''
+            def execute(self,query,*args):self.query=query
+            def fetchall(self):
+                return [{'id':'sender','scope_type':sender_scope,'business_id':sender_business,'routed':routed,'native_error':'stale_other_mailbox'}] if 'FROM outreach_sender_accounts' in self.query else []
+            def fetchone(self):return {'unlinked':0,'threads':0}
+>       assert list_sources(Cursor(),scope,business)['sources'][0]['native_applicable'] is expected
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'native_applicable'
+
+tests/test_outreach_mail_history.py:158: KeyError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history.py::test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-False-business-riderra-False]
+FAILED tests/test_outreach_mail_history.py::test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[business-riderra-False-business-riderra-True]
+FAILED tests/test_outreach_mail_history.py::test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-True-business-meliora-True]
+FAILED tests/test_outreach_mail_history.py::test_unrouted_shared_sender_does_not_supply_another_clients_native_warning[platform-None-False-platform-None-True]
+4 failed, 14 deselected in 0.35s

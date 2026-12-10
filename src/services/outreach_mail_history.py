@@ -523,6 +523,11 @@ def list_sources(cursor, scope, business, admin=False, can_write=False, actor_id
     sources=[dict(r) for r in cursor.fetchall()]
     for source in sources:
         source['id']=str(source['id'])
+        source['native_applicable']=bool(source['routed'] or
+            (source['scope_type']==scope and source.get('business_id')==business))
+        if not source['native_applicable']:
+            source['native_error']=None
+            source['native_last_success']=None
         from services.outreach_mail_preview import latest
         source['preview']=latest(cursor,source['id'],scope,business,source.get('version'),actor_id) if source.get('version') else None
         source['can_sync']=can_write

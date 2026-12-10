@@ -166,3 +166,14 @@ test('paused conversations and completed provider records are not presented as a
   await expect(page.getByRole('link', { name: 'Открыть завершённую запись YouGile' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Открыть текущую задачу' })).toHaveCount(0);
 });
+
+
+test('another mailboxes native failure is hidden while the selected business failure remains visible', async ({ page }) => {
+  await page.route('**/api/outreach/mail/**', route => route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [
+    { id: 'shared', display_name: 'Shared unrelated mailbox', native_error: null, native_applicable: false, routes: [] },
+    { id: 'own', display_name: 'Riderra mailbox', native_error: 'email_imap_dsn_scope_unverified', native_applicable: true, routes: [] },
+  ] } : { items: [], total: 0 } }));
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await expect(page.getByRole('alert').filter({ hasText: 'Shared unrelated mailbox' })).toHaveCount(0);
+  await expect(page.getByRole('alert').filter({ hasText: 'Riderra mailbox' })).toContainText('Не удалось определить адресата');
+});

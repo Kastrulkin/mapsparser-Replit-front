@@ -139,3 +139,22 @@ def test_incremental_discovery_skips_unrelated_mail_but_keeps_tracked_unlabelled
         {'messagesAdded': [{'message': {'id': 'c', 'threadId': 'conflict', 'labelIds': ['A', 'B']}}]},
     ]}
     assert _history_threads(response, {'A'}, {'tracked'}) == ['tracked', 'new-label', 'conflict']
+
+
+@pytest.mark.parametrize('sender_scope,sender_business,routed,scope,business,expected', [
+    ('platform', None, False, 'business', 'riderra', False),
+    ('business', 'riderra', False, 'business', 'riderra', True),
+    ('platform', None, True, 'business', 'meliora', True),
+    ('platform', None, False, 'platform', None, True),
+])
+def test_unrouted_shared_sender_does_not_supply_another_clients_native_warning(sender_scope,sender_business,routed,scope,business,expected):
+    from services.outreach_mail_history import list_sources
+    class Cursor:
+        query = ''
+        def execute(self,query,*args):self.query=query
+        def fetchall(self):
+            return [{'id':'sender','scope_type':sender_scope,'business_id':sender_business,'routed':routed,'native_error':'stale_other_mailbox'}] if 'FROM outreach_sender_accounts' in self.query else []
+        def fetchone(self):return {'unlinked':0,'threads':0}
+    source=list_sources(Cursor(),scope,business)['sources'][0]
+    assert source['native_applicable'] is expected
+    assert source['native_error']==('stale_other_mailbox' if expected else None)
