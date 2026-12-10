@@ -1,3 +1,4 @@
+import { partnershipManualContactCopy } from '@/i18n/partnershipManualContactCopy';
 import { partnershipDetailProposalCopy } from '@/i18n/partnershipDetailProposalCopy';
 import { partnershipCandidateCardCopy } from '@/i18n/partnershipCandidateCardCopy';
 import { partnershipDetailSectionsCopy } from '@/i18n/partnershipDetailSectionsCopy';
@@ -176,22 +177,6 @@ type PartnershipLeadDetailDrawerProps = {
   onPilotCohortChange: (value: string) => void | Promise<void>;
 };
 
-const manualChannelOptions = [
-  { value: 'phone', label: 'Телефон', placeholder: '+7 999 000-00-00' },
-  { value: 'email', label: 'Email', placeholder: 'hello@company.ru' },
-  { value: 'telegram', label: 'Telegram', placeholder: '@username или https://t.me/channel' },
-  { value: 'whatsapp', label: 'WhatsApp', placeholder: '+7 999 000-00-00 или ссылка wa.me' },
-  { value: 'vk', label: 'VK', placeholder: 'https://vk.com/company' },
-  { value: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/company' },
-  { value: 'max', label: 'MAX', placeholder: 'https://max.ru/company' },
-  { value: 'website_form', label: 'Форма на сайте', placeholder: 'https://company.ru/contacts' },
-  { value: 'other', label: 'Другой канал', placeholder: 'Контакт или инструкция для связи' },
-];
-
-const manualChannelLabel = (value?: string) => (
-  manualChannelOptions.find((option) => option.value === value)?.label || 'Другой канал'
-);
-
 function DrawerSection({ children }: { children: ReactNode }) {
   return <div className="space-y-4 px-5 py-5">{children}</div>;
 }
@@ -253,6 +238,22 @@ export default function PartnershipLeadDetailDrawer({
   onPilotCohortChange,
 }: PartnershipLeadDetailDrawerProps) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [[addContact, channel, contactLabel, telegramUsage, recipient, signal, owner, company, person, personName, role],
+    [contactPhone, contactEmail, websiteForm, other, otherHint, telegramHint, whatsappHint],
+    [signalHint, manualHint, sourceSaved, contactSaved, contactError, savingContact, addChannel,
+      saveContact, telegramChannel, sourceLabel, verified, awaiting]] = partnershipManualContactCopy[language];
+  const manualChannelOptions = [
+    { value: 'phone', label: contactPhone, placeholder: contactPhone },
+    { value: 'email', label: contactEmail, placeholder: 'hello@example.com' },
+    { value: 'telegram', label: 'Telegram', placeholder: telegramHint },
+    { value: 'whatsapp', label: 'WhatsApp', placeholder: whatsappHint },
+    { value: 'vk', label: 'VK', placeholder: 'https://vk.com/company' },
+    { value: 'instagram', label: 'Instagram', placeholder: 'https://instagram.com/company' },
+    { value: 'max', label: 'MAX', placeholder: 'https://max.ru/company' },
+    { value: 'website_form', label: websiteForm, placeholder: 'https://example.com/contact' },
+    { value: 'other', label: other, placeholder: otherHint },
+  ];
+  const manualChannelLabel = (value?: string) => manualChannelOptions.find(option => option.value === value)?.label || other;
   const [[requirements, fit, progress, score, unconfirmed, overlap, noOverlap, complement, unknown, ideas, noIdeas, noReasons],
     [sourcesHeading, platform, source, externalId, placeId, coordinates, combined, extra, provider, fields,
       confidence, audit, services]] = partnershipDetailSectionsCopy[language];
@@ -281,7 +282,7 @@ export default function PartnershipLeadDetailDrawer({
   const [manualPersonName, setManualPersonName] = useState('');
   const [manualRoleTitle, setManualRoleTitle] = useState('');
   const [manualContactBusy, setManualContactBusy] = useState(false);
-  const [manualContactNotice, setManualContactNotice] = useState('');
+  const [manualContactNotice, setManualContactNotice] = useState<'source' | 'contact' | ''>('');
   const [manualContactError, setManualContactError] = useState('');
   const contactGuard = selectedLead.contact_guard;
   const contactGuardDate = formatContactGuardDate(contactGuard?.last_contact_at);
@@ -341,13 +342,11 @@ export default function PartnershipLeadDetailDrawer({
       setManualContactValue('');
       setManualPersonName('');
       setManualRoleTitle('');
-      setManualContactNotice(result?.entry_kind === 'telegram_source'
-        ? 'Telegram-канал добавлен в источники. Радар проверит его и соберёт подходящие сигналы.'
-        : 'Контакт сохранён. Он доступен для выбора в аутриче.');
+      setManualContactNotice(result?.entry_kind === 'telegram_source' ? 'source' : 'contact');
       await loadContactPoints();
       await onManualContactSaved?.();
     } catch (requestError) {
-      setManualContactError(requestError instanceof Error ? requestError.message : 'Не удалось сохранить контакт');
+      setManualContactError(requestError instanceof Error && requestError.message ? requestError.message : 'save_failed');
     } finally {
       setManualContactBusy(false);
     }
@@ -523,47 +522,47 @@ export default function PartnershipLeadDetailDrawer({
                 ))}
                 {leadTelegramSources.map((source) => (
                   <a key={source.id} href={source.url} target="_blank" rel="noreferrer" className="block min-h-11 rounded-xl bg-sky-50 px-3 py-2 text-sm text-sky-900">
-                    <span className="font-semibold">{source.title || source.url || 'Telegram-канал'}</span>
-                    <span className="mt-0.5 block text-xs">Источник {source.source_owner_label || source.source_owner_name || 'получателя'}</span>
-                    <span className="mt-0.5 block text-xs">{source.status === 'active' ? 'Проверен радаром' : 'Ожидает проверки радара'}</span>
+                    <span className="font-semibold">{source.title || source.url || telegramChannel}</span>
+                    <span className="mt-0.5 block text-xs">{sourceLabel}{source.source_owner_label || source.source_owner_name ? `: ${source.source_owner_label || source.source_owner_name}` : ''}</span>
+                    <span className="mt-0.5 block text-xs">{source.status === 'active' ? verified : awaiting}</span>
                   </a>
                 ))}
               </div>
             ) : null}
             <details className="rounded-xl bg-slate-50 p-4">
               <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-800">
-                Добавить контакт или соцсеть вручную
+                {addContact}
               </summary>
               <div className="grid gap-3 pt-3 sm:grid-cols-2">
                 <label className="text-xs font-semibold text-slate-700">
-                  Канал
+                  {channel}
                   <Select value={manualContactType} onValueChange={(value) => setManualContactType(value)}>
-                    <SelectTrigger className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
+                    <SelectTrigger aria-label={channel} className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
                     <SelectContent>
                       {manualChannelOptions.map((option) => <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>)}
                     </SelectContent>
                   </Select>
                 </label>
                 <label className="text-xs font-semibold text-slate-700">
-                  Контакт или ссылка
+                  {contactLabel}
                   <Input
                     value={manualContactValue}
                     onChange={(event) => {
                       setManualContactValue(event.target.value);
                       setManualContactError('');
                     }}
-                    placeholder={manualChannelOptions.find((option) => option.value === manualContactType)?.placeholder || 'Укажите контакт'}
+                    placeholder={manualChannelOptions.find((option) => option.value === manualContactType)?.placeholder || contactLabel}
                     className="mt-1 h-11 bg-white font-normal"
                   />
                 </label>
                 {manualContactType === 'telegram' ? (
                   <label className="text-xs font-semibold text-slate-700 sm:col-span-2">
-                    Как использовать Telegram-ссылку
+                    {telegramUsage}
                     <Select value={manualTelegramUsage} onValueChange={setManualTelegramUsage}>
-                      <SelectTrigger className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
+                      <SelectTrigger aria-label={telegramUsage} className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="recipient">Личный аккаунт или чат — получатель</SelectItem>
-                        <SelectItem value="signal_source">Публичный канал — источник сигналов</SelectItem>
+                        <SelectItem value="recipient">{recipient}</SelectItem>
+                        <SelectItem value="signal_source">{signal}</SelectItem>
                       </SelectContent>
                     </Select>
                   </label>
@@ -571,19 +570,19 @@ export default function PartnershipLeadDetailDrawer({
                 {!(manualContactType === 'telegram' && manualTelegramUsage === 'signal_source') ? (
                   <>
                     <label className="text-xs font-semibold text-slate-700 sm:col-span-2">
-                      Кому принадлежит контакт
+                      {owner}
                       <Select value={manualOwnerType} onValueChange={setManualOwnerType}>
-                        <SelectTrigger className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
+                        <SelectTrigger aria-label={owner} className="mt-1 h-11 bg-white"><SelectValue /></SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="company">Компании — общий контакт</SelectItem>
-                          <SelectItem value="person">Конкретному человеку</SelectItem>
+                          <SelectItem value="company">{company}</SelectItem>
+                          <SelectItem value="person">{person}</SelectItem>
                         </SelectContent>
                       </Select>
                     </label>
                     {manualOwnerType === 'person' ? (
                       <>
-                        <Input value={manualPersonName} onChange={(event) => setManualPersonName(event.target.value)} placeholder="Имя человека" className="h-11 bg-white" />
-                        <Input value={manualRoleTitle} onChange={(event) => setManualRoleTitle(event.target.value)} placeholder="Роль, например управляющая" className="h-11 bg-white" />
+                        <Input value={manualPersonName} onChange={(event) => setManualPersonName(event.target.value)} aria-label={personName} placeholder={personName} className="h-11 bg-white" />
+                        <Input value={manualRoleTitle} onChange={(event) => setManualRoleTitle(event.target.value)} aria-label={role} placeholder={role} className="h-11 bg-white" />
                       </>
                     ) : null}
                   </>
@@ -591,11 +590,11 @@ export default function PartnershipLeadDetailDrawer({
               </div>
               <p className="mt-3 text-pretty text-xs leading-5 text-slate-600">
                 {manualContactType === 'telegram' && manualTelegramUsage === 'signal_source'
-                  ? 'Публичный канал не станет получателем. После проверки его публикации можно использовать как подтверждённые сигналы для персонализации.'
-                  : 'LocalOS сохранит контакт отдельно и не будет считать его проверенным только потому, что он добавлен вручную.'}
+                  ? signalHint
+                  : manualHint}
               </p>
-              {manualContactNotice ? <div className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{manualContactNotice}</div> : null}
-              {manualContactError ? <div role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800">{manualContactError}</div> : null}
+              {manualContactNotice ? <div className="mt-3 rounded-xl bg-emerald-50 px-3 py-2 text-sm text-emerald-800"> {manualContactNotice === 'source' ? sourceSaved : contactSaved}</div> : null}
+              {manualContactError ? <div role="alert" className="mt-3 rounded-xl bg-rose-50 px-3 py-2 text-sm text-rose-800"> {language === 'ru' && manualContactError !== 'save_failed' ? manualContactError : contactError}</div> : null}
               <Button
                 type="button"
                 onClick={() => void saveManualContact()}
@@ -603,10 +602,10 @@ export default function PartnershipLeadDetailDrawer({
                 className="mt-3 min-h-11 active:scale-[0.96] transition-transform"
               >
                 {manualContactBusy
-                  ? 'Сохраняем…'
+                  ? savingContact
                   : manualContactType === 'telegram' && manualTelegramUsage === 'signal_source'
-                    ? 'Добавить канал'
-                    : 'Сохранить контакт'}
+                    ? addChannel
+                    : saveContact}
               </Button>
             </details>
           </LeadDetailSection>
