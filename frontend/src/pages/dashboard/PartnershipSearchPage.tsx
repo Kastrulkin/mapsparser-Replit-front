@@ -75,6 +75,8 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { getPartnershipWorkspaceCopy } from '@/i18n/partnershipWorkspaceCopy';
 import { newAuth } from '@/lib/auth_new';
@@ -484,6 +486,7 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const [intakeOpen, fileLoaded, chooseFile, importFailed, importResult] = partnershipIntakeFeedback[language];
   const { stageOptions, bulkStageOptions, leadViewOptions, channelOptions, pilotCohortOptions } = partnershipFilterOptions(language);
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
@@ -1102,25 +1105,27 @@ export const PartnershipSearchPage: React.FC = () => {
     setImportFileFormat(format);
     setImportFileContent(text);
     setImportFileErrors([]);
-    setMessage(`Файл загружен: ${name}`);
+    setMessage(fileLoaded.replace('{file}', () => name));
   };
 
   const handleImportFile = async () => {
     if (!currentBusinessId) return;
     if (!importFileContent.trim()) {
-      setError('Выберите CSV/JSON файл для импорта');
+      setError(chooseFile);
       return;
     }
-    await runPartnershipAction('Не удалось импортировать файл партнёров', async () => {
+    await runPartnershipAction(importFailed, async () => {
       const data = await importPartnershipFile(currentBusinessId, {
         filename: importFileName || 'partners-import',
         format: importFileFormat || undefined,
         content: importFileContent,
       });
       setImportFileErrors(Array.isArray(data.errors) ? data.errors : []);
-      setMessage(
-        `Импорт файла: ${data.imported_count || 0} добавлено, ${data.skipped_count || 0} пропущено, строк: ${data.rows_total || 0}`
-      );
+      const numberFormat = localizedNumberFormat(language);
+      setMessage(importResult
+        .replace('{added}', numberFormat.format(data.imported_count || 0))
+        .replace('{skipped}', numberFormat.format(data.skipped_count || 0))
+        .replace('{total}', numberFormat.format(data.rows_total || 0)));
       await refreshAllPartnershipData();
     });
   };
@@ -2549,7 +2554,7 @@ export const PartnershipSearchPage: React.FC = () => {
 
           {workspaceView === 'raw' ? (
           <>
-          <details><summary className="min-h-10 cursor-pointer py-2 text-sm">Добавить компании вручную или из файла</summary><PartnershipRawIntakeControls
+          <details><summary className="min-h-10 cursor-pointer py-2 text-sm">{intakeOpen}</summary><PartnershipRawIntakeControls
             loading={loading}
             linksText={linksText}
             onLinksTextChange={setLinksText}
