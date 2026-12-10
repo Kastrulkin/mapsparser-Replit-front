@@ -144,6 +144,8 @@ it('opens the approval from the localized next-step action', () => {
       />
     </LanguageContext.Provider>,
   );
+  expect(screen.getByText('Decisión: Pendiente')).toBeInTheDocument();
+  expect(screen.getByText('El resultado aparecerá cuando esté listo.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Revisar decisiones' }));
   expect(onNextStepAction).toHaveBeenCalledWith('review_approvals');
 });

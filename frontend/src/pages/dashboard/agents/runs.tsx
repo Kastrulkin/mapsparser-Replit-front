@@ -1,3 +1,4 @@
+import { automationPreviewListsCopy } from '@/i18n/automationPreviewListsCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
 import { automationSimulationCopy } from '@/i18n/automationSimulationCopy';
 import { automationPreviewCopy } from '@/i18n/automationPreviewCopy';
@@ -1086,6 +1087,8 @@ export const PreviewRunSummaryPanel = ({
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
   const [title, headline, safe, caution, task, data, review, details, taskFallback, reviewFallback, dataFallback] = automationPreviewCopy[language];
+  const [stepsTitle, resultsTitle, noListedSteps, noResults, retained, decision,
+    externalAction, awaiting, manualApproval] = automationPreviewListsCopy[language];
   const inputPreviewContext = runInput.preview_context && typeof runInput.preview_context === 'object' ? toRecordOrNull(runInput.preview_context) || {} : {};
   const isPreview = Boolean(summary?.is_preview || runInput.preview_mode);
   if (!isPreview) {
@@ -1214,30 +1217,32 @@ export const PreviewRunSummaryPanel = ({
 
           <div className="grid gap-2 lg:grid-cols-3">
             <PreviewSummaryList
-              title="Шаги"
-              items={completedSteps.length ? completedSteps.slice(0, 5).map((item) => userFacingAgentTechText(humanizeMeta(item))) : ['Шаги будут видны после теста без отправки.']}
+              title={stepsTitle}
+              items={completedSteps.length ? completedSteps.slice(0, 5).map((item) => userFacingAgentTechText(humanizeMeta(item))) : [noListedSteps]}
             />
             <PreviewSummaryList
-              title="Результаты"
+              title={resultsTitle}
               items={artifacts.length ? artifacts.slice(0, 4).map((item) => {
                 const record = toRecordOrNull(item) || {};
-                return userFacingAgentTechText(`${String(record.title || humanizeMeta(String(record.type || 'artifact')))}: ${String(record.summary || 'сохранён для проверки')}`);
-              }) : ['Результат появится после подготовки.']}
+                return userFacingAgentTechText(`${String(record.title || humanizeMeta(String(record.type || 'artifact')))}: ${String(record.summary || retained)}`);
+              }) : [noResults]}
             />
             <PreviewSummaryList
-              title="Ручной контроль"
+              title={review}
               items={
                 pendingApprovals.length
                   ? pendingApprovals.slice(0, 4).map((item) => {
                     const record = toRecordOrNull(item) || {};
-                    return userFacingAgentTechText(`${String(record.title || record.approval_type || 'Решение')}: ${humanizeMeta(String(record.status || 'pending'))}`);
+                    const status = String(record.status || 'pending');
+                    const statusLabel = automationRunStatusCopy(language, status, humanizeMeta(status));
+                    return userFacingAgentTechText(`${String(record.title || record.approval_type || decision)}: ${statusLabel}`);
                   })
                   : waitingActions.length
                     ? waitingActions.slice(0, 4).map((item) => {
                       const record = toRecordOrNull(item) || {};
-                      return userFacingAgentTechText(`${humanizeMeta(String(record.kind || 'external_action'))}: ${String(record.why || record.state || 'ждёт approval')}`);
+                      return userFacingAgentTechText(`${(record.kind ? humanizeMeta(String(record.kind)) : externalAction)}: ${String(record.why || record.state || awaiting)}`);
                     })
-                    : ['Внешние действия останутся за ручным подтверждением.']
+                    : [manualApproval]
               }
             />
           </div>
