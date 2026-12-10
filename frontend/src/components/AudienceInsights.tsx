@@ -1,3 +1,5 @@
+import { audienceInsightCopy } from '@/i18n/audienceInsightCopy';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { CheckCircle2, EyeOff, Lightbulb, Loader2, MessageCircleQuestion, RefreshCw, Save, Settings2 } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 
@@ -28,6 +30,9 @@ type AudienceInsight = {
 export const AudienceInsights = ({ businessId }: { businessId: string }) => {
   const { language } = useLanguage();
   const copy = getContentWorkspaceCopy(language);
+  const [recommendationHeading, exampleTemplate] = audienceInsightCopy[language];
+  const number = localizedNumberFormat(language);
+  const percent = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 0 });
   const controls = getContentWorkspaceControlsCopy(language);
   const [items, setItems] = useState<AudienceInsight[]>([]);
   const [loading, setLoading] = useState(true);
@@ -43,11 +48,11 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
       const response = await newAuth.makeRequest(`/business/${encodeURIComponent(businessId)}/audience-insights`);
       setItems(Array.isArray(response.items) ? response.items : []);
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : copy.loadError);
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : copy.loadError);
     } finally {
       setLoading(false);
     }
-  }, [businessId, copy.loadError]);
+  }, [businessId, copy.loadError, language]);
 
   useEffect(() => {
     void load();
@@ -70,7 +75,7 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
       setMessage(decisionMessage);
       await load();
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : copy.saveError);
+      setError(language === 'ru' && requestError instanceof Error ? requestError.message : copy.saveError);
     } finally {
       setSavingId('');
     }
@@ -108,8 +113,8 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
         </div>
       </div>
 
-      {error ? <div className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-100">{error}</div> : null}
-      {message ? <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">{message}</div> : null}
+      {error ? <div role="alert" className="rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 ring-1 ring-rose-100">{error}</div> : null}
+      {message ? <div role="status" className="rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 ring-1 ring-emerald-100">{message}</div> : null}
 
       {loading && items.length === 0 ? (
         <div className="flex min-h-56 items-center justify-center gap-2 rounded-3xl bg-white text-sm text-slate-500 ring-1 ring-slate-200"><Loader2 className="h-4 w-4 animate-spin" /> {copy.loading}</div>
@@ -126,13 +131,15 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
             <article key={item.id} className="flex min-h-60 flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
               <div className="flex items-start justify-between gap-3">
                 <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-100">{copy.insightTypes[item.concept_type || ''] || copy.audienceTopic}</span>
-                <span className="text-sm font-semibold tabular-nums text-slate-500">{copy.importance} {Math.round(item.priority_score || 0)}%</span>
+                <span className="text-sm font-semibold tabular-nums text-slate-500">{copy.importance} {percent.format((item.priority_score || 0) / 100)}</span>
               </div>
               <h3 className="mt-4 text-lg font-semibold leading-7 text-slate-950">{item.display_label || item.label}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{fillContentTemplate(copy.repeated, { messages: item.messages_count || 0, sources: item.sources_count || 0 })}</p>
+              <p className="mt-2 text-sm leading-6 text-slate-600">{fillContentTemplate(copy.repeated, { messages: number.format(item.messages_count || 0), sources: number.format(item.sources_count || 0) })}</p>
               <div className="mt-4 border-t border-slate-100 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{language === 'ru' ? 'Что добавить в план' : copy.audienceTopic}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-700">{item.content_angle || item.label}</p>
+                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{recommendationHeading}</p>
+                <p className="mt-2 text-sm leading-6 text-slate-700">{item.content_angle === fillContentTemplate(audienceInsightCopy.ru[1], { topic: item.label?.trim() || '' })
+                  ? fillContentTemplate(exampleTemplate, { topic: item.label?.trim() || '' })
+                  : item.content_angle || item.label}</p>
               </div>
               <div className="mt-auto flex flex-wrap gap-2 pt-5">
                 <Button type="button" onClick={() => void decide(item, 'use_in_plan')} disabled={savingId === item.id || item.decision === 'use_in_plan'} className="min-h-10 bg-slate-950 text-white hover:bg-slate-800">

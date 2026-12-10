@@ -44,6 +44,26 @@ describe('Content audience workspace localization', () => {
     expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
   });
 
+  it('translates a standard recommendation and a failed decision in Spanish', async () => {
+    const label = 'Horario de atención';
+    vi.mocked(newAuth.makeRequest).mockImplementation(async (_path, options) => {
+      if (options?.method === 'POST') throw new Error('Не удалось сохранить решение');
+      return { items: [{
+        id: 'insight-1', label, priority_score: 85, messages_count: 12, sources_count: 3,
+        content_angle: `Раскрыть тему «${label}» на конкретном примере бизнеса.`,
+      }] };
+    });
+    render(
+      <LanguageContext.Provider value={{ language: 'es', setLanguage: vi.fn(), t: en }}>
+        <AudienceInsights businessId="demo-business" />
+      </LanguageContext.Provider>,
+    );
+
+    expect(await screen.findByText('Explica «Horario de atención» con un ejemplo real de tu negocio.')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: getContentWorkspaceCopy('es').useInPlan }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(getContentWorkspaceCopy('es').saveError);
+  });
+
   it('opens the safe Turkish demo content-plan flow without API mutations or Russian copy', async () => {
     window.localStorage.setItem('language', 'tr');
     vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {
