@@ -420,9 +420,9 @@
     ]
   },
   {
-    "title": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+    "title": "Yandex Haritalar’da salonunuzun fiyat listesini nasıl düzenlersiniz?",
     "slug": "kak-vesti-prais-list-salona-krasoty",
-    "excerpt": "Bir müşteri kök renklendirme arıyor ve farklı fiyatlara sahip birkaç benzer isim görüyor. Hangi hizmeti seçmeliyim? Yinelenen kopyaların nasıl kaldırılacağına, fiyatların nasıl sıraya konulacağına ve fiyat listesinin kayıt için nasıl uygun hale getirileceğine bakalım.",
+    "excerpt": "Dip boyası arayan bir müşteri, adları birbirine benzeyen ama fiyatları farklı hizmetler görüyor. Müşterinin hangi hizmet için randevu alacağını anlaması için tekrarları kaldırın, fiyatları netleştirin ve seçenekleri gruplandırın.",
     "category": "Haritalar",
     "tags": [
       "Yandex Haritaları",
@@ -435,81 +435,81 @@
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-price-list/cover.jpg",
-    "coverAlt": "Bir salon ziyaretçisi telefonundaki hizmetlerin listesine bakıyor.",
-    "seoTitle": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur - LocalOS",
-    "seoDescription": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur: fiyatlar, kopyalar ve hizmetlerin gruplandırılması. “Organics” deneyimi 13 kategoride 240 pozisyonda 340 hattan oluşuyor.",
+    "coverAlt": "Bir müşteri telefonundan salonun fiyat listesine bakıyor.",
+    "seoTitle": "Yandex Haritalar’da salonunuzun fiyat listesini nasıl düzenlersiniz? | LocalOS",
+    "seoDescription": "Dip boyası arayan bir müşteri, adları birbirine benzeyen ama fiyatları farklı hizmetler görüyor. Müşterinin hangi hizmet için randevu alacağını anlaması için tekrarları kaldırın, fiyatları netleştirin ve seçenekleri gruplandırın.",
     "draft": false,
     "body": [
       {
-        "title": "Kartta hangi hizmetlerin göründüğünü kontrol edin",
-        "body": "Telefonunuzdan kartı açın ve insanların size sıklıkla geldiği hizmetlerden birini bulun. Nelerin dahil olduğunu, ücretinin ne kadar olduğunu ve nasıl kayıt olunacağını anlamak mümkün mü? Yandex Business, fiyatsız veya kartta 0 TL fiyatı olan hizmetleri yayınlamaz. Hesabınızda bir hizmet mevcutsa ancak genel fiyat listesinde yer almıyorsa \"Fiyat\" alanını kontrol edin. Daha fazla ayrıntı için Yandex İşletme yardımına bakın.",
+        "title": "İşletme profilinde hangi hizmetlerin göründüğünü kontrol edin",
+        "body": "Telefonunuzdan herkese açık işletme profilini açın ve sık randevu alınan bir hizmeti arayın. Nelerin dahil olduğu, fiyatı ve nasıl randevu alınacağı anlaşılıyor mu? Yandex Business, YML ile aktarılan fiyatı boş ya da sıfır olan hizmetlerin profilde yayımlanmadığını belirtiyor. Bir hizmet görünmüyorsa fiyat alanını kontrol edin. Ayrıntılar için Yandex Business yardım sayfasına bakın.",
         "bodyLinks": [
           {
-            "text": "Yandex İşletme yardımı",
+            "text": "Yandex Business yardım sayfasına",
             "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
           }
         ],
         "items": [
-          "Fiyat süreye bağlı ise her seans için ayrı ayrı belirtin. Örneğin 60 ve 90 dakikalık bir masaj için."
+          "Ücret süreye göre değişiyorsa her seçeneğin fiyatını ayrı gösterin. Örneğin 60 ve 90 dakikalık masajları ayrı fiyatlandırın."
         ]
       },
       {
-        "title": "Tek bir hizmet için kopyaları kaldırın ve seçenekleri toplayın",
-        "body": "Organika fiyat listesinde 60 dakikalık spor masajı iki kez yer aldı. Masaj ayrıca 90 dakika boyunca tekrarlandı. Her süre için bir satır bırakmanız yeterlidir. İki özdeş başlık bulduğunuzda kompozisyonu, süreyi ve fiyatı karşılaştırın. Yalnızca fiyat farklıysa hangisinin geçerli olduğunu kontrol edin.",
+        "title": "Tekrarları kaldırın ve seçenekleri gruplandırın",
+        "body": "Organika’nın listesinde 60 dakikalık spor masajı iki kez yer alıyordu. 90 dakikalık seans da iki kez yazılmıştı. Her süre için bir kayıt yeterliydi. Aynı adı taşıyan hizmetlerin içeriğini, süresini ve fiyatını karşılaştırın. Yalnızca fiyat farklıysa hangisinin güncel olduğunu öğrenin.",
         "items": [
-          "Kısa, orta ve uzun saçlara yönelik bixiplasti, müşterinin her boy için fiyatını görebilmesi durumunda tek isim altında gösterilebilir.",
-          "Seçeneklerin farklı kayıt bağlantıları varsa, bireysel öğeleri saklayın ve bunları yan yana koyun, böylece müşteri fiyatları karşılaştırabilir."
+          "Biksiplastiyi tek adla listeleyip kısa, orta ve uzun saç için ayrı fiyatlar gösterebilirsiniz.",
+          "Seçeneklerin randevu bağlantıları farklıysa kayıtları ayrı tutun ve fiyatların kolay karşılaştırılması için yan yana sıralayın."
         ]
       },
       {
-        "title": "Hizmet adlarını ve kategorilerini kontrol edin",
-        "body": "Balayaj arayan bir kişi muhtemelen Coloring'i açacaktır. Çocuk saç kesimi için \"Çocuklar İçin\" bölümüne gidin. İhtiyaç duyduğunuz prosedürü nerede arayacağınızı kategorilerinizin adlarından tahmin edip edemeyeceğinizi görün. Hizmetlerin adları arama sorgularıyla karşılaştırılarak kontrol edilmelidir. Müşteriler \"kök renklendirme\" arıyorsa ve siz de bu hizmeti sağlıyorsanız, buna böyle deyin. Açıklamada kompozisyonu, süreyi ve fiyatın neye bağlı olduğunu belirtin."
+        "title": "Müşterinin tanıyacağı adlar ve kategoriler seçin",
+        "body": "Balayaj arayan biri büyük olasılıkla “Saç boyama”, çocuk saç kesimi arayan biri ise “Çocuklar” kategorisine bakar. Listeyi bir müşteri gibi inceleyin. İnsanların hizmeti hangi kelimelerle aradığını da kontrol edin. Dip boyası yapıyorsanız hizmeti bu adla listeleyin. Açıklamaya nelerin dahil olduğunu, süreyi ve fiyatı değiştiren koşulları yazın."
       },
       {
-        "title": "Organik fiyat listesindeki 340 satırı nasıl sıraladık?",
-        "body": "İlk geçişte 107 kopya bulduk. Daha sonra kalan pozisyonlardan bazılarını gruplandırdık, arama sorgularını dikkate alarak isimleri netleştirdik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet ortaya çıktı. Balayaj ve Hava Dokunuşu Renkli'de bulunabilir ve Masaj'da farklı uzunluklarda seanslar bulunabilir.",
+        "title": "Organika’nın 340 kalemlik listesini nasıl düzenledik?",
+        "body": "İlk incelemede 107 tekrar bulduk. Ardından bazı seçenekleri gruplandırdık, adları müşterilerin arama ifadelerine göre düzenledik ve hizmetleri kategorilere ayırdık. Sonuçta 13 kategoride 240 hizmet kaldı. Balayaj ve Air Touch “Saç boyama”, farklı sürelerdeki seanslar ise “Masaj” bölümünde.",
         "items": [
           "İlk fiyat listesinde 340 kalem",
-          "İlk kontrolde 107 yinelenen kalem bulundu",
-          "Düzenleme sonrası 13 kategoride 240 hizmet"
+          "İlk incelemede bulunan 107 tekrar",
+          "Düzenlemeden sonra 13 kategoride 240 hizmet"
         ]
       },
       {
-        "title": "Hangi bölümden başlamalıyım?",
-        "body": "Uzun bir fiyat listesinde en çok zaman benzer satırların karşılaştırılması için harcanır. Eğer elle söküyorsanız hizmetlerini ve fiyatlarını iyi bildiğiniz bölümden başlayın. Güncellemeden sonra genel kartı açın ve hizmeti bulmaya çalışın, maliyetini öğrenin ve kayıtlara gidin."
+        "title": "Uzun bir listeyi nereden düzenlemeye başlamalı?",
+        "body": "Hizmetlerini ve fiyatlarını iyi bildiğiniz bir kategoriden başlayın. Güncellemenin ardından profili telefondan açın. Hizmeti bulmayı, fiyatına bakmayı ve randevu bağlantısını açmayı deneyin."
       },
       {
-        "title": "LocalOS'ta ayrıştırmaya nasıl başlanır",
-        "body": "İki tıklamayla taslak gruplandırma oluşturulabilir. Haritalar ve İncelemeler → Hizmetler bölümünde, Hizmetler Menüsünü Daralt'a ve ardından Gruplandırma Taslağı Oluştur'a tıklayın. Web hesabında, katalogda 80 veya daha fazla aktif hizmet varsa bu düğme görünür.",
+        "title": "LocalOS’ta bir gruplandırma taslağı hazırlayın",
+        "body": "Web panelinde “Haritalar ve yorumlar” bölümünden “Hizmetler”e gidin. “Hizmet listesini kısalt” düğmesine, ardından “Gruplandırma taslağı oluştur” seçeneğine tıklayın. Katalogda en az 80 etkin hizmet varsa bu seçenek görünür.",
         "items": [
-          "Grup Düzenleyicisi'nde önerilen ilişkileri, seçenekleri ve fiyatları inceleyin. Daha sonra Gruplandırmayı Uygula'yı tıklayın. Lütfen Yandex Business'taki genel fiyat listesini ayrıca güncelleyin.",
-          "İkinci ekran görüntüsü bir grup olan lazer epilasyon için bir ön hesaplamayı göstermektedir."
+          "Uygulamadan önce önerilen grupları, seçenekleri ve fiyatları düzenleyicide kontrol edin. Herkese açık fiyat listenizi daha sonra Yandex Business’ta ayrıca güncelleyin.",
+          "İkinci ekran görüntüsünde lazer epilasyon hizmetleri için bir gruplandırma önerisi var."
         ],
         "images": [
           {
             "src": "/images/articles/salon-price-list/compression-button.jpg",
-            "alt": "LocalOS'ta \"Hizmetler\" sekmesindeki \"Hizmetler menüsünü kısalt\" düğmesi",
+            "alt": "LocalOS’un Hizmetler bölümündeki “Hizmet listesini kısalt” düğmesi.",
             "width": 947,
             "height": 64
           },
           {
             "src": "/images/articles/salon-price-list/group-proposal.jpg",
-            "alt": "LocalOS, lazer epilasyon pozisyonlarını bölgelere göre birleştirmeyi sunuyor",
+            "alt": "LocalOS’un lazer epilasyon hizmetlerini bölgeye göre gruplandırma önerisi.",
             "width": 575,
             "height": 132
           }
         ]
       },
       {
-        "title": "LocalOS'ta haritalarla çalışma",
-        "body": "LocalOS'un kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olduğunu görün. Bağlanmak için “Kartlar” tarifesini seçin. LocalOS, kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olur? Tarife \"Kartlar\"",
+        "title": "Harita profilinizi LocalOS ile yönetin",
+        "body": "LocalOS’un işletme profilinizi kontrol etmeye, hizmetlerinizi güncellemeye ve yorumları yanıtlamaya nasıl yardımcı olduğunu görün. Başlamak için “Haritalar” paketini seçin.",
         "bodyLinks": [
           {
-            "text": "LocalOS, kartınızı kontrol etmenize, hizmetler ve yorumlarla çalışmanıza nasıl yardımcı olur?",
+            "text": "LocalOS’un işletme profilinizi kontrol etmeye, hizmetlerinizi güncellemeye ve yorumları yanıtlamaya nasıl yardımcı olduğunu",
             "href": "/prodvizhenie-na-yandex-kartah"
           },
           {
-            "text": "Tarife \"Kartlar\"",
+            "text": "“Haritalar” paketini",
             "href": "/pricing"
           }
         ]
@@ -517,12 +517,12 @@
     ],
     "related": [
       {
-        "title": "LocalOS ile Yandex Haritalar'ın tanıtımı ve bakımı",
+        "title": "Yandex Haritalar profilinizi LocalOS ile yönetin",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Haritalar"
       },
       {
-        "title": "\"Kart\" tarifesine kayıt olun",
+        "title": "Haritalar paketini seçin",
         "href": "/pricing",
         "label": "Tarifeler"
       }
