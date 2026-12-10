@@ -1,3 +1,4 @@
+import { automationJournalCopy } from '@/i18n/automationJournalCopy';
 import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
 import { LanguageContext, useLanguage } from '@/i18n/LanguageContext.logic';
 import { automationRunProgressCopy } from '@/i18n/automationRunProgressCopy';
@@ -407,6 +408,14 @@ export const OutreachRunProgress = ({ review, activeRun }: { review: AgentReview
 };
 
 export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [step, detailTitle, technical, task, sources, connected, extracted, processed, status] = automationJournalCopy[language];
+  const [, , input, extraction, output, approval] = automationRunProgressCopy[language];
+  const kindLabels = new Map([['input', input[0]], ['extraction', extraction[0]], ['output', output[0]], ['approval', approval[0]]]);
+  const detailLabels = new Map([
+    ['Задача', task], ['Источники', sources], ['Подключено источников', connected],
+    ['Извлечено элементов', extracted], ['Что обработано', processed], ['Статус', status],
+  ]);
   const payload = entry.payload || {};
   const details = Array.isArray(entry.details) ? entry.details : [];
   return (
@@ -415,9 +424,9 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-              {humanizeMeta(entry.kind || 'step')}
+              {kindLabels.get(entry.kind || '') || (entry.kind ? humanizeMeta(entry.kind) : step)}
             </span>
-            <div className="text-sm font-semibold text-slate-950">{entry.title || 'Шаг запуска'}</div>
+            <div className="text-sm font-semibold text-slate-950">{entry.title || step}</div>
           </div>
           {entry.summary ? <div className="mt-2 text-sm leading-6 text-slate-600">{userFacingAgentTechText(entry.summary)}</div> : null}
         </div>
@@ -427,7 +436,7 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
         <div className="mt-3 grid gap-2 md:grid-cols-2">
           {details.map((detail) => (
             <div key={`${detail.label || ''}-${detail.value || ''}`} className="rounded-lg bg-white px-3 py-2 text-xs leading-5 ring-1 ring-slate-200">
-              <div className="font-medium text-slate-950">{detail.label || 'Деталь'}</div>
+              <div className="font-medium text-slate-950">{detail.label ? detailLabels.get(detail.label) || detail.label : detailTitle}</div>
               <div className="mt-1 text-slate-600">{detail.value || ''}</div>
             </div>
           ))}
@@ -435,7 +444,7 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
       ) : null}
       <HumanPayloadView payload={payload} />
       <details className="mt-3">
-        <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-900">Технический журнал</summary>
+        <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-900">{technical}</summary>
         <pre className="mt-2 max-h-72 overflow-auto rounded-lg bg-slate-950 p-3 text-[11px] leading-5 text-slate-100">
           {JSON.stringify(payload, null, 2)}
         </pre>

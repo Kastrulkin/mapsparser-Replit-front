@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, JournalEntryCard } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -64,4 +64,16 @@ it('shows localized automation stages before journal details arrive', () => {
   expect(screen.getByText('Aprobación')).toBeVisible();
   expect(screen.getByText('A la espera de una decisión')).toBeVisible();
   expect(screen.queryByText('Результат появится после запуска.')).not.toBeInTheDocument();
+});
+
+it('localizes journal labels and preserves the source value', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <JournalEntryCard entry={{ kind: 'input', details: [{ label: 'Источники', value: 'Informe mensual' }] }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Datos de entrada')).toBeVisible();
+  expect(screen.getByText('Fuentes')).toBeVisible();
+  expect(screen.getByText('Informe mensual')).toBeVisible();
+  expect(screen.getByText('Registro técnico')).toBeVisible();
 });
