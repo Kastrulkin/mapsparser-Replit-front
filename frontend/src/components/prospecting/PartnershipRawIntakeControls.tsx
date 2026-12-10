@@ -6,6 +6,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeImportCopy } from '@/i18n/partnershipIntakeImportCopy';
 
 type GeoProvider = 'google' | 'yandex' | 'both';
@@ -82,6 +83,8 @@ export function PartnershipRawIntakeControls({
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [title, intro, links, linksHint, add, refresh, upload, columns, importFile,
     download, file, errors, row, invalid] = partnershipIntakeImportCopy[language];
+  const [mapTitle, mapIntro, source, yandex, both, city, cityExample, category, categoryExample,
+    query, queryExample, radius, limit, find, reset] = partnershipIntakeMapCopy[language];
   const numberFormat = localizedNumberFormat(language);
   return (
     <div className="grid gap-5 xl:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
@@ -156,14 +159,14 @@ export function PartnershipRawIntakeControls({
 
       <div className="space-y-5 rounded-3xl border border-slate-200/80 bg-white/95 p-6 shadow-sm">
         <div>
-          <h2 className="mt-2 text-xl font-semibold text-slate-950">Найти партнёров на карте</h2>
+          <h2 className="mt-2 text-xl font-semibold text-slate-950">{mapTitle}</h2>
           <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-            Задайте город, категорию и радиус. LocalOS найдёт компании рядом с вами и добавит их во входящий список.
+            {mapIntro}
           </p>
         </div>
         <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Источник</div>
+            <div className="text-xs font-medium text-muted-foreground">{source}</div>
             <Select
               value={geoProvider}
               onValueChange={(value) => {
@@ -171,43 +174,43 @@ export function PartnershipRawIntakeControls({
                 if (nextProvider) onGeoProviderChange(nextProvider);
               }}
             >
-              <SelectTrigger>
-                <SelectValue placeholder="Источник поиска" />
+              <SelectTrigger aria-label={source}>
+                <SelectValue placeholder={source} />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="google">Google Maps</SelectItem>
-                <SelectItem value="yandex">Яндекс Карты</SelectItem>
-                <SelectItem value="both">Оба источника</SelectItem>
+                <SelectItem value="yandex">{yandex}</SelectItem>
+                <SelectItem value="both">{both}</SelectItem>
               </SelectContent>
             </Select>
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Город</div>
-            <Input value={geoCity} onChange={(event) => onGeoCityChange(event.target.value)} placeholder="Например, Санкт-Петербург" />
+            <div className="text-xs font-medium text-muted-foreground">{city}</div>
+            <Input value={geoCity} onChange={(event) => onGeoCityChange(event.target.value)} aria-label={city} placeholder={cityExample} />
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Категория</div>
-            <Input value={geoCategory} onChange={(event) => onGeoCategoryChange(event.target.value)} placeholder="Например, салон красоты" />
+            <div className="text-xs font-medium text-muted-foreground">{category}</div>
+            <Input value={geoCategory} onChange={(event) => onGeoCategoryChange(event.target.value)} aria-label={category} placeholder={categoryExample} />
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Запрос</div>
-            <Input value={geoQuery} onChange={(event) => onGeoQueryChange(event.target.value)} placeholder="Например, маникюр у метро" />
+            <div className="text-xs font-medium text-muted-foreground">{query}</div>
+            <Input value={geoQuery} onChange={(event) => onGeoQueryChange(event.target.value)} aria-label={query} placeholder={queryExample} />
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Радиус, км</div>
-            <Input value={geoRadiusKm} onChange={(event) => onGeoRadiusKmChange(event.target.value)} placeholder="Радиус (км)" type="number" min={1} max={100} />
+            <div className="text-xs font-medium text-muted-foreground">{radius}</div>
+            <Input value={geoRadiusKm} onChange={(event) => onGeoRadiusKmChange(event.target.value)} aria-label={radius} placeholder={radius} type="number" min={1} max={100} />
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-muted-foreground">Лимит результатов</div>
-            <Input value={geoLimit} onChange={(event) => onGeoLimitChange(event.target.value)} placeholder="Лимит" type="number" min={1} max={200} />
+            <div className="text-xs font-medium text-muted-foreground">{limit}</div>
+            <Input value={geoLimit} onChange={(event) => onGeoLimitChange(event.target.value)} aria-label={limit} placeholder={limit} type="number" min={1} max={200} />
           </div>
         </div>
         <div className="flex flex-wrap gap-2 border-t border-slate-100 pt-4">
           <Button className="bg-slate-950 text-white hover:bg-slate-800" onClick={onGeoSearch} disabled={loading}>
-            Найти партнёров
+            {find}
           </Button>
           <Button variant="outline" onClick={onResetGeoSearch} disabled={loading}>
-            Сбросить
+            {reset}
           </Button>
         </div>
       </div>
