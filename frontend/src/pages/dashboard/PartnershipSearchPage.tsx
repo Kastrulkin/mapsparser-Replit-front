@@ -1,3 +1,5 @@
+import { partnershipStageCopy } from '@/i18n/partnershipStageCopy';
+import type { Language } from '@/i18n/LanguageContext.logic';
 import { partnershipOutreachFilterCopy } from '@/i18n/partnershipOutreachFilterCopy';
 import { partnershipFilterOptions, partnershipLeadViews, partnershipPilotCohorts, type PartnershipLeadView, type PartnershipPilotCohort } from '@/i18n/partnershipFilterCopy';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
@@ -187,39 +189,32 @@ const PIPELINE_CLOSED_LOST = 'closed_lost';
 
 const partnershipBoardColumnIds: PartnershipBoardColumnId[] = ['in_progress', 'contacted', 'second_message_sent', 'replied', 'converted', 'postponed', 'not_relevant'];
 
-const partnershipBoardColumnMeta: Record<PartnershipBoardColumnId, { label: string; description: string; pipelineStatusToSet: string }> = {
+const partnershipBoardColumnMeta: Record<PartnershipBoardColumnId, { description: string; pipelineStatusToSet: string }> = {
   in_progress: {
-    label: 'В работе',
     description: 'Подходящие партнёры, с которыми сейчас работаем.',
     pipelineStatusToSet: PIPELINE_IN_PROGRESS,
   },
   contacted: {
-    label: 'Письмо 1 отправлено',
     description: 'Первое короткое письмо уже отправлено, ждём реакцию или запрос КП.',
     pipelineStatusToSet: PIPELINE_CONTACTED,
   },
   second_message_sent: {
-    label: 'КП отправлено',
     description: 'Партнёру отправлено конкретное предложение, пакет или следующий коммерческий шаг.',
     pipelineStatusToSet: PIPELINE_SECOND_MESSAGE_SENT,
   },
   replied: {
-    label: 'Есть ответ',
     description: 'Партнёр ответил, идёт переписка или уточнение деталей.',
     pipelineStatusToSet: PIPELINE_REPLIED,
   },
   converted: {
-    label: 'Партнёр',
     description: 'Партнёрство перешло в следующий коммерческий этап.',
     pipelineStatusToSet: PIPELINE_CONVERTED,
   },
   postponed: {
-    label: 'Отложенные',
     description: 'К этим партнёрам нужно вернуться позже.',
     pipelineStatusToSet: PIPELINE_POSTPONED,
   },
   not_relevant: {
-    label: 'Неактуален',
     description: 'Отсеяны как неподходящие или сняты с процесса.',
     pipelineStatusToSet: PIPELINE_NOT_RELEVANT,
   },
@@ -247,30 +242,10 @@ const getLeadPipelineStatus = (lead: Partial<PartnershipLead> | null | undefined
   return PIPELINE_IN_PROGRESS;
 };
 
-const pipelineStatusLabel = (status?: string | null) => {
-  switch (String(status || '').trim().toLowerCase()) {
-    case PIPELINE_UNPROCESSED:
-      return 'Кандидат';
-    case PIPELINE_IN_PROGRESS:
-      return 'В работе';
-    case PIPELINE_POSTPONED:
-      return 'Отложен';
-    case PIPELINE_NOT_RELEVANT:
-      return 'Неактуален';
-    case PIPELINE_CONTACTED:
-    case PIPELINE_WAITING_REPLY:
-      return 'Письмо 1 отправлено';
-    case PIPELINE_SECOND_MESSAGE_SENT:
-      return 'КП отправлено';
-    case PIPELINE_REPLIED:
-      return 'Есть ответ';
-    case PIPELINE_CONVERTED:
-      return 'Партнёр';
-    case PIPELINE_CLOSED_LOST:
-      return 'Закрыт';
-    default:
-      return '—';
-  }
+const pipelineStatusLabel = (status: string, language: Language) => {
+  if (status === PIPELINE_CLOSED_LOST) return partnershipStageCopy[language][0];
+  const stage = status === PIPELINE_WAITING_REPLY ? PIPELINE_CONTACTED : status;
+  return partnershipFilterOptions(language).stageOptions.find(option => option.value === stage)?.label || '—';
 };
 
 const leadToPartnershipBoardColumn = (lead: PartnershipLead): PartnershipBoardColumnId => {
@@ -324,50 +299,52 @@ const pipelineStatusToPartnershipStage = (pipelineStatus: string, currentStage?:
 const partnershipStageForPipelineStatus = (pipelineStatus: string, lead?: PartnershipLead) =>
   pipelineStatusToPartnershipStage(pipelineStatus, lead?.partnership_stage);
 
-const partnershipStagePresentation = (lead: PartnershipLead): {
+const partnershipStagePresentation = (lead: PartnershipLead, language: Language): {
   label: string;
   variant: WorkflowBadgeVariant;
   tone: WorkflowTone;
   helper: string;
 } => {
   const pipelineStatus = getLeadPipelineStatus(lead);
+  const label = pipelineStatusLabel(pipelineStatus, language);
+  const [, candidate, deferred, removed, contacted, active] = partnershipStageCopy[language];
   if (pipelineStatus === PIPELINE_UNPROCESSED) {
     return {
-      label: 'Кандидат',
+      label,
       variant: 'outline',
       tone: 'default',
-      helper: 'Компания ждёт отбора: взять в работу, отложить или отметить неактуальной.',
+      helper: candidate,
     };
   }
   if (pipelineStatus === PIPELINE_POSTPONED) {
     return {
-      label: 'Отложен',
+      label,
       variant: 'outline',
       tone: 'warning',
-      helper: 'Лид сохранён на потом и сейчас не в активной работе.',
+      helper: deferred,
     };
   }
   if (pipelineStatus === PIPELINE_NOT_RELEVANT || pipelineStatus === PIPELINE_CLOSED_LOST) {
     return {
-      label: pipelineStatusLabel(pipelineStatus),
+      label,
       variant: 'destructive',
       tone: 'danger',
-      helper: 'Лид уже был снят с потока и не требует действий.',
+      helper: removed,
     };
   }
   if ([PIPELINE_CONTACTED, PIPELINE_WAITING_REPLY, PIPELINE_SECOND_MESSAGE_SENT, PIPELINE_REPLIED, PIPELINE_CONVERTED].includes(pipelineStatus)) {
     return {
-      label: pipelineStatusLabel(pipelineStatus),
+      label,
       variant: 'secondary',
       tone: 'success',
-      helper: 'Лид прошёл первичный контакт или уже дал результат.',
+      helper: contacted,
     };
   }
   return {
-    label: pipelineStatusLabel(pipelineStatus),
+    label,
     variant: 'secondary',
     tone: 'info',
-    helper: 'Лид находится внутри операторского процесса.',
+    helper: active,
   };
 };
 
@@ -751,11 +728,11 @@ export const PartnershipSearchPage: React.FC = () => {
     }
     return partnershipBoardColumnIds.map((id) => ({
       id,
-      label: partnershipBoardColumnMeta[id].label,
+      label: pipelineStatusLabel(id, language),
       description: partnershipBoardColumnMeta[id].description,
       leads: buckets[id],
     }));
-  }, [pipelineLeads, selectedTaskLeadIds]);
+  }, [pipelineLeads, selectedTaskLeadIds, language]);
 
   const demoPartner = useMemo(
     () => showDemoPartner
@@ -2643,7 +2620,7 @@ export const PartnershipSearchPage: React.FC = () => {
                     nextStage={getNextPipelineStage(item)}
                     deferredReasonInput={deferredReasonInput}
                     deferredUntilInput={deferredUntilInput}
-                    stagePresentation={partnershipStagePresentation(item)}
+                    stagePresentation={partnershipStagePresentation(item, language)}
                     auditPresentation={partnershipAuditPresentation(item)}
                     onMoveToPipeline={moveLeadToPipeline}
                     onMoveToStage={moveLeadToStage}
@@ -2804,7 +2781,7 @@ export const PartnershipSearchPage: React.FC = () => {
                   loading={loading}
                   deferredReasonInput={deferredReasonInput}
                   deferredUntilInput={deferredUntilInput}
-                  getStagePresentation={partnershipStagePresentation}
+                  getStagePresentation={lead => partnershipStagePresentation(lead, language)}
                   getAuditPresentation={partnershipAuditPresentation}
                   getNextStage={getNextPipelineStage}
                   onColumnDragOver={handleColumnDragOver}
@@ -2906,7 +2883,7 @@ export const PartnershipSearchPage: React.FC = () => {
               <PartnershipLeadDetailDrawer
                 selectedLead={selectedLead}
                 selectedLeadFlowStatus={selectedLeadFlowStatus}
-                stagePresentation={partnershipStagePresentation(selectedLead)}
+                stagePresentation={partnershipStagePresentation(selectedLead, language)}
                 auditPresentation={partnershipAuditPresentation(selectedLead)}
                 onClose={() => setSelectedLeadId(null)}
                 auditData={auditData}
