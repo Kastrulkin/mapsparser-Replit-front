@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "So bringen Sie Kunden zurück in den Salon. An wen ist es Zeit zu schreiben?",
+    "title": "Wie holen Sie Kundinnen zurück in den Salon? Wem sollten Sie schreiben?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga und Marina waren vor sechs Wochen im Salon. Normalerweise kommt Olga alle drei Wochen zur Maniküre. Marina erneuert ihre Färbung alle drei Monate. Olga kann bereits Zeit angeboten werden. Für Marina ist es sinnvoll, näher an ihrem üblichen Abgabetermin zu schreiben.",
+    "excerpt": "Olga und Marina waren vor sechs Wochen im Salon. Olga kommt alle drei Wochen zur Maniküre, Marina lässt ihre Haarfarbe alle drei Monate auffrischen. Olga können Sie jetzt einen Termin anbieten. Schreiben Sie Marina erst, wenn ihr üblicher Besuch näher rückt.",
     "category": "Kunden",
     "tags": [
-      "Schönheitssalons",
-      "Wiederholte Besuche",
-      "Arbeiten mit Kunden",
+      "Kosmetikstudios",
+      "Wiederkehrende Kundschaft",
+      "Kundenbetreuung",
       "Automatisierung"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "Der Administrator eines Nagelstudios schaut sich den Zeitplan auf einem Laptop an.",
-    "seoTitle": "So bringen Sie Kunden zurück in Ihren Schönheitssalon – LocalOS",
-    "seoDescription": "Wie Sie Kunden finden, die zu einem erneuten Besuch anstehen, was Sie ihnen schreiben und wie Sie überprüfen können, wie viele Personen zurückgekehrt sind. Beispiele für Maniküre und Färben.",
+    "coverAlt": "Eine Empfangskraft prüft den Terminkalender am Laptop",
+    "seoTitle": "So kommen Kundinnen zurück in Ihren Salon | LocalOS",
+    "seoDescription": "Sehen Sie anhand der letzten drei Termine, wer für einen Besuch fällig ist. Mit Nachrichtenbeispielen für Maniküre und Haarfarbe sowie einer Auswertung der tatsächlichen Besuche.",
     "draft": false,
     "body": [
       {
-        "title": "Schritt 1: Öffnen Sie Ihre letzten drei Besuche",
-        "body": "Wenn Sie alle auswählen, die länger als einen Monat nicht gekommen sind, werden beide in die Liste aufgenommen. Beginnen Sie mit einem Dienst und sehen Sie, wie oft bestimmte Kunden zu ihm zurückkehren.",
+        "title": "Schritt 1. Prüfen Sie die letzten drei Besuche",
+        "body": "Beginnen Sie mit einer Leistung. Sehen Sie nach, wie viel Zeit zwischen den letzten drei Terminen jeder Kundin lag. Für eine Maniküre kommen Kundinnen oft in anderen Abständen als zum Haarefärben.",
         "items": [
-          "Nehmen wir an, Olga kam am 4. September, 25. September und 16. Oktober zur Maniküre. Beide Intervalle betragen drei Wochen. Wenn es bis Ende November immer noch nicht eingetroffen ist, prüfen Sie, ob es einen zukünftigen Eintrag gibt. Sie hätte sich auch schon einen Termin bei einem anderen Meister oder in einer benachbarten Filiale aussuchen können. Wenn kein Eintrag vorhanden ist, fügen Sie Olga zur Liste hinzu."
+          "Olga war am 4. September, am 25. September und am 16. Oktober zur Maniküre da. Dazwischen lagen jeweils drei Wochen. Prüfen Sie Ende November, ob sie schon bei einer anderen Mitarbeiterin oder in einer anderen Filiale gebucht hat. Wenn kein Termin ansteht, nehmen Sie sie in die Liste auf."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Logbuch auf dem Schreibtisch des Salonverwalters",
+            "alt": "Der Terminkalender am Empfang des Salons",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Schritt 2. Bieten Sie Zeit bei ihrem Spezialisten an",
-        "body": "Wenn Olga normalerweise nach der Arbeit zu Anna ging, finden Sie in Annas Terminkalender zwei Abendfenster. Überprüfen Sie diese, bevor Sie Ihre Nachricht senden.",
+        "title": "Schritt 2. Bieten Sie einen Termin bei der vertrauten Mitarbeiterin an",
+        "body": "Wenn Olga nach der Arbeit normalerweise zu Anna kommt, suchen Sie zwei Abendtermine bei Anna. Prüfen Sie kurz vor dem Schreiben, ob beide noch frei sind.",
         "items": [
-          "„Olga, guten Tag! Anna hat am Donnerstag um 18:30 Uhr und Freitag um 19:00 Uhr Zeit für eine Maniküre mit Lack. Welche ist für Sie bequemer?",
-          "Wenn die Klientin normalerweise selbst einen Termin vereinbart, geben Sie einen Link zum Terminplan ihres Facharztes an. Folgendes können Sie Marina schreiben, wenn ihr üblicher Besuch ansteht.",
-          "„Marina, guten Tag! Katya hat einen Termin für Dezember. Wenn Sie vorhaben, Ihre Farbgebung zu aktualisieren, können Sie ihre Freizeit hier sehen: [Link].“",
-          "Die erste Nachricht kann ohne Rabatt versendet werden. Prüfen Sie, ob es ausreicht, eine angenehme Zeit von einem vertrauten Meister anzubieten."
+          "„Hallo Olga, Anna hat am Donnerstag um 18:30 Uhr und am Freitag um 19 Uhr Zeit für eine Maniküre mit Lack. Passt Ihnen einer der Termine?“",
+          "Wenn die Kundin normalerweise online bucht, schicken Sie einen Link direkt zum Kalender ihrer Friseurin. Sobald Marinas üblicher Zeitraum näher rückt, könnten Sie ihr so schreiben.",
+          "„Hallo Marina, Katya hat ihre Termine für Dezember freigegeben. Wenn Sie Ihre Haarfarbe auffrischen möchten, finden Sie ihre freien Zeiten hier: [Link].“",
+          "Bieten Sie zuerst eine passende Uhrzeit bei einer vertrauten Mitarbeiterin an. Schauen Sie sich die Rückmeldungen an, bevor Sie über einen Rabatt entscheiden."
         ]
       },
       {
-        "title": "Schritt 3. Besprechen Sie die Antworten mit dem Administrator",
-        "body": "Wenn Olga schreibt: „Ich kann es erst nach sieben machen“, schauen Sie, ob Anna nächste Woche ein späteres Fenster hat. Wenn mehrere Kunden eine Zeit nach 19:00 Uhr wünschen, berücksichtigen Sie dies bei der Auswahl der Stunden für die nächste Gruppe.",
+        "title": "Schritt 3. Gehen Sie die Antworten mit dem Empfang durch",
+        "body": "Wenn Olga erst nach 19 Uhr Zeit hat, suchen Sie in der nächsten Woche nach einem späteren Termin bei Anna. Wenn mehrere Kundinnen Abendtermine wünschen, berücksichtigen Sie das bei den nächsten Vorschlägen.",
         "items": [
-          "Vermerken Sie in der Tabelle gesondert, wer geantwortet hat, aber keinen Zeitpunkt gewählt hat, und wer noch nicht geantwortet hat. Auf diese Weise können Sie bei der Analyse auf bestimmte Korrespondenzen zurückgreifen."
+          "Notieren Sie getrennt, wer geantwortet, aber nicht gebucht hat und wer noch nicht geantwortet hat. So können Sie bei der Auswertung die betreffenden Gespräche nachlesen."
         ]
       },
       {
-        "title": "Schritt 4. Zählen Sie, wie viele Kunden gekommen sind",
-        "body": "Nehmen Sie für den ersten Test 15 Kunden eines Dienstes. Notieren Sie, wem Sie geschrieben haben, wer geantwortet hat, wer sich angemeldet hat und wer gekommen ist. Nehmen wir an, von 15 Personen haben sechs geantwortet, vier haben sich angemeldet und drei sind gekommen. Vergleichen Sie diese drei Besuche mit dem Logbuch.",
+        "title": "Schritt 4. Zählen Sie die tatsächlichen Besuche",
+        "body": "Starten Sie mit 15 Kundinnen für eine Leistung. Erfassen Sie, wem Sie geschrieben haben, wer geantwortet, gebucht und den Termin wahrgenommen hat. Beispielsweise antworten sechs, vier buchen und drei kommen. Gleichen Sie die drei Besuche mit dem Kalender ab.",
         "items": [
-          "Wenn die Leute antworten, aber selten eine Zeit auswählen, schauen Sie sich an, welche Stunden Sie angeboten haben. Wenn sie sich anmelden, aber nicht erscheinen, prüfen Sie, ob sie eine Bestätigung mit Datum, Uhrzeit und Adresse erhalten haben."
+          "Wenn Kundinnen antworten, aber selten buchen, prüfen Sie die angebotenen Zeiten. Wenn sie buchen und nicht kommen, prüfen Sie, ob sie eine Bestätigung mit Datum, Uhrzeit und Adresse erhalten haben."
         ]
       },
       {
-        "title": "Automatisierung der Arbeit mit Kunden in LocalOS",
-        "body": "Wenn Sie dies regelmäßig tun möchten, können Sie in LocalOS die Automatisierung der Arbeit mit Kunden für Ihren Salon anpassen. Beginnen Sie mit einem Service und legen Sie eine Regel fest, wann ein Gegenbesuch angeboten werden soll. Nachrichten werden nach Ihrer Bestätigung gesendet. Erfahren Sie, wie Sie den Kundenservice in LocalOS automatisieren. So automatisieren Sie die Arbeit mit Clients in LocalOS",
+        "title": "Kundinnen mit LocalOS erneut ansprechen",
+        "body": "Wählen Sie eine Leistung und legen Sie fest, wann Sie einen weiteren Besuch anbieten möchten. LocalOS kann Ihnen helfen, Nachrichten zur Freigabe vorzubereiten. Erfahren Sie, wie Sie mit LocalOS den Kundenkontakt nach dem Besuch organisieren.",
         "bodyLinks": [
           {
-            "text": "So automatisieren Sie die Arbeit mit Clients in LocalOS",
+            "text": "wie Sie mit LocalOS den Kundenkontakt nach dem Besuch organisieren",
             "href": "/"
           }
         ]

@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "Comment faire revenir les clients au salon. À qui est-il temps d’écrire ?",
+    "title": "Faire revenir ses clientes au salon : à qui écrire, et quand ?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga et Marina étaient au salon il y a six semaines. Olga vient généralement pour une manucure une fois toutes les trois semaines. Marina renouvelle sa coloration tous les trois mois. Olga peut déjà se voir offrir du temps. Il est logique que Marina écrive plus près de sa date limite habituelle.",
+    "excerpt": "Olga et Marina sont venues il y a six semaines. Olga fait une manucure toutes les trois semaines, tandis que Marina refait sa couleur tous les trois mois. Vous pouvez déjà proposer un rendez-vous à Olga. Pour Marina, attendez que sa date habituelle approche.",
     "category": "Clientèle",
     "tags": [
-      "Instituts de beauté",
-      "Visites répétées",
-      "Travailler avec les clients",
-      "Automatisation"
+      "salons de beauté",
+      "visites répétées",
+      "suivi des clients",
+      "automatisation"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "L'administrateur d'un salon de manucure consulte l'horaire sur un ordinateur portable.",
-    "seoTitle": "Comment ramener les clients dans votre salon de beauté - LocalOS",
-    "seoDescription": "Comment trouver les clients qui doivent revenir, quoi leur écrire et comment vérifier combien de personnes sont revenues. Exemples de manucure et de coloration.",
+    "coverAlt": "Une réceptionniste consulte le planning du salon sur un ordinateur portable",
+    "seoTitle": "Comment faire revenir les clientes de son salon | LocalOS",
+    "seoDescription": "Utilisez les trois derniers rendez-vous pour savoir à qui écrire. Exemples de messages pour la manucure et la couleur, puis suivi des visites effectuées.",
     "draft": false,
     "body": [
       {
-        "title": "Étape 1 : Ouvrez vos trois dernières visites",
-        "body": "Si vous sélectionnez tous ceux qui ne sont pas venus depuis plus d'un mois, les deux seront inclus dans la liste. Commencez avec un service et voyez à quelle fréquence des clients spécifiques y reviennent.",
+        "title": "Étape 1. Regardez les trois dernières visites",
+        "body": "Commencez par une prestation. Regardez l’intervalle entre les trois dernières visites de chaque cliente pour voir à quel rythme elle revient. Une manucure et une couleur ne se renouvellent pas forcément au même rythme.",
         "items": [
-          "Disons qu'Olga est venue se faire une manucure les 4, 25 et 16 octobre. Les deux intervalles sont de trois semaines. S'il n'est toujours pas arrivé fin novembre, vérifiez s'il a une future entrée. Elle aurait pu déjà choisir un moment chez un autre maître ou dans une branche voisine. S'il n'y a pas d'entrée, ajoutez Olga à la liste."
+          "Olga est venue les 4 et 25 septembre, puis le 16 octobre. Chaque visite est espacée de trois semaines. Fin novembre, vérifiez si elle a déjà un rendez-vous avec une autre personne ou dans un autre salon du réseau. Ajoutez-la à la liste si elle n’a rien de prévu."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Carnet de bord sur le bureau de l'administrateur du salon",
+            "alt": "L’agenda des rendez-vous à l’accueil du salon",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Étape 2. Offrez du temps avec son spécialiste",
-        "body": "Si Olga allait habituellement chez Anna après le travail, trouvez deux fenêtres de soirée dans l'emploi du temps d'Anna. Vérifiez-les avant d'envoyer votre message.",
+        "title": "Étape 2. Proposez un rendez-vous avec la personne qu’elle connaît",
+        "body": "Si Olga vient en général chez Anna après le travail, cherchez deux créneaux en soirée dans son agenda. Vérifiez qu’ils sont toujours libres avant de lui écrire.",
         "items": [
-          "\"Olga, bon après-midi ! Anna a le temps pour une manucure avec revêtement jeudi à 18h30 et vendredi à 19h00. Laquelle vous convient le mieux ? \"",
-          "Si la cliente prend habituellement rendez-vous elle-même, fournissez un lien vers l’horaire de son spécialiste. Voici ce que vous pourrez écrire à Marina lors de sa visite habituelle.",
-          "« Marina, bon après-midi ! Katya a rendez-vous pour décembre. Si vous envisagez de mettre à jour votre coloration, vous pouvez voir son temps libre ici : [lien].”",
-          "Le premier message peut être envoyé sans réduction. Vérifiez s'il suffit d'offrir un moment opportun à un maître familier."
+          "« Bonjour Olga, Anna a deux créneaux pour une manucure avec vernis, jeudi à 18 h 30 et vendredi à 19 h. L’un des deux vous conviendrait ? »",
+          "Si la cliente réserve habituellement en ligne, envoyez-lui le lien direct vers l’agenda de sa coiffeuse. Voici ce que vous pourriez écrire à Marina à l’approche de sa prochaine visite habituelle.",
+          "« Bonjour Marina, les rendez-vous de décembre avec Katya sont ouverts. Si vous souhaitez refaire votre couleur, voici ses disponibilités : [lien]. »",
+          "Commencez par proposer un horaire pratique avec une personne que la cliente connaît. Regardez sa réponse avant de décider s’il faut proposer une remise."
         ]
       },
       {
-        "title": "Étape 3. Discutez des réponses avec l'administrateur",
-        "body": "Si Olga écrit « Je ne peux le faire qu'après sept heures », voyez si Anna a une fenêtre plus tard la semaine prochaine. Si plusieurs clients demandent du temps après 19h00, tenez-en compte lors du choix des horaires du groupe suivant.",
+        "title": "Étape 3. Relisez les réponses avec l’accueil",
+        "body": "Si Olga ne peut venir qu’après 19 h, cherchez un créneau plus tard la semaine suivante. Si plusieurs clientes demandent des horaires en soirée, tenez-en compte quand vous préparerez les prochaines propositions.",
         "items": [
-          "Dans le tableau, notez séparément qui a répondu mais n'a pas choisi d'heure et qui n'a pas encore répondu. De cette façon, lors de l'analyse, vous pouvez revenir sur une correspondance spécifique."
+          "Notez séparément les clientes qui ont répondu sans réserver et celles qui n’ont pas encore répondu. Vous pourrez relire les échanges concernés en faisant le bilan."
         ]
       },
       {
-        "title": "Étape 4. Comptez le nombre de clients venus",
-        "body": "Pour le premier test, prenez 15 clients d'un service. Notez à qui vous avez écrit, qui a répondu, qui s'est inscrit et qui est venu. Disons que sur 15 personnes, six ont répondu, quatre se sont inscrites et trois sont venues. Vérifiez ces trois visites par rapport au journal de bord.",
+        "title": "Étape 4. Comptez les visites effectuées",
+        "body": "Pour commencer, choisissez 15 clientes d’une même prestation. Notez à qui vous avez écrit, qui a répondu, qui a réservé et qui est venue. Par exemple, six répondent, quatre réservent et trois viennent. Vérifiez ces trois visites dans l’agenda.",
         "items": [
-          "Si les gens répondent mais choisissent rarement une heure, regardez les heures que vous avez proposées. S'ils s'inscrivent mais ne se présentent pas, vérifiez s'ils ont reçu une confirmation avec la date, l'heure et l'adresse."
+          "Si les clientes répondent mais réservent rarement, regardez les horaires que vous avez proposés. Si elles réservent sans venir, vérifiez qu’elles ont reçu la confirmation avec la date, l’heure et l’adresse."
         ]
       },
       {
-        "title": "Automatisation du travail avec les clients dans LocalOS",
-        "body": "Si vous souhaitez le faire régulièrement, dans LocalOS, vous pouvez personnaliser l'automatisation du travail avec les clients de votre salon. Commencez avec un seul service et définissez une règle indiquant quand proposer une nouvelle visite. Les messages sont envoyés après votre confirmation. Découvrez comment automatiser le service client dans LocalOS. comment automatiser le travail avec les clients dans LocalOS",
+        "title": "Suivre les clientes avec LocalOS",
+        "body": "Choisissez une prestation et décidez quand proposer une nouvelle visite. LocalOS peut vous aider à préparer des messages de suivi que vous pourrez valider. Découvrez comment gérer le suivi client dans LocalOS.",
         "bodyLinks": [
           {
-            "text": "comment automatiser le travail avec les clients dans LocalOS",
+            "text": "comment gérer le suivi client dans LocalOS",
             "href": "/"
           }
         ]
