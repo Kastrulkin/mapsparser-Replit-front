@@ -762,8 +762,21 @@ def services_optimize():
         language_code = (language or '').strip().lower().replace('_', '-').split('-', 1)[0]
         language_name = operator_response_language(language_code) or legacy_language_names.get(language_code, 'Russian')
 
+        output_language_instruction = (
+            f"\n\nWrite optimized_name, seo_description and general_recommendations in {language_name}. "
+            "Keep original_name and original_description in the source language."
+        )
+
+        def no_localized_suggestions():
+            return jsonify({
+                "success": False,
+                "code": "service_optimization_unavailable",
+                "error": "Service optimization is temporarily unavailable in the requested language.",
+            }), 503
+
         # Источник: файл или текст
         file = request.files.get('file') if 'file' in request.files else None
+        image_input = bool(file and file.content_type.startswith('image/'))
         if file:
             # Проверяем тип файла (прайс-листы + скриншоты)
             allowed_types = [
@@ -782,7 +795,7 @@ def services_optimize():
                 return jsonify({"error": "Неподдерживаемый тип файла. Разрешены: PDF, DOC, DOCX, XLS, XLSX, TXT, CSV, PNG, JPG, JPEG"}), 400
 
             # Определяем тип обработки по типу файла
-            if file.content_type.startswith('image/'):
+            if image_input:
                 # Для изображений - анализ скриншота
                 import base64
                 image_data = file.read()
@@ -847,6 +860,7 @@ def services_optimize():
   ]
 }"""
 
+                screenshot_prompt += output_language_instruction
                 print(f"🔍 Анализ скриншота, размер base64: {len(image_base64)} символов")
                 result = analyze_screenshot_with_gigachat(
                     image_base64,
@@ -863,7 +877,7 @@ def services_optimize():
             content = str(json_payload.get('text') or '').strip()
 
         # Если файл - изображение, результат уже получен выше
-        if file and file.content_type.startswith('image/'):
+        if image_input:
             # Результат анализа скриншота уже в переменной result
             # Для изображений content не используется, но инициализируем пустой строкой
             content = ""
@@ -1084,6 +1098,7 @@ def services_optimize():
                     "\nНе используй other/другое, если категория задана."
                 )
 
+            prompt += output_language_instruction
             result = _analyze_service_text_with_fallback(prompt, content)
 
         # ВАЖНО: analyze_text_with_gigachat всегда возвращает строку
@@ -1146,7 +1161,13 @@ def services_optimize():
         else:
             parsed_result = _strip_unchanged_service_suggestions(parsed_result)
 
-        optimized_services = parsed_result.get("services") if isinstance(parsed_result, dict) else None
+        if language_name != 'Russian' and parsed_result.get("fallback_used"):
+            return no_localized_suggestions()
+
+        optimized_services = parsed_result.get("services")
+        if image_input and (not isinstance(optimized_services, list) or not optimized_services):
+            return jsonify({"success": True, "result": {"services": [], "general_recommendations": []}})
+
         if not isinstance(optimized_services, list) or len(optimized_services) == 0:
             # Retry once with stricter prompt if model returned empty payload (e.g. "{}")
             retry_prompt = (
@@ -1170,6 +1191,8 @@ def services_optimize():
                 retry_parsed = {}
 
             if isinstance(retry_parsed, dict):
+                if language_name != 'Russian' and retry_parsed.get("fallback_used"):
+                    return no_localized_suggestions()
                 retry_parsed = _strip_unchanged_service_suggestions(retry_parsed)
                 retry_services = retry_parsed.get("services")
                 if isinstance(retry_services, list) and len(retry_services) > 0:
@@ -1177,7 +1200,9 @@ def services_optimize():
                     optimized_services = retry_services
 
         if not isinstance(optimized_services, list) or len(optimized_services) == 0:
-            # Last-resort deterministic fallback: do not fail request for operator UI
+            if language_name != 'Russian':
+                return no_localized_suggestions()
+            # Last-resort deterministic fallback for Russian-language requests
             parsed_result = _build_service_optimization_fallback(content, fallback_keywords=seo_keywords_list)
         else:
             parsed_result = _normalize_low_quality_service_suggestions(
