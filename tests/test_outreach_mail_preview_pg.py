@@ -166,3 +166,31 @@ def test_rate_limit_requeues_saved_preview_without_losing_checkpoint(preview_db)
     assert 59<=c.fetchone()['seconds']<=61
     assert not jobs.requeue_transient_mail_job(c,job,GmailReadError('gmail_authorization_required'))
     assert not jobs.requeue_transient_mail_job(c,{**job,'attempt_count':8},GmailReadError('gmail_temporarily_unavailable'))
+
+
+def test_conflict_resolution_commits_with_production_audit_constraint_and_rejects_stale_retry(preview_db,monkeypatch):
+    from flask import Flask,Blueprint
+    from api import outreach_mail_api as api,content_plans_api
+    conn,sender,work=preview_db;c=conn.cursor()
+    c.execute("""CREATE TABLE outreach_sender_account_events(id UUID PRIMARY KEY,sender_account_id UUID,
+        event_type TEXT CHECK(event_type IN ('connected','permission_changed','preflight_succeeded',
+        'preflight_failed','reply_sync_succeeded','reply_sync_failed','disconnected')),
+        actor_id TEXT,payload_json JSONB,created_at TIMESTAMPTZ)""")
+    thread=str(uuid.uuid4())
+    c.execute("""INSERT INTO outreach_mail_threads(id,sender_account_id,provider_thread_id,scope_type,business_id,
+        workstream_id,lead_id,status,conflict_reason) VALUES (%s,%s,'conflict-1','business','a',%s,'lead',
+        'conflict','multiple_client_labels') RETURNING updated_at""",(thread,sender,work))
+    stamp=c.fetchone()['updated_at'].isoformat();conn.commit()
+    monkeypatch.setattr(api,'get_db_connection',api.preview.get_db_connection)
+    monkeypatch.setattr(content_plans_api,'_require_auth',lambda:({'user_id':'admin'},None))
+    app=Flask(__name__);bp=Blueprint('mail_conflict_tests',__name__);api.register_mail_routes(bp);app.register_blueprint(bp)
+    payload={'scope_type':'business','business_id':'a','confirm':True,'expected_updated_at':stamp}
+    client=app.test_client()
+    result=client.post('/api/outreach/mail/conflicts/'+thread+'/resolve',json=payload)
+    assert result.status_code==200,result.get_json()
+    assert client.post('/api/outreach/mail/conflicts/'+thread+'/resolve',json=payload).status_code==400
+    c.execute('SELECT status,scope_type,business_id,manual_scope,workstream_id FROM outreach_mail_threads WHERE id=%s',(thread,));row=dict(c.fetchone())
+    assert row=={'status':'active','scope_type':'business','business_id':'a','manual_scope':True,'workstream_id':work}
+    c.execute('SELECT event_type,payload_json FROM outreach_sender_account_events');events=c.fetchall()
+    assert len(events)==1 and events[0]['event_type']=='permission_changed'
+    assert events[0]['payload_json']['operation']=='mail_scope_resolution'

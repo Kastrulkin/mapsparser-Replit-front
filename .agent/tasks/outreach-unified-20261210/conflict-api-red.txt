@@ -1,0 +1,35 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_conflict_resolution_commits_with_production_audit_constraint_and_rejects_stale_retry _
+
+preview_db = (<connection object at 0x104ce1e70; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_20261210', closed: 0>, 'a5225253-6f25-4290-89bb-4a4d3629818f', '1a44f4be-4460-452f-a440-23dcb035d502')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x105a9a310>
+
+    def test_conflict_resolution_commits_with_production_audit_constraint_and_rejects_stale_retry(preview_db,monkeypatch):
+        from flask import Flask,Blueprint
+        from api import outreach_mail_api as api,content_plans_api
+        conn,sender,work=preview_db;c=conn.cursor()
+        c.execute("""CREATE TABLE outreach_sender_account_events(id UUID PRIMARY KEY,sender_account_id UUID,
+            event_type TEXT CHECK(event_type IN ('connected','permission_changed','preflight_succeeded',
+            'preflight_failed','reply_sync_succeeded','reply_sync_failed','disconnected')),
+            actor_id TEXT,payload_json JSONB,created_at TIMESTAMPTZ)""")
+        thread=str(uuid.uuid4())
+        c.execute("""INSERT INTO outreach_mail_threads(id,sender_account_id,provider_thread_id,scope_type,business_id,
+            workstream_id,lead_id,status,conflict_reason) VALUES (%s,%s,'conflict-1','business','a',%s,'lead',
+            'conflict','multiple_client_labels') RETURNING updated_at""",(thread,sender,work))
+        stamp=c.fetchone()['updated_at'].isoformat();conn.commit()
+        monkeypatch.setattr(api,'get_db_connection',api.preview.get_db_connection)
+        monkeypatch.setattr(content_plans_api,'_require_auth',lambda:({'user_id':'admin'},None))
+        app=Flask(__name__);bp=Blueprint('mail_conflict_tests',__name__);api.register_mail_routes(bp);app.register_blueprint(bp)
+        payload={'scope_type':'business','business_id':'a','confirm':True,'expected_updated_at':stamp}
+        client=app.test_client()
+        result=client.post('/api/outreach/mail/conflicts/'+thread+'/resolve',json=payload)
+>       assert result.status_code==200,result.get_json()
+E       AssertionError: {'error': 'Почтовая история временно недоступна', 'reason_code': 'mail_history_unavailable'}
+E       assert 503 == 200
+E        +  where 503 = <WrapperTestResponse streamed [503 SERVICE UNAVAILABLE]>.status_code
+
+tests/test_outreach_mail_preview_pg.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_preview_pg.py::test_conflict_resolution_commits_with_production_audit_constraint_and_rejects_stale_retry
+1 failed, 8 deselected in 0.87s

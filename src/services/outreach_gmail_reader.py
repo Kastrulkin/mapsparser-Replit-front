@@ -7,6 +7,7 @@ import logging
 import os
 import re
 import secrets
+from time import sleep
 from datetime import datetime, timezone
 from email.utils import getaddresses
 from urllib.parse import urlencode
@@ -21,6 +22,10 @@ CALLBACK = 'https://localos.pro/api/outreach/gmail/oauth/callback'
 
 
 class GmailReadError(ValueError):
+    pass
+
+
+class GmailTemporaryReadError(GmailReadError):
     pass
 
 
@@ -73,6 +78,15 @@ class GmailReader:
         return cls(body['access_token'])
 
     def get(self, resource, params=None):
+        for attempt in range(3):
+            try:
+                return self._get_once(resource, params)
+            except GmailTemporaryReadError:
+                if attempt == 2:
+                    raise
+                sleep(2**attempt)
+
+    def _get_once(self, resource, params=None):
         self.calls += 1
         if self.calls > 120:
             raise GmailReadError('gmail_read_budget_exceeded')
@@ -89,10 +103,11 @@ class GmailReader:
             safe_reasons=sorted(reasons & {'accessNotConfigured','SERVICE_DISABLED','insufficientPermissions','ACCESS_TOKEN_SCOPE_INSUFFICIENT','authError','dailyLimitExceeded','userRateLimitExceeded','rateLimitExceeded','domainPolicy'})
             logging.getLogger(__name__).warning('Gmail read rejected: status=%s reasons=%s',response.status_code,','.join(safe_reasons) or 'unknown')
             if reasons & {'accessNotConfigured','SERVICE_DISABLED'}:raise GmailReadError('gmail_api_not_enabled')
-            if reasons & {'rateLimitExceeded','userRateLimitExceeded','dailyLimitExceeded'}:raise GmailReadError('gmail_temporarily_unavailable')
+            if reasons & {'rateLimitExceeded','userRateLimitExceeded'}:raise GmailTemporaryReadError('gmail_temporarily_unavailable')
+            if 'dailyLimitExceeded' in reasons:raise GmailReadError('gmail_temporarily_unavailable')
             raise GmailReadError('gmail_authorization_required')
         if response.status_code == 429 or response.status_code >= 500:
-            raise GmailReadError('gmail_temporarily_unavailable')
+            raise GmailTemporaryReadError('gmail_temporarily_unavailable')
         if response.status_code != 200:
             raise GmailReadError('gmail_read_failed')
         return response.json()

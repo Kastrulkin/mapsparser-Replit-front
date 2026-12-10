@@ -57,5 +57,38 @@ def test_gmail_quota_is_temporary_not_revoked_authorization(monkeypatch,reason):
         status_code=403
         def json(self):return {'error':{'errors':[{'reason':reason}]}}
     monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+    monkeypatch.setattr(gmail,'sleep',lambda delay:None)
     with pytest.raises(GmailReadError,match='^gmail_temporarily_unavailable$'):
         gmail.GmailReader('private').labels()
+
+
+@pytest.mark.parametrize('status',[403,429,503])
+def test_short_transient_failure_is_retried_before_abandoning_the_checkpoint(monkeypatch,status):
+    from services import outreach_gmail_reader as gmail
+    calls=[];waits=[]
+    class Response:
+        def __init__(self,code):self.status_code=code
+        def json(self):return {'error':{'errors':[{'reason':'rateLimitExceeded'}]}} if self.status_code!=200 else {'labels':[{'id':'Label_A'}]}
+    def request(*args,**kwargs):
+        calls.append(True)
+        return Response(status if len(calls)==1 else 200)
+    monkeypatch.setattr(gmail.requests,'get',request)
+    monkeypatch.setattr(gmail,'sleep',waits.append,raising=False)
+    assert gmail.GmailReader('private').labels()==[{'id':'Label_A'}]
+    assert len(calls)==2 and waits==[1]
+
+
+def test_inline_retry_is_bounded_and_still_enforces_the_existing_read_budget(monkeypatch):
+    from services import outreach_gmail_reader as gmail
+    calls=[];waits=[]
+    class Response:
+        status_code=503
+        def json(self):return {}
+    def request(*args,**kwargs):calls.append(True);return Response()
+    monkeypatch.setattr(gmail.requests,'get',request)
+    monkeypatch.setattr(gmail,'sleep',waits.append,raising=False)
+    with pytest.raises(GmailReadError,match='gmail_temporarily_unavailable'):gmail.GmailReader('private').labels()
+    assert len(calls)==3 and waits==[1,2]
+    calls.clear();waits.clear();reader=gmail.GmailReader('private');reader.calls=119
+    with pytest.raises(GmailReadError,match='gmail_read_budget_exceeded'):reader.labels()
+    assert len(calls)==1 and waits==[1]

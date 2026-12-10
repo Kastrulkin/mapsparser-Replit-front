@@ -1,0 +1,108 @@
+{
+  "resolved": 4,
+  "messages_added": 6,
+  "receipts": [
+    {
+      "decision": {
+        "operation": "mail_scope_resolution",
+        "provider_thread_id": "1a1695a0de151d52",
+        "old_workstream_id": "21f3aa8c-a747-41f0-9cb0-2315133d9114",
+        "workstream_id": "bd05f244-91bb-4b0c-9ec3-9b1caeecfeaa",
+        "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+        "reason": "provider_content_and_exact_sent_RFC_verified",
+        "send_authorized": false,
+        "authority": "user requested resolve four conflicting threads on 2026-12-10"
+      },
+      "added": {
+        "threads": 0,
+        "messages": 2,
+        "conflicts": 0
+      },
+      "repeat": {
+        "threads": 0,
+        "messages": 0,
+        "conflicts": 0
+      },
+      "provider_message_ids": [
+        "1a1695a0de151d52",
+        "1a1ac0b3b554a396"
+      ]
+    },
+    {
+      "decision": {
+        "operation": "mail_scope_resolution",
+        "provider_thread_id": "1a16974f893f2588",
+        "old_workstream_id": "e89e39f5-52e8-4107-a625-39cdda00b7c9",
+        "workstream_id": "bdfee8e6-5ac7-4f21-9353-30f4f7f58837",
+        "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+        "reason": "provider_content_and_exact_sent_RFC_verified",
+        "send_authorized": false,
+        "authority": "user requested resolve four conflicting threads on 2026-12-10"
+      },
+      "added": {
+        "threads": 0,
+        "messages": 2,
+        "conflicts": 0
+      },
+      "repeat": {
+        "threads": 0,
+        "messages": 0,
+        "conflicts": 0
+      },
+      "provider_message_ids": [
+        "1a16974f893f2588",
+        "1a1ac09564c1e4aa"
+      ]
+    },
+    {
+      "decision": {
+        "operation": "mail_scope_resolution",
+        "provider_thread_id": "1a1f3da5ab4b16ab",
+        "old_workstream_id": "f3747afe-25d7-48f7-b235-201363f3791b",
+        "workstream_id": "53e53a06-4dd1-4ec7-a4c7-468d9b0cf1a9",
+        "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+        "reason": "provider_content_and_exact_sent_RFC_verified",
+        "send_authorized": false,
+        "authority": "user requested resolve four conflicting threads on 2026-12-10"
+      },
+      "added": {
+        "threads": 0,
+        "messages": 1,
+        "conflicts": 0
+      },
+      "repeat": {
+        "threads": 0,
+        "messages": 0,
+        "conflicts": 0
+      },
+      "provider_message_ids": [
+        "1a1f3da5ab4b16ab"
+      ]
+    },
+    {
+      "decision": {
+        "operation": "mail_scope_resolution",
+        "provider_thread_id": "1a1f3da4dc598d5b",
+        "old_workstream_id": "527441fa-f3b3-432a-9cac-0bcad26a7629",
+        "workstream_id": "9d54c191-996a-4948-8465-040fe2c2578e",
+        "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+        "reason": "provider_content_and_exact_sent_RFC_verified",
+        "send_authorized": false,
+        "authority": "user requested resolve four conflicting threads on 2026-12-10"
+      },
+      "added": {
+        "threads": 0,
+        "messages": 1,
+        "conflicts": 0
+      },
+      "repeat": {
+        "threads": 0,
+        "messages": 0,
+        "conflicts": 0
+      },
+      "provider_message_ids": [
+        "1a1f3da4dc598d5b"
+      ]
+    }
+  ]
+}

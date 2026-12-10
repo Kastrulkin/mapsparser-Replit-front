@@ -1,0 +1,184 @@
+[
+  {
+    "thread_id": "1a1695a0de151d52",
+    "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+    "messages": [
+      {
+        "provider_message_id": "1a1695a0de151d52",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Alex <localosgo@gmail.com>"
+          },
+          {
+            "name": "To",
+            "value": "info@podoprof.ru"
+          },
+          {
+            "name": "Subject",
+            "value": "Партнёрство с «Весёлойрасчёской» — Долгоозёрная, 14к2"
+          },
+          {
+            "name": "Message-ID",
+            "value": "<179276887110.1.17825931823852463806@gmail.com>"
+          }
+        ]
+      },
+      {
+        "provider_message_id": "1a1ac0b3b554a396",
+        "headers": [
+          {
+            "name": "Subject",
+            "value": "Re: Партнёрство с «Весёлойрасчёской» — Долгоозёрная, 14к2"
+          },
+          {
+            "name": "To",
+            "value": "info@podoprof.ru"
+          },
+          {
+            "name": "From",
+            "value": "localosgo@gmail.com"
+          },
+          {
+            "name": "Message-Id",
+            "value": "<CAHPz1bNYr30KY3Czz_8+0i+m0gtDOvssufbKwHMPpw9e5smGng@mail.gmail.com>"
+          }
+        ]
+      }
+    ],
+    "target_workstream": "bd05f244-91bb-4b0c-9ec3-9b1caeecfeaa",
+    "binding_before": {
+      "id": "33f3d624-c87e-405d-a5e8-1c535fe0e0b6",
+      "workstream_id": "21f3aa8c-a747-41f0-9cb0-2315133d9114",
+      "status": "active",
+      "external_thread_id": "<CAHPz1bNYr30KY3Czz_8+0i+m0gtDOvssufbKwHMPpw9e5smGng@mail.gmail.com>",
+      "external_peer_id": "info@podoprof.ru"
+    }
+  },
+  {
+    "thread_id": "1a16974f893f2588",
+    "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+    "messages": [
+      {
+        "provider_message_id": "1a16974f893f2588",
+        "headers": [
+          {
+            "name": "From",
+            "value": "Alex <localosgo@gmail.com>"
+          },
+          {
+            "name": "To",
+            "value": "info@abia-spb.ru"
+          },
+          {
+            "name": "Subject",
+            "value": "Партнёрство с «Весёлойрасчёской» — Долгоозёрная, 14к2"
+          },
+          {
+            "name": "Message-ID",
+            "value": "<179277063535.1.12551109249448148620@gmail.com>"
+          }
+        ]
+      },
+      {
+        "provider_message_id": "1a1ac09564c1e4aa",
+        "headers": [
+          {
+            "name": "Subject",
+            "value": "Re: Партнёрство с «Весёлойрасчёской» — Долгоозёрная, 14к2"
+          },
+          {
+            "name": "To",
+            "value": "info@abia-spb.ru"
+          },
+          {
+            "name": "From",
+            "value": "localosgo@gmail.com"
+          },
+          {
+            "name": "Message-Id",
+            "value": "<CAHPz1bMC0xcMhm-fL7ZEs5MLRLq59fycB5YnZtAt9tGazPvFdA@mail.gmail.com>"
+          }
+        ]
+      }
+    ],
+    "target_workstream": "bdfee8e6-5ac7-4f21-9353-30f4f7f58837",
+    "binding_before": {
+      "id": "779fddb9-44bd-46c9-88a9-3e203e82d0c9",
+      "workstream_id": "e89e39f5-52e8-4107-a625-39cdda00b7c9",
+      "status": "active",
+      "external_thread_id": "<CAHPz1bMC0xcMhm-fL7ZEs5MLRLq59fycB5YnZtAt9tGazPvFdA@mail.gmail.com>",
+      "external_peer_id": "info@abia-spb.ru"
+    }
+  },
+  {
+    "thread_id": "1a1f3da5ab4b16ab",
+    "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+    "messages": [
+      {
+        "provider_message_id": "1a1f3da5ab4b16ab",
+        "headers": [
+          {
+            "name": "Subject",
+            "value": "Органика и Crockid в Атмосфере: детский образ к празднику"
+          },
+          {
+            "name": "To",
+            "value": "marketing@crockid.ru"
+          },
+          {
+            "name": "From",
+            "value": "\"Александр Демьянов\" <localosgo@gmail.com>"
+          },
+          {
+            "name": "Message-Id",
+            "value": "<CAHPz1bP+fdsnwtPjTeTcYMD58cJR0rBvyAMBrhfOsyd=O+y-cw@mail.gmail.com>"
+          }
+        ]
+      }
+    ],
+    "target_workstream": "53e53a06-4dd1-4ec7-a4c7-468d9b0cf1a9",
+    "binding_before": {
+      "id": "e99ff22b-ef60-4010-964a-66ec72d60774",
+      "workstream_id": "f3747afe-25d7-48f7-b235-201363f3791b",
+      "status": "active",
+      "external_thread_id": "<CAHPz1bP+fdsnwtPjTeTcYMD58cJR0rBvyAMBrhfOsyd=O+y-cw@mail.gmail.com>",
+      "external_peer_id": "marketing@crockid.ru"
+    }
+  },
+  {
+    "thread_id": "1a1f3da4dc598d5b",
+    "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+    "messages": [
+      {
+        "provider_message_id": "1a1f3da4dc598d5b",
+        "headers": [
+          {
+            "name": "Subject",
+            "value": "DESALU в Атмосфере: одежда и причёска к школьному празднику"
+          },
+          {
+            "name": "To",
+            "value": "inbox@salut-spb.ru"
+          },
+          {
+            "name": "From",
+            "value": "\"Александр Демьянов\" <localosgo@gmail.com>"
+          },
+          {
+            "name": "Message-Id",
+            "value": "<CAHPz1bO+V+bwMTWpV3Au0YB7LPLyiP11sFJz_j3w=vFt5aEA4g@mail.gmail.com>"
+          }
+        ]
+      }
+    ],
+    "target_workstream": "9d54c191-996a-4948-8465-040fe2c2578e",
+    "binding_before": {
+      "id": "ec79f2a7-e976-4969-b4c6-9dc9b6ea7a2a",
+      "workstream_id": "527441fa-f3b3-432a-9cac-0bcad26a7629",
+      "status": "active",
+      "external_thread_id": "<CAHPz1bO+V+bwMTWpV3Au0YB7LPLyiP11sFJz_j3w=vFt5aEA4g@mail.gmail.com>",
+      "external_peer_id": "inbox@salut-spb.ru"
+    }
+  }
+]

@@ -129,9 +129,9 @@ def register_mail_routes(bp):
                 (kind,business,identifier))
             cursor.execute("UPDATE outreach_mail_connections SET version=version+1,checkpoint_json='{}'::jsonb WHERE sender_account_id=%s",(thread['sender_account_id'],))
             cursor.execute('''INSERT INTO outreach_sender_account_events(id,sender_account_id,event_type,actor_id,payload_json,created_at)
-                VALUES (%s,%s,'mail_scope_resolution',%s,%s,NOW())''',
+                VALUES (%s,%s,'permission_changed',%s,%s,NOW())''',
                 (str(uuid.uuid4()),thread['sender_account_id'],user['user_id'],Json({'thread_id':identifier,
-                 'old_scope':thread.get('scope_type'),'old_business_id':thread.get('business_id'),'scope_type':kind,'business_id':business})))
+                 'operation':'mail_scope_resolution','old_scope':thread.get('scope_type'),'old_business_id':thread.get('business_id'),'scope_type':kind,'business_id':business})))
             return {'success':True,'needs_binding':True}
         return run(operation)
 
