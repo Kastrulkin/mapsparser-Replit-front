@@ -99,90 +99,90 @@
     "related": []
   },
   {
-    "title": "Comment augmenter les prix en salon et avertir les clients",
+    "title": "Augmenter les tarifs de son salon de coiffure et prévenir ses clients",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "La coloration des racines coûte 80 €. Le salon va augmenter le prix à 90 €. Le maître reçoit 40% du chèque, donc sur les 10 € supplémentaires, il restera au salon 6 € si la consommation de matériaux ne change pas. Avant de mettre à jour la liste de prix, répondez à deux questions. De combien de visites avez-vous besoin au nouveau prix pour gagner le même montant ? Et quel montant l'administrateur indiquera-t-il à un client déjà inscrit ?",
+    "excerpt": "Une retouche des racines passe de 80 € à 90 €. Si le coloriste touche 40 % du prix et que le coût des produits reste le même, le salon garde 6 € de plus par rendez-vous avant les frais fixes. Calculez le nombre de rendez-vous nécessaire au nouveau tarif, puis prévenez les clients qui ont déjà réservé.",
     "category": "Finances",
     "tags": [
-      "Instituts de beauté",
+      "Salons de coiffure",
       "Tarifs",
-      "Liste de prix",
-      "Travailler avec les clients"
+      "Grille tarifaire",
+      "Relation client"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
-    "coverAlt": "Le coloriste pèse la teinture au salon",
-    "seoTitle": "Comment augmenter les prix dans un salon de beauté et avertir les clients - LocalOS",
-    "seoDescription": "Comment recalculer le prix d'une prestation, avertir les clients et mettre à jour la grille tarifaire. Exemple de calcul pour la coloration des racines.",
+    "coverAlt": "Un coloriste pèse la teinture dans un salon de coiffure",
+    "seoTitle": "Augmenter les tarifs de son salon de coiffure et prévenir ses clients | LocalOS",
+    "seoDescription": "Une retouche des racines passe de 80 € à 90 €. Si le coloriste touche 40 % du prix et que le coût des produits reste le même, le salon garde 6 € de plus par rendez-vous avant les frais fixes. Calculez le nombre de rendez-vous nécessaire au nouveau tarif, puis prévenez les clients qui ont déjà réservé.",
     "draft": false,
     "body": [
       {
-        "title": "Étape 1. Comptez un service",
-        "body": "Prenez les dernières taches de racines. Voyez combien de temps cela a pris, combien de colorant a été utilisé et combien vous avez payé le technicien. Si sous le même nom il y a des visites d'une heure et demie et deux heures et demie, comptez-les séparément. Cela vaut peut-être la peine de créer pour eux deux positions avec une nette différence de prix.",
+        "title": "Calculez le coût d’une prestation",
+        "body": "Reprenez les dernières retouches de racines. Combien de temps ont-elles pris ? Quelle quantité de produit avez-vous utilisée et combien avez-vous versé au coloriste ? Si certaines retouches prennent 1 h 30 et d’autres 2 h 30, calculez leur coût séparément. Vous pourrez alors proposer deux prestations à des tarifs différents.",
         "table": {
-          "caption": "Un exemple pour une coloration des racines de deux heures. Les matériaux coûtent 18 €, le maître reçoit 40 %.",
+          "caption": "Pour une retouche de deux heures, les produits coûtent 18 € et le coloriste touche 40 % du prix.",
           "headers": [
-            "En une seule visite",
-            "Ancien prix",
-            "Nouveau prix"
+            "Par rendez-vous",
+            "Ancien tarif",
+            "Nouveau tarif"
           ],
           "rows": [
             [
-              "Le client paie",
+              "Prix payé par le client",
               "80 €",
               "90 €"
             ],
             [
-              "Reçoit le maître",
+              "Rémunération du coloriste",
               "32 €",
               "36 €"
             ],
             [
-              "Coût des matériaux",
+              "Coût des produits",
               "18 €",
               "18 €"
             ],
             [
-              "Reste après paiement de l'artisan et des matériaux",
+              "Reste après rémunération et produits",
               "30 €",
               "36 €"
             ]
           ]
         },
         "items": [
-          "A l'ancien prix, 30 visites repartaient du salon 900 € après ces dépenses. Dans le cadre du nouveau, 25 visites suffiront pour le même montant. Il s'agit d'un calcul basé sur des chiffres conditionnels avant loyer, taxes et autres dépenses. Remplacez vos données pour comprendre à quelle réduction d’enregistrements le nouveau prix résistera."
+          "À l’ancien tarif, 30 rendez-vous laissaient 900 € après ces deux dépenses. Au nouveau tarif, 25 rendez-vous suffisent pour atteindre la même somme. Faites le calcul avec vos chiffres pour savoir combien de rendez-vous vous pouvez perdre avant que ce montant baisse."
         ]
       },
       {
-        "title": "Étape 2 : Décidez combien paieront ceux qui se sont déjà inscrits",
-        "body": "Ouvrez le journal et recherchez les entrées effectuées à l'ancien prix. Si la cliente a déjà reçu 80 €, réservez ce montant pour sa visite et indiquez-le dans le journal. Ensuite, l'administrateur de l'équipe verra ce qui a été convenu.",
+        "title": "Fixez le prix des rendez-vous déjà pris",
+        "body": "Consultez votre agenda. Si vous avez annoncé 80 € à une cliente, maintenez ce tarif et notez-le dans son rendez-vous. La personne à l’accueil saura ainsi ce qui a été convenu.",
         "items": [
-          "\"Olga, bon après-midi ! À partir du 15 décembre, la coloration des racines coûtera 90 €. Pour votre rendez-vous le 19 décembre, nous gardons le prix convenu de 80 €.\"",
-          "Si le montant dépend de la longueur des cheveux ou de la consommation de teinture, écrivez combien coûte l'option habituelle et quand le spécialiste clarifiera le total. Par exemple, après consultation, avant le début de la coloration."
+          "« Bonjour Olga ! À partir du 15 décembre, la retouche des racines passera à 90 €. Pour votre rendez-vous du 19 décembre, nous maintenons le tarif convenu de 80 €. »",
+          "Si le tarif dépend de la longueur des cheveux ou de la quantité de produit, indiquez le prix habituel et précisez quand le montant sera confirmé. Par exemple, après le diagnostic et avant de commencer la coloration."
         ]
       },
       {
-        "title": "Étape 3 : Mettre à jour le prix là où le client le voit",
-        "body": "Le jour du changement, consultez la grille de prix en salon, le formulaire d'inscription en ligne, le site Internet, Yandex Maps, 2GIS et la grille de prix fixe en VK. Si l'administrateur envoie les prix sous forme de message prêt à l'emploi, mettez-le également à jour. Après les modifications, ouvrez la carte depuis votre téléphone et accédez à l'écran de confirmation de saisie. S'il y a déjà 90 € sur la carte et 80 € supplémentaires sur le formulaire, le client découvrira l'écart au moment le plus gênant. Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps.",
+        "title": "Mettez à jour les tarifs là où vos clients les consultent",
+        "body": "Le jour du changement, actualisez la grille du salon, la réservation en ligne, le site, Yandex Maps, 2GIS et la grille épinglée sur VK. Pensez aussi au message que l’accueil envoie aux clients. Sur votre téléphone, ouvrez la fiche du salon et suivez le lien de réservation jusqu’à l’écran de confirmation. Si la fiche affiche 90 € et que le formulaire affiche toujours 80 €, corrigez l’écart. Organiser la grille tarifaire de votre salon sur Yandex Maps.",
         "bodyLinks": [
           {
-            "text": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps",
+            "text": "Organiser la grille tarifaire de votre salon sur Yandex Maps",
             "href": "/articles/kak-vesti-prais-list-salona-krasoty"
           }
         ]
       },
       {
-        "title": "Étape 4. Après un mois, comparez les dossiers et l'argent",
-        "body": "Prenez deux périodes comparables et voyez combien d'entrées il y a eu, combien de visites ont eu lieu et combien d'argent il restait après avoir payé le technicien et le matériel. Si 26 personnes venaient au nouveau prix au lieu de 30, selon notre exemple, le salon recevait 936 € après ces dépenses. Si 23 sont arrivés, cela s'est avéré être 828 €. Une augmentation des prix en soi en dit peu sur le résultat.",
+        "title": "Faites le point après un mois",
+        "body": "Comparez deux périodes similaires. Comptez les rendez-vous pris et ceux qui ont eu lieu, puis calculez ce qu’il reste après avoir payé le coloriste et les produits. Dans notre exemple, 26 rendez-vous au nouveau tarif laissent 936 €, contre 900 € pour 30 rendez-vous à l’ancien tarif. Avec 23 rendez-vous, il reste 828 € avant les frais fixes.",
         "items": [
-          "Lorsqu'il y a moins d'entrées, demandez à l'administrateur ce que disent les clients. Quelqu'un pouvait refuser à cause du prix, pour quelqu'un le moment n'était pas venu, et pour d'autres il restait encore quelques semaines avant la prochaine coloration. La fréquence des visites répétées doit être évaluée lorsque les clients réguliers atteignent leur date limite de rendez-vous habituelle."
+          "Si les réservations baissent, demandez à l’accueil ce que les clients ont dit. Certains ont peut-être trouvé le prix trop élevé. D’autres cherchent un autre créneau ou prévoient leur prochaine retouche dans quelques semaines. Vérifiez si les habitués reviennent au moment où ils prennent normalement rendez-vous."
         ]
       }
     ],
     "related": [
       {
-        "title": "Travailler avec les services et les prix sur les cartes dans LocalOS",
+        "title": "Gérer les prestations et les tarifs sur les cartes avec LocalOS",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Cartes"
       }

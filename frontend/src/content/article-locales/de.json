@@ -99,42 +99,42 @@
     "related": []
   },
   {
-    "title": "So erhöhen Sie die Preise im Salon und warnen die Kunden",
+    "title": "Preise im Friseursalon erhöhen und Kunden informieren",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Die Wurzelfärbung kostet 80 €. Der Salon wird den Preis auf 90 € erhöhen. Der Meister erhält 40 % des Schecks, sodass der Salon von den zusätzlichen 10 € noch 6 € übrig hat, wenn sich der Materialverbrauch nicht ändert. Beantworten Sie vor der Aktualisierung der Preisliste zwei Fragen. Wie viele Besuche benötigen Sie zum neuen Preis, um den gleichen Betrag zu verdienen? Und welchen Betrag teilt der Administrator einem Kunden mit, der sich bereits angemeldet hat?",
+    "excerpt": "Der Ansatz kostet künftig 90 € statt 80 €. Gehen 40 % des Preises ans Friseurteam und bleiben die Materialkosten gleich, bleiben dem Salon pro Termin 6 € mehr vor Abzug der Fixkosten. Rechnen Sie aus, wie viele Termine Sie zum neuen Preis brauchen, und sagen Sie Kunden mit bestehenden Buchungen, welchen Preis sie zahlen.",
     "category": "Finanzen",
     "tags": [
-      "Schönheitssalons",
+      "Friseursalons",
       "Preise",
       "Preisliste",
-      "Arbeiten mit Kunden"
+      "Kundenkommunikation"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
-    "coverAlt": "Colorist wiegt Farbstoff im Salon",
-    "seoTitle": "So erhöhen Sie die Preise in einem Schönheitssalon und warnen Kunden – LocalOS",
-    "seoDescription": "So berechnen Sie den Preis einer Dienstleistung neu, warnen Kunden und aktualisieren die Preisliste. Berechnungsbeispiel zum Färben von Wurzeln.",
+    "coverAlt": "Ein Colorist wiegt Haarfarbe im Friseursalon ab",
+    "seoTitle": "Preise im Friseursalon erhöhen und Kunden informieren | LocalOS",
+    "seoDescription": "Der Ansatz kostet künftig 90 € statt 80 €. Gehen 40 % des Preises ans Friseurteam und bleiben die Materialkosten gleich, bleiben dem Salon pro Termin 6 € mehr vor Abzug der Fixkosten. Rechnen Sie aus, wie viele Termine Sie zum neuen Preis brauchen, und sagen Sie Kunden mit bestehenden Buchungen, welchen Preis sie zahlen.",
     "draft": false,
     "body": [
       {
-        "title": "Schritt 1. Zählen Sie einen Dienst",
-        "body": "Nehmen Sie die letzten paar Wurzelflecken. Sehen Sie, wie lange es gedauert hat, wie viel Farbstoff verwendet wurde und wie viel Sie dem Techniker bezahlt haben. Wenn unter demselben Namen Besuche von eineinhalb und zweieinhalb Stunden stattfinden, werden diese separat gezählt. Vielleicht lohnt es sich, für sie zwei Positionen mit deutlichem Preisunterschied zu schaffen.",
+        "title": "Berechnen Sie die Kosten für eine Leistung",
+        "body": "Schauen Sie sich die letzten Termine fürs Ansatzfärben an. Wie lange haben sie gedauert, wie viel Farbe haben Sie verbraucht und was haben Sie dem Friseurteam gezahlt? Wenn manche Termine anderthalb Stunden und andere zweieinhalb Stunden dauern, rechnen Sie sie getrennt durch. Vielleicht sind zwei Leistungen mit unterschiedlichen Preisen sinnvoll.",
         "table": {
-          "caption": "Ein Beispiel für eine zweistündige Wurzelfärbung. Die Materialkosten betragen 18 €, der Meister erhält 40 %.",
+          "caption": "Beispiel für einen zweistündigen Termin. Das Material kostet 18 €, das Friseurteam erhält 40 % des Preises.",
           "headers": [
-            "Bei einem Besuch",
+            "Pro Termin",
             "Alter Preis",
             "Neuer Preis"
           ],
           "rows": [
             [
-              "Kunde zahlt",
+              "Kundenpreis",
               "80 €",
               "90 €"
             ],
             [
-              "Empfängt den Master",
+              "Vergütung fürs Friseurteam",
               "32 €",
               "36 €"
             ],
@@ -144,45 +144,45 @@
               "18 €"
             ],
             [
-              "Bleibt nach Bezahlung des Handwerkers und der Materialien übrig",
+              "Übrig nach Vergütung und Material",
               "30 €",
               "36 €"
             ]
           ]
         },
         "items": [
-          "Zum alten Preis kosteten 30 Besuche im Salon nach diesen Kosten 900 €. Nach der neuen Regelung reichen 25 Besuche für den gleichen Betrag. Hierbei handelt es sich um eine Berechnung auf Basis bedingter Zahlen vor Miete, Steuern und sonstigen Kosten. Ersetzen Sie Ihre Daten, um zu verstehen, welcher Reduzierung der Datensätze der neue Preis standhält."
+          "Zum alten Preis blieben bei 30 Terminen nach diesen Kosten 900 € übrig. Zum neuen Preis reichen 25 Termine für denselben Betrag. Rechnen Sie mit Ihren eigenen Zahlen aus, wie viele Termine wegfallen können, bevor weniger übrig bleibt."
         ]
       },
       {
-        "title": "Schritt 2: Entscheiden Sie, wie viel diejenigen zahlen sollen, die sich bereits angemeldet haben",
-        "body": "Öffnen Sie das Journal und suchen Sie nach Einträgen zum alten Preis. Wenn der Kundin bereits 80 € mitgeteilt wurden, bewahren Sie diesen Betrag für ihren Besuch auf und vermerken Sie ihn im Tagebuch. Dann sieht der Schichtverwalter, was vereinbart wurde.",
+        "title": "Legen Sie den Preis für bereits gebuchte Termine fest",
+        "body": "Sehen Sie im Kalender nach, welche Termine schon gebucht sind. Wenn Sie einer Kundin 80 € genannt haben, bleiben Sie dabei und vermerken Sie den Preis im Termin. So weiß das Team am Empfang, was vereinbart wurde.",
         "items": [
-          "„Olga, guten Tag! Ab dem 15. Dezember kostet die Wurzelfärbung 90 €. Für Ihren Termin am 19. Dezember behalten wir den vereinbarten Preis von 80 €.“",
-          "Wenn die Menge von der Haarlänge oder dem Färbeverbrauch abhängt, geben Sie an, wie viel die übliche Variante kostet und wann der Fachmann den Gesamtbetrag klärt. Zum Beispiel nach Absprache, bevor mit dem Färben begonnen wird."
+          "„Hallo Olga! Ab dem 15. Dezember kostet das Ansatzfärben 90 €. Für Ihren Termin am 19. Dezember bleiben wir beim vereinbarten Preis von 80 €.“",
+          "Hängt der Preis von der Haarlänge oder der Farbmenge ab, nennen Sie den üblichen Preis und sagen Sie, wann der Gesamtbetrag feststeht. Zum Beispiel nach der Beratung und bevor die Farbe aufgetragen wird."
         ]
       },
       {
-        "title": "Schritt 3: Aktualisieren Sie den Preis dort, wo der Kunde ihn sieht",
-        "body": "Überprüfen Sie am Tag der Änderung die Preisliste im Salon, das Online-Anmeldeformular, die Website, Yandex Maps, 2GIS und die Festpreisliste in VK. Wenn der Administrator Preise als vorgefertigte Nachricht sendet, aktualisieren Sie diese ebenfalls. Öffnen Sie nach den Änderungen die Karte auf Ihrem Telefon und gehen Sie zum Bestätigungsbildschirm für die Eingabe. Befinden sich bereits 90 € auf der Karte und weitere 80 € im Formular, erfährt der Kunde die Diskrepanz im ungünstigsten Moment. So pflegen Sie eine Preisliste für einen Schönheitssalon auf Yandex Maps.",
+        "title": "Aktualisieren Sie die Preise überall, wo Kunden sie sehen",
+        "body": "Ändern Sie am Stichtag die Preisliste im Salon, die Onlinebuchung, die Website, den Eintrag bei Yandex Maps und 2GIS sowie die angeheftete Preisliste auf VK. Aktualisieren Sie auch die Preisnachricht, die Ihr Empfang verschickt. Öffnen Sie den Eintrag auf dem Handy und folgen Sie dem Buchungslink bis zur Bestätigung. Wenn im Eintrag 90 € und im Formular 80 € stehen, korrigieren Sie die Abweichung. Die Preisliste Ihres Salons auf Yandex Maps pflegen.",
         "bodyLinks": [
           {
-            "text": "So pflegen Sie eine Preisliste für einen Schönheitssalon auf Yandex Maps",
+            "text": "Die Preisliste Ihres Salons auf Yandex Maps pflegen",
             "href": "/articles/kak-vesti-prais-list-salona-krasoty"
           }
         ]
       },
       {
-        "title": "Schritt 4. Vergleichen Sie nach einem Monat Aufzeichnungen und Geld",
-        "body": "Nehmen Sie zwei vergleichbare Zeiträume und sehen Sie, wie viele Einträge es gab, wie viele Besuche stattgefunden haben und wie viel Geld nach der Bezahlung des Technikers und der Materialien übrig blieb. Wenn 26 statt 30 Personen zum neuen Preis kamen, erhielt der Salon nach unserem Beispiel nach diesen Kosten 936 €. Wenn 23 kamen, waren es 828 €. Eine Preiserhöhung allein sagt wenig über das Ergebnis aus.",
+        "title": "Vergleichen Sie nach einem Monat die Termine und den Betrag, der übrig bleibt",
+        "body": "Vergleichen Sie zwei ähnliche Zeiträume. Zählen Sie die Buchungen und die tatsächlich wahrgenommenen Termine. Rechnen Sie aus, wie viel nach Vergütung und Materialkosten übrig bleibt. Im Beispiel sind es bei 26 Terminen zum neuen Preis 936 €, gegenüber 900 € bei 30 Terminen zum alten Preis. Bei 23 Terminen bleiben vor Abzug der Fixkosten 828 €.",
         "items": [
-          "Wenn weniger Einträge vorhanden sind, fragen Sie den Administrator, was die Kunden gesagt haben. Jemand konnte wegen des Preises ablehnen, für jemanden war der Zeitpunkt nicht der richtige und für andere waren es noch ein paar Wochen bis zur nächsten Färbung. Die Häufigkeit wiederholter Besuche sollte beurteilt werden, wenn Stammkunden ihre übliche Terminfrist erreichen."
+          "Wenn weniger Termine gebucht werden, fragen Sie am Empfang nach, was Kunden gesagt haben. Manche fanden den Preis vielleicht zu hoch. Andere brauchen eine andere Uhrzeit oder lassen ihren Ansatz erst in ein paar Wochen wieder färben. Schauen Sie, ob Stammkunden im gewohnten Abstand wiederkommen."
         ]
       }
     ],
     "related": [
       {
-        "title": "Arbeiten mit Diensten und Preisen auf Karten in LocalOS",
+        "title": "Leistungen und Preise in Karteneinträgen mit LocalOS pflegen",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Karten"
       }
