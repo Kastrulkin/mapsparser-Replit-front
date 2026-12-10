@@ -1,0 +1,75 @@
+[
+  {
+    "thread_id": "19fff3b98ffa1d6c",
+    "target": null,
+    "outreach_thread_bindings": [
+      {
+        "id": "343dacef-dd61-430c-b060-afb0b0334364",
+        "workstream_id": "4441a6f2-6879-47da-be5f-17156b719e68",
+        "status": "paused",
+        "external_thread_id": "<178669352307.543.5833816153006013141@gmail.com>",
+        "external_peer_id": "extraspaspb@yandex.ru"
+      }
+    ],
+    "outreachsendqueue": [
+      {
+        "id": "reconcile-email-65c9e437a29e54fcd56980c2aa58f510",
+        "workstream_id": "6dc6e8f3-1bc4-4d66-9d8a-71a06adc084f",
+        "provider_message_id": "<178669352307.543.5833816153006013141@gmail.com>"
+      },
+      {
+        "id": "reconcile-email-9fb3d6bb305d0a550309371c92ecd25d",
+        "workstream_id": "6dc6e8f3-1bc4-4d66-9d8a-71a06adc084f",
+        "provider_message_id": "<CAHPz1bPJ70WBcUzCMxewx2_Ynv7iR19K8zkm=LmsgLKTSO4Dgw@mail.gmail.com>"
+      }
+    ],
+    "outreach_inbound_events": [
+      {
+        "id": "4c8fafa5-fc64-4812-b14d-07c457dc967d",
+        "workstream_id": "4441a6f2-6879-47da-be5f-17156b719e68",
+        "classification": "question",
+        "occurred_at": "2026-08-14 09:03:28+00:00"
+      }
+    ],
+    "workstreams": [
+      {
+        "id": "6dc6e8f3-1bc4-4d66-9d8a-71a06adc084f",
+        "lead_id": "c2e6f5d5-1dd0-4dd3-9cdc-d0e67603a8cf",
+        "workstream_type": "localos_sales",
+        "client_business_id": null,
+        "business_name": null,
+        "address": null,
+        "lead_name": "Extra СПА",
+        "email": "ExtraSpaSPB@yandex.ru",
+        "next_step": "Добавить подтверждённые факты",
+        "next_action_at": null,
+        "status": "contacted"
+      },
+      {
+        "id": "4441a6f2-6879-47da-be5f-17156b719e68",
+        "lead_id": "402f5ce1-cce8-4d3c-80fd-714ee18ab2d0",
+        "workstream_type": "localos_sales",
+        "client_business_id": null,
+        "business_name": null,
+        "address": null,
+        "lead_name": "Extra SPA",
+        "email": "ExtraSpaSPB@yandex.ru",
+        "next_step": "Добавить подтверждённые факты",
+        "next_action_at": "2026-08-14 10:00:00+00:00",
+        "status": "in_progress"
+      }
+    ],
+    "thread": {
+      "id": "adf16aa9-e74c-4430-90f3-b2a9a8e84e55",
+      "sender_account_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "provider_thread_id": "19fff3b98ffa1d6c",
+      "status": "unlinked",
+      "scope_type": "platform",
+      "business_id": null,
+      "workstream_id": null,
+      "lead_id": null,
+      "conflict_reason": null,
+      "updated_at": "2026-12-10 13:40:00.345624+00:00"
+    }
+  }
+]

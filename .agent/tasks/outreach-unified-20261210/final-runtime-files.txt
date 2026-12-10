@@ -1,0 +1,30 @@
+app
+src/services/outreach_email_adapter.py True
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_history.py True
+src/services/outreach_mail_preview.py True
+src/services/operator_async_jobs.py True
+src/api/outreach_mail_api.py True
+worker
+src/services/outreach_email_adapter.py True
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_history.py True
+src/services/outreach_mail_preview.py True
+src/services/operator_async_jobs.py True
+src/api/outreach_mail_api.py True
+operator-worker
+src/services/outreach_email_adapter.py True
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_history.py True
+src/services/outreach_mail_preview.py True
+src/services/operator_async_jobs.py True
+src/api/outreach_mail_api.py True
+outreach-worker
+src/services/outreach_email_adapter.py True
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_history.py True
+src/services/outreach_mail_preview.py True
+src/services/operator_async_jobs.py True
+src/api/outreach_mail_api.py True
+ready=200
+unauthenticated_mail_api=401

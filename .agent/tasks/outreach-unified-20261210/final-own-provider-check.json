@@ -1,0 +1,104 @@
+[
+  {
+    "provider_thread_id": "1a11c1452d13641a",
+    "messages": 13,
+    "fields_match": [
+      "provider_message_id",
+      "direction",
+      "occurred_at",
+      "from_email",
+      "to_emails",
+      "subject",
+      "body_text",
+      "has_attachments"
+    ],
+    "first": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "repeat": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "body_sha256": [
+      "bb5fa9ba9010e82fd783eecae258bc5f8517e5ca45914740ebf5c3e866d20fb1",
+      "6233ba09a9320a152b79bde0c34adfb63bf96019e2b6c40f8db2c541aacfb577",
+      "d5b8fd5c0bafd1e5f74758fd124209c4bab65a6e917d6bf62f4366fc35bedd3a",
+      "51bd5cce8dbd870abb97284e7ba1d29c8e81fd8da02eec50111fbdea0e7edf7d",
+      "7a112491685e629cd1c64e893c948911f993c6828e503a8a771c445a9f32a842",
+      "c08ae5ba2b1ee36fb75683ad67f83de0391effe0f82b519b31052fa01f414953",
+      "d21f9529361fb953ce22bc75efa0a2f47f1cff6c07c530984c0adc9a54ea261b",
+      "261e0d6e360221dcf8c0600ba16b91271e7f64a8047b1b42e5c1f6ac7b3ee86c",
+      "dc5da948f9aa128964da7e767e8d2279e59990c9b919a8658a108f3ede3ea556",
+      "15cb2b88b89ca897147e0e88286c2cc986eeb6b1517ed4849d5b23a7ee314237",
+      "5306463797c20e4edeb3ed094981ea18b082019f7aa856a150320fd1b9ce0ca1",
+      "194177eb088cd189a139723bb0cd861c19f7287fc6fd587202f228e1f22b82ca",
+      "889e5e9d3283cb7438d900df9ae8f8836571e64bdbee588c0aa7f3b3cc51a7d4"
+    ]
+  },
+  {
+    "provider_thread_id": "1a18834e652d238e",
+    "messages": 8,
+    "fields_match": [
+      "provider_message_id",
+      "direction",
+      "occurred_at",
+      "from_email",
+      "to_emails",
+      "subject",
+      "body_text",
+      "has_attachments"
+    ],
+    "first": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "repeat": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "body_sha256": [
+      "102c4eb9779151d2c2f236eaa3d506e03d61d664bf2b31902399a001bb1f52f8",
+      "2b76b921698f6d8706ecc30994386bb878b3e5c9815f2a4ee79c7e8cf92715b1",
+      "c0ac806794b4ab347c541dc667ab3cb3c5d14a37f6b2f1f6230124d1f0b3171a",
+      "5fb699b8e990dfa5e7876d1e892248f11a408d7ad05fe2f936eb737cde49fb72",
+      "d92a485815ff50988919eab95ac45f2a603a1c17beab8d926a936720fc4715aa",
+      "f66018980146ad1e21337cacc82450dbc06a85ad5d42c2904af34e7dd2423e94",
+      "5591264a6d8e2a3f15d4e2842781c4cc289dd77efb77259b98c39336a7297dec",
+      "258a25360a85548d02539ada81a5418700216b039e6a5825c2b89270fac42c3d"
+    ]
+  },
+  {
+    "provider_thread_id": "19fff3b98ffa1d6c",
+    "messages": 3,
+    "fields_match": [
+      "provider_message_id",
+      "direction",
+      "occurred_at",
+      "from_email",
+      "to_emails",
+      "subject",
+      "body_text",
+      "has_attachments"
+    ],
+    "first": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "repeat": {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    "body_sha256": [
+      "99922ba0320f3a2a55f1afb6ebeaf4db10c1c342e77f3c91f90564b3c4559da5",
+      "9af83ea85715c5dd92d20abeb472ce9fb0155e5ee28bf1b5b1af9d74cc58f8b6",
+      "afe27cef7465dc05c6237ea0c74955e17a371e52955443c66669d0d4e6b1e74f"
+    ]
+  }
+]

@@ -1,0 +1,296 @@
+{
+  "source": {
+    "version": 4,
+    "error_code": null,
+    "auto_sync_enabled": true,
+    "last_success_at": "2026-12-10 13:59:04.935871+00:00"
+  },
+  "scopes": [
+    {
+      "scope_type": "business",
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "name": "Maley — студия эстетики лица и тела",
+      "preview": {
+        "threads_checked": 0,
+        "messages": 0,
+        "matched": 0,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "4c79071f-3d9f-4f3e-b46e-23d7da7591c6",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:54:02.995259+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {},
+      "messages": 0
+    },
+    {
+      "scope_type": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "name": "Весёлая расчёска",
+      "preview": {
+        "threads_checked": 40,
+        "messages": 102,
+        "matched": 40,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "05873f1c-1c09-4326-a273-e243dc4b491f",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T11:51:26.152668+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "active": 40
+      },
+      "messages": 102
+    },
+    {
+      "scope_type": "business",
+      "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "name": "ГАРАНТ ДВ",
+      "preview": {
+        "threads_checked": 0,
+        "messages": 0,
+        "matched": 0,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "a445628e-849c-4551-a954-6d8e5289b2bc",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:54:18.582085+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {},
+      "messages": 0
+    },
+    {
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "name": "Органика",
+      "preview": {
+        "threads_checked": 75,
+        "messages": 82,
+        "matched": 74,
+        "unlinked": 1,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "6b7456c6-456b-40bd-a0a2-3ad248146e51",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T11:52:46.526642+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "active": 75
+      },
+      "messages": 82
+    },
+    {
+      "scope_type": "business",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "name": "MELIORA - Design House",
+      "preview": {
+        "threads_checked": 3,
+        "messages": 13,
+        "matched": 3,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "f0538d23-e75e-4704-87aa-7a1567de5332",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:55:24.063463+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "active": 3
+      },
+      "messages": 13
+    },
+    {
+      "scope_type": "business",
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "name": "Оливер",
+      "preview": {
+        "threads_checked": 0,
+        "messages": 0,
+        "matched": 0,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "c55e7cf4-7631-46f0-8523-540b8e6f292f",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:55:25.395215+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {},
+      "messages": 0
+    },
+    {
+      "scope_type": "business",
+      "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "name": "Каток",
+      "preview": {
+        "threads_checked": 0,
+        "messages": 0,
+        "matched": 0,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "d955183a-28d9-4d52-8560-b125c48927fa",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:56:11.423032+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {},
+      "messages": 0
+    },
+    {
+      "scope_type": "business",
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "name": "Весёлая расчёска",
+      "preview": {
+        "threads_checked": 93,
+        "messages": 146,
+        "matched": 93,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "5644c4b0-ee63-4cd8-9df1-dae6f4e3e136",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T11:01:17.455955+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "active": 93
+      },
+      "messages": 146
+    },
+    {
+      "scope_type": "business",
+      "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "name": "Альфа Моторс",
+      "preview": {
+        "threads_checked": 0,
+        "messages": 0,
+        "matched": 0,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "a4afc6dd-d21a-4d02-b1a3-8c96c24ec1e2",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T10:56:53.232369+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {},
+      "messages": 0
+    },
+    {
+      "scope_type": "business",
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "name": "Jinlian Vegan Ice Cream",
+      "preview": {
+        "threads_checked": 101,
+        "messages": 108,
+        "matched": 101,
+        "unlinked": 0,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "6927da0a-c8b2-4c4d-9f0a-0c8b060061e4",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T11:09:03.900060+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "active": 101
+      },
+      "messages": 108
+    },
+    {
+      "scope_type": "platform",
+      "business_id": null,
+      "name": "LocalOS",
+      "preview": {
+        "threads_checked": 1729,
+        "messages": 3881,
+        "matched": 1728,
+        "unlinked": 1,
+        "conflicts": 0,
+        "skipped": 0,
+        "job_id": "c552d37a-79a9-4b5b-9ada-74a2190c4dbb",
+        "status": "completed",
+        "complete": true,
+        "checked_at": "2026-12-10T12:09:39.038138+00:00",
+        "error": false,
+        "dry_run": true,
+        "sent_count": 0
+      },
+      "threads": {
+        "unlinked": 1,
+        "active": 1728
+      },
+      "messages": 3881
+    }
+  ],
+  "fixed": [
+    {
+      "provider_thread_id": "1a1695a0de151d52",
+      "scope_type": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "status": "active",
+      "history_complete": true
+    },
+    {
+      "provider_thread_id": "1a16974f893f2588",
+      "scope_type": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "status": "active",
+      "history_complete": true
+    },
+    {
+      "provider_thread_id": "1a1f3da4dc598d5b",
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "status": "active",
+      "history_complete": true
+    },
+    {
+      "provider_thread_id": "1a1f3da5ab4b16ab",
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "status": "active",
+      "history_complete": true
+    }
+  ],
+  "duplicate_provider_messages": 0
+}
