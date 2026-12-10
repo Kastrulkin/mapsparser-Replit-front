@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { contentSettingsCopy } from '@/i18n/contentSettingsCopy';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
@@ -104,7 +105,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
     <Dialog open={open && !references} onOpenChange={value => { if (!value) requestClose('close'); }}>
       <DialogContent className={`flex max-h-[90dvh] flex-col overflow-hidden text-foreground sm:max-w-xl ${headers ? 'dark' : ''}`}>
         <DialogHeader><DialogTitle>{copy.title}</DialogTitle><DialogDescription>{copy.intro}</DialogDescription></DialogHeader>
-        <Button id="content-references-button" variant="outline" disabled={busy} onClick={() => setReferences(true)}>{referenceLanguage === 'ru' ? 'Источники и подходы' : contentReferencePanelCopy[referenceLanguage][4]}</Button>
+        <Button id="content-references-button" variant="outline" disabled={busy} onClick={() => setReferences(true)}>{contentReferencePanelCopy[referenceLanguage][4]}</Button>
         <Button variant="ghost" className="h-auto min-h-11 whitespace-normal" disabled={busy} onClick={() => requestClose('knowledge')}>{copy.knowledge}</Button>
         <nav aria-label={copy.navigation} className="grid grid-cols-3 gap-2">{steps.map((label, index) => <Button key={label} className="h-auto min-h-11 min-w-0 whitespace-normal px-2 text-xs" variant={step === index ? 'default' : 'outline'} aria-current={step === index ? 'step' : undefined} disabled={busy} onClick={() => setStep(index)}>{label}</Button>)}</nav>
         {busy && !profile && <p role="status">{copy.loading}</p>}
@@ -120,7 +121,7 @@ export function ContentPersonalization({ businessId, open, onOpenChange, headers
           {step === 1 && <label className="block space-y-2"><span>{copy.audience}</span><Textarea disabled={busy} value={audience} maxLength={6000} onChange={event => setAudience(event.target.value)} placeholder={copy.audienceHint} /></label>}
           {step === 2 && <>
             <label className="block space-y-2"><span>{copy.tone}</span><Textarea disabled={busy} value={tone} maxLength={600} onChange={event => setTone(event.target.value)} placeholder={copy.toneHint} /></label>
-            <details><summary className="min-h-11 cursor-pointer py-2">{copy.examples} · {new Intl.NumberFormat(referenceLanguage).format(profile.examples?.length ?? 0)}</summary>
+            <details><summary className="min-h-11 cursor-pointer py-2">{copy.examples} · {localizedNumberFormat(referenceLanguage).format(profile.examples?.length ?? 0)}</summary>
               <label className="block space-y-2"><span>{copy.example}</span><Textarea disabled={busy} value={example} maxLength={12000} onChange={event => setExample(event.target.value)} /></label>
               <Button variant="outline" disabled={busy || example.trim().length < 20} onClick={() => void changeExample()}>{copy.add}</Button>
               {profile.examples?.map(item => <div key={item.id} className="border-b py-3"><p className="whitespace-pre-wrap text-sm">{item.text}</p><Button variant="ghost" disabled={busy} onClick={() => void changeExample(item.id)}>{copy.remove}</Button></div>)}

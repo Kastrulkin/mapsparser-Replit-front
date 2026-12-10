@@ -1,3 +1,4 @@
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { contentReferencePanelCopy } from '@/i18n/contentReferencePanelCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { contentReferenceFormCopy } from '@/i18n/contentReferenceFormCopy';
@@ -132,7 +133,7 @@ export function ContentReferences({ businessId, open, onOpenChange, language: re
           <label className="flex min-h-11 items-start gap-2 py-2 text-sm"><input type="checkbox" checked={share} onChange={(e) => setShare(e.target.checked)} disabled={busy} className="mt-1" /><span>{formShare}</span></label>
           <Button type="submit" disabled={busy}>{busy ? formSaving : formSave}</Button>
         </form>}
-        {data.can_moderate && <details className="border-t pt-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{panelModeration} · {data.pending.length}</summary>
+        {data.can_moderate && <details className="border-t pt-4"><summary className="min-h-11 cursor-pointer py-2 font-medium">{panelModeration} · {localizedNumberFormat(language).format(data.pending.length)}</summary>
           <p className="mb-3 text-sm text-muted-foreground">{panelReview}</p>
           {data.pending.map((item) => <article key={item.id} className="space-y-2 border-t py-4">
             <h4 className="font-medium">{item.source_name}</h4><p className="whitespace-pre-wrap break-words text-sm">{item.techniques.join(' · ')}</p>{link(item)}
