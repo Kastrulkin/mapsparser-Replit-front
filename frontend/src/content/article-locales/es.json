@@ -189,60 +189,60 @@
     ]
   },
   {
-    "title": "Una clienta cancela con dos horas de antelación. ¿Cómo cubrir el hueco?",
+    "title": "Una clienta cancela dos horas antes. ¿Cómo cubres el hueco?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "A las 14:00, una clienta cancela su manicura de las 16:00. La siguiente cita es a las 17:30. Antes de anunciar el hueco en redes, revisa los mensajes: quizá alguien ya había pedido cita para después de las cuatro.",
+    "excerpt": "A las 14:00 una clienta cancela su manicura de las 16:00. La siguiente cita es a las 17:30. Antes de anunciar el hueco en una historia, revisa quién había pedido hora a partir de las cuatro.",
     "category": "Clientes",
     "tags": [
-      "Salones de belleza",
-      "Cancelar grabación",
+      "salones de belleza",
+      "cancelaciones",
       "lista de espera",
-      "Trabajando con clientes"
+      "seguimiento de clientes"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
-    "coverAlt": "Silla libre en la mesa de manicura del salón.",
-    "seoTitle": "Una clienta cancela con dos horas de antelación. ¿Cómo cubrir el hueco? | LocalOS",
-    "seoDescription": "A las 14:00, una clienta cancela su manicura de las 16:00. La siguiente cita es a las 17:30. Antes de anunciar el hueco en redes, revisa los mensajes: quizá alguien ya había pedido cita para después de las cuatro.",
+    "coverAlt": "Una silla vacía frente a una mesa de manicura en el salón",
+    "seoTitle": "Cómo cubrir una cita cancelada a última hora en tu salón | LocalOS",
+    "seoDescription": "Cuatro pasos para cubrir una cancelación en el salón: calcula qué servicio cabe, contacta con la lista de espera y mide el tiempo que quedó libre.",
     "draft": false,
     "body": [
       {
-        "title": "Paso 1: Calcula lo que cabe en la ventana",
-        "body": "Hay 90 minutos entre las 16:00 y las 17:30. Si se necesitan 10 minutos para limpiar y preparar la mesa, quedan 80 para el servicio en sí.",
+        "title": "Paso 1. Calcula qué servicio cabe en el hueco",
+        "body": "De 16:00 a 17:30 hay 90 minutos. Si limpiar y preparar la mesa lleva 10, quedan 80 para el servicio.",
         "items": [
-          "Abra el horario de un maestro específico y vea qué tiene tiempo para hacer. Una manicura sin recubrimiento puede encajar, pero una manicura con eliminación y un nuevo recubrimiento puede ocupar toda la ventana y retrasar al siguiente cliente. Comprueba la duración antes de ofrecer la hora."
+          "Consulta la agenda de la profesional antes de ofrecer el hueco. Una manicura sin esmalte puede caber. Retirar el esmalte anterior y aplicar uno nuevo puede llevar más tiempo y retrasar la siguiente cita."
         ]
       },
       {
-        "title": "Paso 2. Escribe a quienes ya pidieron tiempo.",
-        "body": "Obviamente, empieza por la lista de espera. Si aún no está allí, abra la correspondencia reciente. Alguien preguntó sobre el día de hoy, a alguien le ofrecieron una hora inconveniente, alguien pidió llamar si había un lugar disponible con su maestro.",
+        "title": "Paso 2. Escribe a quienes ya habían pedido esa hora",
+        "body": "Empieza por la lista de espera. Si aún no tienes una, revisa los mensajes recientes. Puede que alguien preguntara por hoy, rechazara una hora que no le venía bien o pidiera que le avisaras si se liberaba su profesional habitual.",
         "items": [
-          "Si tanto el horario como el servicio son los adecuados, escriba específicamente:",
-          "\"¡Olga, buenas tardes! Preguntaste sobre la manicura de Anna después de las cuatro. Ella tuvo tiempo libre hoy a las 16:00. Tendremos tiempo para hacer una manicura sin recubrimiento. ¿Es adecuado para ti? \"",
-          "Tan pronto como el cliente confirme la entrada, colóquela inmediatamente en el diario. Si tu tiempo libre ya fue publicado en tu historia, actualiza la publicación para que el administrador no siga respondiendo a una ventana ocupada."
+          "Si encajan la hora y el servicio, ofrece una opción concreta.",
+          "«Hola, Olga. Preguntaste por una manicura con Anna después de las cuatro. Hoy tiene un hueco a las 16:00 para una manicura sin esmalte. ¿Te viene bien?»",
+          "En cuanto confirme, anota la cita en la agenda. Si anunciaste el hueco en una historia, actualízala para que recepción no siga respondiendo sobre una hora que ya está ocupada."
         ]
       },
       {
-        "title": "Paso 3: crea una lista de espera para la próxima cancelación",
-        "body": "Cuando el horario sugerido no le conviene a la persona, pregúntale si le gustaría que le envíen un mensaje de texto si hay otro disponible. Anota el servicio, el técnico, los días convenientes y cuánto tiempo necesita una persona para llegar al salón.",
+        "title": "Paso 3. Prepara una lista de espera para la próxima cancelación",
+        "body": "Si la hora no le viene bien, pregunta si quiere que le avises cuando se libere otra. Apunta el servicio, la profesional que prefiere, los días que le van bien y con cuánto margen necesita que le avises.",
         "items": [
-          "\"Manicura, de lunes a viernes a partir de las 16:00, cualquier maestro, avise con al menos una hora de antelación\": esto es suficiente para que el administrador comprenda rápidamente quién es el adecuado para la ventana a las 16:00."
+          "Una nota como «Manicura, entre semana a partir de las 16:00, cualquier profesional, avisar con al menos una hora de margen» basta para saber a quién escribir si se libera esa hora."
         ]
       },
       {
-        "title": "Paso 4. Al final de la semana, cuenta las horas.",
-        "body": "Digamos que una semana de cancelaciones y no presentaciones libera seis horas en el cronograma. Las visitas que se realizaron duraron dos horas y media. Tres horas y media quedaron vacías. Si después de cancelar una cita de hora y media, configuras un servicio de media hora, cuenta sólo esa media hora.",
+        "title": "Paso 4. Cuenta las horas al final de la semana",
+        "body": "Imagina que las cancelaciones y las ausencias liberaron seis horas. Las citas que las sustituyeron ocuparon dos horas y media. Quedaron tres horas y media vacías. Si cubriste un hueco de 90 minutos con un servicio de 30, apunta solo los 30 minutos recuperados.",
         "items": [
-          "Vea dónde suele quedar vacío. Si las cancelaciones llegan con varias horas de anticipación y cada vez tiene que buscar clientes adecuados en la correspondencia, comience con una lista de espera. Si se crean ventanas debido a no presentarse, verifique cómo confirma las citas y si el cliente recibe un recordatorio."
+          "Mira cuándo se acumulan los huecos. Si suelen avisar unas horas antes y cada vez tienes que buscar entre mensajes, prepara una lista de espera. Si predominan las ausencias sin aviso, revisa cómo confirmas las citas y si llegan los recordatorios."
         ]
       },
       {
-        "title": "Automatización del trabajo con clientes.",
-        "body": "Si desea realizar este tipo de trabajo con regularidad, comience con una regla para el administrador. Por ejemplo, al cancelar, primero verifique quién está esperando este servicio de este especialista. Automatización del trabajo con clientes en LocalOS.",
+        "title": "Seguimiento de clientes con LocalOS",
+        "body": "Empieza por una regla para recepción: si alguien cancela, comprueba quién espera ese mismo servicio con esa profesional. Descubre cómo automatizar el seguimiento de clientes en LocalOS.",
         "bodyLinks": [
           {
-            "text": "Automatización del trabajo con clientes en LocalOS.",
+            "text": "cómo automatizar el seguimiento de clientes en LocalOS",
             "href": "/"
           }
         ]

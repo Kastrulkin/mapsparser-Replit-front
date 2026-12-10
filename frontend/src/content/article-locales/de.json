@@ -189,60 +189,60 @@
     ]
   },
   {
-    "title": "Der Kunde sagte den Termin zwei Stunden vorher ab. Wie füllt man ein Fenster?",
+    "title": "Ein Kunde sagt zwei Stunden vorher ab. Wie besetzen Sie den freien Termin?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "Um 14:00 Uhr sagt der Kunde die Maniküre für 16:00 Uhr ab. Der nächste Besuch beim Meister ist um 17:30 Uhr. Der Administrator veröffentlicht eine Story „Fenster ist verfügbar geworden“ und wartet. Und in der gestrigen Korrespondenz gibt es eine Nachricht von einem Kunden, der gerade darum gebeten hat, sie nach vier Uhr aufzunehmen. Nach der Stornierung ist zunächst zu prüfen, wer diesen Zeitraum bereits beantragt hat.",
+    "excerpt": "Um 14 Uhr sagt eine Kundin ihre Maniküre um 16 Uhr ab. Der nächste Termin der Mitarbeiterin ist um 17:30 Uhr. Bevor Sie den freien Termin in einer Story teilen, prüfen Sie, wer bereits nach einem Termin ab 16 Uhr gefragt hat.",
     "category": "Kunden",
     "tags": [
-      "Schönheitssalons",
-      "Aufnahme abbrechen",
+      "Kosmetikstudios",
+      "Terminabsagen",
       "Warteliste",
-      "Arbeiten mit Kunden"
+      "Kundenbetreuung"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
-    "coverAlt": "Freier Stuhl am Maniküretisch im Salon",
-    "seoTitle": "So füllen Sie das Fenster nach der Absage eines Termins im Salon – LocalOS",
-    "seoDescription": "Vier Schritte für den Salon nach einer Terminabsage. So wählen Sie eine Dienstleistung aus, bieten Kunden auf der Warteliste Zeit an und zählen die verfügbaren Stunden.",
+    "coverAlt": "Ein freier Stuhl am Maniküretisch im Salon",
+    "seoTitle": "Kurzfristige Absage im Salon: So besetzen Sie den Termin | LocalOS",
+    "seoDescription": "Vier Schritte nach einer kurzfristigen Absage im Salon: passende Leistung wählen, Interessenten auf der Warteliste anschreiben und freie Stunden erfassen.",
     "draft": false,
     "body": [
       {
-        "title": "Schritt 1: Berechnen Sie, was in das Fenster passt",
-        "body": "Zwischen 16:00 und 17:30 Uhr liegen 90 Minuten. Wenn das Reinigen und Vorbereiten des Tisches 10 Minuten dauert, bleiben 80 Minuten für den Service selbst übrig.",
+        "title": "Schritt 1. Prüfen Sie, welche Leistung in den freien Termin passt",
+        "body": "Von 16 bis 17:30 Uhr haben Sie 90 Minuten. Wenn Reinigung und Vorbereitung des Tisches 10 Minuten dauern, bleiben 80 Minuten für die Behandlung.",
         "items": [
-          "Öffnen Sie den Zeitplan eines bestimmten Meisters und sehen Sie, wofür er Zeit hat. Eine Maniküre ohne Beschichtung kann passen, aber eine Maniküre mit Entfernung und neuer Beschichtung kann das gesamte Fenster einnehmen und den nächsten Kunden verzögern. Überprüfen Sie die Dauer, bevor Sie die Zeit anbieten."
+          "Schauen Sie vor dem Angebot in den Terminplan der Mitarbeiterin. Eine Maniküre ohne Lack kann in die Zeit passen. Das Entfernen von Gel und ein neuer Auftrag können länger dauern und den nächsten Termin verzögern."
         ]
       },
       {
-        "title": "Schritt 2. Schreiben Sie denjenigen, die bereits um Zeit gebeten haben",
-        "body": "Beginnen Sie natürlich mit der Warteliste. Wenn es noch nicht vorhanden ist, öffnen Sie die aktuelle Korrespondenz. Jemand fragte nach dem heutigen Tag, jemandem wurde eine ungünstige Stunde angeboten, jemand bat darum, anzurufen, ob bei seinem Herrn ein Platz frei würde.",
+        "title": "Schritt 2. Schreiben Sie zuerst den Personen, die nach dieser Uhrzeit gefragt haben",
+        "body": "Beginnen Sie mit der Warteliste. Falls es noch keine gibt, sehen Sie in den letzten Nachrichten nach. Vielleicht hat jemand nach einem Termin für heute gefragt, eine andere Uhrzeit abgelehnt oder um eine Nachricht gebeten, sobald die gewohnte Mitarbeiterin Zeit hat.",
         "items": [
-          "Wenn sowohl der Zeitpunkt als auch der Service passen, schreiben Sie konkret:",
-          "„Olga, guten Tag! Du hast nach Annas Maniküre nach vier Uhr gefragt. Sie hatte heute um 16:00 Uhr Freizeit. Wir werden Zeit haben, eine Maniküre ohne Beschichtung zu machen. Ist das das Richtige für dich?",
-          "Sobald der Kunde den Eintrag bestätigt, tragen Sie ihn sofort in das Journal ein. Wenn Ihre Freizeit bereits in Ihrer Story veröffentlicht wurde, aktualisieren Sie den Beitrag, damit der Administrator nicht weiterhin auf ein besetztes Fenster antwortet."
+          "Wenn Uhrzeit und Leistung passen, machen Sie ein konkretes Angebot.",
+          "„Hallo Olga, Sie hatten nach einer Maniküre bei Anna ab 16 Uhr gefragt. Heute ist um 16 Uhr ein Termin für eine Maniküre ohne Lack frei geworden. Passt Ihnen das?“",
+          "Sobald die Kundin zusagt, tragen Sie den Termin in den Kalender ein. Wenn Sie den freien Termin in einer Story angekündigt haben, aktualisieren Sie den Beitrag. So beantwortet der Empfang keine Anfragen mehr zu einem bereits vergebenen Termin."
         ]
       },
       {
-        "title": "Schritt 3: Erstellen Sie eine Warteliste für die nächste Stornierung",
-        "body": "Wenn die vorgeschlagene Zeit nicht zu der Person passt, fragen Sie sie, ob sie eine SMS erhalten möchte, wenn eine andere Zeit frei wird. Notieren Sie den Service, den Techniker, günstige Tage und wie viel Zeit eine Person benötigt, um zum Salon zu gelangen.",
+        "title": "Schritt 3. Führen Sie eine Warteliste für die nächste Absage",
+        "body": "Wenn die vorgeschlagene Zeit nicht passt, fragen Sie, ob die Kundin bei einem anderen freien Termin benachrichtigt werden möchte. Notieren Sie die Leistung, die gewünschte Mitarbeiterin, passende Wochentage und die nötige Vorlaufzeit.",
         "items": [
-          "„Maniküre, werktags ab 16:00 Uhr, jeder Meister, geben Sie mindestens eine Stunde Vorlauf“ – das reicht aus, damit der Administrator schnell erkennt, wer für das Fenster um 16:00 Uhr geeignet ist."
+          "Ein Eintrag wie „Maniküre, werktags ab 16 Uhr, Mitarbeiterin egal, mindestens eine Stunde Vorlauf“ zeigt, wen der Empfang bei einem freien Termin um 16 Uhr anschreiben kann."
         ]
       },
       {
-        "title": "Schritt 4. Zählen Sie am Ende der Woche die Stunden.",
-        "body": "Nehmen wir an, eine Woche voller Stornierungen und Nichterscheinen spart sechs Stunden im Zeitplan. Die durchgeführten Besichtigungen dauerten zweieinhalb Stunden. Dreieinhalb Stunden blieben leer. Wenn Sie nach der Absage eines anderthalbstündigen Termins einen halbstündigen Gottesdienst vereinbaren, zählen Sie nur diese halbe Stunde.",
+        "title": "Schritt 4. Rechnen Sie am Ende der Woche nach",
+        "body": "Angenommen, Absagen und nicht wahrgenommene Termine haben sechs Stunden freigemacht. Neue Termine haben davon zweieinhalb Stunden belegt. Dreieinhalb Stunden blieben frei. Wenn eine Behandlung von 30 Minuten einen Teil eines 90-Minuten-Termins füllt, zählen Sie nur die 30 Minuten.",
         "items": [
-          "Sehen Sie, wo es am häufigsten leer bleibt. Wenn Absagen mehrere Stunden im Voraus eintreffen und Sie in der Korrespondenz jedes Mal nach geeigneten Kunden suchen müssen, beginnen Sie mit einer Warteliste. Wenn aufgrund von Nichterscheinen Zeitfenster entstehen, prüfen Sie, wie Sie Termine bestätigen und ob der Kunde eine Erinnerung erhält."
+          "Prüfen Sie, wann die meisten Lücken entstehen. Wenn Kunden einige Stunden vorher absagen und Sie jedes Mal alte Nachrichten durchsuchen, setzen Sie eine Warteliste auf. Wenn Kunden häufig ohne Absage fernbleiben, prüfen Sie Ihre Terminbestätigungen und Erinnerungen."
         ]
       },
       {
-        "title": "Automatisierung der Arbeit mit Kunden",
-        "body": "Wenn Sie diese Art von Arbeit regelmäßig erledigen möchten, beginnen Sie mit einer Regel für den Administrator. Prüfen Sie beispielsweise bei einer Stornierung zunächst, wer auf diesen Service dieses Spezialisten wartet. Automatisierung der Arbeit mit Kunden in LocalOS.",
+        "title": "Kundenbetreuung mit LocalOS",
+        "body": "Beginnen Sie mit einer Regel für den Empfang: Bei einer Absage zuerst nachsehen, wer auf dieselbe Leistung bei dieser Mitarbeiterin wartet. Erfahren Sie, wie Sie die Kundenbetreuung mit LocalOS automatisieren können.",
         "bodyLinks": [
           {
-            "text": "Automatisierung der Arbeit mit Kunden in LocalOS",
+            "text": "die Kundenbetreuung mit LocalOS automatisieren",
             "href": "/"
           }
         ]
