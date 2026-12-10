@@ -1,3 +1,4 @@
+import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { partnershipCatalogCopy, partnershipCatalogCardCopy, partnershipCatalogStatusCopy } from '@/i18n/partnershipCatalogCopy';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
 import { PreparedPartnershipMessages } from '@/components/prospecting/PreparedPartnershipMessages';
@@ -534,7 +535,7 @@ export const PartnershipSearchPage: React.FC = () => {
   const partnershipCopy = getPartnershipWorkspaceCopy(language);
   const [networkTitle, catalogTitle, catalogIntro, adminLeads, searchLabel, searchButton, emptyTitle, emptyFiltered, emptyCatalog, resetSearch] = partnershipCatalogCopy[language];
   const [catalogLabel, unnamedPartner, missingCategory, ratingLabel, reviewCount, shortlisted, addToShortlist, upgradeTitle, upgradeHint, upgradeAction] = partnershipCatalogCardCopy[language];
-  const [partnerLoadError, shortlistError, adminCatalogHint] = partnershipCatalogStatusCopy[language];
+  const [partnerLoadError, shortlistError] = partnershipCatalogStatusCopy[language];
   const [searchParams, setSearchParams] = useSearchParams();
   const showDemoPartner = searchParams.get('demo') === 'romashka';
   const requestedLeadId = searchParams.get('lead');
@@ -2334,23 +2335,19 @@ export const PartnershipSearchPage: React.FC = () => {
     void updateLeadStageOptimistic(lead.id, PIPELINE_POSTPONED, deferred);
   };
 
-  if (controlScope?.kind === 'network') return <div className="space-y-4"><h1 className="text-2xl font-semibold">{networkTitle}</h1><PartnershipResults scope={controlScope} openWork={id => { if (id) onControlScopeChange?.({ kind: 'business', id, name: businesses.find(business => business.id === id)?.name || id }); }} /></div>;
+  if (controlScope?.kind === 'network') return <div className="space-y-4"><DashboardPageHeader title={networkTitle} /><PartnershipResults scope={controlScope} openWork={id => { if (id) onControlScopeChange?.({ kind: 'business', id, name: businesses.find(business => business.id === id)?.name || id }); }} /></div>;
   if (!partnershipAccess.allowed && currentBusinessId) {
     return (
       <div className="space-y-6 pb-24">
-        <header className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.08),0_18px_45px_-34px_rgba(15,23,42,0.45)] sm:p-8">
-          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-emerald-700">{catalogLabel}</p>
-          <h1 className="mt-2 text-balance text-3xl font-semibold text-slate-950">{catalogTitle}</h1>
-          <p className="mt-3 max-w-2xl text-pretty text-sm leading-6 text-slate-600">{catalogIntro}</p>
-          {user?.is_superadmin === true && !user?.demo_mode ? (
-            <div className="mt-5 space-y-3">
-              <p className="text-sm leading-6 text-slate-600">{adminCatalogHint}</p>
-              <Button variant="outline" className="min-h-11" asChild>
-                <Link to="/dashboard/bazich?tab=prospecting">{adminLeads}</Link>
-              </Button>
-            </div>
+        <DashboardPageHeader
+          title={catalogTitle}
+          description={catalogIntro}
+          actions={user?.is_superadmin === true && !user?.demo_mode ? (
+            <Button variant="outline" className="min-h-11" asChild>
+              <Link to="/dashboard/bazich?tab=prospecting">{adminLeads}</Link>
+            </Button>
           ) : null}
-        </header>
+        />
         <section className="rounded-[24px] bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]">
           <label className="text-sm font-semibold text-slate-700">{searchLabel}<input ref={catalogQueryRef} value={query} onChange={(event) => setQuery(event.target.value)} onKeyDown={(event) => { if (event.key === 'Enter') void loadLeads(query); }} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 px-3 text-sm" /></label>
           <button type="button" onClick={() => void loadLeads(query)} className="mt-3 min-h-11 rounded-xl bg-slate-950 px-5 text-sm font-semibold text-white transition-transform active:scale-[0.96]">{searchButton}</button>
