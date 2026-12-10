@@ -750,9 +750,13 @@ const PLATFORM_LABELS: Record<string, string> = {
   yandex_maps: 'Яндекс',
 };
 
-const formatPlatformLabel = (value?: string) => {
+const formatPlatformLabel = (value: string | undefined, language: keyof typeof publicationChannelStatus) => {
   const key = String(value || '').trim();
-  if (!key) return 'Канал';
+  if (!key) {
+    return { ru: 'Канал', en: 'Channel', es: 'Canal', fr: 'Canal', de: 'Kanal', el: 'Κανάλι', tr: 'Kanal', ar: 'القناة', th: 'ช่องทาง', hy: 'Ալիք', ha: 'Tasha', kk: 'Арна' }[language];
+  }
+  if (language !== 'ru' && ['yandex_maps', 'Яндекс', 'Яндекс Карты'].includes(key)) return 'Yandex';
+  if (language !== 'ru' && ['two_gis', '2ГИС'].includes(key)) return '2GIS';
   return PLATFORM_LABELS[key] || key;
 };
 
@@ -765,9 +769,9 @@ const groupPostsByItem = (posts: SocialPost[]) => {
   }, {});
 };
 
-const platformShortLabel = (post: SocialPost) => {
+const platformShortLabel = (post: SocialPost, language: keyof typeof publicationChannelStatus) => {
   const label = String(post.platform_label || post.platform || '').trim();
-  return formatPlatformLabel(label);
+  return formatPlatformLabel(label, language);
 };
 
 const CALENDAR_CHANNEL_ICONS = {
@@ -1787,7 +1791,7 @@ function ContentWorkspace() {
       });
       await loadSocialPosts(currentPlan.id);
       setEditingPlatformPostId('');
-      setActionMessage(editorCopy[5].replace('{platform}', platformShortLabel(post)));
+      setActionMessage(editorCopy[5].replace('{platform}', platformShortLabel(post, language)));
     } catch (platformError) {
       setError(language === 'ru' && platformError instanceof Error ? platformError.message : editorCopy[6]);
     } finally {
@@ -1845,7 +1849,7 @@ function ContentWorkspace() {
       if (!isCurrentPublicationScope(planId, loadSequence)) return;
       await loadSocialPosts(planId, loadSequence);
       if (isCurrentPublicationScope(planId, loadSequence)) {
-        setActionMessage(confirmationCopy[5].replace('{platform}', platformShortLabel(post)));
+        setActionMessage(confirmationCopy[5].replace('{platform}', platformShortLabel(post, language)));
       }
     } catch (markError) {
       if (isCurrentPublicationScope(planId, loadSequence)) {
@@ -1867,7 +1871,7 @@ function ContentWorkspace() {
         body: JSON.stringify({ reason: 'Ручное размещение выбрано в контент-плане.' }),
       });
       await loadSocialPosts(currentPlan.id);
-      setActionMessage(preparationCopy[2].replace('{platform}', platformShortLabel(post)));
+      setActionMessage(preparationCopy[2].replace('{platform}', platformShortLabel(post, language)));
       setChannelDetailsOpen(true);
     } catch (manualError) {
       setError(language === 'ru' && manualError instanceof Error ? manualError.message : preparationCopy[3]);
@@ -1969,7 +1973,7 @@ function ContentWorkspace() {
           setError(approve);
         } else if (posts.some((post) => isAutomaticSendBlockedStatus(post.status) || isPlatformRuleBlocked(post))) {
           const blockedPosts = posts.filter((post) => isAutomaticSendBlockedStatus(post.status) || isPlatformRuleBlocked(post));
-          const blockedLabels = blockedPosts.map((post) => platformShortLabel(post)).filter(Boolean).join(', ');
+          const blockedLabels = blockedPosts.map((post) => platformShortLabel(post, language)).filter(Boolean).join(', ');
           const firstError = getPrimaryBlockedPostMessage(blockedPosts);
           setError(
             language !== 'ru' ? [blockedLabels, blocked].filter(Boolean).join(' · ') : firstError
@@ -1992,7 +1996,7 @@ function ContentWorkspace() {
       const handledPosts = queuedPosts.filter((post: SocialPost) => isQueuedOrHandledStatus(post.status));
       await loadSocialPosts(currentPlan.id);
       if (blockedPosts.length > 0) {
-        const blockedLabels = blockedPosts.map((post: SocialPost) => platformShortLabel(post)).filter(Boolean).join(', ');
+        const blockedLabels = blockedPosts.map((post: SocialPost) => platformShortLabel(post, language)).filter(Boolean).join(', ');
         const firstError = getPrimaryBlockedPostMessage(blockedPosts);
         setError(
           language !== 'ru' ? [blockedLabels, blocked].filter(Boolean).join(' · ') : firstError
@@ -2239,7 +2243,7 @@ function ContentWorkspace() {
                       )}
                     >
                       <div className="flex items-center justify-between gap-3 text-sm font-semibold">
-                        <span>{channel.key === 'yandex_maps' && language !== 'ru' ? 'Yandex' : channel.label}</span>
+                        <span>{formatPlatformLabel(channel.key, language)}</span>
                         {createDraft.channels[channel.key] ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4 opacity-40" />}
                       </div>
                       <div className={cn('mt-1 text-xs', createDraft.channels[channel.key] ? 'text-slate-300' : 'text-slate-500')}>
@@ -2737,7 +2741,7 @@ function ContentWorkspace() {
                     <div className="flex flex-wrap gap-1.5">
                       {(asset.suitable_platforms || []).slice(0, 4).map((platform) => (
                         <span key={platform} className="rounded-full bg-slate-100 px-2 py-1 text-[11px] font-medium text-slate-600">
-                          {language !== 'ru' && platform === 'yandex_maps' ? 'Yandex' : language !== 'ru' && platform === 'two_gis' ? '2GIS' : formatPlatformLabel(platform)}
+                          {formatPlatformLabel(platform, language)}
                         </span>
                       ))}
                       {(asset.suitable_platforms || []).length === 0 ? (
@@ -3377,7 +3381,7 @@ function ContentWorkspace() {
                                   )}
                                 >
                                   <Check className={cn('h-3.5 w-3.5', selected ? 'opacity-100' : 'opacity-20')} />
-                                  {channel.label}
+                                  {formatPlatformLabel(channel.key, language)}
                                 </button>
                               );
                             })}
@@ -3398,8 +3402,8 @@ function ContentWorkspace() {
                               return (
                                 <div key={post.id} className="rounded-2xl bg-slate-50 px-3 py-3 ring-1 ring-slate-100">
                                   <div className="flex items-center justify-between gap-2">
-                                    <span className="text-sm font-semibold text-slate-900">{platformShortLabel(post)}</span>
-                                    <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1', getStatusClassName(statusLabel))}>
+                                    <span className="text-sm font-semibold text-slate-900">{platformShortLabel(post, language)}</span>
+                                    <span className={cn('rounded-full px-2.5 py-1 text-[11px] font-semibold ring-1', getStatusClassName(getChannelStatusDisplay(post, 'ru')))}>
                                       {statusLabel}
                                     </span>
                                   </div>
