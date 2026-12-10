@@ -99,90 +99,90 @@
     "related": []
   },
   {
-    "title": "Salonda fiyatlar nasıl artırılır ve müşteriler nasıl uyarılır",
+    "title": "Kuaför salonunda fiyatlar nasıl artırılır, müşterilere nasıl duyurulur?",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "Kök boyamanın maliyeti 2.000 liradır. Salon fiyatı 2.250 TL'ye çıkaracak. Usta çekin% 40'ını alır, bu nedenle malzeme tüketimi değişmezse, ilave 250 TL'den salonun 150 TL'si kalacaktır. Fiyat listesini güncellemeden önce iki soruyu yanıtlayın. Aynı tutarı kazanmak için yeni fiyatla kaç ziyarete ihtiyacınız var? Peki yönetici, halihazırda kaydolmuş bir müşteriye ne kadar bilgi verecek?",
+    "excerpt": "Dip boya fiyatı 2.000 TL’den 2.250 TL’ye çıkıyor. Kuaför fiyatın %40’ını alıyorsa ve malzeme gideri değişmiyorsa, sabit giderler düşülmeden önce salona randevu başına 150 TL daha fazla kalır. Yeni fiyatla kaç randevu gerektiğini hesaplayın ve randevu almış müşterilere ödeyecekleri tutarı bildirin.",
     "category": "Finans",
     "tags": [
-      "Güzellik salonları",
+      "Kuaför salonları",
       "Fiyatlar",
       "Fiyat listesi",
-      "Müşterilerle çalışmak"
+      "Müşteri iletişimi"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
-    "coverAlt": "Renkçi salonda boyayı tartıyor",
-    "seoTitle": "Bir güzellik salonunda fiyatlar nasıl artırılır ve müşteriler nasıl uyarılır - LocalOS",
-    "seoDescription": "Bir hizmetin fiyatı nasıl yeniden hesaplanır, müşteriler nasıl uyarılır ve fiyat listesi nasıl güncellenir? Köklerin renklendirilmesi için hesaplama örneği.",
+    "coverAlt": "Kuaför salonda saç boyasını tartıyor",
+    "seoTitle": "Kuaför salonunda fiyatlar nasıl artırılır, müşterilere nasıl duyurulur? | LocalOS",
+    "seoDescription": "Dip boya fiyatı 2.000 TL’den 2.250 TL’ye çıkıyor. Kuaför fiyatın %40’ını alıyorsa ve malzeme gideri değişmiyorsa, sabit giderler düşülmeden önce salona randevu başına 150 TL daha fazla kalır. Yeni fiyatla kaç randevu gerektiğini hesaplayın ve randevu almış müşterilere ödeyecekleri tutarı bildirin.",
     "draft": false,
     "body": [
       {
-        "title": "Adım 1. Bir hizmeti sayın",
-        "body": "Son birkaç kök lekesini alın. Ne kadar sürdüğünü, ne kadar boya kullanıldığını ve teknisyene ne kadar ödediğinizi görün. Aynı isimle bir buçuk, iki buçuk saatlik ziyaretler varsa bunları ayrı sayın. Belki de onlar için fiyatta açık bir fark olan iki pozisyon oluşturmaya değer.",
+        "title": "Bir işlemin maliyetini hesaplayın",
+        "body": "Son dip boya randevularına bakın. Her işlem ne kadar sürdü, ne kadar boya kullanıldı ve kuaföre ne kadar ödeme yaptınız? Kimi randevu bir buçuk, kimi iki buçuk saat sürdüyse maliyetlerini ayrı hesaplayın. Bunları farklı fiyatlarla iki ayrı işlem olarak sunabilirsiniz.",
         "table": {
-          "caption": "İki saatlik kök renklendirme örneği. Malzemelerin maliyeti 450 TL, usta% 40 alıyor.",
+          "caption": "İki saatlik bir dip boya örneği. Malzeme gideri 450 TL, kuaförün payı fiyatın %40’ı.",
           "headers": [
-            "Tek ziyarette",
+            "Randevu başına",
             "Eski fiyat",
             "Yeni fiyat"
           ],
           "rows": [
             [
-              "Müşteri öder",
+              "Müşterinin ödediği",
               "2.000 TL",
               "2.250 TL"
             ],
             [
-              "Ustayı alır",
+              "Kuaförün payı",
               "800 TL",
               "900 TL"
             ],
             [
-              "Malzemelerin maliyeti",
+              "Malzeme gideri",
               "450 TL",
               "450 TL"
             ],
             [
-              "Zanaatkar ve malzemeler için ödeme yapıldıktan sonra kalan miktar",
+              "Kuaför ve malzeme gideri düşüldükten sonra kalan",
               "750 TL",
               "900 TL"
             ]
           ]
         },
         "items": [
-          "Eski fiyatla 30 ziyaret, bu harcamalardan sonra salondan 22.500 TL ayrıldı. Yenisine göre aynı miktar için 25 ziyaret yeterli olacaktır. Bu, kira, vergiler ve diğer masraflar öncesi koşullu rakamlara dayalı bir hesaplamadır. Yeni fiyatın kayıtlarda ne kadar azalmaya dayanacağını anlamak için verilerinizi değiştirin."
+          "Eski fiyatla 30 randevudan bu iki gider düştükten sonra 22.500 TL kalıyordu. Yeni fiyatla aynı tutara 25 randevuda ulaşırsınız. Salona kalan tutar düşmeden kaç randevudan vazgeçebileceğinizi kendi rakamlarınızla hesaplayın."
         ]
       },
       {
-        "title": "Adım 2: Zaten kaydolmuş olanların ne kadar ödeyeceğine karar verin",
-        "body": "Günlüğü açın ve eski fiyata yapılan girişleri arayın. Müşteriye zaten 2.000 TL söylenmişse, bu tutarı ziyareti için saklayın ve günlükte belirtin. Daha sonra vardiyadaki yönetici neyin üzerinde anlaşmaya varıldığını görecektir.",
+        "title": "Randevu almış müşterilere hangi fiyatın uygulanacağını belirleyin",
+        "body": "Randevu takvimini açıp eski fiyattan alınan randevuları kontrol edin. Bir müşteriye 2.000 TL dediyseniz o fiyatı uygulayın ve randevuya not düşün. Böylece müşteriyi karşılayan kişi hangi fiyatın konuşulduğunu bilir.",
         "items": [
-          "\"Olga, iyi günler! 15 Aralık'tan itibaren kök boyama 2.250 liraya mal olacak. 19 Aralık'taki randevunuz için kararlaştırılan 2.000 TL fiyatını koruyoruz.\"",
-          "Miktar saçın uzunluğuna veya boya tüketimine bağlıysa, normal seçeneğin ne kadara mal olduğunu ve uzmanın toplamı ne zaman açıklayacağını yazın. Örneğin, konsültasyondan sonra, renklendirme başlamadan önce."
+          "“Merhaba Olga! 15 Aralık’tan itibaren dip boya fiyatı 2.250 TL olacak. 19 Aralık’taki randevunuz için konuştuğumuz 2.000 TL geçerli.”",
+          "Fiyat saçın uzunluğuna ya da kullanılan boya miktarına bağlıysa, müşterinin her zamanki işleminin fiyatını ve kesin tutarın ne zaman belli olacağını söyleyin. Örneğin kuaför saçınızı değerlendirdikten sonra, boyaya başlamadan önce."
         ]
       },
       {
-        "title": "3. Adım: Fiyatı müşterinin gördüğü yerde güncelleyin",
-        "body": "Değişiklik gününde salondaki fiyat listesini, çevrimiçi kayıt formunu, web sitesini, Yandex Haritalar'ı, 2GIS'i ve VK'daki sabit fiyat listesini kontrol edin. Yönetici fiyatları hazır mesaj olarak gönderiyorsa onu da güncelleyin. Düzenlemelerden sonra telefonunuzdan kartı açın ve giriş onay ekranına gidin. Kartta zaten 2.250 TL ve formda 2.000 TL daha varsa, müşteri tutarsızlığı en uygunsuz anda öğrenecektir. Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+        "title": "Müşterilerin fiyatı gördüğü her yeri güncelleyin",
+        "body": "Değişiklik günü salondaki fiyat listesini, online randevu ekranını, web sitenizi, Yandex Maps ve 2GIS’teki işletme kaydınızı ve VK’da sabitlenmiş fiyat listenizi güncelleyin. Müşterilere gönderdiğiniz hazır fiyat mesajını da değiştirin. Sonra telefondan işletme kaydını açıp randevu bağlantısını onay ekranına kadar izleyin. İşletme kaydında 2.250 TL, formda 2.000 TL yazıyorsa fiyatları eşitleyin. Yandex Maps’te kuaför salonunuzun fiyat listesini düzenleme.",
         "bodyLinks": [
           {
-            "text": "Yandex Haritalar'da bir güzellik salonu için fiyat listesi nasıl tutulur?",
+            "text": "Yandex Maps’te kuaför salonunuzun fiyat listesini düzenleme",
             "href": "/articles/kak-vesti-prais-list-salona-krasoty"
           }
         ]
       },
       {
-        "title": "4. Adım. Bir ay sonra kayıtları ve parayı karşılaştırın",
-        "body": "Karşılaştırılabilir iki dönemi alın ve kaç giriş olduğunu, kaç ziyaretin gerçekleştiğini ve teknisyen ve malzeme masraflarını ödedikten sonra ne kadar para kaldığını görün. Örneğimize göre yeni fiyatla 30 yerine 26 kişi gelse salon bu harcamalardan sonra 23.400 TL alıyordu. 23 gelirse 20.700 TL olduğu ortaya çıktı. Fiyat artışı tek başına sonuç hakkında çok az şey ifade eder.",
+        "title": "Bir ay sonra randevuları ve salona kalan tutarı karşılaştırın",
+        "body": "Benzer iki dönemi karşılaştırın. Kaç randevu alındığını ve kaçının gerçekleştiğini sayın. Ardından kuaföre yapılan ödeme ve malzeme gideri çıktıktan sonra ne kadar kaldığını hesaplayın. Örneğimizde yeni fiyatla 26 randevudan 23.400 TL kalıyor. Eski fiyatla 30 randevudan 22.500 TL kalıyordu. Yeni fiyatla 23 randevu gerçekleşirse sabit giderlerden önce 20.700 TL kalır.",
         "items": [
-          "Daha az giriş olduğunda yöneticiye müşterilerin ne söylediğini sorun. Bazıları fiyat nedeniyle reddedebilirdi, bazıları için zaman uygun değildi ve diğerleri için bir sonraki renklendirmeye hala birkaç hafta vardı. Tekrar ziyaretlerin sıklığı, düzenli müşteriler olağan randevu tarihlerine ulaştıklarında değerlendirilmelidir."
+          "Randevu sayısı düşerse müşterilerin ne söylediğini salon ekibine sorun. Kimi fiyatı yüksek bulmuş, kimi başka bir saat istemiş olabilir. Bazılarının bir sonraki dip boyasına daha birkaç hafta vardır. Düzenli müşterilerin normal aralıklarla dönüp dönmediğine bakın."
         ]
       }
     ],
     "related": [
       {
-        "title": "LocalOS'ta haritalar üzerinde hizmetler ve fiyatlar ile çalışma",
+        "title": "LocalOS ile haritalardaki hizmet ve fiyat bilgilerini yönetme",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Haritalar"
       }
