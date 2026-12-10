@@ -113,3 +113,41 @@ def test_reconcile_uses_reconcile_endpoint_and_never_execute(monkeypatch):
 def test_receipt_metadata_is_sanitized():
     result = yandex_browser_publisher._outcome({"publish_outcome": "accepted", "status": "published", "provider_post_id": "receipt", "provider_receipt": {"org_id": "243875812972", "post_id": "73188526", "token": "not-stored"}})
     assert result["metadata_json"]["provider_receipt"] == {"org_id": "243875812972", "post_id": "73188526"}
+
+
+def test_scheduler_selector_survives_db_cursor_wrapper_without_question_adaptation(monkeypatch):
+    from database_manager import DBCursorWrapper
+    from services.social_posts import workflow
+
+    class RawCursor:
+        def __init__(self):
+            self.calls = []
+
+        def execute(self, query, params):
+            self.calls.append((query, params))
+
+        def fetchall(self):
+            return []
+
+    raw = RawCursor()
+
+    class Connection:
+        def cursor(self):
+            return DBCursorWrapper(raw)
+
+    class Manager:
+        def __init__(self):
+            self.conn = Connection()
+
+        def close(self):
+            return None
+
+    monkeypatch.setattr(workflow, "DatabaseManager", Manager)
+    monkeypatch.setattr(workflow, "ensure_social_post_tables", lambda _cursor: None, raising=False)
+    for select in (workflow.dispatch_due_yandex_browser_posts, workflow.reconcile_due_yandex_browser_posts):
+        result = select()
+        selector, params = raw.calls[-1]
+        assert result["picked"] == 0
+        assert params == (1,)
+        assert "jsonb_typeof(metadata_json->'approval_publish_snapshot')='object'" in selector
+        assert "?" not in selector

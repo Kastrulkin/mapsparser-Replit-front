@@ -384,7 +384,7 @@ def dispatch_due_yandex_browser_posts(batch_size: int = 1) -> dict[str, Any]:
                  AND scheduled_for <= NOW()
                  AND metadata_json->'yandex_browser_publish'->>'enabled'='true'
                  AND metadata_json->'yandex_browser_publish'->>'pilot'='true'
-                 AND metadata_json ? 'approval_publish_snapshot'
+                 AND jsonb_typeof(metadata_json->'approval_publish_snapshot')='object'
                ORDER BY scheduled_for, id LIMIT %s""",
             (limit,),
         )
@@ -416,8 +416,8 @@ def reconcile_due_yandex_browser_posts(batch_size: int = 1) -> dict[str, Any]:
                WHERE platform='yandex_maps' AND publish_mode='local_supervised_browser' AND status='publishing'
                  AND metadata_json->'yandex_browser_publish'->>'enabled'='true'
                  AND metadata_json->'yandex_browser_publish'->>'pilot'='true'
-                 AND metadata_json ? 'approval_publish_snapshot'
-                 AND metadata_json ? 'publish_attempt'
+                 AND jsonb_typeof(metadata_json->'approval_publish_snapshot')='object'
+                 AND jsonb_typeof(metadata_json->'publish_attempt')='object'
                  AND updated_at <= NOW() - INTERVAL '120 seconds'
                ORDER BY updated_at, id LIMIT %s""",
             (limit,),
