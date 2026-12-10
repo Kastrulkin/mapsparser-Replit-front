@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "How to bring clients back to the salon. To whom is it time to write?",
+    "title": "How to bring salon clients back: who’s due for a visit?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga and Marina were at the salon six weeks ago. Olga usually comes for a manicure once every three weeks. Marina renews her coloring every three months. Olga can already be offered time. It makes sense for Marina to write closer to her usual deadline.",
+    "excerpt": "Olga and Marina last visited six weeks ago. Olga gets a manicure every three weeks, while Marina refreshes her color every three months. It’s a good time to offer Olga an appointment. For Marina, wait until closer to her usual visit.",
     "category": "Clients",
     "tags": [
       "Beauty salons",
       "Repeat visits",
-      "Working with clients",
+      "Client follow-ups",
       "Automation"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "The administrator of a nail salon looks at the schedule on a laptop.",
-    "seoTitle": "How to bring customers back to your beauty salon - LocalOS",
-    "seoDescription": "How to find clients who are due for a return visit, what to write to them and how to check how many people have returned. Examples for manicure and coloring.",
+    "coverAlt": "A nail salon receptionist checks the appointment calendar on a laptop",
+    "seoTitle": "How to bring salon clients back | LocalOS",
+    "seoDescription": "Use the last three appointments to see who’s due for a visit. Get sample messages for manicure and color clients and learn how to track who returns.",
     "draft": false,
     "body": [
       {
-        "title": "Step 1: Open your last three visits",
-        "body": "If you select everyone who has not come for more than a month, both will be included in the list. Start with one service and see how often specific clients return to it.",
+        "title": "Step 1. Check the last three visits",
+        "body": "Start with one service. Look at the gaps between each client’s last three appointments to see when they usually return. Manicures and color appointments tend to follow different schedules.",
         "items": [
-          "Let's say Olga came for a manicure on September 4, September 25 and October 16. Both intervals are three weeks. If it still hasn't arrived by the end of November, check to see if it has a future entry. She could have already chosen a time with another master or in a neighboring branch. If there is no entry, add Olga to the list."
+          "Olga came in on September 4, September 25, and October 16. Both gaps were three weeks. If it’s now late November, check whether she’s already booked with another technician or at another branch. Add her to the list if she has no upcoming appointment."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Log book on the salon administrator's desk",
+            "alt": "An appointment diary on the salon reception desk",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Step 2. Offer time with her specialist",
-        "body": "If Olga usually went to Anna after work, find two evening windows in Anna’s schedule. Check them before sending your message.",
+        "title": "Step 2. Offer an appointment with their usual technician",
+        "body": "If Olga usually sees Anna after work, look for two evening slots with Anna. Check that both are still available before you write.",
         "items": [
-          "“Olga, good afternoon! Anna has time for a manicure with coating on Thursday at 18:30 and Friday at 19:00. Which one is more convenient for you?",
-          "If the client usually makes an appointment herself, provide a link to her specialist’s schedule. Here's what you can write to Marina when her usual visit comes up.",
-          "“Marina, good afternoon! Katya has an appointment for December. If you are planning to update your coloring, you can see her free time here: [link].”",
-          "The first message can be sent without a discount. Check whether it is enough to offer a convenient time from a familiar master."
+          "“Hi Olga, Anna has openings for a manicure with polish on Thursday at 6:30 p.m. and Friday at 7 p.m. Would either work for you?”",
+          "If a client usually books online, send a direct link to their stylist’s schedule. Here’s what you could send Marina when she’s due for a visit.",
+          "“Hi Marina, Katya’s December appointments are open. If you’re planning to refresh your color, here’s her availability: [link].”",
+          "Start by offering a convenient time with someone they know. You can see how the message performs before deciding whether to offer a discount."
         ]
       },
       {
-        "title": "Step 3. Discuss the answers with the administrator",
-        "body": "If Olga writes “I can only do it after seven,” see if Anna has a later window next week. If several clients request time after 19:00, take this into account when choosing hours for the next group.",
+        "title": "Step 3. Read through the replies with your receptionist",
+        "body": "If Olga says she can only come after 7 p.m., check Anna’s late appointments next week. If several clients ask for evenings, take that into account when choosing times for the next group.",
         "items": [
-          "In the table, separately note who responded but did not choose a time, and who has not yet responded. This way, during analysis, you can return to specific correspondence."
+          "Record who replied without booking and who hasn’t replied. You can go back to specific conversations when you review the results."
         ]
       },
       {
-        "title": "Step 4. Count how many clients came",
-        "body": "For the first test, take 15 clients of one service. Note who you wrote to, who responded, who signed up, and who came. Let’s say that out of 15 people, six responded, four signed up, and three came. Check these three visits against the log book.",
+        "title": "Step 4. Count how many clients actually came",
+        "body": "Start with 15 clients for one service. Track who you contacted, who replied, who booked, and who came. For example, six reply, four book, and three come in. Check those three visits against the appointment diary.",
         "items": [
-          "If people respond but rarely choose a time, look at what hours you offered. If they sign up but don't show up, check to see if they received confirmation with date, time and address."
+          "If clients reply but rarely book, look at the times you offered. If they book but don’t turn up, check that they received a confirmation with the date, time, and address."
         ]
       },
       {
-        "title": "Automation of work with clients in LocalOS",
-        "body": "If you want to do this regularly, in LocalOS you can customize automation of work with clients for your salon. Start with one service and set a rule for when to offer a return visit. Messages are sent after your confirmation. Learn how to automate customer service in LocalOS. how to automate work with clients in LocalOS",
+        "title": "Follow up with clients using LocalOS",
+        "body": "Start with one service and decide when to offer a return visit. LocalOS can help you prepare follow-up messages for your approval. See how to manage client follow-ups in LocalOS.",
         "bodyLinks": [
           {
-            "text": "how to automate work with clients in LocalOS",
+            "text": "how to manage client follow-ups in LocalOS",
             "href": "/"
           }
         ]

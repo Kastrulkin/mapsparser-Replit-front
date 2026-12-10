@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "Müşterileri salona nasıl geri getirebilirim? Kime yazmanın zamanı geldi?",
+    "title": "Müşterileri salona nasıl geri çağırırsınız? Kime yazma zamanı geldi?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga ve Marina altı hafta önce kuafördeydiler. Olga genellikle üç haftada bir manikür yaptırmaya gelir. Marina her üç ayda bir rengini yeniliyor. Olga'ya zaten süre teklif edilebilir. Marina'nın her zamanki son teslim tarihine yakın bir zamanda yazması mantıklı.",
+    "excerpt": "Olga ve Marina altı hafta önce salondaydı. Olga üç haftada bir maniküre geliyor, Marina ise saç rengini üç ayda bir yeniliyor. Olga’ya bir randevu önerebilirsiniz. Marina’ya yazmak için her zamanki ziyaret zamanı yaklaşana kadar bekleyin.",
     "category": "Müşteriler",
     "tags": [
       "Güzellik salonları",
-      "Ziyaretleri tekrarla",
-      "Müşterilerle çalışmak",
+      "Tekrar ziyaret",
+      "Müşteri takibi",
       "Otomasyon"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "Bir manikür salonunun yöneticisi dizüstü bilgisayardaki programa bakıyor.",
-    "seoTitle": "Müşterileri güzellik salonunuza nasıl geri getirebilirsiniz - LocalOS",
-    "seoDescription": "Tekrar ziyarete gelecek müşteriler nasıl bulunur, onlara ne yazılır ve kaç kişinin geri döndüğü nasıl kontrol edilir. Manikür ve renklendirme örnekleri.",
+    "coverAlt": "Tırnak salonunun resepsiyon görevlisi dizüstü bilgisayarda randevuları kontrol ediyor",
+    "seoTitle": "Salon müşterilerinin yeniden gelmesini nasıl sağlarsınız? | LocalOS",
+    "seoDescription": "Son üç randevuya bakarak kime yazacağınızı belirleyin. Manikür ve saç boyama için mesaj örneklerine bakın ve kaç müşterinin geri geldiğini ölçün.",
     "draft": false,
     "body": [
       {
-        "title": "1. Adım: Son üç ziyaretinizi açın",
-        "body": "Bir aydan fazla süredir gelmeyen herkesi seçerseniz her ikisi de listeye dahil edilecektir. Tek bir hizmetle başlayın ve belirli müşterilerin bu hizmete ne sıklıkta geri döndüğünü görün.",
+        "title": "1. Adım. Son üç ziyarete bakın",
+        "body": "Bir hizmetle başlayın. Her müşterinin son üç randevusu arasında ne kadar zaman geçtiğine bakın. Manikürle saç boyama için ziyaret aralıkları farklı olabilir.",
         "items": [
-          "Diyelim ki Olga 4 Eylül, 25 Eylül ve 16 Ekim'de manikür için geldi. Her iki aralık da üç haftadır. Kasım ayı sonuna kadar hala ulaşmadıysa, gelecekte girişi olup olmadığını kontrol edin. Zaten başka bir ustayla ya da komşu şubede bir zaman seçmiş olabilir. Giriş yoksa Olga'yı listeye ekleyin."
+          "Olga 4 Eylül, 25 Eylül ve 16 Ekim’de maniküre geldi. İki aralık da üç hafta. Kasım sonunda hâlâ yeni randevusu görünmüyorsa başka bir uzmana ya da şubeye kayıt yaptırıp yaptırmadığını kontrol edin. Yaklaşan bir randevusu yoksa Olga’yı listeye ekleyin."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Salon yöneticisinin masasındaki kayıt defteri",
+            "alt": "Salonun resepsiyonundaki randevu defteri",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Adım 2. Uzmanına zaman teklif edin",
-        "body": "Olga işten sonra genellikle Anna'ya gidiyorsa, Anna'nın programında iki akşam aralığı bulun. Mesajınızı göndermeden önce bunları kontrol edin.",
+        "title": "2. Adım. Her zamanki uzmanıyla bir randevu önerin",
+        "body": "Olga iş çıkışı Anna’ya geliyorsa Anna’nın programında iki akşam saati arayın. Mesaj göndermeden önce ikisinin de hâlâ boş olduğunu kontrol edin.",
         "items": [
-          "\"Olga, iyi günler! Anna'nın perşembe günü saat 18:30'da ve cuma günü saat 19:00'da kaplamalı manikür için vakti var. Hangisi senin için daha uygun?",
-          "Müşteri randevuyu genellikle kendisi alıyorsa uzmanının programına bir bağlantı verin. Marina'ya her zamanki ziyareti geldiğinde yazabileceğiniz şeyler bunlar.",
-          "“Marina, iyi günler! Katya'nın Aralık ayı için randevusu var. Renginizi güncellemeyi planlıyorsanız, boş zamanlarını burada görebilirsiniz: [link].”",
-          "İlk mesaj indirimsiz gönderilebilir. Tanıdık bir ustadan uygun bir zaman sunmanın yeterli olup olmadığını kontrol edin."
+          "“Merhaba Olga, Anna’nın ojeli manikür için perşembe 18.30’da ve cuma 19.00’da boşluğu var. Bu saatlerden biri size uyar mı?”",
+          "Müşteri genellikle internetten randevu alıyorsa uzmanının programına doğrudan bağlantı gönderin. Her zamanki ziyaret zamanı yaklaşınca Marina’ya şöyle yazabilirsiniz.",
+          "“Merhaba Marina, Katya’nın aralık randevuları açıldı. Saç renginizi yenilemeyi düşünüyorsanız uygun saatleri buradan görebilirsiniz: [bağlantı].”",
+          "Önce tanıdığı uzmanla uygun bir saat önerin. İndirim gerekip gerekmediğine mesajın sonucuna bakarak karar verin."
         ]
       },
       {
-        "title": "3. Adım. Cevapları yöneticiyle tartışın",
-        "body": "Olga \"Bunu ancak yediden sonra yapabilirim\" yazarsa Anna'nın gelecek hafta daha sonraki bir penceresi olup olmadığına bakın. Birden fazla müşterinin saat 19:00'dan sonra zaman talep etmesi durumunda, bir sonraki grup için saatleri seçerken bunu dikkate alın.",
+        "title": "3. Adım. Yanıtları resepsiyonla birlikte değerlendirin",
+        "body": "Olga “Yediden sonra gelebilirim” derse Anna’nın gelecek hafta daha geç bir saati olup olmadığına bakın. Birkaç müşteri 19.00’dan sonrasını istiyorsa, sonraki gruba saat önerirken bunu hesaba katın.",
         "items": [
-          "Tabloda kimlerin yanıt verdiğini ancak zaman seçmediğini ve kimin henüz yanıt vermediğini ayrı ayrı not edin. Bu şekilde analiz sırasında belirli yazışmalara dönebilirsiniz."
+          "Yanıt verip randevu almayanları ve henüz yanıt vermeyenleri ayrı ayrı not edin. Sonuçlara bakarken ilgili yazışmaları tekrar açabilirsiniz."
         ]
       },
       {
-        "title": "4. Adım. Kaç müşterinin geldiğini sayın",
-        "body": "İlk test için bir hizmetten 15 müşteri alın. Kime yazdığınızı, kimin yanıt verdiğini, kimin kaydolduğunu ve kimin geldiğini not edin. Diyelim ki 15 kişiden altısı yanıt verdi, dördü kaydoldu ve üçü geldi. Bu üç ziyareti kayıt defterinden kontrol edin.",
+        "title": "4. Adım. Kaç kişinin gerçekten geldiğini sayın",
+        "body": "Bir hizmetten 15 müşteriyle başlayın. Kime yazdığınızı, kimin yanıt verdiğini, randevu aldığını ve geldiğini kaydedin. Örneğin altı kişi yanıt verir, dördü randevu alır ve üçü gelir. Bu üç ziyareti randevu defterinden doğrulayın.",
         "items": [
-          "İnsanlar yanıt veriyor ancak nadiren bir zaman seçiyorsa, hangi saatleri sunduğunuza bakın. Kayıt olmalarına rağmen gelmezlerse tarih, saat ve adresle birlikte onay alıp almadıklarını kontrol edin."
+          "Yanıt veriyor ama randevu almıyorlarsa önerdiğiniz saatlere bakın. Randevu alıp gelmiyorlarsa tarih, saat ve adresi içeren onayın kendilerine ulaşıp ulaşmadığını kontrol edin."
         ]
       },
       {
-        "title": "LocalOS'ta istemcilerle çalışmanın otomasyonu",
-        "body": "Bunu düzenli olarak yapmak istiyorsanız LocalOS'ta salonunuz için müşterilerle çalışma otomasyonunu özelleştirebilirsiniz. Tek bir hizmetle başlayın ve tekrar ziyaretin ne zaman teklif edileceğine ilişkin bir kural belirleyin. Onayınız sonrasında mesajlar gönderilir. LocalOS'ta müşteri hizmetlerini nasıl otomatikleştireceğinizi öğrenin. LocalOS'ta istemcilerle çalışma nasıl otomatikleştirilir",
+        "title": "LocalOS ile müşteri takibi",
+        "body": "Bir hizmetle başlayıp yeni ziyareti ne zaman önereceğinize karar verin. LocalOS, onayınıza sunulacak takip mesajlarını hazırlamaya yardımcı olabilir. LocalOS ile müşteri takibini nasıl yapabileceğinizi öğrenin.",
         "bodyLinks": [
           {
-            "text": "LocalOS'ta istemcilerle çalışma nasıl otomatikleştirilir",
+            "text": "LocalOS ile müşteri takibini nasıl yapabileceğinizi",
             "href": "/"
           }
         ]

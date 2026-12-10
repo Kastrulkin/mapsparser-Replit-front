@@ -251,69 +251,69 @@
     "related": []
   },
   {
-    "title": "Cómo recuperar clientes de tu salón y saber cuándo escribirles",
+    "title": "Cómo recuperar clientes del salón: ¿a quién le toca volver?",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga y Marina estuvieron en el salón hace seis semanas. Olga suele hacerse la manicura cada tres semanas. Marina se retoca el color cada tres meses. A Olga ya puedes ofrecerle una cita. A Marina, escríbele cuando se acerque la fecha en la que suele volver.",
+    "excerpt": "Olga y Marina fueron al salón hace seis semanas. Olga se hace la manicura cada tres semanas y Marina se retoca el color cada tres meses. Ya puedes proponerle una cita a Olga. A Marina, escríbele cuando se acerque la fecha en la que suele volver.",
     "category": "Clientes",
     "tags": [
-      "Salones de belleza",
-      "Repetir visitas",
-      "Trabajando con clientes",
-      "Automatización"
+      "salones de belleza",
+      "visitas repetidas",
+      "seguimiento de clientes",
+      "automatización"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
-    "coverAlt": "La administradora de un salón de uñas mira el horario en una computadora portátil.",
-    "seoTitle": "Cómo recuperar clientes de tu salón y saber cuándo escribirles | LocalOS",
-    "seoDescription": "Olga y Marina estuvieron en el salón hace seis semanas. Olga suele hacerse la manicura cada tres semanas. Marina se retoca el color cada tres meses. A Olga ya puedes ofrecerle una cita. A Marina, escríbele cuando se acerque la fecha en la que suele volver.",
+    "coverAlt": "La encargada de un salón de manicura consulta la agenda en un portátil",
+    "seoTitle": "Cómo recuperar clientes de tu salón | LocalOS",
+    "seoDescription": "Revisa las tres últimas citas para saber a quién le toca volver. Incluye mensajes para manicura y color y un método para contar las visitas que se realizaron.",
     "draft": false,
     "body": [
       {
-        "title": "Paso 1: abre tus últimas tres visitas",
-        "body": "Si seleccionas a todos los que no han venido desde hace más de un mes, ambos quedarán incluidos en la lista. Comience con un servicio y vea con qué frecuencia clientes específicos regresan a él.",
+        "title": "Paso 1. Revisa las tres últimas visitas",
+        "body": "Empieza por un servicio. Mira cuánto tiempo pasó entre las tres últimas citas de cada persona para saber cuándo suele volver. La manicura y el color pueden tener ritmos distintos.",
         "items": [
-          "Digamos que Olga vino a hacerse la manicura el 4 de septiembre, el 25 de septiembre y el 16 de octubre. Ambos intervalos son de tres semanas. Si aún no ha llegado para finales de noviembre, verifique si tiene una entrada futura. Ya podría haber elegido un horario con otro maestro o en una sucursal vecina. Si no hay ninguna entrada, agregue a Olga a la lista."
+          "Olga vino el 4 de septiembre, el 25 de septiembre y el 16 de octubre. Entre visitas pasaron tres semanas. A finales de noviembre, comprueba si ya ha reservado con otra profesional o en otro local. Si no tiene una cita próxima, añádela a la lista."
         ],
         "images": [
           {
             "src": "/images/articles/salon-return/schedule.jpg",
-            "alt": "Libro de registro en el escritorio del administrador del salón.",
+            "alt": "Agenda de citas en la recepción del salón",
             "width": 1672,
             "height": 941
           }
         ]
       },
       {
-        "title": "Paso 2. Ofrezca tiempo con su especialista.",
-        "body": "Si Olga solía ir a visitar a Anna después del trabajo, busque dos períodos vespertinos en la agenda de Anna. Compruébalos antes de enviar tu mensaje.",
+        "title": "Paso 2. Ofrece una cita con su profesional habitual",
+        "body": "Si Olga suele venir con Anna después del trabajo, busca dos huecos de tarde con ella. Comprueba que siguen libres antes de escribir.",
         "items": [
-          "\"¡Olga, buenas tardes! Anna tiene tiempo para una manicura con cobertura el jueves a las 18:30 y el viernes a las 19:00. ¿Cuál te conviene más? \"",
-          "Si la clienta suele programar una cita ella misma, proporcione un enlace al horario de su especialista. Esto es lo que puedes escribirle a Marina cuando llegue su visita habitual.",
-          "“Marina, ¡buenas tardes! Katya tiene una cita para diciembre. Si planeas actualizar tu coloración, puedes ver su tiempo libre aquí: [enlace]”.",
-          "El primer mensaje se puede enviar sin descuento. Compruebe si es suficiente ofrecerle un momento conveniente a un maestro conocido."
+          "«Hola, Olga. Anna tiene hueco para una manicura con esmalte el jueves a las 18:30 y el viernes a las 19:00. ¿Te viene bien alguno?»",
+          "Si la clienta suele reservar por internet, envíale un enlace directo a la agenda de su profesional. Puedes escribirle a Marina algo así cuando se acerque la fecha en la que suele volver.",
+          "«Hola, Marina. Ya están abiertas las citas de diciembre con Katya. Si quieres retocarte el color, puedes consultar sus horarios aquí: [enlace]».",
+          "Empieza con una hora cómoda y una profesional que ya conozca. Mira cómo responde antes de decidir si hace falta ofrecer un descuento."
         ]
       },
       {
-        "title": "Paso 3. Discuta las respuestas con el administrador.",
-        "body": "Si Olga escribe \"Solo puedo hacerlo después de las siete\", vea si Anna tiene una ventana más tarde la próxima semana. Si varios clientes solicitan horario posterior a las 19:00, tenerlo en cuenta a la hora de elegir horario para el siguiente grupo.",
+        "title": "Paso 3. Revisa las respuestas con recepción",
+        "body": "Si Olga dice que solo puede después de las 19:00, busca una cita más tarde la semana siguiente. Si varias clientas piden horarios de tarde, tenlo en cuenta al elegir horas para el próximo grupo.",
         "items": [
-          "En la tabla, anote por separado quién respondió pero no eligió una hora y quién aún no ha respondido. De esta manera, durante el análisis, puede volver a una correspondencia específica."
+          "Anota por separado quién respondió sin reservar y quién aún no ha contestado. Así podrás volver a conversaciones concretas al revisar los resultados."
         ]
       },
       {
-        "title": "Paso 4. Cuente cuántos clientes vinieron.",
-        "body": "Para la primera prueba, tome 15 clientes de un servicio. Anota a quién le escribiste, quién respondió, quién se registró y quién asistió. Digamos que de 15 personas, seis respondieron, cuatro se inscribieron y tres vinieron. Verifique estas tres visitas con el libro de registro.",
+        "title": "Paso 4. Cuenta cuántas personas vinieron",
+        "body": "Empieza con 15 personas de un mismo servicio. Anota a quién escribiste, quién contestó, quién reservó y quién vino. Por ejemplo, responden seis, reservan cuatro y vienen tres. Comprueba esas tres visitas en la agenda.",
         "items": [
-          "Si las personas responden pero rara vez eligen una hora, observe las horas que ofreció. Si se registran pero no se presentan, verifique si recibieron confirmación con fecha, hora y dirección."
+          "Si responden pero apenas reservan, revisa las horas que ofreciste. Si reservan pero no vienen, comprueba si recibieron la confirmación con la fecha, la hora y la dirección."
         ]
       },
       {
-        "title": "Automatización del trabajo con clientes en LocalOS.",
-        "body": "Si quieres hacer esto con regularidad, en LocalOS puedes personalizar la automatización del trabajo con los clientes de tu salón. Comience con un servicio y establezca una regla sobre cuándo ofrecer una nueva visita. Los mensajes se envían después de su confirmación. Aprenda a automatizar el servicio al cliente en LocalOS. cómo automatizar el trabajo con clientes en LocalOS",
+        "title": "Seguimiento de clientes con LocalOS",
+        "body": "Empieza por un servicio y decide cuándo proponer una nueva visita. LocalOS puede ayudarte a preparar mensajes de seguimiento para que los apruebes. Descubre cómo gestionar el seguimiento de clientes en LocalOS.",
         "bodyLinks": [
           {
-            "text": "cómo automatizar el trabajo con clientes en LocalOS",
+            "text": "cómo gestionar el seguimiento de clientes en LocalOS",
             "href": "/"
           }
         ]
