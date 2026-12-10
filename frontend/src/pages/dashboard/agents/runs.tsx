@@ -1,3 +1,4 @@
+import { automationRunDiagnosticsCopy } from '@/i18n/automationRunDiagnosticsCopy';
 import { automationBillingCopy } from '@/i18n/automationBillingCopy';
 import { automationRunBillingCopy } from '@/i18n/automationRunBillingCopy';
 import { versionDiffFields, versionDiffSummary } from './workspace.logic';
@@ -837,28 +838,17 @@ export const AgentRunObservabilityPanel = ({
   const billingEntries = billingLedger.entries || [];
   const delivery = observability.delivery_status || {};
   const sourceChain = observability.source_result_chain || {};
-  const sourceReadValue = sourceChain.provider_read_performed
-    ? 'реально'
-    : sourceChain.provider_read_attempted
-      ? 'пример'
-      : 'не было';
-  const sourceReadHint = sourceChain.provider_read_performed
-    ? `${sourceChain.rows_returned_count || 0} строк из таблицы`
-    : sourceChain.provider_read_attempted
-      ? 'нет подтверждённого чтения Google Sheets'
-      : `${sourceChain.rows_returned_count || 0} строк`;
-  const sourceProofValue = sourceChain.chain_verified
-    ? 'доказано'
-    : sourceChain.result_generated
-      ? 'не доказано'
-      : 'нет результата';
-  const sourceProofHint = sourceChain.chain_verified
-    ? 'источник → результат связан'
-    : sourceChain.blocker_code === 'SOURCE_NOT_VERIFIED'
-      ? 'результат есть, но источник не подтверждён'
-      : sourceChain.result_generated
-        ? 'проверьте источник'
-        : 'результат не собран';
+  const [runHistory, stepCount, deliveryTitle, attempts, approvals, requests, errorsTitle, needsReview, noErrors,
+    sourceToResult, source, present, absent, connected, notConnected, read, live, unverified, rows,
+    proof, verified, noResult, blocker, noBlocker, noDelivery, queued, delivered, deliveryError, proofUnverified] =
+    automationRunDiagnosticsCopy[language];
+  const numbers = new Intl.NumberFormat(language);
+  const count = (template: string, value: number) => template.replace('{count}', numbers.format(value));
+  const deliveryLabels = new Map([['not_applicable', noDelivery], ['queued', queued],
+    ['delivered', delivered], ['delivery_attention', deliveryError]]);
+  const sourceReadValue = sourceChain.provider_read_performed ? live : sourceChain.provider_read_attempted ? unverified : absent;
+  const sourceReadHint = count(rows, sourceChain.rows_returned_count || 0);
+  const sourceProofValue = sourceChain.chain_verified ? verified : sourceChain.result_generated ? proofUnverified : noResult;
   const ledgerItems = observability.action_ledger?.items || [];
   const domainRequests = observability.domain_requests?.items || [];
   const hasPostApprovalSheetRequest = domainRequests.some((item) => item.kind?.includes('sheet') && ['provider_request_queued', 'provider_executing', 'applied', 'provider_unavailable', 'provider_failed', 'provider_reconciliation_required', 'approval_invalid'].includes(item.apply_state || ''));
@@ -892,16 +882,16 @@ export const AgentRunObservabilityPanel = ({
   return (
     <div className="mt-4 space-y-4">
       <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-5">
-        <AgentObservabilityMetric icon={Activity} label="История запуска" value={run.status} hint={`${observability.step_history?.count || run.steps?.length || 0} шагов`} />
+        <AgentObservabilityMetric icon={Activity} label={runHistory} value={automationRunStatusCopy(language, run.status, humanizeStatus(run.status))} hint={count(stepCount, observability.step_history?.count ?? run.steps?.length ?? 0)} />
         <AgentObservabilityMetric
           icon={ReceiptText}
           label={charges}
           value={formatBillingActualSummary(unifiedBillingLedger, language)}
           hint={`${estimate} ${formatBillingEstimateSummary({ summary: billingSummary }, language)}`}
         />
-        <AgentObservabilityMetric icon={Send} label="Доставка" value={humanizeMeta(delivery.state || 'not_applicable')} hint={`${delivery.attempts_success || 0}/${delivery.attempts_total || 0} попыток`} />
-        <AgentObservabilityMetric icon={ShieldCheck} label="Подтверждения" value={String(observability.domain_requests?.pending || observability.approvals?.pending || 0)} hint={`${observability.domain_requests?.count || 0} запросов`} />
-        <AgentObservabilityMetric icon={AlertTriangle} label="Ошибки" value={String(errors.length)} hint={errors.length ? 'нужна проверка' : 'нет ошибок'} />
+        <AgentObservabilityMetric icon={Send} label={deliveryTitle} value={deliveryLabels.get(delivery.state || 'not_applicable') || needsReview} hint={attempts.replace('{success}', numbers.format(delivery.attempts_success || 0)).replace('{total}', numbers.format(delivery.attempts_total || 0))} />
+        <AgentObservabilityMetric icon={ShieldCheck} label={approvals} value={numbers.format(observability.domain_requests?.pending ?? observability.approvals?.pending ?? 0)} hint={count(requests, observability.domain_requests?.count || 0)} />
+        <AgentObservabilityMetric icon={AlertTriangle} label={errorsTitle} value={numbers.format(errors.length)} hint={errors.length ? needsReview : noErrors} />
       </div>
 
       <PreviewRunSummaryPanel
@@ -914,12 +904,12 @@ export const AgentRunObservabilityPanel = ({
       />
 
       <div className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.08)]">
-        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Source To Result</div>
+        <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{sourceToResult}</div>
         <div className="mt-3 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-          <AgentObservabilityMetric icon={Database} label="Источник" value={sourceChain.source_step_present ? 'есть' : 'нет'} hint={sourceChain.provider_connected ? 'подключение готово' : 'подключение не подтверждено'} />
-          <AgentObservabilityMetric icon={ArrowDownUp} label="Чтение" value={sourceReadValue} hint={sourceReadHint} />
-          <AgentObservabilityMetric icon={FileText} label="Связка" value={sourceProofValue} hint={sourceProofHint} />
-          <AgentObservabilityMetric icon={AlertTriangle} label="Blocker" value={String(sourceChain.blocker_code || 'none')} hint="где оборвалась цепочка" />
+          <AgentObservabilityMetric icon={Database} label={source} value={sourceChain.source_step_present ? present : absent} hint={sourceChain.provider_connected ? connected : notConnected} />
+          <AgentObservabilityMetric icon={ArrowDownUp} label={read} value={sourceReadValue} hint={sourceReadHint} />
+          <AgentObservabilityMetric icon={FileText} label={proof} value={sourceProofValue} hint={sourceChain.result_generated && !sourceChain.chain_verified ? needsReview : ''} />
+          <AgentObservabilityMetric icon={AlertTriangle} label={blocker} value={sourceChain.blocker_code === 'SOURCE_NOT_VERIFIED' ? unverified : sourceChain.blocker_code ? needsReview : noBlocker} hint={sourceChain.blocker_code || ''} />
         </div>
       </div>
 

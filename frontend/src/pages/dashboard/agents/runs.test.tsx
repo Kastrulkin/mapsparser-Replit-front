@@ -458,13 +458,20 @@ it('localizes estimates and charges in a single Spanish run', () => {
     <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: noop }}>
       <AgentRunObservabilityPanel run={{
         id: 'run', blueprint_id: 'agent', status: 'completed',
-        observability: { unified_billing_ledger: {
+        observability: {
+          delivery_status: { state: 'delivery_attention', attempts_success: 1, attempts_total: 2 },
+          source_result_chain: { source_step_present: true, provider_connected: true, provider_read_attempted: true, result_generated: true, blocker_code: 'SOURCE_NOT_VERIFIED' },
+          unified_billing_ledger: {
           summary: { estimated_credits: 2.5, actual_credits: 1.5 },
           items: [{ key: 'preview_run', label: 'Пробный запуск', estimated_credits: 2.5, charged_credits: 1.5 }],
         } },
       }} actionLoading={false} onPreviewNextStepAction={noop} onActivateVersion={noop} onApplyFinanceRequests={noop} />
     </LanguageContext.Provider>,
   );
+  expect(screen.getByText('Revisar entrega')).toBeVisible();
+  expect(screen.getByText('Intentos correctos: 1 de 2')).toBeVisible();
+  expect(screen.getByText('Vínculo sin verificar')).toBeVisible();
+  expect(screen.getByText('SOURCE_NOT_VERIFIED')).toBeVisible();
   expect(screen.getByText('Ejecución de prueba')).toBeVisible();
   expect(screen.getByText('Estimación 2,5 cr. · Cobrado 1,5 cr.')).toBeVisible();
   expect(screen.queryByText('Пробный запуск')).not.toBeInTheDocument();
