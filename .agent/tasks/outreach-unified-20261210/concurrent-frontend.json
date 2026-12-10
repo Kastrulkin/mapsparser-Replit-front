@@ -1,0 +1,21 @@
+{
+  "observed_entry": "index-D2Ys_TI7.js",
+  "files": [
+    {
+      "path": "frontend/src/components/content-plan/ContentPlanTab.tsx",
+      "sha256": "1610b1852f919033f91dc6f24e9821ac7afdb1288b4fbbb7cda089ecd25f3ed2"
+    },
+    {
+      "path": "frontend/src/components/content-plan/modules/types.ts",
+      "sha256": "f7dfdb17a590be6b9c191d9869468187de3c049f588e2b65cf0d12eca144e689"
+    },
+    {
+      "path": "frontend/src/components/content-plan/modules/QueueItems.tsx",
+      "sha256": "0c742a80cc78c0d73528210762636d73229095715e757e14b3d2efb3038f303d"
+    },
+    {
+      "path": "frontend/src/components/content-plan/modules/createCoreActions.ts",
+      "sha256": "0b9ef197a5cbf42565324326c8ca87149f6baab10d9b1b9a2f6b88cbcd42f56f"
+    }
+  ]
+}
