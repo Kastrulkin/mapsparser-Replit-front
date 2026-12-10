@@ -56,11 +56,12 @@ describe('Google Sheets domain request presentation', () => {
 it('shows localized automation stages before journal details arrive', () => {
   render(
     <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
-      <GenericRunProgress category="documents" review={{ has_run: true }} activeRun={null} pendingApproval={null} />
+      <GenericRunProgress category="documents" review={{ has_run: true, run_status: 'waiting_approval' }} activeRun={null} pendingApproval={null} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Progreso de la ejecución')).toBeVisible();
   expect(screen.getByText('Datos de entrada')).toBeVisible();
   expect(screen.getByText('Aprobación')).toBeVisible();
+  expect(screen.getByText('A la espera de una decisión')).toBeVisible();
   expect(screen.queryByText('Результат появится после запуска.')).not.toBeInTheDocument();
 });

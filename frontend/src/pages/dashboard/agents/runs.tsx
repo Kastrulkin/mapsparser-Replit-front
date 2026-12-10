@@ -1,4 +1,5 @@
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
+import { LanguageContext, useLanguage } from '@/i18n/LanguageContext.logic';
 import { automationRunProgressCopy } from '@/i18n/automationRunProgressCopy';
 import {
 	Activity,
@@ -16,7 +17,7 @@ import {
 	ShieldCheck
 } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { MapCardReport } from './map-card-report';
 import { MapCardInitialAudit } from './map-card-initial-audit';
 import { getMapCardReport } from './map-card-report.logic';
@@ -91,11 +92,16 @@ const AGENT_BLUEPRINT_LEGACY_SOURCE_CONTRACT_LABELS = [
   'reserve ${item.billing_summary?.reserved_tokens',
 ];
 
-const StatusBadge = ({ status }: { status: string }) => (
-  <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1', statusTone[status] || 'bg-slate-50 text-slate-600 ring-slate-200')}>
-    {userFacingAgentTechText(humanizeStatus(status))}
-  </span>
-);
+const StatusBadge = ({ status }: { status: string }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const russianLabel = userFacingAgentTechText(humanizeStatus(status));
+
+  return (
+    <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1', statusTone[status] || 'bg-slate-50 text-slate-600 ring-slate-200')}>
+      {automationRunStatusCopy(language, status, russianLabel)}
+    </span>
+  );
+};
 
 export const AgentRunReviewPanel = ({
   review,
