@@ -1,3 +1,5 @@
+import { automationBindingCopy } from '@/i18n/automationBindingCopy';
+import { automationSheetsCopy } from '@/i18n/automationSheetsCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { automationConnectionOverviewCopy } from '@/i18n/automationConnectionOverviewCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
@@ -479,41 +481,22 @@ export const bindingResolutionLabel = (binding: AgentIntegrationBindingStatus) =
   missing_integration: 'нужен доступ',
 }[binding.resolution || ''] || humanizeMeta(binding.resolution || binding.provider));
 
-export const bindingUserFacingRole = (binding: AgentIntegrationBindingStatus) => {
+export const bindingUserFacingRole = (binding: AgentIntegrationBindingStatus, language: Language = 'ru') => {
   const direction = String(binding.direction || '').trim();
   const capability = String(binding.capability || '').trim();
   const trigger = String(binding.trigger || '').trim();
+  const copy = automationBindingCopy[language];
+  const [, , , readRows, writeRows] = automationSheetsCopy[language];
+  const provider = binding.provider === 'browser_use' ? copy[15] : connectorLabel(binding.provider);
   if (binding.provider === 'google_sheets') {
-    if (capability === 'google_sheets.read_rows' || direction === 'external_read') {
-      return 'Источник данных: чтение строк из Google Sheets';
-    }
-    if (capability === 'sheets.append_row_request' || direction === 'external_write') {
-      return 'Канал результата: подготовить запись в Google Sheets';
-    }
-    return 'Источник данных или канал результата: Google Sheets';
+    if (capability === 'google_sheets.read_rows' || direction === 'external_read') return `${copy[10]} · Google Sheets · ${readRows}`;
+    if (capability === 'sheets.append_row_request' || direction === 'external_write') return `${copy[11]} · Google Sheets · ${writeRows}`;
   }
-  if (binding.provider === 'browser_use') {
-    return 'Источник данных: чтение сайта через защищенный способ LocalOS';
+  if (!direction && !trigger && !['telegram', 'whatsapp', 'maton', 'localos_finance', 'browser_use'].includes(binding.provider)) {
+    return provider;
   }
-  if (binding.provider === 'telegram') {
-    if (direction === 'trigger' || trigger) {
-      return 'Событие запуска: сообщение или событие в Telegram';
-    }
-    return 'Канал результата: Telegram';
-  }
-  if (binding.provider === 'whatsapp') {
-    if (direction === 'trigger' || trigger) {
-      return 'Событие запуска: сообщение или вопрос клиента в WhatsApp';
-    }
-    return 'Канал результата: WhatsApp';
-  }
-  if (binding.provider === 'maton') {
-    return 'Канал результата: Maton.ai';
-  }
-  if (binding.provider === 'localos_finance') {
-    return 'Результат внутри LocalOS: финансы';
-  }
-  return humanizeMeta(binding.key || binding.trigger || binding.capability || binding.direction || binding.provider);
+  const role = direction === 'trigger' || trigger ? copy[12] : direction === 'external_read' || binding.provider === 'browser_use' ? copy[10] : copy[11];
+  return `${role} · ${provider}`;
 };
 
 export const bindingActionHint = (binding: AgentIntegrationBindingStatus) => {
@@ -541,15 +524,16 @@ export const bindingActionHint = (binding: AgentIntegrationBindingStatus) => {
   return 'Подключите источник или оставьте агент в draft-only режиме.';
 };
 
-export const connectionResourceFacts = (provider?: string, config?: Record<string, unknown> | null): string[] => {
+export const connectionResourceFacts = (provider?: string, config?: Record<string, unknown> | null, language: Language = 'ru'): string[] => {
+  const [, , , , , , , , , , , , , sheet, spreadsheet, site, channel, keySelected] = automationBindingCopy[language];
   const data = config || {};
   if (!Object.keys(data).length) {
     return [];
   }
   if (provider === 'google_sheets') {
     return [
-      String(data.spreadsheet_id || data.spreadsheet_url || '').trim() ? `таблица: ${String(data.spreadsheet_id || data.spreadsheet_url).trim()}` : '',
-      String(data.sheet_name || '').trim() ? `лист: ${String(data.sheet_name).trim()}` : '',
+      String(data.spreadsheet_id || data.spreadsheet_url || '').trim() ? `${spreadsheet}: ${String(data.spreadsheet_id || data.spreadsheet_url).trim()}` : '',
+      String(data.sheet_name || '').trim() ? `${sheet}: ${String(data.sheet_name).trim()}` : '',
       String(data.gid || '').trim() ? `gid: ${String(data.gid).trim()}` : '',
     ].filter(Boolean);
   }
@@ -559,24 +543,24 @@ export const connectionResourceFacts = (provider?: string, config?: Record<strin
       .map((item) => String(item || '').trim())
       .filter(Boolean)
       .slice(0, 3)
-      .map((item) => `сайт: ${item}`);
+      .map((item) => `${site}: ${item}`);
   }
   if (provider === 'telegram') {
     return [
-      String(data.telegram_target || data.chat_id || '').trim() ? `канал: ${String(data.telegram_target || data.chat_id).trim()}` : '',
+      String(data.telegram_target || data.chat_id || '').trim() ? `${channel}: ${String(data.telegram_target || data.chat_id).trim()}` : '',
       String(data.target_type || '').trim() ? userFacingAgentTechText(humanizeMeta(String(data.target_type).trim())) : '',
     ].filter(Boolean);
   }
   if (provider === 'whatsapp') {
     return [
-      String(data.whatsapp_target || data.phone_id || data.channel_mode || '').trim() ? `канал: ${String(data.whatsapp_target || data.phone_id || data.channel_mode).trim()}` : '',
+      String(data.whatsapp_target || data.phone_id || data.channel_mode || '').trim() ? `${channel}: ${String(data.whatsapp_target || data.phone_id || data.channel_mode).trim()}` : '',
       String(data.target_type || '').trim() ? userFacingAgentTechText(humanizeMeta(String(data.target_type).trim())) : '',
     ].filter(Boolean);
   }
   if (provider === 'maton') {
     return [
-      String(data.channel || '').trim() ? `канал: ${String(data.channel).trim()}` : '',
-      String(data.auth_ref || '').trim() ? 'ключ выбран' : '',
+      String(data.channel || '').trim() ? `${channel}: ${String(data.channel).trim()}` : '',
+      String(data.auth_ref || '').trim() ? keySelected : '',
     ].filter(Boolean);
   }
   return Object.entries(data)

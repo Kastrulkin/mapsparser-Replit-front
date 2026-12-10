@@ -402,7 +402,7 @@ it.each([
   render(
     <LanguageContext.Provider value={{ language: 'de', t: en, setLanguage: noop }}>
       <AgentIntegrationsPanel integrations={[]} availableIntegrations={[]} providerCatalog={[]} authOptions={[{ id: 'saved-maton-key', source: 'maton', display_name: 'Maton' }]}
-        bindingStatus={[{ key: 'sheet', provider, capability: provider === 'google_sheets' ? 'google_sheets.read_rows' : undefined, status: 'missing' }]}
+        bindingStatus={[{ key: 'sheet', provider, capability: provider === 'google_sheets' ? 'google_sheets.read_rows' : undefined, status: 'missing', answer_config: provider === 'google_sheets' ? { sheet_name: 'Operations' } : undefined }]}
         connectionPlan={null} selectedBindingKey="sheet" sheetSpreadsheetId="existing-id" sheetName="Sheet1"
         sheetAuthRef="" sheetDailyCap="50" browserTargetUrls="https://example.com" browserDailyCap="" telegramBotMode="business_bot"
         telegramDailyCap="" whatsappChannelMode="whatsapp_business" whatsappDailyCap="" matonAuthRef="saved-maton-key" matonChannel=""
@@ -424,6 +424,9 @@ it.each([
   expect(selectConnection).toHaveBeenCalledWith('sheet');
   expect(screen.getByLabelText(field)).toBeVisible();
   if (provider === 'google_sheets') {
+    fireEvent.click(screen.getByText('Weitere Verbindungen'));
+    expect(screen.getAllByText('Datenquelle · Google Sheets · Zeilen lesen').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Tabellenblatt: Operations/)).toBeVisible();
     expect(screen.getByLabelText('Tabellenblatt')).toHaveValue('Sheet1');
     fireEvent.change(screen.getByLabelText(field), { target: { value: 'new-id' } });
     expect(changeSpreadsheet).toHaveBeenCalledWith('new-id');

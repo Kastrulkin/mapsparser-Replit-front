@@ -1,3 +1,5 @@
+import { automationBindingCopy } from '@/i18n/automationBindingCopy';
+import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
 import { automationConnectionOverviewCopy } from '@/i18n/automationConnectionOverviewCopy';
 import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
 import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
@@ -71,7 +73,7 @@ import type {
 } from './types';
 
 import { ProviderActionPill } from './connections';
-import { providerActionDescription } from './connections.logic';
+import { localizedProviderRouteState, providerActionDescription } from './connections.logic';
 import {
 	AgentSummaryPill
 } from './employee';
@@ -114,11 +116,14 @@ const AGENT_BLUEPRINT_LEGACY_SOURCE_CONTRACT_LABELS = [
   'reserve ${item.billing_summary?.reserved_tokens',
 ];
 
-const StatusBadge = ({ status }: { status: string }) => (
+const StatusBadge = ({ status }: { status: string }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  return (
   <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1', statusTone[status] || 'bg-slate-50 text-slate-600 ring-slate-200')}>
-    {userFacingAgentTechText(humanizeStatus(status))}
+    {userFacingAgentTechText(automationRunStatusCopy(language, status, humanizeStatus(status)))}
   </span>
-);
+  );
+};
 
 export const AgentAdvancedPanel = ({
   activeRun,
@@ -755,6 +760,7 @@ export const AgentIntegrationsPanel = ({
   onPreviewRun: () => void;
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
+  const [other, resource, approval, configure, technical, current, selectRoute, existing, useStep, useConnection] = automationBindingCopy[language];
   const [heading, intro, noConnections, missing, testTitle, testIntro, beforeTest] = automationConnectionOverviewCopy[language];
   const [, , connectionsComplete] = automationConnectionsCopy[language];
   const [, runTest] = automationCockpitCopy[language];
@@ -1102,10 +1108,10 @@ export const AgentIntegrationsPanel = ({
 
       {bindingStatus.length ? (
         <details className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
-          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">Другие подключения</summary>
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">{other}</summary>
           <div className="mt-2 space-y-2">
           {(otherBindings.length ? otherBindings : bindingStatus).map((binding) => {
-            const resourceFacts = connectionResourceFacts(binding.provider, binding.answer_config || null);
+            const resourceFacts = connectionResourceFacts(binding.provider, binding.answer_config || null, language);
             return (
               <div
                 key={binding.key || binding.provider}
@@ -1118,20 +1124,20 @@ export const AgentIntegrationsPanel = ({
                 <div className="min-w-0">
                   <div className="font-medium text-slate-900">{connectorLabel(binding.provider)}</div>
                   <div className="mt-1 text-slate-500">
-                    {bindingUserFacingRole(binding)}
+                    {bindingUserFacingRole(binding, language)}
                   </div>
                 </div>
                 <StatusBadge status={binding.status} />
               </div>
-              <div className="mt-1 text-slate-600">{bindingActionHint(binding)}</div>
+              <div className="mt-1 text-slate-600">{language === 'ru' ? bindingActionHint(binding) : localizedProviderRouteState(binding.status, language)}</div>
               {resourceFacts.length ? (
                 <div className="mt-2 rounded-lg bg-emerald-50 px-2 py-1.5 text-emerald-800 ring-1 ring-emerald-100">
-                  Ресурс из диалога: {resourceFacts.join(' · ')}
+                  {resource}{' · '}{resourceFacts.join(' · ')}
                 </div>
               ) : null}
               <ConnectionMissingFields fields={binding.missing_config} className="mt-1 block break-words text-amber-700" />
               {binding.approval_required ? (
-                <div className="mt-1 text-slate-500">Перед внешним действием агент остановится и попросит подтверждение.</div>
+                <div className="mt-1 text-slate-500">{approval}</div>
               ) : null}
               {binding.status !== 'connected' && binding.status !== 'ready' ? (
                 <Button
@@ -1142,7 +1148,7 @@ export const AgentIntegrationsPanel = ({
                   onClick={() => onSelectBinding(binding.key || '')}
                   disabled={!binding.key}
                 >
-                  Настроить этот доступ
+                  {configure}
                 </Button>
               ) : null}
               </div>
@@ -1154,10 +1160,10 @@ export const AgentIntegrationsPanel = ({
 
       {selectedBinding ? (
         <details className="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs leading-5 text-sky-950">
-          <summary className="cursor-pointer font-semibold">Технические детали</summary>
-          <div className="mt-2 font-semibold">Сейчас настраивается: {connectorLabel(selectedBinding.provider)}</div>
+          <summary className="cursor-pointer font-semibold">{technical}</summary>
+          <div className="mt-2 font-semibold">{current}{' · '}{connectorLabel(selectedBinding.provider)}</div>
             <div className="mt-1">
-            {bindingUserFacingRole(selectedBinding)}
+            {bindingUserFacingRole(selectedBinding, language)}
             <ConnectionMissingFields fields={selectedBinding.missing_config} className="block break-words" />
           </div>
           {selectedPlanItem?.route_summary ? (
@@ -1179,7 +1185,7 @@ export const AgentIntegrationsPanel = ({
           ) : null}
           {selectedPlanItem?.provider_routes?.length ? (
             <div className="mt-2 rounded-lg bg-white/80 px-2 py-1.5 text-sky-900 ring-1 ring-sky-100">
-              {userFacingAgentTechText(providerActionDescription(selectedPlanItem.provider_routes.find((route) => route.state === 'available') || selectedPlanItem.provider_routes[0]) || 'Выберите доступный способ подключения для этого шага.')}
+              {userFacingAgentTechText(providerActionDescription(selectedPlanItem.provider_routes.find((route) => route.state === 'available') || selectedPlanItem.provider_routes[0]) || selectRoute)}
             </div>
           ) : null}
         </details>
@@ -1187,7 +1193,7 @@ export const AgentIntegrationsPanel = ({
 
       {availableIntegrations.length ? (
         <details className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-3">
-          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">Уже подключены в бизнесе</summary>
+          <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wide text-slate-500">{existing}</summary>
           <div className="mt-2 space-y-1">
           {availableIntegrations.slice(0, 3).map((integration) => (
             <div key={integration.id} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
@@ -1199,7 +1205,7 @@ export const AgentIntegrationsPanel = ({
                 onClick={() => onAttachExistingIntegration(integration, selectedProvider === integration.provider ? selectedBindingKey : '')}
                 disabled={actionLoading}
               >
-                {selectedProvider === integration.provider ? 'Использовать для шага' : 'Использовать'}
+                {selectedProvider === integration.provider ? useStep : useConnection}
               </Button>
             </div>
           ))}
@@ -1219,9 +1225,12 @@ export const AgentIntegrationStatusItem = ({
   provider: string;
   fallbackTitle: string;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const copy = automationBindingCopy[language];
+  const [, , readWrite, read, write] = automationSheetsCopy[language];
   const boundary = integration?.execution_boundary || {};
   const operation = String(integration?.config?.operation || '');
-  const googleSheetsMode = operation === 'read_rows' ? 'Чтение строк' : operation === 'read_write' ? 'Чтение и запись после подтверждения' : 'Запись после подтверждения';
+  const googleSheetsMode = operation === 'read_rows' ? read : operation === 'read_write' ? readWrite : write;
   const boundaryItems = [
     ...(boundary.triggers || []),
     ...(boundary.capabilities || []),
@@ -1231,17 +1240,17 @@ export const AgentIntegrationStatusItem = ({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium text-slate-950">{integration?.display_name || integration?.provider_label || fallbackTitle}</div>
-          <div className="mt-1 text-xs text-slate-500">{provider === 'google_sheets' ? googleSheetsMode : 'Когда запускать и куда отвечать'}</div>
+          <div className="mt-1 text-xs text-slate-500">{provider === 'google_sheets' ? googleSheetsMode : copy[18]}</div>
         </div>
         <StatusBadge status={integration?.status || 'draft'} />
       </div>
       <div className="mt-2 text-xs leading-5 text-slate-600">
-        {boundaryItems.length ? boundaryItems.slice(0, 3).map((item) => humanizeMeta(item)).join(', ') : 'Действие пока не подключено'}
+        {boundaryItems.length ? boundaryItems.slice(0, 3).map((item) => humanizeMeta(item)).join(', ') : copy[19]}
       </div>
       {integration?.has_auth_ref ? (
-        <div className="mt-1 text-xs text-emerald-700">Доступ подключён</div>
+        <div className="mt-1 text-xs text-emerald-700">{copy[20]}</div>
       ) : provider === 'google_sheets' ? (
-        <div className="mt-1 text-xs text-amber-700">Нужен доступ к Google Sheets перед записью</div>
+        <div className="mt-1 text-xs text-amber-700">{copy[21]}</div>
       ) : null}
     </div>
   );
