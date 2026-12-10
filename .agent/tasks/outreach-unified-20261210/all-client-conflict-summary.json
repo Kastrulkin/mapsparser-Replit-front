@@ -1,0 +1,73 @@
+{
+  "oliver_historical_queue": {
+    "n": 0
+  },
+  "conflicts": [
+    {
+      "provider_thread_id": "1a1695a0de151d52",
+      "scope_type": null,
+      "business_id": null,
+      "workstream_id": null,
+      "conflict_reason": "multiple_existing_scopes"
+    },
+    {
+      "provider_thread_id": "1a16974f893f2588",
+      "scope_type": null,
+      "business_id": null,
+      "workstream_id": null,
+      "conflict_reason": "multiple_existing_scopes"
+    },
+    {
+      "provider_thread_id": "1a1f3da5ab4b16ab",
+      "scope_type": "platform",
+      "business_id": null,
+      "workstream_id": "f3747afe-25d7-48f7-b235-201363f3791b",
+      "conflict_reason": "existing_native_scope_mismatch"
+    },
+    {
+      "provider_thread_id": "1a1f3da4dc598d5b",
+      "scope_type": "platform",
+      "business_id": null,
+      "workstream_id": "527441fa-f3b3-432a-9cac-0bcad26a7629",
+      "conflict_reason": "existing_native_scope_mismatch"
+    }
+  ],
+  "counts": [
+    {
+      "scope_type": "business",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "status": "active",
+      "threads": 3
+    },
+    {
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "status": "unlinked",
+      "threads": 1
+    },
+    {
+      "scope_type": "platform",
+      "business_id": null,
+      "status": "conflict",
+      "threads": 2
+    },
+    {
+      "scope_type": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "status": "active",
+      "threads": 38
+    },
+    {
+      "scope_type": null,
+      "business_id": null,
+      "status": "conflict",
+      "threads": 2
+    },
+    {
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "status": "active",
+      "threads": 57
+    }
+  ]
+}
