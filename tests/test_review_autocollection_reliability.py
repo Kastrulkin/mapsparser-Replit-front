@@ -284,18 +284,15 @@ def test_healthy_yandex_remains_primary_when_google_is_connected():
 
 def test_newest_sort_uses_visible_duplicate_controls_and_confirms_both_clicks():
     from parser_interception import _select_newest_reviews
-    hidden = types.SimpleNamespace(is_visible=lambda: False)
-    ranking = types.SimpleNamespace(is_visible=lambda: True)
-    newest = types.SimpleNamespace(is_visible=lambda: True)
-    page = types.SimpleNamespace(query_selector_all=lambda selector: [hidden, ranking if selector == '.rating-ranking-view' else newest])
     clicked = []
-    def click(el):
-        assert el is not hidden
-        clicked.append(el)
-        return True
-    assert _select_newest_reviews(page, click, lambda *_: None) is True
-    assert clicked == [ranking, newest]
-    assert _select_newest_reviews(page, lambda _: False, lambda *_: None) is False
+    hidden = types.SimpleNamespace(is_visible=lambda: False)
+    ranking = types.SimpleNamespace(is_visible=lambda: True, evaluate=lambda _: clicked.append('ranking'))
+    newest = types.SimpleNamespace(is_visible=lambda: True, evaluate=lambda _: clicked.append('newest'))
+    page = types.SimpleNamespace(query_selector_all=lambda selector: [hidden, ranking if selector == '.rating-ranking-view' else newest])
+    assert _select_newest_reviews(page, lambda *_: None) is True
+    assert clicked == ['ranking', 'newest']
+    page.query_selector_all = lambda _: [hidden]
+    assert _select_newest_reviews(page, lambda *_: None) is False
 
 
 def test_default_ranking_ids_and_payload_cannot_supply_newest_delta_boundary():

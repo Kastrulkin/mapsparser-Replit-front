@@ -221,17 +221,22 @@ def _get_nested(obj: Any, path: str) -> Any:
     return obj
 
 
-def _select_newest_reviews(page, click, pause) -> bool:
-    """Skip hidden duplicate controls in Yandex's mounted card panels."""
-    ranking_button = next((el for el in page.query_selector_all(".rating-ranking-view") if el.is_visible()), None)
-    if not ranking_button or not click(ranking_button):
+def _select_newest_reviews(page, pause) -> bool:
+    """Activate mounted review controls without coordinate/overlay click races."""
+    try:
+        ranking = [el for el in page.query_selector_all(".rating-ranking-view") if el.is_visible()]
+        if not ranking:
+            return False
+        ranking[-1].evaluate("(el) => el.click()")
+        pause(500, 1200)
+        newest = [el for el in page.query_selector_all("text=По новизне") if el.is_visible()]
+        if not newest:
+            return False
+        newest[-1].evaluate("(el) => el.click()")
+        pause(1200, 2600)
+        return True
+    except Exception:
         return False
-    pause(500, 1200)
-    newest_button = next((el for el in page.query_selector_all("text=По новизне") if el.is_visible()), None)
-    if not newest_button or not click(newest_button):
-        return False
-    pause(1200, 2600)
-    return True
 
 
 class YandexMapsInterceptionParser:
@@ -682,6 +687,15 @@ class YandexMapsInterceptionParser:
             """Обработчик для перехвата сетевых запросов"""
             try:
                 url = response.url
+                if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
+                    parsed = urlparse(url)
+                    query = parse_qs(parsed.query)
+                    if (
+                        not parsed.path.endswith("/business/fetchReviews")
+                        or query.get("businessId") != [self.org_id]
+                        or query.get("ranking") != ["by_time"]
+                    ):
+                        return
 
                 # Ищем API запросы Яндекс.Карт (включая региональные редиректы .com/.kz)
                 if any(h in url for h in ("yandex.ru", "yandex.net", "yandex.com", "yandex.kz")):
@@ -951,8 +965,12 @@ class YandexMapsInterceptionParser:
             reviews_tab = page.query_selector("div.tabs-select-view__title._name_reviews:visible")
             if reviews_tab:
                 print("💬 Переходим во вкладку Отзывы...")
-                _human_click(reviews_tab)
-                _human_pause(900, 1800)
+                if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
+                    reviews_tab.evaluate("(el) => el.click()")
+                    _human_pause(2500, 3000)
+                else:
+                    _human_click(reviews_tab)
+                    _human_pause(900, 1800)
 
                 # Yandex signs each fetchReviews page request with a per-query `s`
                 # parameter. The reliable way to get all pages is to let the UI
@@ -964,7 +982,7 @@ class YandexMapsInterceptionParser:
                         page.mouse.wheel(0, 1200)
                         _human_pause(700, 1400)
                     self._reset_review_capture()
-                    self.reviews_sorted_by_newest = _select_newest_reviews(page, _human_click, _human_pause)
+                    self.reviews_sorted_by_newest = _select_newest_reviews(page, _human_pause)
                     if self.reviews_sorted_by_newest:
                         print("↕️ Сортируем отзывы по новизне для полной догрузки...")
                 except Exception:
@@ -1174,6 +1192,9 @@ class YandexMapsInterceptionParser:
             "reviews_sorted_by_newest": self.reviews_sorted_by_newest,
             "delta_boundary_reached": bool(self.known_review_ids.intersection(self.review_ids_seen)),
         }
+
+        if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
+            return data
 
         # Жёсткий fail: org API не перехвачен, критичных полей нет — не low_quality, а org_api_not_loaded
         has_org_api = any(
