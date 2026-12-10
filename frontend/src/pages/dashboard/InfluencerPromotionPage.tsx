@@ -1,3 +1,4 @@
+import { influencerActionFeedback } from '@/i18n/influencerActionFeedback';
 import { influencerApprovalFeedback } from '@/i18n/influencerApprovalFeedback';
 import { influencerPublicationFeedback } from '@/i18n/influencerPublicationFeedback';
 import { influencerDeliverableCopy } from '@/i18n/influencerDeliverableCopy';
@@ -313,6 +314,7 @@ export const InfluencerPromotionPage = () => {
     metricPerformance, metricCost, metricRevenue, metricHelp, metricUnavailable] = influencerMetricsCopy[language];
   const searchCopy = influencerSearchCopy[language];
   const campaignCopy = influencerCampaignCopy[language];
+  const feedback = influencerActionFeedback[language];
   const inviteCopy = influencerInviteCopy[language];
   const [termsApproved, termsApprovalFailed, contactConfirmed, contactConfirmationFailed] = influencerApprovalFeedback[language];
   const collaborationCopy = influencerCollaborationCopy[language];
@@ -569,7 +571,7 @@ export const InfluencerPromotionPage = () => {
       });
       setSearchJob(response.search || null);
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : 'Не удалось обновить shortlist.');
+      setError(language === 'ru' && actionError instanceof Error ? actionError.message : feedback.shortlistError);
     } finally {
       setBusy('');
     }
@@ -596,9 +598,9 @@ export const InfluencerPromotionPage = () => {
       if (response.search) setSearchJob(response.search);
       setManualName('');
       setManualUrl('');
-      setNotice(searchJob ? 'Автор добавлен в текущий поиск и отмечен для ручной проверки.' : 'Публичная площадка сохранена. Запустите поиск, чтобы сравнить её с другими кандидатами.');
+      setNotice(searchJob ? feedback.manualAdded : feedback.manualSaved);
     } catch (manualError) {
-      setError(manualError instanceof Error ? manualError.message : 'Не удалось добавить публичную площадку.');
+      setError(language === 'ru' && manualError instanceof Error ? manualError.message : feedback.manualError);
     } finally {
       setBusy('');
     }
@@ -630,9 +632,11 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       if (response.search) setSearchJob(response.search);
-      setNotice(`Импортировано: ${Number(response.result?.imported_count || 0)}. Ошибок: ${Number(response.result?.error_count || 0)}.`);
+      setNotice(feedback.imported
+        .replace('{added}', formatNumber(response.result?.imported_count))
+        .replace('{failed}', formatNumber(response.result?.error_count)));
     } catch (importError) {
-      setError(importError instanceof Error ? importError.message : 'Не удалось прочитать файл.');
+      setError(language === 'ru' && importError instanceof Error ? importError.message : feedback.importError);
     } finally {
       setBusy('');
     }
@@ -642,7 +646,7 @@ export const InfluencerPromotionPage = () => {
     if (!currentBusinessId || !searchJob) return;
     const shortlisted = (searchJob.results || []).filter((item) => item.shortlist_status === 'shortlisted');
     if (!shortlisted.length) {
-      setError('Сначала добавьте хотя бы одного автора в shortlist.');
+      setError(feedback.shortlistNeeded);
       return;
     }
     setBusy('campaign');
@@ -667,10 +671,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSection('campaigns');
-      setNotice('Кампания создана как черновик. Проверьте условия перед подготовкой сообщений.');
+      setNotice(feedback.campaignCreated);
       await loadOverview();
     } catch (campaignError) {
-      setError(campaignError instanceof Error ? campaignError.message : 'Не удалось создать кампанию.');
+      setError(language === 'ru' && campaignError instanceof Error ? campaignError.message : feedback.campaignError);
     } finally {
       setBusy('');
     }
@@ -721,10 +725,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setEditingCampaignId('');
-      setNotice('Условия обновлены. Предыдущее подтверждение снято — проверьте и подтвердите новую версию.');
+      setNotice(feedback.termsUpdated);
       await loadOverview();
     } catch (campaignError) {
-      setError(campaignError instanceof Error ? campaignError.message : 'Не удалось обновить условия.');
+      setError(language === 'ru' && campaignError instanceof Error ? campaignError.message : feedback.termsError);
     } finally {
       setBusy('');
     }
@@ -738,10 +742,10 @@ export const InfluencerPromotionPage = () => {
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/prepare-outreach`, {
         method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }),
       });
-      setNotice(response.prepared?.next_action || 'Получатель подготовлен. Проверьте сообщение перед отправкой.');
+      setNotice((language === 'ru' && response.prepared?.next_action) || feedback.prepared);
       await loadOverview();
     } catch (outreachError) {
-      setError(outreachError instanceof Error ? outreachError.message : 'Не удалось подготовить контакт.');
+      setError(language === 'ru' && outreachError instanceof Error ? outreachError.message : feedback.prepareError);
     } finally {
       setBusy('');
     }
@@ -763,7 +767,7 @@ export const InfluencerPromotionPage = () => {
       const response = await request(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/outreach-preview?language=${language}`);
       if (response.preview) setOutreachPreviews((current) => ({ ...current, [previewKey]: response.preview }));
     } catch (previewError) {
-      setError(previewError instanceof Error ? previewError.message : 'Не удалось подготовить превью сообщения.');
+      setError(language === 'ru' && previewError instanceof Error ? previewError.message : feedback.previewError);
     } finally {
       setBusy('');
     }
@@ -808,10 +812,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSection('collaborations');
-      setNotice('Коллаборация создана. Зафиксируйте согласованные условия и следующий этап.');
+      setNotice(feedback.collabCreated);
       await loadOverview();
     } catch (collaborationError) {
-      setError(collaborationError instanceof Error ? collaborationError.message : 'Не удалось создать коллаборацию.');
+      setError(language === 'ru' && collaborationError instanceof Error ? collaborationError.message : feedback.collabError);
     } finally {
       setBusy('');
     }
@@ -826,10 +830,10 @@ export const InfluencerPromotionPage = () => {
         method: 'PATCH',
         body: JSON.stringify({ business_id: currentBusinessId, status }),
       });
-      setNotice('Этап коллаборации обновлён.');
+      setNotice(feedback.stageUpdated);
       await loadOverview();
     } catch (statusError) {
-      setError(statusError instanceof Error ? statusError.message : 'Не удалось обновить этап.');
+      setError(language === 'ru' && statusError instanceof Error ? statusError.message : feedback.stageError);
     } finally {
       setBusy('');
     }
@@ -929,10 +933,10 @@ export const InfluencerPromotionPage = () => {
       });
       const publicUrl = String(response.room?.public_url || '');
       setRoomLinks((current) => ({ ...current, [collaboration.id]: publicUrl }));
-      setNotice('Приватная ссылка создана. Её отправка остаётся под вашим контролем.');
+      setNotice(feedback.linkCreated);
       await loadOverview();
     } catch (roomError) {
-      setError(roomError instanceof Error ? roomError.message : 'Не удалось создать приватную ссылку.');
+      setError(language === 'ru' && roomError instanceof Error ? roomError.message : feedback.linkError);
     } finally {
       setBusy('');
     }
