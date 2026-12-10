@@ -1,8 +1,8 @@
 [
   {
-    "title": "Combien coûte un client à un salon sur la base d’une recommandation ?",
+    "title": "Combien coûte au salon une cliente venue sur recommandation ?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "Le salon offre une remise de 10 € à une nouvelle cliente et un bonus supplémentaire de 10 € à celui qui l'a recommandée. Sur une manucure à 50 € après avoir payé l'artiste, le matériel et les deux bonus, il ne vous restera peut-être que 4 €. Est-ce que ça vaut le coup de lancer « Bring a Friend » dans de telles conditions ? Comptez une visite, puis vérifiez dans le journal combien de nouveaux clients sont venus une deuxième fois.",
+    "excerpt": "Comptez la remise de la première visite et le bon utilisé par la personne qui a recommandé le salon. Divisez ensuite ce coût par le nombre de visites effectuées.",
     "category": "Clientèle",
     "tags": [
       "Instituts de beauté",
@@ -14,83 +14,83 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "Une cliente présente son amie à l'administrateur du salon",
-    "seoTitle": "Combien coûte un client à un salon sur la base d'une recommandation - LocalOS",
-    "seoDescription": "Comment calculer la valeur d'un client sur la base d'une recommandation, prendre en compte les remises et bonus, et vérifier combien de nouveaux clients sont revenus au salon.",
+    "seoTitle": "Combien coûte au salon une cliente venue sur recommandation ? | LocalOS",
+    "seoDescription": "Calculez le coût des recommandations au salon en tenant compte des remises utilisées, des visites effectuées et des dépenses directes.",
     "draft": false,
     "body": [
       {
-        "title": "Étape 1. Calculez les deux bonus",
-        "body": "Disons qu'un maître reçoit 20 € pour une manucure, même si le client bénéficie d'une réduction. Les matériaux coûtent 6 €. Un nouveau client bénéficie immédiatement d'une remise de 10 €, et celui qui l'a invité peut dépenser son bonus lors de sa prochaine visite.",
+        "title": "Étape 1. Prévoyez les deux remises",
+        "body": "Supposons que la professionnelle touche 20 € pour une manucure, même si la cliente bénéficie d’une remise. Les produits coûtent 6 €. La nouvelle cliente obtient 10 € de remise et la personne qui l’a recommandée reçoit un bon de 10 € pour sa prochaine visite.",
         "table": {
-          "caption": "Calcul à l'aide de l'exemple d'une manucure",
+          "caption": "Coût d’une recommandation pour une manucure",
           "headers": [
-            "Pour la première visite",
+            "Première visite",
             "Montant"
           ],
           "rows": [
             [
-              "Prix selon le prix",
+              "Prix affiché",
               "50 €"
             ],
             [
-              "Remise nouveau client",
+              "Remise pour la nouvelle cliente",
               "−10 €"
             ],
             [
-              "Paiement du maître",
+              "Rémunération de la professionnelle",
               "−20 €"
             ],
             [
-              "Matériaux",
+              "Produits utilisés",
               "−6 €"
             ],
             [
-              "Restant après dépenses directes",
+              "Reste après les dépenses directes",
               "14 €"
             ],
             [
-              "Si le client invitant utilise son bonus",
+              "Bon de parrainage, s’il est utilisé",
               "−10 €"
             ],
             [
-              "Reste à prendre en compte les deux bonus",
+              "Reste après les deux remises",
               "4 €"
             ]
           ]
         },
         "items": [
-          "Il s'agit d'une estimation avant loyer, taxes et autres dépenses. Si le maître reçoit un pourcentage du montant payé par le client après la remise, remplacez le paiement réel dans le calcul.",
-          "Au début, engagez les deux bonus. Lorsque vous résumez les résultats, comptez séparément ceux émis et ceux déjà utilisés."
+          "Le calcul exclut le loyer, les impôts et les autres frais généraux. Si la professionnelle est payée au pourcentage du prix remisé, utilisez sa rémunération réelle.",
+          "Prévoyez les deux remises. Au moment du bilan, comptez séparément les bons émis et les bons utilisés."
         ]
       },
       {
-        "title": "Étape 2. Notez qui a invité qui",
-        "body": "Lors de la première entrée, l'administrateur peut demander : « Dites-moi, comment nous avez-vous connu ? Si le client a reçu une recommandation, marquez la source dans le journal et précisez qui doit recevoir le bonus.",
+        "title": "Étape 2. Notez qui a recommandé qui",
+        "body": "Lors de la première réservation, l’accueil peut demander « Comment avez-vous connu le salon ? ». Si la cliente vient sur recommandation, notez la source et la personne qui recevra le bon.",
         "items": [
-          "Décidez à l’avance quand le recharger. Par exemple, après la première visite payante d'un nouveau client. Ainsi, un rendez-vous annulé ne sera pas compté comme une visite complétée."
+          "Décidez quand émettre le bon. Vous pouvez attendre la première visite payée de la nouvelle cliente. Un rendez-vous annulé ne comptera pas comme une visite."
         ]
       },
       {
-        "title": "Étape 3. Répartissez les coûts entre ceux qui sont venus",
-        "body": "Disons que 12 personnes se sont inscrites sur la base d'une recommandation, mais que dix se sont présentées. Le salon a accordé dix réductions de 10 € chacune et, au moment du décompte, les clients invitants avaient utilisé six bonus de 10 € chacun.",
+        "title": "Étape 3. Divisez le coût par le nombre de visites effectuées",
+        "body": "Supposons que 12 personnes prennent rendez-vous sur recommandation et que 10 viennent. Toutes les dix utilisent une remise de 10 €. Six personnes qui les ont recommandées ont déjà utilisé leur bon de 10 €.",
         "items": [
-          "Il s'avère que 160 € de remises et bonus utilisés. Nous divisons par dix visites effectuées et obtenons 16 € par nouveau client. Si les quatre bonus restants sont également dépensés, le coût passera à 20 €.",
-          "En parallèle, comparez le nombre de visites en fonction des recommandations avant et pendant la promotion. Si auparavant environ les mêmes dix personnes venaient en un mois, cela vaut la peine de vérifier combien de visites supplémentaires vous ont donné des bonus."
+          "Les remises et les bons utilisés totalisent 160 €. Répartis sur dix visites effectuées, cela donne 16 € par nouvelle cliente. Si les quatre autres bons sont utilisés, le coût passe à 20 € par cliente.",
+          "Comparez les visites sur recommandation avant et pendant l’offre. Si vous receviez déjà environ dix personnes par mois de cette façon, regardez combien de visites supplémentaires l’offre a apportées."
         ]
       },
       {
-        "title": "Étape 4. Voir qui s'est inscrit pour la deuxième fois",
-        "body": "Sélectionnez la durée du service. Si les clients reviennent habituellement pour une manucure après trois à quatre semaines, vérifiez le journal un mois après la première visite. Pour la coloration, le délai peut être plus long.",
+        "title": "Étape 4. Vérifiez qui est revenu",
+        "body": "Tenez compte du rythme de chaque prestation. Si les clientes reviennent pour une manucure toutes les trois ou quatre semaines, consultez l’agenda environ un mois après leur première visite. Pour une couleur, prévoyez un délai plus long.",
         "items": [
-          "Comparez combien de personnes sont revenues et combien sont restées après des visites répétées après avoir payé le spécialiste et le matériel. S'il y a peu de visites répétées et que les deux bonus engloutissent presque le reste du premier, cochez un bonus plus petit ou laissez-le uniquement à celui qui a amené un nouveau client."
+          "Comptez les retours et ce que ces visites rapportent après paiement de la professionnelle et des produits. Si peu de clientes reviennent et qu’il reste très peu sur la première visite, testez un bon plus modeste ou réservez-le à la personne qui recommande."
         ]
       },
       {
-        "title": "Quand suggérer une prochaine visite",
-        "body": "Si la cliente est déjà venue et a raté son heure de rendez-vous habituelle, consultez l'historique des visites et proposez une heure appropriée. Pour en savoir plus, consultez l'article « Comment faire revenir les clients au salon ».",
+        "title": "Quand proposer une nouvelle visite",
+        "body": "Si une cliente a dépassé son intervalle habituel, consultez ses rendez-vous précédents et proposez un horaire adapté. À lire aussi : Comment faire revenir ses clientes au salon.",
         "bodyLinks": [
           {
-            "text": "Comment faire revenir les clients au salon",
+            "text": "Comment faire revenir ses clientes au salon",
             "href": "/articles/kak-vernut-klientov-v-salon"
           }
         ]

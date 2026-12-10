@@ -1,8 +1,8 @@
 [
   {
-    "title": "Wie viel kostet ein Kunde einen Salon aufgrund einer Empfehlung?",
+    "title": "Was kostet eine neue Kundin, die auf Empfehlung in den Salon kommt?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "Der Salon gewährt einer neuen Kundin einen Rabatt von 10 € und demjenigen, der sie empfohlen hat, weitere 10 € Bonus. Bei einer Maniküre für 50 € bleiben Ihnen nach Bezahlung des Künstlers, der Materialien und beider Boni möglicherweise nur noch 4 € übrig. Lohnt es sich unter solchen Bedingungen, „Bring a friend“ zu starten? Zählen Sie einen Besuch und überprüfen Sie dann im Protokoll, wie viele neue Kunden ein zweites Mal kamen.",
+    "excerpt": "Rechnen Sie mit dem Rabatt beim ersten Besuch und dem eingelösten Gutschein für die Empfehlung. Teilen Sie die Kosten durch die Zahl der Kundinnen, die tatsächlich kamen.",
     "category": "Kunden",
     "tags": [
       "Schönheitssalons",
@@ -14,34 +14,34 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "Eine Kundin stellt ihre Freundin dem Salonverwalter vor",
-    "seoTitle": "Wie viel kostet ein Kunde einen Salon aufgrund einer Empfehlung – LocalOS",
-    "seoDescription": "So berechnen Sie den Wert eines Kunden anhand einer Empfehlung, berücksichtigen Rabatte und Boni und prüfen, wie viele neue Kunden in den Salon zurückgekehrt sind.",
+    "seoTitle": "Was kostet eine neue Kundin, die auf Empfehlung in den Salon kommt? | LocalOS",
+    "seoDescription": "Berechnen Sie die Kosten einer Empfehlung im Salon anhand eingelöster Rabatte, wahrgenommener Termine und direkter Ausgaben.",
     "draft": false,
     "body": [
       {
-        "title": "Schritt 1. Berechnen Sie beide Boni",
-        "body": "Nehmen wir an, ein Meister erhält 20 € für eine Maniküre, auch wenn dem Kunden ein Rabatt gewährt wurde. Die Materialkosten betragen 6 €. Ein neuer Kunde erhält sofort einen Rabatt von 10 € und derjenige, der ihn eingeladen hat, kann seinen Bonus bei seinem nächsten Besuch einlösen.",
+        "title": "Schritt 1. Rechnen Sie beide Rabatte ein",
+        "body": "Angenommen, die Mitarbeiterin erhält 20 € pro Maniküre, auch wenn die Kundin einen Rabatt bekommt. Das Material kostet 6 €. Die neue Kundin spart 10 €, und die Person, die sie empfohlen hat, erhält einen Gutschein über 10 € für den nächsten Besuch.",
         "table": {
-          "caption": "Berechnung am Beispiel der Maniküre",
+          "caption": "Kosten einer Empfehlung am Beispiel Maniküre",
           "headers": [
-            "Für den ersten Besuch",
+            "Erster Besuch",
             "Betrag"
           ],
           "rows": [
             [
-              "Preis je nach Preis",
+              "Listenpreis",
               "50 €"
             ],
             [
-              "Neukundenrabatt",
+              "Rabatt für die neue Kundin",
               "−10 €"
             ],
             [
-              "Bezahlung des Meisters",
+              "Vergütung der Mitarbeiterin",
               "−20 €"
             ],
             [
-              "Materialien",
+              "Material",
               "−6 €"
             ],
             [
@@ -49,48 +49,48 @@
               "14 €"
             ],
             [
-              "Wenn die einladende Kundin ihren Bonus nutzt",
+              "Empfehlungsgutschein, wenn eingelöst",
               "−10 €"
             ],
             [
-              "Bleibt unter Berücksichtigung beider Boni",
+              "Verbleibend nach beiden Rabatten",
               "4 €"
             ]
           ]
         },
         "items": [
-          "Dies ist eine Schätzung vor Miete, Steuern und anderen Kosten. Wenn der Master nach Abzug des Rabatts einen Prozentsatz des vom Kunden gezahlten Betrags erhält, ersetzen Sie die tatsächliche Zahlung in der Berechnung.",
-          "Verpfänden Sie beim Start beide Boni. Wenn Sie die Ergebnisse zusammenfassen, zählen Sie die ausgegebenen und die bereits verwendeten getrennt."
+          "Miete, Steuern und sonstige Gemeinkosten sind dabei nicht eingerechnet. Wenn sich die Vergütung nach dem ermäßigten Preis richtet, rechnen Sie mit dem tatsächlichen Betrag.",
+          "Planen Sie beide Rabatte ein. Erfassen Sie bei der Auswertung separat, wie viele Gutscheine ausgegeben und wie viele eingelöst wurden."
         ]
       },
       {
-        "title": "Schritt 2. Notieren Sie, wer wen eingeladen hat",
-        "body": "Beim ersten Eintrag fragt der Administrator möglicherweise: „Sagen Sie, wie haben Sie von uns erfahren?“ Wenn der Kunde über eine Empfehlung gekommen ist, markieren Sie die Quelle im Tagebuch und geben Sie an, wer den Bonus erhalten soll.",
+        "title": "Schritt 2. Halten Sie fest, wer wen empfohlen hat",
+        "body": "Bei der ersten Buchung kann der Empfang fragen: „Wie haben Sie von uns erfahren?“ Wenn jemand den Salon empfohlen hat, notieren Sie die Quelle und wer den Gutschein bekommen soll.",
         "items": [
-          "Entscheiden Sie im Voraus, wann Sie es aufladen möchten. Zum Beispiel nach dem ersten bezahlten Besuch eines neuen Kunden. Somit wird ein abgesagter Termin nicht als abgeschlossener Besuch gewertet."
+          "Legen Sie fest, wann der Gutschein ausgegeben wird, etwa nach dem ersten bezahlten Besuch der neuen Kundin. Abgesagte Termine zählen dann nicht als wahrgenommen."
         ]
       },
       {
-        "title": "Schritt 3. Teilen Sie die Kosten unter denen auf, die gekommen sind",
-        "body": "Nehmen wir an, 12 Personen haben sich aufgrund einer Empfehlung angemeldet, aber zehn sind erschienen. Der Salon gewährte zehn Rabatte von jeweils 10 €, und zum Zeitpunkt der Zählung hatten die einladenden Kunden sechs Boni von jeweils 10 € genutzt.",
+        "title": "Schritt 3. Teilen Sie die Kosten durch die wahrgenommenen Termine",
+        "body": "Angenommen, 12 Personen buchen auf Empfehlung, aber nur 10 kommen. Alle zehn nutzen 10 € Rabatt. Sechs Personen, die sie empfohlen haben, haben ihren Gutschein über 10 € bereits eingelöst.",
         "items": [
-          "Es ergeben sich 160 € an genutzten Rabatten und Boni. Wir dividieren durch zehn abgeschlossene Besuche und erhalten 16 € pro Neukunde. Wenn auch die restlichen vier Boni ausgegeben werden, erhöhen sich die Kosten auf 20 €.",
-          "Vergleichen Sie gleichzeitig die Anzahl der Besuche anhand von Empfehlungen vor und während der Aktion. Wenn zuvor etwa die gleichen zehn Personen in einem Monat kamen, lohnt es sich zu prüfen, wie viele zusätzliche Besuche Ihnen Prämien eingebracht haben."
+          "Die genutzten Rabatte und Gutscheine ergeben 160 €. Geteilt durch zehn wahrgenommene Termine sind das 16 € pro neuer Kundin. Werden die vier restlichen Gutscheine eingelöst, steigt der Betrag auf 20 € pro Kundin.",
+          "Vergleichen Sie die wahrgenommenen Empfehlungstermine vor und während der Aktion. Wenn schon vorher etwa zehn Personen im Monat auf Empfehlung kamen, prüfen Sie, wie viele zusätzliche Besuche die Aktion gebracht hat."
         ]
       },
       {
-        "title": "Schritt 4. Sehen Sie, wer sich zum zweiten Mal angemeldet hat",
-        "body": "Wählen Sie den Begriff für den Dienst aus. Wenn Kunden normalerweise nach drei bis vier Wochen zur Maniküre zurückkommen, überprüfen Sie das Protokoll einen Monat nach dem ersten Besuch. Beim Färben kann der Zeitraum länger sein.",
+        "title": "Schritt 4. Prüfen Sie, wer wiedergekommen ist",
+        "body": "Orientieren Sie sich am üblichen Abstand für die jeweilige Leistung. Wenn Kundinnen nach drei bis vier Wochen zur Maniküre zurückkommen, prüfen Sie den Kalender etwa einen Monat nach dem ersten Besuch. Bei Haarfarbe kann es länger dauern.",
         "items": [
-          "Vergleichen Sie, wie viele Personen nach der Bezahlung des Spezialisten und der Materialien zurückgekehrt sind und wie viele von wiederholten Besuchen übrig geblieben sind. Wenn es nur wenige Wiederholungsbesuche gibt und beide Boni fast den Rest des ersten auffressen, prüfen Sie einen kleineren Bonus oder überlassen Sie ihn nur demjenigen, der einen neuen Kunden mitgebracht hat."
+          "Zählen Sie die Rückkehrerinnen und berechnen Sie, was nach Vergütung und Material von diesen Besuchen übrig blieb. Wenn wenige zurückkommen und beim ersten Besuch kaum etwas übrig bleibt, testen Sie einen kleineren Gutschein oder geben ihn nur an die Person, die den Salon empfiehlt."
         ]
       },
       {
-        "title": "Wann sollte ich den nächsten Besuch vorschlagen?",
-        "body": "Wenn die Kundin bereits gekommen ist und ihren üblichen Termin verpasst hat, sehen Sie sich die Besuchshistorie an und schlagen Sie einen geeigneten Termin vor. Lesen Sie mehr im Artikel „Wie Sie Kunden zurück in den Salon bringen.“ So bringen Sie Kunden zurück in den Salon",
+        "title": "Wann Sie einen weiteren Besuch anbieten können",
+        "body": "Wenn der übliche Abstand einer Kundin bereits überschritten ist, schauen Sie in die Terminhistorie und schlagen Sie eine passende Zeit vor. Mehr dazu in So kommen Kundinnen zurück in Ihren Salon.",
         "bodyLinks": [
           {
-            "text": "So bringen Sie Kunden zurück in den Salon",
+            "text": "So kommen Kundinnen zurück in Ihren Salon",
             "href": "/articles/kak-vernut-klientov-v-salon"
           }
         ]

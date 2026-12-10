@@ -1,8 +1,8 @@
 [
   {
-    "title": "¿Cuánto le cuesta al salón captar a un cliente por recomendación?",
+    "title": "¿Cuánto le cuesta al salón un cliente que viene por recomendación?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "El salón ofrece 10 € de descuento a una clienta nueva y otros 10 € a quien la recomendó. De una manicura de 50 € pueden quedar solo 4 € después de pagar a la profesional, los materiales y los dos incentivos. Calcula cuánto deja la primera visita y comprueba cuántas personas vuelven.",
+    "excerpt": "Cuenta el descuento de la primera visita y el bono que usa quien hizo la recomendación. Divide ese gasto entre las personas que realmente vinieron.",
     "category": "Clientes",
     "tags": [
       "Salones de belleza",
@@ -14,30 +14,30 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "Una clienta presenta a su amiga al administrador del salón",
-    "seoTitle": "¿Cuánto le cuesta al salón captar a un cliente por recomendación? | LocalOS",
-    "seoDescription": "El salón ofrece 10 € de descuento a una clienta nueva y otros 10 € a quien la recomendó. De una manicura de 50 € pueden quedar solo 4 € después de pagar a la profesional, los materiales y los dos incentivos. Calcula cuánto deja la primera visita y comprueba cuántas personas vuelven.",
+    "seoTitle": "¿Cuánto le cuesta al salón un cliente que viene por recomendación? | LocalOS",
+    "seoDescription": "Calcula el coste de captar clientes por recomendación en un salón. Incluye los descuentos utilizados, las visitas realizadas y los gastos directos.",
     "draft": false,
     "body": [
       {
-        "title": "Paso 1. Calcula ambos bonos",
-        "body": "Digamos que un maestro recibe 20 € por una manicura, incluso si el cliente recibió un descuento. Los materiales cuestan 6 €. Un nuevo cliente recibe inmediatamente un descuento de 10 € y el que lo invitó puede gastar su bono en su próxima visita.",
+        "title": "Paso 1. Cuenta los dos descuentos",
+        "body": "Supongamos que la profesional cobra 20 € por la manicura incluso si la clienta recibe un descuento. Los materiales cuestan 6 €. La nueva clienta recibe 10 € de descuento y quien la recomendó consigue un bono de 10 € para su próxima cita.",
         "table": {
-          "caption": "Cálculo usando el ejemplo de manicura.",
+          "caption": "Coste de una recomendación para una manicura",
           "headers": [
-            "Para la primera visita",
-            "Cantidad"
+            "Primera visita",
+            "Importe"
           ],
           "rows": [
             [
-              "Precio según precio",
+              "Precio de lista",
               "50 €"
             ],
             [
-              "Descuento nuevo cliente",
+              "Descuento para la nueva clienta",
               "−10 €"
             ],
             [
-              "pago de maestría",
+              "Pago a la profesional",
               "−20 €"
             ],
             [
@@ -45,52 +45,52 @@
               "−6 €"
             ],
             [
-              "Resto después de gastos directos",
+              "Importe restante tras los gastos directos",
               "14 €"
             ],
             [
-              "Si el cliente que invita utiliza su bono",
+              "Bono de quien recomendó, si lo utiliza",
               "−10 €"
             ],
             [
-              "Queda teniendo en cuenta ambas bonificaciones",
+              "Importe restante tras ambos descuentos",
               "4 €"
             ]
           ]
         },
         "items": [
-          "Esta es una estimación antes de alquiler, impuestos y otros gastos. Si el maestro recibe un porcentaje del monto que el cliente pagó después del descuento, sustituya el pago real en el cálculo.",
-          "Al comenzar, prometa ambos bonos. Al resumir los resultados, cuente por separado los emitidos y los ya utilizados."
+          "Este cálculo excluye el alquiler, los impuestos y otros gastos generales. Si la profesional cobra un porcentaje del precio con descuento, usa el pago real.",
+          "Prevé los dos descuentos en el presupuesto. Al revisar los resultados, distingue los bonos emitidos de los utilizados."
         ]
       },
       {
-        "title": "Paso 2. Escribe quién invitó a quién.",
-        "body": "En la primera entrada, el administrador puede preguntar: “Dime, ¿cómo supiste de nosotros?” Si el cliente recibió una recomendación, marque la fuente en el diario y especifique quién debe recibir el bono.",
+        "title": "Paso 2. Anota quién recomendó a quién",
+        "body": "Al hacer la primera reserva, recepción puede preguntar «¿Cómo nos conociste?». Si la clienta viene por recomendación, apunta de dónde vino y quién recibe el bono.",
         "items": [
-          "Decide de antemano cuándo cargarlo. Por ejemplo, tras la primera visita de pago de un nuevo cliente. Por lo tanto, una cita cancelada no se contará como visita completada."
+          "Decide cuándo emitir el bono. Por ejemplo, después de la primera visita pagada de la nueva clienta. Así una reserva cancelada no se cuenta como visita realizada."
         ]
       },
       {
-        "title": "Paso 3. Divide los costos entre los que vinieron.",
-        "body": "Digamos que 12 personas se inscribieron según una recomendación, pero se presentaron diez. El salón ofreció diez descuentos de 10 € cada uno y, en el momento del conteo, los clientes que invitaron habían utilizado seis bonos de 10 € cada uno.",
+        "title": "Paso 3. Divide el gasto entre las visitas realizadas",
+        "body": "Imagina que 12 personas reservaron por recomendación y 10 vinieron. Las diez usaron un descuento de 10 €. Seis de las personas que las recomendaron ya utilizaron su bono de 10 €.",
         "items": [
-          "Resulta 160 € en descuentos y bonificaciones usados. Dividimos entre diez visitas completadas y obtenemos 16 € por cada nuevo cliente. Si también se gastan los cuatro bonos restantes, el costo aumentará a 20 €.",
-          "Al mismo tiempo, compara el número de visitas en función de las recomendaciones antes y durante la promoción. Si antes venían aproximadamente las mismas diez personas en un mes, vale la pena comprobar cuántas visitas adicionales te dieron bonificaciones."
+          "Los descuentos y bonos utilizados suman 160 €. Divídelos entre las diez visitas realizadas: son 16 € por nueva clienta. Si se utilizan los otros cuatro bonos, serán 20 € por clienta.",
+          "Compara las visitas por recomendación antes y durante la promoción. Si ya venían unas diez personas al mes, comprueba cuántas visitas adicionales trajo la oferta."
         ]
       },
       {
-        "title": "Paso 4. Vea quién se registró por segunda vez",
-        "body": "Seleccione el plazo del servicio. Si los clientes suelen regresar para hacerse la manicura después de tres o cuatro semanas, consulte el registro un mes después de la primera visita. Para colorear, el plazo puede ser mayor.",
+        "title": "Paso 4. Comprueba quién volvió",
+        "body": "Usa el intervalo habitual de cada servicio. Si las clientas de manicura suelen volver en tres o cuatro semanas, revisa la agenda un mes después de la primera visita. Para el color, espera más tiempo.",
         "items": [
-          "Compare cuántas personas regresaron y cuántas quedaron de visitas repetidas después de pagar al especialista y los materiales. Si hay pocas visitas repetidas y ambos bonos casi se comen el resto de la primera, marque un bono menor o déjelo solo para el que trajo un nuevo cliente."
+          "Cuenta quién volvió y cuánto quedó de esas visitas tras pagar a la profesional y los materiales. Si pocas personas vuelven y apenas queda margen en la primera visita, prueba un bono menor o concédelo solo a quien recomienda."
         ]
       },
       {
-        "title": "Cuándo sugerir la próxima visita",
-        "body": "Si el cliente ya vino y faltó a su cita habitual, consulte el historial de visitas y sugiera una hora adecuada. Lea más en el artículo \"Cómo hacer que los clientes vuelvan al salón\".",
+        "title": "Cuándo sugerir otra visita",
+        "body": "Si una clienta ya ha superado su intervalo habitual, revisa sus citas anteriores y ofrécele una hora que le venga bien. Lee también Cómo recuperar clientes del salón.",
         "bodyLinks": [
           {
-            "text": "Cómo hacer que los clientes vuelvan al salón",
+            "text": "Cómo recuperar clientes del salón",
             "href": "/articles/kak-vernut-klientov-v-salon"
           }
         ]
