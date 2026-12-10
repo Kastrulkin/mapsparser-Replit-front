@@ -1,0 +1,107 @@
+{
+  "observed_at": "2026-12-10T11:01:16.075489+00:00",
+  "version": 4,
+  "complete": false,
+  "source_error": null,
+  "scopes": [
+    {
+      "name": "Maley — студия эстетики лица и тела",
+      "address": "Орёл, Комсомольская улица, 23, 3-й этаж, офис 7",
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "state": "sync_running",
+      "preview_threads": 0,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "Весёлая расчёска",
+      "address": "Санкт-Петербург, Долгоозёрная улица, 14, корп. 2 (ТРК «5 озёр»)",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "state": "sync_running",
+      "preview_threads": 40,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "ГАРАНТ ДВ",
+      "address": "Орёл, ул. Бурова, 19",
+      "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "state": "connected",
+      "preview_threads": 0,
+      "preview_complete": true,
+      "sync_complete": true
+    },
+    {
+      "name": "Органика",
+      "address": "Санкт-Петербург, проспект Испытателей, 35",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "state": "sync_running",
+      "preview_threads": 75,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "MELIORA - Design House",
+      "address": "Николоямская ул., 21/7 стр3, Москва, Россия, 109240",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "state": "sync_running",
+      "preview_threads": 3,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "Оливер",
+      "address": "Санкт-Петербург, улица Савушкина, 127",
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "state": "connected",
+      "preview_threads": 0,
+      "preview_complete": true,
+      "sync_complete": true
+    },
+    {
+      "name": "Каток",
+      "address": "Краснодар, улица имени Жлобы, 139",
+      "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "state": "sync_running",
+      "preview_threads": 0,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "Весёлая расчёска",
+      "address": "Санкт-Петербург, проспект Энгельса, 154",
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "state": "preview_running",
+      "preview_threads": 92,
+      "preview_complete": false,
+      "sync_complete": null
+    },
+    {
+      "name": "Альфа Моторс",
+      "address": "улица Салова, 21",
+      "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "state": "sync_running",
+      "preview_threads": 0,
+      "preview_complete": true,
+      "sync_complete": false
+    },
+    {
+      "name": "Jinlian Vegan Ice Cream",
+      "address": "17/83 Sakdidet Rd, Talat Nuea, Mueang Phuket 83000",
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "state": "preview_running",
+      "preview_threads": 20,
+      "preview_complete": false,
+      "sync_complete": null
+    },
+    {
+      "name": "LocalOS",
+      "address": null,
+      "business_id": null,
+      "state": "preview_running",
+      "preview_threads": 3,
+      "preview_complete": false,
+      "sync_complete": null
+    }
+  ]
+}
