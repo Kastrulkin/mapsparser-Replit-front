@@ -1,3 +1,4 @@
+import { automationBillingCopy } from '@/i18n/automationBillingCopy';
 import { automationActivationCopy } from '@/i18n/automationActivationCopy';
 import { automationChecksCopy } from '@/i18n/automationChecksCopy';
 import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
@@ -20,7 +21,7 @@ import {
 	Wrench
 } from 'lucide-react';
 import type React from 'react';
-import { formatBillingActualSummary, formatBillingActualValue, formatBillingEstimateSummary, formatBillingEstimateValue } from './detail.logic';
+import { billingItemLabel, formatBillingActualSummary, formatBillingActualValue, formatBillingEstimateSummary, formatBillingEstimateValue } from './detail.logic';
 
 import {
 	DashboardActionPanel,
@@ -936,6 +937,8 @@ export const AgentOverviewPanel = ({
     automationReadinessCopy[language];
   const numbers = new Intl.NumberFormat(language);
   const statusLabel = (status: string) => automationRunStatusCopy(language, status, humanizeStatus(status));
+  const [cost, billingIntro] = automationBillingCopy[language];
+  const [, , voiceLabel] = automationDetailCopy[language];
   const needsApproval = Boolean(pendingApproval || blueprint.pending_approvals_count);
   const compiledValid = metrics?.compiled?.validation_valid === true;
   const compiledKnown = Boolean(metrics?.compiled?.validation_status || metrics?.compiled?.candidate_status);
@@ -1068,10 +1071,10 @@ export const AgentOverviewPanel = ({
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
-          <div className="text-sm font-semibold text-slate-950">Стоимость</div>
+          <div className="text-sm font-semibold text-slate-950">{cost}</div>
           <div className="mt-2 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
-            {voiceName ? `Голос: ${voiceName}. ` : ''}
-            До запуска показываем оценку, после запуска — фактическое списание за создание, тест, обычный запуск, внешнее действие и чат оператора.
+            {voiceName ? <>{voiceLabel}{' · '}{voiceName}{'. '}</> : null}
+            {billingIntro}
           </div>
           <AgentBillingBreakdownPanel metrics={metrics} />
         </div>
@@ -1432,6 +1435,8 @@ export const AgentActivationPathStrip = ({ steps }: { steps: AgentActivationPath
 };
 
 export const AgentBillingBreakdownPanel = ({ metrics }: { metrics?: AgentMetricsSummary }) => {
+  const { language } = useLanguage();
+  const [, , empty, history, estimateBefore, actualAfter, estimate, actual] = automationBillingCopy[language];
   const ledger = metrics?.unified_billing_ledger;
   const items = ledger?.items || metrics?.billing_breakdown?.items || metrics?.cost_tokens?.breakdown || [];
   const visibleItems = items.filter((item) => Boolean(
@@ -1448,7 +1453,7 @@ export const AgentBillingBreakdownPanel = ({ metrics }: { metrics?: AgentMetrics
   if (!visibleItems.length) {
     return (
       <div className="mt-3 rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-500 ring-1 ring-slate-200">
-        История списаний появится после создания, теста или обычного запуска.
+        {empty}
       </div>
     );
   }
@@ -1457,20 +1462,20 @@ export const AgentBillingBreakdownPanel = ({ metrics }: { metrics?: AgentMetrics
       <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
         <div className="flex items-center gap-2 text-xs font-semibold uppercase text-slate-500">
           <ReceiptText className="h-4 w-4 text-slate-500" />
-          История списаний
+          {history}
         </div>
         <div className="text-xs leading-5 text-slate-500">
-          Оценка до запуска: {formatBillingEstimateSummary(ledger)}
+          {estimateBefore}{' · '}{formatBillingEstimateSummary(ledger, language)}
           <span className="mx-1 text-slate-300"> / </span>
-          Факт после запуска: {formatBillingActualSummary(ledger)}
+          {actualAfter}{' · '}{formatBillingActualSummary(ledger, language)}
         </div>
       </div>
       <div className="mt-2 space-y-1.5">
         {visibleItems.slice(0, 5).map((item) => (
           <div key={item.key || item.label} className="grid gap-1 rounded-lg bg-slate-50 px-2.5 py-2 text-xs leading-5 sm:grid-cols-[minmax(0,1fr)_auto_auto] sm:items-center">
-            <span className="min-w-0 truncate font-medium text-slate-700">{userFacingAgentTechText(item.label || humanizeMeta(item.key || 'cost'))}</span>
-            <span className="text-slate-500">оценка {formatBillingEstimateValue(item)}</span>
-            <span className="font-semibold text-slate-950">факт {formatBillingActualValue(item)}</span>
+            <span className="min-w-0 truncate font-medium text-slate-700">{billingItemLabel(item.key, language) || userFacingAgentTechText(item.label || humanizeMeta(item.key || 'cost'))}</span>
+            <span className="text-slate-500">{estimate} {formatBillingEstimateValue(item, language)}</span>
+            <span className="font-semibold text-slate-950">{actual} {formatBillingActualValue(item, language)}</span>
           </div>
         ))}
       </div>

@@ -1,7 +1,7 @@
 import { RecommendedProviderRouteNote } from './builder_setup';
 import { AgentConnectionPlanPanel } from './connections';
 import { buildConfidenceFacts } from './results';
-import { ActivationGateDecisionCard, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
+import { ActivationGateDecisionCard, AgentBillingBreakdownPanel, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -433,4 +433,20 @@ it.each([
   }
   fireEvent.click(screen.getByRole('button', { name: button }));
   expect(save).toHaveBeenCalledOnce();
+});
+
+
+it('shows the French billing labels and preserves the estimate and actual values', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'fr', t: en, setLanguage: vi.fn() }}>
+      <AgentBillingBreakdownPanel metrics={{ unified_billing_ledger: {
+        summary: { estimated_credits: 2.5, actual_credits: 1.5 },
+        items: [{ key: 'preview_run', label: 'Пробный запуск', estimated_credits: 2.5, charged_credits: 1.5 }],
+      } }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Exécution de test')).toBeVisible();
+  expect(screen.getByText('Estimation 2,5 cr.')).toBeVisible();
+  expect(screen.getByText('Débité 1,5 cr.')).toBeVisible();
+  expect(screen.queryByText('Пробный запуск')).not.toBeInTheDocument();
 });
