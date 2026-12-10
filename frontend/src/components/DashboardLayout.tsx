@@ -1,3 +1,4 @@
+import { dashboardChannelPlanCopy } from '@/i18n/dashboardChannelPlanCopy';
 import { dashboardWebAnalyticsPlanCopy } from "@/i18n/dashboardWebAnalyticsPlanCopy";
 import { dashboardContentPlanCopy } from "@/i18n/dashboardContentPlanCopy";
 import { dashboardAverageTicketPlanCopy } from "@/i18n/dashboardAverageTicketPlanCopy";
@@ -65,9 +66,9 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость входит в тариф «Привлечение»', hint: 'Проверки и рекомендации по AI-выдаче входят в контур привлечения.', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'], nextAction: 'После оплаты вернём вас к первой проверке AI-выдачи.' },
   { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
   { path: '/dashboard/operator', capability: 'operator', title: dashboardOperatorPlanCopy.ru.operator[0], hint: dashboardOperatorPlanCopy.ru.operator[1], previewItems: dashboardOperatorPlanCopy.ru.operator.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.operator[5] },
-  { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: 'Telegram-радар входит в тариф «Карты»', hint: 'Сбор отраслевых публикаций доступен вместе с работой над карточкой.', previewItems: ['Темы, которые обсуждают в вашей отрасли', 'Новые возможности и риски', 'Краткая ежедневная сводка'], nextAction: 'После оплаты сохраним ваши ключевые темы и запустим сбор.' },
+  { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: dashboardChannelPlanCopy.ru.radar[0], hint: dashboardChannelPlanCopy.ru.radar[1], previewItems: dashboardChannelPlanCopy.ru.radar.slice(2, 5), nextAction: dashboardChannelPlanCopy.ru.radar[5] },
   { path: '/dashboard/agents', capability: 'agents', title: 'Автоматизация входит в тариф «Управление»', hint: 'Настройка и запуск автоматизаций доступны на старшем тарифе.', previewItems: ['Задачи по расписанию', 'Результаты и статусы', 'Ручные подтверждения важных шагов'], nextAction: 'После оплаты выберите первую повторяющуюся задачу для настройки.' },
-  { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты входят в тариф «Управление»', hint: 'Подключение и обработка сообщений доступны на старшем тарифе.', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'], nextAction: 'После оплаты подключите первый канал и проверьте тестовый диалог.' },
+  { path: '/dashboard/chats', capability: 'chats', title: dashboardChannelPlanCopy.ru.chats[0], hint: dashboardChannelPlanCopy.ru.chats[1], previewItems: dashboardChannelPlanCopy.ru.chats.slice(2, 5), nextAction: dashboardChannelPlanCopy.ru.chats[5] },
 ];
 
 const LockedSectionPreview = ({ section, currentTierName, paywallHref, copy }: { section: PaidDashboardSection; currentTierName: string; paywallHref: string; copy: (typeof dashboardPlanCopy)[keyof typeof dashboardPlanCopy] }) => (
@@ -389,6 +390,8 @@ export const DashboardLayout = () => {
     : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
     : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language]
     : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language]
+    : lockedPaidSection?.capability === 'telegram_radar' ? dashboardChannelPlanCopy[language].radar
+    : lockedPaidSection?.capability === 'chats' ? dashboardChannelPlanCopy[language].chats
     : lockedPaidSection?.path === '/dashboard/operator' ? dashboardOperatorPlanCopy[language].operator
     : lockedPaidSection?.path === '/dashboard/work-journal' ? dashboardOperatorPlanCopy[language].journal : undefined;
   const localizedPaidSection = lockedPaidSection && sectionCopy ? {
