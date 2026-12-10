@@ -1,3 +1,5 @@
+import { automationVersionDiffCopy } from '@/i18n/automationVersionDiffCopy';
+import { humanizeMeta } from './model';
 import { automationFeedbackCopy } from '@/i18n/automationFeedbackCopy';
 import { automationVersionHistoryCopy } from '@/i18n/automationVersionHistoryCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
@@ -35,4 +37,27 @@ export const formatVersionDate = (value: string, language: Language) => {
   return Number.isNaN(date.getTime())
     ? value
     : new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' }).format(date);
+};
+
+export const versionDiffFields = (fields: unknown, language: Language) => {
+  if (!Array.isArray(fields)) return [];
+  const [, , , goal, inputs, steps, voice, actions, approval, output, trigger, mode,
+    schedule, sourceSettings, limits, connections] = automationVersionDiffCopy[language];
+  const labels = new Map([
+    ['goal', goal], ['inputs_schema', inputs], ['steps', steps], ['persona_agent_id', voice],
+    ['capability_allowlist', actions], ['approval_policy', approval], ['output_schema', output],
+    ['trigger', trigger], ['execution_mode', mode], ['schedule', schedule], ['runtime_config', sourceSettings],
+    ['limits', limits], ['required_integration_bindings', connections],
+  ]);
+  return fields.filter((field): field is string => typeof field === 'string' && Boolean(field))
+    .map((field) => ({ field, label: labels.get(field) || humanizeMeta(field) }));
+};
+
+export const versionDiffSummary = (summary: unknown, fieldCount: number, language: Language) => {
+  const [created, unchanged, updated] = automationVersionDiffCopy[language];
+  if (typeof summary !== 'string') return fieldCount ? updated : '';
+  if (summary === 'Первая версия агента создана.') return created;
+  if (summary === 'Изменений между версиями не найдено.') return unchanged;
+  if (fieldCount && summary.startsWith('Изменено: ')) return updated;
+  return summary || (fieldCount ? updated : '');
 };
