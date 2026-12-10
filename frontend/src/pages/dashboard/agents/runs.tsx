@@ -1,3 +1,5 @@
+import { automationRunJournalCopy } from '@/i18n/automationRunJournalCopy';
+import { Children } from 'react';
 import { automationRunDiagnosticsCopy } from '@/i18n/automationRunDiagnosticsCopy';
 import { automationBillingCopy } from '@/i18n/automationBillingCopy';
 import { automationRunBillingCopy } from '@/i18n/automationRunBillingCopy';
@@ -828,6 +830,12 @@ export const AgentRunObservabilityPanel = ({
   const language = useContext(LanguageContext)?.language || 'ru';
   const [, , , , , , estimate, charged, , noCharges] = automationBillingCopy[language];
   const [charges, action, , , billingEntry, reserve, settle, release] = automationRunBillingCopy[language];
+  const [actionLog, actionStatus, awaitingApproval, errorsStatus, runError, execution, support, exportSupport,
+    recovery, , reviewFailed, reviewDelivery, exportLinked, fixVersion] = automationRunJournalCopy[language];
+  const recoveryLabels = new Map([
+    ['review_agent_run_errors', reviewFailed], ['replay_or_inspect_callback_outbox', reviewDelivery],
+    ['export_openclaw_support_bundle', exportLinked], ['create_fixed_agent_version', fixVersion],
+  ]);
   const billingEntryLabels = new Map([['reserve', reserve], ['settle', settle], ['release', release]]);
   const [downloading, setDownloading] = useState(false);
   const observability = run.observability || {};
@@ -914,12 +922,12 @@ export const AgentRunObservabilityPanel = ({
       </div>
 
       <div className="grid gap-4 xl:grid-cols-5">
-        <RunColumn title="Журнал действий" icon={ReceiptText}>
+        <RunColumn title={actionLog} icon={ReceiptText}>
           {ledgerItems.map((item) => (
             <TimelineItem
               key={item.action_id || item.trace_id || item.capability || 'action'}
-              title={item.capability || item.action_id || 'Действие'}
-              meta={item.action_id || 'действие агента'}
+              title={item.capability || item.action_id || action}
+              meta={item.action_id || execution}
               status={item.status || (item.error ? 'failed' : 'linked')}
             />
           ))}
@@ -945,7 +953,7 @@ export const AgentRunObservabilityPanel = ({
             />
           ))}
         </RunColumn>
-        <RunColumn title={hasPostApprovalSheetRequest ? 'Действия и статус' : 'Ожидают подтверждения'} icon={ShieldCheck}>
+        <RunColumn title={hasPostApprovalSheetRequest ? actionStatus : awaitingApproval} icon={ShieldCheck}>
           {domainRequests.map((item) => (
             <DomainRequestItem
               key={`${item.kind || 'request'}-${item.id || item.action_id || item.review_id || item.title}`}
@@ -956,23 +964,23 @@ export const AgentRunObservabilityPanel = ({
             />
           ))}
         </RunColumn>
-        <RunColumn title="Ошибки и статусы" icon={AlertTriangle}>
+        <RunColumn title={errorsStatus} icon={AlertTriangle}>
           {errors.map((item, index) => (
             <TimelineItem
               key={`${item.source || 'error'}-${item.action_id || item.step_key || index}`}
-              title={item.error_text || item.step_key || item.action_id || 'Ошибка выполнения'}
-              meta={item.source || item.status || 'выполнение агента'}
+              title={item.error_text || item.step_key || item.action_id || runError}
+              meta={item.source || item.status || execution}
               status={item.status || 'failed'}
             />
           ))}
         </RunColumn>
-        <RunColumn title="Recovery / support" icon={LifeBuoy}>
+        <RunColumn title={support} icon={LifeBuoy}>
           {recoveryActions.map((item) => (
-            <TimelineItem key={item.code || item.label || 'recovery'} title={item.label || item.code || 'Recovery action'} meta={item.target || 'support boundary'} status="needs_approval" />
+            <TimelineItem key={item.code || item.label || 'recovery'} title={recoveryLabels.get(item.code || '') || item.label || item.code || recovery} meta={item.target || support} />
           ))}
           <Button type="button" variant="outline" size="sm" onClick={downloadSupportExport} disabled={downloading}>
             {downloading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
-            Support export
+            {exportSupport}
           </Button>
         </RunColumn>
       </div>
@@ -991,6 +999,8 @@ export const DomainRequestItem = ({
   actionLoading: boolean;
   onApplyFinanceRequests: (runId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [, , , , , , , , , , , , , , request, reconcile, applyFinance, financeHelp] = automationRunJournalCopy[language];
   const isFinanceRequest = item.kind === 'finance_transaction_request';
   const isSheetRequest = Boolean(item.kind?.includes('sheet'));
   const canApplyFinance = isFinanceRequest && item.can_apply === true && item.apply_state === 'apply_ready';
@@ -1019,14 +1029,14 @@ export const DomainRequestItem = ({
     <div className="rounded-xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-slate-900">{item.title || humanizeMeta(item.kind || 'domain request')}</div>
-          <div className="mt-1 text-xs text-slate-500">{item.summary || item.id || 'domain request'}</div>
+          <div className="truncate text-sm font-medium text-slate-900">{item.title || request}</div>
+          <div className="mt-1 text-xs text-slate-500">{item.summary || item.id || request}</div>
         </div>
         <StatusBadge status={displayStatus} />
       </div>
       {requiresReconciliation ? (
         <p className="mt-2 text-sm leading-6 text-amber-900">
-          Запись могла выполниться; сверьте таблицу.
+          {reconcile}
         </p>
       ) : null}
       {detailEntries.length ? (
@@ -1047,10 +1057,10 @@ export const DomainRequestItem = ({
             disabled={actionLoading}
           >
             {actionLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ReceiptText className="mr-2 h-4 w-4" />}
-            Применить в финансы
+            {applyFinance}
           </Button>
           <span className="text-[11px] leading-4 text-slate-500">
-            Запись в LocalOS Finance выполнится только после этого действия.
+            {financeHelp}
           </span>
         </div>
       ) : null}
@@ -1446,17 +1456,21 @@ export const RunColumn = ({
   title: string;
   icon: typeof Clock3;
   children: React.ReactNode;
-}) => (
-  <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
-    <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
-      <Icon className="h-4 w-4" />
-      {title}
+}) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const empty = automationRunJournalCopy[language][9];
+  return (
+    <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+      <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-slate-900">
+        <Icon className="h-4 w-4" />
+        {title}
+      </div>
+      <div className="space-y-2">
+        {Children.count(children) ? children : <div className="text-sm text-slate-500">{empty}</div>}
+      </div>
     </div>
-    <div className="space-y-2">
-      {children || <div className="text-sm text-slate-500">Пока пусто</div>}
-    </div>
-  </div>
-);
+  );
+};
 
 export const TimelineItem = ({ title, meta, status }: { title: string; meta: string; status?: string }) => (
   <div className="rounded-xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200">

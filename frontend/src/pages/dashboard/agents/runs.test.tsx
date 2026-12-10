@@ -49,7 +49,7 @@ describe('Google Sheets domain request presentation', () => {
   it('explains that an uncertain write may have happened', () => {
     renderSheetRequest('provider_reconciliation_required');
 
-    expect(screen.getByText('Запись могла выполниться; сверьте таблицу.')).toBeInTheDocument();
+    expect(screen.getByText('Данные могли уже записаться. Проверьте таблицу.')).toBeInTheDocument();
   });
 
   it('does not describe an unknown effect as a safe completed preview', () => {
@@ -459,6 +459,7 @@ it('localizes estimates and charges in a single Spanish run', () => {
       <AgentRunObservabilityPanel run={{
         id: 'run', blueprint_id: 'agent', status: 'completed',
         observability: {
+          recovery_actions: [{ code: 'create_fixed_agent_version', label: 'Use run feedback to create a corrected blueprint version.' }],
           delivery_status: { state: 'delivery_attention', attempts_success: 1, attempts_total: 2 },
           source_result_chain: { source_step_present: true, provider_connected: true, provider_read_attempted: true, result_generated: true, blocker_code: 'SOURCE_NOT_VERIFIED' },
           unified_billing_ledger: {
@@ -468,6 +469,10 @@ it('localizes estimates and charges in a single Spanish run', () => {
       }} actionLoading={false} onPreviewNextStepAction={noop} onActivateVersion={noop} onApplyFinanceRequests={noop} />
     </LanguageContext.Provider>,
   );
+  expect(screen.getByText('Registro de acciones')).toBeVisible();
+  expect(screen.getAllByText('Aún no hay registros')[0]).toBeVisible();
+  expect(screen.getByRole('button', { name: 'Descargar informe para soporte' })).toBeVisible();
+  expect(screen.getByText('Deja un comentario sobre esta ejecución para preparar una versión corregida.')).toBeVisible();
   expect(screen.getByText('Revisar entrega')).toBeVisible();
   expect(screen.getByText('Intentos correctos: 1 de 2')).toBeVisible();
   expect(screen.getByText('Vínculo sin verificar')).toBeVisible();
