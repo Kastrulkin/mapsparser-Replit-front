@@ -1,5 +1,5 @@
 import { localizeAutomationRequestReason } from '@/i18n/automationRequestReasonCopy';
-import { automationDomainRequestCopy } from '@/i18n/automationDomainRequestCopy';
+import { automationDomainRequestCopy, localizeAutomationRequestSummary } from '@/i18n/automationDomainRequestCopy';
 import { automationRunJournalCopy } from '@/i18n/automationRunJournalCopy';
 import { Children } from 'react';
 import { automationRunDiagnosticsCopy } from '@/i18n/automationRunDiagnosticsCopy';
@@ -1036,7 +1036,7 @@ export const DomainRequestItem = ({
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="truncate text-sm font-medium text-slate-900">{title}</div>
-          <div className="mt-1 text-xs text-slate-500">{item.summary || item.id}</div>
+          <div className="mt-1 text-xs text-slate-500">{item.summary ? localizeAutomationRequestSummary(item.summary, item.kind, language) : item.id}</div>
         </div>
         <StatusBadge status={displayStatus} />
       </div>

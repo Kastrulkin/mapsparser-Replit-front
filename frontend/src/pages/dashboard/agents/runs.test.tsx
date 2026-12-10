@@ -489,11 +489,13 @@ it('shows all finance row counts while requiring an explicit apply action', () =
       <DomainRequestItem item={{
         kind: 'finance_transaction_request', title: 'Finance transaction import', apply_state: 'apply_ready',
         why_waiting: 'Human approved. Apply will write prepared transactions to LocalOS Finance.',
+        summary: '18 finance rows prepared · 3 need review · 1 errors',
         can_apply: true, proposal_count: 18, rows_imported: 14, rows_skipped: 3, rows_failed: 1,
       }} runId="finance-run" actionLoading={false} onApplyFinanceRequests={apply} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Import d’opérations financières')).toBeVisible();
+  expect(screen.getByText('Préparées 18 · À vérifier 3 · Erreurs 1')).toBeVisible();
   expect(screen.getByText(/L’import est validé\. Appliquez-le/)).toBeVisible();
   for (const label of ['Préparées', 'Importées', 'Ignorées', 'En échec']) {
     expect(screen.getByText(label)).toBeVisible();
@@ -511,11 +513,13 @@ it('clarifies that an approved Sheets request in the queue has not started a wri
       <DomainRequestItem item={{
         kind: 'sheet_operation_request', approval_state: 'approved', apply_state: 'provider_request_queued',
         why_waiting: 'Human approved; controlled Google Sheets provider request is queued. No spreadsheet write has run yet.',
+        summary: 'append_row -> Clientes activos',
         row_values: ['Cliente registrado'],
       }} runId="sheets-run" actionLoading={false} onApplyFinanceRequests={noop} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText(/La solicitud aprobada está en cola\. La escritura aún no ha comenzado\./)).toBeVisible();
+  expect(screen.getByText('Escribir filas · Clientes activos')).toBeVisible();
   expect(screen.getByText(/Cliente registrado/)).toBeVisible();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
 });
