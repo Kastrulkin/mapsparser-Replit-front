@@ -1,9 +1,10 @@
-import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
+import { AgentSourcesList } from './workspace';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -180,4 +181,23 @@ it('shows the journal setup and its empty state in Spanish', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Resultado rechazado' }));
   expect(noop).toHaveBeenCalledWith('approval_rejected');
   expect(screen.getByRole('button', { name: 'Guardar comentario' })).toBeDisabled();
+});
+
+
+it('localizes source details and the empty state without rewriting a file name', () => {
+  const language: Language = 'es';
+  const context = { language, t: en, setLanguage: vi.fn() };
+  const { rerender } = render(
+    <LanguageContext.Provider value={context}>
+      <AgentSourcesList sources={[{ id: 'file-1', file_name: 'Отчёт.pdf', source_type: 'file', extraction_state: 'needs_text_export', file_size_bytes: 2048 }]} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Отчёт.pdf')).toBeVisible();
+  expect(screen.getByText('Archivo · hay que extraer el texto · 2 KB')).toBeVisible();
+  rerender(
+    <LanguageContext.Provider value={context}>
+      <AgentSourcesList sources={[]} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Añade texto, un archivo o una fuente de LocalOS.')).toBeVisible();
 });

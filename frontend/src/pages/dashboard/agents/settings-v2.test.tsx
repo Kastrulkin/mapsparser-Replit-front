@@ -1,5 +1,8 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+vi.mock(import('@/i18n/LanguageContext.logic'), async (importOriginal) => ({
+  ...await importOriginal(),
+  useLanguage: () => ({ language: 'ru' }),
+}));
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';

@@ -1,3 +1,5 @@
+import { automationSourcesCopy } from '@/i18n/automationSourcesCopy';
+import type { Language } from '@/i18n/LanguageContext.logic';
 import { getMapCardReport } from './map-card-report.logic';
 import type {
   DashboardContext,
@@ -788,27 +790,32 @@ export const buildBusinessHistoryEvents = (
     .slice(0, 12);
 };
 
-export const humanizeSourceType = (sourceType?: string) => ({
-  text: 'Текст',
-  file: 'Файл',
-  internal: 'Источник LocalOS',
-}[sourceType || ''] || 'Источник');
+export const humanizeSourceType = (sourceType?: string, language: Language = 'ru') => {
+  const [source, text, file, internal] = automationSourcesCopy[language];
+  const labels: Record<string, string> = { text, file, internal };
+  return sourceType && Object.prototype.hasOwnProperty.call(labels, sourceType) ? labels[sourceType] : source;
+};
 
-export const humanizeSourceState = (state?: string) => ({
-  ready: 'готово',
-  available: 'доступно',
-  empty: 'нет данных',
-  unsupported_file_type: 'неподдерживаемый файл',
-  needs_text_export: 'нужно извлечь текст',
-  extraction_failed: 'не удалось прочитать',
-}[state || ''] || state || 'готово');
+export const humanizeSourceState = (state?: string, language: Language = 'ru') => {
+  const [, , , , ready, available, empty, unsupported, needsExport, failed] = automationSourcesCopy[language];
+  const labels: Record<string, string> = {
+    ready, available, empty,
+    unsupported_file_type: unsupported,
+    needs_text_export: needsExport,
+    extraction_failed: failed,
+  };
+  if (!state) return ready;
+  return Object.prototype.hasOwnProperty.call(labels, state) ? labels[state] : state;
+};
 
-export const formatSourceSize = (chars?: number, bytes?: number) => {
+export const formatSourceSize = (chars?: number, bytes?: number, language: Language = 'ru') => {
+  const [, , , , , , , , , , characters, noText] = automationSourcesCopy[language];
+  const format = new Intl.NumberFormat(language);
   if (typeof chars === 'number' && chars > 0) {
-    return `${chars} знаков`;
+    return `${format.format(chars)} ${characters}`;
   }
   if (typeof bytes === 'number' && bytes > 0) {
-    return bytes >= 1024 ? `${Math.round(bytes / 1024)} KB` : `${bytes} B`;
+    return bytes >= 1024 ? `${format.format(Math.round(bytes / 1024))} KB` : `${format.format(bytes)} B`;
   }
-  return 'без текста';
+  return noText;
 };
