@@ -29,7 +29,9 @@ vi.mock('@/components/FinanceFirstStep', () => ({
 vi.mock('@/components/FinanceImportPanel', () => ({
   default: ({ language }: { language?: string }) => <div data-testid="import-language">{language}</div>,
 }));
-vi.mock('@/components/FinanceThresholdsPanel', () => ({ default: () => null }));
+vi.mock('@/components/FinanceThresholdsPanel', () => ({
+  default: ({ language }: { language?: string }) => <div data-testid="thresholds-language">{language}</div>,
+}));
 vi.mock('@/components/FinancialMetrics', () => ({ default: () => null }));
 vi.mock('@/components/ROICalculator', () => ({ default: () => null }));
 vi.mock('@/components/TransactionTable', () => ({ default: () => null }));
@@ -60,5 +62,6 @@ describe('FinancePage localization', () => {
     expect(await screen.findByRole('heading', { name: 'Finanzen' })).toBeInTheDocument();
     expect(screen.getByTestId('import-language')).toHaveTextContent(/^de$/);
     expect(Boolean(screen.queryByTestId('finance-setup'))).toBe(!dailyActive);
+    if (!dailyActive) expect(screen.getByTestId('thresholds-language')).toHaveTextContent(/^de$/);
   });
 });

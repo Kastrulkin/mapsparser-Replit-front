@@ -1,4 +1,5 @@
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useEffect, useState } from 'react';
 import { Button } from './ui/button';
@@ -147,11 +148,15 @@ const TransactionTable: React.FC<TransactionTableProps> = ({ currentBusinessId, 
     if (!value) return '—';
     const d = new Date(value);
     if (Number.isNaN(d.getTime())) return value;
-    return d.toLocaleDateString(language === 'ru' ? 'ru-RU' : 'en-US');
+    const isCalendarDate = /^\d{4}-\d{2}-\d{2}$/.test(value);
+    return new Intl.DateTimeFormat(language, {
+      calendar: 'gregory',
+      timeZone: isCalendarDate ? 'UTC' : undefined,
+    }).format(d);
   };
 
   const formatMoney = (value: number) =>
-    new Intl.NumberFormat(language === 'ru' ? 'ru-RU' : 'en-US', { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(
+    localizedNumberFormat(language, { style: 'currency', currency: 'RUB', minimumFractionDigits: 0 }).format(
       value || 0,
     );
 
