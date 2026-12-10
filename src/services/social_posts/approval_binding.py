@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 from typing import Any
 
 from auth_encryption import decrypt_auth_data
@@ -164,14 +165,55 @@ def _external_binding(cursor: Any, post: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _yandex_org_id_from_url(value: Any) -> str:
+    from yandex_adapter import YandexAdapter
+
+    candidate = str(YandexAdapter().parse_org_id_from_url(str(value or "")) or "").strip()
+    return candidate if re.fullmatch(r"[1-9][0-9]{0,19}", candidate) else ""
+
+
+def _yandex_browser_binding(cursor: Any, post: dict[str, Any]) -> dict[str, Any]:
+    metadata = _json_dict(post.get("metadata_json"))
+    gate = _json_dict(metadata.get("yandex_browser_publish"))
+    org_id = str(gate.get("org_id") or "").strip()
+    name = str(gate.get("name") or "").strip()
+    address = str(gate.get("address") or "").strip()
+    online = gate.get("online") is True
+    authorized_by = str(gate.get("authorized_by") or "").strip()
+    authority = str(gate.get("shared_profile_authority") or "").strip()
+    if gate.get("enabled") is not True or gate.get("pilot") is not True or not re.fullmatch(r"[1-9][0-9]{0,19}", org_id) or not name or (not address and not online) or not authorized_by or authority != "superadmin_shared_yandex_profile":
+        raise ValueError("Цель Яндекс-публикации не подтверждена.")
+    cursor.execute("""SELECT url FROM businessmaplinks
+        WHERE business_id=%s AND LOWER(COALESCE(map_type, '')) IN ('yandex', 'yandex_maps', 'yandex_business')
+        ORDER BY created_at DESC NULLS LAST""", (str(post.get("business_id") or ""),))
+    link_ids = {_yandex_org_id_from_url(row["url"] if hasattr(row, "keys") else row[0]) for row in cursor.fetchall() or []}
+    link_ids.discard("")
+    if link_ids != {org_id}:
+        raise ValueError("Ссылка Яндекс.Карт изменилась или не совпадает с целью пилота.")
+    cursor.execute("""SELECT external_id FROM externalbusinessaccounts
+        WHERE business_id=%s AND source='yandex_business' AND COALESCE(is_active, TRUE)""", (str(post.get("business_id") or ""),))
+    account_ids = {str(row["external_id"] if hasattr(row, "keys") else row[0] or "").strip() for row in cursor.fetchall() or []}
+    account_ids.discard("")
+    if account_ids and account_ids != {org_id}:
+        raise ValueError("Подключённый аккаунт Яндекс не совпадает с целью пилота.")
+    return {"provider": "yandex_maps", "recipient": {"org_id": org_id},
+            "sender": {"transport": "server_browser", "profile": "yandex-admin-v1"},
+            "target": {"name": name, "address": address, "online": online},
+            "authorization": {"kind": authority, "authorized_by": authorized_by}}
+
+
 def build_approval_snapshot(cursor: Any, post: dict[str, Any], approval_id: str) -> dict[str, Any]:
     platform = str(post.get("platform") or "").strip()
     publish_mode = str(post.get("publish_mode") or "").strip()
     text = str(post.get("platform_text") or post.get("base_text") or "").strip()
-    if publish_mode != "api":
+    browser_yandex = platform == "yandex_maps" and publish_mode == "local_supervised_browser"
+    if publish_mode != "api" and not browser_yandex:
         raise ValueError("Для ручного канала подтверждение отправки не создаётся.")
     try:
-        binding = _telegram_binding(cursor, post) if platform == "telegram" else _external_binding(cursor, post)
+        if browser_yandex:
+            binding = _yandex_browser_binding(cursor, post)
+        else:
+            binding = _telegram_binding(cursor, post) if platform == "telegram" else _external_binding(cursor, post)
     except ValueError:
         binding = {"provider": platform, "state": "connection_unbound"}
     payload = {
@@ -361,6 +403,19 @@ def snapshot_is_sendable(snapshot: Any, post: dict[str, Any]) -> bool:
     if platform == "telegram":
         sender = _json_dict(binding.get("sender"))
         return bool(str(recipient.get("chat_id") or "").strip() and str(sender.get("bot_numeric_id") or "").strip())
+    if platform == "yandex_maps" and str(post.get("publish_mode") or "").strip() == "local_supervised_browser":
+        sender = _json_dict(binding.get("sender"))
+        target = _json_dict(binding.get("target"))
+        authorization = _json_dict(binding.get("authorization"))
+        return bool(
+            re.fullmatch(r"[1-9][0-9]{0,19}", str(recipient.get("org_id") or "").strip())
+            and str(sender.get("transport") or "") == "server_browser"
+            and str(sender.get("profile") or "") == "yandex-admin-v1"
+            and str(target.get("name") or "").strip()
+            and (str(target.get("address") or "").strip() or target.get("online") is True)
+            and str(authorization.get("kind") or "") == "superadmin_shared_yandex_profile"
+            and str(authorization.get("authorized_by") or "").strip()
+        )
     account = _json_dict(binding.get("account"))
     return bool(str(recipient.get("id") or "").strip() and str(account.get("id") or "").strip())
 

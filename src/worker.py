@@ -219,6 +219,7 @@ _LAST_AGENT_RUN_QUEUE_AT = 0.0
 _LAST_OPERATOR_ASYNC_JOB_AT = 0.0
 _LAST_TODAY_PRIORITY_PROPOSALS_AT = 0.0
 _LAST_COMPILED_INPUT_PURGE_AT = 0.0
+_LAST_YANDEX_BROWSER_DISPATCH_AT = 0.0
 _LAST_SOCIAL_POST_DISPATCH_AT = 0.0
 _LAST_SOCIAL_POST_METRICS_AT = 0.0
 _LAST_TELEGRAM_OPPORTUNITY_MONITOR_AT = 0.0
@@ -2727,7 +2728,26 @@ def _prepare_contact_intelligence_room(details: dict[str, Any]) -> dict[str, Any
         return {"status": "failed", "reason": str(error)[:300]}
 
 
+def _dispatch_yandex_browser_posts_if_due() -> None:
+    """The existing social queue, restricted to individually armed Yandex posts."""
+    global _LAST_YANDEX_BROWSER_DISPATCH_AT
+    now = time.time()
+    if now - _LAST_YANDEX_BROWSER_DISPATCH_AT < 60:
+        return
+    _LAST_YANDEX_BROWSER_DISPATCH_AT = now
+    try:
+        from services.social_post_service import dispatch_due_yandex_browser_posts, reconcile_due_yandex_browser_posts
+        submitted = dispatch_due_yandex_browser_posts(batch_size=1)
+        reconciled = reconcile_due_yandex_browser_posts(batch_size=1)
+        if submitted.get('picked') or reconciled.get('picked'):
+            print('[YANDEX_BROWSER_PUBLISH] queued_checked=' + str(submitted.get('picked',0))
+                  + ' reconciled=' + str(reconciled.get('picked',0)), flush=True)
+    except Exception:
+        print('[YANDEX_BROWSER_PUBLISH] bounded_dispatch_failed', flush=True)
+
+
 def _dispatch_social_posts_if_due() -> None:
+    _dispatch_yandex_browser_posts_if_due()
     global _LAST_SOCIAL_POST_DISPATCH_AT
     if not _env_bool("SOCIAL_POST_DISPATCH_ENABLED", False):
         return

@@ -12,6 +12,7 @@ import re
 from dataclasses import dataclass
 from datetime import datetime, date
 from typing import Optional, Dict
+from urllib.parse import urlsplit
 
 
 @dataclass
@@ -48,8 +49,17 @@ class YandexAdapter:
         """
         if not yandex_url:
             return None
+        parsed = urlsplit(str(yandex_url))
+        host = (parsed.hostname or "").lower()
+        if parsed.scheme not in {"https", "http"} or not (host == "yandex.ru" or host.endswith(".yandex.ru")):
+            return None
+        profile_match = re.fullmatch(r"/profile/([1-9][0-9]*)/?", parsed.path, re.IGNORECASE)
+        if profile_match:
+            return profile_match.group(1)
+        if parsed.path.lower().startswith("/profile/"):
+            return None
         for pattern in self.ORG_ID_PATTERNS:
-            match = pattern.search(yandex_url)
+            match = pattern.search(parsed.path)
             if match:
                 return match.group(1)
         return None

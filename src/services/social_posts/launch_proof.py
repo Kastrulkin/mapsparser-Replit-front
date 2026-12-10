@@ -23,6 +23,7 @@ from services.content_editorial_quality import review_content_text
 from services.social_posts.platform_variants import platform_variant_base_hash
 from core.ai_learning import record_ai_learning_event
 from services.social_posts.approval_binding import build_approval_snapshot, invalidate_queued_approval, queue_snapshot_is_current, run_post_batch
+from services.social_posts.yandex_schedule import parse_yandex_scheduled_for
 
 
 SOCIAL_POST_PLATFORMS = [
@@ -1150,7 +1151,14 @@ def queue_social_post(user_id: str, post_id: str) -> dict[str, Any]:
             raise ValueError("Публикация уже опубликована")
         if status not in {"approved", "queued"} or not post.get("approved_at"):
             raise PermissionError("Перед постановкой в расписание нужно подтверждение человека")
-        if str(post.get("publish_mode") or "").strip() == "api" and not queue_snapshot_is_current(cursor, post):
+        metadata = _json_dict(post.get("metadata_json"))
+        browser_pilot = (
+            str(post.get("platform") or "").strip() == "yandex_maps"
+            and str(post.get("publish_mode") or "").strip() == "local_supervised_browser"
+            and _json_dict(metadata.get("yandex_browser_publish")).get("enabled") is True
+            and _json_dict(metadata.get("yandex_browser_publish")).get("pilot") is True
+        )
+        if (str(post.get("publish_mode") or "").strip() == "api" or browser_pilot) and not queue_snapshot_is_current(cursor, post):
             updated = _serialize_social_post(cursor, invalidate_queued_approval(cursor, post))
             if updated:
                 db.conn.commit()
@@ -1164,18 +1172,17 @@ def queue_social_post(user_id: str, post_id: str) -> dict[str, Any]:
         if not bool(quality_review.get("quality_passed")):
             issues = "; ".join(str(value) for value in quality_review.get("quality_issues") or [] if str(value))
             raise ValueError(f"Текст нужно переписать перед отправкой: {issues}")
-        metadata = _json_dict(post.get("metadata_json"))
         metadata.update(quality_review)
         metadata["variant_status"] = "current"
         post["metadata_json"] = metadata
         platform = str(post.get("platform") or "").strip()
-        if platform in BROWSER_OR_MANUAL_PLATFORMS:
+        if platform in BROWSER_OR_MANUAL_PLATFORMS and not browser_pilot:
             updated = _create_supervised_publish_task(cursor, post)
             db.conn.commit()
             return updated
         snapshot_binding = _json_dict(metadata.get("approval_publish_snapshot")).get("binding")
         connection_unbound = isinstance(snapshot_binding, dict) and snapshot_binding.get("state") == "connection_unbound"
-        queue_block = {} if connection_unbound else _queue_preflight_block(cursor, post)
+        queue_block = {} if connection_unbound or browser_pilot else _queue_preflight_block(cursor, post)
         if queue_block:
             metadata = _json_dict(post.get("metadata_json"))
             metadata.update(_json_dict(queue_block.get("metadata_json")))
@@ -1227,6 +1234,85 @@ def queue_social_post(user_id: str, post_id: str) -> dict[str, Any]:
 
 def queue_social_posts(user_id: str, post_ids: list[str]) -> dict[str, Any]:
     return run_post_batch(post_ids, lambda post_id: queue_social_post(user_id, post_id), _normalize_ids, _summary_for_posts, build_social_queue_groups, lambda: str(sys.exc_info()[1]))
+
+
+def _arm_yandex_browser_post(user_id: str, post_id: str, name: str, address: str, online: bool, require_due: bool) -> dict[str, Any]:
+    """Explicitly bind one approved Yandex post without changing its approval.
+
+    Later text, media, account, or map-link drift invalidates the frozen snapshot.
+    """
+    import re
+    from yandex_adapter import YandexAdapter
+
+    if not re.fullmatch(r"[0-9a-fA-F-]{36}", str(post_id or "")):
+        raise ValueError("Нужен точный ID одной публикации для пилота.")
+    clean_name, clean_address = str(name or "").strip(), str(address or "").strip()
+    if not clean_name or (not clean_address and not online):
+        raise ValueError("Укажите название и адрес из кабинета Яндекс либо отметьте online-организацию.")
+    db = DatabaseManager()
+    cursor = db.conn.cursor()
+    try:
+        ensure_social_post_tables(cursor)
+        post = _load_post_for_write(cursor, user_id, post_id)
+        cursor.execute("SELECT COALESCE(is_superadmin, FALSE) AS is_superadmin FROM users WHERE id=%s AND COALESCE(is_active, TRUE)=TRUE", (str(user_id or ""),))
+        authority_row = cursor.fetchone()
+        is_superadmin = bool(authority_row.get("is_superadmin") if hasattr(authority_row, "keys") else authority_row[0] if authority_row else False)
+        if not is_superadmin:
+            raise PermissionError("Общий профиль Яндекс.Бизнеса может вооружить только superadmin.")
+        scheduled_for = parse_yandex_scheduled_for(post.get("scheduled_for"))
+        if (
+            str(post.get("platform") or "") != "yandex_maps"
+            or str(post.get("status") or "") != "approved"
+            or not post.get("approved_at") or not post.get("approval_id")
+            or not post.get("content_plan_item_id") or not scheduled_for
+            or (require_due and scheduled_for > datetime.now(timezone.utc))
+        ):
+            raise ValueError("Для пилота нужен один уже подтверждённый и наступивший пост Яндекс из контент-плана.")
+        metadata = _json_dict(post.get("metadata_json"))
+        if metadata.get("publish_attempt") or post.get("provider_post_id") or post.get("provider_post_url"):
+            raise ValueError("Публикация уже имеет попытку или receipt и не может быть повторно принята в пилот.")
+        cursor.execute("""SELECT url FROM businessmaplinks WHERE business_id=%s
+            AND LOWER(COALESCE(map_type, '')) IN ('yandex', 'yandex_maps', 'yandex_business')
+            ORDER BY created_at DESC NULLS LAST""", (str(post.get("business_id") or ""),))
+        ids = {str(YandexAdapter().parse_org_id_from_url((row["url"] if hasattr(row, "keys") else row[0]) or "") or "").strip() for row in cursor.fetchall() or []}
+        ids = {value for value in ids if re.fullmatch(r"[1-9][0-9]{0,19}", value)}
+        if len(ids) != 1:
+            raise ValueError("Нужна одна однозначная ссылка Яндекс.Карт для пилота.")
+        org_id = ids.pop()
+        metadata["yandex_browser_publish"] = {
+            "enabled": True, "pilot": True, "org_id": org_id, "name": clean_name, "address": clean_address, "online": bool(online),
+            "authorized_at": datetime.now(timezone.utc).isoformat(), "authorized_by": str(user_id or "").strip(),
+            "shared_profile_authority": "superadmin_shared_yandex_profile",
+        }
+        post["metadata_json"] = metadata
+        post["publish_mode"] = "local_supervised_browser"
+        snapshot = build_approval_snapshot(cursor, post, str(post.get("approval_id") or ""))
+        metadata["approval_publish_snapshot"] = snapshot
+        cursor.execute("""UPDATE social_posts SET publish_mode='local_supervised_browser', metadata_json=%s, updated_at=NOW()
+            WHERE id=%s AND status='approved' AND approval_id=%s AND approved_at IS NOT NULL
+              AND NULLIF(BTRIM(COALESCE(provider_post_id, '')), '') IS NULL
+              AND NULLIF(BTRIM(COALESCE(provider_post_url, '')), '') IS NULL
+            RETURNING *""", (_json_dumps(metadata), post_id, str(post.get("approval_id") or "")))
+        updated = _serialize_social_post(cursor, cursor.fetchone())
+        if not updated:
+            raise RuntimeError("Состояние публикации изменилось; обновите карточку перед запуском пилота.")
+        db.conn.commit()
+        return updated
+    except Exception:
+        db.conn.rollback()
+        raise sys.exc_info()[1]
+    finally:
+        db.close()
+
+
+def prepare_yandex_browser_pilot(user_id: str, post_id: str, name: str, address: str, online: bool = False) -> dict[str, Any]:
+    """Explicitly adopt one already-approved, due post into the immediate pilot."""
+    return _arm_yandex_browser_post(user_id, post_id, name, address, online, require_due=True)
+
+
+def arm_yandex_browser_scheduled_post(user_id: str, post_id: str, name: str, address: str, online: bool = False) -> dict[str, Any]:
+    """Arm exactly one approved future Yandex post; queueing still waits for its due time."""
+    return _arm_yandex_browser_post(user_id, post_id, name, address, online, require_due=False)
 
 def create_supervised_publish_task(user_id: str, post_id: str, approved: bool = False) -> dict[str, Any]:
     if not approved:

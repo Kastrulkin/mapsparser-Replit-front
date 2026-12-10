@@ -23,7 +23,7 @@ services:
       - /home/browser/.cache:size=33554432,uid=10001,gid=10001
       - /home/browser/.config:size=8388608,uid=10001,gid=10001
     shm_size: 128m
-    mem_limit: 640m
+    mem_limit: 896m
     cpus: 0.75
     pids_limit: 192
     ulimits:

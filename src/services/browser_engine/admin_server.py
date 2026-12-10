@@ -16,7 +16,7 @@ from playwright.sync_api import sync_playwright
 from .profile import locked_profile
 
 app = Flask(__name__)
-app.config['MAX_CONTENT_LENGTH'] = 8192
+app.config['MAX_CONTENT_LENGTH'] = 32 * 1024 * 1024
 POOL = ThreadPoolExecutor(max_workers=1)
 LIFETIME = 20 * 60
 HOME = 'https://yandex.ru/sprav/companies'
@@ -225,6 +225,8 @@ def authorize():
 
 @app.post('/control/<operation>')
 def control(operation):
+    if request.content_length and request.content_length > 8192:
+        return jsonify(error='request_too_large'), 413
     payload = request.get_json(silent=True)
     if not isinstance(payload, dict):
         return jsonify(error='Некорректный запрос.'), 400
@@ -244,6 +246,38 @@ def control(operation):
         return jsonify(error=str(exc)), 400
     except Exception:
         return jsonify(error='Окно браузера недоступно. Закройте подключение и повторите вход.'), 503
+
+
+
+@app.post('/publication/<operation>')
+def publication(operation):
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify(error='invalid_payload'), 400
+    def run():
+        ROOM.expire()
+        if ROOM.context:
+            raise PermissionError('admin_browser_in_use')
+        from .publisher import inspect_cabinet, run_publication
+        if operation == 'inspect':
+            return inspect_cabinet(payload)
+        if operation == 'execute':
+            return run_publication(payload)
+        if operation == 'reconcile':
+            return run_publication(payload, reconcile=True)
+        if operation == 'dry-run':
+            return run_publication(payload, dry_run=True)
+        raise ValueError('unsupported_operation')
+    try:
+        response = jsonify(POOL.submit(run).result(timeout=120))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+    except PermissionError:
+        return jsonify(error='admin_browser_in_use'), 409
+    except ValueError as exc:
+        return jsonify(error=str(exc)), 400
+    except Exception:
+        return jsonify(error='browser_publication_unavailable'), 503
 
 
 def expire_loop():
