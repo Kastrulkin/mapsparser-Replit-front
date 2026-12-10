@@ -1,3 +1,4 @@
+import { automationDomainRequestCopy } from '@/i18n/automationDomainRequestCopy';
 import { automationRunJournalCopy } from '@/i18n/automationRunJournalCopy';
 import { Children } from 'react';
 import { automationRunDiagnosticsCopy } from '@/i18n/automationRunDiagnosticsCopy';
@@ -1001,36 +1002,40 @@ export const DomainRequestItem = ({
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
   const [, , , , , , , , , , , , , , request, reconcile, applyFinance, financeHelp] = automationRunJournalCopy[language];
+  const [sheetTitle, financeTitle, waiting, financeRows, limits, consent, delivery, publication,
+    provider, error, values, changes, suggestions, prepared, imported, skipped, failed] = automationDomainRequestCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const isFinanceRequest = item.kind === 'finance_transaction_request';
   const isSheetRequest = Boolean(item.kind?.includes('sheet'));
   const canApplyFinance = isFinanceRequest && item.can_apply === true && item.apply_state === 'apply_ready';
   const providerState = isSheetRequest ? item.apply_state : '';
   const displayStatus = providerState || item.approval_state || item.delivery_state || item.status || 'pending';
   const requiresReconciliation = providerState === 'provider_reconciliation_required';
+  const title = isSheetRequest && (!item.title || item.title === 'Google Sheets update request') ? sheetTitle
+    : isFinanceRequest && (!item.title || item.title === 'Finance transaction import') ? financeTitle
+    : item.title || request;
+  const rowCounts: Array<[string, number]> = [
+    [prepared, item.proposal_count ?? item.rows_total ?? 0],
+    [imported, item.rows_imported ?? 0], [skipped, item.rows_skipped ?? 0], [failed, item.rows_failed ?? 0],
+  ];
   const detailEntries = [
-    item.why_waiting ? ['why_waiting', item.why_waiting] : null,
-    isFinanceRequest ? ['finance_rows', {
-      prepared: item.proposal_count || item.rows_total || 0,
-      imported: item.rows_imported || 0,
-      skipped: item.rows_skipped || 0,
-      failed: item.rows_failed || 0,
-    }] : null,
-    item.limits ? ['limits', item.limits] : null,
-    item.consent ? ['consent', item.consent] : null,
-    item.delivery_journal ? ['delivery_journal', item.delivery_journal] : null,
-    item.publish_requests ? ['publish_requests', item.publish_requests] : null,
-    item.provider_handoff ? ['provider_handoff', item.provider_handoff] : null,
-    item.error ? ['error', item.error] : null,
-    item.row_values?.length ? ['row_values', item.row_values] : null,
-    item.visual_diff?.length ? ['visual_diff', item.visual_diff] : null,
-    item.suggestions?.length ? ['suggestions', item.suggestions] : null,
+    item.why_waiting ? [waiting, item.why_waiting] : null,
+    item.limits ? [limits, item.limits] : null,
+    item.consent ? [consent, item.consent] : null,
+    item.delivery_journal ? [delivery, item.delivery_journal] : null,
+    item.publish_requests ? [publication, item.publish_requests] : null,
+    item.provider_handoff ? [provider, item.provider_handoff] : null,
+    item.error ? [error, item.error] : null,
+    item.row_values?.length ? [values, item.row_values] : null,
+    item.visual_diff?.length ? [changes, item.visual_diff] : null,
+    item.suggestions?.length ? [suggestions, item.suggestions] : null,
   ].filter((entry): entry is [string, unknown] => Boolean(entry));
   return (
     <div className="rounded-xl bg-white px-3 py-3 shadow-sm ring-1 ring-slate-200">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <div className="truncate text-sm font-medium text-slate-900">{item.title || request}</div>
-          <div className="mt-1 text-xs text-slate-500">{item.summary || item.id || request}</div>
+          <div className="truncate text-sm font-medium text-slate-900">{title}</div>
+          <div className="mt-1 text-xs text-slate-500">{item.summary || item.id}</div>
         </div>
         <StatusBadge status={displayStatus} />
       </div>
@@ -1039,11 +1044,23 @@ export const DomainRequestItem = ({
           {reconcile}
         </p>
       ) : null}
+      {isFinanceRequest ? (
+        <div className="mt-2 rounded-lg bg-slate-50 px-2 py-2 text-xs" aria-label={financeRows}>
+          <dl className="grid grid-cols-2 gap-2">
+            {rowCounts.map(([label, value]) => (
+              <div key={label}>
+                <dt className="text-slate-600">{label}</dt>
+                <dd className="font-semibold text-slate-950">{numbers.format(value)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      ) : null}
       {detailEntries.length ? (
         <div className="mt-2 space-y-1 text-xs leading-5 text-slate-600">
-          {detailEntries.slice(0, 3).map(([key, value]) => (
+          {detailEntries.map(([key, value]) => (
             <div key={key}>
-              <span className="font-medium text-slate-800">{humanizeMeta(key)}:</span> {formatPayloadValue(value)}
+              <span className="font-medium text-slate-800">{key}{' · '}</span> {formatPayloadValue(value)}
             </div>
           ))}
         </div>

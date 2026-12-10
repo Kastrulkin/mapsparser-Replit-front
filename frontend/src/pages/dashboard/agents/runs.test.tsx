@@ -481,3 +481,23 @@ it('localizes estimates and charges in a single Spanish run', () => {
   expect(screen.getByText('Estimación 2,5 cr. · Cobrado 1,5 cr.')).toBeVisible();
   expect(screen.queryByText('Пробный запуск')).not.toBeInTheDocument();
 });
+
+it('shows all finance row counts while requiring an explicit apply action', () => {
+  const apply = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'fr', t: en, setLanguage: vi.fn() }}>
+      <DomainRequestItem item={{
+        kind: 'finance_transaction_request', title: 'Finance transaction import', apply_state: 'apply_ready',
+        can_apply: true, proposal_count: 18, rows_imported: 14, rows_skipped: 3, rows_failed: 1,
+      }} runId="finance-run" actionLoading={false} onApplyFinanceRequests={apply} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Import d’opérations financières')).toBeVisible();
+  for (const label of ['Préparées', 'Importées', 'Ignorées', 'En échec']) {
+    expect(screen.getByText(label)).toBeVisible();
+  }
+  expect(screen.getByText('1')).toBeVisible();
+  expect(apply).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'Appliquer aux finances' }));
+  expect(apply).toHaveBeenCalledWith('finance-run');
+});
