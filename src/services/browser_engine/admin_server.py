@@ -19,7 +19,7 @@ app = Flask(__name__)
 app.config['MAX_CONTENT_LENGTH'] = 8192
 POOL = ThreadPoolExecutor(max_workers=1)
 LIFETIME = 20 * 60
-HOME = 'https://business.yandex.ru/organizations/'
+HOME = 'https://yandex.ru/sprav/companies'
 DOMAINS = ('yandex.ru', 'yandex.com', 'yandex.net', 'yastatic.net', 'yandex.st', 'yandexcloud.net')
 KEYS = {'Enter', 'Tab', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape', 'PageUp', 'PageDown', 'Control+A', 'Meta+A', 'Shift+Tab'}
 
@@ -101,7 +101,7 @@ class BrowserRoom:
             self.context.route('**/*', lambda route: route.continue_() if allowed_url(route.request.url) else route.abort())
             pages = self.context.pages
             self.page = pages[0] if pages else self.context.new_page()
-            self.context.on('page', lambda page: page.close())
+            self.context.on('page', self.opened_page)
             self.page.set_default_timeout(8000)
             self.page.goto(HOME, wait_until='domcontentloaded', timeout=25000)
             self.owner, self.session = user, secrets.token_urlsafe(32)
@@ -110,6 +110,19 @@ class BrowserRoom:
         except Exception:
             self.close()
             raise
+
+    def opened_page(self, page):
+        # Yandex may open its sign-in form in a second tab. All requests still
+        # pass the same domain restriction; keep the opener for its callback.
+        self.page = page
+        page.set_default_timeout(8000)
+
+    def current_page(self):
+        pages = [page for page in self.context.pages if not page.is_closed()]
+        if not pages:
+            raise ValueError('Окно Яндекса закрыто. Начните подключение заново.')
+        if self.page.is_closed():
+            self.page = pages[-1]
 
     def action(self, payload):
         kind = payload.get('kind')
@@ -139,8 +152,8 @@ class BrowserRoom:
     def finish(self):
         self.page.goto(HOME, wait_until='domcontentloaded', timeout=25000)
         url = urlsplit(self.page.url)
-        cookies = self.context.cookies('https://business.yandex.ru/')
-        signed_in = (url.hostname == 'business.yandex.ru' and url.path.startswith('/organizations')
+        cookies = self.context.cookies(HOME)
+        signed_in = (url.hostname == 'yandex.ru' and url.path.rstrip('/') == '/sprav/companies'
                      and any(c['name'] == 'Session_id' and c['value'] for c in cookies)
                      and 'организаци' in self.page.locator('body').inner_text(timeout=8000).lower())
         if not signed_in:
@@ -163,6 +176,8 @@ class BrowserRoom:
         if operation == 'start':
             return self.start(user)
         self.require(user, payload.get('session_id'))
+        if operation != 'close':
+            self.current_page()
         if operation == 'frame':
             return self.page.screenshot(type='jpeg', quality=75, timeout=8000), urlsplit(self.page.url).hostname
         if operation == 'action':
