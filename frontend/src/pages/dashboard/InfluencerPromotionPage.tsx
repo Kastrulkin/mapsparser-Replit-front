@@ -1,3 +1,18 @@
+import { influencerActionFeedback } from '@/i18n/influencerActionFeedback';
+import { influencerApprovalFeedback } from '@/i18n/influencerApprovalFeedback';
+import { influencerPublicationFeedback } from '@/i18n/influencerPublicationFeedback';
+import { influencerDeliverableCopy } from '@/i18n/influencerDeliverableCopy';
+import { influencerCollaborationCopy } from '@/i18n/influencerCollaborationCopy';
+import { influencerMetricsCopy } from '@/i18n/influencerMetricsCopy';
+import { influencerInviteCopy } from '@/i18n/influencerInviteCopy';
+import { influencerCampaignCopy } from '@/i18n/influencerCampaignCopy';
+import { localizeInfluencerReason } from '@/i18n/influencerReasonCopy';
+import { influencerTaxonomyCopy } from '@/i18n/influencerTaxonomyCopy';
+import { influencerResultCopy } from '@/i18n/influencerResultCopy';
+import { influencerSearchStatusCopy } from '@/i18n/influencerSearchStatusCopy';
+import { influencerSearchCopy } from '@/i18n/influencerSearchCopy';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { influencerWorkspaceEntryCopy } from '@/i18n/influencerWorkspaceEntryCopy';
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 import {
@@ -204,54 +219,11 @@ type Overview = {
 };
 
 const defaultCampaignCurrency = (location: string) => /tallinn|таллин/i.test(location) ? 'EUR' : 'RUB';
-const recommendedCampaignPeriod = 'Публикация в течение 14 дней после согласования; статистика через 24 часа, 7 и 14 дней.';
-const recommendedUsageRights = 'Органический репост в собственных каналах бизнеса в течение 90 дней с указанием автора; без платного продвижения, монтажа и передачи третьим лицам.';
-
 type WorkspaceSection = 'search' | 'campaigns' | 'collaborations' | 'results';
-
-const statusLabel: Record<string, string> = {
-  ready: 'Поиск завершён',
-  partial: 'Найдена часть кандидатов',
-  draft: 'Черновик',
-  approved: 'Условия подтверждены',
-  active: 'Активна',
-  shortlisted: 'Подходит',
-  invitation_ready: 'Можно готовить сообщение',
-  invited: 'Приглашён',
-  replied: 'Получен ответ',
-  negotiating: 'Переговоры',
-  agreed: 'Условия согласованы',
-  published: 'Опубликовано',
-  measuring: 'Собираем результат',
-  completed: 'Завершено',
-  declined: 'Отказ',
-  overdue: 'Требует внимания',
-};
-
-const groupLabel: Record<string, string> = {
-  best_fit: 'Лучшее соответствие',
-  strong_local: 'Сильная локальная площадка',
-  precise_small_audience: 'Точная нишевая аудитория',
-  needs_review: 'Нужно проверить',
-  insufficient_data: 'Недостаточно данных',
-  excluded: 'Не подходит',
-};
 
 const resultGroupOrder = ['best_fit', 'strong_local', 'precise_small_audience', 'needs_review', 'insufficient_data', 'excluded'];
 const resultsPageSize = 30;
 
-const nextCollaborationStatus: Record<string, { status: string; label: string }> = {
-  draft: { status: 'invited', label: 'Отметить приглашённым' },
-  invited: { status: 'replied', label: 'Зафиксировать ответ' },
-  replied: { status: 'negotiating', label: 'Начать согласование' },
-  negotiating: { status: 'agreed', label: 'Условия согласованы' },
-  agreed: { status: 'awaiting_content', label: 'Ожидаем материал' },
-  awaiting_content: { status: 'published', label: 'Материал опубликован' },
-  published: { status: 'measuring', label: 'Собирать результат' },
-  measuring: { status: 'completed', label: 'Завершить' },
-};
-
-const formatNumber = (value: unknown) => new Intl.NumberFormat('ru-RU').format(Number(value || 0));
 const platformLabel: Record<string, string> = {
   instagram: 'Instagram', telegram: 'Telegram', threads: 'Threads', youtube: 'YouTube',
   tiktok: 'TikTok', vk: 'VK', website: 'Сайт', other: 'Другой канал',
@@ -263,19 +235,6 @@ const audienceCount = (metrics?: Record<string, number>) => {
   }
   return null;
 };
-const checkpointLabel = { '24h': '24 часа', '7d': '7 дней', '14d': '14 дней' };
-const topicLabel: Record<string, string> = {
-  family_parenting: 'родители и дети', food_cafes: 'кафе и еда', local_places: 'места в городе',
-  events_entertainment: 'события', beauty_wellness: 'красота и уход', travel: 'путешествия',
-  fashion: 'мода', sports_fitness: 'спорт', education: 'образование', auto_transport: 'авто и транспорт',
-  business: 'бизнес', home_design: 'дом и интерьер', pets: 'питомцы',
-};
-const styleLabel: Record<string, string> = {
-  reviews: 'обзоры', guides_and_selections: 'гайды и подборки', expert: 'экспертная подача',
-  personal_lifestyle: 'личный блог', news_and_information: 'новости и информация',
-  deals_and_promotions: 'акции и предложения', visual_ugc: 'визуальный UGC',
-};
-const audienceBandLabel: Record<string, string> = { nano: 'до 10 тыс.', micro: '10–100 тыс.', mid: '100–500 тыс.', macro: 'от 500 тыс.', unknown: 'размер не подтверждён' };
 const geographyNames = (items?: Array<{ kind?: string; name?: string }>, kind?: string) => (items || [])
   .filter((item) => !kind || item.kind === kind)
   .map((item) => item.name)
@@ -284,11 +243,13 @@ const geographyNames = (items?: Array<{ kind?: string; name?: string }>, kind?: 
 const emptyDeliverableDraft = (): DeliverableDraft => ({ platform: 'telegram', deliverableType: 'post', publicationUrl: '', destinationUrl: '', promoCode: '', cta: '' });
 
 const WorkspaceTabs = ({ section, onChange }: { section: WorkspaceSection; onChange: (section: WorkspaceSection) => void }) => {
+  const { language } = useLanguage();
+  const [, , , , , , , , , , , , , , , , , , stages, search, campaigns, collaborations, results] = influencerWorkspaceEntryCopy[language];
   const items: Array<{ key: WorkspaceSection; label: string; icon: typeof Search }> = [
-    { key: 'search', label: 'Поиск', icon: Search },
-    { key: 'campaigns', label: 'Кампании', icon: Send },
-    { key: 'collaborations', label: 'Коллаборации', icon: Users },
-    { key: 'results', label: 'Результаты', icon: BarChart3 },
+    { key: 'search', label: search, icon: Search },
+    { key: 'campaigns', label: campaigns, icon: Send },
+    { key: 'collaborations', label: collaborations, icon: Users },
+    { key: 'results', label: results, icon: BarChart3 },
   ];
   const moveFocus = (event: KeyboardEvent<HTMLButtonElement>, key: WorkspaceSection) => {
     const currentIndex = items.findIndex((item) => item.key === key);
@@ -307,7 +268,7 @@ const WorkspaceTabs = ({ section, onChange }: { section: WorkspaceSection; onCha
       ?.focus();
   };
   return (
-    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Этап работы">
+    <div className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label={stages}>
       {items.map((item) => {
         const Icon = item.icon;
         return (
@@ -346,6 +307,97 @@ const EmptyState = ({ icon: Icon, title, description, action }: { icon: typeof S
 );
 
 export const InfluencerPromotionPage = () => {
+  const { language, t } = useLanguage();
+  const [pickBusiness, title, lockedDescription, accessReason, plan, find, compare, track, back, promotion,
+    description, journey, next, start, review, approval, found, shortlisted, , , , , , loadingText] = influencerWorkspaceEntryCopy[language];
+  const [metricCollaborations, metricVerified, metricReach, metricInquiries, metricPending,
+    metricPerformance, metricCost, metricRevenue, metricHelp, metricUnavailable] = influencerMetricsCopy[language];
+  const searchCopy = influencerSearchCopy[language];
+  const campaignCopy = influencerCampaignCopy[language];
+  const feedback = influencerActionFeedback[language];
+  const inviteCopy = influencerInviteCopy[language];
+  const [termsApproved, termsApprovalFailed, contactConfirmed, contactConfirmationFailed] = influencerApprovalFeedback[language];
+  const collaborationCopy = influencerCollaborationCopy[language];
+  const deliverableCopy = influencerDeliverableCopy[language];
+  const [savedLink, savedPlan, publicationVerified, savedCheckpoint, savedMetrics,
+    addPublicationFailed, verifyPublicationFailed, saveMetricsFailed] = influencerPublicationFeedback[language];
+  const hours = new Intl.NumberFormat(language, { style: 'unit', unit: 'hour', unitDisplay: 'long' });
+  const days = new Intl.NumberFormat(language, { style: 'unit', unit: 'day', unitDisplay: 'long' });
+  const checkpointLabel = { '24h': hours.format(24), '7d': days.format(7), '14d': days.format(14) };
+  const campaignStatuses: Record<string, string> = {
+    draft: campaignCopy.draft, needs_review: campaignCopy.needsReview,
+    approved: campaignCopy.approved, active: campaignCopy.active, completed: campaignCopy.completed,
+  };
+  const statusLabel: Record<string, string> = {
+    ...campaignStatuses,
+    shortlisted: influencerResultCopy[language].shortlist,
+    invitation_ready: collaborationCopy.invitationReady,
+    invited: collaborationCopy.invited,
+    replied: collaborationCopy.replied,
+    negotiating: collaborationCopy.negotiating,
+    agreed: collaborationCopy.agreed,
+    awaiting_content: collaborationCopy.awaitingContent,
+    published: collaborationCopy.published,
+    measuring: collaborationCopy.measuring,
+    declined: collaborationCopy.declined,
+    overdue: collaborationCopy.overdue,
+  };
+  const nextCollaborationStatus: Record<string, { status: string; label: string }> = {
+    draft: { status: 'invited', label: collaborationCopy.markInvited },
+    invited: { status: 'replied', label: inviteCopy.reply },
+    replied: { status: 'negotiating', label: collaborationCopy.startNegotiating },
+    negotiating: { status: 'agreed', label: collaborationCopy.markAgreed },
+    agreed: { status: 'awaiting_content', label: collaborationCopy.markAwaiting },
+    awaiting_content: { status: 'published', label: collaborationCopy.markPublished },
+    published: { status: 'measuring', label: collaborationCopy.startMeasuring },
+    measuring: { status: 'completed', label: collaborationCopy.finish },
+  };
+  const contactStatuses: Record<string, string> = {
+    confirmed: inviteCopy.confirmed,
+    public_unverified: inviteCopy.unverified,
+    source_only: inviteCopy.sourceOnly,
+  };
+  const reviewedTerms: Record<string, string> = {
+    format: searchCopy.formats, compensation: inviteCopy.compensation,
+    period: campaignCopy.period, usage_rights: campaignCopy.rights,
+    contact_confirmed: inviteCopy.ownership,
+    'формат': searchCopy.formats, 'бюджет или бартер': inviteCopy.compensation,
+    'сроки': campaignCopy.period, 'права на материал': campaignCopy.rights,
+    'принадлежность контакта автору': inviteCopy.ownership,
+  };
+  const resultCopy = influencerResultCopy[language];
+  const resultGroups: Record<string, string> = {
+    best_fit: resultCopy.bestFit,
+    strong_local: resultCopy.strongLocal,
+    precise_small_audience: resultCopy.precise,
+    needs_review: resultCopy.needsReview,
+    insufficient_data: resultCopy.insufficient,
+    excluded: resultCopy.reject,
+  };
+  const verificationLabels: Record<string, string> = {
+    verified: resultCopy.verified, stale: resultCopy.stale, mismatch: resultCopy.mismatch,
+    inaccessible: resultCopy.inaccessible, excluded: resultCopy.excluded,
+  };
+  const [loadFailed, refreshFailed, invalidRange, searchFailed, started, completed, pendingTitle,
+    pendingHelp, initialTitle, initialHelp, noMatches, noMatchesHelp] = influencerSearchStatusCopy[language];
+  const numbers = new Intl.NumberFormat(language);
+  const formatNumber = (value: unknown) => numbers.format(Number(value || 0));
+  const audienceBands: Record<string, string> = {
+    nano: `< ${numbers.format(10_000)}`,
+    micro: `${numbers.format(10_000)}–${numbers.format(100_000)}`,
+    mid: `${numbers.format(100_000)}–${numbers.format(500_000)}`,
+    macro: `≥ ${numbers.format(500_000)}`,
+  };
+  const taxonomy = influencerTaxonomyCopy[language];
+  const resultStyles: Record<string, string> = {
+    news_and_information: taxonomy.news_and_information,
+    deals_and_promotions: taxonomy.deals_and_promotions,
+    reviews: searchCopy.reviews,
+    guides_and_selections: searchCopy.guides,
+    expert: searchCopy.expert,
+    personal_lifestyle: searchCopy.personal,
+    visual_ugc: searchCopy.visual,
+  };
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardContext>();
   const [searchParams] = useSearchParams();
   const requestedCollaborationId = searchParams.get('collaboration_id');
@@ -444,11 +496,11 @@ export const InfluencerPromotionPage = () => {
       }
     } catch (loadError) {
       if (scopeRef.current !== currentBusinessId) return;
-      setError(loadError instanceof Error ? loadError.message : 'Не удалось загрузить продвижение через авторов.');
+      setError(language === 'ru' && loadError instanceof Error ? loadError.message : loadFailed);
     } finally {
       if (scopeRef.current === currentBusinessId) setLoading(false);
     }
-  }, [currentBusiness?.creator_promotion_available, currentBusinessId, request]);
+  }, [currentBusiness?.creator_promotion_available, currentBusinessId, language, loadFailed, request]);
 
   useEffect(() => { void loadOverview(); }, [loadOverview]);
 
@@ -459,17 +511,17 @@ export const InfluencerPromotionPage = () => {
     const timer = window.setInterval(() => {
       void request(`/promotion/influencers/searches/${searchJob.id}`)
         .then((response) => setSearchJob(response.search || null))
-        .catch((pollError) => setError(pollError instanceof Error ? pollError.message : 'Не удалось обновить ход поиска.'));
+        .catch(() => setError(refreshFailed));
     }, 2000);
     return () => window.clearInterval(timer);
-  }, [request, searchJob?.id, searchJob?.status]);
+  }, [refreshFailed, request, searchJob?.id, searchJob?.status]);
 
   const runSearch = async () => {
     if (!currentBusinessId) return;
     const minimumAudience = audienceMin === '' ? undefined : Math.max(0, Number(audienceMin));
     const maximumAudience = audienceMax === '' ? undefined : Math.max(0, Number(audienceMax));
     if (minimumAudience !== undefined && maximumAudience !== undefined && minimumAudience > maximumAudience) {
-      setError('Минимальная аудитория не может быть больше максимальной.');
+      setError(invalidRange);
       return;
     }
     setBusy('search');
@@ -498,9 +550,11 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSearchJob(response.search || null);
-      setNotice(response.search?.status === 'ready' ? 'Поиск завершён. Проверьте объяснения и соберите shortlist.' : 'Поиск запущен. Первые кандидаты появятся здесь автоматически.');
+      if (response.search?.status !== 'failed') {
+        setNotice(['ready', 'partial'].includes(response.search?.status) ? completed : started);
+      }
     } catch (searchError) {
-      setError(searchError instanceof Error ? searchError.message : 'Не удалось выполнить поиск.');
+      setError(language === 'ru' && searchError instanceof Error ? searchError.message : searchFailed);
     } finally {
       setBusy('');
     }
@@ -517,7 +571,7 @@ export const InfluencerPromotionPage = () => {
       });
       setSearchJob(response.search || null);
     } catch (actionError) {
-      setError(actionError instanceof Error ? actionError.message : 'Не удалось обновить shortlist.');
+      setError(language === 'ru' && actionError instanceof Error ? actionError.message : feedback.shortlistError);
     } finally {
       setBusy('');
     }
@@ -544,9 +598,9 @@ export const InfluencerPromotionPage = () => {
       if (response.search) setSearchJob(response.search);
       setManualName('');
       setManualUrl('');
-      setNotice(searchJob ? 'Автор добавлен в текущий поиск и отмечен для ручной проверки.' : 'Публичная площадка сохранена. Запустите поиск, чтобы сравнить её с другими кандидатами.');
+      setNotice(searchJob ? feedback.manualAdded : feedback.manualSaved);
     } catch (manualError) {
-      setError(manualError instanceof Error ? manualError.message : 'Не удалось добавить публичную площадку.');
+      setError(language === 'ru' && manualError instanceof Error ? manualError.message : feedback.manualError);
     } finally {
       setBusy('');
     }
@@ -578,9 +632,11 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       if (response.search) setSearchJob(response.search);
-      setNotice(`Импортировано: ${Number(response.result?.imported_count || 0)}. Ошибок: ${Number(response.result?.error_count || 0)}.`);
+      setNotice(feedback.imported
+        .replace('{added}', formatNumber(response.result?.imported_count))
+        .replace('{failed}', formatNumber(response.result?.error_count)));
     } catch (importError) {
-      setError(importError instanceof Error ? importError.message : 'Не удалось прочитать файл.');
+      setError(language === 'ru' && importError instanceof Error ? importError.message : feedback.importError);
     } finally {
       setBusy('');
     }
@@ -590,7 +646,7 @@ export const InfluencerPromotionPage = () => {
     if (!currentBusinessId || !searchJob) return;
     const shortlisted = (searchJob.results || []).filter((item) => item.shortlist_status === 'shortlisted');
     if (!shortlisted.length) {
-      setError('Сначала добавьте хотя бы одного автора в shortlist.');
+      setError(feedback.shortlistNeeded);
       return;
     }
     setBusy('campaign');
@@ -615,10 +671,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSection('campaigns');
-      setNotice('Кампания создана как черновик. Проверьте условия перед подготовкой сообщений.');
+      setNotice(feedback.campaignCreated);
       await loadOverview();
     } catch (campaignError) {
-      setError(campaignError instanceof Error ? campaignError.message : 'Не удалось создать кампанию.');
+      setError(language === 'ru' && campaignError instanceof Error ? campaignError.message : feedback.campaignError);
     } finally {
       setBusy('');
     }
@@ -632,10 +688,10 @@ export const InfluencerPromotionPage = () => {
       await newAuth.makeRequest(`/promotion/influencers/campaigns/${campaign.id}/approve`, {
         method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }),
       });
-      setNotice('Условия подтверждены. Это ничего не отправило — теперь можно готовить сообщение для выбранного автора.');
+      setNotice(termsApproved);
       await loadOverview();
     } catch (approvalError) {
-      setError(approvalError instanceof Error ? approvalError.message : 'Не удалось подтвердить кампанию.');
+      setError(language === 'ru' && approvalError instanceof Error ? approvalError.message : termsApprovalFailed);
     } finally {
       setBusy('');
     }
@@ -669,10 +725,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setEditingCampaignId('');
-      setNotice('Условия обновлены. Предыдущее подтверждение снято — проверьте и подтвердите новую версию.');
+      setNotice(feedback.termsUpdated);
       await loadOverview();
     } catch (campaignError) {
-      setError(campaignError instanceof Error ? campaignError.message : 'Не удалось обновить условия.');
+      setError(language === 'ru' && campaignError instanceof Error ? campaignError.message : feedback.termsError);
     } finally {
       setBusy('');
     }
@@ -686,10 +742,10 @@ export const InfluencerPromotionPage = () => {
       const response = await newAuth.makeRequest(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/prepare-outreach`, {
         method: 'POST', body: JSON.stringify({ business_id: currentBusinessId }),
       });
-      setNotice(response.prepared?.next_action || 'Получатель подготовлен. Проверьте сообщение перед отправкой.');
+      setNotice((language === 'ru' && response.prepared?.next_action) || feedback.prepared);
       await loadOverview();
     } catch (outreachError) {
-      setError(outreachError instanceof Error ? outreachError.message : 'Не удалось подготовить контакт.');
+      setError(language === 'ru' && outreachError instanceof Error ? outreachError.message : feedback.prepareError);
     } finally {
       setBusy('');
     }
@@ -708,10 +764,10 @@ export const InfluencerPromotionPage = () => {
     setBusy(`preview:${candidate.id}`);
     setError('');
     try {
-      const response = await request(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/outreach-preview`);
+      const response = await request(`/promotion/influencers/campaigns/${campaign.id}/candidates/${candidate.id}/outreach-preview?language=${language}`);
       if (response.preview) setOutreachPreviews((current) => ({ ...current, [previewKey]: response.preview }));
     } catch (previewError) {
-      setError(previewError instanceof Error ? previewError.message : 'Не удалось подготовить превью сообщения.');
+      setError(language === 'ru' && previewError instanceof Error ? previewError.message : feedback.previewError);
     } finally {
       setBusy('');
     }
@@ -728,14 +784,15 @@ export const InfluencerPromotionPage = () => {
         body: JSON.stringify({
           business_id: currentBusinessId,
           confirmed: true,
+          language,
           confirmation_note: 'Контакт вручную сопоставлен с автором, каналом или указанным представителем.',
           confirmation_source_url: preview.contact?.source_url || preview.personalization?.source_url || undefined,
         }),
       });
       if (response.preview) setOutreachPreviews((current) => ({ ...current, [previewKey]: response.preview }));
-      setNotice('Контакт подтверждён владельцем бизнеса. Сообщение не отправлено.');
+      setNotice(contactConfirmed);
     } catch (confirmationError) {
-      setError(confirmationError instanceof Error ? confirmationError.message : 'Не удалось подтвердить контакт.');
+      setError(language === 'ru' && confirmationError instanceof Error ? confirmationError.message : contactConfirmationFailed);
     } finally {
       setBusy('');
     }
@@ -755,10 +812,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setSection('collaborations');
-      setNotice('Коллаборация создана. Зафиксируйте согласованные условия и следующий этап.');
+      setNotice(feedback.collabCreated);
       await loadOverview();
     } catch (collaborationError) {
-      setError(collaborationError instanceof Error ? collaborationError.message : 'Не удалось создать коллаборацию.');
+      setError(language === 'ru' && collaborationError instanceof Error ? collaborationError.message : feedback.collabError);
     } finally {
       setBusy('');
     }
@@ -773,10 +830,10 @@ export const InfluencerPromotionPage = () => {
         method: 'PATCH',
         body: JSON.stringify({ business_id: currentBusinessId, status }),
       });
-      setNotice('Этап коллаборации обновлён.');
+      setNotice(feedback.stageUpdated);
       await loadOverview();
     } catch (statusError) {
-      setError(statusError instanceof Error ? statusError.message : 'Не удалось обновить этап.');
+      setError(language === 'ru' && statusError instanceof Error ? statusError.message : feedback.stageError);
     } finally {
       setBusy('');
     }
@@ -805,10 +862,10 @@ export const InfluencerPromotionPage = () => {
         }),
       });
       setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: emptyDeliverableDraft() }));
-      setNotice(draft.publicationUrl.trim() ? 'Ссылка сохранена. Проверьте публикацию и подтвердите proof.' : 'Материал и план измерения сохранены. Права на повторное использование не назначены.');
+      setNotice(draft.publicationUrl.trim() ? savedLink : savedPlan);
       await loadOverview();
     } catch (deliverableError) {
-      setError(deliverableError instanceof Error ? deliverableError.message : 'Не удалось добавить материал.');
+      setError(language === 'ru' && deliverableError instanceof Error ? deliverableError.message : addPublicationFailed);
     } finally {
       setBusy('');
     }
@@ -827,10 +884,10 @@ export const InfluencerPromotionPage = () => {
           proof: { publication_url: deliverable.publication_url },
         }),
       });
-      setNotice('Публикация подтверждена. Теперь можно добавлять статистику размещения.');
+      setNotice(publicationVerified);
       await loadOverview();
     } catch (verificationError) {
-      setError(verificationError instanceof Error ? verificationError.message : 'Не удалось подтвердить материал.');
+      setError(language === 'ru' && verificationError instanceof Error ? verificationError.message : verifyPublicationFailed);
     } finally {
       setBusy('');
     }
@@ -856,10 +913,10 @@ export const InfluencerPromotionPage = () => {
           checkpoint,
         }),
       });
-      setNotice(checkpoint ? `Снимок «${checkpointLabel[checkpoint]}» сохранён как данные бизнеса.` : 'Статистика сохранена как данные бизнеса. Источник показателей зафиксирован.');
+      setNotice(checkpoint ? savedCheckpoint.replace('{checkpoint}', () => checkpointLabel[checkpoint]) : savedMetrics);
       await loadOverview();
     } catch (metricsError) {
-      setError(metricsError instanceof Error ? metricsError.message : 'Не удалось сохранить статистику.');
+      setError(language === 'ru' && metricsError instanceof Error ? metricsError.message : saveMetricsFailed);
     } finally {
       setBusy('');
     }
@@ -876,10 +933,10 @@ export const InfluencerPromotionPage = () => {
       });
       const publicUrl = String(response.room?.public_url || '');
       setRoomLinks((current) => ({ ...current, [collaboration.id]: publicUrl }));
-      setNotice('Приватная ссылка создана. Её отправка остаётся под вашим контролем.');
+      setNotice(feedback.linkCreated);
       await loadOverview();
     } catch (roomError) {
-      setError(roomError instanceof Error ? roomError.message : 'Не удалось создать приватную ссылку.');
+      setError(language === 'ru' && roomError instanceof Error ? roomError.message : feedback.linkError);
     } finally {
       setBusy('');
     }
@@ -908,26 +965,26 @@ export const InfluencerPromotionPage = () => {
   }, [visibleResults]);
 
   if (!currentBusinessId) {
-    return <div className="py-16 text-center text-sm text-slate-500">Выберите бизнес для поиска локальных авторов.</div>;
+    return <div className="py-16 text-center text-sm text-slate-500">{pickBusiness}</div>;
   }
   if (currentBusiness?.creator_promotion_available !== true) {
     return (
       <div className="space-y-6 pb-12 antialiased">
         <DashboardPageHeader
-          eyebrow="Путь роста"
-          title="Локальные авторы"
-          description="Персональный шаг по выбранному автору доступен выше. Полный раздел откроет поиск, фильтры и ведение нескольких коллабораций."
+          eyebrow={promotion}
+          title={title}
+          description={lockedDescription}
         />
         <AccessBoundary
           access={{
             status: 'payment_required',
-            reason: 'После открытия вы сможете искать авторов по географии и тематике, сравнивать их и вести результаты размещений.',
-            cta_label: 'Выбрать тариф',
+            reason: accessReason,
+            cta_label: plan,
             cta_target: { screen: 'settings' },
           }}
         >
           <div className="grid gap-4 sm:grid-cols-3">
-            {['Поиск подходящих авторов', 'Проверка причин совпадения', 'Учёт размещений и результата'].map((label) => (
+            {[find, compare, track].map((label) => (
               <div key={label} className="min-h-28 rounded-2xl border border-slate-200 bg-white p-4 text-sm font-medium text-slate-700 shadow-sm">
                 {label}
               </div>
@@ -941,100 +998,100 @@ export const InfluencerPromotionPage = () => {
   return (
     <div className="space-y-6 pb-12 antialiased">
       <Link to="/dashboard/promotion" className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-900">
-        <ArrowLeft className="h-4 w-4" />Все способы продвижения
+        <ArrowLeft className="h-4 w-4" />{back}
       </Link>
       <DashboardPageHeader
-        eyebrow="Продвижение"
-        title="Локальные авторы"
-        description="Найдите людей и сообщества, которые уже влияют на выбор вашей аудитории. LocalOS объяснит соответствие, поможет согласовать коллаборацию и собрать подтверждённый результат."
+        eyebrow={promotion}
+        title={title}
+        description={description}
         icon={Megaphone}
-        actions={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform"><Search className="mr-2 h-4 w-4" />Найти авторов</Button>}
+        actions={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform"><Search className="mr-2 h-4 w-4" />{find}</Button>}
       />
 
-      {journeyActions.length ? <section aria-label="Текущий шаг по авторам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadInfluencerJourneyActions()} />)}</section> : null}
+      {journeyActions.length ? <section aria-label={journey} className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadInfluencerJourneyActions()} />)}</section> : null}
 
       <section className="rounded-[28px] bg-slate-950 p-3 text-white shadow-[0_16px_44px_-26px_rgba(15,23,42,0.72)]">
         <div className="rounded-2xl bg-white/[0.07] px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-6">
           <div>
-            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">Следующий шаг</div>
-            <div className="mt-2 text-balance text-xl font-semibold">{overview?.next_action || 'Запустить первый поиск локальных авторов'}</div>
-            <p className="mt-2 text-pretty text-sm leading-6 text-slate-300">Ни одно сообщение или размещение не запускается без вашего подтверждения.</p>
+            <div className="text-xs font-semibold uppercase tracking-[0.18em] text-slate-400">{next}</div>
+            <div className="mt-2 text-balance text-xl font-semibold">{(overview?.latest_search?.results_count || results.length) > 0 ? review : start}</div>
+            <p className="mt-2 text-pretty text-sm leading-6 text-slate-300">{approval}</p>
           </div>
           <div className="mt-4 flex shrink-0 items-center gap-3 sm:mt-0">
-            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(results.length)}</div><div className="text-xs text-slate-400">найдено</div></div>
+            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(results.length)}</div><div className="text-xs text-slate-400">{found}</div></div>
             <div className="h-10 w-px bg-white/10" />
-            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(shortlistedCount)}</div><div className="text-xs text-slate-400">в shortlist</div></div>
+            <div className="text-right"><div className="text-2xl font-semibold tabular-nums">{formatNumber(shortlistedCount)}</div><div className="text-xs text-slate-400">{shortlisted}</div></div>
           </div>
         </div>
       </section>
 
       <WorkspaceTabs section={section} onChange={setSection} />
 
-      {error ? <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-[0_0_0_1px_rgba(225,29,72,0.12)] sm:flex-row sm:items-center"><div className="flex min-w-0 flex-1 gap-3"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><span>{error}</span></div><Button variant="outline" onClick={() => void loadOverview()} disabled={loading} className="min-h-10 shrink-0 rounded-xl border-rose-200 bg-white text-rose-900 hover:bg-rose-100">Повторить</Button></div> : null}
+      {error ? <div role="alert" className="flex flex-col gap-3 rounded-2xl bg-rose-50 px-4 py-3 text-sm text-rose-800 shadow-[0_0_0_1px_rgba(225,29,72,0.12)] sm:flex-row sm:items-center"><div className="flex min-w-0 flex-1 gap-3"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><span>{error}</span></div><Button variant="outline" onClick={() => void loadOverview()} disabled={loading} className="min-h-10 shrink-0 rounded-xl border-rose-200 bg-white text-rose-900 hover:bg-rose-100">{language === 'ru' ? 'Повторить' : t.dashboard.network.tryAgain}</Button></div> : null}
       {notice ? <div aria-live="polite" className="flex gap-3 rounded-2xl bg-emerald-50 px-4 py-3 text-sm text-emerald-800 shadow-[0_0_0_1px_rgba(5,150,105,0.12)]"><Check className="mt-0.5 h-4 w-4 shrink-0" /><span>{notice}</span></div> : null}
 
       {loading ? (
-        <div className="grid min-h-64 place-items-center rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="text-center text-sm text-slate-500"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin motion-reduce:animate-none" />Загружаем рабочее пространство</div></div>
+        <div className="grid min-h-64 place-items-center rounded-[28px] bg-white shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="text-center text-sm text-slate-500"><Loader2 className="mx-auto mb-3 h-6 w-6 animate-spin motion-reduce:animate-none" />{loadingText}</div></div>
       ) : null}
 
       {!loading && section === 'search' ? (
         <div id="influencer-panel-search" role="tabpanel" aria-labelledby="influencer-tab-search" className="space-y-6">
           <section className="rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]">
-            <h2 className="text-balance text-sm font-semibold text-slate-900">Уже знаете подходящего автора?</h2>
-            <p className="mt-1 text-pretty text-xs leading-5 text-slate-500">Добавьте публичную ссылку вручную. Площадка не станет получателем сообщения, пока контакт не будет отдельно проверен.</p>
-            <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]"><Input value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder="Имя или название площадки" className="min-h-11 rounded-xl" /><Input value={manualUrl} onChange={(event) => setManualUrl(event.target.value)} placeholder="https://t.me/…" className="min-h-11 rounded-xl" /><Button variant="outline" onClick={() => void addManualCreator()} disabled={busy === 'manual-creator' || !manualName.trim() || !manualUrl.trim()} className="min-h-11 rounded-xl active:scale-[0.96] transition-transform">{busy === 'manual-creator' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Добавить</Button></div>
-            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3"><label className={cn('inline-flex min-h-10 cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50', (!searchJob || busy === 'creator-import') && 'pointer-events-none opacity-50')}><input type="file" accept=".csv,.json,text/csv,application/json" className="sr-only" disabled={!searchJob || busy === 'creator-import'} onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCreators(file); event.target.value = ''; }} />{busy === 'creator-import' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Импорт CSV/JSON</label><span className="text-xs text-slate-500">Импорт файла станет доступен после запуска поиска и добавит площадки в текущий список.</span></div>
+            <h2 className="text-balance text-sm font-semibold text-slate-900">{searchCopy.known}</h2>
+            <p className="mt-1 text-pretty text-xs leading-5 text-slate-500">{searchCopy.manualIntro}</p>
+            <div className="mt-3 grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)_auto]"><Input aria-label={searchCopy.name} value={manualName} onChange={(event) => setManualName(event.target.value)} placeholder={searchCopy.name} className="min-h-11 rounded-xl" /><Input aria-label={searchCopy.publicLink} value={manualUrl} onChange={(event) => setManualUrl(event.target.value)} placeholder="https://t.me/…" className="min-h-11 rounded-xl" /><Button variant="outline" onClick={() => void addManualCreator()} disabled={busy === 'manual-creator' || !manualName.trim() || !manualUrl.trim()} className="min-h-11 rounded-xl active:scale-[0.96] transition-transform">{busy === 'manual-creator' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{searchCopy.add}</Button></div>
+            <div className="mt-3 flex flex-wrap items-center gap-3 border-t border-slate-100 pt-3"><label className={cn('inline-flex min-h-10 cursor-pointer items-center rounded-xl border border-slate-200 bg-white px-4 text-sm font-medium text-slate-700 hover:bg-slate-50', (!searchJob || busy === 'creator-import') && 'pointer-events-none opacity-50')}><input type="file" accept=".csv,.json,text/csv,application/json" className="sr-only" disabled={!searchJob || busy === 'creator-import'} onChange={(event) => { const file = event.target.files?.[0]; if (file) void importCreators(file); event.target.value = ''; }} />{busy === 'creator-import' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{searchCopy.importFile}</label><span className="text-xs text-slate-500">{searchCopy.importHelp}</span></div>
           </section>
 
           <section className="rounded-[28px] bg-white p-3 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_12px_36px_-24px_rgba(15,23,42,0.24)]">
             <div className="rounded-2xl bg-slate-50 p-5 sm:p-6">
-              <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><MapPin className="h-5 w-5" /></span><div><h2 className="text-balance text-xl font-semibold text-slate-950">Кого нужно найти</h2><p className="mt-1 text-pretty text-sm leading-6 text-slate-500">LocalOS начнёт с местных каналов и публикаций о районе, а не с общего каталога блогеров.</p></div></div>
+              <div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white text-slate-700 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><MapPin className="h-5 w-5" /></span><div><h2 className="text-balance text-xl font-semibold text-slate-950">{searchCopy.title}</h2><p className="mt-1 text-pretty text-sm leading-6 text-slate-500">{searchCopy.intro}</p></div></div>
               <div className="mt-6 grid gap-4 md:grid-cols-2">
-                <label className="text-sm font-medium text-slate-700">Город<Input value={city} onChange={(event) => setCity(event.target.value)} placeholder="Санкт-Петербург" className="mt-2 min-h-11 rounded-xl bg-white" /></label>
-                <label className="text-sm font-medium text-slate-700">Район или метро<Input value={area} onChange={(event) => setArea(event.target.value)} placeholder="Выборгский район или Проспект Просвещения" className="mt-2 min-h-11 rounded-xl bg-white" /></label>
-                <label className="text-sm font-medium text-slate-700 md:col-span-2">Аудитория<Textarea value={audience} onChange={(event) => setAudience(event.target.value)} placeholder="Например: родители детей 2–12 лет, живущие рядом" className="mt-2 min-h-24 rounded-xl bg-white" /></label>
-                <label className="text-sm font-medium text-slate-700 md:col-span-2">Услуга или повод<Input value={service} onChange={(event) => setService(event.target.value)} placeholder="Первая стрижка ребёнка" className="mt-2 min-h-11 rounded-xl bg-white" /></label>
-                <label className="text-sm font-medium text-slate-700">Канал<select value={platform} onChange={(event) => setPlatform(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="">Любой канал</option><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="threads">Threads</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="vk">VK</option></select></label>
-                <label className="text-sm font-medium text-slate-700">Сколько кандидатов<Input value={resultLimit} onChange={(event) => setResultLimit(event.target.value)} type="number" min="1" max="100" inputMode="numeric" className="mt-2 min-h-11 rounded-xl bg-white tabular-nums" /></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.city}<Input value={city} onChange={(event) => setCity(event.target.value)} placeholder={searchCopy.cityExample} className="mt-2 min-h-11 rounded-xl bg-white" /></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.area}<Input value={area} onChange={(event) => setArea(event.target.value)} placeholder={searchCopy.areaExample} className="mt-2 min-h-11 rounded-xl bg-white" /></label>
+                <label className="text-sm font-medium text-slate-700 md:col-span-2">{searchCopy.audience}<Textarea value={audience} onChange={(event) => setAudience(event.target.value)} placeholder={searchCopy.audienceExample} className="mt-2 min-h-24 rounded-xl bg-white" /></label>
+                <label className="text-sm font-medium text-slate-700 md:col-span-2">{searchCopy.service}<Input value={service} onChange={(event) => setService(event.target.value)} placeholder={searchCopy.serviceExample} className="mt-2 min-h-11 rounded-xl bg-white" /></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.channel}<select value={platform} onChange={(event) => setPlatform(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="">{searchCopy.anyChannel}</option><option value="instagram">Instagram</option><option value="telegram">Telegram</option><option value="threads">Threads</option><option value="youtube">YouTube</option><option value="tiktok">TikTok</option><option value="vk">VK</option></select></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.count}<Input value={resultLimit} onChange={(event) => setResultLimit(event.target.value)} type="number" min="1" max="100" inputMode="numeric" className="mt-2 min-h-11 rounded-xl bg-white tabular-nums" /></label>
                 <fieldset className="md:col-span-2">
-                  <legend className="text-sm font-medium text-slate-700">Аудитория канала, подписчиков</legend>
+                  <legend className="text-sm font-medium text-slate-700">{searchCopy.followers}</legend>
                   <div className="mt-2 grid gap-3 sm:grid-cols-2">
-                    <Input aria-label="Минимум подписчиков" value={audienceMin} onChange={(event) => setAudienceMin(event.target.value)} type="number" min="0" inputMode="numeric" placeholder="От — например, 500" className="min-h-11 rounded-xl bg-white tabular-nums" />
-                    <Input aria-label="Максимум подписчиков" value={audienceMax} onChange={(event) => setAudienceMax(event.target.value)} type="number" min="0" inputMode="numeric" placeholder="До — например, 10 000" className="min-h-11 rounded-xl bg-white tabular-nums" />
+                    <Input aria-label={searchCopy.min} value={audienceMin} onChange={(event) => setAudienceMin(event.target.value)} type="number" min="0" inputMode="numeric" placeholder={numbers.format(500)} className="min-h-11 rounded-xl bg-white tabular-nums" />
+                    <Input aria-label={searchCopy.max} value={audienceMax} onChange={(event) => setAudienceMax(event.target.value)} type="number" min="0" inputMode="numeric" placeholder={numbers.format(10000)} className="min-h-11 rounded-xl bg-white tabular-nums" />
                   </div>
-                  <p className="mt-2 text-pretty text-xs leading-5 text-slate-500">Если задан диапазон, в результаты попадут только площадки с подтверждённым количеством подписчиков.</p>
+                  <p className="mt-2 text-pretty text-xs leading-5 text-slate-500">{searchCopy.verifiedFilters}</p>
                 </fieldset>
               </div>
-              <button type="button" aria-expanded={advancedSearchOpen} onClick={() => setAdvancedSearchOpen((current) => !current)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-950"><ChevronRight className={cn('h-4 w-4 transition-transform', advancedSearchOpen && 'rotate-90')} />Уточнить площадки и формат</button>
+              <button type="button" aria-expanded={advancedSearchOpen} onClick={() => setAdvancedSearchOpen((current) => !current)} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-slate-600 transition-colors hover:bg-white hover:text-slate-950"><ChevronRight className={cn('h-4 w-4 transition-transform', advancedSearchOpen && 'rotate-90')} />{searchCopy.advanced}</button>
               {advancedSearchOpen ? <div className="mt-3 grid gap-4 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)] md:grid-cols-2">
-                <label className="text-sm font-medium text-slate-700">Подача<select value={contentStyle} onChange={(event) => setContentStyle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="">Любая</option><option value="reviews">Обзоры мест</option><option value="guides_and_selections">Гайды и подборки</option><option value="expert">Экспертная</option><option value="personal_lifestyle">Личный блог</option><option value="visual_ugc">Визуальный UGC</option></select></label>
-                <label className="text-sm font-medium text-slate-700">Форматы<Input value={formats} onChange={(event) => setFormats(event.target.value)} placeholder="обзор, пост, визит" className="mt-2 min-h-11 rounded-xl bg-white" /></label>
-                <label className="text-sm font-medium text-slate-700">Максимальный бюджет, ₽<Input value={budget} onChange={(event) => setBudget(event.target.value)} inputMode="decimal" placeholder="Можно оставить пустым" className="mt-2 min-h-11 rounded-xl bg-white tabular-nums" /></label>
-                <label className="flex min-h-11 items-center gap-3 self-end rounded-xl bg-slate-50 px-3 text-sm font-medium text-slate-700"><input type="checkbox" checked={contactRequired} onChange={(event) => setContactRequired(event.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-slate-950" />Только с публичным способом связи</label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.style}<select value={contentStyle} onChange={(event) => setContentStyle(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="">{searchCopy.anyStyle}</option><option value="reviews">{searchCopy.reviews}</option><option value="guides_and_selections">{searchCopy.guides}</option><option value="expert">{searchCopy.expert}</option><option value="personal_lifestyle">{searchCopy.personal}</option><option value="visual_ugc">{searchCopy.visual}</option></select></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.formats}<Input value={formats} onChange={(event) => setFormats(event.target.value)} placeholder={searchCopy.formatsExample} className="mt-2 min-h-11 rounded-xl bg-white" /></label>
+                <label className="text-sm font-medium text-slate-700">{searchCopy.budget} (RUB)<Input value={budget} onChange={(event) => setBudget(event.target.value)} inputMode="decimal" placeholder={searchCopy.optional} className="mt-2 min-h-11 rounded-xl bg-white tabular-nums" /></label>
+                <label className="flex min-h-11 items-center gap-3 self-end rounded-xl bg-slate-50 px-3 text-sm font-medium text-slate-700"><input type="checkbox" checked={contactRequired} onChange={(event) => setContactRequired(event.target.checked)} className="h-4 w-4 rounded border-slate-300 accent-slate-950" />{searchCopy.publicContact}</label>
               </div> : null}
-              <div className="mt-6 flex flex-wrap items-center gap-3"><Button onClick={() => void runSearch()} disabled={busy === 'search' || !city.trim() || overview?.feature_state?.discovery === false} className="min-h-12 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform">{busy === 'search' ? <Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Search className="mr-2 h-4 w-4" />}{busy === 'search' ? 'Ищем и проверяем…' : overview?.feature_state?.discovery === false ? 'Поиск пока закрыт' : 'Запустить поиск'}</Button><span className="text-pretty text-xs leading-5 text-slate-500">Поиск использует только разрешённые публичные источники и сохраняет происхождение каждого факта.</span></div>
+              <div className="mt-6 flex flex-wrap items-center gap-3"><Button onClick={() => void runSearch()} disabled={busy === 'search' || !city.trim() || overview?.feature_state?.discovery === false} className="min-h-12 rounded-xl bg-slate-950 px-5 text-white active:scale-[0.96] transition-transform">{busy === 'search' ? <Loader2 className="mr-2 h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Search className="mr-2 h-4 w-4" />}{busy === 'search' ? searchCopy.searching : overview?.feature_state?.discovery === false ? searchCopy.unavailable : searchCopy.submit}</Button><span className="text-pretty text-xs leading-5 text-slate-500">{searchCopy.source}</span></div>
             </div>
           </section>
 
           {results.length ? (
             <section className="space-y-6">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-balance text-2xl font-semibold text-slate-950">Кандидаты</h2><p className="mt-1 text-pretty text-sm text-slate-500">Сначала показаны shortlist и лучшие совпадения: <span className="tabular-nums">{visibleResults.length}</span> из <span className="tabular-nums">{results.length}</span>. Проверяйте доказательства и собирайте небольшой shortlist для конкретной задачи.</p></div><Button onClick={() => void createCampaign()} disabled={!shortlistedCount || busy === 'campaign'} className="min-h-11 rounded-xl bg-amber-600 px-5 text-white hover:bg-amber-700 active:scale-[0.96] transition-transform">{busy === 'campaign' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Создать кампанию · <span className="ml-1 tabular-nums">{shortlistedCount}</span></Button></div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between"><div><h2 className="text-balance text-2xl font-semibold text-slate-950">{resultCopy.title}</h2><p className="mt-1 text-pretty text-sm text-slate-500">{resultCopy.order} <span className="tabular-nums">{resultCopy.count.replace('{visible}', formatNumber(visibleResults.length)).replace('{total}', formatNumber(results.length))}</span></p></div><Button onClick={() => void createCampaign()} disabled={!shortlistedCount || busy === 'campaign'} className="min-h-11 rounded-xl bg-amber-600 px-5 text-white hover:bg-amber-700 active:scale-[0.96] transition-transform">{busy === 'campaign' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{resultCopy.campaign} · <span className="ml-1 tabular-nums">{formatNumber(shortlistedCount)}</span></Button></div>
               {Object.entries(groupedResults).map(([group, items]) => (
-                <div key={group} className="space-y-3"><h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{groupLabel[group] || group} · <span className="tabular-nums">{items.length}</span></h3><div className="grid gap-3 lg:grid-cols-2">{items.map((result) => (
+                <div key={group} className="space-y-3"><h3 className="text-sm font-semibold uppercase tracking-[0.14em] text-slate-500">{resultGroups[group] || group} · <span className="tabular-nums">{formatNumber(items.length)}</span></h3><div className="grid gap-3 lg:grid-cols-2">{items.map((result) => (
                   <article key={result.id} className="rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]">
-                    <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-lg font-semibold text-amber-900">{String(result.display_name || '?').slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h4 className="text-balance font-semibold text-slate-950">{result.display_name}</h4><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span>Канал: <span className="font-medium text-slate-700">{platformLabel[result.platform || 'other'] || result.platform}</span></span><span>Аудитория: <span className="font-medium text-slate-700 tabular-nums">{audienceCount(result.public_metrics) ? `${formatNumber(audienceCount(result.public_metrics))} подписчиков` : 'количество не подтверждено'}</span></span>{result.home_city ? <span>Автор: {[result.home_city, result.home_district].filter(Boolean).join(', ')}</span> : <span>Место автора не подтверждено</span>}</div></div><span className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white tabular-nums">{result.score || 0}</span></div></div></div>
-                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{topicLabel[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{styleLabel[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `Аудитория: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBandLabel[result.audience_size_band || 'unknown'] || result.audience_size_band}</span></div>
-                    {(geographyNames(result.content_geographies) || result.metro_stations?.length || geographyNames(result.audience_geography)) ? <div className="mt-3 grid gap-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{geographyNames(result.content_geographies) ? <span><span className="font-semibold text-slate-800">Пишет про:</span> {geographyNames(result.content_geographies)}</span> : null}{result.metro_stations?.length ? <span><span className="font-semibold text-slate-800">Метро:</span> {result.metro_stations.join(', ')}</span> : null}{geographyNames(result.audience_geography) ? <span><span className="font-semibold text-slate-800">Аудитория:</span> {geographyNames(result.audience_geography)}</span> : null}</div> : <p className="mt-3 text-xs leading-5 text-amber-700">Локальная география пока не подтверждена публичным материалом.</p>}
-                    <ul className="mt-4 space-y-2 text-sm leading-5 text-slate-600">{(result.reasons || []).slice(0, 4).map((reason) => <li key={reason} className="flex gap-2 text-pretty"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" /><span>{reason}</span></li>)}</ul>
-                    {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary ? <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Публичное доказательство:</span> {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary}</div> : null}
-                    {result.channel_verification_status ? <div className={cn('mt-3 text-xs leading-5', result.channel_verification_status === 'verified' ? 'text-emerald-700' : ['mismatch', 'inaccessible', 'excluded'].includes(result.channel_verification_status) ? 'text-rose-700' : 'text-amber-700')}>Источник: {result.channel_verification_status === 'verified' ? 'проверен' : result.channel_verification_status === 'stale' ? 'нужна повторная проверка' : result.channel_verification_status === 'mismatch' ? 'название или тематика изменились' : result.channel_verification_status === 'inaccessible' ? 'несколько раз недоступен' : result.channel_verification_status === 'excluded' ? 'исключён' : 'ожидает проверки'}{result.channel_verification_note ? ` · ${result.channel_verification_note}` : ''}</div> : null}
-              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">{result.canonical_url ? <a href={result.canonical_url} target="_blank" rel="noreferrer" aria-label={`Открыть источник: ${result.display_name}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">Открыть источник<ExternalLink className="h-4 w-4" /></a> : <span className="text-xs text-slate-400">Ссылка не подтверждена</span>}<div className="flex gap-2"><Button variant="outline" aria-label={`Не подходит: ${result.display_name}`} onClick={() => void updateShortlist(result, 'rejected')} disabled={busy === `result:${result.id}`} className="min-h-10 rounded-xl active:scale-[0.96] transition-transform">Не подходит</Button><Button aria-label={`${result.shortlist_status === 'shortlisted' ? 'Убрать отметку «Подходит»' : 'Отметить как подходящего'}: ${result.display_name}`} onClick={() => void updateShortlist(result, result.shortlist_status === 'shortlisted' ? 'suggested' : 'shortlisted')} disabled={busy === `result:${result.id}`} className={cn('min-h-10 rounded-xl active:scale-[0.96] transition-transform', result.shortlist_status === 'shortlisted' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-950 text-white')}>{result.shortlist_status === 'shortlisted' ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}Подходит</Button></div></div>
+                    <div className="flex items-start gap-4"><div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-lg font-semibold text-amber-900">{String(result.display_name || '?').slice(0, 1).toUpperCase()}</div><div className="min-w-0 flex-1"><div className="flex items-start justify-between gap-3"><div><h4 className="text-balance font-semibold text-slate-950">{result.display_name}</h4><div className="mt-1 flex flex-wrap gap-x-3 gap-y-1 text-xs text-slate-500"><span>{searchCopy.channel}: <span className="font-medium text-slate-700">{result.platform === 'website' ? resultCopy.website : result.platform && result.platform !== 'other' ? platformLabel[result.platform] || result.platform : resultCopy.other}</span></span><span>{searchCopy.audience}: <span className="font-medium text-slate-700 tabular-nums">{audienceCount(result.public_metrics) ? formatNumber(audienceCount(result.public_metrics)) : resultCopy.audienceUnknown}</span></span>{result.home_city ? <span>{resultCopy.location}: {[result.home_city, result.home_district].filter(Boolean).join(', ')}</span> : <span>{resultCopy.locationUnknown}</span>}</div></div><span className="rounded-full bg-slate-950 px-3 py-1 text-sm font-semibold text-white tabular-nums">{result.score || 0}</span></div></div></div>
+                    <div className="mt-4 flex flex-wrap gap-2">{result.primary_topic ? <span className="rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-900">{taxonomy[result.primary_topic] || result.primary_topic}</span> : null}{(result.content_styles || []).slice(0, 2).map((style) => <span key={style} className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{resultStyles[style] || style}</span>)}<span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-700">{audienceCount(result.public_metrics) ? `${searchCopy.audience}: ${formatNumber(audienceCount(result.public_metrics))}` : audienceBands[result.audience_size_band || 'unknown'] || resultCopy.audienceUnknown}</span></div>
+                    {(geographyNames(result.content_geographies) || result.metro_stations?.length || geographyNames(result.audience_geography)) ? <div className="mt-3 grid gap-1 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">{geographyNames(result.content_geographies) ? <span><span className="font-semibold text-slate-800">{resultCopy.covers}:</span> {geographyNames(result.content_geographies)}</span> : null}{result.metro_stations?.length ? <span><span className="font-semibold text-slate-800">{resultCopy.stations}:</span> {result.metro_stations.join(', ')}</span> : null}{geographyNames(result.audience_geography) ? <span><span className="font-semibold text-slate-800">{searchCopy.audience}:</span> {geographyNames(result.audience_geography)}</span> : null}</div> : <p className="mt-3 text-xs leading-5 text-amber-700">{resultCopy.geographyUnknown}</p>}
+                    <ul className="mt-4 space-y-2 text-sm leading-5 text-slate-600">{(result.reasons || []).slice(0, 4).map((reason) => <li key={reason} className="flex gap-2 text-pretty"><Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-amber-500" /><span>{localizeInfluencerReason(reason, language, numbers)}</span></li>)}</ul>
+                    {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary ? <div className="mt-4 rounded-xl bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">{resultCopy.evidence}:</span> {result.taxonomy_evidence?.[0]?.observed || result.evidence?.[0]?.summary}</div> : null}
+                    {result.channel_verification_status ? <div className={cn('mt-3 text-xs leading-5', result.channel_verification_status === 'verified' ? 'text-emerald-700' : ['mismatch', 'inaccessible', 'excluded'].includes(result.channel_verification_status) ? 'text-rose-700' : 'text-amber-700')}>{resultCopy.source}: {verificationLabels[result.channel_verification_status] || resultCopy.pending}{result.channel_verification_note ? ` · ${localizeInfluencerReason(result.channel_verification_note, language, numbers)}` : ''}</div> : null}
+              <div className="mt-5 flex flex-wrap items-center justify-between gap-3">{result.canonical_url ? <a href={result.canonical_url} target="_blank" rel="noreferrer" aria-label={`${resultCopy.open}: ${result.display_name}`} className="inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-medium text-slate-500 hover:bg-slate-50 hover:text-slate-900">{resultCopy.open}<ExternalLink className="h-4 w-4" /></a> : <span className="text-xs text-slate-400">{resultCopy.missingLink}</span>}<div className="flex flex-wrap gap-2"><Button variant="outline" aria-label={`${resultCopy.reject}: ${result.display_name}`} onClick={() => void updateShortlist(result, 'rejected')} disabled={busy === `result:${result.id}`} className="min-h-10 rounded-xl active:scale-[0.96] transition-transform">{resultCopy.reject}</Button><Button aria-label={`${result.shortlist_status === 'shortlisted' ? resultCopy.unselect : resultCopy.select}: ${result.display_name}`} onClick={() => void updateShortlist(result, result.shortlist_status === 'shortlisted' ? 'suggested' : 'shortlisted')} disabled={busy === `result:${result.id}`} className={cn('min-h-10 rounded-xl active:scale-[0.96] transition-transform', result.shortlist_status === 'shortlisted' ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-950 text-white')}>{result.shortlist_status === 'shortlisted' ? <Check className="mr-2 h-4 w-4" /> : <Plus className="mr-2 h-4 w-4" />}{resultCopy.shortlist}</Button></div></div>
                   </article>
                 ))}</div></div>
               ))}
-              {visibleResults.length < results.length ? <div className="flex justify-center"><Button variant="outline" onClick={() => setVisibleResultLimit((current) => current + resultsPageSize)} className="min-h-11 rounded-xl bg-white px-5">Показать ещё <span className="tabular-nums">{Math.min(resultsPageSize, results.length - visibleResults.length)}</span></Button></div> : null}
+              {visibleResults.length < results.length ? <div className="flex justify-center"><Button variant="outline" onClick={() => setVisibleResultLimit((current) => current + resultsPageSize)} className="min-h-11 rounded-xl bg-white px-5">{resultCopy.more} <span className="tabular-nums">{Math.min(resultsPageSize, results.length - visibleResults.length)}</span></Button></div> : null}
             </section>
-          ) : ['created', 'searching', 'enriching', 'checking'].includes(searchJob?.status || '') ? <EmptyState icon={Loader2} title="Ищем и проверяем площадки" description="Можно перейти в другой раздел. Поиск продолжится в фоне, а найденные кандидаты появятся здесь автоматически." /> : <EmptyState icon={Search} title="Подходящих авторов ещё не искали" description="Укажите аудиторию и район. LocalOS проверит существующие публичные источники, объяснит соответствие и покажет, где данных недостаточно." />}
+          ) : ['created', 'searching', 'enriching', 'checking'].includes(searchJob?.status || '') ? <EmptyState icon={Loader2} title={pendingTitle} description={pendingHelp} /> : <EmptyState icon={Search} title={searchJob?.status === 'failed' ? searchFailed : searchJob ? noMatches : initialTitle} description={searchJob?.status === 'failed' ? '' : searchJob ? noMatchesHelp : initialHelp} />}
         </div>
       ) : null}
 
@@ -1043,55 +1100,60 @@ export const InfluencerPromotionPage = () => {
           <section key={campaign.id} className="rounded-[28px] bg-white p-3 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_10px_30px_-24px_rgba(15,23,42,0.24)]">
             <div className="rounded-2xl bg-slate-50 p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div><span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{statusLabel[campaign.status] || campaign.status}</span><h2 className="mt-2 text-balance text-xl font-semibold text-slate-950">{campaign.title}</h2><p className="mt-2 text-pretty text-sm text-slate-600">{campaign.goal}</p>{campaign.sender_mode === 'localos_for_partner' ? <p className="mt-2 text-xs leading-5 text-slate-500">Первый контакт идёт от LocalOS: собираем условия автора, затем предлагаем только подходящие локальные бизнесы.</p> : null}</div>
-                <div className="flex gap-5 text-right"><div><div className="text-2xl font-semibold tabular-nums">{campaign.candidates_count || campaign.candidates?.length || 0}</div><div className="text-xs text-slate-500">авторов</div></div><div><div className="text-2xl font-semibold tabular-nums">{campaign.engaged_count || 0}</div><div className="text-xs text-slate-500">ответили</div></div></div>
+                <div><span className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{campaignStatuses[campaign.status] || campaign.status}</span><h2 className="mt-2 text-balance text-xl font-semibold text-slate-950">{campaign.title}</h2><p className="mt-2 text-pretty text-sm text-slate-600">{campaign.goal}</p>{campaign.sender_mode === 'localos_for_partner' ? <p className="mt-2 text-xs leading-5 text-slate-500">{campaignCopy.firstContact}</p> : null}</div>
+                <div className="flex gap-5 text-right"><div><div className="text-2xl font-semibold tabular-nums">{campaign.candidates_count || campaign.candidates?.length || 0}</div><div className="text-xs text-slate-500">{campaignCopy.creators}</div></div><div><div className="text-2xl font-semibold tabular-nums">{campaign.engaged_count || 0}</div><div className="text-xs text-slate-500">{campaignCopy.replied}</div></div></div>
               </div>
-              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500"><span>Версия условий: <span className="tabular-nums">{campaign.terms_version || 1}</span></span><Button variant="outline" onClick={() => startCampaignEdit(campaign)} className="min-h-9 rounded-xl bg-white">Изменить условия</Button></div>
-              {editingCampaignId === campaign.id ? <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="mb-4 flex flex-col gap-2 rounded-xl bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs leading-5 text-amber-950">Можно подставить безопасный пилотный шаблон сроков и прав. Бюджет и предложение останутся без изменений.</p><Button variant="outline" onClick={() => { if (!campaignPeriod.trim()) setCampaignPeriod(recommendedCampaignPeriod); if (!campaignUsageRights.trim()) setCampaignUsageRights(recommendedUsageRights); }} className="min-h-10 shrink-0 rounded-xl bg-white">Заполнить рекомендуемые условия</Button></div><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">Формат и предложение<Input value={campaignOffer} onChange={(event) => setCampaignOffer(event.target.value)} placeholder="Что получает автор и что ожидает бизнес" className="mt-2 min-h-11 rounded-xl" /></label><div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2"><label className="text-sm font-medium text-slate-700">Максимальный бюджет<Input value={campaignBudget} onChange={(event) => setCampaignBudget(event.target.value)} inputMode="decimal" placeholder="Например, 15 000" className="mt-2 min-h-11 rounded-xl" /></label><label className="text-sm font-medium text-slate-700">Валюта<select aria-label="Валюта бюджета" value={campaignCurrency} onChange={(event) => setCampaignCurrency(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="RUB">RUB</option><option value="EUR">EUR</option></select></label></div><label className="text-sm font-medium text-slate-700">Сроки<Input value={campaignPeriod} onChange={(event) => setCampaignPeriod(event.target.value)} placeholder="Например, публикация до 15 сентября" className="mt-2 min-h-11 rounded-xl" /></label><label className="text-sm font-medium text-slate-700">Права на материал<Input value={campaignUsageRights} onChange={(event) => setCampaignUsageRights(event.target.value)} placeholder="Например, репост в соцсетях 3 месяца" className="mt-2 min-h-11 rounded-xl" /></label></div><p className="mt-3 text-xs leading-5 text-slate-500">Сохранение создаст новую версию и снимет прежнее подтверждение. Подтвердить кампанию можно только после заполнения всех четырёх условий.</p><div className="mt-3 flex flex-wrap gap-2"><Button onClick={() => void saveCampaignTerms(campaign)} disabled={busy === `campaign-edit:${campaign.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `campaign-edit:${campaign.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}Сохранить новую версию</Button><Button variant="ghost" onClick={() => setEditingCampaignId('')} className="min-h-10 rounded-xl">Отмена</Button></div></div> : null}
-              {campaign.status === 'draft' || campaign.status === 'needs_review' ? <div className="mt-5 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><p className="text-pretty text-sm leading-6 text-slate-600">Проверьте формат, бюджет, сроки и права на материалы. Подтверждение условий не отправляет сообщения.</p><Button onClick={() => void approveCampaign(campaign)} disabled={busy === `approve:${campaign.id}`} className="mt-4 min-h-11 rounded-xl bg-slate-950 text-white active:scale-[0.96] transition-transform">{busy === `approve:${campaign.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}Подтвердить условия</Button></div> : null}
+              <div className="mt-4 flex flex-wrap items-center gap-3 text-xs text-slate-500"><span>{campaignCopy.version}: <span className="tabular-nums">{campaign.terms_version || 1}</span></span><Button variant="outline" onClick={() => startCampaignEdit(campaign)} className="min-h-9 rounded-xl bg-white">{campaignCopy.edit}</Button></div>
+              {editingCampaignId === campaign.id ? <div className="mt-4 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><div className="mb-4 flex flex-col gap-2 rounded-xl bg-amber-50 p-3 sm:flex-row sm:items-center sm:justify-between"><p className="text-xs leading-5 text-amber-950">{campaignCopy.suggestedHelp}</p><Button variant="outline" onClick={() => { if (!campaignPeriod.trim()) setCampaignPeriod(campaignCopy.suggestedPeriod); if (!campaignUsageRights.trim()) setCampaignUsageRights(campaignCopy.suggestedRights); }} className="min-h-10 shrink-0 rounded-xl bg-white">{campaignCopy.suggested}</Button></div><div className="grid gap-3 sm:grid-cols-2"><label className="text-sm font-medium text-slate-700">{campaignCopy.offer}<Input value={campaignOffer} onChange={(event) => setCampaignOffer(event.target.value)} placeholder={campaignCopy.offerExample} className="mt-2 min-h-11 rounded-xl" /></label><div className="grid grid-cols-[minmax(0,1fr)_7rem] gap-2"><label className="text-sm font-medium text-slate-700">{campaignCopy.budget}<Input value={campaignBudget} onChange={(event) => setCampaignBudget(event.target.value)} inputMode="decimal" placeholder={formatNumber(15000)} className="mt-2 min-h-11 rounded-xl" /></label><label className="text-sm font-medium text-slate-700">{campaignCopy.currency}<select aria-label={campaignCopy.budgetCurrency} value={campaignCurrency} onChange={(event) => setCampaignCurrency(event.target.value)} className="mt-2 min-h-11 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 outline-none focus-visible:ring-2 focus-visible:ring-slate-900"><option value="RUB">RUB</option><option value="EUR">EUR</option></select></label></div><label className="text-sm font-medium text-slate-700">{campaignCopy.period}<Input value={campaignPeriod} onChange={(event) => setCampaignPeriod(event.target.value)} placeholder={campaignCopy.periodExample} className="mt-2 min-h-11 rounded-xl" /></label><label className="text-sm font-medium text-slate-700">{campaignCopy.rights}<Input value={campaignUsageRights} onChange={(event) => setCampaignUsageRights(event.target.value)} placeholder={campaignCopy.rightsExample} className="mt-2 min-h-11 rounded-xl" /></label></div><p className="mt-3 text-xs leading-5 text-slate-500">{campaignCopy.saveHelp}</p><div className="mt-3 flex flex-wrap gap-2"><Button onClick={() => void saveCampaignTerms(campaign)} disabled={busy === `campaign-edit:${campaign.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `campaign-edit:${campaign.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}{campaignCopy.save}</Button><Button variant="ghost" onClick={() => setEditingCampaignId('')} className="min-h-10 rounded-xl">{campaignCopy.cancel}</Button></div></div> : null}
+              {campaign.status === 'draft' || campaign.status === 'needs_review' ? <div className="mt-5 rounded-2xl bg-white p-4 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><p className="text-pretty text-sm leading-6 text-slate-600">{campaignCopy.approveHelp}</p><Button onClick={() => void approveCampaign(campaign)} disabled={busy === `approve:${campaign.id}`} className="mt-4 min-h-11 rounded-xl bg-slate-950 text-white active:scale-[0.96] transition-transform">{busy === `approve:${campaign.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}{campaignCopy.approve}</Button></div> : null}
             </div>
             {(campaign.candidates || []).length ? <div className="divide-y divide-slate-100 px-3">{(campaign.candidates || []).map((candidate) => {
               const previewKey = `${campaign.id}:${candidate.id}`;
               const preview = outreachPreviews[previewKey];
-              const contactLabel = preview?.contact?.status === 'confirmed' ? 'Контакт подтверждён' : preview?.contact?.status === 'public_unverified' ? 'Публичный контакт — принадлежность не подтверждена' : preview?.contact?.status === 'source_only' ? 'Есть только контакт площадки' : 'Контакт автора не подтверждён';
-              return <div key={candidate.id} className="py-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><div className="font-medium text-slate-950">{candidate.display_name}</div><div className="mt-1 text-xs text-slate-500">{[candidate.platform, statusLabel[candidate.collaboration_status || candidate.status || ''] || candidate.collaboration_status || candidate.status].filter(Boolean).join(' · ')}</div></div><div className="flex flex-wrap items-center gap-2">{candidate.canonical_url ? <a href={candidate.canonical_url} target="_blank" rel="noreferrer" className="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label={`Открыть площадку: ${candidate.display_name}`}><ExternalLink className="h-4 w-4" /></a> : null}<Button variant="outline" aria-expanded={Boolean(preview)} aria-label={`Черновик приглашения: ${candidate.display_name}`} onClick={() => void loadOutreachPreview(campaign, candidate)} disabled={busy === `preview:${candidate.id}`} className="min-h-10 rounded-xl bg-white">{busy === `preview:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{preview ? 'Скрыть черновик' : 'Черновик приглашения'}</Button>{candidate.collaboration_id ? <Button aria-label={`Открыть коллаборацию: ${candidate.display_name}`} onClick={() => setSection('collaborations')} className="min-h-10 rounded-xl bg-emerald-700 text-white">Открыть коллаборацию</Button> : candidate.workstream_id ? <Button aria-label={`Зафиксировать ответ: ${candidate.display_name}`} onClick={() => void createCollaboration(campaign, candidate)} disabled={busy === `collaboration:${candidate.id}`} className="min-h-10 rounded-xl bg-amber-600 text-white hover:bg-amber-700">{busy === `collaboration:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Users className="mr-2 h-4 w-4" />}Зафиксировать ответ</Button> : <Button aria-label={`Подготовить контакт: ${candidate.display_name}`} onClick={() => void prepareOutreach(campaign, candidate)} disabled={campaign.status !== 'approved' || busy === `outreach:${candidate.id}` || overview?.feature_state?.outreach === false} className="min-h-10 rounded-xl bg-slate-950 text-white active:scale-[0.96] transition-transform">{busy === `outreach:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}{overview?.feature_state?.outreach === false ? 'Контакты пока закрыты' : 'Подготовить контакт'}</Button>}</div></div>{preview ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="text-sm font-semibold text-slate-950">Черновик до подтверждения</div><div className={cn('mt-1 text-xs', preview.contact?.status === 'confirmed' ? 'text-emerald-700' : 'text-amber-700')}>{contactLabel}</div></div><Button variant="outline" onClick={() => void navigator.clipboard.writeText(preview.message)} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />Копировать текст</Button></div><p className="mt-4 whitespace-pre-line text-pretty text-sm leading-6 text-slate-700">{preview.message}</p>{preview.personalization?.summary ? <div className="mt-4 rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">Основание персонализации:</span> {preview.personalization.summary}{preview.personalization.source_url ? <a href={preview.personalization.source_url} target="_blank" rel="noreferrer" className="ml-2 underline underline-offset-4">Источник</a> : null}</div> : null}{preview.contact?.value && preview.contact.status !== 'confirmed' ? <div className="mt-4 rounded-xl bg-white p-3"><label className="flex items-start gap-3 text-xs leading-5 text-slate-600"><input type="checkbox" checked={Boolean(contactConfirmationChecks[previewKey])} onChange={(event) => setContactConfirmationChecks((current) => ({ ...current, [previewKey]: event.target.checked }))} className="mt-1 h-4 w-4 rounded border-slate-300" /><span>Я проверил(а), что <span className="font-semibold text-slate-800">{preview.contact?.value}</span> принадлежит автору, каналу или указанному представителю.</span></label><Button variant="outline" onClick={() => void confirmContact(campaign, candidate, preview)} disabled={!contactConfirmationChecks[previewKey] || busy === `contact-confirm:${candidate.id}`} className="mt-3 min-h-10 rounded-xl bg-white">{busy === `contact-confirm:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}Подтвердить контакт</Button></div> : null}{preview.terms_review?.missing?.length ? <div className="mt-3 text-xs leading-5 text-amber-800">До подтверждения заполните: {preview.terms_review.missing.join(', ')}.</div> : <div className="mt-3 text-xs leading-5 text-emerald-700">Формат, бюджет, сроки, права и контакт заполнены.</div>}</div> : null}</div>;
+              const contactLabel = contactStatuses[preview?.contact?.status || ''] || inviteCopy.unknown;
+              const missingTerms = preview?.terms_review?.checks
+                ? Object.entries(preview.terms_review.checks).filter(([, complete]) => !complete).map(([key]) => reviewedTerms[key] || key)
+                : (preview?.terms_review?.missing || []).map(label => reviewedTerms[label] || label);
+              return <div key={candidate.id} className="py-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><div className="font-medium text-slate-950">{candidate.display_name}</div><div className="mt-1 text-xs text-slate-500">{[candidate.platform, statusLabel[candidate.collaboration_status || candidate.status || ''] || candidate.collaboration_status || candidate.status].filter(Boolean).join(' · ')}</div></div><div className="flex flex-wrap items-center gap-2">{candidate.canonical_url ? <a href={candidate.canonical_url} target="_blank" rel="noreferrer" className="grid h-10 w-10 place-items-center rounded-xl text-slate-500 hover:bg-slate-100" aria-label={`${inviteCopy.open}: ${candidate.display_name}`}><ExternalLink className="h-4 w-4" /></a> : null}<Button variant="outline" aria-expanded={Boolean(preview)} aria-label={`${inviteCopy.draft}: ${candidate.display_name}`} onClick={() => void loadOutreachPreview(campaign, candidate)} disabled={busy === `preview:${candidate.id}`} className="min-h-10 rounded-xl bg-white">{busy === `preview:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Sparkles className="mr-2 h-4 w-4" />}{preview ? inviteCopy.hide : inviteCopy.draft}</Button>{candidate.collaboration_id ? <Button aria-label={`${inviteCopy.collaboration}: ${candidate.display_name}`} onClick={() => setSection('collaborations')} className="min-h-10 rounded-xl bg-emerald-700 text-white">{inviteCopy.collaboration}</Button> : candidate.workstream_id ? <Button aria-label={`${inviteCopy.reply}: ${candidate.display_name}`} onClick={() => void createCollaboration(campaign, candidate)} disabled={busy === `collaboration:${candidate.id}`} className="min-h-10 rounded-xl bg-amber-600 text-white hover:bg-amber-700">{busy === `collaboration:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Users className="mr-2 h-4 w-4" />}{inviteCopy.reply}</Button> : <Button aria-label={`${inviteCopy.prepare}: ${candidate.display_name}`} onClick={() => void prepareOutreach(campaign, candidate)} disabled={campaign.status !== 'approved' || busy === `outreach:${candidate.id}` || overview?.feature_state?.outreach === false} className="min-h-10 rounded-xl bg-slate-950 text-white active:scale-[0.96] transition-transform">{busy === `outreach:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Send className="mr-2 h-4 w-4" />}{overview?.feature_state?.outreach === false ? inviteCopy.unavailable : inviteCopy.prepare}</Button>}</div></div>{preview ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between"><div><div className="text-sm font-semibold text-slate-950">{inviteCopy.pending}</div><div className={cn('mt-1 text-xs', preview.contact?.status === 'confirmed' ? 'text-emerald-700' : 'text-amber-700')}>{contactLabel}</div></div><Button variant="outline" onClick={() => void navigator.clipboard.writeText(preview.message)} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />{inviteCopy.copy}</Button></div><p className="mt-4 whitespace-pre-line text-pretty text-sm leading-6 text-slate-700">{preview.message}</p>{preview.personalization?.summary ? <div className="mt-4 rounded-xl bg-white px-3 py-2 text-xs leading-5 text-slate-500"><span className="font-semibold text-slate-700">{inviteCopy.reason}:</span> {preview.personalization.summary}{preview.personalization.source_url ? <a href={preview.personalization.source_url} target="_blank" rel="noreferrer" className="ml-2 underline underline-offset-4">{inviteCopy.source}</a> : null}</div> : null}{preview.contact?.value && preview.contact.status !== 'confirmed' ? <div className="mt-4 rounded-xl bg-white p-3"><label className="flex items-start gap-3 text-xs leading-5 text-slate-600"><input type="checkbox" checked={Boolean(contactConfirmationChecks[previewKey])} onChange={(event) => setContactConfirmationChecks((current) => ({ ...current, [previewKey]: event.target.checked }))} className="mt-1 h-4 w-4 rounded border-slate-300" /><span>{inviteCopy.confirmation.replace('{contact}', () => preview.contact?.value || '')}</span></label><Button variant="outline" onClick={() => void confirmContact(campaign, candidate, preview)} disabled={!contactConfirmationChecks[previewKey] || busy === `contact-confirm:${candidate.id}`} className="mt-3 min-h-10 rounded-xl bg-white">{busy === `contact-confirm:${candidate.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}{inviteCopy.verify}</Button></div> : null}{missingTerms.length ? <div className="mt-3 text-xs leading-5 text-amber-800">{inviteCopy.missing}: {missingTerms.join(', ')}.</div> : <div className="mt-3 text-xs leading-5 text-emerald-700">{inviteCopy.complete}</div>}</div> : null}</div>;
             })}</div> : null}
           </section>
-        )) : <EmptyState icon={Send} title="Кампаний пока нет" description="Соберите shortlist в поиске. Кампания зафиксирует цель, условия, выбранных авторов и границы согласования." action={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 text-white"><ChevronRight className="mr-2 h-4 w-4" />Перейти к поиску</Button>} />}</div>
+        )) : <EmptyState icon={Send} title={campaignCopy.empty} description={campaignCopy.emptyHelp} action={<Button onClick={() => setSection('search')} className="min-h-11 rounded-xl bg-slate-950 text-white"><ChevronRight className="mr-2 h-4 w-4" />{campaignCopy.search}</Button>} />}</div>
       ) : null}
 
       {!loading && section === 'collaborations' ? (
-        <div id="influencer-panel-collaborations" role="tabpanel" aria-labelledby="influencer-tab-collaborations" className="space-y-4">{requestedCollaborationId && !loading && (!businessMatchesLink || !(overview?.collaborations || []).some((collaboration) => collaboration.id === requestedCollaborationId)) ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950">Коллаборация из ссылки недоступна в выбранном бизнесе. Проверьте выбор бизнеса и доступ.</p> : null}{(overview?.collaborations || []).length ? (overview?.collaborations || []).map((collaboration) => {
+        <div id="influencer-panel-collaborations" role="tabpanel" aria-labelledby="influencer-tab-collaborations" className="space-y-4">{requestedCollaborationId && !loading && (!businessMatchesLink || !(overview?.collaborations || []).some((collaboration) => collaboration.id === requestedCollaborationId)) ? <p role="alert" className="rounded-2xl bg-amber-50 p-4 text-sm text-amber-950">{collaborationCopy.unavailable}</p> : null}{(overview?.collaborations || []).length ? (overview?.collaborations || []).map((collaboration) => {
           const draft = deliverableDrafts[collaboration.id] || emptyDeliverableDraft();
           const nextStatus = nextCollaborationStatus[collaboration.status];
-          return <section key={collaboration.id} id={`collaboration-${collaboration.id}`} tabIndex={-1} aria-label={`Коллаборация: ${collaboration.display_name}`} className={cn('rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06)] focus-visible:outline focus-visible:outline-2', requestedCollaborationId === collaboration.id && businessMatchesLink && 'ring-2 ring-slate-900')}>
+          return <section key={collaboration.id} id={`collaboration-${collaboration.id}`} tabIndex={-1} aria-label={`${collaborationCopy.title}: ${collaboration.display_name}`} className={cn('rounded-[24px] bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06)] focus-visible:outline focus-visible:outline-2', requestedCollaborationId === collaboration.id && businessMatchesLink && 'ring-2 ring-slate-900')}>
             <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
               <div><div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{statusLabel[collaboration.status] || collaboration.status}</div><h2 className="mt-2 text-balance text-lg font-semibold text-slate-950">{collaboration.display_name}</h2></div>
-              <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600 tabular-nums">Материалов: {collaboration.deliverables?.length || 0}</div><Button variant="outline" onClick={() => void createCreatorRoom(collaboration)} disabled={busy === `room:${collaboration.id}`} className="min-h-10 rounded-xl">{busy === `room:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />}{collaboration.public_room_ready ? 'Обновить ссылку' : 'Создать ссылку автору'}</Button>{nextStatus ? <Button onClick={() => void updateCollaborationStatus(collaboration, nextStatus.status)} disabled={busy === `collaboration-status:${collaboration.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `collaboration-status:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ChevronRight className="mr-2 h-4 w-4" />}{nextStatus.label}</Button> : null}</div>
+              <div className="flex flex-wrap items-center gap-2"><div className="rounded-xl bg-slate-100 px-3 py-2 text-sm text-slate-600 tabular-nums">{collaborationCopy.materials}: {formatNumber(collaboration.deliverables?.length)}</div><Button variant="outline" onClick={() => void createCreatorRoom(collaboration)} disabled={busy === `room:${collaboration.id}`} className="min-h-10 rounded-xl">{busy === `room:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ExternalLink className="mr-2 h-4 w-4" />}{collaboration.public_room_ready ? collaborationCopy.refreshLink : collaborationCopy.createLink}</Button>{nextStatus ? <Button onClick={() => void updateCollaborationStatus(collaboration, nextStatus.status)} disabled={busy === `collaboration-status:${collaboration.id}`} className="min-h-10 rounded-xl bg-slate-950 text-white">{busy === `collaboration-status:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <ChevronRight className="mr-2 h-4 w-4" />}{nextStatus.label}</Button> : null}</div>
             </div>
-            {roomLinks[collaboration.id] ? <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center"><Input readOnly value={roomLinks[collaboration.id]} className="min-h-10 rounded-xl bg-white text-xs" /><Button variant="outline" onClick={() => void navigator.clipboard.writeText(roomLinks[collaboration.id])} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />Копировать</Button></div> : null}
+            {roomLinks[collaboration.id] ? <div className="mt-4 flex flex-col gap-2 rounded-2xl bg-amber-50 p-4 sm:flex-row sm:items-center"><Input readOnly aria-label={collaborationCopy.createLink} value={roomLinks[collaboration.id]} className="min-h-10 rounded-xl bg-white text-xs" /><Button variant="outline" onClick={() => void navigator.clipboard.writeText(roomLinks[collaboration.id])} className="min-h-10 shrink-0 rounded-xl bg-white"><Copy className="mr-2 h-4 w-4" />{collaborationCopy.copy}</Button></div> : null}
             {collaboration.deliverables?.length ? <div className="mt-4 divide-y divide-slate-100">{collaboration.deliverables.map((deliverable) => {
               const metricDraft = metricDrafts[deliverable.id] || { reach: '', clicks: '', inquiries: '', bookings: '', placementCost: '' };
               const updateMetric = (field: keyof MetricDraft, value: string) => setMetricDrafts((current) => ({ ...current, [deliverable.id]: { ...metricDraft, [field]: value } }));
               return <div key={deliverable.id} className="py-4 text-sm">
-                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><span>{deliverable.platform} · {deliverable.deliverable_type}</span>{deliverable.publication_url ? <a href={deliverable.publication_url} target="_blank" rel="noreferrer" className="ml-3 text-slate-500 underline underline-offset-4">Открыть</a> : null}<div className="mt-1 text-xs text-slate-500">{deliverable.verification_status}</div></div>{deliverable.publication_url && deliverable.verification_status !== 'verified' ? <Button variant="outline" onClick={() => void verifyDeliverable(deliverable)} disabled={busy === `verify:${deliverable.id}`} className="min-h-10 rounded-xl">{busy === `verify:${deliverable.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}Подтвердить proof</Button> : null}</div>
-                {deliverable.tracking?.tracked_url || deliverable.tracking?.promo_code || deliverable.tracking?.cta ? <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-xs leading-5 text-amber-950"><div className="font-semibold">План измерения</div>{deliverable.tracking.tracked_url ? <div className="mt-2 break-all">UTM: <a href={deliverable.tracking.tracked_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{deliverable.tracking.tracked_url}</a></div> : null}{deliverable.tracking.promo_code ? <div className="mt-1">Промокод: <span className="font-semibold tabular-nums">{deliverable.tracking.promo_code}</span></div> : null}{deliverable.tracking.cta ? <div className="mt-1">CTA: {deliverable.tracking.cta}</div> : null}</div> : null}
-                {deliverable.verification_status === 'verified' && overview?.feature_state?.metrics !== false ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><div className="font-semibold text-slate-900">Статистика размещения</div><p className="mt-1 text-xs leading-5 text-slate-500">Заполните накопительные показатели и сохраните их в нужной контрольной точке.</p><div className="mt-3 grid gap-2 sm:grid-cols-5"><Input aria-label="Охват" value={metricDraft.reach} onChange={(event) => updateMetric('reach', event.target.value)} inputMode="numeric" placeholder="Охват" className="min-h-10 rounded-xl bg-white" /><Input aria-label="Переходы" value={metricDraft.clicks} onChange={(event) => updateMetric('clicks', event.target.value)} inputMode="numeric" placeholder="Переходы" className="min-h-10 rounded-xl bg-white" /><Input aria-label="Обращения" value={metricDraft.inquiries} onChange={(event) => updateMetric('inquiries', event.target.value)} inputMode="numeric" placeholder="Обращения" className="min-h-10 rounded-xl bg-white" /><Input aria-label="Записи" value={metricDraft.bookings} onChange={(event) => updateMetric('bookings', event.target.value)} inputMode="numeric" placeholder="Записи" className="min-h-10 rounded-xl bg-white" /><Input aria-label="Стоимость размещения" value={metricDraft.placementCost} onChange={(event) => updateMetric('placementCost', event.target.value)} inputMode="decimal" placeholder="Стоимость, ₽" className="min-h-10 rounded-xl bg-white" /></div><div className="mt-3 flex flex-wrap gap-2">{(deliverable.measurement_checkpoints || []).map((checkpoint) => <Button key={checkpoint.checkpoint} variant="outline" onClick={() => void addMetrics(deliverable, checkpoint.checkpoint)} disabled={checkpoint.status === 'completed' || busy === `metrics:${deliverable.id}`} className={cn('min-h-10 rounded-xl bg-white', checkpoint.status === 'completed' && 'border-emerald-200 text-emerald-800')}>{checkpoint.status === 'completed' ? <Check className="mr-2 h-4 w-4" /> : <BarChart3 className="mr-2 h-4 w-4" />}{checkpointLabel[checkpoint.checkpoint]}{checkpoint.status === 'completed' ? ' · сохранено' : ''}</Button>)}<Button variant="ghost" onClick={() => void addMetrics(deliverable)} disabled={busy === `metrics:${deliverable.id}`} className="min-h-10 rounded-xl">Сохранить вне графика</Button></div></div> : null}
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"><div><span>{deliverable.platform} · {deliverable.deliverable_type}</span>{deliverable.publication_url ? <a href={deliverable.publication_url} target="_blank" rel="noreferrer" className="ml-3 text-slate-500 underline underline-offset-4">{deliverableCopy.open}</a> : null}<div className="mt-1 text-xs text-slate-500">{verificationLabels[deliverable.verification_status] || resultCopy.pending}</div></div>{deliverable.publication_url && deliverable.verification_status !== 'verified' ? <Button variant="outline" onClick={() => void verifyDeliverable(deliverable)} disabled={busy === `verify:${deliverable.id}`} className="min-h-10 rounded-xl">{busy === `verify:${deliverable.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Check className="mr-2 h-4 w-4" />}{deliverableCopy.verify}</Button> : null}</div>
+                {deliverable.tracking?.tracked_url || deliverable.tracking?.promo_code || deliverable.tracking?.cta ? <div className="mt-4 rounded-2xl bg-amber-50 p-4 text-xs leading-5 text-amber-950"><div className="font-semibold">{deliverableCopy.plan}</div>{deliverable.tracking.tracked_url ? <div className="mt-2 break-all">UTM: <a href={deliverable.tracking.tracked_url} target="_blank" rel="noreferrer" className="underline underline-offset-4">{deliverable.tracking.tracked_url}</a></div> : null}{deliverable.tracking.promo_code ? <div className="mt-1">{deliverableCopy.promo}: <span className="font-semibold tabular-nums">{deliverable.tracking.promo_code}</span></div> : null}{deliverable.tracking.cta ? <div className="mt-1">{deliverableCopy.cta}: {deliverable.tracking.cta}</div> : null}</div> : null}
+                {deliverable.verification_status === 'verified' && overview?.feature_state?.metrics !== false ? <div className="mt-4 rounded-2xl bg-slate-50 p-4"><div className="font-semibold text-slate-900">{deliverableCopy.stats}</div><p className="mt-1 text-xs leading-5 text-slate-500">{deliverableCopy.statsHelp}</p><div className="mt-3 grid gap-2 sm:grid-cols-5"><Input aria-label={deliverableCopy.reach} value={metricDraft.reach} onChange={(event) => updateMetric('reach', event.target.value)} inputMode="numeric" placeholder={deliverableCopy.reach} className="min-h-10 rounded-xl bg-white" /><Input aria-label={deliverableCopy.clicks} value={metricDraft.clicks} onChange={(event) => updateMetric('clicks', event.target.value)} inputMode="numeric" placeholder={deliverableCopy.clicks} className="min-h-10 rounded-xl bg-white" /><Input aria-label={deliverableCopy.inquiries} value={metricDraft.inquiries} onChange={(event) => updateMetric('inquiries', event.target.value)} inputMode="numeric" placeholder={deliverableCopy.inquiries} className="min-h-10 rounded-xl bg-white" /><Input aria-label={deliverableCopy.bookings} value={metricDraft.bookings} onChange={(event) => updateMetric('bookings', event.target.value)} inputMode="numeric" placeholder={deliverableCopy.bookings} className="min-h-10 rounded-xl bg-white" /><Input aria-label={deliverableCopy.cost} value={metricDraft.placementCost} onChange={(event) => updateMetric('placementCost', event.target.value)} inputMode="decimal" placeholder={`${deliverableCopy.cost} (RUB)`} className="min-h-10 rounded-xl bg-white" /></div><div className="mt-3 flex flex-wrap gap-2">{(deliverable.measurement_checkpoints || []).map((checkpoint) => <Button key={checkpoint.checkpoint} variant="outline" onClick={() => void addMetrics(deliverable, checkpoint.checkpoint)} disabled={checkpoint.status === 'completed' || busy === `metrics:${deliverable.id}`} className={cn('min-h-10 rounded-xl bg-white', checkpoint.status === 'completed' && 'border-emerald-200 text-emerald-800')}>{checkpoint.status === 'completed' ? <Check className="mr-2 h-4 w-4" /> : <BarChart3 className="mr-2 h-4 w-4" />}{checkpointLabel[checkpoint.checkpoint]}{checkpoint.status === 'completed' ? ` · ${deliverableCopy.saved}` : ''}</Button>)}<Button variant="ghost" onClick={() => void addMetrics(deliverable)} disabled={busy === `metrics:${deliverable.id}`} className="min-h-10 rounded-xl">{deliverableCopy.offSchedule}</Button></div></div> : null}
               </div>;
-            })}</div> : <p className="mt-4 text-pretty text-sm text-slate-500">Добавьте ожидаемый материал заранее или сохраните ссылку после публикации. Права на повторное использование останутся неподтверждёнными.</p>}
-            <div className="mt-5 rounded-2xl bg-slate-50 p-4"><div className="text-sm font-semibold text-slate-900">Добавить материал</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label="Платформа" value={draft.platform} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, platform: event.target.value } }))} placeholder="telegram" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Формат материала" value={draft.deliverableType} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, deliverableType: event.target.value } }))} placeholder="пост, видео, обзор" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Ссылка на публикацию" value={draft.publicationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, publicationUrl: event.target.value } }))} placeholder="Ссылка — можно добавить позже" className="min-h-11 rounded-xl bg-white" /></div><div className="mt-4 border-t border-slate-200 pt-4"><div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">Как измерим результат</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label="Ссылка бизнеса для UTM" value={draft.destinationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, destinationUrl: event.target.value } }))} placeholder="Ссылка бизнеса для UTM" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Промокод" value={draft.promoCode} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, promoCode: event.target.value } }))} placeholder="Промокод, если нужен" className="min-h-11 rounded-xl bg-white" /><Input aria-label="Призыв к действию" value={draft.cta} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, cta: event.target.value } }))} placeholder="CTA: записаться, запросить расчёт…" className="min-h-11 rounded-xl bg-white" /></div><p className="mt-2 text-xs leading-5 text-slate-500">После подтверждения публикации LocalOS поставит снимки показателей через 24 часа, 7 и 14 дней.</p></div><Button onClick={() => void addDeliverable(collaboration)} disabled={busy === `deliverable:${collaboration.id}` || !draft.platform.trim() || !draft.deliverableType.trim()} className="mt-3 min-h-10 rounded-xl bg-slate-950 text-white">{busy === `deliverable:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}Сохранить материал и измерение</Button></div>
+            })}</div> : <p className="mt-4 text-pretty text-sm text-slate-500">{deliverableCopy.empty}</p>}
+            <div className="mt-5 rounded-2xl bg-slate-50 p-4"><div className="text-sm font-semibold text-slate-900">{deliverableCopy.add}</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label={deliverableCopy.platform} value={draft.platform} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, platform: event.target.value } }))} placeholder="telegram" className="min-h-11 rounded-xl bg-white" /><Input aria-label={deliverableCopy.format} value={draft.deliverableType} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, deliverableType: event.target.value } }))} placeholder={deliverableCopy.formatExample} className="min-h-11 rounded-xl bg-white" /><Input aria-label={deliverableCopy.publication} value={draft.publicationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, publicationUrl: event.target.value } }))} placeholder={deliverableCopy.publicationHelp} className="min-h-11 rounded-xl bg-white" /></div><div className="mt-4 border-t border-slate-200 pt-4"><div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{deliverableCopy.measure}</div><div className="mt-3 grid gap-3 sm:grid-cols-3"><Input aria-label={deliverableCopy.destination} value={draft.destinationUrl} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, destinationUrl: event.target.value } }))} placeholder={deliverableCopy.destination} className="min-h-11 rounded-xl bg-white" /><Input aria-label={deliverableCopy.promo} value={draft.promoCode} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, promoCode: event.target.value } }))} placeholder={deliverableCopy.promoHelp} className="min-h-11 rounded-xl bg-white" /><Input aria-label={deliverableCopy.cta} value={draft.cta} onChange={(event) => setDeliverableDrafts((current) => ({ ...current, [collaboration.id]: { ...draft, cta: event.target.value } }))} placeholder={deliverableCopy.ctaExample} className="min-h-11 rounded-xl bg-white" /></div><p className="mt-2 text-xs leading-5 text-slate-500">{deliverableCopy.schedule}</p></div><Button onClick={() => void addDeliverable(collaboration)} disabled={busy === `deliverable:${collaboration.id}` || !draft.platform.trim() || !draft.deliverableType.trim()} className="mt-3 min-h-10 rounded-xl bg-slate-950 text-white">{busy === `deliverable:${collaboration.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}{deliverableCopy.save}</Button></div>
           </section>;
-        }) : <EmptyState icon={Users} title="Активных коллабораций нет" description="Коллаборация появится после ответа автора и согласования условий. До этого кандидаты остаются внутри кампании." />}</div>
+        }) : <EmptyState icon={Users} title={collaborationCopy.empty} description={collaborationCopy.emptyHelp} />}</div>
       ) : null}
 
       {!loading && section === 'results' ? (
         <div id="influencer-panel-results" role="tabpanel" aria-labelledby="influencer-tab-results" className="space-y-5"><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">{[
-          ['Коллаборации', overview?.metrics?.collaborations || 0],
-          ['Подтверждённые материалы', overview?.metrics?.verified_deliverables || 0],
-          ['Локальный охват', overview?.metrics?.reach || 0],
-          ['Обращения', overview?.metrics?.inquiries || 0],
-          ['Снимки по графику', overview?.metrics?.measurement_checkpoints?.pending || 0],
-        ].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]"><div className="text-sm text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">{formatNumber(value)}</div></div>)}</div><section className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><h2 className="text-balance text-xl font-semibold text-slate-950">Сопоставимая эффективность</h2><div className="mt-5 grid gap-4 sm:grid-cols-3"><div><div className="text-sm text-slate-500">CPM</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cpm == null ? '—' : `${formatNumber(overview.metrics.calculated.cpm)} ₽`}</div></div><div><div className="text-sm text-slate-500">Стоимость обращения</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cost_per_inquiry == null ? '—' : `${formatNumber(overview.metrics.calculated.cost_per_inquiry)} ₽`}</div></div><div><div className="text-sm text-slate-500">Подтверждённая выручка</div><div className="mt-1 text-xl font-semibold tabular-nums">{formatNumber(overview?.metrics?.confirmed_revenue || 0)} ₽</div></div></div><p className="mt-6 text-pretty text-xs leading-5 text-slate-500">{overview?.metrics?.disclaimer || 'Расчётные показатели отделены от подтверждённой выручки.'}</p></section></div>
+          [metricCollaborations, overview?.metrics?.collaborations || 0],
+          [metricVerified, overview?.metrics?.verified_deliverables || 0],
+          [metricReach, overview?.metrics?.reach || 0],
+          [metricInquiries, overview?.metrics?.inquiries || 0],
+          [metricPending, overview?.metrics?.measurement_checkpoints?.pending || 0],
+        ].map(([label, value]) => <div key={String(label)} className="rounded-2xl bg-white p-5 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_8px_24px_-20px_rgba(15,23,42,0.22)]"><div className="text-sm text-slate-500">{label}</div><div className="mt-2 text-3xl font-semibold tracking-tight text-slate-950 tabular-nums">{formatNumber(value)}</div></div>)}</div><section className="rounded-[28px] bg-white p-6 shadow-[0_0_0_1px_rgba(15,23,42,0.06)]"><h2 className="text-balance text-xl font-semibold text-slate-950">{metricPerformance}</h2><div className="mt-5 grid gap-4 sm:grid-cols-3"><div><div className="text-sm text-slate-500">CPM</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cpm == null ? '—' : `${formatNumber(overview.metrics.calculated.cpm)} ₽`}</div></div><div><div className="text-sm text-slate-500">{metricCost}</div><div className="mt-1 text-xl font-semibold tabular-nums">{overview?.metrics?.calculated?.cost_per_inquiry == null ? '—' : `${formatNumber(overview.metrics.calculated.cost_per_inquiry)} ₽`}</div></div><div><div className="text-sm text-slate-500">{metricRevenue}</div><div className="mt-1 text-xl font-semibold tabular-nums">{formatNumber(overview?.metrics?.confirmed_revenue || 0)} ₽</div></div></div><p className="mt-6 text-pretty text-xs leading-5 text-slate-500">{metricHelp}</p>{overview?.metrics?.calculated?.cpm == null && overview?.metrics?.calculated?.cost_per_inquiry == null ? (
+          <p className="mt-2 text-pretty text-xs leading-5 text-slate-500">{metricUnavailable}</p>
+        ) : null}</section></div>
       ) : null}
     </div>
   );

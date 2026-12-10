@@ -1,0 +1,8 @@
+{
+  "observed_entry": "index-CvMa30t5.js",
+  "preserved_files": {
+    "src/worker.py": "abfa7b766122c9743a94db6720bb8b1f096fd5a6a23ed697b0374a5700ff03e6",
+    "frontend/src/pages/dashboard/InfluencerPromotionPage.tsx": "0deddf2cc527938521b3de9355d1ae5d32303758e91ddbccb3c61942034ac413"
+  },
+  "reason": "Concurrent deployed additions; outreach changes retained. No overwrite of concurrent code."
+}

@@ -8162,6 +8162,9 @@ if __name__ == "__main__":
                 _run_card_automation_if_due()
                 _run_founder_content_if_due()
                 _dispatch_social_posts_if_due()
+                if os.getenv("LOCALOS_YANDEX_PREFLIGHT_BUSINESSES"):
+                    from services.browser_engine.worker import poll
+                    poll()
                 _collect_social_post_metrics_if_due()
                 _process_creator_offer_distribution_if_due()
                 _dispatch_creator_notifications_if_due()
