@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, PreviewRunSummaryPanel } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -115,4 +115,18 @@ it.each([
   );
   expect(screen.getByText(title)).toBeVisible();
   expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', 'https://t.me/example');
+});
+
+it('uses the localized warning when preview reports an external action', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <PreviewRunSummaryPanel
+        summary={{ is_preview: true, external_actions_performed: true, headline: 'Русский заголовок' }}
+        runInput={{ external_side_effects_allowed: false }}
+      />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Resultados de la prueba')).toBeVisible();
+  expect(screen.getAllByText('Revisa las acciones externas')).toHaveLength(2);
+  expect(screen.queryByText('Sin acciones externas')).not.toBeInTheDocument();
 });

@@ -1,3 +1,4 @@
+import { automationPreviewCopy } from '@/i18n/automationPreviewCopy';
 import { automationDestinationCopy } from '@/i18n/automationDestinationCopy';
 import { automationOutcomeCopy } from '@/i18n/automationOutcomeCopy';
 import { automationResultCopy } from '@/i18n/automationResultCopy';
@@ -1081,6 +1082,8 @@ export const PreviewRunSummaryPanel = ({
   onNextStepAction?: (nextStep: string) => void;
   onActivateVersion?: (versionId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [title, headline, safe, caution, task, data, review, details, taskFallback, reviewFallback, dataFallback] = automationPreviewCopy[language];
   const inputPreviewContext = runInput.preview_context && typeof runInput.preview_context === 'object' ? toRecordOrNull(runInput.preview_context) || {} : {};
   const isPreview = Boolean(summary?.is_preview || runInput.preview_mode);
   if (!isPreview) {
@@ -1103,9 +1106,10 @@ export const PreviewRunSummaryPanel = ({
   const policyEnvelope = toRecordOrNull(summary?.policy_envelope) || toRecordOrNull(runInput.policy_envelope) || {};
   const approvalGate = toRecordOrNull(summary?.approval_gate) || {};
   const providerBindings = Array.isArray(runInput.provider_bindings) ? runInput.provider_bindings : [];
-  const understoodTask = String(summary?.understood_task || objectValue(inputPreviewContext, 'understood_task') || objectValue(runInput, 'goal') || 'LocalOS проверяет агента на безопасном примере.');
-  const manualControl = String(summary?.manual_control || objectValue(inputPreviewContext, 'manual_control') || 'Перед внешним действием нужен approval.');
+  const understoodTask = String(summary?.understood_task || objectValue(inputPreviewContext, 'understood_task') || objectValue(runInput, 'goal') || taskFallback);
+  const manualControl = String(summary?.manual_control || objectValue(inputPreviewContext, 'manual_control') || reviewFallback);
   const safePreview = summary?.safe_preview !== false && runInput.external_side_effects_allowed === false;
+  const noExternalActions = safePreview && summary?.external_actions_performed !== true;
   const nextStep = String(summary?.next_step || 'review_preview');
   const nextStepLabel = String(summary?.next_step_label || 'Проверить preview');
   const nextStepDescription = String(summary?.next_step_description || summary?.activation_hint || 'Проверьте результат preview и следующий шаг агента.');
@@ -1166,25 +1170,25 @@ export const PreviewRunSummaryPanel = ({
     <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-6 text-sky-950">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="font-semibold">Что показал тест без отправки</div>
+          <div className="font-semibold">{title}</div>
           <div className="mt-1 max-w-3xl text-xs leading-5 text-sky-800">
-            {userFacingAgentTechText(String(summary?.headline || 'Тест без отправки выполнен без внешних действий.'))}
+            {userFacingAgentTechText(String((language === 'ru' && summary?.headline) || (noExternalActions ? headline : caution)))}
           </div>
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-sky-700 ring-1 ring-sky-200">
-          {safePreview ? 'Тест без внешних действий' : 'проверьте внешние действия'}
+          {noExternalActions ? safe : caution}
         </span>
       </div>
 
       <div className="mt-3 grid gap-2 md:grid-cols-3">
-        <PreviewRunFact label="Задача" value={userFacingAgentTechText(understoodTask)} />
-        <PreviewRunFact label="Данные" value={userFacingAgentTechText(dataSources.length ? dataSources.join(', ') : providerBindings.length ? providerBindings.map((item) => formatPayloadValue(item)).join(' · ') : 'доступы проверены')} />
-        <PreviewRunFact label="Ручной контроль" value={userFacingAgentTechText(manualControl)} />
+        <PreviewRunFact label={task} value={userFacingAgentTechText(understoodTask)} />
+        <PreviewRunFact label={data} value={userFacingAgentTechText(dataSources.length ? dataSources.join(', ') : providerBindings.length ? providerBindings.map((item) => formatPayloadValue(item)).join(' · ') : dataFallback)} />
+        <PreviewRunFact label={review} value={userFacingAgentTechText(manualControl)} />
       </div>
 
       <details className="mt-3 rounded-xl border border-sky-100 bg-white/70 px-3 py-2">
         <summary className="cursor-pointer text-xs font-semibold text-sky-800">
-          Подробности теста
+          {details}
         </summary>
         <div className="mt-3 space-y-3">
           <CompiledPreviewSimulationPanel steps={simulationSteps} safePreview={safePreview} externalActionsPerformed={Boolean(summary?.external_actions_performed)} externalActionsUncertain={waitingActions.some((item) => ['provider_executing', 'provider_reconciliation_required'].includes(String(item.state || '')))} />
