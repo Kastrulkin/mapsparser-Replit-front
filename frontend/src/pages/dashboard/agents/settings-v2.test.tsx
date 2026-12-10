@@ -1,8 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-vi.mock(import('@/i18n/LanguageContext.logic'), async (importOriginal) => ({
-  ...await importOriginal(),
-  useLanguage: () => ({ language: 'ru' }),
-}));
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 import type { ComponentProps } from 'react';
@@ -15,7 +13,7 @@ const makeScope = (key = 'maps_card_check'): Scope => ({
   selectedExecutionMode: 'manual', scheduleTime: '09:00', scheduleTimezone: 'Europe/Moscow', setupDataSources: 'profile', setupExtractionRules: 'facts', setupProcessingRules: 'rules', setupOutputFormat: 'report', setupManualControl: 'approval',
   saveExecutionMode: vi.fn(async () => true), saveAgentSetup: vi.fn(async () => true), addInternalSourceByKey: vi.fn(), addTextSource: vi.fn(), addFileSource: vi.fn(), sourceName: '', sourceText: '', setSourceName: vi.fn(), setSourceText: vi.fn(), setWorkspaceMode: vi.fn(), showAdvancedAgentTools: false, startRun: vi.fn(), activateVersion: vi.fn(), deleteSelectedAgent: vi.fn(),
 });
-const mount = (scope: Scope) => render(<MemoryRouter><AgentSettingsPage scope={scope} supportTools={<p>Company support</p>} onOpenResult={vi.fn()} /></MemoryRouter>);
+const mount = (scope: Scope, language: Language = 'ru') => render(<LanguageContext.Provider value={{ language, t: en, setLanguage: vi.fn() }}><MemoryRouter><AgentSettingsPage scope={scope} supportTools={<p>Company support</p>} onOpenResult={vi.fn()} /></MemoryRouter></LanguageContext.Provider>);
 
 describe('Agent settings focused sections', () => {
   it('shows four sections, relevant map data and no generic connection or editing forms', () => {
@@ -76,4 +74,18 @@ describe('Agent settings focused sections', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Сохранить изменения' }));
     await waitFor(() => expect(s.saveAgentSetup).toHaveBeenCalledWith({ dataSources: 'profile', extractionRules: 'facts', processingRules: 'rules', outputFormat: 'Table', manualControl: 'approval' }));
   });
+});
+
+
+it('shows Spanish schedule fields and preserves the saved time zone', async () => {
+  const scope = makeScope();
+  mount(scope, 'es');
+  fireEvent.click(screen.getByRole('button', { name: 'Cambiar el modo de ejecución' }));
+  fireEvent.click(screen.getByRole('radio', { name: 'Según un horario' }));
+  expect(screen.getByText('Zona horaria')).toBeVisible();
+  fireEvent.change(screen.getByLabelText('Hora'), { target: { value: '11:15' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  await waitFor(() => expect(scope.saveExecutionMode).toHaveBeenCalledWith({
+    mode: 'scheduled', time: '11:15', timezone: 'Europe/Moscow',
+  }, true));
 });

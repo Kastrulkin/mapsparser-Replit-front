@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { automationLaunchCopy } from '@/i18n/automationLaunchCopy';
 import { Button } from '@/components/ui/button';
 import { DatahubCatalogList, AgentSourcesList, LearningHistoryPanel, VersionSummary, WizardTextArea } from './workspace';
 import { getActiveVersionId, getActiveVersionNumber, getAgentVoiceName } from './model';
@@ -21,10 +23,15 @@ type SettingsScope = {
   startRun: (blueprint: AgentBlueprint, versionId?: string) => void;
   activateVersion: (id: string, action: string) => void; deleteSelectedAgent: () => void;
 };
-const modeNames = { manual: 'По кнопке', one_off: 'Один раз', scheduled: 'По расписанию' };
 const cardClass = 'space-y-4 rounded-2xl border border-border bg-background p-4 sm:p-5';
 
 export const AgentSettingsPage = ({ scope: s, supportTools, onOpenResult }: { scope: SettingsScope; supportTools: ReactNode; onOpenResult: () => void }) => {
+  const { language } = useLanguage();
+  const [
+    settings, intro, launchTitle, editMode, edit, modeLabel, manual, once, scheduled,
+    time, timezoneLabel, preparation, note, saving, save, cancel, saveFailure,
+  ] = automationLaunchCopy[language];
+  const modeNames = { manual, one_off: once, scheduled };
   const root = useRef<HTMLDivElement>(null);
   const kind = mapAgentKind(s.selectedBlueprint);
   const [editing, setEditing] = useState<'launch' | 'data' | 'result' | null>(null);
@@ -49,20 +56,20 @@ export const AgentSettingsPage = ({ scope: s, supportTools, onOpenResult }: { sc
   const voice = getAgentVoiceName(s.selectedBlueprint, s.blueprintDetails);
   const summaryMode = s.blueprintDetails?.execution_mode || s.selectedBlueprint.execution_mode || s.selectedExecutionMode;
   const executionDirty = execution.mode !== s.selectedExecutionMode || (execution.mode === 'scheduled' && (execution.time !== s.scheduleTime || execution.timezone !== s.scheduleTimezone));
-  const errorMessage = saveError ? (s.error || 'Не удалось сохранить изменения. Повторите попытку.') : '';
+  const errorMessage = saveError ? (s.error || saveFailure) : '';
   return (
-    <div ref={root} className="space-y-4" aria-label={`Настройки: ${s.selectedBlueprint.name}`}>
-      <header><h2 className="text-xl font-semibold">Настройки агента</h2><p className="mt-1 text-sm text-muted-foreground">{s.selectedBlueprint.name}. Выберите раздел, который нужно изменить.</p></header>
+    <div ref={root} className="space-y-4" aria-label={`${settings} · ${s.selectedBlueprint.name}`}>
+      <header><h2 className="text-xl font-semibold">{settings}</h2><p className="mt-1 text-sm text-muted-foreground">{s.selectedBlueprint.name}. {intro}</p></header>
       <section aria-labelledby="agent-settings-launch" className={cardClass}>
-        <div className="flex items-start justify-between gap-3"><div><h3 id="agent-settings-launch" className="font-semibold">Когда запускать</h3><p className="mt-1 text-sm text-muted-foreground">{modeNames[summaryMode]}{summaryMode === 'scheduled' ? ` · ${s.scheduleTime} · ${s.scheduleTimezone}` : ''}</p></div>
-          {editing === null ? <Button ref={launchButton} variant="outline" aria-label="Изменить способ запуска" onClick={() => { setExecution({ mode: s.selectedExecutionMode, time: s.scheduleTime, timezone: s.scheduleTimezone }); setSaveError(false); setEditing('launch'); }}>Изменить</Button> : null}</div>
+        <div className="flex items-start justify-between gap-3"><div><h3 id="agent-settings-launch" className="font-semibold">{launchTitle}</h3><p className="mt-1 text-sm text-muted-foreground">{modeNames[summaryMode]}{summaryMode === 'scheduled' ? ` · ${s.scheduleTime} · ${s.scheduleTimezone}` : ''}</p></div>
+          {editing === null ? <Button ref={launchButton} variant="outline" aria-label={editMode} onClick={() => { setExecution({ mode: s.selectedExecutionMode, time: s.scheduleTime, timezone: s.scheduleTimezone }); setSaveError(false); setEditing('launch'); }}>{edit}</Button> : null}</div>
         {editing === 'launch' ? <form className="space-y-4" onSubmit={async (event) => { event.preventDefault(); if (!executionDirty) { closeEditor('launch'); return; } const saved = await s.saveExecutionMode(execution, true); if (saved) closeEditor('launch'); else setSaveError(true); }}><fieldset disabled={s.actionLoading} className="space-y-4">
-          <fieldset disabled={s.actionLoading}><legend className="mb-2 text-sm font-medium">Способ запуска</legend><div className="flex flex-wrap gap-4">{allowedExecutionModes(s.selectedBlueprint).map((mode) => <label key={mode} className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="agent-start-mode" checked={execution.mode === mode} onChange={() => setExecution({ ...execution, mode })} />{modeNames[mode]}</label>)}</div></fieldset>
-          {kind === 'preparation' ? <p className="text-sm text-muted-foreground">Первичное оформление запускается вручную. Для регулярного контроля используйте агента проверки карточек.</p> : null}
-          {execution.mode === 'scheduled' ? <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">Время<input autoFocus type="time" required value={execution.time} onChange={(event) => setExecution({ ...execution, time: event.target.value })} className="mt-1 block min-h-10 w-full rounded-md border border-input bg-background px-3" disabled={s.actionLoading} /></label><label className="text-sm">Часовой пояс<TimezoneSelect value={execution.timezone} onChange={(timezone) => setExecution({ ...execution, timezone })} className="mt-1" /></label></div> : null}
-          <p className="text-sm text-muted-foreground">Сохранение меняет способ запуска. Проверка и включение агента выполняются отдельно.</p>
+          <fieldset disabled={s.actionLoading}><legend className="mb-2 text-sm font-medium">{modeLabel}</legend><div className="flex flex-wrap gap-4">{allowedExecutionModes(s.selectedBlueprint).map((mode) => <label key={mode} className="flex min-h-10 items-center gap-2 text-sm"><input type="radio" name="agent-start-mode" checked={execution.mode === mode} onChange={() => setExecution({ ...execution, mode })} />{modeNames[mode]}</label>)}</div></fieldset>
+          {kind === 'preparation' ? <p className="text-sm text-muted-foreground">{preparation}</p> : null}
+          {execution.mode === 'scheduled' ? <div className="grid gap-3 sm:grid-cols-2"><label className="text-sm">{time}<input autoFocus type="time" required value={execution.time} onChange={(event) => setExecution({ ...execution, time: event.target.value })} className="mt-1 block min-h-10 w-full rounded-md border border-input bg-background px-3" disabled={s.actionLoading} /></label><label className="text-sm">{timezoneLabel}<TimezoneSelect value={execution.timezone} onChange={(timezone) => setExecution({ ...execution, timezone })} className="mt-1" /></label></div> : null}
+          <p className="text-sm text-muted-foreground">{note}</p>
           {errorMessage ? <p role="alert" className="text-sm text-destructive">{errorMessage}</p> : null}
-          <div className="flex gap-2"><Button type="submit" disabled={s.actionLoading || !executionDirty || !allowedExecutionModes(s.selectedBlueprint).includes(execution.mode)}>{s.actionLoading ? 'Сохраняем…' : 'Сохранить изменения'}</Button><Button type="button" variant="outline" disabled={s.actionLoading} onClick={() => closeEditor('launch')}>Отмена</Button></div>
+          <div className="flex flex-wrap gap-2"><Button type="submit" disabled={s.actionLoading || !executionDirty || !allowedExecutionModes(s.selectedBlueprint).includes(execution.mode)}>{s.actionLoading ? saving : save}</Button><Button type="button" variant="outline" disabled={s.actionLoading} onClick={() => closeEditor('launch')}>{cancel}</Button></div>
         </fieldset></form> : null}
       </section>
       <section aria-labelledby="agent-settings-data" className={cardClass}>
