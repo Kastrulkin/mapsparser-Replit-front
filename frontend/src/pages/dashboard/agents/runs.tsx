@@ -1,3 +1,4 @@
+import { automationOutcomeCopy } from '@/i18n/automationOutcomeCopy';
 import { automationResultCopy } from '@/i18n/automationResultCopy';
 import { localizeAutomationJournalText } from '@/i18n/automationJournalText';
 import { automationJournalCopy } from '@/i18n/automationJournalCopy';
@@ -630,6 +631,7 @@ export const HumanResultView = ({
   resultState?: 'missing' | 'prepared' | 'saved' | 'blocked';
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
+  const outcome = automationOutcomeCopy[language];
   const mapReport = getMapCardReport(result);
   if (mapReport) {
     if (mapReport.kind === 'preparation' && mapReport.preview !== true && mapReport.legacy_report !== true && runId) return <>
@@ -684,7 +686,7 @@ export const HumanResultView = ({
     'provenance',
     'delivery_state',
     'publish_state',
-  ];
+  ] satisfies (keyof typeof outcome)[];
   const secondaryEntries = secondaryKeys
     .map((key) => ({ key, value: result[key] }))
     .filter((entry) => hasBusinessValue(entry.key, entry.value));
@@ -733,16 +735,16 @@ export const HumanResultView = ({
       {!destination && primaryItems.length && resultState ? (
         <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700">
           {resultState === 'saved'
-            ? 'Результат сохранён в истории этой работы.'
+            ? outcome.saved
             : resultState === 'blocked'
-              ? 'Результат подготовлен, но следующий шаг остановлен до вашего решения.'
-              : 'Результат подготовлен и сохранён в истории. Наружу ничего не отправлялось.'}
+              ? outcome.blocked
+              : outcome.prepared}
         </div>
       ) : null}
 
       {reviewReason ? (
         <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.18)]">
-          <div className="font-semibold">Проверьте перед использованием</div>
+          <div className="font-semibold">{outcome.review}</div>
           <div className="mt-1">{reviewReason}</div>
         </div>
       ) : null}
@@ -751,7 +753,7 @@ export const HumanResultView = ({
         <div className="divide-y divide-slate-100 rounded-xl bg-white px-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
           {secondaryEntries.slice(0, 5).map(({ key, value }) => (
             <div key={key} className="py-3">
-              <div className="text-xs font-semibold uppercase text-slate-500">{resultFieldLabels[key] || humanizeMeta(key)}</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">{outcome[key] || resultFieldLabels[key] || humanizeMeta(key)}</div>
               <div className="mt-1 text-sm leading-6 text-slate-700">{formatPayloadValue(value)}</div>
             </div>
           ))}
@@ -770,13 +772,13 @@ export const HumanResultView = ({
 
       {primaryItems.length || secondaryEntries.length || entries.length || destinationStatus === 'needs_future_date' ? null : (
         <div className="rounded-xl bg-white px-4 py-3 text-sm leading-6 text-slate-600 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
-          Агент завершил шаги, но не сохранил отдельный бизнес-результат. Откройте технические детали запуска для диагностики.
+          {outcome.empty}
         </div>
       )}
 
       {result.rules_applied ? (
         <details>
-          <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-slate-500 hover:text-slate-900">Как агент подготовил результат</summary>
+          <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-slate-500 hover:text-slate-900">{outcome.method}</summary>
           <div className="pb-2 text-sm leading-6 text-slate-600">{formatPayloadValue(result.rules_applied)}</div>
         </details>
       ) : null}

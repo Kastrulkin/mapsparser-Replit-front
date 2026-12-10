@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, JournalEntryCard } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -90,4 +90,16 @@ it('localizes prepared email labels without changing the result text', () => {
   expect(screen.getByText('Correo preparado')).toBeVisible();
   expect(screen.getByText('Asunto: Resumen')).toBeVisible();
   expect(screen.getByText('Hola, equipo')).toBeVisible();
+});
+
+it('explains the review requirement and blocked result in Arabic', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'ar', t: en, setLanguage: vi.fn() }}>
+      <HumanResultView resultState="blocked" result={{ message: 'مسودة', risks: ['تحتاج إلى مراجعة'], manual_review_reason: 'تأكيد الموعد' }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('النتيجة جاهزة. الخطوة التالية بانتظار قرارك.')).toBeVisible();
+  expect(screen.getByText('راجع قبل الاستخدام')).toBeVisible();
+  expect(screen.getByText('المخاطر')).toBeVisible();
+  expect(screen.getByText('مسودة')).toBeVisible();
 });
