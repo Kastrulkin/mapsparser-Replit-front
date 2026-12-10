@@ -64,6 +64,22 @@ describe('Content audience workspace localization', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(getContentWorkspaceCopy('es').saveError);
   });
 
+  it('shows a Kazakh recommendation for a salon topic from the server', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ items: [{
+      id: 'salon-insight', industry: 'beauty', label: 'ручная рутина',
+      display_label: 'Что упрощает запись для клиента',
+      content_angle: 'Рассказать, как клиент может выбрать услугу и удобное время без лишних звонков и переписки.',
+    }] });
+    render(
+      <LanguageContext.Provider value={{ language: 'kk', setLanguage: vi.fn(), t: en }}>
+        <AudienceInsights businessId="demo-business" />
+      </LanguageContext.Provider>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Қызметке жазылуды жеңілдету' })).toBeVisible();
+    expect(screen.getByText(/Қызмет пен уақытты қайта-қайта қоңырау шалмай/)).toBeVisible();
+    expect(screen.queryByText('Что упрощает запись для клиента')).not.toBeInTheDocument();
+  });
+
   it('opens the safe Turkish demo content-plan flow without API mutations or Russian copy', async () => {
     window.localStorage.setItem('language', 'tr');
     vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {

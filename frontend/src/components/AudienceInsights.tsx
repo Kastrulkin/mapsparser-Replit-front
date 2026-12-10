@@ -1,3 +1,4 @@
+import { getBeautyAudiencePresentation } from '@/i18n/beautyAudienceCopy';
 import { audienceInsightCopy } from '@/i18n/audienceInsightCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { CheckCircle2, EyeOff, Lightbulb, Loader2, MessageCircleQuestion, RefreshCw, Save, Settings2 } from 'lucide-react';
@@ -127,33 +128,38 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
-          {items.map((item) => (
-            <article key={item.id} className="flex min-h-60 flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-              <div className="flex items-start justify-between gap-3">
-                <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-100">{copy.insightTypes[item.concept_type || ''] || copy.audienceTopic}</span>
-                <span className="text-sm font-semibold tabular-nums text-slate-500">{copy.importance} {percent.format((item.priority_score || 0) / 100)}</span>
-              </div>
-              <h3 className="mt-4 text-lg font-semibold leading-7 text-slate-950">{item.display_label || item.label}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{fillContentTemplate(copy.repeated, { messages: number.format(item.messages_count || 0), sources: number.format(item.sources_count || 0) })}</p>
-              <div className="mt-4 border-t border-slate-100 pt-4">
-                <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{recommendationHeading}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-700">{item.content_angle === fillContentTemplate(audienceInsightCopy.ru[1], { topic: item.label?.trim() || '' })
-                  ? fillContentTemplate(exampleTemplate, { topic: item.label?.trim() || '' })
-                  : item.content_angle || item.label}</p>
-              </div>
-              <div className="mt-auto flex flex-wrap gap-2 pt-5">
-                <Button type="button" onClick={() => void decide(item, 'use_in_plan')} disabled={savingId === item.id || item.decision === 'use_in_plan'} className="min-h-10 bg-slate-950 text-white hover:bg-slate-800">
-                  <Lightbulb className="mr-2 h-4 w-4" /> {item.decision === 'use_in_plan' ? copy.addedToPlan : copy.useInPlan}
-                </Button>
-                <Button type="button" variant="outline" onClick={() => void decide(item, 'save_as_rule')} disabled={savingId === item.id} className="min-h-10">
-                  <Save className="mr-2 h-4 w-4" /> {copy.saveRule}
-                </Button>
-                <Button type="button" variant="ghost" onClick={() => void decide(item, 'ignored')} disabled={savingId === item.id} className="min-h-10 text-slate-500">
-                  {item.decision === 'ignored' ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />} {copy.unsuitable}
-                </Button>
-              </div>
-            </article>
-          ))}
+          {items.map((item) => {
+            const presentation = getBeautyAudiencePresentation(language, item.industry, item.label);
+            const topic = item.label?.trim() || '';
+            const angle = item.content_angle === fillContentTemplate(audienceInsightCopy.ru[1], { topic })
+              ? fillContentTemplate(exampleTemplate, { topic })
+              : item.content_angle || item.label;
+            return (
+              <article key={item.id} className="flex min-h-60 flex-col rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
+                <div className="flex items-start justify-between gap-3">
+                  <span className="rounded-full bg-sky-50 px-3 py-1 text-xs font-semibold text-sky-700 ring-1 ring-sky-100">{copy.insightTypes[item.concept_type || ''] || copy.audienceTopic}</span>
+                  <span className="text-sm font-semibold tabular-nums text-slate-500">{copy.importance} {percent.format((item.priority_score || 0) / 100)}</span>
+                </div>
+                <h3 className="mt-4 text-lg font-semibold leading-7 text-slate-950">{presentation?.[0] || item.display_label || item.label}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{fillContentTemplate(copy.repeated, { messages: number.format(item.messages_count || 0), sources: number.format(item.sources_count || 0) })}</p>
+                <div className="mt-4 border-t border-slate-100 pt-4">
+                  <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{recommendationHeading}</p>
+                  <p className="mt-2 text-sm leading-6 text-slate-700">{presentation?.[1] || angle}</p>
+                </div>
+                <div className="mt-auto flex flex-wrap gap-2 pt-5">
+                  <Button type="button" onClick={() => void decide(item, 'use_in_plan')} disabled={savingId === item.id || item.decision === 'use_in_plan'} className="min-h-10 bg-slate-950 text-white hover:bg-slate-800">
+                    <Lightbulb className="mr-2 h-4 w-4" /> {item.decision === 'use_in_plan' ? copy.addedToPlan : copy.useInPlan}
+                  </Button>
+                  <Button type="button" variant="outline" onClick={() => void decide(item, 'save_as_rule')} disabled={savingId === item.id} className="min-h-10">
+                    <Save className="mr-2 h-4 w-4" /> {copy.saveRule}
+                  </Button>
+                  <Button type="button" variant="ghost" onClick={() => void decide(item, 'ignored')} disabled={savingId === item.id} className="min-h-10 text-slate-500">
+                    {item.decision === 'ignored' ? <CheckCircle2 className="mr-2 h-4 w-4" /> : <EyeOff className="mr-2 h-4 w-4" />} {copy.unsuitable}
+                  </Button>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </section>
