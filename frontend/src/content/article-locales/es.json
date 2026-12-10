@@ -1,8 +1,8 @@
 [
   {
-    "title": "¿Cuánto le cuesta a un cliente un salón según una recomendación?",
+    "title": "¿Cuánto le cuesta al salón captar a un cliente por recomendación?",
     "slug": "skolko-salonu-stoit-klient-po-rekomendatsii",
-    "excerpt": "El salón da un descuento de 10 € a una nueva clienta y otro bono de 10 € a la que la recomendó. En una manicura por 50 € después de pagar al artista, los materiales y ambos bonos, es posible que solo te queden 4 €. ¿Vale la pena lanzar “Trae un amigo” en tales condiciones? Cuente una visita y luego verifique en el registro cuántos clientes nuevos vinieron por segunda vez.",
+    "excerpt": "El salón ofrece 10 € de descuento a una clienta nueva y otros 10 € a quien la recomendó. De una manicura de 50 € pueden quedar solo 4 € después de pagar a la profesional, los materiales y los dos incentivos. Calcula cuánto deja la primera visita y comprueba cuántas personas vuelven.",
     "category": "Clientes",
     "tags": [
       "Salones de belleza",
@@ -14,8 +14,8 @@
     "updatedAt": "2026-12-01",
     "coverImage": "/images/articles/salon-referral-cost/cover.jpg",
     "coverAlt": "Una clienta presenta a su amiga al administrador del salón",
-    "seoTitle": "¿Cuánto le cuesta a un cliente un salón según una recomendación? - LocalOS",
-    "seoDescription": "Cómo calcular el valor de un cliente a partir de una recomendación, tener en cuenta descuentos y bonificaciones, y comprobar cuántos clientes nuevos han regresado al salón.",
+    "seoTitle": "¿Cuánto le cuesta al salón captar a un cliente por recomendación? | LocalOS",
+    "seoDescription": "El salón ofrece 10 € de descuento a una clienta nueva y otros 10 € a quien la recomendó. De una manicura de 50 € pueden quedar solo 4 € después de pagar a la profesional, los materiales y los dos incentivos. Calcula cuánto deja la primera visita y comprueba cuántas personas vuelven.",
     "draft": false,
     "body": [
       {
@@ -99,9 +99,9 @@
     "related": []
   },
   {
-    "title": "Cómo subir los precios en el salón y advertir a los clientes.",
+    "title": "Cómo subir los precios de tu salón y avisar a tus clientes",
     "slug": "kak-podnyat-tseny-v-salone-krasoty",
-    "excerpt": "La coloración de raíces cuesta 80 €. El salón subirá el precio hasta 90 €. El maestro recibe el 40% del cheque, por lo que de los 10 € adicionales al salón le quedarán 6 € si el consumo de materiales no cambia. Antes de actualizar la lista de precios, responda dos preguntas. ¿Cuántas visitas necesitas al nuevo precio para ganar la misma cantidad? ¿Y qué cantidad le dirá el administrador a un cliente que ya se ha registrado?",
+    "excerpt": "El retoque de raíces va a pasar de 80 € a 90 €. Si la profesional cobra el 40 % del precio y los materiales cuestan lo mismo, al salón le quedan 6 € más por cita. Calcula cuántas visitas necesitas con el nuevo precio y qué importe comunicar a quienes ya tienen cita.",
     "category": "Finanzas",
     "tags": [
       "Salones de belleza",
@@ -113,8 +113,8 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-raise-prices/cover.jpg",
     "coverAlt": "Colorista pesa tinte en salón",
-    "seoTitle": "Cómo subir precios en un salón de belleza y avisar a los clientes - LocalOS",
-    "seoDescription": "Cómo recalcular el precio de un servicio, avisar a los clientes y actualizar la lista de precios. Ejemplo de cálculo para colorear raíces.",
+    "seoTitle": "Cómo subir los precios de tu salón y avisar a tus clientes | LocalOS",
+    "seoDescription": "El retoque de raíces va a pasar de 80 € a 90 €. Si la profesional cobra el 40 % del precio y los materiales cuestan lo mismo, al salón le quedan 6 € más por cita. Calcula cuántas visitas necesitas con el nuevo precio y qué importe comunicar a quienes ya tienen cita.",
     "draft": false,
     "body": [
       {
@@ -189,9 +189,9 @@
     ]
   },
   {
-    "title": "El cliente canceló la cita con dos horas de antelación. ¿Cómo llenar una ventana?",
+    "title": "Una clienta cancela con dos horas de antelación. ¿Cómo cubrir el hueco?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "A las 14:00 la clienta cancela la manicura para las 16:00. La próxima visita al maestro es a las 17:30 horas. El administrador publica una historia \"La ventana está disponible\" y espera. Y en la correspondencia de ayer hay un mensaje de un cliente que acaba de pedir grabarla pasadas las cuatro. Lo primero que hay que comprobar tras la cancelación es quién ya ha solicitado dicho tiempo.",
+    "excerpt": "A las 14:00, una clienta cancela su manicura de las 16:00. La siguiente cita es a las 17:30. Antes de anunciar el hueco en redes, revisa los mensajes: quizá alguien ya había pedido cita para después de las cuatro.",
     "category": "Clientes",
     "tags": [
       "Salones de belleza",
@@ -203,8 +203,8 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
     "coverAlt": "Silla libre en la mesa de manicura del salón.",
-    "seoTitle": "Cómo llenar la ventana después de cancelar una cita en el salón - LocalOS",
-    "seoDescription": "Cuatro pasos para el salón tras cancelar una cita. Cómo seleccionar un servicio, ofrecer tiempo a los clientes en lista de espera y contar las horas disponibles.",
+    "seoTitle": "Una clienta cancela con dos horas de antelación. ¿Cómo cubrir el hueco? | LocalOS",
+    "seoDescription": "A las 14:00, una clienta cancela su manicura de las 16:00. La siguiente cita es a las 17:30. Antes de anunciar el hueco en redes, revisa los mensajes: quizá alguien ya había pedido cita para después de las cuatro.",
     "draft": false,
     "body": [
       {
@@ -251,9 +251,9 @@
     "related": []
   },
   {
-    "title": "Cómo hacer que los clientes vuelvan al salón. ¿A quién es hora de escribir?",
+    "title": "Cómo recuperar clientes de tu salón y saber cuándo escribirles",
     "slug": "kak-vernut-klientov-v-salon",
-    "excerpt": "Olga y Marina estuvieron en el salón hace seis semanas. Olga suele venir a hacerse la manicura una vez cada tres semanas. Marina renueva su coloración cada tres meses. A Olga ya se le puede ofrecer tiempo. Tiene sentido que Marina escriba más cerca de su fecha límite habitual.",
+    "excerpt": "Olga y Marina estuvieron en el salón hace seis semanas. Olga suele hacerse la manicura cada tres semanas. Marina se retoca el color cada tres meses. A Olga ya puedes ofrecerle una cita. A Marina, escríbele cuando se acerque la fecha en la que suele volver.",
     "category": "Clientes",
     "tags": [
       "Salones de belleza",
@@ -265,8 +265,8 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-return/cover.jpg",
     "coverAlt": "La administradora de un salón de uñas mira el horario en una computadora portátil.",
-    "seoTitle": "Cómo hacer que los clientes vuelvan a tu salón de belleza - LocalOS",
-    "seoDescription": "Cómo encontrar clientes que deben volver a visitarlos, qué escribirles y cómo comprobar cuántas personas han regresado. Ejemplos de manicura y coloración.",
+    "seoTitle": "Cómo recuperar clientes de tu salón y saber cuándo escribirles | LocalOS",
+    "seoDescription": "Olga y Marina estuvieron en el salón hace seis semanas. Olga suele hacerse la manicura cada tres semanas. Marina se retoca el color cada tres meses. A Olga ya puedes ofrecerle una cita. A Marina, escríbele cuando se acerque la fecha en la que suele volver.",
     "draft": false,
     "body": [
       {
@@ -337,8 +337,8 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/maps-booking/cover.jpg",
     "coverAlt": "Teléfono con un botón de reserva en un salón de manicura",
-    "seoTitle": "Por qué los clientes dejan a medias una reserva en Yandex Maps | LocalOS",
-    "seoDescription": "Revisa cinco puntos del proceso de reserva de tu salón: local, servicio y precio, disponibilidad, confirmación y cita en la agenda.",
+    "seoTitle": "Pulsan «Reservar» en Yandex Maps. ¿Por qué no completan la cita? | LocalOS",
+    "seoDescription": "En Yandex Maps, una clienta ve una manicura con esmalte en gel por 50 €. Al reservar, encuentra dos opciones por separado: «Manicura combinada» y «Esmaltado en gel». ¿Cuál debe elegir y cuánto pagará?",
     "draft": false,
     "body": [
       {
@@ -420,9 +420,9 @@
     ]
   },
   {
-    "title": "Cómo mantener una lista de precios para un salón de belleza en Yandex Maps",
+    "title": "Cómo organizar las tarifas de tu salón de belleza en Yandex Maps",
     "slug": "kak-vesti-prais-list-salona-krasoty",
-    "excerpt": "Un cliente busca colorantes de raíces y ve varios nombres similares con diferentes precios. ¿Qué servicio debo elegir? Veamos cómo eliminar duplicados, ordenar los precios y hacer que la lista de precios sea conveniente para registrar.",
+    "excerpt": "Una clienta busca un retoque de raíces y encuentra varios servicios casi idénticos con precios distintos. Revisa los duplicados, aclara los precios y agrupa los servicios para que sepa cuál reservar.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
@@ -436,8 +436,8 @@
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-price-list/cover.jpg",
     "coverAlt": "Una visitante del salón está mirando una lista de servicios en su teléfono.",
-    "seoTitle": "Cómo mantener una lista de precios para un salón de belleza en Yandex Maps - LocalOS",
-    "seoDescription": "Cómo mantener una lista de precios para un salón de belleza en Yandex Maps: precios, duplicados y agrupación de servicios. La experiencia “Organics” consta de 340 líneas en 240 posiciones en 13 categorías.",
+    "seoTitle": "Cómo organizar las tarifas de tu salón de belleza en Yandex Maps | LocalOS",
+    "seoDescription": "Una clienta busca un retoque de raíces y encuentra varios servicios casi idénticos con precios distintos. Revisa los duplicados, aclara los precios y agrupa los servicios para que sepa cuál reservar.",
     "draft": false,
     "body": [
       {
@@ -529,9 +529,9 @@
     ]
   },
   {
-    "title": "Cómo aumentar la factura media: servicios, paquetes y upsells",
+    "title": "Cómo aumentar el ticket medio de tu salón con servicios, paquetes y complementos",
     "slug": "kak-uvelichit-sredniy-chek",
-    "excerpt": "La factura media aumenta cuando el cliente elige una gama de servicios que le resulta útil. Comience calculando su cheque y margen actuales, luego verifique los paquetes y las ventas no agresivas.",
+    "excerpt": "Calcula cuánto deja cada visita y qué margen tienen tus servicios. Después, prueba paquetes o complementos que encajen con la cita y comprueba cuánto aportan.",
     "category": "Finanzas",
     "tags": [
       "factura promedio",
@@ -540,8 +540,8 @@
     ],
     "publishedAt": "2026-10-05",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Cómo aumentar el cheque promedio en un salón de belleza - LocalOS",
-    "seoDescription": "Fórmula de facturación media, cálculo de formación, paquetes de servicios y ventas adicionales: cómo evaluar el resultado sin pérdida de beneficios.",
+    "seoTitle": "Cómo aumentar el ticket medio de tu salón con servicios, paquetes y complementos | LocalOS",
+    "seoDescription": "Calcula cuánto deja cada visita y qué margen tienen tus servicios. Después, prueba paquetes o complementos que encajen con la cita y comprueba cuánto aportan.",
     "draft": false,
     "body": [
       {
@@ -592,9 +592,9 @@
     ]
   },
   {
-    "title": "Cómo funcionaban las pequeñas empresas en la antigua Nóvgorod",
+    "title": "Cómo funcionaban los pequeños negocios en la antigua Nóvgorod",
     "slug": "malyy-biznes-v-drevnem-novgorode",
-    "excerpt": "Las deudas, los acuerdos incumplidos, los tribunales y los gastos constantes existían mucho antes que CRM. Analizamos un día de un empresario de Novgorod del siglo XIV.",
+    "excerpt": "Las deudas, los acuerdos incumplidos, los pleitos y los gastos fijos ya existían mucho antes de los programas de gestión. Así era un día en la vida de un comerciante de Nóvgorod en el siglo XIV.",
     "category": "Negocios",
     "tags": [
       "historia empresarial",
@@ -604,8 +604,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-08-13",
-    "seoTitle": "Pequeñas empresas en la antigua Nóvgorod: un día como emprendedor",
-    "seoDescription": "Cómo era el espíritu empresarial en Novgorod en el siglo XIV: transacciones, transporte, deudas, disputas y lecciones que aprenderá un empresario moderno.",
+    "seoTitle": "Cómo funcionaban los pequeños negocios en la antigua Nóvgorod | LocalOS",
+    "seoDescription": "Las deudas, los acuerdos incumplidos, los pleitos y los gastos fijos ya existían mucho antes de los programas de gestión. Así era un día en la vida de un comerciante de Nóvgorod en el siglo XIV.",
     "draft": false,
     "video": {
       "youtubeId": "O10xMNs-HDw",
@@ -661,9 +661,9 @@
     ]
   },
   {
-    "title": "Cómo mantener una tarjeta de presentación en Yandex Maps y 2GIS",
+    "title": "Cómo gestionar la ficha de tu negocio en Yandex Maps y 2GIS",
     "slug": "kak-vesti-kartochku-biznesa-v-yandeks-kartah-i-2gis",
-    "excerpt": "Un procedimiento práctico para trabajar con servicios, novedades y reseñas, para que la tarjeta ayude al cliente a elegirte y no se convierta en otro canal de contenidos interminable.",
+    "excerpt": "Qué revisar en los servicios, las novedades y las reseñas para que la ficha ayude al cliente a decidir y puedas mantenerla al día.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
@@ -673,8 +673,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Cómo administrar Yandex Maps y 2GIS: un procedimiento simple",
-    "seoDescription": "Cómo actualizar periódicamente su tarjeta de presentación: servicios, noticias, reseñas y seguimiento de resultados. Proceso práctico para Yandex Maps y 2GIS.",
+    "seoTitle": "Cómo gestionar la ficha de tu negocio en Yandex Maps y 2GIS | LocalOS",
+    "seoDescription": "Qué revisar en los servicios, las novedades y las reseñas para que la ficha ayude al cliente a decidir y puedas mantenerla al día.",
     "draft": false,
     "video": {
       "youtubeId": "yE5yvdT_IhY",
@@ -716,9 +716,9 @@
     ]
   },
   {
-    "title": "El culto al “yo puedo”: por qué a un emprendedor le cuesta descansar",
+    "title": "El culto al «yo puedo». Por qué cuesta tanto descansar cuando llevas un negocio",
     "slug": "kult-mogu-pochemu-predprinimateli-ne-umeyut-otdyhat",
-    "excerpt": "Rara vez nos obligan a trabajar; nosotros mismos convertimos la libertad en una lista interminable de tareas. Por qué incluso el descanso se ha convertido en un proyecto y cómo recuperar el derecho a parar.",
+    "excerpt": "Cuando llevas un negocio, hasta el descanso puede acabar en la lista de tareas. ¿Por qué sentimos que hay que ganarse una pausa?",
     "category": "Negocios",
     "tags": [
       "descansar",
@@ -728,8 +728,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "El culto al “yo puedo”: por qué los emprendedores no saben descansar",
-    "seoDescription": "Por qué la libertad empresarial se convierte en autoexplotación, el descanso provoca culpa y la productividad nunca termina. Análisis de las ideas de Byong-Chol Han.",
+    "seoTitle": "El culto al «yo puedo». Por qué cuesta tanto descansar cuando llevas un negocio | LocalOS",
+    "seoDescription": "Cuando llevas un negocio, hasta el descanso puede acabar en la lista de tareas. ¿Por qué sentimos que hay que ganarse una pausa?",
     "draft": false,
     "video": {
       "youtubeId": "HZdbh_NXbP4",
@@ -787,9 +787,9 @@
     ]
   },
   {
-    "title": "Por qué los clientes eligen competidores en Yandex Maps",
+    "title": "Por qué los clientes eligen el salón de al lado en Yandex Maps",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "El cliente compara tarjetas en unos minutos. Analizamos las señales que hacen perder un buen negocio incluso antes de llamar o crear una ruta.",
+    "excerpt": "Una persona compara varias fichas antes de llamar o pedir indicaciones. Revisa qué puede averiguar de tu salón en esos pocos minutos.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
@@ -799,8 +799,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Por qué los clientes eligen competidores en Yandex Maps",
-    "seoDescription": "Cómo los clientes comparan empresas en Yandex Maps y por qué recurren a la competencia: claridad, reseñas, fotografías, servicios, actividad y confianza.",
+    "seoTitle": "Por qué los clientes eligen el salón de al lado en Yandex Maps | LocalOS",
+    "seoDescription": "Una persona compara varias fichas antes de llamar o pedir indicaciones. Revisa qué puede averiguar de tu salón en esos pocos minutos.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
@@ -838,9 +838,9 @@
     ]
   },
   {
-    "title": "¿Por qué el cliente vuelve a “su lugar”?",
+    "title": "Por qué un cliente vuelve al sitio que siente suyo",
     "slug": "pochemu-klient-vozvrashchaetsya-v-svoe-mesto",
-    "excerpt": "Un servicio técnicamente bueno por sí solo no es suficiente. El cliente lee el espacio, el ritmo, el discurso y la actitud ante el precio y decide si puede ser él mismo aquí.",
+    "excerpt": "El espacio, el trato y la forma de explicar el precio también influyen en si un cliente se siente a gusto y quiere volver.",
     "category": "Clientes",
     "tags": [
       "lealtad",
@@ -850,8 +850,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-08-13",
-    "seoTitle": "Por qué el cliente vuelve a su lugar: señales de servicio",
-    "seoDescription": "Cómo la atmósfera, el habla, el ritmo y la confianza de una empresa generan lealtad. Ideas de Pierre Bourdieu utilizando el ejemplo de salones, cafés, estudios y clínicas.",
+    "seoTitle": "Por qué un cliente vuelve al sitio que siente suyo | LocalOS",
+    "seoDescription": "El espacio, el trato y la forma de explicar el precio también influyen en si un cliente se siente a gusto y quiere volver.",
     "draft": false,
     "video": {
       "youtubeId": "-yr91HhX0GU",
@@ -907,9 +907,9 @@
     ]
   },
   {
-    "title": "Historia de la contabilidad: de las tablillas de arcilla a la IA",
+    "title": "Historia de la contabilidad, de las tablillas de arcilla a la IA",
     "slug": "istoriya-ucheta-ot-glinyanyh-tablichek-do-ii",
-    "excerpt": "Cuando la finca ya no cabe en la memoria de una persona, aparece la contabilidad. ¿Por qué una empresa necesita memoria externa y por qué los números son una forma de aferrarse a la realidad?",
+    "excerpt": "Cuando un negocio ya no cabe en la memoria de una sola persona, hacen falta registros. Así fueron cambiando las herramientas para llevar las cuentas.",
     "category": "Finanzas",
     "tags": [
       "contabilidad",
@@ -920,8 +920,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-08-13",
-    "seoTitle": "Historia de la contabilidad: de las tablillas de arcilla y los KPI a la IA",
-    "seoDescription": "Cómo se desarrolló la contabilidad desde los primeros registros comerciales hasta los KPI, OKR y análisis de IA. Por qué los números se convierten en la memoria externa de las empresas.",
+    "seoTitle": "Historia de la contabilidad, de las tablillas de arcilla a la IA | LocalOS",
+    "seoDescription": "Cuando un negocio ya no cabe en la memoria de una sola persona, hacen falta registros. Así fueron cambiando las herramientas para llevar las cuentas.",
     "draft": false,
     "video": {
       "youtubeId": "1LyGJRVcmoY",
@@ -981,9 +981,9 @@
     ]
   },
   {
-    "title": "Por qué los consejos contra el agotamiento dejan de ayudar a un emprendedor",
+    "title": "Por qué los consejos para evitar el agotamiento se quedan cortos cuando llevas un negocio",
     "slug": "pochemu-sovety-ot-vygoraniya-ne-pomogayut-predprinimatelyu",
-    "excerpt": "Dormir, hacer ejercicio y delegar son importantes, pero no responden a la pregunta de por qué continuar. Analizamos la soledad del propietario y la crisis de sentido sin una lista más de hábitos útiles.",
+    "excerpt": "Dormir, moverse y delegar pueden ayudar. ¿Qué pasa cuando el problema es la soledad de tomar decisiones o la duda de si merece la pena seguir?",
     "category": "Negocios",
     "tags": [
       "agotamiento",
@@ -993,8 +993,8 @@
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Por qué los consejos sobre el agotamiento no ayudan a los emprendedores",
-    "seoDescription": "Por qué el agotamiento empresarial no siempre se cura con el descanso y la gestión del tiempo: soledad del propietario, pérdida de sentido y sobrecarga de responsabilidades.",
+    "seoTitle": "Por qué los consejos para evitar el agotamiento se quedan cortos cuando llevas un negocio | LocalOS",
+    "seoDescription": "Dormir, moverse y delegar pueden ayudar. ¿Qué pasa cuando el problema es la soledad de tomar decisiones o la duda de si merece la pena seguir?",
     "draft": false,
     "video": {
       "youtubeId": "s0mECDv_65o",
@@ -1058,9 +1058,9 @@
     ]
   },
   {
-    "title": "Compiled AI: por qué la IA debería pensar una vez pero funcionar miles de veces",
+    "title": "IA compilada. Por qué la IA diseña una tarea una vez y el programa la ejecuta miles",
     "slug": "compiled-ai-pochemu-ii-dolzhen-dumat-odin-raz",
-    "excerpt": "La IA diseña y prueba el escenario de trabajo una vez. Luego, el programa lleva a cabo la tarea de forma rápida, predecible y sin una nueva llamada al modelo en cada paso.",
+    "excerpt": "La IA diseña y prueba el procedimiento. Después, el programa ejecuta la tarea sin tener que consultar al modelo en cada paso.",
     "category": "Negocios",
     "tags": [
       "Compiled AI",
@@ -1071,8 +1071,8 @@
     ],
     "publishedAt": "2026-08-12",
     "updatedAt": "2026-08-12",
-    "seoTitle": "Compiled AI: la IA piensa una vez, el script se ejecuta miles de veces - LocalOS",
-    "seoDescription": "Qué es la IA compilada: cómo la IA crea un script comprobable, el programa lo ejecuta sin llamadas repetidas al modelo y el propietario conserva el control.",
+    "seoTitle": "IA compilada. Por qué la IA diseña una tarea una vez y el programa la ejecuta miles | LocalOS",
+    "seoDescription": "La IA diseña y prueba el procedimiento. Después, el programa ejecuta la tarea sin tener que consultar al modelo en cada paso.",
     "draft": false,
     "body": [
       {
@@ -1254,9 +1254,9 @@
     ]
   },
   {
-    "title": "¿Por qué los emprendedores se agotan?",
+    "title": "Por qué se agotan quienes llevan un negocio",
     "slug": "pochemu-predprinimateli-vygorayut",
-    "excerpt": "El agotamiento de los propietarios a menudo comienza no cuando hay mucho trabajo, sino cuando hay demasiado caos y ningún sistema manejable.",
+    "excerpt": "El agotamiento puede empezar cuando cada día trae urgencias distintas y todas las decisiones dependen de la misma persona.",
     "category": "Negocios",
     "tags": [
       "agotamiento",
@@ -1271,8 +1271,8 @@
     "coverAlt": "Empresaria en computadora portátil, alrededor de notificaciones, tareas e indicadores comerciales",
     "schemeImage": "/images/articles/pochemu-predprinimateli-vygorayut-scheme.png",
     "schemeImageAlt": "Cómo el crecimiento sin un sistema conduce a la sobrecarga y el agotamiento de los propietarios",
-    "seoTitle": "Por qué los emprendedores se agotan - LocalOS",
-    "seoDescription": "Por qué los propietarios de pequeñas empresas se agotan: sobrecarga crónica, gestión manual, caos, déficit de efectivo, crecimiento sin estructura y falta de control.",
+    "seoTitle": "Por qué se agotan quienes llevan un negocio | LocalOS",
+    "seoDescription": "El agotamiento puede empezar cuando cada día trae urgencias distintas y todas las decisiones dependen de la misma persona.",
     "draft": false,
     "body": [
       {
@@ -1374,9 +1374,9 @@
     ]
   },
   {
-    "title": "¿Por qué un registro completo no equivale a ganancias?",
+    "title": "Por qué un salón lleno de citas puede perder dinero",
     "slug": "pochemu-salon-s-polnoi-zapisyu-mozhet-rabotat-v-minus",
-    "excerpt": "Una entrada completa no garantiza ganancias. Veamos por qué los profesionales ocupados, los descuentos y el flujo de clientes pueden ocultar una economía de salón débil.",
+    "excerpt": "Puedes tener la agenda llena y aun así cerrar el mes con pérdidas. Revisa cuánto dejan los servicios, qué efecto tienen los descuentos y cuánto te cuesta cada hora de trabajo.",
     "category": "Finanzas",
     "tags": [
       "salón de belleza",
@@ -1387,8 +1387,8 @@
     ],
     "publishedAt": "2026-05-18",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Por qué un registro completo no equivale a ganancias - LocalOS",
-    "seoDescription": "Por qué una cita completa en un salón de belleza no supone beneficio: economía de servicios, descuentos, repetición de visitas, ingresos por hora de sillón y KPIs de gestión.",
+    "seoTitle": "Por qué un salón lleno de citas puede perder dinero | LocalOS",
+    "seoDescription": "Puedes tener la agenda llena y aun así cerrar el mes con pérdidas. Revisa cuánto dejan los servicios, qué efecto tienen los descuentos y cuánto te cuesta cada hora de trabajo.",
     "draft": false,
     "body": [
       {
@@ -1426,9 +1426,9 @@
     ]
   },
   {
-    "title": "Los mapas online se han convertido en un canal de venta: por qué ya no basta con estar en el mapa",
+    "title": "Qué pasa cuando el cliente puede elegir, llamar y reservar desde el mapa",
     "slug": "onlain-karty-stali-kanalom-prodazh",
-    "excerpt": "Por qué la tarjeta de presentación en cards ya funciona como la parte inferior del embudo: influye en las llamadas, rutas, citas y selección de clientes directamente dentro de la plataforma.",
+    "excerpt": "Desde la ficha de un negocio, un cliente puede ver los servicios, pedir indicaciones o reservar. Por eso conviene revisar qué información encuentra en cada paso.",
     "category": "Mapas",
     "tags": [
       "tarjetas",
@@ -1438,8 +1438,8 @@
     ],
     "publishedAt": "2026-04-23",
     "updatedAt": "2026-04-23",
-    "seoTitle": "Los mapas online se han convertido en un canal de ventas: ¿por qué no basta con que una empresa esté en el mapa? LocalOS",
-    "seoDescription": "Veamos por qué Yandex Maps, 2GIS, Google y Apple ya funcionan como canal de ventas para empresas locales y qué afecta exactamente a las solicitudes, llamadas y visitas.",
+    "seoTitle": "Qué pasa cuando el cliente puede elegir, llamar y reservar desde el mapa | LocalOS",
+    "seoDescription": "Desde la ficha de un negocio, un cliente puede ver los servicios, pedir indicaciones o reservar. Por eso conviene revisar qué información encuentra en cada paso.",
     "draft": false,
     "body": [
       {
@@ -1561,9 +1561,9 @@
     ]
   },
   {
-    "title": "¿Por qué su competidor está más arriba en las cartas?",
+    "title": "Por qué un competidor aparece por encima de ti en el mapa con la misma puntuación",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "¿Por qué una empresa vecina puede tener una puntuación más alta en Yandex Maps y Google Maps, incluso si su calificación es igual o superior?",
+    "excerpt": "Dos negocios pueden tener la misma valoración y aparecer en posiciones distintas. Qué comparar en Yandex Maps y Google Maps para entender la diferencia.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
@@ -1572,8 +1572,8 @@
     ],
     "publishedAt": "2026-04-20",
     "updatedAt": "2026-10-05",
-    "seoTitle": "¿Por qué un competidor está más arriba en los mapas incluso con la misma calificación? - LocalOS",
-    "seoDescription": "Por qué una calificación de 5.0 no garantiza posiciones altas en Yandex Maps y Google Maps: reseñas recientes, respuestas, fotografías, actividad de la tarjeta y señales de comportamiento.",
+    "seoTitle": "Por qué un competidor aparece por encima de ti en el mapa con la misma puntuación | LocalOS",
+    "seoDescription": "Dos negocios pueden tener la misma valoración y aparecer en posiciones distintas. Qué comparar en Yandex Maps y Google Maps para entender la diferencia.",
     "draft": false,
     "body": [
       {
@@ -1607,9 +1607,9 @@
     ]
   },
   {
-    "title": "Cómo diseñar una tarjeta de empresa para que venda",
+    "title": "Qué poner en la ficha de tu negocio para que el cliente pueda elegirte",
     "slug": "kak-oformit-kartochku-kompanii",
-    "excerpt": "Por qué la tarjeta de empresa en los mapas se convirtió en un minisitio dentro de la plataforma y qué hay que mostrar para que el cliente te elija más rápido.",
+    "excerpt": "La ficha muestra buena parte de lo que un cliente necesita antes de llamar o reservar. Revisa qué información le falta para tomar esa decisión.",
     "category": "Clientes",
     "tags": [
       "tarjeta de empresa",
@@ -1618,8 +1618,8 @@
     ],
     "publishedAt": "2026-04-18",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Cómo solicitar una tarjeta de empresa - LocalOS",
-    "seoDescription": "Cómo registrar una tarjeta de empresa en Yandex Maps, Google Maps y 2GIS: categorías, servicios, precios, fotos, reseñas, actividad y acciones rápidas.",
+    "seoTitle": "Qué poner en la ficha de tu negocio para que el cliente pueda elegirte | LocalOS",
+    "seoDescription": "La ficha muestra buena parte de lo que un cliente necesita antes de llamar o reservar. Revisa qué información le falta para tomar esa decisión.",
     "draft": false,
     "body": [
       {
@@ -1657,9 +1657,9 @@
     ]
   },
   {
-    "title": "Cómo afectan las reseñas al flujo de clientes",
+    "title": "Cómo influyen las reseñas en la llegada de nuevos clientes",
     "slug": "kak-otzyvy-vliyayut-na-potok-klientov",
-    "excerpt": "Por qué las reseñas se han convertido en una nueva forma de confianza y afectan directamente a las solicitudes, las posiciones de las tarjetas, la conversión y las visitas repetidas.",
+    "excerpt": "Las reseñas cuentan qué pasó durante un servicio. Así influyen en lo que espera quien está comparando negocios y en su decisión de llamar o reservar.",
     "category": "Reseñas",
     "tags": [
       "opiniones",
@@ -1668,8 +1668,8 @@
     ],
     "publishedAt": "2026-04-15",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Cómo afectan las reseñas al flujo de clientes - LocalOS",
-    "seoDescription": "Cómo afectan las reseñas al flujo de clientes comerciales locales: confianza, frescura, respuestas a la negatividad, posiciones de las tarjetas, conversión y visitas repetidas.",
+    "seoTitle": "Cómo influyen las reseñas en la llegada de nuevos clientes | LocalOS",
+    "seoDescription": "Las reseñas cuentan qué pasó durante un servicio. Así influyen en lo que espera quien está comparando negocios y en su decisión de llamar o reservar.",
     "draft": false,
     "body": [
       {
@@ -1703,9 +1703,9 @@
     ]
   },
   {
-    "title": "Cómo una cafetería puede conseguir más invitados con las tarjetas",
+    "title": "Cómo atraer más clientes a tu cafetería con Yandex Maps",
     "slug": "kak-kafe-poluchat-gostei-iz-kart",
-    "excerpt": "Qué es importante mostrar en la tarjeta de una cafetería: menú, fotografías de platos, escenarios de selección rápida y reseñas recientes de huéspedes.",
+    "excerpt": "Una persona que busca dónde desayunar quiere ver el menú, los platos y el horario. Revisa si tu ficha le permite decidir sin tener que llamar.",
     "category": "café",
     "tags": [
       "café",
@@ -1714,8 +1714,8 @@
     ],
     "publishedAt": "2026-04-13",
     "updatedAt": "2026-05-19",
-    "seoTitle": "Cómo una cafetería puede conseguir más invitados con tarjetas - LocalOS",
-    "seoDescription": "Cómo una cafetería puede conseguir más clientes gracias a las tarjetas: una tarjeta de cafetería como primera impresión, un escaparate, una fuente de confianza y la entrada principal a un negocio local.",
+    "seoTitle": "Cómo atraer más clientes a tu cafetería con Yandex Maps | LocalOS",
+    "seoDescription": "Una persona que busca dónde desayunar quiere ver el menú, los platos y el horario. Revisa si tu ficha le permite decidir sin tener que llamar.",
     "draft": false,
     "body": [
       {
