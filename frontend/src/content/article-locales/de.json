@@ -787,51 +787,51 @@
     ]
   },
   {
-    "title": "Warum Kunden sich auf Yandex Maps für Konkurrenten entscheiden",
+    "title": "Warum Kunden in Yandex Maps den Salon nebenan wählen",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "Der Kunde vergleicht Karten in wenigen Minuten. Wir analysieren die Signale, die dazu führen, dass ein gutes Unternehmen verliert, noch bevor wir anrufen oder eine Route erstellen.",
+    "excerpt": "Öffnen Sie Ihr Profil und die Profile zweier Konkurrenten in der Nähe auf dem Handy. Wo findet man am schnellsten die Leistung, den Preis und die Buchungsmöglichkeit?",
     "category": "Karten",
     "tags": [
       "Yandex-Karten",
       "Konkurrenten",
       "lokales Marketing",
-      "Firmenkarte"
+      "Unternehmensprofil"
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Warum Kunden sich auf Yandex Maps für Konkurrenten entscheiden",
-    "seoDescription": "Wie Kunden Unternehmen auf Yandex Maps vergleichen und warum sie sich an Konkurrenten wenden: Klarheit, Bewertungen, Fotos, Dienstleistungen, Aktivität und Vertrauen.",
+    "seoTitle": "Warum Kunden in Yandex Maps den Salon nebenan wählen | LocalOS",
+    "seoDescription": "So vergleichen Kunden Salonprofile in Yandex Maps: von der Suche nach einer Leistung und dem Preis bis zur Terminbuchung.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
-      "title": "Kunden wählen Ihre Konkurrenten auf Yandex Maps"
+      "title": "Warum Kunden in Yandex Maps den Salon nebenan wählen"
     },
     "body": [
       {
-        "title": "Kurze Antwort",
-        "body": "Der Besucher benötigt einen klaren Service, Konditionen, Vertrauen und eine einfache Kontaktmöglichkeit. Vergleichen Sie die Bequemlichkeit der Auswahl, nicht nur den Platz in den Suchergebnissen."
+        "title": "Was Kunden vor der Buchung wissen möchten",
+        "body": "Wer eine 60-minütige Massage sucht, möchte wissen, ob Sie sie anbieten, was sie kostet und wie man bucht. Suchen Sie nach einer Ihrer Leistungen und öffnen Sie Ihr Profil neben denen zweier Konkurrenten in der Nähe."
       },
       {
-        "title": "Überprüfen Sie die Auswahl mit den Augen des Kunden",
-        "body": "Ist es möglich, das Ergebnis der Dienstleistung und den Preis nachzuvollziehen? Gibt es echte Fotos, Antworten auf Fragen und einen klaren Einstieg? Funktionieren die Telefonnummer und der Registrierungslink?"
+        "title": "Öffnen Sie das Profil auf dem Handy",
+        "body": "Sind Leistung und Preis leicht zu finden? Zeigen die Fotos den Salon und den Eingang? Testen Sie die hinterlegte Telefonnummer und den Buchungslink. Prüfen Sie, ob sich die richtige Filiale und Leistung leicht finden lassen."
       },
       {
-        "title": "Tutorial-Beispiel",
-        "body": "Ersetzen Sie das allgemeine Wort „alle Arten von Massagen“ durch eine Beschreibung der tatsächlich verfügbaren Verfahren, der Dauer und des Preises. Entfernen Sie Behandlungsversprechen, wenn diese nicht der Leistung und Qualifikation entsprechen."
+        "title": "Zeigen Sie, was sich tatsächlich buchen lässt",
+        "body": "Ersetzen Sie „Alle Arten von Massagen“ durch konkrete Einträge. Listen Sie zum Beispiel „Entspannungsmassage, 60 Minuten“ mit dem aktuellen Preis auf. Wenn es auch 90 Minuten gibt, geben Sie Dauer und Preis dafür gesondert an. Beschreiben Sie nur angebotene Leistungen."
       },
       {
-        "title": "Bewerten Sie das Ergebnis",
-        "body": "Sehen Sie sich Übergänge, Anrufe, Routen und Aufzeichnungen separat an. Ein Anruf oder eine Route ist nicht gleichbedeutend mit einem Besuch. Vergleichen Sie Zeiträume und berücksichtigen Sie Werbe-, Saison- und Teamwechsel."
+        "title": "Beobachten Sie, was sich nach der Änderung tut",
+        "body": "Beseitigen Sie das erste Hindernis, das Sie gefunden haben. Betrachten Sie Klicks, Anrufe, Routenanfragen und Buchungen einzeln. Eine Routenanfrage belegt keinen Besuch. Prüfen Sie tatsächlich wahrgenommene Termine im Kalender und berücksichtigen Sie Werbung, Saison und Personalwechsel."
       }
     ],
     "related": [
       {
-        "title": "Förderung und Pflege von Yandex Maps",
+        "title": "Unternehmensprofil in Yandex Maps verwalten",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Lösung"
       },
       {
-        "title": "Checkliste für die Kartenprüfung",
+        "title": "Checkliste für die Profilprüfung",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Dokument"
       }

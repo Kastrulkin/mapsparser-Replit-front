@@ -789,49 +789,49 @@
   {
     "title": "Por qué los clientes eligen el salón de al lado en Yandex Maps",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "Una persona compara varias fichas antes de llamar o pedir indicaciones. Revisa qué puede averiguar de tu salón en esos pocos minutos.",
+    "excerpt": "Abre tu ficha y las de dos competidores cercanos en el móvil. Comprueba en cuál resulta más fácil encontrar un servicio, consultar el precio y reservar.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
       "competidores",
       "marketing local",
-      "tarjeta de empresa"
+      "ficha de empresa"
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
     "seoTitle": "Por qué los clientes eligen el salón de al lado en Yandex Maps | LocalOS",
-    "seoDescription": "Una persona compara varias fichas antes de llamar o pedir indicaciones. Revisa qué puede averiguar de tu salón en esos pocos minutos.",
+    "seoDescription": "Cómo comparan los clientes las fichas de salones en Yandex Maps, desde encontrar un servicio y su precio hasta abrir el formulario de reserva.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
-      "title": "Los clientes eligen a sus competidores en Yandex Maps"
+      "title": "Por qué los clientes eligen el salón de al lado en Yandex Maps"
     },
     "body": [
       {
-        "title": "respuesta corta",
-        "body": "El visitante necesita un servicio claro, condiciones, confianza y una forma fácil de contactar. Compare la conveniencia de la elección, no solo el lugar en los resultados de búsqueda."
+        "title": "Qué necesita saber un cliente antes de reservar",
+        "body": "Quien busca un masaje de 60 minutos quiere saber si lo ofreces, cuánto cuesta y cómo reservar. Busca uno de tus servicios y abre tu ficha junto a las de dos competidores cercanos."
       },
       {
-        "title": "Comprueba la selección a través de los ojos del cliente.",
-        "body": "¿Es posible entender el resultado del servicio y el precio? ¿Hay fotos reales, respuestas a preguntas y una entrada clara? ¿Funciona el número de teléfono y el enlace de registro?"
+        "title": "Revisa tu ficha desde el móvil",
+        "body": "¿Se encuentran el servicio y su precio? ¿Las fotos enseñan el local y la entrada? Prueba a llamar al número que figura en la ficha y abre el enlace de reserva. Comprueba si resulta fácil encontrar el servicio y el establecimiento correctos."
       },
       {
-        "title": "Ejemplo de tutorial",
-        "body": "Reemplace el general \"todos los tipos de masajes\" con una descripción de los procedimientos, la duración y el precio realmente disponibles. Eliminar promesas de tratamiento si no se corresponden con el servicio y calificaciones."
+        "title": "Muestra los servicios que se pueden reservar",
+        "body": "Cambia «Todo tipo de masajes» por servicios concretos. Por ejemplo, indica «Masaje relajante, 60 minutos» con su precio actual. Si también ofreces sesiones de 90 minutos, muestra su duración y su precio por separado. Describe solo los servicios que prestas."
       },
       {
-        "title": "Evaluar el resultado",
-        "body": "Ver transiciones, llamadas, rutas y grabaciones por separado. Una llamada o ruta no es igual a una visita. Compara periodos y ten en cuenta la publicidad, la temporada y los cambios de equipo."
+        "title": "Mide qué cambia después de actualizar la ficha",
+        "body": "Resuelve el primer obstáculo que encuentres. Registra por separado los clics, llamadas, consultas de ruta y reservas. Una consulta de ruta no confirma la visita. Comprueba las visitas realizadas en la agenda y ten en cuenta la publicidad, la temporada o los cambios de personal."
       }
     ],
     "related": [
       {
-        "title": "Promoción y mantenimiento de Yandex Maps.",
+        "title": "Gestiona tu ficha en Yandex Maps",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Solución"
       },
       {
-        "title": "Lista de verificación de auditoría de tarjetas",
+        "title": "Lista de comprobación de la ficha",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Documento"
       }

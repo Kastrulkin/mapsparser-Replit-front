@@ -787,51 +787,51 @@
     ]
   },
   {
-    "title": "Why customers choose competitors on Yandex Maps",
+    "title": "Why customers choose the salon next door on Yandex Maps",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "The client compares cards in a few minutes. We analyze the signals that cause a good business to lose even before calling or creating a route.",
+    "excerpt": "Open your listing and two nearby competitors on a phone. See which one makes it easiest to find a service, check the price, and book.",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
       "competitors",
       "local marketing",
-      "company card"
+      "business listing"
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Why customers choose competitors on Yandex Maps",
-    "seoDescription": "How clients compare companies on Yandex Maps and why they go to competitors: clarity, reviews, photos, services, activity and trust.",
+    "seoTitle": "Why customers choose the salon next door on Yandex Maps | LocalOS",
+    "seoDescription": "How customers compare salon listings on Yandex Maps, from finding a service and checking the price to opening the booking form.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
-      "title": "Customers choose your competitors on Yandex Maps"
+      "title": "Why customers choose the salon next door on Yandex Maps"
     },
     "body": [
       {
-        "title": "Short answer",
-        "body": "The visitor needs a clear service, conditions, trust and an easy way to contact. Compare the convenience of choice, not just the place in the search results."
+        "title": "What a customer needs before booking",
+        "body": "Someone looking for a 60-minute massage wants to know whether you offer it, what it costs, and how to book. Search for one of your services and open your listing alongside two nearby competitors."
       },
       {
-        "title": "Check the selection through the eyes of the client",
-        "body": "Is it possible to understand the result of the service and the price? Are there real photos, answers to questions and a clear entrance? Does the phone number and registration link work?"
+        "title": "Check the listing on a phone",
+        "body": "Can you find the service and its price? Do the photos show the space and the entrance? Try calling the listed number and following the booking link. Check whether the right branch and service are easy to find."
       },
       {
-        "title": "Tutorial example",
-        "body": "Replace the general “all types of massage” with a description of actually available procedures, duration and price. Remove promises of treatment if they do not correspond to the service and qualifications."
+        "title": "Show what people can actually book",
+        "body": "Replace “All types of massage” with specific entries. For example, list “Relaxation massage, 60 minutes” with its current price. If you offer a 90-minute session, show its price and duration separately. Describe only the services you provide."
       },
       {
-        "title": "Evaluate the result",
-        "body": "See transitions, calls, routes and recordings separately. A call or route does not equal a visit. Compare periods and take into account advertising, season and team changes."
+        "title": "Check what changes after the update",
+        "body": "Fix the first obstacle you find. Track clicks, calls, directions, and bookings separately. A request for directions doesn’t tell you whether someone arrived. Check completed visits in your appointment diary, and account for advertising, seasonality, or staffing changes."
       }
     ],
     "related": [
       {
-        "title": "Promotion and maintenance of Yandex Maps",
+        "title": "Manage your business listing on Yandex Maps",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Solution"
       },
       {
-        "title": "Card audit checklist",
+        "title": "Business listing audit checklist",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Document"
       }

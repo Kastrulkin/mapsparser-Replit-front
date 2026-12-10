@@ -787,51 +787,51 @@
     ]
   },
   {
-    "title": "Pourquoi les clients choisissent les concurrents sur Yandex Maps",
+    "title": "Pourquoi les clients choisissent le salon d’à côté sur Yandex Maps",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "Le client compare les cartes en quelques minutes. Nous analysons les signaux qui font perdre une bonne affaire avant même d'appeler ou de créer un itinéraire.",
+    "excerpt": "Sur votre téléphone, ouvrez votre fiche et celles de deux concurrents proches. Sur laquelle trouve-t-on le plus facilement une prestation, son prix et un moyen de réserver ?",
     "category": "Cartes",
     "tags": [
       "Cartes Yandex",
       "concurrents",
       "commercialisation locale",
-      "carte d'entreprise"
+      "fiche établissement"
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Pourquoi les clients choisissent les concurrents sur Yandex Maps",
-    "seoDescription": "Comment les clients comparent les entreprises sur Yandex Maps et pourquoi ils se tournent vers les concurrents : clarté, avis, photos, services, activité et confiance.",
+    "seoTitle": "Pourquoi les clients choisissent le salon d’à côté sur Yandex Maps | LocalOS",
+    "seoDescription": "Comment les clients comparent les fiches de salons sur Yandex Maps, de la recherche d’une prestation à l’ouverture du formulaire de réservation.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
-      "title": "Les clients choisissent vos concurrents sur Yandex Maps"
+      "title": "Pourquoi les clients choisissent le salon d’à côté sur Yandex Maps"
     },
     "body": [
       {
-        "title": "Réponse courte",
-        "body": "Le visiteur a besoin d'un service clair, de conditions, de confiance et d'un moyen de contact simple. Comparez la commodité du choix, pas seulement la place dans les résultats de recherche."
+        "title": "Ce que le client veut savoir avant de réserver",
+        "body": "Une personne qui cherche un massage de 60 minutes veut savoir si vous le proposez, à quel prix et comment réserver. Recherchez l’une de vos prestations et ouvrez votre fiche à côté de celles de deux concurrents proches."
       },
       {
-        "title": "Vérifier la sélection à travers les yeux du client",
-        "body": "Est-il possible de comprendre le résultat de la prestation et le prix ? Y a-t-il de vraies photos, des réponses aux questions et une entrée claire ? Le numéro de téléphone et le lien d'inscription fonctionnent-ils ?"
+        "title": "Vérifiez la fiche sur votre téléphone",
+        "body": "Trouvez-vous la prestation et son prix ? Les photos montrent-elles le lieu et l’entrée ? Essayez le numéro affiché, puis ouvrez le lien de réservation. Vérifiez si l’on retrouve facilement la bonne prestation et le bon établissement."
       },
       {
-        "title": "Exemple de didacticiel",
-        "body": "Remplacez le général « tous types de massages » par une description des procédures réellement disponibles, de leur durée et de leur prix. Supprimez les promesses de soins si elles ne correspondent pas à la prestation et aux qualifications."
+        "title": "Affichez les prestations que l’on peut réserver",
+        "body": "Remplacez « Tous types de massages » par des prestations précises. Par exemple, indiquez « Massage relaxant, 60 minutes » avec son prix actuel. Si vous proposez aussi une séance de 90 minutes, affichez sa durée et son tarif séparément. Décrivez uniquement les prestations que vous proposez."
       },
       {
-        "title": "Évaluer le résultat",
-        "body": "Voir les transitions, les appels, les itinéraires et les enregistrements séparément. Un appel ou un itinéraire n’équivaut pas à une visite. Comparez les périodes et tenez compte des changements de publicité, de saison et d'équipe."
+        "title": "Suivez les résultats après la modification",
+        "body": "Corrigez le premier obstacle repéré. Suivez séparément les clics, appels, itinéraires et réservations. Une demande d’itinéraire ne confirme pas une visite. Consultez le registre des rendez-vous pour les visites effectuées et tenez compte de la publicité, de la saison ou des changements d’équipe."
       }
     ],
     "related": [
       {
-        "title": "Promotion et maintenance de Yandex Maps",
+        "title": "Gérer votre fiche sur Yandex Maps",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Solution"
       },
       {
-        "title": "Liste de contrôle pour l'audit des cartes",
+        "title": "Liste de contrôle pour auditer une fiche",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Documenter"
       }

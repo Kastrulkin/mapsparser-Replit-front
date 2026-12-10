@@ -787,51 +787,51 @@
     ]
   },
   {
-    "title": "Müşteriler neden Yandex Haritalar'da rakipleri seçiyor?",
+    "title": "Müşteriler Yandex Haritalar’da neden yan salona gidiyor?",
     "slug": "pochemu-klienty-vybirayut-konkurentov-na-yandeks-kartah",
-    "excerpt": "Müşteri birkaç dakika içinde kartları karşılaştırır. İyi bir işletmeyi aramadan veya rota oluşturmadan önce bile kaybetmesine neden olan sinyalleri analiz ediyoruz.",
+    "excerpt": "Telefondan kendi profilinizi ve yakındaki iki rakibi açın. Hizmeti ve fiyatı bulmak, ardından randevu almak hangi profilde daha kolay?",
     "category": "Haritalar",
     "tags": [
       "Yandex Haritaları",
       "rakipler",
       "yerel pazarlama",
-      "şirket kartı"
+      "işletme profili"
     ],
     "publishedAt": "2026-08-13",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Müşteriler neden Yandex Haritalar'da rakipleri seçiyor?",
-    "seoDescription": "Müşteriler şirketleri Yandex Haritalar'da nasıl karşılaştırıyor ve neden rakiplere yöneliyorlar: netlik, yorumlar, fotoğraflar, hizmetler, etkinlik ve güven.",
+    "seoTitle": "Müşteriler Yandex Haritalar’da neden yan salona gidiyor? | LocalOS",
+    "seoDescription": "Müşteriler Yandex Haritalar’da salonları nasıl karşılaştırıyor? Hizmeti ve fiyatı bulmaktan randevu bağlantısını denemeye kadar profilinizi kontrol edin.",
     "draft": false,
     "video": {
       "youtubeId": "r77B57K1et4",
-      "title": "Müşteriler rakiplerinizi Yandex Haritalar'da seçiyor"
+      "title": "Müşteriler Yandex Haritalar’da neden yan salona gidiyor?"
     },
     "body": [
       {
-        "title": "Kısa cevap",
-        "body": "Ziyaretçinin net bir hizmete, koşullara, güvene ve iletişim kurmanın kolay bir yoluna ihtiyacı var. Yalnızca arama sonuçlarındaki yeri değil, seçimin rahatlığını da karşılaştırın."
+        "title": "Müşteri randevudan önce ne bilmek ister?",
+        "body": "60 dakikalık masaj arayan biri bu hizmeti verip vermediğinizi, fiyatını ve nasıl randevu alacağını bilmek ister. Verdiğiniz bir hizmeti aratın ve profilinizi yakındaki iki rakibin profiliyle birlikte açın."
       },
       {
-        "title": "Seçimi müşterinin gözüyle kontrol edin",
-        "body": "Hizmetin sonucunu ve fiyatını anlamak mümkün mü? Gerçek fotoğraflar, soruların yanıtları ve net bir giriş var mı? Telefon numarası ve kayıt bağlantısı çalışıyor mu?"
+        "title": "Profili telefondan kontrol edin",
+        "body": "Hizmeti ve fiyatını bulabiliyor musunuz? Fotoğraflarda salon ve girişi görünüyor mu? Profildeki telefonu arayın ve randevu bağlantısını açın. Doğru şubeye ve hizmete kolayca ulaşılıp ulaşılmadığına bakın."
       },
       {
-        "title": "Öğretici örnek",
-        "body": "Genel “her türlü masajı” fiili olarak mevcut prosedürlerin, sürenin ve fiyatın açıklamasıyla değiştirin. Hizmet ve niteliklere uymuyorsa tedavi vaatlerini kaldırın."
+        "title": "Randevu alınabilen hizmetleri açıkça yazın",
+        "body": "“Her türlü masaj” yerine hizmetleri ayrı ayrı yazın. Örneğin güncel fiyatıyla birlikte “Rahatlatıcı masaj, 60 dakika” yazabilirsiniz. 90 dakikalık seans da varsa süresini ve fiyatını ayrı gösterin. Yalnızca sunduğunuz hizmetleri anlatın."
       },
       {
-        "title": "Sonucu değerlendirin",
-        "body": "Geçişleri, çağrıları, rotaları ve kayıtları ayrı ayrı görün. Bir çağrı veya rota bir ziyarete eşit değildir. Dönemleri karşılaştırın ve reklamları, sezon ve takım değişikliklerini hesaba katın."
+        "title": "Değişiklikten sonra sonuçlara bakın",
+        "body": "Bulduğunuz ilk engeli giderin. Tıklamaları, aramaları, yol tarifi isteklerini ve randevuları ayrı ayrı izleyin. Yol tarifi isteyen herkes gelmiş olmayabilir. Gerçekleşen ziyaretleri randevu defterinden kontrol edin. Reklamları, mevsimi ve ekip değişikliklerini de hesaba katın."
       }
     ],
     "related": [
       {
-        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "title": "Yandex Haritalar’da işletme profilinizi yönetin",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Çözüm"
       },
       {
-        "title": "Kart denetimi kontrol listesi",
+        "title": "İşletme profili kontrol listesi",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Belge"
       }
