@@ -11,7 +11,8 @@ import { financeDesktopRecordsCopy } from '@/i18n/financeDesktopRecordsCopy';
 import { financeRecordsCopy } from '@/i18n/miniAppFinanceRecordsCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { financeDesktopManualCopy } from '@/i18n/financeDesktopManualCopy';
-import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
+import { miniAppFinanceNavigationCopy } from '@/i18n/miniAppFinanceNavigationCopy';
+import { getFinanceWorkspaceCopy, type FinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
 import { financeManualFieldLabels, financeManualFormCopy } from '@/i18n/miniAppFinanceManualCopy';
 import { en } from '@/i18n/locales/en';
 import { financeRecommendationMetric } from '@/i18n/financeRecommendationMetric';
@@ -21,6 +22,14 @@ import FinanceFirstStep from './FinanceFirstStep';
 const languages: Language[] = ['ru', 'en', 'fr', 'es', 'el', 'de', 'th', 'ar', 'ha', 'tr', 'hy', 'kk'];
 
 afterEach(() => vi.unstubAllGlobals());
+
+it.each(languages.filter((language) => language !== 'en'))('translates overview guidance and periods in %s', (language) => {
+  const copy = getFinanceWorkspaceCopy(language);
+  const english = getFinanceWorkspaceCopy('en');
+  const keys: Array<keyof FinanceWorkspaceCopy> = ['quality', 'noUrgent', 'priorityTitle', 'occupancyImpact', 'rebookingImpact', 'noShowsImpact'];
+  for (const key of keys) expect(copy[key]).not.toBe(english[key]);
+  expect(copy.presets).not.toEqual(english.presets);
+});
 
 it.each(languages)('shows the actual localized priority and target in %s', async (language) => {
   const recommendation = {
@@ -159,6 +168,7 @@ it.each(languages)('localizes financial data quality from server labels in %s', 
     </LanguageContext.Provider>,
   );
 
+  expect(screen.getByRole('tablist', { name: miniAppFinanceNavigationCopy[language][0] })).toBeVisible();
   expect(await screen.findByText(ui[0] + ' · ' + label('расходы'))).toBeVisible();
   expect(screen.queryByText(copy.ready)).not.toBeInTheDocument();
   fireEvent.mouseDown(screen.getByRole('tab', { name: copy.tabs[1] }), { button: 0, ctrlKey: false });
