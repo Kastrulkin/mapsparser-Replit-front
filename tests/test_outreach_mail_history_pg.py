@@ -552,3 +552,35 @@ def test_platform_yougile_binding_does_not_borrow_integration_business_scope(mai
     count=len(calls)
     with pytest.raises(RuntimeError,match='yougile_integration_missing'):y._sync_task(c,{'business_id':'b','workstream_id':client_work,'lead_id':'lead'})
     assert len(calls)==count
+
+
+def test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing(mail_db):
+    from services import outreach_mail_history as h
+    conn,sender,_,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    class Reader:
+        def profile(self):return {}
+        def thread(self,identifier,metadata=False):
+            assert not metadata, 'New history requires bodies; avoid a redundant metadata read'
+            data=provider_thread();data['id']=identifier
+            if identifier=='foreign':
+                for message in data['messages']:message['labelIds']=['B']
+            return data
+    source={'version':1,'mailbox_key':'owner@example.test'}
+    assert h._read_sync_thread(c,Reader(),sender,'foreign',routes,source,'business','a',None)==dict(threads=0,messages=0,conflicts=0)
+    c.execute('SELECT COUNT(*) n FROM outreach_mail_threads');assert c.fetchone()['n']==0
+    assert h._read_sync_thread(c,Reader(),sender,'new',routes,source,'business','a',None)==dict(threads=1,messages=2,conflicts=0)
+
+
+def test_gmail_detail_links_each_message_in_the_verified_mailbox(mail_db):
+    from services import outreach_mail_history as h
+    conn,sender,_,_=mail_db;c=conn.cursor()
+    c.execute('CREATE TABLE outreach_external_task_bindings(workstream_id UUID,external_url TEXT,status TEXT,metadata_json JSONB)')
+    c.execute('ALTER TABLE outreach_campaign_touches ADD COLUMN subject TEXT,ADD COLUMN channel TEXT,ADD COLUMN scheduled_at TIMESTAMPTZ,ADD COLUMN approved_text TEXT,ADD COLUMN generated_text TEXT')
+    c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    h.save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    c.execute('SELECT id FROM outreach_mail_threads');identifier=str(c.fetchone()['id'])
+    detail=h._gmail_thread_detail(c,identifier,'business','a')
+    assert [m['original_url'] for m in detail['messages']]==[
+        'https://mail.google.com/mail/u/?authuser=owner%40example.test#all/m1',
+        'https://mail.google.com/mail/u/?authuser=owner%40example.test#all/m2']
+    with pytest.raises(PermissionError):h._gmail_thread_detail(c,identifier,'business','b')

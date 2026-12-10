@@ -1,0 +1,12 @@
+{
+  "mailbox": "riderracs@gmail.com",
+  "known_contacts": 2126,
+  "provider_refs": 2070,
+  "provider_message_matches": 2127,
+  "target_threads": 1804,
+  "label": "outreach",
+  "excluded_label": "To Follow",
+  "exclusion_reason": "contains_automated_warmup",
+  "complete": true,
+  "external_sends": 0
+}

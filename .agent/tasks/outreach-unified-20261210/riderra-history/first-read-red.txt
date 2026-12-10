@@ -1,0 +1,40 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+__ test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing ___
+
+mail_db = (<connection object at 0x1042ca110; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_finalize_20...9d92bc8f-cf60-479e-80a7-ddfdd9f77d36', '85ec3e88-25b1-40e0-ba98-d8c49915178e', 'mail_31258ed1a2054438bd5a64d95c33e095')
+
+    def test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing(mail_db):
+        from services import outreach_mail_history as h
+        conn,sender,_,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+        class Reader:
+            def profile(self):return {}
+            def thread(self,identifier,metadata=False):
+                assert not metadata, 'New history requires bodies; avoid a redundant metadata read'
+                data=provider_thread();data['id']=identifier
+                if identifier=='foreign':
+                    for message in data['messages']:message['labelIds']=['B']
+                return data
+        source={'version':1,'mailbox_key':'owner@example.test'}
+>       assert h._read_sync_thread(c,Reader(),sender,'foreign',routes,source,'business','a',None)==dict(threads=0,messages=0,conflicts=0)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_mail_history_pg.py:569: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/services/outreach_mail_history.py:283: in _read_sync_thread
+    data=reader.thread(external_id,metadata=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <tests.test_outreach_mail_history_pg.test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing.<locals>.Reader object at 0x1045200d0>
+identifier = 'foreign', metadata = True
+
+    def thread(self,identifier,metadata=False):
+>       assert not metadata, 'New history requires bodies; avoid a redundant metadata read'
+E       AssertionError: New history requires bodies; avoid a redundant metadata read
+E       assert not True
+
+tests/test_outreach_mail_history_pg.py:563: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history_pg.py::test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing
+1 failed, 29 deselected in 5.57s

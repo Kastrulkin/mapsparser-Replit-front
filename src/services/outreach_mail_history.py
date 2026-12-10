@@ -279,7 +279,7 @@ def _read_sync_thread(cursor,reader,sender_id,external_id,routes,connection,scop
     cursor.execute('SELECT * FROM outreach_mail_threads WHERE sender_account_id=%s AND provider_thread_id=%s',
                    (sender_id,external_id))
     old=dict(cursor.fetchone() or {})
-    if callable(getattr(reader,'profile',None)):
+    if old and callable(getattr(reader,'profile',None)):
         data=reader.thread(external_id,metadata=True)
         _verify_sync_write(cursor,sender_id,connection['version'],guard)
         labels={label for m in data.get('messages') or [] for label in m.get('labelIds') or []}
@@ -495,7 +495,8 @@ def _gmail_thread_detail(cursor, identifier, scope, business):
     if not row:raise PermissionError('Переписка недоступна')
     item=thread_public(row)
     cursor.execute('SELECT * FROM outreach_mail_messages WHERE thread_id=%s ORDER BY occurred_at,provider_message_id',(identifier,))
-    item['messages']=[dict(r) for r in cursor.fetchall()]
+    original='https://mail.google.com/mail/u/?authuser='+quote(row.get('mailbox_key') or '')+'#all/'
+    item['messages']=[{**dict(r),'original_url':original+r['provider_message_id']} for r in cursor.fetchall()]
     cursor.execute('''SELECT external_url,status,metadata_json->>'external_type' external_type,
         (metadata_json->>'provider_task_completed')='true' completed
         FROM outreach_external_task_bindings WHERE workstream_id=%s AND status='active' ''',(item.get('workstream_id'),))
