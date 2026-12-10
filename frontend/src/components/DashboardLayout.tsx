@@ -1,3 +1,4 @@
+import { dashboardAutomationPlanCopy } from '@/i18n/dashboardAutomationPlanCopy';
 import { dashboardChannelPlanCopy } from '@/i18n/dashboardChannelPlanCopy';
 import { dashboardWebAnalyticsPlanCopy } from "@/i18n/dashboardWebAnalyticsPlanCopy";
 import { dashboardContentPlanCopy } from "@/i18n/dashboardContentPlanCopy";
@@ -67,7 +68,7 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
   { path: '/dashboard/operator', capability: 'operator', title: dashboardOperatorPlanCopy.ru.operator[0], hint: dashboardOperatorPlanCopy.ru.operator[1], previewItems: dashboardOperatorPlanCopy.ru.operator.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.operator[5] },
   { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: dashboardChannelPlanCopy.ru.radar[0], hint: dashboardChannelPlanCopy.ru.radar[1], previewItems: dashboardChannelPlanCopy.ru.radar.slice(2, 5), nextAction: dashboardChannelPlanCopy.ru.radar[5] },
-  { path: '/dashboard/agents', capability: 'agents', title: 'Автоматизация входит в тариф «Управление»', hint: 'Настройка и запуск автоматизаций доступны на старшем тарифе.', previewItems: ['Задачи по расписанию', 'Результаты и статусы', 'Ручные подтверждения важных шагов'], nextAction: 'После оплаты выберите первую повторяющуюся задачу для настройки.' },
+  { path: '/dashboard/agents', capability: 'agents', title: dashboardAutomationPlanCopy.ru[0], hint: dashboardAutomationPlanCopy.ru[1], previewItems: dashboardAutomationPlanCopy.ru.slice(2, 5), nextAction: dashboardAutomationPlanCopy.ru[5] },
   { path: '/dashboard/chats', capability: 'chats', title: dashboardChannelPlanCopy.ru.chats[0], hint: dashboardChannelPlanCopy.ru.chats[1], previewItems: dashboardChannelPlanCopy.ru.chats.slice(2, 5), nextAction: dashboardChannelPlanCopy.ru.chats[5] },
 ];
 
@@ -390,6 +391,7 @@ export const DashboardLayout = () => {
     : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
     : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language]
     : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language]
+    : lockedPaidSection?.capability === 'agents' ? dashboardAutomationPlanCopy[language]
     : lockedPaidSection?.capability === 'telegram_radar' ? dashboardChannelPlanCopy[language].radar
     : lockedPaidSection?.capability === 'chats' ? dashboardChannelPlanCopy[language].chats
     : lockedPaidSection?.path === '/dashboard/operator' ? dashboardOperatorPlanCopy[language].operator

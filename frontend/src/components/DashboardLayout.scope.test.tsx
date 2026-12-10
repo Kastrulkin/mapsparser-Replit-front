@@ -81,6 +81,7 @@ const renderLayout = (path = '/dashboard') => render(
         <Route path="web-analytics" element={<ScopeProbe />} />
         <Route path="telegram-radar" element={<ScopeProbe />} />
         <Route path="chats" element={<ScopeProbe />} />
+        <Route path="agents" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
@@ -207,6 +208,7 @@ describe('DashboardLayout membership scope', () => {
 
   it.each([
     ['ar', '/dashboard/telegram-radar', 'متابعة تيليغرام ضمن خطة الخرائط', 'اختر خطة'],
+    ['fr', '/dashboard/agents', 'L’automatisation est incluse dans le forfait Gestion', 'Choisir une offre'],
     ['es', '/dashboard/chats', 'La bandeja del equipo está incluida en el plan Gestión', 'Elegir un plan'],
     ['de', '/dashboard/web-analytics', 'Website-Aktivität mit dem Tarif Karten messen', 'Tarif auswählen'],
     ['es', '/dashboard/content', 'Planifica tus redes sociales con el plan Gestión', 'Elegir un plan'],
