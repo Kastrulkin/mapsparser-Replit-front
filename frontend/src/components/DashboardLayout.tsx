@@ -123,7 +123,8 @@ export const DashboardLayout = () => {
   const chatRoute = Boolean(useMatch('/dashboard/operator'));
   const { language } = useLanguage();
   const planCopy = dashboardPlanCopy[language];
-  const [loadingLabel, chatLauncherLabel, chatPanel, chatError, collapseChat, openingChat] = dashboardShellCopy[language];
+  const [loadingLabel, , chatPanel, chatError, collapseChat, openingChat] = dashboardShellCopy[language];
+  const chatLauncherLabel = workCoherenceCopy(language).chat;
   const [chatOpen, setChatOpen] = useState(false);
   const [chatStarted, setChatStarted] = useState(false);
   const [chatRetry, setChatRetry] = useState(0);

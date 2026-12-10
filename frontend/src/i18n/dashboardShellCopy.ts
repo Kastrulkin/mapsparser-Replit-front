@@ -29,7 +29,7 @@ type ShellCopy = readonly [
 ];
 
 export const dashboardShellCopy: Record<Language, ShellCopy> = {
-  ru: ["Загружаем кабинет…", "Чат с помощником LocalOS", "Панель чата", "Не удалось открыть чат.", "Свернуть чат", "Открываем чат…"],
+  ru: ["Загружаем кабинет…", "Чат с помощником LocalOS", "Боковой чат", "Не удалось открыть чат.", "Свернуть чат", "Открываем чат…"],
   en: ["Loading your dashboard…", "Chat with the LocalOS assistant", "Chat panel", "Couldn’t open the chat.", "Collapse chat", "Opening chat…"],
   es: ["Cargando tu panel…", "Chatear con el asistente de LocalOS", "Panel de chat", "No se pudo abrir el chat.", "Contraer el chat", "Abriendo el chat…"],
   fr: ["Chargement de votre espace…", "Discuter avec l’assistant LocalOS", "Panneau de discussion", "Impossible d’ouvrir la discussion.", "Réduire la discussion", "Ouverture de la discussion…"],
