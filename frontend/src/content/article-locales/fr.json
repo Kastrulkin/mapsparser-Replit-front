@@ -189,60 +189,60 @@
     ]
   },
   {
-    "title": "Le client a annulé le rendez-vous deux heures à l'avance. Comment remplir une fenêtre ?",
+    "title": "Un client annule deux heures avant son rendez-vous. Comment remplir le créneau ?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "A 14h00 le client annule la manucure pour 16h00. La prochaine visite chez le maître est à 17h30. L'administrateur publie une histoire « La fenêtre est devenue disponible » et attend. Et dans la correspondance d’hier, il y a un message d’une cliente qui vient de demander à l’enregistrer après seize heures. La première chose à vérifier après l’annulation est de savoir qui a déjà demandé ce délai.",
+    "excerpt": "À 14 h, une cliente annule sa manucure prévue à 16 h. Le rendez-vous suivant est à 17 h 30. Avant de publier le créneau en story, regardez qui vous a déjà demandé une place après 16 h.",
     "category": "Clientèle",
     "tags": [
-      "Instituts de beauté",
-      "Annuler l'enregistrement",
-      "Liste d'attente",
-      "Travailler avec les clients"
+      "Salons de beauté",
+      "Annulations de rendez-vous",
+      "Liste d’attente",
+      "Suivi des clients"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
-    "coverAlt": "Chaise gratuite à la table de manucure du salon",
-    "seoTitle": "Comment remplir la fenêtre après avoir annulé un rendez-vous au salon - LocalOS",
-    "seoDescription": "Quatre étapes pour le salon après annulation de rendez-vous. Comment sélectionner un service, offrir du temps aux clients sur liste d'attente et compter les heures disponibles.",
+    "coverAlt": "Une chaise vide devant une table de manucure au salon",
+    "seoTitle": "Comment remplir un créneau annulé au dernier moment au salon | LocalOS",
+    "seoDescription": "Quatre étapes après une annulation au salon : choisir une prestation qui tient dans le créneau, contacter la liste d’attente et calculer les heures restées libres.",
     "draft": false,
     "body": [
       {
-        "title": "Étape 1 : Calculez ce qui rentre dans la fenêtre",
-        "body": "Il y a 90 minutes entre 16h00 et 17h30. S'il faut 10 minutes pour nettoyer et préparer la table, il en reste 80 pour le service lui-même.",
+        "title": "Étape 1. Voyez quelle prestation tient dans le créneau",
+        "body": "Entre 16 h et 17 h 30, vous avez 90 minutes. Si le nettoyage et la préparation de la table prennent 10 minutes, il reste 80 minutes pour la prestation.",
         "items": [
-          "Ouvrez le planning d'un maître spécifique et voyez ce qu'il a le temps de faire. Une manucure sans revêtement peut convenir, mais une manucure avec retrait et un nouveau revêtement peut occuper toute la fenêtre et retarder le prochain client. Vérifiez la durée avant d’offrir l’heure."
+          "Consultez le planning de la personne qui réalise la prestation avant de proposer le créneau. Une manucure sans vernis peut tenir dans le temps prévu, alors qu’une dépose suivie d’une nouvelle pose risque de faire attendre la cliente suivante."
         ]
       },
       {
-        "title": "Étape 2. Écrivez à ceux qui ont déjà demandé du temps",
-        "body": "Commencez évidemment par la liste d’attente. Si ce n'est pas encore le cas, ouvrez la correspondance récente. Quelqu'un a posé des questions sur la journée, quelqu'un s'est vu proposer une heure inopportune, quelqu'un a demandé d'appeler si une place se libérait chez son maître.",
+        "title": "Étape 2. Écrivez aux personnes qui ont déjà demandé ce créneau",
+        "body": "Commencez par la liste d’attente. Si vous n’en avez pas encore, relisez les messages récents. Une personne a peut-être demandé une place aujourd’hui, décliné l’heure proposée ou demandé à être prévenue si sa prothésiste habituelle se libère.",
         "items": [
-          "Si le moment et le service vous conviennent, écrivez spécifiquement :",
-          "\"Olga, bon après-midi ! Vous avez posé des questions sur la manucure d'Anna après quatre heures. Elle avait du temps libre aujourd'hui à 16h00. Nous aurons le temps de faire une manucure sans revêtement. Est-ce que ça vous convient ? \"",
-          "Dès que le client confirme l'entrée, inscrivez-la immédiatement dans le journal. Si votre temps libre a déjà été publié dans votre story, mettez à jour la publication afin que l'administrateur ne continue pas à répondre à une fenêtre occupée."
+          "Si l’heure et la prestation conviennent, dites précisément ce qui est disponible.",
+          "« Bonjour Olga, vous cherchiez une manucure avec Anna après 16 h. Elle a un créneau aujourd’hui à 16 h pour une manucure sans vernis. Cela vous conviendrait ? »",
+          "Dès que la cliente confirme, inscrivez le rendez-vous dans l’agenda. Si le créneau figurait dans une story, mettez-la à jour pour que l’accueil ne continue pas à répondre pour une place déjà prise."
         ]
       },
       {
-        "title": "Étape 3 : Construisez une liste d’attente pour la prochaine annulation",
-        "body": "Lorsque l'heure suggérée ne convient pas à la personne, demandez-lui si elle souhaite recevoir un SMS si un autre devient disponible. Notez le service, le technicien, les jours opportuns et le temps dont une personne a besoin pour se rendre au salon.",
+        "title": "Étape 3. Préparez une liste d’attente pour la prochaine annulation",
+        "body": "Si l’heure proposée ne convient pas, demandez à la cliente si elle souhaite être prévenue d’une autre disponibilité. Notez la prestation, la personne qu’elle préfère, ses jours de disponibilité et le délai dont elle a besoin.",
         "items": [
-          "\"Manucure, en semaine à partir de 16h00, n'importe quel maître, donne un préavis d'au moins une heure\" - cela suffit à l'administrateur pour comprendre rapidement qui convient à la fenêtre à 16h00."
+          "Une note comme « Manucure, en semaine après 16 h, peu importe la personne, prévenir au moins une heure avant » suffit pour savoir à qui écrire si un créneau de 16 h se libère."
         ]
       },
       {
-        "title": "Étape 4. À la fin de la semaine, comptez les heures.",
-        "body": "Disons qu’une semaine d’annulations et de non-présentations libère six heures dans le planning. Les visites qui ont eu lieu ont duré deux heures et demie. Trois heures et demie sont restées vides. Si après avoir annulé un rendez-vous d’une heure et demie, vous mettez en place un service d’une demi-heure, ne comptez que cette demi-heure.",
+        "title": "Étape 4. Comptez les heures à la fin de la semaine",
+        "body": "Imaginons que les annulations et les rendez-vous manqués aient libéré six heures. Les rendez-vous pris à leur place ont occupé deux heures et demie. Trois heures et demie sont restées libres. Si une prestation de 30 minutes remplit une partie d’un créneau de 90 minutes, comptez seulement les 30 minutes récupérées.",
         "items": [
-          "Voyez où il est le plus souvent laissé vide. Si les annulations arrivent plusieurs heures à l'avance et que vous devez à chaque fois rechercher des clients appropriés par correspondance, commencez par une liste d'attente. Si des fenêtres sont créées en raison de non-présentations, vérifiez comment vous confirmez les rendez-vous et si le client reçoit un rappel."
+          "Repérez les moments où les créneaux restent le plus souvent libres. Si les annulations arrivent quelques heures à l’avance et que vous devez fouiller les messages, créez une liste d’attente. Si les clients ne viennent pas sans prévenir, vérifiez comment les rendez-vous sont confirmés et si les rappels arrivent."
         ]
       },
       {
-        "title": "Automatisation du travail avec les clients",
-        "body": "Si vous souhaitez effectuer ce genre de travail régulièrement, commencez par une règle pour l'administrateur. Par exemple, lors de l'annulation, vérifiez d'abord qui attend ce service de ce spécialiste. Automatisation du travail avec les clients dans LocalOS.",
+        "title": "Suivre les clients avec LocalOS",
+        "body": "Donnez une consigne à l’accueil pour commencer. Après une annulation, vérifiez qui attend cette prestation avec la même personne. Découvrez comment automatiser le suivi client dans LocalOS.",
         "bodyLinks": [
           {
-            "text": "Automatisation du travail avec les clients dans LocalOS",
+            "text": "comment automatiser le suivi client dans LocalOS",
             "href": "/"
           }
         ]

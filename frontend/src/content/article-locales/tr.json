@@ -189,60 +189,60 @@
     ]
   },
   {
-    "title": "Müşteri randevuyu iki saat önceden iptal etti. Bir pencere nasıl doldurulur?",
+    "title": "Müşteri randevusunu iki saat önce iptal etti. Boş saati nasıl doldurursunuz?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "Saat 14:00'te müşteri saat 16:00'daki manikürü iptal eder. Ustaya bir sonraki ziyaret 17:30'dadır. Yönetici \"Pencere kullanılabilir hale geldi\" başlıklı bir hikaye yayınlar ve bekler. Ve dünkü yazışmalarda, kendisini saat dörtten sonra kaydetmeyi isteyen bir müşteriden gelen bir mesaj var. İptalden sonra kontrol edilmesi gereken ilk şey, bu süreyi kimin talep ettiğidir.",
+    "excerpt": "Saat 14.00’te bir müşteri 16.00’daki manikür randevusunu iptal ediyor. Uzmanın bir sonraki randevusu 17.30’da. Boş saati hikâyede paylaşmadan önce dörtten sonrası için daha önce kimin yer istediğine bakın.",
     "category": "Müşteriler",
     "tags": [
       "Güzellik salonları",
-      "Kaydı iptal et",
+      "Randevu iptali",
       "Bekleme listesi",
-      "Müşterilerle çalışmak"
+      "Müşteri takibi"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
-    "coverAlt": "Salondaki manikür masasında ücretsiz sandalye",
-    "seoTitle": "Salondaki randevuyu iptal ettikten sonra pencere nasıl doldurulur - LocalOS",
-    "seoDescription": "Randevuyu iptal ettikten sonra salon için dört adım. Bir hizmetin nasıl seçileceği, bekleme listesindeki müşterilere süre teklif edilmesi ve uygun saatlerin nasıl sayılacağı.",
+    "coverAlt": "Salondaki manikür masasının önünde boş bir sandalye",
+    "seoTitle": "Salonda son dakika iptali sonrası boş randevu nasıl doldurulur? | LocalOS",
+    "seoDescription": "Salonda iptal sonrası dört adım: süreye sığan hizmeti seçin, bekleme listesindeki müşterilere yazın, tercihleri kaydedin ve boş kalan saatleri hesaplayın.",
     "draft": false,
     "body": [
       {
-        "title": "Adım 1: Pencereye neyin sığacağını hesaplayın",
-        "body": "16:00 ile 17:30 arası 90 dakikadır. Masayı temizlemek ve hazırlamak 10 dakika sürüyorsa, geriye servis için 80 dakika kalıyor.",
+        "title": "1. Adım. Boş saate hangi hizmet sığar?",
+        "body": "16.00 ile 17.30 arasında 90 dakika var. Masayı temizlemek ve hazırlamak 10 dakika sürüyorsa hizmet için 80 dakika kalır.",
         "items": [
-          "Belirli bir ustanın programını açın ve ne yapacak zamanı olduğunu görün. Kaplamasız bir manikür sığabilir, ancak çıkarılmış ve yeni kaplamalı bir manikür tüm pencereyi kaplayabilir ve bir sonraki müşteriyi geciktirebilir. Zamanı teklif etmeden önce süreyi kontrol edin."
+          "Saati önermeden önce uzmanın programına bakın. Ojesiz manikür bu süreye sığabilir. Kalıcı ojeyi çıkarıp yenisini sürmek daha uzun sürebilir ve bir sonraki müşteriyi bekletebilir."
         ]
       },
       {
-        "title": "Adım 2. Daha önce süre isteyen kişilere yazın",
-        "body": "Açıkçası, bekleme listesiyle başlayın. Henüz orada değilse, son yazışmaları açın. Birisi bugünü sordu, birine uygunsuz bir saat teklif edildi, birisi efendisinde yer müsait olup olmadığını aramasını istedi.",
+        "title": "2. Adım. Daha önce bu saatlerde yer isteyenlere yazın",
+        "body": "Bekleme listesinden başlayın. Liste yoksa son mesajlara bakın. Biri bugün için yer sormuş, biri önerilen saati kabul etmemiş, biri de her zamanki uzmanı müsait olursa haber vermenizi istemiş olabilir.",
         "items": [
-          "Hem zaman hem de hizmet uygunsa, özellikle yazın:",
-          "\"Olga, iyi günler! Anna'nın manikürünü dörtten sonra sordunuz. Bugün saat 16:00'da boş vakti vardı. Kaplamasız manikür yapmak için vaktimiz olacak. Size uygun mu?",
-          "Müşteri girişi onayladığı anda bunu hemen günlüğe koyun. Boş zamanınız zaten hikayenizde yayınlandıysa, yöneticinin meşgul bir pencereye yanıt vermeye devam etmemesi için gönderiyi güncelleyin."
+          "Saat ve hizmet uygunsa, neyin mümkün olduğunu açıkça yazın.",
+          "“Merhaba Olga. Anna’ya saat dörtten sonra manikür için yer sormuştunuz. Bugün 16.00’da ojesiz manikür için boşluğu var. Size uyar mı?”",
+          "Müşteri onaylar onaylamaz randevuyu takvime ekleyin. Boş saati hikâyede paylaştıysanız gönderiyi güncelleyin. Böylece resepsiyon artık dolmuş bir saat için mesaj cevaplamaz."
         ]
       },
       {
-        "title": "3. Adım: Bir sonraki iptal için bir bekleme listesi oluşturun",
-        "body": "Önerilen saat kişiye uygun olmadığında, başka bir saat müsait olduğunda kendisine mesaj gönderilmesini isteyip istemediklerini sorun. Servisi, teknisyeni, uygun günleri ve kişinin salona gitmek için ne kadar zamana ihtiyacı olduğunu yazın.",
+        "title": "3. Adım. Sonraki iptal için bekleme listesi tutun",
+        "body": "Önerilen saat uygun değilse başka bir boşluk açıldığında haber almak isteyip istemediğini sorun. Hizmeti, tercih ettiği uzmanı ve günleri, ayrıca ne kadar önce haber verilmesi gerektiğini not edin.",
         "items": [
-          "\"Manikür, hafta içi saat 16:00'dan itibaren, herhangi bir usta, en az bir saat önceden haber verin\" - bu, yöneticinin saat 16:00'da pencereye kimin uygun olduğunu hızlı bir şekilde anlaması için yeterlidir."
+          "“Manikür, hafta içi 16.00’dan sonra, uzman fark etmez, en az bir saat önce haber verin” gibi bir not, 16.00 boşaldığında kime yazılacağını gösterir."
         ]
       },
       {
-        "title": "Adım 4. Haftanın sonunda saatleri sayın.",
-        "body": "Diyelim ki bir haftalık iptaller ve rezervasyonun kullanılmaması programda altı saat kazandırdı. Gerçekleşen ziyaretler iki buçuk saat sürdü. Üç buçuk saat boş kaldı. Bir buçuk saatlik randevuyu iptal ettikten sonra yarım saatlik bir hizmet ayarladıysanız, yalnızca o yarım saati sayın.",
+        "title": "4. Adım. Hafta sonunda boş kalan saatleri hesaplayın",
+        "body": "Diyelim ki iptaller ve gelmeyen müşteriler yüzünden bu hafta altı saat açıldı. Yerine alınan randevular iki buçuk saat sürdüyse üç buçuk saat boş kaldı. 90 dakikalık boşluğa 30 dakikalık hizmet koyduysanız yalnızca 30 dakikayı doldurulmuş sayın.",
         "items": [
-          "En sık nerede boş bırakıldığını görün. İptaller birkaç saat önceden gelirse ve her yazışmanızda uygun müşterileri aramanız gerekiyorsa, bir bekleme listesiyle başlayın. Rezervasyonun gelmemesi nedeniyle pencereler oluşturulduysa, randevuları nasıl onayladığınızı ve müşterinin bir hatırlatma alıp almadığını kontrol edin."
+          "Boşlukların en sık ne zaman oluştuğuna bakın. Müşteriler birkaç saat önce iptal ediyor ve her seferinde eski mesajlara dönüyorsanız bekleme listesi hazırlayın. Çoğu randevu haber verilmeden kaçırılıyorsa onay sürecini ve hatırlatmaların ulaşıp ulaşmadığını kontrol edin."
         ]
       },
       {
-        "title": "Müşterilerle çalışmanın otomasyonu",
-        "body": "Bu tür işleri düzenli olarak yapmak istiyorsanız yönetici için tek bir kuralla başlayın. Örneğin iptal ederken öncelikle bu uzmandan bu hizmeti kimin beklediğini kontrol edin. LocalOS'ta istemcilerle çalışmanın otomasyonu.",
+        "title": "LocalOS ile müşteri takibi",
+        "body": "Resepsiyon için bir kuralla başlayın. İptal olduğunda önce aynı uzmandan aynı hizmeti bekleyenlere bakın. LocalOS ile müşteri takibini nasıl otomatikleştirebileceğinizi öğrenin.",
         "bodyLinks": [
           {
-            "text": "LocalOS'ta istemcilerle çalışmanın otomasyonu",
+            "text": "LocalOS ile müşteri takibini nasıl otomatikleştirebileceğinizi",
             "href": "/"
           }
         ]

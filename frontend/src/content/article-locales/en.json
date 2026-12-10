@@ -189,60 +189,60 @@
     ]
   },
   {
-    "title": "The client canceled the appointment two hours in advance. How to fill a window?",
+    "title": "A client canceled two hours before their appointment. How do you fill the slot?",
     "slug": "kak-zapolnit-okno-posle-otmeny-zapisi",
-    "excerpt": "At 14:00 the client cancels the manicure for 16:00. The next visit to the master is at 17:30. The administrator posts a story “Window has become available” and waits. And in yesterday’s correspondence there is a message from a client who just asked to record her after four. The first thing to check after cancellation is who has already requested such time.",
+    "excerpt": "At 2 p.m. a client cancels their 4 p.m. manicure. The technician’s next appointment is at 5:30. Before posting the opening in your stories, check who has already asked for a time after four.",
     "category": "Clients",
     "tags": [
       "Beauty salons",
-      "Cancel recording",
-      "Waiting list",
-      "Working with clients"
+      "Appointment cancellations",
+      "Waitlists",
+      "Client management"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-cancellation/cover.jpg",
-    "coverAlt": "Free chair at the manicure table in the salon",
-    "seoTitle": "How to fill the window after canceling an appointment in the salon - LocalOS",
-    "seoDescription": "Four steps for the salon after canceling an appointment. How to select a service, offer time to clients on the waiting list and count available hours.",
+    "coverAlt": "An empty chair at a salon manicure station",
+    "seoTitle": "How to fill a last-minute cancellation at your salon | LocalOS",
+    "seoDescription": "Four steps for filling a last-minute salon cancellation. Check what fits, contact people on the waitlist, record their preferences, and count the hours that stayed empty.",
     "draft": false,
     "body": [
       {
-        "title": "Step 1: Calculate what fits in the window",
-        "body": "There are 90 minutes between 16:00 and 17:30. If it takes 10 minutes to clean and prepare the table, that leaves 80 for the service itself.",
+        "title": "Step 1. Check what fits in the slot",
+        "body": "From 4 to 5:30 p.m. you have 90 minutes. Allow 10 minutes to clean and reset the station, and that leaves 80 minutes for the appointment.",
         "items": [
-          "Open the schedule of a specific master and see what he has time to do. A manicure without a coating can fit, but a manicure with removal and a new coating can take up the entire window and delay the next client. Check the duration before you offer the time."
+          "Check the technician’s schedule before offering the slot. A manicure without polish might fit. Removing gel and reapplying it could run over and keep the next client waiting."
         ]
       },
       {
-        "title": "Step 2. Write to those who have already asked for time",
-        "body": "Obviously, start with the waiting list. If it is not there yet, open recent correspondence. Someone asked about today, someone was offered an inconvenient hour, someone asked to call if a place became available with their master.",
+        "title": "Step 2. Contact people who already asked for that time",
+        "body": "Start with the waitlist. If you don’t have one yet, look through recent messages. Someone might have asked about today, turned down an earlier time, or asked you to let them know if their usual technician had an opening.",
         "items": [
-          "If both the time and the service are suitable, write specifically:",
-          "“Olga, good afternoon! You asked about Anna's manicure after four. She had free time today at 16:00. We will have time to do a manicure without coating. Is it right for you?",
-          "As soon as the client confirms the entry, immediately put it in the journal. If your free time has already been posted in your story, update the post so that the administrator does not continue to respond to a busy window."
+          "If the time and service fit, tell the client exactly what’s available.",
+          "“Hi Olga, you asked about a manicure with Anna after four. She has an opening today at 4 p.m. for a manicure without polish. Does that work for you?”",
+          "As soon as the client confirms, add the appointment to the diary. If you posted the opening in your stories, update the post so the receptionist can stop replying about a slot that’s already taken."
         ]
       },
       {
-        "title": "Step 3: Build a waiting list for the next cancellation",
-        "body": "When the suggested time doesn't suit the person, ask if they'd like to be texted if another one becomes available. Write down the service, the technician, convenient days and how much time a person needs to get to the salon.",
+        "title": "Step 3. Keep a waitlist for the next cancellation",
+        "body": "If the suggested time doesn’t work, ask whether the client would like a message about the next opening. Note the service, preferred technician and days, and how much notice they need.",
         "items": [
-          "“Manicure, weekdays from 16:00, any master, give at least an hour’s notice” - this is enough for the administrator to quickly understand who is suitable for the window at 16:00."
+          "An entry such as “Manicure, weekdays after 4 p.m., any technician, at least one hour’s notice” tells the receptionist who to contact when a 4 p.m. slot opens up."
         ]
       },
       {
-        "title": "Step 4. At the end of the week, count the hours.",
-        "body": "Let’s say a week of cancellations and no-shows frees up six hours in the schedule. The visits that took place took two and a half hours. Three and a half hours remained empty. If, after canceling an hour and a half appointment, you set up a half hour service, count only that half hour.",
+        "title": "Step 4. Count the hours at the end of the week",
+        "body": "Say cancellations and no-shows freed up six hours this week. Replacement appointments took up two and a half hours, leaving three and a half hours empty. If you fill a 90-minute gap with a 30-minute service, count 30 minutes as recovered.",
         "items": [
-          "See where it is most often left empty. If cancellations arrive several hours in advance, and you have to search for suitable clients every time in correspondence, start with a waiting list. If windows are created due to no-shows, check how you confirm appointments and whether the client receives a reminder."
+          "Check when gaps occur most often. If people cancel a few hours ahead and you keep searching through old messages, start with a waitlist. If most gaps are no-shows, check how you confirm appointments and whether clients receive reminders."
         ]
       },
       {
-        "title": "Automation of work with clients",
-        "body": "If you want to do this kind of work regularly, start with one rule for the administrator. For example, when canceling, first check who is waiting for this service from this specialist. Automation of work with clients in LocalOS.",
+        "title": "Managing client follow-ups in LocalOS",
+        "body": "Give the receptionist one rule to start with. When a client cancels, check who is waiting for the same service with that technician. See how to automate client follow-ups in LocalOS.",
         "bodyLinks": [
           {
-            "text": "Automation of work with clients in LocalOS",
+            "text": "how to automate client follow-ups in LocalOS",
             "href": "/"
           }
         ]
