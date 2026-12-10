@@ -1,0 +1,78 @@
+[
+  {
+    "path": "frontend/src/i18n/automationRunStatusCopy.ts",
+    "sha256": "d3e5c80862c47d46d7dc36135a9c0b59b3dbc42b1db299afe91551a9fc71b1c3"
+  },
+  {
+    "path": "frontend/src/i18n/automationPreviewListsCopy.ts",
+    "sha256": "d1fbf1d80825166288f46c8fc5db34b87bc7912238f5ce74c9e78db2c91d7926"
+  },
+  {
+    "path": "frontend/src/i18n/influencerActionFeedback.ts",
+    "sha256": "8038db9bfcb058a8b765f78a88fdba504c0a7f39b96ceb0b49082c1c838883b1"
+  },
+  {
+    "path": "frontend/src/i18n/influencerWorkspaceEntryCopy.ts",
+    "sha256": "2f3f13e5bb9067c12989e103455359ee364528b80b8a3e1262deeca49c57b081"
+  },
+  {
+    "path": "frontend/src/i18n/automationSimulationCopy.ts",
+    "sha256": "606061b589c2d87ced4bb5b3d97048e9a2f393f0b569610e4c4e752199f6d2f8"
+  },
+  {
+    "path": "frontend/src/i18n/automationJournalText.ts",
+    "sha256": "bdf685e5b024efc7f6fd7be836688e518af9d7e73057cebe2c646d88acb47502"
+  },
+  {
+    "path": "frontend/src/i18n/automationOutcomeCopy.ts",
+    "sha256": "c86ead4ddb24f69683658d0158f2bfe976b29a93c87fa13cc34c93bc08a0f008"
+  },
+  {
+    "path": "frontend/src/i18n/automationReviewCopy.ts",
+    "sha256": "422ff415149128c14475e52a2e76ab7168cb18a21574041db0ce4280f09d8409"
+  },
+  {
+    "path": "frontend/src/i18n/automationRunProgressCopy.ts",
+    "sha256": "35083dba70b2f4295b8b6420e860a7b8c72cc5a1bc1534b7d90c12ddbd30d6d2"
+  },
+  {
+    "path": "frontend/src/i18n/influencerPublicationFormats.ts",
+    "sha256": "68a7991214a64f56bf737a844bed40b95e247f415d62c7c30e2a7420fd2071e2"
+  },
+  {
+    "path": "frontend/src/i18n/automationJournalCopy.ts",
+    "sha256": "e5314eab8b7e7259bf9bf2b7b42826cf10d797a3ee07f0528654d016422dd90e"
+  },
+  {
+    "path": "frontend/src/i18n/automationActionPlanCopy.ts",
+    "sha256": "b502f136949e6d99fb0659e7c9db6223cd5609270222cb204a62e98492f6c216"
+  },
+  {
+    "path": "frontend/src/i18n/automationResultCopy.ts",
+    "sha256": "59e743014752ec9188c47f5552d1ad736734a662a90a9ec20026eb23b5f38d30"
+  },
+  {
+    "path": "frontend/src/i18n/automationDestinationCopy.ts",
+    "sha256": "4e61f51eeb50c944de43bd9073fe0423b2700c76016122c93b6312426e2455a0"
+  },
+  {
+    "path": "frontend/src/i18n/automationNextStepCopy.ts",
+    "sha256": "1fb0cd4a3e0cc9c0b8e76f426812c59d8ddcdc2796747f626ead923fe83ede15"
+  },
+  {
+    "path": "frontend/src/i18n/automationPreviewCopy.ts",
+    "sha256": "9592c2d1b13a94d89d3a605f485129fa83c48c89b13c1b4197b7802d98b93f6e"
+  },
+  {
+    "path": "frontend/src/i18n/influencerApprovalFeedback.ts",
+    "sha256": "181e4a3e337f1de2b39e3566dadb3e051d1c53ccf67a20ff4de4634102343dd0"
+  },
+  {
+    "path": "frontend/src/pages/dashboard/InfluencerPromotionPage.tsx",
+    "sha256": "c34fd4734061944a8daad17a61d66085485332c64ca10a5ea8547c01d7b06e92"
+  },
+  {
+    "path": "frontend/src/pages/dashboard/agents/runs.tsx",
+    "sha256": "33f9342a78d8ab5fa5981a77a3bc6da345a0dd24eed0b1090c1130edb4d99920"
+  }
+]

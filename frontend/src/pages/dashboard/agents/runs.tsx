@@ -1,3 +1,17 @@
+import { automationReviewCopy } from '@/i18n/automationReviewCopy';
+import { automationActionPlanCopy } from '@/i18n/automationActionPlanCopy';
+import { automationPreviewListsCopy } from '@/i18n/automationPreviewListsCopy';
+import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
+import { automationSimulationCopy } from '@/i18n/automationSimulationCopy';
+import { automationPreviewCopy } from '@/i18n/automationPreviewCopy';
+import { automationDestinationCopy } from '@/i18n/automationDestinationCopy';
+import { automationOutcomeCopy } from '@/i18n/automationOutcomeCopy';
+import { automationResultCopy } from '@/i18n/automationResultCopy';
+import { localizeAutomationJournalText } from '@/i18n/automationJournalText';
+import { automationJournalCopy } from '@/i18n/automationJournalCopy';
+import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
+import { LanguageContext, useLanguage } from '@/i18n/LanguageContext.logic';
+import { automationRunProgressCopy } from '@/i18n/automationRunProgressCopy';
 import {
 	Activity,
 	AlertTriangle,
@@ -14,7 +28,7 @@ import {
 	ShieldCheck
 } from 'lucide-react';
 import type React from 'react';
-import { useState } from 'react';
+import { useContext, useState } from 'react';
 import { MapCardReport } from './map-card-report';
 import { MapCardInitialAudit } from './map-card-initial-audit';
 import { getMapCardReport } from './map-card-report.logic';
@@ -29,7 +43,6 @@ import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
 import {
 	genericRunStages,
-	humanizeCategory,
 	humanizeMeta,
 	humanizeStatus,
 	learningTriggerOptions,
@@ -90,11 +103,16 @@ const AGENT_BLUEPRINT_LEGACY_SOURCE_CONTRACT_LABELS = [
   'reserve ${item.billing_summary?.reserved_tokens',
 ];
 
-const StatusBadge = ({ status }: { status: string }) => (
-  <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1', statusTone[status] || 'bg-slate-50 text-slate-600 ring-slate-200')}>
-    {userFacingAgentTechText(humanizeStatus(status))}
-  </span>
-);
+const StatusBadge = ({ status }: { status: string }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const russianLabel = userFacingAgentTechText(humanizeStatus(status));
+
+  return (
+    <span className={cn('inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ring-1', statusTone[status] || 'bg-slate-50 text-slate-600 ring-slate-200')}>
+      {automationRunStatusCopy(language, status, russianLabel)}
+    </span>
+  );
+};
 
 export const AgentRunReviewPanel = ({
   review,
@@ -121,6 +139,10 @@ export const AgentRunReviewPanel = ({
   onActivateFeedbackVersion: (versionId: string) => void;
   onRollbackFeedbackVersion: (versionId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [journalTitle, description, nextVersion, setup, extract, rules, unset, used, connected, empty, emptyHelp] = automationReviewCopy[language];
+  const [, , , task, sources] = automationJournalCopy[language];
+  const [, , , , [result]] = automationRunProgressCopy[language];
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const noticeVersionId = feedbackVersionNotice?.version_id || '';
   const previousVersionId = feedbackVersionNotice?.previous_version_id || '';
@@ -129,33 +151,33 @@ export const AgentRunReviewPanel = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="mb-3 flex items-center justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-950">Журнал запуска</div>
+          <div className="text-sm font-semibold text-slate-950">{journalTitle}</div>
           <div className="mt-1 text-xs text-slate-500">
-            Входные данные, что агент извлёк, какие правила применил, результат и ручной контроль.
-            {latestVersionNumber ? ` Следующий запуск пойдёт на v${latestVersionNumber}.` : ''}
+            {description}
+            {latestVersionNumber ? ` ${nextVersion.replace('{version}', `v${latestVersionNumber}`)}` : ''}
           </div>
         </div>
         {review?.run_status ? <StatusBadge status={review.run_status} /> : null}
       </div>
       <div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(16rem,0.7fr)]">
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Как настроен агент</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{setup}</div>
           <div className="mt-2 space-y-1 text-sm leading-6 text-slate-700">
-            <div><span className="font-medium text-slate-950">Задача:</span> {userFacingAgentTechText(String(review?.setup?.workflow_description || 'не задана'))}</div>
-            <div><span className="font-medium text-slate-950">Извлечь:</span> {userFacingAgentTechText(String(review?.setup?.extraction_rules || 'не задано'))}</div>
-            <div><span className="font-medium text-slate-950">Правила:</span> {userFacingAgentTechText(String(review?.setup?.processing_rules || 'не заданы'))}</div>
-            <div><span className="font-medium text-slate-950">Результат:</span> {userFacingAgentTechText(String(review?.setup?.output_format || 'не задан'))}</div>
+            <div><span className="font-medium text-slate-950">{task}:</span> {userFacingAgentTechText(String(review?.setup?.workflow_description || unset))}</div>
+            <div><span className="font-medium text-slate-950">{extract}:</span> {userFacingAgentTechText(String(review?.setup?.extraction_rules || unset))}</div>
+            <div><span className="font-medium text-slate-950">{rules}:</span> {userFacingAgentTechText(String(review?.setup?.processing_rules || unset))}</div>
+            <div><span className="font-medium text-slate-950">{result}:</span> {userFacingAgentTechText(String(review?.setup?.output_format || unset))}</div>
           </div>
         </div>
         <div className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
-          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">Источники</div>
+          <div className="text-xs font-semibold uppercase tracking-wide text-slate-500">{sources}</div>
           {review?.used_sources?.length ? (
             <div className="mb-3">
-              <div className="mb-2 text-xs font-medium text-slate-700">Использовано в последнем запуске</div>
+              <div className="mb-2 text-xs font-medium text-slate-700">{used}</div>
               <AgentSourcesList sources={review.used_sources} compact />
             </div>
           ) : null}
-          <div className="mb-2 text-xs font-medium text-slate-700">Подключено к агенту</div>
+          <div className="mb-2 text-xs font-medium text-slate-700">{connected}</div>
           <AgentSourcesList sources={review?.sources || []} />
         </div>
       </div>
@@ -164,7 +186,7 @@ export const AgentRunReviewPanel = ({
           {journal.map((entry, index) => <JournalEntryCard key={`${entry.kind || 'entry'}-${entry.title || index}`} entry={entry} />)}
         </div>
       ) : (
-        <DashboardEmptyState title="Журнал появится после запуска" description="Запустите агента, чтобы увидеть входные данные, выводы, правила и результат." />
+        <DashboardEmptyState title={empty} description={emptyHelp} />
       )}
       <div className="mt-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
         <div className="flex flex-wrap items-start justify-between gap-3">
@@ -261,6 +283,9 @@ export const GenericRunProgress = ({
   activeRun: AgentRun | null;
   pendingApproval: AgentApproval | null;
 }) => {
+  const { language } = useLanguage();
+  const [title, description, input, extraction, output, approval] = automationRunProgressCopy[language];
+  const stageLabels: Record<string, readonly [string, string]> = { input, extraction, output, approval };
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const stepStatuses = buildStepStatusMap(activeRun?.steps || []);
   const hasRunData = Boolean(activeRun || journal.length || review?.has_run);
@@ -273,9 +298,9 @@ export const GenericRunProgress = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-950">Путь {humanizeCategory(category).toLowerCase()}-агента</div>
+          <div className="text-sm font-semibold text-slate-950">{title}</div>
           <div className="mt-1 text-sm leading-6 text-slate-600">
-            Агент проходит понятный цикл: данные, понимание, результат и ручной контроль. Технические детали спрятаны ниже.
+            {description}
           </div>
         </div>
         {activeRun?.status || review?.run_status ? <StatusBadge status={activeRun?.status || review?.run_status || ''} /> : null}
@@ -284,7 +309,8 @@ export const GenericRunProgress = ({
         {genericRunStages.map((stage) => {
           const entry = findJournalEntryForGenericStage(journal, stage.kind);
           const stageStatus = getGenericStageStatus(stage.kind, entry, stepStatuses, pendingApproval);
-          const detail = getGenericStageDetail(stage.kind, entry, category, pendingApproval);
+          const hasDetails = language === 'ru' || entry || (stage.kind === 'approval' && pendingApproval);
+          const detail = hasDetails ? getGenericStageDetail(stage.kind, entry, category, pendingApproval) : undefined;
           const Icon = stage.icon;
           return (
             <div
@@ -311,8 +337,8 @@ export const GenericRunProgress = ({
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-slate-950">{stage.title}</div>
-                    <div className="mt-0.5 text-xs text-slate-500">{stage.description}</div>
+                    <div className="text-sm font-semibold text-slate-950">{stageLabels[stage.kind]?.[0] || stage.title}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">{stageLabels[stage.kind]?.[1] || stage.description}</div>
                   </div>
                 </div>
                 {stageStatus ? <StatusBadge status={stageStatus} /> : null}
@@ -396,6 +422,14 @@ export const OutreachRunProgress = ({ review, activeRun }: { review: AgentReview
 };
 
 export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [step, detailTitle, technical, task, sources, connected, extracted, processed, status] = automationJournalCopy[language];
+  const [, , input, extraction, output, approval] = automationRunProgressCopy[language];
+  const kindLabels = new Map([['input', input[0]], ['extraction', extraction[0]], ['output', output[0]], ['approval', approval[0]]]);
+  const detailLabels = new Map([
+    ['Задача', task], ['Источники', sources], ['Подключено источников', connected],
+    ['Извлечено элементов', extracted], ['Что обработано', processed], ['Статус', status],
+  ]);
   const payload = entry.payload || {};
   const details = Array.isArray(entry.details) ? entry.details : [];
   return (
@@ -404,11 +438,11 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <span className="rounded-full bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-              {humanizeMeta(entry.kind || 'step')}
+              {kindLabels.get(entry.kind || '') || (entry.kind ? humanizeMeta(entry.kind) : step)}
             </span>
-            <div className="text-sm font-semibold text-slate-950">{entry.title || 'Шаг запуска'}</div>
+            <div className="text-sm font-semibold text-slate-950">{entry.title ? localizeAutomationJournalText(entry.title, language) : step}</div>
           </div>
-          {entry.summary ? <div className="mt-2 text-sm leading-6 text-slate-600">{userFacingAgentTechText(entry.summary)}</div> : null}
+          {entry.summary ? <div className="mt-2 text-sm leading-6 text-slate-600">{userFacingAgentTechText(localizeAutomationJournalText(entry.summary, language))}</div> : null}
         </div>
         {entry.status ? <StatusBadge status={entry.status} /> : null}
       </div>
@@ -416,7 +450,7 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
         <div className="mt-3 grid gap-2 md:grid-cols-2">
           {details.map((detail) => (
             <div key={`${detail.label || ''}-${detail.value || ''}`} className="rounded-lg bg-white px-3 py-2 text-xs leading-5 ring-1 ring-slate-200">
-              <div className="font-medium text-slate-950">{detail.label || 'Деталь'}</div>
+              <div className="font-medium text-slate-950">{detail.label ? detailLabels.get(detail.label) || detail.label : detailTitle}</div>
               <div className="mt-1 text-slate-600">{detail.value || ''}</div>
             </div>
           ))}
@@ -424,7 +458,7 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
       ) : null}
       <HumanPayloadView payload={payload} />
       <details className="mt-3">
-        <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-900">Технический журнал</summary>
+        <summary className="cursor-pointer text-xs font-medium text-slate-500 hover:text-slate-900">{technical}</summary>
         <pre className="mt-2 max-h-72 overflow-auto rounded-lg bg-slate-950 p-3 text-[11px] leading-5 text-slate-100">
           {JSON.stringify(payload, null, 2)}
         </pre>
@@ -434,6 +468,8 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
 };
 
 export const HumanPayloadView = ({ payload }: { payload: Record<string, unknown> }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [clarify, sources] = automationResultCopy[language];
   const result = toRecordOrNull(payload.result);
   const items = Array.isArray(payload.items) ? payload.items : [];
   const missing = Array.isArray(payload.missing_information) ? payload.missing_information : [];
@@ -443,12 +479,12 @@ export const HumanPayloadView = ({ payload }: { payload: Record<string, unknown>
     <div className="mt-3 space-y-2 text-xs leading-5 text-slate-700">
       {missing.length ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-2 text-amber-800">
-          Нужно уточнить: {missing.map((item) => String(item)).join(', ')}
+          {clarify}: {missing.map((item) => String(item)).join(', ')}
         </div>
       ) : null}
       {provenance.length ? (
         <div className="rounded-lg bg-white px-2 py-2 ring-1 ring-slate-200">
-          Источники: {provenance.map((item) => String(item)).join(', ')}
+          {sources}: {provenance.map((item) => String(item)).join(', ')}
         </div>
       ) : null}
       {items.length ? (
@@ -478,12 +514,14 @@ const resultReplyDraftValues = (result: Record<string, unknown>): unknown[] => {
   return toRecordOrNull(result.reply_drafts) ? [result.reply_drafts] : [];
 };
 
-const resultPrimaryItems = (result: Record<string, unknown>): HumanResultPrimaryItem[] => {
+const resultPrimaryItems = (result: Record<string, unknown>, language: keyof typeof automationResultCopy): HumanResultPrimaryItem[] => {
+  const [, , replyLabel, recipient, post, draft, email, message, resultLabel, subjectLabel] = automationResultCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const replyDrafts = resultReplyDraftValues(result);
   const replies = replyDrafts.flatMap((value, index) => {
     if (typeof value === 'string' && value.trim()) {
       return [{
-        label: replyDrafts.length > 1 ? `Готовый ответ ${index + 1}` : 'Готовый ответ',
+        label: replyDrafts.length > 1 ? `${replyLabel} ${numbers.format(index + 1)}` : replyLabel,
         text: value.trim(),
       }];
     }
@@ -493,31 +531,32 @@ const resultPrimaryItems = (result: Record<string, unknown>): HumanResultPrimary
     if (!text) return [];
     const context = nonEmptyText(item.review_text || item.review || item.recipient || item.author_name);
     return [{
-      label: replyDrafts.length > 1 ? `Готовый ответ ${index + 1}` : 'Готовый ответ',
+      label: replyDrafts.length > 1 ? `${replyLabel} ${numbers.format(index + 1)}` : replyLabel,
       text,
-      context: context ? `Для: ${context}` : undefined,
+      context: context ? `${recipient}: ${context}` : undefined,
     }];
   });
   if (replies.length) return replies;
 
   const directCandidates = [
-    { key: 'post_text', label: 'Готовый текст поста' },
-    { key: 'draft_text', label: 'Готовый черновик' },
-    { key: 'reply', label: 'Готовый ответ' },
-    { key: 'body', label: 'Готовое письмо' },
-    { key: 'message', label: 'Готовое сообщение' },
-    { key: 'text', label: 'Готовый результат' },
+    { key: 'post_text', label: post },
+    { key: 'draft_text', label: draft },
+    { key: 'reply', label: replyLabel },
+    { key: 'body', label: email },
+    { key: 'message', label: message },
+    { key: 'text', label: resultLabel },
   ];
   for (const candidate of directCandidates) {
     const text = nonEmptyText(result[candidate.key]);
     if (!text) continue;
     const subject = candidate.key === 'body' ? nonEmptyText(result.subject) : '';
-    return [{ label: candidate.label, text, context: subject ? `Тема: ${subject}` : undefined }];
+    return [{ label: candidate.label, text, context: subject ? `${subjectLabel}: ${subject}` : undefined }];
   }
   return [];
 };
 
-const resultDestination = (result: Record<string, unknown>) => {
+const resultDestination = (result: Record<string, unknown>, language: keyof typeof automationDestinationCopy) => {
+  const copy = automationDestinationCopy[language];
   const savedDestination = toRecordOrNull(result.saved_destination) || {};
   const urlKeys = ['content_plan_url', 'localos_url', 'result_url', 'item_url', 'message_url', 'telegram_url', 'url'];
   let url = '';
@@ -540,8 +579,8 @@ const resultDestination = (result: Record<string, unknown>) => {
   if (status === 'needs_future_date') {
     return {
       tone: 'warning',
-      title: 'Результат пока не сохранён',
-      detail: nonEmptyText(savedDestination.message) || 'Выберите новую дату для сохранения результата.',
+      title: copy.notSaved,
+      detail: (language === 'ru' && nonEmptyText(savedDestination.message)) || copy.chooseDate,
       url: '',
       cta: '',
     };
@@ -549,46 +588,46 @@ const resultDestination = (result: Record<string, unknown>) => {
   if (isContentPlan) {
     return {
       tone: 'success',
-      title: 'Черновик сохранён в контент-план',
-      detail: nonEmptyText(savedDestination.scheduled_for) ? `Дата: ${nonEmptyText(savedDestination.scheduled_for)}` : 'Результат находится в разделе «Контент».',
+      title: copy.contentSaved,
+      detail: nonEmptyText(savedDestination.scheduled_for) ? `${copy.date}: ${nonEmptyText(savedDestination.scheduled_for)}` : copy.contentDetail,
       url,
-      cta: 'Открыть в контент-плане',
+      cta: copy.contentOpen,
     };
   }
   if (isReviews) {
     return {
       tone: 'success',
-      title: 'Черновик сохранён в разделе «Отзывы»',
-      detail: 'Публикация не выполнялась. Проверьте ответ перед использованием.',
+      title: copy.reviewSaved,
+      detail: copy.reviewDetail,
       url,
-      cta: 'Открыть отзывы',
+      cta: copy.reviewOpen,
     };
   }
   if (isTelegram && externalDispatchPerformed) {
     return {
       tone: 'success',
-      title: 'Сообщение отправлено в Telegram',
-      detail: 'Отправка выполнена после подтверждения.',
+      title: copy.sent,
+      detail: copy.sentDetail,
       url,
-      cta: 'Открыть сообщение',
+      cta: copy.sentOpen,
     };
   }
   if (isTelegram) {
     return {
       tone: 'neutral',
-      title: 'Сообщение подготовлено, но не отправлено',
-      detail: 'Проверьте текст перед отправкой в Telegram.',
+      title: copy.draft,
+      detail: copy.draftDetail,
       url,
-      cta: url ? 'Открыть черновик' : '',
+      cta: url ? copy.draftOpen : '',
     };
   }
   if (isSaved) {
     return {
       tone: 'success',
-      title: 'Результат сохранён в LocalOS',
-      detail: 'Откройте запись, чтобы продолжить работу с результатом.',
+      title: copy.localSaved,
+      detail: copy.localDetail,
       url,
-      cta: url ? 'Открыть сохранённый результат' : '',
+      cta: url ? copy.localOpen : '',
     };
   }
   return null;
@@ -603,6 +642,8 @@ export const HumanResultView = ({
   result: Record<string, unknown>;
   resultState?: 'missing' | 'prepared' | 'saved' | 'blocked';
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const outcome = automationOutcomeCopy[language];
   const mapReport = getMapCardReport(result);
   if (mapReport) {
     if (mapReport.kind === 'preparation' && mapReport.preview !== true && mapReport.legacy_report !== true && runId) return <>
@@ -614,8 +655,8 @@ export const HumanResultView = ({
   }
   const savedDestination = toRecordOrNull(result.saved_destination);
   const destinationStatus = String(savedDestination?.status || '').toLowerCase();
-  const primaryItems = resultPrimaryItems(result);
-  const destination = resultDestination(result);
+  const primaryItems = resultPrimaryItems(result, language);
+  const destination = resultDestination(result, language);
   const technicalKeys = new Set([
     'status', 'schema', 'provider', 'capability', 'trace_id', 'run_id', 'step_id', 'source_run_id',
     'external_dispatch_performed', 'dispatch_state', 'raw', 'payload', 'metadata', 'sentiment',
@@ -657,7 +698,7 @@ export const HumanResultView = ({
     'provenance',
     'delivery_state',
     'publish_state',
-  ];
+  ] satisfies (keyof typeof outcome)[];
   const secondaryEntries = secondaryKeys
     .map((key) => ({ key, value: result[key] }))
     .filter((entry) => hasBusinessValue(entry.key, entry.value));
@@ -706,16 +747,16 @@ export const HumanResultView = ({
       {!destination && primaryItems.length && resultState ? (
         <div className="rounded-xl bg-slate-100 px-4 py-3 text-sm leading-6 text-slate-700">
           {resultState === 'saved'
-            ? 'Результат сохранён в истории этой работы.'
+            ? outcome.saved
             : resultState === 'blocked'
-              ? 'Результат подготовлен, но следующий шаг остановлен до вашего решения.'
-              : 'Результат подготовлен и сохранён в истории. Наружу ничего не отправлялось.'}
+              ? outcome.blocked
+              : outcome.prepared}
         </div>
       ) : null}
 
       {reviewReason ? (
         <div className="rounded-xl bg-amber-50 px-4 py-3 text-sm leading-6 text-amber-950 shadow-[inset_0_0_0_1px_rgba(217,119,6,0.18)]">
-          <div className="font-semibold">Проверьте перед использованием</div>
+          <div className="font-semibold">{outcome.review}</div>
           <div className="mt-1">{reviewReason}</div>
         </div>
       ) : null}
@@ -724,7 +765,7 @@ export const HumanResultView = ({
         <div className="divide-y divide-slate-100 rounded-xl bg-white px-4 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
           {secondaryEntries.slice(0, 5).map(({ key, value }) => (
             <div key={key} className="py-3">
-              <div className="text-xs font-semibold uppercase text-slate-500">{resultFieldLabels[key] || humanizeMeta(key)}</div>
+              <div className="text-xs font-semibold uppercase text-slate-500">{outcome[key] || resultFieldLabels[key] || humanizeMeta(key)}</div>
               <div className="mt-1 text-sm leading-6 text-slate-700">{formatPayloadValue(value)}</div>
             </div>
           ))}
@@ -743,13 +784,13 @@ export const HumanResultView = ({
 
       {primaryItems.length || secondaryEntries.length || entries.length || destinationStatus === 'needs_future_date' ? null : (
         <div className="rounded-xl bg-white px-4 py-3 text-sm leading-6 text-slate-600 shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)]">
-          Агент завершил шаги, но не сохранил отдельный бизнес-результат. Откройте технические детали запуска для диагностики.
+          {outcome.empty}
         </div>
       )}
 
       {result.rules_applied ? (
         <details>
-          <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-slate-500 hover:text-slate-900">Как агент подготовил результат</summary>
+          <summary className="min-h-10 cursor-pointer py-2 text-sm font-medium text-slate-500 hover:text-slate-900">{outcome.method}</summary>
           <div className="pb-2 text-sm leading-6 text-slate-600">{formatPayloadValue(result.rules_applied)}</div>
         </details>
       ) : null}
@@ -1050,6 +1091,10 @@ export const PreviewRunSummaryPanel = ({
   onNextStepAction?: (nextStep: string) => void;
   onActivateVersion?: (versionId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [title, headline, safe, caution, task, data, review, details, taskFallback, reviewFallback, dataFallback] = automationPreviewCopy[language];
+  const [stepsTitle, resultsTitle, noListedSteps, noResults, retained, decision,
+    externalAction, awaiting, manualApproval] = automationPreviewListsCopy[language];
   const inputPreviewContext = runInput.preview_context && typeof runInput.preview_context === 'object' ? toRecordOrNull(runInput.preview_context) || {} : {};
   const isPreview = Boolean(summary?.is_preview || runInput.preview_mode);
   if (!isPreview) {
@@ -1072,12 +1117,20 @@ export const PreviewRunSummaryPanel = ({
   const policyEnvelope = toRecordOrNull(summary?.policy_envelope) || toRecordOrNull(runInput.policy_envelope) || {};
   const approvalGate = toRecordOrNull(summary?.approval_gate) || {};
   const providerBindings = Array.isArray(runInput.provider_bindings) ? runInput.provider_bindings : [];
-  const understoodTask = String(summary?.understood_task || objectValue(inputPreviewContext, 'understood_task') || objectValue(runInput, 'goal') || 'LocalOS проверяет агента на безопасном примере.');
-  const manualControl = String(summary?.manual_control || objectValue(inputPreviewContext, 'manual_control') || 'Перед внешним действием нужен approval.');
+  const understoodTask = String(summary?.understood_task || objectValue(inputPreviewContext, 'understood_task') || objectValue(runInput, 'goal') || taskFallback);
+  const manualControl = String(summary?.manual_control || objectValue(inputPreviewContext, 'manual_control') || reviewFallback);
   const safePreview = summary?.safe_preview !== false && runInput.external_side_effects_allowed === false;
+  const noExternalActions = safePreview && summary?.external_actions_performed !== true;
   const nextStep = String(summary?.next_step || 'review_preview');
+  const [nextTitle, connect, fix, decisions, check, reviewRun, enable, active,
+    reviewHelp, decisionHelp, activeHelp, ready] = automationNextStepCopy[language];
+  const nextActions = new Map([
+    ['connect_required_integrations', connect], ['fix_preview_error', fix],
+    ['review_approvals', decisions], ['check_activation_gate', check], ['review_preview', reviewRun],
+  ]);
+  const localizedNextAction = nextActions.get(nextStep) || reviewRun;
   const nextStepLabel = String(summary?.next_step_label || 'Проверить preview');
-  const nextStepDescription = String(summary?.next_step_description || summary?.activation_hint || 'Проверьте результат preview и следующий шаг агента.');
+  const nextStepDescription = String((language === 'ru' && (summary?.next_step_description || summary?.activation_hint)) || reviewHelp);
   const activationVersionId = String(activationGate?.active_version_id || runInput.blueprint_version_id || '');
   const isCurrentVersionAlreadyActive = Boolean(activationVersionId && currentActiveVersionId && activationVersionId === currentActiveVersionId);
   const canActivateFromPreview = activationGate?.can_activate === true && Boolean(activationVersionId);
@@ -1086,74 +1139,77 @@ export const PreviewRunSummaryPanel = ({
   const eventType = String(sourceEvent.event_type || runInput.trigger || 'manual.preview');
   const compiledStepsValue = objectValue(inputPreviewContext, 'steps');
   const compiledSteps = Array.isArray(compiledStepsValue) ? compiledStepsValue : [];
+  const [, , , input, access, needsAccess, accessChecked, workflow, completed, planned, noSteps,
+    approval, waiting, checked, activation, canActivate] = automationSimulationCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const simulationSteps = [
     {
       key: 'input',
-      title: 'Входные данные',
+      title: input,
       status: safePreview ? 'completed' : 'pending',
       detail: eventType,
     },
     {
       key: 'preflight',
-      title: 'Проверка доступов',
+      title: access,
       status: summary?.preflight_ready === false ? 'blocked' : 'completed',
-      detail: summary?.preflight_ready === false ? 'нужны подключения' : 'подключения, лимиты и правила безопасности проверены',
+      detail: summary?.preflight_ready === false ? needsAccess : accessChecked,
     },
     {
       key: 'workflow',
-      title: 'Проверенная логика',
+      title: workflow,
       status: completedSteps.length ? 'completed' : 'pending',
       detail: completedSteps.length
-        ? `${completedSteps.length} шагов выполнено`
+        ? completed.replace('{count}', numbers.format(completedSteps.length))
         : compiledSteps.length
-        ? `${compiledSteps.length} шагов в плане`
-        : 'шаги появятся после запуска',
+        ? planned.replace('{count}', numbers.format(compiledSteps.length))
+        : noSteps,
     },
     {
       key: 'approval',
-      title: 'Ручное подтверждение',
+      title: approval,
       status: pendingApprovals.length || waitingActions.length ? 'waiting_approval' : 'completed',
       detail: pendingApprovals.length || waitingActions.length
-        ? 'внешнее действие остановлено до решения человека'
-        : 'ручной контроль проверен',
+        ? waiting
+        : checked,
     },
     {
       key: 'activation',
-      title: 'Готовность к включению',
+      title: activation,
       status: canActivateFromPreview ? 'completed' : 'pending',
-      detail: canActivateFromPreview ? 'версию можно активировать' : nextStepDescription,
+      detail: canActivateFromPreview ? canActivate : nextStepDescription,
     },
   ];
-  const actionLabel = canActivateFromPreview
-    ? needsHumanDecision
-      ? 'Проверить решение'
-      : isCurrentVersionAlreadyActive
-        ? 'Версия уже активна'
-        : String(activationGate?.primary_action_label || 'Активировать версию')
-    : previewNextStepActionLabel(nextStep, nextStepLabel);
+  const actionLabel = needsHumanDecision
+    ? decisions
+    : canActivateFromPreview
+      ? isCurrentVersionAlreadyActive
+        ? active
+        : String((language === 'ru' && activationGate?.primary_action_label) || enable)
+      : language === 'ru' ? previewNextStepActionLabel(nextStep, nextStepLabel) : localizedNextAction;
   return (
     <div className="rounded-2xl border border-sky-200 bg-sky-50 px-4 py-4 text-sm leading-6 text-sky-950">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="font-semibold">Что показал тест без отправки</div>
+          <div className="font-semibold">{title}</div>
           <div className="mt-1 max-w-3xl text-xs leading-5 text-sky-800">
-            {userFacingAgentTechText(String(summary?.headline || 'Тест без отправки выполнен без внешних действий.'))}
+            {userFacingAgentTechText(String((language === 'ru' && summary?.headline) || (noExternalActions ? headline : caution)))}
           </div>
         </div>
         <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-sky-700 ring-1 ring-sky-200">
-          {safePreview ? 'Тест без внешних действий' : 'проверьте внешние действия'}
+          {noExternalActions ? safe : caution}
         </span>
       </div>
 
       <div className="mt-3 grid gap-2 md:grid-cols-3">
-        <PreviewRunFact label="Задача" value={userFacingAgentTechText(understoodTask)} />
-        <PreviewRunFact label="Данные" value={userFacingAgentTechText(dataSources.length ? dataSources.join(', ') : providerBindings.length ? providerBindings.map((item) => formatPayloadValue(item)).join(' · ') : 'доступы проверены')} />
-        <PreviewRunFact label="Ручной контроль" value={userFacingAgentTechText(manualControl)} />
+        <PreviewRunFact label={task} value={userFacingAgentTechText(understoodTask)} />
+        <PreviewRunFact label={data} value={userFacingAgentTechText(dataSources.length ? dataSources.join(', ') : providerBindings.length ? providerBindings.map((item) => formatPayloadValue(item)).join(' · ') : dataFallback)} />
+        <PreviewRunFact label={review} value={userFacingAgentTechText(manualControl)} />
       </div>
 
       <details className="mt-3 rounded-xl border border-sky-100 bg-white/70 px-3 py-2">
         <summary className="cursor-pointer text-xs font-semibold text-sky-800">
-          Подробности теста
+          {details}
         </summary>
         <div className="mt-3 space-y-3">
           <CompiledPreviewSimulationPanel steps={simulationSteps} safePreview={safePreview} externalActionsPerformed={Boolean(summary?.external_actions_performed)} externalActionsUncertain={waitingActions.some((item) => ['provider_executing', 'provider_reconciliation_required'].includes(String(item.state || '')))} />
@@ -1167,30 +1223,32 @@ export const PreviewRunSummaryPanel = ({
 
           <div className="grid gap-2 lg:grid-cols-3">
             <PreviewSummaryList
-              title="Шаги"
-              items={completedSteps.length ? completedSteps.slice(0, 5).map((item) => userFacingAgentTechText(humanizeMeta(item))) : ['Шаги будут видны после теста без отправки.']}
+              title={stepsTitle}
+              items={completedSteps.length ? completedSteps.slice(0, 5).map((item) => userFacingAgentTechText(humanizeMeta(item))) : [noListedSteps]}
             />
             <PreviewSummaryList
-              title="Результаты"
+              title={resultsTitle}
               items={artifacts.length ? artifacts.slice(0, 4).map((item) => {
                 const record = toRecordOrNull(item) || {};
-                return userFacingAgentTechText(`${String(record.title || humanizeMeta(String(record.type || 'artifact')))}: ${String(record.summary || 'сохранён для проверки')}`);
-              }) : ['Результат появится после подготовки.']}
+                return userFacingAgentTechText(`${String(record.title || humanizeMeta(String(record.type || 'artifact')))}: ${String(record.summary || retained)}`);
+              }) : [noResults]}
             />
             <PreviewSummaryList
-              title="Ручной контроль"
+              title={review}
               items={
                 pendingApprovals.length
                   ? pendingApprovals.slice(0, 4).map((item) => {
                     const record = toRecordOrNull(item) || {};
-                    return userFacingAgentTechText(`${String(record.title || record.approval_type || 'Решение')}: ${humanizeMeta(String(record.status || 'pending'))}`);
+                    const status = String(record.status || 'pending');
+                    const statusLabel = automationRunStatusCopy(language, status, humanizeMeta(status));
+                    return userFacingAgentTechText(`${String(record.title || record.approval_type || decision)}: ${statusLabel}`);
                   })
                   : waitingActions.length
                     ? waitingActions.slice(0, 4).map((item) => {
                       const record = toRecordOrNull(item) || {};
-                      return userFacingAgentTechText(`${humanizeMeta(String(record.kind || 'external_action'))}: ${String(record.why || record.state || 'ждёт approval')}`);
+                      return userFacingAgentTechText(`${(record.kind ? humanizeMeta(String(record.kind)) : externalAction)}: ${String(record.why || record.state || awaiting)}`);
                     })
-                    : ['Внешние действия останутся за ручным подтверждением.']
+                    : [manualApproval]
               }
             />
           </div>
@@ -1201,29 +1259,29 @@ export const PreviewRunSummaryPanel = ({
         <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
           <div className="min-w-0">
             <div className="font-semibold text-sky-900">
-              Следующий шаг: {needsHumanDecision ? 'проверить решение' : isCurrentVersionAlreadyActive ? 'версия уже активна' : userFacingAgentTechText(nextStepLabel)}
+              {nextTitle}: {needsHumanDecision ? decisions : isCurrentVersionAlreadyActive ? active : userFacingAgentTechText(language === 'ru' ? nextStepLabel : localizedNextAction)}
             </div>
             <div className="mt-1">
               {needsHumanDecision
-                ? 'Агент подготовил результат и остановился. Решите, можно ли использовать его дальше.'
+                ? decisionHelp
                 : isCurrentVersionAlreadyActive
-                  ? 'Эта версия уже активна. Следующее действие - принять или отклонить подготовленный результат, если он ждёт решения.'
+                  ? activeHelp
                   : userFacingAgentTechText(nextStepDescription)}
             </div>
             {canActivateFromPreview && !needsHumanDecision && !isCurrentVersionAlreadyActive ? (
-              <div className="mt-1 font-medium text-emerald-700">Готовность подтверждена: тест без отправки, доступы и логика прошли проверку.</div>
+              <div className="mt-1 font-medium text-emerald-700">{ready}</div>
             ) : null}
           </div>
           {needsHumanDecision && onNextStepAction ? (
-            <Button type="button" size="sm" className="shrink-0" onClick={() => onNextStepAction('review_approvals')} disabled={actionLoading}>
+            <Button type="button" size="sm" className="h-auto max-w-full whitespace-normal py-1.5" onClick={() => onNextStepAction('review_approvals')} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : canActivateFromPreview && onActivateVersion && !isCurrentVersionAlreadyActive ? (
-            <Button type="button" size="sm" className="shrink-0" onClick={() => onActivateVersion(activationVersionId)} disabled={actionLoading}>
+            <Button type="button" size="sm" className="h-auto max-w-full whitespace-normal py-1.5" onClick={() => onActivateVersion(activationVersionId)} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : onNextStepAction ? (
-            <Button type="button" size="sm" variant="outline" className="shrink-0 bg-white" onClick={() => onNextStepAction(nextStep)} disabled={actionLoading}>
+            <Button type="button" size="sm" variant="outline" className="h-auto max-w-full whitespace-normal bg-white py-1.5" onClick={() => onNextStepAction(nextStep)} disabled={actionLoading}>
               {actionLabel}
             </Button>
           ) : null}
@@ -1244,6 +1302,10 @@ export const OpenClawPreviewActionPlanPanel = ({
   approvalGate: Record<string, unknown>;
   safePreview: boolean;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, description, disabled, caution, executor, ownership, owners, queue, counts,
+    numberedAction, policy, needsApproval, noApproval, empty] = automationActionPlanCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const boundary = userFacingAgentTechText(String(policyEnvelope.execution_boundary || 'openclaw_action_orchestrator'));
   const approvalOwner = String(policyEnvelope.approval_owner || 'LocalOS');
   const billingOwner = String(policyEnvelope.billing_owner || policyEnvelope.cost_owner || 'LocalOS');
@@ -1258,30 +1320,30 @@ export const OpenClawPreviewActionPlanPanel = ({
     <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="font-semibold text-sky-950">План внешних действий в тесте</div>
+          <div className="font-semibold text-sky-950">{heading}</div>
           <div className="mt-1 text-sky-700">
-            LocalOS показывает будущие действия, но оставляет исполнение за правилами безопасности, лимитами, списаниями и журналом.
+            {description}
           </div>
         </div>
         <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalSideEffectsAllowed ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
-          {safePreview && !externalSideEffectsAllowed ? 'внешние действия выключены' : 'нужна проверка внешних действий'}
+          {safePreview && !externalSideEffectsAllowed ? disabled : caution}
         </span>
       </div>
 
       <div className="mt-3 grid gap-2 md:grid-cols-3">
-        <PreviewRunFact label="Граница выполнения" value={boundary} />
-        <PreviewRunFact label="Подтверждение и списания" value={`${approvalOwner} подтверждения · ${billingOwner} списания`} />
-        <PreviewRunFact label="Ожидание" value={`${pendingApprovalsCount} подтверждений · ${waitingCount} действий ждут`} />
+        <PreviewRunFact label={executor} value={boundary} />
+        <PreviewRunFact label={ownership} value={owners.replace(/\{(approval|billing)\}/g, (_, key) => key === 'approval' ? approvalOwner : billingOwner)} />
+        <PreviewRunFact label={queue} value={counts.replace('{approvals}', numbers.format(pendingApprovalsCount)).replace('{actions}', numbers.format(waitingCount))} />
       </div>
 
       {visibleActions.length ? (
         <div className="mt-3 grid gap-2 md:grid-cols-2">
           {visibleActions.map((action, index) => {
-            const title = userFacingAgentTechText(String(action.title || action.provider_action_ref || action.capability || `Действие ${index + 1}`));
+            const title = userFacingAgentTechText(String(action.title || action.provider_action_ref || action.capability || numberedAction.replace('{number}', numbers.format(index + 1))));
             const meta = [
               action.provider_action_ref ? userFacingAgentTechText(String(action.provider_action_ref)) : '',
               action.capability ? userFacingAgentTechText(String(action.capability)) : '',
-              action.provider_policy ? userFacingAgentTechText(String(action.provider_policy)) : 'правила LocalOS',
+              action.provider_policy ? userFacingAgentTechText(String(action.provider_policy)) : policy,
             ].filter(Boolean).join(' · ');
             const requiresApproval = action.requires_approval === true || Boolean(action.approval_class);
             return (
@@ -1289,10 +1351,10 @@ export const OpenClawPreviewActionPlanPanel = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="line-clamp-1 font-semibold text-sky-950">{title}</div>
-                    <div className="mt-1 line-clamp-2 text-sky-700">{meta || 'Действие останется внутри правил LocalOS'}</div>
+                    <div className="mt-1 line-clamp-2 text-sky-700">{meta || policy}</div>
                   </div>
-                  <span className={cn('shrink-0 rounded-full px-2 py-0.5 font-medium ring-1', requiresApproval ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200')}>
-                    {requiresApproval ? 'нужно решение' : 'безопасно'}
+                  <span className={cn('max-w-[55%] rounded-full px-2 py-0.5 text-center font-medium ring-1', requiresApproval ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200')}>
+                    {requiresApproval ? needsApproval : noApproval}
                   </span>
                 </div>
               </div>
@@ -1301,7 +1363,7 @@ export const OpenClawPreviewActionPlanPanel = ({
         </div>
       ) : (
         <div className="mt-3 rounded-lg bg-sky-50 px-2.5 py-2 text-sky-700 ring-1 ring-sky-100">
-          План внешних действий появится после подготовки логики или повторного теста без отправки.
+          {empty}
         </div>
       )}
     </div>
@@ -1318,34 +1380,40 @@ export const CompiledPreviewSimulationPanel = ({
   safePreview: boolean;
   externalActionsPerformed: boolean;
   externalActionsUncertain?: boolean;
-}) => (
-  <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div>
-        <div className="font-semibold text-sky-950">Симуляция проверки</div>
-        <div className="mt-1 text-sky-700">
-          Тест показывает, как агент пройдёт входные данные, проверку доступов, шаги, подтверждения и готовность к включению.
-        </div>
-      </div>
-      <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalActionsPerformed && !externalActionsUncertain ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
-        {externalActionsUncertain ? 'результат внешнего действия не подтверждён' : safePreview && !externalActionsPerformed ? 'внешних действий не было' : 'проверьте внешние действия'}
-      </span>
-    </div>
-    <div className="mt-3 grid gap-2 md:grid-cols-5">
-      {steps.map((step, index) => (
-        <div key={step.key} className={cn('rounded-lg px-2 py-2 ring-1', previewSimulationTone(step.status))}>
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold ring-1 ring-current/10">
-              {index + 1}
-            </span>
-            <div className="min-w-0 font-semibold">{step.title}</div>
+}) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [title, description, uncertain] = automationSimulationCopy[language];
+  const [, , safe, caution] = automationPreviewCopy[language];
+
+  return (
+    <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="font-semibold text-sky-950">{title}</div>
+          <div className="mt-1 text-sky-700">
+            {description}
           </div>
-          <div className="mt-1 line-clamp-3 text-[11px] leading-4">{step.detail}</div>
         </div>
-      ))}
+        <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalActionsPerformed && !externalActionsUncertain ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
+          {externalActionsUncertain ? uncertain : safePreview && !externalActionsPerformed ? (language === 'ru' ? 'внешних действий не было' : safe) : caution}
+        </span>
+      </div>
+      <div className="mt-3 grid gap-2 md:grid-cols-5">
+        {steps.map((step, index) => (
+          <div key={step.key} className={cn('rounded-lg px-2 py-2 ring-1', previewSimulationTone(step.status))}>
+            <div className="flex items-center gap-2">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold ring-1 ring-current/10">
+                {index + 1}
+              </span>
+              <div className="min-w-0 font-semibold">{step.title}</div>
+            </div>
+            <div className="mt-1 line-clamp-3 text-[11px] leading-4">{step.detail}</div>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const PreviewSummaryList = ({ title, items }: { title: string; items: string[] }) => (
   <div className="rounded-xl bg-white px-3 py-2 text-xs leading-5 ring-1 ring-sky-100">
