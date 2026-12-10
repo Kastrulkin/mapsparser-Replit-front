@@ -1,3 +1,5 @@
+import { automationCockpitCopy } from '@/i18n/automationCockpitCopy';
+import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
 import { automationReadinessCopy } from '@/i18n/automationReadinessCopy';
 import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
 import { formatVersionDate } from './workspace.logic';
@@ -1107,6 +1109,12 @@ export const AgentProductCockpit = ({
   onStartRun: () => void;
   onActivateVersion: (versionId: string) => void;
 }) => {
+  const { language } = useLanguage();
+  const [heading, runTest, history, data, access, test, configureFirst, accessReady, checkAccess,
+    inHistory, afterSetup, reviewHint, connectHint, testHint, historyHint, firstTestHint, connectService,
+    chooseConnection, draftReady] = automationCockpitCopy[language];
+  const [, openConnections, openLogic, reviewDecisions, , , enableVersion] = automationNextStepCopy[language];
+  const [, , , , configure, , , , readyToTest, readyToEnable] = automationReadinessCopy[language];
   const summary = preview?.connection_summary;
   const missingItems = (summary?.items || []).filter((item) => item.action && !['ready', 'native_ready'].includes(item.action));
   const readyItems = (summary?.items || []).filter((item) => item.action === 'ready' || item.action === 'native_ready');
@@ -1117,50 +1125,55 @@ export const AgentProductCockpit = ({
   const canActivate = !needsApproval && activationGate?.can_activate === true && Boolean(activationVersionId);
   const canPreview = connectorsReady && compiledReady && !previewReady;
   const primaryLabel = needsApproval
-    ? 'Открыть решение'
+    ? reviewDecisions
     : canActivate
-    ? 'Включить агента'
+    ? enableVersion
     : needsConnections
-    ? 'Подключить сервисы'
+    ? openConnections
     : canPreview
-      ? 'Запустить тест'
+      ? runTest
       : needsLogic
-        ? 'Открыть логику'
-        : previewReady ? 'Открыть историю' : 'Запустить тест';
+        ? openLogic
+        : previewReady ? automationNextStepCopy[language][5] : runTest;
   const PrimaryIcon = needsApproval ? ShieldCheck : canActivate ? CheckCircle2 : needsConnections ? Database : canPreview ? Play : needsLogic ? Workflow : previewReady ? FileCheck2 : Play;
   const primaryAction = needsApproval ? onOpenResults : canActivate ? () => onActivateVersion(activationVersionId) : needsConnections ? onOpenConnections : canPreview ? onStartRun : needsLogic ? onOpenLogic : previewReady ? onOpenResults : onStartRun;
   const primaryVariant: 'default' | 'outline' = needsApproval || canActivate || needsConnections || canPreview || needsLogic ? 'default' : 'outline';
-  const task = blueprint.metadata_json?.template_key === 'maps_initial_setup' ? buildEmployeeDescription(blueprint) : preview?.understood_task || blueprint.description || blueprint.active_goal || blueprint.latest_goal || 'Настройте задачу агента.';
+  const task = blueprint.metadata_json?.template_key === 'maps_initial_setup' ? buildEmployeeDescription(blueprint) : preview?.understood_task || blueprint.description || blueprint.active_goal || blueprint.latest_goal || configure;
   const uniqueReadyTitles = Array.from(new Set(readyItems.map((item) => item.title || connectorLabel(item.provider)).filter(Boolean)));
   const uniqueMissingTitles = Array.from(new Set(missingItems.map((item) => item.title || connectorLabel(item.provider)).filter(Boolean)));
   const dataText = preview?.data_sources?.length
     ? builderPreviewDataText(preview, task)
     : readyItems.length
       ? uniqueReadyTitles.join(', ')
-      : 'будет видно после настройки';
+      : configureFirst;
   const requiredText = missingItems.length
     ? uniqueMissingTitles.join(', ')
     : connectorsReady
-      ? 'подключения готовы'
-      : 'проверить подключения';
+      ? accessReady
+      : checkAccess;
   const proofHint = needsApproval
-    ? 'Агент уже остановился на ручном решении. Откройте историю, проверьте результат и решите, продолжать ли следующий шаг.'
+    ? reviewHint
     : needsConnections
-      ? 'Сначала подключите источник или канал. После этого здесь появится тестовый запуск без внешней отправки.'
+      ? connectHint
       : canPreview
-        ? 'Нажмите “Запустить тест”: LocalOS прочитает пример, подготовит результат и остановится перед внешним действием.'
+        ? testHint
         : previewReady
-          ? 'Тест уже проходил. Откройте историю, чтобы посмотреть, что агент прочитал, что подготовил и где остановился.'
-          : 'Запустите тест без внешней отправки и проверьте первый результат в истории.';
+          ? historyHint
+          : firstTestHint;
   const flowStatus = setupFlow?.status || (activationGate?.can_activate ? 'ready' : 'draft');
+  const flowLabels = new Map([
+    ['ready', readyToEnable], ['needs_connection', checkAccess], ['needs_connections', checkAccess],
+    ['needs_connection_choice', chooseConnection], ['ready_for_draft', draftReady],
+    ['ready_for_preview', readyToTest], ['ready_for_activation', readyToEnable],
+  ]);
   return (
     <div className="rounded-2xl border border-slate-200 bg-white px-4 py-4">
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="text-sm font-semibold text-slate-950">Как проверить сейчас</div>
+            <div className="text-sm font-semibold text-slate-950">{heading}</div>
             <span className="rounded-full bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
-              {agentFlowStatusLabel(flowStatus)}
+              {flowLabels.get(flowStatus) || automationRunStatusCopy(language, flowStatus, agentFlowStatusLabel(flowStatus))}
             </span>
           </div>
           <div className="mt-2 text-sm leading-7 text-slate-700">{task}</div>
@@ -1171,14 +1184,14 @@ export const AgentProductCockpit = ({
         </Button>
       </div>
       <div className="mt-4 grid gap-2 md:grid-cols-3">
-        <AgentCockpitFact icon={Database} label="1. Данные" value={dataText} ready={Boolean(preview?.data_sources?.length || readyItems.length)} />
-        <AgentCockpitFact icon={ShieldCheck} label="2. Доступы" value={requiredText} ready={!needsConnections} />
-        <AgentCockpitFact icon={Play} label="3. Тест" value={previewReady ? 'результат в истории' : canPreview ? 'можно запускать' : 'после подключения'} ready={previewReady || canPreview} />
+        <AgentCockpitFact icon={Database} label={data} value={dataText} ready={Boolean(preview?.data_sources?.length || readyItems.length)} />
+        <AgentCockpitFact icon={ShieldCheck} label={access} value={requiredText} ready={!needsConnections} />
+        <AgentCockpitFact icon={Play} label={test} value={previewReady ? inHistory : canPreview ? readyToTest : afterSetup} ready={previewReady || canPreview} />
       </div>
       <div className="mt-3 flex flex-col gap-3 rounded-xl bg-sky-50 px-3 py-3 text-sm leading-6 text-sky-950 ring-1 ring-sky-100 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">{proofHint}</div>
         <Button type="button" size="sm" variant="outline" onClick={onOpenResults} className="shrink-0 bg-white/80">
-          История
+          {history}
         </Button>
       </div>
       {missingItems.length ? (
@@ -1190,7 +1203,8 @@ export const AgentProductCockpit = ({
               onClick={onOpenConnections}
               className="rounded-full bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100"
             >
-              {userFacingAgentTechText(item.setup_cta?.label) || `Подключить ${item.title || connectorLabel(item.provider)}`}
+              {(language === 'ru' && userFacingAgentTechText(item.setup_cta?.label)) ||
+                connectService.replace('{service}', () => item.title || connectorLabel(item.provider))}
             </button>
           ))}
         </div>

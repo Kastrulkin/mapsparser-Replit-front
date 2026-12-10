@@ -1,4 +1,4 @@
-import { AgentFourAnswerStrip, AgentSettingsHub } from './detail';
+import { AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -293,4 +293,26 @@ it('shows all four readiness labels in Thai', () => {
   for (const label of ['ทำอะไร', 'ความพร้อม', 'ยังขาดอะไร', 'การทำงานล่าสุด']) {
     expect(screen.getByText(label)).toBeVisible();
   }
+});
+
+
+it('shows and runs the appropriate action as a French automation becomes testable', () => {
+  const onOpenConnections = vi.fn();
+  const onStartRun = vi.fn();
+  const noop = vi.fn();
+  const renderCockpit = (connectorsReady: boolean) => (
+    <LanguageContext.Provider value={{ language: 'fr', t: en, setLanguage: noop }}>
+      <AgentProductCockpit blueprint={{ id: 'test', business_id: 'test', name: 'LocalOS', category: 'custom', status: 'draft' }}
+        preview={null} connectorsReady={connectorsReady} compiledReady previewReady={false} activationVersionId=""
+        needsApproval={false} actionLoading={false} onOpenConnections={onOpenConnections}
+        onOpenLogic={noop} onOpenResults={noop} onStartRun={onStartRun} onActivateVersion={noop} />
+    </LanguageContext.Provider>
+  );
+  const { rerender } = render(renderCockpit(false));
+  fireEvent.click(screen.getByRole('button', { name: 'Ouvrir les connexions' }));
+  expect(onOpenConnections).toHaveBeenCalledOnce();
+  expect(onStartRun).not.toHaveBeenCalled();
+  rerender(renderCockpit(true));
+  fireEvent.click(screen.getByRole('button', { name: 'Lancer un test' }));
+  expect(onStartRun).toHaveBeenCalledOnce();
 });
