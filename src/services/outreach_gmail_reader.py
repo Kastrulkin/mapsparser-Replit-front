@@ -32,6 +32,10 @@ class GmailTemporaryReadError(GmailReadError):
     pass
 
 
+class GmailHistoryExpired(GmailReadError):
+    pass
+
+
 def configuration():
     import auth_encryption
     if not auth_encryption.CRYPTOGRAPHY_AVAILABLE or not os.getenv('EXTERNAL_AUTH_SECRET_KEY'):
@@ -43,12 +47,12 @@ def configuration():
     return client, secret, os.getenv('GMAIL_READ_REDIRECT_URI') or os.getenv('GOOGLE_REDIRECT_URI') or CALLBACK
 
 
-def begin(cursor, sender_id, user_id):
+def begin(cursor, sender_id, user_id, scope=None, business=None):
     client, _, redirect = configuration()
     state = 'gmail-read.'+secrets.token_urlsafe(32)
-    cursor.execute('''INSERT INTO outreach_mail_oauth_states(state_hash,sender_account_id,user_id,expires_at)
-        VALUES (%s,%s,%s,NOW()+INTERVAL '10 minutes')''',
-        (hashlib.sha256(state.encode()).hexdigest(), sender_id, user_id))
+    cursor.execute('''INSERT INTO outreach_mail_oauth_states(state_hash,sender_account_id,user_id,expires_at,return_scope_type,return_business_id)
+        VALUES (%s,%s,%s,NOW()+INTERVAL '10 minutes',%s,%s)''',
+        (hashlib.sha256(state.encode()).hexdigest(), sender_id, user_id,scope,business))
     return 'https://accounts.google.com/o/oauth2/v2/auth?' + urlencode({
         'response_type':'code','client_id':client,'redirect_uri':redirect,'scope':SCOPE,
         'state':state,'access_type':'offline','prompt':'consent'})
@@ -119,6 +123,8 @@ class GmailReader:
             raise GmailReadError('gmail_authorization_required')
         if response.status_code == 429 or response.status_code >= 500:
             raise GmailTemporaryReadError('gmail_temporarily_unavailable')
+        if response.status_code == 404 and resource=='history':
+            raise GmailHistoryExpired('gmail_history_expired')
         if response.status_code != 200:
             raise GmailReadError('gmail_read_failed')
         return response.json()
@@ -136,7 +142,7 @@ class GmailReader:
         elif resource.startswith('messages/'):
             cost = 20 if (params or {}).get('format') in {'metadata','minimal'} else 60
         else:
-            cost = 10 if resource=='threads' else 1 if resource in {'labels','profile'} else 120
+            cost = 10 if resource=='threads' else 2 if resource=='history' else 1 if resource in {'labels','profile'} else 120
         conn = get_db_connection()
         try:
             conn.cursor().execute('SELECT pg_advisory_lock(hashtextextended(%s,0))',
@@ -151,6 +157,14 @@ class GmailReader:
 
     def labels(self):
         return self.get('labels').get('labels', [])
+
+    def profile(self):
+        return self.get('profile')
+
+    def history(self, history_id, page_token=None):
+        params={'startHistoryId':history_id,'maxResults':100}
+        if page_token:params['pageToken']=page_token
+        return self.get('history',params)
 
     def threads(self, label_id, page_token=None):
         params={'labelIds':label_id,'maxResults':25,'includeSpamTrash':'true'}

@@ -1,0 +1,46 @@
+{
+  "host": {
+    "src/api/outreach_mail_api.py": "cd49df211b5280238a425b046ce5f5cf078ae5f6c17000ed1ed88dd30b1da9fa",
+    "src/api/outreach_campaign_api.py": "7904a3d496d18801ab65ad253e9a268ab1d54645a114e546731922cdbab585cc",
+    "src/services/outreach_gmail_reader.py": "a90d573bd4de181d602e54fda9d8ab4259816d17d8a433104b9684dc8ef7bd27",
+    "src/services/outreach_mail_history.py": "c0047eec61f8df025b71423c43b55919d8568de6d34eee639206b142627661eb",
+    "src/services/outreach_yougile_sync_service.py": "8ef0fc0c4c1ce30fa78998a7227c52f78bfe2558ce8cc6b68ac7c2d0bc8ce61e",
+    "src/worker.py": "22107931ec72cf5489c3956c4fddfafda58e1a364a1df18ba6b0cb4642274cd4"
+  },
+  "app": {
+    "src/api/outreach_mail_api.py": "cd49df211b5280238a425b046ce5f5cf078ae5f6c17000ed1ed88dd30b1da9fa",
+    "src/api/outreach_campaign_api.py": "7904a3d496d18801ab65ad253e9a268ab1d54645a114e546731922cdbab585cc",
+    "src/services/outreach_gmail_reader.py": "a90d573bd4de181d602e54fda9d8ab4259816d17d8a433104b9684dc8ef7bd27",
+    "src/services/outreach_mail_history.py": "c0047eec61f8df025b71423c43b55919d8568de6d34eee639206b142627661eb",
+    "src/services/outreach_yougile_sync_service.py": "8ef0fc0c4c1ce30fa78998a7227c52f78bfe2558ce8cc6b68ac7c2d0bc8ce61e",
+    "src/worker.py": "22107931ec72cf5489c3956c4fddfafda58e1a364a1df18ba6b0cb4642274cd4"
+  },
+  "operator-worker": {
+    "src/api/outreach_mail_api.py": "cd49df211b5280238a425b046ce5f5cf078ae5f6c17000ed1ed88dd30b1da9fa",
+    "src/api/outreach_campaign_api.py": "7904a3d496d18801ab65ad253e9a268ab1d54645a114e546731922cdbab585cc",
+    "src/services/outreach_gmail_reader.py": "a90d573bd4de181d602e54fda9d8ab4259816d17d8a433104b9684dc8ef7bd27",
+    "src/services/outreach_mail_history.py": "c0047eec61f8df025b71423c43b55919d8568de6d34eee639206b142627661eb",
+    "src/services/outreach_yougile_sync_service.py": "8ef0fc0c4c1ce30fa78998a7227c52f78bfe2558ce8cc6b68ac7c2d0bc8ce61e",
+    "src/worker.py": "22107931ec72cf5489c3956c4fddfafda58e1a364a1df18ba6b0cb4642274cd4"
+  },
+  "outreach-worker": {
+    "src/api/outreach_mail_api.py": "cd49df211b5280238a425b046ce5f5cf078ae5f6c17000ed1ed88dd30b1da9fa",
+    "src/api/outreach_campaign_api.py": "7904a3d496d18801ab65ad253e9a268ab1d54645a114e546731922cdbab585cc",
+    "src/services/outreach_gmail_reader.py": "a90d573bd4de181d602e54fda9d8ab4259816d17d8a433104b9684dc8ef7bd27",
+    "src/services/outreach_mail_history.py": "c0047eec61f8df025b71423c43b55919d8568de6d34eee639206b142627661eb",
+    "src/services/outreach_yougile_sync_service.py": "8ef0fc0c4c1ce30fa78998a7227c52f78bfe2558ce8cc6b68ac7c2d0bc8ce61e",
+    "src/worker.py": "22107931ec72cf5489c3956c4fddfafda58e1a364a1df18ba6b0cb4642274cd4"
+  },
+  "worker": {
+    "src/api/outreach_mail_api.py": "cd49df211b5280238a425b046ce5f5cf078ae5f6c17000ed1ed88dd30b1da9fa",
+    "src/api/outreach_campaign_api.py": "7904a3d496d18801ab65ad253e9a268ab1d54645a114e546731922cdbab585cc",
+    "src/services/outreach_gmail_reader.py": "a90d573bd4de181d602e54fda9d8ab4259816d17d8a433104b9684dc8ef7bd27",
+    "src/services/outreach_mail_history.py": "c0047eec61f8df025b71423c43b55919d8568de6d34eee639206b142627661eb",
+    "src/services/outreach_yougile_sync_service.py": "8ef0fc0c4c1ce30fa78998a7227c52f78bfe2558ce8cc6b68ac7c2d0bc8ce61e",
+    "src/worker.py": "22107931ec72cf5489c3956c4fddfafda58e1a364a1df18ba6b0cb4642274cd4"
+  },
+  "frontend": {
+    "frontend/dist/index.html": "9b55681928b9042005cc2f4a0aa39e3e169e66b66de45d43289b6cba27edee7c",
+    "frontend/src/components/prospecting/OutreachConversations.tsx": "ed3e992e5b638a8938fed895ba6085743c58c632fe261ae9fce9a4ca6d1493ec"
+  }
+}

@@ -1,0 +1,13 @@
+SERVICE                  STATUS
+app                      Up About a minute
+clamav                   Up 2 weeks (healthy)
+compiled-script-runner   Up 2 weeks
+compliance-worker        Up 2 weeks
+operator-worker          Up 28 minutes
+outreach-worker          Up About a minute
+postgres                 Up 2 weeks (healthy)
+redis                    Up 2 weeks (healthy)
+telegram-bot             Up 23 minutes (unhealthy)
+worker                   Up 28 minutes
+ready:200
+mail-auth:401

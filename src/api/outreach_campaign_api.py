@@ -418,6 +418,12 @@ def _message_queue_status(row: dict[str, Any], *, now: datetime | None = None) -
 
     touch_status = str(row.get("touch_status") or "draft").strip().lower()
     campaign_status = str(row.get("campaign_status") or "draft").strip().lower()
+    if touch_status in {"sent", "delivered", "manual_sent"}:
+        return "sent" if touch_status == "manual_sent" else touch_status
+    if touch_status in {"cancelled", "skipped", "reply_cancelled"}:
+        return touch_status
+    if campaign_status in {"stopped", "cancelled", "completed"}:
+        return "cancelled"
     if campaign_status == 'paused' or touch_status == 'paused' or delivery_status == 'paused':
         return 'paused'
     if delivery_status == 'queued':
@@ -425,10 +431,6 @@ def _message_queue_status(row: dict[str, Any], *, now: datetime | None = None) -
 
     if touch_status in MESSAGE_QUEUE_FAILED_STATUSES:
         return "failed"
-    if touch_status in {"sent", "delivered", "manual_sent"}:
-        return "sent" if touch_status == "manual_sent" else touch_status
-    if touch_status in {"paused", "cancelled", "skipped", "reply_cancelled"}:
-        return touch_status
     if campaign_status == "draft" or touch_status == "draft":
         return "draft"
 

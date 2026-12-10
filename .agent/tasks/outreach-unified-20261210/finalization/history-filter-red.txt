@@ -1,0 +1,21 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_incremental_discovery_skips_unrelated_mail_but_keeps_tracked_unlabelled_replies _
+
+    def test_incremental_discovery_skips_unrelated_mail_but_keeps_tracked_unlabelled_replies():
+        from services.outreach_mail_history import _history_threads
+        response = {'history': [
+            {'messages': [{'id': 'n', 'threadId': 'unrelated'}], 'messagesAdded': [{'message': {'id': 'n', 'threadId': 'unrelated', 'labelIds': ['SENT']}}]},
+            {'messages': [{'id': 'r', 'threadId': 'tracked'}], 'messagesAdded': [{'message': {'id': 'r', 'threadId': 'tracked', 'labelIds': ['INBOX']}}]},
+            {'messages': [{'id': 'a', 'threadId': 'new-label'}], 'labelsAdded': [{'message': {'id': 'a', 'threadId': 'new-label'}, 'labelIds': ['A']}]},
+            {'labelsAdded': [{'message': {'id': 'b', 'threadId': 'foreign'}, 'labelIds': ['B']}]},
+            {'messagesAdded': [{'message': {'id': 'c', 'threadId': 'conflict', 'labelIds': ['A', 'B']}}]},
+        ]}
+>       assert _history_threads(response, {'A'}, {'tracked'}) == ['tracked', 'new-label', 'conflict']
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       TypeError: _history_threads() takes 1 positional argument but 3 were given
+
+tests/test_outreach_mail_history.py:141: TypeError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history.py::test_incremental_discovery_skips_unrelated_mail_but_keeps_tracked_unlabelled_replies
+1 failed, 13 deselected in 0.21s

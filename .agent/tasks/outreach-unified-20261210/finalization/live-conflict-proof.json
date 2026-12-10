@@ -1,0 +1,17 @@
+{
+  "status": "conflict",
+  "quiet_pass": {
+    "threads": 0,
+    "messages": 0,
+    "conflicts": 0,
+    "status": "checked",
+    "complete": true,
+    "version": 4,
+    "attempted_at": "2026-12-10T15:59:24.544606+00:00",
+    "checked_at": "2026-12-10T15:59:24.544631+00:00",
+    "history_id": "1335554"
+  },
+  "preflight": "gmail_route_conflict",
+  "foreign_content_denied": true,
+  "content_unchanged": true
+}

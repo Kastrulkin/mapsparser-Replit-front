@@ -6,11 +6,11 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } f
 
 type Message = { id: string; direction: string; occurred_at: string; from_email?: string; body_text: string; subject?: string; classification?: string; original_url?: string; has_attachments?: boolean };
 type Touch = { id: string; subject?: string; channel: string; scheduled_at?: string; status: string; campaign_status?: string; preflight_reason?: string; message_text: string };
-type Conversation = { id: string; subject?: string; lead_name?: string; lead_id?: string; workstream_id?: string; status: string; state: string; lifecycle_status?: string; workstream_status?: string; next_step?: string; next_action_at?: string; last_message_at?: string; history_complete?: boolean; original_url?: string; source?: string; messages?: Message[]; tasks?: { external_url?: string }[]; future_touches?: Touch[] };
+type Conversation = { id: string; subject?: string; lead_name?: string; lead_id?: string; workstream_id?: string; status: string; state: string; lifecycle_status?: string; workstream_status?: string; next_step?: string; next_action_at?: string; last_message_at?: string; history_complete?: boolean; original_url?: string; source?: string; messages?: Message[]; tasks?: { external_url?: string; external_type?: string; completed?: boolean }[]; future_touches?: Touch[] };
 type PreviewReport = { job_id?: string; status: string; complete: boolean; threads_checked: number; messages: number; matched: number; unlinked: number; conflicts: number; skipped?: number; checked_at?: string; error?: boolean };
 type Source = { id: string; display_name?: string; sender_identity?: string; read_enabled?: boolean; routed?: boolean; can_configure?: boolean; can_sync?: boolean; error_code?: string; native_last_success?: string; native_error?: string; sync_result?: { checked_at?: string; complete?: boolean; status?: string; threads?: number; messages?: number }; counts?: { threads: number; unlinked: number }; preview?: PreviewReport; routes: { label_id: string; label_name: string; import_enabled?: boolean }[]; conflicts?: { id: string; provider_thread_id: string; conflict_reason: string; updated_at: string }[] };
 type Props = { businessId?: string; platform?: boolean; workstreamId?: string; onCountChange?: (count: number) => void; onOpenLead?: (leadId: string, workstreamId: string) => void; compact?: boolean; stageLabel?: string };
-const stateLabels: Record<string,string> = { needs_reply: 'Нужно ответить', waiting_partner: 'Ждём партнёра', closed: 'Закрыто', history_unknown: 'Актуальность переписки не подтверждена' };
+const stateLabels: Record<string,string> = { needs_reply: 'Нужно ответить', waiting_partner: 'Ждём партнёра', paused: 'На паузе', closed: 'Закрыто', history_unknown: 'Актуальность переписки не подтверждена' };
 const stageLabels: Record<string,string> = { tender: 'Тендер', negotiating: 'Согласование условий', replied: 'Переговоры', waiting_reply: 'Ждём ответа', closed_lost: 'Закрыто', suppressed: 'Не писать', disqualified: 'Не подходит' };
 const classificationLabels: Record<string,string> = { not_interested: 'Отказ', unsubscribe: 'Просьба не писать', complaint: 'Жалоба', out_of_office: 'Автоответ', bounce: 'Недоставка', temporary_delivery_failure: 'Временная ошибка доставки', permanent_delivery_failure: 'Контакт недоступен', system_acknowledgement: 'Системное уведомление' };
 const moment = (value?: string) => value ? new Date(value).toLocaleString('ru-RU') : 'Пока не проверяли';
@@ -68,6 +68,26 @@ function ConversationsPanel({ businessId, platform = false, workstreamId, onCoun
     }
   }, [ready, query, offset, workstreamId, compact]);
   useEffect(() => { mounted.current = true; void load(); return () => { mounted.current = false; epoch.current++; }; }, [load]);
+  useEffect(() => {
+    const timer = window.setInterval(() => { if (!document.hidden) void load(); }, 30000);
+    return () => window.clearInterval(timer);
+  }, [load]);
+  useEffect(() => {
+    const identifier = selected?.id;
+    if (!identifier) return;
+    let active = true;
+    const timer = window.setInterval(() => {
+      if (document.hidden) return;
+      void newAuth.makeRequest(`/outreach/mail/conversations/${encodeURIComponent(identifier)}?${query}`)
+        .then(detail => { if (active && mounted.current) setSelected(current => current?.id === identifier ? detail : current); })
+        .catch(issue => {
+          if (!active || !mounted.current) return;
+          if (issue instanceof Error && 'status' in issue && (issue.status === 401 || issue.status === 403)) setSelected(null);
+          setError(issue instanceof Error ? issue.message : 'Не удалось обновить переписку');
+        });
+    }, 30000);
+    return () => { active = false; window.clearInterval(timer); };
+  }, [selected?.id, query]);
   useEffect(() => {
     if (!syncStarted) return;
     if (sources.some(source => source.routed && source.sync_result?.complete && new Date(source.sync_result.checked_at || '').getTime() >= syncStarted)) { setSyncStarted(0); return; }
@@ -127,7 +147,7 @@ function ConversationsPanel({ businessId, platform = false, workstreamId, onCoun
       <p role="status" className="font-medium">{item.status === 'unlinked' ? 'Нужно связать с лидом' : stateLabels[item.state] || stateLabels.history_unknown}</p>
       <p className="text-sm">Этап: {stageLabel || stageLabels[item.lifecycle_status || ''] || stageLabels[item.workstream_status || ''] || (item.workstream_id ? 'В работе' : 'Не связан с компанией')}{item.next_step ? ` · Следующий шаг: ${item.next_step}` : ''}</p>
       {item.next_action_at && <p className="text-sm">Срок следующего действия: {moment(item.next_action_at)}</p>}
-      {item.tasks?.map((task, index) => task.external_url && <a key={index} href={task.external_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center underline">Открыть текущую задачу</a>)}
+      {item.tasks?.map((task, index) => task.external_url && <a key={index} href={task.external_url} target="_blank" rel="noreferrer" className="inline-flex min-h-10 items-center underline">{task.completed ? 'Открыть завершённую запись YouGile' : task.external_type === 'deal' ? 'Открыть сделку в YouGile' : 'Открыть текущую задачу'}</a>)}
       <div className="grid gap-3 sm:grid-cols-2">{[{ label: 'Последнее входящее', message: lastInbound }, { label: 'Последнее исходящее', message: lastOutbound }].map(row => <section key={row.label} className="min-w-0 border-l-2 pl-3"><h4 className="text-sm font-medium">{row.label}</h4><p className="text-xs text-muted-foreground">{row.message ? moment(row.message.occurred_at) : 'Нет сохранённого сообщения'}</p><p className="mt-1 whitespace-pre-wrap break-words text-sm">{row.message?.body_text || ''}</p></section>)}</div>
       {!item.history_complete && <p className="text-sm text-muted-foreground">История может быть неполной. Подключите Gmail и проверьте переписку перед новым касанием.</p>}
       {item.status === 'unlinked' && <section className="space-y-2 border-t pt-3"><h4 className="font-medium">Связать с существующей компанией</h4><Input aria-label="Найти компанию для переписки" value={leadQuery} onChange={event => setLeadQuery(event.target.value)} placeholder="Введите название компании" />{candidates.map(candidate => <Button key={candidate.id} variant="outline" disabled={Boolean(busy)} onClick={() => void perform('bind', async () => { await newAuth.makeRequest(`/outreach/mail/conversations/${encodeURIComponent(item.id)}/bind`, { method: 'POST', body: JSON.stringify({ ...scope, workstream_id: candidate.id }) }); await open(item.id); })}>{candidate.name}</Button>)}</section>}
@@ -141,7 +161,7 @@ function ConversationsPanel({ businessId, platform = false, workstreamId, onCoun
     {!compact && oauthStatus === 'failed' && <p role="alert" className="text-sm text-destructive">Подключение Gmail не завершено. Повторите подключение и выберите тот же адрес, который указан в настройках отправителя.</p>}
     {!compact && oauthStatus === 'connected' && <p role="status" className="text-sm">{sources.some(source => source.read_enabled) ? 'Чтение Gmail подключено. В настройках ярлыков ниже выберите ярлык текущего кабинета, затем запустите предварительную сверку. Импорт ещё не выполнялся.' : 'Возврат из Google получен. Подключение ещё не подтверждено: проверьте состояние ящика в настройках Gmail ниже.'}</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{notice && <p role="status" className="text-sm">{notice}</p>}
-    {sources.filter(source => source.native_error).map(source => <p key={`native-${source.id}`} role="alert" className="text-sm text-destructive">{source.display_name || source.sender_identity}: почтовая проверка не завершена. Последний успех: {moment(source.native_last_success)}. {source.native_error === 'email_imap_dsn_scope_unverified' ? 'Не удалось определить адресата технического письма о доставке.' : 'Требуется проверка подключения или истории почты.'} Автоматическое касание ожидает полной проверки.</p>)}
+    {sources.filter(source => source.native_error && !(source.read_enabled && source.routed)).map(source => <p key={`native-${source.id}`} role="alert" className="text-sm text-destructive">{source.display_name || source.sender_identity}: почтовая проверка не завершена. Последний успех: {moment(source.native_last_success)}. {source.native_error === 'email_imap_dsn_scope_unverified' ? 'Не удалось определить адресата технического письма о доставке.' : 'Требуется проверка подключения или истории почты.'} Автоматическое касание ожидает полной проверки.</p>)}
     {!compact && sources.filter(source => source.routed).map(source => <section key={source.id} className="space-y-2 border-b pb-3 text-sm"><p>{source.display_name || source.sender_identity} · Последний полный успех: {moment(source.sync_result?.checked_at)}</p><p className="text-muted-foreground">Диалогов: {source.counts?.threads || 0} · Нужно связать: {source.counts?.unlinked || 0}{source.sync_result && ` · Добавлено веток: ${source.sync_result.threads || 0}, сообщений: ${source.sync_result.messages || 0}`}</p>{source.error_code && <p role="alert" className="text-destructive">Проверка Gmail требует внимания. Последний успех сохранён.</p>}{source.sync_result?.status === 'partial' && <p role="status">История загружается порциями. Полная проверка ещё не завершена.</p>}{previewBody(source)}<Button variant="outline" disabled={Boolean(busy) || !source.can_sync || !source.read_enabled || reviewRequired(source)} onClick={() => void perform('sync', async () => { await newAuth.makeRequest(`/outreach/mail/sources/${source.id}/sync`, { method: 'POST', body: JSON.stringify(scope) }); setSyncStarted(Date.now()); setNotice('Проверка Gmail поставлена в очередь. Обновите список после выполнения.'); })}>Синхронизировать с Gmail</Button></section>)}
     {!items.length && <p className="text-sm text-muted-foreground">{compact ? 'Связанной переписки пока нет. Подключите источник в «Ответах» или откройте существующие письма компании.' : 'Здесь появятся переписки, включая письма, начатые вручную в Gmail. Подключите ящик и назначьте клиентский ярлык.'}</p>}
     {compact && inlineDetail && detailBody(inlineDetail)}

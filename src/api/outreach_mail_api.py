@@ -161,7 +161,9 @@ def register_mail_routes(bp):
     def mail_connect(sender_id):
         def operation(cursor,user):
             history.authorize_sender(cursor,sender_id,user['user_id'])
-            return {'url':gmail.begin(cursor,sender_id,user['user_id']),'scope':'gmail.readonly'}
+            data=request.get_json(silent=True) or {};kind,business=scope(data)
+            history.authorize_scope(cursor,user['user_id'],kind,business,write=True)
+            return {'url':gmail.begin(cursor,sender_id,user['user_id'],kind,business),'scope':'gmail.readonly'}
         return run(operation)
 
     @bp.get('/api/outreach/gmail/oauth/callback')
@@ -236,10 +238,21 @@ def gmail_callback_response():
             raise gmail.GmailReadError('gmail_authorization_cancelled')
         sender_id=gmail.finish(conn.cursor(),request.args['state'],request.args['code'],history.authorize_sender)
         cursor=conn.cursor()
-        cursor.execute('SELECT business_id FROM outreach_sender_accounts WHERE id=%s',(sender_id,))
-        sender=cursor.fetchone();business=sender['business_id']
+        import hashlib
+        cursor.execute('''SELECT return_scope_type,return_business_id,user_id FROM outreach_mail_oauth_states
+            WHERE state_hash=%s AND sender_account_id=%s AND used_at IS NOT NULL''',
+            (hashlib.sha256(request.args['state'].encode()).hexdigest(),sender_id))
+        saved=dict(cursor.fetchone() or {})
+        kind=saved.get('return_scope_type');business=saved.get('return_business_id')
+        if kind:history.authorize_scope(cursor,saved['user_id'],kind,business,write=True)
+        else:
+            cursor.execute('SELECT scope_type,business_id FROM outreach_sender_accounts WHERE id=%s',(sender_id,))
+            sender=cursor.fetchone();business=sender['business_id'];kind=sender['scope_type']
         conn.commit()
-        return redirect('/dashboard/partnerships?section=sent&mail_connected=1'+('&business_id='+str(business) if business else ''))
+        from urllib.parse import urlencode
+        params={'section':'sent','mail_connected':'1','scope_type':kind}
+        if business:params['business_id']=business
+        return redirect('/dashboard/partnerships?'+urlencode(params))
     except Exception:
         import sys
         from flask import current_app

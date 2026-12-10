@@ -2019,6 +2019,18 @@ def _dispatch_outreach_queue_cycle() -> None:
 
 from services.outreach_dispatch_loop import SerializedDispatchLoop
 _OUTREACH_SEND_LOOP = SerializedDispatchLoop(_dispatch_outreach_queue_cycle)
+
+
+def _sync_gmail_history_cycle():
+    # Read-only mailbox work must not wait for legacy provider timeouts.
+    from services.outreach_mail_history import sync_due_connection
+    try:
+        sync_due_connection()
+    except Exception:
+        logging.getLogger(__name__).warning('Gmail history requires attention')
+
+
+_OUTREACH_MAIL_LOOP = SerializedDispatchLoop(_sync_gmail_history_cycle, interval=10)
 _WORKER_SHUTDOWN = threading.Event()
 
 
@@ -2026,6 +2038,7 @@ def _request_worker_shutdown(signum, frame):
     print("[OUTREACH_SHUTDOWN] stop requested; draining active cycle", flush=True)
     _WORKER_SHUTDOWN.set()
     _OUTREACH_SEND_LOOP.request_stop()
+    _OUTREACH_MAIL_LOOP.request_stop()
 
 
 
@@ -8143,6 +8156,7 @@ if __name__ == "__main__":
     signal.signal(signal.SIGINT, _request_worker_shutdown)
     if _worker_role_enabled("dispatcher"):
         _OUTREACH_SEND_LOOP.start()
+        _OUTREACH_MAIL_LOOP.start()
     if _worker_role_enabled("agent"):
         _AGENT_WORK_LOOP.start()
     if _worker_role_enabled("operator"):
@@ -8210,4 +8224,5 @@ if __name__ == "__main__":
              print(f"⚠️ Sleep interrupted: {e}", flush=True)
 
     _OUTREACH_SEND_LOOP.stop()
+    _OUTREACH_MAIL_LOOP.stop()
     print("[OUTREACH_SHUTDOWN] active cycle drained; exit", flush=True)

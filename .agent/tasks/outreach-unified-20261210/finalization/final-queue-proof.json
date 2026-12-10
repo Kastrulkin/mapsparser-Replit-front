@@ -1,0 +1,149 @@
+{
+  "scopes": 11,
+  "summary_filters_consistent": true,
+  "items": [
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5"
+      },
+      "total": 13,
+      "filters": {
+        "future": 0,
+        "due": 13,
+        "paused": 0
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa"
+      },
+      "total": 208,
+      "filters": {
+        "future": 0,
+        "due": 128,
+        "paused": 3
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716"
+      },
+      "total": 0,
+      "filters": {
+        "future": 0,
+        "due": 0,
+        "paused": 0
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae"
+      },
+      "total": 21,
+      "filters": {
+        "future": 0,
+        "due": 19,
+        "paused": 0
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "37dad308-0f37-4397-abe8-25aa472329cc"
+      },
+      "total": 325,
+      "filters": {
+        "future": 15,
+        "due": 50,
+        "paused": 50
+      },
+      "ordinary_client": true
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba"
+      },
+      "total": 64,
+      "filters": {
+        "future": 0,
+        "due": 64,
+        "paused": 9
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c"
+      },
+      "total": 0,
+      "filters": {
+        "future": 0,
+        "due": 0,
+        "paused": 0
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "cb674174-8b3d-41a3-8277-525c849935f2"
+      },
+      "total": 277,
+      "filters": {
+        "future": 0,
+        "due": 165,
+        "paused": 1
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b"
+      },
+      "total": 0,
+      "filters": {
+        "future": 0,
+        "due": 0,
+        "paused": 0
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "business",
+        "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696"
+      },
+      "total": 200,
+      "filters": {
+        "future": 0,
+        "due": 99,
+        "paused": 92
+      },
+      "ordinary_client": false
+    },
+    {
+      "scope": {
+        "scope_type": "platform",
+        "business_id": null
+      },
+      "total": 3812,
+      "filters": {
+        "future": 0,
+        "due": 2739,
+        "paused": 1967
+      },
+      "ordinary_client": false
+    }
+  ]
+}

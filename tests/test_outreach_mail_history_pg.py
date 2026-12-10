@@ -33,6 +33,9 @@ def mail_db(postgres_container,monkeypatch):
     path=Path(__file__).resolve().parents[1]/'alembic_migrations/versions/20261210_outreach_mail_history.py'
     spec=importlib.util.spec_from_file_location('mail_migration',path);migration=importlib.util.module_from_spec(spec);spec.loader.exec_module(migration)
     monkeypatch.setattr(migration.op,'execute',lambda q:c.execute(q));migration.upgrade();migration.upgrade()
+    path=Path(__file__).resolve().parents[1]/'alembic_migrations/versions/20261210_outreach_mail_incremental.py'
+    spec=importlib.util.spec_from_file_location('mail_incremental_migration',path);incremental=importlib.util.module_from_spec(spec);spec.loader.exec_module(incremental)
+    monkeypatch.setattr(incremental.op,'execute',lambda q:c.execute(q));incremental.upgrade();incremental.upgrade()
     sender=str(uuid.uuid4());work=str(uuid.uuid4());c.execute("INSERT INTO users VALUES ('admin',TRUE,TRUE); INSERT INTO businesses VALUES ('a'),('b'); INSERT INTO prospectingleads VALUES ('lead','Company','partner@example.test')")
     c.execute('INSERT INTO outreach_sender_accounts(id) VALUES (%s)',(sender,));c.execute("INSERT INTO lead_workstreams VALUES (%s,'lead','a','client_partnership','tender','negotiating','Согласовать ТЗ','2026-12-20')",(work,))
     c.execute("INSERT INTO outreach_mail_connections(sender_account_id,mailbox_key,read_enabled) VALUES (%s,'owner@example.test',TRUE)",(sender,))
@@ -390,3 +393,162 @@ def test_automatic_sync_defers_a_scope_with_an_active_manual_import(mail_db,monk
         service.sync_due_connection();assert calls[-1]==(sender,'business','a')
     finally:
         c.execute('DROP TABLE public.outreach_mail_connections');conn.commit()
+
+
+def test_incremental_sync_reads_only_changes_and_tracks_unlabelled_reply(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_history as service
+    conn,sender,work,schema=mail_db;conn.commit()
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+        db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    monkeypatch.setattr(service,'get_db_connection',connect)
+    class Reader:
+        def __init__(self):self.changed=False;self.full_reads=0;self.discovery=0;self.histories=[]
+        def profile(self):return {'historyId':'100'}
+        def threads(self,*args):self.discovery+=1;return {'threads':[{'id':'thread-1'}]}
+        def thread(self,identifier,metadata=False):
+            self.full_reads+=not metadata;data=provider_thread(extra=self.changed)
+            if self.changed:data['messages'][-1]['labelIds']=[]
+            return data
+        def history(self,history_id,page_token=None):
+            self.histories.append(history_id)
+            return {'historyId':'102' if self.changed else '101','history':[{'messagesAdded':[{'message':{'id':'m3','threadId':'thread-1'}}]}] if self.changed else []}
+    reader=Reader();assert service.sync_connection(sender,'business','a',reader=reader)['complete']
+    discovery=reader.discovery;reader.changed=True
+    assert service.sync_connection(sender,'business','a',reader=reader)['complete']
+    assert reader.discovery==discovery and reader.histories[-1]=='101'
+    c=conn.cursor();c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==3
+    c.execute('SELECT last_checked_at,checked_version FROM outreach_mail_threads');row=c.fetchone();assert row['last_checked_at'] and row['checked_version']==1
+    c.execute('SELECT COUNT(*) n FROM outreach_inbound_events');assert c.fetchone()['n']==2
+    assert service.sync_connection(sender,'business','a',reader=reader)['messages']==0
+
+
+def test_expired_incremental_cursor_restarts_full_scan_without_faking_success(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_history as service
+    from services.outreach_gmail_reader import GmailHistoryExpired
+    conn,sender,_,schema=mail_db;c=conn.cursor()
+    c.execute("UPDATE outreach_mail_connections SET result_json=%s",(service.Json({'business:a':{'history_id':'old','version':1,'complete':True,'checked_at':'2026-12-01T00:00:00+00:00'}}),));conn.commit()
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+        db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    monkeypatch.setattr(service,'get_db_connection',connect)
+    class Reader:
+        def profile(self):return {'historyId':'new'}
+        def history(self,*args):raise GmailHistoryExpired('gmail_history_expired')
+    result=service.sync_connection(sender,'business','a',reader=Reader())
+    assert not result['complete'] and result['status']=='partial'
+    c.execute('SELECT checkpoint_json,error_code,result_json FROM outreach_mail_connections');row=c.fetchone()
+    assert row['checkpoint_json']['business:a']['stage']=='discover' and row['error_code'] is None
+    assert row['result_json']['business:a']['checked_at']=='2026-12-01T00:00:00+00:00'
+
+
+def test_scoped_oauth_state_keeps_selected_business_for_shared_sender(mail_db,monkeypatch):
+    from services import outreach_gmail_reader as gmail
+    conn,sender,_,_=mail_db;c=conn.cursor()
+    monkeypatch.setattr(gmail,'configuration',lambda:('client','secret','https://localos.pro/callback'))
+    gmail.begin(c,sender,'admin','business','a')
+    c.execute('SELECT return_scope_type,return_business_id FROM outreach_mail_oauth_states')
+    assert dict(c.fetchone())=={'return_scope_type':'business','return_business_id':'a'}
+
+
+def test_cached_metadata_recheck_preserves_bodies_and_catches_cross_client_labels(mail_db):
+    from services import outreach_mail_history as h
+    conn,sender,_,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    h.save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    c.execute('SELECT body_text FROM outreach_mail_messages ORDER BY provider_message_id');bodies=[r['body_text'] for r in c.fetchall()]
+    class Reader:
+        def profile(self):return {}
+        def thread(self,identifier,metadata=False):
+            assert metadata
+            data=provider_thread()
+            for m in data['messages']:m['payload']['body']={}
+            return data
+    connection={'version':1,'mailbox_key':'owner@example.test'}
+    assert h._read_sync_thread(c,Reader(),sender,'thread-1',routes,connection,'business','a',None)==dict(threads=0,messages=0,conflicts=0)
+    c.execute('SELECT body_text FROM outreach_mail_messages ORDER BY provider_message_id');assert [r['body_text'] for r in c.fetchall()]==bodies
+    class ConflictReader(Reader):
+        def thread(self,identifier,metadata=False):
+            data=super().thread(identifier,metadata=metadata);data['messages'][0]['labelIds']+=['Label_B'];return data
+    assert h._read_sync_thread(c,ConflictReader(),sender,'thread-1',routes,connection,'business','a',None)['conflicts']==1
+    c.execute('SELECT status FROM outreach_mail_threads');assert c.fetchone()['status']=='conflict'
+    c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==2
+
+
+def test_reviewed_technical_reply_keeps_its_classification_on_gmail_replay(mail_db):
+    from services import outreach_mail_history as h
+    conn,sender,_,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    h.save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    c.execute("UPDATE outreach_inbound_events SET classification='system_acknowledgement',is_human=FALSE,classified_by='manual_review'")
+    replay=h.save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    assert replay==dict(threads=0,messages=0,conflicts=0)
+    c.execute("SELECT classification,is_human FROM outreach_mail_messages WHERE direction='inbound'");assert dict(c.fetchone())==dict(classification='system_acknowledgement',is_human=False)
+    c.execute('SELECT last_inbound_at FROM outreach_mail_threads');assert c.fetchone()['last_inbound_at'] is None
+
+
+def test_interrupted_incremental_page_resumes_pending_thread_without_skipping_changes(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_history as h
+    from services.outreach_gmail_reader import GmailReadError
+    conn,sender,_,schema=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    def data(identifier,extra=False):
+        payload=provider_thread(extra=extra);payload['id']=identifier
+        if identifier=='second':
+            for message in payload['messages']:
+                message['id']+='-second'
+                for header in message['payload']['headers']:
+                    if header['name']=='Message-ID':header['value']=header['value'].replace('@','-second@')
+        return payload
+    for identifier in ['thread-1','second']:h.save_thread(c,sender,data(identifier),routes,'owner@example.test',('business','a'))
+    c.execute('UPDATE outreach_mail_connections SET result_json=%s',(h.Json({'business:a':{'history_id':'100','complete':True,'version':1,'checked_at':'2026-12-01T00:00:00+00:00'}}),));conn.commit()
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor);db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    monkeypatch.setattr(h,'get_db_connection',connect)
+    class Reader:
+        def __init__(self,fail=False):self.fail=fail;self.reads=[]
+        def profile(self):return {'historyId':'100'}
+        def history(self,identifier,page_token=None):
+            assert identifier=='100'
+            return {'historyId':'103'} if page_token else {'historyId':'102','nextPageToken':'next','history':[{'messagesAdded':[{'message':{'threadId':'thread-1'}},{'message':{'threadId':'second'}}]}]}
+        def thread(self,identifier,metadata=False):
+            self.reads.append(identifier)
+            if self.fail and identifier=='second':raise GmailReadError('gmail_temporarily_unavailable')
+            return data(identifier,extra=True)
+    with pytest.raises(GmailReadError):h.sync_connection(sender,'business','a',reader=Reader(True))
+    c.execute('SELECT checkpoint_json FROM outreach_mail_connections');assert c.fetchone()['checkpoint_json']['business:a']['pending']==['second'];conn.commit()
+    reader=Reader();result=h.sync_connection(sender,'business','a',reader=reader)
+    assert result['complete'] and result['messages']==2 and result['history_id']=='103' and set(reader.reads)=={'second'}
+    c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==6
+
+
+def test_existing_quarantine_blocks_send_after_a_quiet_incremental_pass(mail_db):
+    from services import outreach_mail_history as h
+    conn,sender,_,_=mail_db;c=conn.cursor()
+    c.execute('UPDATE outreach_mail_connections SET result_json=%s',(h.Json({'business:a':{'complete':True,'version':1,'checked_at':datetime.now(timezone.utc).isoformat(),'conflicts':0}}),))
+    h.quarantine_mail_thread(c,sender,'conflicted','multiple_client_labels',{'client_business_id':'a'})
+    assert h.gmail_preflight(c,sender,'business','a')=='gmail_route_conflict'
+    assert h.gmail_preflight(c,sender,'business','b')=='gmail_reply_check_required'
+
+
+def test_platform_yougile_binding_does_not_borrow_integration_business_scope(mail_db,monkeypatch):
+    from services import outreach_yougile_sync_service as y
+    conn,_,client_work,_=mail_db;c=conn.cursor()
+    c.execute('''CREATE TABLE agent_integrations(business_id TEXT,provider TEXT,status TEXT,config_json JSONB,auth_ref TEXT,updated_at TIMESTAMPTZ);
+      CREATE TABLE outreach_external_task_bindings(id UUID PRIMARY KEY,business_id TEXT NOT NULL,workstream_id UUID,
+       provider TEXT,external_task_id TEXT,external_url TEXT,status TEXT DEFAULT 'active',metadata_json JSONB DEFAULT '{}',
+       last_synced_at TIMESTAMPTZ,created_at TIMESTAMPTZ,updated_at TIMESTAMPTZ,UNIQUE(workstream_id,provider));''')
+    path=Path(__file__).resolve().parents[1]/'alembic_migrations/versions/20261210_outreach_task_scope.py'
+    spec=importlib.util.spec_from_file_location('task_scope_migration',path);migration=importlib.util.module_from_spec(spec);spec.loader.exec_module(migration);monkeypatch.setattr(migration.op,'execute',c.execute);migration.upgrade();migration.upgrade()
+    own=str(uuid.uuid4());c.execute("INSERT INTO prospectingleads VALUES ('own','Own partner','own@example.test')");c.execute("INSERT INTO lead_workstreams(id,lead_id,workstream_type,lifecycle_status,status) VALUES (%s,'own','localos_sales','replied','in_progress')",(own,))
+    config=y.Json({'project_id':'localos','conversation_column_id':'next'})
+    c.execute("INSERT INTO agent_integrations VALUES ('a','yougile','active',%s,'YOUGILE_TEST_KEY',NOW()),('b','yougile','active',%s,'YOUGILE_TEST_KEY',NOW())",(config,config));monkeypatch.setenv('YOUGILE_TEST_KEY','test-only')
+    calls=[]
+    def provider(method,path,**kwargs):
+        calls.append((method,path))
+        if method=='GET' and path.startswith('/tasks?'):return {'content':[]}
+        if method=='POST':return {'id':'task'}
+        return {'id':'task','columnId':'next'}
+    monkeypatch.setattr(y,'_request',provider)
+    assert y._sync_task(c,{'business_id':'a','workstream_id':own,'lead_id':'own','classification':'question'})=='task'
+    c.execute('SELECT business_id,workstream_id FROM outreach_external_task_bindings');row=c.fetchone();assert row['business_id'] is None and str(row['workstream_id'])==own
+    count=len(calls)
+    with pytest.raises(RuntimeError,match='yougile_integration_missing'):y._sync_task(c,{'business_id':'b','workstream_id':client_work,'lead_id':'lead'})
+    assert len(calls)==count

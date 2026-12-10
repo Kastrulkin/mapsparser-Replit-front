@@ -1,0 +1,37 @@
+{
+  "history_import": {
+    "scopes": 11,
+    "routes": 13,
+    "threads": 2190,
+    "messages": 4611,
+    "added_threads": 149,
+    "added_messages": 279
+  },
+  "task_ownership": {
+    "corrected_bindings": 148,
+    "new_external_tasks": 0,
+    "provider_completion_and_deadlines_preserved": true
+  },
+  "next_steps": {
+    "initial_reviewed": 8,
+    "legacy_reviewed": 21,
+    "new_external_tasks": 0,
+    "deadlines_automatically_shifted": 0
+  },
+  "classification": {
+    "reviewed_messages": 11,
+    "technical": 8,
+    "refusal": 3,
+    "manual_override_retained_on_replay": true
+  },
+  "own_target_review": {
+    "disqualified_workstreams": 598,
+    "contacts_and_companies_deleted": 0,
+    "customer_workstreams_changed": 0
+  },
+  "tests": {
+    "pytest": 90,
+    "playwright": 33
+  },
+  "external_sends": 0
+}

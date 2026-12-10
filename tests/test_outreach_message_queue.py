@@ -71,3 +71,15 @@ def test_messages_tab_uses_a_real_touch_queue_instead_of_the_lead_list() -> None
     assert "Прочитано" in queue_source
     assert "Получен ответ" in queue_source
     assert "Проверить в почте" in queue_source
+
+
+def test_terminal_campaign_and_touch_do_not_appear_in_paused_queue() -> None:
+    from api.outreach_campaign_api import _message_queue_dimensions
+    now = datetime(2026, 12, 10, 16, 0, tzinfo=timezone.utc)
+    for campaign in ('stopped', 'cancelled', 'completed'):
+        row = {'campaign_status': campaign, 'touch_status': 'paused', 'scheduled_at': now + timedelta(days=1)}
+        assert _message_queue_status(row, now=now) == 'cancelled'
+        assert _message_queue_dimensions(row, now=now)['readiness'] == 'done'
+        assert _message_queue_dimensions(row, now=now)['timing'] is None
+    assert _message_queue_status({'campaign_status': 'paused', 'touch_status': 'cancelled'}) == 'cancelled'
+    assert _message_queue_status({'campaign_status': 'paused', 'touch_status': 'sent'}) == 'sent'

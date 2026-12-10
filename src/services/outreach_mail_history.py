@@ -9,7 +9,7 @@ from urllib.parse import quote
 
 from psycopg2.extras import Json
 from pg_db_utils import get_db_connection
-from services.outreach_gmail_reader import GmailReader, GmailReadError, normalize_message
+from services.outreach_gmail_reader import GmailReader, GmailReadError, GmailHistoryExpired, normalize_message
 
 
 def scope_key(scope, business):
@@ -212,8 +212,18 @@ def save_thread(cursor, sender_id, data, routes, own_email, expected_scope):
          'active' if binding else 'unlinked',messages[-1]['subject'] if messages else '',Json(sorted(labels))))
     thread=dict(cursor.fetchone());added=0
     for message in messages:
+        reviewed=None
+        if message['direction']=='inbound' and thread.get('workstream_id') and message.get('rfc_message_id') and not message.get('dsn_classification'):
+            cursor.execute('''SELECT classification FROM outreach_inbound_events
+                WHERE sender_account_id=%s AND workstream_id=%s AND classified_by='manual_review'
+                  AND LOWER(BTRIM(raw_payload_json->>'message_id'))=LOWER(%s)
+                ORDER BY occurred_at DESC,id LIMIT 1''',
+                (sender_id,thread['workstream_id'],message['rfc_message_id']))
+            review=cursor.fetchone()
+            if review:reviewed=review['classification']
         classification=classify_inbound_event({'subject':message['subject'],'body':message['body_text'],
-            'auto_submitted':message['auto_submitted'],'precedence':message['precedence'],'classification':message.get('dsn_classification')})
+            'auto_submitted':message['auto_submitted'],'precedence':message['precedence'],
+            'classification':message.get('dsn_classification') or reviewed})
         cursor.execute('''INSERT INTO outreach_mail_messages(id,thread_id,sender_account_id,provider_message_id,rfc_message_id,
             direction,occurred_at,from_email,to_emails,subject,body_text,classification,is_human,has_attachments)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(sender_account_id,provider_message_id)
@@ -233,6 +243,67 @@ def save_thread(cursor, sender_id, data, routes, own_email, expected_scope):
     return {'threads':int(not old),'messages':added,'conflicts':0}
 
 
+def _full_checkpoint(reader):
+    checkpoint={'route':0,'page':None,'pending':[],'watch':None,'stage':'discover',
+                'counts':{'threads':0,'messages':0,'conflicts':0}}
+    if callable(getattr(reader,'profile',None)):
+        checkpoint['baseline_history_id']=reader.profile()['historyId']
+    return checkpoint
+
+
+def _history_threads(response, relevant_labels=None, tracked=None):
+    identifiers=[];relevant=set(tracked or [])
+    for event in response.get('history') or []:
+        messages=list(event.get('messages') or [])
+        for kind in ['messagesAdded','messagesDeleted','labelsAdded','labelsRemoved']:
+            for item in event.get(kind) or []:
+                message=item.get('message') or {};messages.append(message)
+                if relevant_labels is not None and relevant_labels.intersection(set(message.get('labelIds') or []) | set(item.get('labelIds') or [])):
+                    relevant.add(message.get('threadId'))
+        if relevant_labels is not None:
+            relevant.update(m.get('threadId') for m in messages if relevant_labels.intersection(m.get('labelIds') or []))
+        identifiers.extend(m['threadId'] for m in messages if m.get('threadId'))
+    return [identifier for identifier in dict.fromkeys(identifiers) if relevant_labels is None or identifier in relevant]
+
+
+def _verify_sync_write(cursor,sender_id,version,guard):
+    if guard:guard()
+    cursor.execute('SELECT version,read_enabled FROM outreach_mail_connections WHERE sender_account_id=%s FOR UPDATE',(sender_id,))
+    current=cursor.fetchone()
+    if not current or not current['read_enabled'] or current['version']!=version:
+        raise GmailReadError('gmail_configuration_changed')
+
+
+def _read_sync_thread(cursor,reader,sender_id,external_id,routes,connection,scope,business,guard):
+    """Gmail message contents are immutable; compare cached membership before reading bodies."""
+    cursor.execute('SELECT * FROM outreach_mail_threads WHERE sender_account_id=%s AND provider_thread_id=%s',
+                   (sender_id,external_id))
+    old=dict(cursor.fetchone() or {})
+    if callable(getattr(reader,'profile',None)):
+        data=reader.thread(external_id,metadata=True)
+        _verify_sync_write(cursor,sender_id,connection['version'],guard)
+        labels={label for m in data.get('messages') or [] for label in m.get('labelIds') or []}
+        target,conflict=routing_decision(labels,routes,old)
+        if conflict:return quarantine_mail_thread(cursor,sender_id,external_id,conflict)
+        if target!=(scope,business):return {'threads':0,'messages':0,'conflicts':0}
+        if old.get('status')=='active' and old.get('history_complete') and old.get('workstream_id'):
+            cursor.execute('SELECT provider_message_id FROM outreach_mail_messages WHERE thread_id=%s',(old['id'],))
+            cached={r['provider_message_id'] for r in cursor.fetchall()}
+            current={m['id'] for m in data.get('messages') or [] if 'DRAFT' not in (m.get('labelIds') or [])}
+            if cached==current:
+                cursor.execute('''UPDATE outreach_mail_threads SET labels_json=%s,last_checked_at=NOW(),
+                    checked_version=%s,updated_at=NOW() WHERE id=%s''',(Json(sorted(labels)),connection['version'],old['id']))
+                return {'threads':0,'messages':0,'conflicts':0}
+    data=reader.thread(external_id)
+    _verify_sync_write(cursor,sender_id,connection['version'],guard)
+    counts=save_thread(cursor,sender_id,data,routes,connection['mailbox_key'],(scope,business))
+    cursor.execute('''UPDATE outreach_mail_threads SET last_checked_at=NOW(),checked_version=%s
+        WHERE sender_account_id=%s AND provider_thread_id=%s AND scope_type=%s
+          AND business_id IS NOT DISTINCT FROM %s AND status IN ('active','unlinked')''',
+        (connection['version'],sender_id,external_id,scope,business))
+    return counts
+
+
 def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, guard=None):
     key=scope_key(scope,business);conn=get_db_connection();cursor=conn.cursor();locked=False
     try:
@@ -248,7 +319,17 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
         if not selected:raise ValueError('mail_scope_not_configured')
         if guard:guard()
         reader=reader or GmailReader.connected(connection)
-        states=connection['checkpoint_json'] or {};checkpoint=states.get(key) or {'route':0,'page':None,'pending':[],'watch':None,'stage':'discover','counts':{'threads':0,'messages':0,'conflicts':0}}
+        states=connection['checkpoint_json'] or {};checkpoint=states.get(key)
+        previous=(connection['result_json'] or {}).get(key) or {}
+        incremental=callable(getattr(reader,'history',None))
+        if not checkpoint:
+            if incremental and previous.get('history_id') and previous.get('version')==version:
+                checkpoint={'stage':'history','history_id':previous['history_id'],'page':None,'pending':[],
+                            'counts':{'threads':0,'messages':0,'conflicts':0}}
+            else:checkpoint=_full_checkpoint(reader)
+        elif incremental and checkpoint['stage']!='history' and not checkpoint.get('baseline_history_id'):
+            # An upgraded in-progress scan has no trustworthy change-stream boundary.
+            checkpoint=_full_checkpoint(reader)
         result=checkpoint['counts'];cursor.execute('UPDATE outreach_mail_connections SET last_attempt_at=NOW() WHERE sender_account_id=%s',(sender_id,));conn.commit()
         processed=0;complete=False;deadline=time.monotonic()+80
         while processed<thread_limit and time.monotonic()<deadline:
@@ -258,7 +339,30 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
                 WHERE c.sender_account_id=%s AND s.status='connected' ''',(sender_id,))
             allowed=cursor.fetchone()
             if not allowed or not allowed['read_enabled'] or allowed['version']!=version:raise GmailReadError('gmail_configuration_changed')
-            if checkpoint['stage']=='discover':
+            if checkpoint['stage']=='history':
+                if checkpoint.get('pending') and not checkpoint.get('scoped_history'):
+                    # Re-read the same durable page when upgrading an older,
+                    # unfiltered checkpoint. Saved messages remain idempotent.
+                    checkpoint['pending']=[]
+                if not checkpoint['pending']:
+                    try:response=reader.history(checkpoint['history_id'],checkpoint.get('page'))
+                    except GmailHistoryExpired:
+                        checkpoint=_full_checkpoint(reader);states[key]=checkpoint
+                        break
+                    candidates=_history_threads(response)
+                    cursor.execute('''SELECT provider_thread_id FROM outreach_mail_threads WHERE sender_account_id=%s
+                        AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s AND provider_thread_id=ANY(%s)''',
+                        (sender_id,scope,business,candidates))
+                    tracked={row['provider_thread_id'] for row in cursor.fetchall()}
+                    checkpoint['pending']=_history_threads(response,{route['label_id'] for route in selected},tracked)
+                    checkpoint['scoped_history']=True
+                    checkpoint['next_page']=response.get('nextPageToken')
+                    checkpoint['latest_history_id']=response['historyId']
+                    if not checkpoint['pending']:
+                        if checkpoint['next_page']:checkpoint['page']=checkpoint['next_page'];continue
+                        complete=True;break
+                external_id=checkpoint['pending'][0]
+            elif checkpoint['stage']=='discover':
                 if checkpoint['route']>=len(selected):checkpoint.update(stage='watch',watch=None);continue
                 if not checkpoint['pending']:
                     response=reader.threads(selected[checkpoint['route']]['label_id'],checkpoint.get('page'))
@@ -276,17 +380,21 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
                     (sender_id,scope,business,checkpoint.get('watch'),checkpoint.get('watch'),checkpoint.get('seen',[])))
                 watch=cursor.fetchone()
                 if not watch:
-                    complete=True
-                    break
+                    if incremental and checkpoint.get('baseline_history_id'):
+                        checkpoint.update(stage='history',history_id=checkpoint['baseline_history_id'],page=None,pending=[])
+                        continue
+                    complete=True;break
                 external_id=watch['provider_thread_id']
-            data=reader.thread(external_id)
             if guard:guard()
-            cursor.execute('SELECT version,read_enabled FROM outreach_mail_connections WHERE sender_account_id=%s FOR UPDATE',(sender_id,))
-            current=cursor.fetchone()
-            if not current['read_enabled'] or current['version']!=version:raise GmailReadError('gmail_configuration_changed')
-            counts=save_thread(cursor,sender_id,data,routes,connection['mailbox_key'],(scope,business))
+            counts=_read_sync_thread(cursor,reader,sender_id,external_id,routes,connection,scope,business,guard)
+            if guard:guard()
             for name in result:result[name]+=counts[name]
-            if checkpoint['stage']=='discover':
+            if checkpoint['stage']=='history':
+                checkpoint['pending'].pop(0)
+                if not checkpoint['pending']:
+                    if checkpoint.get('next_page'):checkpoint['page']=checkpoint['next_page']
+                    else:complete=True
+            elif checkpoint['stage']=='discover':
                 checkpoint.setdefault('seen',[]).append(external_id)
                 checkpoint['pending'].pop(0)
                 if not checkpoint['pending']:
@@ -296,9 +404,11 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
             states[key]=checkpoint
             cursor.execute('UPDATE outreach_mail_connections SET checkpoint_json=%s,error_code=NULL,updated_at=NOW() WHERE sender_account_id=%s',(Json(states),sender_id))
             conn.commit();processed+=1
+            if complete:break
         if complete:states.pop(key,None)
         summary={**result,'status':'checked' if complete else 'partial','complete':complete,'version':version,'attempted_at':datetime.now(timezone.utc).isoformat(),
                  'checked_at':datetime.now(timezone.utc).isoformat() if complete else ((connection['result_json'] or {}).get(key) or {}).get('checked_at')}
+        if complete and checkpoint.get('latest_history_id'):summary['history_id']=checkpoint['latest_history_id']
         cursor.execute('''UPDATE outreach_mail_connections SET checkpoint_json=%s,
             last_success_at=CASE WHEN %s THEN NOW() ELSE last_success_at END,
             completed_version=CASE WHEN %s THEN version ELSE completed_version END,
@@ -347,16 +457,21 @@ def thread_public(row):
         and result.get('version')==item.get('connection_version'))
     if fresh:
         fresh=(datetime.now(timezone.utc)-datetime.fromisoformat(checked)).total_seconds()<=300
+    verified=item.get('last_checked_at')
+    if verified and item.get('checked_version')==item.get('connection_version') and item.get('read_enabled') and not item.get('error_code'):
+        fresh=fresh or (datetime.now(timezone.utc)-verified).total_seconds()<=300
     item['state']=conversation_state(item.get('last_inbound_at'),item.get('last_outbound_at'),item.get('history_complete',True) and fresh,
         item.get('lifecycle_status') in {'closed_lost','suppressed','disqualified','not_relevant','closed'}
         or item.get('workstream_status') in {'closed_lost','suppressed','disqualified','not_relevant','closed'} or item.get('last_inbound_classification') in {'not_interested','unsubscribe','complaint'})
+    if item.get('workstream_status')=='paused' and item.get('lifecycle_status')!='closed_lost' and item.get('last_inbound_classification') not in {'not_interested','unsubscribe','complaint'}:
+        item['state']='paused'
     item['original_url']='https://mail.google.com/mail/u/?authuser='+quote(item.get('mailbox_key') or '')+'#all/'+item['provider_thread_id']
     return item
 
 
 def _list_gmail_threads(cursor, scope, business, workstream_id=None, limit=50, offset=0):
     cursor.execute('''SELECT t.id,t.sender_account_id,t.provider_thread_id,t.workstream_id,t.lead_id,t.status,t.subject,
-        t.history_complete,t.last_inbound_at,t.last_inbound_classification,t.last_outbound_at,t.last_message_at,l.name lead_name,
+        t.history_complete,t.last_checked_at,t.checked_version,t.last_inbound_at,t.last_inbound_classification,t.last_outbound_at,t.last_message_at,l.name lead_name,
         w.lifecycle_status,w.status workstream_status,w.next_step,w.next_action_at,c.mailbox_key,c.error_code,c.version connection_version,c.read_enabled,
         c.result_json->%s sync_result,COUNT(*) OVER() total
         FROM outreach_mail_threads t JOIN outreach_mail_connections c ON c.sender_account_id=t.sender_account_id
@@ -381,7 +496,9 @@ def _gmail_thread_detail(cursor, identifier, scope, business):
     item=thread_public(row)
     cursor.execute('SELECT * FROM outreach_mail_messages WHERE thread_id=%s ORDER BY occurred_at,provider_message_id',(identifier,))
     item['messages']=[dict(r) for r in cursor.fetchall()]
-    cursor.execute('''SELECT external_url,status FROM outreach_external_task_bindings WHERE workstream_id=%s AND status='active' ''',(item.get('workstream_id'),))
+    cursor.execute('''SELECT external_url,status,metadata_json->>'external_type' external_type,
+        (metadata_json->>'provider_task_completed')='true' completed
+        FROM outreach_external_task_bindings WHERE workstream_id=%s AND status='active' ''',(item.get('workstream_id'),))
     item['tasks']=[dict(r) for r in cursor.fetchall()]
     cursor.execute('''SELECT t.id,t.subject,t.channel,t.scheduled_at,t.status,t.preflight_reason,
         COALESCE(t.approved_text,t.generated_text) message_text,c.status campaign_status
@@ -445,7 +562,7 @@ def process_sync_job(job):
 
 def gmail_preflight(cursor, sender_id, scope, business, recipient=None, allow_conversation=False):
     if scope not in {'platform','business'} or (scope=='business' and not business):return None
-    cursor.execute("SELECT to_regclass('public.outreach_mail_connections') present")
+    cursor.execute("SELECT to_regclass('outreach_mail_connections') present")
     if not dict(cursor.fetchone() or {}).get('present'):return None
     cursor.execute('''SELECT c.read_enabled,c.version,c.error_code,c.result_json->%s result
         FROM outreach_mail_connections c WHERE c.sender_account_id=%s AND EXISTS(SELECT 1 FROM outreach_mail_routes r
@@ -458,6 +575,10 @@ def gmail_preflight(cursor, sender_id, scope, business, recipient=None, allow_co
         return 'gmail_reply_check_required'
     if (datetime.now(timezone.utc)-datetime.fromisoformat(checked)).total_seconds()>300:return 'gmail_reply_check_stale'
     if result.get('conflicts'):return 'gmail_route_conflict'
+    cursor.execute('''SELECT 1 FROM outreach_mail_threads WHERE sender_account_id=%s AND status='conflict'
+        AND ((scope_type=%s AND business_id IS NOT DISTINCT FROM %s) OR scope_type IS NULL) LIMIT 1''',
+        (sender_id,scope,business))
+    if cursor.fetchone():return 'gmail_route_conflict'
     if recipient:
         cursor.execute('''SELECT 1 FROM outreach_mail_threads t JOIN outreach_mail_messages m ON m.thread_id=t.id
             WHERE t.sender_account_id=%s AND t.scope_type=%s AND t.business_id IS NOT DISTINCT FROM %s
@@ -527,7 +648,9 @@ def thread_detail(cursor, identifier, scope, business):
     item['messages']=sorted(messages,key=lambda m:(m['occurred_at'],str(m['id'])))
     item['last_inbound_at']=max((m['occurred_at'] for m in messages if m['direction']=='inbound'),default=None)
     item['last_outbound_at']=max((m['occurred_at'] for m in messages if m['direction']=='outbound'),default=None)
-    cursor.execute("SELECT external_url,status FROM outreach_external_task_bindings WHERE workstream_id=%s AND status='active'",(workstream_id,))
+    cursor.execute("""SELECT external_url,status,metadata_json->>'external_type' external_type,
+        (metadata_json->>'provider_task_completed')='true' completed
+        FROM outreach_external_task_bindings WHERE workstream_id=%s AND status='active'""",(workstream_id,))
     item['tasks']=[dict(r) for r in cursor.fetchall()]
     cursor.execute('''SELECT t.id,t.subject,t.channel,t.scheduled_at,t.status,t.preflight_reason,
         COALESCE(t.approved_text,t.generated_text) message_text,c.status campaign_status

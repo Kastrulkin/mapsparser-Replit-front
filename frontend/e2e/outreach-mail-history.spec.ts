@@ -131,3 +131,38 @@ test('a redirect flag alone cannot claim Gmail is connected', async ({ page }) =
   await expect(page.getByText(/Подключение ещё не подтверждено/)).toBeVisible();
   await expect(page.getByText(/Чтение Gmail подключено/)).toHaveCount(0);
 });
+
+
+test('Gmail updates an open conversation and does not reuse an obsolete native transport error', async ({ page }) => {
+  await page.clock.install();
+  let answered = false;
+  await page.route('**/api/outreach/mail/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/sources')) return route.fulfill({ json: { sources: [{ id: 'gmail', read_enabled: true, routed: true, routes: [], native_error: 'old_imap_error', sync_result: { complete: true, checked_at: new Date().toISOString() } }] } });
+    if (path.endsWith('/conversations')) return route.fulfill({ json: { items: [conversation], total: 1 } });
+    return route.fulfill({ json: { ...conversation, state: answered ? 'needs_reply' : 'waiting_partner', messages: [{ id: 'in', direction: 'inbound', occurred_at: '2026-12-10T10:00:00Z', body_text: answered ? 'Согласуем звонок завтра' : 'Предыдущее письмо' }] } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await page.getByRole('button', { name: /Компания.*Ждём партнёра/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Предыдущее письмо');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  answered = true;
+  await page.clock.fastForward(31000);
+  await expect(page.getByRole('dialog')).toContainText('Согласуем звонок завтра');
+  await expect(page.getByRole('dialog')).toContainText('Нужно ответить');
+});
+
+
+test('paused conversations and completed provider records are not presented as a new reply task', async ({ page }) => {
+  await page.route('**/api/outreach/mail/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (path.endsWith('/sources')) return route.fulfill({ json: { sources: [] } });
+    if (path.endsWith('/conversations')) return route.fulfill({ json: { items: [{ ...conversation, state: 'paused' }], total: 1 } });
+    return route.fulfill({ json: { ...conversation, state: 'paused', next_step: 'Пауза владельца сохраняется', messages: [], tasks: [{ external_url: 'https://yougile.com/task/old', external_type: 'deal', completed: true }] } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await page.getByRole('button', { name: /Компания.*На паузе/ }).click();
+  await expect(page.getByRole('dialog')).toContainText('Пауза владельца сохраняется');
+  await expect(page.getByRole('link', { name: 'Открыть завершённую запись YouGile' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Открыть текущую задачу' })).toHaveCount(0);
+});

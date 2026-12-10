@@ -105,3 +105,33 @@ def test_inventory_reads_only_headers_while_history_still_reads_full_messages(mo
     reader=gmail.GmailReader('private');reader.thread('thread-1',metadata=True);reader.thread('thread-1')
     assert requests[0]['format']=='metadata' and set(requests[0]['metadataHeaders'])>={'From','To','Message-ID'}
     assert requests[1]=={'format':'full'}
+
+
+def test_shared_mailbox_callback_returns_to_selected_business(monkeypatch):
+    from api import outreach_mail_api as api
+    class Cursor:
+        def execute(self,*args):pass
+        def fetchone(self):return {'return_scope_type':'business','return_business_id':'meliora','user_id':'owner'}
+    class Connection:
+        def cursor(self):return Cursor()
+        def commit(self):pass
+        def rollback(self):pass
+        def close(self):pass
+    monkeypatch.setattr(api,'get_db_connection',Connection)
+    monkeypatch.setattr(api.gmail,'finish',lambda *args:'shared-sender')
+    authorized=[]
+    monkeypatch.setattr(api.history,'authorize_scope',lambda *args,**kwargs:authorized.append(args[1:]))
+    app=Flask(__name__)
+    with app.test_request_context('/callback?code=private-code&state=private-state'):
+        response=api.gmail_callback_response()
+    assert response.status_code==302 and 'business_id=meliora' in response.location and 'scope_type=business' in response.location
+    assert authorized==[('owner','business','meliora')]
+
+
+def test_gmail_history_expiry_is_not_reported_as_revoked_access(monkeypatch):
+    from services import outreach_gmail_reader as gmail
+    class Response:
+        status_code=404
+        def json(self):return {}
+    monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+    with pytest.raises(gmail.GmailHistoryExpired):gmail.GmailReader('private').history('expired')

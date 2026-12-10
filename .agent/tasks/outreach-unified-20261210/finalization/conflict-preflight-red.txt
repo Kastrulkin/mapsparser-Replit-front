@@ -1,0 +1,20 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_existing_quarantine_blocks_send_after_a_quiet_incremental_pass ______
+
+mail_db = (<connection object at 0x105535e70; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_finalize_20...6644129e-c20a-4937-a4df-c4b94aa25985', '994929f8-b995-4755-bb75-2c01bfe7dbcc', 'mail_229ffe93caec416c910fcc46ce3439bd')
+
+    def test_existing_quarantine_blocks_send_after_a_quiet_incremental_pass(mail_db):
+        from services import outreach_mail_history as h
+        conn,sender,_,_=mail_db;c=conn.cursor()
+        c.execute('UPDATE outreach_mail_connections SET result_json=%s',(h.Json({'business:a':{'complete':True,'version':1,'checked_at':datetime.now(timezone.utc).isoformat(),'conflicts':0}}),))
+        h.quarantine_mail_thread(c,sender,'conflicted','multiple_client_labels',{'client_business_id':'a'})
+>       assert h.gmail_preflight(c,sender,'business','a')=='gmail_route_conflict'
+E       AssertionError: assert None == 'gmail_route_conflict'
+E        +  where None = <function gmail_preflight at 0x1055a2520>(<cursor object at 0x105778b50; closed: 0>, '6644129e-c20a-4937-a4df-c4b94aa25985', 'business', 'a')
+E        +    where <function gmail_preflight at 0x1055a2520> = <module 'services.outreach_mail_history' from '/Users/alexdemyanov/.codex/worktrees/outreach-unified-20261210/LocalOS/src/services/outreach_mail_history.py'>.gmail_preflight
+
+tests/test_outreach_mail_history_pg.py:527: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history_pg.py::test_existing_quarantine_blocks_send_after_a_quiet_incremental_pass
+1 failed, 27 deselected in 7.43s

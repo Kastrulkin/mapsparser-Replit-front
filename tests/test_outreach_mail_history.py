@@ -105,3 +105,37 @@ def test_closed_company_cannot_be_shown_as_waiting_for_partner():
          'last_outbound_at':now,'workstream_status':'not_relevant','connection_version':1,
          'sync_result':{'complete':True,'version':1,'checked_at':now.isoformat()}}
     assert thread_public(row)['state']=='closed'
+
+
+def test_verified_thread_remains_usable_during_large_scope_scan():
+    from services.outreach_mail_history import thread_public
+    row=dict(id='thread',provider_thread_id='gmail',mailbox_key='owner@example.test',read_enabled=True,
+             connection_version=4,checked_version=4,last_checked_at=datetime.now(timezone.utc),
+             history_complete=True,error_code=None,sync_result={'complete':False,'version':4},
+             last_inbound_at=datetime(2026,12,1,tzinfo=timezone.utc),last_outbound_at=datetime(2026,12,2,tzinfo=timezone.utc))
+    assert thread_public(row)['state']=='waiting_partner'
+    row['checked_version']=3
+    assert thread_public(row)['state']=='history_unknown'
+    row['checked_version']=4;row['error_code']='gmail_temporarily_unavailable'
+    assert thread_public(row)['state']=='history_unknown'
+
+
+def test_explicit_pause_is_visible_without_reopening_a_refusal():
+    from services.outreach_mail_history import thread_public
+    row=dict(id='thread',provider_thread_id='gmail',mailbox_key='owner@example.test',read_enabled=True,
+             lifecycle_status='suppressed',workstream_status='paused',history_complete=True)
+    assert thread_public(row)['state']=='paused'
+    row['last_inbound_classification']='not_interested'
+    assert thread_public(row)['state']=='closed'
+
+
+def test_incremental_discovery_skips_unrelated_mail_but_keeps_tracked_unlabelled_replies():
+    from services.outreach_mail_history import _history_threads
+    response = {'history': [
+        {'messages': [{'id': 'n', 'threadId': 'unrelated'}], 'messagesAdded': [{'message': {'id': 'n', 'threadId': 'unrelated', 'labelIds': ['SENT']}}]},
+        {'messages': [{'id': 'r', 'threadId': 'tracked'}], 'messagesAdded': [{'message': {'id': 'r', 'threadId': 'tracked', 'labelIds': ['INBOX']}}]},
+        {'messages': [{'id': 'a', 'threadId': 'new-label'}], 'labelsAdded': [{'message': {'id': 'a', 'threadId': 'new-label'}, 'labelIds': ['A']}]},
+        {'labelsAdded': [{'message': {'id': 'b', 'threadId': 'foreign'}, 'labelIds': ['B']}]},
+        {'messagesAdded': [{'message': {'id': 'c', 'threadId': 'conflict', 'labelIds': ['A', 'B']}}]},
+    ]}
+    assert _history_threads(response, {'A'}, {'tracked'}) == ['tracked', 'new-label', 'conflict']

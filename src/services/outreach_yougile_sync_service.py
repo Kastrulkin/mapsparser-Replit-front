@@ -340,17 +340,20 @@ def _already_audited_actual_message(description: str, provider_message_id: str) 
 def _load_context(cursor: Any, payload: dict[str, Any]) -> dict[str, Any]:
     cursor.execute(
         """
-        SELECT integration.*, lead.name AS lead_name,
+        SELECT integration.*, lead.name AS lead_name, work.client_business_id AS binding_business_id,
                task.external_task_id, task.external_url, task.metadata_json AS binding_metadata
         FROM agent_integrations integration
         JOIN prospectingleads lead ON lead.id = %s
+        JOIN lead_workstreams work ON work.id = %s AND work.lead_id = lead.id
         LEFT JOIN outreach_external_task_bindings task
           ON task.workstream_id = %s AND task.provider = 'yougile' AND task.status = 'active'
         WHERE integration.business_id = %s
           AND integration.provider = 'yougile' AND integration.status = 'active'
+          AND (work.client_business_id = integration.business_id
+               OR (work.workstream_type = 'localos_sales' AND work.client_business_id IS NULL))
         ORDER BY integration.updated_at DESC LIMIT 1
         """,
-        (payload.get("lead_id"), payload.get("workstream_id"), payload.get("business_id")),
+        (payload.get("lead_id"), payload.get("workstream_id"), payload.get("workstream_id"), payload.get("business_id")),
     )
     row = cursor.fetchone()
     if not row:
@@ -486,7 +489,7 @@ def _sync_task(cursor: Any, payload: dict[str, Any]) -> str:
                 external_url = EXCLUDED.external_url, status = 'active', updated_at = NOW()
             """,
             (
-                str(uuid.uuid4()), payload.get("business_id"), payload.get("workstream_id"), task_id,
+                str(uuid.uuid4()), context.get("binding_business_id"), payload.get("workstream_id"), task_id,
                 f"https://ru.yougile.com/team/{config.get('project_id') or ''}#task-{task_id}",
             ),
         )
