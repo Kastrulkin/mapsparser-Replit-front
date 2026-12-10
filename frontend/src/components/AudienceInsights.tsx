@@ -1,3 +1,4 @@
+import { getTravelAudiencePresentation } from '@/i18n/travelAudienceCopy';
 import { getBeautyAudiencePresentation } from '@/i18n/beautyAudienceCopy';
 import { audienceInsightCopy } from '@/i18n/audienceInsightCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -129,7 +130,8 @@ export const AudienceInsights = ({ businessId }: { businessId: string }) => {
       ) : (
         <div className="grid gap-4 xl:grid-cols-2">
           {items.map((item) => {
-            const presentation = getBeautyAudiencePresentation(language, item.industry, item.label);
+            const presentation = getBeautyAudiencePresentation(language, item.industry, item.label)
+              ?? getTravelAudiencePresentation(language, item.industry, item.label);
             const topic = item.label?.trim() || '';
             const angle = item.content_angle === fillContentTemplate(audienceInsightCopy.ru[1], { topic })
               ? fillContentTemplate(exampleTemplate, { topic })

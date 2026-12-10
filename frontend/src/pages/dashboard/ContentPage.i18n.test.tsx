@@ -80,6 +80,20 @@ describe('Content audience workspace localization', () => {
     expect(screen.queryByText('Что упрощает запись для клиента')).not.toBeInTheDocument();
   });
 
+  it('shows a Spanish recommendation for a flight change from the server', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ items: [{
+      id: 'travel-insight', industry: 'transfers', label: 'Изменение рейса ломает организацию трансфера',
+      content_angle: 'Разобрать по шагам, что происходит с трансфером при переносе или отмене рейса.',
+    }] });
+    render(
+      <LanguageContext.Provider value={{ language: 'es', setLanguage: vi.fn(), t: en }}>
+        <AudienceInsights businessId="demo-business" />
+      </LanguageContext.Provider>,
+    );
+    expect(await screen.findByRole('heading', { name: 'Qué pasa con el traslado si cambia el vuelo' })).toBeVisible();
+    expect(screen.getByText(/si se cambia o se cancela el vuelo/)).toBeVisible();
+  });
+
   it('opens the safe Turkish demo content-plan flow without API mutations or Russian copy', async () => {
     window.localStorage.setItem('language', 'tr');
     vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {
