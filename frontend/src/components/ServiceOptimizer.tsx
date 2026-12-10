@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { serviceOptimizerSettingsCopy } from '@/i18n/serviceOptimizerSettingsCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import { errorMessage } from '@/lib/errorMessage';
 import { useEffect, useState } from 'react';
@@ -16,14 +18,6 @@ interface OptimizeResultService {
   price?: string | null;
   category?: string | null;
 }
-
-const tonePresets: { key: Tone; label: string; example: string }[] = [
-  { key: 'friendly', label: 'Дружелюбный', example: "Сделаем вас неотразимой! Стрижка + укладка феном" },
-  { key: 'professional', label: 'Профессиональный', example: "Женская стрижка любой сложности. Консультация включена" },
-  { key: 'premium', label: 'Премиум', example: "Авторская стрижка от топ-стилиста. Индивидуальный подход" },
-  { key: 'youth', label: 'Молодёжный', example: "Крутые стрижки и окрашивание! Следим за трендами 2025" },
-  { key: 'business', label: 'Деловой', example: "Экспресс-стрижка для занятых. Без ожидания" },
-];
 
 const languageOptions = [
   { value: 'ru', label: 'Русский' },
@@ -53,18 +47,29 @@ export default function ServiceOptimizer({
   businessName?: string;
   businessId?: string;
   tone?: Tone;
-  language?: 'ru' | 'en' | 'es' | 'de' | 'fr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh';
+  language?: 'ru' | 'en' | 'es' | 'de' | 'fr' | 'tr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh';
   region?: string;
   descriptionLength?: number;
   instructions?: string;
   hideTextInput?: boolean;
   onServicesImported?: () => Promise<void> | void;
 }) {
+  const { language: interfaceLanguage } = useLanguage();
+  const [heading, intro, textMode, fileMode, settings, toneLabel, friendly, professional, premium,
+    youthful, business, resultLanguage, regionLabel, regionExample, instructionsLabel, instructionsExample,
+    examplesLabel, serviceExample, addLabel, removeLabel, servicesPlaceholder] = serviceOptimizerSettingsCopy[interfaceLanguage];
+  const tonePresets: { key: Tone; label: string }[] = [
+    { key: 'friendly', label: friendly },
+    { key: 'professional', label: professional },
+    { key: 'premium', label: premium },
+    { key: 'youth', label: youthful },
+    { key: 'business', label: business },
+  ];
   const [mode, setMode] = useState<'text' | 'file'>(hideTextInput ? 'file' : 'text');
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [tone, setTone] = useState<Tone>(externalTone || 'professional');
-  const [language, setLanguage] = useState<'ru' | 'en' | 'es' | 'de' | 'fr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh'>(externalLanguage || 'ru');
+  const [language, setLanguage] = useState<'ru' | 'en' | 'es' | 'de' | 'fr' | 'tr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh'>(externalLanguage || 'ru');
   const [instructions, setInstructions] = useState(externalInstructions || '');
   const [region, setRegion] = useState(externalRegion || '');
   const [length, setLength] = useState(externalLength || 150);
@@ -358,25 +363,22 @@ export default function ServiceOptimizer({
     <div className="space-y-6">
       {!hideTextInput && (
       <div>
-        <h2 className="text-xl font-semibold text-gray-900 mb-1">Настройте описания услуг для карточки компании на картах</h2>
-        <p className="text-sm text-gray-600">🔎 Карты и локальное SEO — это один из самых эффективных каналов продаж.</p>
-        <p className="text-sm text-gray-600 mt-2">Правильные названия и описания услуг повышают видимость в поиске, клики на карточку и позиции в выдаче.</p>
-        <p className="text-sm text-gray-600 mt-2">Введите услуги текстом или загрузите прайс‑лист — ИИ вернёт краткие SEO‑формулировки в строгом формате с учётом частотности запросов, ваших формулировок и вашего местоположения.</p>
-        <p className="text-sm text-gray-600 mt-2">Скопируйте текст и добавьте его в карточку вашей организации на картах.</p>
+        <h2 className="text-xl font-semibold text-gray-900 mb-1">{heading}</h2>
+        <p className="text-sm text-gray-600">{intro}</p>
       </div>
       )}
 
       {!hideTextInput && (
       <div className="flex gap-2">
-        <Button variant={mode==='text' ? undefined : 'outline'} onClick={() => setMode('text')}>Ввод текстом</Button>
-        <Button variant={mode==='file' ? undefined : 'outline'} onClick={() => setMode('file')}>Загрузка файла</Button>
+        <Button variant={mode==='text' ? undefined : 'outline'} onClick={() => setMode('text')}>{textMode}</Button>
+        <Button variant={mode==='file' ? undefined : 'outline'} onClick={() => setMode('file')}>{fileMode}</Button>
       </div>
       )}
 
       <div className="rounded-lg border border-indigo-100 bg-indigo-50/60 p-4 space-y-4">
-        <div className="text-sm font-semibold text-indigo-900">Параметры оптимизации</div>
+        <div className="text-sm font-semibold text-indigo-900">{settings}</div>
         <div className="space-y-2">
-          <div className="text-xs font-medium text-gray-700">Тон</div>
+          <div className="text-xs font-medium text-gray-700">{toneLabel}</div>
           <div className="flex flex-wrap gap-2">
             {tonePresets.map((preset) => (
               <Button
@@ -393,10 +395,14 @@ export default function ServiceOptimizer({
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div className="space-y-1">
-            <div className="text-xs font-medium text-gray-700">Язык результата</div>
+            <div className="text-xs font-medium text-gray-700">{resultLanguage}</div>
             <select
               value={language}
-              onChange={(e) => setLanguage(e.target.value as typeof language)}
+              aria-label={resultLanguage}
+              onChange={(event) => {
+                const option = languageOptions.find(({ value }) => value === event.target.value);
+                if (option) setLanguage(option.value);
+              }}
               className="w-full rounded-md border border-gray-200 bg-white px-3 py-2 text-sm"
             >
               {languageOptions.map((opt) => (
@@ -405,39 +411,39 @@ export default function ServiceOptimizer({
             </select>
           </div>
           <div className="space-y-1">
-            <div className="text-xs font-medium text-gray-700">Регион (опционально)</div>
+            <div className="text-xs font-medium text-gray-700">{regionLabel}</div>
             <Input
               value={region}
               onChange={(e) => setRegion(e.target.value)}
-              placeholder="Например: Москва"
+              placeholder={regionExample}
             />
           </div>
         </div>
         <div className="space-y-1">
-          <div className="text-xs font-medium text-gray-700">Дополнительные пожелания</div>
+          <div className="text-xs font-medium text-gray-700">{instructionsLabel}</div>
           <Textarea
             value={instructions}
             onChange={(e) => setInstructions(e.target.value)}
             rows={3}
-            placeholder="Что важно сохранить: стиль, ограничения, акценты."
+            placeholder={instructionsExample}
           />
         </div>
         <div className="space-y-2">
-          <div className="text-xs font-medium text-gray-700">Примеры формулировок (до 5)</div>
+          <div className="text-xs font-medium text-gray-700">{examplesLabel}</div>
           <div className="flex gap-2">
             <Input
               value={exampleInput}
               onChange={(e) => setExampleInput(e.target.value)}
-              placeholder="Пример формулировки услуги"
+              placeholder={serviceExample}
             />
-            <Button type="button" variant="outline" onClick={addExample}>Добавить</Button>
+            <Button type="button" variant="outline" onClick={addExample}>{addLabel}</Button>
           </div>
           {examples.length > 0 && (
             <div className="space-y-1">
               {examples.map((example) => (
                 <div key={example.id} className="flex items-start justify-between gap-3 rounded border border-gray-200 bg-white px-3 py-2 text-sm">
                   <div className="break-words">{example.text}</div>
-                  <Button type="button" variant="ghost" size="sm" onClick={() => deleteExample(example.id)}>Удалить</Button>
+                  <Button type="button" variant="ghost" size="sm" onClick={() => deleteExample(example.id)}>{removeLabel}</Button>
                 </div>
               ))}
             </div>
@@ -450,7 +456,7 @@ export default function ServiceOptimizer({
           value={text}
           onChange={(e) => setText(e.target.value)}
           rows={8}
-          placeholder={"Например: Стрижка волос, укладка, окрашивание...\n\nСовет: Укажите желаемый тон и нюансы (материалы, УТП, район/метро)."}
+          placeholder={servicesPlaceholder}
         />
       )}
 
@@ -469,7 +475,7 @@ export default function ServiceOptimizer({
               variant="outline"
               onClick={() => document.getElementById(hideTextInput ? "file-upload-compact" : "file-upload")?.click()}
             >
-              {hideTextInput ? 'Загрузка файла' : 'Выберите файл'}
+              {hideTextInput ? fileMode : 'Выберите файл'}
             </Button>
             {file && <p className="text-sm text-gray-700">Файл: {file.name}</p>}
           </div>
