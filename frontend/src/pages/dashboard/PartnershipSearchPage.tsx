@@ -2971,7 +2971,7 @@ export const PartnershipSearchPage: React.FC = () => {
       )}
 
       <Dialog open={Boolean(draftApprovalReview)} onOpenChange={(open) => { if (!open) setDraftApprovalReview(null); }}>
-        <DialogContent className="max-h-[85vh] max-w-3xl grid-cols-1 overflow-y-auto">
+        <DialogContent className="max-h-[85vh] w-[calc(100vw-2rem)] max-w-3xl grid-cols-1 overflow-y-auto">
           <DialogHeader>
             <DialogTitle>{reviewTitle}</DialogTitle>
             <DialogDescription>
@@ -2981,11 +2981,11 @@ export const PartnershipSearchPage: React.FC = () => {
           <div className="space-y-3">
             <div className="text-sm font-medium text-slate-700">{reviewSelected}: {companyNumberFormat.format(draftApprovalReview?.length || 0)}</div>
             {draftApprovalReview?.map((draft) => (
-              <article key={draft.id} className="rounded-xl border border-slate-200 p-3 text-sm">
+              <article key={draft.id} className="rounded-xl border border-slate-200 p-3 text-sm [overflow-wrap:anywhere]">
                 <div className="font-semibold text-slate-950">{draft.leadName}</div>
                 <div className="mt-1 text-slate-600">{reviewRecipient}: <bdi>{draft.recipient}</bdi> · {reviewChannel}: <bdi>{draft.channel}</bdi></div>
                 <div className="text-slate-600">{reviewSender}: <bdi>{draft.sender}</bdi> · {reviewTime}: <bdi>{draft.schedule}</bdi></div>
-                <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-2 text-slate-800">{draft.text}</p>
+                <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-slate-800">{draft.text}</p>
               </article>
             ))}
           </div>
