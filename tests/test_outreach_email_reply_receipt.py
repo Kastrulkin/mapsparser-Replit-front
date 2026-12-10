@@ -759,6 +759,7 @@ def test_non_author_scope_keeps_old_sent_conversations_but_is_bounded(monkeypatc
 
 
 def _install_sync_fakes(monkeypatch, *, messages, messages_by_recipient=None):
+    monkeypatch.setattr("services.outreach_email_reply_service._gmail_projection_status", lambda *args: None)
     sender = _sender()
     sender.update({"status": "connected", "outreach_enabled": True})
     connections = []

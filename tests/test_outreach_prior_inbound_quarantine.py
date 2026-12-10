@@ -1,4 +1,10 @@
+import pytest
 from services import outreach_email_reply_service
+
+@pytest.fixture(autouse=True)
+def native_mailbox(monkeypatch):
+    # This unit suite exercises the legacy lane; Gmail isolation has real PG tests.
+    monkeypatch.setattr(outreach_email_reply_service,'_gmail_projection_status',lambda *args:None)
 
 class Cursor:
     def __init__(self,rows):self.rows=rows;self.calls=[];self.fetchone_rows=[{'id':'event'}]

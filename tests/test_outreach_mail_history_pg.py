@@ -264,3 +264,15 @@ def test_native_reply_and_technical_response_preserve_existing_tender_and_manual
     set_reply_next_step(c,work,'replied','question','Ответить вручную')
     c.execute('SELECT lifecycle_status,next_step FROM lead_workstreams WHERE id=%s',(work,));row=c.fetchone()
     assert row['lifecycle_status']=='replied' and row['next_step']=='Согласовать ТЗ'
+
+
+def test_native_import_cannot_bypass_gmail_label_routing_or_conflicts(mail_db):
+    from services.outreach_mail_history import native_projection_status,save_thread
+    conn,sender,work,_=mail_db;c=conn.cursor()
+    assert native_projection_status(c,sender,'<m1@example.test>',work)=='pending'
+    c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    assert native_projection_status(c,sender,'<m1@example.test>',work)=='duplicate'
+    assert native_projection_status(c,sender,'<m1@example.test>',str(uuid.uuid4()))=='pending'
+    save_thread(c,sender,provider_thread(['Label_A','Label_B']),routes,'owner@example.test',('business','a'))
+    assert native_projection_status(c,sender,'<m1@example.test>',work)=='pending'

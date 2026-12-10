@@ -470,3 +470,19 @@ def thread_detail(cursor, identifier, scope, business):
         ORDER BY t.scheduled_at NULLS LAST,t.id''',(workstream_id,))
     item['future_touches']=[dict(r) for r in cursor.fetchall()]
     return item
+
+
+def native_projection_status(cursor, sender_id, rfc_id=None, workstream_id=None):
+    """A label-managed mailbox has one importer; IMAP may only verify its receipt."""
+    cursor.execute("SELECT to_regclass('outreach_mail_connections') present")
+    if not dict(cursor.fetchone() or {}).get('present'):return None
+    cursor.execute("""SELECT 1 FROM outreach_mail_connections c WHERE c.sender_account_id=%s
+        AND c.read_enabled=TRUE AND EXISTS(SELECT 1 FROM outreach_mail_routes r
+          WHERE r.sender_account_id=c.sender_account_id AND r.active=TRUE)""",(sender_id,))
+    if not cursor.fetchone():return None
+    if not rfc_id or not workstream_id:return 'pending'
+    cursor.execute("""SELECT 1 FROM outreach_mail_messages m JOIN outreach_mail_threads t ON t.id=m.thread_id
+        WHERE m.sender_account_id=%s AND LOWER(BTRIM(m.rfc_message_id))=%s
+          AND t.status='active' AND t.history_complete=TRUE AND t.workstream_id=%s LIMIT 1""",
+        (sender_id,str(rfc_id).strip().lower(),workstream_id))
+    return 'duplicate' if cursor.fetchone() else 'pending'

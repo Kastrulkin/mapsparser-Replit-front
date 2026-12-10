@@ -46,6 +46,13 @@ def _dict(row: Any) -> dict[str, Any]:
     return dict(row) if row else {}
 
 
+def _gmail_projection_status(sender, reply, workstream_id=None):
+    from services.outreach_mail_history import native_projection_status
+    conn=get_db_connection()
+    try:return native_projection_status(conn.cursor(),str(sender.get('id') or ''),reply.get('message_id'),workstream_id)
+    finally:conn.close()
+
+
 def _reference_tokens(reply: dict[str, Any]) -> set[str]:
     raw = " ".join(
         str(reply.get(key) or "")
@@ -419,6 +426,7 @@ def _quarantine_unmatched_scoped_message(sender, reply, scope_candidates):
                         if item.get('id') and normalize_email(item.get('recipient_value')) in peers})
     if not queue_ids or not reply.get('provider_event_id'):
         return False
+    if _gmail_projection_status(sender,reply) is not None:return False
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -494,6 +502,8 @@ def _sync_known_email_threads(
     inbox_messages: list[dict[str, Any]],
 ) -> dict[str, Any]:
     """Discover manual Sent threads and import Inbox replies for known leads only."""
+    if _gmail_projection_status(sender,{}) is not None:
+        return {"bound":0,"imported":0,"duplicates":0,"processed_event_ids":set()}
     platform_enabled = (
         str(sender.get("scope_type") or "") == "platform"
         and str(os.getenv("OUTREACH_EMAIL_THREAD_SYNC_ENABLED") or "false").strip().lower()
@@ -631,6 +641,8 @@ def _record_technical_event(
     reply: dict[str, Any],
     classification: dict[str, Any],
 ) -> str:
+    routed = _gmail_projection_status(sender,reply,queue_item.get("workstream_id"))
+    if routed is not None:return "duplicate" if routed == "duplicate" else "failed"
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -782,6 +794,8 @@ def _record_human_reply(
     reply: dict[str, Any],
     classification: dict[str, Any],
 ) -> str:
+    routed = _gmail_projection_status(sender,reply,queue_item.get("workstream_id"))
+    if routed is not None:return "duplicate" if routed == "duplicate" else "failed"
     from api.admin_prospecting import _record_reaction
 
     outcome = {
