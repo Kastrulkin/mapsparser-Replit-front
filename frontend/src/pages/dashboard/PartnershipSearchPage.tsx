@@ -1,3 +1,4 @@
+import { partnershipSourceCopy, partnershipSourceLabel } from '@/i18n/partnershipSourceCopy';
 import { partnershipAuditCopy } from '@/i18n/partnershipAuditCopy';
 import { partnershipBoardDescriptions, partnershipStageCopy } from '@/i18n/partnershipStageCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
@@ -363,30 +364,6 @@ const partnershipAuditPresentation = (lead: PartnershipLead, language: Language)
     primary: notStarted[1],
     secondary: notStarted[2],
   };
-};
-
-const sourceLabel = (kind?: string, provider?: string) => {
-  const rawKind = String(kind || '').trim();
-  const rawProvider = String(provider || '').trim();
-  const normalizedKind = rawKind.toLowerCase();
-  const normalizedProvider = rawProvider.toLowerCase();
-  const kindLabel = normalizedKind.includes('yandex')
-    ? 'Яндекс Карты'
-    : normalizedKind.includes('2gis')
-      ? '2ГИС'
-      : normalizedKind.includes('google_doc')
-        ? 'Документ'
-        : normalizedKind.includes('manual')
-          ? 'Ручной ввод'
-          : rawKind || 'Источник не указан';
-  const providerLabel = normalizedProvider.includes('google_doc')
-    ? 'импорт из документа'
-    : normalizedProvider.includes('manual')
-      ? 'ручное добавление'
-      : normalizedProvider.includes('yandex')
-        ? 'поиск на картах'
-        : rawProvider || 'провайдер не указан';
-  return `${kindLabel} · ${providerLabel}`;
 };
 
 const DRAFT_VIEW_OPTIONS = ['all', 'needs_approval', 'approved'] as const;
@@ -1657,7 +1634,7 @@ export const PartnershipSearchPage: React.FC = () => {
         .map((item) => item.id)
     );
     setMessage(
-      `Показаны лиды из лучшего источника: ${sourceLabel(bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`
+      partnershipSourceCopy[language][7].replace('{source}', partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider))
     );
   };
 
@@ -1673,7 +1650,7 @@ export const PartnershipSearchPage: React.FC = () => {
         pilot_cohort: 'pilot',
       });
       setMessage(
-        `В пилотную группу переведено ${data.updated_count || 0} лидов из источника ${sourceLabel(bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`
+        `В пилотную группу переведено ${data.updated_count || 0} лидов из источника ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`
       );
       setSelectedLeadIds(candidateIds);
       await refreshOperationalData();
@@ -1697,7 +1674,7 @@ export const PartnershipSearchPage: React.FC = () => {
       const pilotFlow = await runPartnershipPilotFlow(newAuth.makeRequest, currentBusinessId, sourceLeads);
       setSelectedLeadIds(sourceLeads.map((item) => item.id));
       const summaryParts = [
-        `Источник: ${sourceLabel(bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`,
+        `Источник: ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`,
         `обогащено ${pilotFlow.enrichedCount}`,
         `аудитов ${pilotFlow.auditedCount}`,
         `матчей ${pilotFlow.matchedCount}`,
@@ -1738,7 +1715,7 @@ export const PartnershipSearchPage: React.FC = () => {
         return;
       }
       setMessage(
-        `Очередь подготовлена для ${sourceLabel(bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)} · утверждено ${batchPrep.approvedCount} · в очереди ${batchPrep.queuedCount}${batchPrep.errors.length ? ` · ошибок ${batchPrep.errors.length}` : ''}`
+        `Очередь подготовлена для ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)} · утверждено ${batchPrep.approvedCount} · в очереди ${batchPrep.queuedCount}${batchPrep.errors.length ? ` · ошибок ${batchPrep.errors.length}` : ''}`
       );
       await refreshAllPartnershipData();
     });
@@ -2686,9 +2663,9 @@ export const PartnershipSearchPage: React.FC = () => {
               shortlistCount={items.filter((item) => String(item.partnership_stage || '').toLowerCase() === 'selected_for_outreach').length}
               deferredLeadsCount={deferredLeadsCount}
               overdueDeferredLeadsCount={overdueDeferredLeadsCount}
-              preferredSourceLabel={preferredSourceFilter ? sourceLabel(preferredSourceFilter.source_kind, preferredSourceFilter.source_provider) : null}
+              preferredSourceLabel={preferredSourceFilter ? partnershipSourceLabel(language, preferredSourceFilter.source_kind, preferredSourceFilter.source_provider) : null}
               lastGeoSearchLeadCount={lastGeoSearchLeadCount}
-              lastGeoSearchSourceLabel={sourceLabel(lastGeoSearchSourceSummary?.source_kind, lastGeoSearchSourceSummary?.source_provider)}
+              lastGeoSearchSourceLabel={partnershipSourceLabel(language, lastGeoSearchSourceSummary?.source_kind, lastGeoSearchSourceSummary?.source_provider)}
               lastGeoSearchMatchesBestSource={lastGeoSearchMatchesBestSource}
               lastGeoSearchStats={lastGeoSearchStats}
               lastGeoSearchFlowSummary={lastGeoSearchFlowSummary}
