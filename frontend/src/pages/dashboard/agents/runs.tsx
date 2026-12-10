@@ -1,3 +1,5 @@
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { automationRunProgressCopy } from '@/i18n/automationRunProgressCopy';
 import {
 	Activity,
 	AlertTriangle,
@@ -29,7 +31,6 @@ import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
 import {
 	genericRunStages,
-	humanizeCategory,
 	humanizeMeta,
 	humanizeStatus,
 	learningTriggerOptions,
@@ -261,6 +262,9 @@ export const GenericRunProgress = ({
   activeRun: AgentRun | null;
   pendingApproval: AgentApproval | null;
 }) => {
+  const { language } = useLanguage();
+  const [title, description, input, extraction, output, approval] = automationRunProgressCopy[language];
+  const stageLabels: Record<string, readonly [string, string]> = { input, extraction, output, approval };
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const stepStatuses = buildStepStatusMap(activeRun?.steps || []);
   const hasRunData = Boolean(activeRun || journal.length || review?.has_run);
@@ -273,9 +277,9 @@ export const GenericRunProgress = ({
     <div className="rounded-2xl border border-slate-200 bg-white p-4">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-950">Путь {humanizeCategory(category).toLowerCase()}-агента</div>
+          <div className="text-sm font-semibold text-slate-950">{title}</div>
           <div className="mt-1 text-sm leading-6 text-slate-600">
-            Агент проходит понятный цикл: данные, понимание, результат и ручной контроль. Технические детали спрятаны ниже.
+            {description}
           </div>
         </div>
         {activeRun?.status || review?.run_status ? <StatusBadge status={activeRun?.status || review?.run_status || ''} /> : null}
@@ -284,7 +288,8 @@ export const GenericRunProgress = ({
         {genericRunStages.map((stage) => {
           const entry = findJournalEntryForGenericStage(journal, stage.kind);
           const stageStatus = getGenericStageStatus(stage.kind, entry, stepStatuses, pendingApproval);
-          const detail = getGenericStageDetail(stage.kind, entry, category, pendingApproval);
+          const hasDetails = language === 'ru' || entry || (stage.kind === 'approval' && pendingApproval);
+          const detail = hasDetails ? getGenericStageDetail(stage.kind, entry, category, pendingApproval) : undefined;
           const Icon = stage.icon;
           return (
             <div
@@ -311,8 +316,8 @@ export const GenericRunProgress = ({
                     <Icon className="h-4 w-4" />
                   </span>
                   <div className="min-w-0">
-                    <div className="text-sm font-semibold text-slate-950">{stage.title}</div>
-                    <div className="mt-0.5 text-xs text-slate-500">{stage.description}</div>
+                    <div className="text-sm font-semibold text-slate-950">{stageLabels[stage.kind]?.[0] || stage.title}</div>
+                    <div className="mt-0.5 text-xs text-slate-500">{stageLabels[stage.kind]?.[1] || stage.description}</div>
                   </div>
                 </div>
                 {stageStatus ? <StatusBadge status={stageStatus} /> : null}

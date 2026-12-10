@@ -1,7 +1,9 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -49,4 +51,16 @@ describe('Google Sheets domain request presentation', () => {
     expect(screen.getByText('результат внешнего действия не подтверждён')).toBeInTheDocument();
     expect(screen.queryByText('внешних действий не было')).not.toBeInTheDocument();
   });
+});
+
+it('shows localized automation stages before journal details arrive', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <GenericRunProgress category="documents" review={{ has_run: true }} activeRun={null} pendingApproval={null} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Progreso de la ejecución')).toBeVisible();
+  expect(screen.getByText('Datos de entrada')).toBeVisible();
+  expect(screen.getByText('Aprobación')).toBeVisible();
+  expect(screen.queryByText('Результат появится после запуска.')).not.toBeInTheDocument();
 });
