@@ -388,32 +388,41 @@ it('translates a saved manual route recommendation in English', () => {
 });
 
 
-it('saves a Google Sheets connection from the German form', () => {
+it.each([
+  ['google_sheets', 'Tabellenlink oder ID', 'Speichern und zum Test'],
+  ['browser_use', 'Seiten-URLs', 'Für diesen Schritt speichern'],
+  ['telegram', 'Bot-Modus', 'Für diesen Schritt speichern'],
+  ['whatsapp', 'Kanalmodus', 'Für diesen Schritt speichern'],
+  ['maton', 'Maton-Schlüssel', 'Für diesen Schritt speichern'],
+])('saves the %s connection from the German form', (provider, field, button) => {
   const noop = vi.fn();
   const save = vi.fn();
   const changeSpreadsheet = vi.fn();
   render(
     <LanguageContext.Provider value={{ language: 'de', t: en, setLanguage: noop }}>
-      <AgentIntegrationsPanel integrations={[]} availableIntegrations={[]} providerCatalog={[]} authOptions={[]}
-        bindingStatus={[{ key: 'sheet', provider: 'google_sheets', capability: 'google_sheets.read_rows', status: 'missing' }]}
+      <AgentIntegrationsPanel integrations={[]} availableIntegrations={[]} providerCatalog={[]} authOptions={[{ id: 'saved-maton-key', source: 'maton', display_name: 'Maton' }]}
+        bindingStatus={[{ key: 'sheet', provider, capability: provider === 'google_sheets' ? 'google_sheets.read_rows' : undefined, status: 'missing' }]}
         connectionPlan={null} selectedBindingKey="sheet" sheetSpreadsheetId="existing-id" sheetName="Sheet1"
-        sheetAuthRef="" sheetDailyCap="50" browserTargetUrls="" browserDailyCap="" telegramBotMode=""
-        telegramDailyCap="" whatsappChannelMode="" whatsappDailyCap="" matonAuthRef="" matonChannel=""
+        sheetAuthRef="" sheetDailyCap="50" browserTargetUrls="https://example.com" browserDailyCap="" telegramBotMode="business_bot"
+        telegramDailyCap="" whatsappChannelMode="whatsapp_business" whatsappDailyCap="" matonAuthRef="saved-maton-key" matonChannel=""
         matonDailyCap="" processRowValues="" processPreviewMessage="" actionLoading={false}
         onSheetSpreadsheetIdChange={changeSpreadsheet} onSheetNameChange={noop} onSheetAuthRefChange={noop}
         onSheetDailyCapChange={noop} onBrowserTargetUrlsChange={noop} onBrowserDailyCapChange={noop}
         onTelegramBotModeChange={noop} onTelegramDailyCapChange={noop} onWhatsappChannelModeChange={noop}
         onWhatsappDailyCapChange={noop} onMatonAuthRefChange={noop} onMatonChannelChange={noop}
         onMatonDailyCapChange={noop} onProcessRowValuesChange={noop} onProcessPreviewMessageChange={noop}
-        onSaveSheetIntegration={save} onSaveBrowserUseIntegration={noop} onSaveTelegramIntegration={noop}
-        onSaveWhatsappIntegration={noop} onSaveMatonIntegration={noop} onChooseProviderRoute={noop}
+        onSaveSheetIntegration={save} onSaveBrowserUseIntegration={save} onSaveTelegramIntegration={save}
+        onSaveWhatsappIntegration={save} onSaveMatonIntegration={save} onChooseProviderRoute={noop}
         onAttachExistingIntegration={noop} onSelectBinding={noop} onSaveCustomProcess={noop}
         onRunCustomProcessPreview={noop} onPreviewRun={noop} />
     </LanguageContext.Provider>,
   );
-  expect(screen.getByLabelText('Tabellenblatt')).toHaveValue('Sheet1');
-  fireEvent.change(screen.getByLabelText('Tabellenlink oder ID'), { target: { value: 'new-id' } });
-  expect(changeSpreadsheet).toHaveBeenCalledWith('new-id');
-  fireEvent.click(screen.getByRole('button', { name: 'Speichern und zum Test' }));
+  expect(screen.getByLabelText(field)).toBeVisible();
+  if (provider === 'google_sheets') {
+    expect(screen.getByLabelText('Tabellenblatt')).toHaveValue('Sheet1');
+    fireEvent.change(screen.getByLabelText(field), { target: { value: 'new-id' } });
+    expect(changeSpreadsheet).toHaveBeenCalledWith('new-id');
+  }
+  fireEvent.click(screen.getByRole('button', { name: button }));
   expect(save).toHaveBeenCalledOnce();
 });

@@ -1,3 +1,4 @@
+import { automationServiceFormsCopy } from '@/i18n/automationServiceFormsCopy';
 import { automationSheetsCopy } from '@/i18n/automationSheetsCopy';
 import { ConnectionMissingFields } from './connection-missing-fields';
 import { automationVersionHistoryCopy } from '@/i18n/automationVersionHistoryCopy';
@@ -753,6 +754,9 @@ export const AgentIntegrationsPanel = ({
   const language = useContext(LanguageContext)?.language || 'ru';
   const [connectSheets, sheetsPreview, sheetsReadWrite, sheetsRead, sheetsWrite, spreadsheetLabel,
     sheetLabel, sheetLimit, googleAccess, automaticAccess, saveAndTest, saveSheet] = automationSheetsCopy[language];
+  const [browserLabel, browserHelp, urlsLabel, pagesLimit, botMode, businessBot, controlBot, messagesLimit,
+    channelMode, whatsappManual, matonHelp, matonKey, chooseKey, channel, actionsLimit, saveConnection, saveStep] =
+    automationServiceFormsCopy[language];
   const sheetIntegration = integrations.find((item) => item.provider === 'google_sheets');
   const browserIntegration = integrations.find((item) => item.provider === 'browser_use');
   const telegramIntegration = integrations.find((item) => item.provider === 'telegram');
@@ -873,13 +877,14 @@ export const AgentIntegrationsPanel = ({
       <div className={cn('space-y-2 rounded-lg border px-3 py-3', selectedProvider === 'browser_use' ? 'border-sky-200 bg-sky-50' : 'border-slate-200 bg-slate-50')}>
         <div className="flex items-center gap-2 text-sm font-medium text-slate-950">
           <Workflow className="h-4 w-4" />
-          Browser use
+          {browserLabel}
         </div>
         <div className="rounded-lg bg-white px-3 py-2 text-xs leading-5 text-slate-600 ring-1 ring-slate-200">
-          Чтение сайтов идёт через защищенный способ LocalOS/OpenClaw. Агент готовит результат, внешние действия требуют подтверждения.
+          {browserHelp}
         </div>
         <textarea
           className="min-h-20 w-full resize-none rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
+          aria-label={urlsLabel}
           value={browserTargetUrls}
           onChange={(event) => onBrowserTargetUrlsChange(event.target.value)}
           placeholder="https://example.com"
@@ -888,11 +893,12 @@ export const AgentIntegrationsPanel = ({
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
           value={browserDailyCap}
           onChange={(event) => onBrowserDailyCapChange(event.target.value)}
-          placeholder="Лимит проверок страниц в день"
+          placeholder={pagesLimit}
+          aria-label={pagesLimit}
           inputMode="numeric"
         />
-        <Button type="button" size="sm" variant="outline" onClick={onSaveBrowserUseIntegration} disabled={actionLoading || !browserTargetUrls.trim()}>
-          {selectedProvider === 'browser_use' ? 'Сохранить Browser use для выбранного шага' : 'Сохранить Browser use'}
+        <Button type="button" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal" variant="outline" onClick={onSaveBrowserUseIntegration} disabled={actionLoading || !browserTargetUrls.trim()}>
+          {selectedProvider === 'browser_use' ? saveStep : saveConnection}
         </Button>
       </div>
       ) : null}
@@ -905,21 +911,23 @@ export const AgentIntegrationsPanel = ({
         </div>
         <select
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
+          aria-label={botMode}
           value={telegramBotMode}
           onChange={(event) => onTelegramBotModeChange(event.target.value)}
         >
-          <option value="business_bot">Бот бизнеса</option>
-          <option value="global_control_bot">Глобальный control bot</option>
+          <option value="business_bot">{businessBot}</option>
+          <option value="global_control_bot">{controlBot}</option>
         </select>
         <input
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
           value={telegramDailyCap}
           onChange={(event) => onTelegramDailyCapChange(event.target.value)}
-          placeholder="Лимит сообщений в день"
+          placeholder={messagesLimit}
+          aria-label={messagesLimit}
           inputMode="numeric"
         />
-        <Button type="button" size="sm" variant="outline" onClick={onSaveTelegramIntegration} disabled={actionLoading}>
-          {selectedProvider === 'telegram' ? 'Сохранить Telegram для выбранного шага' : 'Подключить Telegram'}
+        <Button type="button" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal" variant="outline" onClick={onSaveTelegramIntegration} disabled={actionLoading}>
+          {selectedProvider === 'telegram' ? saveStep : saveConnection}
         </Button>
       </div>
       ) : null}
@@ -932,21 +940,23 @@ export const AgentIntegrationsPanel = ({
         </div>
         <select
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
+          aria-label={channelMode}
           value={whatsappChannelMode}
           onChange={(event) => onWhatsappChannelModeChange(event.target.value)}
         >
           <option value="whatsapp_business">WhatsApp Business</option>
-          <option value="manual_whatsapp">Ручная отправка через WhatsApp</option>
+          <option value="manual_whatsapp">{whatsappManual}</option>
         </select>
         <input
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
           value={whatsappDailyCap}
           onChange={(event) => onWhatsappDailyCapChange(event.target.value)}
-          placeholder="Лимит сообщений в день"
+          placeholder={messagesLimit}
+          aria-label={messagesLimit}
           inputMode="numeric"
         />
-        <Button type="button" size="sm" variant="outline" onClick={onSaveWhatsappIntegration} disabled={actionLoading}>
-          {selectedProvider === 'whatsapp' ? 'Сохранить WhatsApp для выбранного шага' : 'Подключить WhatsApp'}
+        <Button type="button" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal" variant="outline" onClick={onSaveWhatsappIntegration} disabled={actionLoading}>
+          {selectedProvider === 'whatsapp' ? saveStep : saveConnection}
         </Button>
       </div>
       ) : null}
@@ -955,17 +965,18 @@ export const AgentIntegrationsPanel = ({
       <div className={cn('space-y-2 rounded-lg border px-3 py-3', selectedProvider === 'maton' ? 'border-sky-200 bg-sky-50' : 'border-slate-200 bg-slate-50')}>
         <div className="flex items-center gap-2 text-sm font-medium text-slate-950">
           <Workflow className="h-4 w-4" />
-          Maton.ai bridge
+          Maton.ai
         </div>
         <div className="rounded-lg bg-white px-3 py-2 text-xs leading-5 text-slate-600 ring-1 ring-slate-200">
-          Используем сохранённый Maton.ai API key как delivery/provider bridge за LocalOS approval и audit boundary.
+          {matonHelp}
         </div>
         <select
           className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
+          aria-label={matonKey}
           value={matonAuthRef}
           onChange={(event) => onMatonAuthRefChange(event.target.value)}
         >
-          <option value="">Maton key не выбран</option>
+          <option value="">{chooseKey}</option>
           {authOptions.filter((option) => option.source === 'maton').map((option) => (
             <option key={option.id} value={option.id}>
               {option.display_name || 'Maton.ai'} · {option.id.slice(0, 8)}
@@ -975,6 +986,7 @@ export const AgentIntegrationsPanel = ({
         <div className="grid gap-2 sm:grid-cols-2">
           <input
             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
+            aria-label={channel}
             value={matonChannel}
             onChange={(event) => onMatonChannelChange(event.target.value)}
             placeholder="maton_bridge"
@@ -983,12 +995,13 @@ export const AgentIntegrationsPanel = ({
             className="rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm outline-none transition focus:border-slate-400"
             value={matonDailyCap}
             onChange={(event) => onMatonDailyCapChange(event.target.value)}
-            placeholder="Лимит действий в день"
+            placeholder={actionsLimit}
+            aria-label={actionsLimit}
             inputMode="numeric"
           />
         </div>
-        <Button type="button" size="sm" onClick={onSaveMatonIntegration} disabled={actionLoading || !matonAuthRef.trim()}>
-          {selectedProvider === 'maton' ? 'Сохранить Maton для выбранного шага' : 'Подключить Maton.ai'}
+        <Button type="button" size="sm" className="h-auto min-h-9 max-w-full whitespace-normal" onClick={onSaveMatonIntegration} disabled={actionLoading || !matonAuthRef.trim()}>
+          {selectedProvider === 'maton' ? saveStep : saveConnection}
         </Button>
       </div>
       ) : null}
