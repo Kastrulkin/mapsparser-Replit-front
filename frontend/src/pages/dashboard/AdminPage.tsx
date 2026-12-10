@@ -55,7 +55,9 @@ const WebTrackingDiagnostics = lazy(() =>
   import('../../components/admin/WebTrackingDiagnostics').then((module) => ({ default: module.WebTrackingDiagnostics })),
 );
 
-type AdminTabId = 'businesses' | 'companies' | 'subscriptions' | 'crmRequests' | 'agents' | 'agentApi' | 'tokens' | 'prompts' | 'patterns' | 'proxies' | 'parsing' | 'prospecting' | 'telegramRadar' | 'knowledge' | 'webTracking';
+const YandexBrowserConnection = lazy(() => import('../../components/admin/YandexBrowserConnection').then(module => ({ default: module.YandexBrowserConnection })));
+
+type AdminTabId = 'yandexBrowser' | 'businesses' | 'companies' | 'subscriptions' | 'crmRequests' | 'agents' | 'agentApi' | 'tokens' | 'prompts' | 'patterns' | 'proxies' | 'parsing' | 'prospecting' | 'telegramRadar' | 'knowledge' | 'webTracking';
 interface Business {
   id: string;
   name: string;
@@ -384,6 +386,7 @@ const adminTabs: AdminTabConfig[] = [
   { id: 'proxies', label: 'Прокси', icon: Network },
   { id: 'parsing', label: 'Парсинг', icon: MapPin },
   { id: 'webTracking', label: 'Сайты', icon: Activity },
+  { id: 'yandexBrowser', label: 'Яндекс.Бизнес', icon: Link2 },
 ];
 
 const primaryAdminTabs: AdminTabConfig[] = [
@@ -405,6 +408,7 @@ const toolsAdminTabs: AdminTabConfig[] = [
   { id: 'patterns', label: 'Паттерны', icon: ShieldCheck },
   { id: 'tokens', label: 'Кредиты', icon: BarChart3 },
   { id: 'webTracking', label: 'Сайты', icon: Activity },
+  { id: 'yandexBrowser', label: 'Яндекс.Бизнес', icon: Link2 },
 ];
 
 const isAdminTabId = (value: string | null): value is AdminTabId => (
@@ -1913,6 +1917,10 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
             )}
+          </DashboardSection>
+        ) : activeTab === 'yandexBrowser' ? (
+          <DashboardSection title="Яндекс.Бизнес" description="Подключите аккаунт администратора для работы с доступными ему организациями.">
+            <YandexBrowserConnection />
           </DashboardSection>
         ) : activeTab === 'webTracking' ? (
           <DashboardSection
