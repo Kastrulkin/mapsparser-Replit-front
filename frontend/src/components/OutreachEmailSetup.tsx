@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle, CheckCircle2, Mail, Plus, RefreshCw, ShieldCheck, Unplug } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -6,6 +6,9 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { outreachMailboxCopy } from '@/i18n/outreachMailboxCopy';
 import { newAuth } from '@/lib/auth_new';
 
 import { RiderraTemplateSettings } from './RiderraTemplateSettings';
@@ -107,12 +110,13 @@ const mailboxFailure = (requestError: unknown, fallback: string) => {
   };
 };
 
-const accountStatusCopy = (account: SenderAccount) => {
-  if (account.status !== 'connected') return 'Отключён';
-  if (account.health_status === 'blocked' || account.health_status === 'paused') return 'Отправка приостановлена';
-  if (account.reply_sync_error) return 'Нужно проверить ответы';
-  if (!account.outreach_enabled) return 'Подключён без права отправки';
-  return 'Готов к аутричу';
+const accountStatusCopy = (account: SenderAccount, language: Language) => {
+  const [, [disconnected, paused, checkReplies, viewOnly, ready]] = outreachMailboxCopy[language];
+  if (account.status !== 'connected') return disconnected;
+  if (account.health_status === 'blocked' || account.health_status === 'paused') return paused;
+  if (account.reply_sync_error) return checkReplies;
+  if (!account.outreach_enabled) return viewOnly;
+  return ready;
 };
 
 export const OutreachEmailSetup = ({
@@ -121,6 +125,17 @@ export const OutreachEmailSetup = ({
   compact = false,
   onChanged,
 }: OutreachEmailSetupProps) => {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [
+    [title, hint, loadingText, health, check, permission, permissionHint, replies, repliesHint, disconnectLabel, addAnother],
+    [, paused, , , , healthy, degraded, blocked, unknown],
+    [checkedNotice, enabledNotice, disabledNotice, disconnectedNotice, confirmDisconnect,
+      checkFailed, permissionUnchanged, permissionError, notDisconnected, disconnectError],
+  ] = outreachMailboxCopy[language];
+  const numberFormat = localizedNumberFormat(language);
+  const healthLabels = new Map([
+    ['healthy', healthy], ['degraded', degraded], ['blocked', blocked], ['paused', paused],
+  ]);
   const [accounts, setAccounts] = useState<SenderAccount[]>([]);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
@@ -317,10 +332,10 @@ export const OutreachEmailSetup = ({
       await newAuth.makeRequest(`/outreach/sender-accounts/${encodeURIComponent(account.id)}/preflight`, {
         method: 'POST',
       });
-      setNotice('Отправка и проверка ответов доступны. Тестовое письмо не отправлялось.');
+      setNotice(checkedNotice);
       await loadAccounts();
     } catch (requestError) {
-      showFailure('Проверка подключения не пройдена', requestError, 'Проверка не пройдена');
+      showFailure(checkFailed, requestError, checkFailed);
     } finally {
       setBusy('');
     }
@@ -339,20 +354,18 @@ export const OutreachEmailSetup = ({
         method: 'PATCH',
         body: JSON.stringify({ outreach_enabled: enabled }),
       });
-      setNotice(enabled
-        ? 'Отправка разрешена. Проверка ответов включена автоматически.'
-        : 'Новые email-касания остановлены. Черновики сохранены.');
+      setNotice(enabled ? enabledNotice : disabledNotice);
       await loadAccounts();
       onChanged?.();
     } catch (requestError) {
-      showFailure('Разрешение не изменено', requestError, 'Не удалось изменить разрешение');
+      showFailure(permissionUnchanged, requestError, permissionError);
     } finally {
       setBusy('');
     }
   };
 
   const disconnect = async () => {
-    if (!account || !window.confirm('Отключить email? Будущие касания этого отправителя будут поставлены на паузу.')) return;
+    if (!account || !window.confirm(confirmDisconnect)) return;
     setBusy('disconnect');
     setError('');
     setErrorTitle('');
@@ -363,11 +376,11 @@ export const OutreachEmailSetup = ({
       await newAuth.makeRequest(`/outreach/sender-accounts/${encodeURIComponent(account.id)}`, {
         method: 'DELETE',
       });
-      setNotice('Email отключён. Связанные кампании не переключались на другой адрес.');
+      setNotice(disconnectedNotice);
       await loadAccounts();
       onChanged?.();
     } catch (requestError) {
-      showFailure('Email не отключён', requestError, 'Не удалось отключить email');
+      showFailure(notDisconnected, requestError, disconnectError);
     } finally {
       setBusy('');
     }
@@ -379,24 +392,24 @@ export const OutreachEmailSetup = ({
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <Mail className="h-5 w-5 text-slate-700" />
-            <h3 className="text-balance text-base font-semibold text-slate-950">Email для аутрича</h3>
+            <h3 className="text-balance text-base font-semibold text-slate-950">{title}</h3>
           </div>
           <p className="mt-1 max-w-2xl text-pretty text-sm leading-6 text-slate-600">
-            LocalOS отправляет только подтверждённые сообщения и проверяет входящие ответы перед следующим касанием.
+            {hint}
           </p>
         </div>
         {account ? (
           <Badge variant="outline" className={account.outreach_enabled && !account.reply_sync_error
             ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
             : 'border-amber-200 bg-amber-50 text-amber-800'}>
-            {accountStatusCopy(account)}
+            {accountStatusCopy(account, language)}
           </Badge>
         ) : null}
       </div>
 
       {loading ? (
         <div className="mt-4 flex min-h-11 items-center gap-2 text-sm text-slate-500">
-          <RefreshCw className="h-4 w-4 animate-spin" /> Проверяем подключение…
+          <RefreshCw className="h-4 w-4 animate-spin" /> {loadingText}
         </div>
       ) : account && !showConnectForm ? (
         <div className="mt-5 divide-y divide-slate-100">
@@ -405,20 +418,20 @@ export const OutreachEmailSetup = ({
               <div className="font-semibold text-slate-950">{account.display_name || account.sender_identity}</div>
               {account.display_name ? <div className="mt-1 text-sm text-slate-500">{account.sender_identity}</div> : null}
               <div className="mt-2 text-xs text-slate-500">
-                Здоровье отправителя: {account.health_status || 'healthy'} · <span className="tabular-nums">{account.health_score ?? 100}/100</span>
+                {health} · {healthLabels.get(account.health_status || 'healthy') ?? unknown} · <span className="tabular-nums">{numberFormat.format(account.health_score ?? 100)}/{numberFormat.format(100)}</span>
               </div>
             </div>
             <Button variant="outline" onClick={() => void preflightExisting()} disabled={Boolean(busy)} className="min-h-11">
               {busy === 'preflight-existing' ? <RefreshCw className="animate-spin" /> : <ShieldCheck />}
-              Проверить без отправки
+              {check}
             </Button>
           </div>
 
           <div className="flex items-start justify-between gap-4 py-4">
             <div>
-              <Label htmlFor={`email-outreach-${account.id}`} className="text-sm font-semibold text-slate-900">Сообщения от вашего имени</Label>
+              <Label htmlFor={`email-outreach-${account.id}`} className="text-sm font-semibold text-slate-900">{permission}</Label>
               <p className="mt-1 max-w-xl text-pretty text-sm leading-6 text-slate-600">
-                Включает отправку одобренных цепочек и обязательную проверку ответов. Отключение сразу поставит будущие email-касания на паузу.
+                {permissionHint}
               </p>
             </div>
             <Switch
@@ -441,8 +454,8 @@ export const OutreachEmailSetup = ({
             <div className="flex gap-3 py-4 text-sm text-amber-900">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
               <div>
-                <div className="font-semibold">Ответы сейчас не проверяются</div>
-                <p className="mt-1 text-pretty leading-6">Новые автоматические отправки будут остановлены до успешной проверки подключения.</p>
+                <div className="font-semibold">{replies}</div>
+                <p className="mt-1 text-pretty leading-6">{repliesHint}</p>
               </div>
             </div>
           ) : null}
@@ -450,11 +463,11 @@ export const OutreachEmailSetup = ({
           <div className="flex flex-col-reverse gap-2 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <Button variant="ghost" onClick={() => void disconnect()} disabled={Boolean(busy)} className="min-h-10 px-3 text-slate-600 hover:text-rose-700">
               {busy === 'disconnect' ? <RefreshCw className="animate-spin" /> : <Unplug />}
-              Отключить email
+              {disconnectLabel}
             </Button>
             <Button variant="outline" onClick={() => setShowConnectForm(true)} disabled={Boolean(busy)} className="min-h-11 active:scale-[0.96] transition-transform">
               <Plus />
-              Подключить другой email
+              {addAnother}
             </Button>
           </div>
         </div>
@@ -544,7 +557,7 @@ export const OutreachEmailSetup = ({
           <div className="grid gap-2 sm:grid-cols-2">
             <Button variant="outline" onClick={() => void runNewPreflight()} disabled={Boolean(busy) || !form.email || !form.password || !form.smtp_host || !form.imap_host} className="min-h-11">
               {busy === 'preflight-new' ? <RefreshCw className="animate-spin" /> : <ShieldCheck />}
-              Проверить без отправки
+              {check}
             </Button>
             <Button onClick={() => void connect()} disabled={Boolean(busy) || !preflightReady} className="min-h-11 bg-slate-950 text-white hover:bg-slate-800">
               {busy === 'connect' ? <RefreshCw className="animate-spin" /> : <CheckCircle2 />}
