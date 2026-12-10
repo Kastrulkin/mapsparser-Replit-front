@@ -396,6 +396,7 @@ def _normalize_low_quality_service_suggestions(
     business_profile: str = "",
     business_vertical_key: str = "",
     active_pattern_version_ids: list[str] | None = None,
+    allow_russian_templates: bool = True,
 ) -> dict:
     if not isinstance(parsed_result, dict):
         return parsed_result
@@ -462,7 +463,7 @@ def _normalize_low_quality_service_suggestions(
             and "услуга по исходному формату записи" in seo_description.lower()
         ):
             fallback_reasons.append("legacy_fallback_phrase")
-        if seo_description and len(seo_description) < 80 and not is_beauty_context:
+        if allow_russian_templates and seo_description and len(seo_description) < 80 and not is_beauty_context:
             fallback_reasons.append("too_short_non_beauty_description")
         if seo_description and (
             _normalize_text_for_semantic_compare(seo_description) == _normalize_text_for_semantic_compare(optimized_name)
@@ -473,11 +474,13 @@ def _normalize_low_quality_service_suggestions(
         low_keywords = not isinstance(keywords, list) or len([k for k in keywords if str(k).strip()]) == 0
 
         if low_name:
-            if is_beauty_context or _is_beauty_service_context(
-                original_name or optimized_name,
-                source_description=source_description,
-                preferred_category=category or preferred_category,
-                keywords=relevant_keywords,
+            if allow_russian_templates and (
+                is_beauty_context or _is_beauty_service_context(
+                    original_name or optimized_name,
+                    source_description=source_description,
+                    preferred_category=category or preferred_category,
+                    keywords=relevant_keywords,
+                )
             ):
                 optimized_name = _compose_beauty_service_name(
                     original_name or optimized_name,
@@ -486,7 +489,9 @@ def _normalize_low_quality_service_suggestions(
             else:
                 optimized_name = ""
 
-        if low_description:
+        if low_description and not allow_russian_templates:
+            seo_description = ""
+        elif low_description:
             base_name = original_name or optimized_name or "Услуга"
             seo_description = _compose_service_seo_draft(
                 base_name=base_name,
@@ -511,7 +516,7 @@ def _normalize_low_quality_service_suggestions(
             business_profile=business_profile,
         )
 
-        if low_keywords:
+        if low_keywords and allow_russian_templates:
             keywords = relevant_keywords or _extract_keywords_from_service_name(original_name or optimized_name)
         else:
             keywords = relevant_keywords
@@ -523,8 +528,13 @@ def _normalize_low_quality_service_suggestions(
                 seo_description=seo_description,
                 source_description=source_description,
             )
-            optimized_name = str(guarded.get("optimized_name") or "").strip()
-            seo_description = str(guarded.get("seo_description") or "").strip()
+            if allow_russian_templates or not guarded.get("fallback_used"):
+                optimized_name = str(guarded.get("optimized_name") or "").strip()
+                seo_description = str(guarded.get("seo_description") or "").strip()
+            else:
+                if guarded.get("fallback_reason") != "empty_description":
+                    optimized_name = ""
+                seo_description = ""
             item["beauty_attributes"] = guarded.get("beauty_attributes") or {}
             item["guardrail_reasons"] = guarded.get("guardrail_reasons") or []
             item["fallback_used"] = bool(guarded.get("fallback_used"))
@@ -534,6 +544,7 @@ def _normalize_low_quality_service_suggestions(
 
         normalized_item = {
             "original_name": original_name or optimized_name,
+            "original_description": source_description,
             "optimized_name": optimized_name,
             "seo_description": seo_description,
             "keywords": keywords,
@@ -1204,7 +1215,7 @@ def services_optimize():
                 return no_localized_suggestions()
             # Last-resort deterministic fallback for Russian-language requests
             parsed_result = _build_service_optimization_fallback(content, fallback_keywords=seo_keywords_list)
-        else:
+        elif language_name == 'Russian':
             parsed_result = _normalize_low_quality_service_suggestions(
                 parsed_result,
                 region=region,
@@ -1222,7 +1233,13 @@ def services_optimize():
             business_profile=business_profile,
             business_vertical_key=business_vertical_key,
             active_pattern_version_ids=active_service_pattern_version_ids,
+            allow_russian_templates=language_name == 'Russian',
         )
+
+        if not image_input and language_name != 'Russian' and json_payload.get("use_saved_wordstat") is True:
+            services = parsed_result.get("services", [])
+            if not services or not services[0].get("seo_description"):
+                return no_localized_suggestions()
 
         # Сохраним в БД (как оптимизацию прайса, даже для текстового режима)
         db = DatabaseManager()

@@ -173,6 +173,9 @@ export default function ServiceOptimizer({
     setError(null);
     setSuccess(null);
     setResult(null);
+    setAcceptedOptimizations(new Map());
+    setEditableValues(new Map());
+    setAddedServices(new Set());
     try {
       const token = browserBearerToken();
       const currentBusinessId = businessId || localStorage.getItem('selectedBusinessId');
@@ -617,7 +620,7 @@ export default function ServiceOptimizer({
                       <td className="p-2 align-top min-w-0">
                         <div className="space-y-2">
                           <div className="text-gray-800 font-medium break-words whitespace-normal">{s.original_name}</div>
-                          {!accepted.name && (
+                          {!accepted.name && s.optimized_name && (
                             <div className="space-y-1">
                               <div className="text-sm text-green-700 bg-green-50 p-2 rounded border border-green-200">
                                 <div className="font-medium mb-1">{seoName}:</div>
@@ -649,7 +652,7 @@ export default function ServiceOptimizer({
                         {accepted.name ? (
                           <span className="text-green-600 text-sm">✓ {acceptedLabel}</span>
                         ) : (
-                          <span className="text-gray-400 text-sm">{pending}</span>
+                          <span className="text-gray-400 text-sm">{s.optimized_name ? pending : '—'}</span>
                         )}
                       </td>
                       <td className="p-2 align-top min-w-0">
@@ -687,7 +690,7 @@ export default function ServiceOptimizer({
                         {accepted.description ? (
                           <span className="text-green-600 text-sm">✓ {acceptedLabel}</span>
                         ) : (
-                          <span className="text-gray-400 text-sm">{pending}</span>
+                          <span className="text-gray-400 text-sm">{s.seo_description ? pending : '—'}</span>
                         )}
                       </td>
                       <td className="p-2 align-top text-gray-600 break-words whitespace-normal">{(s.keywords||[]).join(', ')}</td>

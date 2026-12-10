@@ -43,7 +43,10 @@ it('renders optimized services and their approval controls in English', async ()
     .mockResolvedValueOnce({
       ok: true,
       json: async () => ({ result: {
-        services: [{ original_name: 'Haircut', optimized_name: 'Haircut with styling', seo_description: 'Includes styling', keywords: ['haircut'] }],
+        services: [
+          { original_name: 'Haircut', optimized_name: 'Haircut with styling', seo_description: 'Includes styling', keywords: ['haircut'] },
+          { original_name: 'Coloring', original_description: 'Root touch-up', optimized_name: '', seo_description: '', keywords: [] },
+        ],
       } }),
     });
   vi.stubGlobal('fetch', fetchMock);
@@ -57,6 +60,9 @@ it('renders optimized services and their approval controls in English', async ()
   const table = await screen.findByRole('table');
   expect(JSON.parse(fetchMock.mock.calls[1][1].body).language).toBe('en');
   expect(within(table).getByRole('columnheader', { name: 'Name status' })).toBeInTheDocument();
+  const rejected = within(table).getByRole('row', { name: /Coloring/ });
+  expect(within(rejected).getByText('Root touch-up')).toBeInTheDocument();
+  expect(within(rejected).queryByRole('button', { name: '✓ Accept' })).not.toBeInTheDocument();
   fireEvent.click(within(table).getAllByRole('button', { name: '✓ Accept' })[0]);
   expect(within(table).getByText('✓ In use: Haircut with styling')).toBeInTheDocument();
 });
