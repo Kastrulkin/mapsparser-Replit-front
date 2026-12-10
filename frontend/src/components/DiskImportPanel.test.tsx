@@ -94,6 +94,17 @@ it('clears uploaded service-account key after saving', async () => {
   await screen.findByText(/Ключ сохранён зашифрованным/); expect(input).toHaveValue('');
 });
 
+it('explains the key size limit in Spanish without uploading the file', async () => {
+  const fetcher = vi.fn(() => Promise.resolve(new Response(JSON.stringify({ configured: false, version: 0 }))));
+  vi.stubGlobal('fetch', fetcher);
+  render(withLanguage(<GoogleDriveReaderSettings />, 'es'));
+  const input = screen.getByLabelText('Clave JSON de la cuenta de servicio');
+  await userEvent.upload(input, new File(['x'.repeat(12001)], 'key.json', { type: 'application/json' }));
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar cuenta de servicio' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('La clave JSON es demasiado grande');
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+
 it('shows a readable error and retries an incomplete video listing', async () => {
   let broken = true;
   vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response(JSON.stringify(broken ? {} : { videos: [], selected: [], item_version: '' }), { status: 200 }))));
