@@ -12,7 +12,7 @@
   {
     "path": "frontend/src/components/prospecting/OutreachConversations.tsx",
     "before": null,
-    "after": "29c7b0f84eb9201e0bd425163a60ee545a0ef8dce527ed271f6b3e890cec1d7c"
+    "after": "5d8e2f44923e3d84ad6149505e367594de3113f4fa6639722082cc2381ec467c"
   },
   {
     "path": "frontend/src/components/prospecting/OutreachMessageQueue.tsx",
@@ -92,7 +92,7 @@
   {
     "path": "src/services/outreach_mail_history.py",
     "before": null,
-    "after": "1ca65d4ef73164107e4ab886c9e29ad48201ece9d2e04a2cc1280b539898526a"
+    "after": "57da62ce0e34cfdccf5799cdd901e6a1217269ba6ff1f9a5877007baaefc5566"
   },
   {
     "path": "src/services/outreach_safety_service.py",

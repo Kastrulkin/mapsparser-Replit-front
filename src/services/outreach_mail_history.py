@@ -331,6 +331,7 @@ def _gmail_thread_detail(cursor, identifier, scope, business):
 
 def list_sources(cursor, scope, business, admin=False, can_write=False):
     cursor.execute('''SELECT s.id,s.display_name,s.sender_identity,s.scope_type,s.business_id,
+        s.last_reply_sync_at native_last_success,s.reply_sync_error native_error,
         c.read_enabled,c.version,c.last_attempt_at,c.error_code,c.result_json->%s sync_result,
         EXISTS(SELECT 1 FROM outreach_mail_routes r WHERE r.sender_account_id=s.id AND r.active=TRUE
           AND r.scope_type=%s AND r.business_id IS NOT DISTINCT FROM %s) routed

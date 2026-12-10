@@ -229,4 +229,8 @@ if [[ "${app_only}" -eq 0 && "${public_domain}" == "https://localos.pro" ]]; the
   fi
 fi
 
-echo "Frontend dist deployed to ${server_project_dir}/frontend/dist and ${server_project_dir}/frontend/public-dist"
+if [[ "${app_only}" -eq 1 ]]; then
+  echo "Dashboard dist deployed; public files preserved."
+else
+  echo "Frontend dist deployed to ${server_project_dir}/frontend/dist and ${server_project_dir}/frontend/public-dist"
+fi

@@ -43,3 +43,12 @@ test('revoked access clears private conversations after refresh', async ({ page 
   await expect(page.getByRole('button', { name: /Компания.*Ждём партнёра/ })).toHaveCount(0);
   await expect(page.getByRole('alert')).toBeVisible();
 });
+
+
+test('a failed native check keeps its old success visible without claiming Gmail was checked', async ({ page }) => {
+  await page.route('**/api/outreach/mail/**', async route => route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [{ id: 'mail', routes: [], display_name: 'Рабочий ящик', native_error: 'email_imap_dsn_scope_unverified', native_last_success: '2026-12-08T07:06:26Z' }] } : { items: [], total: 0 } }));
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await expect(page.getByRole('alert')).toContainText('Не удалось определить адресата технического письма о доставке');
+  await expect(page.getByRole('alert')).toContainText('08.12.2026');
+  await expect(page.getByRole('button', { name: 'Синхронизировать с Gmail' })).toHaveCount(0);
+});
