@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { riderraTemplateCardCopy } from '@/i18n/riderraTemplateCardCopy';
+import { useContext, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { CheckCircle2, FileCheck2, RefreshCw, ShieldCheck } from 'lucide-react';
 
 import { Badge } from '@/components/ui/badge';
@@ -77,6 +80,10 @@ export const RiderraTemplateSettings = ({
   senderAccountId = null,
   senderIdentity = null,
 }: RiderraTemplateSettingsProps) => {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [title, statusError, retry, active, inactive, limit, reviewActive, reviewInactive, dialogTitle] =
+    riderraTemplateCardCopy[language];
+  const numberFormat = localizedNumberFormat(language);
   const [accessState, setAccessState] = useState<'checking' | 'hidden' | 'ready' | 'error'>('checking');
   const [authorization, setAuthorization] = useState<AuthorizationSummary>({ active: false, count: 0 });
   const [open, setOpen] = useState(false);
@@ -361,11 +368,11 @@ export const RiderraTemplateSettings = ({
     return (
       <div className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between" role="status">
         <div>
-          <div className="text-sm font-semibold text-slate-900">Согласованный шаблон Riderra</div>
-          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">Не удалось проверить статус. Действия недоступны.</p>
+          <div className="text-sm font-semibold text-slate-900">{title}</div>
+          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{statusError}</p>
         </div>
         <Button variant="outline" onClick={() => void refreshAuthorization()} className="min-h-11 shrink-0">
-          <RefreshCw /> Повторить
+          <RefreshCw /> {retry}
         </Button>
       </div>
     );
@@ -376,26 +383,26 @@ export const RiderraTemplateSettings = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold text-slate-900">Согласованный шаблон Riderra</span>
+            <span className="text-sm font-semibold text-slate-900">{title}</span>
             <Badge variant="outline" className={authorization.active
               ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
               : 'border-slate-200 bg-slate-50 text-slate-700'}>
-              {authorization.active ? `Разрешён · ${authorization.count}` : 'Не включён'}
+              {authorization.active ? `${active} · ${numberFormat.format(authorization.count)}` : inactive}
             </Badge>
           </div>
           <p className="mt-1 max-w-xl text-pretty text-sm leading-6 text-slate-600">
-            До {RIDERRA_DAILY_LIMIT} подготовленных компаний в день. Разрешение само не создаёт очередь и не отправляет письма.
+            {limit.replace('{limit}', numberFormat.format(RIDERRA_DAILY_LIMIT))}
           </p>
         </div>
         <Button onClick={() => setOpen(true)} className="min-h-11 shrink-0 active:scale-[0.96] transition-transform">
-          <ShieldCheck /> {authorization.active ? 'Проверить или добавить' : 'Проверить и включить'}
+          <ShieldCheck /> {authorization.active ? reviewActive : reviewInactive}
         </Button>
       </div>
 
       <Dialog open={open} onOpenChange={changeOpen}>
         <DialogContent className="max-h-[90vh] w-[calc(100vw-2rem)] max-w-3xl overflow-y-auto rounded-2xl p-4 sm:p-6">
           <DialogHeader>
-            <DialogTitle>Включить согласованный шаблон Riderra</DialogTitle>
+            <DialogTitle>{dialogTitle}</DialogTitle>
             <DialogDescription className="text-pretty leading-6">
               Выберите проверенную группу, прочитайте пример и только затем разрешите её. From: {RIDERRA_SENDER_IDENTITY}.
             </DialogDescription>
