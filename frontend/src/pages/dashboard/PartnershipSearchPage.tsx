@@ -76,6 +76,7 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { localizePartnershipGeoWarning } from '@/i18n/partnershipGeoWarnings';
 import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
@@ -1174,9 +1175,14 @@ export const PartnershipSearchPage: React.FC = () => {
         setLeadView('last_geo_search');
         setSelectedLeadIds(importedLeadIds);
       }
+      const warnings = Array.isArray(data.warnings) && data.warnings.length > 0
+        ? data.warnings.filter((warning: unknown): warning is string => typeof warning === 'string' && Boolean(warning.trim()))
+        : typeof data.warning === 'string' && data.warning.trim() ? [data.warning] : [];
+      const localizedWarnings = new Set(warnings.map((warning: string) =>
+        localizePartnershipGeoWarning(language, warning, searchWarning)));
       setMessage([
         baseMsg,
-        data.warning ? (language === 'ru' ? data.warning : searchWarning) : '',
+        ...localizedWarnings,
         importedLeadIds.length > 0
           ? shownCompanies.replace('{count}', numberFormat.format(importedLeadIds.length))
           : '',
