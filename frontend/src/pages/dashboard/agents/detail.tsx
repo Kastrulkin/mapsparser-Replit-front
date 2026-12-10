@@ -1,3 +1,5 @@
+import { automationApprovalCopy } from '@/i18n/automationApprovalCopy';
+import { useContext } from 'react';
 import { automationBillingCopy } from '@/i18n/automationBillingCopy';
 import { automationActivationCopy } from '@/i18n/automationActivationCopy';
 import { automationChecksCopy } from '@/i18n/automationChecksCopy';
@@ -30,7 +32,7 @@ import {
 } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
 import { automationCategoryLabel, automationDetailCopy } from '@/i18n/automationDetailCopy';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { LanguageContext, useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from '@/lib/utils';
 import {
 	approvalActionLabels,
@@ -836,8 +838,10 @@ export const AgentApprovalDecisionPanel = ({
   onReject?: () => void;
   compact?: boolean;
 }) => {
-  const labels = approvalActionLabels(approval);
-  const previewItems = getApprovalPreviewItems(approval);
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [decision, requested, waiting, approveHint, rejectHint] = automationApprovalCopy[language];
+  const labels = approvalActionLabels(approval, language);
+  const previewItems = getApprovalPreviewItems(approval, language);
   const needsDraftReview = approval.approval_type === 'drafts' && !hasCompleteDraftApprovalSnapshot(approval);
   return (
     <div className={cn(
@@ -847,12 +851,12 @@ export const AgentApprovalDecisionPanel = ({
       {approval.approval_type === 'drafts' ? <ApprovalPayloadSummary approval={approval} /> : null}
       <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div className="min-w-0">
-          <div className="text-sm font-semibold uppercase tracking-wide text-amber-700">Нужно решение человека</div>
+          <div className="text-sm font-semibold uppercase tracking-wide text-amber-700">{decision}</div>
           <h3 className="mt-1 text-lg font-semibold leading-7 text-slate-950">
-            {approvalDecisionTitle(approval)}
+            {approvalDecisionTitle(approval, language)}
           </h3>
           <div className="mt-2 text-sm leading-6 text-amber-900">
-            {approval.title}. {explainApproval(approval)}
+            {approval.title}{' · '}{language === 'ru' ? explainApproval(approval) : waiting}
           </div>
         </div>
         {onApprove && onReject ? (
@@ -878,16 +882,16 @@ export const AgentApprovalDecisionPanel = ({
         </div>
       ) : (
         <div className="mt-4 rounded-xl bg-white/85 px-3 py-2 text-sm leading-6 text-slate-800 ring-1 ring-amber-100">
-          <span className="font-semibold text-slate-950">Что просит агент: </span>{approval.title}. Агент не использует этот результат дальше, пока человек явно не примет решение.
+          <span className="font-semibold text-slate-950">{requested}{' · '}</span>{approval.title}. {waiting}
         </div>
       )}
 
       <div className="mt-4 grid gap-2 md:grid-cols-2">
         <div className="rounded-xl bg-white/85 px-3 py-2 text-sm leading-6 text-slate-800 ring-1 ring-amber-100">
-          <span className="font-semibold text-slate-950">Если нажать “Принять”: </span>{labels.approve}
+          <span className="font-semibold text-slate-950">{approveHint}{' · '}</span>{labels.approve}
         </div>
         <div className="rounded-xl bg-white/85 px-3 py-2 text-sm leading-6 text-slate-800 ring-1 ring-amber-100">
-          <span className="font-semibold text-slate-950">Если нажать “Отклонить”: </span>{labels.reject}
+          <span className="font-semibold text-slate-950">{rejectHint}{' · '}</span>{labels.reject}
         </div>
       </div>
     </div>
@@ -982,22 +986,22 @@ export const AgentOverviewPanel = ({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="text-sm font-semibold text-slate-950">
-              {pendingApproval ? approvalDecisionTitle(pendingApproval) : approval}
+              {pendingApproval ? approvalDecisionTitle(pendingApproval, language) : approval}
             </div>
             <div className="mt-1 text-sm leading-6 text-amber-900">
               {pendingApproval
-                ? explainApproval(pendingApproval)
+                ? (language === 'ru' ? explainApproval(pendingApproval) : automationApprovalCopy[language][2])
                 : approvalHelp}
             </div>
             {pendingApproval ? (
               <div className="mt-2 grid gap-2 md:grid-cols-2">
-                {getApprovalPreviewItems(pendingApproval).slice(0, 2).map((item) => (
+                {getApprovalPreviewItems(pendingApproval, language).slice(0, 2).map((item) => (
                   <div key={`${item.label}-${item.value}`} className="rounded-xl bg-white/80 px-3 py-2 text-xs leading-5 text-amber-900 ring-1 ring-amber-100">
                     <span className="font-semibold text-slate-800">{item.label}: </span>{item.value}
                   </div>
                 ))}
                 <div className="rounded-xl bg-white/80 px-3 py-2 text-xs leading-5 text-amber-900 ring-1 ring-amber-100">
-                  <span className="font-semibold text-slate-800">При “Принять”: </span>{approvalActionLabels(pendingApproval).approve}
+                  <span className="font-semibold text-slate-800">{automationApprovalCopy[language][3]}{' · '}</span>{approvalActionLabels(pendingApproval, language).approve}
                 </div>
               </div>
             ) : null}

@@ -1,7 +1,7 @@
 import { RecommendedProviderRouteNote } from './builder_setup';
 import { AgentConnectionPlanPanel } from './connections';
 import { buildConfidenceFacts } from './results';
-import { ActivationGateDecisionCard, AgentBillingBreakdownPanel, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
+import { AgentApprovalDecisionPanel, ActivationGateDecisionCard, AgentBillingBreakdownPanel, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -522,4 +522,25 @@ it('clarifies that an approved Sheets request in the queue has not started a wri
   expect(screen.getByText('Escribir filas · Clientes activos')).toBeVisible();
   expect(screen.getByText(/Cliente registrado/)).toBeVisible();
   expect(screen.queryByRole('button')).not.toBeInTheDocument();
+});
+
+
+it('makes the two external sending decisions explicit in Spanish', () => {
+  const approve = vi.fn();
+  const reject = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <AgentApprovalDecisionPanel approval={{
+        id: 'review', approval_type: 'external_delivery', status: 'pending',
+        title: 'Campaña de diciembre', payload_json: { draft_text: 'Mensaje preparado' },
+      }} actionLoading={false} onApprove={approve} onReject={reject} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByRole('heading', { name: '¿Permitir el envío?' })).toBeVisible();
+  expect(screen.getByText('Borrador o resultado')).toBeVisible();
+  expect(screen.getByText('Mensaje preparado')).toBeVisible();
+  expect(approve).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole('button', { name: 'No enviar' }));
+  expect(reject).toHaveBeenCalledOnce();
+  expect(approve).not.toHaveBeenCalled();
 });

@@ -1,3 +1,5 @@
+import type { Language } from '@/i18n/LanguageContext.logic';
+import { automationApprovalCopy } from '@/i18n/automationApprovalCopy';
 import type {
   DashboardContext,
   AgentBlueprint,
@@ -720,39 +722,23 @@ export const explainApproval = (approval?: AgentApproval | null) => {
   return 'Агент остановился на безопасной границе и ждёт решение человека.';
 };
 
-export const approvalActionLabels = (approval?: AgentApproval | null) => {
-  const approvalType = approval?.approval_type || '';
-  if (approvalType === 'external_delivery' || approvalType === 'send_batch') {
-    return {
-      approve: 'Подтвердить отправку',
-      reject: 'Не отправлять',
-    };
+export const approvalActionLabels = (approval?: AgentApproval | null, language: Language = 'ru') => {
+  const copy = automationApprovalCopy[language];
+  switch (approval?.approval_type) {
+    case 'external_delivery':
+    case 'send_batch':
+      return { approve: copy[6], reject: copy[7] };
+    case 'shortlist':
+      return { approve: copy[12], reject: copy[13] };
+    case 'drafts':
+      return { approve: copy[15], reject: copy[16] };
+    default:
+      return { approve: copy[9], reject: copy[10] };
   }
-  if (approvalType === 'final_output') {
-    return {
-      approve: 'Разрешить выполнение',
-      reject: 'Не использовать',
-    };
-  }
-  if (approvalType === 'shortlist') {
-    return {
-      approve: 'Утвердить список',
-      reject: 'Отклонить список',
-    };
-  }
-  if (approvalType === 'drafts') {
-    return {
-      approve: 'Подтвердить публикацию',
-      reject: 'Отклонить результат',
-    };
-  }
-  return {
-    approve: 'Разрешить выполнение',
-    reject: 'Не использовать',
-  };
 };
 
-export const getApprovalPreviewItems = (approval?: AgentApproval | null) => {
+export const getApprovalPreviewItems = (approval?: AgentApproval | null, language: Language = 'ru') => {
+  const copy = automationApprovalCopy[language];
   const payload = approval?.payload_json || {};
   const items: Array<{ label: string; value: string }> = [];
   const addValue = (label: string, value: unknown) => {
@@ -762,39 +748,37 @@ export const getApprovalPreviewItems = (approval?: AgentApproval | null) => {
     }
   };
   const preparedResult = extractBusinessResultPayload(payload);
-  addValue('Что подготовил агент', payload.summary || payload.result_summary || payload.output_summary || payload.message_summary || payload.title);
-  addValue('Черновик / результат', payload.draft_text || payload.reply || payload.message || payload.text || payload.output || preparedResult || payload.result);
-  addValue('Что будет дальше', payload.next_step || payload.action || payload.delivery_state || payload.publish_state);
+  addValue(copy[17], payload.summary || payload.result_summary || payload.output_summary || payload.message_summary || payload.title);
+  addValue(copy[18], payload.draft_text || payload.reply || payload.message || payload.text || payload.output || preparedResult || payload.result);
+  addValue(copy[19], payload.next_step || payload.action || payload.delivery_state || payload.publish_state);
   if (Array.isArray(payload.reply_drafts) && payload.reply_drafts.length) {
-    addValue('Черновики ответов', payload.reply_drafts);
+    addValue(copy[20], payload.reply_drafts);
   }
   if (Array.isArray(payload.drafts) && payload.drafts.length) {
-    addValue('Черновики', payload.drafts);
+    addValue(copy[21], payload.drafts);
   }
   if (Array.isArray(payload.items) && payload.items.length) {
-    addValue('Элементы', payload.items);
+    addValue(copy[22], payload.items);
   }
   if (Array.isArray(payload.manual_review_reasons) && payload.manual_review_reasons.length) {
-    addValue('Почему нужна проверка', payload.manual_review_reasons);
+    addValue(copy[23], payload.manual_review_reasons);
   }
   return items.slice(0, 4);
 };
 
-export const approvalDecisionTitle = (approval?: AgentApproval | null) => {
-  const approvalType = approval?.approval_type || '';
-  if (approvalType === 'external_delivery' || approvalType === 'send_batch') {
-    return 'Разрешить внешнюю отправку?';
+export const approvalDecisionTitle = (approval?: AgentApproval | null, language: Language = 'ru') => {
+  const copy = automationApprovalCopy[language];
+  switch (approval?.approval_type) {
+    case 'external_delivery':
+    case 'send_batch':
+      return copy[5];
+    case 'shortlist':
+      return copy[11];
+    case 'drafts':
+      return copy[14];
+    default:
+      return copy[8];
   }
-  if (approvalType === 'final_output') {
-    return 'Можно использовать подготовленный результат?';
-  }
-  if (approvalType === 'shortlist') {
-    return 'Утвердить список для дальнейшей работы?';
-  }
-  if (approvalType === 'drafts') {
-    return 'Утвердить черновики?';
-  }
-  return 'Можно использовать текущий результат агента?';
 };
 
 export const getAgentListStatus = (blueprint: AgentBlueprint) => {
