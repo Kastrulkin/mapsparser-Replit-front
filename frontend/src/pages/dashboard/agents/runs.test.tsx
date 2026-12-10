@@ -69,11 +69,13 @@ it('shows localized automation stages before journal details arrive', () => {
 it('localizes journal labels and preserves the source value', () => {
   render(
     <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
-      <JournalEntryCard entry={{ kind: 'input', details: [{ label: 'Источники', value: 'Informe mensual' }] }} />
+      <JournalEntryCard entry={{ kind: 'input', title: 'Проверка входных данных', summary: 'Агент получил задачу и источники.', details: [{ label: 'Источники', value: 'Informe mensual' }] }} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Datos de entrada')).toBeVisible();
   expect(screen.getByText('Fuentes')).toBeVisible();
   expect(screen.getByText('Informe mensual')).toBeVisible();
+  expect(screen.getByText('Comprobación de datos de entrada')).toBeVisible();
+  expect(screen.getByText('Se recibieron la tarea y las fuentes.')).toBeVisible();
   expect(screen.getByText('Registro técnico')).toBeVisible();
 });

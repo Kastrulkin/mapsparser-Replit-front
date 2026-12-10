@@ -1,3 +1,4 @@
+import { localizeAutomationJournalText } from '@/i18n/automationJournalText';
 import { automationJournalCopy } from '@/i18n/automationJournalCopy';
 import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
 import { LanguageContext, useLanguage } from '@/i18n/LanguageContext.logic';
@@ -426,9 +427,9 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
             <span className="rounded-full bg-white px-2 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
               {kindLabels.get(entry.kind || '') || (entry.kind ? humanizeMeta(entry.kind) : step)}
             </span>
-            <div className="text-sm font-semibold text-slate-950">{entry.title || step}</div>
+            <div className="text-sm font-semibold text-slate-950">{entry.title ? localizeAutomationJournalText(entry.title, language) : step}</div>
           </div>
-          {entry.summary ? <div className="mt-2 text-sm leading-6 text-slate-600">{userFacingAgentTechText(entry.summary)}</div> : null}
+          {entry.summary ? <div className="mt-2 text-sm leading-6 text-slate-600">{userFacingAgentTechText(localizeAutomationJournalText(entry.summary, language))}</div> : null}
         </div>
         {entry.status ? <StatusBadge status={entry.status} /> : null}
       </div>
