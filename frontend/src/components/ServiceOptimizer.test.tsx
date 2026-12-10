@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, expect, it, vi } from 'vitest';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -32,4 +32,46 @@ it('provides all settings labels in each project language', () => {
     expect(strings).toHaveLength(21);
     expect(strings.every((label) => label.trim().length > 0)).toBe(true);
   }
+});
+
+it('renders optimized services and their approval controls in English', async () => {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ json: async () => ({ success: true, examples: [] }) })
+    .mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({ result: {
+        services: [{ original_name: 'Haircut', optimized_name: 'Haircut with styling', seo_description: 'Includes styling', keywords: ['haircut'] }],
+      } }),
+    });
+  vi.stubGlobal('fetch', fetchMock);
+  render(
+    <LanguageContext.Provider value={{ language: 'en', t: en, setLanguage: vi.fn() }}>
+      <ServiceOptimizer />
+    </LanguageContext.Provider>,
+  );
+  fireEvent.change(screen.getByPlaceholderText('For example, haircut, blow-dry, hair coloring'), { target: { value: 'Haircut' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Optimize' }));
+  const table = await screen.findByRole('table');
+  expect(within(table).getByRole('columnheader', { name: 'Name status' })).toBeInTheDocument();
+  fireEvent.click(within(table).getAllByRole('button', { name: '✓ Accept' })[0]);
+  expect(within(table).getByText('✓ In use: Haircut with styling')).toBeInTheDocument();
+});
+
+it('uses the interface language when a file request fails', async () => {
+  const fetchMock = vi.fn()
+    .mockResolvedValueOnce({ json: async () => ({ success: true, examples: [] }) })
+    .mockResolvedValueOnce({ ok: false, json: async () => ({ error: 'Ошибка оптимизации' }) });
+  vi.stubGlobal('fetch', fetchMock);
+  const view = render(
+    <LanguageContext.Provider value={{ language: 'en', t: en, setLanguage: vi.fn() }}>
+      <ServiceOptimizer hideTextInput />
+    </LanguageContext.Provider>,
+  );
+  const fileInput = view.container.querySelector('input[type=file]');
+  expect(fileInput).not.toBeNull();
+  if (!fileInput) throw new Error('Expected file input');
+  fireEvent.change(fileInput, { target: { files: [new File(['Haircut'], 'services.txt')] } });
+  fireEvent.click(screen.getByRole('button', { name: 'Extract from file (no SEO)' }));
+  expect(await screen.findByText('Could not optimize the services')).toBeInTheDocument();
+  expect(screen.queryByText('Ошибка оптимизации')).not.toBeInTheDocument();
 });

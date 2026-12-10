@@ -1,3 +1,4 @@
+import { serviceOptimizerResultCopy } from '@/i18n/serviceOptimizerResultCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { serviceOptimizerSettingsCopy } from '@/i18n/serviceOptimizerSettingsCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
@@ -58,6 +59,14 @@ export default function ServiceOptimizer({
   const [heading, intro, textMode, fileMode, settings, toneLabel, friendly, professional, premium,
     youthful, business, resultLanguage, regionLabel, regionExample, instructionsLabel, instructionsExample,
     examplesLabel, serviceExample, addLabel, removeLabel, servicesPlaceholder] = serviceOptimizerSettingsCopy[interfaceLanguage];
+  const [chooseFile, selectedFile, fileHint, processing, recognize, optimize, saving, saveServices, exportCsv,
+    recommendations, emptyFile, price, keywords, addService, added, originalName, name, nameStatus,
+    description, descriptionStatus, action, seoName, seoDescription, accept, inUse, acceptedLabel, pending,
+    addExampleFailed, removeExampleFailed, optimizeFailed, chooseBusiness, addServiceFailed, recognizeFirst,
+    noNewServices, saved, failed, saveFailed] = serviceOptimizerResultCopy[interfaceLanguage];
+  const formatCount = new Intl.NumberFormat(interfaceLanguage);
+  const requestError = (details: unknown, fallback: string) =>
+    interfaceLanguage === 'ru' && typeof details === 'string' && details.trim() ? details : fallback;
   const tonePresets: { key: Tone; label: string }[] = [
     { key: 'friendly', label: friendly },
     { key: 'professional', label: professional },
@@ -128,10 +137,10 @@ export default function ServiceOptimizer({
         setExampleInput('');
         await loadExamples();
       } else {
-        setError(data.error || 'Ошибка добавления примера');
+        setError(requestError(data.error, addExampleFailed));
       }
     } catch (e:unknown) {
-      setError(errorMessage(e) || 'Ошибка добавления примера');
+      setError(requestError(errorMessage(e), addExampleFailed));
     }
   };
 
@@ -146,10 +155,10 @@ export default function ServiceOptimizer({
       if (data.success) {
         await loadExamples();
       } else {
-        setError(data.error || 'Ошибка удаления примера');
+        setError(requestError(data.error, removeExampleFailed));
       }
     } catch (e:unknown) {
-      setError(errorMessage(e) || 'Ошибка удаления примера');
+      setError(requestError(errorMessage(e), removeExampleFailed));
     }
   };
 
@@ -164,7 +173,7 @@ export default function ServiceOptimizer({
       let response: Response;
       if (mode === 'file') {
         if (!file) {
-          setError('Выберите файл с услугами');
+          setError(chooseFile);
           setLoading(false);
           return;
         }
@@ -203,17 +212,14 @@ export default function ServiceOptimizer({
       }
       const data = await response.json();
       if (!response.ok || data.error) {
-        setError(data.error || 'Ошибка оптимизации');
+        setError(requestError(data.error, optimizeFailed));
       } else {
         const services = Array.isArray(data.result?.services) ? data.result.services : [];
         setResult(services);
         setRecs(Array.isArray(data.result?.general_recommendations) ? data.result.general_recommendations : []);
-        if (mode === 'file' && services.length === 0) {
-          setError('В файле не найдены подходящие услуги. Проверьте содержание и формат файла.');
-        }
       }
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Ошибка запроса');
+      setError(requestError(errorMessage(e), optimizeFailed));
     } finally {
       setLoading(false);
     }
@@ -221,7 +227,7 @@ export default function ServiceOptimizer({
 
   const exportCSV = () => {
     if (!result) return;
-    const header = 'Исходное название,SEO название,SEO описание,Ключевые слова,Цена\n';
+    const header = [originalName, seoName, seoDescription, keywords, price].join(',') + '\n';
     const rows = result.map(s => `${s.original_name || ''},${s.optimized_name || ''},"${(s.seo_description || '').replace(/"/g,'""')}" ,${(s.keywords||[]).join(';')},${s.price||''}`).join('\n');
     const blob = new Blob([header + rows], { type: 'text/csv' });
     const url = URL.createObjectURL(blob);
@@ -271,7 +277,7 @@ export default function ServiceOptimizer({
       // Получаем business_id из пропсов или из localStorage
       const currentBusinessId = businessId || localStorage.getItem('selectedBusinessId');
       if (!currentBusinessId) {
-        setError('Не выбран бизнес для сохранения услуг');
+        setError(chooseBusiness);
         return false;
       }
 
@@ -311,18 +317,18 @@ export default function ServiceOptimizer({
         setSuccess(null);
         return true;
       } else {
-        setError(data.error || 'Ошибка добавления услуги');
+        setError(requestError(data.error, addServiceFailed));
         return false;
       }
     } catch (e: unknown) {
-      setError('Ошибка добавления услуги: ' + errorMessage(e));
+      setError(requestError(errorMessage(e), addServiceFailed));
       return false;
     }
   };
 
   const saveRecognizedServices = async () => {
     if (!result || result.length === 0) {
-      setError('Сначала распознайте услуги из файла');
+      setError(recognizeFirst);
       return;
     }
 
@@ -346,14 +352,14 @@ export default function ServiceOptimizer({
         await onServicesImported();
       }
       if (savedCount === 0 && failedCount === 0) {
-        setError('Новых услуг для записи нет');
+        setError(noNewServices);
       } else if (failedCount > 0) {
-        setError(`Сохранено: ${savedCount}. Ошибок записи: ${failedCount}. Проверьте выбранный бизнес и логи.`);
+        setError(`${saved}: ${formatCount.format(savedCount)}. ${failed}: ${formatCount.format(failedCount)}.`);
       } else {
-        setSuccess(`Успешно сохранено услуг: ${savedCount}`);
+        setSuccess(`${saved}: ${formatCount.format(savedCount)}`);
       }
     } catch (e: unknown) {
-      setError(errorMessage(e) || 'Ошибка записи распознанных услуг');
+      setError(requestError(errorMessage(e), saveFailed));
     } finally {
       setSavingRecognized(false);
     }
@@ -475,15 +481,14 @@ export default function ServiceOptimizer({
               variant="outline"
               onClick={() => document.getElementById(hideTextInput ? "file-upload-compact" : "file-upload")?.click()}
             >
-              {hideTextInput ? fileMode : 'Выберите файл'}
+              {hideTextInput ? fileMode : chooseFile}
             </Button>
-            {file && <p className="text-sm text-gray-700">Файл: {file.name}</p>}
+            {file && <p className="text-sm text-gray-700">{selectedFile}: {file.name}</p>}
           </div>
           {!hideTextInput && (
           <div className="bg-amber-50 border border-amber-200 rounded-md p-3">
             <p className="text-xs text-amber-800">
-              <strong>⚠️ Важно:</strong> Для оптимального распознавания рекомендуется загружать файлы с <strong>до 10 услугами</strong> на фото.
-              Файлы с 14-15 услугами могут не распознаться полностью. Большее количество услуг, сомнительно, что подойдут для обработки.
+              {fileHint}
             </p>
           </div>
           )}
@@ -497,7 +502,7 @@ export default function ServiceOptimizer({
       {!hideTextInput && (
       <div className="flex flex-wrap gap-2">
         <Button onClick={callOptimize} disabled={loading || (mode==='text' ? text.trim().length===0 : !file)}>
-          {loading ? 'Обрабатываем…' : (mode === 'file' ? 'Распознать из файла (без SEO)' : 'Оптимизировать')}
+          {loading ? processing : (mode === 'file' ? recognize : optimize)}
         </Button>
         {mode === 'file' && (
           <Button
@@ -505,24 +510,24 @@ export default function ServiceOptimizer({
             onClick={saveRecognizedServices}
             disabled={savingRecognized || !result || result.length === 0}
           >
-            {savingRecognized ? 'Записываем…' : 'Записать в услуги'}
+            {savingRecognized ? saving : saveServices}
           </Button>
         )}
-        {result && mode !== 'file' && <Button variant="outline" onClick={exportCSV}>Экспорт CSV</Button>}
+        {result && mode !== 'file' && <Button variant="outline" onClick={exportCSV}>{exportCsv}</Button>}
       </div>
       )}
 
       {hideTextInput && (
         <div className="flex flex-wrap gap-2">
           <Button onClick={callOptimize} disabled={loading || !file}>
-            {loading ? 'Распознаем…' : 'Распознать из файла (без SEO)'}
+            {loading ? processing : recognize}
           </Button>
           <Button
             variant="outline"
             onClick={saveRecognizedServices}
             disabled={savingRecognized || !result || result.length === 0}
           >
-            {savingRecognized ? 'Записываем…' : 'Записать в услуги'}
+            {savingRecognized ? saving : saveServices}
           </Button>
         </div>
       )}
@@ -531,7 +536,7 @@ export default function ServiceOptimizer({
         <div className="mt-4 space-y-3">
           {recs && recs.length>0 && (
             <div className="bg-blue-50 border border-blue-200 p-3 rounded">
-              <div className="text-sm font-medium text-blue-900 mb-1">Общие рекомендации</div>
+              <div className="text-sm font-medium text-blue-900 mb-1">{recommendations}</div>
               <ul className="list-disc list-inside text-sm text-blue-900">
                 {recs.map((r, i) => <li key={i}>{r}</li>)}
               </ul>
@@ -539,7 +544,7 @@ export default function ServiceOptimizer({
           )}
           {result.length === 0 ? (
             <div className="bg-amber-50 border border-amber-200 text-amber-800 px-4 py-3 rounded text-sm">
-              Не удалось распознать услуги из файла. Попробуйте другой формат или файл с более чёткой структурой.
+              {emptyFile}
             </div>
           ) : (
           (hideTextInput || mode === 'file') ? (
@@ -555,11 +560,11 @@ export default function ServiceOptimizer({
                     </div>
                   )}
                   <div className="mt-2 flex flex-wrap gap-2 text-sm text-gray-700">
-                    <span className="font-medium">Цена:</span>
+                    <span className="font-medium">{price}:</span>
                     <span>{s.price ? String(s.price) : '—'}</span>
                     {Array.isArray(s.keywords) && s.keywords.length > 0 && (
                       <>
-                        <span className="font-medium">Ключевые слова:</span>
+                        <span className="font-medium">{keywords}:</span>
                         <span className="break-words whitespace-normal">{s.keywords.join(', ')}</span>
                       </>
                     )}
@@ -567,27 +572,27 @@ export default function ServiceOptimizer({
                   {!addedServices.has(i) ? (
                     <div className="mt-3">
                       <Button size="sm" variant="outline" onClick={() => addServiceToList(i, true)}>
-                        Добавить в список услуг
+                        {addService}
                       </Button>
                     </div>
                   ) : (
-                    <div className="mt-3 text-sm text-green-600">✓ Добавлено</div>
+                    <div className="mt-3 text-sm text-green-600">✓ {added}</div>
                   )}
                 </div>
               ))}
             </div>
           ) : (
           <div className="overflow-x-auto w-full">
-            <table className="w-full table-fixed text-sm">
+            <table className="w-full min-w-[760px] table-fixed text-sm">
               <thead>
                 <tr className="text-left text-gray-600">
-                  <th className="p-2">Название</th>
-                  <th className="p-2">Статус названия</th>
-                  <th className="p-2">Описание</th>
-                  <th className="p-2">Статус описания</th>
-                  <th className="p-2">Ключевые слова</th>
-                  <th className="p-2">Цена</th>
-                  <th className="p-2">Действие</th>
+                  <th className="p-2">{name}</th>
+                  <th className="p-2">{nameStatus}</th>
+                  <th className="p-2">{description}</th>
+                  <th className="p-2">{descriptionStatus}</th>
+                  <th className="p-2">{keywords}</th>
+                  <th className="p-2">{price}</th>
+                  <th className="p-2">{action}</th>
                 </tr>
               </thead>
               <tbody>
@@ -609,7 +614,7 @@ export default function ServiceOptimizer({
                           {!accepted.name && (
                             <div className="space-y-1">
                               <div className="text-sm text-green-700 bg-green-50 p-2 rounded border border-green-200">
-                                <div className="font-medium mb-1">SEO название:</div>
+                                <div className="font-medium mb-1">{seoName}:</div>
                                 <Textarea
                                   value={editable.name !== undefined ? editable.name : s.optimized_name}
                                   onChange={(e) => updateEditableValue(i, 'name', e.target.value)}
@@ -622,23 +627,23 @@ export default function ServiceOptimizer({
                                   onClick={() => acceptOptimizedName(i)}
                                   className="mt-1 text-xs"
                                 >
-                                  ✓ Принять
+                                  ✓ {accept}
                                 </Button>
                               </div>
                             </div>
                           )}
                           {accepted.name && (
                             <div className="text-sm text-green-600">
-                              ✓ Используется: {displayName}
+                              ✓ {inUse}: {displayName}
                             </div>
                           )}
                         </div>
                       </td>
                       <td className="p-2 align-top min-w-0">
                         {accepted.name ? (
-                          <span className="text-green-600 text-sm">✓ Принято</span>
+                          <span className="text-green-600 text-sm">✓ {acceptedLabel}</span>
                         ) : (
-                          <span className="text-gray-400 text-sm">Ожидает принятия</span>
+                          <span className="text-gray-400 text-sm">{pending}</span>
                         )}
                       </td>
                       <td className="p-2 align-top min-w-0">
@@ -647,7 +652,7 @@ export default function ServiceOptimizer({
                           {!accepted.description && s.seo_description && (
                             <div className="space-y-1">
                               <div className="text-sm text-green-700 bg-green-50 p-2 rounded border border-green-200">
-                                <div className="font-medium mb-1">SEO описание:</div>
+                                <div className="font-medium mb-1">{seoDescription}:</div>
                                 <Textarea
                                   value={editable.description !== undefined ? editable.description : s.seo_description}
                                   onChange={(e) => updateEditableValue(i, 'description', e.target.value)}
@@ -660,30 +665,30 @@ export default function ServiceOptimizer({
                                   onClick={() => acceptOptimizedDescription(i)}
                                   className="mt-1 text-xs"
                                 >
-                                  ✓ Принять
+                                  ✓ {accept}
                                 </Button>
                               </div>
                             </div>
                           )}
                           {accepted.description && (
                             <div className="text-sm text-green-600">
-                              ✓ Используется: {displayDescription.substring(0, 50)}...
+                              ✓ {inUse}: {displayDescription.substring(0, 50)}...
                             </div>
                           )}
                         </div>
                       </td>
                       <td className="p-2 align-top min-w-0">
                         {accepted.description ? (
-                          <span className="text-green-600 text-sm">✓ Принято</span>
+                          <span className="text-green-600 text-sm">✓ {acceptedLabel}</span>
                         ) : (
-                          <span className="text-gray-400 text-sm">Ожидает принятия</span>
+                          <span className="text-gray-400 text-sm">{pending}</span>
                         )}
                       </td>
                       <td className="p-2 align-top text-gray-600 break-words whitespace-normal">{(s.keywords||[]).join(', ')}</td>
                       <td className="p-2 align-top text-gray-600">{s.price || ''}</td>
                       <td className="p-2 align-top">
                         {addedServices.has(i) ? (
-                          <span className="text-green-600 text-sm">✓ Добавлено</span>
+                          <span className="text-green-600 text-sm">✓ {added}</span>
                         ) : (
                           <Button
                             size="sm"
@@ -691,7 +696,7 @@ export default function ServiceOptimizer({
                             onClick={() => addServiceToList(i)}
                             className="text-xs"
                           >
-                            Добавить в список услуг
+                            {addService}
                           </Button>
                         )}
                       </td>
