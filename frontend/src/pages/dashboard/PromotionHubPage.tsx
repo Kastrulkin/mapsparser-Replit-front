@@ -1,6 +1,8 @@
 import { ArrowRight, Handshake, Megaphone, Sparkles } from 'lucide-react';
 import { Link, useOutletContext } from 'react-router-dom';
 
+import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { promotionHubCopy } from '@/i18n/promotionHubCopy';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 
 type DashboardContext = {
@@ -15,6 +17,7 @@ const PromotionChoice = ({
   href,
   icon: Icon,
   accent,
+  rollingOut,
   available = true,
 }: {
   title: string;
@@ -23,6 +26,7 @@ const PromotionChoice = ({
   href: string;
   icon: typeof Handshake;
   accent: string;
+  rollingOut: string;
   available?: boolean;
 }) => {
   const content = (
@@ -31,7 +35,7 @@ const PromotionChoice = ({
         <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/90 text-slate-950 shadow-[0_0_0_1px_rgba(15,23,42,0.06),0_2px_6px_rgba(15,23,42,0.08)]">
           <Icon className="h-6 w-6" />
         </span>
-        {available ? <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/70 text-slate-700 transition-[background-color,transform] group-hover:translate-x-0.5 group-hover:bg-white"><ArrowRight className="h-5 w-5" /></span> : <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-600">Подключаем поэтапно</span>}
+        {available ? <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/70 text-slate-700 transition-[background-color,transform] group-hover:translate-x-0.5 group-hover:bg-white"><ArrowRight className="h-5 w-5" /></span> : <span className="rounded-full bg-white/80 px-3 py-1 text-xs font-semibold text-slate-600">{rollingOut}</span>}
       </div>
       <h2 className="mt-7 text-balance text-2xl font-semibold tracking-tight text-slate-950">{title}</h2>
       <p className="mt-3 max-w-xl text-pretty text-sm leading-6 text-slate-650">{description}</p>
@@ -54,33 +58,41 @@ const PromotionChoice = ({
 export const PromotionHubPage = () => {
   const { currentBusinessId, currentBusiness } = useOutletContext<DashboardContext>();
 
+  const { language } = useLanguage();
+  const [chooseBusiness, eyebrow, title, description, choices, rollingOut, partnerships, creators, approvalHint] =
+    promotionHubCopy[language];
+  const [partnershipTitle, partnershipDescription, ...partnershipBullets] = partnerships;
+  const [creatorTitle, creatorDescription, ...creatorBullets] = creators;
+
   if (!currentBusinessId) {
-    return <div className="py-16 text-center text-sm text-slate-500">Выберите бизнес, который хотите продвигать.</div>;
+    return <div className="py-16 text-center text-sm text-slate-500">{chooseBusiness}</div>;
   }
   return (
     <div className="space-y-8 pb-12 antialiased">
       <DashboardPageHeader
-        eyebrow="Новые клиенты"
-        title="Продвижение"
-        description="Выберите способ выйти к новой аудитории. LocalOS найдёт подходящих кандидатов, подготовит следующий шаг и оставит внешние сообщения под вашим подтверждением."
+        eyebrow={eyebrow}
+        title={title}
+        description={description}
         icon={Megaphone}
       />
 
       <section aria-labelledby="promotion-choice-title">
-        <h2 id="promotion-choice-title" className="sr-only">Способ продвижения</h2>
+        <h2 id="promotion-choice-title" className="sr-only">{choices}</h2>
         <div className="grid gap-5 lg:grid-cols-2">
           <PromotionChoice
-            title="Партнёрские акции"
-            description="Найдите соседние бизнесы с похожими клиентами и предложите совместную акцию или взаимное продвижение."
-            bullets={['Совместимость аудиторий и услуг', 'Предложение и контролируемая коммуникация', 'История контактов и результат']}
+            title={partnershipTitle}
+            rollingOut={rollingOut}
+            description={partnershipDescription}
+            bullets={partnershipBullets}
             href="/dashboard/promotion/partnerships"
             icon={Handshake}
             accent="bg-gradient-to-br from-emerald-50 to-teal-100/70"
           />
           <PromotionChoice
-            title="Локальные авторы"
-            description="Найдите авторов, районные сообщества и локальные медиа, которые уже влияют на выбор вашей аудитории."
-            bullets={['Поиск по географии и темам', 'Объяснимый shortlist вместо каталога подписчиков', 'Коллаборации, материалы и подтверждённые метрики']}
+            title={creatorTitle}
+            rollingOut={rollingOut}
+            description={creatorDescription}
+            bullets={creatorBullets}
             href="/dashboard/influencers"
             icon={Megaphone}
             accent="bg-gradient-to-br from-amber-50 to-orange-100/80"
@@ -90,7 +102,7 @@ export const PromotionHubPage = () => {
       </section>
 
       <p className="max-w-3xl text-pretty text-sm leading-6 text-slate-500">
-        Партнёрства и работа с авторами используют общую безопасную основу, но остаются разными рабочими сценариями. Подключение источника или подготовка сообщения сами по себе ничего не отправляют.
+        {approvalHint}
       </p>
     </div>
   );

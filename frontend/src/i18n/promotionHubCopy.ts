@@ -1,0 +1,93 @@
+import type { Language } from './LanguageContext.logic';
+
+export const promotionHubCopy: Record<Language, readonly [
+  chooseBusiness: string, eyebrow: string, title: string, description: string, choices: string, rollingOut: string,
+  partnerships: readonly [title: string, description: string, ...bullets: string[]],
+  creators: readonly [title: string, description: string, ...bullets: string[]],
+  approvalHint: string,
+]> = {
+  ru: [
+    'Выберите бизнес, который хотите продвигать.', 'Новые клиенты', 'Продвижение',
+    'Выберите, как выйти к новой аудитории. LocalOS поможет подобрать партнёров или авторов и подготовить предложение. Сообщения отправляются после вашего подтверждения.', 'Способ продвижения', 'Доступ открывается поэтапно',
+    ['Партнёрские акции', 'Найдите соседние бизнесы с похожими клиентами и предложите совместную акцию или взаимное продвижение.', 'Сравнение аудиторий и услуг', 'Предложение и черновики сообщений', 'История контактов и результаты'],
+    ['Локальные авторы', 'Найдите авторов, районные сообщества и локальные медиа, к которым прислушиваются ваши клиенты.', 'Поиск по району и темам', 'Список авторов с объяснением выбора', 'Материалы, размещения и проверенные показатели'],
+    'Подключение источника и подготовка черновика сами по себе не запускают отправку.',
+  ],
+  en: [
+    'Choose the business you want to promote.', 'New customers', 'Promotion',
+    'Choose how to reach a new audience. LocalOS helps you find partners or creators and prepare a proposal. Messages are sent after your approval.', 'Promotion options', 'Rolling out gradually',
+    ['Joint promotions', 'Find nearby businesses with similar customers and propose a joint offer or cross-promotion.', 'Compare audiences and services', 'Proposals and message drafts', 'Contact history and results'],
+    ['Local creators', 'Find creators, neighborhood groups, and local media your customers already follow.', 'Search by area and topic', 'See why each creator was shortlisted', 'Materials, placements, and verified metrics'],
+    'Connecting a source or preparing a draft does not send a message.',
+  ],
+  es: [
+    'Elige el negocio que quieres promocionar.', 'Nuevos clientes', 'Promoción',
+    'Elige cómo llegar a un nuevo público. LocalOS te ayuda a encontrar socios o creadores y preparar una propuesta. Los mensajes se envían después de tu aprobación.', 'Opciones de promoción', 'Disponible de forma gradual',
+    ['Promociones conjuntas', 'Busca negocios cercanos con clientes similares y propón una oferta conjunta o promoción mutua.', 'Comparación de públicos y servicios', 'Propuestas y borradores de mensajes', 'Historial de contactos y resultados'],
+    ['Creadores locales', 'Encuentra creadores, grupos del barrio y medios locales que ya sigue tu clientela.', 'Búsqueda por zona y tema', 'Motivos por los que se seleccionó a cada creador', 'Materiales, publicaciones y métricas verificadas'],
+    'Conectar una fuente o preparar un borrador no envía ningún mensaje.',
+  ],
+  fr: [
+    'Choisissez l’établissement que vous voulez faire connaître.', 'Nouveaux clients', 'Promotion',
+    'Choisissez comment toucher un nouveau public. LocalOS vous aide à trouver des partenaires ou des créateurs et à préparer une proposition. Les messages sont envoyés après votre validation.', 'Options de promotion', 'Déploiement progressif',
+    ['Offres en partenariat', 'Trouvez des commerces voisins qui s’adressent à une clientèle similaire et proposez une offre commune ou une promotion croisée.', 'Comparaison des publics et des services', 'Propositions et brouillons de messages', 'Historique des contacts et résultats'],
+    ['Créateurs locaux', 'Trouvez les créateurs, groupes de quartier et médias locaux que vos clients suivent déjà.', 'Recherche par zone et par sujet', 'Raisons de la sélection de chaque créateur', 'Contenus, publications et chiffres vérifiés'],
+    'Connecter une source ou préparer un brouillon ne déclenche aucun envoi.',
+  ],
+  de: [
+    'Wählen Sie den Betrieb, den Sie bekannter machen möchten.', 'Neue Kunden', 'Kundengewinnung',
+    'Wählen Sie, wie Sie eine neue Zielgruppe erreichen möchten. LocalOS hilft bei der Suche nach Partnern oder Creatorn und beim Vorbereiten eines Vorschlags. Nachrichten werden nach Ihrer Freigabe versendet.', 'Möglichkeiten zur Kundengewinnung', 'Wird nach und nach freigeschaltet',
+    ['Gemeinsame Aktionen', 'Finden Sie Betriebe in der Nähe mit ähnlicher Kundschaft und schlagen Sie eine gemeinsame Aktion oder gegenseitige Werbung vor.', 'Zielgruppen und Leistungen vergleichen', 'Vorschläge und Nachrichtenentwürfe', 'Kontakthistorie und Ergebnisse'],
+    ['Lokale Creator', 'Finden Sie Creator, Nachbarschaftsgruppen und lokale Medien, denen Ihre Kundschaft bereits folgt.', 'Suche nach Gebiet und Thema', 'Begründete Auswahl der Creator', 'Materialien, Veröffentlichungen und geprüfte Kennzahlen'],
+    'Das Verbinden einer Quelle oder das Erstellen eines Entwurfs löst keinen Versand aus.',
+  ],
+  el: [
+    'Επιλέξτε την επιχείρηση που θέλετε να προωθήσετε.', 'Νέοι πελάτες', 'Προώθηση',
+    'Επιλέξτε πώς θα προσεγγίσετε νέο κοινό. Το LocalOS σας βοηθά να βρείτε συνεργάτες ή δημιουργούς και να ετοιμάσετε μια πρόταση. Τα μηνύματα στέλνονται μετά την έγκρισή σας.', 'Επιλογές προώθησης', 'Διατίθεται σταδιακά',
+    ['Κοινές προωθητικές ενέργειες', 'Βρείτε κοντινές επιχειρήσεις με παρόμοιο πελατολόγιο και προτείνετε κοινή προσφορά ή αμοιβαία προώθηση.', 'Σύγκριση κοινού και υπηρεσιών', 'Προτάσεις και πρόχειρα μηνυμάτων', 'Ιστορικό επαφών και αποτελέσματα'],
+    ['Τοπικοί δημιουργοί', 'Βρείτε δημιουργούς, ομάδες της γειτονιάς και τοπικά μέσα που ήδη παρακολουθούν οι πελάτες σας.', 'Αναζήτηση ανά περιοχή και θέμα', 'Αιτιολόγηση της επιλογής κάθε δημιουργού', 'Υλικό, δημοσιεύσεις και επαληθευμένες μετρήσεις'],
+    'Η σύνδεση μιας πηγής ή η προετοιμασία ενός προχείρου δεν στέλνει μηνύματα.',
+  ],
+  tr: [
+    'Tanıtmak istediğiniz işletmeyi seçin.', 'Yeni müşteriler', 'Tanıtım',
+    'Yeni bir kitleye nasıl ulaşacağınızı seçin. LocalOS iş ortakları veya içerik üreticileri bulmanıza ve teklif hazırlamanıza yardımcı olur. Mesajlar onayınızdan sonra gönderilir.', 'Tanıtım seçenekleri', 'Kademeli olarak açılıyor',
+    ['Ortak kampanyalar', 'Benzer müşterilere hitap eden yakın işletmeleri bulun ve ortak bir teklif ya da karşılıklı tanıtım önerin.', 'Kitle ve hizmet karşılaştırması', 'Teklifler ve mesaj taslakları', 'İletişim geçmişi ve sonuçlar'],
+    ['Yerel içerik üreticileri', 'Müşterilerinizin takip ettiği içerik üreticilerini, mahalle gruplarını ve yerel medyayı bulun.', 'Bölgeye ve konuya göre arama', 'Her üreticinin neden seçildiğini görün', 'İçerik, yayınlar ve doğrulanmış ölçümler'],
+    'Kaynak bağlamak veya taslak hazırlamak mesaj göndermez.',
+  ],
+  ar: [
+    'اختر النشاط التجاري الذي تريد الترويج له.', 'عملاء جدد', 'الترويج',
+    'اختر كيف تصل إلى جمهور جديد. يساعدك LocalOS على العثور على شركاء أو صنّاع محتوى وإعداد عرض. تُرسل الرسائل بعد موافقتك.', 'خيارات الترويج', 'يتاح تدريجيًا',
+    ['عروض مشتركة', 'ابحث عن أنشطة قريبة تخدم عملاء مشابهين واقترح عرضًا مشتركًا أو ترويجًا متبادلًا.', 'مقارنة الجمهور والخدمات', 'عروض ومسودات رسائل', 'سجل التواصل والنتائج'],
+    ['صنّاع محتوى محليون', 'ابحث عن صنّاع المحتوى ومجموعات الحي ووسائل الإعلام المحلية التي يتابعها عملاؤك.', 'بحث حسب المنطقة والموضوع', 'أسباب اختيار كل صانع محتوى', 'مواد ومنشورات ومؤشرات موثّقة'],
+    'ربط مصدر أو إعداد مسودة لا يؤدي إلى إرسال رسالة.',
+  ],
+  th: [
+    'เลือกธุรกิจที่ต้องการโปรโมต', 'ลูกค้าใหม่', 'โปรโมตธุรกิจ',
+    'เลือกวิธีเข้าถึงกลุ่มลูกค้าใหม่ LocalOS ช่วยหาพาร์ตเนอร์หรือครีเอเตอร์และเตรียมข้อเสนอ ข้อความจะส่งหลังจากคุณอนุมัติ', 'ตัวเลือกการโปรโมต', 'ทยอยเปิดให้ใช้',
+    ['โปรโมชันร่วมกับพาร์ตเนอร์', 'หาธุรกิจใกล้เคียงที่มีกลุ่มลูกค้าคล้ายกัน แล้วเสนอโปรโมชันร่วมหรือช่วยโปรโมตให้กัน', 'เปรียบเทียบกลุ่มลูกค้าและบริการ', 'ข้อเสนอและร่างข้อความ', 'ประวัติการติดต่อและผลลัพธ์'],
+    ['ครีเอเตอร์ท้องถิ่น', 'หาครีเอเตอร์ กลุ่มชุมชน และสื่อท้องถิ่นที่ลูกค้าติดตามอยู่แล้ว', 'ค้นหาตามพื้นที่และหัวข้อ', 'ดูเหตุผลที่คัดเลือกครีเอเตอร์แต่ละราย', 'สื่อ โพสต์ และตัวเลขที่ตรวจสอบแล้ว'],
+    'การเชื่อมต่อแหล่งข้อมูลหรือเตรียมร่างข้อความจะยังไม่ส่งข้อความ',
+  ],
+  hy: [
+    'Ընտրեք այն բիզնեսը, որը ցանկանում եք առաջ տանել։', 'Նոր հաճախորդներ', 'Առաջխաղացում',
+    'Ընտրեք՝ ինչպես հասնել նոր լսարանի։ LocalOS-ն օգնում է գտնել գործընկերներ կամ բովանդակություն ստեղծողներ և պատրաստել առաջարկ։ Հաղորդագրություններն ուղարկվում են ձեր հաստատումից հետո։', 'Առաջխաղացման տարբերակներ', 'Հասանելի է դառնում աստիճանաբար',
+    ['Համատեղ առաջարկներ', 'Գտեք մոտակա բիզնեսներ, որոնց հաճախորդները նման են ձեր հաճախորդներին, և առաջարկեք համատեղ ակցիա կամ փոխադարձ առաջխաղացում։', 'Լսարանների և ծառայությունների համեմատություն', 'Առաջարկներ և հաղորդագրությունների սևագրեր', 'Կապի պատմություն և արդյունքներ'],
+    ['Տեղական հեղինակներ', 'Գտեք հեղինակների, թաղային խմբերի և տեղական լրատվամիջոցների, որոնց ձեր հաճախորդներն արդեն հետևում են։', 'Որոնում ըստ տարածքի ու թեմայի', 'Յուրաքանչյուր հեղինակի ընտրության պատճառը', 'Նյութեր, հրապարակումներ և ստուգված ցուցանիշներ'],
+    'Աղբյուր միացնելիս կամ սևագիր պատրաստելիս հաղորդագրություն չի ուղարկվում։',
+  ],
+  ha: [
+    'Zaɓi kasuwancin da kake son tallatawa.', 'Sabbin abokan ciniki', 'Tallatawa',
+    'Zaɓi hanyar isa ga sabbin mutane. LocalOS na taimaka maka samun abokan hulɗa ko masu ƙirƙirar abun ciki da shirya tayin. Ana aika saƙonni bayan ka amince.', 'Hanyoyin tallatawa', 'Ana buɗewa a hankali',
+    ['Tallace-tallacen haɗin gwiwa', 'Nemo kasuwanci a kusa da ke da abokan ciniki makamanta naka. Ka ba da shawarar tayin haɗin gwiwa ko tallata juna.', 'Kwatanta masu sauraro da hidimomi', 'Tayi da daftarin saƙonni', 'Tarihin tuntuɓa da sakamako'],
+    ['Masu ƙirƙirar abun ciki na yankinku', 'Nemo masu ƙirƙirar abun ciki, ƙungiyoyin unguwa da kafafen yaɗa labarai da abokan cinikinka ke bi.', 'Bincike bisa yanki da batu', 'Dalilin zaɓin kowane mai ƙirƙirar abun ciki', 'Kayan talla, wallafe-wallafe da alkaluman da aka tabbatar'],
+    'Haɗa tushen bayanai ko shirya daftari ba ya aika saƙo.',
+  ],
+  kk: [
+    'Ілгерілеткіңіз келетін бизнесті таңдаңыз.', 'Жаңа клиенттер', 'Ілгерілету',
+    'Жаңа аудиторияға қалай шығатыныңызды таңдаңыз. LocalOS серіктес не автор тауып, ұсыныс дайындауға көмектеседі. Хабарламалар сіз растағаннан кейін жіберіледі.', 'Ілгерілету тәсілдері', 'Мүмкіндік кезең-кезеңімен ашылады',
+    ['Бірлескен акциялар', 'Клиенттері ұқсас көрші бизнестерді тауып, ортақ акция немесе бір-біріңізді жарнамалауды ұсыныңыз.', 'Аудитория мен қызметтерді салыстыру', 'Ұсыныстар мен хабарлама нобайлары', 'Байланыс тарихы мен нәтижелер'],
+    ['Жергілікті авторлар', 'Клиенттеріңіз оқитын авторларды, аудандық топтарды және жергілікті медианы табыңыз.', 'Аудан мен тақырып бойынша іздеу', 'Әр автордың неге таңдалғанын көру', 'Материалдар, жарияланымдар және тексерілген көрсеткіштер'],
+    'Дереккөзді қосқанда немесе нобай дайындағанда хабарлама жіберілмейді.',
+  ],
+};
