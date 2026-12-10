@@ -1,3 +1,4 @@
+import { partnershipOutreachFilterCopy } from '@/i18n/partnershipOutreachFilterCopy';
 import { partnershipFilterOptions, partnershipLeadViews, partnershipPilotCohorts, type PartnershipLeadView, type PartnershipPilotCohort } from '@/i18n/partnershipFilterCopy';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { partnershipCatalogCopy, partnershipCatalogCardCopy, partnershipCatalogStatusCopy } from '@/i18n/partnershipCatalogCopy';
@@ -440,44 +441,27 @@ const sourceLabel = (kind?: string, provider?: string) => {
   return `${kindLabel} · ${providerLabel}`;
 };
 
-const DRAFT_VIEW_OPTIONS = [
-  { value: 'all', label: 'Все письма' },
-  { value: 'needs_approval', label: 'Ждут утверждения' },
-  { value: 'approved', label: 'Утверждённые' },
-] as const;
-const QUEUE_VIEW_OPTIONS = [
-  { value: 'all', label: 'Вся очередь' },
-  { value: 'needs_approval', label: 'Ждёт проверки' },
-  { value: 'waiting_delivery', label: 'Ждут ручной отправки' },
-  { value: 'waiting_outcome', label: 'Ждут результата' },
-  { value: 'failed', label: 'С ошибкой отправки' },
-] as const;
-const REACTION_VIEW_OPTIONS = [
-  { value: 'all', label: 'Все реакции' },
-  { value: 'needs_confirmation', label: 'Требуют подтверждения' },
-  { value: 'positive', label: 'Интерес' },
-  { value: 'question', label: 'Вопрос' },
-  { value: 'no_response', label: 'Нет ответа' },
-  { value: 'hard_no', label: 'Отказ' },
-] as const;
-type DraftView = (typeof DRAFT_VIEW_OPTIONS)[number]['value'];
-type QueueView = (typeof QUEUE_VIEW_OPTIONS)[number]['value'];
-type ReactionView = (typeof REACTION_VIEW_OPTIONS)[number]['value'];
+const DRAFT_VIEW_OPTIONS = ['all', 'needs_approval', 'approved'] as const;
+const QUEUE_VIEW_OPTIONS = ['all', 'needs_approval', 'waiting_delivery', 'waiting_outcome', 'failed'] as const;
+const REACTION_VIEW_OPTIONS = ['all', 'needs_confirmation', 'positive', 'question', 'no_response', 'hard_no'] as const;
+type DraftView = (typeof DRAFT_VIEW_OPTIONS)[number];
+type QueueView = (typeof QUEUE_VIEW_OPTIONS)[number];
+type ReactionView = (typeof REACTION_VIEW_OPTIONS)[number];
 type PilotCohort = PartnershipPilotCohort;
 
 const toDraftView = (value: string): DraftView => {
-  const matched = DRAFT_VIEW_OPTIONS.find((option) => option.value === value);
-  return matched ? matched.value : 'all';
+  const matched = DRAFT_VIEW_OPTIONS.find((option) => option === value);
+  return matched ?? 'all';
 };
 
 const toQueueView = (value: string): QueueView => {
-  const matched = QUEUE_VIEW_OPTIONS.find((option) => option.value === value);
-  return matched ? matched.value : 'all';
+  const matched = QUEUE_VIEW_OPTIONS.find((option) => option === value);
+  return matched ?? 'all';
 };
 
 const toReactionView = (value: string): ReactionView => {
-  const matched = REACTION_VIEW_OPTIONS.find((option) => option.value === value);
-  return matched ? matched.value : 'all';
+  const matched = REACTION_VIEW_OPTIONS.find((option) => option === value);
+  return matched ?? 'all';
 };
 
 const toPilotCohort = (value: string): PilotCohort => {
@@ -492,6 +476,7 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const [draftLabels, queueLabels, reactionLabels] = partnershipOutreachFilterCopy[language];
   const [companyGroup, selectedPartnerSearch, allGroups, recordsLoaded, loadMore, attention,
     currentStep, companyFilterLabel, allCompanies, suitableCompanies, needsDecision, excludedCompanies] =
     partnershipCompanyListCopy[language];
@@ -603,14 +588,14 @@ export const PartnershipSearchPage: React.FC = () => {
   const [selectedDraftIds, setSelectedDraftIds] = useState<string[]>([]);
   const [draftApprovalReview, setDraftApprovalReview] = useState<DraftApprovalReview[] | null>(null);
   useEffect(() => { setDraftApprovalReview(null); setSelectedDraftIds([]); }, [currentBusinessId]);
-  const [draftView, setDraftView] = useState<(typeof DRAFT_VIEW_OPTIONS)[number]['value']>('all');
+  const [draftView, setDraftView] = useState<(typeof DRAFT_VIEW_OPTIONS)[number]>('all');
   const [batches, setBatches] = useState<PartnershipBatch[]>([]);
   const [selectedQueueIds, setSelectedQueueIds] = useState<string[]>([]);
   const [bulkQueueStatus, setBulkQueueStatus] = useState('');
-  const [queueView, setQueueView] = useState<(typeof QUEUE_VIEW_OPTIONS)[number]['value']>('all');
+  const [queueView, setQueueView] = useState<(typeof QUEUE_VIEW_OPTIONS)[number]>('all');
   const [queueReadyDrafts, setQueueReadyDrafts] = useState<PartnershipDraft[]>([]);
   const [reactions, setReactions] = useState<PartnershipReaction[]>([]);
-  const [reactionView, setReactionView] = useState<(typeof REACTION_VIEW_OPTIONS)[number]['value']>('all');
+  const [reactionView, setReactionView] = useState<(typeof REACTION_VIEW_OPTIONS)[number]>('all');
   const [sendQueueBusy, setSendQueueBusy] = useState<Record<string, string>>({});
   const [reactionBusy, setReactionBusy] = useState<Record<string, string>>({});
   const [learningMetrics, setLearningMetrics] = useState<PartnershipLearningMetric[]>([]);
@@ -2850,7 +2835,7 @@ export const PartnershipSearchPage: React.FC = () => {
             drafts={visibleDrafts}
             selectedDraftIds={selectedDraftIds}
             draftView={draftView}
-            draftViewOptions={DRAFT_VIEW_OPTIONS}
+            draftViewOptions={DRAFT_VIEW_OPTIONS.map((value, index) => ({ value, label: draftLabels[index] }))}
             loading={loading}
             onDraftViewChange={(value) => setDraftView(toDraftView(value))}
             onRefresh={() => void loadDrafts()}
@@ -2873,7 +2858,7 @@ export const PartnershipSearchPage: React.FC = () => {
             batches={visibleBatches}
             selectedQueueIds={selectedQueueIds}
             queueView={queueView}
-            queueViewOptions={QUEUE_VIEW_OPTIONS}
+            queueViewOptions={QUEUE_VIEW_OPTIONS.map((value, index) => ({ value, label: queueLabels[index] }))}
             bulkQueueStatus={bulkQueueStatus}
             queueReadyDraftsCount={queueReadyDrafts.length}
             loading={loading}
@@ -2898,7 +2883,7 @@ export const PartnershipSearchPage: React.FC = () => {
           <PartnershipSentSection
             reactions={visibleReactions}
             reactionView={reactionView}
-            reactionViewOptions={REACTION_VIEW_OPTIONS}
+            reactionViewOptions={REACTION_VIEW_OPTIONS.map((value, index) => ({ value, label: reactionLabels[index] }))}
             loading={loading}
             reactionBusy={reactionBusy}
             outcomeOptions={OUTCOME_OPTIONS}
