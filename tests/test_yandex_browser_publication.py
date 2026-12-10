@@ -82,6 +82,7 @@ def browser_fixture(monkeypatch,tmp_path):
         monkeypatch.setattr(publisher,'open_profile',open_fixture)
         # Every request in the synthetic context is fulfilled above; no external network.
         monkeypatch.setattr(publisher,'restrict_network',lambda context:None)
+        monkeypatch.setattr(publisher,'collect_authenticated_history',lambda context,org_id:[publisher.checked_record(item,org_id) for item in state['posts']])
         yield state
         browser.close()
 
@@ -122,18 +123,6 @@ def test_pending_provider_status_is_not_published(browser_fixture):
     assert browser_fixture['submit_calls']==1
 
 
-def test_missing_history_ids_cannot_be_hidden_by_duplicate_visible_text(monkeypatch):
-    from unittest.mock import Mock
-    record={'id':100,'permanent_id':int(ORG),'content':'identical visible text','publication_time':1,
-            'moderation_status':{'status':'suitable'},'text_moderation_status':{'status':'suitable'}}
-    page=Mock()
-    page.locator.return_value.all_text_contents.return_value=['identical visible text']
-    page.locator.return_value.inner_text.return_value='11-17 из 17'
-    monkeypatch.setattr(publisher,'preload_posts',lambda *_:[record])
-    collector=publisher.PostCollector(page,ORG)
-    with pytest.raises(ValueError,match='history_incomplete'):
-        collector.collect(page)
-
 
 def test_failed_upload_response_cannot_be_treated_as_ready(browser_fixture):
     browser_fixture['upload_status']=500
@@ -157,3 +146,18 @@ def test_zero_counter_with_stale_photo_does_not_submit(browser_fixture):
     result=publisher.run_publication(payload())
     assert result['publish_outcome']=='not_attempted'
     assert browser_fixture['submit_calls']==0
+
+
+def test_temporary_read_failure_keeps_known_provider_acceptance(browser_fixture,monkeypatch):
+    browser_fixture['moderation']='pending'
+    first=publisher.run_publication(payload())
+    assert first['status']=='pending_moderation'
+    def unavailable(*args):
+        raise publisher.PlaywrightTimeoutError('temporary read timeout')
+    monkeypatch.setattr(publisher,'collect_authenticated_history',unavailable)
+    result=publisher.run_publication(payload(),reconcile=True)
+    assert result['publish_outcome']=='accepted'
+    assert result['status']=='pending_moderation'
+    assert result['provider_receipt']==first['provider_receipt']
+    assert result['reconciliation_status']=='temporarily_unavailable'
+    assert browser_fixture['submit_calls']==1

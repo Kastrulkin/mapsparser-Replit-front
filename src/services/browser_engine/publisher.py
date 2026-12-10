@@ -11,6 +11,7 @@ from urllib.parse import urlsplit
 from playwright.sync_api import Error, TimeoutError as PlaywrightTimeoutError
 from .profile import open_profile
 from .publication_journal import PublicationJournal, canonical_hash
+from .read_history import collect_authenticated_history
 
 EDITOR = 'Расскажите о событиях, акциях и новостях — они появятся в карточке организации'
 MAX_HISTORY = 200
@@ -38,23 +39,6 @@ def normalize_text(value):
     return ' '.join(str(value or '').split())
 
 
-def preload_posts(page, org_id):
-    """Read only the known posts slice, never expose the SSR credential/config slices."""
-    for script in page.locator('script:not([src])').all_text_contents():
-        match = re.search(r'window\.__PRELOAD_DATA\s*=\s*', script)
-        if not match:
-            continue
-        try:
-            state, _ = json.JSONDecoder().raw_decode(script[match.end():])
-            items = state['initialState']['edit']['posts']['items']
-        except (ValueError, KeyError, TypeError):
-            continue
-        if not isinstance(items, list):
-            raise ValueError('provider_posts_shape_changed')
-        return [checked_record(item, org_id) for item in items]
-    raise ValueError('provider_posts_state_unavailable')
-
-
 def checked_record(item, org_id):
     if (not isinstance(item, dict) or str(item.get('permanent_id')) != org_id
             or not str(item.get('id') or '').isdigit() or not isinstance(item.get('content'), str)):
@@ -62,86 +46,6 @@ def checked_record(item, org_id):
     record = {key: item.get(key) for key in ('id', 'permanent_id', 'content', 'publication_time', 'moderation_status', 'text_moderation_status')}
     record['photos'] = item.get('photos') or []
     return record
-
-
-def records_from_response(value, org_id, depth=0):
-    if depth > 18:
-        return []
-    result = []
-    if isinstance(value, dict):
-        if all(key in value for key in ('id', 'permanent_id', 'content')):
-            try:
-                result.append(checked_record(value, org_id))
-            except ValueError:
-                pass
-        else:
-            for key, nested in value.items():
-                if not any(word in str(key).lower() for word in ('auth', 'token', 'secret', 'password')):
-                    result.extend(records_from_response(nested, org_id, depth+1))
-    elif isinstance(value, list):
-        for nested in value[:MAX_HISTORY]:
-            result.extend(records_from_response(nested, org_id, depth+1))
-    return result
-
-
-class PostCollector:
-    def __init__(self, page, org_id):
-        self.org_id = org_id
-        self.records = {}
-        self.response_shapes = []
-        def observe(response):
-            content_type=response.headers.get('content-type','')
-            path=urlsplit(response.url).path
-            if response.request.resource_type in {'xhr','fetch'}:
-                self.response_shapes.append({'path':path,'type':content_type,'status':response.status})
-            if 'json' not in content_type:
-                return
-            if urlsplit(response.url).hostname not in {'yandex.ru', 'business.yandex.ru'}:
-                return
-            try:
-                for item in records_from_response(response.json(), org_id):
-                    self.records[str(item['id'])] = item
-            except (Error, ValueError):
-                pass
-        page.on('response', observe)
-
-    def collect(self, page):
-        for item in preload_posts(page, self.org_id):
-            self.records[str(item['id'])] = item
-        expected_total = None
-        for _ in range(20):
-            # Pagination can navigate to another SSR document, not only JSON.
-            for item in preload_posts(page,self.org_id):
-                self.records[str(item['id'])]=item
-            visible = page.locator('.Post .PostText').all_text_contents()
-            for text in visible:
-                if not any(normalize_text(item['content']) == normalize_text(text) for item in self.records.values()):
-                    raise ValueError('provider_history_not_identifiable')
-            if len(self.records) > MAX_HISTORY:
-                raise ValueError('provider_history_limit')
-            body = page.locator('body').inner_text()
-            counter = re.search(r'(\d+)\s*[-–]\s*(\d+)\s+из\s+(\d+)', body)
-            if counter:
-                total=int(counter[3])
-                if expected_total is not None and total!=expected_total:
-                    raise ValueError('provider_history_changed_during_scan')
-                expected_total=total
-                if total > MAX_HISTORY:
-                    raise ValueError('provider_history_limit')
-                if int(counter[2]) >= total:
-                    if len(self.records)!=total:
-                        raise ValueError('provider_history_incomplete')
-                    return list(self.records.values())
-            next_page = page.get_by_text('Вперед', exact=True)
-            if next_page.count() != 1 or not next_page.is_visible() or next_page.get_attribute('aria-disabled') == 'true':
-                if visible or self.records or counter:
-                    raise ValueError('provider_history_incomplete')
-                return []
-            first = normalize_text(visible[0]) if visible else ''
-            next_page.click()
-            page.wait_for_function("old => { const n=document.querySelector('.Post .PostText'); return n && n.innerText.replace(/\\s+/g,' ').trim()!==old; }", arg=first, timeout=30000)
-            # SPA pagination records arrive via the restricted JSON collector.
-        raise ValueError('provider_history_limit')
 
 
 def verify_target(page, branch):
@@ -343,22 +247,19 @@ def run_publication(payload, *, reconcile=False, dry_run=False):
     try:
         with open_profile(directory, executable=os.environ['LOCALOS_CHROMIUM_BINARY']) as context:
             restrict_network(context)
+            stage = 'history_read'
+            posts = collect_authenticated_history(context, payload['branch']['org_id'])
+            if existing:
+                match = find_new_post(posts,payload,existing)
+                if match:
+                    result = result_from_record(match,payload['branch'],existing['media_refs'])
+                    journal.save(payload['attempt_id'],{**existing,'result':result,'state':result['status']})
+                    return result
+                return uncertain('provider_receipt_not_found')
             page = context.pages[0] if context.pages else context.new_page()
             for extra in list(context.pages):
                 if extra != page:
                     extra.close()
-            collector = PostCollector(page, payload['branch']['org_id'])
-            stage = 'target'
-            verify_target(page, payload['branch'])
-            stage = 'history'
-            posts = collector.collect(page)
-            if existing:
-                match = find_new_post(posts,payload,existing)
-                if match:
-                    result = result_from_record(match,payload['branch'],existing.get('media_refs',[]) if existing else record['media_refs'])
-                    journal.save(payload['attempt_id'],{**existing,'result':result,'state':result['status']})
-                    return result
-                return uncertain('provider_receipt_not_found')
             if any(normalize_text(item['content'])==normalize_text(payload['text']) for item in posts):
                 return {'publish_outcome':'not_attempted','status':'needs_review','provider_status':'existing_matching_post',
                         'last_error':'В кабинете уже найден такой текст. Нужна сверка перед новой отправкой.'}
@@ -383,17 +284,24 @@ def run_publication(payload, *, reconcile=False, dry_run=False):
                 page.wait_for_function("text => [...document.querySelectorAll('.Post .PostText')].some(n => n.innerText.replace(/\\s+/g,' ').trim()===text)",arg=normalize_text(payload['text']),timeout=15000)
             except PlaywrightTimeoutError:
                 pass
-            verify_target(page,payload['branch'])
-            collector=PostCollector(page,payload['branch']['org_id'])
-            updated=collector.collect(page)
+            stage = 'receipt_read'
+            updated=collect_authenticated_history(context,payload['branch']['org_id'])
             match=find_new_post(updated,payload,record)
-            result=result_from_record(match,payload['branch'],existing.get('media_refs',[]) if existing else record['media_refs']) if match else uncertain('provider_receipt_not_found')
+            result=result_from_record(match,payload['branch'],record['media_refs']) if match else uncertain('provider_receipt_not_found')
             journal.save(payload['attempt_id'],{**record,'state':result['status'],'result':result})
             return result
     except (Error,OSError,ValueError) as exc:
         if dry_run:
             return {'publish_outcome':'not_attempted','status':'preview_failed','provider_status':'browser_preflight_failed','stage':stage,'reason':str(exc)[:800]}
         if submitted:
+            # A failed read cannot undo a durable provider acceptance. Keep the
+            # last observed receipt, mark the stale check and retry reads only.
+            cached=(existing or {}).get('result') or {}
+            if reconcile and cached.get('publish_outcome')=='accepted' and cached.get('status') in {'published','pending_moderation'}:
+                journal.save(payload['attempt_id'],{**existing,'last_read_error':{'stage':stage,'kind':type(exc).__name__,
+                              'observed_at':datetime.now(timezone.utc).isoformat()}})
+                return {**cached,'reconciliation_status':'temporarily_unavailable',
+                        'last_error':'Пост уже принят Яндексом. Обновить статус пока не удалось; проверим позже.'}
             return uncertain('browser_or_receipt_ambiguous')
         return {'publish_outcome':'not_attempted','status':'needs_manual_publish','provider_status':'browser_preflight_failed',
                 'last_error':'Кабинет, форма или история публикаций не прошли проверку. Отправка не выполнялась.'}
@@ -404,22 +312,9 @@ def inspect_cabinet(payload):
     directory=Path(os.environ['LOCALOS_YANDEX_PROFILE'])
     with open_profile(directory,executable=os.environ['LOCALOS_CHROMIUM_BINARY']) as context:
         restrict_network(context)
-        page=context.pages[0] if context.pages else context.new_page()
-        for extra in list(context.pages):
-            if extra != page:
-                extra.close()
-        page.goto(url,wait_until='domcontentloaded',timeout=30000)
-        page.get_by_text('Новая публикация',exact=True).first.wait_for(timeout=30000)
-        collector=PostCollector(page,org_id)
-        try:
-            posts=collector.collect(page)
-        except ValueError as exc:
-            return {'status':'history_unverified','reason':str(exc),
-                    'visible_samples':[normalize_text(v)[:260] for v in page.locator('.Post .PostText').all_text_contents()],
-                    'known_samples':[{'id':str(v['id']),'text':normalize_text(v['content'])[:260]} for v in collector.records.values()],
-                    'responses':collector.response_shapes}
-        return {'status':'inspected','url':page.url,'header':page.locator('body').inner_text()[:360],
-                'history_count':len(posts), 'post_ids':[str(item['id']) for item in posts],
+        posts=collect_authenticated_history(context,org_id)
+        return {'status':'inspected','url':url,'history_count':len(posts),
+                'post_ids':[str(item['id']) for item in posts],
                 'post_evidence':[{'id':str(item['id']),'text_sha256':hashlib.sha256(normalize_text(item['content']).encode()).hexdigest(),
                                   'status':result_from_record(item,{'org_id':org_id})['status']} for item in posts],
                 'media_samples':[{'id':str(item['id']),'refs':[photo.get('url_template') for photo in item.get('photos') or []]} for item in posts[:3]]}
