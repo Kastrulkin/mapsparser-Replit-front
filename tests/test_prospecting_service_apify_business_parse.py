@@ -17,8 +17,8 @@ def test_start_run_uses_official_async_client_without_raw_post(monkeypatch) -> N
             captured["actor_id"] = actor_id
             return Actor()
 
+    monkeypatch.setattr("src.services.prospecting_service.ApifyClient", lambda *args, **kwargs: Client())
     service = ProspectingService(api_token="test-token", source="apify_yandex")
-    service.client = Client()
     monkeypatch.setattr(
         service,
         "_apify_request",
@@ -79,8 +79,9 @@ def test_build_run_input_for_google_search_url_uses_query_without_start_urls() -
     assert run_input.get("placeIds") in (None, [])
 
 
-def test_run_business_by_map_url_writes_apify_trace(tmp_path) -> None:
-    service = ProspectingService(api_token="token", source="apify_yandex")
+def test_run_business_by_map_url_writes_apify_trace(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv("APIFY_TOKEN", raising=False)
+    service = ProspectingService(api_token="", source="apify_yandex")
 
     service._start_run_with_input = lambda run_input: {
         "run_id": "run-1",
@@ -123,8 +124,9 @@ def test_run_business_by_map_url_writes_apify_trace(tmp_path) -> None:
     assert "run_succeeded" in event_names
 
 
-def test_run_business_by_map_url_rejects_wrong_yandex_entity(tmp_path) -> None:
-    service = ProspectingService(api_token="token", source="apify_yandex")
+def test_run_business_by_map_url_rejects_wrong_yandex_entity(tmp_path, monkeypatch) -> None:
+    monkeypatch.delenv("APIFY_TOKEN", raising=False)
+    service = ProspectingService(api_token="", source="apify_yandex")
 
     service._start_run_with_input = lambda run_input: {
         "run_id": "run-1",
@@ -204,3 +206,19 @@ def test_matches_requested_map_entity_accepts_google_district_when_address_conta
         map_url="https://www.google.com/search?q=Transfer+Office&kgmid=/g/1hhh3vj4j",
         city="Istanbul",
     ) is True
+
+
+@pytest.mark.parametrize(("candidate_url", "raw_id", "matches"), [
+    ("https://maps.apple.com/place?place-id=I123", None, True),
+    ("", "I123", True),
+    ("https://maps.apple.com/place?place-id=I456", None, False),
+    ("https://maps.apple.com/place?place-id=I456", "I123", False),
+    ("https://example.org/?place-id=I123", None, False),
+    ("", None, False),
+])
+def test_apple_named_branches_require_requested_place_id(candidate_url, raw_id, matches):
+    assert ProspectingService._matches_requested_map_entity(
+        normalized_item={"source": "apify_apple", "source_url": candidate_url, "name": "Salon"},
+        raw_item={"placeId": raw_id},
+        map_url="https://maps.apple.com/place?place-id=I123&name=Salon",
+    ) is matches

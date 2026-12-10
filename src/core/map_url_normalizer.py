@@ -114,7 +114,11 @@ def normalize_map_url(raw_url: Any) -> str:
     query_pairs = parse_qsl(parsed.query, keep_blank_values=False)
 
     # Normalize Google Maps URLs to a stable place format.
-    if is_google_map_url(value):
+    if parsed.hostname == "maps.apple.com":
+        # Older Apple links use ll to locate a named pin. Preserve Apple
+        # parameters and paths, including opaque share codes.
+        query_pairs = [(key, val) for key, val in query_pairs if not key.lower().startswith("utm_")]
+    elif is_google_map_url(value):
         if "google." in netloc and "/maps" in path:
             path = _normalize_google_path(path)
         filtered_pairs = []
@@ -127,7 +131,7 @@ def normalize_map_url(raw_url: Any) -> str:
                 filtered_pairs.append((key, val))
         query_pairs = filtered_pairs
     else:
-        if "yandex." in netloc or "2gis." in netloc or "maps.apple." in netloc or "maps.apple.com" in netloc:
+        if "yandex." in netloc or "2gis." in netloc:
             path = _drop_trailing_map_section(path)
         filtered_pairs = []
         for key, val in query_pairs:

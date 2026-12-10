@@ -890,6 +890,17 @@ class ProspectingService:
             )
             if expected_yandex_org_id and candidate_yandex_org_id and expected_yandex_org_id != candidate_yandex_org_id:
                 return False
+        elif source == "apify_apple":
+            requested = urlparse(normalized_url)
+            expected_ids = parse_qs(requested.query).get("place-id") if requested.hostname == "maps.apple.com" else None
+            if expected_ids:
+                candidate = urlparse(source_url)
+                candidate_ids = parse_qs(candidate.query).get("place-id", []) if candidate.hostname == "maps.apple.com" else []
+                if raw_item.get("placeId"):
+                    candidate_ids.append(str(raw_item["placeId"]))
+                # A search result for a namesake branch must not populate
+                # a card requested by its explicit Apple Place ID.
+                return bool(candidate_ids) and set(candidate_ids) == set(expected_ids) and len(set(expected_ids)) == 1
         elif source == "apify_google":
             expected_place_id = cls._extract_google_place_id(map_url) or cls._extract_google_place_id(normalized_url)
             candidate_place_id = cls._normalize_text(

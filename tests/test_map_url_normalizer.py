@@ -71,3 +71,11 @@ def test_maps_google_cid_url_is_google_map_url():
 
 def test_google_search_without_business_entity_is_not_map_url():
     assert is_google_map_url("https://www.google.com/search?q=how+to+write+content") is False
+
+
+def test_apple_branches_keep_their_pin_coordinates():
+    base = 'https://maps.apple.com/?q=Salon&ll='
+    for coords in ['13.75,100.50', '13.80,100.55']:
+        url = normalize_map_url(base + coords + '&utm_source=email')
+        assert url == base + coords.replace(',', '%2C')
+        assert normalize_map_url(url) == url
