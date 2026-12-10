@@ -1561,46 +1561,46 @@
     ]
   },
   {
-    "title": "Por qué un competidor aparece por encima de ti en el mapa con la misma puntuación",
+    "title": "¿Por qué un competidor aparece por encima de ti en Maps si tenéis la misma puntuación?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Dos negocios pueden tener la misma valoración y aparecer en posiciones distintas. Qué comparar en Yandex Maps y Google Maps para entender la diferencia.",
+    "excerpt": "Dos negocios con la misma puntuación pueden aparecer en posiciones distintas. Aprende a comparar sus fichas y a decidir qué actualizar.",
     "category": "Mapas",
     "tags": [
       "Mapas Yandex",
       "SEO local",
-      "tarjeta de empresa"
+      "ficha de empresa"
     ],
     "publishedAt": "2026-04-20",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Por qué un competidor aparece por encima de ti en el mapa con la misma puntuación | LocalOS",
-    "seoDescription": "Dos negocios pueden tener la misma valoración y aparecer en posiciones distintas. Qué comparar en Yandex Maps y Google Maps para entender la diferencia.",
+    "seoTitle": "Por qué un competidor aparece más arriba en Maps con la misma puntuación | LocalOS",
+    "seoDescription": "Compara fichas con la misma puntuación en Yandex Maps y Google Maps. Qué anotar, qué revisar y cómo seguir el efecto de un cambio.",
     "draft": false,
     "body": [
       {
-        "title": "respuesta corta",
-        "body": "Las posiciones varían según la consulta, la ubicación de búsqueda y otros factores de la plataforma. La misma calificación no significa las mismas posiciones. Es imposible determinar la causa observando un solo problema."
+        "title": "La misma puntuación puede dar posiciones distintas",
+        "body": "Los resultados pueden variar según la búsqueda y el lugar desde el que se hace. Si un negocio aparece por encima del tuyo una vez, repite la búsqueda para ver si ocurre habitualmente."
       },
       {
-        "title": "Comparar condiciones idénticas",
-        "body": "Registre la solicitud, fecha, área y dispositivo. Marque por separado las ubicaciones publicitarias. Compare múltiples observaciones, no solo una instantánea de los resultados."
+        "title": "Repite la búsqueda en condiciones similares",
+        "body": "Anota la consulta, la fecha, la zona y el dispositivo. Identifica los anuncios por separado. Repite la búsqueda varias veces en condiciones similares antes de comparar posiciones."
       },
       {
-        "title": "Qué comprobar en la tarjeta",
-        "body": "Comprueba la exactitud de las categorías y contactos, la disponibilidad del servicio que buscas, precios, fotografías y la relevancia de la información. Comparar la integridad de los datos con múltiples competidores; Este es un diagnóstico, no una descripción del algoritmo de clasificación."
+        "title": "Revisa qué puede encontrar el cliente en la ficha",
+        "body": "Compara tu ficha con las de dos o tres negocios cercanos. Revisa la categoría, los datos de contacto, la disponibilidad y el precio del servicio que buscaste y las fotos. Así verás qué información le puede faltar al cliente."
       },
       {
-        "title": "Seleccione una solución",
-        "body": "Corregir el servicio faltante o la información desactualizada. Registre el cambio y luego observe las impresiones y visitas en las estadísticas del sitio. No atribuyas un resultado a una acción sin comprobar otras causas."
+        "title": "Haz un cambio y observa qué pasa",
+        "body": "Añade un servicio que falte o actualiza un dato antiguo. Anota la fecha y consulta las impresiones y las interacciones en el panel de la plataforma. Ten en cuenta qué más cambió durante ese mismo periodo."
       }
     ],
     "related": [
       {
-        "title": "Promoción y mantenimiento de Yandex Maps.",
+        "title": "Gestiona tu ficha en Yandex Maps",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Solución"
       },
       {
-        "title": "Lista de verificación de auditoría de tarjetas",
+        "title": "Lista de comprobación de la ficha",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Documento"
       }

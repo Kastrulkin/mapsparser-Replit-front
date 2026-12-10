@@ -1561,46 +1561,46 @@
     ]
   },
   {
-    "title": "Warum steht Ihr Konkurrent höher im Kurs?",
+    "title": "Warum steht ein Konkurrent bei gleicher Bewertung in Maps weiter oben?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Warum kann ein benachbartes Unternehmen in Yandex Maps und Google Maps höher angezeigt werden, auch wenn Ihre Bewertung gleich oder höher ist?",
+    "excerpt": "Zwei Betriebe mit derselben Bewertung können an verschiedenen Stellen erscheinen. So vergleichen Sie die Profile und finden eine Angabe, die Sie verbessern können.",
     "category": "Karten",
     "tags": [
       "Yandex-Karten",
       "lokales SEO",
-      "Firmenkarte"
+      "Unternehmensprofil"
     ],
     "publishedAt": "2026-04-20",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Warum ist ein Konkurrent trotz gleicher Bewertung weiter oben auf den Karten – LocalOS?",
-    "seoDescription": "Warum eine Bewertung von 5,0 keine Garantie für hohe Positionen in Yandex Maps und Google Maps ist: aktuelle Bewertungen, Antworten, Fotos, Kartenaktivität und Verhaltenssignale.",
+    "seoTitle": "Warum ein Konkurrent bei gleicher Bewertung weiter oben steht | LocalOS",
+    "seoDescription": "Vergleichen Sie Unternehmensprofile mit gleicher Bewertung in Yandex Maps und Google Maps. Was Sie notieren, prüfen und nach einer Änderung beobachten können.",
     "draft": false,
     "body": [
       {
-        "title": "Kurze Antwort",
-        "body": "Die Positionen variieren je nach Suchanfrage, Suchort und anderen Plattformfaktoren. Die gleiche Bewertung bedeutet nicht die gleichen Positionen. Es ist unmöglich, die Ursache durch die Beobachtung eines einzelnen Problems zu ermitteln."
+        "title": "Gleiche Bewertung, unterschiedliche Positionen",
+        "body": "Die Ergebnisse können vom Suchbegriff und vom Standort der suchenden Person abhängen. Wenn ein Betrieb einmal vor Ihnen erscheint, wiederholen Sie die Suche, um zu sehen, ob sich das Muster wiederholt."
       },
       {
-        "title": "Vergleichen Sie identische Bedingungen",
-        "body": "Erfassen Sie die Anfrage, das Datum, den Bereich und das Gerät. Werbeplatzierungen gesondert kennzeichnen. Vergleichen Sie mehrere Beobachtungen, nicht nur eine einzelne Momentaufnahme der Ergebnisse."
+        "title": "Suchen Sie unter vergleichbaren Bedingungen",
+        "body": "Notieren Sie Suchbegriff, Datum, Viertel und Gerät. Markieren Sie Anzeigen separat. Wiederholen Sie dieselbe Suche mehrmals unter ähnlichen Bedingungen, bevor Sie die Positionen vergleichen."
       },
       {
-        "title": "Was ist auf der Karte zu überprüfen?",
-        "body": "Überprüfen Sie die Richtigkeit der Kategorien und Kontakte, die Verfügbarkeit der gesuchten Dienstleistung, Preise, Fotos und die Relevanz der Informationen. Vergleichen Sie die Datenvollständigkeit mit mehreren Wettbewerbern; Dies ist eine Diagnose und keine Beschreibung des Ranking-Algorithmus."
+        "title": "Prüfen Sie, was Kunden im Profil finden",
+        "body": "Vergleichen Sie Ihr Profil mit denen von zwei oder drei Betrieben in der Nähe. Prüfen Sie Kategorie, Kontaktdaten, Verfügbarkeit und Preis der gesuchten Leistung sowie die Fotos. So sehen Sie, welche Informationen Kunden fehlen könnten."
       },
       {
-        "title": "Wählen Sie einen Fix aus",
-        "body": "Korrigieren Sie fehlende Dienste oder veraltete Informationen. Notieren Sie die Änderung und beobachten Sie dann die Impressionen und Zugriffe in den Site-Statistiken. Ordnen Sie ein Ergebnis nicht einer Aktion zu, ohne andere Ursachen zu prüfen."
+        "title": "Ändern Sie eine Angabe und beobachten Sie die Entwicklung",
+        "body": "Ergänzen Sie eine fehlende Leistung oder aktualisieren Sie eine veraltete Angabe. Notieren Sie das Datum und beobachten Sie Impressionen und Interaktionen im Dashboard der Plattform. Berücksichtigen Sie auch andere Änderungen im selben Zeitraum."
       }
     ],
     "related": [
       {
-        "title": "Förderung und Pflege von Yandex Maps",
+        "title": "Unternehmensprofil in Yandex Maps verwalten",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Lösung"
       },
       {
-        "title": "Checkliste für die Kartenprüfung",
+        "title": "Checkliste für die Profilprüfung",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Dokument"
       }

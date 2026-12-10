@@ -1561,46 +1561,46 @@
     ]
   },
   {
-    "title": "Why is your competitor higher on the cards?",
+    "title": "Why does a competitor rank higher on Maps with the same rating?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Why can a neighboring business be higher in Yandex Maps and Google Maps, even if your rating is the same or higher.",
+    "excerpt": "Two businesses can have the same rating and appear in different positions. Here’s how to compare their listings and decide what to fix.",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
       "local SEO",
-      "company card"
+      "business listing"
     ],
     "publishedAt": "2026-04-20",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Why is a competitor higher on the maps even with the same rating - LocalOS",
-    "seoDescription": "Why a 5.0 rating does not guarantee high positions in Yandex Maps and Google Maps: recent reviews, answers, photos, card activity and behavioral signals.",
+    "seoTitle": "Why a competitor ranks higher on Maps with the same rating | LocalOS",
+    "seoDescription": "Compare listings with the same rating on Yandex Maps and Google Maps. Learn what to record, what to check, and how to track one change.",
     "draft": false,
     "body": [
       {
-        "title": "Short answer",
-        "body": "Positions vary based on query, search location, and other platform factors. The same rating does not mean the same positions. It is impossible to determine the cause by observing one issue."
+        "title": "The same rating doesn’t give you the same position",
+        "body": "Results can vary with the search term and the searcher’s location. A single search can tell you who appeared above you at that moment. To see whether it’s a pattern, repeat the search."
       },
       {
-        "title": "Compare identical conditions",
-        "body": "Record the request, date, area and device. Separately mark advertising placements. Compare multiple observations, not just a single snapshot of the results."
+        "title": "Repeat the search under comparable conditions",
+        "body": "Record the search term, date, neighborhood, and device. Mark ads separately. Run the same search a few times under similar conditions before comparing positions."
       },
       {
-        "title": "What to check on the card",
-        "body": "Check the accuracy of the categories and contacts, the availability of the service you are looking for, prices, photos and the relevance of the information. Benchmark data completeness against multiple competitors; This is a diagnostic, not a description of the ranking algorithm."
+        "title": "Check what customers can find on the listing",
+        "body": "Compare your listing with two or three nearby competitors. Check the category, contact details, price and availability of the service you searched for, and the photos. That will show you what information a customer might be missing."
       },
       {
-        "title": "Select a fix",
-        "body": "Correct missing service or outdated information. Record the change and then observe impressions and hits in the site statistics. Don't attribute a result to one action without checking other causes."
+        "title": "Make one change and track what follows",
+        "body": "Add a missing service or update an outdated detail. Record the date and watch impressions and interactions in the platform’s dashboard. When interpreting the results, consider what else changed over the same period."
       }
     ],
     "related": [
       {
-        "title": "Promotion and maintenance of Yandex Maps",
+        "title": "Manage your business listing on Yandex Maps",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Solution"
       },
       {
-        "title": "Card audit checklist",
+        "title": "Business listing audit checklist",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Document"
       }

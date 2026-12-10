@@ -1561,46 +1561,46 @@
     ]
   },
   {
-    "title": "Rakibiniz neden kartlarda daha yüksek?",
+    "title": "Puanınız aynıyken rakibiniz haritada neden daha üstte çıkıyor?",
     "slug": "pochemu-konkurent-vyshe-na-kartah",
-    "excerpt": "Derecelendirmeniz aynı veya daha yüksek olsa bile, komşu bir işletme neden Yandex Haritalar ve Google Haritalar'da daha yüksek olabilir?",
+    "excerpt": "Aynı puana sahip iki işletme haritada farklı sıralarda görünebilir. Bir sonraki aramada neyi karşılaştıracağınızı bu dört adımla belirleyin.",
     "category": "Haritalar",
     "tags": [
       "Yandex Haritaları",
       "yerel SEO",
-      "şirket kartı"
+      "işletme profili"
     ],
     "publishedAt": "2026-04-20",
     "updatedAt": "2026-10-05",
-    "seoTitle": "Bir rakip aynı puana sahip olmasına rağmen neden haritalarda daha üst sırada yer alıyor? - LocalOS",
-    "seoDescription": "Neden 5,0 puan, Yandex Haritalar ve Google Haritalar'da yüksek konumları garanti etmiyor: en son yorumlar, yanıtlar, fotoğraflar, kart etkinlikleri ve davranışsal sinyaller.",
+    "seoTitle": "Aynı puana rağmen rakip neden haritada daha üstte? | LocalOS",
+    "seoDescription": "Yandex Haritalar ve Google Haritalar’da aynı puana sahip işletmeleri karşılaştırın. Arama koşullarını, profil bilgilerini ve yaptığınız değişiklikleri kaydedin.",
     "draft": false,
     "body": [
       {
-        "title": "Kısa cevap",
-        "body": "Konumlar sorguya, arama konumuna ve diğer platform faktörlerine göre değişir. Aynı derecelendirme aynı pozisyonlar anlamına gelmez. Tek bir konuyu gözlemleyerek sebebini tespit etmek mümkün değildir."
+        "title": "Aynı puan, aynı sıra demek değil",
+        "body": "Haritadaki sonuçlar aradığınız hizmete ve aramayı nereden yaptığınıza göre değişebilir. Bir işletmenin neden üstte çıktığını tek bir arama sonucundan anlayamazsınız."
       },
       {
-        "title": "Aynı koşulları karşılaştırın",
-        "body": "İsteği, tarihi, alanı ve cihazı kaydedin. Reklam yerleşimlerini ayrı ayrı işaretleyin. Sonuçların yalnızca tek bir anlık görüntüsünü değil, birden çok gözlemi karşılaştırın."
+        "title": "Aramaları aynı koşullarda yapın",
+        "body": "Arama ifadesini, tarihi, bulunduğunuz bölgeyi ve cihazı not edin. Reklamları ayrı işaretleyin. Karşılaştırmadan önce aynı aramayı birkaç kez benzer koşullarda tekrarlayın."
       },
       {
-        "title": "Kartta ne kontrol edilmeli?",
-        "body": "Kategorilerin ve kişilerin doğruluğunu, aradığınız hizmetin kullanılabilirliğini, fiyatları, fotoğrafları ve bilgilerin alaka düzeyini kontrol edin. Veri bütünlüğünü birden fazla rakiple karşılaştırın; Bu bir teşhistir, sıralama algoritmasının bir açıklaması değildir."
+        "title": "İşletme profilinde neleri karşılaştırmalı?",
+        "body": "İşletme kategorisini, iletişim bilgilerini, hizmetin profilde yer alıp almadığını, fiyatları ve fotoğrafları kontrol edin. İki ya da üç rakibe de aynı soruları sorun. Böylece profilinizi kullanan müşterinin hangi bilgileri bulamadığını görebilirsiniz."
       },
       {
-        "title": "Bir düzeltme seçin",
-        "body": "Eksik hizmeti veya güncel olmayan bilgileri düzeltin. Değişikliği kaydedin ve ardından site istatistiklerindeki gösterimleri ve isabetleri gözlemleyin. Diğer nedenleri kontrol etmeden sonucu tek bir eyleme bağlamayın."
+        "title": "Bir değişiklik yapıp sonucu izleyin",
+        "body": "Eksik bir hizmeti ekleyin veya eski bir bilgiyi güncelleyin. Değişikliğin tarihini kaydedin ve sonraki günlerde platformun gösterim ve etkileşim istatistiklerine bakın. Aynı dönemde başka nelerin değiştiğini de hesaba katın."
       }
     ],
     "related": [
       {
-        "title": "Yandex Haritalar'ın tanıtımı ve bakımı",
+        "title": "Yandex Haritalar’da işletme profilinizi yönetin",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Çözüm"
       },
       {
-        "title": "Kart denetimi kontrol listesi",
+        "title": "İşletme profili kontrol listesi",
         "href": "/documents/checklist-audita-kartochki-kompanii",
         "label": "Belge"
       }
