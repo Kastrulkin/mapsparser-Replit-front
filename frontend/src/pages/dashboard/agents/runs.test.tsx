@@ -121,12 +121,14 @@ it('uses the localized warning when preview reports an external action', () => {
   render(
     <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
       <PreviewRunSummaryPanel
-        summary={{ is_preview: true, external_actions_performed: true, headline: 'Русский заголовок' }}
+        summary={{ is_preview: true, preflight_ready: false, completed_steps: ['test'], external_actions_performed: true, headline: 'Русский заголовок' }}
         runInput={{ external_side_effects_allowed: false }}
       />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Resultados de la prueba')).toBeVisible();
-  expect(screen.getAllByText('Revisa las acciones externas')).toHaveLength(2);
+  expect(screen.getAllByText('Revisa las acciones externas')).toHaveLength(3);
   expect(screen.queryByText('Sin acciones externas')).not.toBeInTheDocument();
+  expect(screen.getByText('Faltan conexiones')).toBeInTheDocument();
+  expect(screen.getByText('Pasos completados: 1')).toBeInTheDocument();
 });

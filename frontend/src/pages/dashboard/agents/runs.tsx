@@ -1,3 +1,4 @@
+import { automationSimulationCopy } from '@/i18n/automationSimulationCopy';
 import { automationPreviewCopy } from '@/i18n/automationPreviewCopy';
 import { automationDestinationCopy } from '@/i18n/automationDestinationCopy';
 import { automationOutcomeCopy } from '@/i18n/automationOutcomeCopy';
@@ -1121,42 +1122,45 @@ export const PreviewRunSummaryPanel = ({
   const eventType = String(sourceEvent.event_type || runInput.trigger || 'manual.preview');
   const compiledStepsValue = objectValue(inputPreviewContext, 'steps');
   const compiledSteps = Array.isArray(compiledStepsValue) ? compiledStepsValue : [];
+  const [, , , input, access, needsAccess, accessChecked, workflow, completed, planned, noSteps,
+    approval, waiting, checked, activation, canActivate] = automationSimulationCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const simulationSteps = [
     {
       key: 'input',
-      title: 'Входные данные',
+      title: input,
       status: safePreview ? 'completed' : 'pending',
       detail: eventType,
     },
     {
       key: 'preflight',
-      title: 'Проверка доступов',
+      title: access,
       status: summary?.preflight_ready === false ? 'blocked' : 'completed',
-      detail: summary?.preflight_ready === false ? 'нужны подключения' : 'подключения, лимиты и правила безопасности проверены',
+      detail: summary?.preflight_ready === false ? needsAccess : accessChecked,
     },
     {
       key: 'workflow',
-      title: 'Проверенная логика',
+      title: workflow,
       status: completedSteps.length ? 'completed' : 'pending',
       detail: completedSteps.length
-        ? `${completedSteps.length} шагов выполнено`
+        ? completed.replace('{count}', numbers.format(completedSteps.length))
         : compiledSteps.length
-        ? `${compiledSteps.length} шагов в плане`
-        : 'шаги появятся после запуска',
+        ? planned.replace('{count}', numbers.format(compiledSteps.length))
+        : noSteps,
     },
     {
       key: 'approval',
-      title: 'Ручное подтверждение',
+      title: approval,
       status: pendingApprovals.length || waitingActions.length ? 'waiting_approval' : 'completed',
       detail: pendingApprovals.length || waitingActions.length
-        ? 'внешнее действие остановлено до решения человека'
-        : 'ручной контроль проверен',
+        ? waiting
+        : checked,
     },
     {
       key: 'activation',
-      title: 'Готовность к включению',
+      title: activation,
       status: canActivateFromPreview ? 'completed' : 'pending',
-      detail: canActivateFromPreview ? 'версию можно активировать' : nextStepDescription,
+      detail: canActivateFromPreview ? canActivate : nextStepDescription,
     },
   ];
   const actionLabel = canActivateFromPreview
@@ -1353,34 +1357,40 @@ export const CompiledPreviewSimulationPanel = ({
   safePreview: boolean;
   externalActionsPerformed: boolean;
   externalActionsUncertain?: boolean;
-}) => (
-  <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
-    <div className="flex flex-wrap items-start justify-between gap-2">
-      <div>
-        <div className="font-semibold text-sky-950">Симуляция проверки</div>
-        <div className="mt-1 text-sky-700">
-          Тест показывает, как агент пройдёт входные данные, проверку доступов, шаги, подтверждения и готовность к включению.
-        </div>
-      </div>
-      <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalActionsPerformed && !externalActionsUncertain ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
-        {externalActionsUncertain ? 'результат внешнего действия не подтверждён' : safePreview && !externalActionsPerformed ? 'внешних действий не было' : 'проверьте внешние действия'}
-      </span>
-    </div>
-    <div className="mt-3 grid gap-2 md:grid-cols-5">
-      {steps.map((step, index) => (
-        <div key={step.key} className={cn('rounded-lg px-2 py-2 ring-1', previewSimulationTone(step.status))}>
-          <div className="flex items-center gap-2">
-            <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold ring-1 ring-current/10">
-              {index + 1}
-            </span>
-            <div className="min-w-0 font-semibold">{step.title}</div>
+}) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [title, description, uncertain] = automationSimulationCopy[language];
+  const [, , safe, caution] = automationPreviewCopy[language];
+
+  return (
+    <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <div className="font-semibold text-sky-950">{title}</div>
+          <div className="mt-1 text-sky-700">
+            {description}
           </div>
-          <div className="mt-1 line-clamp-3 text-[11px] leading-4">{step.detail}</div>
         </div>
-      ))}
+        <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalActionsPerformed && !externalActionsUncertain ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
+          {externalActionsUncertain ? uncertain : safePreview && !externalActionsPerformed ? (language === 'ru' ? 'внешних действий не было' : safe) : caution}
+        </span>
+      </div>
+      <div className="mt-3 grid gap-2 md:grid-cols-5">
+        {steps.map((step, index) => (
+          <div key={step.key} className={cn('rounded-lg px-2 py-2 ring-1', previewSimulationTone(step.status))}>
+            <div className="flex items-center gap-2">
+              <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-white text-[11px] font-semibold ring-1 ring-current/10">
+                {index + 1}
+              </span>
+              <div className="min-w-0 font-semibold">{step.title}</div>
+            </div>
+            <div className="mt-1 line-clamp-3 text-[11px] leading-4">{step.detail}</div>
+          </div>
+        ))}
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export const PreviewSummaryList = ({ title, items }: { title: string; items: string[] }) => (
   <div className="rounded-xl bg-white px-3 py-2 text-xs leading-5 ring-1 ring-sky-100">
