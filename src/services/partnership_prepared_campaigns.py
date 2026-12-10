@@ -10,6 +10,10 @@ from services.operator_conversations import _row
 COPY_ONLY_REASONS={'DECORATIVE_PERSONALIZATION','WEAK_OFFER_BRIDGE','STYLE_VIOLATION','MANUAL_EDIT_REQUIRES_REVIEW'}
 
 
+class PartnerContactError(ValueError):
+    """The recipient needs correction on the partner card."""
+
+
 def validate_item(item):
     if not isinstance(item,dict):raise ValueError('Нужен объект готового обращения.')
     if item.get('channel') not in {'telegram','email'}:raise ValueError('Выберите Telegram или почту.')
@@ -73,7 +77,11 @@ def prepare(cursor,*,business_id,user,item):
     cursor.execute('SELECT pg_advisory_xact_lock(hashtext(%s))',(f'partner-prepared:{business_id}:{item["lead_id"]}',))
     cursor.execute('SELECT * FROM prospectingleads WHERE id=%s',(item['lead_id'],));lead=_row(cursor,cursor.fetchone())
     expected=lead.get('telegram_url') if item['channel']=='telegram' else lead.get('email')
-    if normalized(expected)!=normalized(item['contact']):raise ValueError('Контакт изменился или принадлежит другой компании. Обновите карточку.')
+    if not normalized(expected):
+        field = 'email' if item['channel'] == 'email' else 'Telegram'
+        raise PartnerContactError(f'В карточке компании отсутствует {field}.')
+    if normalized(expected) != normalized(item['contact']):
+        raise PartnerContactError('Получатель в файле отличается от контакта в карточке.')
     cold_guard(cursor,lead,selection['workstream_id'],item['contact'])
     fingerprint=hashlib.sha256(json.dumps([business_id,item],sort_keys=True,ensure_ascii=False).encode()).hexdigest()
     cursor.execute("SELECT id,status FROM outreach_campaigns WHERE workstream_id=%s AND policy_json->>'human_copy_hash'=%s ORDER BY version DESC LIMIT 1",(selection['workstream_id'],fingerprint))
@@ -183,9 +191,9 @@ def load_touches(cursor,campaign_id):
 def check_provider_history(cursor,item):
     """Reuse existing connected adapters, read only; unknown history is never empty history."""
     channel=item['channel']
+    cursor.execute("SELECT * FROM outreach_sender_accounts WHERE scope_type='platform' AND channel=%s AND status='connected' AND health_status='healthy' AND outreach_enabled=TRUE ORDER BY updated_at DESC",(channel,))
+    senders=[_row(cursor,r) for r in cursor.fetchall()]
     if channel=='telegram':
-        cursor.execute("SELECT * FROM outreach_sender_accounts WHERE scope_type='platform' AND channel=%s AND status='connected' AND health_status='healthy' AND outreach_enabled=TRUE ORDER BY updated_at DESC",(channel,))
-        senders=[_row(cursor,r) for r in cursor.fetchall()]
         from services.telegram_account_permissions_service import assert_account_access
         from core.telegram_userbot import load_userbot_account,inspect_telegram_entity,fetch_message_page
         sender=next((s for s in senders if assert_account_access(cursor,s['external_account_id'],business_id=None,scope_type='platform',capability='outreach')[0]),None)
@@ -199,32 +207,17 @@ def check_provider_history(cursor,item):
         if page.get('messages'):raise ValueError('В Telegram уже есть переписка с этим получателем. Компания не включена в первое обращение.')
     else:
         from services.outreach_email_adapter import fetch_complete_mailbox_window,EmailAdapterError
-        from services.outreach_campaign_service import PLATFORM_DEFAULT_EMAIL_SENDER
-        cursor.execute("""
-            SELECT * FROM outreach_sender_accounts
-            WHERE scope_type = 'platform' AND COALESCE(business_id, '') = ''
-              AND channel = 'email' AND status = 'connected'
-              AND lower(trim(sender_identity)) = %s
-            ORDER BY updated_at DESC
-        """, (PLATFORM_DEFAULT_EMAIL_SENDER,))
-        accounts = [_row(cursor, row) for row in cursor.fetchall()]
-        if not accounts:
-            raise ValueError('Не найдена подключённая платформенная почта LocalOS для проверки истории.')
-        permitted = [account for account in accounts if account.get('outreach_enabled')]
-        if not permitted:
-            raise ValueError('Почта LocalOS подключена, но разрешение на аутрич отключено.')
-        sender = next((account for account in permitted
-                       if account.get('health_status') in {'healthy', 'warning'}), None)
-        if not sender:
-            raise ValueError('Проверка истории заблокирована состоянием почты LocalOS. Проверьте подключение без отправки.')
+        # The connected enabled platform mailbox is selected by the native availability resolver as well.
+        sender=next((s for s in senders if str(s.get('sender_identity') or '').lower()=='localosgo@gmail.com'),None)
+        if not sender:raise ValueError('Не найдена подключённая почта LocalOS для проверки истории.')
         for folder in ['sent','all']:
             for attempt in range(2):
                 try:
-                    value=fetch_complete_mailbox_window(sender,mailbox=folder,since_at=datetime(2000,1,1,tzinfo=timezone.utc),until_at=datetime.now(timezone.utc),recipient_emails=[item['contact']],max_messages=20000,narrow_history_search=True,timeout=45,total_timeout=120)
+                    value=fetch_complete_mailbox_window(sender,mailbox=folder,since_at=datetime(2000,1,1,tzinfo=timezone.utc),until_at=datetime.now(timezone.utc),recipient_emails=[item['contact']],max_messages=20000,timeout=45,total_timeout=120)
                     break
                 except EmailAdapterError as error:
                     if attempt==0 and error.retryable:continue
-                    raise ValueError(f'Почта не завершила проверку прежней переписки ({folder}, {error.code}). Контакт пока не считается новым.') from error
+                    raise ValueError('Почта не завершила проверку прежней переписки. Ничего не отправлено. Повторите сохранение позже; контакт пока не считается новым.') from error
             if value.get('messages'):raise ValueError('В почте найдена прежняя переписка или уведомление о недоставке. Компания не включена в первое обращение.')
     return {'checked_at':datetime.now(timezone.utc).isoformat(),'sender_account_id':str(sender['id']),'channel':channel,'message_count':0,'complete':True}
 
@@ -235,13 +228,13 @@ def enqueue_preparation(cursor,*,business_id,user,item):
     validate_item(item)
     if not user.get('is_superadmin'):raise PermissionError('Использование общего отправителя LocalOS доступно администратору.')
     actor=str(user.get('user_id') or user.get('id') or '')
-    partner_selection(cursor,user_id=actor,business_id=business_id,item_id=item['lead_id'])
+    selection = partner_selection(cursor,user_id=actor,business_id=business_id,item_id=item['lead_id'])
     key=hashlib.sha256(json.dumps([business_id,item],ensure_ascii=False,sort_keys=True).encode()).hexdigest()
     job=create_operator_async_job(cursor,user_id=actor,action_id=None,business_id=business_id,kind='partner_copy_prepare',payload={'item':item},idempotency_key='partner-copy:'+key,stage='Сохраняем готовые касания без отправки',max_attempts=3)
     if job['status']=='failed':
         from services.operator_async_jobs import retry_operator_async_job
-        job=retry_operator_async_job(cursor,job_id=job['id'],user_id=actor,scope={'kind':'business','business_ids':[business_id]},is_superadmin=False)
-    return job
+        job=retry_operator_async_job(cursor,job_id=job['id'],user_id=actor,scope={'kind':'business','business_ids':[business_id]},is_superadmin=False,renew_partner_copy_attempts=True)
+    return {**job, 'company_name': selection.get('name')}
 
 
 def preparation_status(cursor,*,business_id,user_id,job_id):

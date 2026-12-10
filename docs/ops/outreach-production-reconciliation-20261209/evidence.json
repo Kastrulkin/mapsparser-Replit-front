@@ -1,0 +1,2173 @@
+{
+  "observed_at": "2026-12-09T19:27:15.683207+00:00",
+  "senders": [
+    {
+      "id": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+      "scope_type": "business",
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "status": "connected",
+      "outreach_enabled": true,
+      "health_status": "healthy",
+      "last_reply_sync_at": "2026-12-09 19:20:25.393657+00:00",
+      "reply_sync_error": null,
+      "identity_hash": "a904d578fdce26928bd6544e25161a7d",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "7d1b356e-23b4-4f73-94ef-0c384bc7eb74",
+      "scope_type": "platform",
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "connected",
+      "outreach_enabled": false,
+      "health_status": "healthy",
+      "last_reply_sync_at": null,
+      "reply_sync_error": null,
+      "identity_hash": "3cc1d35560f6e3c6c93e2ababcd02612",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_type": "platform",
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "connected",
+      "outreach_enabled": true,
+      "health_status": "healthy",
+      "last_reply_sync_at": "2026-12-08 07:06:26.677175+00:00",
+      "reply_sync_error": null,
+      "identity_hash": "563eb1b60d5f8af24e3eb2723a31265f",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "ded587bb-16ae-4b5c-90e7-d931dffd4c98",
+      "scope_type": "platform",
+      "business_id": null,
+      "business_name": null,
+      "channel": "max",
+      "status": "connected",
+      "outreach_enabled": false,
+      "health_status": "healthy",
+      "last_reply_sync_at": null,
+      "reply_sync_error": null,
+      "identity_hash": "b11825a636911ed61b093960173bf836",
+      "direct_send": "false",
+      "reply_sync": "false",
+      "sent_label": null
+    },
+    {
+      "id": "d9319dfa-68c7-4f54-8d43-1a1d58931c09",
+      "scope_type": "business",
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "business_name": "Оливер",
+      "channel": "telegram",
+      "status": "disabled",
+      "outreach_enabled": false,
+      "health_status": "healthy",
+      "last_reply_sync_at": null,
+      "reply_sync_error": null,
+      "identity_hash": "d41d8cd98f00b204e9800998ecf8427e",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "a905dc80-c58b-454c-96cb-8f657cc3372e",
+      "scope_type": "business",
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "telegram",
+      "status": "connected",
+      "outreach_enabled": true,
+      "health_status": "healthy",
+      "last_reply_sync_at": null,
+      "reply_sync_error": null,
+      "identity_hash": "d41d8cd98f00b204e9800998ecf8427e",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "335c8cfc-67b1-4c68-a5c9-76dc459362c9",
+      "scope_type": "platform",
+      "business_id": null,
+      "business_name": null,
+      "channel": "telegram",
+      "status": "connected",
+      "outreach_enabled": true,
+      "health_status": "healthy",
+      "last_reply_sync_at": "2026-12-09 18:36:46.352931+00:00",
+      "reply_sync_error": null,
+      "identity_hash": "d41d8cd98f00b204e9800998ecf8427e",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    },
+    {
+      "id": "173c0f58-c213-4eac-bb7d-89090275b4dc",
+      "scope_type": "platform",
+      "business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "status": "connected",
+      "outreach_enabled": true,
+      "health_status": "healthy",
+      "last_reply_sync_at": "2026-12-09 19:20:24.604192+00:00",
+      "reply_sync_error": null,
+      "identity_hash": "52aa5bc40c0648278a7905933a04455b",
+      "direct_send": "true",
+      "reply_sync": "true",
+      "sent_label": null
+    }
+  ],
+  "coverage": [
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "workstreams": 200,
+      "contacted": 101,
+      "in_conversation": 2
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "business_name": "Maley — студия эстетики лица и тела",
+      "workstreams": 133,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "workstreams": 288,
+      "contacted": 132,
+      "in_conversation": 8
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "workstreams": 1963,
+      "contacted": 567,
+      "in_conversation": 36
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "business_name": "Альфа Моторс",
+      "workstreams": 11,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "workstreams": 65,
+      "contacted": 42,
+      "in_conversation": 8
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "ab26362f-9d63-4025-b721-9a8cb29015ef",
+      "business_name": "Весёлая расчёска",
+      "workstreams": 21,
+      "contacted": 12,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "workstreams": 201,
+      "contacted": 139,
+      "in_conversation": 19
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "business_name": "ГАРАНТ ДВ",
+      "workstreams": 326,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "0efe3f0d-d32c-5ea9-84e8-e9387418cec1",
+      "business_name": "Детская танцевальная студия Шансик",
+      "workstreams": 112,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "12c19fd1-e1a3-51f5-9980-eb75f0a5234a",
+      "business_name": "Детская танцевальная студия Шансик",
+      "workstreams": 36,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "17ff72b6-a542-5fac-b67c-f710ee4fc828",
+      "business_name": "Детская танцевальная студия Шансик",
+      "workstreams": 47,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "business_name": "Каток",
+      "workstreams": 462,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "38a11c0e-6eea-4fdc-90d6-66f21af9adce",
+      "business_name": "Новамед",
+      "workstreams": 33,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "business_name": "Оливер",
+      "workstreams": 17,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "business_name": "Органика",
+      "workstreams": 186,
+      "contacted": 100,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "d8d0aac7-696a-504a-93a6-15ab43c8a8dd",
+      "business_name": "Рога и копыта",
+      "workstreams": 10,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "46bb9a2f-bd03-5930-9644-76315016d471",
+      "business_name": "Шансик",
+      "workstreams": 39,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "client_partnership",
+      "client_business_id": "72e5811d-bdda-5ec7-ad74-5f728fb6c11d",
+      "business_name": "Шансик",
+      "workstreams": 33,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "creator_collaboration",
+      "client_business_id": "ab26362f-9d63-4025-b721-9a8cb29015ef",
+      "business_name": "Весёлая расчёска",
+      "workstreams": 3,
+      "contacted": 0,
+      "in_conversation": 0
+    },
+    {
+      "workstream_type": "creator_collaboration",
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "workstreams": 445,
+      "contacted": 321,
+      "in_conversation": 30
+    },
+    {
+      "workstream_type": "creator_collaboration",
+      "client_business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "business_name": "Органика",
+      "workstreams": 29,
+      "contacted": 0,
+      "in_conversation": 3
+    },
+    {
+      "workstream_type": "localos_sales",
+      "client_business_id": null,
+      "business_name": null,
+      "workstreams": 3071,
+      "contacted": 2112,
+      "in_conversation": 873
+    }
+  ],
+  "bindings": [
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "status": "active",
+      "binding_source": "sent_message",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 4,
+      "last_processed_at": "2026-11-27 07:00:54.144817+00:00"
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 57,
+      "last_processed_at": "2026-11-27 07:00:54.144817+00:00"
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "status": "active",
+      "binding_source": "sent_message",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 9,
+      "last_processed_at": "2026-11-06 00:10:41.315772+00:00"
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": "append_only",
+      "capture_outgoing": "true",
+      "count": 11,
+      "last_processed_at": "2026-12-03 09:17:54.975229+00:00"
+    },
+    {
+      "business_id": "ab26362f-9d63-4025-b721-9a8cb29015ef",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": "append_only",
+      "capture_outgoing": "true",
+      "count": 1,
+      "last_processed_at": "2026-11-10 09:18:41+00:00"
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "status": "active",
+      "binding_source": "contact_match",
+      "mode": "append_only",
+      "capture_outgoing": "true",
+      "count": 1,
+      "last_processed_at": "2026-11-26 16:59:17.786045+00:00"
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": "append_only",
+      "capture_outgoing": "true",
+      "count": 19,
+      "last_processed_at": "2026-11-30 11:37:44.843396+00:00"
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "status": "paused",
+      "binding_source": "manual",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 2,
+      "last_processed_at": "2026-09-11 09:08:17.654651+00:00"
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 21,
+      "last_processed_at": "2026-11-06 00:10:41.315772+00:00"
+    },
+    {
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "active",
+      "binding_source": "contact_match",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 8,
+      "last_processed_at": "2026-11-27 07:21:57.139174+00:00"
+    },
+    {
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "active",
+      "binding_source": "history_backfill",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 21,
+      "last_processed_at": "2026-11-17 00:11:43.119132+00:00"
+    },
+    {
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "active",
+      "binding_source": "sent_message",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 989,
+      "last_processed_at": "2026-11-26 07:07:23.145915+00:00"
+    },
+    {
+      "business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "status": "paused",
+      "binding_source": "manual",
+      "mode": null,
+      "capture_outgoing": null,
+      "count": 1,
+      "last_processed_at": "2026-08-25 14:27:34.891089+00:00"
+    }
+  ],
+  "sync_48h": [
+    {
+      "sender_account_id": "173c0f58-c213-4eac-bb7d-89090275b4dc",
+      "event_type": "reply_sync_succeeded",
+      "count": 611,
+      "oldest": "2026-12-07 19:31:49.425702+00:00",
+      "newest": "2026-12-09 19:20:24.604192+00:00"
+    },
+    {
+      "sender_account_id": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+      "event_type": "reply_sync_failed",
+      "count": 25,
+      "oldest": "2026-12-08 02:56:56.189379+00:00",
+      "newest": "2026-12-09 10:21:30.018655+00:00"
+    },
+    {
+      "sender_account_id": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+      "event_type": "reply_sync_succeeded",
+      "count": 586,
+      "oldest": "2026-12-07 19:30:29.593406+00:00",
+      "newest": "2026-12-09 19:22:47.247542+00:00"
+    },
+    {
+      "sender_account_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "event_type": "reply_sync_succeeded",
+      "count": 1,
+      "oldest": "2026-12-08 07:06:35.058855+00:00",
+      "newest": "2026-12-08 07:06:35.058855+00:00"
+    }
+  ],
+  "sample_leads": [
+    {
+      "id": "45f31965-0997-48aa-9a1e-886092ead1cc",
+      "name": "Besson Agency",
+      "workstream_id": "53492103-a8f9-4215-88c9-8c68dd4ada5d",
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "status": "replied",
+      "lifecycle_status": "replied",
+      "status_reason": "human_unknown",
+      "next_action_at": null,
+      "inbound_count": 3,
+      "binding_count": 0,
+      "task_bindings": 0
+    },
+    {
+      "id": "c17eff93-c987-4150-8100-ae54591ce4b3",
+      "name": "Chefs Lab",
+      "workstream_id": "f238d6b5-ce62-4364-81c5-5399dbe0b458",
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "status": "replied",
+      "lifecycle_status": "replied",
+      "status_reason": "interested",
+      "next_action_at": "2026-11-24 13:06:53+00:00",
+      "inbound_count": 1,
+      "binding_count": 0,
+      "task_bindings": 0
+    },
+    {
+      "id": "88b2b601-fe3c-4b94-9428-355181d0d9f4",
+      "name": "Анлим Ивентс",
+      "workstream_id": "50c059b9-1e6c-4c23-bdb3-52a02827e9dd",
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "status": "replied",
+      "lifecycle_status": "replied",
+      "status_reason": "interested",
+      "next_action_at": "2026-11-22 12:28:37+00:00",
+      "inbound_count": 1,
+      "binding_count": 0,
+      "task_bindings": 0
+    }
+  ],
+  "jewellery_leads": [
+    {
+      "id": "525a0e5f-dc16-48c1-80f8-962f031176f3",
+      "name": "MIUZ Diamonds",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "workstream_id": "3266226e-add5-4258-a1c2-fbfcde4fa529",
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "status": "unprocessed",
+      "lifecycle_status": "discovered",
+      "inbound_count": 0
+    },
+    {
+      "id": "ce9a51d8-691d-45c1-bc07-6284b942b134",
+      "name": "Фит Ювелирная Компания",
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "workstream_id": "79256339-01e8-4f4b-9515-e39aed0fc29b",
+      "client_business_id": "localos-platform-telegram-radar",
+      "status": "unprocessed",
+      "lifecycle_status": "closed_lost",
+      "inbound_count": 0
+    },
+    {
+      "id": "67237e1c-5ac3-5624-9dc5-09e9db965bf2",
+      "name": "Ювелирный мир",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "workstream_id": "a842ed58-638b-45ec-bcb8-bf78d975d2ad",
+      "client_business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "status": "contacted",
+      "lifecycle_status": "waiting_reply",
+      "inbound_count": 0
+    }
+  ],
+  "maley_prepared": [
+    {
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "status": "draft",
+      "campaigns": 13,
+      "touches": 13
+    }
+  ],
+  "maley_legacy": [
+    {
+      "status": "generated",
+      "drafts": 120
+    }
+  ],
+  "jobs": [
+    {
+      "kind": "partner_copy_prepare",
+      "status": "completed",
+      "count": 13,
+      "last_update": "2026-12-09 17:27:36.933950+00:00"
+    },
+    {
+      "kind": "partner_copy_prepare",
+      "status": "failed",
+      "count": 13,
+      "last_update": "2026-12-09 16:49:01.521818+00:00"
+    }
+  ],
+  "queue": [
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "approved",
+      "count": 34,
+      "future": 0,
+      "due": 34
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "paused",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 5,
+      "future": 0,
+      "due": 5
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "approved",
+      "count": 5,
+      "future": 0,
+      "due": 5
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 5,
+      "future": 0,
+      "due": 5
+    },
+    {
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "paused",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 13,
+      "future": 0,
+      "due": 13
+    },
+    {
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 3,
+      "future": 0,
+      "due": 3
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "cancelled",
+      "count": 165,
+      "future": 15,
+      "due": 150
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "stopped",
+      "count": 3,
+      "future": 0,
+      "due": 3
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "paused",
+      "count": 30,
+      "future": 0,
+      "due": 30
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "queued",
+      "campaign_status": "approved",
+      "count": 15,
+      "future": 15,
+      "due": 0
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "queued",
+      "campaign_status": "paused",
+      "count": 20,
+      "future": 0,
+      "due": 20
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "approved",
+      "count": 30,
+      "future": 0,
+      "due": 30
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 175,
+      "future": 0,
+      "due": 175
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "paused",
+      "count": 40,
+      "future": 0,
+      "due": 40
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 12,
+      "future": 0,
+      "due": 12
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "cancelled",
+      "campaign_status": "cancelled",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "approved",
+      "count": 32,
+      "future": 0,
+      "due": 32
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "cancelled",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 2,
+      "future": 0,
+      "due": 2
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "approved",
+      "count": 9,
+      "future": 0,
+      "due": 9
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 7,
+      "future": 0,
+      "due": 7
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "vk",
+      "delivery_status": "cancelled",
+      "campaign_status": "cancelled",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "cancelled",
+      "count": 48,
+      "future": 0,
+      "due": 48
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "completed",
+      "count": 8,
+      "future": 0,
+      "due": 8
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "stopped",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "cancelled",
+      "count": 86,
+      "future": 0,
+      "due": 86
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "paused",
+      "count": 9,
+      "future": 0,
+      "due": 9
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 1786,
+      "future": 0,
+      "due": 1786
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "scope_type": "business",
+      "sender_mode": "partner_business",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 33,
+      "future": 0,
+      "due": 33
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "cancelled",
+      "count": 173,
+      "future": 0,
+      "due": 173
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "completed",
+      "count": 2,
+      "future": 0,
+      "due": 2
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "paused",
+      "count": 92,
+      "future": 0,
+      "due": 92
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 97,
+      "future": 0,
+      "due": 97
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 2,
+      "future": 0,
+      "due": 2
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "cancelled",
+      "campaign_status": "cancelled",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "cancelled",
+      "count": 53,
+      "future": 0,
+      "due": 53
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 412,
+      "future": 0,
+      "due": 412
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "scope_type": "business",
+      "sender_mode": "localos_for_partner",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 18,
+      "future": 0,
+      "due": 18
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "cancelled",
+      "campaign_status": "cancelled",
+      "count": 39,
+      "future": 0,
+      "due": 39
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "email",
+      "delivery_status": "cancelled",
+      "campaign_status": null,
+      "count": 10,
+      "future": 0,
+      "due": 0
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "cancelled",
+      "count": 11,
+      "future": 0,
+      "due": 11
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "completed",
+      "count": 22,
+      "future": 0,
+      "due": 22
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "paused",
+      "count": 75,
+      "future": 0,
+      "due": 75
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": "stopped",
+      "count": 2,
+      "future": 0,
+      "due": 2
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "email",
+      "delivery_status": "failed",
+      "campaign_status": null,
+      "count": 5,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "cancelled",
+      "count": 2,
+      "future": 0,
+      "due": 2
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "paused",
+      "campaign_status": "paused",
+      "count": 656,
+      "future": 0,
+      "due": 656
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "completed",
+      "count": 1926,
+      "future": 0,
+      "due": 1926
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "paused",
+      "count": 1,
+      "future": 0,
+      "due": 1
+    },
+    {
+      "business_id": null,
+      "scope_type": "platform",
+      "sender_mode": "localos",
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": "stopped",
+      "count": 92,
+      "future": 0,
+      "due": 92
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "email",
+      "delivery_status": "sent",
+      "campaign_status": null,
+      "count": 1156,
+      "future": 0,
+      "due": 9
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "manual",
+      "delivery_status": "sent",
+      "campaign_status": null,
+      "count": 6,
+      "future": 0,
+      "due": 0
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "telegram",
+      "delivery_status": "cancelled",
+      "campaign_status": null,
+      "count": 15,
+      "future": 0,
+      "due": 0
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "telegram",
+      "delivery_status": "sent",
+      "campaign_status": null,
+      "count": 30,
+      "future": 0,
+      "due": 0
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "vk",
+      "delivery_status": "sent",
+      "campaign_status": null,
+      "count": 25,
+      "future": 0,
+      "due": 0
+    },
+    {
+      "business_id": null,
+      "scope_type": null,
+      "sender_mode": null,
+      "channel": "whatsapp",
+      "delivery_status": "sent",
+      "campaign_status": null,
+      "count": 50,
+      "future": 0,
+      "due": 0
+    }
+  ],
+  "inbound_counts": [
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-22 07:50:01+00:00",
+      "newest_imported_at": "2026-11-22 11:30:57.702070+00:00"
+    },
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "channel": "email",
+      "classification": "out_of_office",
+      "count": 6,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-22 12:05:28+00:00",
+      "newest_imported_at": "2026-11-22 12:13:57.128710+00:00"
+    },
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-21 06:32:33+00:00",
+      "newest_imported_at": "2026-11-21 11:09:38.169980+00:00"
+    },
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "channel": "email",
+      "classification": "question",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-22 02:04:33+00:00",
+      "newest_imported_at": "2026-11-22 11:30:57.597544+00:00"
+    },
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "business_name": "Jinlian Vegan Ice Cream",
+      "channel": "email",
+      "classification": "system_acknowledgement",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-21 06:33:46+00:00",
+      "newest_imported_at": "2026-11-21 11:09:38.292400+00:00"
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-21 12:20:29+00:00",
+      "newest_imported_at": "2026-11-22 11:30:57.476367+00:00"
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "channel": "email",
+      "classification": "interested",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-16 12:25:10+00:00",
+      "newest_imported_at": "2026-11-16 12:28:01.910037+00:00"
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "channel": "email",
+      "classification": "not_interested",
+      "count": 3,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-26 11:58:49+00:00",
+      "newest_imported_at": "2026-11-26 13:22:29.436471+00:00"
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 3,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-16 12:06:39+00:00",
+      "newest_imported_at": "2026-11-16 12:18:49.855201+00:00"
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "business_name": "MELIORA - Design House",
+      "channel": "email",
+      "classification": "question",
+      "count": 8,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-20 13:19:25+00:00",
+      "newest_imported_at": "2026-11-22 11:31:03.374036+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 15,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-19 14:48:52+00:00",
+      "newest_imported_at": "2026-11-19 19:28:37.879224+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "out_of_office",
+      "count": 70,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-20 01:24:54+00:00",
+      "newest_imported_at": "2026-11-20 01:26:26.020827+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 80,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-19 10:26:38+00:00",
+      "newest_imported_at": "2026-11-19 10:31:17.500186+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "question",
+      "count": 45,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-20 07:37:32+00:00",
+      "newest_imported_at": "2026-11-20 07:42:42.774437+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "system_acknowledgement",
+      "count": 7,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-04 05:05:44+00:00",
+      "newest_imported_at": "2026-11-04 05:10:38.693713+00:00"
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "business_name": "Riderra (Tallinn)",
+      "channel": "email",
+      "classification": "temporary_delivery_failure",
+      "count": 34,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-06 10:36:50+00:00",
+      "newest_imported_at": "2026-11-06 10:43:06.575198+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 1,
+      "without_touch": 1,
+      "newest_occurred_at": "2026-08-26 15:58:35+00:00",
+      "newest_imported_at": "2026-08-29 07:19:38.581666+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "interested",
+      "count": 4,
+      "without_touch": 4,
+      "newest_occurred_at": "2026-06-29 15:58:49+00:00",
+      "newest_imported_at": "2026-08-30 10:38:07.077318+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "out_of_office",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-05 14:13:32+00:00",
+      "newest_imported_at": "2026-11-05 14:18:30.241350+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 5,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-10-26 18:13:15+00:00",
+      "newest_imported_at": "2026-10-26 18:25:35.318530+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 3,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-10-23 15:23:18+00:00",
+      "newest_imported_at": "2026-10-23 15:46:51.768959+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "question",
+      "count": 13,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-17 10:07:17+00:00",
+      "newest_imported_at": "2026-11-17 10:09:38.306173+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "question",
+      "count": 4,
+      "without_touch": 2,
+      "newest_occurred_at": "2026-11-06 10:44:51+00:00",
+      "newest_imported_at": "2026-11-06 10:49:27.953388+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "email",
+      "classification": "temporary_delivery_failure",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-10-25 18:05:20+00:00",
+      "newest_imported_at": "2026-10-25 18:21:00.046447+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "human_unknown",
+      "count": 4,
+      "without_touch": 4,
+      "newest_occurred_at": "2026-12-03 09:15:29+00:00",
+      "newest_imported_at": "2026-12-03 09:17:54.975229+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "human_unknown",
+      "count": 28,
+      "without_touch": 28,
+      "newest_occurred_at": "2026-11-29 21:11:01+00:00",
+      "newest_imported_at": "2026-11-29 21:15:55.808506+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "interested",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-10-23 13:51:45+00:00",
+      "newest_imported_at": "2026-10-23 13:54:09.865792+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "interested",
+      "count": 3,
+      "without_touch": 3,
+      "newest_occurred_at": "2026-11-23 13:03:55+00:00",
+      "newest_imported_at": "2026-11-23 13:04:05.325811+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "not_interested",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-05 17:33:06+00:00",
+      "newest_imported_at": "2026-11-05 17:33:23.432066+00:00"
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "question",
+      "count": 4,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-05 14:55:19+00:00",
+      "newest_imported_at": "2026-11-05 14:57:03.425145+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "question",
+      "count": 15,
+      "without_touch": 11,
+      "newest_occurred_at": "2026-11-30 10:13:10+00:00",
+      "newest_imported_at": "2026-11-30 10:15:16.266385+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "telegram",
+      "classification": "system_acknowledgement",
+      "count": 4,
+      "without_touch": 4,
+      "newest_occurred_at": "2026-11-26 16:34:52+00:00",
+      "newest_imported_at": "2026-11-26 16:59:17.786045+00:00"
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "business_name": "Весёлая расчёска",
+      "channel": "vk",
+      "classification": "human_unknown",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-08-24 12:15:48.379530+00:00",
+      "newest_imported_at": "2026-08-24 12:15:48.379530+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 26,
+      "without_touch": 9,
+      "newest_occurred_at": "2026-09-22 00:20:27+00:00",
+      "newest_imported_at": "2026-10-06 11:57:00.532942+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "interested",
+      "count": 7,
+      "without_touch": 5,
+      "newest_occurred_at": "2026-09-14 11:33:36+00:00",
+      "newest_imported_at": "2026-09-17 11:37:45.966229+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "not_interested",
+      "count": 8,
+      "without_touch": 6,
+      "newest_occurred_at": "2026-09-11 18:16:06+00:00",
+      "newest_imported_at": "2026-09-17 11:37:45.966229+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "out_of_office",
+      "count": 7,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-09-13 12:04:26+00:00",
+      "newest_imported_at": "2026-09-13 12:08:02.226817+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 26,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-09-13 17:09:39+00:00",
+      "newest_imported_at": "2026-09-13 17:15:39.375509+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "question",
+      "count": 43,
+      "without_touch": 1,
+      "newest_occurred_at": "2026-10-14 12:58:26+00:00",
+      "newest_imported_at": "2026-10-14 13:07:26.007125+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "system_acknowledgement",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-09-09 10:49:58+00:00",
+      "newest_imported_at": "2026-09-09 10:53:36.286000+00:00"
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "business_name": "ЛокалОС",
+      "channel": "email",
+      "classification": "temporary_delivery_failure",
+      "count": 12,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-09-12 16:45:45+00:00",
+      "newest_imported_at": "2026-09-12 19:16:11.219107+00:00"
+    },
+    {
+      "client_business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "business_name": "Органика",
+      "channel": "telegram",
+      "classification": "question",
+      "count": 5,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-08 05:59:08+00:00",
+      "newest_imported_at": "2026-11-08 06:00:02.080633+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "bounce",
+      "count": 9,
+      "without_touch": 9,
+      "newest_occurred_at": "2026-07-30 13:29:06+00:00",
+      "newest_imported_at": "2026-08-30 10:29:26.162703+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "complaint",
+      "count": 1,
+      "without_touch": 1,
+      "newest_occurred_at": "2026-11-23 04:38:17+00:00",
+      "newest_imported_at": "2026-11-23 06:00:23.414842+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "human_unknown",
+      "count": 52,
+      "without_touch": 26,
+      "newest_occurred_at": "2026-11-29 02:40:26+00:00",
+      "newest_imported_at": "2026-12-03 07:02:29.692449+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "interested",
+      "count": 5,
+      "without_touch": 4,
+      "newest_occurred_at": "2026-10-31 10:46:40+00:00",
+      "newest_imported_at": "2026-10-31 10:56:46.599324+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "not_interested",
+      "count": 6,
+      "without_touch": 3,
+      "newest_occurred_at": "2026-11-23 06:27:27+00:00",
+      "newest_imported_at": "2026-11-23 06:30:30.887450+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "out_of_office",
+      "count": 119,
+      "without_touch": 15,
+      "newest_occurred_at": "2026-11-26 09:51:43+00:00",
+      "newest_imported_at": "2026-11-27 07:00:54.016525+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "permanent_delivery_failure",
+      "count": 33,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-11-19 09:04:49+00:00",
+      "newest_imported_at": "2026-11-19 09:07:15.880995+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "question",
+      "count": 109,
+      "without_touch": 31,
+      "newest_occurred_at": "2026-12-05 09:46:49+00:00",
+      "newest_imported_at": "2026-12-07 07:04:47.714357+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "email",
+      "classification": "system_acknowledgement",
+      "count": 17,
+      "without_touch": 3,
+      "newest_occurred_at": "2026-11-23 07:40:29+00:00",
+      "newest_imported_at": "2026-11-23 07:45:51.723491+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "telegram",
+      "classification": "human_unknown",
+      "count": 1,
+      "without_touch": 1,
+      "newest_occurred_at": "2026-05-13 16:51:09+00:00",
+      "newest_imported_at": "2026-08-30 10:01:56.342692+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "telegram",
+      "classification": "not_interested",
+      "count": 2,
+      "without_touch": 2,
+      "newest_occurred_at": "2026-08-28 13:58:22+00:00",
+      "newest_imported_at": "2026-08-30 10:01:56.342692+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "classification": "human_unknown",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-08-20 12:41:07.036343+00:00",
+      "newest_imported_at": "2026-08-20 12:41:07.036343+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "classification": "interested",
+      "count": 2,
+      "without_touch": 2,
+      "newest_occurred_at": "2026-08-27 15:21:57.871008+00:00",
+      "newest_imported_at": "2026-08-27 15:21:57.865965+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "classification": "not_interested",
+      "count": 3,
+      "without_touch": 2,
+      "newest_occurred_at": "2026-08-30 08:49:36.409667+00:00",
+      "newest_imported_at": "2026-08-30 08:49:36.409667+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "classification": "question",
+      "count": 3,
+      "without_touch": 3,
+      "newest_occurred_at": "2026-08-28 14:25:35.446060+00:00",
+      "newest_imported_at": "2026-08-28 14:25:35.446060+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk",
+      "classification": "system_acknowledgement",
+      "count": 2,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-08-20 12:41:07.036343+00:00",
+      "newest_imported_at": "2026-08-20 12:41:07.036343+00:00"
+    },
+    {
+      "client_business_id": null,
+      "business_name": null,
+      "channel": "vk_manual",
+      "classification": "not_interested",
+      "count": 1,
+      "without_touch": 0,
+      "newest_occurred_at": "2026-08-24 08:27:19.514350+00:00",
+      "newest_imported_at": "2026-08-24 08:27:19.514350+00:00"
+    }
+  ],
+  "room_history": [
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 13
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "source_channel": "telegram",
+      "direction": "inbound",
+      "count": 10
+    },
+    {
+      "client_business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "source_channel": "telegram",
+      "direction": "outgoing",
+      "count": 4
+    },
+    {
+      "client_business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "source_channel": "telegram",
+      "direction": "inbound",
+      "count": 5
+    },
+    {
+      "client_business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 15
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 24
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "email",
+      "direction": "outbound",
+      "count": 129
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "email",
+      "direction": "room",
+      "count": 48
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "telegram",
+      "direction": "inbound",
+      "count": 26
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "telegram",
+      "direction": "outgoing",
+      "count": 22
+    },
+    {
+      "client_business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "source_channel": "telegram",
+      "direction": "room",
+      "count": 25
+    },
+    {
+      "client_business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 49
+    },
+    {
+      "client_business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 2
+    },
+    {
+      "client_business_id": "localos-platform-telegram-radar",
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 4
+    },
+    {
+      "client_business_id": null,
+      "source_channel": "email",
+      "direction": "inbound",
+      "count": 9
+    },
+    {
+      "client_business_id": null,
+      "source_channel": "telegram",
+      "direction": "inbound",
+      "count": 2
+    }
+  ],
+  "indexes": [
+    {
+      "tablename": "outreach_inbound_events",
+      "indexname": "idx_outreach_inbound_lead_time",
+      "indexdef": "CREATE INDEX idx_outreach_inbound_lead_time ON public.outreach_inbound_events USING btree (lead_id, occurred_at DESC)"
+    },
+    {
+      "tablename": "outreach_inbound_events",
+      "indexname": "idx_outreach_inbound_workstream_human",
+      "indexdef": "CREATE INDEX idx_outreach_inbound_workstream_human ON public.outreach_inbound_events USING btree (workstream_id, occurred_at, created_at) WHERE (is_human = true)"
+    },
+    {
+      "tablename": "outreach_inbound_events",
+      "indexname": "outreach_inbound_events_pkey",
+      "indexdef": "CREATE UNIQUE INDEX outreach_inbound_events_pkey ON public.outreach_inbound_events USING btree (id)"
+    },
+    {
+      "tablename": "outreach_inbound_events",
+      "indexname": "uq_outreach_inbound_provider_event",
+      "indexdef": "CREATE UNIQUE INDEX uq_outreach_inbound_provider_event ON public.outreach_inbound_events USING btree (channel, provider_event_id) WHERE (provider_event_id IS NOT NULL)"
+    },
+    {
+      "tablename": "outreach_thread_bindings",
+      "indexname": "idx_outreach_thread_binding_poll",
+      "indexdef": "CREATE INDEX idx_outreach_thread_binding_poll ON public.outreach_thread_bindings USING btree (channel, sender_account_id, status, last_processed_at) WHERE (status = 'active'::text)"
+    },
+    {
+      "tablename": "outreach_thread_bindings",
+      "indexname": "idx_outreach_thread_binding_workstream",
+      "indexdef": "CREATE INDEX idx_outreach_thread_binding_workstream ON public.outreach_thread_bindings USING btree (workstream_id, status, updated_at DESC)"
+    },
+    {
+      "tablename": "outreach_thread_bindings",
+      "indexname": "outreach_thread_bindings_pkey",
+      "indexdef": "CREATE UNIQUE INDEX outreach_thread_bindings_pkey ON public.outreach_thread_bindings USING btree (id)"
+    },
+    {
+      "tablename": "outreach_thread_bindings",
+      "indexname": "uq_outreach_thread_binding_active_peer",
+      "indexdef": "CREATE UNIQUE INDEX uq_outreach_thread_binding_active_peer ON public.outreach_thread_bindings USING btree (sender_account_id, channel, external_peer_id) WHERE (status = 'active'::text)"
+    }
+  ],
+  "label_table_search": [
+    {
+      "table_name": "aiagentconversations"
+    },
+    {
+      "table_name": "operatorconversations"
+    }
+  ],
+  "query_limitations": {
+    "sync_latest": {
+      "error_type": "QueryCanceled",
+      "pgcode": "57014"
+    }
+  },
+  "http_probes": [
+    {
+      "path": "/api/outreach/messages?presentation=replies",
+      "status": 401,
+      "content_type": "application/json",
+      "json_keys": [
+        "error"
+      ]
+    },
+    {
+      "path": "/api/outreach/sender-accounts",
+      "status": 401,
+      "content_type": "application/json",
+      "json_keys": [
+        "error"
+      ]
+    },
+    {
+      "path": "/api/partnership/prepared-messages",
+      "status": 401,
+      "content_type": "application/json",
+      "json_keys": [
+        "error"
+      ]
+    },
+    {
+      "path": "/api/partnership/continuations",
+      "status": 401,
+      "content_type": "application/json",
+      "json_keys": [
+        "error"
+      ]
+    },
+    {
+      "path": "/api/operator/mobile/platform/outreach",
+      "status": 404,
+      "content_type": "application/json",
+      "json_keys": [
+        "error"
+      ]
+    },
+    {
+      "path": "/ready",
+      "status": 200,
+      "content_type": "application/json",
+      "json_keys": [
+        "status"
+      ]
+    }
+  ],
+  "dashboard_asset_graph": {
+    "observed_at": "2026-12-09T19:31:15.329240+00:00",
+    "entry": [
+      "index-DMSEAu0V.js",
+      "react-core-BaurSN4A.js",
+      "date-utils-BOGabufX.js",
+      "vendor-QrEoce_h.js",
+      "router-B2E9IkAr.js",
+      "icons-D-W9eqMe.js",
+      "query-CzGBlCto.js"
+    ],
+    "reachable_count": 223,
+    "features": [
+      {
+        "file": "PartnershipsMobileModule-BTSh3bSq.js",
+        "sha256": "03ed67bfe78584cf86983eab7e2c2d8c1e3f2c7610e5c7f1f318c7497765d357",
+        "hits": [],
+        "refs": [
+          "PartnershipResults-SdaezHUB.js"
+        ]
+      },
+      {
+        "file": "PartnershipResults-SdaezHUB.js",
+        "sha256": "587df215fc11c4da2758ff97585d78bd581e5a7614857e308957134e1de128cf",
+        "hits": [
+          "Результат последнего импорта",
+          "Исправить контакт",
+          "Показать сохранённые черновики",
+          "История переписки ожидает проверки",
+          "prepared-messages"
+        ],
+        "refs": []
+      },
+      {
+        "file": "OutreachMessageQueue-CZ6cRNyz.js",
+        "sha256": "4688c3345833c1ba5cb1c6a87caabc7d9b89abc0a891b89da6eb21338296ef10",
+        "hits": [
+          "Входящие ответы",
+          "reply_last_sync_at"
+        ],
+        "refs": []
+      },
+      {
+        "file": "PartnershipSearchPage-LoauQET0.js",
+        "sha256": "c711571a1bebe58acf481ccca0a52c4fae27343a2f71d00226e55b1239196b66",
+        "hits": [],
+        "refs": [
+          "PartnershipResults-SdaezHUB.js",
+          "OutreachMessageQueue-CZ6cRNyz.js",
+          "OutreachContinuation-BNxF-g8Y.js",
+          "OutreachLearningInsights-DUMoHXB7.js",
+          "PartnershipAnalyticsPanels-ob8Tl8LT.js",
+          "PartnershipLeadDetailDrawer-CokcUmDY.js"
+        ]
+      }
+    ],
+    "served_index_sha256": "91823fa38c0feb0cd979bf49c8a46b452fe98d8e817c83c8898411311a645ece",
+    "disk_index_sha256": "472e8b5fc8573a6aa1aadf889ad09cb03153d823c5ff3637fdb43bc4e8bf58cd"
+  },
+  "served_asset_readback": [
+    {
+      "file": "index-DMSEAu0V.js",
+      "status": 200,
+      "served_sha256": "878bee289222e1fd8921ca35e99444952144e88809f8dce19f8b2205fec1dc56",
+      "disk_sha256": "878bee289222e1fd8921ca35e99444952144e88809f8dce19f8b2205fec1dc56"
+    },
+    {
+      "file": "PartnershipSearchPage-LoauQET0.js",
+      "status": 200,
+      "served_sha256": "c711571a1bebe58acf481ccca0a52c4fae27343a2f71d00226e55b1239196b66",
+      "disk_sha256": "c711571a1bebe58acf481ccca0a52c4fae27343a2f71d00226e55b1239196b66"
+    },
+    {
+      "file": "PartnershipResults-SdaezHUB.js",
+      "status": 200,
+      "served_sha256": "587df215fc11c4da2758ff97585d78bd581e5a7614857e308957134e1de128cf",
+      "disk_sha256": "587df215fc11c4da2758ff97585d78bd581e5a7614857e308957134e1de128cf"
+    },
+    {
+      "file": "OutreachMessageQueue-CZ6cRNyz.js",
+      "status": 200,
+      "served_sha256": "4688c3345833c1ba5cb1c6a87caabc7d9b89abc0a891b89da6eb21338296ef10",
+      "disk_sha256": "4688c3345833c1ba5cb1c6a87caabc7d9b89abc0a891b89da6eb21338296ef10"
+    }
+  ],
+  "worker_log_summary": {
+    "lines": 87,
+    "sync_owners": {
+      "5e9ce7db-44d1-49dc-9aed-b35ed7174089": 9
+    },
+    "sync_markers": {
+      "email_done": 10,
+      "telegram_picked=25": 10,
+      "telegram_imported=0": 10,
+      "email_picked=1": 10,
+      "email_imported=1": 10,
+      "vk_picked=1": 10,
+      "vk_imported=0": 10,
+      "failed=0": 2,
+      "telegram_start": 10,
+      "telegram_done vk_start": 9,
+      "vk_done email_start": 9,
+      "deferred=0": 9,
+      "failed=8": 1,
+      "failed=25": 7
+    },
+    "tracebacks": 0
+  },
+  "pure_checks": {
+    "future_queued": "queued",
+    "paused_queued": "queued"
+  },
+  "dispatch_configuration": {
+    "OUTREACH_DISPATCH_BUSINESS_IDS": {
+      "count": 3,
+      "sha256": "3fdc2765540770c6de9e045f590440da04aae45de6b5775c05a569368b573c7d"
+    },
+    "OUTREACH_DISPATCH_PLATFORM_CAMPAIGN_IDS": {
+      "count": 290,
+      "sha256": "9488e3c78125eed6bc9e826c2cfc900d5e4a3f6c7b890c72b7177c44d5eba246"
+    },
+    "OUTREACH_REPLY_SYNC_FAIL_CLOSED": null,
+    "OUTREACH_EMAIL_THREAD_SYNC_ENABLED": "true",
+    "OUTREACH_THREAD_SYNC_BUSINESS_IDS": {
+      "count": 2,
+      "sha256": "3f84b4e541f88ade27c9f2a57469ac3ef9ecc943f92426d7a75cfbb302ad9a2a"
+    }
+  }
+}

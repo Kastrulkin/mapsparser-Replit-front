@@ -82,6 +82,7 @@ def _load_email_senders(limit: int, sender_account_id: str | None = None) -> lis
 def _load_queue_candidates(
     sender_account_id: str,
     campaign_id: str | None = None,
+    source_message_ids: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     conn = get_db_connection()
     try:
@@ -105,7 +106,13 @@ def _load_queue_candidates(
               AND q.channel = 'email'
               AND q.provider_name = 'native_email'
               AND q.delivery_status IN ('sent', 'delivered')
-              AND q.sent_at >= NOW() - INTERVAL '45 days'
+              AND (
+                    q.sent_at >= NOW() - INTERVAL '45 days'
+                    OR (
+                        q.sender_account_id = %s
+                        AND q.provider_message_id = ANY(%s)
+                    )
+              )
               AND (
                     (
                         creator.id IS NOT NULL
@@ -117,12 +124,14 @@ def _load_queue_candidates(
                         AND campaign.business_id = %s
                         AND workstream.workstream_type = 'client_partnership'
                         AND campaign.sender_mode = 'partner_business'
-                        AND campaign.policy_json->>'approval_mode' = %s
+                        AND campaign.policy_json->>'approval_mode' IN (%s,'ai_rules','riderra_followup')
                     )
               )
         """
         params: list[Any] = [
             sender_account_id,
+            sender_account_id,
+            [str(value).strip() for value in (source_message_ids or []) if str(value).strip()],
             RIDERRA_SENDER_ACCOUNT_ID,
             RIDERRA_BUSINESS_ID,
             RIDERRA_APPROVAL_MODE,
@@ -140,6 +149,7 @@ def _load_queue_candidates(
 def _load_email_reply_scope_candidates(
     sender_account_id: str,
     campaign_id: str | None = None,
+    source_message_ids: list[str] | None = None,
 ) -> list[dict[str, Any]]:
     """Load only approved author or canonical Riderra recipient scopes."""
     conn = get_db_connection()
@@ -170,7 +180,7 @@ def _load_email_reply_scope_candidates(
                         AND campaign.business_id = %s
                         AND workstream.workstream_type = 'client_partnership'
                         AND campaign.sender_mode = 'partner_business'
-                        AND campaign.policy_json->>'approval_mode' = %s
+                        AND campaign.policy_json->>'approval_mode' IN (%s,'ai_rules','riderra_followup')
                     )
               )
               AND contact.contact_type = 'email'
@@ -186,7 +196,58 @@ def _load_email_reply_scope_candidates(
                     )
                     OR (
                         q.delivery_status IN ('sent', 'delivered')
-                        AND q.sent_at >= NOW() - INTERVAL '45 days'
+                        AND (
+                            q.sent_at >= NOW() - INTERVAL '45 days'
+                            OR (
+                                q.sender_account_id = %s
+                                AND q.provider_message_id = ANY(%s)
+                            )
+                        )
+                    )
+                    OR (
+                        q.delivery_status = 'paused'
+                        AND q.error_text IN ('riderra_reply_preflight_unverified','riderra_followup_daily_capacity_reached','riderra_followup_reply_sync_cutoff_stale','riderra_followup_capacity_snapshot_stale')
+                        AND batch.status = 'approved'
+                        AND campaign.status = 'paused'
+                        AND campaign.approved_at IS NOT NULL
+                        AND campaign.approved_snapshot_hash IS NOT NULL
+                        AND touch.status = 'paused'
+                        AND (
+                            (campaign.policy_json->>'approval_mode' = 'riderra_template'
+                             AND campaign.policy_json->>'riderra_template_authorization_id'
+                                 = 'a07c62ef-1068-46a0-b1a4-1b7e6fe34f86'
+                             AND NOT EXISTS (
+                                 SELECT 1 FROM outreach_sender_account_events newer_permission
+                                 JOIN outreach_sender_account_events current_permission
+                                   ON current_permission.id = 'a07c62ef-1068-46a0-b1a4-1b7e6fe34f86'::uuid
+                                 WHERE newer_permission.sender_account_id = q.sender_account_id
+                                   AND newer_permission.event_type = 'permission_changed'
+                                   AND (newer_permission.created_at, newer_permission.id)
+                                       > (current_permission.created_at, current_permission.id)
+                             ))
+                            OR
+                            (campaign.policy_json->>'approval_mode' = 'riderra_followup'
+                             AND campaign.policy_json->>'riderra_followup_package_sha256'
+                                 = 'e76e8b73ffb10be39fb8de1353832c26aaca7c95b724af05c7a9c6a5e10a68a6'
+                             AND EXISTS (
+                                 SELECT 1 FROM outreach_sender_account_events current_permission
+                                 WHERE current_permission.id=(campaign.policy_json->>'riderra_followup_authorization_id')::uuid
+                                   AND current_permission.sender_account_id=q.sender_account_id
+                                   AND current_permission.event_type='permission_changed'
+                                   AND current_permission.payload_json->>'permission_kind'='riderra_buyer_followup'
+                                   AND current_permission.payload_json->>'state'='active'
+                                   AND current_permission.payload_json->>'authorization_reference'='codex:01a080aa-f3ca-7fe2-8e8d-d560a9f634b7/2026-11-19-followups534-user-send-v1'
+                             )
+                             AND NOT EXISTS (
+                                 SELECT 1 FROM outreach_sender_account_events newer_permission
+                                 JOIN outreach_sender_account_events current_permission
+                                   ON current_permission.id=(campaign.policy_json->>'riderra_followup_authorization_id')::uuid
+                                 WHERE newer_permission.sender_account_id=q.sender_account_id
+                                   AND newer_permission.event_type='permission_changed'
+                                   AND newer_permission.payload_json->>'permission_kind'='riderra_buyer_followup'
+                                   AND (newer_permission.created_at,newer_permission.id)>(current_permission.created_at,current_permission.id)
+                             ))
+                        )
                     )
               )
         """
@@ -195,11 +256,13 @@ def _load_email_reply_scope_candidates(
             RIDERRA_SENDER_ACCOUNT_ID,
             RIDERRA_BUSINESS_ID,
             RIDERRA_APPROVAL_MODE,
+            sender_account_id,
+            [str(value).strip() for value in (source_message_ids or []) if str(value).strip()],
         ]
         if campaign_id:
             query += " AND touch.campaign_id = %s"
             params.append(campaign_id)
-        query += " ORDER BY COALESCE(q.sent_at, q.created_at) ASC LIMIT 1000"
+        query += " ORDER BY COALESCE(q.sent_at, q.created_at) ASC"
         cursor.execute(query, params)
         return [dict(row) for row in cursor.fetchall()]
     finally:
@@ -212,7 +275,7 @@ def _load_non_author_queue_candidates(
 ) -> list[dict[str, Any]]:
     conn = get_db_connection()
     try:
-        cursor = conn.cursor()
+        cursor = conn.cursor(name="outreach_non_author_history")
         query = """
             SELECT q.id, q.lead_id, q.workstream_id, q.campaign_touch_id,
                    q.provider_message_id,
@@ -242,7 +305,7 @@ def _load_non_author_queue_candidates(
                       AND campaign.business_id = %s
                       AND workstream.workstream_type = 'client_partnership'
                       AND campaign.sender_mode = 'partner_business'
-                      AND COALESCE(campaign.policy_json->>'approval_mode', '') = %s
+                      AND COALESCE(campaign.policy_json->>'approval_mode', '') IN (%s,'ai_rules','riderra_followup')
                       AND q.sent_at >= NOW() - INTERVAL '45 days'
                   )
               )
@@ -256,25 +319,47 @@ def _load_non_author_queue_candidates(
         if campaign_id:
             query += " AND touch.campaign_id = %s"
             params.append(campaign_id)
-        query += " ORDER BY q.sent_at DESC LIMIT 1001"
+        query += " ORDER BY q.sent_at DESC, q.id DESC"
         cursor.execute(query, params)
-        rows = [dict(row) for row in cursor.fetchall()]
-        if len(rows) > 1000:
-            raise EmailAdapterError(
-                "email_reply_sync_non_author_scope_limit_exceeded",
-                "Non-author reply scope exceeds the bounded synchronization limit",
-            )
+        # Read the complete stable database cursor in bounded pages. A historical
+        # row count is not a mailbox-message count; do not silently truncate it.
+        rows = []
+        while True:
+            page = cursor.fetchmany(250)
+            if not page:
+                break
+            rows.extend(dict(row) for row in page)
+            if len(rows) > 20000:
+                raise EmailAdapterError(
+                    "email_reply_sync_non_author_scope_limit_exceeded",
+                    "Non-author reply scope exceeds the paginated safety limit",
+                )
         return rows
     finally:
         conn.close()
 
 
+def partition_reply_scopes(primary_addresses, ordinary_candidates):
+    ordinary_addresses = normalize_recipient_scope([
+        str(item.get("recipient_value") or "") for item in ordinary_candidates]) if ordinary_candidates else []
+    overlap = set(primary_addresses).intersection(ordinary_addresses)
+    return ([address for address in ordinary_addresses if address not in overlap],
+            [item for item in ordinary_candidates if normalize_email(item.get("recipient_value")) in overlap])
+
+
 def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -> dict[str, Any] | None:
+    direct = str(reply.get("in_reply_to") or "").strip().lower()
+    direct_matches = [item for item in candidates if direct and
+        str(item.get("provider_message_id") or "").strip().lower() == direct]
+    if len(direct_matches) == 1:
+        return direct_matches[0]
     references = _reference_tokens(reply)
-    for candidate in candidates:
-        message_id = str(candidate.get("provider_message_id") or "").strip().lower()
-        if message_id and message_id in references:
-            return candidate
+    referenced = [item for item in candidates if item.get("provider_message_id") and
+        str(item["provider_message_id"]).strip().lower() in references]
+    if len(referenced) == 1:
+        return referenced[0]
+    if direct_matches or referenced:
+        return None
     from_email = normalize_email(reply.get("from_email"))
     dsn_recipients = {
         normalize_email(value)
@@ -283,6 +368,7 @@ def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -
     }
     occurred_at = reply.get("occurred_at")
     body_lower = str(reply.get("body") or "").lower()
+    matched = []
     for candidate in candidates:
         recipient = normalize_email(candidate.get("recipient_value"))
         sent_at = candidate.get("sent_at")
@@ -293,8 +379,8 @@ def _match_queue_item(reply: dict[str, Any], candidates: list[dict[str, Any]]) -
             or recipient in dsn_recipients
             or recipient in body_lower
         ):
-            return candidate
-    return None
+            matched.append(candidate)
+    return matched[0] if len(matched) == 1 else None
 
 
 def _quarantine_unmatched_scoped_message(sender, reply, scope_candidates):
@@ -386,6 +472,34 @@ def _sync_known_email_threads(
         return {"bound": 0, "imported": 0, "duplicates": 0, "processed_event_ids": set()}
     sender_id = str(sender.get("id") or "")
     summary = {"bound": 0, "imported": 0, "duplicates": 0, "processed_event_ids": set()}
+    # Native campaign thread references take precedence over address-level bindings.
+    # This also retains campaign/touch linkage for a completed first-touch sequence.
+    native_candidates = _load_non_author_queue_candidates(sender_id)
+    remaining_inbox = []
+    for message in inbox_messages:
+        references = _reference_tokens(message)
+        native_match = next((candidate for candidate in native_candidates
+            if str(candidate.get("provider_message_id") or "").strip().lower() in references), None)
+        if native_match:
+            classification = classify_inbound_event({
+                "classification": message.get("dsn_classification"),
+                "subject": message.get("subject"), "body": message.get("body"),
+                "raw_reply": message.get("body"),
+                "auto_submitted": message.get("auto_submitted"), "precedence": message.get("precedence"),
+            })
+            if classification.get("is_human"):
+                status = _record_human_reply(native_match, sender, message, classification)
+            else:
+                status = _record_technical_event(native_match, sender, message, classification)
+            if status not in {"recorded", "duplicate"}:
+                raise RuntimeError("native_campaign_reply_import_failed")
+            summary["processed_event_ids"].add(str(message.get("provider_event_id") or ""))
+            if status == "recorded":
+                summary["imported"] += 1
+            elif status == "duplicate":
+                summary["duplicates"] += 1
+            continue
+        remaining_inbox.append(message)
     conn = get_db_connection()
     try:
         cursor = conn.cursor()
@@ -407,7 +521,7 @@ def _sync_known_email_threads(
                     external_thread_id=str(message.get("message_id") or "") or None,
                 )
                 summary["bound"] += 1
-        for message in inbox_messages:
+        for message in remaining_inbox:
             provider_event_id = str(message.get("provider_event_id") or "")
             binding = resolve_known_contact_binding(
                 cursor,
@@ -663,19 +777,23 @@ def _record_human_reply(
         "system:email_reply_sync",
         provider_name="native_email",
         provider_account_id=str(sender.get("id") or ""),
-        provider_message_id=str(reply.get("provider_event_id") or ""),
+        provider_message_id=(str(reply.get("message_id") or "").strip().lower()
+                             or str(reply.get("provider_event_id") or "")),
         reply_created_at=reply.get("occurred_at"),
         prefer_ai=False,
         inbound_classification_override=classification["classification"],
         inbound_payload={
             "subject": reply.get("subject"),
+            "message_id": reply.get("message_id"),
+            "in_reply_to": reply.get("in_reply_to"),
+            "references": reply.get("references"),
             "auto_submitted": reply.get("auto_submitted"),
             "precedence": reply.get("precedence"),
         },
     )
-    if reaction:
-        return "recorded"
-    return "duplicate" if reaction_error == "Reaction already recorded" else "failed"
+    if reaction_error == "Reaction already recorded":
+        return "duplicate"
+    return "recorded" if reaction else "failed"
 
 
 def _sync_legacy_non_author_sender(
@@ -826,14 +944,32 @@ def sync_email_replies(
         sender_id = str(sender.get("id") or "")
         sync_started_at = datetime.now(timezone.utc)
         window_started_at = sync_started_at - timedelta(days=45, minutes=10)
+        bootstrap_claim = None
         recipient_emails: list[str] = []
         folder_receipts: list[dict[str, Any]] = []
+        sender_unmatched_messages: list[dict[str, Any]] = []
         try:
+            # A claim is only an expiring, protected request to inspect an old
+            # existing thread.  It cannot queue or dispatch anything.
+            if sender_id == RIDERRA_SENDER_ACCOUNT_ID:
+                from services.riderra_followup_sync_claim_service import active_sync_claim
+                claim_conn = get_db_connection()
+                try:
+                    claim_cursor = claim_conn.cursor()
+                    bootstrap_claim = active_sync_claim(claim_cursor, sender_id)
+                finally:
+                    claim_conn.close()
+                if bootstrap_claim:
+                    window_started_at = min(
+                        window_started_at,
+                        bootstrap_claim['history_since'] - timedelta(minutes=10),
+                    )
             scope_candidates = _load_email_reply_scope_candidates(
                 sender_id,
                 campaign_id=campaign_id,
+                source_message_ids=(bootstrap_claim or {}).get('prior_rfc_message_ids'),
             )
-            if not scope_candidates:
+            if not scope_candidates and not bootstrap_claim:
                 legacy = _sync_legacy_non_author_sender(
                     sender,
                     campaign_id=campaign_id,
@@ -856,20 +992,11 @@ def sync_email_replies(
             recipient_emails = normalize_recipient_scope([
                 str(candidate.get("recipient_value") or "")
                 for candidate in scope_candidates
-            ])
-            non_author_recipient_emails = (
-                normalize_recipient_scope([
-                    str(candidate.get("recipient_value") or "")
-                    for candidate in non_author_candidates
-                ])
-                if non_author_candidates
-                else []
-            )
-            if set(recipient_emails).intersection(non_author_recipient_emails):
-                raise EmailAdapterError(
-                    "email_reply_sync_recipient_scope_overlap",
-                    "One recipient belongs to both author and non-author reply scopes",
-                )
+            ] + list((bootstrap_claim or {}).get('recipients') or []))
+            # Shared addresses are fetched once and resolved across both native
+            # lanes by message references; an overlap alone is not an outage.
+            non_author_recipient_emails, overlap_candidates = partition_reply_scopes(
+                recipient_emails, non_author_candidates)
             remaining_message_limit = configured_complete_limit
             scoped_messages: list[dict[str, Any]] = []
             for mailbox_role in COMPLETE_REPLY_MAILBOX_ROLES:
@@ -880,11 +1007,25 @@ def sync_email_replies(
                     until_at=sync_started_at,
                     max_messages=remaining_message_limit,
                     recipient_emails=recipient_emails,
+                    timeout=max(20, min(int(os.getenv("OUTREACH_EMAIL_IMAP_OPERATION_TIMEOUT_SECONDS", "20")), 60)),
+                    total_timeout=max(120, min(int(os.getenv("OUTREACH_EMAIL_COMPLETE_SYNC_TOTAL_TIMEOUT_SECONDS", "120")), 300)),
                 )
                 folder_receipt = mailbox_window["folder"]
                 folder_receipts.append(folder_receipt)
                 remaining_message_limit -= int(folder_receipt.get("candidate_uid_count") or 0)
                 scoped_messages.extend(mailbox_window["messages"])
+            # One historic Dook thread predates native queue recording.  The
+            # protected claim lets the sole worker observe its actual Sent
+            # header; the helper records only that exact primary proof and
+            # never manufactures a queue or an email_sent timeline entry.
+            if sender_id == RIDERRA_SENDER_ACCOUNT_ID and bootstrap_claim:
+                from services.riderra_dook_primary_receipt_service import materialize_dook_primary_receipt
+                sent_folder = next((folder for folder in folder_receipts if folder.get("role") == "sent"), {})
+                materialize_dook_primary_receipt(
+                    claim=bootstrap_claim,
+                    sent_messages=[message for message in scoped_messages if message.get("mailbox") == "sent"],
+                    folder=sent_folder,
+                )
             replies: list[dict[str, Any]] = []
             seen_messages: set[str] = set()
             for message in scoped_messages:
@@ -900,7 +1041,13 @@ def sync_email_replies(
                 "duplicates": 0,
                 "processed_event_ids": set(),
             }
-            candidates = _load_queue_candidates(sender_id, campaign_id=campaign_id)
+            candidates = _load_queue_candidates(
+                sender_id,
+                campaign_id=campaign_id,
+                source_message_ids=(bootstrap_claim or {}).get('prior_rfc_message_ids'),
+            )
+            known_ids = {str(item.get("id")) for item in candidates}
+            candidates.extend(item for item in overlap_candidates if str(item.get("id")) not in known_ids)
             sender_imported = 0
             sender_unmatched = 0
             sender_processing_failures = 0
@@ -916,6 +1063,12 @@ def sync_email_replies(
                         continue
                     summary["unmatched"] += 1
                     sender_unmatched += 1
+                    sender_unmatched_messages.append({
+                        "provider_event_id": str(reply.get("provider_event_id") or ""),
+                        "message_id": str(reply.get("message_id") or ""),
+                        "mailbox": str(reply.get("mailbox") or ""),
+                        "mailbox_uid": str(reply.get("mailbox_uid") or ""),
+                    })
                     continue
                 summary["matched"] += 1
                 classification = classify_inbound_event({
@@ -966,6 +1119,8 @@ def sync_email_replies(
                         until_at=sync_started_at,
                         max_messages=remaining_message_limit,
                         recipient_emails=non_author_recipient_emails,
+                        timeout=max(20, min(int(os.getenv("OUTREACH_EMAIL_IMAP_OPERATION_TIMEOUT_SECONDS", "20")), 60)),
+                    total_timeout=max(120, min(int(os.getenv("OUTREACH_EMAIL_COMPLETE_SYNC_TOTAL_TIMEOUT_SECONDS", "120")), 300)),
                     )
                     remaining_message_limit -= int(
                         mailbox_window["folder"].get("candidate_uid_count") or 0
@@ -1003,6 +1158,13 @@ def sync_email_replies(
                             continue
                         summary["unmatched"] += 1
                         non_author_unmatched += 1
+                        sender_unmatched_messages.append({
+                            "scope": "non_author_queue_match",
+                            "provider_event_id": str(reply.get("provider_event_id") or ""),
+                            "message_id": str(reply.get("message_id") or ""),
+                            "mailbox": str(reply.get("mailbox") or ""),
+                            "mailbox_uid": str(reply.get("mailbox_uid") or ""),
+                        })
                         continue
                     summary["matched"] += 1
                     classification = classify_inbound_event({
@@ -1026,6 +1188,13 @@ def sync_email_replies(
                     elif status == "unmatched":
                         summary["unmatched"] += 1
                         non_author_unmatched += 1
+                        sender_unmatched_messages.append({
+                            "scope": "non_author_record_reply",
+                            "provider_event_id": str(reply.get("provider_event_id") or ""),
+                            "message_id": str(reply.get("message_id") or ""),
+                            "mailbox": str(reply.get("mailbox") or ""),
+                            "mailbox_uid": str(reply.get("mailbox_uid") or ""),
+                        })
                     else:
                         non_author_processing_failures += 1
                 if non_author_processing_failures:
@@ -1058,6 +1227,14 @@ def sync_email_replies(
                     "unmatched": sender_unmatched,
                     "manual_threads_bound": int(known_threads["bound"]),
                 },
+                bootstrap_claim=(
+                    {
+                        'claim_id': bootstrap_claim['id'],
+                        'record_ids': bootstrap_claim['record_ids'],
+                        'history_since': bootstrap_claim['history_since'].isoformat(),
+                    }
+                    if bootstrap_claim else None
+                ),
             )
             conn = get_db_connection()
             try:
@@ -1156,6 +1333,9 @@ def sync_email_replies(
                         "failure_count": 1,
                         "folders": folder_receipts,
                         "error_code": error_code,
+                        "unmatched_messages": sender_unmatched_messages[:100],
+                        "error_stage": getattr(exc, "stage", None),
+                        "provider_reason": getattr(exc, "provider_reason", None),
                     },
                 )
                 if isinstance(exc, EmailAdapterError):

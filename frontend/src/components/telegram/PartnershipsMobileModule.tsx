@@ -810,19 +810,19 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
   );
   let next: { text: string; tab: PartnershipTab };
   if (counts.leads === 0)
-    next = { text: "Найдите первых кандидатов рядом", tab: "leads" };
+    next = { text: "Найти партнёров", tab: "leads" };
   else if (counts.drafts > 0)
-    next = { text: `Проверьте черновики: ${counts.drafts}`, tab: "drafts" };
+    next = { text: `Проверить черновики: ${counts.drafts}`, tab: "drafts" };
   else if (counts.ready > 0)
-    next = { text: `Соберите пакет из ${counts.ready} писем`, tab: "send" };
-  else next = { text: "Посмотрите ответы и результат", tab: "analytics" };
+    next = { text: `Подготовить письма к отправке · ${counts.ready}`, tab: "send" };
+  else next = { text: "Посмотреть ответы", tab: "analytics" };
 
   if (accessDenied) return <div className="space-y-3"><p role="alert" className="text-sm text-rose-200">{error || 'Доступ к этому бизнесу недоступен.'}</p><p className="text-sm text-zinc-400">Выберите доступный бизнес. Если сессия истекла, откройте LocalOS заново из бота.</p><button type="button" disabled={loading} onClick={() => void load()} className="min-h-11 rounded-[14px] bg-white/[0.05] px-4 text-sm disabled:opacity-50">Повторить проверку доступа</button></div>;
   if (scope?.kind === 'network') return <PartnershipResults scope={scope} mobile openWork={id => { if (id) openBusiness?.(id); else setError('Выберите карточку партнёра, чтобы открыть работу по его точке.'); }} />;
   if (!businessId)
     return (
       <div className="rounded-[22px] bg-amber-500/10 p-4 text-sm leading-6 text-amber-200 ring-1 ring-inset ring-amber-400/20">
-        Для работы с партнёрами сначала выберите конкретный бизнес.
+        Выберите бизнес, чтобы открыть его партнёров.
       </div>
     );
   if (!loading && access.allowed === false)
@@ -831,7 +831,7 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
         <section className="rounded-[24px] bg-gradient-to-br from-orange-500/[0.14] to-white/[0.035] p-5 ring-1 ring-inset ring-orange-400/20">
           <small className="font-semibold uppercase tracking-[0.13em] text-orange-400">Каталог · {totalCandidates}</small>
           <h2 className="mt-2 text-balance text-xl font-semibold">Выберите партнёров с похожей аудиторией</h2>
-          <p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">Все публичные карточки, поиск и shortlist доступны без тарифа. Персональные сообщения и отправка входят в «{access.required_tier_name || "Привлечение"}».</p>
+          <p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">Поиск и список избранного бесплатны. Сообщения доступны на тарифе «{access.required_tier_name || "Привлечение"}».</p>
         </section>
         <form onSubmit={(event) => { event.preventDefault(); void load(); }} className="flex gap-2">
           <label className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3.5 h-4 w-4 text-zinc-600" /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Название, город или категория" className="min-h-11 w-full rounded-[14px] bg-white/[0.04] pl-9 pr-3 text-xs ring-1 ring-inset ring-white/[0.07]" /></label>
@@ -839,13 +839,13 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
         </form>
         {error ? <div role="alert" className="rounded-[16px] bg-rose-500/10 p-3 text-xs leading-5 text-rose-200">{error}</div> : null}
         <div className="space-y-2">
-          {leads.map((lead) => <article key={lead.id} className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><b className="block truncate text-sm">{lead.name || "Компания"}</b><small className="mt-1 block truncate text-zinc-600">{[lead.category, lead.city].filter(Boolean).join(" · ") || lead.address || "Данные уточняются"}</small></div><span className="shrink-0 rounded-full bg-white/[0.05] px-2 py-1 text-[9px] text-zinc-400">★ {lead.rating && Number.isFinite(lead.rating) ? lead.rating.toFixed(1).replace(".", ",") : "—"}</span></div><div className="mt-3 flex items-center justify-between gap-3"><small className="text-zinc-600">{lead.reviews_count || 0} отзывов</small><button type="button" disabled={busy === `${lead.id}:catalog-shortlist`} onClick={() => void toggleCatalogShortlist(lead)} className="min-h-10 rounded-[13px] bg-white/[0.06] px-3 text-xs font-semibold text-zinc-200 ring-1 ring-inset ring-white/[0.08] active:scale-[0.96] disabled:opacity-50">{lead.catalog_shortlisted ? "В shortlist" : "Добавить"}</button></div></article>)}
+          {leads.map((lead) => <article key={lead.id} className="rounded-[20px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]"><div className="flex items-start justify-between gap-3"><div className="min-w-0"><b className="block truncate text-sm">{lead.name || "Компания"}</b><small className="mt-1 block truncate text-zinc-600">{[lead.category, lead.city].filter(Boolean).join(" · ") || lead.address || "Данные уточняются"}</small></div><span className="shrink-0 rounded-full bg-white/[0.05] px-2 py-1 text-[9px] text-zinc-400">★ {lead.rating && Number.isFinite(lead.rating) ? lead.rating.toFixed(1).replace(".", ",") : "—"}</span></div><div className="mt-3 flex items-center justify-between gap-3"><small className="text-zinc-600">{lead.reviews_count || 0} отзывов</small><button type="button" disabled={busy === `${lead.id}:catalog-shortlist`} onClick={() => void toggleCatalogShortlist(lead)} className="min-h-10 rounded-[13px] bg-white/[0.06] px-3 text-xs font-semibold text-zinc-200 ring-1 ring-inset ring-white/[0.08] active:scale-[0.96] disabled:opacity-50">{lead.catalog_shortlisted ? "В избранном" : "В избранное"}</button></div></article>)}
         </div>
         <a href={`/dashboard/profile?focus=subscription&return_to=${encodeURIComponent(`${miniAppPath()}?screen=partnerships`)}#subscription`} className="btn-iridescent flex min-h-12 w-full items-center justify-center rounded-[15px] px-4 text-center text-sm">Подготовить сообщения — тариф «Привлечение»</a>
       </div>
     );
   if (loadedBusiness !== businessId) return <p role="status">Загружаем сохранённые результаты…</p>;
-  if (!management && !accessDenied) return <div className="space-y-3"><PartnershipCollections key={businessId} businessId={businessId} mobile><PreparedPartnershipMessages key={businessId} businessId={businessId} mobile />{error && <p role="alert">{error}</p>}<PartnershipResultView key={businessId} businessId={businessId} focusLeadId={requestedLeadId || drafts.find(draft => draft.id === launch.draftId)?.lead_id} leads={resultLeads} letters={drafts} refresh={() => void load(false, { query: '', stage: 'all' })} edit={(leadId, partner) => { setManagement(true); setDraftLeadId(partner ? '' : leadId || ''); setTab(leadId && !partner ? 'drafts' : 'leads'); setSelectedLead(partner ? resultLeads.find(lead => lead.id === leadId) || null : null); }} launch={() => { setManagement(true); setTab('leads'); setShowIntake(true); }} /></PartnershipCollections></div>;
+  if (!management && !accessDenied) return <div className="space-y-3"><PartnershipCollections key={businessId} businessId={businessId} mobile>{error && <p role="alert">{error}</p>}<PartnershipResultView preparedMessages={<PreparedPartnershipMessages key={businessId} businessId={businessId} mobile />} key={businessId} businessId={businessId} focusLeadId={requestedLeadId || drafts.find(draft => draft.id === launch.draftId)?.lead_id} leads={resultLeads} letters={drafts} discuss={onDiscuss && (leadId => { const lead = resultLeads.find(item => item.id === leadId); if (lead) onDiscuss(lead); })} refresh={() => void load(false, { query: '', stage: 'all' })} edit={(leadId, partner) => { setManagement(true); setDraftLeadId(partner ? '' : leadId || ''); setTab(leadId && !partner ? 'drafts' : 'leads'); setSelectedLead(partner ? resultLeads.find(lead => lead.id === leadId) || null : null); }} launch={() => { setManagement(true); setTab('leads'); setShowIntake(true); }} /></PartnershipCollections></div>;
   const tabs: Array<[PartnershipTab, string]> = [
     ["overview", "Обзор"],
     ["leads", "Кандидаты"],
@@ -855,15 +855,15 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
   ];
   return (
     <div className="space-y-4">
-      <button type="button" className="min-h-11 text-sm underline" disabled={busy !== '' || drafts.some(draft => draft.has_local_edits)} onClick={() => { setManagement(false); setSelectedLead(null); setDraftLeadId(''); }}>Вернуться к готовому результату</button>
+      <button type="button" className="min-h-11 text-sm underline" disabled={busy !== '' || drafts.some(draft => draft.has_local_edits)} onClick={() => { setManagement(false); setSelectedLead(null); setDraftLeadId(''); }}>К подборке</button>
       <div className="pb-1">
-        <div role="navigation" aria-label="Разделы партнёрств" className="grid grid-cols-[1fr_1.4fr_1fr_1.2fr_1fr] gap-1 rounded-[16px] bg-white/[0.035] p-1 ring-1 ring-inset ring-white/[0.06]">
+        <div role="navigation" aria-label="Разделы партнёрств" className="miniapp-panel grid grid-cols-[1fr_1.4fr_1fr_1.2fr_1fr] gap-1 p-1">
           {tabs.map(([key, label]) => (
             <button
               key={key}
               onClick={() => { setTab(key); setDraftLeadId(""); }}
               aria-current={tab === key ? "page" : undefined}
-              className={`min-h-11 min-w-0 rounded-[13px] px-0.5 text-[11px] font-semibold sm:text-xs transition-[background-color,color,transform] active:scale-[0.96] ${tab === key ? "bg-zinc-700 text-white" : "text-zinc-400"}`}
+              className={`min-h-11 min-w-0 rounded-[13px] px-0.5 text-[11px] font-semibold sm:text-xs transition-[background-color,color,transform] focus-visible:outline focus-visible:outline-amber-300 active:scale-[0.96] ${tab === key ? "miniapp-bronze-active" : "text-stone-300"}`}
             >
               {label}
             </button>
@@ -895,7 +895,6 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
           <PartnershipResults scope={scope || {}} mobile openWork={() => setTab('leads')} />
           <button type="button" onClick={() => setTab('leads')} className="min-h-12 w-full rounded-[15px] bg-white/[0.06] px-4 py-3 text-left ring-1 ring-inset ring-white/[0.08]">
             <b className="block text-sm">Кому написали и что ответили</b>
-            <span className="text-xs text-zinc-400">Найдите компанию, выберите статус и откройте историю общения.</span>
           </button>
           <details><summary className="min-h-11 cursor-pointer py-3">Работа с кандидатами и отправками</summary>
           <section className="rounded-[24px] bg-gradient-to-br from-orange-500/[0.14] to-white/[0.035] p-5 ring-1 ring-inset ring-orange-400/20">
@@ -905,10 +904,6 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
             <h2 className="mt-2 text-xl font-semibold text-balance">
               Поиск и переговоры
             </h2>
-            <p className="mt-2 text-pretty text-xs leading-5 text-zinc-500">
-              Поиск, отбор, предложение и результаты собраны в одном маршруте.
-              Внешняя отправка остаётся под вашим контролем.
-            </p>
             <button
               onClick={() => setTab(next.tab)}
               className="btn-iridescent mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-[15px] text-sm"
@@ -1001,7 +996,7 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
               Добавить
             </button>
           </div>
-          <p role="status" className="text-xs text-zinc-400">Найдено: {totalCandidates}. {totalCandidates ? "Откройте компанию, чтобы посмотреть письма и ответы." : query.trim() || stage !== "all" ? "Измените условия поиска или сбросьте фильтры." : "Начните с поиска компаний или добавьте готовый список."}</p>
+          <p role="status" className="text-xs text-zinc-400">{totalCandidates ? `Найдено компаний: ${totalCandidates}` : query.trim() || stage !== "all" ? "По этим фильтрам компаний нет." : "Найдите компании или добавьте список."}</p>
           <AnimatePresence initial={false}>
             {showIntake ? (
               <motion.section
@@ -1012,7 +1007,7 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
                 className="overflow-hidden"
               >
                 <div className="space-y-3 rounded-[22px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]">
-                  <b className="text-sm">Найти компании на картах</b><p className="text-xs leading-5 text-zinc-400">Это отдельный поиск в Google и Яндекс.Картах. Поиск в Яндексе использует платный сбор данных; расходы зависят от объёма. Найденные компании появятся в списке, сообщения им не отправляются.</p>
+                  <b className="text-sm">Найти компании на картах</b><p className="text-xs leading-5 text-zinc-400">Поиск по Яндекс Картам платный. Расходы зависят от объёма сбора.</p>
                   <form onSubmit={geoSearch} className="grid grid-cols-2 gap-2">
                     <input
                       value={geo.city}
@@ -1542,7 +1537,7 @@ export const PartnershipsMobileModule = ({ scope, openBusiness, focusItemId, onD
           </div>
           <section className="rounded-[22px] bg-white/[0.04] p-4 ring-1 ring-inset ring-white/[0.07]">
             <div className="flex items-center justify-between">
-              <b className="text-sm">Воронка за 30 дней</b>
+              <b className="text-sm">Итоги за 30 дней</b>
               <BarChart3 className="h-5 w-5 text-orange-400" />
             </div>
             <div className="mt-3 space-y-2">
@@ -1729,7 +1724,7 @@ const LeadSheet = ({
               {lead.name || "Компания"}
             </SheetTitle>
             <SheetDescription className="mt-1 text-xs text-zinc-400">
-              {[lead.category, lead.city].filter(Boolean).join(" · ") || "Проверьте сведения и выберите следующий шаг."}
+              {[lead.category, lead.city].filter(Boolean).join(" · ")}
             </SheetDescription>
           </div>
           <button

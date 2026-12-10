@@ -12,18 +12,20 @@ JOB_STATUSES = {"queued", "running", "waiting_for_review", "completed", "failed"
 TERMINAL_JOB_STATUSES = {"completed", "failed", "cancelled"}
 RETRYABLE_JOB_KINDS = {
     "audio_transcription", "audio_speech", "voice_receive", "voice_execute",
-    "content_plan_generate", "content_plan_revision",
+    "content_plan_generate", "content_plan_revision", "content_plan_network_renewal",
     "content_draft_generate",
     "finance_document_recognize",
     "finance_crm_sync",
     "diagnostics_retry", "partner_copy_prepare",
+    "partner_search_drafts",
 }
 CANCELLABLE_JOB_KINDS = {
     "audio_transcription", "audio_speech", "voice_receive", "voice_execute",
-    "content_plan_generate", "content_plan_revision",
+    "content_plan_generate", "content_plan_revision", "content_plan_network_renewal",
     "content_draft_generate",
     "finance_document_recognize",
     "finance_crm_sync",
+    "partner_search_drafts",
 }
 OPERATOR_JOB_LEASE_SECONDS = max(30, int(os.getenv("OPERATOR_ASYNC_JOB_LEASE_SECONDS", "300")))
 OPERATOR_JOB_HEARTBEAT_SECONDS = max(5, int(os.getenv("OPERATOR_ASYNC_JOB_HEARTBEAT_SECONDS", "30")))
@@ -100,6 +102,7 @@ def create_operator_async_job(
     idempotency_key: str,
     stage: str,
     max_attempts: int = 3,
+    next_attempt_at: datetime | None = None,
 ) -> dict[str, Any]:
     job_id = str(uuid.uuid4())
     cursor.execute(
@@ -108,7 +111,7 @@ def create_operator_async_job(
             id, action_id, user_id, business_id, kind, status, progress, stage,
             payload_json, idempotency_key, max_attempts, next_attempt_at
         )
-        VALUES (%s, %s, %s, %s, %s, 'queued', 0, %s, %s::jsonb, %s, %s, NOW())
+        VALUES (%s, %s, %s, %s, %s, 'queued', 0, %s, %s::jsonb, %s, %s, COALESCE(%s, NOW()))
         ON CONFLICT (user_id, idempotency_key)
         DO UPDATE SET updated_at = operator_async_jobs.updated_at
         RETURNING *
@@ -123,6 +126,7 @@ def create_operator_async_job(
             json.dumps(payload, ensure_ascii=False, default=str),
             idempotency_key,
             max(1, min(10, int(max_attempts))),
+            next_attempt_at,
         ),
     )
     return _public_job(_row(cursor, cursor.fetchone()))
@@ -136,7 +140,7 @@ def load_operator_async_job(
     scope: dict[str, Any],
     is_superadmin: bool = False,
 ) -> dict[str, Any] | None:
-    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s", (job_id,))
+    cursor.execute("SELECT * FROM operator_async_jobs WHERE id = %s AND (payload_json->'team_task_delivery') IS NULL", (job_id,))
     row = _row(cursor, cursor.fetchone())
     if not row:
         return None
@@ -160,7 +164,7 @@ def list_operator_async_jobs(
     limit: int = 25,
 ) -> dict[str, Any]:
     clean_limit = max(1, min(100, int(limit)))
-    clauses = ["1 = 1"]
+    clauses = ["(job.payload_json->'team_task_delivery') IS NULL"]
     params: list[Any] = []
     if not (is_superadmin and scope.get("kind") == "platform"):
         clauses.append("job.user_id = %s")
@@ -219,6 +223,7 @@ def retry_operator_async_job(
     user_id: str,
     scope: dict[str, Any],
     is_superadmin: bool = False,
+    renew_partner_copy_attempts: bool = False,
 ) -> dict[str, Any] | None:
     cursor.execute(
         """
@@ -243,18 +248,22 @@ def retry_operator_async_job(
         return {**_public_job(row), "blocked_reason": "retry_not_available"}
     if bool(row.get("external_effects")) and not str(row.get("action_idempotency_key") or ""):
         return {**_public_job(row), "blocked_reason": "idempotency_key_required"}
-    if int(row.get("attempt_count") or 0) >= int(row.get("max_attempts") or 0):
+    exhausted = int(row.get("attempt_count") or 0) >= int(row.get("max_attempts") or 0)
+    renew = exhausted and renew_partner_copy_attempts and row.get("kind") == "partner_copy_prepare"
+    if exhausted and not renew:
         return {**_public_job(row), "blocked_reason": "retry_limit_reached"}
     cursor.execute(
         """
         UPDATE operator_async_jobs
         SET status = 'queued', progress = 0, stage = 'Повтор поставлен в очередь',
             error_text = NULL, next_attempt_at = NOW(), completed_at = NULL, lease_token = NULL,
+            attempt_count = CASE WHEN %s THEN 0 ELSE attempt_count END,
+            result_json = CASE WHEN kind IN ('partner_search_drafts', 'partner_copy_prepare') THEN '{}'::jsonb ELSE result_json END,
             updated_at = NOW()
         WHERE id = %s
         RETURNING *
         """,
-        (job_id,),
+        (renew, job_id),
     )
     return _public_job(_row(cursor, cursor.fetchone()))
 
@@ -365,10 +374,17 @@ def recover_stale_operator_async_jobs(cursor: Any, *, limit: int = 50) -> int:
             updated_at = NOW()
         FROM stale_jobs
         WHERE job.id = stale_jobs.id
+        RETURNING job.*
         """,
         (OPERATOR_JOB_LEASE_SECONDS, max(1, min(int(limit), 500))),
     )
-    return max(0, int(getattr(cursor, "rowcount", 0) or 0))
+    recovered = max(0, int(getattr(cursor, "rowcount", 0) or 0))
+    for item in (cursor.fetchall() if hasattr(cursor, "fetchall") else []) or []:
+        row = _row(cursor, item)
+        if row.get("kind") == "outreach_continue" and row.get("status") == "failed" and (row.get("result_json") or {}).get("agent_run_id"):
+            from services.agent_outreach_continuation import terminate
+            terminate(cursor, row, reason="outreach_worker_retry_limit")
+    return recovered
 
 
 def heartbeat_operator_async_job(cursor: Any, *, job_id: str, lease_token: str) -> bool:
@@ -504,6 +520,12 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             from services.partnership_prepared_campaigns import process_preparation_job
             result = process_preparation_job(claimed)
             status, stage, progress = "completed", "Касания сохранены без отправки", 100
+        elif kind == "partner_search_drafts":
+            from services.partner_search_drafts import process_job
+            result = process_job(claimed)
+            status = "waiting_for_review" if result.get("blocked") else "queued" if result.get("remaining") else "completed"
+            stage = f"Подготовлено {result.get('created', 0)} из {result.get('total', 0)}; требуют внимания {result.get('failed', 0)}"
+            progress = round(100 * (result.get("created", 0) + result.get("failed", 0)) / max(result.get("total", 1), 1))
         elif kind in {"voice_receive", "voice_execute"}:
             from services.operator_voice_queue import process_job
             result = process_job(claimed)
@@ -529,6 +551,12 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             from services.yandex_disk import process_job
             result = process_job(claimed)
             status, stage, progress = "completed", "Проверено сохранение фото", 100
+        elif kind == "content_plan_network_renewal":
+            from services.content_network_renewal import process_job
+            result = process_job(claimed)
+            status = 'queued' if result.get('pending_sources') else 'waiting_for_review'
+            stage = 'Ждём обновления источников' if result.get('pending_sources') else 'Следующий план требует проверки владельца'
+            progress = 10 if result.get('pending_sources') else 100
         elif kind == "content_plan_revision":
             from services.operator_plan_revision import process_job
             result = process_job(claimed)
@@ -583,26 +611,25 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 scope_target_id=str(payload.get("scope_target_id") or business_id),
                 period_days=int(payload.get("period_days") or 30),
                 density=str(payload.get("density") or "standard"),
+                language=str(payload.get("language") or "ru"),
                 content_mix=payload.get("content_mix") if isinstance(payload.get("content_mix"), dict) else {},
             )
             status, stage, progress = "completed", "Контент-план готов", 100
-        elif kind == "content_draft_generate" and payload.get('setup_content') is True:
-            from services.setup_content_drafts import for_review
-            result = for_review(user_id, str(payload.get("item_id") or ""), str(payload.get("language") or "ru"), payload['version'])
+        elif kind == "content_draft_generate":
+            from services.content_plan_service import generate_draft_for_plan_item
+
+            item_id = str(payload.get("item_id") or "")
+            language = str(payload.get("language") or "") or None
+            if payload.get('setup_content') is True:
+                from services.setup_content_drafts import for_review
+                result = for_review(user_id, item_id, language or 'ru', payload['version'])
+            else:
+                result = generate_draft_for_plan_item(user_id, item_id, language)
             outcome = (result.get('generation') or {}).get('status')
             status, stage, progress = "completed", {
                 'needs_context': 'Нужны детали для поста',
                 'failed': 'Текст не подготовился',
             }.get(outcome, 'Текст публикации готов'), 100
-        elif kind == "content_draft_generate":
-            from services.content_plan_service import generate_draft_for_plan_item
-
-            result = generate_draft_for_plan_item(
-                user_id,
-                str(payload.get("item_id") or ""),
-                str(payload.get("language") or "ru"),
-            )
-            status, stage, progress = "completed", "Текст публикации готов", 100
         else:
             raise ValueError("Для этой операции ещё нет безопасного фонового исполнителя")
         finish_db = DatabaseManager()
@@ -616,6 +643,8 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 result=result,
                 lease_token=lease_token,
             )
+            if kind == 'content_plan_network_renewal' and result.get('pending_sources') and updated:
+                finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '30 seconds',attempt_count=GREATEST(0,attempt_count-1) WHERE id=%s AND status='queued'", (job_id,))
             finish_db.conn.commit()
         finally:
             finish_db.close()
@@ -625,6 +654,20 @@ def process_next_operator_async_job(*, background: bool = False, background_only
     except Exception as exc:
         fail_db = DatabaseManager()
         try:
+            current = None
+            if kind == "outreach_continue":
+                fail_cur = fail_db.conn.cursor()
+                fail_cur.execute("SELECT * FROM operator_async_jobs WHERE id=%s AND lease_token=%s FOR UPDATE", (job_id, lease_token))
+                found = fail_cur.fetchone()
+                if found:
+                    current = dict(found)
+                    from services.agent_outreach_continuation import terminate
+                    terminate(fail_cur, {**current, "status": "failed"}, reason="outreach_worker_failed")
+            failure_result = (current.get("result_json") if current else {}) if kind == "outreach_continue" else None
+            if kind == "partner_copy_prepare":
+                from services.partnership_prepared_campaigns import PartnerContactError
+                if isinstance(exc, PartnerContactError):
+                    failure_result = {"error_code": "partner_contact_needs_correction"}
             failed_update = update_operator_async_job(
                 fail_db.conn.cursor(),
                 job_id=job_id,
@@ -632,6 +675,7 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 progress=100,
                 stage="Нужно внимание",
                 error=str(exc),
+                result=failure_result,
                 lease_token=lease_token,
             )
             if failed_update and kind in {"disk_import_scan","disk_import_file"} and claimed.get('attempt_count',1) < claimed.get('max_attempts',5):
@@ -643,6 +687,9 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 fail_db.conn.cursor().execute("UPDATE operator_async_jobs SET status='queued',next_attempt_at=NOW()+INTERVAL '15 seconds',completed_at=NULL WHERE id=%s AND status='failed'",(job_id,))
             elif failed_update and kind == 'voice_execute':
                 fail_db.conn.cursor().execute("UPDATE operator_audio_assets SET metadata_json=metadata_json || %s::jsonb WHERE id=%s",(json.dumps({'operator_payload':{'text':'Не удалось выполнить команду. Откройте диалог для проверки результата.','result':{'status':'failed'}}}),payload['asset_id']))
+            if failed_update and kind == 'content_plan_network_renewal':
+                from services.content_network_renewal import record_failure
+                record_failure(fail_db.conn, claimed, exc)
             if failed_update and kind=="content_plan_revision":
                 from services.operator_plan_revision import record_failure
                 record_failure(fail_db.conn.cursor(),claimed)

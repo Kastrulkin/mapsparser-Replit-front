@@ -96,10 +96,6 @@ from services.knowledge_embeddings import (
     process_embedding_jobs,
     run_embedding_maintenance,
 )
-from services.knowledge_cloud_ru_embeddings import (
-    enqueue_cloud_ru_vectors,
-    process_cloud_ru_vectors,
-)
 from services.contact_intelligence_service import (
     claim_next_enrichment_job,
     fail_enrichment_job,
@@ -212,6 +208,7 @@ _OUTREACH_REPLY_SYNC_STATE = {
 }
 _LAST_OUTREACH_REPLY_NOTIFICATION_AT = 0.0
 _LAST_RIDERRA_SYSTEMATIC_OUTREACH_AT = 0.0
+_LAST_RIDERRA_ACQUISITION_ATTENTION_AT = 0.0
 _LAST_COMMUNITY_SOURCE_NOTIFICATION_AT = 0.0
 _LAST_CARD_AUTOMATION_AT = 0.0
 _LAST_AGENT_SCHEDULE_DISPATCH_AT = 0.0
@@ -1707,6 +1704,21 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
         # very fresh complete-mailbox receipt.
         # A mailbox with no active sends must not delay another sender's
         # complete-history receipt. Idle reply monitoring resumes after draining.
+        # This native-only claim has no send authority.  It asks the same
+        # worker to inspect at most three immutable existing threads before a
+        # normal follow-up approval can be attempted after reply sync.
+        followup_bootstrap_db = DatabaseManager()
+        try:
+            from services.riderra_followup_batch_service import claim_next_batch
+            with followup_bootstrap_db.conn.cursor() as bootstrap_cursor:
+                bootstrap = claim_next_batch(bootstrap_cursor)
+            followup_bootstrap_db.conn.commit()
+            print(f"[RIDERRA_FOLLOWUP_BOOTSTRAP] {bootstrap.get('status')}", flush=True)
+        except Exception as bootstrap_error:
+            followup_bootstrap_db.conn.rollback()
+            print(f"[RIDERRA_FOLLOWUP_BOOTSTRAP] blocked:{type(bootstrap_error).__name__}", flush=True)
+        finally:
+            followup_bootstrap_db.close()
         pending_sender_db = DatabaseManager()
         try:
             with pending_sender_db.conn.cursor() as pending_sender_cursor:
@@ -1715,8 +1727,25 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
                     JOIN outreachsendbatches b ON b.id=q.batch_id
                     JOIN outreach_campaign_touches t ON t.id=q.campaign_touch_id
                     JOIN outreach_campaigns c ON c.id=t.campaign_id
-                    WHERE q.channel='email' AND q.delivery_status IN ('queued','retry','sending')
-                      AND c.status IN ('active','approved')
+                    WHERE q.channel='email'
+                      AND ((q.delivery_status IN ('queued','retry','sending') AND c.status IN ('active','approved'))
+                        OR (q.delivery_status='paused' AND q.error_text IN ('riderra_reply_preflight_unverified','riderra_followup_daily_capacity_reached','riderra_followup_reply_sync_cutoff_stale','riderra_followup_capacity_snapshot_stale')
+                          AND b.status='approved' AND c.status='paused' AND c.approved_at IS NOT NULL
+                          AND c.approved_snapshot_hash IS NOT NULL AND t.status='paused'
+                          AND (
+                            (c.policy_json->>'approval_mode'='riderra_template'
+                             AND c.policy_json->>'riderra_template_authorization_id'='a07c62ef-1068-46a0-b1a4-1b7e6fe34f86'
+                             AND NOT EXISTS (SELECT 1 FROM outreach_sender_account_events newer_permission
+                               JOIN outreach_sender_account_events current_permission
+                                 ON current_permission.id='a07c62ef-1068-46a0-b1a4-1b7e6fe34f86'::uuid
+                               WHERE newer_permission.sender_account_id=q.sender_account_id
+                                 AND newer_permission.event_type='permission_changed'
+                                 AND (newer_permission.created_at,newer_permission.id)>(current_permission.created_at,current_permission.id)))
+                            OR
+                            (c.policy_json->>'approval_mode'='riderra_followup'
+                             AND c.policy_json->>'riderra_followup_package_sha256'='e76e8b73ffb10be39fb8de1353832c26aaca7c95b724af05c7a9c6a5e10a68a6'
+                             AND c.policy_json->>'riderra_followup_authorization_id' IS NOT NULL)
+                          )))
                       AND b.status IN ('ready','approved','sending','queued')
                       AND q.sender_account_id IS NOT NULL
                       AND (q.delivery_status='sending' OR (
@@ -1725,6 +1754,23 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
                     GROUP BY q.sender_account_id
                     ORDER BY MIN(COALESCE(q.scheduled_at,q.created_at)),q.sender_account_id""")
                 pending_sender_ids = [str(row['sender_account_id']) for row in pending_sender_cursor.fetchall()]
+                # A follow-up sync claim is not a queue and never authorizes a
+                # send.  It lets the sole native IMAP worker refresh an old,
+                # manifest-bound thread before normal follow-up approval.
+                pending_sender_cursor.execute("""
+                    SELECT DISTINCT sender_account_id
+                    FROM outreach_sender_account_events
+                    WHERE event_type='riderra_followup_sync_claim_v1'
+                      AND sender_account_id='5e9ce7db-44d1-49dc-9aed-b35ed7174089'::uuid
+                      AND payload_json->>'state'='active'
+                      AND payload_json->>'authorization_reference'='codex:01a080aa-f3ca-7fe2-8e8d-d560a9f634b7/2026-11-19-followups534-user-send-v1'
+                      AND payload_json->>'package_sha256'='e76e8b73ffb10be39fb8de1353832c26aaca7c95b724af05c7a9c6a5e10a68a6'
+                      AND (payload_json->>'expires_at')::timestamptz > NOW()
+                """)
+                for row in pending_sender_cursor.fetchall():
+                    sender_id = str(row['sender_account_id'])
+                    if sender_id not in pending_sender_ids:
+                        pending_sender_ids.append(sender_id)
         finally:
             pending_sender_db.close()
         from services.outreach_dispatch_loop import email_sync_sender_scope
@@ -1736,6 +1782,21 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
             per_sender_limit=max(1, min(int(os.getenv("OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT", "100")), 500)),
         )
         print("[OUTREACH_REPLY_SYNC_STAGE] email_done", flush=True)
+        followup_build_db = DatabaseManager()
+        try:
+            from services.riderra_followup_batch_service import (
+                build_claimed_after_fresh_sync, recover_paused_cohort_after_fresh_sync)
+            with followup_build_db.conn.cursor() as bootstrap_cursor:
+                recovered = recover_paused_cohort_after_fresh_sync(bootstrap_cursor)
+                built = (build_claimed_after_fresh_sync(bootstrap_cursor)
+                         if not recovered.get('recovered') else {'status': 'paused_recovery_prioritized', 'created': []})
+            followup_build_db.conn.commit()
+            print(f"[RIDERRA_FOLLOWUP_BOOTSTRAP] {built.get('status')} created={len(built.get('created') or [])} recovered={len(recovered.get('recovered') or [])}", flush=True)
+        except Exception as bootstrap_error:
+            followup_build_db.conn.rollback()
+            print(f"[RIDERRA_FOLLOWUP_BOOTSTRAP] build_blocked:{type(bootstrap_error).__name__}", flush=True)
+        finally:
+            followup_build_db.close()
         yougile_sync = (
             process_yougile_outbox(
                 limit=max(1, min(int(os.getenv("OUTREACH_YOUGILE_SYNC_BATCH_SIZE", "20")), 100)),
@@ -1743,6 +1804,12 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
             if _env_bool("OUTREACH_YOUGILE_SYNC_ENABLED", False)
             else {"picked": 0, "delivered": 0, "retried": 0}
         )
+        try:
+            from services.riderra_followup_tracking_service import process_pending_followup_response_checks
+            followup_tracking = process_pending_followup_response_checks(limit=20)
+            print(f"[RIDERRA_FOLLOWUP_TRACKING] delivered={int(followup_tracking.get('delivered') or 0)} retry={int(followup_tracking.get('retried') or 0)}", flush=True)
+        except Exception as tracking_error:
+            print(f"[RIDERRA_FOLLOWUP_TRACKING] blocked:{type(tracking_error).__name__}", flush=True)
         failure_scope = _classify_reply_sync_failures((
             telegram_reply_sync,
             email_reply_sync,
@@ -1902,7 +1969,7 @@ def _dispatch_outreach_queue_cycle() -> None:
                         JOIN outreach_campaigns c ON c.id=t.campaign_id
                         WHERE q.delivery_status IN ('queued','retry')
                           AND c.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3'
-                          AND t.message_brief_json->'riderra_template_record'->>'template_id' IN ('riderra_buyer_finland_short_prices_v1','riderra_buyer_vancouver_short_prices_v1','riderra_buyer_la_short_ab_v1','riderra_buyer_london_short_prices_v1')
+                          AND t.message_brief_json->'riderra_template_record'->>'template_id' IN ('riderra_buyer_finland_short_prices_v1','riderra_buyer_vancouver_short_prices_v1','riderra_buyer_la_short_ab_v1','riderra_buyer_london_short_prices_v1','riderra_buyer_four_destinations_oct29_v1','riderra_buyer_helsinki_groups_short_20261030_draft_v1','riderra_buyer_helsinki_personal_nov9_v1')
                     ) AS pending""")
                     if (finland_cursor.fetchone() or {}).get("pending"):
                         batch_size = min(batch_size, 5)
@@ -2056,6 +2123,83 @@ def _notify_superadmin_outreach_replies_if_due() -> None:
                 pass
 
 
+def _notify_riderra_acquisition_attention_if_due() -> None:
+    """Report only concrete acquisition blockers; ordinary pool state stays quiet."""
+    global _LAST_RIDERRA_ACQUISITION_ATTENTION_AT
+    now = time.time()
+    if now - _LAST_RIDERRA_ACQUISITION_ATTENTION_AT < 60:
+        return
+    _LAST_RIDERRA_ACQUISITION_ATTENTION_AT = now
+    db = None
+    try:
+        from services.riderra_acquisition_attention_service import (
+            collect_pending,
+            format_notification,
+            mark_sent,
+        )
+        db = DatabaseManager()
+        cursor = db.conn.cursor(cursor_factory=RealDictCursor)
+        # Keep the existing connector owner responsible for 005 freshness,
+        # including days when no more outbound capacity is available.
+        cursor.execute("""SELECT version.runtime_config_json, permission.actor_id
+            FROM agent_blueprints blueprint
+            JOIN agent_blueprint_versions version ON version.id::text=blueprint.metadata_json->>'active_version_id'
+              AND version.blueprint_id=blueprint.id
+            JOIN LATERAL (
+              SELECT event.actor_id,event.payload_json FROM outreach_sender_account_events event
+              WHERE event.event_type='permission_changed'
+                AND event.payload_json->>'permission_kind'='outreach_ai_rules_v1'
+                AND event.payload_json->'rules'->'process'->>'type'='automation'
+                AND event.payload_json->'rules'->'process'->>'id'=blueprint.id::text
+              ORDER BY event.created_at DESC,event.id DESC LIMIT 1
+            ) permission ON permission.payload_json->>'state'='active'
+              AND permission.payload_json->'rules'->'process'->>'revision'=version.id::text
+            WHERE blueprint.business_id=%s AND blueprint.status='active'
+              AND version.runtime_config_json->'riderra_acquisition'->>'relationship_role'='buyer'
+            LIMIT 1""", ('edbd961a-273f-4f15-836e-33aacc0aa0e3',))
+        acquisition_source = cursor.fetchone()
+        if acquisition_source:
+            runtime = acquisition_source['runtime_config_json']
+            try:
+                from services.riderra_acquisition_automation import ensure_current_pricebook
+                ensure_current_pricebook(cursor, acquisition=runtime['riderra_acquisition'],
+                                         config=runtime['outreach_config'], actor_id=str(acquisition_source['actor_id']))
+                db.conn.commit()
+            except (RuntimeError, ValueError, PermissionError):
+                db.conn.rollback()
+                print('[RIDERRA_ACQUISITION_ATTENTION] pricebook_refresh_unavailable', flush=True)
+        from services.riderra_acquisition_sent_tracking import process_pending_acquisition_sent_tracking
+        process_pending_acquisition_sent_tracking(cursor, limit=20)
+        db.conn.commit()
+        from services.riderra_acquisition_capacity_retry import retry_capacity_paused_acquisition, safe_capacity_wait_campaign_ids
+        retry_capacity_paused_acquisition(cursor, limit=20)
+        quiet_capacity_ids = safe_capacity_wait_campaign_ids(cursor, limit=200)
+        db.conn.commit()
+        recipients = load_superadmin_telegram_recipients(db.conn)
+        if not recipients:
+            return
+        items = collect_pending(cursor, limit=20, quiet_capacity_campaign_ids=quiet_capacity_ids)
+        for item in items:
+            sent_to = [telegram_id for telegram_id in recipients
+                       if _send_telegram_plain_message(telegram_id, format_notification(item))]
+            if len(sent_to) != len(recipients):
+                print(f"[RIDERRA_ACQUISITION_ATTENTION] pending job_id={item.get('job_id')}", flush=True)
+                continue
+            cursor = db.conn.cursor(cursor_factory=RealDictCursor)
+            if mark_sent(cursor, item, sent_to):
+                db.conn.commit()
+                print(f"[RIDERRA_ACQUISITION_ATTENTION] sent job_id={item.get('job_id')}", flush=True)
+    except Exception:
+        import sys
+        exc = sys.exception()
+        if db:
+            db.conn.rollback()
+        print(f"[RIDERRA_ACQUISITION_ATTENTION] error: {exc}", flush=True)
+    finally:
+        if db:
+            db.close()
+
+
 def _notify_superadmin_community_sources_if_due() -> None:
     global _LAST_COMMUNITY_SOURCE_NOTIFICATION_AT
     now = time.time()
@@ -2182,6 +2326,10 @@ def _run_card_automation_if_due() -> None:
                 db.conn.rollback()
                 print(f"[GROWTH_RHYTHM_REMINDER] failed to send telegram reminder to {telegram_id}", flush=True)
         reconcile_completed_map_refreshes(db.conn)
+        from services import operator_yougile, operator_watch_notifications
+        operator_yougile.collect(db.conn.cursor())
+        operator_watch_notifications.collect(db.conn.cursor())
+        db.conn.commit()
         journey_reminders = collect_due_journey_action_notifications(db.conn)
         for reminder in journey_reminders:
             telegram_id = str(reminder.get("telegram_id") or "").strip()
@@ -3005,20 +3153,10 @@ def _run_knowledge_embeddings_if_due() -> None:
             limit=max(1, int(os.getenv("KNOWLEDGE_EMBEDDINGS_ENQUEUE_BATCH_SIZE", "1000"))),
         )
         process_result = process_embedding_jobs(db.conn)
-        cloud_ru_enqueue_result = {}
-        cloud_ru_process_result = {"status": "disabled", "processed": 0}
-        if _env_bool("CLOUD_RU_EMBEDDINGS_ENABLED", False):
-            cloud_ru_enqueue_result = enqueue_cloud_ru_vectors(
-                db.conn,
-                limit=max(1, int(os.getenv("KNOWLEDGE_EMBEDDINGS_ENQUEUE_BATCH_SIZE", "1000"))),
-            )
-            cloud_ru_process_result = process_cloud_ru_vectors(db.conn)
         db.conn.commit()
         if (
             ingest_result or maintenance_result or int(enqueue_result.get("queued") or 0) > 0
             or process_result.get("status") != "idle"
-            or int(cloud_ru_enqueue_result.get("queued") or 0) > 0
-            or cloud_ru_process_result.get("status") not in {"disabled", "idle"}
         ):
             print(
                 "[KNOWLEDGE_EMBEDDINGS] "
@@ -3027,10 +3165,7 @@ def _run_knowledge_embeddings_if_due() -> None:
                 f"queued={int(enqueue_result.get('queued') or 0)} "
                 f"status={process_result.get('status')} "
                 f"processed={int(process_result.get('processed') or 0)} "
-                f"balance={process_result.get('balance')} "
-                f"cloudru_queued={int(cloud_ru_enqueue_result.get('queued') or 0)} "
-                f"cloudru_status={cloud_ru_process_result.get('status')} "
-                f"cloudru_processed={int(cloud_ru_process_result.get('processed') or 0)}",
+                f"balance={process_result.get('balance')}",
                 flush=True,
             )
     except Exception:
@@ -8012,6 +8147,7 @@ if __name__ == "__main__":
                 _process_creator_offer_distribution_if_due()
                 _dispatch_creator_notifications_if_due()
                 _notify_superadmin_outreach_replies_if_due()
+                _notify_riderra_acquisition_attention_if_due()
                 _notify_superadmin_community_sources_if_due()
                 _dispatch_openclaw_callback_outbox_if_due()
                 _check_openclaw_callback_alerts_if_due()

@@ -18,7 +18,8 @@ import { Badge } from '../ui/badge';
 import { Button } from '../ui/button';
 
 export interface OutreachMessageQueueItem {
-  touch_id: string;
+  touch_id?: string | null;
+  reply_event_id?: string;
   sequence_index?: number;
   channel?: string;
   scheduled_at?: string | null;
@@ -43,6 +44,7 @@ export interface OutreachMessageQueueItem {
   sent_at?: string | null;
   replied_at?: string | null;
   reply_payload_json?: Record<string, unknown> | null;
+  reply_last_sync_at?: string | null;
   receipt_at?: string | null;
   status: string;
 }
@@ -50,16 +52,17 @@ export interface OutreachMessageQueueItem {
 interface OutreachMessageQueueProps {
   campaignId?: string | null;
   searchTaskId?: string | null;
-  onCountChange?: (count: number) => void;
-  presentation?: 'letters' | 'send';
+  onCountChange?: (count: number | undefined) => void;
+  presentation?: 'letters' | 'send' | 'replies';
   query: string;
-  scope: 'all' | 'localos_sales' | 'client_partnership';
+  scope: 'all' | 'localos_sales' | 'client_partnership' | 'creator_collaboration';
   businessId?: string;
   channel: string;
   status: string;
   onChannelChange: (value: string) => void;
   onStatusChange: (value: string) => void;
-  onOpenLead: (leadId: string, workstreamId: string) => void;
+  onOpenLead?: (leadId: string, workstreamId: string) => void;
+  onOpenCampaign?: (campaignId: string) => void;
 }
 
 interface QueuePayload {
@@ -142,7 +145,7 @@ const replyText = (item: OutreachMessageQueueItem) => {
   if (!payload) return '';
   const rawReply = payload.raw_reply;
   if (typeof rawReply === 'string') return rawReply;
-  const text = payload.text;
+  const text = payload.text ?? payload.body;
   return typeof text === 'string' ? text : '';
 };
 
@@ -189,11 +192,13 @@ export function OutreachMessageQueue({
   onChannelChange,
   onStatusChange,
   onOpenLead,
+  onOpenCampaign,
 }: OutreachMessageQueueProps) {
   const [workspaceChannel, setWorkspaceChannel] = useState('');
   const [workspaceStatus, setWorkspaceStatus] = useState('');
   const effectiveChannel = presentation ? workspaceChannel : channel;
   const effectiveStatus = presentation ? workspaceStatus : status;
+  const viewingReplies = presentation === 'replies' || effectiveStatus === 'replied';
   const [items, setItems] = useState<OutreachMessageQueueItem[]>([]);
   const [summary, setSummary] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -204,6 +209,7 @@ export function OutreachMessageQueue({
     const version = ++requestVersion.current;
     setLoading(true);
     setError('');
+    onCountChange?.(undefined);
     try {
       const params = new URLSearchParams({ limit: '500' });
       if (campaignId) params.set('campaign_id', campaignId);
@@ -216,7 +222,8 @@ export function OutreachMessageQueue({
       if (effectiveStatus) params.set('status', effectiveStatus);
       const payload: QueuePayload = await newAuth.makeRequest(`/outreach/messages?${params.toString()}`);
       if (version !== requestVersion.current) return;
-      setItems(Array.isArray(payload?.items) ? payload.items : []);
+      if (!Array.isArray(payload?.items)) throw new Error('Не удалось загрузить сообщения.');
+      setItems(payload.items);
       setSummary(payload?.summary || {});
       onCountChange?.(payload?.summary?.all || 0);
     } catch (requestError) {
@@ -244,16 +251,17 @@ export function OutreachMessageQueue({
   }, [presentation, hasPendingSends, loading, loadMessages]);
 
   const visibleCount = useMemo(() => items.length, [items]);
+  const Recipient = onOpenLead ? 'button' : 'div';
 
   return (
     <section aria-labelledby="outreach-message-queue-title" className="pb-6">
       <div className="mb-4 flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
         <div>
           <h2 id="outreach-message-queue-title" className="text-wrap-balance text-lg font-semibold text-slate-950">
-            {presentation === 'letters' ? 'Письма' : presentation === 'send' ? 'Отправка' : 'Очередь сообщений'}
+            {presentation === 'replies' ? 'Входящие ответы' : presentation === 'letters' ? 'Письма' : presentation === 'send' ? 'Отправка' : 'Очередь сообщений'}
           </h2>
           <p className="mt-1 max-w-2xl text-wrap-pretty text-sm text-slate-500">
-            {presentation ? 'Тексты писем, получатели и фактический статус отправки.' : 'Все касания текущих цепочек: что готовится, когда отправится, что уже доставлено и на что ответили.'}
+            {presentation === 'replies' ? 'Ответы на обращения и связанные исходные письма.' : presentation ? 'Тексты писем, получатели и фактический статус отправки.' : 'Все касания текущих цепочек: что готовится, когда отправится, что уже доставлено и на что ответили.'}
           </p>
         </div>
         <div className="flex min-h-10 items-center gap-2">
@@ -273,7 +281,7 @@ export function OutreachMessageQueue({
         </div>
       </div>
 
-      <div className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label="Фильтр по статусу">
+      {!error && presentation !== 'replies' && <div className="mb-4 flex gap-2 overflow-x-auto pb-1" aria-label="Фильтр по статусу">
         {summaryStatuses.map((item) => {
           const countKey = item.value || 'all';
           const count = Number(summary[countKey] || 0);
@@ -290,14 +298,14 @@ export function OutreachMessageQueue({
               }`}
             >
               <span>{item.label}</span>
-              <span className={`tabular-nums ${selected ? 'text-slate-300' : 'text-slate-400'}`}>{count}</span>
+              <span className={`tabular-nums ${selected ? 'text-slate-300' : 'text-slate-400'}`}>{loading ? '—' : viewingReplies && countKey !== 'replied' ? '' : count}</span>
             </button>
           );
         })}
-      </div>
+      </div>}
 
       {error ? (
-        <div className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-lg bg-rose-50 px-6 text-center shadow-[inset_0_0_0_1px_rgba(244,63,94,0.14)]">
+        <div role="alert" className="flex min-h-52 flex-col items-center justify-center gap-3 rounded-lg bg-rose-50 px-6 text-center shadow-[inset_0_0_0_1px_rgba(244,63,94,0.14)]">
           <AlertCircle className="h-7 w-7 text-rose-500" />
           <p className="max-w-md text-sm text-rose-700">{error}</p>
           <Button variant="outline" onClick={() => void loadMessages()}>Повторить</Button>
@@ -307,7 +315,7 @@ export function OutreachMessageQueue({
           <MessageCircleReply className="h-8 w-8 text-slate-300" />
           <h3 className="font-semibold text-slate-950">По этим условиям сообщений нет</h3>
           <p className="max-w-lg text-sm text-slate-500">
-            Измените фильтр или подготовьте и сохраните цепочку в карточке лида.
+            {presentation === 'replies' ? 'В этой выборке пока нет ответов.' : 'Измените фильтр или подготовьте и сохраните цепочку в карточке лида.'}
           </p>
         </div>
       ) : (
@@ -330,7 +338,7 @@ export function OutreachMessageQueue({
               const response = replyText(item);
               return (
                 <article
-                  key={item.touch_id}
+                  key={item.reply_event_id || item.touch_id}
                   className="grid gap-3 px-4 py-4 transition-colors hover:bg-slate-50 lg:grid-cols-[minmax(250px,1.2fr)_minmax(180px,.7fr)_minmax(145px,.55fr)_minmax(160px,.6fr)_auto] lg:items-center lg:gap-4"
                 >
                   <div className="min-w-0">
@@ -346,14 +354,19 @@ export function OutreachMessageQueue({
                     <p className="mt-1 line-clamp-2 text-wrap-pretty text-sm leading-5 text-slate-600">
                       {response || item.message_text || 'Текст сообщения пока не подготовлен'}
                     </p>
-                    {presentation && <details className="mt-2 text-sm" open={Boolean(campaignId)}><summary className="min-h-10 cursor-pointer font-medium">Полный текст письма</summary><p className="whitespace-pre-wrap py-2">{item.message_text}</p></details>}
-                    {response ? <p className="mt-1 text-xs font-medium text-emerald-700">Ответ получателя</p> : null}
+                    {(presentation || viewingReplies) && item.message_text && (
+                      <details className="mt-2 text-sm" open={Boolean(campaignId)}><summary className="min-h-10 cursor-pointer font-medium">Исходное письмо</summary><p className="whitespace-pre-wrap py-2">{item.message_text}</p></details>
+                    )}
+                    {viewingReplies && !item.message_text && <p className="mt-1 text-xs text-muted-foreground">Исходное письмо не связано</p>}
+                    {response && (viewingReplies
+                      ? <details className="mt-2 text-sm"><summary className="min-h-10 cursor-pointer font-medium">Полный ответ</summary><p className="whitespace-pre-wrap py-2">{response}</p></details>
+                      : <p className="mt-1 text-xs font-medium text-emerald-700">Ответ получателя</p>)}
                   </div>
 
                   <div className="min-w-0">
-                    <button
-                      type="button"
-                      onClick={() => onOpenLead(item.lead_id, item.workstream_id)}
+                    <Recipient
+                      type={onOpenLead ? 'button' : undefined}
+                      onClick={onOpenLead ? () => onOpenLead(item.lead_id, item.workstream_id) : undefined}
                       className="min-h-10 max-w-full text-left active:scale-[0.96]"
                     >
                       <span className="block truncate text-sm font-semibold text-slate-950">{item.lead_name || 'Компания'}</span>
@@ -366,11 +379,14 @@ export function OutreachMessageQueue({
                       {item.client_business_name ? (
                         <span className="mt-1 block truncate text-xs text-slate-400">Для: {item.client_business_name}</span>
                       ) : null}
-                    </button>
+                    </Recipient>
                   </div>
 
                   <div className="tabular-nums text-sm text-slate-600">
                     <span className="lg:hidden">Когда: </span>{messageMoment(item)}
+                    {viewingReplies && item.reply_last_sync_at && (
+                      <p className="mt-1 text-xs text-muted-foreground">Синхронизация: {new Date(item.reply_last_sync_at).toLocaleString('ru-RU')}</p>
+                    )}
                   </div>
 
                   <div className="min-w-0">
@@ -398,13 +414,16 @@ export function OutreachMessageQueue({
                         <ExternalLink className="h-3.5 w-3.5" />
                       </a>
                     ) : null}
-                    <button
+                    {onOpenCampaign && item.campaign_id && (
+                      <Button type="button" variant="ghost" size="sm" onClick={() => onOpenCampaign(item.campaign_id)}>Кампания</Button>
+                    )}
+                    {onOpenLead && <button
                       type="button"
                       onClick={() => onOpenLead(item.lead_id, item.workstream_id)}
                       className="min-h-10 rounded-md px-2 text-xs font-semibold text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-950 active:scale-[0.96]"
                     >
                       Открыть лид
-                    </button>
+                    </button>}
                   </div>
                 </article>
               );

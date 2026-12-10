@@ -565,7 +565,14 @@ export const PartnershipSearchPage: React.FC = () => {
   const [items, setItems] = useState<PartnershipLead[]>([]);
   const [leadTotalCount, setLeadTotalCount] = useState(0);
   const [searchTasks, setSearchTasks] = useState<SearchTaskGroup[]>([]);
-  const [canonicalLetterCount, setCanonicalLetterCount] = useState(0);
+  const [outreachAccess, setOutreachAccess] = useState<{ businessId: string; canManage: boolean }>();
+  const canManageOutreach = outreachAccess?.businessId === currentBusinessId && outreachAccess?.canManage === true;
+  const onOutreachAccessChange = useCallback((canManage: boolean) => {
+    setOutreachAccess({ businessId: currentBusinessId || '', canManage });
+  }, [currentBusinessId]);
+  const [replyStats, setReplyStats] = useState<{ businessId: string; group: string; count?: number }>();
+
+  const [canonicalLetterCount, setCanonicalLetterCount] = useState<number | undefined>();
   const [canonicalSendCount, setCanonicalSendCount] = useState<number | undefined>(undefined);
   const [sendRefreshVersion, setSendRefreshVersion] = useState(0);
   const handleGroupLaunched = useCallback(() => setSendRefreshVersion(value => value + 1), []);
@@ -744,7 +751,12 @@ export const PartnershipSearchPage: React.FC = () => {
   const searchTaskOptions = useMemo(() => searchTasks.map((task) => ({
     id: `task:${task.id}`, label: taskLabel(task), count: task.report?.imported || 0,
   })), [searchTasks]);
-  useEffect(() => { setCanonicalLetterCount(0); setCanonicalSendCount(undefined); }, [currentBusinessId, selectedSearchGroup]);
+  useEffect(() => { setCanonicalLetterCount(undefined); setCanonicalSendCount(undefined); }, [currentBusinessId, selectedSearchGroup]);
+  const reportReplyCount = useCallback((count: number | undefined) => {
+    setReplyStats({ businessId: currentBusinessId || '', group: selectedSearchGroup, count });
+  }, [currentBusinessId, selectedSearchGroup]);
+  const currentReplyCount = replyStats && replyStats.businessId === currentBusinessId && replyStats.group === selectedSearchGroup
+    ? replyStats.count : undefined;
   const selectedTask = searchTasks.find((task) => selectedSearchGroup === `task:${task.id}`);
   const taskLeadIds = selectedTask?.state?.lead_ids;
   const selectedTaskLeadIds = useMemo(() => selectedSearchGroup.startsWith('task:') ? new Set(taskLeadIds || []) : null, [selectedSearchGroup, taskLeadIds]);
@@ -2364,6 +2376,13 @@ export const PartnershipSearchPage: React.FC = () => {
     );
   }
 
+  const messageQueue = (
+    <OutreachMessageQueue key={`${currentBusinessId}:${selectedSearchGroup}:${workspaceView}:${searchParams.get('campaign_id') || ''}:${sendRefreshVersion}`}
+            onCountChange={workspaceView === 'queue' ? setCanonicalSendCount : setCanonicalLetterCount} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : null} businessId={currentBusinessId || undefined} scope="client_partnership" query="" channel="" status=""
+            campaignId={searchParams.get('campaign_id')} presentation={workspaceView === 'drafts' ? 'letters' : 'send'}
+            onChannelChange={() => {}} onStatusChange={() => {}} onOpenLead={(id) => setSelectedLeadId(id)} />
+  );
+
   if (showDemoPartner && currentBusinessId) {
     return (
       <div className="space-y-6 pb-24" data-tour-target="partnership-workspace">
@@ -2373,7 +2392,7 @@ export const PartnershipSearchPage: React.FC = () => {
           currentBusinessId={currentBusinessId}
           rawLeadCount={rawLeadCount}
           pipelineLeadCount={pipelineLeadCount}
-          visibleDraftsCount={visibleDrafts.length + canonicalLetterCount}
+          visibleDraftsCount={visibleDrafts.length + (canonicalLetterCount ?? 0)}
           sendCount={canonicalSendCount} visibleBatchesCount={visibleBatches.length}
           visibleReactionsCount={visibleReactions.length}
           onWorkspaceChange={(value) => changeWorkspace(value)}
@@ -2415,7 +2434,7 @@ export const PartnershipSearchPage: React.FC = () => {
         currentBusinessId={currentBusinessId}
         rawLeadCount={rawLeadCount}
         pipelineLeadCount={pipelineLeadCount}
-        visibleDraftsCount={visibleDrafts.length + canonicalLetterCount}
+        visibleDraftsCount={visibleDrafts.length + (canonicalLetterCount ?? 0)}
         sendCount={canonicalSendCount} visibleBatchesCount={visibleBatches.length}
         visibleReactionsCount={visibleReactions.length}
         onWorkspaceChange={(value) => changeWorkspace(value)}
@@ -2434,7 +2453,7 @@ export const PartnershipSearchPage: React.FC = () => {
         {selectedSearchGroup.startsWith('task:') && items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>Загрузить ещё</Button>}
       </div>}
 
-      {currentBusinessId && <OutreachContinuation key={currentBusinessId} businessId={currentBusinessId} compact demoMode={Boolean(user?.demo_mode)} selectedTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onTasksChange={handleSearchTasksChange} onTaskConfirmed={(taskId) => changeSearchGroup(`task:${taskId}`)} />}
+      {currentBusinessId && <OutreachContinuation key={currentBusinessId} businessId={currentBusinessId} compact demoMode={Boolean(user?.demo_mode)} selectedTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onTasksChange={handleSearchTasksChange} onAccessChange={onOutreachAccessChange} onTaskConfirmed={(taskId) => changeSearchGroup(`task:${taskId}`)} />}
 
       {currentBusinessId && journeyActions.length ? <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">Требуют внимания · {journeyActions.length}</summary><section aria-label="Текущий шаг по партнёрствам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadPartnershipJourneyActions()} />)}</section></details> : null}
 
@@ -2443,15 +2462,15 @@ export const PartnershipSearchPage: React.FC = () => {
         currentBusinessId={currentBusinessId}
         rawLeadCount={rawLeadCount}
         pipelineLeadCount={pipelineLeadCount}
-        visibleDraftsCount={visibleDrafts.length + canonicalLetterCount}
-        sendCount={canonicalSendCount} visibleBatchesCount={visibleBatches.length}
-        visibleReactionsCount={visibleReactions.length}
+        visibleDraftsCount={canManageOutreach ? undefined : canonicalLetterCount}
+        sendCount={canonicalSendCount} visibleBatchesCount={canManageOutreach && workspaceView !== 'queue' ? visibleBatches.length : undefined}
+        visibleReactionsCount={currentReplyCount}
         onWorkspaceChange={(value) => changeWorkspace(value)}
       />
 
 
-      {currentBusinessId && workspaceView === 'queue' && selectedSearchGroup.startsWith('task:') && <PartnershipGroupLaunch businessId={currentBusinessId} collectionId={selectedSearchGroup.slice(5)} onLaunched={handleGroupLaunched} />}
-      {currentBusinessId && !searchParams.get('campaign_id') && <PreparedPartnershipMessages key={`${currentBusinessId}:${selectedSearchGroup}`} businessId={currentBusinessId} showMessages={workspaceView === 'drafts'} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onCountChange={setCanonicalLetterCount} />}
+      {canManageOutreach && currentBusinessId && workspaceView === 'queue' && selectedSearchGroup.startsWith('task:') && <PartnershipGroupLaunch businessId={currentBusinessId} collectionId={selectedSearchGroup.slice(5)} onLaunched={handleGroupLaunched} />}
+      {canManageOutreach && currentBusinessId && !searchParams.get('campaign_id') && <PreparedPartnershipMessages key={`${currentBusinessId}:${selectedSearchGroup}`} businessId={currentBusinessId} showMessages={workspaceView === 'drafts'} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} />}
 
 
       {!currentBusinessId ? (
@@ -2526,7 +2545,7 @@ export const PartnershipSearchPage: React.FC = () => {
                     {
                       key: 'drafts',
                       title: '3. Письма',
-                      count: visibleDrafts.length + canonicalLetterCount,
+                      count: visibleDrafts.length + (canonicalLetterCount ?? 0),
                       text: 'Проверить первое письмо и КП.',
                     },
                     {
@@ -2847,12 +2866,15 @@ export const PartnershipSearchPage: React.FC = () => {
 
           {(workspaceView === 'drafts' || workspaceView === 'queue') ? (
           <>
-          <OutreachMessageQueue key={`${currentBusinessId}:${selectedSearchGroup}:${workspaceView}:${searchParams.get('campaign_id') || ''}:${sendRefreshVersion}`}
-            onCountChange={workspaceView === 'queue' ? setCanonicalSendCount : setCanonicalLetterCount} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : null} businessId={currentBusinessId || undefined} scope="client_partnership" query="" channel="" status=""
-            campaignId={searchParams.get('campaign_id')} presentation={workspaceView === 'drafts' ? 'letters' : 'send'}
-            onChannelChange={() => {}} onStatusChange={() => {}} onOpenLead={(id) => setSelectedLeadId(id)} />
+          {workspaceView === 'drafts' && canManageOutreach && !searchParams.get('campaign_id') ? (
+            <details className="rounded-xl border border-border p-4">
+              <summary className="min-h-10 cursor-pointer py-2 font-semibold">Журнал писем</summary>
+              <p className="pb-3 text-sm text-muted-foreground">История обращений и их статусы доставки.</p>
+              {messageQueue}
+            </details>
+          ) : messageQueue}
           {searchParams.get('campaign_id') && <Button variant="outline" onClick={() => { const next = new URLSearchParams(searchParams); next.delete('campaign_id'); setSearchParams(next); }}>Показать все письма</Button>}
-          {workspaceView === 'drafts' && visibleDrafts.length > 0 && !searchParams.get('campaign_id') ? (
+          {canManageOutreach && workspaceView === 'drafts' && visibleDrafts.length > 0 && !searchParams.get('campaign_id') ? (
           <PartnershipDraftsSection
             drafts={visibleDrafts}
             selectedDraftIds={selectedDraftIds}
@@ -2875,7 +2897,7 @@ export const PartnershipSearchPage: React.FC = () => {
           />
           ) : null}
 
-          {workspaceView === 'queue' && !searchParams.get('campaign_id') && !selectedSearchGroup.startsWith('task:') ? (
+          {canManageOutreach && workspaceView === 'queue' && !searchParams.get('campaign_id') && !selectedSearchGroup.startsWith('task:') ? (
           <PartnershipQueueSection
             batches={visibleBatches}
             selectedQueueIds={selectedQueueIds}
@@ -2901,7 +2923,14 @@ export const PartnershipSearchPage: React.FC = () => {
           </>
           ) : null}
 
-          {workspaceView === 'sent' ? (
+          {workspaceView === 'sent' && (
+            <OutreachMessageQueue key={`${currentBusinessId}:${selectedSearchGroup}:replies`}
+              businessId={currentBusinessId} searchTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : null}
+              campaignId={searchParams.get('campaign_id')} scope="client_partnership" query="" channel="" status=""
+              presentation="replies" onCountChange={reportReplyCount}
+              onChannelChange={() => {}} onStatusChange={() => {}} onOpenLead={setSelectedLeadId} />
+          )}
+          {canManageOutreach && workspaceView === 'sent' ? (
           <PartnershipSentSection
             reactions={visibleReactions}
             reactionView={reactionView}

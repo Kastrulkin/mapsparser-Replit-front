@@ -683,7 +683,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         locale: language,
         journey_action_id: workActionId || undefined,
         work_ref: workRef || undefined,
-        selected_object: selectedWork,
+        selected_object: workRef && new URL(workRef, 'https://localos.pro').searchParams.get('item_id') ? { type: 'content_item', id: new URL(workRef, 'https://localos.pro').searchParams.get('item_id') } : undefined,
         conversation_id: conversationId,
         channel: 'web',
         search_task_id: selectedSearchId || null,
@@ -1243,7 +1243,7 @@ function OutreachTaskStatus({ businessId, initialTask, onContinue, onChange, onR
   ];
   const numberFormat = localizedNumberFormat(language);
   return <div className="space-y-2">
-    {onContinue ? <OutreachChatSummary language={language} name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
+    {onContinue ? <OutreachChatSummary name={taskName} presentation={task.presentation} onContinue={onContinue} onChange={onChange} onDetails={() => setDetailsOpen(true)} /> : <OutreachGroupCard compact name={taskName} presentation={task.presentation} busy={actionBusy} onAction={async action => {
       if (actionInFlight.current) return;
       actionInFlight.current = true; setActionBusy(true);
       try {

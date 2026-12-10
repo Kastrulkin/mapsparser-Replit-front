@@ -289,6 +289,7 @@ def _campaign_payload(cursor: Any, campaign_id: str) -> dict[str, Any] | None:
         """
         SELECT touch.*,
                contact.normalized_value AS recipient,
+               sender.sender_identity AS sender_identity,
                sender.status AS sender_status,
                sender.outreach_enabled AS sender_outreach_enabled,
                sender.health_status AS sender_health_status,
@@ -443,6 +444,79 @@ def _message_queue_status(row: dict[str, Any], *, now: datetime | None = None) -
     return touch_status or "draft"
 
 
+def _read_outreach_replies(
+    cursor, *, business_id, workstream_type, campaign_id,
+    group_campaign_ids, group_lead_ids, channel, search_query, limit, offset,
+):
+    """Read each stored human reply, including verified conversations without a campaign touch."""
+    where_clauses = ["event.is_human IS TRUE"]
+    params = []
+    if business_id:
+        where_clauses.append("workstream.client_business_id = %s")
+        params.append(business_id)
+    if workstream_type:
+        where_clauses.append("workstream.workstream_type = %s")
+        params.append(workstream_type)
+    elif business_id:
+        where_clauses.append("workstream.workstream_type IN ('client_partnership', 'creator_collaboration')")
+    if campaign_id:
+        where_clauses.append("campaign.id::text = %s")
+        params.append(campaign_id)
+    if group_campaign_ids is not None:
+        where_clauses.append("""(campaign.id::text = ANY(%s::text[])
+            OR (event.campaign_id IS NULL AND event.lead_id::text = ANY(%s::text[])))""")
+        params.extend((group_campaign_ids, group_lead_ids))
+    if channel:
+        where_clauses.append("event.channel = %s")
+        params.append(channel)
+    if search_query:
+        where_clauses.append("""(lead.name ILIKE %s OR contact.value ILIKE %s OR touch.subject ILIKE %s
+            OR event.raw_payload_json->>'subject' ILIKE %s OR event.raw_payload_json->>'from_email' ILIKE %s
+            OR COALESCE(event.raw_payload_json->>'raw_reply', event.raw_payload_json->>'body',
+                        event.raw_payload_json->>'text', '') ILIKE %s)""")
+        params.extend([f"%{search_query}%"] * 6)
+
+    cursor.execute(
+        f"""
+        SELECT event.id AS reply_event_id, touch.id AS touch_id, event.channel,
+               COALESCE(touch.subject, event.raw_payload_json->>'subject') AS subject,
+               COALESCE(touch.approved_text, touch.generated_text) AS message_text,
+               campaign.id AS campaign_id, campaign.version AS campaign_version,
+               campaign.status AS campaign_status, workstream.id AS workstream_id,
+               workstream.workstream_type, workstream.client_business_id,
+               business.name AS client_business_name, lead.id AS lead_id, lead.name AS lead_name,
+               lead.category AS lead_category, contact.value AS recipient,
+               sender.sender_identity, sender.display_name AS sender_display_name,
+               sender.last_reply_sync_at AS reply_last_sync_at,
+               event.occurred_at AS replied_at, event.classification AS reply_classification,
+               event.raw_payload_json AS reply_payload_json, 'replied' AS status,
+               COUNT(*) OVER () AS total_replies
+        FROM outreach_inbound_events event
+        JOIN lead_workstreams workstream ON workstream.id = event.workstream_id
+            AND workstream.lead_id = event.lead_id
+        JOIN prospectingleads lead ON lead.id = workstream.lead_id
+        LEFT JOIN businesses business ON business.id = workstream.client_business_id
+        LEFT JOIN outreach_campaigns campaign ON campaign.id = event.campaign_id
+            AND campaign.workstream_id = workstream.id
+            AND (event.raw_payload_json->>'reply_to_current_touch') IS DISTINCT FROM 'false'
+        LEFT JOIN outreach_campaign_touches touch ON touch.id = event.touch_id
+            AND touch.campaign_id = campaign.id
+        LEFT JOIN lead_contact_points contact ON contact.id = touch.contact_point_id
+        LEFT JOIN outreach_sender_accounts sender ON sender.id = event.sender_account_id
+        WHERE {' AND '.join(where_clauses)}
+        ORDER BY event.occurred_at DESC NULLS LAST, event.id DESC
+        LIMIT %s OFFSET %s
+        """,
+        (*params, limit, offset),
+    )
+    items = [dict(row) for row in cursor.fetchall()]
+    total = int(items[0]["total_replies"]) if items else 0
+    for item in items:
+        item.pop("total_replies")
+    return jsonify(success=True, items=items, total=total, offset=offset, limit=limit,
+                   summary={"all": total, "replied": total})
+
+
 @outreach_campaign_bp.get("/api/outreach/messages")
 def get_outreach_message_queue():
     """Return current-version outreach touches as an operational message queue."""
@@ -451,9 +525,12 @@ def get_outreach_message_queue():
         return error
 
     requested_workstream_type = str(request.args.get("workstream_type") or "").strip().lower()
-    if requested_workstream_type not in {"", "localos_sales", "client_partnership"}:
+    if requested_workstream_type not in {"", "localos_sales", "client_partnership", "creator_collaboration"}:
         return jsonify({"success": False, "error": "Unsupported workstream_type"}), 400
     requested_business_id = str(request.args.get("business_id") or "").strip() or None
+    requested_campaign_id = str(request.args.get("campaign_id") or "").strip()
+    requested_search_task_id = str(request.args.get("search_task_id") or "").strip()
+    presentation = str(request.args.get("presentation") or "").strip()
     requested_channel = str(request.args.get("channel") or "").strip().lower()
     requested_status = str(request.args.get("status") or "").strip().lower()
     search_query = str(request.args.get("q") or "").strip()
@@ -475,6 +552,36 @@ def get_outreach_message_queue():
         if not is_superadmin and requested_workstream_type == "localos_sales":
             return jsonify({"success": False, "error": "Platform outreach access denied"}), 403
 
+        if resolved_business_id and requested_workstream_type == "creator_collaboration" and not is_superadmin:
+            from subscription_manager import get_capability_access
+            access = get_capability_access(resolved_business_id, "influencers")
+            if not access.get("allowed"):
+                return jsonify({"success": False, "error": "Influencer outreach access denied"}), 403
+
+        if presentation == "replies" or requested_status == "replied":
+            campaign_ids = None
+            group_lead_ids = None
+            if requested_search_task_id:
+                if not resolved_business_id:
+                    return jsonify({"success": False, "error": "business_required"}), 400
+                from services.partnership_group_view import load_group_scope, GroupNotFound
+                from services.outreach_continuation import group_campaign_ids
+                try:
+                    group = load_group_scope(cursor, resolved_business_id, requested_search_task_id)
+                except GroupNotFound:
+                    return jsonify({"success": False, "error": "search_task_not_found"}), 404
+                group_lead_ids = group["lead_ids"]
+                campaign_ids = group_campaign_ids(cursor, {
+                    "id": str(group["id"]), "business_id": resolved_business_id,
+                    "state": group.get("result_json") or {},
+                })
+            reply_scope = requested_workstream_type or ("" if is_superadmin else "client_partnership")
+            return _read_outreach_replies(
+                cursor, business_id=resolved_business_id, workstream_type=reply_scope,
+                campaign_id=requested_campaign_id, group_campaign_ids=campaign_ids, group_lead_ids=group_lead_ids,
+                channel=requested_channel, search_query=search_query, limit=limit, offset=offset,
+            )
+
         where_clauses = ["ranked.campaign_rank = 1"]
         params: list[Any] = []
         if requested_workstream_type:
@@ -485,6 +592,20 @@ def get_outreach_message_queue():
         if resolved_business_id:
             where_clauses.append("ranked.client_business_id = %s")
             params.append(resolved_business_id)
+        if requested_search_task_id:
+            if not resolved_business_id:
+                return jsonify({"success": False, "error": "business_required"}), 400
+            from services.partnership_group_view import message_campaign_scope, GroupNotFound
+            try:
+                campaign_ids = message_campaign_scope(cursor, resolved_business_id, requested_search_task_id)
+            except GroupNotFound:
+                return jsonify({"success": False, "error": "search_task_not_found"}), 404
+            where_clauses.remove("ranked.campaign_rank = 1")
+            where_clauses.append("ranked.id::text = ANY(%s::text[])")
+            params.append(campaign_ids)
+        if requested_campaign_id:
+            where_clauses.append("ranked.id::text = %s")
+            params.append(requested_campaign_id)
         if requested_channel:
             where_clauses.append("touch.channel = %s")
             params.append(requested_channel)
@@ -530,6 +651,7 @@ def get_outreach_message_queue():
                 contact.contact_type AS recipient_type,
                 sender.sender_identity,
                 sender.display_name AS sender_display_name,
+                sender.last_reply_sync_at AS reply_last_sync_at,
                 delivery.id AS delivery_id,
                 delivery.delivery_status,
                 delivery.provider_message_id,
@@ -585,6 +707,8 @@ def get_outreach_message_queue():
         summary: dict[str, int] = {"all": 0}
         for item in raw_items:
             item["status"] = _message_queue_status(item)
+            if presentation == "send" and item["status"] == "draft":
+                continue
             summary["all"] += 1
             summary[item["status"]] = summary.get(item["status"], 0) + 1
             if requested_status and item["status"] != requested_status:
@@ -1212,6 +1336,10 @@ def preview_campaign(workstream_id: str):
             manual_reviewer_role=(
                 "superadmin" if user_data.get("is_superadmin") else "business_user"
             ),
+            followup_request=(
+                {**payload['followup_request'], 'requested_by': str(user_data.get('user_id') or '')}
+                if isinstance(payload.get('followup_request'), dict) else None
+            ),
         )
         campaign = None
         if bool(payload.get("save")) and preview.get("status") in {"ready", "needs_channel_setup", "needs_evidence", "needs_revision"}:
@@ -1554,6 +1682,7 @@ def review_campaign_touch_edits(campaign_id: str):
                 "superadmin" if user_data.get("is_superadmin") else "business_user"
             ),
             manual_review_context="saved_draft_review",
+            preserve_manual_text=all(bool((touch.get("message_brief_json") or {}).get("human_edited")) for touch in touches),
         )
         reviewed_touches = [
             {
@@ -3210,7 +3339,7 @@ def enrichment_backfill():
         job_ids = []
         if should_queue:
             for workstream in workstreams:
-                job = enqueue_enrichment_job(cursor, str(workstream["id"]), force=force)
+                job = enqueue_enrichment_job(cursor, str(workstream["id"]), force=force, requested_by_user_id=str(user_data.get("user_id") or user_data.get("id") or ""))
                 job_ids.append(str(job.get("id")))
                 if job.get("reused"):
                     reused += 1
@@ -3237,3 +3366,27 @@ def enrichment_backfill():
         raise
     finally:
         conn.close()
+
+
+@outreach_campaign_bp.post("/api/outreach/ready-emails/import")
+def import_ready_emails():
+    """Import exact supplied letters as drafts, never approve or dispatch."""
+    user_data, error = _require_auth()
+    if error:
+        return error
+    if not user_data.get("is_superadmin") or user_data.get("demo_mode"):
+        return jsonify({"success": False, "error": "Superadmin access required"}), 403
+    from services.ready_email_import_service import import_ready_email, validate_ready_emails
+    payload = request.get_json(silent=True) or {}
+    if not isinstance(payload, dict):
+        return jsonify({"success": False, "error": "Object payload required"}), 400
+    try:
+        rows = validate_ready_emails(payload.get("items"))
+        if payload.get("save") is not True:
+            return jsonify({"success": True, "count": len(rows), "items": rows, "sent_count": 0})
+        if len(rows) != 1:
+            return jsonify({"success": False, "error": "Save one letter per request"}), 400
+        result = import_ready_email(rows[0], user_id=str(user_data.get("user_id") or ""))
+        return jsonify({"success": True, "result": result, "sent_count": 0})
+    except ValueError as exc:
+        return jsonify({"success": False, "error": str(exc), "reason_code": "ready_email_import_blocked"}), 422

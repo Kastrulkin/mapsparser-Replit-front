@@ -28,7 +28,7 @@ def enqueue_touch_sent_projection(
         cursor.execute(
             """
             SELECT queue.id, queue.lead_id, queue.workstream_id, queue.channel,
-                   queue.provider_message_id, queue.sent_at,
+                   queue.provider_message_id, queue.sent_at, queue.recipient_value, touch.subject,
                    touch.id AS touch_id, touch.sequence_index + 1 AS touch_number,
                    campaign.business_id, workstream.next_action_at,
                    room.id AS room_id, room.slug AS room_slug
@@ -72,6 +72,15 @@ def enqueue_touch_sent_projection(
     row = cursor.fetchone()
     context = dict(row) if row else {}
     if not context or not context.get("room_id"):
+        return False
+
+    cursor.execute(
+        """SELECT id FROM communication_events
+           WHERE metadata_json->>'event_kind' = 'touch_sent'
+             AND metadata_json->>'touch_id' = %s LIMIT 1""",
+        (str(context.get("touch_id") or ""),),
+    )
+    if cursor.fetchone():
         return False
 
     business_id = str(context.get("business_id") or "")
@@ -146,13 +155,17 @@ def enqueue_touch_sent_projection(
     )
     outbox_payload = {
         **event_payload,
+        "sent_at": occurred_at.isoformat() if hasattr(occurred_at, "isoformat") else str(occurred_at),
+        "recipient": context.get("recipient_value"),
+        "subject": context.get("subject"),
+        "provider_message_id": context.get("provider_message_id"),
         "business_id": projection_business_id,
         "next_action_at": (
             context.get("next_action_at").isoformat()
             if hasattr(context.get("next_action_at"), "isoformat")
             else context.get("next_action_at")
         ),
-        "room_url": f"https://localos.pro/room/{context.get('room_slug')}",
+        "room_url": f"https://localos.pro/room/{context.get('room_slug')}" if context.get("room_slug") else None,
     }
     payload_json = json.dumps(outbox_payload, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
     cursor.execute(
@@ -272,6 +285,13 @@ def _task_description(payload: dict[str, Any]) -> str:
         f"Этап: {result}.",
         f"Канал: {payload.get('channel') or 'не указан'}.",
     ]
+    if event_kind == "touch_sent":
+        if payload.get("recipient"):
+            lines.append(f"Адресат: {payload['recipient']}.")
+        if payload.get("subject"):
+            lines.append(f"Тема: {payload['subject']}.")
+        if payload.get("sent_at"):
+            lines.append(f"Отправлено: {payload['sent_at']}.")
     if payload.get("reply_excerpt"):
         lines.append(f"Ответ: {payload.get('reply_excerpt')}")
     lines.extend([
@@ -282,11 +302,46 @@ def _task_description(payload: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+def _append_only_projection(payload: dict[str, Any]) -> bool:
+    return (
+        payload.get("preserve_manual_action") is True
+        and payload.get("require_existing_task") is True
+    )
+
+
+def _projection_marker(payload: dict[str, Any]) -> str:
+    provider_message_id = str(payload.get("provider_message_id") or "").strip()
+    if not provider_message_id:
+        raise RuntimeError("yougile_provider_message_id_missing")
+    digest = hashlib.sha256(provider_message_id.encode("utf-8")).hexdigest()
+    return f"[[localos-vr-sync:{digest}]]"
+
+
+def _append_only_note(payload: dict[str, Any]) -> str:
+    direction = "Исходящее ручное сообщение" if payload.get("direction") == "outgoing" else "Входящее сообщение"
+    occurred_at = str(payload.get("occurred_at") or "").strip() or "дата не передана"
+    body = str(payload.get("full_body") or "")
+    return "\n\n".join((
+        f"LocalOS: {direction}",
+        f"Дата: {occurred_at}\nКанал: {payload.get('channel') or 'не указан'}\n\n{body}",
+        _projection_marker(payload),
+    ))
+
+
+def _already_audited_actual_message(description: str, provider_message_id: str) -> bool:
+    lowered = description.casefold()
+    legacy_message_id = provider_message_id.rsplit(":", 1)[-1]
+    return (
+        "vr-tg-audit-20261113" in lowered
+        and f"сообщение {legacy_message_id}".casefold() in lowered
+    )
+
+
 def _load_context(cursor: Any, payload: dict[str, Any]) -> dict[str, Any]:
     cursor.execute(
         """
         SELECT integration.*, lead.name AS lead_name,
-               task.external_task_id, task.external_url
+               task.external_task_id, task.external_url, task.metadata_json AS binding_metadata
         FROM agent_integrations integration
         JOIN prospectingleads lead ON lead.id = %s
         LEFT JOIN outreach_external_task_bindings task
@@ -303,14 +358,93 @@ def _load_context(cursor: Any, payload: dict[str, Any]) -> dict[str, Any]:
     return dict(row)
 
 
+def _record_sync_receipt(cursor: Any, payload: dict[str, Any]) -> None:
+    receipt = {
+        "last_event_kind": payload.get("event_kind") or "inbound_reply",
+        "last_inbound_event_id": payload.get("inbound_event_id"),
+        "last_touch_id": payload.get("touch_id"),
+        "last_touch_number": payload.get("touch_number"),
+    }
+    if _append_only_projection(payload):
+        receipt["last_provider_message_id"] = payload.get("provider_message_id")
+    cursor.execute(
+        """
+        UPDATE outreach_external_task_bindings
+        SET last_synced_at = NOW(), metadata_json = metadata_json || %s, updated_at = NOW()
+        WHERE workstream_id = %s AND provider = 'yougile'
+        """,
+        (
+            Json(receipt),
+            payload.get("workstream_id"),
+        ),
+    )
+
+
+def _description_without_legacy_retries(description: str, payload: dict[str, Any]) -> str:
+    """Remove only an exact contiguous suffix produced by failed old retries."""
+    note = _append_only_note(payload)
+    visible_note = note.rsplit("\n\n", 1)[0]
+    position = description.find(visible_note)
+    if position < 0:
+        return description
+    suffix = description[position:]
+    remainder = suffix.replace(visible_note, "")
+    if remainder.strip():
+        # A human added other text: preserve it rather than guessing a boundary.
+        return description
+    return description[:position]
+
+
+def _sync_append_only_task(
+    cursor: Any, *, context: dict[str, Any], payload: dict[str, Any], token: str, base_url: str,
+) -> str:
+    task_id = str(context.get("external_task_id") or "").strip()
+    if not task_id:
+        # This scoped replay is allowed to annotate a pre-bound task only.  It
+        # must never infer, create, or bind a replacement task.
+        raise RuntimeError("yougile_existing_task_required")
+    current_task = _request("GET", f"/tasks/{task_id}", token=token, base_url=base_url)
+    old_description = str(current_task.get("description") or "")
+    marker = _projection_marker(payload)
+    provider_message_id = str(payload.get("provider_message_id") or "")
+    legacy_marker = f"<!-- localos-vr-sync:{provider_message_id} -->"
+    already_recorded = (
+        marker in old_description
+        or legacy_marker in old_description
+        or _already_audited_actual_message(old_description, provider_message_id)
+    )
+    if not already_recorded:
+        base_description = _description_without_legacy_retries(old_description, payload)
+        description = base_description + ("\n\n" if base_description else "") + _append_only_note(payload)
+        # Omitting every other task field is intentional: title, assignee,
+        # column, deadline, type, completion and agreements stay user-owned.
+        _request(
+            "PUT", f"/tasks/{task_id}", token=token, base_url=base_url,
+            payload={"description": description},
+        )
+        readback = _request("GET", f"/tasks/{task_id}", token=token, base_url=base_url)
+        if marker not in str(readback.get("description") or ""):
+            raise RuntimeError("yougile_readback_description_mismatch")
+    _record_sync_receipt(cursor, payload)
+    return task_id
+
+
 def _sync_task(cursor: Any, payload: dict[str, Any]) -> str:
     context = _load_context(cursor, payload)
     config = context.get("config_json") if isinstance(context.get("config_json"), dict) else {}
+    binding_metadata = context.get("binding_metadata") or {}
+    routed_project = binding_metadata.get("projection_project_id") if isinstance(binding_metadata, dict) else None
+    if routed_project and routed_project != config.get("project_id"):
+        raise RuntimeError("yougile_projection_project_mismatch")
     secret_name = str(context.get("auth_ref") or "YOUGILE_API_KEY").strip()
     token = os.getenv(secret_name, "").strip()
     if not token:
         raise RuntimeError("yougile_secret_missing")
     base_url = str(config.get("api_base") or "https://ru.yougile.com/api-v2")
+    if _append_only_projection(payload):
+        return _sync_append_only_task(
+            cursor, context=context, payload=payload, token=token, base_url=base_url,
+        )
     target_column_id = _target_column_id(config, payload)
     if not target_column_id:
         raise RuntimeError("yougile_target_column_missing")
@@ -365,26 +499,17 @@ def _sync_task(cursor: Any, payload: dict[str, Any]) -> str:
         "assigned": [config.get("assignee_id")] if config.get("assignee_id") else [],
         "deadline": None if is_refusal or not payload.get("next_action_at") else _deadline(str(payload.get("next_action_at"))),
     }
+    if config.get("client_sticker_id") and config.get("client_sticker_state_id"):
+        current_labels = _request("GET", f"/tasks/{task_id}", token=token, base_url=base_url)
+        update_payload["stickers"] = {
+            **(current_labels.get("stickers") or {}),
+            config["client_sticker_id"]: config["client_sticker_state_id"],
+        }
     _request("PUT", f"/tasks/{task_id}", token=token, base_url=base_url, payload=update_payload)
     readback = _request("GET", f"/tasks/{task_id}", token=token, base_url=base_url)
     if str(readback.get("columnId") or "") != str(target_column_id or ""):
         raise RuntimeError("yougile_readback_column_mismatch")
-    cursor.execute(
-        """
-        UPDATE outreach_external_task_bindings
-        SET last_synced_at = NOW(), metadata_json = metadata_json || %s, updated_at = NOW()
-        WHERE workstream_id = %s AND provider = 'yougile'
-        """,
-        (
-            Json({
-                "last_event_kind": payload.get("event_kind") or "inbound_reply",
-                "last_inbound_event_id": payload.get("inbound_event_id"),
-                "last_touch_id": payload.get("touch_id"),
-                "last_touch_number": payload.get("touch_number"),
-            }),
-            payload.get("workstream_id"),
-        ),
-    )
+    _record_sync_receipt(cursor, payload)
     return task_id
 
 

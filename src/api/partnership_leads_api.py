@@ -164,7 +164,11 @@ def partnership_continuations(task_id=None):
         business_id = _resolve_business_for_user(cursor, user, requested)
         if business_id != requested:
             return jsonify({'error': 'access_denied'}), 403
-        if not actor_can_write(cursor, business_id, user):
+        can_manage = actor_can_write(cursor, business_id, user)
+        if not can_manage and (
+            request.method != 'GET' or user.get('session_kind') == 'demo'
+            or user.get('is_active') in (False, 0, '0')
+        ):
             return jsonify({'error': 'write_access_required'}), 403
         denied = _partnership_write_access(business_id, user)
         if denied:
@@ -176,6 +180,8 @@ def partnership_continuations(task_id=None):
             from services.partnership_source_collections import saved_collection_response
             result, status = saved_collection_response(cursor, business_id=business_id,
                 viewer_id=user_id, task_id=task_id)
+            if status == 200:
+                result['can_manage'] = can_manage
             return jsonify(result), status
         if request.method == 'GET' and task_id:
             cursor.execute("SELECT * FROM operator_async_jobs WHERE id=%s AND business_id=%s AND (kind=%s OR (kind='partnership_source_collection' AND status='completed'))",
@@ -230,7 +236,10 @@ def partnership_continuations(task_id=None):
             enrich_group(cursor, result, viewer_id=user_id)
         else:
             result = create_task(cursor, business_id=business_id, user_id=user_id, config=data.get('config'), request_id=str(data.get('request_id') or ''))
-        conn.commit()
+        if request.method == 'GET':
+            result['can_manage'] = can_manage
+        else:
+            conn.commit()
         return jsonify(result)
     except ValueError as exc:
         conn.rollback()

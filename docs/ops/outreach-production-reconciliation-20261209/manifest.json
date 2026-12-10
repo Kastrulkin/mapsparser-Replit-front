@@ -1,0 +1,1333 @@
+{
+  "date": "2026-12-09",
+  "timezone": "Europe/Moscow",
+  "method": "read-only SSH, container files, HTTP GET, read-only PostgreSQL transactions",
+  "local_references": {
+    "workspace": "/Users/alexdemyanov/Yandex.Disk-demyanovap.localized/Всякое/SEO с Реплит на Курсоре",
+    "main": "/Users/alexdemyanov/Developer/LocalOS-main",
+    "replies": "/Users/alexdemyanov/Yandex.Disk-demyanovap.localized/Всякое/SEO с Реплит на Курсоре/.tmp/dot-partnership-replies.rKSDZX/repo",
+    "maley": "/Users/alexdemyanov/.codex/worktrees/maley-import-results-20261209/LocalOS"
+  },
+  "snapshots": {
+    "app": {
+      "observed_at": "2026-12-09T19:26:10.617516+00:00",
+      "flags": {
+        "OUTREACH_REPLY_SYNC_ENABLED": null,
+        "OUTREACH_REPLY_SYNC_INTERVAL_SEC": null,
+        "OUTREACH_EMAIL_SYNC_SENDER_LIMIT": null,
+        "OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT": null,
+        "OUTREACH_EMAIL_THREAD_SYNC_ENABLED": "true",
+        "OUTREACH_THREAD_SYNC_BUSINESS_IDS": "cb674174-8b3d-41a3-8277-525c849935f2,localos-platform-telegram-radar",
+        "OUTREACH_DISPATCH_ENABLED": "true",
+        "OUTREACH_DISPATCH_INTERVAL_SEC": null,
+        "WORKER_ROLE": null,
+        "OUTREACH_YOUGILE_SYNC_ENABLED": null,
+        "OUTREACH_EMAIL_COMPLETE_SYNC_MAX_MESSAGES": null
+      }
+    },
+    "outreach-worker": {
+      "observed_at": "2026-12-09T19:26:11.790926+00:00",
+      "flags": {
+        "OUTREACH_REPLY_SYNC_ENABLED": null,
+        "OUTREACH_REPLY_SYNC_INTERVAL_SEC": "60",
+        "OUTREACH_EMAIL_SYNC_SENDER_LIMIT": null,
+        "OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT": null,
+        "OUTREACH_EMAIL_THREAD_SYNC_ENABLED": "true",
+        "OUTREACH_THREAD_SYNC_BUSINESS_IDS": "cb674174-8b3d-41a3-8277-525c849935f2,localos-platform-telegram-radar,0f67ac22-132f-41e7-b473-667c46f364fa,ab26362f-9d63-4025-b721-9a8cb29015ef",
+        "OUTREACH_DISPATCH_ENABLED": "true",
+        "OUTREACH_DISPATCH_INTERVAL_SEC": "60",
+        "WORKER_ROLE": "dispatcher",
+        "OUTREACH_YOUGILE_SYNC_ENABLED": "true",
+        "OUTREACH_EMAIL_COMPLETE_SYNC_MAX_MESSAGES": "20000"
+      }
+    },
+    "worker": {
+      "observed_at": "2026-12-09T19:26:12.766738+00:00",
+      "flags": {
+        "OUTREACH_REPLY_SYNC_ENABLED": null,
+        "OUTREACH_REPLY_SYNC_INTERVAL_SEC": "60",
+        "OUTREACH_EMAIL_SYNC_SENDER_LIMIT": null,
+        "OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT": null,
+        "OUTREACH_EMAIL_THREAD_SYNC_ENABLED": "true",
+        "OUTREACH_THREAD_SYNC_BUSINESS_IDS": "cb674174-8b3d-41a3-8277-525c849935f2,localos-platform-telegram-radar",
+        "OUTREACH_DISPATCH_ENABLED": "true",
+        "OUTREACH_DISPATCH_INTERVAL_SEC": "60",
+        "WORKER_ROLE": "background",
+        "OUTREACH_YOUGILE_SYNC_ENABLED": "true",
+        "OUTREACH_EMAIL_COMPLETE_SYNC_MAX_MESSAGES": "20000"
+      }
+    },
+    "operator-worker": {
+      "observed_at": "2026-12-09T19:26:13.788295+00:00",
+      "flags": {
+        "OUTREACH_REPLY_SYNC_ENABLED": null,
+        "OUTREACH_REPLY_SYNC_INTERVAL_SEC": "60",
+        "OUTREACH_EMAIL_SYNC_SENDER_LIMIT": null,
+        "OUTREACH_EMAIL_SYNC_MESSAGE_LIMIT": null,
+        "OUTREACH_EMAIL_THREAD_SYNC_ENABLED": "true",
+        "OUTREACH_THREAD_SYNC_BUSINESS_IDS": "cb674174-8b3d-41a3-8277-525c849935f2,localos-platform-telegram-radar",
+        "OUTREACH_DISPATCH_ENABLED": "true",
+        "OUTREACH_DISPATCH_INTERVAL_SEC": "60",
+        "WORKER_ROLE": "background",
+        "OUTREACH_YOUGILE_SYNC_ENABLED": "true",
+        "OUTREACH_EMAIL_COMPLETE_SYNC_MAX_MESSAGES": "20000"
+      }
+    },
+    "host": {
+      "observed_at": "2026-12-09T19:27:15.387803+00:00",
+      "flags": {}
+    }
+  },
+  "files": [
+    {
+      "path": "src/services/outreach_email_adapter.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e",
+          "mtime": 1795192983.3770413
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e",
+          "mtime": 1795192983.3770413
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e",
+          "mtime": 1795192983.3770413
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e",
+          "mtime": 1795192983.3770413
+        },
+        "host": {
+          "exists": true,
+          "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e",
+          "mtime": 1795192983.3770413
+        }
+      },
+      "local_sha256": {
+        "workspace": "97f19c5202083c443f0dbfffcea41feecf27123e4318221ee03b14bc25ef62e4",
+        "main": "280968e5ea63720da19f6128f3e192982ef2e4c3fa4d6681d34469c23927a961",
+        "replies": "280968e5ea63720da19f6128f3e192982ef2e4c3fa4d6681d34469c23927a961",
+        "maley": "8eb0901cca2acd074c7f855a2ba1d174bea0fb854f066aa6b3b6b097aec6615c"
+      }
+    },
+    {
+      "path": "src/services/outreach_email_reply_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+          "mtime": 1795101891.2262025
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+          "mtime": 1795101891.2262025
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+          "mtime": 1795101891.2262025
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+          "mtime": 1795101891.2262025
+        },
+        "host": {
+          "exists": true,
+          "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+          "mtime": 1795101891.2262025
+        }
+      },
+      "local_sha256": {
+        "workspace": "9f064ee369b481780b68eb42abef4abcda106c4a67ff6b8c7df908afc43ee45e",
+        "main": "26ecf5b31d5e8409fd23f31ad0d7c33bb2ffc872ca7310d170ff2d1598e669f7",
+        "replies": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
+        "maley": "26ecf5b31d5e8409fd23f31ad0d7c33bb2ffc872ca7310d170ff2d1598e669f7"
+      }
+    },
+    {
+      "path": "src/services/outreach_reply_tracking_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+          "mtime": 1794571704.7180567
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+          "mtime": 1794571704.7180567
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+          "mtime": 1794571704.7180567
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+          "mtime": 1794571704.7180567
+        },
+        "host": {
+          "exists": true,
+          "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+          "mtime": 1794571704.7180567
+        }
+      },
+      "local_sha256": {
+        "workspace": "ea1beeeac8ef8141f98037fbf228604c497c7c81d082222b16a13dc4d3d54693",
+        "main": "ccafa8ebefa738c9d9dad2ecce9c7b465543baeaedf4ad532a614ba3511d8777",
+        "replies": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9",
+        "maley": "ccafa8ebefa738c9d9dad2ecce9c7b465543baeaedf4ad532a614ba3511d8777"
+      }
+    },
+    {
+      "path": "src/services/outreach_reply_sync_receipt.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95",
+          "mtime": 1795101167.7765403
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95",
+          "mtime": 1795101167.7765403
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95",
+          "mtime": 1795101167.7765403
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95",
+          "mtime": 1795101167.7765403
+        },
+        "host": {
+          "exists": true,
+          "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95",
+          "mtime": 1795101167.7765403
+        }
+      },
+      "local_sha256": {
+        "workspace": "a2a919818cb62161198390f26cb1578481035c1f21b01ecf674398bdc184226d",
+        "main": "a2a919818cb62161198390f26cb1578481035c1f21b01ecf674398bdc184226d",
+        "replies": "a2a919818cb62161198390f26cb1578481035c1f21b01ecf674398bdc184226d",
+        "maley": "a2a919818cb62161198390f26cb1578481035c1f21b01ecf674398bdc184226d"
+      }
+    },
+    {
+      "path": "src/services/outreach_inbound_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+          "mtime": 1791287227.0582988
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+          "mtime": 1791287227.0582988
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+          "mtime": 1791287227.0582988
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+          "mtime": 1791287227.0582988
+        },
+        "host": {
+          "exists": true,
+          "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+          "mtime": 1791287227.0582988
+        }
+      },
+      "local_sha256": {
+        "workspace": "56912577f90418e7224dba68e2f57901793e291b212fa6df68ca1e5347d59b28",
+        "main": "56912577f90418e7224dba68e2f57901793e291b212fa6df68ca1e5347d59b28",
+        "replies": "56912577f90418e7224dba68e2f57901793e291b212fa6df68ca1e5347d59b28",
+        "maley": "56912577f90418e7224dba68e2f57901793e291b212fa6df68ca1e5347d59b28"
+      }
+    },
+    {
+      "path": "src/services/outreach_yougile_sync_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970",
+          "mtime": 1795192983.3810413
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970",
+          "mtime": 1795192983.3810413
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970",
+          "mtime": 1795192983.3810413
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970",
+          "mtime": 1795192983.3810413
+        },
+        "host": {
+          "exists": true,
+          "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970",
+          "mtime": 1795192983.3810413
+        }
+      },
+      "local_sha256": {
+        "workspace": "83f4d86fc3c1d5b584ef0182af8e76b764c7c604b46ed7511676e1896abcd15e",
+        "main": "526ddf30eb57ace636d6962558e301d909bf5c9f67496c8b25a6df5883f5679a",
+        "replies": "526ddf30eb57ace636d6962558e301d909bf5c9f67496c8b25a6df5883f5679a",
+        "maley": "526ddf30eb57ace636d6962558e301d909bf5c9f67496c8b25a6df5883f5679a"
+      }
+    },
+    {
+      "path": "src/services/outreach_safety_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+          "mtime": 1795424936.8982823
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+          "mtime": 1795424936.8982823
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+          "mtime": 1795424936.8982823
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+          "mtime": 1795424936.8982823
+        },
+        "host": {
+          "exists": true,
+          "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5",
+          "mtime": 1795424936.8982823
+        }
+      },
+      "local_sha256": {
+        "workspace": "45c3d27b28f0da7ab27ce65966b81e97f4e5b85de912d5c6b4e6be6e641b5aaa",
+        "main": "7bf6d8e8c15fd31c08a2272fd40e8156e2575007d0b2f55705b3209a1e2ee891",
+        "replies": "7bf6d8e8c15fd31c08a2272fd40e8156e2575007d0b2f55705b3209a1e2ee891",
+        "maley": "7bf6d8e8c15fd31c08a2272fd40e8156e2575007d0b2f55705b3209a1e2ee891"
+      }
+    },
+    {
+      "path": "src/services/outreach_dispatch_loop.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b",
+          "mtime": 1795346712.633927
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b",
+          "mtime": 1795346712.633927
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b",
+          "mtime": 1795346712.633927
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b",
+          "mtime": 1795346712.633927
+        },
+        "host": {
+          "exists": true,
+          "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b",
+          "mtime": 1795346712.633927
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "8f959660f347b49841a474cce51ff387a3350dd6f00251fb0634b16a2395c155",
+        "replies": "8f959660f347b49841a474cce51ff387a3350dd6f00251fb0634b16a2395c155",
+        "maley": "8f959660f347b49841a474cce51ff387a3350dd6f00251fb0634b16a2395c155"
+      }
+    },
+    {
+      "path": "src/services/outreach_dispatch_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71",
+          "mtime": 1795424936.8952823
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71",
+          "mtime": 1795424936.8952823
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71",
+          "mtime": 1795424936.8952823
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71",
+          "mtime": 1795424936.8952823
+        },
+        "host": {
+          "exists": true,
+          "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71",
+          "mtime": 1795424936.8952823
+        }
+      },
+      "local_sha256": {
+        "workspace": "283520a4d3cbd557969f777086f7283e297b11a604d0e2e1c179b944bde3fa9a",
+        "main": "c6d51328df74a0c6f20173ba9e799d275e0b15f833662be88fbb2cb507b8fbcf",
+        "replies": "c6d51328df74a0c6f20173ba9e799d275e0b15f833662be88fbb2cb507b8fbcf",
+        "maley": "c6d51328df74a0c6f20173ba9e799d275e0b15f833662be88fbb2cb507b8fbcf"
+      }
+    },
+    {
+      "path": "src/services/partnership_prepared_campaigns.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287",
+          "mtime": 1796838251.2218509
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287",
+          "mtime": 1796838251.2218509
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287",
+          "mtime": 1796838251.2218509
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287",
+          "mtime": 1796838251.2218509
+        },
+        "host": {
+          "exists": true,
+          "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287",
+          "mtime": 1796838251.2218509
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "7d149a5085a131684461bed61f8a86745009859a7c31683fdd8f6af22b62d37e",
+        "replies": "7d149a5085a131684461bed61f8a86745009859a7c31683fdd8f6af22b62d37e",
+        "maley": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287"
+      }
+    },
+    {
+      "path": "src/services/partnership_group_launch.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+          "mtime": 1792752751.824544
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+          "mtime": 1792752751.824544
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+          "mtime": 1792752751.824544
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+          "mtime": 1792752751.824544
+        },
+        "host": {
+          "exists": true,
+          "sha256": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+          "mtime": 1792752751.824544
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+        "replies": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4",
+        "maley": "fc2774b2189c820b64cf236b808801e82207fc5b0d4aac1134f0cfadec5f91b4"
+      }
+    },
+    {
+      "path": "src/services/partnership_group_view.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+          "mtime": 1792744156.9414375
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+          "mtime": 1792744156.9414375
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+          "mtime": 1792744156.9414375
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+          "mtime": 1792744156.9414375
+        },
+        "host": {
+          "exists": true,
+          "sha256": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+          "mtime": 1792744156.9414375
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+        "replies": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d",
+        "maley": "762f6b216d9a7a982f3ac52471ed982f8f4046d7f06ad4e2aca6eb59138eb98d"
+      }
+    },
+    {
+      "path": "src/services/partnership_leads_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+          "mtime": 1792742325.6972413
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+          "mtime": 1792742325.6972413
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+          "mtime": 1792742325.6972413
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+          "mtime": 1792742325.6972413
+        },
+        "host": {
+          "exists": true,
+          "sha256": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+          "mtime": 1792742325.6972413
+        }
+      },
+      "local_sha256": {
+        "workspace": "3d43378ac4732b528118a4088425849e5b0574a3fe3c2d440149b117ab46900d",
+        "main": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+        "replies": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617",
+        "maley": "5c7f9df0e562e0319ba67137919c2a6021f743fa43e2f07c5535d6f59e921617"
+      }
+    },
+    {
+      "path": "src/services/partnership_source_collections.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+          "mtime": 1792745507.7536697
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+          "mtime": 1792745507.7536697
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+          "mtime": 1792745507.7536697
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+          "mtime": 1792745507.7536697
+        },
+        "host": {
+          "exists": true,
+          "sha256": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+          "mtime": 1792745507.7536697
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+        "replies": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f",
+        "maley": "def3da2b40e4a6c9a7f629d9c9d0b42f96d94cfc5176bea7761763419440853f"
+      }
+    },
+    {
+      "path": "src/services/operator_platform_outreach.py",
+      "installed": {
+        "app": {
+          "exists": false
+        },
+        "outreach-worker": {
+          "exists": false
+        },
+        "worker": {
+          "exists": false
+        },
+        "operator-worker": {
+          "exists": false
+        },
+        "host": {
+          "exists": false
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": null,
+        "replies": null,
+        "maley": null
+      }
+    },
+    {
+      "path": "src/api/operator_platform_outreach_api.py",
+      "installed": {
+        "app": {
+          "exists": false
+        },
+        "outreach-worker": {
+          "exists": false
+        },
+        "worker": {
+          "exists": false
+        },
+        "operator-worker": {
+          "exists": false
+        },
+        "host": {
+          "exists": false
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": null,
+        "replies": null,
+        "maley": null
+      }
+    },
+    {
+      "path": "src/services/operator_outreach_reads.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+          "mtime": 1796204969.4848576
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+          "mtime": 1796204969.4848576
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+          "mtime": 1796204969.4848576
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+          "mtime": 1796204969.4848576
+        },
+        "host": {
+          "exists": true,
+          "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+          "mtime": 1796204969.4848576
+        }
+      },
+      "local_sha256": {
+        "workspace": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10",
+        "main": null,
+        "replies": null,
+        "maley": null
+      }
+    },
+    {
+      "path": "src/services/ready_email_import_service.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+          "mtime": 1791797811.862605
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+          "mtime": 1791797811.862605
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+          "mtime": 1791797811.862605
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+          "mtime": 1791797811.862605
+        },
+        "host": {
+          "exists": true,
+          "sha256": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+          "mtime": 1791797811.862605
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1",
+        "replies": null,
+        "maley": "101d88af0f06359a801994de0a2a9bc745d3da26f26fc90511e37b937f257cb1"
+      }
+    },
+    {
+      "path": "src/services/partner_search_drafts.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+          "mtime": 1791464058.9499035
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+          "mtime": 1791464058.9499035
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+          "mtime": 1791464058.9499035
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+          "mtime": 1791464058.9499035
+        },
+        "host": {
+          "exists": true,
+          "sha256": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+          "mtime": 1791464058.9499035
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+        "replies": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97",
+        "maley": "6f7ec633206f308b6b60540d763aa414d91e060e43322d165e7c404d4ec90d97"
+      }
+    },
+    {
+      "path": "src/services/outreach_continuation.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805",
+          "mtime": 1796209650.369997
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805",
+          "mtime": 1796209650.369997
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805",
+          "mtime": 1796209650.369997
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805",
+          "mtime": 1796209650.369997
+        },
+        "host": {
+          "exists": true,
+          "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805",
+          "mtime": 1796209650.369997
+        }
+      },
+      "local_sha256": {
+        "workspace": "8bf22aaef01816202178237db9d7511bf1f056d577249966d881d9f0d11120f9",
+        "main": "5d2548a9063f285cd11595fbabcd2a28a7ad64bb201f59c3111277e32159a49f",
+        "replies": "5d2548a9063f285cd11595fbabcd2a28a7ad64bb201f59c3111277e32159a49f",
+        "maley": "5d2548a9063f285cd11595fbabcd2a28a7ad64bb201f59c3111277e32159a49f"
+      }
+    },
+    {
+      "path": "src/api/outreach_campaign_api.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+          "mtime": 1796412728.9137142
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+          "mtime": 1796412728.9137142
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+          "mtime": 1796412728.9137142
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+          "mtime": 1796412728.9137142
+        },
+        "host": {
+          "exists": true,
+          "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+          "mtime": 1796412728.9137142
+        }
+      },
+      "local_sha256": {
+        "workspace": "8f44c5ded50586427133b4c602e6b0c3dd28ac43bc9febeec23f3a4d5d045a4b",
+        "main": "12255052729d0b10718a076df293398d961fa20fca229d7d62d702cb4050ddf2",
+        "replies": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092",
+        "maley": "12255052729d0b10718a076df293398d961fa20fca229d7d62d702cb4050ddf2"
+      }
+    },
+    {
+      "path": "src/api/partnership_leads_api.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+          "mtime": 1796412159.8194854
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+          "mtime": 1796412159.8194854
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+          "mtime": 1796412159.8194854
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+          "mtime": 1796412159.8194854
+        },
+        "host": {
+          "exists": true,
+          "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+          "mtime": 1796412159.8194854
+        }
+      },
+      "local_sha256": {
+        "workspace": "db8ea52e2fa9ca5076c7c1108f72984a83b8e4a937245fa9fbc64544289e7e07",
+        "main": "2a09b0f2c673185915a449cf8c7778efe07e6b82717593ea0955d62d2f73a30f",
+        "replies": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8",
+        "maley": "2a09b0f2c673185915a449cf8c7778efe07e6b82717593ea0955d62d2f73a30f"
+      }
+    },
+    {
+      "path": "src/api/prospecting/outreach_routes.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+          "mtime": 1792743061.7304418
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+          "mtime": 1792743061.7304418
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+          "mtime": 1792743061.7304418
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+          "mtime": 1792743061.7304418
+        },
+        "host": {
+          "exists": true,
+          "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098",
+          "mtime": 1792743061.7304418
+        }
+      },
+      "local_sha256": {
+        "workspace": "e9a6d521f89d6a74366dd0fcc4cde40afa549b68b5aacacf603152f063b342a8",
+        "main": "a44193924e6858e54545f39baa9fc22354d59aebd210d6997c2e5044034a7433",
+        "replies": "a44193924e6858e54545f39baa9fc22354d59aebd210d6997c2e5044034a7433",
+        "maley": "a44193924e6858e54545f39baa9fc22354d59aebd210d6997c2e5044034a7433"
+      }
+    },
+    {
+      "path": "src/api/prospecting/sales_room_routes.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c",
+          "mtime": 1792146537.9219432
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c",
+          "mtime": 1792146537.9219432
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c",
+          "mtime": 1792146537.9219432
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c",
+          "mtime": 1792146537.9219432
+        },
+        "host": {
+          "exists": true,
+          "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c",
+          "mtime": 1792146537.9219432
+        }
+      },
+      "local_sha256": {
+        "workspace": "39b76f2c58c67883d36cb60afacf4153125a8f425a1950c77e1ced46664f83a4",
+        "main": "0c44572b7f78b86c9c633a297f14a5723c50c47bc9f394a80edae6bd7b14f6db",
+        "replies": "0c44572b7f78b86c9c633a297f14a5723c50c47bc9f394a80edae6bd7b14f6db",
+        "maley": "0c44572b7f78b86c9c633a297f14a5723c50c47bc9f394a80edae6bd7b14f6db"
+      }
+    },
+    {
+      "path": "src/api/prospecting/search_routes.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f",
+          "mtime": 1792158209.4412885
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f",
+          "mtime": 1792158209.4412885
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f",
+          "mtime": 1792158209.4412885
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f",
+          "mtime": 1792158209.4412885
+        },
+        "host": {
+          "exists": true,
+          "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f",
+          "mtime": 1792158209.4412885
+        }
+      },
+      "local_sha256": {
+        "workspace": "304e74468cc9cb1dd660a6b32d2849e1271328e8b9bad52f2f9276f525e133c8",
+        "main": "6cd45c9166935aca026d6d3dbd9c32706c1f319b595fb3910049703ced346432",
+        "replies": "6cd45c9166935aca026d6d3dbd9c32706c1f319b595fb3910049703ced346432",
+        "maley": "6cd45c9166935aca026d6d3dbd9c32706c1f319b595fb3910049703ced346432"
+      }
+    },
+    {
+      "path": "src/worker.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+          "mtime": 1795182887.0
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+          "mtime": 1795182887.0
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+          "mtime": 1795182887.0
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+          "mtime": 1795182887.0
+        },
+        "host": {
+          "exists": true,
+          "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82",
+          "mtime": 1795182887.0
+        }
+      },
+      "local_sha256": {
+        "workspace": "4cc00b734ea34046527119acd4540bb6eb34cae7749943d03e4933ccae698b28",
+        "main": "346186ea2272b10f8c154e81e8d033d0454277fd83307c49e9b9b9504fdbd891",
+        "replies": "346186ea2272b10f8c154e81e8d033d0454277fd83307c49e9b9b9504fdbd891",
+        "maley": "346186ea2272b10f8c154e81e8d033d0454277fd83307c49e9b9b9504fdbd891"
+      }
+    },
+    {
+      "path": "src/main.py",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "a943246b9f36592aba7d3f8c19147ecb6c6bda10a92e27e3e2015c70ce85231e",
+          "mtime": 1795419091.775194
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "a943246b9f36592aba7d3f8c19147ecb6c6bda10a92e27e3e2015c70ce85231e",
+          "mtime": 1795419091.775194
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "a943246b9f36592aba7d3f8c19147ecb6c6bda10a92e27e3e2015c70ce85231e",
+          "mtime": 1795419091.775194
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "a943246b9f36592aba7d3f8c19147ecb6c6bda10a92e27e3e2015c70ce85231e",
+          "mtime": 1795419091.775194
+        },
+        "host": {
+          "exists": true,
+          "sha256": "a943246b9f36592aba7d3f8c19147ecb6c6bda10a92e27e3e2015c70ce85231e",
+          "mtime": 1795419091.775194
+        }
+      },
+      "local_sha256": {
+        "workspace": "d6fe9c0d5d336a87bb3e44d9b35d924dff98d170be6386f2635023ca9f70ef5c",
+        "main": "8433b54876ef450ac518627daec1405c330b7a3d6ce7bed1ced99e87e6035a3c",
+        "replies": "8433b54876ef450ac518627daec1405c330b7a3d6ce7bed1ced99e87e6035a3c",
+        "maley": "8433b54876ef450ac518627daec1405c330b7a3d6ce7bed1ced99e87e6035a3c"
+      }
+    },
+    {
+      "path": "frontend/src/pages/dashboard/PartnershipSearchPage.tsx",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "97e441d7e3310c8eea6791d9c22b8e03e7c88b02158cec610ff1e38e1221a884",
+          "mtime": 1787758150.0
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "97e441d7e3310c8eea6791d9c22b8e03e7c88b02158cec610ff1e38e1221a884",
+          "mtime": 1787758150.0
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "97e441d7e3310c8eea6791d9c22b8e03e7c88b02158cec610ff1e38e1221a884",
+          "mtime": 1787758150.0
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "97e441d7e3310c8eea6791d9c22b8e03e7c88b02158cec610ff1e38e1221a884",
+          "mtime": 1787758150.0
+        },
+        "host": {
+          "exists": true,
+          "sha256": "26364a320bd4305a9cde1cf896465a83d4f5a0379fc27b7c5f3adc5f352cfba9",
+          "mtime": 1796838251.2178507
+        }
+      },
+      "local_sha256": {
+        "workspace": "e4cf0f5ed90709f9c08dc4eace503cb4e200f9449cbc0621117e69d908e2853b",
+        "main": "a4e267e638cbc45e25d4dc7999e0c3546210321afe07d738cca187ff5e88f35d",
+        "replies": "f143cf875164634ebac0ac192ba76594436c64c48312cdc2fba10788c285c2b8",
+        "maley": "26364a320bd4305a9cde1cf896465a83d4f5a0379fc27b7c5f3adc5f352cfba9"
+      }
+    },
+    {
+      "path": "frontend/src/components/prospecting/OutreachMessageQueue.tsx",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "5c28a1d479c70cf899567ffb8ff20a2e5994391885da7fbd3ad24170556a610c",
+          "mtime": 1786366226.4532044
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "5c28a1d479c70cf899567ffb8ff20a2e5994391885da7fbd3ad24170556a610c",
+          "mtime": 1786366226.4532044
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "5c28a1d479c70cf899567ffb8ff20a2e5994391885da7fbd3ad24170556a610c",
+          "mtime": 1786366226.4532044
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "5c28a1d479c70cf899567ffb8ff20a2e5994391885da7fbd3ad24170556a610c",
+          "mtime": 1786366226.4532044
+        },
+        "host": {
+          "exists": true,
+          "sha256": "36551ac08f68a6f1bb12abb347274f92401b0cae69367248cdb4c0c3f3957bc8",
+          "mtime": 1796412661.7328389
+        }
+      },
+      "local_sha256": {
+        "workspace": "3e721975bcbe5840d1e1e4a5930bbcfe155adacf6e98703aab0510fcb45cbd32",
+        "main": "2e7d3af176618ccdb7756b86270380b4f5744a0529d6486d7dd910c20746b88a",
+        "replies": "36551ac08f68a6f1bb12abb347274f92401b0cae69367248cdb4c0c3f3957bc8",
+        "maley": "2e7d3af176618ccdb7756b86270380b4f5744a0529d6486d7dd910c20746b88a"
+      }
+    },
+    {
+      "path": "frontend/src/components/prospecting/PreparedPartnershipMessages.tsx",
+      "installed": {
+        "app": {
+          "exists": false
+        },
+        "outreach-worker": {
+          "exists": false
+        },
+        "worker": {
+          "exists": false
+        },
+        "operator-worker": {
+          "exists": false
+        },
+        "host": {
+          "exists": true,
+          "sha256": "0c1088c542909f38ee799cbbf125b53077b00d4af3330c9e20b401e6901d20f1",
+          "mtime": 1796838251.2158508
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "7d2d7620f8baf874f5fd4df831526c3b355aae51d6cc165edf35865975c7b605",
+        "replies": "7d2d7620f8baf874f5fd4df831526c3b355aae51d6cc165edf35865975c7b605",
+        "maley": "0c1088c542909f38ee799cbbf125b53077b00d4af3330c9e20b401e6901d20f1"
+      }
+    },
+    {
+      "path": "frontend/src/components/prospecting/PartnershipGroupLaunch.tsx",
+      "installed": {
+        "app": {
+          "exists": false
+        },
+        "outreach-worker": {
+          "exists": false
+        },
+        "worker": {
+          "exists": false
+        },
+        "operator-worker": {
+          "exists": false
+        },
+        "host": {
+          "exists": true,
+          "sha256": "db04e89b9795a32d7492877b0a63b5c42595da068484b3b72af070e842d2e9cc",
+          "mtime": 1796382308.0
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": "db04e89b9795a32d7492877b0a63b5c42595da068484b3b72af070e842d2e9cc",
+        "replies": "db04e89b9795a32d7492877b0a63b5c42595da068484b3b72af070e842d2e9cc",
+        "maley": "db04e89b9795a32d7492877b0a63b5c42595da068484b3b72af070e842d2e9cc"
+      }
+    },
+    {
+      "path": "frontend/src/components/prospecting/PartnershipLeadDetailDrawer.tsx",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "d60cb724bd9ba5e49cc3949e013a97ead0c5e23f6cf4b624eefa62360f02c2e6",
+          "mtime": 1787673449.415827
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "d60cb724bd9ba5e49cc3949e013a97ead0c5e23f6cf4b624eefa62360f02c2e6",
+          "mtime": 1787673449.415827
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "d60cb724bd9ba5e49cc3949e013a97ead0c5e23f6cf4b624eefa62360f02c2e6",
+          "mtime": 1787673449.415827
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "d60cb724bd9ba5e49cc3949e013a97ead0c5e23f6cf4b624eefa62360f02c2e6",
+          "mtime": 1787673449.415827
+        },
+        "host": {
+          "exists": true,
+          "sha256": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f",
+          "mtime": 1796382308.0
+        }
+      },
+      "local_sha256": {
+        "workspace": "70f85007a82c6ccf17a683b25a442eab89ad0f2c811ef26721c1740919790e5c",
+        "main": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f",
+        "replies": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f",
+        "maley": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f"
+      }
+    },
+    {
+      "path": "frontend/src/components/prospecting/PartnershipOperationalSections.tsx",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "cf98de13743aacd2ca29f112471f3e1370597e80e7b4e675ef0e2b22f7c51260",
+          "mtime": 1781353793.4043784
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "cf98de13743aacd2ca29f112471f3e1370597e80e7b4e675ef0e2b22f7c51260",
+          "mtime": 1781353793.4043784
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "cf98de13743aacd2ca29f112471f3e1370597e80e7b4e675ef0e2b22f7c51260",
+          "mtime": 1781353793.4043784
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "cf98de13743aacd2ca29f112471f3e1370597e80e7b4e675ef0e2b22f7c51260",
+          "mtime": 1781353793.4043784
+        },
+        "host": {
+          "exists": true,
+          "sha256": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd",
+          "mtime": 1796382308.0
+        }
+      },
+      "local_sha256": {
+        "workspace": "75a36122332767a484003bcf6d4d1dbff035cb36c223a3519f1f6759f5d08533",
+        "main": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd",
+        "replies": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd",
+        "maley": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd"
+      }
+    },
+    {
+      "path": "frontend/src/components/telegram/PlatformOutreach.tsx",
+      "installed": {
+        "app": {
+          "exists": false
+        },
+        "outreach-worker": {
+          "exists": false
+        },
+        "worker": {
+          "exists": false
+        },
+        "operator-worker": {
+          "exists": false
+        },
+        "host": {
+          "exists": false
+        }
+      },
+      "local_sha256": {
+        "workspace": null,
+        "main": null,
+        "replies": null,
+        "maley": null
+      }
+    },
+    {
+      "path": "frontend/src/components/telegram/PartnershipsMobileModule.tsx",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "391e70447e97fc436933ea7b639141c692ad9fa1c6c76a0db0cc7365f0789d67",
+          "mtime": 1786366226.4552042
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "391e70447e97fc436933ea7b639141c692ad9fa1c6c76a0db0cc7365f0789d67",
+          "mtime": 1786366226.4552042
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "391e70447e97fc436933ea7b639141c692ad9fa1c6c76a0db0cc7365f0789d67",
+          "mtime": 1786366226.4552042
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "391e70447e97fc436933ea7b639141c692ad9fa1c6c76a0db0cc7365f0789d67",
+          "mtime": 1786366226.4552042
+        },
+        "host": {
+          "exists": true,
+          "sha256": "ba53f521bfdb28a42650372a9b71437578382416dd4e026ca8ecfbd306bbde6e",
+          "mtime": 1796388668.504492
+        }
+      },
+      "local_sha256": {
+        "workspace": "82e5044436e11a5d69d78a7f92994b8b2a45c387de6d2eb9822d61e1dc7cc99d",
+        "main": "f70cafadd6af34f3528abaaedabbb07825cb6d54633c135c28f97e74a4e478d6",
+        "replies": "ba53f521bfdb28a42650372a9b71437578382416dd4e026ca8ecfbd306bbde6e",
+        "maley": "f70cafadd6af34f3528abaaedabbb07825cb6d54633c135c28f97e74a4e478d6"
+      }
+    },
+    {
+      "path": "frontend/dist/index.html",
+      "installed": {
+        "app": {
+          "exists": true,
+          "sha256": "472e8b5fc8573a6aa1aadf889ad09cb03153d823c5ff3637fdb43bc4e8bf58cd",
+          "mtime": 1796838270.8237798
+        },
+        "outreach-worker": {
+          "exists": true,
+          "sha256": "2e1a5037340f451ebe9d94a01fce8c8247350cbecb26d7ae8d92a4f4d1e7e889",
+          "mtime": 1789675916.3202174
+        },
+        "worker": {
+          "exists": true,
+          "sha256": "2e1a5037340f451ebe9d94a01fce8c8247350cbecb26d7ae8d92a4f4d1e7e889",
+          "mtime": 1789675916.3202174
+        },
+        "operator-worker": {
+          "exists": true,
+          "sha256": "2e1a5037340f451ebe9d94a01fce8c8247350cbecb26d7ae8d92a4f4d1e7e889",
+          "mtime": 1789675916.3202174
+        },
+        "host": {
+          "exists": true,
+          "sha256": "472e8b5fc8573a6aa1aadf889ad09cb03153d823c5ff3637fdb43bc4e8bf58cd",
+          "mtime": 1796838270.8237798
+        }
+      },
+      "local_sha256": {
+        "workspace": "371fe704c938edfd175b76b3ef32c96e387a5bf092838ec44f5664ce1bd3057b",
+        "main": "7cb57fdc1c21c94e4c20c38eb33a5ca9ef26c0475b237f9831be2c7a15eab245",
+        "replies": "d02c62b2f67090d30830036497a11ac637168a1c447b615c6f4a3253f58006e7",
+        "maley": null
+      }
+    }
+  ]
+}

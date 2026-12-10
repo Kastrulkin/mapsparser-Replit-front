@@ -1,0 +1,16 @@
+[
+  "src/services/outreach_followup_service.py",
+  "src/services/riderra_followup_capacity_service.py",
+  "src/services/riderra_followup_sync_claim_service.py",
+  "src/services/riderra_dook_primary_receipt_service.py",
+  "src/services/riderra_followup_tracking_service.py",
+  "src/services/riderra_acquisition_sent_tracking.py",
+  "src/services/outreach_sent_actions.py",
+  "src/services/riderra_acquisition_attention_service.py",
+  "src/services/riderra_acquisition_capacity_retry.py",
+  "src/services/riderra_followup_batch_service.py",
+  "src/services/riderra_followup_progress_service.py",
+  "src/services/riderra_followup_usage_snapshot_service.py",
+  "src/services/riderra_followup_failure_review_service.py",
+  "src/services/riderra_followup_autoattention_service.py"
+]

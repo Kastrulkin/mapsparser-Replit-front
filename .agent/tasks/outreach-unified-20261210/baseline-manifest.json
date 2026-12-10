@@ -1,0 +1,213 @@
+{
+  "source": "Live host source snapshot 2026-12-10; not a redeploy list",
+  "files": [
+    {
+      "path": "frontend/src/components/prospecting/OutreachContinuation.tsx",
+      "sha256": "71ab24f2c8a98ef803a49ffea0fbfc14c4a15372a3d4059f190e95a2fb0c786f"
+    },
+    {
+      "path": "frontend/src/components/prospecting/OutreachMessageQueue.tsx",
+      "sha256": "36551ac08f68a6f1bb12abb347274f92401b0cae69367248cdb4c0c3f3957bc8"
+    },
+    {
+      "path": "frontend/src/components/prospecting/PartnershipLeadDetailDrawer.tsx",
+      "sha256": "19c7847cc46a89b9f1154aca52d6ad521ed68ea08c4c4e8006960307cd098a6f"
+    },
+    {
+      "path": "frontend/src/components/prospecting/PartnershipOperationalSections.tsx",
+      "sha256": "8f4e822f65632687d0ec78933ff6b8d2d33ceed23e24292459ba078631791dfd"
+    },
+    {
+      "path": "frontend/src/components/prospecting/PreparedPartnershipMessages.tsx",
+      "sha256": "0c1088c542909f38ee799cbbf125b53077b00d4af3330c9e20b401e6901d20f1"
+    },
+    {
+      "path": "frontend/src/components/telegram/PartnershipResultView.tsx",
+      "sha256": "9d4eed5f51f5cba31ec21e51b009b170bca3b216adc0acb28056c9410c734402"
+    },
+    {
+      "path": "frontend/src/components/telegram/PartnershipsMobileModule.tsx",
+      "sha256": "ba53f521bfdb28a42650372a9b71437578382416dd4e026ca8ecfbd306bbde6e"
+    },
+    {
+      "path": "frontend/src/pages/dashboard/OperatorPage.tsx",
+      "sha256": "fc054423fc6633f8a2edaf96b664867557591a34dce45b7985bf5b6cf63f24d9"
+    },
+    {
+      "path": "frontend/src/pages/dashboard/PartnershipSearchPage.tsx",
+      "sha256": "26364a320bd4305a9cde1cf896465a83d4f5a0379fc27b7c5f3adc5f352cfba9"
+    },
+    {
+      "path": "src/api/google_business_api.py",
+      "sha256": "72a9f86bda904fc9640f2a02db7a96e447257a71fb099b9862701e91a3206f09"
+    },
+    {
+      "path": "src/api/outreach_campaign_api.py",
+      "sha256": "b11c7f050535af704c555ea03e6fedbc33df4ef9a0729cf4ff457d44ad97f092"
+    },
+    {
+      "path": "src/api/partnership_leads_api.py",
+      "sha256": "fbe5d0bf9486dc1fddd2f1d1e16ee76a0b602c855619ca3164849c451be5efc8"
+    },
+    {
+      "path": "src/api/prospecting/outreach_routes.py",
+      "sha256": "852c99bc9f6f3ca55737074ee92b18bc0ed7941fb6119567fc7f7c42c3116098"
+    },
+    {
+      "path": "src/api/prospecting/sales_room_routes.py",
+      "sha256": "da2d594518205434762b6470c9df17faa06e517c7800669d6279a578d24a7c7c"
+    },
+    {
+      "path": "src/api/prospecting/search_routes.py",
+      "sha256": "d0ef3b150b2d3e7d191e683fae660baadb323817d987915314abd4db4541065f"
+    },
+    {
+      "path": "src/services/operator_async_jobs.py",
+      "sha256": "784ad9d19f66248d09a8fc3fc565f7cf0c22a4b5719703f7c0816459c66c5755"
+    },
+    {
+      "path": "src/services/outreach_continuation.py",
+      "sha256": "d23c078d27241ea12c0234cae9ea13c93b5f3ea379ef0228dbf3cc03f835f805"
+    },
+    {
+      "path": "src/services/outreach_dispatch_loop.py",
+      "sha256": "c8ba03316b556a30884d5960e4e13fb33c52f2f6a035101ce75d9857af1b2a8b"
+    },
+    {
+      "path": "src/services/outreach_dispatch_service.py",
+      "sha256": "0455e4d0e8a654fa0d053ad36bf862f3a4fc85b6276ab95a7603984920c61d71"
+    },
+    {
+      "path": "src/services/outreach_email_adapter.py",
+      "sha256": "a256dcad829f9ce33051e7427f2267ceb7351dad86cf1f584db35e47463ab47e"
+    },
+    {
+      "path": "src/services/outreach_email_reply_service.py",
+      "sha256": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac"
+    },
+    {
+      "path": "src/services/outreach_inbound_service.py",
+      "sha256": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006"
+    },
+    {
+      "path": "src/services/outreach_reply_sync_receipt.py",
+      "sha256": "811cdd845748455fe2ad9e10e7d883b7aa37b634ef95213c91bb8314d9eceb95"
+    },
+    {
+      "path": "src/services/outreach_reply_tracking_service.py",
+      "sha256": "727497cc5a4167dc022306aa570007a1ac108c8e10d09cab1121ea6ff83848b9"
+    },
+    {
+      "path": "src/services/outreach_safety_service.py",
+      "sha256": "c3eb16a400b886c5d9e36a469a19313c43337d2f42183e0477b80b9d68c581c5"
+    },
+    {
+      "path": "src/services/outreach_yougile_sync_service.py",
+      "sha256": "128d194a18a99c5c9d835a5217c5c2ff2ef84c326773758d58fa8469e1a9a970"
+    },
+    {
+      "path": "src/services/partnership_prepared_campaigns.py",
+      "sha256": "0e19f4372296532e5e77f808ca800a2fd5552509562c487d6c712548587c6287"
+    },
+    {
+      "path": "src/worker.py",
+      "sha256": "27d0983321cdf020649c344275020fb3d9131fe718703f8c114cc9fb5c57cc82"
+    },
+    {
+      "path": "frontend/src/components/telegram/workDiscussionCopy.ts",
+      "sha256": "ec931806db0fd3b7bf30197fbe57c5e988cc0143bfc3080f9211d8f5581a62d1"
+    },
+    {
+      "path": "src/api/prospecting/public_offer_reader.py",
+      "sha256": "28fb6ca0233ff9f59ffe7afc7f66f63ab117da995d7ac8618287ddd8a27fd187"
+    },
+    {
+      "path": "src/services/map_card_ai_preparation.py",
+      "sha256": "dba49e0305683f2ff966cde42065776c1df333ae8024f3cf2e8998bbee3837bc"
+    },
+    {
+      "path": "src/services/operator_content_publication.py",
+      "sha256": "51c36623e0603c999d59c6947d003ea2179dbd0446f73195254412df44e7a37b"
+    },
+    {
+      "path": "src/services/operator_inquiry_facts.py",
+      "sha256": "5ddc5851d881ed2ef77d4cb475a0ce47c52dc5b7e92ce10a7cb49d0cff663147"
+    },
+    {
+      "path": "src/services/operator_outreach_reads.py",
+      "sha256": "f12ed7b3f160506cc84a10a9095111fae6f2d16723bf12c65de19093eb578c10"
+    },
+    {
+      "path": "src/services/operator_watch_notifications.py",
+      "sha256": "03a87738e26f0a24a35cfde9bfd465df5720b675a2ff5f06daabb30cebf18714"
+    },
+    {
+      "path": "src/services/operator_yougile.py",
+      "sha256": "0c1700fc3ed13562d5aba034ee8dabb23b9c2536d5a8124398ea3797595ab80b"
+    },
+    {
+      "path": "src/services/outreach_followup_service.py",
+      "sha256": "868a6e35d03f343d6c62684c60fbcad78c53bc5f6eb9583e9e473019011839e4"
+    },
+    {
+      "path": "src/services/outreach_imap_labels.py",
+      "sha256": "af7f0e008aba7a79ae456d53bef2f523ae815e1ee26ed2f01a9bf286723dbcc3"
+    },
+    {
+      "path": "src/services/outreach_sent_actions.py",
+      "sha256": "496209132a0ac39a692863965ab453f5cdef201244f1ea39c742da69c0abc4b7"
+    },
+    {
+      "path": "src/services/partnership_source_import.py",
+      "sha256": "fe26b513a37ecccc4dfa32b16e760a3e39f332be8a762e84c7db12ac037100a2"
+    },
+    {
+      "path": "src/services/riderra_acquisition_attention_service.py",
+      "sha256": "c2c3703d8ae140df9ef42ed725844dea96f401a818c212545e199ae7e9cd932a"
+    },
+    {
+      "path": "src/services/riderra_acquisition_capacity_retry.py",
+      "sha256": "763d2c82534102d121170e8fd3ba5a167e94e67a7fafb3c0d7653f95990d4694"
+    },
+    {
+      "path": "src/services/riderra_acquisition_sent_tracking.py",
+      "sha256": "0d400e699aefeb6e3080d906ccdd9ca73ea14c2808c9b88cf7f0f4a5f8ca1e27"
+    },
+    {
+      "path": "src/services/riderra_dook_primary_receipt_service.py",
+      "sha256": "1ad7d076c7efc9ed159943360a70bdd1353192e41e7ad2a8e8962cd8aaff3551"
+    },
+    {
+      "path": "src/services/riderra_followup_autoattention_service.py",
+      "sha256": "4831e57c0f1213e15854e2f42c9e08fc8f7d9e029581eea50c9b3b428213aa32"
+    },
+    {
+      "path": "src/services/riderra_followup_batch_service.py",
+      "sha256": "de3dee8fb1ac38298e8c2b00d394b85c52f1f25c7f37ec651c83657f6ae40000"
+    },
+    {
+      "path": "src/services/riderra_followup_capacity_service.py",
+      "sha256": "bddf36371a1e995442cecf8b49b8ccf7f9d8d806222bb15c9c3ab5e0fa88b8fa"
+    },
+    {
+      "path": "src/services/riderra_followup_failure_review_service.py",
+      "sha256": "8f95a9c7a95432778485d873c7e7a381f841c22c7df6eaabd145798d7a2111c2"
+    },
+    {
+      "path": "src/services/riderra_followup_progress_service.py",
+      "sha256": "776a1c7d9a908cd80947599296408addce21ba369720625537c76ffd7affa3b6"
+    },
+    {
+      "path": "src/services/riderra_followup_sync_claim_service.py",
+      "sha256": "dfadca4c2b509eea06af38d5b70f4f996b7075ef91afc10995b8052fd135ae9d"
+    },
+    {
+      "path": "src/services/riderra_followup_tracking_service.py",
+      "sha256": "90212d7c22befc8b0bacbb7a38ad85f7cce9afb12860a06e917de9e7bbf229cc"
+    },
+    {
+      "path": "src/services/riderra_followup_usage_snapshot_service.py",
+      "sha256": "6309ab5029bd304622616690232618c6f200218d9fbf5acbcece4ebf31f40d98"
+    }
+  ]
+}

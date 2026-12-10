@@ -12,7 +12,13 @@ from datetime import datetime
 from typing import Any
 
 from services.outreach_safety_service import (
+    LOCALOS_B2B_EMAIL_SENDER_ACCOUNT_ID,
+    LOCALOS_B2B_EMAIL_SENDER_IDENTITY,
+    LOCALOS_B2B_EMAIL_WORKSTREAM_TYPE,
     block_queue_item_after_preflight,
+    count_localos_b2b_email_daily_activity,
+    localos_b2b_email_daily_limit,
+    localos_b2b_platform_campaign_ids,
     persist_preflight_result,
     record_sender_health_event,
     record_touch_learning_event,
@@ -27,7 +33,8 @@ def _preflight_and_dispatch(p, item, *, author_reply_sync_started_at=None):
     try:
         cur = conn.cursor()
         queue_id = str(item.get("id") or "")
-        preflight = run_dispatch_preflight(cur, queue_id, author_reply_sync_started_at=author_reply_sync_started_at)
+        preflight = run_dispatch_preflight(
+            cur, queue_id, author_reply_sync_started_at=author_reply_sync_started_at)
         if preflight.get("allowed"):
             try:
                 item = bind_preflight_dispatch_item(item, preflight)
@@ -95,7 +102,85 @@ def bind_preflight_dispatch_item(item: dict[str, Any], preflight: dict[str, Any]
     elif (payload.get("channel") not in {"email", "telegram", "vk"}
             or not payload.get("contact_value")):
         raise ValueError("campaign_dispatch_payload_missing")
-    return {**item, **payload}
+    bound = {**item, **payload}
+    bound.pop("sent_label", None)
+    label = (checked.get("policy_json") or {}).get("sent_label")
+    if label:
+        bound["sent_label"] = label
+    return bound
+
+
+def _reconcile_riderra_followup_sent(cursor: Any, p: Any, *, queue_id: str, touch_id: str) -> None:
+    """Set exactly one Riderra follow-up into its real post-send state.
+
+    This is intentionally narrower than normal lifecycle reopening: only a
+    record that reached the protected Riderra follow-up dispatcher may move
+    from a system ``closed_lost/no_reply`` closure to ``waiting_reply``.  A
+    human reply, refusal, or unresolved attention state leaves the row
+    untouched.
+    """
+    cursor.execute(
+        """
+        SELECT q.sent_at, q.provider_message_id, c.id AS campaign_id, c.last_reply_at,
+               c.policy_json, ws.id AS workstream_id
+          FROM outreachsendqueue q
+          JOIN outreach_campaign_touches t ON t.id=q.campaign_touch_id
+          JOIN outreach_campaigns c ON c.id=t.campaign_id
+          JOIN lead_workstreams ws ON ws.id=c.workstream_id
+         WHERE q.id=%s AND t.id=%s
+           AND c.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3'
+           AND c.policy_json->>'approval_mode'='riderra_followup'
+         FOR UPDATE OF q, c, ws
+        """,
+        (queue_id, touch_id),
+    )
+    row = cursor.fetchone()
+    if not row:
+        return
+    row = dict(row)
+    # A final race with an inbound answer is never converted into a pending
+    # follow-up task.  The normal reply sync owns the reply state instead.
+    if row.get("last_reply_at") is not None:
+        return
+    cursor.execute(
+        """
+        UPDATE lead_workstreams ws
+           SET status='contacted', lifecycle_status='waiting_reply',
+               status_reason=NULL, selected_channel='email',
+               last_contact_at=%s, last_contact_channel='email',
+               last_contact_comment=NULL,
+               next_action_at=%s + INTERVAL '4 days',
+               next_step='Проверить ответ', state_changed_at=NOW(), updated_at=NOW()
+         WHERE ws.id=%s
+           AND ws.lifecycle_status='closed_lost'
+           AND ws.status_reason='no_reply'
+        """,
+        (row.get("sent_at"), row.get("sent_at"), row["workstream_id"]),
+    )
+    if cursor.rowcount != 1:
+        # The lifecycle changed after dispatch admission.  Preserve the
+        # provider evidence but do not create a check task against a state we
+        # no longer own.
+        return
+    # This profile owns a bound existing reply-check task.  The generic touch
+    # projection is only an append-only note and may lack a room, so it is not
+    # sufficient for an actual sent+four-days response check.
+    cursor.execute("SAVEPOINT riderra_followup_yougile_projection")
+    try:
+        from services.riderra_followup_tracking_service import enqueue_confirmed_followup_response_check
+        enqueue_confirmed_followup_response_check(cursor, queue_id=queue_id)
+        cursor.execute("RELEASE SAVEPOINT riderra_followup_yougile_projection")
+    except Exception as projection_error:
+        cursor.execute("ROLLBACK TO SAVEPOINT riderra_followup_yougile_projection")
+        cursor.execute("RELEASE SAVEPOINT riderra_followup_yougile_projection")
+        cursor.execute(
+            """
+            INSERT INTO outreach_campaign_events(id,campaign_id,touch_id,event_type,reason_code,payload_json,created_at)
+            VALUES(%s,%s,%s,'yougile_projection_failed','riderra_followup_postsend',%s,NOW())
+            """,
+            (str(p.uuid.uuid4()), row["campaign_id"], touch_id,
+             p.Json({"error": str(projection_error)[:500], "queue_id": queue_id})),
+        )
 
 
 def dispatch_due_outreach_queue(
@@ -180,8 +265,28 @@ def dispatch_due_outreach_queue(
         )
         legacy_remaining = max(0, supervised_daily_cap - sent_today)
         author_only_due = legacy_remaining <= 0
+        localos_extended_campaign_ids = sorted(
+            set(platform_campaign_ids) & localos_b2b_platform_campaign_ids()
+        )
+        localos_extended_remaining = 0
+        if localos_extended_campaign_ids:
+            localos_extended_remaining = max(
+                0,
+                localos_b2b_email_daily_limit()
+                - count_localos_b2b_email_daily_activity(cur),
+            )
         if not author_only_due:
             safe_batch_size = min(requested_batch_size, legacy_remaining)
+        elif (
+            localos_extended_remaining
+            and localos_b2b_email_daily_limit() > supervised_daily_cap
+        ):
+            # The query may also contain author/Riderra lanes. Bounding the
+            # whole claim is conservative, but prevents a twenty-row claim
+            # from parking nineteen LocalOS rows when only one slot remains.
+            safe_batch_size = min(requested_batch_size, localos_extended_remaining)
+        if localos_extended_campaign_ids and localos_extended_remaining:
+            safe_batch_size = min(safe_batch_size, localos_extended_remaining)
         query = """
             WITH cohort_activity AS (
                 SELECT
@@ -225,11 +330,7 @@ def dispatch_due_outreach_queue(
                         -- Picking may defer to the protected final preflight only
                         -- for a declared failed-route replacement. Final preflight
                         -- revalidates the live closed grant and exact bounce proof.
-                        AND previous.id::text <> COALESCE(CASE
-                          WHEN candidate_campaign.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3'
-                           AND candidate_campaign.policy_json->>'approval_mode'='riderra_template'
-                          THEN candidate_campaign.policy_json->'riderra_template_record'->'bounce_recovery'->>'queue_id'
-                          ELSE NULL END,'')
+                        AND previous.id::text <> ALL(CASE WHEN candidate_campaign.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3' AND candidate_campaign.policy_json->>'approval_mode'='riderra_template' AND candidate_campaign.policy_json->'riderra_template_record'->'bounce_recovery'='{"campaign_id":"3e1d01c6-310a-4403-9e6c-e35b99a3862b","queue_id":"8479c5ee-75c5-4298-ac19-87e8fa56abd9","lead_id":"5222c1cd-e75e-403f-9ec4-d64c97268087","workstream_id":"aa9851fe-1a87-4016-a4ae-8db7c8741637","old_recipient":"reservations@belkatours.ma","original_recipient":"contact@belkatours.ma","recipient":"sales@belkatours-dmc.com","bounce_event_id":"provider-audit:gmail:1a1a0fec472d965e","failed_chain":[{"campaign_id":"f74757af-082d-409c-894e-c10ed1f91161","queue_id":"24e2f123-ff36-400f-8d80-03c116dd0d1d","old_recipient":"contact@belkatours.ma","provider_message_id":"<179369419018.1.11174360156881528901@gmail.com>","bounce_event_id":"provider-audit:gmail:1a1a081547d5c009"},{"campaign_id":"3e1d01c6-310a-4403-9e6c-e35b99a3862b","queue_id":"8479c5ee-75c5-4298-ac19-87e8fa56abd9","old_recipient":"reservations@belkatours.ma","provider_message_id":"<179370241039.1.3124682084326604359@gmail.com>","bounce_event_id":"provider-audit:gmail:1a1a0fec472d965e"}],"authorization_reference":"codex:01a080aa-f3ca-7fe2-8e8d-d560a9f634b7/2026-11-03-two-companies-round2-explicit-recovery"}'::jsonb THEN ARRAY['24e2f123-ff36-400f-8d80-03c116dd0d1d','8479c5ee-75c5-4298-ac19-87e8fa56abd9'] WHEN candidate_campaign.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3' AND candidate_campaign.policy_json->>'approval_mode'='riderra_template' AND candidate_campaign.policy_json->'riderra_template_record'->'bounce_recovery'='{"campaign_id":"dce0b490-7b5e-44d1-a877-dcc7363f8123","queue_id":"09439292-3e4b-4b97-8376-d85d2acaf899","lead_id":"c24bfb1b-1c91-49a7-b64a-10096d6deb4e","workstream_id":"81697a0a-2d0b-4fb0-907e-3764d16c6eca","old_recipient":"informes@aspem.org.pe","original_recipient":"info@aspemviajes.pe","recipient":"gerencia@aspemperu.org.pe","bounce_event_id":"email:5e9ce7db-44d1-49dc-9aed-b35ed7174089:all:29016","authorization_reference":"codex:01a080aa-f3ca-7fe2-8e8d-d560a9f634b7/2026-11-03-two-companies-round2-explicit-recovery","failed_chain":[{"campaign_id":"bf02836d-a006-45ff-bbea-0f637d255c34","queue_id":"8951a36b-06c9-441b-bc5d-8339acf2a5c1","old_recipient":"info@aspemviajes.pe","provider_message_id":"<179369410941.1.15470672734935104735@gmail.com>","bounce_event_id":"email:5e9ce7db-44d1-49dc-9aed-b35ed7174089:all:28872"},{"campaign_id":"dce0b490-7b5e-44d1-a877-dcc7363f8123","queue_id":"09439292-3e4b-4b97-8376-d85d2acaf899","old_recipient":"informes@aspem.org.pe","provider_message_id":"<179370316096.1.6370720289059742180@gmail.com>","bounce_event_id":"email:5e9ce7db-44d1-49dc-9aed-b35ed7174089:all:29016"}]}'::jsonb THEN ARRAY['8951a36b-06c9-441b-bc5d-8339acf2a5c1','09439292-3e4b-4b97-8376-d85d2acaf899'] ELSE ARRAY[COALESCE(CASE WHEN candidate_campaign.business_id='edbd961a-273f-4f15-836e-33aacc0aa0e3' AND candidate_campaign.policy_json->>'approval_mode'='riderra_template' THEN candidate_campaign.policy_json->'riderra_template_record'->'bounce_recovery'->>'queue_id' ELSE NULL END,'')] END)
                         AND previous.sent_at > NOW() - INTERVAL '12 hours'
                         AND previous.delivery_status IN ('sent', 'delivered')
                   )
@@ -256,14 +357,77 @@ def dispatch_due_outreach_queue(
             placeholders = ",".join(["%s"] * len(blocked_senders))
             query += f" AND q.sender_account_id IS NOT NULL AND q.sender_account_id NOT IN ({placeholders})"
             params.extend(blocked_senders)
+        if localos_extended_campaign_ids and not localos_extended_remaining:
+            placeholders = ",".join(["%s"] * len(localos_extended_campaign_ids))
+            query += f"""
+                AND NOT EXISTS (
+                    SELECT 1
+                    FROM outreach_campaign_touches exhausted_touch
+                    JOIN outreach_campaigns exhausted_campaign
+                      ON exhausted_campaign.id = exhausted_touch.campaign_id
+                    JOIN lead_workstreams exhausted_workstream
+                      ON exhausted_workstream.id = q.workstream_id
+                    JOIN outreach_sender_accounts exhausted_sender
+                      ON exhausted_sender.id = q.sender_account_id
+                    WHERE exhausted_touch.id = q.campaign_touch_id
+                      AND q.channel = 'email'
+                      AND q.sender_account_id = %s
+                      AND exhausted_sender.scope_type = 'platform'
+                      AND exhausted_sender.business_id IS NULL
+                      AND exhausted_sender.channel = 'email'
+                      AND lower(exhausted_sender.sender_identity) = %s
+                      AND exhausted_workstream.workstream_type = %s
+                      AND exhausted_campaign.scope_type = 'platform'
+                      AND exhausted_campaign.business_id IS NULL
+                      AND exhausted_campaign.id IN ({placeholders})
+                )
+            """
+            params.extend(
+                [
+                    LOCALOS_B2B_EMAIL_SENDER_ACCOUNT_ID,
+                    LOCALOS_B2B_EMAIL_SENDER_IDENTITY,
+                    LOCALOS_B2B_EMAIL_WORKSTREAM_TYPE,
+                    *localos_extended_campaign_ids,
+                ]
+            )
         if author_only_due:
-            query += """
+            localos_extended_clause = ""
+            localos_extended_params: list[Any] = []
+            if (
+                localos_extended_remaining
+                and localos_extended_campaign_ids
+                and localos_b2b_email_daily_limit() > supervised_daily_cap
+            ):
+                placeholders = ",".join(["%s"] * len(localos_extended_campaign_ids))
+                localos_extended_clause = f"""
+                        OR
+                        (q.channel = 'email'
+                         AND q.sender_account_id = %s
+                         AND author_sender.id = %s
+                         AND author_sender.scope_type = 'platform'
+                         AND author_sender.business_id IS NULL
+                         AND author_sender.channel = 'email'
+                         AND lower(author_sender.sender_identity) = %s
+                         AND author_workstream.workstream_type = %s
+                         AND author_campaign.scope_type = 'platform'
+                         AND author_campaign.business_id IS NULL
+                         AND author_campaign.id IN ({placeholders}))
+                """
+                localos_extended_params = [
+                    LOCALOS_B2B_EMAIL_SENDER_ACCOUNT_ID,
+                    LOCALOS_B2B_EMAIL_SENDER_ACCOUNT_ID,
+                    LOCALOS_B2B_EMAIL_SENDER_IDENTITY,
+                    LOCALOS_B2B_EMAIL_WORKSTREAM_TYPE,
+                    *localos_extended_campaign_ids,
+                ]
+            query += f"""
                 AND EXISTS (
                     SELECT 1
                     FROM outreach_campaign_touches author_touch
                     JOIN outreach_campaigns author_campaign ON author_campaign.id = author_touch.campaign_id
                     JOIN lead_workstreams author_workstream ON author_workstream.id = q.workstream_id
                     JOIN prospectingleads author_lead ON author_lead.id = q.lead_id
+                    LEFT JOIN outreach_sender_accounts author_sender ON author_sender.id = q.sender_account_id
                     LEFT JOIN creator_profiles author_creator
                       ON author_lead.source_external_id = 'creator:' || author_creator.id::text
                     WHERE author_touch.id = q.campaign_touch_id
@@ -275,9 +439,11 @@ def dispatch_due_outreach_queue(
                         (author_workstream.workstream_type = 'client_partnership'
                          AND author_campaign.business_id = 'edbd961a-273f-4f15-836e-33aacc0aa0e3'
                          AND author_campaign.policy_json->>'approval_mode' IN ('riderra_template','ai_rules'))
+                        {localos_extended_clause}
                       )
                 )
             """
+            params.extend(localos_extended_params)
         if campaign_only:
             query += " AND q.campaign_touch_id IS NOT NULL"
             cohort_clauses: list[str] = []
@@ -379,6 +545,7 @@ def dispatch_due_outreach_queue(
                         q.dispatch_started_at,
                         q.scheduled_at,
                         touch.subject,
+                        touch.message_brief_json AS email_message_brief,
                         contact.contact_type,
                         contact.normalized_value AS contact_value,
                         l.name AS lead_name,
@@ -411,6 +578,7 @@ def dispatch_due_outreach_queue(
                             "dispatch_started_at": details.get("dispatch_started_at"),
                             "scheduled_at": details.get("scheduled_at"),
                             "subject": details.get("subject"),
+                            "email_reply_context": (details.get("email_message_brief") or {}).get("email_reply_context"),
                             "contact_type": details.get("contact_type"),
                             "contact_value": details.get("contact_value"),
                             "phone": details.get("phone"),
@@ -582,6 +750,42 @@ def dispatch_due_outreach_queue(
                                 item["campaign_touch_id"],
                             ),
                         )
+                        _reconcile_riderra_followup_sent(
+                            update_cur,
+                            p,
+                            queue_id=queue_id,
+                            touch_id=str(item["campaign_touch_id"]),
+                        )
+                        # Provider receipt must survive a temporary CRM/outbox
+                        # failure. The existing minute hook repairs tracking only.
+                        update_cur.execute("SAVEPOINT acquisition_sent_tracking")
+                        try:
+                            from services.riderra_acquisition_sent_tracking import reconcile_confirmed_acquisition_send
+                            reconcile_confirmed_acquisition_send(update_cur, queue_id=queue_id)
+                        except Exception:
+                            update_cur.execute("ROLLBACK TO SAVEPOINT acquisition_sent_tracking")
+                            print("[RIDERRA_ACQUISITION] sent_tracking_pending", flush=True)
+                        finally:
+                            update_cur.execute("RELEASE SAVEPOINT acquisition_sent_tracking")
+                    if item.get("campaign_touch_id"):
+                        update_cur.execute("SAVEPOINT sent_actions_projection")
+                        try:
+                            from services.outreach_sent_actions import track_sent_actions
+                            track_sent_actions(update_cur, queue_id)
+                            update_cur.execute("RELEASE SAVEPOINT sent_actions_projection")
+                        except Exception:
+                            update_cur.execute("ROLLBACK TO SAVEPOINT sent_actions_projection")
+                            update_cur.execute("RELEASE SAVEPOINT sent_actions_projection")
+                            from services.outreach_campaign_service import record_campaign_event
+                            update_cur.execute("SELECT campaign_id FROM outreach_campaign_touches WHERE id=%s", (item["campaign_touch_id"],))
+                            failed_tracking_campaign = update_cur.fetchone()["campaign_id"]
+                            record_campaign_event(
+                                update_cur, str(failed_tracking_campaign),
+                                "sent_actions_sync_failed", actor_id=None,
+                                touch_id=str(item["campaign_touch_id"]),
+                                reason_code="TRACKING_REPAIR_REQUIRED",
+                                payload={"queue_id": queue_id, "provider_message_id": provider_message_id},
+                            )
                     if delivery_status == p.QUEUE_STATUS_DELIVERED:
                         summary["delivered"] += 1
                     else:

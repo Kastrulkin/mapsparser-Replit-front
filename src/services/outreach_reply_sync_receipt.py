@@ -18,6 +18,7 @@ EMAIL_REPLY_SYNC_SCOPE = "authorized_recipient_all_junk_trash_window"
 EMAIL_REPLY_SYNC_PROVIDER = "native_smtp_imap"
 EMAIL_REPLY_SYNC_LOOKBACK = timedelta(days=45, minutes=10)
 EMAIL_REPLY_SYNC_MAX_LOOKBACK = timedelta(days=46)
+EMAIL_REPLY_SYNC_BOOTSTRAP_MAX_LOOKBACK = timedelta(days=366)
 EMAIL_REPLY_SYNC_MAX_MESSAGE_LIMIT = 20000
 
 
@@ -61,6 +62,7 @@ def build_email_reply_sync_receipt(
     folders: list[dict[str, Any]],
     counters: dict[str, int],
     message_limit: int,
+    bootstrap_claim: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     recipient_hashes = email_recipient_hashes(recipient_emails)
     sender_scope_type, sender_business_id = _sender_scope(sender_account)
@@ -77,6 +79,17 @@ def build_email_reply_sync_receipt(
         for key in aggregate_keys
     })
     safe_message_limit = int(message_limit)
+    bootstrap_valid = (
+        isinstance(bootstrap_claim, dict)
+        and isinstance(bootstrap_claim.get("claim_id"), str)
+        and isinstance(bootstrap_claim.get("record_ids"), list)
+        and 0 < len(bootstrap_claim["record_ids"]) <= 5
+        and isinstance(bootstrap_claim.get("history_since"), str)
+    )
+    maximum_lookback = (
+        EMAIL_REPLY_SYNC_BOOTSTRAP_MAX_LOOKBACK
+        if bootstrap_valid else EMAIL_REPLY_SYNC_MAX_LOOKBACK
+    )
     if (
         safe_message_limit < 1
         or safe_message_limit > EMAIL_REPLY_SYNC_MAX_MESSAGE_LIMIT
@@ -84,7 +97,7 @@ def build_email_reply_sync_receipt(
         or not _receipt_counters_valid(receipt_counters, folders)
         or receipt_counters["candidate_uid_count"] > safe_message_limit
         or sync_started_at - window_started_at < EMAIL_REPLY_SYNC_LOOKBACK
-        or sync_started_at - window_started_at > EMAIL_REPLY_SYNC_MAX_LOOKBACK
+        or sync_started_at - window_started_at > maximum_lookback
         or covered_through < sync_started_at
         or completed_at < covered_through
     ):
@@ -92,7 +105,7 @@ def build_email_reply_sync_receipt(
             "email_reply_sync_receipt_invalid",
             "Email reply sync could not prove a complete bounded recipient window",
         )
-    return {
+    receipt = {
         "receipt_version": EMAIL_REPLY_SYNC_RECEIPT_VERSION,
         "sender_account_id": str(sender_account.get("id") or ""),
         "sender_scope_type": sender_scope_type,
@@ -115,6 +128,11 @@ def build_email_reply_sync_receipt(
         "folders": folders,
         "counters": receipt_counters,
     }
+    if bootstrap_valid:
+        # The protected Riderra service re-validates this claim against the
+        # immutable authorization before treating the receipt as usable.
+        receipt["bootstrap_claim"] = bootstrap_claim
+    return receipt
 
 
 def _folder_receipt_valid(folders: Any, recipient_count: int) -> bool:
@@ -199,6 +217,8 @@ def load_trusted_email_reply_sync_receipt(
     required_covered_through: datetime | None = None,
     max_age_seconds: int = 120,
     now: datetime | None = None,
+    allow_bootstrap_claim: bool = False,
+    required_bootstrap_record_id: str | None = None,
 ) -> dict[str, Any] | None:
     """Return a fresh complete receipt that includes every required recipient hash."""
     sender_id = str(sender_account_id or "").strip()
@@ -225,10 +245,14 @@ def load_trusted_email_reply_sync_receipt(
         FROM outreach_sender_account_events
         WHERE sender_account_id = %s
           AND event_type IN ('reply_sync_succeeded', 'reply_sync_failed')
+          AND (
+              %s::text IS NULL
+              OR jsonb_exists(payload_json->'bootstrap_claim'->'record_ids', %s)
+          )
         ORDER BY created_at DESC, id DESC
         LIMIT 1
         """,
-        (sender_id,),
+        (sender_id, required_bootstrap_record_id, required_bootstrap_record_id),
     )
     event = _dict(cursor.fetchone())
     if event.get("event_type") != "reply_sync_succeeded":
@@ -278,7 +302,22 @@ def load_trusted_email_reply_sync_receipt(
     if not (window_started_at <= sync_started_at <= covered_through <= completed_at):
         return None
     lookback = sync_started_at - window_started_at
-    if lookback < EMAIL_REPLY_SYNC_LOOKBACK or lookback > EMAIL_REPLY_SYNC_MAX_LOOKBACK:
+    bootstrap_claim = payload.get("bootstrap_claim")
+    bootstrap_valid = (
+        allow_bootstrap_claim
+        and isinstance(bootstrap_claim, dict)
+        and isinstance(bootstrap_claim.get("claim_id"), str)
+        and isinstance(bootstrap_claim.get("record_ids"), list)
+        and 0 < len(bootstrap_claim["record_ids"]) <= 5
+        and isinstance(bootstrap_claim.get("history_since"), str)
+        and (not required_bootstrap_record_id
+             or required_bootstrap_record_id in bootstrap_claim.get("record_ids", []))
+    )
+    maximum_lookback = (
+        EMAIL_REPLY_SYNC_BOOTSTRAP_MAX_LOOKBACK
+        if bootstrap_valid else EMAIL_REPLY_SYNC_MAX_LOOKBACK
+    )
+    if lookback < EMAIL_REPLY_SYNC_LOOKBACK or lookback > maximum_lookback:
         return None
     if payload["counters"]["candidate_uid_count"] > message_limit:
         return None

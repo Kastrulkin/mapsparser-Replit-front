@@ -33,6 +33,20 @@ COMPLETE_REPLY_MAILBOX_ROLES = ("all", "spam", "trash")
 EMAIL_CREDENTIAL_PREFIX = "localos-outreach-email-v1:"
 
 
+class _SubjectPreservingEmailPolicy(policy.EmailPolicy):
+    """Preserve spaces between RFC 2047 subject words during SMTP folding."""
+
+    def fold(self, name, value):
+        if name.lower() == "subject":
+            return policy.compat32.clone(max_line_length=76, linesep=self.linesep).fold(name, value)
+        return super().fold(name, value)
+
+    def fold_binary(self, name, value):
+        if name.lower() == "subject":
+            return policy.compat32.clone(max_line_length=76, linesep=self.linesep).fold_binary(name, value)
+        return super().fold_binary(name, value)
+
+
 class EmailAdapterError(RuntimeError):
     def __init__(
         self,
@@ -476,6 +490,9 @@ def _imap_mailbox_argument(mailbox: str) -> str:
     return value
 
 
+from services.outreach_imap_labels import imap_label_name
+
+
 def _apply_gmail_sent_label(
     config: dict[str, Any],
     *,
@@ -502,7 +519,8 @@ def _apply_gmail_sent_label(
         lines = [item for item in (data or []) if isinstance(item, bytes)]
         sent_names = [_gmail_mailbox_name(line) for line in lines if b"\\Sent" in line]
         label_names = [_gmail_mailbox_name(line) for line in lines]
-        if len(sent_names) != 1 or normalized_label not in label_names:
+        wire_label = imap_label_name(normalized_label)
+        if len(sent_names) != 1 or wire_label not in label_names:
             raise EmailAdapterError("email_sent_label_unavailable", "Gmail Sent mailbox or label is unavailable")
         status, _ = client.select(_imap_mailbox_argument(sent_names[0]), readonly=False)
         if _text(status).upper() != "OK":
@@ -524,7 +542,7 @@ def _apply_gmail_sent_label(
             time.sleep(0.25)
         if len(matched) != 1:
             raise EmailAdapterError("email_sent_label_message_not_found", "Sent message was not found for labeling")
-        status, _ = client.uid("store", matched[0], "+X-GM-LABELS", f'("{normalized_label}")')
+        status, _ = client.uid("store", matched[0], "+X-GM-LABELS", f'("{wire_label}")')
         if _text(status).upper() != "OK":
             raise EmailAdapterError("email_sent_label_failed", "Gmail label could not be applied")
         return {"status": "labeled", "label": normalized_label}
@@ -540,16 +558,29 @@ def send_email(
     body: str,
     idempotency_key: str,
     timeout: int = 20,
+    in_reply_to: str | None = None,
+    references: str | None = None,
 ) -> dict[str, Any]:
     recipient_email = normalize_email(recipient)
     if not recipient_email:
         raise EmailAdapterError("email_recipient_invalid", "Recipient email is invalid")
+    reply_id = str(in_reply_to or "").strip()
+    reference_ids = str(references or "").split()
+    message_id_pattern = r"<[^<>\s@]+@[^<>\s@]+>"
+    if (any(mark in str(in_reply_to or "") + str(references or "") for mark in ("\r", "\n"))
+            or reply_id and not re.fullmatch(message_id_pattern, reply_id)
+            or any(not re.fullmatch(message_id_pattern, value) for value in reference_ids)
+            or reference_ids and not reply_id):
+        raise EmailAdapterError("email_reply_headers_invalid", "Invalid email reply context")
     config = load_mailbox_config(sender_account)
-    message = EmailMessage()
+    message = EmailMessage(policy=_SubjectPreservingEmailPolicy())
     display_name = _text(config.get("display_name"))
     message["From"] = f"{display_name} <{config['email']}>" if display_name else config["email"]
     message["To"] = recipient_email
     message["Subject"] = _text(subject)[:200] or "Короткий вопрос"
+    if reply_id:
+        message["In-Reply-To"] = reply_id
+        message["References"] = " ".join(dict.fromkeys([*reference_ids, reply_id]))
     message["Date"] = format_datetime(datetime.now(timezone.utc))
     domain = config["email"].rsplit("@", 1)[1]
     message_id = make_msgid(domain=domain)
@@ -1028,11 +1059,15 @@ def _delivery_status_details(message: Message) -> dict[str, Any]:
                             recipients.add(recipient)
                 actions.update(_text(value).lower() for value in block.get_all("Action", []) if _text(value))
                 statuses.update(_text(value).lower() for value in block.get_all("Status", []) if _text(value))
-                original_message_ids.update(
-                    _text(value).lower()
-                    for value in block.get_all("Original-Message-ID", [])
-                    if _text(value)
-                )
+                # Gmail emits the same delivery-status fact under
+                # X-Original-Message-ID.  Accept it alongside the standard
+                # field, but only from a parsed delivery-status block.
+                for field in ("Original-Message-ID", "X-Original-Message-ID"):
+                    original_message_ids.update(
+                        _text(value).lower()
+                        for value in block.get_all(field, [])
+                        if _text(value)
+                    )
         elif part.get_content_type() == "message/rfc822":
             embedded = part.get_payload()
             if not isinstance(embedded, list):
@@ -1106,18 +1141,37 @@ def _header_scope_kind(
     return None
 
 
-def _history_search_terms(mailbox: str, recipients: list[str]) -> list[str]:
-    # Narrow only one-recipient history checks. Other syncs retain full-folder coverage.
-    if len(recipients) != 1 or not re.fullmatch(r"[a-z0-9._+%-]+@[a-z0-9.-]+", recipients[0]):
+def _imap_scoped_search_groups(recipient_emails: list[str], *, mailbox: str) -> list[str]:
+    """Server-side superset of _header_scope_kind; bodies still checked locally.
+
+    Include every recipient and every possible DSN header/sender predicate.
+    Bounded groups avoid oversized IMAP command lines. Union results afterwards.
+    """
+    def quoted(value: str) -> str:
+        return '"' + value.replace('\\', '\\\\').replace('"', '\\"') + '"'
+
+    direction = "TO" if mailbox == "sent" else "FROM"
+    groups = []
+    for offset in range(0, len(recipient_emails), 256):
+        terms = [f"({direction} {quoted(value)})" for value in recipient_emails[offset:offset + 256]]
+        terms.extend(['(HEADER X-Failed-Recipients "")', '(HEADER Content-Type "report")',
+                      '(FROM "mailer-daemon")', '(FROM "postmaster")'])
+        def balanced_or(items: list[str]) -> str:
+            if len(items) == 1:
+                return items[0]
+            midpoint = len(items) // 2
+            return f"(OR {balanced_or(items[:midpoint])} {balanced_or(items[midpoint:])})"
+        groups.append(balanced_or(terms))
+    return groups
+
+
+def _imap_search_groups_for_window(recipient_emails: list[str], *, mailbox: str, imap_host: str) -> list[str]:
+    # Gmail's large nested OR searches can time out. A bounded date-window
+    # UID superset is safe: the unchanged header/body/DSN checks below still
+    # enforce the exact recipient scope, time range and complete-sync limit.
+    if imap_host == "imap.gmail.com" and len(recipient_emails) > 32:
         return []
-    # A superset of _header_scope_kind, including reports whose subject or body
-    # does not contain the recipient. Exact matches are checked after fetching.
-    return [
-        "OR", "TO" if mailbox == "sent" else "FROM", recipients[0],
-        "OR", "HEADER", "X-Failed-Recipients", '""',
-        "OR", "HEADER", "Content-Type", "multipart/report",
-        "OR", "FROM", "mailer-daemon", "FROM", "postmaster",
-    ]
+    return _imap_scoped_search_groups(recipient_emails, mailbox=mailbox) if recipient_emails else []
 
 
 def fetch_complete_mailbox_window(
@@ -1128,7 +1182,6 @@ def fetch_complete_mailbox_window(
     until_at: datetime,
     max_messages: int = DEFAULT_COMPLETE_SYNC_MESSAGE_LIMIT,
     recipient_emails: list[str] | None = None,
-    narrow_history_search: bool = False,
     timeout: int = 20,
     total_timeout: int = DEFAULT_COMPLETE_SYNC_TOTAL_TIMEOUT_SECONDS,
 ) -> dict[str, Any]:
@@ -1196,41 +1249,44 @@ def fetch_complete_mailbox_window(
         raw_ids: list[bytes] = []
         if high_watermark_uid > 0:
             since_token = window_start.strftime("%d-%b-%Y")
-            criteria = ["UID", f"1:{high_watermark_uid}", "SINCE", since_token]
-            _imap_deadline_remaining(
-                client,
-                deadline_at=deadline_at,
-                operation_timeout=timeout,
-            )
-            if narrow_history_search:
-                criteria.extend(_history_search_terms(mailbox, normalized_recipient_emails))
-            status, data = client.uid("search", None, *criteria)
-            _imap_deadline_remaining(
-                client,
-                deadline_at=deadline_at,
-                operation_timeout=timeout,
-            )
-            if _text(status).upper() != "OK":
-                raise EmailAdapterError("email_imap_search_failed", "IMAP search failed", retryable=True)
-            searched_ids = [
-                raw_uid
-                for chunk in (data or [])
-                if isinstance(chunk, bytes)
-                for raw_uid in chunk.split()
-            ]
-            if len(set(searched_ids)) != len(searched_ids):
-                raise EmailAdapterError(
-                    "email_imap_uid_invalid",
-                    "IMAP search returned duplicate UIDs inside the bounded window",
+            base_criteria = ["UID", f"1:{high_watermark_uid}", "SINCE", since_token]
+            scope_groups = _imap_search_groups_for_window(normalized_recipient_emails, mailbox=mailbox, imap_host=config["imap_host"])
+            union_ids: set[bytes] = set()
+            for scope_group in scope_groups or [None]:
+                criteria = base_criteria + ([scope_group] if scope_group else [])
+                _imap_deadline_remaining(
+                    client,
+                    deadline_at=deadline_at,
+                    operation_timeout=timeout,
                 )
-            for raw_uid in searched_ids:
-                uid = raw_uid.decode("ascii", errors="strict")
-                if not uid.isdigit() or int(uid) < 1 or int(uid) > high_watermark_uid:
+                status, data = client.uid("search", None, *criteria)
+                _imap_deadline_remaining(
+                    client,
+                    deadline_at=deadline_at,
+                    operation_timeout=timeout,
+                )
+                if _text(status).upper() != "OK":
+                    raise EmailAdapterError("email_imap_search_failed", "IMAP search failed", retryable=True)
+                searched_ids = [
+                    raw_uid
+                    for chunk in (data or [])
+                    if isinstance(chunk, bytes)
+                    for raw_uid in chunk.split()
+                ]
+                if len(set(searched_ids)) != len(searched_ids):
                     raise EmailAdapterError(
                         "email_imap_uid_invalid",
-                        "IMAP returned an invalid UID inside the bounded window",
+                        "IMAP search returned duplicate UIDs inside the bounded window",
                     )
-            raw_ids = sorted(searched_ids, key=lambda value: int(value))
+                for raw_uid in searched_ids:
+                    uid = raw_uid.decode("ascii", errors="strict")
+                    if not uid.isdigit() or int(uid) < 1 or int(uid) > high_watermark_uid:
+                        raise EmailAdapterError(
+                            "email_imap_uid_invalid",
+                            "IMAP returned an invalid UID inside the bounded window",
+                        )
+                union_ids.update(searched_ids)
+            raw_ids = sorted(union_ids, key=lambda value: int(value))
         if len(raw_ids) > safe_max_messages:
             raise EmailAdapterError(
                 "email_imap_window_limit_exceeded",

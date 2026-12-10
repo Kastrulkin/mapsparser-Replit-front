@@ -839,7 +839,7 @@ def settle_failed_search(cursor: Any, row: dict[str, Any], config: dict[str, Any
     return state
 
 
-def _start_search(config: dict[str, Any], index: int) -> dict[str, Any]:
+def _start_search(config: dict[str, Any], index: int, *, apify_source='apify_google', map_input=None) -> dict[str, Any]:
     if config.get("search_source", "web") == "web":
         from services.outreach_web_search import search
         query = config["queries"][index % len(config["queries"])]
@@ -851,13 +851,16 @@ def _start_search(config: dict[str, Any], index: int) -> dict[str, Any]:
                 "requested_limit": min(search_window_size(config, index), 20), "query_index": index % len(config["queries"])}
     from decimal import Decimal
     from services.prospecting_service import ProspectingService
-    service = ProspectingService(source="apify_google")
+    service = ProspectingService(source=apify_source)
     if not service.client:
         raise RuntimeError("search_provider_not_configured")
     query = config["queries"][index % len(config["queries"]) ]
     requested_limit = search_window_size(config,index)
     from services.outreach_credit_billing import provider_call_cap_usd
     per_call = provider_call_cap_usd(config)
+    run_input = service._build_run_input(query["query"], query["city"], requested_limit)
+    if map_input:
+        run_input.update(map_input)
     # requests.request has no configured retries here. A timed-out POST may have
     # created a paid run, so the committed reservation remains for reconciliation.
     response = service._apify_request(
@@ -865,8 +868,8 @@ def _start_search(config: dict[str, Any], index: int) -> dict[str, Any]:
         headers={"Authorization": f"Bearer {service.api_token}", "Content-Type": "application/json"},
         params={"maxItems": requested_limit, "maxTotalChargeUsd": str(per_call),
                 "timeout": 180, "waitForFinish": 0},
-        json=service._strip_none_values(service._build_run_input(query["query"], query["city"], requested_limit)),
-        timeout=45,
+        json=service._strip_none_values(run_input),
+        timeout=45, allow_redirects=False,
     )
     response.raise_for_status()
     result = (response.json() or {}).get("data") or {}
@@ -877,11 +880,11 @@ def _start_search(config: dict[str, Any], index: int) -> dict[str, Any]:
     return {"id": str(run_id), "dataset_id": str(dataset_id or ""), "requested_limit":requested_limit,"query_index":index%len(config["queries"])}
 
 
-def _poll_search(run: dict[str, Any], limit: int) -> list[dict[str, Any]] | None:
+def _poll_search(run: dict[str, Any], limit: int, *, apify_source='apify_google') -> list[dict[str, Any]] | None:
     if run.get("source") == "web":
         return list(run.get("items") or [])[:limit]
     from services.prospecting_service import ProspectingService
-    service = ProspectingService(source="apify_google")
+    service = ProspectingService(source=apify_source)
     result = service.get_run(run["id"])
     cost=result.get('usageTotalUsd')
     if isinstance(cost,(int,float)) and not isinstance(cost,bool) and math.isfinite(cost) and cost>=0:
@@ -961,6 +964,14 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
             return {"status": "pending_human"}
         if config.get('mode') == 'auto_send':
             from services.outreach_ai_authorization import for_job, AuthorizationBusy
+            if state.get('riderra_acquisition'):
+                from services.riderra_acquisition_automation import ensure_current_pricebook
+                try:
+                    ensure_current_pricebook(cursor, acquisition=state['riderra_acquisition'], config=config, actor_id=row['user_id'])
+                except (RuntimeError, PermissionError, ValueError):
+                    _save(cursor, row, {**state, 'blocker': 'pricebook_refresh_unavailable'}, status='waiting_for_review', stage='Не удалось проверить актуальные цены 005')
+                    conn.commit()
+                    return {'status': 'pending_human'}
             try:
                 grant = for_job(cursor,current)
             except AuthorizationBusy:
@@ -980,8 +991,14 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
             return {"status": "progress_saved"}
         if config.get("source_urls") and not state.get("source_research_jobs_queued"):
             from services.contact_intelligence_service import enqueue_enrichment_job
-            state["source_research_job_ids"] = [str(enqueue_enrichment_job(cursor, ws_id, force=True, allow_paid_enrichment=False, requested_by_user_id=str(row.get("user_id") or ""), prepare_draft=False)["id"])
-                                                for ws_id in state.pop("source_research_workstream_ids", state.get("workstream_ids", []))]
+            research_workstreams = state.pop("source_research_workstream_ids", state.get("workstream_ids", []))
+            if state.get("riderra_acquisition"):
+                state["source_research_job_ids"] = [job_id for ws_id in research_workstreams
+                    if (job_id := enqueue_reviewed_acquisition_enrichment(cursor, row, state, ws_id))]
+            else:
+                state["source_research_job_ids"] = [str(enqueue_enrichment_job(cursor, ws_id, force=True,
+                    allow_paid_enrichment=False, requested_by_user_id=str(row.get("user_id") or ""),
+                    prepare_draft=False)["id"]) for ws_id in research_workstreams]
             state["source_research_jobs_queued"] = True
             _save(cursor, row, state, stage="Исследуем сайты и собираем контакты через OpenClaw", delay=5)
             conn.commit()
@@ -1019,6 +1036,16 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
                     _save(cursor, row, {**state, "blocker": "candidate_budget_exhausted"}, status="completed" if config.get("target_count") is not None else "waiting_for_review", stage="Лимит обработки исчерпан; целевое количество не достигнуто")
                     conn.commit()
                     return {"status": "pending_human"}
+                acquisition = state.get('riderra_acquisition') or {}
+                if acquisition.get('scenario') == 'supplier_by_city':
+                    from services.riderra_acquisition_automation import supplier_location_progress
+                    state.update(supplier_location_progress(acquisition, state, qualified_contact_ids(state), search_call_limit(config)))
+                if (acquisition.get('scenario') == 'supplier_by_city'
+                        and int(state.get('acquisition_city_cursor') or 0) >= len(config['queries'])):
+                    _save(cursor, row, {**state, 'blocker': 'sources_exhausted'}, status='completed',
+                          stage='Все города обработаны; результат и недобор сохранены')
+                    conn.commit()
+                    return {'status': 'completed'}
                 from services.outreach_web_search import configured
                 if config.get("search_source", "web") == "web" and not configured(config.get("web_search_provider")):
                     _save(cursor, row, {**state, "blocker": "web_search_not_configured"}, status="waiting_for_review", stage="Веб-поиск не подключён. Поиск на картах не запускался; новых списаний нет.")
@@ -1052,9 +1079,13 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
                              search_credit_reservation_id=reservation["reservation_id"])
                 cursor.execute("UPDATE operator_async_jobs SET result_json=%s WHERE id=%s", (Json(state), row["id"]))
                 conn.commit()
-                search_index=state.get('next_search_index',calls)
+                if acquisition.get('scenario') == 'supplier_by_city':
+                    search_index = int(state.get('acquisition_city_cursor') or 0) + int(state.get('acquisition_city_round') or 0) * len(config['queries'])
+                else:
+                    search_index=state.get('next_search_index',calls)
                 exhausted=set(state.get('exhausted_query_indices') or [])
-                while search_index % len(config['queries']) in exhausted and len(exhausted)<len(config['queries']):
+                while (acquisition.get('scenario') != 'supplier_by_city'
+                       and search_index % len(config['queries']) in exhausted and len(exhausted)<len(config['queries'])):
                     search_index+=1
                 try:
                     run = _start_search(config, search_index)
@@ -1074,7 +1105,10 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
                     _save(cursor, row, state, status="waiting_for_review", stage="Веб-поиск не выполнен. Карты не запускались; списаний за этот поиск нет.")
                     conn.commit()
                     return {"status": "pending_human", "reason_code": reason}
-                state['next_search_index']=search_index+1
+                if acquisition.get('scenario') == 'supplier_by_city':
+                    state['acquisition_city_round'] = int(state.get('acquisition_city_round') or 0) + 1
+                else:
+                    state['next_search_index']=search_index+1
                 if not _lock_current(cursor, row):
                     conn.rollback()
                     return {"status": "lease_lost"}
@@ -1133,6 +1167,11 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
             workstreams = list(state.get("workstream_ids") or [])
             state["search_results_total"] = state.get("search_results_total", 0) + len(items)
             run_info=state['search_run']
+            acquisition = state.get('riderra_acquisition') or {}
+            supplier_sequence = acquisition.get('scenario') == 'supplier_by_city'
+            city_key = str(run_info.get('query_index', 0))
+            city_counts = dict(state.get('acquisition_city_lead_counts') or {})
+            city_quota = int(acquisition.get('target_per_location') or 0)
             state.setdefault('search_cost_receipts',{})[run_info['id']]=run_info.get('usage_total_usd')
             if run_info.get('source') != 'web' and config.get('target_count') is not None and run_info.get('requested_limit') and len(items)<run_info['requested_limit']:
                 exhausted=set(state.get('exhausted_query_indices') or [])
@@ -1141,6 +1180,10 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
             for item in items:
                 if len(lead_ids) >= config["max_candidates"]:
                     break
+                from services.riderra_acquisition_automation import excluded_company
+                if acquisition and excluded_company(name=item.get("name"), website=item.get("website") or item.get("source_url") or item.get("url"), email=item.get("email")):
+                    state["excluded_companies"] = state.get("excluded_companies", 0) + 1
+                    continue
                 url = str(item.get("source_url") or item.get("url") or "")
                 if urlparse(url).scheme not in {"https", "http"} or not item.get("name"):
                     state["invalid_sources"] = state.get("invalid_sources", 0) + 1
@@ -1162,6 +1205,17 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
                     business_id=row["business_id"], created_by=row["user_id"])
                 lead_ids.append(lead_id)
                 workstreams.append(workstream_id)
+                if supplier_sequence:
+                    state.setdefault('acquisition_workstream_locations', {})[str(workstream_id)] = city_key
+                if state.get("riderra_acquisition"):
+                    state.update(lead_ids=lead_ids, workstream_ids=workstreams)
+                    enqueue_reviewed_acquisition_enrichment(cursor, row, state, workstream_id)
+            if supplier_sequence:
+                state['acquisition_city_lead_counts'] = city_counts
+                source_exhausted = bool(run_info.get('source') != 'web' and run_info.get('requested_limit') and len(items) < run_info['requested_limit'])
+                if source_exhausted:
+                    state['acquisition_city_cursor'] = int(run_info.get('query_index') or 0) + 1
+                    state['acquisition_city_round'] = 0
             state.update(inflight_search=False, lead_ids=lead_ids, workstream_ids=workstreams,
                          phase="prepare" if workstreams else "search")
             _save(cursor, row, state, stage="Компании сохранены; проверяются контакты и источники",
@@ -1238,7 +1292,10 @@ def process_job(row: dict[str, Any]) -> dict[str, Any]:
                     logging.getLogger(__name__).warning("Public evidence unavailable for task %s: %s", row["id"], type(exc).__name__)
                     public_evidence = []
                 contact_evidence = verified_contact_evidence(cursor, target, row["business_id"])
-                qualification = qualify_audience(config, [*(research.get("evidence_json") or []), *public_evidence, *contact_evidence], business_id=row["business_id"], user_id=row["user_id"])
+                from services.riderra_acquisition_automation import qualification_scope
+                scoped_config = qualification_scope(config, state, target)
+                qualification = qualify_audience(scoped_config, [*(research.get("evidence_json") or []), *public_evidence, *contact_evidence], business_id=row["business_id"], user_id=row["user_id"])
+                qualification["config_revision"] = config_hash(config)
                 qualification["public_evidence"] = public_evidence
                 if not _lock_current(cursor, row):
                     conn.rollback()
@@ -1525,9 +1582,21 @@ def load_workstream_contract(cursor: Any, workstream_id: str, *, task_id: str | 
     if not row:
         return None
     state = row["result_json"] or {}
-    return {"task_id": row["id"], "status": row["status"], "config": row["payload_json"],
+    contract = {"task_id": row["id"], "status": row["status"], "config": row["payload_json"],
             "qualification": effective_qualification((state.get("qualifications") or {}).get(str(workstream_id)) or {}),
             "blocker": state.get("blocker"), "enabled": continuation_enabled(str(row["business_id"]))}
+    if state.get("riderra_acquisition") and row["payload_json"].get("mode") == "auto_send":
+        from services.outreach_ai_authorization import for_job
+        grant = for_job(cursor, dict(row))
+        if not grant or not grant.get("riderra_acquisition"):
+            contract.update(enabled=False, blocker="ai_rules_revoked_or_changed")
+        else:
+            marker = grant["riderra_acquisition"]
+            claims = grant["rules"]["allowed_claims"]
+            contract.update(authorization_id=str(grant["id"]), acquisition_copy_rules=marker["reviewed_message"],
+                            approved_business_claims=claims,
+                            reviewed_offer=row["payload_json"]["offer"] + "\n" + "\n".join(claim["text"] for claim in claims))
+    return contract
 
 
 def verified_contact_evidence(cursor, workstream_id, business_id):
@@ -1775,7 +1844,7 @@ def confirm_task_start(cursor: Any, *, business_id: str, user_id: str, envelope:
 
 def advance_ai_campaign(conn, cursor, row, state, grant):
     """Process one prepared message; a failed quality check does not stop others."""
-    from services.outreach_ai_campaigns import review, approve
+    from services.outreach_ai_campaigns import review, approve, acquisition_capacity_available, AcquisitionDailyCapacityWait
     from services.outreach_ai_authorization import AuthorizationBusy
     results = state.get('campaign_results') or {}
     for key, result in results.items():
@@ -1785,9 +1854,27 @@ def advance_ai_campaign(conn, cursor, row, state, grant):
             conn.commit()
             return True
     eligible = set(qualified_contact_ids(state)[:grant['rules']['target_count']])
-    candidate = next((result for key,result in results.items() if key in eligible and result.get('campaign_id') and not result.get('ai_review_status')), None)
+    candidate = next((result for key,result in results.items() if key in eligible and result.get('campaign_id') and result.get('ai_review_status') in {None, 'capacity_wait'}), None)
     if not candidate:
         return False
+    if not acquisition_capacity_available(cursor, grant):
+        _save(cursor, row, state, stage='Дневной объём занят; продолжим автоматически после освобождения лимита', delay=900)
+        conn.commit()
+        return True
+    if candidate.get('ai_review_status') == 'capacity_wait':
+        cursor.execute('SAVEPOINT ai_campaign_capacity_retry')
+        try:
+            queued = approve(cursor, campaign_id=candidate['campaign_id'], job_id=str(row['id']), authorization_id=str(grant['id']))
+            candidate.update(ai_review_status='queued', batch_id=queued.get('batch_id'))
+            cursor.execute('RELEASE SAVEPOINT ai_campaign_capacity_retry')
+        except AcquisitionDailyCapacityWait:
+            cursor.execute('ROLLBACK TO SAVEPOINT ai_campaign_capacity_retry')
+        except (ValueError, PermissionError):
+            cursor.execute('ROLLBACK TO SAVEPOINT ai_campaign_capacity_retry')
+            candidate.update(ai_review_status='needs_review', ai_review_reason='native_campaign_preflight_blocked')
+        _save(cursor, row, state, stage='Продолжение проверенной отправки в пределах дневного лимита', delay=900)
+        conn.commit()
+        return True
     attempts = state.get('ai_review_attempts',0)
     if attempts >= grant['rules']['max_draft_attempts']:
         candidate.update(ai_review_status='needs_review',ai_review_reason='rules_review_budget_exhausted')
@@ -1815,6 +1902,12 @@ def advance_ai_campaign(conn, cursor, row, state, grant):
                 queued = approve(cursor,campaign_id=candidate['campaign_id'],job_id=str(row['id']),authorization_id=str(grant['id']))
                 candidate.update(ai_review_status='queued',batch_id=queued.get('batch_id'))
                 cursor.execute('RELEASE SAVEPOINT ai_campaign_approval')
+            except AcquisitionDailyCapacityWait:
+                cursor.execute('ROLLBACK TO SAVEPOINT ai_campaign_approval')
+                candidate.update(ai_review_status='capacity_wait')
+                _save(cursor, row, state, stage='Письмо проверено; ожидаем доступный дневной объём', delay=900)
+                conn.commit()
+                return True
             except AuthorizationBusy:
                 cursor.execute('ROLLBACK TO SAVEPOINT ai_campaign_approval')
                 candidate.pop('ai_review_status',None)
@@ -1869,6 +1962,33 @@ def select_source_company(existing, url):
     return named[0]
 
 
+
+def enqueue_reviewed_acquisition_enrichment(cursor, row, state, workstream_id):
+    """Enqueue contact-only research under the persisted automation binding."""
+    acquisition = state.get("riderra_acquisition") or {}
+    if not acquisition:
+        return None
+    cursor.execute("UPDATE operator_async_jobs SET result_json=%s WHERE id=%s",
+                   (Json(state), row["id"]))
+    from services.contact_intelligence_service import enqueue_enrichment_job
+    try:
+        job = enqueue_enrichment_job(
+            cursor, workstream_id, force=True, allow_paid_enrichment=False, prepare_draft=False,
+            automation_context={
+                "business_id": row["business_id"], "actor_user_id": row["user_id"],
+                "automation_blueprint_id": state.get("automation_blueprint_id"),
+                "automation_blueprint_version_id": state.get("automation_blueprint_version_id"),
+                "automation_run_id": state.get("agent_run_id"),
+                "automation_step_id": state.get("agent_step_id"),
+                "continuation_job_id": str(row["id"]), "config_hash": acquisition.get("config_hash"),
+            },
+        )
+        state.setdefault("enrichment_enqueue_results", {})[str(workstream_id)] = str(job.get("status") or "queued")
+        return str(job["id"])
+    except PermissionError:
+        state.setdefault("enrichment_enqueue_results", {})[str(workstream_id)] = "needs_attention"
+        return None
+
 def import_source_urls(cursor, row, config, state):
     from urllib.parse import urlsplit
     from api.prospecting.partner_discovery import _insert_partnership_lead_if_new, _ensure_imported_partnership_workstream
@@ -1881,6 +2001,10 @@ def import_source_urls(cursor, row, config, state):
               AND website IS NOT NULL""", (row["business_id"],))
         existing = [dict(item) for item in cursor.fetchall() if same_website(str(item["website"]), url)]
         company = select_source_company(existing, url)
+        from services.riderra_acquisition_automation import excluded_company
+        if state.get("riderra_acquisition") and excluded_company(name=(company or {}).get("name"), website=url):
+            state["excluded_companies"] = state.get("excluded_companies", 0) + 1
+            continue
         if company:
             lead_id, created = str(company["id"]), False
         else:

@@ -152,7 +152,7 @@ TELEGRAM_REPLY_SYNC_LOOKBACK_DAYS = max(1, int(os.environ.get("TELEGRAM_REPLY_SY
 TELEGRAM_REPLY_SYNC_PER_CHAT_LIMIT = max(1, min(int(os.environ.get("TELEGRAM_REPLY_SYNC_PER_CHAT_LIMIT", "12")), 50))
 TELEGRAM_REPLY_SYNC_TIMEOUT_SEC = max(5, int(os.environ.get("TELEGRAM_REPLY_SYNC_TIMEOUT_SEC", "12")))
 LEAD_OUTREACH_MODERATION_STATUS = "lead_outreach"
-PUBLIC_AUDIT_LANGUAGES = ("ru", "en", "fr", "es", "el", "de", "th", "ar", "ha", "tr")
+PUBLIC_AUDIT_LANGUAGES = ("ru", "en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk")
 PIPELINE_UNPROCESSED = "unprocessed"
 PIPELINE_IN_PROGRESS = "in_progress"
 PIPELINE_POSTPONED = "postponed"
@@ -478,6 +478,17 @@ def partnership_import_file():
             if not business_id:
                 return jsonify({"error": "Business not found or access denied"}), 403
 
+            source_contexts = {}
+            if any(row.get("outreach_import") is not None for row in rows if isinstance(row, dict)):
+                from core.auth_helpers import verify_business_write_access
+                if not verify_business_write_access(cur, business_id, user_data)[0]:
+                    return jsonify({"error": "Business write access required"}), 403
+                from services.partnership_source_import import normalize_source_context
+                # Validate every supplied context before any row writes.
+                for i, row in enumerate(rows):
+                    if isinstance(row, dict) and row.get("outreach_import") is not None:
+                        source_contexts[i + 1] = normalize_source_context(row["outreach_import"])
+            source_results = []
             imported_ids: list[str] = []
             skipped_count = 0
             errors: list[dict[str, Any]] = []
@@ -500,32 +511,47 @@ def partnership_import_file():
                         errors.append({"row": idx, "error": row_error or "invalid row"})
                     continue
 
-                lead_id, created = _insert_partnership_lead_if_new(
-                    cur,
-                    business_id=business_id,
-                    created_by=user_data["user_id"],
-                    source_url=normalized["source_url"],
-                    name=normalized.get("name"),
-                    address=normalized.get("address"),
-                    city=normalized.get("city"),
-                    category=normalized.get("category"),
-                    source="file_import",
-                    phone=normalized.get("phone"),
-                    email=normalized.get("email"),
-                    website=normalized.get("website"),
-                    telegram_url=normalized.get("telegram_url"),
-                    whatsapp_url=normalized.get("whatsapp_url"),
-                    rating=normalized.get("rating"),
-                    reviews_count=normalized.get("reviews_count"),
-                    source_kind="file_import",
-                    source_provider="localos_file_import",
-                    external_source_id=_extract_yandex_org_id_from_url(normalized["source_url"]) or None,
-                    search_payload={
-                        "import_format": file_format,
-                        "filename": filename or None,
-                        **(normalized.get("search_payload") if isinstance(normalized.get("search_payload"), dict) else {}),
-                    },
-                )
+                existing_id = str(raw_row.get("existing_lead_id") or "").strip()
+                if existing_id:
+                    if idx not in source_contexts:
+                        raise ValueError("existing_lead_requires_source_context")
+                    cur.execute("SELECT id FROM prospectingleads WHERE id=%s AND business_id=%s AND intent='partnership_outreach'", (existing_id, business_id))
+                    if not cur.fetchone():
+                        raise ValueError("existing_lead_outside_business")
+                    lead_id, created = existing_id, False
+                else:
+                    lead_id, created = _insert_partnership_lead_if_new(
+                        cur,
+                        business_id=business_id,
+                        created_by=user_data["user_id"],
+                        source_url=normalized["source_url"],
+                        name=normalized.get("name"),
+                        address=normalized.get("address"),
+                        city=normalized.get("city"),
+                        category=normalized.get("category"),
+                        source="file_import",
+                        phone=normalized.get("phone"),
+                        email=normalized.get("email"),
+                        website=normalized.get("website"),
+                        telegram_url=normalized.get("telegram_url"),
+                        whatsapp_url=normalized.get("whatsapp_url"),
+                        rating=normalized.get("rating"),
+                        reviews_count=normalized.get("reviews_count"),
+                        source_kind="file_import",
+                        enqueue_contacts=idx not in source_contexts,
+                        source_provider="localos_file_import",
+                        external_source_id=_extract_yandex_org_id_from_url(normalized["source_url"]) or None,
+                        search_payload={
+                            "import_format": file_format,
+                            "filename": filename or None,
+                            **(normalized.get("search_payload") if isinstance(normalized.get("search_payload"), dict) else {}),
+                        },
+                    )
+                if lead_id and idx in source_contexts:
+                    from services.partnership_source_import import apply_source_context
+                    source_results.append({"lead_id": lead_id, **apply_source_context(cur,
+                        business_id=business_id, lead_id=lead_id, user_id=user_data["user_id"],
+                        context=source_contexts[idx])})
                 if not created:
                     skipped_count += 1
                     continue
@@ -546,6 +572,7 @@ def partnership_import_file():
                 "skipped_count": skipped_count,
                 "lead_ids": imported_ids,
                 "errors": errors,
+                "source_results": source_results,
             }
         )
     except Exception as e:
@@ -1141,10 +1168,10 @@ def partnership_funnel():
                             WHEN COALESCE(l.pipeline_status, '') <> '' THEN l.pipeline_status
                             WHEN COALESCE(l.partnership_stage, 'imported') = 'deferred' THEN 'postponed'
                             WHEN COALESCE(l.partnership_stage, 'imported') IN ('rejected', 'shortlist_rejected') THEN 'not_relevant'
-                            WHEN COALESCE(l.partnership_stage, 'imported') IN ('approved_for_send', 'sent') THEN 'contacted'
+                            WHEN COALESCE(l.partnership_stage, 'imported') IN ('sent', 'delivered') THEN 'contacted'
                             WHEN COALESCE(l.partnership_stage, 'imported') IN (
                                 'audited', 'matched', 'proposal_draft_ready', 'selected_for_outreach',
-                                'channel_selected', 'proposal_approved', 'queued_for_send'
+                                'channel_selected', 'proposal_approved', 'approved_for_send', 'queued_for_send'
                             ) THEN 'in_progress'
                             ELSE 'unprocessed'
                         END AS normalized_pipeline_status,
