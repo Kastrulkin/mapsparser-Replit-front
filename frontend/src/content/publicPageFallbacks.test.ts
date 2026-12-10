@@ -1,6 +1,7 @@
+import spanishArticles from './article-locales/es.json';
 import { addLocalizedSolutionPages } from "./localizedSolutionPages";
 import { getLocalizedSolution } from "./getLocalizedSolution";
-import { articleLanguages } from "./localizedArticlePages";
+import { addLocalizedArticlePages, articleLanguages } from "./localizedArticlePages";
 import { localizedDocs } from "./localizedDocs";
 import { ruSections } from "./publicDocsContent";
 import { publishedArticles } from "./articles";
@@ -15,10 +16,18 @@ describe("public page fallback manifest", () => {
   it("has the exact finite public route set and renderer contract", () => {
     const manifest = buildPublicPageFallbacks();
     const promotion = promotionContent();
-    const expectedRoutes = ["/faq", ...promotionKeys.map((key) => promotion[key].path), "/growth", ...["content", "average_ticket", "automation"].map((key) => `/growth?direction=${key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
+    const expectedRoutes = ["/contact", "/faq", ...promotionKeys.map((key) => promotion[key].path), "/growth", ...["content", "average_ticket", "automation"].map((key) => `/growth?direction=${key}`), ...ruSections.map((item) => item.slug === "overview" ? "/docs" : `/docs/${item.slug}`), "/about", "/pricing", "/cases", ...publishedCases.map((caseItem) => `/cases/${caseItem.slug}`), "/articles", "/documents", ...publishedArticles.map((item) => `/articles/${item.slug}`), ...publishedDocuments.map((item) => `/documents/${item.slug}`), ...solutions.map((item) => `/solutions/${item.slug}`)].sort();
 
     expect(manifest.version).toBe(1);
-    expect(Object.keys(manifest.routes).sort()).toEqual(expectedRoutes);
+    const translatedPaths = ["/", "/about", "/pricing", "/faq", "/contact", "/growth",
+      ...promotionKeys.map((key) => promotion[key].path),
+      ...["content", "average_ticket", "automation"].map((key) => `/growth?direction=${key}`),
+    ];
+    const localizedRoutes = articleLanguages.flatMap((language) =>
+      translatedPaths.map((path) => `${path}${path.includes("?") ? "&" : "?"}lang=${language}`));
+    const docRoutes = Object.entries(localizedDocs).flatMap(([language, { sections }]) =>
+      sections.map(({ slug }) => `${slug === "overview" ? "/docs" : `/docs/${slug}`}?lang=${language}`));
+    expect(Object.keys(manifest.routes).sort()).toEqual([...new Set([...expectedRoutes, ...localizedRoutes, ...docRoutes])].sort());
     for (const page of Object.values(manifest.routes)) {
       expect(page).toMatchObject({ title: expect.any(String), description: expect.any(String), heading: expect.any(String), intro: expect.any(Array), sections: expect.any(Array) });
       expect(page.title).not.toHaveLength(0);
@@ -63,6 +72,19 @@ describe("public page fallback manifest", () => {
           alternates: { ru: root, [language]: path },
         });
       }
+    }
+  });
+
+  it("uses the edited Spanish titles and excerpts in pre-rendered pages", () => {
+    const manifest = buildPublicPageFallbacks();
+    addLocalizedArticlePages(manifest, () => spanishArticles);
+    const listing = manifest.routes["/articles?lang=es"];
+    for (const article of spanishArticles) {
+      const path = `/articles/${article.slug}?lang=es`;
+      expect(listing.sections[0].links).toContainEqual({ href: path, label: article.title });
+      expect(manifest.routes[path]).toMatchObject({
+        title: article.seoTitle, heading: article.title, description: article.seoDescription, intro: [article.excerpt],
+      });
     }
   });
 
