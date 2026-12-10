@@ -2032,7 +2032,7 @@ def get_external_reviews(business_id):
         review_query = """
             SELECT r.id, r.source, r.external_review_id, r.rating, r.author_name, r.text,
                    r.response_text, r.response_at, r.published_at, r.created_at,
-                   d.id AS reply_draft_id, d.generated_text AS reply_draft_text, d.status AS reply_draft_status,
+                   d.id AS reply_draft_id, COALESCE(NULLIF(d.edited_text, ''), d.generated_text) AS reply_draft_text, d.status AS reply_draft_status,
                    b.id AS location_business_id, b.name AS location_name, b.address AS location_address
             FROM externalbusinessreviews r
             LEFT JOIN reviewreplydrafts d ON d.review_id = r.id
