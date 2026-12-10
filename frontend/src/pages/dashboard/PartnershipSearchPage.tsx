@@ -77,6 +77,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { localizePartnershipGeoWarnings } from '@/i18n/partnershipGeoWarnings';
+import { partnershipCompanyListCopy } from '@/i18n/partnershipCompanyListCopy';
 import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
 import { partnershipIntakeFeedback } from '@/i18n/partnershipIntakeFeedback';
@@ -489,6 +490,10 @@ export const PartnershipSearchPage: React.FC = () => {
   currentBusinessRef.current = currentBusinessId;
   const partnershipAccess = getCapabilityAccessForBusiness(currentBusiness, 'partnerships');
   const { language } = useLanguage();
+  const [companyGroup, selectedPartnerSearch, allGroups, recordsLoaded, loadMore, attention,
+    currentStep, companyFilterLabel, allCompanies, suitableCompanies, needsDecision, excludedCompanies] =
+    partnershipCompanyListCopy[language];
+  const companyNumberFormat = localizedNumberFormat(language);
   const [linksRequired, linksFailed, linksResult, queryRequired, searchFailed,
     searchResult, searchWarning, shownCompanies] = partnershipIntakeActionCopy[language];
   const yandexLabel = partnershipIntakeMapCopy[language][3];
@@ -2402,20 +2407,20 @@ export const PartnershipSearchPage: React.FC = () => {
 
 
       {(searchTaskOptions.length > 0 || candidateSearchGroups.groups.length > 0) && <div className="flex flex-wrap items-end gap-3 rounded-xl border border-slate-200 bg-white p-3">
-        <label className="text-sm font-medium text-slate-700">Группа компаний
-          <select aria-label="Выбранный поиск партнёров" className="mt-1 block min-h-10 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={selectedSearchGroup} onChange={(event) => changeSearchGroup(event.target.value)}>
-            <option value="all">Все группы</option>
+        <label className="text-sm font-medium text-slate-700">{companyGroup}
+          <select aria-label={selectedPartnerSearch} className="mt-1 block min-h-10 max-w-full rounded-md border border-input bg-background px-3 text-sm" value={selectedSearchGroup} onChange={(event) => changeSearchGroup(event.target.value)}>
+            <option value="all">{allGroups}</option>
             {searchTaskOptions.map((group) => <option key={group.id} value={group.id}>{group.label} ({group.count})</option>)}
             {candidateSearchGroups.groups.filter((group) => !group.id.startsWith('task:')).map((group) => <option key={group.id} value={group.id}>{group.label} ({group.count})</option>)}
           </select>
         </label>
-        {selectedSearchGroup !== 'all' && <span className="text-sm text-muted-foreground">Загружено {items.length} из {leadTotalCount} записей</span>}
-        {selectedSearchGroup.startsWith('task:') && items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>Загрузить ещё</Button>}
+        {selectedSearchGroup !== 'all' && <span className="text-sm text-muted-foreground">{recordsLoaded.replace('{count}', companyNumberFormat.format(items.length)).replace('{total}', companyNumberFormat.format(leadTotalCount))}</span>}
+        {selectedSearchGroup.startsWith('task:') && items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>{loadMore}</Button>}
       </div>}
 
       {currentBusinessId && <OutreachContinuation key={currentBusinessId} businessId={currentBusinessId} compact demoMode={Boolean(user?.demo_mode)} selectedTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onTasksChange={handleSearchTasksChange} onTaskConfirmed={(taskId) => changeSearchGroup(`task:${taskId}`)} />}
 
-      {currentBusinessId && journeyActions.length ? <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">Требуют внимания · {journeyActions.length}</summary><section aria-label="Текущий шаг по партнёрствам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadPartnershipJourneyActions()} />)}</section></details> : null}
+      {currentBusinessId && journeyActions.length ? <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">{attention} · {companyNumberFormat.format(journeyActions.length)}</summary><section aria-label={currentStep} className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadPartnershipJourneyActions()} />)}</section></details> : null}
 
       <PartnershipWorkspaceOverview part="navigation"
         workspaceView={workspaceView}
@@ -2607,7 +2612,7 @@ export const PartnershipSearchPage: React.FC = () => {
             }}
           />
           </details>
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Фильтр компаний">{[{id: 'all', label: 'Все'}, {id: 'suitable', label: 'Подходящие'}, {id: 'needs_decision', label: 'Нужно решение'}, {id: 'excluded', label: 'Исключённые'}].map(filter => <Button key={filter.id} variant={companyFilter === filter.id ? 'default' : 'outline'} aria-pressed={companyFilter === filter.id} onClick={() => { setCompanyFilter(filter.id); const next = new URLSearchParams(searchParams); next.set('company_filter', filter.id); setSearchParams(next, { replace: true }); }}>{filter.label}</Button>)}</div>
+          <div className="flex flex-wrap gap-2" role="group" aria-label={companyFilterLabel}>{[{id: 'all', label: allCompanies}, {id: 'suitable', label: suitableCompanies}, {id: 'needs_decision', label: needsDecision}, {id: 'excluded', label: excludedCompanies}].map(filter => <Button key={filter.id} variant={companyFilter === filter.id ? 'default' : 'outline'} aria-pressed={companyFilter === filter.id} onClick={() => { setCompanyFilter(filter.id); const next = new URLSearchParams(searchParams); next.set('company_filter', filter.id); setSearchParams(next, { replace: true }); }}>{filter.label}</Button>)}</div>
           <ProspectingIntakePanel
             title="Компании"
             description=""
