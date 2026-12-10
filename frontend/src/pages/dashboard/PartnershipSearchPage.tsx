@@ -1,5 +1,5 @@
 import { partnershipAuditCopy } from '@/i18n/partnershipAuditCopy';
-import { partnershipStageCopy } from '@/i18n/partnershipStageCopy';
+import { partnershipBoardDescriptions, partnershipStageCopy } from '@/i18n/partnershipStageCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
 import { partnershipOutreachFilterCopy } from '@/i18n/partnershipOutreachFilterCopy';
 import { partnershipFilterOptions, partnershipLeadViews, partnershipPilotCohorts, type PartnershipLeadView, type PartnershipPilotCohort } from '@/i18n/partnershipFilterCopy';
@@ -189,37 +189,6 @@ const PIPELINE_CONVERTED = 'converted';
 const PIPELINE_CLOSED_LOST = 'closed_lost';
 
 const partnershipBoardColumnIds: PartnershipBoardColumnId[] = ['in_progress', 'contacted', 'second_message_sent', 'replied', 'converted', 'postponed', 'not_relevant'];
-
-const partnershipBoardColumnMeta: Record<PartnershipBoardColumnId, { description: string; pipelineStatusToSet: string }> = {
-  in_progress: {
-    description: 'Подходящие партнёры, с которыми сейчас работаем.',
-    pipelineStatusToSet: PIPELINE_IN_PROGRESS,
-  },
-  contacted: {
-    description: 'Первое короткое письмо уже отправлено, ждём реакцию или запрос КП.',
-    pipelineStatusToSet: PIPELINE_CONTACTED,
-  },
-  second_message_sent: {
-    description: 'Партнёру отправлено конкретное предложение, пакет или следующий коммерческий шаг.',
-    pipelineStatusToSet: PIPELINE_SECOND_MESSAGE_SENT,
-  },
-  replied: {
-    description: 'Партнёр ответил, идёт переписка или уточнение деталей.',
-    pipelineStatusToSet: PIPELINE_REPLIED,
-  },
-  converted: {
-    description: 'Партнёрство перешло в следующий коммерческий этап.',
-    pipelineStatusToSet: PIPELINE_CONVERTED,
-  },
-  postponed: {
-    description: 'К этим партнёрам нужно вернуться позже.',
-    pipelineStatusToSet: PIPELINE_POSTPONED,
-  },
-  not_relevant: {
-    description: 'Отсеяны как неподходящие или сняты с процесса.',
-    pipelineStatusToSet: PIPELINE_NOT_RELEVANT,
-  },
-};
 
 const getLeadPipelineStatus = (lead: Partial<PartnershipLead> | null | undefined) => {
   const explicit = String(lead?.pipeline_status || '').trim().toLowerCase();
@@ -728,10 +697,10 @@ export const PartnershipSearchPage: React.FC = () => {
       if (selectedTaskLeadIds && !selectedTaskLeadIds.has(item.id)) continue;
       buckets[leadToPartnershipBoardColumn(item)].push(item);
     }
-    return partnershipBoardColumnIds.map((id) => ({
+    return partnershipBoardColumnIds.map((id, index) => ({
       id,
       label: pipelineStatusLabel(id, language),
-      description: partnershipBoardColumnMeta[id].description,
+      description: partnershipBoardDescriptions[language][index],
       leads: buckets[id],
     }));
   }, [pipelineLeads, selectedTaskLeadIds, language]);
@@ -1879,7 +1848,7 @@ export const PartnershipSearchPage: React.FC = () => {
     if (!leadId) return;
     const lead = items.find((item) => item.id === leadId);
     if (!lead) return;
-    const nextPipelineStatus = partnershipBoardColumnMeta[columnId].pipelineStatusToSet;
+    const nextPipelineStatus = columnId;
     if (getLeadPipelineStatus(lead) === nextPipelineStatus) {
       return;
     }
@@ -2254,7 +2223,7 @@ export const PartnershipSearchPage: React.FC = () => {
   const getNextPipelineStage = (item: PartnershipLead) => {
     const boardColumn = leadToPartnershipBoardColumn(item);
     const nextColumn = nextPartnershipBoardColumn(boardColumn);
-    return nextColumn ? partnershipBoardColumnMeta[nextColumn].pipelineStatusToSet : '';
+    return nextColumn ?? '';
   };
 
   const moveLeadToPipeline = (leadId: string) => {
