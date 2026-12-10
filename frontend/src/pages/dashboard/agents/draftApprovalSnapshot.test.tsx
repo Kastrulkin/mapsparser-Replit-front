@@ -1,3 +1,5 @@
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { en } from '@/i18n/locales/en';
 import '@testing-library/jest-dom/vitest';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -132,6 +134,19 @@ describe('ApprovalPayloadSummary draft snapshots', () => {
     expect(screen.queryByText('Edited A')).not.toBeInTheDocument();
     expect(screen.queryByText('Approved B')).not.toBeInTheDocument();
     expect(screen.getByText('Мария · email · owner@example.invalid')).toBeVisible();
+    expect(screen.getByText('owner@example.invalid', { exact: false })).toBeVisible();
+  });
+
+  it('localizes the preview while keeping the exact recipient and draft text', () => {
+    render(
+      <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+        <ApprovalPayloadSummary approval={snapshotApproval()} />
+      </LanguageContext.Provider>,
+    );
+
+    expect(screen.getByText('Resultado: Borradores')).toBeVisible();
+    expect(screen.getByText('Texto pendiente de aprobación')).toBeVisible();
+    expect(screen.getByText('Snapshot before approval')).toBeVisible();
     expect(screen.getByText('owner@example.invalid', { exact: false })).toBeVisible();
   });
 
