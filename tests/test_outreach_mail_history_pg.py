@@ -276,3 +276,6 @@ def test_native_import_cannot_bypass_gmail_label_routing_or_conflicts(mail_db):
     assert native_projection_status(c,sender,'<m1@example.test>',str(uuid.uuid4()))=='pending'
     save_thread(c,sender,provider_thread(['Label_A','Label_B']),routes,'owner@example.test',('business','a'))
     assert native_projection_status(c,sender,'<m1@example.test>',work)=='pending'
+
+    c.execute('UPDATE outreach_mail_connections SET read_enabled=FALSE')
+    assert native_projection_status(c,sender,'<m1@example.test>',work)=='pending'
