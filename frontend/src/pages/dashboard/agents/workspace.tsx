@@ -1,3 +1,4 @@
+import { automationVersionHistoryCopy } from '@/i18n/automationVersionHistoryCopy';
 import { useContext } from 'react';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { automationCatalogCopy } from '@/i18n/automationCatalogCopy';
@@ -15,7 +16,7 @@ import {
 	Workflow,
 	Zap
 } from 'lucide-react';
-import { humanizeLearningTrigger, humanizeVersionAction, humanizeVersionState } from './workspace.logic';
+import { formatVersionDate, humanizeLearningTrigger, humanizeVersionAction, humanizeVersionState } from './workspace.logic';
 
 import {
 	DashboardEmptyState,
@@ -1237,19 +1238,21 @@ export const VersionSummary = ({
   onActivateVersion: (versionId: string) => void;
   onRollbackVersion: (versionId: string) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, activeNumber, noActive, note, activeLabel, candidate, previous, versionLabel, createdOn, test, activate, restore] = automationVersionHistoryCopy[language];
   const newestVersions = versions.slice(0, 5);
   const activeVersion = versions.find((version) => version.is_active === true || (activeVersionId && version.id === activeVersionId));
   const activeVersionNumber = getVersionNumber(activeVersion);
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm leading-6 text-slate-700">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="font-semibold text-slate-950">Версии агента</div>
+        <div className="font-semibold text-slate-950">{heading}</div>
         <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
-          {activeVersionNumber ? `Рабочая версия v${activeVersionNumber}` : 'Рабочая версия не включена'}
+          {activeVersionNumber ? activeNumber.replace('{version}', `v${activeVersionNumber}`) : noActive}
         </span>
       </div>
       <div className="mt-1 text-xs text-slate-500">
-        Новые запуски используют активную версию. Старые результаты остаются привязаны к версии, на которой были созданы.
+        {note}
       </div>
       {newestVersions.length ? (
         <div className="mt-3 space-y-2">
@@ -1265,11 +1268,11 @@ export const VersionSummary = ({
             const changedFieldsValue = 'changed_fields' in diffValue ? diffValue.changed_fields : [];
             const changedFields = Array.isArray(changedFieldsValue) ? changedFieldsValue.map((item) => humanizeMeta(String(item))) : [];
             const createdAt = typeof version.created_at === 'string' ? version.created_at : '';
-            const versionRole = isActive ? 'Рабочая версия' : index === 0 ? 'Тестируемая версия' : 'Предыдущая версия';
+            const versionRole = isActive ? activeLabel : index === 0 ? candidate : previous;
             return (
               <div key={String(version.id || versionNumber || 'version')} className={cn('rounded-lg px-2 py-2 text-xs text-slate-600 ring-1', isActive ? 'bg-emerald-50 ring-emerald-200' : 'bg-slate-50 ring-slate-200')}>
-                <div className="flex items-center justify-between gap-3">
-                  <span className="font-medium text-slate-900">{versionNumber ? `v${versionNumber}` : 'версия'}</span>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span className="font-medium text-slate-900">{versionNumber ? `v${versionNumber}` : versionLabel}</span>
                   <span>{versionRole}</span>
                 </div>
                 {summary ? <div className="mt-1 text-slate-500">{summary}</div> : null}
@@ -1282,19 +1285,19 @@ export const VersionSummary = ({
                     ))}
                   </div>
                 ) : null}
-                {createdAt ? <div className="mt-1 text-[11px] text-slate-400">Создана: {createdAt}</div> : null}
+                {createdAt ? <div className="mt-1 text-[11px] text-slate-400">{createdOn.replace('{date}', formatVersionDate(createdAt, language))}</div> : null}
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button type="button" size="sm" variant="outline" onClick={() => onStartVersionRun(versionId)} disabled={!versionId}>
-                    Проверить на примере
+                    {test}
                   </Button>
                   {!isActive ? (
                     <Button type="button" size="sm" onClick={() => onActivateVersion(versionId)} disabled={!versionId}>
-                      Активировать
+                      {activate}
                     </Button>
                   ) : null}
                   {!isActive && versionNumber && latestVersionNumber && versionNumber < latestVersionNumber ? (
                     <Button type="button" size="sm" variant="outline" onClick={() => onRollbackVersion(versionId)} disabled={!versionId}>
-                      Вернуть эту версию
+                      {restore}
                     </Button>
                   ) : null}
                 </div>
@@ -1316,54 +1319,56 @@ export const LearningHistoryPanel = ({
   versionEvents: AgentVersionEvent[];
   legacyMigration: Record<string, unknown>;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [, , , , , , , , , , , , heading, count, migrated, learning, saved, noLearning, history, versionEvent, noEvents] = automationVersionHistoryCopy[language];
   const legacySource = typeof legacyMigration.source === 'string' ? legacyMigration.source : '';
   const latestLearning = learningEvents.slice(-5).reverse();
   const latestVersionEvents = versionEvents.slice(-5).reverse();
   return (
     <div className="rounded-xl border border-slate-200 bg-white px-3 py-3 text-sm leading-6 text-slate-700">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="font-semibold text-slate-950">Обучение и версии</div>
+        <div className="font-semibold text-slate-950">{heading}</div>
         <span className="rounded-full bg-slate-50 px-2.5 py-1 text-xs font-medium text-slate-600 ring-1 ring-slate-200">
-          {learningEvents.length} событий
+          {count.replace('{count}', new Intl.NumberFormat(language).format(learningEvents.length))}
         </span>
       </div>
       {legacySource ? (
         <div className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-2 py-2 text-xs text-amber-900">
-          Мигрировано из {legacySource}. Старая логика больше не является активной логикой агента.
+          {migrated.replace('{source}', () => legacySource)}
         </div>
       ) : null}
       <div className="mt-3 grid gap-3 md:grid-cols-2">
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase text-slate-500">История обучения</div>
+          <div className="text-xs font-semibold uppercase text-slate-500">{learning}</div>
           {latestLearning.length ? latestLearning.map((event) => (
             <div key={`${event.run_id || 'run'}-${event.candidate_version_id || event.created_at}`} className="rounded-lg bg-slate-50 px-3 py-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-900">{humanizeLearningTrigger(event.trigger_type)}</span>
-                <span className="text-slate-500">{event.candidate_version_number ? `v${event.candidate_version_number}` : humanizeVersionState(event.activation_state)}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-slate-900">{humanizeLearningTrigger(event.trigger_type, language)}</span>
+                <span className="text-slate-500">{event.candidate_version_number ? `v${event.candidate_version_number}` : humanizeVersionState(event.activation_state, language)}</span>
               </div>
-              <div className="mt-1 line-clamp-2 text-slate-600">{event.feedback || 'обратная связь сохранена'}</div>
-              <div className="mt-1 text-[11px] text-slate-400">{event.created_at || ''}</div>
+              <div className="mt-1 line-clamp-2 text-slate-600">{event.feedback || saved}</div>
+              <div className="mt-1 text-[11px] text-slate-400">{formatVersionDate(event.created_at || '', language)}</div>
             </div>
           )) : (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500">
-              История обучения появится после правки, отклонения, плохого результата или ошибки.
+              {noLearning}
             </div>
           )}
         </div>
         <div className="space-y-2">
-          <div className="text-xs font-semibold uppercase text-slate-500">История версий</div>
+          <div className="text-xs font-semibold uppercase text-slate-500">{history}</div>
           {latestVersionEvents.length ? latestVersionEvents.map((event) => (
             <div key={`${event.action || 'event'}-${event.created_at || event.active_version_id}`} className="rounded-lg bg-slate-50 px-3 py-2 text-xs">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-medium text-slate-900">{humanizeVersionAction(event.action)}</span>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span className="font-medium text-slate-900">{humanizeVersionAction(event.action, language)}</span>
                 <span className="text-slate-500">{event.active_version_number ? `v${event.active_version_number}` : ''}</span>
               </div>
-              <div className="mt-1 line-clamp-2 text-slate-600">{event.reason || 'событие версии'}</div>
-              <div className="mt-1 text-[11px] text-slate-400">{event.created_at || ''}</div>
+              <div className="mt-1 line-clamp-2 text-slate-600">{event.reason || versionEvent}</div>
+              <div className="mt-1 text-[11px] text-slate-400">{formatVersionDate(event.created_at || '', language)}</div>
             </div>
           )) : (
             <div className="rounded-lg border border-dashed border-slate-200 bg-slate-50 px-3 py-3 text-xs text-slate-500">
-              История активации и отката появится после смены активной версии.
+              {noEvents}
             </div>
           )}
         </div>

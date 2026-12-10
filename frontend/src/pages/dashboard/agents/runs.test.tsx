@@ -4,7 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
 import { AgentRunReviewPanel, CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
-import { AgentSourcesList, DatahubCatalogList } from './workspace';
+import { AgentSourcesList, DatahubCatalogList, LearningHistoryPanel, VersionSummary } from './workspace';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -223,4 +223,22 @@ it('localizes the catalog and connects a stock source by its original key', () =
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Дереккөздерін көру үшін тапсырманы таңдаңыз.')).toBeVisible();
+});
+
+
+it('displays French version history and keeps actions tied to the original version ID', () => {
+  const onActivateVersion = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'fr', t: en, setLanguage: vi.fn() }}>
+      <VersionSummary versions={[{ id: 'candidate', version_number: 2, created_at: '2026-12-10T12:00:00Z' }]} latestVersionNumber={2} activeVersionId="" onActivateVersion={onActivateVersion} onRollbackVersion={vi.fn()} onStartVersionRun={vi.fn()} />
+      <LearningHistoryPanel learningEvents={[{ trigger_type: 'manual_edit', feedback: 'Note originale' }]} versionEvents={[{ action: 'rollback' }]} legacyMigration={{}} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Aucune version active')).toBeVisible();
+  expect(screen.getByText(/^Créée le /)).toBeVisible();
+  expect(screen.getByText('Retouche manuelle du texte')).toBeVisible();
+  expect(screen.getByText('Note originale')).toBeVisible();
+  expect(screen.getByText('Version restaurée')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Activer' }));
+  expect(onActivateVersion).toHaveBeenCalledWith('candidate');
 });
