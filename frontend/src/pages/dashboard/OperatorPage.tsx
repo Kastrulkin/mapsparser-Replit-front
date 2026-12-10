@@ -1,3 +1,5 @@
+import { operatorResultActionsCopy } from '@/i18n/operatorResultActionsCopy';
+import { miniAppChatCopy } from '@/i18n/miniAppChatCopy';
 import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
 import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
 import { outreachActionLabel } from '@/i18n/outreachActionCopy';
@@ -1268,6 +1270,8 @@ const OperatorResultActions = ({
   const appliedItems = 'applied_items' in result ? result.applied_items || [] : [];
   const drafts = 'drafts' in result ? result.drafts || [] : [];
   const { language } = useLanguage();
+  const actionCopy = operatorResultActionsCopy[language];
+  const [, , , , rejectAction, confirmAction, openResult] = miniAppChatCopy[language];
   const billingActionLabel = 'ui_actions' in result
     ? result.ui_actions?.find((action) => action.action === 'open_billing')?.label
     : undefined;
@@ -1350,7 +1354,7 @@ const OperatorResultActions = ({
           <div className="whitespace-pre-wrap text-slate-700">{textToCopy}</div>
           <Button type="button" size="sm" className="mt-2" onClick={() => void onCopy(`copy-${textToCopy.length}`, textToCopy)}>
             <Copy className="mr-2 h-4 w-4" />
-            {copiedKey === `copy-${textToCopy.length}` ? 'Скопировано' : 'Скопировать'}
+            {copiedKey === `copy-${textToCopy.length}` ? actionCopy[1] : actionCopy[0]}
           </Button>
         </div>
       ) : null}
@@ -1456,7 +1460,7 @@ const OperatorResultActions = ({
                 {draft.generated_text ? (
                   <Button type="button" size="sm" onClick={() => void onCopy(`draft-${draft.id}`, draft.generated_text || '')}>
                     <Copy className="mr-2 h-4 w-4" />
-                    {copiedKey === `draft-${draft.id}` ? 'Скопировано' : 'Скопировать'}
+                    {copiedKey === `draft-${draft.id}` ? actionCopy[1] : actionCopy[0]}
                   </Button>
                 ) : null}
                 <Button
@@ -1467,7 +1471,7 @@ const OperatorResultActions = ({
                   disabled={!draft.id || loading.manualPublishDraftId === draft.id}
                 >
                   {loading.manualPublishDraftId === draft.id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-                  Отметить вручную
+                  {actionCopy[2]}
                 </Button>
               </div>
             </div>
@@ -1480,7 +1484,7 @@ const OperatorResultActions = ({
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
             Условия этого подтверждения устарели. Стоимость поиска теперь указана в кредитах LocalOS.
             <Button type="button" size="sm" variant="outline" className="mt-2 block" onClick={() => void onSendCommand('Покажи актуальные условия и стоимость в кредитах для последнего поручения по поиску компаний и подготовь новое подтверждение запуска')}>
-              Показать актуальные условия
+              {actionCopy[9]}
             </Button>
           </div>
         ) : null}
@@ -1493,7 +1497,7 @@ const OperatorResultActions = ({
               disabled={loading.confirmingActionId === approval.action_id || loading.rejectingActionId === approval.action_id}
             >
               {loading.confirmingActionId === approval.action_id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-              {searchPreview ? startSearch : 'Подтвердить'}
+              {searchPreview ? startSearch : confirmAction}
             </Button>
             <Button
               type="button"
@@ -1503,7 +1507,7 @@ const OperatorResultActions = ({
               disabled={loading.confirmingActionId === approval.action_id || loading.rejectingActionId === approval.action_id}
             >
               {loading.rejectingActionId === approval.action_id ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-              {searchPreview ? 'Изменить условия' : 'Отклонить'}
+              {searchPreview ? actionCopy[3] : rejectAction}
             </Button>
           </>
         ) : null}
@@ -1526,7 +1530,7 @@ const OperatorResultActions = ({
         ) : hasUsefulResultRef && resultRef?.href ? (
           <Button type="button" size="sm" asChild>
             <Link to={businessResultHref(resultRef.href, businessId)} target="_blank" rel="noopener noreferrer">
-              {resultRef.label || 'Открыть результат'}
+              {resultRef.label || openResult}
               <ExternalLink className="ml-2 h-3.5 w-3.5" />
             </Link>
           </Button>
@@ -1540,7 +1544,7 @@ const OperatorResultActions = ({
             disabled={loading.refreshCheckingQueueId === queueId}
           >
             {loading.refreshCheckingQueueId === queueId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-            Проверить результат
+            {actionCopy[4]}
           </Button>
         ) : null}
 
@@ -1552,7 +1556,7 @@ const OperatorResultActions = ({
             disabled={loading.bulkGeneratingKey === 'review_replies_generate'}
           >
             {loading.bulkGeneratingKey === 'review_replies_generate' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <MessageSquareText className="mr-2 h-4 w-4" />}
-            Подготовить ответы
+            {actionCopy[5]}
           </Button>
         ) : null}
 
@@ -1565,7 +1569,7 @@ const OperatorResultActions = ({
             disabled={loading.recoveringQueueId === queueId}
           >
             {loading.recoveringQueueId === queueId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <RefreshCw className="mr-2 h-4 w-4" />}
-            Проверить recovery
+            {actionCopy[6]}
           </Button>
         ) : null}
 
@@ -1578,7 +1582,7 @@ const OperatorResultActions = ({
             disabled={loading.recoveringQueueId === queueId}
           >
             {loading.recoveringQueueId === queueId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-            Вернуть резерв
+            {actionCopy[7]}
           </Button>
         ) : null}
 
@@ -1590,7 +1594,7 @@ const OperatorResultActions = ({
             disabled={loading.applyingServiceJobId === optimizationJobId}
           >
             {loading.applyingServiceJobId === optimizationJobId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-            Применить предложения
+            {actionCopy[8]}
           </Button>
         ) : null}
 
@@ -1603,7 +1607,7 @@ const OperatorResultActions = ({
             disabled={loading.manualPublishDraftId === draftId}
           >
             {loading.manualPublishDraftId === draftId ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <CheckCircle2 className="mr-2 h-4 w-4" />}
-            Отметить вручную
+            {actionCopy[2]}
           </Button>
         ) : null}
 
