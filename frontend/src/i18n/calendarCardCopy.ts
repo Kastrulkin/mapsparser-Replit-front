@@ -63,3 +63,21 @@ export const contentLoadFailure: Record<Language, string> = {
   ha: 'An kasa loda abun cikinku.',
   kk: 'Контентті жүктеу мүмкін болмады.',
 };
+
+export const calendarSummaryCopy: Record<Language, readonly [
+  topicsReady: string, draftsPrepared: string, channelsApproved: string,
+  nextPost: string, reviewNext: string, checkPlatform: string,
+]> = {
+  ru: ['Темы готовы — подготовьте текст', 'Подготовлено текстов', 'Каналы с утверждённым текстом', 'Ближайшая публикация', 'Откройте ближайшую публикацию и проверьте текст, дату и каналы.', 'Проверить площадку'],
+  en: ['Topics are ready for drafting', 'Drafts prepared', 'Channels with approved drafts', 'Next post', 'Open the next post and check the text, date and channels.', 'Check the platform'],
+  es: ['Ya puedes redactar los temas del plan', 'Borradores preparados', 'Canales con texto aprobado', 'Próxima publicación', 'Abre la próxima publicación y revisa el texto, la fecha y los canales.', 'Revisar la plataforma'],
+  fr: ['Les sujets sont prêts pour la rédaction', 'Brouillons préparés', 'Canaux dont le texte est validé', 'Prochaine publication', 'Ouvrez la prochaine publication et vérifiez le texte, la date et les canaux.', 'Vérifier la plateforme'],
+  de: ['Die Themen stehen fest. Erstellen Sie die Entwürfe.', 'Vorbereitete Entwürfe', 'Kanäle mit freigegebenem Text', 'Nächster Beitrag', 'Öffnen Sie den nächsten Beitrag und prüfen Sie Text, Datum und Kanäle.', 'Plattform prüfen'],
+  el: ['Τα θέματα είναι έτοιμα για σύνταξη', 'Έτοιμα προσχέδια', 'Κανάλια με εγκεκριμένο κείμενο', 'Επόμενη δημοσίευση', 'Ανοίξτε την επόμενη δημοσίευση και ελέγξτε το κείμενο, την ημερομηνία και τα κανάλια.', 'Έλεγχος πλατφόρμας'],
+  tr: ['Konular hazır, şimdi taslakları yazın', 'Hazırlanan taslaklar', 'Metni onaylanan kanallar', 'Sonraki gönderi', 'Sonraki gönderiyi açıp metni, tarihi ve kanalları kontrol edin.', 'Platformu kontrol et'],
+  ar: ['المواضيع جاهزة للصياغة', 'المسودات الجاهزة', 'القنوات ذات النص المعتمد', 'المنشور التالي', 'افتح المنشور التالي وراجع النص والتاريخ والقنوات.', 'التحقّق من المنصة'],
+  th: ['มีหัวข้อพร้อมให้ร่างแล้ว', 'ฉบับร่างที่เตรียมแล้ว', 'ช่องทางที่อนุมัติข้อความแล้ว', 'โพสต์ถัดไป', 'เปิดโพสต์ถัดไปเพื่อตรวจข้อความ วันที่ และช่องทาง', 'ตรวจบนแพลตฟอร์ม'],
+  hy: ['Թեմաները պատրաստ են։ Գրեք սևագրերը։', 'Պատրաստված սևագրեր', 'Հաստատված տեքստով ալիքներ', 'Հաջորդ հրապարակումը', 'Բացեք հաջորդ հրապարակումը և ստուգեք տեքստը, ամսաթիվն ու ալիքները։', 'Ստուգել հարթակը'],
+  ha: ['An shirya batutuwa don rubuta daftari', 'Daftarin da aka shirya', 'Tashoshin da aka amince da rubutunsu', 'Wallafa ta gaba', 'Buɗe wallafa ta gaba ka duba rubutun, kwanan wata da tashoshi.', 'Duba dandali'],
+  kk: ['Тақырыптар дайын. Мәтін жазыңыз.', 'Дайын нобайлар', 'Мәтіні бекітілген арналар', 'Келесі жазба', 'Келесі жазбаны ашып, мәтінді, күнді және арналарды тексеріңіз.', 'Платформаны тексеру'],
+};

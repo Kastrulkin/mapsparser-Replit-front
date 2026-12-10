@@ -163,6 +163,25 @@ describe('Content page DOM ownership', () => {
     expect(card.querySelector('[aria-label="VK: не подключён"]')).toHaveClass('text-slate-300');
   });
 
+  it('shows Kazakh draft and channel states in the calendar', async () => {
+    window.localStorage.setItem('language', 'kk');
+    const calendarPlan = {
+      ...plan,
+      items: [{ ...plan.items[0], draft_text: '', metadata_json: { selected_channels: ['telegram'] } }],
+    };
+    vi.mocked(newAuth.makeRequest).mockImplementation(async (path) => {
+      if (path.startsWith('/content-plans?')) return { plans: [calendarPlan] };
+      if (path === '/content-plans/plan-1') return { plan: calendarPlan };
+      return { context: {}, posts: [], summary: {} };
+    });
+
+    renderContentPage();
+    const card = await screen.findByRole('button', { name: /Тестовая тема публикации/ });
+    expect(card).toHaveTextContent('Нобай');
+    expect(card).not.toHaveTextContent('Черновик');
+    expect(card.querySelector('[aria-label="Telegram: қосылмаған"]')).toHaveClass('text-slate-300');
+  });
+
   it.each(['calendar', 'list', 'nearest'])('restores the %s invoker focus when the publication sheet closes', async (source) => {
     renderContentPage();
     await screen.findByRole('button', { name: /Тестовая тема публикации/ });

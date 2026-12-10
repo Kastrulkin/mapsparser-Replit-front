@@ -2348,7 +2348,7 @@ function ContentWorkspace() {
             if (!config) return null;
             const channelPost = posts.find((post) => String(post.platform || '').trim() === channel);
             const connected = Boolean(channelPost?.external_account_id);
-            const label = CHANNELS.find((entry) => entry.key === channel)?.label || channel;
+            const label = formatPlatformLabel(channel, language);
             const ChannelIcon = config.Icon;
             return (
               <span
@@ -2416,7 +2416,7 @@ function ContentWorkspace() {
                 )}
               >
                 <div className="mb-2 text-xs font-semibold text-slate-600">
-                  {day.getDate()}
+                  {countFormat.format(day.getDate())}
                 </div>
                 <div className="space-y-2">
                   {dayItems.slice(0, 3).map(renderCalendarCard)}
