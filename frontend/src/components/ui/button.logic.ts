@@ -7,13 +7,14 @@ export const buttonVariants = cva(
       variant: {
         default: "bg-slate-950 text-white shadow-sm hover:bg-slate-800 hover:shadow-md active:scale-[0.96] dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90",
         brand: "btn-iridescent active:scale-[0.96]",
+        gold: "border border-amber-600 bg-amber-200 text-amber-950 shadow-sm hover:bg-amber-300 active:bg-amber-400 active:scale-[0.96] focus-visible:ring-amber-700 dark:focus-visible:ring-amber-300",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90 hover:shadow-md active:scale-[0.96]",
         outline:
-          "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground hover:shadow-md active:scale-[0.96]",
+          "border border-input bg-background text-foreground shadow-sm hover:bg-accent hover:text-accent-foreground hover:shadow-md active:scale-[0.96]",
         secondary:
           "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80 hover:shadow-md active:scale-[0.96]",
-        ghost: "hover:bg-accent hover:text-accent-foreground active:scale-[0.96]",
+        ghost: "text-foreground hover:bg-accent hover:text-accent-foreground active:scale-[0.96]",
         link: "text-primary underline-offset-4 hover:underline",
       },
       size: {

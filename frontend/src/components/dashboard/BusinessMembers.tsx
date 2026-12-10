@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { DashboardSection } from './DashboardPrimitives';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import { newAuth } from '@/lib/auth_new';
 import { BusinessChangeForm, type BusinessManagementSchema } from './BusinessChangeForm';
@@ -11,7 +12,7 @@ type Member = {
 };
 type Directory = { businessId: string; members: Member[]; error: boolean };
 
-export function BusinessMembers({ businessId, isRu }: { businessId: string | null; isRu: boolean }) {
+export function BusinessMembers({ businessId, businessName, isRu }: { businessId: string | null; businessName?: string; isRu: boolean }) {
   const [directory, setDirectory] = useState<Directory | null>(null);
   const [reload, setReload] = useState(0);
   const [schema, setSchema] = useState<{ businessId: string; data: BusinessManagementSchema } | null>(null);
@@ -19,6 +20,8 @@ export function BusinessMembers({ businessId, isRu }: { businessId: string | nul
   const [editing, setEditing] = useState<Member | null>(null);
   const [schemaError, setSchemaError] = useState<string | null>(null);
   const [notice, setNotice] = useState<{businessId:string;message:string} | null>(null);
+  const opener = useRef<HTMLButtonElement | null>(null);
+  const resultRef = useRef<HTMLParagraphElement>(null);
   useEffect(() => {
     setAdding(false); setEditing(null); setSchema(null); setSchemaError(null);
     if (!businessId) return;
@@ -56,15 +59,35 @@ export function BusinessMembers({ businessId, isRu }: { businessId: string | nul
       default: return isRu ? 'Участник' : 'Member';
     }
   };
+  const currentSchema = businessId && schema?.businessId === businessId && schema.data.can_manage_team ? schema.data : null;
   return <DashboardSection title={isRu ? 'Пользователи бизнеса' : 'Business users'}
-    description={isRu ? 'Владелец и сотрудники выбранного бизнеса, включая доступ через сеть.' : 'The owner and staff of the selected business, including network access.'}>
-    {businessId && schema?.businessId === businessId && schema.data.can_manage_team && <div className="mb-4">
-      <Button type="button" variant={adding ? 'outline' : 'default'} aria-expanded={adding} onClick={() => {setEditing(null);setAdding(value => !value);}}>{adding ? (isRu ? 'Закрыть форму' : 'Close form') : (isRu ? 'Добавить сотрудника' : 'Add staff member')}</Button>
-      {adding && <div className="mt-4"><BusinessChangeForm key={`${businessId}:${editing?.id || 'new'}`} businessId={businessId} kind="team" schema={schema.data} isRu={isRu}
+    actions={currentSchema && <Button type="button" variant="gold" aria-haspopup="dialog" onClick={event => {
+      opener.current = event.currentTarget;
+      setEditing(null);
+      setAdding(true);
+    }}>{isRu ? 'Добавить сотрудника' : 'Add staff member'}</Button>}>
+    {businessId && currentSchema && <Dialog open={adding} onOpenChange={setAdding}>
+      <DialogContent className="max-h-[calc(100dvh-2rem)] w-11/12 max-w-xl overflow-y-auto rounded-xl p-4 sm:p-6 [&>button:last-child]:end-2 [&>button:last-child]:top-2 [&>button:last-child]:inline-grid [&>button:last-child]:size-10 [&>button:last-child]:place-items-center"
+        closeLabel={isRu ? 'Закрыть' : 'Close'} onCloseAutoFocus={event => {
+          event.preventDefault();
+          const target = opener.current?.isConnected ? opener.current : resultRef.current;
+          target?.focus();
+        }}>
+        <DialogHeader className="pr-10 text-left">
+          <DialogTitle>{editing ? (isRu ? 'Изменить роль' : 'Change role') : (isRu ? 'Добавить сотрудника' : 'Add staff member')}</DialogTitle>
+          <DialogDescription className="break-words">{businessName || currentSchema.profile.name || (isRu ? 'Выбранный бизнес' : 'Selected business')}</DialogDescription>
+        </DialogHeader>
+        <BusinessChangeForm key={`${businessId}:${editing?.id || 'new'}`} businessId={businessId} kind="team" schema={currentSchema} isRu={isRu}
         member={editing ? {name:editing.name,email:editing.email,role:(editing.access.find(grant=>grant.scope==='business') || editing.access[0])?.role || '',scope:(editing.access.find(grant=>grant.scope==='business') || editing.access[0])?.scope || 'business'} : undefined}
-        onSaved={message => { setNotice({businessId,message}); setAdding(false); setEditing(null); setReload(value => value + 1); }} /></div>}
-    </div>}
-    {notice?.businessId === businessId && <p role="status" className="mb-4 text-sm">{notice.message}</p>}
+        onSaved={message => {
+          setNotice({businessId,message});
+          setAdding(false);
+          setReload(value => value + 1);
+          requestAnimationFrame(() => resultRef.current?.focus());
+        }} />
+      </DialogContent>
+    </Dialog>}
+    {notice?.businessId === businessId && <p ref={resultRef} tabIndex={-1} role="status" className="mb-4 text-sm">{notice.message}</p>}
     {schemaError === businessId && <div className="mb-4 space-y-2"><p className="text-sm text-muted-foreground">{isRu ? 'Управление сотрудниками временно недоступно.' : 'Staff management is temporarily unavailable.'}</p><Button type="button" variant="outline" onClick={() => setReload(value=>value+1)}>{isRu ? 'Повторить проверку доступа' : 'Retry access check'}</Button></div>}
     {!businessId ? <p className="text-sm text-muted-foreground">{isRu ? 'Выберите бизнес, чтобы увидеть его пользователей.' : 'Select a business to see its users.'}</p>
       : !current ? <p role="status">{isRu ? 'Загружаем пользователей…' : 'Loading users…'}</p>
@@ -72,21 +95,30 @@ export function BusinessMembers({ businessId, isRu }: { businessId: string | nul
         <p role="alert">{isRu ? 'Не удалось загрузить пользователей. Проверьте доступ к бизнесу и повторите попытку.' : 'Unable to load users. Check your business access and try again.'}</p>
         <Button variant="outline" onClick={() => setReload(value => value + 1)}>{isRu ? 'Повторить загрузку' : 'Retry'}</Button>
       </div>
-      : current.members.length === 0 ? <p>{isRu ? 'Пользователи не найдены.' : 'No users found.'}</p>
+      : current.members.length === 0 ? <p className="text-sm text-muted-foreground">
+        {currentSchema ? (isRu ? 'В списке пока никого нет. Добавьте сотрудника, чтобы выдать доступ.' : 'No one is listed yet. Add a staff member to grant access.')
+          : (isRu ? 'Пользователи не найдены.' : 'No users found.')}
+      </p>
       : <ul className="divide-y divide-border">
-        {current.members.map(member => <li key={member.id} className="flex flex-col gap-2 py-3 sm:flex-row sm:items-start sm:justify-between">
+        {current.members.map(member => <li key={member.id} className="grid gap-2 py-3 first:pt-0 last:pb-0 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_9rem] sm:items-center sm:gap-4">
           <div className="min-w-0">
-            <p className="break-words font-medium">{member.name || member.email || (isRu ? 'Без имени' : 'Unnamed user')}</p>
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+              <p className="min-w-0 break-words font-medium">{member.name || member.email || (isRu ? 'Без имени' : 'Unnamed user')}</p>
+              <span className="text-xs text-muted-foreground">{member.is_active ? (isRu ? 'Активен' : 'Active') : (isRu ? 'Аккаунт отключён' : 'Account disabled')}</span>
+            </div>
             {member.email && <p className="break-all text-sm text-muted-foreground">{member.email}</p>}
-            <p className="text-sm text-muted-foreground">{member.is_active ? (isRu ? 'Аккаунт активен' : 'Account active') : (isRu ? 'Аккаунт отключён' : 'Account disabled')}</p>
           </div>
-          <div className="space-y-2 sm:text-right"><ul className="space-y-1 text-sm">
+          <ul className="min-w-0 space-y-1 text-sm text-muted-foreground">
             {member.access.map(grant => <li key={`${grant.scope}:${grant.role}`}>
               {roleLabel(grant.role)} · {grant.scope === 'network' ? (isRu ? 'Через сеть' : 'Via network') : (isRu ? 'Этот бизнес' : 'This business')}
             </li>)}
           </ul>
-          {schema?.businessId === businessId && schema.data.can_manage_team && member.email && !member.access.some(grant=>grant.role==='owner') && <Button type="button" variant="outline" aria-label={`${isRu ? 'Изменить роль' : 'Change role'}: ${member.name || member.email}`} onClick={() => {setEditing(member);setAdding(true);}}>{isRu ? 'Изменить роль' : 'Change role'}</Button>}
-          </div>
+          {currentSchema && member.email && !member.access.some(grant=>grant.role==='owner') && <Button type="button" variant="ghost" className="justify-self-start sm:justify-self-end" aria-haspopup="dialog"
+            aria-label={`${isRu ? 'Изменить роль' : 'Change role'}: ${member.name || member.email}`} onClick={event => {
+              opener.current = event.currentTarget;
+              setEditing(member);
+              setAdding(true);
+            }}>{isRu ? 'Изменить роль' : 'Change role'}</Button>}
         </li>)}
       </ul>}
   </DashboardSection>;

@@ -358,7 +358,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
           <div className="min-w-0 flex-1">
             <h3 className="text-base font-semibold text-slate-950">{demoCopy.sources} Telegram</h3>
             <p className="mt-1 text-sm leading-6 text-slate-600">{demoCopy.settingsDescription}</p>
-            <Button type="button" variant="outline" asChild className="mt-4 min-h-10 bg-white">
+            <Button type="button" variant="outline" asChild className="mt-4 min-h-11 rounded-lg px-4">
               <Link to="/dashboard/settings?focus=telegram">{demoCopy.connect}</Link>
             </Button>
           </div>
@@ -411,7 +411,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                 <Label htmlFor="telegram-research-api-hash">Ключ приложения</Label>
                 <Input id="telegram-research-api-hash" value={apiHash} onChange={(event) => setApiHash(event.target.value)} type="password" className="mt-1 min-h-11" />
               </div>
-              <Button type="button" onClick={() => void requestCode()} disabled={busy === 'connect' || !phone.trim() || !apiId.trim() || !apiHash.trim()} className="min-h-11 bg-slate-950 text-white hover:bg-slate-800 sm:col-span-2">
+              <Button type="button" onClick={() => void requestCode()} disabled={busy === 'connect' || !phone.trim() || !apiId.trim() || !apiHash.trim()} className="min-h-11 rounded-lg px-4 sm:col-span-2">
                 {busy === 'connect' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Получить код
               </Button>
@@ -430,7 +430,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                   <Input id="telegram-research-password" value={password} onChange={(event) => setPassword(event.target.value)} type="password" autoComplete="current-password" className="mt-1 min-h-11" />
                 </div>
               ) : null}
-              <Button type="button" onClick={() => void confirmAccount()} disabled={busy === 'confirm' || (!passwordRequired && !code.trim()) || (passwordRequired && !password)} className="min-h-11 w-full bg-slate-950 text-white hover:bg-slate-800">
+              <Button type="button" onClick={() => void confirmAccount()} disabled={busy === 'confirm' || (!passwordRequired && !code.trim()) || (passwordRequired && !password)} className="min-h-11 w-full rounded-lg px-4">
                 {busy === 'confirm' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Подключить аккаунт
               </Button>
@@ -447,7 +447,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                 <p className="text-xs text-emerald-800">Один аккаунт · два независимых разрешения</p>
               </div>
             </div>
-            {mode !== 'connection' && status.account.radar_enabled ? <Button type="button" variant="outline" onClick={() => void loadDialogs()} disabled={busy === 'dialogs'} className="min-h-10 bg-white">
+            {mode !== 'connection' && status.account.radar_enabled ? <Button type="button" variant="outline" onClick={() => void loadDialogs()} disabled={busy === 'dialogs'} className="min-h-11 rounded-lg px-4">
               <RefreshCw className={cn('mr-2 h-4 w-4', busy === 'dialogs' && 'animate-spin')} />
               Обновить список
             </Button> : null}
@@ -473,12 +473,12 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
           </div>
 
           <div className="flex flex-wrap gap-2">
-            <Button type="button" variant="outline" onClick={() => void runPreflight()} disabled={busy === 'preflight'} className="min-h-10 bg-white">
+            <Button type="button" variant="outline" onClick={() => void runPreflight()} disabled={busy === 'preflight'} className="min-h-11 rounded-lg px-4">
               <ShieldCheck className="mr-2 h-4 w-4" />{busy === 'preflight' ? 'Проверяем…' : 'Проверить готовность'}
             </Button>
-            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/telegram-radar">Источники радара</Link></Button>
-            <Button type="button" variant="outline" asChild className="min-h-10 bg-white"><Link to="/dashboard/bazich?view=messages">Кампании аутрича</Link></Button>
-            {mode === 'connection' ? <Button type="button" variant="ghost" onClick={() => void disconnectAccount()} disabled={busy === 'disconnect'} className="min-h-10 text-rose-700 hover:bg-rose-50 hover:text-rose-800"><Trash2 className="mr-2 h-4 w-4" />Отключить аккаунт</Button> : null}
+            <Button type="button" variant="outline" asChild className="min-h-11 rounded-lg px-4"><Link to="/dashboard/telegram-radar">Источники радара</Link></Button>
+            <Button type="button" variant="outline" asChild className="min-h-11 rounded-lg px-4"><Link to="/dashboard/bazich?view=messages">Кампании аутрича</Link></Button>
+            {mode === 'connection' ? <Button type="button" variant="ghost" onClick={() => void disconnectAccount()} disabled={busy === 'disconnect'} className="min-h-11 rounded-lg px-4 text-rose-700 hover:bg-rose-50 hover:text-rose-800"><Trash2 className="mr-2 h-4 w-4" />Отключить аккаунт</Button> : null}
           </div>
 
           {preflight ? (
@@ -521,7 +521,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                   autoCorrect="off"
                   className="min-h-11 flex-1 bg-white"
                 />
-                <Button type="button" onClick={() => void addSourceByUrl()} disabled={busy === 'source-url' || !sourceUrl.trim()} className="min-h-11 shrink-0 bg-slate-950 px-5 text-white transition-transform active:scale-[0.96] hover:bg-slate-800">
+                <Button type="button" onClick={() => void addSourceByUrl()} disabled={busy === 'source-url' || !sourceUrl.trim()} className="min-h-11 shrink-0 rounded-lg px-4">
                   {busy === 'source-url' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Plus className="mr-2 h-4 w-4" />}
                   {busy === 'source-url' ? 'Проверяем…' : 'Добавить'}
                 </Button>
@@ -560,7 +560,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                       variant={source.subscribed ? 'outline' : 'default'}
                       onClick={() => void subscribeCatalogSource(source)}
                       disabled={source.subscribed || busy === `catalog:${source.id}`}
-                      className={cn('min-h-10 shrink-0 px-3 transition-transform active:scale-[0.96]', !source.subscribed && 'bg-slate-950 text-white hover:bg-slate-800')}
+                      className={cn('min-h-11 shrink-0 rounded-lg px-3')}
                     >
                       {busy === `catalog:${source.id}` ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : source.subscribed ? <Check className="mr-2 h-4 w-4 text-emerald-600" /> : <Plus className="mr-2 h-4 w-4" />}
                       {source.subscribed ? 'Добавлен' : 'Добавить'}
@@ -569,7 +569,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
                 ))}
               </div>
               {catalogSources.length < catalogTotal ? (
-                <Button type="button" variant="ghost" onClick={() => void loadCatalog(catalogQuery, catalogSources.length)} disabled={catalogLoading} className="mt-2 min-h-10 w-full text-slate-600">
+                <Button type="button" variant="ghost" onClick={() => void loadCatalog(catalogQuery, catalogSources.length)} disabled={catalogLoading} className="mt-2 min-h-11 w-full rounded-lg px-4 text-muted-foreground">
                   {catalogLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}Показать ещё
                 </Button>
               ) : null}
@@ -607,7 +607,7 @@ export const TelegramResearchSetup = ({ businessId, mode = 'full', scopeType = '
             })}
           </div>
 
-          <Button type="button" onClick={() => void saveSources()} disabled={busy === 'sources'} className="min-h-11 w-full bg-slate-950 text-white hover:bg-slate-800">
+          <Button type="button" onClick={() => void saveSources()} disabled={busy === 'sources'} className="min-h-11 w-full rounded-lg px-4">
             {busy === 'sources' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
             Сохранить источники · {selectedIds.length}
           </Button>

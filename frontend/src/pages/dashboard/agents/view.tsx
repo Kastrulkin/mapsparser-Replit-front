@@ -164,7 +164,7 @@ export const AgentBlueprintsView = ({ scope }) => {
   return (
     <div className="space-y-5">
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="button" variant="outline" onClick={loadBlueprints} disabled={loading || !currentBusinessId}>
+        <Button type="button" variant="outline" onClick={loadBlueprints} disabled={loading || !currentBusinessId} className="min-h-12 rounded-2xl px-4">
           <RefreshCw className={cn('mr-2 h-4 w-4', loading && 'animate-spin')} />
           {pageCopy.refresh}
         </Button>
@@ -188,7 +188,7 @@ export const AgentBlueprintsView = ({ scope }) => {
             }}
           />
         ) : null}
-        <Button type="button" onClick={() => setCreateWizardOpen(true)} disabled={actionLoading || !currentBusinessId}>
+        <Button type="button" onClick={() => setCreateWizardOpen(true)} disabled={actionLoading || !currentBusinessId} className="min-h-12 rounded-2xl px-4">
           <Sparkles className="mr-2 h-4 w-4" />
           {pageCopy.create}
         </Button>
@@ -436,7 +436,7 @@ export const AgentBlueprintsView = ({ scope }) => {
                   className="min-h-10 w-full rounded-lg bg-slate-50 pl-10 pr-3 text-sm text-slate-950 outline-none shadow-[inset_0_0_0_1px_rgba(15,23,42,0.08)] focus:shadow-[inset_0_0_0_2px_rgba(249,115,22,0.55)]"
                 />
               </label>
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1 sm:flex">
+              <div role="group" aria-label={pageCopy.employees} className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1.5 sm:flex">
                 {([
                   ['all', pageCopy.filters[0]],
                   ['working', pageCopy.filters[1]],
@@ -446,8 +446,9 @@ export const AgentBlueprintsView = ({ scope }) => {
                   <button
                     key={value}
                     type="button"
+                    aria-pressed={agentRegistryFilter === value}
                     onClick={() => setAgentRegistryFilter(value === 'working' || value === 'attention' || value === 'completed' ? value : 'all')}
-                    className={cn('min-h-10 rounded-lg px-3 text-xs font-semibold transition-[background-color,color,box-shadow] active:scale-[0.96]', agentRegistryFilter === value ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950')}
+                    className={cn('min-h-11 rounded-lg px-3 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', agentRegistryFilter === value ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' : 'text-muted-foreground hover:bg-accent hover:text-foreground')}
                   >
                     {label}
                   </button>
@@ -483,7 +484,7 @@ export const AgentBlueprintsView = ({ scope }) => {
 
             <main data-tour-target="agents-control" className="min-w-0 space-y-4">
               {selectedBlueprint && selectedEmployeeAction && !runAnimation ? (
-                <nav className="flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1" aria-label={navigationCopy.agentSections}>
+                <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1.5" aria-label={navigationCopy.agentSections}>
                   {([
                     ['overview', navigationCopy.overview],
                     ['results', navigationCopy.history],
@@ -493,10 +494,11 @@ export const AgentBlueprintsView = ({ scope }) => {
                     <button
                       key={value}
                       type="button"
+                      aria-pressed={workspaceMode === value || (value === 'overview' && workspaceMode === 'run') || (value === 'settings' && ['connections', 'voice', 'advanced'].includes(workspaceMode))}
                       onClick={() => value === 'results'
                         ? void openLatestRunResults()
                         : setWorkspaceMode(value === 'scenario' || value === 'settings' ? value : 'overview')}
-                      className={cn('min-h-10 shrink-0 rounded-lg px-4 text-sm font-semibold transition-[background-color,color,box-shadow] active:scale-[0.96]', workspaceMode === value || (value === 'overview' && workspaceMode === 'run') || (value === 'settings' && ['connections', 'voice', 'advanced'].includes(workspaceMode)) ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950')}
+                      className={cn('min-h-11 flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', workspaceMode === value || (value === 'overview' && workspaceMode === 'run') || (value === 'settings' && ['connections', 'voice', 'advanced'].includes(workspaceMode)) ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' : 'text-muted-foreground hover:bg-accent hover:text-foreground')}
                     >
                       {label}
                     </button>

@@ -228,7 +228,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
                 />
               </div>
               <div className="flex items-end">
-                <Button type="button" className="gap-2" onClick={addSource} disabled={!businessId || !peer.trim() || saving}>
+                <Button type="button" className="min-h-11 gap-2 rounded-lg px-4" onClick={addSource} disabled={!businessId || !peer.trim() || saving}>
                   <Plus className="h-4 w-4" />
                   {copy.add}
                 </Button>
@@ -259,7 +259,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
             placeholder={copy.keywordsPlaceholder}
           />
           <div className="mt-3 flex flex-wrap items-center gap-2">
-            <Button type="button" size="sm" onClick={saveKeywords} disabled={!businessId || savingKeywords}>
+            <Button type="button" size="sm" className="min-h-11 rounded-lg px-4" onClick={saveKeywords} disabled={!businessId || savingKeywords}>
               {savingKeywords ? copy.saving : copy.saveWords}
             </Button>
             {savedMessage ? <span className="text-xs font-medium text-emerald-700">{savedMessage}</span> : null}
@@ -276,7 +276,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <Button type="button" variant="outline" size="sm" className="gap-2" onClick={loadRadar} disabled={loading || !businessId}>
+          <Button type="button" variant="outline" size="sm" className="min-h-12 gap-2 rounded-2xl px-4" onClick={loadRadar} disabled={loading || !businessId}>
             <RefreshCw className="h-4 w-4" />
             {copy.refresh}
           </Button>
@@ -288,7 +288,7 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
         </div>
 
         {error ? (
-          <div className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
+          <div role="alert" className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">{error}</div>
         ) : null}
 
         <div className="grid gap-4 lg:grid-cols-[0.8fr_1.2fr]">
@@ -317,23 +317,23 @@ export const TelegramOpportunityRadar = ({ businessId, mode = 'settings', source
                     <div className="font-medium text-slate-900">{item.chat_title}</div>
                     <Badge variant={item.status === 'new' ? 'default' : 'secondary'}>{copy.statuses[item.status] || item.status}</Badge>
                   </div>
-                  <div className="text-sm leading-6 text-slate-700">{item.message_text}</div>
+                  <div className="break-words text-sm leading-6 text-slate-700">{item.message_text}</div>
                   <div className="text-xs text-slate-500">{item.signal_type} · score {item.score}{item.reason ? ` · ${item.reason}` : ''}</div>
                   {item.reply_draft ? <div className="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-700">{item.reply_draft}</div> : null}
                   <div className="flex flex-wrap gap-2">
-                    <Button type="button" size="sm" variant="outline" className="gap-1" onClick={() => updateStatus(item.id, 'answered')}>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 gap-1 rounded-lg px-4" onClick={() => updateStatus(item.id, 'answered')}>
                       <MessageSquareReply className="h-4 w-4" />
                       {copy.answered}
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="gap-1" onClick={() => updateStatus(item.id, 'saved_as_content_idea')}>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 gap-1 rounded-lg px-4" onClick={() => updateStatus(item.id, 'saved_as_content_idea')}>
                       <Lightbulb className="h-4 w-4" />
                       {copy.idea}
                     </Button>
-                    <Button type="button" size="sm" variant="outline" className="gap-1" onClick={() => updateStatus(item.id, 'useful')}>
+                    <Button type="button" size="sm" variant="outline" className="min-h-11 gap-1 rounded-lg px-4" onClick={() => updateStatus(item.id, 'useful')}>
                       <CheckCircle2 className="h-4 w-4" />
                       {copy.useful}
                     </Button>
-                    <Button type="button" size="sm" variant="ghost" className="gap-1 text-slate-500" onClick={() => updateStatus(item.id, 'ignored')}>
+                    <Button type="button" size="sm" variant="ghost" className="min-h-11 gap-1 rounded-lg px-4 text-muted-foreground" onClick={() => updateStatus(item.id, 'ignored')}>
                       <Trash2 className="h-4 w-4" />
                       {copy.hide}
                     </Button>

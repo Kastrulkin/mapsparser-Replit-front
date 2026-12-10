@@ -164,6 +164,10 @@ const CardOverviewWorkspace = () => {
   // Состояния для услуг
   const [userServices, setUserServices] = useState<ServiceTableItem[]>([]);
   const [loadingServices, setLoadingServices] = useState(false);
+  const [servicesLoadError, setServicesLoadError] = useState(false);
+  const servicesRequestId = useRef(0);
+  const parseRequestId = useRef(0);
+  const [parseStatusUnavailable, setParseStatusUnavailable] = useState(false);
   const [servicesLastParseDate, setServicesLastParseDate] = useState<string | null>(null);
   const [servicesNoNewFromParse, setServicesNoNewFromParse] = useState(false);
   const [servicesCurrentPage, setServicesCurrentPage] = useState(1);
@@ -285,13 +289,17 @@ const CardOverviewWorkspace = () => {
       return;
     }
 
+    const requestId = ++servicesRequestId.current;
     setLoadingServices(true);
     try {
-      const { data } = await loadCardServices({
+      const { response, data } = await loadCardServices({
         businessId: currentBusinessId,
         scopeNetwork: isNetworkRepresentative,
         source: selectedSource,
       });
+      if (requestId !== servicesRequestId.current) return;
+      if (!response.ok || !data.success) throw new Error("Services unavailable");
+      setServicesLoadError(false);
       if (data.success) {
         setServicesLastParseDate(data.last_parse_date || null);
         setServicesNoNewFromParse(Boolean(data.no_new_services_found));
@@ -306,9 +314,10 @@ const CardOverviewWorkspace = () => {
         setUserServices(isDemoMode ? demoShowcase.services : services);
       }
     } catch (e) {
+      if (requestId === servicesRequestId.current) setServicesLoadError(true);
       console.error('Ошибка загрузки услуг:', e);
     } finally {
-      setLoadingServices(false);
+      if (requestId === servicesRequestId.current) setLoadingServices(false);
     }
   });
 
@@ -329,8 +338,12 @@ const CardOverviewWorkspace = () => {
       setParseStatus('idle');
       return;
     }
+    const requestId = ++parseRequestId.current;
     try {
       const { response, data } = await loadCardParseStatus(currentBusinessId);
+      if (requestId !== parseRequestId.current) return;
+      if (!response.ok || !data.success) throw new Error("Status unavailable");
+      setParseStatusUnavailable(false);
       if (response.ok && data.success) {
         const nextStatus = String(data.status || 'idle').trim().toLowerCase();
         setParseRefreshPolicy(normalizeParseRefreshPolicy(data.refresh_policy));
@@ -341,6 +354,7 @@ const CardOverviewWorkspace = () => {
         }
       }
     } catch (e) {
+      if (requestId === parseRequestId.current) setParseStatusUnavailable(true);
       console.error('Ошибка загрузки статуса парсинга:', e);
     }
   });
@@ -430,14 +444,27 @@ const CardOverviewWorkspace = () => {
   const [mapSources, setMapSources] = useState<string[]>([]);
   const [selectedSource, setSelectedSource] = useState<string>('all');
   const [hasConfiguredMapLink, setHasConfiguredMapLink] = useState(false);
+  const [mapEvidence, setMapEvidence] = useState<string[]>([]);
+  const [mapSourcesKnown, setMapSourcesKnown] = useState(false);
+  const mapSourcesRequestId = useRef(0);
 
   const loadMapSources = useLatestCallback(async () => {
     if (!currentBusinessId) return;
+    const requestId = ++mapSourcesRequestId.current;
     try {
       const { data } = await loadCardClientInfo(currentBusinessId);
+      if (requestId !== mapSourcesRequestId.current) return;
       const mapState = extractMapSources(data, externalPosts);
       setMapSources(mapState.sources);
       setHasConfiguredMapLink(mapState.hasConfiguredMapLink);
+      const links: string[] = [];
+      if (Array.isArray(data?.mapLinks)) {
+        for (const link of data.mapLinks) {
+          if (typeof link?.url === 'string' && /^https?:\/\//i.test(link.url)) links.push(link.url);
+        }
+      }
+      setMapEvidence([...new Set(links)]);
+      setMapSourcesKnown(true);
     } catch (e) { console.error('Error loading map sources', e); }
   });
 
@@ -751,6 +778,26 @@ const CardOverviewWorkspace = () => {
   });
 
   useEffect(() => {
+    setUserServices([]);
+    setServicesLastParseDate(null);
+    setServicesLoadError(false);
+    return () => { servicesRequestId.current += 1; };
+  }, [currentBusinessId, selectedSource, isNetworkRepresentative]);
+
+  useEffect(() => {
+    setParseStatus('idle');
+    setParseStatusUnavailable(false);
+    setMapEvidence([]);
+    setMapSourcesKnown(false);
+    setMapSources([]);
+    setHasConfiguredMapLink(false);
+    setError(null);
+    setSuccess(null);
+    previousParseStatusRef.current = 'idle';
+    return () => { parseRequestId.current += 1; mapSourcesRequestId.current += 1; };
+  }, [currentBusinessId]);
+
+  useEffect(() => {
     if (currentBusinessId) {
       loadSummary();
       loadUserServices();
@@ -890,7 +937,7 @@ const CardOverviewWorkspace = () => {
                   type="button"
                   onClick={handleRefreshCardData}
                   disabled={!currentBusinessId || refreshingCardData || !canTriggerRefresh}
-                  className="min-h-10"
+                  className="min-h-12 rounded-2xl px-4"
                   aria-describedby="card-refresh-cost"
                 >
                   <RefreshCw className={cn("mr-2 h-4 w-4", refreshingCardData ? "animate-spin" : "")} />
@@ -900,7 +947,7 @@ const CardOverviewWorkspace = () => {
                   {refreshCardDataHint}
                 </span>
               </div>
-              <Button asChild variant="outline" className="min-h-10">
+              <Button asChild variant="outline" className="min-h-12 rounded-2xl px-4">
                 <a href="/dashboard/progress?section=maps&audit=open" title={pageCopy.auditTitle}>
                   <FileSearch className="mr-2 h-4 w-4" />
                   {t.dashboard.card.progressTab}
@@ -976,14 +1023,14 @@ const CardOverviewWorkspace = () => {
             </div>
             <TabsList
               aria-label={pageCopy.title}
-              className="h-auto min-h-11 w-full flex-wrap justify-start gap-x-1 rounded-none bg-transparent p-0 px-2 sm:px-3"
+              className="h-auto min-h-11 w-full flex-wrap justify-start gap-1 rounded-xl bg-transparent p-1.5"
             >
               {sectionTabs.map(({ value, label, icon: Icon }) => (
                 <TabsTrigger
                   key={value}
                   value={value}
                   data-tour-target={`card-tab-${value}`}
-                  className="min-h-11 gap-1.5 rounded-none border-b-2 border-transparent px-2.5 focus-visible:ring-inset focus-visible:ring-offset-0 data-[state=active]:border-primary data-[state=active]:bg-transparent data-[state=active]:shadow-none sm:px-3"
+                  className="min-h-11 flex-1 gap-1.5 rounded-lg px-3 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90"
                 >
                   <Icon aria-hidden="true" className="h-4 w-4" />
                   {label}

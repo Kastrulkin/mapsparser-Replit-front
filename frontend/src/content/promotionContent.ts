@@ -48,7 +48,7 @@ export const promotionContent = (english = false): Record<PromotionKey, Promotio
       ], questions: commonQuestions,
     },
     maps: {
-      key: 'maps', path: promotionPaths.maps, label: l('Карты', 'Maps'), eyebrow: l('Продвижение бизнеса на Яндекс Картах', 'Local business map marketing'),
+      key: 'maps', path: promotionPaths.maps, label: l('Карты', 'Maps'), eyebrow: l('Продвижение бизнеса на картах', 'Local business map marketing'),
       title: l("Увеличивайте поток клиентов с Карт — без ручной работы", "Increase customer traffic from maps — without manual work"),
       seoTitle: l('Продвижение на Яндекс Картах с сопровождением команды — LocalOS', 'Map marketing with team support — LocalOS'),
       description: l("LocalOS готовит оформление карточки, SEO-описания услуг, публикации и ответы на отзывы — чтобы повышать видимость на картах и привлекать клиентов рядом", "LocalOS prepares your business listing, SEO service descriptions, posts and review replies to improve map visibility and attract customers nearby."),

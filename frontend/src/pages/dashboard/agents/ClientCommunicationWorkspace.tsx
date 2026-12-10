@@ -18,14 +18,14 @@ export const ClientCommunicationWorkspace = () => {
     next.set('view', value);
     setParams(next);
   };
-  const navigation = <nav aria-label="Управление общением" className="flex flex-wrap gap-2">
+  const navigation = <nav aria-label="Управление общением" className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1.5">
       {[
         { value: 'settings', label: 'Поведение и включение' },
         { value: 'test', label: 'Проверка ответов' },
         { value: 'conversations', label: 'Диалоги' },
         { value: 'handoffs', label: 'Сотруднику' },
         { value: 'states', label: 'Состояния' },
-      ].map(item => <Button key={item.value} variant={view === item.value ? 'default' : 'outline'} aria-pressed={view === item.value} onClick={() => selectView(item.value)}>{item.label}</Button>)}
+      ].map(item => <Button key={item.value} variant={view === item.value ? 'default' : 'ghost'} className="min-h-11 flex-1 rounded-lg px-4" aria-pressed={view === item.value} onClick={() => selectView(item.value)}>{item.label}</Button>)}
     </nav>;
   return <section className="space-y-4" aria-label="Общение с клиентами">
     <header>

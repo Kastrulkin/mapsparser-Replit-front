@@ -6,8 +6,8 @@ import { getPartnershipWorkspaceCopy } from '@/i18n/partnershipWorkspaceCopy';
 
 type PartnershipWorkspaceOverviewProps = {
   workspaceView: string; currentBusinessId?: string | null;
-  rawLeadCount: number; pipelineLeadCount: number; visibleDraftsCount: number;
-  visibleBatchesCount: number; visibleReactionsCount: number; sendCount?: number;
+  rawLeadCount: number; pipelineLeadCount: number; visibleDraftsCount?: number;
+  visibleBatchesCount?: number; visibleReactionsCount?: number; sendCount?: number;
   onWorkspaceChange: (value: string) => void;
   part?: 'header' | 'navigation' | 'both';
 };
@@ -33,8 +33,8 @@ export function PartnershipWorkspaceOverview({ workspaceView, rawLeadCount, pipe
     {part !== 'header' && <nav aria-label={language === 'ru' ? 'Этапы аутрича' : 'Outreach stages'} className="grid grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1.5 sm:grid-cols-4">
       {stages.map(({ value, label, count, Icon }) => {
         const active = workspaceView === value || value === 'raw' && workspaceView === 'pipeline';
-        return <Button key={value} variant={active ? "brand" : "ghost"} aria-current={active ? 'page' : undefined} onClick={() => onWorkspaceChange(value)} className={`min-h-11 justify-center gap-2 rounded-none border-b-2 ${active ? 'border-primary shadow-none hover:scale-100' : 'border-transparent text-muted-foreground'}`}>
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{label}</span><span className="min-w-[3ch] shrink-0 rounded bg-muted px-1.5 text-center text-xs text-foreground tabular-nums">{count}</span>
+        return <Button key={value} variant={active ? "default" : "ghost"} aria-current={active ? 'page' : undefined} onClick={() => onWorkspaceChange(value)} className={`min-h-11 justify-center gap-2 rounded-lg ${active ? 'shadow-sm' : 'text-muted-foreground'}`}>
+          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" /><span>{label}</span>{count !== undefined && <span className="min-w-[3ch] shrink-0 rounded bg-muted px-1.5 text-center text-xs text-foreground tabular-nums">{count}</span>}
         </Button>;
       })}
     </nav>}

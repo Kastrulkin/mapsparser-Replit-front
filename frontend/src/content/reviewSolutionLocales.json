@@ -1,0 +1,343 @@
+{
+  "en": {
+    "title": "AI-assisted replies to reviews",
+    "excerpt": "LocalOS drafts a reply based on the review and your business context. Check the facts and tone before posting it yourself.",
+    "body": [
+      {
+        "title": "How it works",
+        "body": "Share the review and relevant details. Edit the draft and remove any refund, compensation or service promise that has yet to be approved."
+      },
+      {
+        "title": "Positive review",
+        "body": "“The stylist helped me choose a treatment.” Reply: “Thank you for sharing your experience. We’re glad the advice helped.”"
+      },
+      {
+        "title": "Negative review",
+        "body": "“I booked for 3 p.m. and waited 25 minutes without warning.” Reply: “We understand the wait disrupted your plans. Please send us the date privately so we can check the booking.”"
+      },
+      {
+        "title": "Before you publish",
+        "body": "Verify the names and service details and keep personal information private. A responsible team member should handle complaints about health, payments or disputes."
+      },
+      {
+        "title": "Availability",
+        "body": "These are sample replies. Drafts are available in the LocalOS workspace. See the pricing page for plan details."
+      }
+    ],
+    "related": [
+      "Reply templates",
+      "How reviews affect customer choice",
+      "Pricing"
+    ]
+  },
+  "es": {
+    "title": "Respuestas a reseñas con IA",
+    "excerpt": "LocalOS prepara un borrador a partir de la reseña y de los datos del negocio. Revisa los hechos y el tono antes de publicarlo tú mismo.",
+    "body": [
+      {
+        "title": "Cómo funciona",
+        "body": "Comparte la reseña y los detalles pertinentes. Edita el borrador y elimina las promesas de reembolso, compensación o servicio que todavía no se hayan aprobado."
+      },
+      {
+        "title": "Reseña positiva",
+        "body": "«La estilista me ayudó a elegir un tratamiento». Respuesta: «Gracias por compartir tu experiencia. Nos alegra que te hayan servido sus recomendaciones»."
+      },
+      {
+        "title": "Reseña negativa",
+        "body": "«Tenía cita a las 15:00 y esperé 25 minutos sin aviso». Respuesta: «Entendemos que la espera alteró tus planes. Envíanos la fecha por privado para que podamos revisar la cita»."
+      },
+      {
+        "title": "Antes de publicar",
+        "body": "Comprueba los nombres y el servicio. Mantén en privado los datos personales y deriva las quejas sobre salud, pagos o conflictos a la persona responsable."
+      },
+      {
+        "title": "Disponibilidad",
+        "body": "Estos son ejemplos. Puedes preparar borradores en tu cuenta de LocalOS. Consulta los planes en la página de precios."
+      }
+    ],
+    "related": [
+      "Plantillas de respuesta",
+      "Cómo influyen las reseñas en la elección",
+      "Precios"
+    ]
+  },
+  "fr": {
+    "title": "Répondre aux avis avec l’IA",
+    "excerpt": "LocalOS prépare un brouillon à partir de l’avis et du contexte de votre établissement. Vérifiez les faits et le ton avant de le publier vous-même.",
+    "body": [
+      {
+        "title": "Comment ça marche",
+        "body": "Transmettez l’avis et les détails utiles. Relisez le brouillon et retirez toute promesse de remboursement, de geste commercial ou de prestation qui n’a pas été validée."
+      },
+      {
+        "title": "Avis positif",
+        "body": "« La coiffeuse m’a aidée à choisir un soin. » Réponse : « Merci pour votre retour. Nous sommes ravis que ses conseils vous aient été utiles. »"
+      },
+      {
+        "title": "Avis négatif",
+        "body": "« J’avais rendez-vous à 15 h et j’ai attendu 25 minutes sans être prévenue. » Réponse : « Nous comprenons que cette attente ait bouleversé vos plans. Pouvez-vous nous envoyer la date en privé pour que nous vérifiions le rendez-vous ? »"
+      },
+      {
+        "title": "Avant de publier",
+        "body": "Vérifiez les noms et la prestation, et gardez les données personnelles confidentielles. Confiez les problèmes de santé, de paiement ou les litiges au responsable."
+      },
+      {
+        "title": "Disponibilité",
+        "body": "Ces réponses sont des exemples. Les brouillons se préparent dans votre espace LocalOS. Consultez la page des tarifs pour connaître les offres."
+      }
+    ],
+    "related": [
+      "Modèles de réponse",
+      "Comment les avis influencent les choix",
+      "Tarifs"
+    ]
+  },
+  "de": {
+    "title": "Mit KI auf Bewertungen antworten",
+    "excerpt": "LocalOS formuliert anhand der Bewertung und der Angaben zu Ihrem Betrieb einen Entwurf. Prüfen Sie Fakten und Ton, bevor Sie die Antwort selbst veröffentlichen.",
+    "body": [
+      {
+        "title": "So funktioniert es",
+        "body": "Geben Sie die Bewertung und die relevanten Details ein. Bearbeiten Sie den Entwurf und streichen Sie Zusagen zu Erstattungen, Entschädigungen oder Leistungen ohne Freigabe."
+      },
+      {
+        "title": "Positive Bewertung",
+        "body": "„Die Stylistin half mir bei der Wahl einer Pflege.“ Antwort: „Danke für Ihre Rückmeldung. Schön, dass Ihnen die Empfehlung geholfen hat.“"
+      },
+      {
+        "title": "Negative Bewertung",
+        "body": "„Mein Termin war um 15 Uhr. Ich wartete 25 Minuten ohne Vorwarnung.“ Antwort: „Wir verstehen, dass die Wartezeit Ihre Pläne durcheinandergebracht hat. Schicken Sie uns das Datum bitte privat, damit wir den Termin prüfen können.“"
+      },
+      {
+        "title": "Vor der Veröffentlichung",
+        "body": "Prüfen Sie Namen und Leistungen. Veröffentlichen Sie keine personenbezogenen Daten. Beschwerden zu Gesundheit, Zahlungen oder Konflikten gehören zur zuständigen Person."
+      },
+      {
+        "title": "Verfügbarkeit",
+        "body": "Das sind Beispiele. Entwürfe können Sie im LocalOS-Konto erstellen. Die Tarifseite zeigt die verfügbaren Angebote."
+      }
+    ],
+    "related": [
+      "Antwortvorlagen",
+      "Wie Bewertungen die Auswahl beeinflussen",
+      "Tarife"
+    ]
+  },
+  "kk": {
+    "title": "Пікірлерге ЖИ көмегімен жауап беру",
+    "excerpt": "LocalOS пікір мен бизнес туралы мәліметтерге сүйеніп, жауап жобасын дайындайды. Жарияламас бұрын деректер мен жауаптың мәнерін тексеріңіз.",
+    "body": [
+      {
+        "title": "Қалай жұмыс істейді",
+        "body": "Пікірді және маңызды мәліметтерді беріңіз. Мәтінді түзетіп, расталмаған ақша қайтару, өтемақы немесе қызмет туралы уәделерді алып тастаңыз."
+      },
+      {
+        "title": "Жақсы пікір",
+        "body": "«Маман күтім түрін таңдауға көмектесті». Жауап: «Пікіріңізге рақмет. Кеңестің пайдасы тигеніне қуаныштымыз»."
+      },
+      {
+        "title": "Теріс пікір",
+        "body": "«15:00-ге жазылдым. Ескертпей 25 минут күттірді». Жауап: «Күту жоспарыңызды бұзғанын түсінеміз. Жазбаны тексеру үшін келген күніңізді жеке хабарламада жібере аласыз ба?»"
+      },
+      {
+        "title": "Жарияламас бұрын",
+        "body": "Аты-жөнін және қызметті тексеріңіз. Жеке деректерді жарияламаңыз. Денсаулыққа, төлемге немесе дауға қатысты шағымды жауапты қызметкерге беріңіз."
+      },
+      {
+        "title": "Қолжетімділік",
+        "body": "Бұл жауаптар үлгі ретінде берілген. Жауап жобасын LocalOS кабинетінде дайындауға болады. Қолжетімді тарифтерді бағалар бетінен қараңыз."
+      }
+    ],
+    "related": [
+      "Жауап үлгілері",
+      "Пікірлер клиенттің таңдауына қалай әсер етеді",
+      "Тарифтер"
+    ]
+  },
+  "tr": {
+    "title": "Yapay zekâyla yorumlara yanıt hazırlama",
+    "excerpt": "LocalOS yoruma ve işletme bilgilerinize göre bir taslak hazırlar. Yanıtı kendiniz yayınlamadan önce bilgileri ve üslubu kontrol edin.",
+    "body": [
+      {
+        "title": "Nasıl çalışır?",
+        "body": "Yorumu ve gerekli ayrıntıları paylaşın. Taslağı düzenleyin. Henüz onaylanmamış iade, telafi veya hizmet vaatlerini çıkarın."
+      },
+      {
+        "title": "Olumlu yorum",
+        "body": "“Uzman, bakım seçmeme yardımcı oldu.” Yanıt: “Deneyiminizi paylaştığınız için teşekkür ederiz. Önerinin işinize yaramasına sevindik.”"
+      },
+      {
+        "title": "Olumsuz yorum",
+        "body": "“Randevum 15.00’teydi. Haber verilmeden 25 dakika bekledim.” Yanıt: “Beklemenin planlarınızı aksattığını anlıyoruz. Randevuyu kontrol edebilmemiz için tarihi özel mesajla iletir misiniz?”"
+      },
+      {
+        "title": "Yayınlamadan önce",
+        "body": "İsimleri ve hizmeti kontrol edin. Kişisel bilgileri paylaşmayın. Sağlık, ödeme veya anlaşmazlıkla ilgili şikâyetleri sorumlu kişiye iletin."
+      },
+      {
+        "title": "Erişim",
+        "body": "Bunlar örnek yanıtlardır. Taslakları LocalOS hesabınızda hazırlayabilirsiniz. Paketler için fiyatlandırma sayfasına bakın."
+      }
+    ],
+    "related": [
+      "Yanıt şablonları",
+      "Yorumlar müşteri seçimini nasıl etkiler?",
+      "Fiyatlandırma"
+    ]
+  },
+  "el": {
+    "title": "Απαντήσεις σε κριτικές με τεχνητή νοημοσύνη",
+    "excerpt": "Το LocalOS ετοιμάζει προσχέδιο με βάση την κριτική και τα στοιχεία της επιχείρησης. Ελέγξτε τα γεγονότα και τον τόνο πριν δημοσιεύσετε.",
+    "body": [
+      {
+        "title": "Πώς λειτουργεί",
+        "body": "Δώστε την κριτική και τις απαραίτητες λεπτομέρειες. Διορθώστε το προσχέδιο και αφαιρέστε υποσχέσεις για επιστροφή χρημάτων, αποζημίωση ή υπηρεσία που δεν έχει εγκριθεί."
+      },
+      {
+        "title": "Θετική κριτική",
+        "body": "«Η κομμώτρια με βοήθησε να διαλέξω περιποίηση». Απάντηση: «Ευχαριστούμε για την κριτική. Χαιρόμαστε που σας βοήθησε η συμβουλή»."
+      },
+      {
+        "title": "Αρνητική κριτική",
+        "body": "«Είχα ραντεβού στις 15:00 και περίμενα 25 λεπτά χωρίς ενημέρωση». Απάντηση: «Καταλαβαίνουμε ότι η αναμονή ανέτρεψε τα σχέδιά σας. Στείλτε μας την ημερομηνία ιδιωτικά για να ελέγξουμε το ραντεβού»."
+      },
+      {
+        "title": "Πριν από τη δημοσίευση",
+        "body": "Ελέγξτε τα ονόματα και την υπηρεσία. Κρατήστε τα προσωπικά στοιχεία ιδιωτικά. Αναθέστε σε υπεύθυνο τα παράπονα για υγεία, πληρωμές ή διαφορές."
+      },
+      {
+        "title": "Διαθεσιμότητα",
+        "body": "Αυτές οι απαντήσεις είναι παραδείγματα. Δημιουργήστε προσχέδια στον λογαριασμό σας στο LocalOS. Δείτε τη σελίδα τιμών για τα πακέτα."
+      }
+    ],
+    "related": [
+      "Πρότυπα απαντήσεων",
+      "Πώς επηρεάζουν οι κριτικές την επιλογή",
+      "Τιμές"
+    ]
+  },
+  "ar": {
+    "title": "إعداد ردود على التقييمات بمساعدة الذكاء الاصطناعي",
+    "excerpt": "يجهّز LocalOS مسودة بناءً على التقييم وتفاصيل النشاط. راجع الوقائع ونبرة الرد قبل نشره بنفسك.",
+    "body": [
+      {
+        "title": "طريقة العمل",
+        "body": "أضف التقييم والتفاصيل اللازمة. عدّل المسودة واحذف أي وعد باسترداد مبلغ أو تقديم تعويض أو خدمة قبل الموافقة عليه."
+      },
+      {
+        "title": "تقييم إيجابي",
+        "body": "«ساعدتني الموظفة على اختيار العناية المناسبة». الرد: «شكرًا لمشاركتنا تجربتك. يسعدنا أن النصيحة أفادتك»."
+      },
+      {
+        "title": "تقييم سلبي",
+        "body": "«كان موعدي الساعة الثالثة وانتظرت 25 دقيقة دون تنبيه». الرد: «نتفهّم أن الانتظار أربك خططك. أرسل إلينا تاريخ الزيارة برسالة خاصة لنتحقّق من الموعد»."
+      },
+      {
+        "title": "قبل النشر",
+        "body": "تحقّق من الأسماء والخدمة واحفظ خصوصية العميل. أحل الشكاوى الصحية أو المالية والنزاعات إلى الشخص المسؤول."
+      },
+      {
+        "title": "التوفّر",
+        "body": "هذه أمثلة. يمكنك إعداد المسودات في حساب LocalOS. راجع صفحة الأسعار لمعرفة الخطط المتاحة."
+      }
+    ],
+    "related": [
+      "نماذج الردود",
+      "كيف تؤثر التقييمات في اختيار العملاء",
+      "الأسعار"
+    ]
+  },
+  "ha": {
+    "title": "Shirya amsoshin sharhi da AI",
+    "excerpt": "LocalOS yana shirya daftari bisa sharhi da bayanan kasuwancinka. Duba gaskiyar bayanan da salon magana kafin ka wallafa.",
+    "body": [
+      {
+        "title": "Yadda yake aiki",
+        "body": "Ba da sharhin da muhimman bayanai. Gyara daftarin, ka cire alkawarin mayar da kuɗi, diyya ko hidimar da ba a amince da ita ba."
+      },
+      {
+        "title": "Sharhi mai kyau",
+        "body": "“Mai gyaran gashi ta taimaka mini in zaɓi kulawar da ta dace.” Amsa: “Mun gode da ka ba mu labarin ziyararka. Mun ji daɗin cewa shawarar ta taimaka.”"
+      },
+      {
+        "title": "Sharhi mara kyau",
+        "body": "“Alƙawarina na ƙarfe uku ne. Na jira minti 25 ba tare da sanarwa ba.” Amsa: “Mun fahimci cewa jiran ya ɓata shirinka. Aika mana ranar ziyarar a saƙon sirri don mu duba alƙawarin.”"
+      },
+      {
+        "title": "Kafin wallafawa",
+        "body": "Tabbatar da sunaye da hidimar da aka yi. Kare bayanan sirri. Miƙa korafin lafiya, kuɗi ko saɓani ga mai kula da shi."
+      },
+      {
+        "title": "Samun damar amfani",
+        "body": "Waɗannan misalai ne. Za ka iya shirya daftari a asusun LocalOS. Duba shafin farashi don ganin tsare-tsaren da ake da su."
+      }
+    ],
+    "related": [
+      "Samfurin amsoshi",
+      "Yadda sharhi ke shafar zaɓin kwastoma",
+      "Farashi"
+    ]
+  },
+  "hy": {
+    "title": "Պատասխանեք կարծիքներին ԱԲ-ի օգնությամբ",
+    "excerpt": "LocalOS-ը կազմում է սևագիր՝ ըստ կարծիքի և բիզնեսի տվյալների։ Ստուգեք փաստերն ու պատասխանի տոնը մինչև ինքնուրույն հրապարակելը։",
+    "body": [
+      {
+        "title": "Ինչպես է աշխատում",
+        "body": "Տրամադրեք կարծիքն ու կարևոր մանրամասները։ Խմբագրեք սևագիրը և հեռացրեք գումարի վերադարձի, փոխհատուցման կամ ծառայության չհաստատված խոստումները։"
+      },
+      {
+        "title": "Դրական կարծիք",
+        "body": "«Վարսահարդարն օգնեց խնամքի միջոց ընտրել»։ Պատասխան՝ «Շնորհակալություն արձագանքի համար։ Ուրախ ենք, որ խորհուրդն օգտակար եղավ»։"
+      },
+      {
+        "title": "Բացասական կարծիք",
+        "body": "«Ժամը 15։00-ին գրանցված էի։ 25 րոպե սպասեցի առանց նախազգուշացման»։ Պատասխան՝ «Հասկանում ենք, որ սպասելը խանգարեց ձեր ծրագրերին։ Այցի ամսաթիվը ուղարկեք անձնական հաղորդագրությամբ, որպեսզի ստուգենք գրանցումը»։"
+      },
+      {
+        "title": "Հրապարակումից առաջ",
+        "body": "Ստուգեք անուններն ու ծառայության տվյալները։ Մի հրապարակեք անձնական տվյալներ։ Առողջության, վճարումների և վեճերի հարցերը փոխանցեք պատասխանատուին։"
+      },
+      {
+        "title": "Հասանելիություն",
+        "body": "Սրանք օրինակներ են։ Սևագրերը կարող եք պատրաստել LocalOS-ի ձեր հաշվում։ Փաթեթները տեսեք գների էջում։"
+      }
+    ],
+    "related": [
+      "Պատասխանների օրինակներ",
+      "Ինչպես են կարծիքներն ազդում ընտրության վրա",
+      "Գներ"
+    ]
+  },
+  "th": {
+    "title": "ตอบรีวิวด้วยความช่วยเหลือจาก AI",
+    "excerpt": "LocalOS ร่างคำตอบจากรีวิวและข้อมูลธุรกิจ ตรวจข้อเท็จจริงและน้ำเสียงก่อนนำไปโพสต์เอง",
+    "body": [
+      {
+        "title": "วิธีทำงาน",
+        "body": "ใส่รีวิวและรายละเอียดที่เกี่ยวข้อง แล้วแก้ร่างคำตอบ ตัดคำสัญญาเรื่องคืนเงิน ชดเชย หรือให้บริการที่ยังไม่ได้อนุมัติ"
+      },
+      {
+        "title": "รีวิวเชิงบวก",
+        "body": "“ช่างช่วยเลือกทรีตเมนต์ให้” คำตอบ “ขอบคุณที่มาเล่าประสบการณ์ ดีใจที่คำแนะนำมีประโยชน์ค่ะ”"
+      },
+      {
+        "title": "รีวิวเชิงลบ",
+        "body": "“จองไว้บ่ายสาม แต่รอ 25 นาทีโดยไม่มีใครแจ้ง” คำตอบ “เข้าใจว่าการรอทำให้แผนของคุณสะดุด รบกวนส่งวันที่เข้าร้านทางข้อความส่วนตัวเพื่อให้เราตรวจสอบการจองค่ะ”"
+      },
+      {
+        "title": "ก่อนเผยแพร่",
+        "body": "ตรวจชื่อและรายละเอียดบริการ เก็บข้อมูลส่วนตัวไว้เป็นความลับ และส่งต่อเรื่องสุขภาพ การชำระเงิน หรือข้อพิพาทให้ผู้รับผิดชอบ"
+      },
+      {
+        "title": "การใช้งาน",
+        "body": "ข้อความข้างต้นเป็นตัวอย่าง คุณร่างคำตอบได้ในบัญชี LocalOS ดูแพ็กเกจที่มีในหน้าราคา"
+      }
+    ],
+    "related": [
+      "ตัวอย่างคำตอบ",
+      "รีวิวส่งผลต่อการเลือกของลูกค้าอย่างไร",
+      "ราคา"
+    ]
+  }
+}

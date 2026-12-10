@@ -1,3 +1,5 @@
+import type { TodayLocationAttention } from '@/i18n/todayLocationAttention';
+import type { ReactNode } from 'react';
 import type { ProgressPayload } from '@/components/telegram/ProgressMobileModule';
 import type { MobileScope } from '@/components/telegram/ScopeProvider.logic';
 import type { MobileJob } from '@/lib/mobileDataClient';
@@ -6,6 +8,7 @@ export type AttentionItem = {
   id?: string;
   title?: string;
   description?: string;
+  location_attention?: TodayLocationAttention;
   count?: number;
   status?: string;
   severity?: string;
@@ -146,6 +149,7 @@ export type FinanceDashboardMobile = {
   statuses?: Record<string, string>;
   data_quality?: { score?: number; missing?: string[]; approximate?: string[]; precise?: string[] };
   recommendations?: FinanceRecommendation[];
+  thresholds?: Record<string, FinanceThreshold>;
   action_logs?: Array<{ action_key?: string; status?: string; completed_at?: string | null }>;
   action_impact?: { completed_actions_count?: number; deltas?: Array<{ metric?: string; current?: FinanceValue; previous?: FinanceValue; delta?: FinanceValue; direction?: string }> };
   period_history?: Array<{ label?: string; period_start?: string; period_end?: string; revenue?: FinanceValue; operating_margin?: FinanceValue; no_show_rate?: FinanceValue; rebooking_rate?: FinanceValue; workplace_occupancy?: FinanceValue }>;
@@ -182,6 +186,7 @@ export type ReviewsProps = {
 };
 
 export type ModuleScreenProps = {
+  settingsConnections?: ReactNode;
   handoffReopenRevision?: number;
   focusNewsDraftId?: string;
   onContentEditingChange?: (editing: boolean) => void;
@@ -210,4 +215,4 @@ export type FinanceImportPreview = { file_name?: string; rows_total?: number; va
 
 export type FinanceThreshold = { metric_key?: string; label?: string; unit?: string; source?: string; green_min?: FinanceValue; green_max?: FinanceValue; yellow_min?: FinanceValue; yellow_max?: FinanceValue; red_rule?: string };
 
-export type FinanceTransaction = { id?: string; transaction_date?: string | null; amount?: number; services?: string[] | null; notes?: string | null; client_type?: string | null };
+export type FinanceTransaction = { id?: string; transaction_date?: string | null; amount?: number; currency?: string | null; services?: string[] | null; notes?: string | null; client_type?: string | null };

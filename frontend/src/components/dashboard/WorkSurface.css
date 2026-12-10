@@ -1,0 +1,18 @@
+/* Reuse the chat's circuit asset; opaque content surfaces retain text contrast. */
+.localos-work-surface {
+  position: relative;
+  isolation: isolate;
+}
+.localos-work-surface::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  background-color: hsl(var(--muted-foreground) / 0.09);
+  mask: url('../../assets/images/chat-circuit-pattern.svg') center top / 552px 336px repeat;
+}
+@media (forced-colors: active) {
+  .localos-work-surface::before { content: none; }
+}

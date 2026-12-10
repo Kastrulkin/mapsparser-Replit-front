@@ -1,9 +1,11 @@
 import { ClipboardList, RefreshCw } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link, useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { Button } from '@/components/ui/button';
+import { OutreachContinuation } from '@/components/prospecting/OutreachContinuation';
+import { OutreachMessageQueue } from '@/components/prospecting/OutreachMessageQueue';
 import { HttpError, newAuth } from '@/lib/auth_new';
 
 type ActivityContext = { currentBusinessId?: string | null };
@@ -81,15 +83,15 @@ function ActivityJournal({ businessId, outreachOnly }: { businessId: string; out
           ? 'Запуски, подтверждённые отправки и ответы, записанные в LocalOS.'
           : 'Статусы и время выполнения команд, автоматизаций, аутрича и подготовки материалов.'}
         actions={<>
-          {outreachOnly && <Button asChild variant="outline"><Link to="/dashboard/activity">Все действия</Link></Button>}
-          <Button type="button" variant="outline" disabled={!page} onClick={() => setAttempt(current => current + 1)}>
+          {outreachOnly && <Button asChild variant="outline" className="min-h-12 rounded-2xl px-4"><Link to="/dashboard/activity">Все действия</Link></Button>}
+          <Button type="button" variant="outline" className="min-h-12 rounded-2xl px-4" disabled={!page} onClick={() => setAttempt(current => current + 1)}>
             <RefreshCw aria-hidden="true" />Обновить
           </Button>
         </>}
       />
-      {!outreachOnly && <div role="group" aria-label="Виды действий" className="flex flex-wrap gap-2">
+      {!outreachOnly && <div role="group" aria-label="Виды действий" className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1.5">
         {areas.map(({ id, label }) => <Button key={id} type="button" aria-pressed={id === area}
-          variant={id === area ? 'default' : 'outline'} onClick={() => { setOffset(0); setArea(id); }}>{label}</Button>)}
+          className="min-h-11 flex-1 rounded-lg px-4" variant={id === area ? 'default' : 'ghost'} onClick={() => { setOffset(0); setArea(id); }}>{label}</Button>)}
       </div>}
       {!page ? <p role="status" className="text-sm text-muted-foreground">Загружаем журнал…</p>
         : !page.data ? <p role="alert" className="text-sm text-destructive">
@@ -120,8 +122,8 @@ function ActivityJournal({ businessId, outreachOnly }: { businessId: string; out
           </li>)}
         </ol>}
       {page?.data && (page.data.previous_offset !== null || page.data.next_offset !== null) && <div className="flex flex-wrap gap-2">
-        {page.data.previous_offset !== null && <Button type="button" variant="outline" onClick={() => setOffset(page.data?.previous_offset ?? offset)}>Новее</Button>}
-        {page.data.next_offset !== null && <Button type="button" variant="outline" onClick={() => setOffset(page.data?.next_offset ?? offset)}>Старее</Button>}
+        {page.data.previous_offset !== null && <Button type="button" variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => setOffset(page.data?.previous_offset ?? offset)}>Новее</Button>}
+        {page.data.next_offset !== null && <Button type="button" variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => setOffset(page.data?.next_offset ?? offset)}>Старее</Button>}
       </div>}
     </div>
   );
@@ -155,9 +157,59 @@ export function PartnershipActivityBoundary({ children }: { children: ReactNode 
   if (!currentBusinessId) return children;
   if (access?.businessId !== currentBusinessId) return <p role="status">Загружаем партнёрства…</p>;
   if (access.canOperate === true) return children;
-  if (access.canOperate === false) return <BusinessActivityPage outreachOnly />;
+  if (access.canOperate === false) return <ObserverPartnerships key={currentBusinessId} businessId={currentBusinessId} />;
   return <div role="alert" className="space-y-2">
     <p>Не удалось проверить доступ к этому бизнесу.</p>
-    <Button type="button" variant="outline" onClick={() => { setAccess(null); setAttempt(value => value + 1); }}>Повторить</Button>
+    <Button type="button" variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => { setAccess(null); setAttempt(value => value + 1); }}>Повторить</Button>
+  </div>;
+}
+
+
+const observerTabs = [
+  { section: 'tasks', label: 'Задачи' },
+  { section: 'queue', label: 'Отправка' },
+  { section: 'sent', label: 'Ответы' },
+  { section: 'activity', label: 'Журнал' },
+];
+
+function ObserverPartnerships({ businessId }: { businessId: string }) {
+  const [params, setParams] = useSearchParams();
+  const requestedSection = params.get('section');
+  const section = observerTabs.find(tab => tab.section === requestedSection)?.section ?? 'activity';
+  const campaignId = params.get('campaign_id');
+  const selectSection = (value: string) => {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set('section', value);
+      next.delete('campaign_id');
+      return next;
+    });
+  };
+  const openCampaign = (id: string) => {
+    setParams(previous => {
+      const next = new URLSearchParams(previous);
+      next.set('campaign_id', id);
+      return next;
+    });
+  };
+
+  return <div className="space-y-4 pb-8">
+    <DashboardPageHeader title="Партнёрства" />
+    <nav aria-label="Партнёрства: просмотр" className="flex flex-wrap gap-2">
+      {observerTabs.map(tab => <Button key={tab.section} type="button"
+        variant={section === tab.section ? 'secondary' : 'ghost'} aria-current={section === tab.section ? 'page' : undefined}
+        onClick={() => selectSection(tab.section)}>
+        {tab.label}
+      </Button>)}
+    </nav>
+    {section === 'activity' && <ActivityJournal businessId={businessId} outreachOnly />}
+    {section === 'tasks' && <OutreachContinuation businessId={businessId} selectedTaskId={params.get('search_task_id') || undefined} />}
+    {(section === 'queue' || section === 'sent') && <>
+      {campaignId && <Button type="button" variant="outline" onClick={() => selectSection(section)}>Показать все кампании</Button>}
+      <OutreachMessageQueue key={`${businessId}:${section}:${campaignId || ''}`} businessId={businessId} campaignId={campaignId}
+        searchTaskId={params.get('search_task_id')} scope="client_partnership" query="" channel="" status=""
+        presentation={section === 'sent' ? 'replies' : 'send'} onChannelChange={() => {}} onStatusChange={() => {}}
+        onOpenCampaign={openCampaign} />
+    </>}
   </div>;
 }

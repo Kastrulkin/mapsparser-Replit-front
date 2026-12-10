@@ -147,6 +147,53 @@
     font-variant-numeric: tabular-nums;
   }
 
+
+  .dark .dashboard-workspace {
+    background-color: theme(colors.zinc.950);
+    background-image: radial-gradient(ellipse at top, color-mix(in srgb, theme(colors.amber.600) 25%, transparent), transparent 74%);
+    background-position: top center;
+    background-repeat: no-repeat;
+    background-size: min(100%, 48rem) 18rem;
+  }
+
+  .miniapp-panel {
+    @apply rounded-2xl border border-white/25 border-t-white/20 border-b-white/30 bg-black/25;
+    box-shadow: inset 0 3px 9px rgb(0 0 0 / 0.56), inset 0 -1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  .miniapp-bronze-field {
+    @apply border-amber-400/25 bg-stone-900;
+    background-color: color-mix(in srgb, theme(colors.zinc.900), theme(colors.amber.700) 18%);
+  }
+
+  .miniapp-bronze-active {
+    @apply bg-stone-800 text-amber-50 ring-1 ring-inset ring-amber-300/25;
+    background-color: color-mix(in srgb, theme(colors.zinc.800), theme(colors.amber.700) 28%);
+  }
+
+  .miniapp-chat-pattern {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .miniapp-chat-pattern::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    border-radius: inherit;
+    background-color: hsl(var(--foreground) / 0.15);
+    -webkit-mask: url('./assets/images/chat-circuit-pattern.svg') center top / 390px 238px repeat;
+    mask: url('./assets/images/chat-circuit-pattern.svg') center top / 390px 238px repeat;
+  }
+
+  @media (forced-colors: active) {
+    .miniapp-chat-pattern::before {
+      content: none;
+    }
+  }
+
   .btn-iridescent {
     @apply bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-[length:200%_auto] border border-orange-300/50 text-white shadow-lg shadow-orange-500/20 transition-[background-position,box-shadow,transform] duration-300 hover:bg-[position:100%_0] hover:scale-[1.02] active:scale-[0.96] font-semibold motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100;
   }

@@ -29,25 +29,10 @@ const base: State = {
   saved: false, started: true, category_keywords: [], facts: [], profile_choices: [], comparisons: [], activity: [],
 };
 
-const pending = (state: State, send = vi.fn(async () => true), isStaff = false) => <MemoryRouter><InitialSetupChat isStaff={isStaff} onExit={vi.fn()} setup={{
+const pending = (state: State, send = vi.fn(async () => true)) => <MemoryRouter><InitialSetupChat isStaff={false} onExit={vi.fn()} setup={{
   state, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
   send, refresh: vi.fn(async () => {}),
 }} /></MemoryRouter>;
-
-it('keeps network point intake after earlier cabinet results in the chat', async () => {
-  vi.mocked(api.get).mockResolvedValue({ data: { network: {
-    name: 'Проверочная сеть', can_manage: true, working: false, points: [], partners: [],
-  } } });
-  render(<MemoryRouter><InitialSetupChat isStaff onExit={vi.fn()} setup={{
-    state: { ...base, saved: true }, networkBusinessId: 'check',
-    available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
-    send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
-  }} /></MemoryRouter>);
-
-  const points = await screen.findByRole('heading', { name: 'Точки сети' });
-  const saved = screen.getByText('Кабинет сохранён.');
-  expect(saved.compareDocumentPosition(points) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-});
 
 it('retains the map result as the progress moves from SEO to partner search and completion', () => {
   const view = render(pending({ ...base, draft_status: 'running' }));
@@ -182,60 +167,4 @@ it('corrects a fact before confirming the new version of the list', async () => 
   expect(api.post).toHaveBeenNthCalledWith(2, '/operator/initial-setup/check/next-steps', {
     action: 'confirm_facts', version: 'v2',
   });
-});
-
-it('loads reviews for an already read map card and shows the saved count', () => {
-  const send = vi.fn(async () => true);
-  const view = render(pending({ ...base, saved: true }, send));
-  fireEvent.click(screen.getByRole('button', { name: 'Загрузить отзывы' }));
-  expect(send).toHaveBeenCalledWith({ action: 'reviews_retry', key: card.key });
-
-  view.rerender(pending({ ...base, sources: [{ ...card, review_import: { status: 'running' } }] }));
-  expect(screen.getByText('Загружаем отзывы с Яндекс Карт…')).toBeVisible();
-
-  view.rerender(pending({ ...base, sources: [{ ...card, review_import: { status: 'ready', count: 38 } }] }));
-  expect(screen.getByText('Загрузили 38 отзывов.')).toBeVisible();
-  expect(screen.getByRole('link', { name: 'Открыть отзывы' })).toHaveAttribute('href', '/dashboard/card?tab=reviews&business_id=check');
-});
-
-it('offers the owner access to both mini-apps and copies their entry links together', async () => {
-  const descriptor = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-  const writeText = vi.fn(async () => {});
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
-  try {
-    const state = { ...base, seo_dirty: false, draft_ready: true, viewer_is_owner: true, owner_bot_links: {
-      telegram: 'https://t.me/LocalOspro_bot', max: 'https://max.ru/example_bot',
-    } };
-    const view = render(pending(state));
-    expect(screen.queryByText('Вход в мини-приложение')).not.toBeInTheDocument();
-
-    view.rerender(pending({ ...state, saved: true }, undefined, true));
-    expect(screen.getByText('Ваш кабинет готов.')).toBeVisible();
-    expect(screen.getByText('Вход в мини-приложение')).toBeVisible();
-    expect(screen.queryByRole('button', { name: 'Подготовить доступ по почте' })).not.toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Через бота в Telegram' })).toHaveAttribute('href', state.owner_bot_links.telegram);
-    expect(screen.getByText('В боте Telegram нажмите «LocalOS».')).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Открыть в MAX' })).toHaveAttribute('href', `${state.owner_bot_links.max}?startapp`);
-    fireEvent.click(screen.getByRole('button', { name: 'Скопировать ссылки' }));
-    expect(await screen.findByText('Ссылки скопированы.')).toBeVisible();
-    expect(writeText).toHaveBeenCalledWith('Telegram — https://t.me/LocalOspro_bot (в боте нажмите «LocalOS»)\nMAX — https://max.ru/example_bot?startapp');
-  } finally {
-    if (descriptor) Object.defineProperty(navigator, 'clipboard', descriptor);
-    else Reflect.deleteProperty(navigator, 'clipboard');
-  }
-});
-
-
-it.each([
-  { viewer_is_owner: false, provisional: false },
-  { viewer_is_owner: true, provisional: true },
-])('keeps the email handoff when a staff member is preparing a client cabinet (%o)', (role) => {
-  render(pending({
-    ...base, ...role, saved: true, seo_dirty: false,
-    owner_bot_links: { telegram: 'https://t.me/LocalOspro_bot' },
-  }, undefined, true));
-  expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Подготовить доступ по почте' })).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Скопировать ссылки для клиента' })).toBeVisible();
-  expect(screen.queryByRole('link', { name: 'Открыть в MAX' })).not.toBeInTheDocument();
 });

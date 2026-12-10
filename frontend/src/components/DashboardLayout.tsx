@@ -1,3 +1,5 @@
+import { ThemeProvider } from '@/components/theme-provider';
+import './dashboard/DashboardTheme.css';
 import { PreparedCabinetPanel } from './PreparedCabinet';
 import { usePreparedCabinet } from './usePreparedCabinet';
 import { LocalOSLogo } from './LocalOSLogo';
@@ -107,7 +109,7 @@ const LockedSectionPreview = ({ section, currentTierName, paywallHref }: { secti
   );
 };
 
-export const DashboardLayout = () => {
+const DashboardWorkspace = () => {
   const location = useLocation();
   const chatRoute = Boolean(useMatch('/dashboard/operator'));
   const { language } = useLanguage();
@@ -389,7 +391,7 @@ export const DashboardLayout = () => {
 
   return (
     <GuidedTourProvider user={user}>
-      <div className="min-h-screen bg-[radial-gradient(circle_at_top,_rgba(59,130,246,0.06),_transparent_30%),linear-gradient(180deg,_#f8fafc_0%,_#f6f8fc_100%)] text-slate-900">
+      <div className="min-h-screen bg-background text-foreground">
       <DashboardSidebar
         isMobile={false}
         collapsed={sidebarCollapsed}
@@ -409,7 +411,7 @@ export const DashboardLayout = () => {
           user={user}
         />
         {user.demo_mode ? <DemoModeBanner /> : null}
-        <main className="flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:pb-4 lg:p-6"><WorkReturnNotice />
+        <main className="dashboard-workspace flex-1 p-3 pb-24 sm:p-4 sm:pb-24 md:pb-4 lg:p-6"><WorkReturnNotice />
           <div className="mx-auto w-full max-w-[1600px]">
             <div className="relative min-h-[60vh]">
               {membershipReloadError ? (
@@ -508,3 +510,5 @@ const MobileWorkNavigation = () => {
  const { language } = useLanguage(); const copy = workNavigationCopy(language); const location = useLocation();
  return <nav aria-label={copy.groups.daily} className="fixed inset-x-0 bottom-0 z-30 flex border-t bg-background pb-[env(safe-area-inset-bottom)] pr-16 md:hidden">{['today','operator','progress'].map(id => { const path = '/dashboard/' + (id === 'progress' ? 'progress' : id); return <Link key={id} to={path} aria-current={location.pathname === path ? 'page' : undefined} className="flex min-h-14 flex-1 items-center justify-center px-2 text-center text-xs font-medium focus-visible:ring-2 focus-visible:ring-ring">{id === 'operator' ? workCoherenceCopy(language).chat : copy.label(id)}</Link>; })}</nav>;
 };
+
+export const DashboardLayout = () => <ThemeProvider><DashboardWorkspace /></ThemeProvider>;

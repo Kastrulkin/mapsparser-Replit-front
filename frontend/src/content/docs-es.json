@@ -1,0 +1,279 @@
+{
+  "sections": [
+    {
+      "slug": "overview",
+      "title": "LocalOS para personas y agentes de IA",
+      "kicker": "Introducción",
+      "summary": "LocalOS ayuda a los negocios locales a mejorar su rentabilidad. Permite captar clientes, aumentar el ticket medio, recuperar a quienes han dejado de venir y seguir los indicadores que orientan el siguiente paso.",
+      "items": [
+        {
+          "title": "Para qué sirve",
+          "text": "Reúne las fichas del negocio, las reseñas, los servicios, las publicaciones, las colaboraciones, las comunicaciones y las finanzas para que puedas gestionar su efecto en la rentabilidad."
+        },
+        {
+          "title": "Cómo se empieza",
+          "text": "LocalOS pone en marcha el seguimiento y diagnostica la situación. Después identifica acciones para conseguir más consultas, aumentar el ticket medio, fomentar las compras recurrentes, mejorar la ocupación y reforzar el margen."
+        },
+        {
+          "title": "A quién va dirigido",
+          "text": "A propietarios de negocios locales, responsables de establecimientos, cadenas, especialistas en posicionamiento en mapas y equipos que gestionan varias sedes."
+        },
+        {
+          "title": "Qué debe saber un agente",
+          "text": "Las publicaciones, los cambios masivos, los mensajes a clientes, los pagos y las acciones en sistemas externos requieren la aprobación de una persona."
+        }
+      ]
+    },
+    {
+      "slug": "capabilities",
+      "title": "Funciones disponibles",
+      "kicker": "Funciones para agentes",
+      "summary": "Estas son las funciones que un agente puede usar al planificar su trabajo. Cada etiqueta indica si la función está disponible, en fase beta, reservada para uso interno o pendiente de desarrollo.",
+      "items": [
+        {
+          "title": "Auditoría de fichas en mapas",
+          "text": "Revisa los campos de la ficha, las recomendaciones, las fotos, las reseñas, las publicaciones y los servicios. Sirve para diagnosticar problemas y preparar un plan de mejora.",
+          "status": "available"
+        },
+        {
+          "title": "Optimización de servicios",
+          "text": "Incluye sugerencias de SEO, controles, pautas del sector y comprobación de palabras clave. Los servicios ambiguos se revisan de forma manual.",
+          "status": "available"
+        },
+        {
+          "title": "Reseñas y respuestas",
+          "text": "Prepara respuestas teniendo en cuenta el tono de la reseña, el servicio mencionado y, si viene al caso, una recomendación relacionada. Una persona debe aprobar la publicación.",
+          "status": "available"
+        },
+        {
+          "title": "Novedades y publicaciones",
+          "text": "Incluye borradores, calendarios de contenido y pautas del sector. Publicar en sistemas externos requiere aprobación humana.",
+          "status": "beta"
+        },
+        {
+          "title": "Finanzas",
+          "text": "Seguimiento básico de indicadores, ingresos, gastos y ocupación de los puestos de trabajo. Incluye recomendaciones e importación de datos agregados.",
+          "status": "beta"
+        },
+        {
+          "title": "Gestión desde Telegram",
+          "text": "Resúmenes, aprobaciones, ajustes mensuales y comandos para superadministradores u operadores.",
+          "status": "available"
+        },
+        {
+          "title": "Colaboraciones y contacto con negocios",
+          "text": "Busca socios, prepara listas y borradores para aprobación y controla los envíos. Algunos procesos están reservados para uso interno bajo supervisión.",
+          "status": "internal"
+        },
+        {
+          "title": "Contrato público de MCP",
+          "text": "Aún no hay un servidor MCP público. OpenAPI documenta un contrato mínimo de seguridad para la API de agentes. Todavía falta un SDK público que cubra todos los procesos del producto.",
+          "status": "planned/gap"
+        }
+      ]
+    },
+    {
+      "slug": "approval-policy",
+      "title": "Aprobación humana",
+      "kicker": "Política de seguridad",
+      "summary": "LocalOS permite automatizar tareas. Las acciones en nombre del negocio se mantienen bajo control humano.",
+      "items": [
+        {
+          "title": "Cuándo es obligatorio pedir aprobación",
+          "text": "Para publicar, cambiar fichas en bloque, enviar mensajes a clientes, efectuar pagos, eliminar datos o actuar en un sistema externo."
+        },
+        {
+          "title": "Qué se puede preparar sin aprobación",
+          "text": "Auditorías, borradores, recomendaciones, resúmenes, cálculos de indicadores, comparaciones de versiones y opciones para revisar."
+        },
+        {
+          "title": "Cómo debe el agente proponer una acción",
+          "text": "Presenta los hechos y su fuente, el texto o cambio propuesto y el riesgo. Incluye un control explícito para aprobar la acción."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Modelo de seguridad",
+      "kicker": "Seguridad de la API de agentes",
+      "summary": "LocalOS limita el riesgo con un registro de clientes, permisos específicos, un entorno aislado, aprobaciones, límites de frecuencia, detección de abusos y un registro de acciones. Las intenciones declaradas por sí solas no conceden acceso.",
+      "items": [
+        {
+          "title": "Primero, el entorno de pruebas",
+          "text": "Los clientes nuevos empiezan con datos de demostración. En ese entorno no pueden publicar, enviar mensajes reales, acceder a datos financieros de producción ni a credenciales externas, ni ejecutar acciones destructivas.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Permisos mínimos",
+          "text": "Los permisos iniciales incluyen audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create y publish:request.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Acciones sujetas a aprobación",
+          "text": "Antes de publicar, pagar, eliminar datos, hacer cambios masivos, enviar mensajes o actuar en un sistema externo, el agente debe crear una solicitud de aprobación.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Detección de abusos",
+          "text": "Se tienen en cuenta la enumeración de business_id, los accesos a otros negocios, los fallos de autorización, la falta de permisos, las exportaciones anómalas, los intentos de omitir aprobaciones y la actividad ajena al uso declarado.",
+          "status": "planned"
+        },
+        {
+          "title": "Registro de acciones",
+          "text": "Cada llamada del agente debe registrar el cliente, el negocio, la acción, el riesgo, un resumen de la entrada y del resultado, approval_id, el estado, la IP, user_agent y created_at.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API e integraciones",
+      "kicker": "Integraciones",
+      "summary": "LocalOS ya utiliza API internas. Queda por estabilizar el contrato público para desarrolladores externos y MCP.",
+      "items": [
+        {
+          "title": "Autenticación",
+          "text": "Los usuarios acceden con correo electrónico y contraseña y completan una confirmación. Las claves de API públicas para agentes externos aún no están disponibles de forma general.",
+          "status": "available / gap"
+        },
+        {
+          "title": "API de finanzas",
+          "text": "Las API internas cubren paneles, calidad de datos, recomendaciones, carga manual, vista previa y aplicación de importaciones y vista previa de la sincronización con el CRM.",
+          "status": "beta"
+        },
+        {
+          "title": "Aprobaciones",
+          "text": "Telegram, las pautas y algunos flujos cuentan con aprobaciones supervisadas. El acceso externo requiere un contrato público estable.",
+          "status": "internal"
+        },
+        {
+          "title": "Integraciones externas",
+          "text": "Hay conexiones con proveedores de mapas, Telegram y una capa de adaptadores para CRM. Cada sistema externo nuevo requiere configuración y validación del contrato.",
+          "status": "beta"
+        },
+        {
+          "title": "Alta de un agente",
+          "text": "El proceso mínimo incluye un cliente de pruebas, agent_key, una autocomprobación, una solicitud de aprobación de prueba y la verificación del evento en el registro.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Autocomprobación del entorno de pruebas",
+          "text": "POST /api/agent-api/self-test valida la clave, el estado y los permisos del agente. Devuelve las acciones seguras que están disponibles y registra un evento de prueba.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "agent-use-cases",
+      "title": "10 usos de los agentes de IA",
+      "kicker": "Ejemplos de uso",
+      "summary": "Estos ejemplos sirven para empezar. Si una acción afecta a clientes o a sistemas externos, el agente debe solicitar aprobación.",
+      "items": [
+        {
+          "title": "1. Auditar una ficha",
+          "text": "Reúne los datos, señala los puntos fuertes, identifica tres problemas y recomienda la primera acción."
+        },
+        {
+          "title": "2. Preparar un plan para aumentar los ingresos",
+          "text": "Ordena las tareas por plazo: hoy, esta semana y de forma recurrente. Usa las fichas, reseñas, servicios y publicaciones para conseguir más consultas."
+        },
+        {
+          "title": "3. Preparar publicaciones",
+          "text": "Redacta entre tres y cinco publicaciones a partir de los servicios, la temporada y el contexto local."
+        },
+        {
+          "title": "4. Responder a reseñas",
+          "text": "Prepara respuestas breves que mencionen el servicio reseñado y, si procede, uno relacionado."
+        },
+        {
+          "title": "5. Analizar servicios",
+          "text": "Detecta carencias de SEO y propone descripciones precisas que respeten los datos del servicio."
+        },
+        {
+          "title": "6. Revisar las finanzas",
+          "text": "Revisa los ingresos, los gastos, la ocupación de los puestos de trabajo y las señales de alerta."
+        },
+        {
+          "title": "7. Buscar socios cercanos",
+          "text": "Prepara una selección de negocios y redacta propuestas. Pide aprobación antes de enviarlas."
+        },
+        {
+          "title": "8. Preparar un resumen para Telegram",
+          "text": "Resume en un mensaje breve los hallazgos de una auditoría, una revisión financiera o un análisis de pautas para el superadministrador."
+        },
+        {
+          "title": "9. Regenerar contenido en bloque",
+          "text": "Detecta los elementos problemáticos, explica el motivo y ejecuta el lote tras recibir aprobación."
+        },
+        {
+          "title": "10. Ajustar las pautas cada mes",
+          "text": "Recoge las pautas que han surgido durante el mes y envíalas a una persona para que las acepte o rechace."
+        }
+      ]
+    },
+    {
+      "slug": "gaps",
+      "title": "Qué falta para completar la API de agentes",
+      "kicker": "Trabajo pendiente",
+      "summary": "La documentación actual ya se puede consultar. Para que los agentes externos usen LocalOS como plataforma pública estable, aún hacen falta las siguientes piezas.",
+      "items": [
+        {
+          "title": "Especificación pública de OpenAPI y MCP",
+          "text": "Hacen falta esquemas de datos estables, autenticación, límites de frecuencia, versiones y ejemplos para clientes externos."
+        },
+        {
+          "title": "API unificada de aprobaciones",
+          "text": "Se necesita una API o un contrato de herramientas estable para solicitar, aceptar, rechazar, revisar y auditar aprobaciones."
+        },
+        {
+          "title": "Primeros pasos para desarrolladores",
+          "text": "Los desarrolladores externos necesitan claves de API, un entorno de pruebas, datos de prueba, un historial de cambios por versión y reglas de compatibilidad."
+        },
+        {
+          "title": "Funciones en formato legible por máquinas",
+          "text": "Hay que mantener el catálogo de funciones, la política de seguridad y el registro de API en formato JSON o mediante manifiestos."
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "badge": "Documentación para personas y agentes de IA",
+    "heroTitle": "Documentación de LocalOS para usuarios, integraciones y agentes de IA",
+    "heroDescription": "Consulta cómo funciona LocalOS, qué puedes hacer hoy y qué acciones requieren aprobación humana.",
+    "capabilitiesButton": "Ver funciones",
+    "agentTextButton": "Guía para agentes (EN)",
+    "policyButton": "Política para agentes (JSON)",
+    "toolsButton": "Herramientas para agentes (JSON)",
+    "agentRuleLabel": "Regla para agentes",
+    "agentRuleTitle": "Pide aprobación antes de actuar",
+    "agentRuleBody": "El agente puede analizar datos, redactar borradores y explicar riesgos. Para publicar, enviar mensajes, hacer pagos o aplicar cambios masivos hace falta la aprobación de una persona.",
+    "publicLabel": "Público",
+    "quickstartBadge": "Inicio rápido en el entorno de pruebas",
+    "quickstartTitle": "Cómo conectar un agente",
+    "quickstartBody": "Empieza en el entorno de pruebas. Valida la clave, crea una solicitud de aprobación de prueba y comprueba el resultado antes de pedir acceso a producción. Cada acción queda registrada.",
+    "overviewCard": "Introducción",
+    "overviewCardBody": "Qué es LocalOS y cuándo conviene recomendarlo.",
+    "integrationsCard": "Integraciones",
+    "integrationsCardBody": "Qué se puede conectar y dónde falta un contrato estable.",
+    "approvalsCard": "Aprobaciones",
+    "approvalsCardBody": "Qué acciones debe aprobar una persona.",
+    "gapsCard": "Trabajo pendiente",
+    "gapsCardBody": "Qué piezas faltan para estabilizar la API pública.",
+    "machineTitle": "Recursos legibles por máquinas",
+    "machineIntro": "Guía completa para agentes en inglés:",
+    "policyIntro": "Política de seguridad:",
+    "toolsIntro": "Catálogo de funciones:",
+    "pageTitleSuffix": "Documentación de LocalOS"
+  },
+  "statuses": {
+    "available": "Disponible",
+    "beta": "Beta",
+    "internal": "Uso interno",
+    "planned": "Previsto",
+    "planned/gap": "Previsto · requiere desarrollo",
+    "available / gap": "Disponibilidad parcial",
+    "beta/internal": "Beta · uso interno"
+  },
+  "navigationTitle": "Secciones de la documentación",
+  "openApiLabel": "OpenAPI de agentes"
+}

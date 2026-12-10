@@ -629,13 +629,13 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
         <Tabs value={activeFinanceTab} onValueChange={(value) => {
           if (isFinanceTab(value)) setActiveFinanceTab(value);
         }}>
-          <TabsList className="grid h-auto w-full grid-cols-2 gap-1 lg:grid-cols-6">
-            <TabsTrigger value="overview">{copy.tabs[0]}</TabsTrigger>
-            <TabsTrigger value="data">{copy.tabs[1]}</TabsTrigger>
-            <TabsTrigger value="services">{copy.tabs[2]}</TabsTrigger>
-            <TabsTrigger value="team">{copy.tabs[3]}</TabsTrigger>
-            <TabsTrigger value="workplaces">{copy.tabs[4]}</TabsTrigger>
-            <TabsTrigger value="settings">{copy.tabs[5]}</TabsTrigger>
+          <TabsList aria-label={language === 'ru' ? 'Разделы финансов' : 'Finance sections'} className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1.5 lg:grid-cols-6">
+            <TabsTrigger value="overview" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[0]}</TabsTrigger>
+            <TabsTrigger value="data" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[1]}</TabsTrigger>
+            <TabsTrigger value="services" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[2]}</TabsTrigger>
+            <TabsTrigger value="team" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[3]}</TabsTrigger>
+            <TabsTrigger value="workplaces" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[4]}</TabsTrigger>
+            <TabsTrigger value="settings" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">{copy.tabs[5]}</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview" className="space-y-5 pt-5">

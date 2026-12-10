@@ -1,0 +1,279 @@
+{
+  "sections": [
+    {
+      "slug": "overview",
+      "title": "LocalOS pour les utilisateurs et les agents IA",
+      "kicker": "Présentation",
+      "summary": "LocalOS aide les commerces et prestataires de proximité à améliorer leur rentabilité. Il permet d’attirer de nouveaux clients, d’augmenter le panier moyen, de faire revenir les clients et de suivre les chiffres qui orientent les prochaines décisions.",
+      "items": [
+        {
+          "title": "À quoi sert LocalOS",
+          "text": "Réunissez vos fiches, avis, prestations, publications, partenariats, échanges et données financières pour suivre leurs effets sur la rentabilité."
+        },
+        {
+          "title": "Par où commencer",
+          "text": "LocalOS commence par mettre en place le suivi et par dresser un état des lieux. Il propose ensuite des actions pour obtenir plus de demandes, augmenter le panier moyen, favoriser les visites régulières, améliorer le taux d’occupation et dégager davantage de marge."
+        },
+        {
+          "title": "À qui s’adresse LocalOS",
+          "text": "Aux dirigeants de commerces de proximité, aux responsables d’établissement et de réseau, aux spécialistes du référencement local et aux équipes qui gèrent plusieurs sites."
+        },
+        {
+          "title": "Ce qu’un agent doit savoir",
+          "text": "Les publications, les modifications en série, les messages aux clients, les paiements et les actions dans des systèmes tiers nécessitent l’accord d’une personne."
+        }
+      ]
+    },
+    {
+      "slug": "capabilities",
+      "title": "Fonctionnalités",
+      "kicker": "Fonctionnalités pour les agents",
+      "summary": "Voici les fonctions sur lesquelles un agent peut s’appuyer pour préparer son travail. Chaque étiquette indique si la fonction est disponible, en bêta, réservée à un usage interne ou encore à développer.",
+      "items": [
+        {
+          "title": "Audit des fiches sur les cartes",
+          "text": "Vérifiez les champs de la fiche, les recommandations, les photos, les avis, les publications et les prestations. Ces éléments servent à établir un diagnostic et à proposer des améliorations.",
+          "status": "available"
+        },
+        {
+          "title": "Optimisation des prestations",
+          "text": "Suggestions de référencement, contrôles, pratiques du secteur et vérification des mots-clés. Les prestations ambiguës sont examinées manuellement.",
+          "status": "available"
+        },
+        {
+          "title": "Avis et réponses",
+          "text": "Préparez des réponses à partir du ton de l’avis et de la prestation dont il parle. Ajoutez une suggestion proche si elle est pertinente. Une personne doit valider la publication.",
+          "status": "available"
+        },
+        {
+          "title": "Actualités et publications",
+          "text": "Préparez des brouillons et des calendriers éditoriaux à partir de pratiques adaptées au secteur. Toute publication dans un système tiers doit être approuvée.",
+          "status": "beta"
+        },
+        {
+          "title": "Finances",
+          "text": "Suivez les indicateurs, les recettes, les dépenses et l’occupation des postes de travail. Cette fonction inclut des recommandations et l’import de données agrégées.",
+          "status": "beta"
+        },
+        {
+          "title": "Pilotage depuis Telegram",
+          "text": "Consultez les résumés, traitez les demandes de validation, ajustez les paramètres chaque mois et utilisez les commandes destinées aux superadministrateurs ou aux opérateurs.",
+          "status": "available"
+        },
+        {
+          "title": "Partenariats et prise de contact",
+          "text": "Recherchez des partenaires, préparez des listes et des brouillons à valider, puis contrôlez les envois. Certains parcours sont réservés à un usage interne supervisé.",
+          "status": "internal"
+        },
+        {
+          "title": "Contrat public MCP",
+          "text": "Il n’existe pas encore de serveur MCP public. OpenAPI décrit un contrat de sécurité minimal pour l’API des agents. Il reste à fournir un SDK public qui couvre les parcours métier.",
+          "status": "planned/gap"
+        }
+      ]
+    },
+    {
+      "slug": "approval-policy",
+      "title": "Validation humaine",
+      "kicker": "Politique de sécurité",
+      "summary": "LocalOS permet d’automatiser certaines tâches. Une personne garde la main sur les actions effectuées au nom de l’entreprise.",
+      "items": [
+        {
+          "title": "Quand demander une validation",
+          "text": "Pour publier, modifier des fiches en série, écrire à des clients, payer, supprimer des données ou agir dans un système tiers."
+        },
+        {
+          "title": "Ce qui peut être préparé sans validation",
+          "text": "Audits, brouillons, recommandations, résumés, calculs d’indicateurs, comparaisons de versions et propositions à examiner."
+        },
+        {
+          "title": "Comment proposer une action",
+          "text": "Indiquez les faits et leur source, le texte ou le changement proposé et les risques. Donnez à la personne un moyen explicite de valider l’action."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Modèle de sécurité",
+      "kicker": "Sécurité de l’API des agents",
+      "summary": "LocalOS maîtrise les risques grâce à un registre des clients, des autorisations ciblées, un environnement isolé, des validations, des limites de débit, une détection des abus et un journal des actions. Une intention déclarée ne donne pas accès à elle seule.",
+      "items": [
+        {
+          "title": "Commencer dans l’environnement de test",
+          "text": "Un nouveau client d’API agent commence avec des données de démonstration. Il ne peut ni publier, ni envoyer de vrais messages, ni accéder aux finances de production ou à des identifiants externes, ni effectuer d’action destructive.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Autorisations minimales",
+          "text": "Les autorisations initiales incluent audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create et publish:request.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Actions soumises à validation",
+          "text": "Avant de publier, de payer, de supprimer des données, de faire des modifications en série, d’envoyer des messages ou d’agir dans un système tiers, l’agent doit créer une demande de validation.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Détection des abus",
+          "text": "Les signaux incluent l’énumération de business_id, les tentatives d’accès à une autre entreprise, les échecs d’autorisation, les permissions manquantes, les exports inhabituels, le contournement des validations et les actions sans rapport avec l’usage déclaré.",
+          "status": "planned"
+        },
+        {
+          "title": "Journal des actions",
+          "text": "Chaque appel d’un agent doit indiquer le client, l’entreprise, l’action, le risque, un résumé de l’entrée et du résultat, approval_id, le statut, l’adresse IP, user_agent et created_at.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API et intégrations",
+      "kicker": "Intégrations",
+      "summary": "LocalOS utilise déjà des API internes. Le contrat public destiné aux développeurs externes et à MCP doit encore être stabilisé.",
+      "items": [
+        {
+          "title": "Authentification",
+          "text": "Les utilisateurs se connectent avec une adresse e-mail et un mot de passe, puis confirment leur accès. Les clés d’API publiques pour les agents externes ne sont pas encore disponibles de façon générale.",
+          "status": "available / gap"
+        },
+        {
+          "title": "API financières",
+          "text": "Les API internes couvrent les tableaux de bord, la qualité des données, les recommandations, la saisie manuelle, la prévisualisation et l’application des imports, ainsi que l’aperçu de la synchronisation avec le CRM.",
+          "status": "beta"
+        },
+        {
+          "title": "Validations",
+          "text": "Telegram, les modèles et certains parcours disposent de validations supervisées. L’accès externe nécessite encore un contrat public stable.",
+          "status": "internal"
+        },
+        {
+          "title": "Intégrations externes",
+          "text": "Des connexions existent avec des services de cartographie, Telegram et une couche d’adaptateurs CRM. Chaque nouveau système tiers doit être configuré et son contrat vérifié.",
+          "status": "beta"
+        },
+        {
+          "title": "Premiers pas d’un agent",
+          "text": "Prévoyez un client dans l’environnement de test, une clé agent_key, un autotest, une demande de validation de test et la vérification de l’événement dans le journal.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Autotest dans l’environnement de test",
+          "text": "POST /api/agent-api/self-test valide la clé, le statut et les autorisations de l’agent. Il renvoie les actions sans risque disponibles et inscrit un événement de test dans le journal.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "agent-use-cases",
+      "title": "10 usages pour les agents IA",
+      "kicker": "Exemples d’utilisation",
+      "summary": "Ces exemples donnent un point de départ. Dès qu’une action touche des clients ou des systèmes tiers, l’agent doit demander une validation.",
+      "items": [
+        {
+          "title": "1. Auditer une fiche",
+          "text": "Rassemblez les faits, mettez en avant les points forts, relevez trois problèmes et recommandez la première action à engager."
+        },
+        {
+          "title": "2. Préparer un plan pour augmenter les recettes",
+          "text": "Distinguez ce qui est à faire aujourd’hui, dans la semaine et régulièrement. Appuyez-vous sur les fiches, les avis, les prestations et les publications pour obtenir davantage de demandes."
+        },
+        {
+          "title": "3. Préparer des publications",
+          "text": "Rédigez trois à cinq publications à partir des prestations, de la saison et du contexte local."
+        },
+        {
+          "title": "4. Répondre aux avis",
+          "text": "Rédigez des réponses courtes qui mentionnent la prestation évaluée et, si cela se justifie, une prestation associée."
+        },
+        {
+          "title": "5. Analyser les prestations",
+          "text": "Repérez les lacunes de référencement et proposez des formulations précises qui respectent les caractéristiques de chaque prestation."
+        },
+        {
+          "title": "6. Examiner les finances",
+          "text": "Vérifiez les recettes, les dépenses, l’occupation des postes de travail et les signaux d’alerte."
+        },
+        {
+          "title": "7. Chercher des partenaires à proximité",
+          "text": "Préparez une sélection de commerces et des propositions. Demandez une validation avant de les envoyer."
+        },
+        {
+          "title": "8. Préparer un résumé pour Telegram",
+          "text": "Résumez les résultats d’un audit, d’une analyse financière ou d’un examen des pratiques dans un message court au superadministrateur."
+        },
+        {
+          "title": "9. Régénérer des éléments en série",
+          "text": "Repérez les éléments problématiques, expliquez pourquoi et lancez le traitement par lot après validation."
+        },
+        {
+          "title": "10. Ajuster les modèles chaque mois",
+          "text": "Rassemblez les nouvelles pratiques observées pendant le mois et soumettez-les à une personne pour décision."
+        }
+      ]
+    },
+    {
+      "slug": "gaps",
+      "title": "Ce qu’il reste à mettre en place pour l’API des agents",
+      "kicker": "Chantiers en cours",
+      "summary": "La documentation actuelle est consultable. Il reste à mettre en place les éléments suivants pour que les agents externes puissent utiliser LocalOS comme une plateforme publique stable.",
+      "items": [
+        {
+          "title": "Spécification publique OpenAPI et MCP",
+          "text": "Les clients externes ont besoin de schémas de données stables, de règles d’authentification, de limites de débit, d’une gestion des versions et d’exemples."
+        },
+        {
+          "title": "API de validation unifiée",
+          "text": "Un contrat stable est nécessaire pour demander, accepter, refuser, modifier et auditer les validations."
+        },
+        {
+          "title": "Accueil des développeurs",
+          "text": "Les développeurs externes ont besoin de clés d’API, d’un environnement et de données de test, d’un historique des changements par version et de règles de compatibilité."
+        },
+        {
+          "title": "Fonctionnalités au format lisible par machine",
+          "text": "Le catalogue des fonctionnalités, la politique de sécurité et le registre des API doivent être maintenus au format JSON ou sous forme de manifestes."
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "badge": "Documentation pour les utilisateurs et les agents IA",
+    "heroTitle": "Documentation LocalOS pour les utilisateurs, les intégrations et les agents IA",
+    "heroDescription": "Découvrez comment fonctionne LocalOS, les fonctions disponibles et les actions qui nécessitent une validation humaine.",
+    "capabilitiesButton": "Voir les fonctionnalités",
+    "agentTextButton": "Guide des agents (EN)",
+    "policyButton": "Politique des agents (JSON)",
+    "toolsButton": "Outils des agents (JSON)",
+    "agentRuleLabel": "Règle pour les agents",
+    "agentRuleTitle": "Demander une validation avant d’agir",
+    "agentRuleBody": "Un agent peut analyser des données, préparer des brouillons et expliquer les risques. Les publications, les messages, les paiements et les modifications en série doivent être approuvés par une personne.",
+    "publicLabel": "Public",
+    "quickstartBadge": "Démarrage dans l’environnement de test",
+    "quickstartTitle": "Connecter un agent",
+    "quickstartBody": "Commencez dans l’environnement de test. Vérifiez la clé, créez une demande de validation de test, puis vérifiez le résultat avant de demander l’accès à la production. Chaque action reste consignée.",
+    "overviewCard": "Présentation",
+    "overviewCardBody": "À quoi sert LocalOS et dans quels cas le recommander.",
+    "integrationsCard": "Intégrations",
+    "integrationsCardBody": "Ce qui peut être connecté et les contrats qui restent à stabiliser.",
+    "approvalsCard": "Validations",
+    "approvalsCardBody": "Les actions qui nécessitent l’accord d’une personne.",
+    "gapsCard": "Chantiers en cours",
+    "gapsCardBody": "Les éléments à stabiliser pour l’API publique.",
+    "machineTitle": "Ressources lisibles par machine",
+    "machineIntro": "Guide complet des agents en anglais :",
+    "policyIntro": "Politique de sécurité :",
+    "toolsIntro": "Catalogue des fonctionnalités :",
+    "pageTitleSuffix": "Documentation LocalOS"
+  },
+  "statuses": {
+    "available": "Disponible",
+    "beta": "Bêta",
+    "internal": "Usage interne",
+    "planned": "Prévu",
+    "planned/gap": "Prévu · à développer",
+    "available / gap": "Partiellement disponible",
+    "beta/internal": "Bêta · usage interne"
+  },
+  "navigationTitle": "Sections de la documentation",
+  "openApiLabel": "OpenAPI des agents"
+}

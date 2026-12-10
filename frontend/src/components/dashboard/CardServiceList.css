@@ -17,3 +17,12 @@
     @apply bg-gradient-to-br from-white to-slate-50/80 p-5;
   }
 }
+
+/* Keep the light workspace gradient out of the dark web service review panel. */
+.dark:root .dashboard-workspace .card-service-detail {
+  background-image: none;
+}
+
+.dark:root .dashboard-workspace .card-service-queue {
+  border-color: hsl(var(--border));
+}

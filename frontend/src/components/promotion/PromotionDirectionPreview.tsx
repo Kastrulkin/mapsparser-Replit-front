@@ -1,10 +1,27 @@
 import creatorVisit from '@/assets/promotion/local-creator-v1.webp';
 import neighbourhoodMap from '@/assets/promotion/petersburg-map-clean-v2.webp';
+import mapsGeomarketing from '@/assets/promotion/maps-geomarketing.png';
+import localBloggers from '@/assets/promotion/local-bloggers.png';
+import localPartnerships from '@/assets/promotion/local-partnerships.png';
 import { ArrowRight, Building2, Check, Coffee, Dumbbell, MapPin, MessageCircle, Newspaper, Star, Users } from 'lucide-react';
 import type { PromotionKey } from '@/content/promotionContent';
 
 export function PromotionDirectionPreview({ direction, english }: { direction: PromotionKey; english: boolean }) {
   const l = (ru: string, en: string) => english ? en : ru;
+  if (!english && direction !== 'home') {
+    let image = mapsGeomarketing;
+    let alt = 'Геомаркетинг LocalOS: карточка салона на карте, готовый ответ на отзыв и ближайшие конкуренты';
+    if (direction === 'bloggers') {
+      image = localBloggers;
+      alt = 'Работа с местными блогерами: подготовленное приглашение и отправленная рассылка';
+    } else if (direction === 'partners') {
+      image = localPartnerships;
+      alt = 'Локальные партнёрства: совместное предложение кофейни и студии на карте района';
+    }
+    return <figure className="promotion-supplied-visual promotion-supplied-visual-direction">
+      <img src={image} alt={alt} width={683} height={512} loading="eager" decoding="async" />
+    </figure>;
+  }
   if (direction === 'maps') return <aside className="promotion-preview promotion-listing-preview" aria-label={l('Карты, отзывы и публикации', 'Maps, reviews and posts')}>
     <div className="promotion-listing-map">
       <img src={neighbourhoodMap} alt="" width={1448} height={1086} loading="eager" decoding="async" />

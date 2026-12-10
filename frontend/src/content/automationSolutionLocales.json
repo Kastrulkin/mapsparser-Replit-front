@@ -1,0 +1,354 @@
+{
+  "en": {
+    "title": "AI automation for local businesses",
+    "excerpt": "LocalOS helps you prepare work on map listings, reviews, content, finances and partnerships. You review the results and approve actions that affect your business.",
+    "body": [
+      {
+        "title": "What you can delegate",
+        "body": "Share a listing link to get an audit and recommendations, a review to get a draft reply, or a business update to get a content plan and drafts. Use your financial data to review profit and average spend per visit."
+      },
+      {
+        "title": "How approvals work",
+        "body": "Start with one recurring task. Specify the inputs, the expected result and who will review it. Check the result, approve the allowed actions and verify the outcome. Publishing, external messages, payments and bulk changes require approval."
+      },
+      {
+        "title": "Working with financial data",
+        "body": "Track revenue, expenses, occupancy and average spend using the data you supply. Keep managing bookings in your CRM. Correct incomplete or inaccurate data before making decisions."
+      },
+      {
+        "title": "Choose a plan",
+        "body": "Maps covers listings, services, reviews and draft posts. Acquisition adds work with local creators and partners. Management covers finances, average spend, content plans, AI agents and recurring tasks. See the pricing page for plan details and availability."
+      },
+      {
+        "title": "How to measure the benefit",
+        "body": "Compare the time spent on the task, the number of corrections and the share of actions completed. Assess revenue separately, taking seasonality, advertising and team activity into account. Automation alone does not guarantee profit."
+      }
+    ],
+    "related": [
+      "How to increase average spend",
+      "Why a full calendar doesn't guarantee profit",
+      "Local marketing tracker",
+      "Pricing"
+    ]
+  },
+  "es": {
+    "title": "Automatización con IA para negocios locales",
+    "excerpt": "LocalOS te ayuda a preparar el trabajo con fichas en mapas, reseñas, contenido, finanzas y colaboradores. Tú revisas los resultados y apruebas las acciones que afectan a tu negocio.",
+    "body": [
+      {
+        "title": "Qué tareas puedes delegar",
+        "body": "Comparte el enlace a una ficha para obtener un análisis y recomendaciones, una reseña para preparar una respuesta o una novedad del negocio para elaborar un calendario y borradores. Con tus datos financieros puedes revisar la rentabilidad y el ticket medio."
+      },
+      {
+        "title": "Cómo funciona la aprobación",
+        "body": "Empieza con una tarea recurrente. Define los datos de partida, el resultado esperado y quién lo va a revisar. Revisa el resultado, aprueba las acciones que correspondan y comprueba su ejecución. Las publicaciones, los envíos externos, los pagos y los cambios masivos requieren aprobación."
+      },
+      {
+        "title": "Cómo trabajar con los datos financieros",
+        "body": "Consulta los ingresos, gastos, ocupación y ticket medio a partir de tus datos. Sigue gestionando las citas en tu CRM. Corrige los datos incompletos o erróneos antes de decidir."
+      },
+      {
+        "title": "Qué incluye cada plan",
+        "body": "Mapas incluye fichas, servicios, reseñas y borradores. Captación añade la colaboración con creadores y socios locales. Gestión incluye finanzas, ticket medio, calendarios de contenido, agentes de IA y tareas recurrentes. Consulta los precios y la disponibilidad en la página de tarifas."
+      },
+      {
+        "title": "Cómo medir el resultado",
+        "body": "Compara el tiempo dedicado a la tarea, las correcciones y el porcentaje de acciones completadas. Analiza los ingresos por separado, teniendo en cuenta la temporada, la publicidad y el trabajo del equipo. Automatizar una tarea por sí solo no garantiza más rentabilidad."
+      }
+    ],
+    "related": [
+      "Cómo aumentar el ticket medio",
+      "Por qué una agenda llena no garantiza rentabilidad",
+      "Hoja de seguimiento del marketing local",
+      "Precios"
+    ]
+  },
+  "fr": {
+    "title": "Automatiser le travail d’un commerce local avec l’IA",
+    "excerpt": "LocalOS vous aide à préparer le travail sur les fiches, les avis, les contenus, les finances et les partenariats. Vous examinez les résultats et validez les actions qui concernent votre établissement.",
+    "body": [
+      {
+        "title": "Quelles tâches déléguer",
+        "body": "Partagez le lien d’une fiche pour obtenir un audit et des recommandations, un avis pour préparer une réponse ou une actualité pour créer un calendrier et des brouillons. Vos données financières permettent d’examiner la rentabilité et le panier moyen."
+      },
+      {
+        "title": "Comment valider les actions",
+        "body": "Commencez par une tâche récurrente. Précisez les données de départ, le résultat attendu et qui le vérifiera. Examinez le résultat, autorisez les actions pertinentes, puis vérifiez leur exécution. Les publications, les envois externes, les paiements et les modifications en série exigent une validation."
+      },
+      {
+        "title": "Suivre les finances",
+        "body": "Consultez les recettes, les dépenses, le taux d’occupation et le panier moyen à partir de vos données. Continuez à gérer les rendez-vous dans votre CRM. Corrigez les données incomplètes ou erronées avant de prendre une décision."
+      },
+      {
+        "title": "Ce que couvrent les offres",
+        "body": "L’offre Cartes couvre les fiches, les prestations, les avis et les brouillons de publications. Acquisition ajoute les créateurs et partenaires de proximité. Gestion couvre les finances, le panier moyen, les calendriers éditoriaux, les agents IA et les tâches récurrentes. Consultez la page des tarifs pour connaître les modalités."
+      },
+      {
+        "title": "Comment mesurer le résultat",
+        "body": "Comparez le temps passé, le nombre de corrections et la part d’actions menées à bien. Analysez le chiffre d’affaires à part, en tenant compte de la saison, de la publicité et du travail de l’équipe. L’automatisation seule ne garantit pas la rentabilité."
+      }
+    ],
+    "related": [
+      "Comment augmenter le panier moyen",
+      "Pourquoi un agenda complet ne garantit pas la rentabilité",
+      "Tableau de suivi du marketing local",
+      "Tarifs"
+    ]
+  },
+  "de": {
+    "title": "KI-Automatisierung für lokale Betriebe",
+    "excerpt": "LocalOS hilft Ihnen, Aufgaben rund um Karteneinträge, Bewertungen, Inhalte, Finanzen und Partnerschaften vorzubereiten. Sie prüfen die Ergebnisse und geben relevante Aktionen frei.",
+    "body": [
+      {
+        "title": "Welche Aufgaben Sie abgeben können",
+        "body": "Teilen Sie einen Karteneintrag für ein Audit mit Empfehlungen, eine Bewertung für einen Antwortentwurf oder eine Neuigkeit für einen Redaktionsplan mit Entwürfen. Mit Ihren Finanzdaten können Sie Gewinn und durchschnittlichen Umsatz pro Besuch prüfen."
+      },
+      {
+        "title": "So behalten Sie die Kontrolle",
+        "body": "Beginnen Sie mit einer wiederkehrenden Aufgabe. Legen Sie die Eingaben, das erwartete Ergebnis und die zuständige Person fest. Prüfen Sie das Ergebnis, geben Sie passende Aktionen frei und überprüfen Sie die Ausführung. Veröffentlichungen, externe Nachrichten, Zahlungen und Massenänderungen brauchen eine Freigabe."
+      },
+      {
+        "title": "Finanzdaten auswerten",
+        "body": "Verfolgen Sie Umsatz, Ausgaben, Auslastung und durchschnittlichen Umsatz pro Besuch anhand Ihrer Daten. Termine verwalten Sie weiter im CRM. Korrigieren Sie fehlende oder falsche Daten vor einer Entscheidung."
+      },
+      {
+        "title": "Welcher Tarif passt",
+        "body": "Karten umfasst Einträge, Leistungen, Bewertungen und Beitragsentwürfe. Kundengewinnung ergänzt lokale Blogger und Partner. Management umfasst Finanzen, durchschnittlichen Umsatz pro Besuch, Redaktionspläne, KI-Agenten und wiederkehrende Aufgaben. Preise und Verfügbarkeit finden Sie in der Tarifübersicht."
+      },
+      {
+        "title": "Den Nutzen messen",
+        "body": "Vergleichen Sie Zeitaufwand, Korrekturen und den Anteil erledigter Aktionen vor und nach der Umstellung. Betrachten Sie den Umsatz separat und berücksichtigen Sie Saison, Werbung und Teamarbeit. Automatisierung allein garantiert keinen Gewinn."
+      }
+    ],
+    "related": [
+      "Durchschnittlichen Umsatz pro Besuch steigern",
+      "Warum ein voller Terminkalender keinen Gewinn garantiert",
+      "Tabelle zur Kontrolle des lokalen Marketings",
+      "Tarife"
+    ]
+  },
+  "el": {
+    "title": "Αυτοματοποίηση με ΤΝ για τοπικές επιχειρήσεις",
+    "excerpt": "Το LocalOS σας βοηθά να προετοιμάζετε εργασίες για καταχωρίσεις σε χάρτες, αξιολογήσεις, περιεχόμενο, οικονομικά και συνεργασίες. Εσείς ελέγχετε τα αποτελέσματα και εγκρίνετε τις ενέργειες που αφορούν την επιχείρησή σας.",
+    "body": [
+      {
+        "title": "Ποιες εργασίες μπορείτε να αναθέσετε",
+        "body": "Στείλτε τον σύνδεσμο μιας καταχώρισης για να λάβετε έλεγχο και προτάσεις, μια αξιολόγηση για να ετοιμάσετε απάντηση ή μια είδηση της επιχείρησης για να λάβετε πρόγραμμα και προσχέδια. Χρησιμοποιήστε τα οικονομικά σας στοιχεία για να εξετάσετε το κέρδος και τη μέση αξία συναλλαγής."
+      },
+      {
+        "title": "Πώς λειτουργεί η έγκριση",
+        "body": "Ξεκινήστε με μία επαναλαμβανόμενη εργασία. Ορίστε τα δεδομένα, το επιθυμητό αποτέλεσμα και τον υπεύθυνο ελέγχου. Εξετάστε το αποτέλεσμα, εγκρίνετε τις επιτρεπόμενες ενέργειες και ελέγξτε την εκτέλεσή τους. Οι δημοσιεύσεις, τα μηνύματα εκτός συστήματος, οι πληρωμές και οι μαζικές αλλαγές απαιτούν έγκριση."
+      },
+      {
+        "title": "Παρακολούθηση των οικονομικών",
+        "body": "Παρακολουθήστε έσοδα, έξοδα, πληρότητα και μέση αξία συναλλαγής με βάση τα στοιχεία σας. Συνεχίστε να διαχειρίζεστε τις κρατήσεις στο CRM. Διορθώστε τα ελλιπή ή λανθασμένα στοιχεία πριν πάρετε αποφάσεις."
+      },
+      {
+        "title": "Τι περιλαμβάνει κάθε πλάνο",
+        "body": "Το πλάνο Χάρτες καλύπτει καταχωρίσεις, υπηρεσίες, αξιολογήσεις και προσχέδια δημοσιεύσεων. Η Προσέλκυση προσθέτει τοπικούς δημιουργούς και συνεργάτες. Η Διαχείριση περιλαμβάνει οικονομικά, μέση αξία συναλλαγής, ημερολόγια περιεχομένου, πράκτορες ΤΝ και επαναλαμβανόμενες εργασίες. Δείτε τις τιμές και τη διαθεσιμότητα στη σελίδα των πλάνων."
+      },
+      {
+        "title": "Πώς να μετρήσετε το όφελος",
+        "body": "Συγκρίνετε τον χρόνο που χρειάζεται η εργασία, τις διορθώσεις και το ποσοστό ολοκλήρωσης πριν και μετά. Εξετάστε τα έσοδα χωριστά, λαμβάνοντας υπόψη την εποχή, τη διαφήμιση και τη δουλειά της ομάδας. Η αυτοματοποίηση από μόνη της δεν εγγυάται κέρδος."
+      }
+    ],
+    "related": [
+      "Πώς να αυξήσετε τη μέση αξία συναλλαγής",
+      "Γιατί ένα γεμάτο ημερολόγιο δεν εγγυάται κέρδος",
+      "Πίνακας παρακολούθησης τοπικού μάρκετινγκ",
+      "Τιμές"
+    ]
+  },
+  "tr": {
+    "title": "Yerel işletmeler için yapay zekâ otomasyonu",
+    "excerpt": "LocalOS; harita profilleri, yorumlar, içerik, finans ve iş ortaklıklarıyla ilgili işleri hazırlamanıza yardımcı olur. Sonuçları siz inceler, işletmenizi etkileyen işlemleri siz onaylarsınız.",
+    "body": [
+      {
+        "title": "Hangi işleri devredebilirsiniz?",
+        "body": "Denetim ve öneri için profil bağlantısını, yanıt taslağı için bir yorumu, içerik planı ve taslaklar için işletmenizdeki bir gelişmeyi paylaşın. Finans verilerinizi kullanarak kârı ve ortalama fiş tutarını inceleyin."
+      },
+      {
+        "title": "Onay süreci nasıl işler?",
+        "body": "Tekrarlanan tek bir işle başlayın. Kullanılacak bilgileri, beklenen sonucu ve kontrol edecek kişiyi belirleyin. Sonucu inceleyin, uygun işlemleri onaylayın ve tamamlanıp tamamlanmadığını kontrol edin. Yayınlar, harici mesajlar, ödemeler ve toplu değişiklikler onay gerektirir."
+      },
+      {
+        "title": "Finans verileriyle çalışma",
+        "body": "Verilerinizi kullanarak geliri, giderleri, doluluğu ve ortalama fiş tutarını izleyin. Randevuları CRM’nizde yönetmeye devam edin. Karar vermeden önce eksik veya hatalı bilgileri düzeltin."
+      },
+      {
+        "title": "Paketlerin kapsamı",
+        "body": "Haritalar paketi profilleri, hizmetleri, yorumları ve gönderi taslaklarını kapsar. Müşteri Kazanımı paketinde yerel içerik üreticileri ve iş ortakları da yer alır. Yönetim paketi finansı, ortalama fiş tutarını, içerik planlarını, yapay zekâ ajanlarını ve tekrarlanan işleri kapsar. Fiyatları ve erişim koşullarını fiyatlandırma sayfasında inceleyin."
+      },
+      {
+        "title": "Sonuç nasıl ölçülür?",
+        "body": "İşe ayrılan süreyi, düzeltme sayısını ve tamamlanan işlemlerin oranını önceki durumla karşılaştırın. Geliri değerlendirirken sezonu, reklamları ve ekibin çalışmalarını ayrıca hesaba katın. Otomasyon tek başına kâr garantisi vermez."
+      }
+    ],
+    "related": [
+      "Ortalama fiş tutarı nasıl artırılır?",
+      "Dolu bir randevu takvimi neden kârı garanti etmez?",
+      "Yerel pazarlama takip tablosu",
+      "Fiyatlar"
+    ]
+  },
+  "ar": {
+    "title": "أتمتة أعمال الأنشطة المحلية بالذكاء الاصطناعي",
+    "excerpt": "يساعدك LocalOS في تجهيز العمل على صفحات نشاطك في الخرائط والتقييمات والمحتوى والبيانات المالية والشراكات. تراجع النتائج وتوافق على الإجراءات التي تؤثر في نشاطك.",
+    "body": [
+      {
+        "title": "ما المهام التي يمكنك تفويضها؟",
+        "body": "أرسل رابط صفحة نشاطك لتحصل على مراجعة وتوصيات، أو تقييمًا لتحصل على مسودة رد، أو خبرًا عن نشاطك لإعداد خطة محتوى ومسودات. استخدم بياناتك المالية لمراجعة الربح ومتوسط قيمة الفاتورة."
+      },
+      {
+        "title": "كيف توافق على الإجراءات؟",
+        "body": "ابدأ بمهمة متكررة واحدة. حدّد البيانات المطلوبة والنتيجة المتوقعة ومن سيراجعها. راجع النتيجة ووافق على الإجراءات المناسبة ثم تحقق من تنفيذها. يتطلب النشر والرسائل الخارجية والدفع والتعديلات الجماعية موافقة."
+      },
+      {
+        "title": "متابعة البيانات المالية",
+        "body": "تابع الإيرادات والمصروفات والإشغال ومتوسط قيمة الفاتورة بناءً على بياناتك. واصل إدارة الحجوزات في نظام إدارة علاقات العملاء. صحّح البيانات الناقصة أو الخاطئة قبل اتخاذ القرار."
+      },
+      {
+        "title": "ماذا تشمل الخطط؟",
+        "body": "تشمل خطة الخرائط الصفحات والخدمات والتقييمات ومسودات المنشورات. وتضيف خطة جذب العملاء العمل مع صُنّاع المحتوى والشركاء المحليين. وتشمل خطة الإدارة البيانات المالية ومتوسط قيمة الفاتورة وخطط المحتوى ووكلاء الذكاء الاصطناعي والمهام المتكررة. راجع صفحة الأسعار لمعرفة التفاصيل والتوافر."
+      },
+      {
+        "title": "كيف تقيس الفائدة؟",
+        "body": "قارن الوقت المستغرق وعدد التصحيحات ونسبة الإجراءات المكتملة قبل تطبيق الأتمتة وبعدها. حلّل الإيرادات بشكل منفصل مع مراعاة الموسم والإعلانات وعمل الفريق. الأتمتة وحدها لا تضمن الربح."
+      }
+    ],
+    "related": [
+      "كيف ترفع متوسط قيمة الفاتورة؟",
+      "لماذا لا يضمن جدول الحجوزات الممتلئ الربح؟",
+      "جدول متابعة التسويق المحلي",
+      "الأسعار"
+    ]
+  },
+  "th": {
+    "title": "ใช้ AI จัดการงานประจำของธุรกิจท้องถิ่น",
+    "excerpt": "LocalOS ช่วยเตรียมงานเกี่ยวกับโปรไฟล์บนแผนที่ รีวิว คอนเทนต์ การเงิน และพันธมิตร คุณตรวจผลและอนุมัติการดำเนินการที่ส่งผลต่อธุรกิจ",
+    "body": [
+      {
+        "title": "งานที่มอบหมายได้",
+        "body": "ส่งลิงก์โปรไฟล์เพื่อรับผลตรวจและคำแนะนำ ส่งรีวิวเพื่อร่างคำตอบ หรือส่งข่าวของธุรกิจเพื่อวางแผนคอนเทนต์และเตรียมร่าง ใช้ข้อมูลการเงินของคุณเพื่อดูผลกำไรและยอดใช้จ่ายเฉลี่ยต่อบิล"
+      },
+      {
+        "title": "ควบคุมการดำเนินการอย่างไร",
+        "body": "เริ่มจากงานประจำหนึ่งอย่าง ระบุข้อมูลที่ใช้ ผลลัพธ์ที่คาดหวัง และผู้ตรวจสอบ ตรวจผล อนุมัติเฉพาะสิ่งที่จะทำ แล้วตรวจว่าดำเนินการครบหรือไม่ การเผยแพร่ ส่งข้อความออกไป ชำระเงิน และแก้ไขหลายรายการต้องได้รับการอนุมัติ"
+      },
+      {
+        "title": "ติดตามข้อมูลการเงิน",
+        "body": "ติดตามรายรับ รายจ่าย อัตราการใช้พื้นที่ให้บริการ และยอดใช้จ่ายเฉลี่ยต่อบิลจากข้อมูลของคุณ จัดการการจองใน CRM ต่อไป และแก้ข้อมูลที่ไม่ครบหรือไม่ถูกต้องก่อนตัดสินใจ"
+      },
+      {
+        "title": "แต่ละแพ็กเกจมีอะไรบ้าง",
+        "body": "แพ็กเกจแผนที่ครอบคลุมโปรไฟล์ บริการ รีวิว และร่างโพสต์ แพ็กเกจหาลูกค้าเพิ่มการทำงานกับครีเอเตอร์และพันธมิตรในพื้นที่ แพ็กเกจจัดการครอบคลุมการเงิน ยอดใช้จ่ายเฉลี่ยต่อบิล แผนคอนเทนต์ เอเจนต์ AI และงานประจำ ดูราคาและเงื่อนไขการใช้งานในหน้าแพ็กเกจ"
+      },
+      {
+        "title": "วัดผลอย่างไร",
+        "body": "เปรียบเทียบเวลาที่ใช้ จำนวนครั้งที่ต้องแก้ และสัดส่วนของงานที่เสร็จก่อนและหลังใช้ระบบ วิเคราะห์รายรับแยกต่างหากโดยคำนึงถึงฤดูกาล การโฆษณา และการทำงานของทีม การทำงานอัตโนมัติเพียงอย่างเดียวไม่ได้รับประกันกำไร"
+      }
+    ],
+    "related": [
+      "วิธีเพิ่มยอดใช้จ่ายเฉลี่ยต่อบิล",
+      "ทำไมคิวเต็มจึงไม่ได้แปลว่ามีกำไร",
+      "ตารางติดตามการตลาดท้องถิ่น",
+      "ราคา"
+    ]
+  },
+  "ha": {
+    "title": "Sarrafa ayyukan kasuwancin gida da AI",
+    "excerpt": "LocalOS yana taimaka muku shirya ayyuka kan bayanan kasuwanci a taswira, sharhi, wallafe-wallafe, kuɗi da haɗin gwiwa. Ku duba sakamakon sannan ku amince da matakan da suka shafi kasuwancinku.",
+    "body": [
+      {
+        "title": "Ayyukan da za ku iya miƙawa",
+        "body": "Ku ba da mahaɗin shafin kasuwanci don a duba shi kuma a ba da shawara, ko ku ba da sharhi don a shirya daftarin amsa. Bayanin sabon abu a kasuwanci zai taimaka wajen tsara wallafe-wallafe da daftari. Ku yi amfani da bayanan kuɗinku don duba riba da matsakaicin kuɗin ciniki."
+      },
+      {
+        "title": "Yadda ake ba da amincewa",
+        "body": "Ku fara da aiki guda da ake maimaitawa. Ku fayyace bayanan da ake bukata, sakamakon da ake so da wanda zai duba. Ku duba sakamakon, ku amince da matakan da suka dace sannan ku tabbatar an aiwatar da su. Wallafawa, aika saƙonni zuwa waje, biyan kuɗi da gyare-gyare da yawa sai da amincewa."
+      },
+      {
+        "title": "Duba bayanan kuɗi",
+        "body": "Ku bi kuɗin shiga da fita, yadda ake amfani da wuraren aiki da matsakaicin kuɗin ciniki bisa bayananku. Ku ci gaba da kula da alƙawura a CRM. Ku gyara bayanan da ba su cika ba ko masu kuskure kafin yanke shawara."
+      },
+      {
+        "title": "Abin da kowane tsari ya ƙunsa",
+        "body": "Tsarin Taswira ya ƙunshi shafukan kasuwanci, ayyuka, sharhi da daftarin wallafe-wallafe. Tsarin Samun Kwastomomi ya ƙara aiki da masu ƙirƙirar abun ciki da abokan hulɗa na kusa. Tsarin Gudanarwa ya ƙunshi kuɗi, matsakaicin kuɗin ciniki, jadawalin wallafa, wakilan AI da ayyukan da ake maimaitawa. Ku duba shafin farashi don cikakken bayani."
+      },
+      {
+        "title": "Yadda za ku auna amfanin sa",
+        "body": "Ku kwatanta lokacin da aikin ya ɗauka, yawan gyare-gyare da kaso na ayyukan da aka kammala kafin da bayan sauyin. Ku nazarci kuɗin shiga dabam, tare da la’akari da yanayin shekara, talla da aikin ƙungiya. Sarrafa aiki ta atomatik kaɗai ba ya tabbatar da riba."
+      }
+    ],
+    "related": [
+      "Yadda za a ƙara matsakaicin kuɗin ciniki",
+      "Me ya sa cikar jadawalin alƙawura ba ta tabbatar da riba?",
+      "Teburin bin diddigin tallan gida",
+      "Farashi"
+    ]
+  },
+  "hy": {
+    "title": "Տեղական բիզնեսի աշխատանքի ավտոմատացում ԱԲ-ով",
+    "excerpt": "LocalOS-ն օգնում է նախապատրաստել քարտեզների էջերի, կարծիքների, բովանդակության, ֆինանսների և գործընկերների հետ կապված աշխատանքը։ Դուք ստուգում եք արդյունքը և հաստատում բիզնեսին առնչվող գործողությունները։",
+    "body": [
+      {
+        "title": "Ի՞նչ աշխատանք կարելի է պատվիրակել",
+        "body": "Ուղարկեք քարտեզի էջի հղումը՝ ստուգում ու առաջարկներ ստանալու համար, կարծիքը՝ պատասխանի սևագիր պատրաստելու, կամ բիզնեսի նորությունը՝ հրապարակումների պլան ու սևագրեր կազմելու համար։ Ֆինանսական տվյալներով կարող եք գնահատել շահույթն ու միջին չեկը։"
+      },
+      {
+        "title": "Ինչպե՞ս են հաստատվում գործողությունները",
+        "body": "Սկսեք մեկ պարբերական առաջադրանքից։ Նշեք ելակետային տվյալները, սպասվող արդյունքն ու ստուգողին։ Վերանայեք արդյունքը, հաստատեք թույլատրելի գործողությունները և ստուգեք կատարումը։ Հրապարակումները, արտաքին հաղորդագրությունները, վճարումները և զանգվածային փոփոխությունները հաստատում են պահանջում։"
+      },
+      {
+        "title": "Ֆինանսական տվյալների վերլուծություն",
+        "body": "Ձեր տվյալներով հետևեք հասույթին, ծախսերին, զբաղվածությանն ու միջին չեկին։ Հաճախորդների ամրագրումները շարունակեք կառավարել CRM-ում։ Որոշում կայացնելուց առաջ ուղղեք սխալ կամ թերի տվյալները։"
+      },
+      {
+        "title": "Ի՞նչ է ներառում յուրաքանչյուր փաթեթ",
+        "body": "«Քարտեզներ» փաթեթը ներառում է էջերը, ծառայությունները, կարծիքներն ու հրապարակումների սևագրերը։ «Ներգրավում» փաթեթն ավելացնում է աշխատանքը տեղական հեղինակների և գործընկերների հետ։ «Կառավարում» փաթեթում հասանելի են ֆինանսները, միջին չեկը, բովանդակության պլանները, ԱԲ գործակալներն ու պարբերական առաջադրանքները։ Գները և հասանելիությունը ստուգեք սակագների էջում։"
+      },
+      {
+        "title": "Ինչպե՞ս գնահատել արդյունքը",
+        "body": "Համեմատեք առաջադրանքի տևողությունը, ուղղումների քանակը և ավարտված գործողությունների բաժինը փոփոխությունից առաջ ու հետո։ Հասույթն առանձին վերլուծեք՝ հաշվի առնելով սեզոնը, գովազդը և թիմի աշխատանքը։ Միայն ավտոմատացումը շահույթ չի երաշխավորում։"
+      }
+    ],
+    "related": [
+      "Ինչպե՞ս մեծացնել միջին չեկը",
+      "Ինչո՞ւ լի ամրագրումները շահույթ չեն երաշխավորում",
+      "Տեղական մարքեթինգի վերահսկման աղյուսակ",
+      "Սակագներ"
+    ]
+  },
+  "kk": {
+    "title": "Жергілікті кәсіпке арналған ЖИ автоматтандыруы",
+    "excerpt": "LocalOS картадағы парақшалармен, пікірлермен, жарияланымдармен, қаржымен және серіктестермен жұмысты дайындауға көмектеседі. Нәтижені қарап, кәсібіңізге әсер ететін әрекеттерді өзіңіз растайсыз.",
+    "body": [
+      {
+        "title": "Қандай жұмысты тапсыруға болады?",
+        "body": "Парақша сілтемесін жіберсеңіз, тексеру нәтижесі мен ұсыныстар аласыз. Пікір жіберсеңіз, жауап нобайы дайындалады. Кәсіп жаңалығын сипаттасаңыз, жарияланым жоспары мен нобайларын аласыз. Қаржы деректеріңізбен пайда мен орташа чекті талдай аласыз."
+      },
+      {
+        "title": "Растау қалай жүреді?",
+        "body": "Қайталанатын бір жұмыстан бастаңыз. Қандай дерек керек екенін, күтілетін нәтижені және кім тексеретінін белгілеңіз. Нәтижені қарап, рұқсат етілген әрекеттерді растаңыз да, орындалғанын тексеріңіз. Жариялау, сыртқа хабарлама жіберу, төлем және жаппай өзгеріс үшін растау қажет."
+      },
+      {
+        "title": "Қаржыны бақылау",
+        "body": "Өз деректеріңіз арқылы түсімді, шығынды, орындардың толуын және орташа чекті бақылаңыз. Клиенттердің жазылуын CRM жүйесінде жүргізе беріңіз. Шешім қабылдамас бұрын қате немесе толық емес деректерді түзетіңіз."
+      },
+      {
+        "title": "Тарифтерге не кіреді?",
+        "body": "«Карталар» тарифіне парақшалар, қызметтер, пікірлер және жарияланым нобайлары кіреді. «Клиент тарту» тарифі жергілікті авторлармен және серіктестермен жұмыс істеуге мүмкіндік береді. «Басқару» тарифіне қаржы, орташа чек, контент жоспарлары, ЖИ агенттері және қайталанатын тапсырмалар кіреді. Бағалар мен қолжетімді мүмкіндіктерді тарифтер бетінен қараңыз."
+      },
+      {
+        "title": "Пайдасын қалай өлшеуге болады?",
+        "body": "Жұмысқа кеткен уақытты, түзетулер санын және аяқталған әрекеттердің үлесін бұрынғы нәтижемен салыстырыңыз. Түсімді бөлек талдаңыз: маусымды, жарнаманы және команданың жұмысын ескеріңіз. Автоматтандыру өздігінен пайдаға кепілдік бермейді."
+      }
+    ],
+    "related": [
+      "Орташа чекті қалай өсіруге болады?",
+      "Жазылу кестесі толық болса да, неге пайда аз болуы мүмкін?",
+      "Жергілікті маркетингті бақылау кестесі",
+      "Тарифтер"
+    ]
+  }
+}

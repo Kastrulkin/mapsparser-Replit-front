@@ -1,7 +1,11 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import type { FormEvent } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
-import { Check, ChevronRight, CircleAlert, ExternalLink, Loader2, Pencil, Plus, Radio, Trash2, X } from 'lucide-react';
+import { Check, ChevronRight, CircleAlert, ExternalLink, Loader2, Plus } from 'lucide-react';
+import { Dialog, DialogContent, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { communityFeedCopy } from '@/i18n/communityFeedCopy';
+import { communitySourceCardCopy } from '@/i18n/communitySourceCardCopy';
+import { communitySourceFormCopy } from '@/i18n/communitySourceFormCopy';
 import ActionPreviewSheet, { type MobileActionPreview } from './ActionPreviewSheet';
 
 type CommunitySource = {
@@ -26,9 +30,8 @@ type IndustryPulse = {
   default_sources?: Array<{ id?: string; title?: string; canonical_url?: string }>;
 };
 
-const spring = { type: 'spring', duration: 0.3, bounce: 0 };
-const intervalOptions = [['0.5', 'Каждые 30 минут'], ['6', 'Каждые 6 часов'], ['12', 'Каждые 12 часов'], ['24', 'Раз в день'], ['72', 'Раз в 3 дня'], ['168', 'Раз в неделю']];
-const topicPresets = ['Цены и затраты', 'Маркетинг', 'Клиенты', 'Конкуренты'];
+const russianIntervals = [['0.5', 'Каждые 30 минут'], ['6', 'Каждые 6 часов'], ['12', 'Каждые 12 часов'], ['24', 'Раз в день'], ['72', 'Раз в 3 дня'], ['168', 'Раз в неделю']];
+const intervals = [['0.5', 30, 'minute'], ['6', 6, 'hour'], ['12', 12, 'hour'], ['24', 1, 'day'], ['72', 3, 'day'], ['168', 1, 'week']];
 const previewSources: CommunitySource[] = [
   { id: 'preview-ready', title: 'Beauty Business Club', canonical_url: 'https://t.me/beauty_business', sync_status: 'ready', last_collected_at: new Date().toISOString(), next_sync_at: new Date(Date.now() + 1800000).toISOString(), documents_count: 248, embeddings_count: 248, topics_json: ['Маркетинг', 'Клиенты'], schedule_json: { interval_hours: 0.5 } },
   { id: 'preview-queued', title: 'Предприниматели Батуми', canonical_url: 'https://t.me/business_batumi', sync_status: 'queued', next_sync_at: new Date().toISOString(), documents_count: 0, embeddings_count: 0, topics_json: ['Цены и затраты'], schedule_json: { interval_hours: 12 } },
@@ -73,30 +76,44 @@ const actionPreview = (value: unknown): MobileActionPreview | null => {
     expires_at: typeof fields.expires_at === 'string' ? fields.expires_at : undefined,
   };
 };
-const dateLabel = (value?: string) => {
-  if (!value) return 'ещё не собирали';
-  const date = new Date(value);
-  return Number.isNaN(date.getTime()) ? 'дата неизвестна' : date.toLocaleString('ru-RU', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
-};
-const intervalLabel = (value?: number) => intervalOptions.find(([key]) => key === String(value ?? 0.5))?.[1]?.toLowerCase() || 'каждые 30 минут';
-const statusMeta = (item: CommunitySource) => {
-  if (item.sync_status === 'failed' || item.last_sync_error) return { label: 'Нужна проверка', dot: 'bg-rose-400', text: 'Не получилось обновить источник' };
-  if (['queued', 'running', 'processing'].includes(item.sync_status || '')) return { label: 'Собираем', dot: 'bg-sky-300 motion-safe:animate-pulse', text: 'Новые публичные материалы уже в очереди' };
-  if (item.last_collected_at) return { label: 'Всё работает', dot: 'bg-emerald-400', text: 'Продолжаем следить за новыми обсуждениями' };
-  return { label: 'Первый сбор', dot: 'bg-amber-300 motion-safe:animate-pulse', text: 'Проверяем источник и собираем историю' };
+const sourceStatus = (item: CommunitySource) => {
+  if (item.sync_status === 'failed' || item.last_sync_error) return ['failed', 'bg-rose-400'];
+  if (!item.last_collected_at) return ['initial', 'bg-amber-300'];
+  if (['queued', 'running', 'processing'].includes(item.sync_status || '')) return ['collecting', 'bg-sky-300'];
+  return ['ready', 'bg-emerald-400'];
 };
 
-export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: string | null }) => {
+const SourcesForBusiness = ({ businessId }: { businessId?: string | null }) => {
+  const context = useContext(LanguageContext);
+  const language = context?.language ?? 'ru';
+  const [
+    added, , , , , topicLabel, , failed, collecting, ready, initial,
+    firstSource, noPersonalSources, stop, , , , disconnected, saved, saveError, removeError,
+  ] = communitySourceCardCopy[language];
+  const [, , , , , , , , , , , , , , , source, openSource, , , , , , , , timeMissing] = communityFeedCopy[language];
+  const statusLabels: Record<string, string> = { failed, collecting, ready, initial };
+  const dateLabel = (value?: string) => {
+    const date = new Date(value ?? '');
+    return Number.isNaN(date.getTime()) ? timeMissing : date.toLocaleString(language, {
+      day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
+    });
+  };
+  const [
+    chooseBusiness, addSource, , urlLabel, , , custom, interval, checking,
+    follow, loadError, addError, connected, intervalTemplate, , , , , , includedCount,
+  ] = communitySourceFormCopy[language];
+  const intervalOptions = language === 'ru' ? russianIntervals : intervals.map(([key, value, unit]) => [
+    key, intervalTemplate.replace('{duration}', new Intl.NumberFormat(language, {
+      style: 'unit', unit: String(unit), unitDisplay: 'long',
+    }).format(Number(value))),
+  ]);
   const [items, setItems] = useState<CommunitySource[]>([]);
   const [industry, setIndustry] = useState<IndustryPulse | null>(null);
   const [url, setUrl] = useState('');
-  const [topics, setTopics] = useState<string[]>([]);
-  const [customTopics, setCustomTopics] = useState('');
-  const [intervalHours, setIntervalHours] = useState('0.5');
+  const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState('');
   const [editTopics, setEditTopics] = useState('');
   const [editInterval, setEditInterval] = useState('0.5');
-  const [removeId, setRemoveId] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState('');
   const [error, setError] = useState('');
@@ -128,35 +145,43 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
       } else setIndustry(null);
       setError('');
     } catch (reason) {
-      setError(reason instanceof Error ? reason.message : 'Не удалось загрузить источники');
+      setError(language === 'ru' && reason instanceof Error ? reason.message : loadError);
     } finally { setLoading(false); }
-  }, [businessId]);
+  }, [businessId, language, loadError]);
 
   useEffect(() => { void load(); }, [load]);
 
+  const toggleAdd = (open: boolean) => {
+    if (busy === 'add') return;
+    setAdding(open);
+    setUrl('');
+    setError('');
+    setMessage('');
+  };
+
   const add = async (event: FormEvent) => {
     event.preventDefault();
-    if (!businessId || !url.trim()) return;
+    const sourceUrl = url.trim();
+    if (!businessId || !sourceUrl || busy) return;
     setBusy('add'); setError(''); setMessage('');
     try {
-      const extraTopics = customTopics.split(',').map((item) => item.trim()).filter(Boolean);
       if (businessId === 'preview') {
-        setItems((current) => [{ id: `preview-${Date.now()}`, title: url.replace(/^https?:\/\/t\.me\//, '@'), canonical_url: url, sync_status: 'queued', next_sync_at: new Date().toISOString(), documents_count: 0, embeddings_count: 0, topics_json: [...new Set([...topics, ...extraTopics])], schedule_json: { interval_hours: Number(intervalHours) } }, ...current]);
-        setUrl(''); setTopics([]); setCustomTopics(''); setMessage('Источник подключён. ЛокалОС следит за сообщениями, добавляет важное в «Сегодня» и учитывает темы при подготовке публикаций.');
-        return;
+        setItems((current) => [{ id: `preview-${Date.now()}`, title: sourceUrl.replace(/^https?:\/\/t\.me\//, '@'), canonical_url: sourceUrl, sync_status: 'queued', schedule_json: { interval_hours: 0.5 } }, ...current]);
+      } else {
+        await fetch(`/api/business/${encodeURIComponent(businessId)}/community-sources`, {
+          method: 'POST', headers: headers(), body: JSON.stringify({ url: sourceUrl }),
+        }).then(read);
       }
-      const payload = await fetch(`/api/business/${encodeURIComponent(businessId)}/community-sources`, {
-        method: 'POST', headers: headers(), body: JSON.stringify({ url: url.trim(), topics: [...new Set([...topics, ...extraTopics])], interval_hours: Number(intervalHours) }),
-      }).then(read);
-      setUrl(''); setTopics([]); setCustomTopics('');
-      setMessage(typeof payload.message === 'string' ? payload.message : 'Источник подключён. ЛокалОС следит за сообщениями, добавляет важное в «Сегодня» и учитывает темы при подготовке публикаций.');
-      await load();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось добавить источник'); }
+      setAdding(false);
+      setUrl('');
+      setMessage(connected);
+      if (businessId !== 'preview') await load();
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : addError); }
     finally { setBusy(''); }
   };
 
   const startEditing = (item: CommunitySource) => {
-    setEditingId(item.id);
+    setEditingId((current) => current === item.id ? '' : item.id);
     setEditTopics((item.topics_json || []).join(', '));
     setEditInterval(String(item.schedule_json?.interval_hours ?? 0.5));
     setMessage(''); setError('');
@@ -168,26 +193,24 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
     try {
       if (businessId === 'preview') {
         setItems((current) => current.map((item) => item.id === sourceId ? { ...item, topics_json: editTopics.split(',').map((topic) => topic.trim()).filter(Boolean), schedule_json: { interval_hours: Number(editInterval) } } : item));
-        setEditingId(''); setMessage('Настройки сохранены. Новый график уже учтён.');
+        setMessage(saved);
         return;
       }
       await fetch(`/api/business/${encodeURIComponent(businessId)}/community-sources/${encodeURIComponent(sourceId)}`, {
         method: 'PATCH', headers: headers(), body: JSON.stringify({ topics: editTopics.split(',').map((item) => item.trim()).filter(Boolean), interval_hours: Number(editInterval) }),
       }).then(read);
-      setEditingId(''); setMessage('Настройки сохранены. Новый график уже учтён.');
+      setMessage(saved);
       await load();
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось сохранить настройки'); }
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : saveError); }
     finally { setBusy(''); }
   };
 
-  const prepareRemove = async () => {
-    if (!businessId || !removeId) return;
-    const sourceId = removeId;
+  const prepareRemove = async (sourceId: string) => {
+    if (!businessId || busy) return;
     setBusy(`remove:${sourceId}`); setError('');
     try {
       if (businessId === 'preview') {
-        setItems((current) => current.filter((item) => item.id !== sourceId));
-        setRemoveId(''); setEditingId(''); setMessage('Источник больше не влияет на вашу Ленту.');
+        setPreview({ action_id: sourceId, capability: 'community_sources.unsubscribe', objects: [{ id: sourceId }] });
         return;
       }
       const payload = await fetch('/api/operator/mobile/actions/preview', {
@@ -202,9 +225,8 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
       }).then(read);
       const nextPreview = actionPreview(payload.preview);
       if (!nextPreview?.action_id) throw new Error('Не удалось подготовить проверку действия');
-      setRemoveId('');
       setPreview(nextPreview);
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось отключить источник'); }
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : removeError); }
     finally { setBusy(''); }
   };
 
@@ -214,60 +236,125 @@ export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: stri
     if (!actionId || !sourceId) return;
     setBusy(`confirm:${actionId}`); setError('');
     try {
-      await fetch(`/api/operator/mobile/actions/${encodeURIComponent(actionId)}/confirm`, {
-        method: 'POST', headers: headers(), body: JSON.stringify({}),
-      }).then(read);
+      if (businessId !== 'preview') {
+        await fetch(`/api/operator/mobile/actions/${encodeURIComponent(actionId)}/confirm`, {
+          method: 'POST', headers: headers(), body: JSON.stringify({}),
+        }).then(read);
+      }
       setItems((current) => current.filter((item) => item.id !== sourceId));
       setEditingId(''); setPreview(null);
-      setMessage('Источник больше не влияет на вашу Ленту.');
-    } catch (reason) { setError(reason instanceof Error ? reason.message : 'Не удалось отключить источник'); }
+      setMessage(disconnected);
+    } catch (reason) { setError(language === 'ru' && reason instanceof Error ? reason.message : removeError); }
     finally { setBusy(''); }
   };
 
-  if (!businessId) return <div className="rounded-[22px] bg-amber-400/10 p-4 text-sm text-amber-100 shadow-[0_0_0_1px_rgba(252,211,77,0.2)]">Выберите конкретный бизнес, чтобы настроить его источники.</div>;
+  if (!businessId) return <div className="rounded-[22px] bg-amber-400/10 p-4 text-sm text-amber-100 shadow-[0_0_0_1px_rgba(252,211,77,0.2)]">{chooseBusiness}</div>;
 
-  const defaultSourcesCount = Number(industry?.default_sources_count || 0);
+  const defaultSourcesCount = industry?.default_sources_count ?? 0;
+  const defaultSources = industry?.default_sources ?? [];
+  const number = new Intl.NumberFormat(language);
+  const closeLabel = context?.t.common.cancel ?? 'Отмена';
+  const inputClass = 'min-h-11 w-full rounded-xl border border-white/15 bg-black/20 px-3 text-sm text-zinc-100 placeholder:text-zinc-500 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring';
+  const buttonClass = 'min-h-11 rounded-xl px-3 text-sm font-semibold focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring disabled:opacity-50';
 
-  return <div className="space-y-6">
-    <section className="rounded-[26px] bg-gradient-to-b from-zinc-900 to-zinc-900/70 p-5 shadow-[0_22px_70px_rgba(0,0,0,0.28),0_0_0_1px_rgba(255,255,255,0.08)]">
-      {defaultSourcesCount ? <div className="mb-5 border-b border-white/[0.06] pb-5"><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[15px] bg-emerald-400/10 text-emerald-300"><Check className="h-5 w-5" /></span><div className="min-w-0 flex-1"><small className="font-semibold uppercase tracking-[0.12em] text-emerald-300/80">Уже работает</small><h2 className="mt-1 text-balance text-lg font-semibold">{industry?.key === 'beauty' ? 'Бьюти-источники уже в Ленте' : 'Отраслевые источники уже в Ленте'}</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">ЛокалОС уже собирает обсуждения из <span className="tabular-nums text-zinc-300">{defaultSourcesCount}</span> проверенных открытых источников. Главные темы и новые сообщения появляются в «Ленте».</p></div></div>{industry?.default_sources?.length ? <p className="mt-3 line-clamp-2 text-pretty text-[11px] leading-5 text-zinc-600">Например: {industry.default_sources.map((source) => source.title).filter(Boolean).join(' · ')}</p> : null}</div> : null}
-      <span className="grid h-11 w-11 place-items-center rounded-[15px] bg-primary/15 text-primary"><Radio className="h-5 w-5" /></span>
-      <h2 className="mt-4 text-balance text-xl font-semibold tracking-[-0.03em]">{defaultSourcesCount ? 'Добавить свои источники' : 'За чем следить?'}</h2>
-      <p className="mt-2 text-pretty text-sm leading-6 text-zinc-500">Добавьте публичный канал или открытую группу. ЛокалОС будет добавлять новые сообщения в Ленту, обновлять главные темы и учитывать их при подготовке публикаций.</p>
-      <div className="mt-4 grid gap-2 text-xs text-zinc-400">
-        {['Радар следит за новыми сообщениями', 'Главные темы попадают в «Сегодня»', 'Подходящие темы используются для публикаций'].map((label) => <div key={label} className="flex min-h-11 items-center gap-3 rounded-[15px] bg-white/[0.035] px-3 shadow-[0_0_0_1px_rgba(255,255,255,0.055)]"><Check className="h-4 w-4 shrink-0 text-emerald-300" /><span className="text-pretty">{label}</span></div>)}
+  return <div className="space-y-4">
+    <section aria-labelledby="personal-feed-sources">
+      <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
+        <h2 id="personal-feed-sources" className="text-base font-semibold">{added}</h2>
+        <Dialog open={adding} onOpenChange={toggleAdd}>
+          <DialogTrigger asChild>
+            <button type="button" disabled={Boolean(busy)} className={`${buttonClass} miniapp-bronze-active inline-flex items-center gap-2`}>
+              <Plus aria-hidden="true" className="size-4" />{context?.t.common.add ?? 'Добавить'}
+            </button>
+          </DialogTrigger>
+          <DialogContent aria-describedby={undefined} closeLabel={closeLabel} className="w-11/12 max-w-sm rounded-2xl border-white/15 bg-zinc-950 text-zinc-100">
+            <DialogTitle>{addSource}</DialogTitle>
+            <form onSubmit={add} className="space-y-3">
+              <label className="block space-y-2 text-sm text-zinc-300">
+                <span>{urlLabel}</span>
+                <input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://t.me/channel"
+                  inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy === 'add'} className={inputClass} />
+              </label>
+              {error && <p role="alert" className="text-sm text-rose-200">{error}</p>}
+              <button type="submit" disabled={Boolean(busy) || !url.trim()} className={`${buttonClass} miniapp-bronze-active flex w-full items-center justify-center gap-2`}>
+                {busy === 'add' ? <><Loader2 aria-hidden="true" className="size-4 motion-safe:animate-spin" />{checking}</> : follow}
+              </button>
+            </form>
+          </DialogContent>
+        </Dialog>
       </div>
-      <form onSubmit={add} className="mt-5">
-        <label className="text-xs font-medium text-zinc-400"><span className="mb-2 block px-1">Ссылка на публичный канал или группу</span><input value={url} onChange={(event) => setUrl(event.target.value)} placeholder="https://t.me/channel" inputMode="url" autoCapitalize="none" className="min-h-12 w-full rounded-2xl bg-black/20 px-4 text-sm text-zinc-100 outline-none ring-1 ring-inset ring-white/[0.08] placeholder:text-zinc-700 focus:ring-primary/50" /></label>
-        <details className="mt-3 rounded-[18px] bg-black/15 shadow-[0_0_0_1px_rgba(255,255,255,0.06)]">
-          <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 px-4 text-xs font-semibold text-zinc-400"><span className="flex-1">Уточнить темы и график</span><ChevronRight className="h-4 w-4" /></summary>
-          <div className="border-t border-white/[0.055] p-3">
-            <p className="px-1 text-[11px] leading-4 text-zinc-600">Какие темы важнее всего?</p>
-            <div className="mt-2 flex flex-wrap gap-2">{topicPresets.map((topic) => { const selected = topics.includes(topic); return <button key={topic} type="button" aria-pressed={selected} onClick={() => setTopics((current) => selected ? current.filter((item) => item !== topic) : [...current, topic])} className={`min-h-11 rounded-[14px] px-3 text-xs font-medium transition-[background-color,color,transform] active:scale-[0.96] ${selected ? 'bg-primary/15 text-primary shadow-[0_0_0_1px_rgba(255,92,51,0.25)]' : 'bg-white/[0.04] text-zinc-500 shadow-[0_0_0_1px_rgba(255,255,255,0.06)]'}`}>{topic}</button>; })}</div>
-            <input value={customTopics} onChange={(event) => setCustomTopics(event.target.value)} placeholder="Другие темы через запятую" className="mt-3 min-h-12 w-full rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] placeholder:text-zinc-700 focus:ring-primary/50" />
-            <label className="mt-3 block text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">Как часто проверять</span><select value={intervalHours} onChange={(event) => setIntervalHours(event.target.value)} className="min-h-12 w-full rounded-2xl bg-zinc-900 px-4 text-sm text-zinc-200 outline-none ring-1 ring-inset ring-white/[0.07] focus:ring-primary/50">{intervalOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label>
-          </div>
-        </details>
-        <button type="submit" disabled={busy === 'add' || !url.trim()} className="mt-3 flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold shadow-[0_12px_32px_rgba(255,92,51,0.24)] transition-[filter,transform] active:scale-[0.96] disabled:opacity-45">{busy === 'add' ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Plus className="h-4 w-4" />}{busy === 'add' ? 'Проверяем доступность…' : 'Начать следить'}</button>
-      </form>
-      <p className="mt-3 text-pretty text-[11px] leading-4 text-zinc-600">Сбор публичных материалов и поиск бесплатны. Личные и закрытые чаты не собираются. Команда ЛокалОС получит новый источник и проверит, подходит ли он для общей отраслевой базы.</p>
+      {message && <p role="status" className="mb-3 flex items-center gap-2 text-sm text-emerald-200"><Check aria-hidden="true" className="size-4 shrink-0" />{message}</p>}
+      {error && !adding && !preview && <p role="alert" className="mb-3 flex items-start gap-2 text-sm text-rose-200"><CircleAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />{error}</p>}
+      {loading ? <div className="miniapp-panel h-16 motion-safe:animate-pulse" aria-busy="true" /> : items.length ? (
+        <ul className="miniapp-panel divide-y divide-white/10 px-4">
+          {items.map((item) => {
+            const [status, dot] = sourceStatus(item);
+            const expanded = editingId === item.id;
+            const title = item.title || item.canonical_url || source;
+            const detailsId = `feed-source-${item.id}`;
+            return <li key={item.id}>
+              <button type="button" aria-expanded={expanded} aria-controls={detailsId} onClick={() => startEditing(item)} disabled={Boolean(busy)}
+                className="flex min-h-16 w-full items-center gap-3 rounded-lg py-3 text-start focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                <span aria-hidden="true" className={`size-2 shrink-0 rounded-full ${dot}`} />
+                <span className="min-w-0 flex-1">
+                  <span className="block break-words text-sm font-semibold">{title}</span>
+                  <span className={`mt-0.5 block text-xs ${status === 'failed' ? 'text-rose-200' : 'text-zinc-400'}`}>
+                    {statusLabels[status]}{status === 'ready' ? ` · ${dateLabel(item.last_collected_at)}` : ''}
+                  </span>
+                </span>
+                <ChevronRight aria-hidden="true" className={`size-4 shrink-0 text-zinc-400 ${expanded ? 'rotate-90' : ''}`} />
+              </button>
+              <div id={detailsId} hidden={!expanded}>
+                {expanded && <div className="space-y-3 border-t border-white/10 pb-4 pt-3">
+                  {item.canonical_url && <a href={item.canonical_url} aria-label={openSource} target="_blank" rel="noreferrer"
+                    className="flex min-h-11 items-center gap-2 break-all text-sm text-amber-200 underline-offset-2 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+                    {item.canonical_url}<ExternalLink aria-hidden="true" className="size-4 shrink-0" />
+                  </a>}
+                  {item.last_sync_error && <p className="break-words text-xs text-rose-200">{item.last_sync_error}</p>}
+                  <form className="space-y-3" onSubmit={(event) => { event.preventDefault(); void save(item.id); }}>
+                    <label className="block space-y-1.5 text-sm text-zinc-300">
+                      <span>{topicLabel}</span>
+                      <input value={editTopics} onChange={(event) => setEditTopics(event.target.value)} placeholder={custom} disabled={Boolean(busy)} className={inputClass} />
+                    </label>
+                    <label className="block space-y-1.5 text-sm text-zinc-300">
+                      <span>{interval}</span>
+                      <select value={editInterval} onChange={(event) => setEditInterval(event.target.value)} disabled={Boolean(busy)} className={inputClass}>
+                        {intervalOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                      </select>
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      <button type="submit" disabled={Boolean(busy)} className={`${buttonClass} miniapp-bronze-active`}>{context?.t.common.save ?? 'Сохранить'}</button>
+                      <button type="button" disabled={Boolean(busy)} onClick={() => void prepareRemove(item.id)} className={`${buttonClass} text-rose-200`}>{stop}</button>
+                    </div>
+                  </form>
+                </div>}
+              </div>
+            </li>;
+          })}
+        </ul>
+      ) : !error && <p className="miniapp-panel p-4 text-sm text-zinc-400">{defaultSourcesCount ? noPersonalSources : firstSource}</p>}
     </section>
-
-    <AnimatePresence initial={false}>{message ? <motion.div initial={{ opacity: 0, y: 6, filter: 'blur(4px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }} exit={{ opacity: 0 }} transition={spring} className="flex gap-3 rounded-[18px] bg-emerald-400/10 p-4 text-xs leading-5 text-emerald-100 shadow-[0_0_0_1px_rgba(110,231,183,0.2)]"><motion.span initial={{ scale: 0.25, opacity: 0, filter: 'blur(4px)' }} animate={{ scale: 1, opacity: 1, filter: 'blur(0px)' }} transition={spring}><Check className="h-4 w-4" /></motion.span>{message}</motion.div> : null}</AnimatePresence>
-    {error ? <div role="alert" className="flex gap-3 rounded-[18px] bg-rose-400/10 p-4 text-xs leading-5 text-rose-100 shadow-[0_0_0_1px_rgba(251,113,133,0.2)]"><CircleAlert className="h-4 w-4 shrink-0" />{error}</div> : null}
-
-    <section>
-      <div className="flex min-h-11 items-center justify-between gap-3 px-1"><div><h2 className="text-balance text-lg font-semibold">Добавленные вами</h2><p className="mt-1 text-xs text-zinc-600">Они дополняют отраслевую Ленту вашего бизнеса</p></div><span className="text-sm tabular-nums text-zinc-500">{items.length}</span></div>
-      {loading ? <div className="mt-3 space-y-2" aria-busy="true">{[1, 2].map((item) => <div key={item} className="h-40 animate-pulse rounded-[24px] bg-white/[0.04] motion-reduce:animate-none" />)}</div> : items.length ? <div className="mt-3 space-y-3">{items.map((item) => { const status = statusMeta(item); const editing = editingId === item.id; return <motion.article layout key={item.id} className="rounded-[24px] bg-white/[0.04] p-4 shadow-[0_16px_50px_rgba(0,0,0,0.16),0_0_0_1px_rgba(255,255,255,0.07)]">
-        <div className="flex items-start gap-3"><span className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${status.dot}`} /><div className="min-w-0 flex-1"><b className="block truncate text-sm">{item.title || 'Источник Telegram'}</b><p className="mt-1 truncate text-[11px] text-zinc-600">{item.canonical_url}</p></div>{item.canonical_url ? <a href={item.canonical_url} target="_blank" rel="noreferrer" aria-label="Открыть источник" className="grid h-11 w-11 place-items-center rounded-[14px] text-zinc-500 transition-[background-color,transform] active:scale-[0.96]"><ExternalLink className="h-4 w-4" /></a> : null}</div>
-        <div className="mt-3 border-y border-white/[0.055] py-3"><div className="flex items-start justify-between gap-4"><div><b className="block text-xs text-zinc-300">{status.label}</b><p className="mt-1 text-pretty text-[11px] leading-4 text-zinc-600">{status.text}</p></div><span className="shrink-0 text-right"><b className="block text-sm tabular-nums text-zinc-300">{item.documents_count || 0}</b><small className="text-[9px] text-zinc-700">материалов</small></span></div>{item.last_sync_error ? <p className="mt-2 text-pretty text-[10px] leading-4 text-rose-300">{item.last_sync_error}</p> : null}</div>
-        <div className="mt-3 grid grid-cols-2 gap-x-4 gap-y-2 text-[10px] leading-4 text-zinc-600"><span><b className="block font-medium text-zinc-400">Последний сбор</b>{dateLabel(item.last_collected_at)}</span><span><b className="block font-medium text-zinc-400">Следующий</b>{dateLabel(item.next_sync_at)}</span><span className="col-span-2"><b className="font-medium text-zinc-400">Ваш график:</b> {intervalLabel(item.schedule_json?.interval_hours)}</span>{item.topics_json?.length ? <span className="col-span-2 text-pretty"><b className="font-medium text-zinc-400">Темы:</b> {item.topics_json.join(', ')}</span> : null}</div>
-        <AnimatePresence initial={false}>{editing ? <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }} transition={spring} className="overflow-hidden"><div className="mt-4 border-t border-white/[0.055] pt-4"><label className="text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">Темы через запятую</span><input value={editTopics} onChange={(event) => setEditTopics(event.target.value)} className="min-h-12 w-full rounded-2xl bg-black/20 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07] focus:ring-primary/50" /></label><label className="mt-3 block text-[11px] text-zinc-600"><span className="mb-1.5 block px-1">Как часто проверять</span><select value={editInterval} onChange={(event) => setEditInterval(event.target.value)} className="min-h-12 w-full rounded-2xl bg-zinc-900 px-4 text-sm outline-none ring-1 ring-inset ring-white/[0.07]">{intervalOptions.map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><div className="mt-3 grid grid-cols-[1fr_48px] gap-2"><button type="button" disabled={busy === `save:${item.id}`} onClick={() => void save(item.id)} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-primary text-sm font-semibold transition-transform active:scale-[0.96] disabled:opacity-45">{busy === `save:${item.id}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : <Check className="h-4 w-4" />}Сохранить</button><button type="button" aria-label="Не отслеживать" onClick={() => setRemoveId(item.id)} className="grid h-12 w-12 place-items-center rounded-2xl text-rose-300 shadow-[0_0_0_1px_rgba(251,113,133,0.16)] transition-transform active:scale-[0.96]"><Trash2 className="h-4 w-4" /></button></div></div></motion.div> : null}</AnimatePresence>
-        {!editing ? <button type="button" onClick={() => startEditing(item)} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-white/[0.045] text-xs font-semibold text-zinc-400 shadow-[0_0_0_1px_rgba(255,255,255,0.06)] transition-[background-color,transform] active:scale-[0.96]"><Pencil className="h-4 w-4" />Настроить</button> : null}
-      </motion.article>; })}</div> : <div className="mt-3 rounded-[24px] bg-white/[0.025] p-7 text-center shadow-[0_0_0_1px_rgba(255,255,255,0.06)]"><Radio className="mx-auto h-7 w-7 text-zinc-700" /><b className="mt-3 block">{defaultSourcesCount ? 'Отраслевая Лента уже работает' : 'Добавьте первый источник'}</b><p className="mx-auto mt-2 max-w-xs text-pretty text-xs leading-5 text-zinc-600">{defaultSourcesCount ? 'Свои каналы добавлять необязательно. Добавьте их, если хотите видеть в Ленте конкретные источники.' : 'Добавьте отраслевой канал или публичный канал бизнеса по ссылке выше.'}</p></div>}
-    </section>
-
-    <AnimatePresence initial={false}>{removeId ? <motion.div className="fixed inset-0 z-50 flex items-end justify-center bg-black/65 px-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur-sm" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setRemoveId('')}><motion.section role="dialog" aria-modal="true" aria-labelledby="remove-source-title" onClick={(event) => event.stopPropagation()} className="w-full max-w-xl rounded-[28px] bg-zinc-900 p-5 shadow-[0_28px_100px_rgba(0,0,0,0.7),0_0_0_1px_rgba(255,255,255,0.1)]" initial={{ y: 32 }} animate={{ y: 0 }} exit={{ y: 24 }} transition={spring}><div className="flex items-start gap-3"><span className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] bg-rose-400/10 text-rose-300"><Trash2 className="h-5 w-5" /></span><div className="min-w-0 flex-1"><h2 id="remove-source-title" className="text-balance text-lg font-semibold">Перестать следить?</h2><p className="mt-1 text-pretty text-xs leading-5 text-zinc-500">Источник исчезнет из вашей Ленты. Уже собранные публичные материалы не удаляются.</p></div><button type="button" aria-label="Закрыть" onClick={() => setRemoveId('')} className="grid h-11 w-11 shrink-0 place-items-center rounded-[14px] text-zinc-500 active:scale-[0.96]"><X className="h-4 w-4" /></button></div><div className="mt-5 grid grid-cols-2 gap-2"><button type="button" onClick={() => setRemoveId('')} className="min-h-12 rounded-2xl bg-white/[0.05] text-sm font-semibold shadow-[0_0_0_1px_rgba(255,255,255,0.07)] active:scale-[0.96]">Оставить</button><button type="button" disabled={busy === `remove:${removeId}`} onClick={() => void prepareRemove()} className="flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-rose-500 text-sm font-semibold active:scale-[0.96] disabled:opacity-50">{busy === `remove:${removeId}` ? <Loader2 className="h-4 w-4 animate-spin motion-reduce:animate-none" /> : null}Не отслеживать</button></div></motion.section></motion.div> : null}</AnimatePresence>
-    <ActionPreviewSheet preview={preview} busy={Boolean(preview?.action_id && busy === `confirm:${preview.action_id}`)} confirmLabel="Не отслеживать" onCancel={() => setPreview(null)} onConfirm={() => void confirmRemove()} />
+    {defaultSourcesCount > 0 && (defaultSources.length ? (
+      <details className="group miniapp-panel px-4">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-medium focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          {includedCount.replace('{n}', number.format(defaultSourcesCount))}
+          <ChevronRight aria-hidden="true" className="size-4 shrink-0 text-zinc-400 group-open:rotate-90" />
+        </summary>
+        <ul className="divide-y divide-white/10 border-t border-white/10">
+          {defaultSources.map((item) => <li key={item.id || item.canonical_url || item.title} className="text-sm text-zinc-300">
+            {item.canonical_url ? <a href={item.canonical_url} target="_blank" rel="noreferrer" className="flex min-h-11 items-center justify-between gap-2 py-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+              <span className="break-words">{item.title || item.canonical_url}</span><ExternalLink aria-hidden="true" className="size-4 shrink-0 text-zinc-400" />
+            </a> : <p className="py-3">{item.title}</p>}
+          </li>)}
+        </ul>
+      </details>
+    ) : <p className="text-sm text-zinc-400">{includedCount.replace('{n}', number.format(defaultSourcesCount))}</p>)}
+    <ActionPreviewSheet preview={preview} busy={Boolean(preview?.action_id && busy === `confirm:${preview.action_id}`)}
+      error={error} confirmLabel={stop} source={{ language, name: items.find((item) => item.id === preview?.objects?.[0]?.id)?.title }}
+      onCancel={() => { setPreview(null); setError(''); }} onConfirm={() => void confirmRemove()} />
   </div>;
 };
+
+export const CommunitySourcesMobileModule = ({ businessId }: { businessId?: string | null }) => (
+  <SourcesForBusiness key={businessId ?? ''} businessId={businessId} />
+);

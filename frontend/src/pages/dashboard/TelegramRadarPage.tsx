@@ -18,7 +18,7 @@ export const TelegramRadarPage = () => {
         title={copy.pageTitle}
         description={copy.manualTitle}
         actions={(
-          <Button type="button" variant="outline" asChild>
+          <Button type="button" variant="outline" className="min-h-12 rounded-2xl px-4" asChild>
             <Link to="/dashboard/settings?focus=telegram">{copy.connect}</Link>
           </Button>
         )}

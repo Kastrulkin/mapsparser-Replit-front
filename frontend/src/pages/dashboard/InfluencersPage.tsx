@@ -4,6 +4,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
 
 import { AccessPreview } from '@/components/access/AccessBoundary';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
+import { OutreachMessageQueue } from '@/components/prospecting/OutreachMessageQueue';
 import { JourneyActionCard } from '@/components/journey/JourneyActionCard';
 import { Button } from '@/components/ui/button';
 import { CreatorCityCombobox } from '@/features/influencers/CreatorCityCombobox';
@@ -27,13 +28,14 @@ type InfluencerContext = {
   currentBusiness?: { name?: string; city?: string; subscription_tier?: string; subscription_status?: string; subscription_ends_at?: string } | null;
 };
 
-type WorkspaceSection = 'all' | 'shortlisted' | 'excluded' | 'messages' | 'results';
+type WorkspaceSection = 'all' | 'shortlisted' | 'excluded' | 'messages' | 'replies' | 'results';
 
 const sections: Array<{ key: WorkspaceSection; label: string }> = [
   { key: 'all', label: 'База' },
   { key: 'shortlisted', label: 'Избранные' },
   { key: 'excluded', label: 'Не подходят' },
   { key: 'messages', label: 'Предложение' },
+  { key: 'replies', label: 'Ответы' },
   { key: 'results', label: 'Результаты' },
 ];
 
@@ -161,7 +163,7 @@ export const InfluencersPage = () => {
 
   return (
     <div className="space-y-6 pb-12">
-      <DashboardPageHeader title="Локальные авторы" description={readOnlyPreview ? 'Посмотрите примеры публичных авторов из общей базы. Это пробная выборка, а не подбор для вашего бизнеса.' : 'Изучите общую базу, уберите неподходящих и сформулируйте одно понятное предложение. LocalOS проверит его и покажет всем подходящим авторам.'} actions={<div className="flex flex-wrap gap-2">{!readOnlyPreview && <Link to="/dashboard/influencers/registry" className="inline-flex min-h-11 items-center rounded-xl bg-slate-950 px-4 text-sm font-semibold text-white">Отклики и сотрудничества</Link>}<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />Обновить</Button></div>} />
+      <DashboardPageHeader title="Локальные авторы" description={readOnlyPreview ? 'Посмотрите примеры публичных авторов из общей базы. Это пробная выборка, а не подбор для вашего бизнеса.' : 'Изучите общую базу, уберите неподходящих и сформулируйте одно понятное предложение. LocalOS проверит его и покажет всем подходящим авторам.'} actions={<div className="flex flex-wrap gap-2">{!readOnlyPreview && <Button asChild className="min-h-12 rounded-2xl px-4"><Link to="/dashboard/influencers/registry">Отклики и сотрудничества</Link></Button>}<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-12 gap-2 rounded-2xl px-4"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />Обновить</Button></div>} />
 
       {journeyActions.length ? <section aria-label="Текущий шаг по инфлюенсерам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={load} />)}</section> : null}
 
@@ -172,7 +174,7 @@ export const InfluencersPage = () => {
         </div>
       </section>
 
-      <nav className="flex gap-1 overflow-x-auto rounded-2xl bg-slate-100 p-1" role="tablist" aria-label="Работа с инфлюенсерами">{sections.filter((item) => !readOnlyPreview || item.key === 'all' || item.key === 'messages').map((item) => <button key={item.key} type="button" role="tab" aria-selected={visibleSection === item.key} onClick={() => setSection(item.key)} className={cn('min-h-11 shrink-0 rounded-xl px-4 text-sm font-semibold transition-[background-color,box-shadow,color,transform] active:scale-[0.96] lg:flex-1', visibleSection === item.key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600')}>{item.label}</button>)}</nav>
+      <nav className="flex flex-wrap gap-1 rounded-xl border border-border bg-card p-1.5" role="tablist" aria-label="Работа с инфлюенсерами">{sections.filter((item) => !readOnlyPreview || item.key === 'all' || item.key === 'messages').map((item) => <button key={item.key} type="button" role="tab" aria-selected={visibleSection === item.key} onClick={() => setSection(item.key)} className={cn('min-h-11 flex-1 whitespace-nowrap rounded-lg px-4 text-sm font-medium ring-offset-background transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2', visibleSection === item.key ? 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90' : 'text-muted-foreground hover:bg-accent hover:text-foreground')}>{item.label}</button>)}</nav>
 
       {error ? <div role="alert" className="flex gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900"><CircleAlert className="mt-0.5 h-4 w-4 shrink-0" /><div>{error}{workspace ? <p className="mt-1">Показан последний загруженный список. Фильтры могли не примениться.</p> : null}</div></div> : null}
 
@@ -194,7 +196,7 @@ export const InfluencersPage = () => {
           </div>
         </section>
 
-        {loading && !workspace ? <div className="grid min-h-64 place-items-center rounded-3xl bg-white"><span className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin" />Загружаем авторов</span></div> : creators.length ? <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm" aria-label={workspace?.preview?.limited ? 'Превью каталога инфлюенсеров' : 'Каталог инфлюенсеров'}><div className="overflow-x-auto">
+        {loading && !workspace ? <div className="grid min-h-64 place-items-center rounded-3xl bg-white"><span className="flex items-center gap-2 text-sm text-slate-500"><Loader2 className="h-5 w-5 animate-spin" />Загружаем авторов</span></div> : creators.length ? <section className="overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-sm" aria-label={workspace?.preview?.limited ? 'Превью каталога инфлюенсеров' : 'Каталог инфлюенсеров'}><div className="relative overflow-x-auto">
             <table role="table" className={cn('w-full border-collapse text-left text-sm', readOnlyPreview ? 'max-sm:block' : 'min-w-[1420px]')}>
               <thead className={cn('bg-slate-50 text-xs text-slate-500', readOnlyPreview && 'max-sm:hidden')}><tr><th className="px-4 py-3 font-semibold">Автор</th><th className="px-4 py-3 font-semibold">Аудитория</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Описание</th>}<th className="px-4 py-3 font-semibold">Темы и площадки</th>{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Условия</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Стоимость</th>}{!readOnlyPreview && <th className="px-4 py-3 font-semibold">Подтверждение</th>}<th className="px-4 py-3 font-semibold"><span className="sr-only">Действия</span></th></tr></thead>
               <tbody role="rowgroup" className={cn('divide-y divide-slate-100', readOnlyPreview && 'max-sm:block')}>{creators.map((creator) => { const shortlisted = creator.disposition === 'shortlisted' || creator.shortlist_status === 'shortlisted'; const excluded = creator.disposition === 'excluded' || creator.shortlist_status === 'rejected'; const topics = [...new Set([creator.primary_topic, ...(creator.topics || []), ...(creator.content_styles || [])].filter((value): value is string => Boolean(value)))].slice(0, 3); const evidence = (creator.evidence || []).find((item) => item.summary); return <tr key={creator.result_id} role="row" className={cn(
@@ -223,6 +225,11 @@ export const InfluencersPage = () => {
       </> : null}
 
       {visibleSection === 'messages' ? (workspace?.feature_state?.offer_distribution === true || messageAccess?.status === 'available' ? <CreatorOfferBuilder businessId={currentBusinessId} businessCity={currentBusiness?.city} cityOptions={workspace?.filters?.cities || []} onSubmitted={load} /> : messageAccess ? <AccessPreview access={messageAccess} /> : null) : null}
+
+      {visibleSection === 'replies' && workspace && !workspace.preview?.limited && (
+        <OutreachMessageQueue key={currentBusinessId} scope="creator_collaboration" businessId={currentBusinessId}
+          presentation="replies" query="" channel="" status="" onChannelChange={() => {}} onStatusChange={() => {}} />
+      )}
 
       {visibleSection === 'results' ? <section className="rounded-[28px] border border-slate-200 bg-white p-6 shadow-sm"><Sparkles className="h-6 w-6 text-orange-600" /><h2 className="mt-4 text-xl font-semibold text-slate-950">Результаты сотрудничества</h2><p className="mt-2 max-w-2xl text-pretty text-sm leading-6 text-slate-600">Здесь собираются размещения, охват, обращения, записи, промокоды и подтверждённая выручка.</p><Link to="/dashboard/influencers/operations" className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-orange-700">Открыть расширенную работу<ArrowRight className="h-4 w-4" /></Link></section> : null}
     </div>

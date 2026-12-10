@@ -76,6 +76,7 @@ type GrowthLoopPanelProps = {
   problemLocations?: ProblemLocation[];
   locationBreakdown?: LocationBreakdown[];
   onOpenImport: () => void;
+  onOpenDetails?: () => void;
   onOpenLocation?: (businessId: string, screen: string) => void;
   showImportAction?: boolean;
 };
@@ -140,7 +141,7 @@ const problemScreen = (problem: ProblemLocation) => {
   return ['missing', 'stale', 'due'].includes(problem.data_health_status || '') ? 'finance_import' : 'tasks';
 };
 
-export const GrowthLoopPanel = ({ growthLoop, dataHealth, analyticsLevel, rhythm: suppliedRhythm, scopeKind, analyticsModules = [], networkSummary, problemLocations = [], locationBreakdown = [], onOpenImport, onOpenLocation, showImportAction = true }: GrowthLoopPanelProps) => {
+export const GrowthLoopPanel = ({ growthLoop, dataHealth, analyticsLevel, rhythm: suppliedRhythm, scopeKind, analyticsModules = [], networkSummary, problemLocations = [], locationBreakdown = [], onOpenImport, onOpenDetails, onOpenLocation, showImportAction = true }: GrowthLoopPanelProps) => {
   const analytics = analyticsLevel || growthLoop?.analytics_level || (dataHealth?.status === 'fresh' || dataHealth?.status === 'due'
     ? { label: 'Базовая аналитика', next_unlock: 'Регулярно добавляйте продажи и расходы, чтобы видеть больше точек роста.' }
     : { label: 'Нужны данные', next_unlock: 'Добавьте показатели бизнеса, чтобы открыть аналитику.' });
@@ -155,11 +156,35 @@ export const GrowthLoopPanel = ({ growthLoop, dataHealth, analyticsLevel, rhythm
     detail: locationBreakdown.find((item) => item.business_id === problem.business_id),
   }));
 
+  if (onOpenDetails) {
+    const canEnter = showImportAction && !isNetwork && dataHealth?.status !== 'fresh';
+    const availableLocations = financeSummary?.fresh || 0;
+    const totalLocations = financeSummary?.total || networkSummary?.locations_count || 0;
+    return <section aria-labelledby="today-metrics-title" className="miniapp-panel p-4 text-zinc-100">
+      <div className="flex items-center gap-3">
+        <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/[0.08] text-zinc-200">
+          <BarChart3 aria-hidden="true" className="size-5" />
+        </span>
+        <div className="min-w-0">
+          <h2 id="today-metrics-title" className="text-sm font-semibold">Показатели бизнеса</h2>
+          <p className={`mt-1 text-xs ${isNetwork ? 'text-zinc-300' : freshness.tone}`}>
+            {isNetwork ? (totalLocations ? `Актуальные данные по ${availableLocations} из ${totalLocations} точек` : 'Показатели по точкам') : freshness.label}
+          </p>
+        </div>
+      </div>
+      {!isNetwork && (!dataHealth?.status || dataHealth.status === 'missing') &&
+        <p className="mt-3 text-sm text-zinc-300">Добавьте выручку, средний чек и загрузку за неделю.</p>}
+      <button type="button" onClick={canEnter ? onOpenImport : onOpenDetails} className="mt-3 flex min-h-11 w-full items-center justify-between gap-2 rounded-xl border border-border bg-white/[0.05] px-3 text-left text-sm font-medium hover:bg-white/10 focus-visible:outline focus-visible:outline-ring">
+        {canEnter ? 'Внести показатели' : isNetwork ? 'Показатели по точкам' : 'Смотреть показатели'}
+        <ChevronRight aria-hidden="true" className="size-4 shrink-0" />
+      </button>
+    </section>;
+  }
+
   return (
     <section className="mt-4 overflow-hidden rounded-[22px] bg-white/[0.035] shadow-[0_0_0_1px_rgba(255,255,255,0.07)]">
       <div className="p-4">
         <div className="flex items-center gap-2"><DatabaseZap className="h-4 w-4 text-muted-foreground" /><h2 className="text-balance text-sm font-semibold">Показатели бизнеса</h2></div>
-        <p className="mt-2 text-pretty text-xs leading-5 text-muted-foreground">Выручка, средний чек и загрузка по неделям. Наблюдения сотрудников — в журнале.</p>
         {showImportAction && !isNetwork ? <button type="button" onClick={onOpenImport} className="mt-3 flex min-h-11 w-full items-center justify-center gap-2 rounded-[14px] bg-white/[0.06] px-3 text-xs font-semibold text-zinc-100 shadow-[0_0_0_1px_rgba(255,255,255,0.08)] transition-[background-color,transform] active:scale-[0.96]">Внести показатели<ChevronRight className="h-4 w-4" /></button> : null}
         {isNetwork ? <div className="mt-3 rounded-[14px] bg-black/20 p-3">
           <div className="flex items-center gap-2"><Building2 className="h-4 w-4 text-muted-foreground" /><b className="text-xs text-zinc-200">Данные по точкам</b><span className="ml-auto text-xs tabular-nums text-muted-foreground">{networkSummary?.locations_count || financeSummary?.total || 0} точек</span></div>

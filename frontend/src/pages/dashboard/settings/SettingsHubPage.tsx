@@ -1,3 +1,4 @@
+import { AppearanceSettings } from '@/components/dashboard/AppearanceSettings';
 import { workNavigationCopy } from '@/lib/workNavigation';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
@@ -197,6 +198,7 @@ export const SettingsHubPage = () => {
   return (
     <div className="space-y-6 pb-10" data-settings-hub-version="v2">
       <DashboardPageHeader title={workNavigationCopy(language).label('settings')} />
+      <AppearanceSettings />
 
       {loading ? (
         <div className="rounded-2xl border border-slate-200 bg-white px-4 py-3 text-sm text-slate-500 shadow-sm">
@@ -259,7 +261,7 @@ export const SettingsPublicationsPage = () => {
         title={copy.routes.publicationsTitle}
         description={copy.routes.publicationsDescription}
         icon={ClipboardCheck}
-        actions={<Button type="button" variant="outline" asChild><Link to="/dashboard/settings">{copy.routes.backToHub}</Link></Button>}
+        actions={<Button type="button" variant="outline" className="min-h-12 rounded-2xl px-4" asChild><Link to="/dashboard/settings">{copy.routes.backToHub}</Link></Button>}
       />
       <div className="grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,760px)_minmax(280px,1fr)]">
         <div className="space-y-5">
@@ -326,7 +328,7 @@ export const SettingsIntegrationsPage = () => {
         title={copy.routes.integrationsTitle}
         description={copy.routes.integrationsDescription}
         icon={Cable}
-        actions={<Button type="button" variant="outline" asChild><Link to="/dashboard/settings">{copy.routes.backToHub}</Link></Button>}
+        actions={<Button type="button" variant="outline" className="min-h-12 rounded-2xl px-4" asChild><Link to="/dashboard/settings">{copy.routes.backToHub}</Link></Button>}
       />
       <ExternalIntegrations currentBusinessId={currentBusinessId || null} focusedPlatform={focus} />
       <details

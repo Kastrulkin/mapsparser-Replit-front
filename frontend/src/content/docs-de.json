@@ -1,0 +1,279 @@
+{
+  "sections": [
+    {
+      "slug": "overview",
+      "title": "LocalOS für Menschen und KI-Agenten",
+      "kicker": "Überblick",
+      "summary": "LocalOS hilft lokalen Betrieben, rentabler zu arbeiten. Sie können damit neue Kunden gewinnen, den durchschnittlichen Umsatz pro Besuch steigern, Kunden zurückgewinnen und die Kennzahlen für Ihre nächsten Entscheidungen verfolgen.",
+      "items": [
+        {
+          "title": "Wofür LocalOS da ist",
+          "text": "Führen Sie Einträge, Bewertungen, Leistungen, Beiträge, Partnerschaften, Kommunikation und Finanzdaten zusammen. So sehen Sie, wie diese Bereiche zur Rentabilität beitragen."
+        },
+        {
+          "title": "Wie Sie anfangen",
+          "text": "LocalOS richtet zuerst die Erfolgsmessung ein und prüft den Ist-Zustand. Danach schlägt es Maßnahmen vor, die mehr Anfragen, höhere Umsätze pro Besuch, mehr Wiederholungskäufe, eine bessere Auslastung oder mehr Marge bringen können."
+        },
+        {
+          "title": "Für wen LocalOS gedacht ist",
+          "text": "Für Inhaber lokaler Betriebe, Standort- und Filialleitungen, Fachleute für lokale Sichtbarkeit und Teams, die mehrere Standorte betreuen."
+        },
+        {
+          "title": "Was ein Agent wissen muss",
+          "text": "Veröffentlichungen, Massenänderungen, Nachrichten an Kunden, Zahlungen und Aktionen in externen Systemen brauchen die Freigabe einer Person."
+        }
+      ]
+    },
+    {
+      "slug": "capabilities",
+      "title": "Funktionen",
+      "kicker": "Funktionen für Agenten",
+      "summary": "Diese Funktionen können Agenten bei der Planung berücksichtigen. Jedes Statuslabel zeigt, ob die Funktion verfügbar, in der Beta, intern oder noch in Planung ist.",
+      "items": [
+        {
+          "title": "Karteneinträge prüfen",
+          "text": "Prüfen Sie Angaben, Empfehlungen, Fotos, Bewertungen, Beiträge und Leistungen. Daraus lassen sich ein Befund und Maßnahmen zur Verbesserung ableiten.",
+          "status": "available"
+        },
+        {
+          "title": "Leistungen optimieren",
+          "text": "Dazu gehören SEO-Vorschläge, Prüfregeln, Branchenmuster und die Prüfung von Suchbegriffen. Nicht eindeutig zuzuordnende Leistungen werden manuell geprüft.",
+          "status": "available"
+        },
+        {
+          "title": "Bewertungen beantworten",
+          "text": "Bereiten Sie Antworten vor, die auf den Ton der Bewertung, die genannte Leistung und gegebenenfalls eine passende weitere Empfehlung eingehen. Vor der Veröffentlichung ist eine Freigabe erforderlich.",
+          "status": "available"
+        },
+        {
+          "title": "Neuigkeiten und Beiträge",
+          "text": "Erstellen Sie Beitragsentwürfe und Redaktionspläne anhand von Mustern aus Ihrer Branche. Die Veröffentlichung in externen Systemen erfordert eine Freigabe.",
+          "status": "beta"
+        },
+        {
+          "title": "Finanzen",
+          "text": "Verfolgen Sie Kennzahlen, Einnahmen, Ausgaben und die Auslastung der Arbeitsplätze. Die Funktion umfasst auch Empfehlungen und den Import zusammengefasster Daten.",
+          "status": "beta"
+        },
+        {
+          "title": "Steuerung über Telegram",
+          "text": "Zusammenfassungen, Freigaben, monatliche Anpassungen und Befehle für Superadministratoren und Operatoren.",
+          "status": "available"
+        },
+        {
+          "title": "Partnerschaften und Kontaktaufnahme",
+          "text": "Suchen Sie Partner, erstellen Sie eine engere Auswahl und lassen Sie Entwürfe vor dem Versand freigeben. Einige Abläufe sind der beaufsichtigten internen Nutzung vorbehalten.",
+          "status": "internal"
+        },
+        {
+          "title": "Öffentlicher MCP-Vertrag",
+          "text": "Ein öffentlicher MCP-Server ist noch nicht verfügbar. OpenAPI beschreibt einen grundlegenden Sicherheitsvertrag für die Agenten-API. Ein öffentliches SDK, das die Geschäftsabläufe vollständig abdeckt, steht noch aus.",
+          "status": "planned/gap"
+        }
+      ]
+    },
+    {
+      "slug": "approval-policy",
+      "title": "Menschliche Freigabe",
+      "kicker": "Sicherheitsrichtlinie",
+      "summary": "LocalOS unterstützt Automatisierung. Bei Aktionen im Namen des Betriebs behält eine Person die Kontrolle.",
+      "items": [
+        {
+          "title": "Wann eine Freigabe erforderlich ist",
+          "text": "Bei Veröffentlichungen, Massenänderungen an Einträgen, Nachrichten an Kunden, Zahlungen, Löschungen und allen Aktionen in externen Systemen."
+        },
+        {
+          "title": "Was ein Agent ohne Freigabe vorbereiten darf",
+          "text": "Audits, Entwürfe, Empfehlungen, Zusammenfassungen, Kennzahlenberechnungen, Versionsvergleiche und Vorschläge zur Prüfung."
+        },
+        {
+          "title": "Wie ein Agent eine Aktion vorschlägt",
+          "text": "Nennen Sie die Fakten und ihre Quelle, den vorgeschlagenen Text oder die Änderung und das Risiko. Geben Sie der zuständigen Person eine eindeutige Möglichkeit, die Aktion freizugeben."
+        }
+      ]
+    },
+    {
+      "slug": "security-model",
+      "title": "Sicherheitsmodell",
+      "kicker": "Sicherheit der Agenten-API",
+      "summary": "LocalOS begrenzt Risiken mit einem Client-Register, begrenzten Berechtigungen, einer isolierten Testumgebung, Freigaben, Ratenlimits, Missbrauchserkennung und einem Aktionsprotokoll. Ein erklärter Verwendungszweck allein gewährt keinen Zugriff.",
+      "items": [
+        {
+          "title": "Zuerst in der Testumgebung",
+          "text": "Neue Agenten-Clients starten mit Demodaten. Sie können keine Inhalte veröffentlichen, keine echten Kundennachrichten senden, nicht auf Produktivfinanzen oder externe Zugangsdaten zugreifen und keine destruktiven Aktionen ausführen.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Minimale Berechtigungen",
+          "text": "Zu den anfänglichen Berechtigungen gehören audit:read, services:draft, reviews:draft, content:draft, finance:read, partners:read, approvals:create und publish:request.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Freigabepflichtige Aktionen",
+          "text": "Vor Veröffentlichungen, Zahlungen, Löschungen, Massenänderungen, Nachrichten und Aktionen in externen Systemen muss der Agent eine Freigabe anfragen.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Missbrauch erkennen",
+          "text": "Zu den Signalen zählen das systematische Abfragen von business_id, Zugriff auf andere Betriebe, fehlgeschlagene Autorisierung, fehlende Berechtigungen, ungewöhnliche Exporte, versuchte Umgehung von Freigaben und Verhalten außerhalb des angegebenen Einsatzzwecks.",
+          "status": "planned"
+        },
+        {
+          "title": "Aktionsprotokoll",
+          "text": "Jeder Agentenaufruf soll Client, Betrieb, Aktion, Risiko, eine Zusammenfassung von Eingabe und Ergebnis, approval_id, Status, IP-Adresse, user_agent und created_at protokollieren.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "api",
+      "title": "API und Integrationen",
+      "kicker": "Integrationen",
+      "summary": "LocalOS nutzt bereits interne APIs. Der öffentliche Vertrag für externe Entwickler und MCP muss noch stabilisiert werden.",
+      "items": [
+        {
+          "title": "Anmeldung",
+          "text": "Nutzer melden sich mit E-Mail-Adresse und Passwort an und bestätigen ihren Zugang. Öffentliche API-Schlüssel für externe Agenten sind noch nicht allgemein verfügbar.",
+          "status": "available / gap"
+        },
+        {
+          "title": "Finanz-APIs",
+          "text": "Interne APIs unterstützen Dashboards, Datenqualität, Empfehlungen, manuelle Eingaben, die Vorschau und Übernahme von Importen sowie die Vorschau der CRM-Synchronisierung.",
+          "status": "beta"
+        },
+        {
+          "title": "Freigaben",
+          "text": "Für Telegram, Muster und ausgewählte Abläufe gibt es beaufsichtigte Freigaben. Der externe Zugriff braucht noch einen stabilen öffentlichen Vertrag.",
+          "status": "internal"
+        },
+        {
+          "title": "Externe Integrationen",
+          "text": "Es gibt Anbindungen an Kartendienste, Telegram und eine Schicht von CRM-Adaptern. Jedes neue externe System muss eingerichtet werden. Sein Vertrag muss geprüft werden.",
+          "status": "beta"
+        },
+        {
+          "title": "Einen Agenten einrichten",
+          "text": "Der Einstieg umfasst einen Client in der Testumgebung, agent_key, einen Selbsttest, eine Testanfrage zur Freigabe und die Prüfung des resultierenden Protokolleintrags.",
+          "status": "beta/internal"
+        },
+        {
+          "title": "Selbsttest in der Testumgebung",
+          "text": "POST /api/agent-api/self-test prüft Schlüssel, Status und Berechtigungen des Agenten. Der Aufruf gibt verfügbare sichere Aktionen zurück und schreibt ein Testereignis ins Aktionsprotokoll.",
+          "status": "beta/internal"
+        }
+      ]
+    },
+    {
+      "slug": "agent-use-cases",
+      "title": "10 Einsatzmöglichkeiten für KI-Agenten",
+      "kicker": "Anwendungsbeispiele",
+      "summary": "Diese Beispiele helfen beim Einstieg. Sobald eine Aktion Kunden oder externe Systeme betrifft, muss der Agent eine Freigabe anfragen.",
+      "items": [
+        {
+          "title": "1. Einen Eintrag prüfen",
+          "text": "Sammeln Sie Fakten, zeigen Sie Stärken auf, benennen Sie drei Probleme und empfehlen Sie die erste Maßnahme."
+        },
+        {
+          "title": "2. Einen Plan für mehr Umsatz erstellen",
+          "text": "Ordnen Sie die Aufgaben danach, was heute, in den nächsten sieben Tagen oder regelmäßig zu tun ist. Nutzen Sie Einträge, Bewertungen, Leistungen und Beiträge, um mehr Anfragen zu gewinnen."
+        },
+        {
+          "title": "3. Beiträge vorbereiten",
+          "text": "Entwerfen Sie drei bis fünf Beiträge, die zu den Leistungen, der Jahreszeit und dem Standort passen."
+        },
+        {
+          "title": "4. Bewertungen beantworten",
+          "text": "Entwerfen Sie kurze Antworten, die sich auf die bewertete Leistung beziehen und, wenn es passt, eine verwandte Leistung erwähnen."
+        },
+        {
+          "title": "5. Leistungen analysieren",
+          "text": "Finden Sie Lücken bei der Suchmaschinenoptimierung. Schlagen Sie präzise Formulierungen vor, ohne Angaben zur Leistung zu verändern."
+        },
+        {
+          "title": "6. Finanzen prüfen",
+          "text": "Prüfen Sie Einnahmen, Ausgaben, die Auslastung der Arbeitsplätze und mögliche Warnsignale."
+        },
+        {
+          "title": "7. Partner in der Nähe finden",
+          "text": "Erstellen Sie eine engere Auswahl und bereiten Sie Angebote vor. Fragen Sie vor dem Versand eine Freigabe an."
+        },
+        {
+          "title": "8. Eine Zusammenfassung für Telegram erstellen",
+          "text": "Fassen Sie die Ergebnisse eines Audits, einer Finanzanalyse oder einer Musterprüfung für den Superadministrator in einer kurzen Nachricht zusammen."
+        },
+        {
+          "title": "9. Inhalte in Serie neu erstellen",
+          "text": "Ermitteln Sie die problematischen Elemente, erklären Sie die Gründe und starten Sie den Sammellauf nach der Freigabe."
+        },
+        {
+          "title": "10. Muster monatlich anpassen",
+          "text": "Sammeln Sie neue Muster aus dem laufenden Monat und legen Sie sie einer Person zur Entscheidung vor."
+        }
+      ]
+    },
+    {
+      "slug": "gaps",
+      "title": "Was für die Agenten-API noch fehlt",
+      "kicker": "Offene Arbeiten",
+      "summary": "Die aktuelle Dokumentation ist verfügbar. Damit externe Agenten LocalOS als stabile öffentliche Plattform nutzen können, fehlen noch die folgenden Bausteine.",
+      "items": [
+        {
+          "title": "Öffentliche OpenAPI- und MCP-Spezifikation",
+          "text": "Externe Clients brauchen stabile Datenschemata, Authentifizierung, Ratenlimits, Versionierung und Beispiele."
+        },
+        {
+          "title": "Einheitliche Freigabe-API",
+          "text": "Es braucht einen stabilen API- oder Werkzeugvertrag, um Freigaben anzufragen, zu erteilen, abzulehnen, zu überarbeiten und nachzuprüfen."
+        },
+        {
+          "title": "Einstieg für Entwickler",
+          "text": "Externe Entwickler brauchen API-Schlüssel, eine Testumgebung, Testdaten, ein versioniertes Änderungsprotokoll und Kompatibilitätsregeln."
+        },
+        {
+          "title": "Maschinenlesbare Funktionen",
+          "text": "Funktionsübersicht, Sicherheitsrichtlinie und API-Register müssen als gepflegte JSON-Dateien oder Manifeste vorliegen."
+        }
+      ]
+    }
+  ],
+  "shell": {
+    "badge": "Dokumentation für Menschen und KI-Agenten",
+    "heroTitle": "LocalOS-Dokumentation für Nutzer, Integrationen und KI-Agenten",
+    "heroDescription": "Hier erfahren Sie, wie LocalOS funktioniert, was bereits verfügbar ist und welche Aktionen ein Mensch freigeben muss.",
+    "capabilitiesButton": "Funktionen ansehen",
+    "agentTextButton": "Leitfaden für Agenten (EN)",
+    "policyButton": "Richtlinie für Agenten (JSON)",
+    "toolsButton": "Werkzeuge für Agenten (JSON)",
+    "agentRuleLabel": "Regel für Agenten",
+    "agentRuleTitle": "Vor der Aktion eine Freigabe anfragen",
+    "agentRuleBody": "Ein Agent darf Daten analysieren, Entwürfe vorbereiten und Risiken erläutern. Veröffentlichungen, Nachrichten, Zahlungen und Massenänderungen brauchen die Freigabe einer Person.",
+    "publicLabel": "Öffentlich",
+    "quickstartBadge": "Schnellstart in der Testumgebung",
+    "quickstartTitle": "Einen Agenten verbinden",
+    "quickstartBody": "Beginnen Sie in der Testumgebung. Prüfen Sie den Schlüssel, erstellen Sie eine Testanfrage zur Freigabe und prüfen Sie das Ergebnis, bevor Sie Zugriff auf die Produktivumgebung beantragen. Jede Aktion wird protokolliert.",
+    "overviewCard": "Überblick",
+    "overviewCardBody": "Was LocalOS ist und wann es sich eignet.",
+    "integrationsCard": "Integrationen",
+    "integrationsCardBody": "Was sich verbinden lässt und wo ein stabiler Vertrag noch fehlt.",
+    "approvalsCard": "Freigaben",
+    "approvalsCardBody": "Für welche Aktionen eine Person zustimmen muss.",
+    "gapsCard": "Offene Arbeiten",
+    "gapsCardBody": "Was für eine stabile öffentliche API noch nötig ist.",
+    "machineTitle": "Maschinenlesbare Ressourcen",
+    "machineIntro": "Vollständiger Leitfaden für Agenten auf Englisch:",
+    "policyIntro": "Sicherheitsrichtlinie:",
+    "toolsIntro": "Funktionsübersicht:",
+    "pageTitleSuffix": "LocalOS-Dokumentation"
+  },
+  "statuses": {
+    "available": "Verfügbar",
+    "beta": "Beta",
+    "internal": "Intern",
+    "planned": "Geplant",
+    "planned/gap": "Geplant · in Entwicklung",
+    "available / gap": "Teilweise verfügbar",
+    "beta/internal": "Beta · intern"
+  },
+  "navigationTitle": "Abschnitte der Dokumentation",
+  "openApiLabel": "OpenAPI für Agenten"
+}

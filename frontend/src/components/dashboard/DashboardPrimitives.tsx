@@ -1,4 +1,5 @@
 import React from 'react';
+import './WorkSurface.css';
 import { LucideIcon } from 'lucide-react';
 
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -21,7 +22,7 @@ export const DashboardPageHeader: React.FC<DashboardPageHeaderProps> = ({
   actions,
   className,
 }) => (
-  <header className={cn("flex min-w-0 flex-wrap items-start justify-between gap-x-5 gap-y-3", className)}>
+  <header className={cn("localos-work-surface flex min-w-0 flex-wrap items-start justify-between gap-x-5 gap-y-3 rounded-2xl border border-border bg-card p-4 sm:p-5", className)}>
     <div className="min-w-0 flex-1 basis-56">
       {eyebrow ? (
         <div className="mb-1 text-xs text-muted-foreground">
@@ -67,7 +68,7 @@ export const DashboardCompactMetricsRow: React.FC<{
   hintPlacement?: 'inline' | 'tooltip';
 }> = ({ items, className, hintPlacement = 'inline' }) => {
   const row = (
-    <div className={cn("grid gap-3 md:grid-cols-2 xl:grid-cols-4", className)}>
+    <div className={cn("grid grid-cols-2 gap-3 xl:grid-cols-4", className)}>
       {items.map((item) => {
         const tooltip = hintPlacement === 'tooltip' ? item.hint : undefined;
         const card = (
@@ -75,21 +76,21 @@ export const DashboardCompactMetricsRow: React.FC<{
             className={cn(
               "rounded-2xl border px-4 py-4 shadow-sm",
               item.tone === 'positive'
-                ? "border-emerald-200/70 bg-emerald-50/80"
+                ? "border-success/30 bg-success/10"
                 : item.tone === 'warning'
-                  ? "border-amber-200/80 bg-amber-50/80"
-                  : "border-slate-200/80 bg-white/90",
+                  ? "border-warning/40 bg-warning/10"
+                  : "border-border/80 bg-card/90",
               tooltip && "cursor-help focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
             )}
           >
-            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+            <div className="text-xs font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               {item.label}
             </div>
-            <div className="mt-2 text-xl font-semibold tracking-tight text-slate-950">
+            <div className="mt-2 text-xl font-semibold tabular-nums tracking-tight text-foreground">
               {item.value}
             </div>
             {hintPlacement === 'inline' && item.hint ? (
-              <div className="mt-1 text-sm leading-6 text-slate-600">
+              <div className="mt-1 text-sm leading-6 text-foreground">
                 {item.hint}
               </div>
             ) : null}
@@ -119,33 +120,33 @@ export const DashboardActionPanel: React.FC<{
 }> = ({ title, description, status, actions, tone = 'default', className }) => {
   const toneClassName =
     tone === 'sky'
-      ? "border-sky-200/80 bg-sky-50/85"
+      ? "border-border bg-card"
       : tone === 'amber'
-        ? "border-amber-200/80 bg-amber-50/85"
+        ? "border-warning/40 bg-warning/10"
         : tone === 'indigo'
-          ? "border-indigo-200/80 bg-indigo-50/85"
-          : "border-slate-200/80 bg-white/90";
+          ? "border-border bg-card"
+          : "border-border/80 bg-card/90";
 
   return (
-    <div className={cn("rounded-3xl border p-5 shadow-sm sm:p-6", toneClassName, className)}>
+    <div className={cn("rounded-2xl border p-4 shadow-sm sm:p-5", toneClassName, className)}>
       <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-        <div className="min-w-0 flex-[1_1_24rem] space-y-2">
-          <h2 className="text-lg font-semibold text-slate-950">
+        <div className="min-w-0 flex-1 lg:basis-96 space-y-2">
+          <h2 className="text-lg font-semibold text-foreground">
             {title}
           </h2>
           {description ? (
-            <div className="max-w-3xl text-sm leading-7 text-slate-700">
+            <div className="max-w-3xl text-sm leading-7 text-foreground">
               {description}
             </div>
           ) : null}
           {status ? (
-            <div className="rounded-2xl bg-white/70 px-4 py-3 text-sm text-slate-700 ring-1 ring-black/5">
+            <div className="rounded-2xl bg-card/70 px-4 py-3 text-sm text-foreground ring-1 ring-black/5">
               {status}
             </div>
           ) : null}
         </div>
         {actions ? (
-          <div className="flex max-w-full flex-[1_1_26rem] flex-wrap gap-2 lg:justify-end">
+          <div className="flex max-w-full lg:flex-1 lg:basis-96 flex-wrap gap-2 lg:justify-end">
             {actions}
           </div>
         ) : null}
@@ -166,15 +167,15 @@ type DashboardSectionProps = {
 
 export const DashboardSection = React.forwardRef<HTMLElement, DashboardSectionProps>(
   ({ title, description, actions, children, className, contentClassName, dataTourTarget }, ref) => (
-    <section ref={ref} className={cn("rounded-3xl border border-slate-200/80 bg-white/92 shadow-sm", className)} data-tour-target={dataTourTarget}>
+    <section ref={ref} className={cn("rounded-3xl border border-border/80 bg-card/92 shadow-sm", className)} data-tour-target={dataTourTarget}>
       {(title || description || actions) ? (
-        <div className="flex flex-col gap-4 border-b border-slate-100 px-6 py-5 sm:flex-row sm:items-start sm:justify-between">
+        <div className="flex flex-col gap-4 border-b border-border px-4 py-4 sm:px-6 sm:py-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="space-y-1">
             {title ? (
               <h2 className="text-lg font-medium text-foreground">{title}</h2>
             ) : null}
             {description ? (
-              <p className="text-sm leading-6 text-slate-600">{description}</p>
+              <p className="text-sm leading-6 text-foreground">{description}</p>
             ) : null}
           </div>
           {actions ? (
@@ -184,7 +185,7 @@ export const DashboardSection = React.forwardRef<HTMLElement, DashboardSectionPr
           ) : null}
         </div>
       ) : null}
-      <div className={cn("px-6 py-5", contentClassName)}>
+      <div className={cn("px-4 py-4 sm:px-6 sm:py-5", contentClassName)}>
         {children}
       </div>
     </section>
@@ -199,10 +200,10 @@ export const DashboardEmptyState: React.FC<{
   action?: React.ReactNode;
   className?: string;
 }> = ({ title, description, action, className }) => (
-  <div className={cn("rounded-3xl border border-dashed border-slate-200 bg-slate-50/80 px-6 py-10 text-center", className)}>
+  <div className={cn("rounded-3xl border border-dashed border-border bg-muted/80 px-6 py-10 text-center", className)}>
     <div className="mx-auto max-w-xl space-y-3">
-      <h3 className="text-lg font-semibold text-slate-900">{title}</h3>
-      <p className="text-sm leading-7 text-slate-600">{description}</p>
+      <h3 className="text-lg font-semibold text-foreground">{title}</h3>
+      <p className="text-sm leading-7 text-foreground">{description}</p>
       {action ? (
         <div className="pt-2">{action}</div>
       ) : null}

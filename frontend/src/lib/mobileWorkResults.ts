@@ -10,9 +10,9 @@ export type ResultLetter = {
 };
 const resultTime = (value?: string) => { const time = Date.parse(value || ''); return Number.isFinite(time) ? time : 0; };
 const resultDay = (value?: string) => resultTime(value) ? new Date(resultTime(value)).toISOString().slice(0, 10) : '';
-export const resultDate = (value?: string) => {
+export const resultDate = (value?: string, locale = 'ru-RU') => {
   const date = new Date(value || '');
-  return Number.isNaN(date.getTime()) ? 'Дата не указана' : date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long', year: 'numeric' });
+  return Number.isNaN(date.getTime()) ? (locale.startsWith('ru') ? 'Дата не указана' : '—') : date.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
 };
 export const wasContacted = (lead: ResultLead) => Boolean(lead.last_contact_at) || ['sent', 'contacted', 'responded', 'replied', 'delivered'].includes(lead.status || '') || ['contacted', 'waiting_reply', 'sent', 'delivered', 'replied', 'responded', 'converted', 'partner', 'reply_received'].includes(lead.pipeline_status || '') || ['sent', 'responded', 'reply_received', 'converted'].includes(lead.partnership_stage || '');
 export function partnerResultGroups(leads: ResultLead[], letters: ResultLetter[]) {

@@ -1,3 +1,4 @@
+import { AppearanceSettings } from '@/components/dashboard/AppearanceSettings';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
 import MaxChannelConnection from '@/components/MaxChannelConnection';
@@ -828,7 +829,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
               </span>
             </div>
           ) : null}
-          <Button onClick={() => handleGoogleConnect('google_sheets')} disabled={googleBusy || !currentBusinessId} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
+          <Button onClick={() => handleGoogleConnect('google_sheets')} disabled={googleBusy || !currentBusinessId} className="min-h-11 rounded-lg px-4">
             {googleSheetsAccount ? 'Сменить Google-аккаунт' : 'Подключить Google Таблицы'}
           </Button>
           <p className="text-sm text-slate-600">Google попросит выбрать аккаунт с доступом к данным. Конкретную таблицу вы укажете отдельно в настройке каждого агента.</p>
@@ -844,7 +845,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           description="Подключите Google-аккаунт с доступом к карточке компании, затем выберите локацию для отзывов, статистики и постов."
         >
           {!googleBusinessAccount ? (
-            <Button onClick={() => handleGoogleConnect('google_business')} disabled={googleBusy || !currentBusinessId} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
+            <Button onClick={() => handleGoogleConnect('google_business')} disabled={googleBusy || !currentBusinessId} className="min-h-11 rounded-lg px-4">
               Подключить Google Business
             </Button>
           ) : googleBusinessAccount.external_id ? (
@@ -913,7 +914,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
           </div>
           <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm leading-6 text-slate-600">{vkAccount ? `Сохранено сообщество: ${vkAccount.display_name || vkAccount.external_id || 'VK'}.` : 'Ключ хранится зашифрованно и после сохранения не показывается.'} Фото пока размещаются в контролируемом режиме.</p>
-            <Button onClick={handleConnectVk} disabled={vkBusy || !currentBusinessId || !vkOwnerId.trim() || !vkAccessToken.trim()} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
+            <Button onClick={handleConnectVk} disabled={vkBusy || !currentBusinessId || !vkOwnerId.trim() || !vkAccessToken.trim()} className="min-h-11 rounded-lg px-4">
               {vkBusy ? 'Проверяем…' : vkAccount ? 'Обновить ключ' : 'Сохранить подключение'}
             </Button>
           </div>
@@ -1090,7 +1091,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
             value={readiness ? String(readiness.status || (readiness.ready ? 'Готово' : 'Требует действия')) : 'Отдельная тестовая операция недоступна'}
           />
         </div>
-        <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-10 gap-2 active:scale-[0.96] transition-transform">
+        <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-11 gap-2 rounded-lg px-4">
           <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
           {loading ? 'Проверяем…' : 'Проверить состояние'}
         </Button>
@@ -1182,6 +1183,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
   return (
     <div className="space-y-6 pb-10" data-settings-integrations-version="v3">
       <DashboardPageHeader title={workNavigationCopy(language).label('settings')} />
+      <AppearanceSettings />
 
       {helpButton()}
 
@@ -1222,7 +1224,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
               <SelectItem value="crm">CRM</SelectItem>
             </SelectContent>
           </Select>
-          <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-10 gap-2">
+          <Button type="button" variant="outline" onClick={refresh} disabled={loading} className="min-h-12 gap-2 rounded-2xl px-4">
             <RefreshCw className={cn('h-4 w-4', loading ? 'animate-spin' : '')} />
             Обновить
           </Button>
@@ -1283,11 +1285,11 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
       >
         {selectedService ? (
           <Tabs defaultValue="setup" className="space-y-4">
-            <TabsList className="grid h-auto w-full grid-cols-2 rounded-2xl bg-slate-200/70 p-1 sm:grid-cols-4">
-              <TabsTrigger value="setup" className="min-h-10 rounded-xl">Настройка</TabsTrigger>
-              <TabsTrigger value="check" className="min-h-10 rounded-xl">Проверка</TabsTrigger>
-              <TabsTrigger value="safety" className="min-h-10 rounded-xl">Безопасность</TabsTrigger>
-              <TabsTrigger value="support" className="min-h-10 rounded-xl">Для поддержки</TabsTrigger>
+            <TabsList aria-label="Разделы подключения" className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1.5 sm:grid-cols-4">
+              <TabsTrigger value="setup" className="min-h-11 rounded-lg px-3 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Настройка</TabsTrigger>
+              <TabsTrigger value="check" className="min-h-11 rounded-lg px-3 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Проверка</TabsTrigger>
+              <TabsTrigger value="safety" className="min-h-11 rounded-lg px-3 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Безопасность</TabsTrigger>
+              <TabsTrigger value="support" className="min-h-11 rounded-lg px-3 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Для поддержки</TabsTrigger>
             </TabsList>
             <TabsContent value="setup" forceMount className="space-y-4 data-[state=inactive]:hidden">
               {renderSetup(selectedService)}
@@ -1343,7 +1345,7 @@ const ServiceRow = ({
       <ServiceStatusBadge status={service.status} />
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:flex-col md:items-stretch">
         <div className="truncate text-sm text-slate-600">{service.nextAction}</div>
-        <Button type="button" onClick={() => onOpen(service.id)} className="min-h-10 bg-slate-900 text-white hover:bg-slate-800">
+        <Button type="button" onClick={() => onOpen(service.id)} className="min-h-11 rounded-lg px-4">
           {service.primaryAction.label}
         </Button>
       </div>

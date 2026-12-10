@@ -511,21 +511,21 @@ const BusinessAverageTicketPage = () => {
         title={workNavigationCopy(language).label('upsells')}
         actions={
           <>
-            <Button variant="outline" className="gap-2" onClick={() => setManualLinkOpen(true)} disabled={!matrix}>
+            <Button variant="outline" className="min-h-12 gap-2 rounded-2xl px-4" onClick={() => setManualLinkOpen(true)} disabled={!matrix}>
               <Plus className="h-4 w-4" />
               {copy.link}
             </Button>
-            <Button asChild variant="outline" className="gap-2">
+            <Button asChild variant="outline" className="min-h-12 gap-2 rounded-2xl px-4">
               <Link to="/dashboard/finance">
                 <TrendingUp className="h-4 w-4" />
                 {copy.finance}
               </Link>
             </Button>
-            <Button variant="outline" className="gap-2" onClick={loadOverview} disabled={loading || !currentBusinessId}>
+            <Button variant="outline" className="min-h-12 gap-2 rounded-2xl px-4" onClick={loadOverview} disabled={loading || !currentBusinessId}>
               <RefreshCcw className="h-4 w-4" />
               {copy.refresh}
             </Button>
-            <Button className="gap-2" onClick={generateMatrix} disabled={generating || !currentBusinessId}>
+            <Button className="min-h-12 gap-2 rounded-2xl px-4" onClick={generateMatrix} disabled={generating || !currentBusinessId}>
               {generating ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
               {copy.generate}
             </Button>
@@ -563,11 +563,11 @@ const BusinessAverageTicketPage = () => {
           ) : (
             <Tabs defaultValue="daily" className="space-y-6">
               {!!matrix.business_knowledge_sources?.length && <details className="rounded-xl border p-4 text-sm"><summary className="cursor-pointer focus-visible:ring-2 focus-visible:ring-ring">Сведения о бизнесе при подготовке рекомендаций</summary><ul className="mt-3 grid gap-2">{matrix.business_knowledge_sources.map(source=><li key={source.id}><Link className="underline" to={source.href}>{source.label||source.source}</Link></li>)}</ul><p className="mt-3 text-muted-foreground">Справочные сведения не подтверждают доступность места, мастера и времени и не заменяют финансовые данные.</p></details>}
-              <TabsList className="grid w-full grid-cols-2 lg:w-auto lg:grid-cols-4">
-                <TabsTrigger value="daily">План на день</TabsTrigger>
-                <TabsTrigger value="matrix">Матрица</TabsTrigger>
-                <TabsTrigger value="scripts">Скрипты</TabsTrigger>
-                <TabsTrigger value="packages">Пакеты</TabsTrigger>
+              <TabsList aria-label={language === 'ru' ? 'Разделы среднего чека' : 'Average ticket sections'} className="grid h-auto w-full grid-cols-2 gap-1 rounded-xl border border-border bg-card p-1.5 lg:w-auto lg:grid-cols-4">
+                <TabsTrigger value="daily" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">План на день</TabsTrigger>
+                <TabsTrigger value="matrix" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Матрица</TabsTrigger>
+                <TabsTrigger value="scripts" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Скрипты</TabsTrigger>
+                <TabsTrigger value="packages" className="min-h-11 rounded-lg px-4 text-muted-foreground hover:bg-accent hover:text-foreground data-[state=active]:bg-primary data-[state=active]:text-primary-foreground data-[state=active]:hover:bg-primary/90">Пакеты</TabsTrigger>
               </TabsList>
 
               <TabsContent value="daily" className="space-y-6">
