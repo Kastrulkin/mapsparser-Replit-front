@@ -1543,9 +1543,6 @@ export const AgentBlueprintsWorkspace = () => {
         setFeedbackVersionNotice({
           ...feedbackVersionNotice,
           activation_state: action === 'rollback' ? 'rolled_back' : 'active',
-          next_run_note: action === 'rollback'
-            ? 'Активная версия возвращена к выбранной версии. История feedback сохранена.'
-            : 'Candidate-версия активирована. Следующие запуски будут использовать её.',
         });
       }
       await loadBlueprints();
@@ -1884,7 +1881,6 @@ export const AgentBlueprintsWorkspace = () => {
         activation_state: learning.activation_state || 'candidate',
         trigger_label: learning.trigger_label || learningTriggerOptions.find((item) => item.value === feedbackTrigger)?.label || 'Обратная связь',
         diff: learning.diff || response.data?.diff || undefined,
-        next_run_note: 'Это кандидатная версия. Она сохранена с diff, но не станет активной, пока человек не активирует её.',
       });
       setFeedbackText('');
       if (selectedBlueprint?.id) {

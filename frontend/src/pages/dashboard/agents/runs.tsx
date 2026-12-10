@@ -149,7 +149,7 @@ export const AgentRunReviewPanel = ({
   const [, , , , [result]] = automationRunProgressCopy[language];
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const [feedbackTitle, feedbackHelp, feedbackPrompt, save, candidate, feedback, active, rolledBack,
-    waiting, change, , rollback, edit, rejected, poor, error, comment] = automationFeedbackCopy[language];
+    waiting, change, , rollback, edit, rejected, poor, error, comment, pendingNote, activatedNote, restoredNote] = automationFeedbackCopy[language];
   const enable = automationNextStepCopy[language][6];
   const feedbackLabels = new Map([
     ['manual_edit', edit], ['approval_rejected', rejected], ['bad_outcome', poor],
@@ -260,7 +260,7 @@ export const AgentRunReviewPanel = ({
               ))}
             </div>
           ) : null}
-          <div className="mt-1 text-xs">{feedbackVersionNotice.next_run_note}</div>
+          <div className="mt-1 text-xs">{noticeState === 'active' ? activatedNote : noticeState === 'rolled_back' ? restoredNote : pendingNote}</div>
           {noticeVersionId && noticeState === 'candidate' ? (
             <div className="mt-3 flex flex-wrap gap-2">
               <Button type="button" size="sm" onClick={() => onActivateFeedbackVersion(noticeVersionId)} disabled={actionLoading}>

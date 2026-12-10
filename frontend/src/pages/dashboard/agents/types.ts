@@ -971,7 +971,6 @@ export type FeedbackVersionNotice = {
   previous_version_id?: string;
   version_number?: number;
   feedback?: string;
-  next_run_note?: string;
   activation_state?: string;
   trigger_label?: string;
   diff?: AgentVersionDiff;

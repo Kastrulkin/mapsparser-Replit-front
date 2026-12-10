@@ -245,3 +245,21 @@ it('displays French version history and keeps actions tied to the original versi
   fireEvent.click(screen.getByRole('button', { name: 'Activer' }));
   expect(onActivateVersion).toHaveBeenCalledWith('candidate');
 });
+
+it.each([
+  ['candidate', 'Las ejecuciones seguirán usando la versión actual'],
+  ['active', 'Las próximas ejecuciones usarán la nueva versión.'],
+  ['rolled_back', 'Las próximas ejecuciones usarán la versión restaurada.'],
+])('explains which version runs next when the notice is %s', (activation_state, message) => {
+  const noop = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: noop }}>
+      <AgentRunReviewPanel review={null} latestVersionNumber={3} feedbackText="" feedbackTrigger=""
+        feedbackVersionNotice={{ version_id: 'v4', previous_version_id: 'v3', version_number: 4, activation_state, feedback: 'Comentario del usuario' }}
+        actionLoading={false} onFeedbackTextChange={noop} onFeedbackTriggerChange={noop} onSubmitFeedback={noop}
+        onActivateFeedbackVersion={noop} onRollbackFeedbackVersion={noop} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText((text) => text.includes(message))).toBeVisible();
+  expect(screen.getByText(/Comentario del usuario/)).toBeVisible();
+});
