@@ -282,7 +282,8 @@ def thread_public(row):
     item=dict(row);item['id']=str(item['id'])
     result=item.get('sync_result') or {}
     checked=result.get('checked_at')
-    fresh=bool(checked and result.get('complete') and not item.get('error_code'))
+    fresh=bool(item.get('read_enabled') and checked and result.get('complete') and not item.get('error_code')
+        and result.get('version')==item.get('connection_version'))
     if fresh:
         fresh=(datetime.now(timezone.utc)-datetime.fromisoformat(checked)).total_seconds()<=300
     item['state']=conversation_state(item.get('last_inbound_at'),item.get('last_outbound_at'),item.get('history_complete',True) and fresh,
@@ -294,7 +295,7 @@ def thread_public(row):
 def _list_gmail_threads(cursor, scope, business, workstream_id=None, limit=50, offset=0):
     cursor.execute('''SELECT t.id,t.sender_account_id,t.provider_thread_id,t.workstream_id,t.lead_id,t.status,t.subject,
         t.history_complete,t.last_inbound_at,t.last_inbound_classification,t.last_outbound_at,t.last_message_at,l.name lead_name,
-        w.lifecycle_status,w.next_step,w.next_action_at,c.mailbox_key,c.error_code,
+        w.lifecycle_status,w.next_step,w.next_action_at,c.mailbox_key,c.error_code,c.version connection_version,c.read_enabled,
         c.result_json->%s sync_result,COUNT(*) OVER() total
         FROM outreach_mail_threads t JOIN outreach_mail_connections c ON c.sender_account_id=t.sender_account_id
         LEFT JOIN prospectingleads l ON l.id=t.lead_id LEFT JOIN lead_workstreams w ON w.id=t.workstream_id
@@ -307,7 +308,7 @@ def _list_gmail_threads(cursor, scope, business, workstream_id=None, limit=50, o
 
 
 def _gmail_thread_detail(cursor, identifier, scope, business):
-    cursor.execute('''SELECT t.*,c.mailbox_key,c.error_code,c.result_json->%s sync_result,l.name lead_name,
+    cursor.execute('''SELECT t.*,c.mailbox_key,c.error_code,c.version connection_version,c.read_enabled,c.result_json->%s sync_result,l.name lead_name,
         w.lifecycle_status,w.status workstream_status,w.next_step,w.next_action_at
         FROM outreach_mail_threads t JOIN outreach_mail_connections c ON c.sender_account_id=t.sender_account_id
         LEFT JOIN prospectingleads l ON l.id=t.lead_id LEFT JOIN lead_workstreams w ON w.id=t.workstream_id

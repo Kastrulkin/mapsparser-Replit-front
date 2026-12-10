@@ -83,3 +83,16 @@ def test_fair_sync_rotates_quiet_and_pending_sources():
     loop._LAST_EMAIL_SYNC_SENDER_ID=None
     sources=['quiet-client','active-client','localos']
     assert [loop.email_sync_sender_scope(sources)[0] for _ in range(3)]==sources
+
+
+def test_dialog_cannot_claim_waiting_on_a_receipt_from_a_previous_configuration():
+    from services.outreach_mail_history import thread_public
+    now=datetime.now(timezone.utc)
+    row={'id':'thread','provider_thread_id':'gmail-id','history_complete':True,'read_enabled':True,
+         'last_inbound_at':now-timedelta(hours=2),'last_outbound_at':now-timedelta(hours=1),
+         'connection_version':2,'sync_result':{'complete':True,'checked_at':now.isoformat(),'version':1}}
+    assert thread_public(row)['state']=='history_unknown'
+    row['sync_result']['version']=2
+    assert thread_public(row)['state']=='waiting_partner'
+    row['read_enabled']=False
+    assert thread_public(row)['state']=='history_unknown'

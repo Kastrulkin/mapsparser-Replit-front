@@ -8,13 +8,13 @@ monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1047eb790>
 >       result=_fetch(monkeypatch,_DsnCandidateImap(_bulk_mail()))
                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-tests/test_outreach_email_adapter_imap_batching.py:257: 
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tests/test_outreach_email_adapter_imap_batching.py:257:
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 tests/test_outreach_email_adapter_imap_batching.py:127: in _fetch
     return fetch_complete_mailbox_window(
 src/services/outreach_email_adapter.py:1412: in fetch_complete_mailbox_window
     raise classify_email_exception(exc) from exc
-_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
 
 sender_account = {'auth_data_encrypted': 'encrypted', 'business_id': None, 'channel': 'email', 'id': 'sender-1', ...}
 

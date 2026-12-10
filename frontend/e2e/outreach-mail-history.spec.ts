@@ -52,3 +52,16 @@ test('a failed native check keeps its old success visible without claiming Gmail
   await expect(page.getByRole('alert')).toContainText('08.12.2026');
   await expect(page.getByRole('button', { name: 'Синхронизировать с Gmail' })).toHaveCount(0);
 });
+
+
+test('business Gmail setup keeps the selected cabinet in a scoped session', async ({ page }) => {
+  let connectBody: unknown;
+  await page.route('**/api/outreach/mail/**', async route => {
+    if (route.request().url().endsWith('/connect')) { connectBody = route.request().postDataJSON(); return route.fulfill({ json: { url: '#connected' } }); }
+    return route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [{ id: 'own-mail', routes: [], can_configure: true, display_name: 'Ящик компании' }], can_configure: false } : { items: [], total: 0 } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await page.getByText('Подключить Gmail и настроить ярлыки', { exact: true }).click();
+  await page.getByRole('button', { name: 'Подключить чтение Gmail' }).click();
+  await expect.poll(() => connectBody).toEqual({ scope_type: 'business', business_id: 'cabinet' });
+});

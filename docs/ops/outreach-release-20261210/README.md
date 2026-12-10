@@ -1,11 +1,13 @@
 # Адресная выкладка аутрича — 10.12.2026
 
-Кандидат: branch `codex/outreach-unified-20261210`; manifest `.agent/tasks/outreach-unified-20261210/release-manifest.json`. Только перечисленные 21 исходный файл; полные справочные коммиты текущего runtime не являются пакетом выкладки.
+Кандидат: branch `codex/outreach-unified-20261210`; manifest `.agent/tasks/outreach-unified-20261210/release-manifest.json`. Финальная сверка включает 22 исходных файла; полные справочные коммиты текущего runtime не являются пакетом выкладки.
 
 Полный dump БД на сервере: `/opt/seo-app/backups/outreach-unified-20261210/pre-migration.dump`, каталог 0700. После завершения `pg_restore --list` проверяет оглавление; маркер preflight.ok создаётся только после успеха. Это не проверка полного восстановления на отдельном сервере.
 
-[Apply](apply.sh) повторно проверяет SHA каждого заменяемого файла и точный Alembic parent, архивирует исходники, запускает единственную добавочную миграцию, затем меняет файлы и перезапускает только app/worker/operator-worker/outreach-worker. [Rollback](rollback.sh) возвращает код и прежний dashboard index, сохраняя новые таблицы/данные и миграцию. Скрипт отката автоматически не запускается.
+[Apply](apply.sh) повторно проверяет SHA каждого заменяемого файла и точный Alembic parent, архивирует исходники, запускает единственную добавочную миграцию, затем меняет файлы и перезапускает только app/worker/operator-worker/outreach-worker. Скрипт apply отражает первую выкладку; последующие адресные native-status/dsn-fix/scoped-connect/freshness-version patches хранятся в серверном backup-каталоге. [Rollback](rollback.sh) возвращает код и прежний dashboard index, сохраняя новые таблицы/данные и миграцию. Скрипт отката автоматически не запускается. Он откажется перезаписывать позднейшие правки; после параллельных релизов нужен отдельный обратный patch, а не восстановление дерева вслепую.
 
 Frontend: `DEPLOY_EXPECTED_ENTRY=index-DMSEAu0V.js scripts/deploy_frontend_dist.sh --app-only --host localos`. Граф assets, общая навигация и dashboard shell проверяются до выкладки; публичные файлы не заменяются. Устаревшие assets сохраняются для открытых вкладок. Перед новым запуском проверить текущий entry и manifest; не переиспользовать guard старого релиза вслепую.
 
 Живую приёмку и результат rollout записать ниже после выполнения. OAuth и полномасштабный Gmail backfill требуют отдельного действия владельца в интерфейсе; отсутствие этих действий не означает, что ветки уже импортированы.
+
+Финал: rollout выполнен, ready 200, native полный success 11:39 МСК, owner Gmail consent ещё не получен. Подробности: [результат](../../OUTREACH_MAIL_HISTORY_RELEASE_20261210.md#результат-выкладки).

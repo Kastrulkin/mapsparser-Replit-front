@@ -1,0 +1,1 @@
+{"host_files": 22, "containers": {"app": {"match": true, "checked": 14}, "worker": {"match": true, "checked": 14}, "operator-worker": {"match": true, "checked": 14}, "outreach-worker": {"match": true, "checked": 14}}}
