@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { automationConnectionsCopy } from '@/i18n/automationConnectionsCopy';
 import { agentPolicyFacts, connectionActionTone, providerActionLabel, providerRouteTone } from './connections.logic';
 
 import { Button } from '@/components/ui/button';
@@ -276,6 +279,14 @@ export const AgentConnectionPlanPanel = ({
   onConfigureBinding?: (bindingKey: string) => void;
   onChooseProviderRoute?: (bindingKey: string, route: AgentProviderRoute) => void;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, incomplete, complete, count, ready, native, route, existing, fields, connect, planned, review,
+    details, use, configure, more] = automationConnectionsCopy[language];
+  const numbers = new Intl.NumberFormat(language);
+  const actionLabels = new Map([
+    ['ready', ready], ['native_ready', native], ['choose_route', route], ['choose_existing', existing],
+    ['complete_config', fields], ['connect_required', connect], ['planned_provider', planned],
+  ]);
   const items = Array.isArray(connectionPlan?.items) ? connectionPlan.items : [];
   if (!items.length) {
     return null;
@@ -287,13 +298,13 @@ export const AgentConnectionPlanPanel = ({
     <div className={cn(compact ? 'mt-3 rounded-xl border px-3 py-3' : 'rounded-2xl border px-4 py-4', missingCount ? 'border-amber-200 bg-amber-50/70' : 'border-emerald-200 bg-emerald-50/70')}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
-          <div className="text-sm font-semibold text-slate-950">План подключений</div>
+          <div className="text-sm font-semibold text-slate-950">{heading}</div>
           <div className="mt-1 text-xs leading-5 text-slate-600">
-            {missingCount ? 'LocalOS понял, какие доступы нужны агенту. Завершите пункты ниже перед включением.' : 'Все обязательные доступы готовы для проверки и включения.'}
+            {missingCount ? incomplete : complete}
           </div>
         </div>
         <span className={cn('rounded-full px-2.5 py-1 text-xs font-medium ring-1', missingCount ? 'bg-white text-amber-800 ring-amber-200' : 'bg-white text-emerald-800 ring-emerald-200')}>
-          {missingCount ? `${missingCount} действий` : 'готово'}
+          {missingCount ? count.replace('{count}', numbers.format(missingCount)) : ready}
         </span>
       </div>
       <div className={cn('mt-3 grid gap-2', compact ? 'sm:grid-cols-1' : 'lg:grid-cols-2')}>
@@ -303,37 +314,40 @@ export const AgentConnectionPlanPanel = ({
             .filter((integration) => Boolean(integration));
           return (
           <div key={item.key || item.provider || item.title} className="rounded-xl bg-white px-3 py-3 text-sm ring-1 ring-slate-200">
-            <div className="flex items-start justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-2">
               <div className="min-w-0">
                 <div className="font-semibold text-slate-950">{item.title || connectorLabel(item.provider)}</div>
-                <div className="mt-1 text-xs leading-5 text-slate-500">
-	                  {userFacingAgentTechText(humanizeMeta(item.capability || item.trigger || item.direction || item.provider || 'binding'))}
-                </div>
+                {language === 'ru' ? <div className="mt-1 text-xs leading-5 text-slate-500">
+                  {userFacingAgentTechText(humanizeMeta(item.capability || item.trigger || item.direction || item.provider || 'binding'))}
+                </div> : null}
               </div>
-              <span className={cn('shrink-0 rounded-full px-2 py-0.5 text-xs font-medium ring-1', connectionActionTone(item.action || ''))}>
-	                {userFacingAgentTechText(item.primary_label || humanizeMeta(item.action || 'проверить'))}
+              <span className={cn('max-w-full break-words rounded-full px-2 py-0.5 text-xs font-medium ring-1', connectionActionTone(item.action || ''))}>
+                {actionLabels.get(item.action || '') || review}
               </span>
             </div>
-	            <div className="mt-2 text-xs leading-5 text-slate-600">{userFacingAgentTechText(item.route_summary || item.explanation || bindingActionHint({ key: item.key || '', provider: item.provider || '', status: item.binding_status || '' }))}</div>
-            {item.why_blocked && item.action !== 'ready' && item.action !== 'native_ready' ? (
-              <div className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-xs leading-5 text-amber-900 ring-1 ring-amber-100">
-	                Чего не хватает: {userFacingAgentTechText(item.why_blocked)}
-              </div>
-            ) : null}
-            {item.policy_summary ? (
-              <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-2 text-xs leading-5 text-slate-700 ring-1 ring-slate-100">
-	                {userFacingAgentTechText(item.policy_summary)}
-              </div>
-            ) : null}
-            {agentPolicyFacts(item).length ? (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                {agentPolicyFacts(item).map((fact) => (
-                  <span key={`${item.key}-${fact}`} className="rounded-full bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
-                    {userFacingAgentTechText(humanizeMeta(fact))}
-                  </span>
-                ))}
-              </div>
-            ) : null}
+            <details className="mt-2 text-xs" open={language === 'ru' ? true : undefined}>
+              <summary className="cursor-pointer">{details}</summary>
+              <div className="mt-2 text-xs leading-5 text-slate-600">{userFacingAgentTechText(item.route_summary || item.explanation || bindingActionHint({ key: item.key || '', provider: item.provider || '', status: item.binding_status || '' }))}</div>
+              {item.why_blocked && item.action !== 'ready' && item.action !== 'native_ready' ? (
+                <div className="mt-2 rounded-lg bg-amber-50 px-2.5 py-2 text-xs leading-5 text-amber-900 ring-1 ring-amber-100">
+                    {userFacingAgentTechText(item.why_blocked)}
+                </div>
+              ) : null}
+              {item.policy_summary ? (
+                <div className="mt-2 rounded-lg bg-slate-50 px-2.5 py-2 text-xs leading-5 text-slate-700 ring-1 ring-slate-100">
+                    {userFacingAgentTechText(item.policy_summary)}
+                </div>
+              ) : null}
+              {agentPolicyFacts(item).length ? (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {agentPolicyFacts(item).map((fact) => (
+                    <span key={`${item.key}-${fact}`} className="rounded-full bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">
+                      {userFacingAgentTechText(humanizeMeta(fact))}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
+            </details>
             {item.provider_routes?.length ? (
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {item.provider_routes.slice(0, 5).map((route) => (
@@ -370,7 +384,7 @@ export const AgentConnectionPlanPanel = ({
                     onClick={() => onAttachExistingIntegration(integration, item.key || '')}
                     disabled={actionLoading}
                   >
-                    Использовать {integration.display_name || connectorLabel(integration.provider)}
+                    {use.replace('{service}', () => integration.display_name || connectorLabel(integration.provider))}
                   </Button>
                 ) : null)}
               </div>
@@ -384,7 +398,7 @@ export const AgentConnectionPlanPanel = ({
                   onClick={() => onConfigureBinding(item.key || '')}
                   disabled={actionLoading || !item.key}
                 >
-                  {userFacingAgentTechText(item.setup_cta?.label || `Настроить ${connectorLabel(item.provider)}`)}
+                  {(language === 'ru' && userFacingAgentTechText(item.setup_cta?.label)) || configure.replace('{service}', () => connectorLabel(item.provider))}
                 </Button>
               </div>
             ) : null}
@@ -402,7 +416,7 @@ export const AgentConnectionPlanPanel = ({
         })}
       </div>
       {compact && items.length > 3 ? (
-        <div className="mt-2 text-[11px] leading-4 text-slate-500">Ещё {items.length - 3} подключений будут видны после создания черновика.</div>
+        <div className="mt-2 text-[11px] leading-4 text-slate-500">{more.replace('{count}', numbers.format(items.length - 3))}</div>
       ) : null}
     </div>
   );
@@ -417,6 +431,8 @@ export const ProviderActionPill = ({
   onChoose?: () => void;
   disabled?: boolean;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [, , , , ready, , , , , , planned, , , , , , available, manual, unavailable, choose] = automationConnectionsCopy[language];
   if (!route) {
     return null;
   }
@@ -427,7 +443,10 @@ export const ProviderActionPill = ({
     providerRouteTone(state),
     canChoose ? 'transition hover:shadow-sm disabled:cursor-not-allowed disabled:opacity-60' : '',
   );
-  const label = `${userFacingAgentTechText(route.label || connectorLabel(route.provider))} · ${providerActionLabel(route)}`;
+  const states = new Map([['connected', ready], ['available', available], ['manual', manual], ['planned', planned], ['unavailable', unavailable]]);
+  const provider = language === 'ru' ? userFacingAgentTechText(route.label || connectorLabel(route.provider)) : connectorLabel(route.provider);
+  const action = language === 'ru' ? providerActionLabel(route) : canChoose ? choose : states.get(state) || unavailable;
+  const label = [provider, action].join(' · ');
   if (canChoose) {
     return (
       <button type="button" className={className} onClick={onChoose} disabled={disabled}>

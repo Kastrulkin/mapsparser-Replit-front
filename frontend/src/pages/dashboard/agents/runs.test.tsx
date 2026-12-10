@@ -1,3 +1,4 @@
+import { AgentConnectionPlanPanel } from './connections';
 import { buildConfidenceFacts } from './results';
 import { ActivationGateDecisionCard, AgentConfidencePanel, AgentFourAnswerStrip, AgentProductCockpit, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
@@ -351,4 +352,22 @@ it('explains scheduling blockers in Spanish while retaining the diagnostic detai
   expect(screen.getByText('Indica la hora de ejecución y la zona horaria.')).toBeVisible();
   expect(screen.getByText('Detalles de la comprobación')).toBeVisible();
   expect(screen.getByText('Укажите расписание.')).not.toBeVisible();
+});
+
+
+it('opens the correct connection from the Kazakh plan', () => {
+  const configure = vi.fn();
+  render(
+    <LanguageContext.Provider value={{ language: 'kk', t: en, setLanguage: vi.fn() }}>
+      <AgentConnectionPlanPanel connectionPlan={{ items: [{
+        key: 'sheet', title: 'Google Sheets', provider: 'google_sheets', action: 'complete_config',
+        primary_label: 'Заполните недостающие поля', why_blocked: 'Укажите таблицу.',
+      }] }} onConfigureBinding={configure} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Қосылымдар жоспары')).toBeVisible();
+  expect(screen.getByText('Жетіспейтін өрістерді толтырыңыз')).toBeVisible();
+  expect(screen.getByText('Укажите таблицу.')).not.toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Google Sheets сервисін баптау' }));
+  expect(configure).toHaveBeenCalledWith('sheet');
 });
