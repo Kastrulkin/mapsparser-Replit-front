@@ -1,0 +1,29 @@
+[
+  {
+    "task_id": "a022b6de-7161-44bf-b953-81613f4e4066",
+    "title": "Согласовать с Лией дополнение к ТЗ и участие в запросе МЮЗ. MELIORA",
+    "deadline": 1796911200000,
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "verified": true
+  },
+  {
+    "task_id": "3f6f1f6b-0b5f-469f-bc8c-7fdca713e76e",
+    "title": "Решить дальнейший шаг по Chefs Lab после напоминания 1 декабря. MELIORA",
+    "deadline": 1796979600000,
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "verified": true
+  },
+  {
+    "task_id": "3bc21072-eed8-4704-84e7-dbe874fa0931",
+    "title": "Решить дальнейший шаг по UNLIM EVENTS после отправленных примеров. MELIORA",
+    "deadline": 1796979600000,
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "verified": true
+  }
+]

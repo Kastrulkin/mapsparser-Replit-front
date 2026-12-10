@@ -57,7 +57,7 @@ def start(cursor, sender_id, scope, business, user_id, restart=False):
     job=create_operator_async_job(cursor,user_id=user_id,business_id=business or '',action_id=None,
         kind='outreach_mail_preview',payload={'sender_account_id':sender_id,'scope_type':scope,'business_id':business,
             'scope_key':key,'version':connection['version']},idempotency_key='mail-preview:'+str(uuid.uuid4()),
-        stage='Сверяем историю Gmail без импорта',max_attempts=3)
+        stage='Сверяем историю Gmail без импорта',max_attempts=8)
     cursor.execute('SELECT id,user_id,status,result_json,error_text FROM operator_async_jobs WHERE id=%s',(job['id'],))
     return public_report(cursor.fetchone(),user_id)
 

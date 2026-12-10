@@ -149,3 +149,20 @@ def test_configuration_change_after_fetch_stops_the_old_preview(preview_db):
     with pytest.raises(GmailReadError,match='configuration_changed'):service.process_job(job,reader=Reader())
     c.execute('SELECT result_json FROM operator_async_jobs WHERE id=%s',(job['id'],))
     assert c.fetchone()['result_json']['threads_checked']==0
+
+
+def test_rate_limit_requeues_saved_preview_without_losing_checkpoint(preview_db):
+    from services import operator_async_jobs as jobs
+    from services.outreach_gmail_reader import GmailReadError
+    conn,sender,work=preview_db;job=running_job(conn,sender);c=conn.cursor()
+    saved={'threads_checked':20,'checkpoint':{'pending':['remaining'],'seen':['saved']}}
+    assert jobs.update_operator_async_job(c,job_id=str(job['id']),status='failed',progress=25,stage='Error',result=saved,error='gmail_temporarily_unavailable',lease_token=str(job['lease_token']))
+    job.update(attempt_count=1,max_attempts=8)
+    assert jobs.requeue_transient_mail_job(c,job,GmailReadError('gmail_temporarily_unavailable'))
+    c.execute('SELECT * FROM operator_async_jobs WHERE id=%s',(job['id'],));row=c.fetchone()
+    assert row['status']=='queued' and row['result_json']==saved and row['error_text'] is None
+    assert row['completed_at'] is None and row['lease_token'] is None
+    c.execute('SELECT EXTRACT(EPOCH FROM next_attempt_at-NOW()) seconds FROM operator_async_jobs WHERE id=%s',(job['id'],))
+    assert 59<=c.fetchone()['seconds']<=61
+    assert not jobs.requeue_transient_mail_job(c,job,GmailReadError('gmail_authorization_required'))
+    assert not jobs.requeue_transient_mail_job(c,{**job,'attempt_count':8},GmailReadError('gmail_temporarily_unavailable'))

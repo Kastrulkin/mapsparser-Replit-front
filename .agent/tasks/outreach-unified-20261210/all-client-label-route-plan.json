@@ -1,0 +1,74 @@
+[
+  {
+    "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+    "scope_type": "business",
+    "label_id": "Label_12",
+    "label_name": "Jinlian"
+  },
+  {
+    "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+    "scope_type": "business",
+    "label_id": "Label_13",
+    "label_name": "Maley"
+  },
+  {
+    "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+    "scope_type": "business",
+    "label_id": "Label_14",
+    "label_name": "Альфа Моторс"
+  },
+  {
+    "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+    "scope_type": "business",
+    "label_id": "Label_15",
+    "label_name": "ГАРАНТ ДВ"
+  },
+  {
+    "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+    "scope_type": "business",
+    "label_id": "Label_16",
+    "label_name": "Каток"
+  },
+  {
+    "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+    "scope_type": "business",
+    "label_id": "Label_17",
+    "label_name": "Весёлая расчёска/Энгельса 154"
+  },
+  {
+    "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+    "scope_type": "business",
+    "label_id": "Label_18",
+    "label_name": "Весёлая расчёска/Долгоозёрная 14"
+  },
+  {
+    "business_id": null,
+    "scope_type": "platform",
+    "label_id": "Label_19",
+    "label_name": "LocalOS/Аутрич"
+  },
+  {
+    "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+    "scope_type": "business",
+    "label_id": "Label_9",
+    "label_name": "Органика / партнёрства"
+  },
+  {
+    "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+    "scope_type": "business",
+    "label_id": "Label_7",
+    "label_name": "Raschyoska/Engelsa-154/2026-10-23"
+  },
+  {
+    "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+    "scope_type": "business",
+    "label_id": "Label_8",
+    "label_name": "Raschyoska/Dolgoozyornaya-14/2026-10-23"
+  },
+  {
+    "label_id": "Label_20",
+    "label_name": "Оливер",
+    "scope_type": "business",
+    "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba"
+  }
+]

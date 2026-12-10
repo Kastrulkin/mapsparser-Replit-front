@@ -479,6 +479,20 @@ class _OperatorJobHeartbeat:
                 database.close()
 
 
+def requeue_transient_mail_job(cursor, job, error):
+    from services.outreach_gmail_reader import GmailReadError
+    if (job.get('kind') not in {'outreach_mail_preview','outreach_mail_sync'}
+            or not isinstance(error,GmailReadError) or str(error)!='gmail_temporarily_unavailable'
+            or job.get('attempt_count',1)>=job.get('max_attempts',3)):
+        return False
+    delay=min(900,60*(2**max(0,job.get('attempt_count',1)-1)))
+    cursor.execute("""UPDATE operator_async_jobs SET status='queued',error_text=NULL,completed_at=NULL,
+        next_attempt_at=NOW()+make_interval(secs => %s),stage='Google временно ограничил запросы. Повторим после паузы',
+        updated_at=NOW() WHERE id=%s AND kind=%s AND status='failed' AND lease_token IS NULL""",
+        (delay,job['id'],job['kind']))
+    return bool(cursor.rowcount)
+
+
 def process_next_operator_async_job(*, background: bool = False, background_only: bool = False) -> dict[str, Any] | None:
     """Claim and execute one LocalOS-owned durable job.
 
@@ -693,6 +707,7 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                 result=failure_result,
                 lease_token=lease_token,
             )
+            mail_requeued = requeue_transient_mail_job(fail_db.conn.cursor(), claimed, exc) if failed_update else False
             if failed_update and kind in {"disk_import_scan","disk_import_file"} and claimed.get('attempt_count',1) < claimed.get('max_attempts',5):
                 delay=min(300,5*(2**claimed.get('attempt_count',1)))
                 fail_db.conn.cursor().execute("""UPDATE operator_async_jobs SET status='queued',next_attempt_at=NOW()+make_interval(secs => %s),completed_at=NULL
@@ -713,6 +728,6 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             fail_db.conn.commit()
         finally:
             fail_db.close()
-        return {"id": job_id, "kind": kind, "status": "failed", "error": str(exc)}
+        return {"id": job_id, "kind": kind, "status": "queued" if mail_requeued else "failed", "error": str(exc)}
     finally:
         heartbeat.stop()

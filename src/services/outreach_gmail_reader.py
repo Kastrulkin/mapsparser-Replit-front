@@ -89,6 +89,7 @@ class GmailReader:
             safe_reasons=sorted(reasons & {'accessNotConfigured','SERVICE_DISABLED','insufficientPermissions','ACCESS_TOKEN_SCOPE_INSUFFICIENT','authError','dailyLimitExceeded','userRateLimitExceeded','rateLimitExceeded','domainPolicy'})
             logging.getLogger(__name__).warning('Gmail read rejected: status=%s reasons=%s',response.status_code,','.join(safe_reasons) or 'unknown')
             if reasons & {'accessNotConfigured','SERVICE_DISABLED'}:raise GmailReadError('gmail_api_not_enabled')
+            if reasons & {'rateLimitExceeded','userRateLimitExceeded','dailyLimitExceeded'}:raise GmailReadError('gmail_temporarily_unavailable')
             raise GmailReadError('gmail_authorization_required')
         if response.status_code == 429 or response.status_code >= 500:
             raise GmailReadError('gmail_temporarily_unavailable')

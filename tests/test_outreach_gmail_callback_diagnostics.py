@@ -46,3 +46,16 @@ def test_disabled_gmail_api_is_reported_without_asking_for_reauthorization(monke
     monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
     with pytest.raises(GmailReadError,match='^gmail_api_not_enabled$'):
         gmail.GmailReader('private').get('profile')
+
+
+import pytest
+
+@pytest.mark.parametrize('reason',['rateLimitExceeded','userRateLimitExceeded','dailyLimitExceeded'])
+def test_gmail_quota_is_temporary_not_revoked_authorization(monkeypatch,reason):
+    from services import outreach_gmail_reader as gmail
+    class Response:
+        status_code=403
+        def json(self):return {'error':{'errors':[{'reason':reason}]}}
+    monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+    with pytest.raises(GmailReadError,match='^gmail_temporarily_unavailable$'):
+        gmail.GmailReader('private').labels()
