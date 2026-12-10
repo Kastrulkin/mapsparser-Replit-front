@@ -1,3 +1,5 @@
+import { partnershipCandidateCardCopy } from '@/i18n/partnershipCandidateCardCopy';
+import { localizedCalendarDate } from '@/i18n/localizedCalendarDate';
 import { partnershipSearchSummaryCopy } from '@/i18n/partnershipSearchSummaryCopy';
 import { partnershipBulkCopy } from '@/i18n/partnershipBulkCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -391,6 +393,8 @@ const EditableLeadBasics = ({
   loading: boolean;
   onSave: (leadId: string, patch: LeadBasicsPatch) => Promise<void>;
 }) => {
+  const { language } = useLanguage();
+  const [, , , [untitled, noAddress, edit, heading, name, category, city, address, cancel, saveLabel]] = partnershipCandidateCardCopy[language];
   const shouldStartEditing = isPlaceholderPartnerName(lead.name);
   const [isEditing, setIsEditing] = useState(shouldStartEditing);
   const [draft, setDraft] = useState<LeadBasicsPatch>(() => getLeadBasicsDraft(lead));
@@ -419,12 +423,12 @@ const EditableLeadBasics = ({
       <div className="min-w-0">
         <div className="flex min-w-0 items-start gap-2">
           <div className="min-w-0 flex-1">
-            <div className="break-words text-base font-semibold leading-snug text-foreground">{lead.name || 'Без названия'}</div>
+            <div className="break-words text-base font-semibold leading-snug text-foreground">{lead.name || untitled}</div>
             <div className="mt-1 line-clamp-2 text-sm text-slate-500">{lead.category || '—'} · {lead.city || '—'}</div>
-            <div className="mt-1 line-clamp-1 text-sm text-slate-400">{lead.address || 'Адрес не указан'}</div>
+            <div className="mt-1 line-clamp-1 text-sm text-slate-400">{lead.address || noAddress}</div>
           </div>
           <Button size="sm" variant="ghost" onClick={() => setIsEditing(true)} disabled={loading} className="shrink-0 text-slate-500">
-            Править
+            {edit}
           </Button>
         </div>
       </div>
@@ -434,42 +438,42 @@ const EditableLeadBasics = ({
   return (
     <div className="rounded-2xl border border-sky-200 bg-sky-50/70 p-3">
       <div className="mb-2 text-xs font-semibold uppercase tracking-wide text-sky-900">
-        Данные партнёра
+        {heading}
       </div>
       <div className="grid gap-2 md:grid-cols-2">
         <Input
           value={draft.name}
           onChange={(event) => setDraft((previous) => ({ ...previous, name: event.target.value }))}
-          placeholder="Название партнёра"
+          aria-label={name} placeholder={name}
           className="bg-white"
         />
         <Input
           value={draft.category}
           onChange={(event) => setDraft((previous) => ({ ...previous, category: event.target.value }))}
-          placeholder="Категория"
+          aria-label={category} placeholder={category}
           className="bg-white"
         />
         <Input
           value={draft.city}
           onChange={(event) => setDraft((previous) => ({ ...previous, city: event.target.value }))}
-          placeholder="Город"
+          aria-label={city} placeholder={city}
           className="bg-white"
         />
         <Input
           value={draft.address}
           onChange={(event) => setDraft((previous) => ({ ...previous, address: event.target.value }))}
-          placeholder="Адрес"
+          aria-label={address} placeholder={address}
           className="bg-white"
         />
       </div>
       <div className="mt-2 flex flex-wrap justify-end gap-2">
         {!shouldStartEditing ? (
           <Button size="sm" variant="ghost" onClick={() => { setDraft(getLeadBasicsDraft(lead)); setIsEditing(false); }} disabled={loading}>
-            Отмена
+            {cancel}
           </Button>
         ) : null}
         <Button size="sm" onClick={() => void save()} disabled={loading || !draft.name.trim() || !hasChanges} className="bg-slate-950 text-white hover:bg-slate-800">
-          Сохранить данные
+          {saveLabel}
         </Button>
       </div>
     </div>
@@ -908,6 +912,17 @@ export const PartnershipPipelineList = ({
     [lastSearchTitle, lastSearchHint, source, topSource], metrics,
     [enrich, moveToPilot, quickFlow, prepareQueue, clearFilter]] = partnershipSearchSummaryCopy[language];
   const [total, read, enriched, contacts, ready, audited, matched, drafted, approved, queued, sent, interested] = metrics;
+  const [[reasonLabel, followUp, pipelineLabel, stageName, groupName, businessLabel, phone, email],
+    [nextStep, proposalTitle, proposalHint, prepared, openProposal, prepare, manual],
+    [more, collection, notStarted, sources, provider, openSource, template, postponeLead, irrelevant,
+      remove, details, findContacts, resume, start]] = partnershipCandidateCardCopy[language];
+  const displayedStage = (value?: string) => {
+    const key = String(value || '').trim().toLowerCase();
+    const aliases: Record<string, string> = {
+      imported: 'unprocessed', qualified: 'in_progress', deferred: 'postponed', disqualified: 'not_relevant',
+    };
+    return stageOptions.find(option => option.value === (aliases[key] ?? (key || 'unprocessed')))?.label || value || '—';
+  };
   const formatMetric = (value: number | undefined) => typeof value === 'number' && Number.isFinite(value)
     ? numberFormat.format(value)
     : '—';
@@ -1060,19 +1075,19 @@ export const PartnershipPipelineList = ({
                   <input className="mt-1" type="checkbox" aria-label={selectCompany.replace('{company}', lead.name || lead.id)} checked={selectedLeadIds.includes(lead.id)} onChange={(event) => onToggleLeadSelection(lead.id, event.target.checked)} />
                   <div className="min-w-0 flex-1">
                     <EditableLeadBasics lead={lead} loading={loading} onSave={onSaveLeadBasics} />
-                    {lead.deferred_reason ? <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-900">Отложено: {lead.deferred_reason}</div> : null}
-                    {lead.deferred_until ? <div className="mt-1 text-xs text-amber-800">Вернуться: {new Date(String(lead.deferred_until)).toLocaleDateString('ru-RU')}</div> : null}
+                    {lead.deferred_reason ? <div className="mt-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-1 text-xs text-amber-900">{reasonLabel}: {lead.deferred_reason}</div> : null}
+                    {lead.deferred_until ? <div className="mt-1 text-xs text-amber-800">{followUp}: {localizedCalendarDate(language, lead.deferred_until)}</div> : null}
                     <div className="mt-2 flex flex-wrap gap-1.5">
-                      <span className={mutedPillClass}><span className="truncate">Воронка: {shortStatusLabel(lead.pipeline_status || 'unprocessed')}</span></span>
-                      <span className={mutedPillClass}><span className="truncate">Этап: {shortStatusLabel(lead.partnership_stage || 'новый')}</span></span>
-                      <span className={mutedPillClass}><span className="truncate">Когорта: {lead.pilot_cohort || 'резерв'}</span></span>
-                      {lead.client_business_name ? <span className={mutedPillClass}><span className="max-w-[220px] truncate">Лид-партнёр · {lead.client_business_name}</span></span> : null}
+                      <span className={mutedPillClass}><span className="truncate">{pipelineLabel}: {displayedStage(lead.pipeline_status)}</span></span>
+                      <span className={mutedPillClass}><span className="truncate">{stageName}: {displayedStage(lead.partnership_stage)}</span></span>
+                      <span className={mutedPillClass}><span className="truncate">{groupName}: {pilotCohortOptions.find(option => option.value === lead.pilot_cohort)?.label || lead.pilot_cohort || '—'}</span></span>
+                      {lead.client_business_name ? <span className={mutedPillClass}><span className="max-w-[220px] truncate">{businessLabel} · {lead.client_business_name}</span></span> : null}
                       {lead.source_provider ? <span className={mutedPillClass}><span className="max-w-[180px] truncate">{sourceProviderLabel(lead.source_provider)}</span></span> : null}
-                      {lead.rating ? <span className={mutedPillClass}>★ {lead.rating}{lead.reviews_count ? ` · ${lead.reviews_count}` : ''}</span> : null}
+                      {lead.rating ? <span className={mutedPillClass}>★ {numberFormat.format(Number(lead.rating))}{lead.reviews_count ? ` · ${numberFormat.format(Number(lead.reviews_count))}` : ''}</span> : null}
                     </div>
                     <div className="mt-2 flex flex-wrap gap-2 text-xs">
-                      <span className={lead.phone ? 'text-emerald-700' : 'text-slate-400'}>Телефон {lead.phone ? '✓' : '—'}</span>
-                      <span className={lead.email ? 'text-emerald-700' : 'text-slate-400'}>Email {lead.email ? '✓' : '—'}</span>
+                      <span className={lead.phone ? 'text-emerald-700' : 'text-slate-400'}>{phone} {lead.phone ? '✓' : '—'}</span>
+                      <span className={lead.email ? 'text-emerald-700' : 'text-slate-400'}>{email} {lead.email ? '✓' : '—'}</span>
                       <span className={lead.telegram_url ? 'text-emerald-700' : 'text-slate-400'}>Telegram {lead.telegram_url ? '✓' : '—'}</span>
                       <span className={lead.whatsapp_url ? 'text-emerald-700' : 'text-slate-400'}>WhatsApp {lead.whatsapp_url ? '✓' : '—'}</span>
                     </div>
@@ -1088,23 +1103,23 @@ export const PartnershipPipelineList = ({
                     {leadHasMatchResult(lead) ? <div className="mt-3 rounded-xl bg-orange-50/70 px-3 py-3 shadow-[inset_0_0_0_1px_rgba(249,115,22,0.18)]">
                       <div className="flex flex-col gap-3 xl:flex-row xl:items-start xl:justify-between">
                         <div>
-                          <div className="text-xs font-semibold uppercase tracking-wide text-orange-800">Следующий шаг</div>
-                          <div className="mt-1 text-sm font-semibold text-orange-950">Подготовить предложение для партнёра</div>
+                          <div className="text-xs font-semibold uppercase tracking-wide text-orange-800">{nextStep}</div>
+                          <div className="mt-1 text-sm font-semibold text-orange-950">{proposalTitle}</div>
                           <div className="mt-1 text-[11px] leading-relaxed text-orange-800">
-                            LocalOS соберёт найденные факты, совместимость и следующий шаг в одну страницу. Перед отправкой вы всё проверите.
+                            {proposalHint}
                           </div>
                           {lead.sales_room_status ? (
-                            <div className="mt-1 text-[11px] font-medium text-emerald-700">Предложение уже подготовлено</div>
+                            <div className="mt-1 text-[11px] font-medium text-emerald-700">{prepared}</div>
                           ) : null}
                         </div>
                         <div className="flex flex-wrap gap-2 xl:justify-end">
                           {lead.sales_room_url ? (
                             <Button size="sm" variant="outline" onClick={() => window.open(lead.sales_room_url, '_blank', 'noopener,noreferrer')} disabled={loading}>
-                              Открыть комнату
+                              {openProposal}
                             </Button>
                           ) : null}
                           <Button size="sm" onClick={() => onPrepareSalesRoom(lead.id, 'audited')} disabled={loading} className="min-h-10">
-                            Подготовить предложение
+                            {prepare}
                           </Button>
                           <Button
                             size="sm"
@@ -1113,38 +1128,38 @@ export const PartnershipPipelineList = ({
                             onClick={() => onMarkManualContact(lead.id)}
                             disabled={loading}
                           >
-                            Отправлено вручную
+                            {manual}
                           </Button>
                         </div>
                       </div>
                     </div> : null}
                     <details className="mt-3 text-xs text-slate-500">
-                      <summary className="flex min-h-10 cursor-pointer items-center font-medium text-slate-500">Дополнительные действия и технические детали</summary>
+                      <summary className="flex min-h-10 cursor-pointer items-center font-medium text-slate-500">{more}</summary>
                       <div className="mt-2 space-y-1 rounded-xl bg-slate-50 p-3">
-                        <div>Парсинг: {lead.parse_status || 'не запускался'}{lead.parse_updated_at ? ` · ${new Date(lead.parse_updated_at).toLocaleString('ru-RU')}` : ''}</div>
-                        {Array.isArray(lead.matching_sources_json) && lead.matching_sources_json.length > 1 ? <div>Объединено источников: {lead.matching_sources_json.length}</div> : null}
-                        {lead.enrich_payload_json?.provider ? <div>Источник данных: {lead.enrich_payload_json.provider}</div> : null}
+                        <div>{collection}: {lead.parse_status || notStarted}{lead.parse_updated_at ? ` · ${new Date(lead.parse_updated_at).toLocaleString(language)}` : ''}</div>
+                        {Array.isArray(lead.matching_sources_json) && lead.matching_sources_json.length > 1 ? <div>{sources}: {numberFormat.format(lead.matching_sources_json.length)}</div> : null}
+                        {lead.enrich_payload_json?.provider ? <div>{provider}: {lead.enrich_payload_json.provider}</div> : null}
                         {lead.parse_error ? <div className="text-red-600">{lead.parse_error}</div> : null}
-                        {lead.source_url ? <a href={lead.source_url} target="_blank" rel="noreferrer" className="break-all text-blue-600 underline">Открыть источник</a> : null}
+                        {lead.source_url ? <a href={lead.source_url} target="_blank" rel="noreferrer" className="break-all text-blue-600 underline">{openSource}</a> : null}
                         <div className="flex flex-wrap gap-2 pt-3">
-                          <Button variant="outline" size="sm" onClick={() => onPrepareSalesRoom(lead.id, 'template')} disabled={loading}>Предложение без подготовки данных</Button>
-                          <Button variant="outline" size="sm" onClick={() => onUpdateLeadStage(lead.id, 'postponed', 'Партнёр отложен на потом', { deferredReason: deferredReasonInput.trim() || lead.deferred_reason || '', deferredUntil: deferredUntilInput || String(lead.deferred_until || '').slice(0, 10) || '' })} disabled={loading}>Отложить</Button>
-                          <Button variant="outline" size="sm" onClick={() => onUpdateLeadStage(lead.id, 'not_relevant', 'Партнёр помечен как неактуальный', { deferredReason: '', deferredUntil: '' })} disabled={loading}>Неактуален</Button>
-                          <Button variant="outline" size="sm" onClick={() => onDeleteLead(lead.id)} disabled={loading}>Удалить</Button>
+                          <Button variant="outline" size="sm" onClick={() => onPrepareSalesRoom(lead.id, 'template')} disabled={loading}>{template}</Button>
+                          <Button variant="outline" size="sm" onClick={() => onUpdateLeadStage(lead.id, 'postponed', 'Партнёр отложен на потом', { deferredReason: deferredReasonInput.trim() || lead.deferred_reason || '', deferredUntil: deferredUntilInput || String(lead.deferred_until || '').slice(0, 10) || '' })} disabled={loading}>{postponeLead}</Button>
+                          <Button variant="outline" size="sm" onClick={() => onUpdateLeadStage(lead.id, 'not_relevant', 'Партнёр помечен как неактуальный', { deferredReason: '', deferredUntil: '' })} disabled={loading}>{irrelevant}</Button>
+                          <Button variant="outline" size="sm" onClick={() => onDeleteLead(lead.id)} disabled={loading}>{remove}</Button>
                         </div>
                       </div>
                     </details>
                   </div>
                 </div>
                 <div className="flex shrink-0 flex-wrap gap-2 lg:max-w-[360px] lg:justify-end">
-                  <Button variant="outline" size="sm" className="min-h-10" onClick={() => onOpenLead(lead.id)} disabled={loading}>Вся информация</Button>
+                  <Button variant="outline" size="sm" className="min-h-10" onClick={() => onOpenLead(lead.id)} disabled={loading}>{details}</Button>
                   <Button variant="outline" size="sm" className="min-h-10" onClick={() => onEnrichContacts(lead.id)} disabled={loading}>
                     {activeLeadAction?.leadId === lead.id && activeLeadAction.action === 'enrich' ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
-                    Найти контакты
+                    {findContacts}
                   </Button>
                   {['', 'unprocessed', 'postponed'].includes(String(lead.pipeline_status || '').toLowerCase()) || String(lead.partnership_stage || '').toLowerCase() === 'deferred' ? (
                     <Button size="sm" className="min-h-10 bg-slate-950 text-white hover:bg-slate-800" onClick={() => onUpdateLeadStage(lead.id, 'in_progress', 'Партнёр добавлен в работу', { deferredReason: '', deferredUntil: '' })} disabled={loading}>
-                      {String(lead.pipeline_status || '').toLowerCase() === 'postponed' || String(lead.partnership_stage || '').toLowerCase() === 'deferred' ? 'Вернуть в работу' : 'Взять в работу'}
+                      {String(lead.pipeline_status || '').toLowerCase() === 'postponed' || String(lead.partnership_stage || '').toLowerCase() === 'deferred' ? resume : start}
                     </Button>
                   ) : null}
                 </div>
