@@ -41,3 +41,5 @@
 Отдельное наблюдение инфраструктуры: Telegram bot healthcheck не проходит (нет recent_poll, getMe даёт сетевой URLError). Никаких токенов/прав/сетевых настроек Telegram этим выпуском не меняли; это не доказательство неисправности Gmail. Свежесть Gmail проверяется отдельно.
 
 Итоговая read-only сверка 10.12.2026 19:14:38 МСК: все 11 scopes complete, source version4, error NULL, max age 116 сек. Ни одного ручного sync для этого доказательства не запускали. Conflicts/unlinked/duplicate provider keys=0, 2190 веток /4611 сообщений. Extra СПА waiting_partner (3), MIUZ needs_reply (5), Chefs/Анлим waiting_partner (4/4), по одной задаче у трёх Meliora. Срок МЮЗ 10.12 17:00 уже просрочен и сохранён; Chefs/Анлим 11.12 12:00. Live JSON, hashes и health приложены. Сырые письма и OAuth secrets в git не добавляются.
+
+Повторное read-only наблюдение после выпуска: timestamps продвинулись автоматически во всех 11 scopes; complete=true, max age113сек, error NULL, counts2190/4611 неизменны. Ни ручной sync, ни maintenance warmup между двумя снимками не запускались. Доказательство: auto-steady-state.json.

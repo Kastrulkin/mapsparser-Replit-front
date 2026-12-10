@@ -1,0 +1,125 @@
+{
+  "read_enabled": true,
+  "auto_sync": true,
+  "version": 4,
+  "error": null,
+  "counts": [
+    {
+      "status": "active",
+      "n": 2190
+    }
+  ],
+  "messages": 4611,
+  "scopes": [
+    {
+      "name": "Maley — студия эстетики лица и тела",
+      "scope": "business",
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "complete": true,
+      "checked_at": "2026-12-10T16:16:09.282776+00:00",
+      "age_seconds": 59,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Весёлая расчёска",
+      "scope": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "complete": true,
+      "checked_at": "2026-12-10T16:16:19.903066+00:00",
+      "age_seconds": 49,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "ГАРАНТ ДВ",
+      "scope": "business",
+      "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "complete": true,
+      "checked_at": "2026-12-10T16:16:41.124592+00:00",
+      "age_seconds": 27,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Органика",
+      "scope": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "complete": true,
+      "checked_at": "2026-12-10T16:16:51.774280+00:00",
+      "age_seconds": 17,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "MELIORA - Design House",
+      "scope": "business",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "complete": true,
+      "checked_at": "2026-12-10T16:17:02.698777+00:00",
+      "age_seconds": 6,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Оливер",
+      "scope": "business",
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "complete": true,
+      "checked_at": "2026-12-10T16:15:15.505221+00:00",
+      "age_seconds": 113,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Каток",
+      "scope": "business",
+      "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "complete": true,
+      "checked_at": "2026-12-10T16:15:26.395610+00:00",
+      "age_seconds": 102,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Весёлая расчёска",
+      "scope": "business",
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "complete": true,
+      "checked_at": "2026-12-10T16:15:37.176591+00:00",
+      "age_seconds": 91,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Альфа Моторс",
+      "scope": "business",
+      "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "complete": true,
+      "checked_at": "2026-12-10T16:15:47.818660+00:00",
+      "age_seconds": 81,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "Jinlian Vegan Ice Cream",
+      "scope": "business",
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "complete": true,
+      "checked_at": "2026-12-10T16:15:58.595802+00:00",
+      "age_seconds": 70,
+      "history_id": "1335740",
+      "pending": null
+    },
+    {
+      "name": "LocalOS",
+      "scope": "platform",
+      "business_id": null,
+      "complete": true,
+      "checked_at": "2026-12-10T16:16:30.465004+00:00",
+      "age_seconds": 38,
+      "history_id": "1335740",
+      "pending": null
+    }
+  ]
+}
