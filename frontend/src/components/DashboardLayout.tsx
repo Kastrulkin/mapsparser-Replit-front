@@ -2,6 +2,7 @@ import { dashboardWebAnalyticsPlanCopy } from "@/i18n/dashboardWebAnalyticsPlanC
 import { dashboardContentPlanCopy } from "@/i18n/dashboardContentPlanCopy";
 import { dashboardAverageTicketPlanCopy } from "@/i18n/dashboardAverageTicketPlanCopy";
 import { dashboardFinancePlanCopy } from "@/i18n/dashboardFinancePlanCopy";
+import { dashboardOperatorPlanCopy } from '@/i18n/dashboardOperatorPlanCopy';
 import { dashboardProgressPlanCopy } from "@/i18n/dashboardProgressPlanCopy";
 import { dashboardMapsPlanCopy } from "@/i18n/dashboardMapsPlanCopy";
 import { dashboardPlanCopy } from "@/i18n/dashboardPlanCopy";
@@ -58,12 +59,12 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/card', capability: 'maps', title: dashboardMapsPlanCopy.ru[0], hint: dashboardMapsPlanCopy.ru[1], previewItems: dashboardMapsPlanCopy.ru.slice(2, 5), nextAction: dashboardMapsPlanCopy.ru[5] },
   { path: '/dashboard/web-analytics', capability: 'web_analytics', title: dashboardWebAnalyticsPlanCopy.ru[0], hint: dashboardWebAnalyticsPlanCopy.ru[1], previewItems: dashboardWebAnalyticsPlanCopy.ru.slice(2, 5), nextAction: dashboardWebAnalyticsPlanCopy.ru[5] },
   { path: '/dashboard/finance', capability: 'finance', title: dashboardFinancePlanCopy.ru[0], hint: dashboardFinancePlanCopy.ru[1], previewItems: dashboardFinancePlanCopy.ru.slice(2, 5), nextAction: dashboardFinancePlanCopy.ru[5] },
-  { path: '/dashboard/work-journal', capability: 'operator', title: 'Рабочий журнал', hint: 'Работа команды через Оператора', previewItems: ['Наблюдения', 'Рекомендации', 'Правила владельца'], nextAction: 'Выберите доступный тариф управления.' },
+  { path: '/dashboard/work-journal', capability: 'operator', title: dashboardOperatorPlanCopy.ru.journal[0], hint: dashboardOperatorPlanCopy.ru.journal[1], previewItems: dashboardOperatorPlanCopy.ru.journal.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.journal[5] },
   { path: '/dashboard/average-ticket', capability: 'average_ticket', title: dashboardAverageTicketPlanCopy.ru[0], hint: dashboardAverageTicketPlanCopy.ru[1], previewItems: dashboardAverageTicketPlanCopy.ru.slice(2, 5), nextAction: dashboardAverageTicketPlanCopy.ru[5] },
   { path: '/dashboard/content', capability: 'social_content', title: dashboardContentPlanCopy.ru[0], hint: dashboardContentPlanCopy.ru[1], previewItems: dashboardContentPlanCopy.ru.slice(2, 5), nextAction: dashboardContentPlanCopy.ru[5] },
   { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость входит в тариф «Привлечение»', hint: 'Проверки и рекомендации по AI-выдаче входят в контур привлечения.', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'], nextAction: 'После оплаты вернём вас к первой проверке AI-выдачи.' },
   { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
-  { path: '/dashboard/operator', capability: 'operator', title: 'Оператор входит в тариф «Управление»', hint: 'Единый рабочий центр задач и запусков доступен на старшем тарифе.', previewItems: ['Единая очередь задач', 'Черновики с ручным подтверждением', 'Журнал запусков и ошибок'], nextAction: 'После оплаты Оператор покажет первую задачу, которая требует вашего решения.' },
+  { path: '/dashboard/operator', capability: 'operator', title: dashboardOperatorPlanCopy.ru.operator[0], hint: dashboardOperatorPlanCopy.ru.operator[1], previewItems: dashboardOperatorPlanCopy.ru.operator.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.operator[5] },
   { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: 'Telegram-радар входит в тариф «Карты»', hint: 'Сбор отраслевых публикаций доступен вместе с работой над карточкой.', previewItems: ['Темы, которые обсуждают в вашей отрасли', 'Новые возможности и риски', 'Краткая ежедневная сводка'], nextAction: 'После оплаты сохраним ваши ключевые темы и запустим сбор.' },
   { path: '/dashboard/agents', capability: 'agents', title: 'Автоматизация входит в тариф «Управление»', hint: 'Настройка и запуск автоматизаций доступны на старшем тарифе.', previewItems: ['Задачи по расписанию', 'Результаты и статусы', 'Ручные подтверждения важных шагов'], nextAction: 'После оплаты выберите первую повторяющуюся задачу для настройки.' },
   { path: '/dashboard/chats', capability: 'chats', title: 'Рабочие чаты входят в тариф «Управление»', hint: 'Подключение и обработка сообщений доступны на старшем тарифе.', previewItems: ['Входящие диалоги в одной очереди', 'Черновики ответов', 'Статус канала и ручная отправка'], nextAction: 'После оплаты подключите первый канал и проверьте тестовый диалог.' },
@@ -387,7 +388,9 @@ export const DashboardLayout = () => {
     : lockedPaidSection?.capability === 'finance' ? dashboardFinancePlanCopy[language]
     : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
     : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language]
-    : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language] : undefined;
+    : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language]
+    : lockedPaidSection?.path === '/dashboard/operator' ? dashboardOperatorPlanCopy[language].operator
+    : lockedPaidSection?.path === '/dashboard/work-journal' ? dashboardOperatorPlanCopy[language].journal : undefined;
   const localizedPaidSection = lockedPaidSection && sectionCopy ? {
     ...lockedPaidSection, title: sectionCopy[0], hint: sectionCopy[1],
     previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],
