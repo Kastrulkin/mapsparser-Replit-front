@@ -9,7 +9,7 @@ describe('content calendar truthful readiness', () => {
     expect(source).not.toContain('posts.length || getSelectedCount(createDraft.channels)');
   });
   it('does not display an unanalyzed photo as zero quality', () => {
-    expect(source).toContain("selectedPhoto.analysis_status !== 'analyzed' ? 'Качество ещё не оценено'");
+    expect(source).toContain("selectedPhoto.analysis_status !== 'analyzed' ? photoAdvice[14]");
   });
   it('shows a review state instead of ready when review is pending', () => {
     expect(source).toContain('needsReviewCount > 0 ? calendarCopy.needsReview : calendarCopy.contentReady');
