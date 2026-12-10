@@ -1,3 +1,4 @@
+import { automationResultCopy } from '@/i18n/automationResultCopy';
 import { localizeAutomationJournalText } from '@/i18n/automationJournalText';
 import { automationJournalCopy } from '@/i18n/automationJournalCopy';
 import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
@@ -455,6 +456,8 @@ export const JournalEntryCard = ({ entry }: { entry: AgentJournalEntry }) => {
 };
 
 export const HumanPayloadView = ({ payload }: { payload: Record<string, unknown> }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [clarify, sources] = automationResultCopy[language];
   const result = toRecordOrNull(payload.result);
   const items = Array.isArray(payload.items) ? payload.items : [];
   const missing = Array.isArray(payload.missing_information) ? payload.missing_information : [];
@@ -464,12 +467,12 @@ export const HumanPayloadView = ({ payload }: { payload: Record<string, unknown>
     <div className="mt-3 space-y-2 text-xs leading-5 text-slate-700">
       {missing.length ? (
         <div className="rounded-lg border border-amber-200 bg-amber-50 px-2 py-2 text-amber-800">
-          Нужно уточнить: {missing.map((item) => String(item)).join(', ')}
+          {clarify}: {missing.map((item) => String(item)).join(', ')}
         </div>
       ) : null}
       {provenance.length ? (
         <div className="rounded-lg bg-white px-2 py-2 ring-1 ring-slate-200">
-          Источники: {provenance.map((item) => String(item)).join(', ')}
+          {sources}: {provenance.map((item) => String(item)).join(', ')}
         </div>
       ) : null}
       {items.length ? (
@@ -499,12 +502,14 @@ const resultReplyDraftValues = (result: Record<string, unknown>): unknown[] => {
   return toRecordOrNull(result.reply_drafts) ? [result.reply_drafts] : [];
 };
 
-const resultPrimaryItems = (result: Record<string, unknown>): HumanResultPrimaryItem[] => {
+const resultPrimaryItems = (result: Record<string, unknown>, language: keyof typeof automationResultCopy): HumanResultPrimaryItem[] => {
+  const [, , replyLabel, recipient, post, draft, email, message, resultLabel, subjectLabel] = automationResultCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const replyDrafts = resultReplyDraftValues(result);
   const replies = replyDrafts.flatMap((value, index) => {
     if (typeof value === 'string' && value.trim()) {
       return [{
-        label: replyDrafts.length > 1 ? `Готовый ответ ${index + 1}` : 'Готовый ответ',
+        label: replyDrafts.length > 1 ? `${replyLabel} ${numbers.format(index + 1)}` : replyLabel,
         text: value.trim(),
       }];
     }
@@ -514,26 +519,26 @@ const resultPrimaryItems = (result: Record<string, unknown>): HumanResultPrimary
     if (!text) return [];
     const context = nonEmptyText(item.review_text || item.review || item.recipient || item.author_name);
     return [{
-      label: replyDrafts.length > 1 ? `Готовый ответ ${index + 1}` : 'Готовый ответ',
+      label: replyDrafts.length > 1 ? `${replyLabel} ${numbers.format(index + 1)}` : replyLabel,
       text,
-      context: context ? `Для: ${context}` : undefined,
+      context: context ? `${recipient}: ${context}` : undefined,
     }];
   });
   if (replies.length) return replies;
 
   const directCandidates = [
-    { key: 'post_text', label: 'Готовый текст поста' },
-    { key: 'draft_text', label: 'Готовый черновик' },
-    { key: 'reply', label: 'Готовый ответ' },
-    { key: 'body', label: 'Готовое письмо' },
-    { key: 'message', label: 'Готовое сообщение' },
-    { key: 'text', label: 'Готовый результат' },
+    { key: 'post_text', label: post },
+    { key: 'draft_text', label: draft },
+    { key: 'reply', label: replyLabel },
+    { key: 'body', label: email },
+    { key: 'message', label: message },
+    { key: 'text', label: resultLabel },
   ];
   for (const candidate of directCandidates) {
     const text = nonEmptyText(result[candidate.key]);
     if (!text) continue;
     const subject = candidate.key === 'body' ? nonEmptyText(result.subject) : '';
-    return [{ label: candidate.label, text, context: subject ? `Тема: ${subject}` : undefined }];
+    return [{ label: candidate.label, text, context: subject ? `${subjectLabel}: ${subject}` : undefined }];
   }
   return [];
 };
@@ -624,6 +629,7 @@ export const HumanResultView = ({
   result: Record<string, unknown>;
   resultState?: 'missing' | 'prepared' | 'saved' | 'blocked';
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
   const mapReport = getMapCardReport(result);
   if (mapReport) {
     if (mapReport.kind === 'preparation' && mapReport.preview !== true && mapReport.legacy_report !== true && runId) return <>
@@ -635,7 +641,7 @@ export const HumanResultView = ({
   }
   const savedDestination = toRecordOrNull(result.saved_destination);
   const destinationStatus = String(savedDestination?.status || '').toLowerCase();
-  const primaryItems = resultPrimaryItems(result);
+  const primaryItems = resultPrimaryItems(result, language);
   const destination = resultDestination(result);
   const technicalKeys = new Set([
     'status', 'schema', 'provider', 'capability', 'trace_id', 'run_id', 'step_id', 'source_run_id',

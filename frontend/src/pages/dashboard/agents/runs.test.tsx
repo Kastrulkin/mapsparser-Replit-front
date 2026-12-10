@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, JournalEntryCard } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, JournalEntryCard } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -78,4 +78,16 @@ it('localizes journal labels and preserves the source value', () => {
   expect(screen.getByText('Comprobación de datos de entrada')).toBeVisible();
   expect(screen.getByText('Se recibieron la tarea y las fuentes.')).toBeVisible();
   expect(screen.getByText('Registro técnico')).toBeVisible();
+});
+
+it('localizes prepared email labels without changing the result text', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <HumanPayloadView payload={{ provenance: ['CRM'], result: { body: 'Hola, equipo', subject: 'Resumen' } }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Fuentes: CRM')).toBeVisible();
+  expect(screen.getByText('Correo preparado')).toBeVisible();
+  expect(screen.getByText('Asunto: Resumen')).toBeVisible();
+  expect(screen.getByText('Hola, equipo')).toBeVisible();
 });
