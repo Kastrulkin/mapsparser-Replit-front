@@ -1,0 +1,43 @@
+{
+  "actor": "a453a8b3-3b26-4c4e-81e3-1b973d4b8755",
+  "provider_match": true,
+  "messages": [
+    {
+      "id": "19fff3b98ffa1d6c",
+      "direction": "outbound",
+      "time": "2026-08-14 07:45:23+00:00",
+      "body_sha256": "99922ba0320f3a2a55f1afb6ebeaf4db10c1c342e77f3c91f90564b3c4559da5"
+    },
+    {
+      "id": "19fff83149b605fc",
+      "direction": "inbound",
+      "time": "2026-08-14 09:03:28+00:00",
+      "body_sha256": "9af83ea85715c5dd92d20abeb472ce9fb0155e5ee28bf1b5b1af9d74cc58f8b6"
+    },
+    {
+      "id": "1a000b2d5bb3b0ad",
+      "direction": "outbound",
+      "time": "2026-08-14 14:35:14+00:00",
+      "body_sha256": "afe27cef7465dc05c6237ea0c74955e17a371e52955443c66669d0d4e6b1e74f"
+    }
+  ],
+  "tasks": [],
+  "constraints": [
+    {
+      "table_name": "lead_workstreams",
+      "conname": "ck_lead_workstreams_client",
+      "definition": "CHECK ((((workstream_type = 'localos_sales'::text) AND (client_business_id IS NULL)) OR ((workstream_type = ANY (ARRAY['client_partnership'::text, 'creator_collaboration'::text])) AND (client_business_id IS NOT NULL))))"
+    },
+    {
+      "table_name": "lead_workstreams",
+      "conname": "ck_lead_workstreams_lifecycle_status",
+      "definition": "CHECK ((lifecycle_status = ANY (ARRAY['discovered'::text, 'qualifying'::text, 'not_relevant'::text, 'qualified'::text, 'enriching'::text, 'needs_contact'::text, 'needs_evidence'::text, 'ready_for_draft'::text, 'draft'::text, 'needs_review'::text, 'approved'::text, 'campaign_active'::text, 'waiting_reply'::text, 'replied'::text, 'converted'::text, 'closed_lost'::text, 'suppressed'::text, 'needs_attention'::text])))"
+    },
+    {
+      "table_name": "lead_workstreams",
+      "conname": "ck_lead_workstreams_type",
+      "definition": "CHECK ((workstream_type = ANY (ARRAY['localos_sales'::text, 'client_partnership'::text, 'creator_collaboration'::text])))"
+    }
+  ],
+  "has_standard_owner_session": true
+}

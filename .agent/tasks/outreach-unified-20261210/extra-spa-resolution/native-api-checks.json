@@ -1,0 +1,47 @@
+{
+  "checks": [
+    {
+      "kind": "company_detail",
+      "requested_id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+      "canonical_id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+      "status": 200,
+      "locations": 7
+    },
+    {
+      "kind": "company_detail",
+      "requested_id": "3ef33e00-f2a4-4893-a73d-7cafddf68c1b",
+      "canonical_id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+      "status": 200,
+      "locations": 7
+    },
+    {
+      "kind": "map",
+      "status": 200,
+      "keys": [
+        "as_of",
+        "counts",
+        "filters",
+        "items",
+        "success",
+        "truncated"
+      ],
+      "points": 1,
+      "canonical_present": true
+    },
+    {
+      "kind": "mail_scope",
+      "scope": "platform",
+      "status": 200
+    },
+    {
+      "kind": "mail_scope",
+      "scope": "business",
+      "status": 403
+    },
+    {
+      "kind": "primary_workstream_list",
+      "status": 200,
+      "threads": 1
+    }
+  ]
+}

@@ -1,0 +1,32 @@
+[
+  {
+    "apply": true,
+    "main_lead": "c2e6f5d5-1dd0-4dd3-9cdc-d0e67603a8cf",
+    "main_workstream": "6dc6e8f3-1bc4-4d66-9d8a-71a06adc084f",
+    "client_archive_lead": "402f5ce1-cce8-4d3c-80fd-714ee18ab2d0",
+    "moved": {
+      "outreach_inbound_events": 1,
+      "outreach_thread_bindings": 1,
+      "tasks": 0
+    },
+    "tasks_before": 0,
+    "tasks_after": 0,
+    "messages_unchanged": [
+      {
+        "id": "19fff3b98ffa1d6c",
+        "body_sha256": "99922ba0320f3a2a55f1afb6ebeaf4db10c1c342e77f3c91f90564b3c4559da5"
+      },
+      {
+        "id": "19fff83149b605fc",
+        "body_sha256": "9af83ea85715c5dd92d20abeb472ce9fb0155e5ee28bf1b5b1af9d74cc58f8b6"
+      },
+      {
+        "id": "1a000b2d5bb3b0ad",
+        "body_sha256": "afe27cef7465dc05c6237ea0c74955e17a371e52955443c66669d0d4e6b1e74f"
+      }
+    ],
+    "company_identity": "native_registry_merge_completed",
+    "preserved_client_drafts": true,
+    "preserved_source_history": true
+  }
+]

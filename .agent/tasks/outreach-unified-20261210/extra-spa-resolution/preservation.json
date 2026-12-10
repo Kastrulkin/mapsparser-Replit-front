@@ -1,0 +1,238 @@
+{
+  "all_related_rows_or_explicit_dedup_evidence_preserved": true,
+  "checks": [
+    {
+      "table": "adminprospectingleadpublicoffers",
+      "column": "lead_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "lead_contact_points",
+      "column": "lead_id",
+      "before": 22,
+      "after": 22,
+      "preserved": true
+    },
+    {
+      "table": "lead_enrichment_jobs",
+      "column": "workstream_id",
+      "before": 1340,
+      "after": 1340,
+      "preserved": true
+    },
+    {
+      "table": "lead_group_items",
+      "column": "lead_id",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "lead_relationship_states",
+      "column": "workstream_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "lead_relationship_states",
+      "column": "lead_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "lead_signal_links",
+      "column": "workstream_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "lead_timeline_events",
+      "column": "lead_id",
+      "before": 1,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "lead_workstream_research",
+      "column": "workstream_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "lead_workstreams",
+      "column": "lead_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "outreach_campaigns",
+      "column": "workstream_id",
+      "before": 11,
+      "after": 11,
+      "preserved": true
+    },
+    {
+      "table": "outreach_campaigns",
+      "column": "lead_id",
+      "before": 11,
+      "after": 11,
+      "preserved": true
+    },
+    {
+      "table": "outreach_inbound_events",
+      "column": "lead_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "outreach_inbound_events",
+      "column": "workstream_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "outreach_thread_bindings",
+      "column": "workstream_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "outreach_thread_bindings",
+      "column": "lead_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "outreachmessagedrafts",
+      "column": "lead_id",
+      "before": 18,
+      "after": 18,
+      "preserved": true
+    },
+    {
+      "table": "outreachmessagedrafts",
+      "column": "workstream_id",
+      "before": 18,
+      "after": 18,
+      "preserved": true
+    },
+    {
+      "table": "outreachsendqueue",
+      "column": "lead_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "outreachsendqueue",
+      "column": "workstream_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "partnershipleadartifacts",
+      "column": "lead_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "sales_rooms",
+      "column": "lead_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "sales_rooms",
+      "column": "workstream_id",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "company_locations",
+      "before": 7,
+      "after": 7,
+      "preserved": true
+    },
+    {
+      "table": "company_identity_keys",
+      "before": 8,
+      "after": 8,
+      "preserved": true
+    },
+    {
+      "table": "company_contact_points",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "company_observations",
+      "before": 2,
+      "after": 2,
+      "preserved": true
+    },
+    {
+      "table": "business_company_links",
+      "before": 7,
+      "after": 7,
+      "preserved": true
+    },
+    {
+      "table": "outreach_mail_threads:id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "outreach_mail_messages:thread_id",
+      "before": 3,
+      "after": 3,
+      "preserved": true
+    },
+    {
+      "table": "company_relationships:subject_company_id",
+      "before": 0,
+      "after": 0,
+      "preserved": true
+    },
+    {
+      "table": "company_relationships:object_company_id",
+      "before": 0,
+      "after": 0,
+      "preserved": true
+    },
+    {
+      "table": "partnership_partner_cards:company_id",
+      "before": 0,
+      "after": 0,
+      "preserved": true
+    },
+    {
+      "table": "sales_room_messages:room_id",
+      "before": 1,
+      "after": 1,
+      "preserved": true
+    },
+    {
+      "table": "company_social_source_links",
+      "before": 2,
+      "after": 1,
+      "collapsed_source_preserved_in_canonical_evidence": true
+    }
+  ]
+}

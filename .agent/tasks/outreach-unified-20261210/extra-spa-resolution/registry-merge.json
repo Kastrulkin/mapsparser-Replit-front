@@ -1,0 +1,56 @@
+[
+  {
+    "stage": "registry_preview",
+    "status": 200,
+    "result": {
+      "action_id": "ee650aa9-2082-4bbc-9e7e-b4753cd93004",
+      "changes": [
+        "Объединить идентичность и историю",
+        "Сохранить исходный ID как merged"
+      ],
+      "companies": [
+        {
+          "canonical_name": "Extra СПА",
+          "id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+          "status": "observed"
+        },
+        {
+          "canonical_name": "Extra SPA",
+          "id": "3ef33e00-f2a4-4893-a73d-7cafddf68c1b",
+          "status": "observed"
+        }
+      ],
+      "expires_at": "Thu, 10 Dec 2026 14:57:11 GMT",
+      "requires_confirmation": true,
+      "source_company_id": "3ef33e00-f2a4-4893-a73d-7cafddf68c1b",
+      "success": true,
+      "target_company_id": "d2e37653-6403-49da-ac8f-493c580fd39e"
+    }
+  },
+  {
+    "stage": "registry_confirm",
+    "status": 200,
+    "result": {
+      "idempotent": false,
+      "result": {
+        "company_id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+        "merged_at": "2026-12-10T14:27:12.429138+00:00",
+        "source_company_id": "3ef33e00-f2a4-4893-a73d-7cafddf68c1b"
+      },
+      "success": true
+    }
+  },
+  {
+    "stage": "registry_repeat",
+    "status": 200,
+    "result": {
+      "idempotent": true,
+      "result": {
+        "company_id": "d2e37653-6403-49da-ac8f-493c580fd39e",
+        "merged_at": "2026-12-10T14:27:12.429138+00:00",
+        "source_company_id": "3ef33e00-f2a4-4893-a73d-7cafddf68c1b"
+      },
+      "success": true
+    }
+  }
+]
