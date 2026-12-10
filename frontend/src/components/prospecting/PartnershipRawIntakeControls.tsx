@@ -7,6 +7,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { LanguageContext } from '@/i18n/LanguageContext.logic';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
+import { partnershipIntakeRowError } from '@/i18n/partnershipIntakeRowErrors';
 import { partnershipIntakeImportCopy } from '@/i18n/partnershipIntakeImportCopy';
 
 type GeoProvider = 'google' | 'yandex' | 'both';
@@ -82,7 +83,7 @@ export function PartnershipRawIntakeControls({
 }: PartnershipRawIntakeControlsProps) {
   const language = useContext(LanguageContext)?.language ?? 'ru';
   const [title, intro, links, linksHint, add, refresh, upload, columns, importFile,
-    download, file, errors, row, invalid] = partnershipIntakeImportCopy[language];
+    download, file, errors, row] = partnershipIntakeImportCopy[language];
   const [mapTitle, mapIntro, source, yandex, both, city, cityExample, category, categoryExample,
     query, queryExample, radius, limit, find, reset] = partnershipIntakeMapCopy[language];
   const numberFormat = localizedNumberFormat(language);
@@ -148,7 +149,7 @@ export function PartnershipRawIntakeControls({
               <div className="max-h-32 space-y-1 overflow-auto">
                 {importFileErrors.map((err, idx) => (
                   <div key={`${err.row || 'x'}-${idx}`}>
-                    {row} {err.row ? numberFormat.format(err.row) : '?'}: {err.error || invalid}
+                    {row} {err.row ? numberFormat.format(err.row) : '?'}: {partnershipIntakeRowError(language, err.error)}
                   </div>
                 ))}
               </div>
