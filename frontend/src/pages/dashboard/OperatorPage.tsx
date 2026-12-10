@@ -1,4 +1,5 @@
-import { operatorResultActionsCopy } from '@/i18n/operatorResultActionsCopy';
+import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
+import { operatorResultActionsCopy, operatorResultDetailsCopy } from '@/i18n/operatorResultActionsCopy';
 import { miniAppChatCopy } from '@/i18n/miniAppChatCopy';
 import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
 import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
@@ -1271,6 +1272,9 @@ const OperatorResultActions = ({
   const drafts = 'drafts' in result ? result.drafts || [] : [];
   const { language } = useLanguage();
   const actionCopy = operatorResultActionsCopy[language];
+  const detailCopy = operatorResultDetailsCopy[language];
+  const [unnamedService, , noPrice] = cardCompressionReview[language];
+  const numberFormat = localizedNumberFormat(language);
   const [, , , , rejectAction, confirmAction, openResult] = miniAppChatCopy[language];
   const billingActionLabel = 'ui_actions' in result
     ? result.ui_actions?.find((action) => action.action === 'open_billing')?.label
@@ -1376,15 +1380,14 @@ const OperatorResultActions = ({
 
       {recoveryResult ? (
         <div className="rounded-xl border border-sky-200 bg-sky-50 px-3 py-2 text-sky-950">
-          <div className="font-semibold">Recovery refresh job</div>
-          <div>
-            Статус: {recoveryResult.status || 'blocked'}
-            {typeof recoveryResult.outstanding_credits === 'number'
-              ? `; резерв к возврату: ${recoveryResult.outstanding_credits}`
-              : ''}
-          </div>
+          <div className="font-semibold">{detailCopy[0]}</div>
+          <div>{detailCopy[4]} · {recoveryResult.status === 'released' ? detailCopy[2]
+            : recoveryResult.status === 'ready' ? detailCopy[1] : detailCopy[3]}</div>
+          {typeof recoveryResult.outstanding_credits === 'number' ? (
+            <div>{detailCopy[5]} · {numberFormat.format(recoveryResult.outstanding_credits)}</div>
+          ) : null}
           {recoveryResult.blocked_reasons?.length ? (
-            <div className="mt-1 text-sky-800">Причины: {recoveryResult.blocked_reasons.join(', ')}</div>
+            <div className="mt-1 text-sky-800">{detailCopy[6]} · {recoveryResult.blocked_reasons.join(', ')}</div>
           ) : null}
         </div>
       ) : null}
@@ -1394,11 +1397,11 @@ const OperatorResultActions = ({
           {result.new_reviews.map((review) => (
             <div key={review.id || review.external_review_id || review.text} className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold text-slate-950">{review.author_name || 'Новый отзыв'}</span>
+                <span className="font-semibold text-slate-950">{review.author_name || detailCopy[7]}</span>
                 {review.rating ? <span className="text-xs font-semibold text-slate-500">{review.rating}/5</span> : null}
                 {!review.has_response ? (
                   <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-medium text-amber-800 ring-1 ring-amber-200">
-                    без ответа
+                    {detailCopy[8]}
                   </span>
                 ) : null}
               </div>
@@ -1415,7 +1418,7 @@ const OperatorResultActions = ({
             key: item.id || item.service_id || String(index),
             original: item.before_name || '',
             description: item.before_description || '',
-            proposed: item.optimized_name || item.before_name || 'Без названия',
+            proposed: item.optimized_name || item.before_name || unnamedService,
             proposed_description: item.seo_description || '',
             has_original: Boolean(item.before_name),
             keywords: [],
@@ -1432,10 +1435,10 @@ const OperatorResultActions = ({
                 <span className="min-w-5 pt-0.5 text-right text-xs font-semibold tabular-nums text-slate-400">{index + 1}</span>
                 <div className="min-w-0 flex-1">
                   {service.category ? <div className="text-xs font-medium text-slate-500">{service.category}</div> : null}
-                  <div className="text-pretty font-semibold text-slate-950">{service.name || 'Без названия'}</div>
+                  <div className="text-pretty font-semibold text-slate-950">{service.name || unnamedService}</div>
                 </div>
                 <div className="shrink-0 font-semibold tabular-nums text-slate-700">
-                  {service.price ? `${service.price} ₽` : 'Цена не указана'}
+                  {service.price ? `${service.price} ₽` : noPrice}
                 </div>
               </div>
             </div>
@@ -1482,7 +1485,7 @@ const OperatorResultActions = ({
       <div className="flex flex-wrap gap-2">
         {approval?.action_id && approval.status === 'pending' && status === 'approval_required' && outdatedOutreachApproval ? (
           <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950">
-            Условия этого подтверждения устарели. Стоимость поиска теперь указана в кредитах LocalOS.
+            {detailCopy[9]}
             <Button type="button" size="sm" variant="outline" className="mt-2 block" onClick={() => void onSendCommand('Покажи актуальные условия и стоимость в кредитах для последнего поручения по поиску компаний и подготовь новое подтверждение запуска')}>
               {actionCopy[9]}
             </Button>
