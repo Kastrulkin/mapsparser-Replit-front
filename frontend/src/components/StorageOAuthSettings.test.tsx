@@ -39,5 +39,19 @@ it('shows localized instructions and disables saving without server encryption',
 
   expect(screen.getByRole('heading', { name: 'Almacenamiento de fotos' })).toBeVisible();
   expect(await screen.findByText('Configura la clave de cifrado del servidor para guardar secretos.')).toBeVisible();
-  expect(screen.getByRole('button', { name: 'Guardar Google Диск' })).toBeDisabled();
+  expect(screen.getByRole('button', { name: 'Guardar Google Drive' })).toBeDisabled();
+});
+
+it('shows a localized reason when saving a stale version fails', async () => {
+  vi.stubGlobal('fetch', vi.fn((_url: RequestInfo | URL, options?: RequestInit) => Promise.resolve(
+    options?.method === 'POST'
+      ? new Response(JSON.stringify({ error: 'Настройки изменились. Обновите страницу перед сохранением.' }), { status: 400 })
+      : new Response(JSON.stringify({ encryption_ready: true, items: [item] })),
+  )));
+  renderSettings('es');
+
+  await userEvent.type(await screen.findByLabelText('Client Secret · Google Drive'), 'test-secret');
+  await userEvent.click(screen.getByRole('button', { name: 'Guardar Google Drive' }));
+
+  expect(await screen.findByRole('alert')).toHaveTextContent('Recarga la página antes de guardar.');
 });

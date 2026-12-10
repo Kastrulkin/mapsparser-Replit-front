@@ -1,3 +1,4 @@
+import { storageSettingsError } from '@/i18n/storageSettingsErrors';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { storageSettingsCopy } from '@/i18n/storageSettingsCopy';
 import { voiceHeaders } from '@/components/operator/OperatorVoice.logic';
@@ -18,6 +19,7 @@ function AppForm({ app, enabled, onSaved }: { app: App; enabled: boolean; onSave
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [saved, setSaved] = useState(false);
+  const name = language === 'ru' ? app.name : app.provider === 'google' ? 'Google Drive' : 'Yandex Disk';
   const providerUrl = app.provider === 'google' ? 'https://console.cloud.google.com/auth/clients' : 'https://oauth.yandex.ru/';
   return <form className="space-y-4 rounded-lg border bg-card p-5" onSubmit={async event => {
     event.preventDefault(); setBusy(true); setError(''); setSaved(false);
@@ -25,24 +27,27 @@ function AppForm({ app, enabled, onSaved }: { app: App; enabled: boolean; onSave
       const response = await fetch('/api/operator/storage-apps', { method: 'POST', headers: { ...voiceHeaders(), 'Content-Type': 'application/json' },
         body: JSON.stringify({ provider: app.provider, client_id: client, client_secret: secret, version: app.version }) });
       const data = await response.json();
-      if (!response.ok) throw new Error(data.error || saveError);
+      if (!response.ok) {
+        setError(storageSettingsError(language, response.status, data.error, saveError));
+        return;
+      }
       setSecret(''); setSaved(true); onSaved(data);
-    } catch (caught) { setError(caught instanceof Error ? caught.message : saveError); }
+    } catch { setError(saveError); }
     finally { setBusy(false); }
   }}>
-    <h2 className="text-lg font-semibold">{app.name}</h2>
+    <h2 className="text-lg font-semibold">{name}</h2>
     <p className="text-sm text-muted-foreground">{app.secret_saved ? configured : setup}</p>
-    <a className="text-primary underline" href={providerUrl} target="_blank" rel="noreferrer">{openApp} {app.name}</a>
+    <a className="text-primary underline" href={providerUrl} target="_blank" rel="noreferrer">{openApp} {name}</a>
     <label className="block space-y-1"><span>{redirect}</span>
       <Input readOnly value={app.redirect_uri} onFocus={event => event.target.select()} /></label>
     <p className="break-all text-sm text-muted-foreground">{permission}: {app.provider === 'google' ? 'https://www.googleapis.com/auth/drive.file' : 'cloud_api:disk.app_folder'}</p>
-    <label className="block space-y-1"><span>Client ID · {app.name}</span><Input required value={client} autoComplete="off" disabled={busy || !enabled} onChange={event => { setClient(event.target.value); setSaved(false); }} /></label>
-    <label className="block space-y-1"><span>Client Secret · {app.name}</span><Input type="password" value={secret} autoComplete="new-password" required={!app.secret_saved || client !== app.client_id} disabled={busy || !enabled} onChange={event => { setSecret(event.target.value); setSaved(false); }}
+    <label className="block space-y-1"><span>Client ID · {name}</span><Input required value={client} autoComplete="off" disabled={busy || !enabled} onChange={event => { setClient(event.target.value); setSaved(false); }} /></label>
+    <label className="block space-y-1"><span>Client Secret · {name}</span><Input type="password" value={secret} autoComplete="new-password" required={!app.secret_saved || client !== app.client_id} disabled={busy || !enabled} onChange={event => { setSecret(event.target.value); setSaved(false); }}
       placeholder={app.secret_saved ? keepSecret : enterSecret} /></label>
     <p className="text-sm text-muted-foreground">{security}</p>
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     {saved && <p role="status" className="text-sm">{savedLabel}</p>}
-    <Button type="submit" disabled={busy || !enabled}>{busy ? saving : `${save} ${app.name}`}</Button>
+    <Button type="submit" disabled={busy || !enabled}>{busy ? saving : `${save} ${name}`}</Button>
   </form>;
 }
 
@@ -55,11 +60,15 @@ export function StorageOAuthSettings() {
   useEffect(() => {
     const controller = new AbortController(); setError(''); setData(null);
     void fetch('/api/operator/storage-apps', { headers: voiceHeaders(), signal: controller.signal, cache: 'no-store' })
-      .then(async response => { const body = await response.json(); if (!response.ok) throw new Error(body.error || loadError); return body; })
-      .then(body => { if (!controller.signal.aborted) setData(body); })
-      .catch(caught => { if (!controller.signal.aborted) setError(caught instanceof Error ? caught.message : loadError); });
+      .then(async response => {
+        const body = await response.json();
+        if (controller.signal.aborted) return;
+        if (response.ok) setData(body);
+        else setError(storageSettingsError(language, response.status, body.error, loadError));
+      })
+      .catch(() => { if (!controller.signal.aborted) setError(loadError); });
     return () => controller.abort();
-  }, [reload, loadError]);
+  }, [reload, language, loadError]);
   return <main className="mx-auto max-w-3xl space-y-5 pb-10">
     <Link className="text-primary underline" to="/dashboard/settings">{back}</Link>
     <h1 className="text-2xl font-semibold">{title}</h1>
