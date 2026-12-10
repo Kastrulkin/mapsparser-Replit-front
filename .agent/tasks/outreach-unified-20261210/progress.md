@@ -207,3 +207,66 @@ checkpoint (382 уже сверенных ветки сохранены). Вре
 исходной v4 onboarding-задачи, даже если после него уже идёт следующий проход;
 раньше он мог ошибочно показывать sync_running при фактически выполненном
 первоначальном импорте. Версия конфигурации по-прежнему зафиксирована на 4.
+
+
+## Полная предварительная сверка LocalOS, недоставки и устойчивость — 10.12.2026
+
+Сверка собственного LocalOS закончена: 1729 threads, 3881 non-draft messages,
+matched=1728, unlinked=1, conflicts=0. Предыдущее промежуточное сообщение о полной
+привязке всех веток уточнено: одна не имеет однозначной связи; компания не создаётся.
+Полный импорт ещё идёт; на момент этой записи превышена половина архива.
+
+Клиентские области прошли первоначальный импорт: 312 threads / 451 messages.
+Все четыре первоначальных конфликта исправлены. Оставшаяся unlinked-ветка Органики
+оказалась самостоятельным Gmail DSN для shokirov10@inbox.ru, а не новой компанией.
+По существующему контакту она связана с workstream Восточные сладости dbfbad61-...
+Новых leads/companies/tasks не создано. Её тип исправлен с out_of_office на
+permanent_delivery_failure (реальный status 5.7.1 / 550 spam rejection).
+
+Повторно использован _delivery_status_details существующего SMTP/IMAP-адаптера:
+добавлен MIME message/global-delivery-status с нормализацией стандартным BytesParser.
+Gmail reader получает raw только для входящих multipart/report / X-Failed-Recipients;
+preview остаётся metadata-only. Нормализация сохраняет failed recipients и original
+RFC IDs, чтобы привязать отдельный DSN к прежнему лиду внутри назначенного кабинета.
+Явный DSN-тип имеет приоритет над Auto-Submitted. Технические сообщения не становятся
+ответом человека. Replay обновляет is_human вместе с classification и исправляет
+собственные gmail_history-проекции, а также только технические reply_tracking_v1
+с тем же exact RFC + sender + workstream; ручные/человеческие события не затрагиваются.
+
+Повторно прочитаны 22 ранее загруженные технические ветки через текущий provider:
+типизация восстановлена, replay каждой дал 0 added threads/messages/conflicts.
+Бэкап до исправления: server dsn-replay-before.json; отдельно org-dsn-before.json.
+Реальный provider raw подтвердил X-Original-Message-ID и корректный recipient;
+исходный парсер до изменения выдавал system_acknowledgement для global-delivery-status.
+
+Один gmail_sync_failed на собственной загрузке не удалось повторить в rollback-only
+save_thread следующей ветки: 2 сообщения сохранялись корректно. Точный первичный
+корень того исключения не доказан. Отдельными red-тестами воспроизведены необработанные
+GET/refresh transport timeouts и ошибочная трактовка OAuth 429/5xx как отзыва доступа.
+Они теперь получают временную ошибку, сохраняя курсор; authorization-code POST
+автоматически не переигрывается. Неожиданный sync failure пишет только тип и имя
+constraint, без текста письма/провайдера. Это не заявление, что любое сетевое/DB
+исключение исправлено.
+
+Параллельные production-выкладки неоднократно перезапускали operator-worker после
+claim, оставляя running lease до штатного 300s recovery. Разовый backfill перенесён
+в Compose one-off localos-gmail-backfill-20261210 с существующим outreach-worker
+image/env/mounts, entrypoint overridden: только штатные Gmail handlers, без dispatch
+loop. Окружение OAuth/encryption/DB сравнено с действующим worker без вывода секретов.
+Используются тот же canonical job, lease/heartbeat, checkpoints, scope/version checks
+и общая квота; нового бизнес-исполнителя/таблиц/планировщика нет. Контейнер --rm
+удалится после завершения. Проверено, что рестарт основного outreach-worker его
+не пересоздал (тот же ID и StartedAt).
+
+Auto-sync общего ящика возвращён в true. Он пропускает scope с queued/running
+outreach_mail_sync, чтобы не конкурировать с первоначальным импортом того же scope;
+другие клиентские области продолжают обновляться. PostgreSQL regression проверяет
+отложенную область и её возвращение после completed. При этом source version=4.
+Старые письма/задачи не считаются новой отправкой; paused cold queue не возобновлялась.
+
+Целевые проверки: 78 passed, 1 deselected. В расширенном наборе сохранён один
+PRE-EXISTING FAIL: test_worker_syncs_telegram_and_email_before_dispatch ищет прежний
+inline-вызов в worker.py после ранее сделанного разделения dispatch loop. worker.py
+и этот тест неизменны от HEAD (SHA baseline записан); производственный dispatch
+не менялся ради устаревшей строковой проверки. Новые red/green и результаты полного
+расширенного запуска приложены, отсутствие общего all-green не скрывается.

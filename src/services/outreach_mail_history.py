@@ -1,5 +1,6 @@
 """Scoped mail history on the existing outreach workstreams. Never sends mail."""
 import hashlib
+import logging
 import json
 import uuid
 import time
@@ -64,7 +65,7 @@ def routing_decision(label_ids, routes, previous=None):
 
 def previous_mail_binding(cursor, sender_id, scope, business, messages):
     """Prefer recorded communication evidence over a changed/ambiguous contact."""
-    rfcs=sorted({str(m.get('rfc_message_id') or '').strip().lower() for m in messages}-{''})
+    rfcs=sorted({str(rfc or '').strip().lower() for m in messages for rfc in [m.get('rfc_message_id'),*(m.get('dsn_original_message_ids') or [])]}-{''})
     cursor.execute("""WITH recorded AS (
         SELECT workstream_id FROM outreach_thread_bindings WHERE sender_account_id=%s
           AND channel='email' AND status='active' AND LOWER(BTRIM(external_thread_id))=ANY(%s)
@@ -84,7 +85,7 @@ def previous_mail_binding(cursor, sender_id, scope, business, messages):
     if rows:return rows[0] if len(rows)==1 else None,None,None
     peers=set()
     for message in messages:
-        peers.update([message['from_email']] if message['direction']=='inbound' else message['to_emails'])
+        peers.update((message.get('dsn_recipient_emails') or [message['from_email']]) if message['direction']=='inbound' else message['to_emails'])
     peers.discard('')
     cursor.execute("""SELECT DISTINCT w.id,w.lead_id FROM outreach_thread_bindings b
         JOIN lead_workstreams w ON w.id=b.workstream_id
@@ -112,7 +113,7 @@ def quarantine_mail_thread(cursor, sender_id, provider_id, reason, prior=None):
 def find_workstream(cursor, scope, business, messages):
     peers=set()
     for message in messages:
-        if message['direction']=='inbound':peers.add(message['from_email'])
+        if message['direction']=='inbound':peers.update(message.get('dsn_recipient_emails') or [message['from_email']])
         else:peers.update(message['to_emails'])
     peers.discard('')
     if not peers:return None
@@ -162,6 +163,14 @@ def project_message(cursor, thread, message, classification):
                'subject':message['subject'],'from_email':message['from_email']}),message['occurred_at'],
          thread['sender_account_id'],message.get('rfc_message_id'),message.get('rfc_message_id'),provider))
     inserted=cursor.rowcount>0
+    if message.get('dsn_classification'):
+        cursor.execute('''UPDATE outreach_inbound_events SET classification=%s,is_human=FALSE,stops_campaign=%s,confidence=%s
+            WHERE sender_account_id=%s AND workstream_id=%s AND
+              ((provider_event_id=%s AND classified_by='gmail_history') OR
+               (classified_by='reply_tracking_v1' AND LOWER(BTRIM(raw_payload_json->>'message_id'))=LOWER(%s)
+                AND classification IN ('out_of_office','system_acknowledgement','temporary_delivery_failure','permanent_delivery_failure','bounce')))''',
+            (classification['classification'],classification['stops_campaign'],classification.get('confidence',1),
+             thread['sender_account_id'],thread['workstream_id'],provider,message.get('rfc_message_id')))
     if classification['is_human'] and inserted:
         stop_cold_touches(cursor,thread['workstream_id'],classification['classification'])
         if classification['classification'] in {'unsubscribe','not_interested','complaint'}:
@@ -204,11 +213,11 @@ def save_thread(cursor, sender_id, data, routes, own_email, expected_scope):
     thread=dict(cursor.fetchone());added=0
     for message in messages:
         classification=classify_inbound_event({'subject':message['subject'],'body':message['body_text'],
-            'auto_submitted':message['auto_submitted'],'precedence':message['precedence']})
+            'auto_submitted':message['auto_submitted'],'precedence':message['precedence'],'classification':message.get('dsn_classification')})
         cursor.execute('''INSERT INTO outreach_mail_messages(id,thread_id,sender_account_id,provider_message_id,rfc_message_id,
             direction,occurred_at,from_email,to_emails,subject,body_text,classification,is_human,has_attachments)
             VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT(sender_account_id,provider_message_id)
-            DO UPDATE SET body_text=EXCLUDED.body_text,subject=EXCLUDED.subject,classification=EXCLUDED.classification
+            DO UPDATE SET body_text=EXCLUDED.body_text,subject=EXCLUDED.subject,classification=EXCLUDED.classification,is_human=EXCLUDED.is_human
             RETURNING (xmax=0) inserted''',
             (str(uuid.uuid4()),thread['id'],sender_id,message['provider_message_id'],message.get('rfc_message_id'),
              message['direction'],message['occurred_at'],message['from_email'],Json(message['to_emails']),message['subject'],
@@ -297,6 +306,8 @@ def sync_connection(sender_id, scope, business, reader=None, thread_limit=20, gu
             (Json(states),complete,complete,key,Json(summary),sender_id));conn.commit();return summary
     except Exception as exc:
         conn.rollback();code=str(exc) if isinstance(exc,GmailReadError) else 'gmail_sync_failed'
+        if not isinstance(exc,GmailReadError):
+            logging.getLogger(__name__).warning('Gmail history failed: type=%s constraint=%s',type(exc).__name__,getattr(getattr(exc,'diag',None),'constraint_name',None) or 'none')
         cursor.execute('''UPDATE outreach_mail_connections SET error_code=%s,updated_at=NOW(),
             result_json=jsonb_set(result_json,ARRAY[%s],COALESCE(result_json->%s,'{}'::jsonb)||%s)
             WHERE sender_account_id=%s''',(code,key,key,Json({'attempted_at':datetime.now(timezone.utc).isoformat(),'complete':False}),sender_id));conn.commit()
@@ -315,7 +326,12 @@ def sync_due_connection():
         if not cursor.fetchone()['present']:return {'status':'not_configured'}
         cursor.execute('''SELECT r.sender_account_id,r.scope_type,r.business_id,c.result_json FROM outreach_mail_connections c
             JOIN outreach_mail_routes r ON r.sender_account_id=c.sender_account_id AND r.active=TRUE AND r.import_enabled=TRUE
-            WHERE c.read_enabled=TRUE AND c.auto_sync_enabled=TRUE GROUP BY r.sender_account_id,r.scope_type,r.business_id,c.result_json''')
+            WHERE c.read_enabled=TRUE AND c.auto_sync_enabled=TRUE
+              AND NOT EXISTS (SELECT 1 FROM operator_async_jobs j WHERE j.kind='outreach_mail_sync'
+                AND j.status IN ('queued','running') AND j.business_id IS NOT DISTINCT FROM r.business_id
+                AND j.payload_json->>'scope_type'=r.scope_type
+                AND j.payload_json @> jsonb_build_object('sender_account_id',r.sender_account_id))
+            GROUP BY r.sender_account_id,r.scope_type,r.business_id,c.result_json''')
         rows=[dict(r) for r in cursor.fetchall()]
     finally:conn.close()
     if not rows:return {'status':'not_configured'}

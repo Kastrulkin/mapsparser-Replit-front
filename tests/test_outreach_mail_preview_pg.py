@@ -224,6 +224,6 @@ def test_shared_mailbox_reads_are_serialized_across_connections_and_release_on_h
     assert not first.is_alive() and not second.is_alive() and not failures and len(calls)==2
     def unavailable(*args,**kwargs):raise gmail.requests.Timeout('transport failed')
     monkeypatch.setattr(gmail.requests,'get',unavailable);monkeypatch.setattr(gmail,'sleep',lambda delay:None)
-    with pytest.raises(gmail.requests.Timeout):gmail.GmailReader('private',quota_key=key).labels()
+    with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.GmailReader('private',quota_key=key).labels()
     monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
     assert gmail.GmailReader('private',quota_key=key).labels()==[]

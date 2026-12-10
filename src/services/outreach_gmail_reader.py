@@ -10,12 +10,14 @@ import secrets
 from time import sleep, monotonic
 from datetime import datetime, timezone
 from email.utils import getaddresses
+from email import policy
+from email.parser import BytesParser
 from urllib.parse import urlencode
 
 import requests
 from auth_encryption import encrypt_auth_data, decrypt_auth_data
 from pg_db_utils import get_db_connection
-from services.outreach_email_adapter import normalize_email
+from services.outreach_email_adapter import normalize_email, _delivery_status_details
 
 SCOPE = 'https://www.googleapis.com/auth/gmail.readonly'
 API = 'https://gmail.googleapis.com/gmail/v1/users/me'
@@ -53,7 +55,12 @@ def begin(cursor, sender_id, user_id):
 
 
 def tokens(data):
-    response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+    try:
+        response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+    except (requests.Timeout, requests.ConnectionError):
+        raise GmailTemporaryReadError('gmail_temporarily_unavailable') from None
+    if response.status_code == 429 or response.status_code >= 500:
+        raise GmailTemporaryReadError('gmail_temporarily_unavailable')
     if response.status_code != 200:
         try:reason=response.json().get('error')
         except ValueError:reason=None
@@ -92,7 +99,10 @@ class GmailReader:
         self.calls += 1
         if self.calls > 120:
             raise GmailReadError('gmail_read_budget_exceeded')
-        response = self._request(resource, params)
+        try:
+            response = self._request(resource, params)
+        except (requests.Timeout, requests.ConnectionError):
+            raise GmailTemporaryReadError('gmail_temporarily_unavailable') from None
         if response.status_code in {401,403}:
             reasons=set()
             try:
@@ -123,6 +133,8 @@ class GmailReader:
         # This connection owns the session lock until close, including errors.
         if resource.startswith('threads/'):
             cost = 40 if (params or {}).get('format') in {'metadata','minimal'} else 120
+        elif resource.startswith('messages/'):
+            cost = 20 if (params or {}).get('format') in {'metadata','minimal'} else 60
         else:
             cost = 10 if resource=='threads' else 1 if resource in {'labels','profile'} else 120
         conn = get_db_connection()
@@ -147,8 +159,17 @@ class GmailReader:
 
     def thread(self, thread_id, *, metadata=False):
         params={'format':'metadata' if metadata else 'full'}
-        if metadata:params['metadataHeaders']=['From','To','Message-ID','Subject','Date']
-        return self.get('threads/'+thread_id, params)
+        if metadata:params['metadataHeaders']=['From','To','Message-ID','Subject','Date','X-Failed-Recipients']
+        data = self.get('threads/'+thread_id, params)
+        if not metadata:
+            for message in data.get('messages') or []:
+                payload = message.get('payload') or {}
+                headers = {h.get('name','').lower():h.get('value','') for h in payload.get('headers') or []}
+                if 'SENT' not in (message.get('labelIds') or []) and (payload.get('mimeType')=='multipart/report' or headers.get('x-failed-recipients')):
+                    raw = self.get('messages/'+message['id'], {'format':'raw'})['raw']
+                    parsed = BytesParser(policy=policy.default).parsebytes(base64.urlsafe_b64decode(raw+'='*(-len(raw)%4)))
+                    message['_delivery_status'] = _delivery_status_details(parsed)
+        return data
 
 
 def finish(cursor, state, code, authorize):
@@ -196,9 +217,13 @@ def normalize_message(message, own_email):
     recipients=[normalize_email(x[1]) for x in getaddresses([headers.get('to',''),headers.get('cc','')]) if normalize_email(x[1])]
     labels=message.get('labelIds') or []
     outgoing='SENT' in labels or sender==normalize_email(own_email)
+    dsn = {} if outgoing else message.get('_delivery_status') or {}
+    failed = [] if outgoing else [normalize_email(a) for _,a in getaddresses([headers.get('x-failed-recipients','')]) if normalize_email(a)]
     return {'provider_message_id':str(message['id']),'rfc_message_id':headers.get('message-id'),
         'direction':'outbound' if outgoing else 'inbound','from_email':sender,'to_emails':[address for address in recipients if address!=normalize_email(own_email)],
         'occurred_at':datetime.fromtimestamp(int(message['internalDate'])/1000,timezone.utc),
         'subject':headers.get('subject',''),'body_text':message_body(payload),
         'auto_submitted':headers.get('auto-submitted',''),'precedence':headers.get('precedence',''),
+        'dsn_classification':dsn.get('classification'),'dsn_recipient_emails':dsn.get('recipient_emails') or failed,
+        'dsn_original_message_ids':dsn.get('original_message_ids') or [],
         'has_attachments':any(p.get('filename') for p in payload.get('parts') or [])}

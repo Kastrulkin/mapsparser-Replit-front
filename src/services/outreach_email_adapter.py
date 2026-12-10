@@ -1042,12 +1042,18 @@ def _delivery_status_details(message: Message) -> dict[str, Any]:
     statuses: set[str] = set()
     is_dsn = (
         message.get_content_type() == "multipart/report"
-        and _text(message.get_param("report-type")).lower() == "delivery-status"
+        and _text(message.get_param("report-type")).lower() in {"delivery-status", "global-delivery-status"}
     ) or bool(recipients)
     for part in message.walk():
-        if part.get_content_type() == "message/delivery-status":
+        if part.get_content_type() in {"message/delivery-status", "message/global-delivery-status"}:
             is_dsn = True
-            blocks = part.get_payload()
+            if part.get_content_type() == "message/global-delivery-status":
+                body = part.as_bytes(policy=policy.SMTP).partition(b"\r\n\r\n")[2]
+                blocks = BytesParser(policy=policy.default).parsebytes(
+                    b"Content-Type: message/delivery-status\r\n\r\n" + body
+                ).get_payload()
+            else:
+                blocks = part.get_payload()
             if not isinstance(blocks, list):
                 blocks = []
             for block in blocks:

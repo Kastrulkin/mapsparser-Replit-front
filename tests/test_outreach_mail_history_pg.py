@@ -345,3 +345,48 @@ def test_a_pass_does_not_refetch_discovered_threads_but_watches_them_after_label
     reader=Reader(True);assert service.sync_connection(sender,'business','a',reader=reader)['complete']
     assert reader.calls==['thread-1']
     c=conn.cursor();c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==3
+
+
+@pytest.mark.parametrize('legacy',[False,True])
+def test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection(mail_db,legacy):
+    from services import outreach_mail_history as service
+    conn,sender,work,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    report={'id':'dsn','internalDate':'1796119200000','labelIds':['Label_A'],
+        'payload':{'mimeType':'multipart/report','headers':[{'name':'From','value':'mailer-daemon@googlemail.com'},
+            {'name':'Auto-Submitted','value':'auto-generated'},{'name':'Message-ID','value':'<dsn@example.test>'}]}}
+    data=provider_thread();data['messages'].append(report)
+    service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+    c.execute("SELECT classification FROM outreach_inbound_events WHERE provider_event_id=%s",('gmail:'+sender+':dsn',));assert c.fetchone()['classification']=='out_of_office'
+    event_provider='gmail:'+sender+':dsn'
+    if legacy:
+        c.execute("UPDATE outreach_inbound_events SET provider_event_id='legacy-dsn',classified_by='reply_tracking_v1' WHERE provider_event_id=%s",(event_provider,))
+        event_provider='legacy-dsn'
+    report['_delivery_status']={'is_dsn':True,'classification':'permanent_delivery_failure','recipient_emails':['partner@example.test'],'original_message_ids':[]}
+    service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+    c.execute("SELECT classification,is_human FROM outreach_mail_messages WHERE provider_message_id='dsn'");assert dict(c.fetchone())=={'classification':'permanent_delivery_failure','is_human':False}
+    c.execute("SELECT classification,is_human FROM outreach_inbound_events WHERE provider_event_id=%s",(event_provider,));assert dict(c.fetchone())=={'classification':'permanent_delivery_failure','is_human':False}
+    report['id']='standalone-dsn';report['payload']['headers'][-1]['value']='<standalone-dsn@example.test>'
+    service.save_thread(c,sender,{'id':'standalone-dsn-thread','messages':[report]},routes,'owner@example.test',('business','a'))
+    c.execute("SELECT workstream_id,status FROM outreach_mail_threads WHERE provider_thread_id='standalone-dsn-thread'");assert dict(c.fetchone())=={'workstream_id':work,'status':'active'}
+    assert service.save_thread(c,sender,{'id':'standalone-dsn-thread','messages':[report]},routes,'owner@example.test',('business','a'))=={'threads':0,'messages':0,'conflicts':0}
+
+
+def test_automatic_sync_defers_a_scope_with_an_active_manual_import(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_history as service
+    from psycopg2.extras import Json
+    conn,sender,_,schema=mail_db;c=conn.cursor()
+    c.execute("CREATE TABLE operator_async_jobs(kind TEXT,status TEXT,business_id TEXT,payload_json JSONB)")
+    c.execute("INSERT INTO operator_async_jobs VALUES ('outreach_mail_sync','queued','a',%s)",(Json({'sender_account_id':sender,'scope_type':'business'}),))
+    c.execute("UPDATE outreach_mail_connections SET auto_sync_enabled=TRUE,result_json=%s",(Json({'business:b':{'attempted_at':'2026-12-01'}}),));conn.commit()
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+        db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    c.execute('CREATE TABLE public.outreach_mail_connections(present BOOLEAN)');conn.commit()
+    calls=[];monkeypatch.setattr(service,'get_db_connection',connect)
+    monkeypatch.setattr(service,'sync_connection',lambda *args:calls.append(args) or {'status':'checked'})
+    try:
+        service.sync_due_connection();assert calls[-1]==(sender,'business','b')
+        c.execute("UPDATE operator_async_jobs SET status='completed'");conn.commit()
+        service.sync_due_connection();assert calls[-1]==(sender,'business','a')
+    finally:
+        c.execute('DROP TABLE public.outreach_mail_connections');conn.commit()

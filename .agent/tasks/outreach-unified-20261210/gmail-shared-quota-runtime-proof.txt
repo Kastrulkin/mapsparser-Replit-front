@@ -1,0 +1,17 @@
+app
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_preview.py True
+src/services/outreach_mail_history.py True
+worker
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_preview.py True
+src/services/outreach_mail_history.py True
+operator-worker
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_preview.py True
+src/services/outreach_mail_history.py True
+outreach-worker
+src/services/outreach_gmail_reader.py True
+src/services/outreach_mail_preview.py True
+src/services/outreach_mail_history.py True
+ready=200

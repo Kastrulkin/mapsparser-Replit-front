@@ -1,0 +1,164 @@
+FFFFF                                                                    [100%]
+=================================== FAILURES ===================================
+_______ test_existing_dsn_parser_recognizes_utf8_global_delivery_status ________
+
+    def test_existing_dsn_parser_recognizes_utf8_global_delivery_status():
+        parsed=BytesParser(policy=policy.default).parsebytes(GLOBAL_REPORT)
+        details=outreach_email_adapter._delivery_status_details(parsed)
+>       assert details=={'is_dsn':True,'recipient_emails':['partner@example.test'],
+            'original_message_ids':['<original@example.test>'],'classification':'permanent_delivery_failure'}
+E       AssertionError: assert {'classificat...xample.test']} == {'classificat...xample.test']}
+E         
+E         Omitting 2 identical items, use -vv to show
+E         Differing items:
+E         {'classification': 'system_acknowledgement'} != {'classification': 'permanent_delivery_failure'}
+E         {'original_message_ids': []} != {'original_message_ids': ['<original@example.test>']}
+E         Use -v to get more diff
+
+tests/test_outreach_gmail_delivery_reports.py:36: AssertionError
+_ test_gmail_delivery_report_reuses_native_parser_and_is_not_an_out_of_office __
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1061c9390>
+
+    def test_gmail_delivery_report_reuses_native_parser_and_is_not_an_out_of_office(monkeypatch):
+        gmail=outreach_gmail_reader;calls=[]
+        def get(resource,params=None):
+            calls.append((resource,params))
+            if resource.startswith('messages/'):
+                return {'raw':base64.urlsafe_b64encode(GLOBAL_REPORT).decode()}
+            return {'id':'thread-1','messages':[{'id':'dsn','internalDate':'1796112000000','labelIds':['Label_A'],
+                'payload':{'mimeType':'multipart/report','headers':[{'name':'From','value':'mailer-daemon@googlemail.com'},
+                    {'name':'Auto-Submitted','value':'auto-generated'},{'name':'Message-ID','value':'<dsn@example.test>'}]}}]}
+        reader=gmail.GmailReader('private');monkeypatch.setattr(reader,'get',get)
+        data=reader.thread('thread-1');message=gmail.normalize_message(data['messages'][0],'owner@example.test')
+>       assert message['dsn_classification']=='permanent_delivery_failure'
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       KeyError: 'dsn_classification'
+
+tests/test_outreach_gmail_delivery_reports.py:51: KeyError
+__ test_transport_interruption_gets_the_existing_bounded_read_retry[Timeout] ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1059cf390>
+exception = <class 'requests.exceptions.Timeout'>
+
+    @pytest.mark.parametrize('exception',[outreach_gmail_reader.requests.Timeout,outreach_gmail_reader.requests.ConnectionError])
+    def test_transport_interruption_gets_the_existing_bounded_read_retry(monkeypatch,exception):
+        gmail=outreach_gmail_reader;calls=[];waits=[]
+        class Response:
+            status_code=200
+            def json(self):return {'labels':[]}
+        def request(*args,**kwargs):
+            calls.append(True)
+            if len(calls)==1:raise exception('private provider transport detail')
+            return Response()
+        monkeypatch.setattr(gmail.requests,'get',request);monkeypatch.setattr(gmail,'sleep',waits.append)
+>       assert gmail.GmailReader('private').labels()==[]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_gmail_delivery_reports.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/services/outreach_gmail_reader.py:141: in labels
+    return self.get('labels').get('labels', [])
+           ^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:85: in get
+    return self._get_once(resource, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:95: in _get_once
+    response = self._request(resource, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:121: in _request
+    return read()
+           ^^^^^^
+src/services/outreach_gmail_reader.py:118: in read
+    return requests.get(API+'/'+resource, params=params,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('https://gmail.googleapis.com/gmail/v1/users/me/labels',)
+kwargs = {'headers': {'Authorization': 'Bearer private'}, 'params': None, 'timeout': (10, 30)}
+
+    def request(*args,**kwargs):
+        calls.append(True)
+>       if len(calls)==1:raise exception('private provider transport detail')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       requests.exceptions.Timeout: private provider transport detail
+
+tests/test_outreach_gmail_delivery_reports.py:69: Timeout
+_ test_transport_interruption_gets_the_existing_bounded_read_retry[ConnectionError] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x10619bb90>
+exception = <class 'requests.exceptions.ConnectionError'>
+
+    @pytest.mark.parametrize('exception',[outreach_gmail_reader.requests.Timeout,outreach_gmail_reader.requests.ConnectionError])
+    def test_transport_interruption_gets_the_existing_bounded_read_retry(monkeypatch,exception):
+        gmail=outreach_gmail_reader;calls=[];waits=[]
+        class Response:
+            status_code=200
+            def json(self):return {'labels':[]}
+        def request(*args,**kwargs):
+            calls.append(True)
+            if len(calls)==1:raise exception('private provider transport detail')
+            return Response()
+        monkeypatch.setattr(gmail.requests,'get',request);monkeypatch.setattr(gmail,'sleep',waits.append)
+>       assert gmail.GmailReader('private').labels()==[]
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_gmail_delivery_reports.py:72: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/services/outreach_gmail_reader.py:141: in labels
+    return self.get('labels').get('labels', [])
+           ^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:85: in get
+    return self._get_once(resource, params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:95: in _get_once
+    response = self._request(resource, params)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/services/outreach_gmail_reader.py:121: in _request
+    return read()
+           ^^^^^^
+src/services/outreach_gmail_reader.py:118: in read
+    return requests.get(API+'/'+resource, params=params,
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('https://gmail.googleapis.com/gmail/v1/users/me/labels',)
+kwargs = {'headers': {'Authorization': 'Bearer private'}, 'params': None, 'timeout': (10, 30)}
+
+    def request(*args,**kwargs):
+        calls.append(True)
+>       if len(calls)==1:raise exception('private provider transport detail')
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       requests.exceptions.ConnectionError: private provider transport detail
+
+tests/test_outreach_gmail_delivery_reports.py:69: ConnectionError
+_ test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection _
+
+mail_db = (<connection object at 0x105955000; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_2...377ca543-187d-4120-9e32-651c96d9715c', '7d53c23d-d934-4ab5-baa6-fabf78f88ab0', 'mail_2b0aa379817042b9801925cbb8ccf503')
+
+    def test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection(mail_db):
+        from services import outreach_mail_history as service
+        conn,sender,work,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+        report={'id':'dsn','internalDate':'1796119200000','labelIds':['Label_A'],
+            'payload':{'mimeType':'multipart/report','headers':[{'name':'From','value':'mailer-daemon@googlemail.com'},
+                {'name':'Auto-Submitted','value':'auto-generated'},{'name':'Message-ID','value':'<dsn@example.test>'}]}}
+        data=provider_thread();data['messages'].append(report)
+        service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+        c.execute("SELECT classification FROM outreach_inbound_events WHERE provider_event_id=%s",('gmail:'+sender+':dsn',));assert c.fetchone()['classification']=='out_of_office'
+        report['_delivery_status']={'is_dsn':True,'classification':'permanent_delivery_failure','recipient_emails':['partner@example.test'],'original_message_ids':[]}
+        service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+>       c.execute("SELECT classification,is_human FROM outreach_mail_messages WHERE provider_message_id='dsn'");assert dict(c.fetchone())=={'classification':'permanent_delivery_failure','is_human':False}
+                                                                                                                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'classificat...human': False} == {'classificat...human': False}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'classification': 'out_of_office'} != {'classification': 'permanent_delivery_failure'}
+E         Use -v to get more diff
+
+tests/test_outreach_mail_history_pg.py:361: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_existing_dsn_parser_recognizes_utf8_global_delivery_status
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_gmail_delivery_report_reuses_native_parser_and_is_not_an_out_of_office
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_transport_interruption_gets_the_existing_bounded_read_retry[Timeout]
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_transport_interruption_gets_the_existing_bounded_read_retry[ConnectionError]
+FAILED tests/test_outreach_mail_history_pg.py::test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection
+5 failed, 18 deselected in 1.66s

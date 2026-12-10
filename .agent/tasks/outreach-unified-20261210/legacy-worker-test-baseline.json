@@ -1,0 +1,12 @@
+[
+  {
+    "path": "src/worker.py",
+    "unchanged_from_head": true,
+    "sha256": "abfa7b766122c9743a94db6720bb8b1f096fd5a6a23ed697b0374a5700ff03e6"
+  },
+  {
+    "path": "tests/test_outreach_email_adapter.py",
+    "unchanged_from_head": true,
+    "sha256": "1b355d711d7027da8733fb4a5ba3979e62c031ab44489421a42b10c31f958a92"
+  }
+]

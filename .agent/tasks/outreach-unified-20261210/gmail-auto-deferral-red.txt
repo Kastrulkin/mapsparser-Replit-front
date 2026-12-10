@@ -1,0 +1,32 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_______ test_automatic_sync_defers_a_scope_with_an_active_manual_import ________
+
+mail_db = (<connection object at 0x10214dbd0; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_2...d5b0835c-51ff-49af-9915-3226c46edb5d', '9071f11e-a22d-42a4-ad38-87a00f4922e9', 'mail_b32bea114e9a4413b21a6cd1374feff7')
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1021aa050>
+postgres_container = namespace(get_connection_url=<function postgres_container.<locals>.<lambda> at 0x1023f1760>)
+
+    def test_automatic_sync_defers_a_scope_with_an_active_manual_import(mail_db,monkeypatch,postgres_container):
+        from services import outreach_mail_history as service
+        from psycopg2.extras import Json
+        conn,sender,_,schema=mail_db;c=conn.cursor()
+        c.execute("CREATE TABLE operator_async_jobs(kind TEXT,status TEXT,business_id TEXT,payload_json JSONB)")
+        c.execute("INSERT INTO operator_async_jobs VALUES ('outreach_mail_sync','queued','a',%s)",(Json({'sender_account_id':sender,'scope_type':'business'}),))
+        c.execute("UPDATE outreach_mail_connections SET auto_sync_enabled=TRUE,result_json=%s",(Json({'business:b':{'attempted_at':'2026-12-01'}}),));conn.commit()
+        def connect():
+            db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+            db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+        c.execute('CREATE TABLE public.outreach_mail_connections(present BOOLEAN)');conn.commit()
+        calls=[];monkeypatch.setattr(service,'get_db_connection',connect)
+        monkeypatch.setattr(service,'sync_connection',lambda *args:calls.append(args) or {'status':'checked'})
+>       service.sync_due_connection();assert calls[-1]==(sender,'business','b')
+                                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('d5b0835c-51...usiness', 'a') == ('d5b0835c-51...usiness', 'b')
+E         
+E         At index 2 diff: 'a' != 'b'
+E         Use -v to get more diff
+
+tests/test_outreach_mail_history_pg.py:382: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history_pg.py::test_automatic_sync_defers_a_scope_with_an_active_manual_import
+1 failed, 19 deselected in 0.62s

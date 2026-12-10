@@ -1,0 +1,141 @@
+FFF                                                                      [100%]
+=================================== FAILURES ===================================
+_ test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange[429] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1032ad6d0>
+status = 429
+
+    @pytest.mark.parametrize('status',[429,503])
+    def test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange(monkeypatch,status):
+        gmail=outreach_gmail_reader;calls=[]
+        class Response:
+            status_code=status
+            def json(self):return {'error':'server_error'}
+        def post(*args,**kwargs):calls.append(True);return Response()
+        monkeypatch.setattr(gmail.requests,'post',post)
+>       with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.tokens({'grant_type':'authorization_code'})
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_gmail_delivery_reports.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'grant_type': 'authorization_code'}
+
+    def tokens(data):
+        response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+        if response.status_code != 200:
+            try:reason=response.json().get('error')
+            except ValueError:reason=None
+            safe_reason=reason if isinstance(reason,str) and reason in {'invalid_client','invalid_grant','invalid_scope','unauthorized_client','access_denied'} else 'unknown'
+            logging.getLogger(__name__).warning('Gmail token exchange rejected: status=%s reason=%s',response.status_code,safe_reason)
+>           raise GmailReadError('gmail_authorization_required')
+E           services.outreach_gmail_reader.GmailReadError: gmail_authorization_required
+
+src/services/outreach_gmail_reader.py:64: GmailReadError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1032ad6d0>
+status = 429
+
+    @pytest.mark.parametrize('status',[429,503])
+    def test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange(monkeypatch,status):
+        gmail=outreach_gmail_reader;calls=[]
+        class Response:
+            status_code=status
+            def json(self):return {'error':'server_error'}
+        def post(*args,**kwargs):calls.append(True);return Response()
+        monkeypatch.setattr(gmail.requests,'post',post)
+>       with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.tokens({'grant_type':'authorization_code'})
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'gmail_temporarily_unavailable'
+E         Actual message: 'gmail_authorization_required'
+
+tests/test_outreach_gmail_delivery_reports.py:84: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  services.outreach_gmail_reader:outreach_gmail_reader.py:63 Gmail token exchange rejected: status=429 reason=unknown
+_ test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange[503] _
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1058eb550>
+status = 503
+
+    @pytest.mark.parametrize('status',[429,503])
+    def test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange(monkeypatch,status):
+        gmail=outreach_gmail_reader;calls=[]
+        class Response:
+            status_code=status
+            def json(self):return {'error':'server_error'}
+        def post(*args,**kwargs):calls.append(True);return Response()
+        monkeypatch.setattr(gmail.requests,'post',post)
+>       with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.tokens({'grant_type':'authorization_code'})
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_gmail_delivery_reports.py:84: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+data = {'grant_type': 'authorization_code'}
+
+    def tokens(data):
+        response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+        if response.status_code != 200:
+            try:reason=response.json().get('error')
+            except ValueError:reason=None
+            safe_reason=reason if isinstance(reason,str) and reason in {'invalid_client','invalid_grant','invalid_scope','unauthorized_client','access_denied'} else 'unknown'
+            logging.getLogger(__name__).warning('Gmail token exchange rejected: status=%s reason=%s',response.status_code,safe_reason)
+>           raise GmailReadError('gmail_authorization_required')
+E           services.outreach_gmail_reader.GmailReadError: gmail_authorization_required
+
+src/services/outreach_gmail_reader.py:64: GmailReadError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1058eb550>
+status = 503
+
+    @pytest.mark.parametrize('status',[429,503])
+    def test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange(monkeypatch,status):
+        gmail=outreach_gmail_reader;calls=[]
+        class Response:
+            status_code=status
+            def json(self):return {'error':'server_error'}
+        def post(*args,**kwargs):calls.append(True);return Response()
+        monkeypatch.setattr(gmail.requests,'post',post)
+>       with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.tokens({'grant_type':'authorization_code'})
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'gmail_temporarily_unavailable'
+E         Actual message: 'gmail_authorization_required'
+
+tests/test_outreach_gmail_delivery_reports.py:84: AssertionError
+------------------------------ Captured log call -------------------------------
+WARNING  services.outreach_gmail_reader:outreach_gmail_reader.py:63 Gmail token exchange rejected: status=503 reason=unknown
+___ test_refresh_transport_failure_keeps_a_temporary_error_without_reconsent ___
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1058f5350>
+
+    def test_refresh_transport_failure_keeps_a_temporary_error_without_reconsent(monkeypatch):
+        gmail=outreach_gmail_reader
+        def post(*args,**kwargs):raise gmail.requests.Timeout('private transport details')
+        monkeypatch.setattr(gmail.requests,'post',post)
+>       with pytest.raises(gmail.GmailReadError,match='gmail_temporarily_unavailable'):gmail.tokens({'grant_type':'refresh_token'})
+                                                                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_outreach_gmail_delivery_reports.py:92: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/services/outreach_gmail_reader.py:58: in tokens
+    response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+args = ('https://oauth2.googleapis.com/token',)
+kwargs = {'data': {'grant_type': 'refresh_token'}, 'timeout': (10, 30)}
+
+>   def post(*args,**kwargs):raise gmail.requests.Timeout('private transport details')
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   requests.exceptions.Timeout: private transport details
+
+tests/test_outreach_gmail_delivery_reports.py:90: Timeout
+=========================== short test summary info ============================
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange[429]
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_oauth_server_failure_is_temporary_and_does_not_replay_the_exchange[503]
+FAILED tests/test_outreach_gmail_delivery_reports.py::test_refresh_transport_failure_keeps_a_temporary_error_without_reconsent
+3 failed, 4 deselected in 0.26s

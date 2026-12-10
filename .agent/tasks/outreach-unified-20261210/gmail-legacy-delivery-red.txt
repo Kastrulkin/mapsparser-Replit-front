@@ -1,0 +1,37 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection[True] _
+
+mail_db = (<connection object at 0x105cf1bd0; dsn: 'postgresql://alexdemyanov@127.0.0.1:5432/localos_max_qa_outreach_conflicts_2...773de622-8cbf-4925-b9fa-eee6a39ce46c', '2325c396-793e-42a7-a515-3dc17e9da5e9', 'mail_daa4c632a2d7474bbff18c6849a15a53')
+legacy = True
+
+    @pytest.mark.parametrize('legacy',[False,True])
+    def test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection(mail_db,legacy):
+        from services import outreach_mail_history as service
+        conn,sender,work,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+        report={'id':'dsn','internalDate':'1796119200000','labelIds':['Label_A'],
+            'payload':{'mimeType':'multipart/report','headers':[{'name':'From','value':'mailer-daemon@googlemail.com'},
+                {'name':'Auto-Submitted','value':'auto-generated'},{'name':'Message-ID','value':'<dsn@example.test>'}]}}
+        data=provider_thread();data['messages'].append(report)
+        service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+        c.execute("SELECT classification FROM outreach_inbound_events WHERE provider_event_id=%s",('gmail:'+sender+':dsn',));assert c.fetchone()['classification']=='out_of_office'
+        event_provider='gmail:'+sender+':dsn'
+        if legacy:
+            c.execute("UPDATE outreach_inbound_events SET provider_event_id='legacy-dsn',classified_by='reply_tracking_v1' WHERE provider_event_id=%s",(event_provider,))
+            event_provider='legacy-dsn'
+        report['_delivery_status']={'is_dsn':True,'classification':'permanent_delivery_failure','recipient_emails':['partner@example.test'],'original_message_ids':[]}
+        service.save_thread(c,sender,data,routes,'owner@example.test',('business','a'))
+        c.execute("SELECT classification,is_human FROM outreach_mail_messages WHERE provider_message_id='dsn'");assert dict(c.fetchone())=={'classification':'permanent_delivery_failure','is_human':False}
+>       c.execute("SELECT classification,is_human FROM outreach_inbound_events WHERE provider_event_id=%s",(event_provider,));assert dict(c.fetchone())=={'classification':'permanent_delivery_failure','is_human':False}
+                                                                                                                              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert {'classificat...human': False} == {'classificat...human': False}
+E         
+E         Omitting 1 identical items, use -vv to show
+E         Differing items:
+E         {'classification': 'out_of_office'} != {'classification': 'permanent_delivery_failure'}
+E         Use -v to get more diff
+
+tests/test_outreach_mail_history_pg.py:367: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_mail_history_pg.py::test_delivery_report_links_the_failed_recipient_and_reclassifies_its_prior_projection[True]
+1 failed, 20 deselected in 0.97s
