@@ -420,96 +420,96 @@
     ]
   },
   {
-    "title": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps",
+    "title": "Comment organiser les tarifs de votre salon de beauté sur Yandex Maps",
     "slug": "kak-vesti-prais-list-salona-krasoty",
-    "excerpt": "Un client recherche une coloration pour racines et voit plusieurs noms similaires avec des prix différents. Quel service dois-je choisir ? Voyons comment supprimer les doublons, mettre les prix en ordre et rendre la liste de prix pratique pour l'enregistrement.",
+    "excerpt": "Une cliente cherche une retouche des racines et trouve plusieurs prestations presque identiques à des prix différents. Repérez les doublons, clarifiez les tarifs et regroupez les prestations pour lui faciliter la réservation.",
     "category": "Cartes",
     "tags": [
-      "Cartes Yandex",
-      "Entreprise Yandex",
-      "Instituts de beauté",
-      "Liste de prix",
+      "Yandex Maps",
+      "Yandex Business",
+      "Salons de beauté",
+      "Tarifs",
       "Prestations",
-      "Services en double"
+      "Doublons"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-price-list/cover.jpg",
-    "coverAlt": "Une visiteuse de salon consulte une liste de services sur son téléphone.",
-    "seoTitle": "Comment maintenir une liste de prix pour un salon de beauté sur Yandex Maps - LocalOS",
-    "seoDescription": "Comment tenir à jour une liste de prix pour un salon de beauté sur Yandex Maps : prix, doublons et regroupement de services. L'expérience « Bio » se compose de 340 lignes réparties en 240 positions réparties en 13 catégories.",
+    "coverAlt": "Une cliente consulte les tarifs d’un salon sur son téléphone.",
+    "seoTitle": "Comment organiser les tarifs de votre salon de beauté sur Yandex Maps | LocalOS",
+    "seoDescription": "Une cliente cherche une retouche des racines et trouve plusieurs prestations presque identiques à des prix différents. Repérez les doublons, clarifiez les tarifs et regroupez les prestations pour lui faciliter la réservation.",
     "draft": false,
     "body": [
       {
-        "title": "Vérifiez quels services sont visibles sur la carte",
-        "body": "Ouvrez la carte depuis votre téléphone et recherchez l'un des services pour lesquels les gens viennent souvent vous consulter. Est-il possible de comprendre ce qu'il contient, combien cela coûte et comment s'inscrire ? Yandex Business ne publie pas de services sans prix ou avec un prix de 0 € sur la carte. Si un service est disponible dans votre compte, mais ne figure pas dans la liste de prix publique, cochez le champ « Prix ». Pour plus de détails, consultez l'aide de Yandex Business. Aide Yandex Business",
+        "title": "Vérifiez les prestations visibles sur votre fiche",
+        "body": "Ouvrez votre fiche publique sur votre téléphone et cherchez une prestation courante. Comprend-on ce qu’elle comprend, combien elle coûte et comment prendre rendez-vous ? Yandex Business précise que, lors d’un import YML, les prestations sans prix ou à prix nul ne s’affichent pas sur la fiche. Si une prestation manque, vérifiez son prix et consultez l’aide de Yandex Business.",
         "bodyLinks": [
           {
-            "text": "Aide Yandex Business",
+            "text": "l’aide de Yandex Business",
             "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
           }
         ],
         "items": [
-          "Si le prix dépend de la durée, indiquez-le séparément pour chaque séance. Par exemple, pour un massage de 60 et 90 minutes."
+          "Si le prix dépend de la durée, indiquez un tarif pour chaque option, par exemple pour un massage de 60 minutes et un massage de 90 minutes."
         ]
       },
       {
-        "title": "Supprimez les doublons et collectez les options pour un service",
-        "body": "Dans la grille de prix Organika, un massage sportif de 60 minutes était indiqué deux fois. Le massage a également été répété pendant 90 minutes. Il suffit de laisser une ligne pour chaque durée. Lorsque vous trouvez deux titres identiques, comparez la composition, la durée et le prix. Si seul le prix diffère, vérifiez lequel est en vigueur actuellement.",
+        "title": "Supprimez les doublons et regroupez les variantes",
+        "body": "Chez Organika, le massage sportif de 60 minutes figurait deux fois dans les tarifs. La séance de 90 minutes aussi. Une ligne par durée suffisait. Si deux prestations portent le même nom, comparez leur contenu, leur durée et leur prix. Si seul le prix change, vérifiez lequel est encore en vigueur.",
         "items": [
-          "La bixiplastie pour cheveux courts, moyens et longs peut être présentée sous un seul nom si le client peut voir le prix pour chaque longueur.",
-          "Si les options ont des liens d'enregistrement différents, conservez les articles individuels et placez-les côte à côte afin que le client puisse comparer les prix."
+          "Vous pouvez garder un seul intitulé pour la bixiplastie et afficher un tarif pour les cheveux courts, mi-longs et longs.",
+          "Si les variantes ont des liens de réservation différents, gardez des lignes séparées et placez-les côte à côte pour faciliter la comparaison."
         ]
       },
       {
-        "title": "Vérifier les noms et catégories de services",
-        "body": "Une personne recherchant un balayage ouvrira probablement Coloriage. Pour une coupe de cheveux enfant, rendez-vous dans la rubrique « Pour les enfants ». Voyez si vous pouvez deviner, à partir des noms de vos catégories, où rechercher la procédure dont vous avez besoin. Les noms des services eux-mêmes doivent être comparés aux requêtes de recherche. Si les clients recherchent une « coloration des racines » et que vous fournissez ce service, appelez-le ainsi. Dans la description, indiquez la composition, la durée et de quoi dépend le prix."
+        "title": "Choisissez des noms que vos clients reconnaissent",
+        "body": "Une personne qui cherche un balayage ouvrira probablement la rubrique « Coloration ». Pour une coupe enfant, elle cherchera dans « Enfants ». Parcourez les rubriques comme le ferait un client. Vérifiez aussi les termes qu’il utilise pour chercher une prestation. Si vous proposez une « retouche des racines », appelez-la ainsi. Dans la description, précisez ce qui est inclus, la durée et ce qui fait varier le tarif."
       },
       {
-        "title": "Comment nous avons trié 340 lignes dans la liste de prix Bio",
-        "body": "Lors du premier passage, nous avons trouvé 107 doublons. Ensuite, nous avons regroupé certaines des positions restantes, clarifié les noms en tenant compte des requêtes de recherche et trié les services en catégories. Le résultat était de 240 services répartis en 13 catégories. Balayage et Air Touch peuvent être trouvés en couleur, et des séances de différentes durées peuvent être trouvées en massage.",
+        "title": "Comment nous avons passé en revue les 340 lignes des tarifs d’Organika",
+        "body": "Nous avons repéré 107 doublons au premier passage. Ensuite, nous avons regroupé certaines variantes, ajusté les intitulés aux recherches des clients et organisé la liste. Au final, le salon compte 240 prestations réparties en 13 catégories. Le balayage et l’Air Touch sont dans « Coloration ». Les séances de différentes durées sont dans « Massages ».",
         "items": [
-          "340 lignes dans la grille tarifaire initiale",
+          "340 lignes dans la liste de départ",
           "107 doublons repérés au premier passage",
-          "240 prestations réparties en 13 catégories après révision"
+          "240 prestations en 13 catégories à la fin de la révision"
         ]
       },
       {
-        "title": "Par quelle rubrique dois-je commencer ?",
-        "body": "Dans une longue liste de prix, la plupart du temps est consacré à comparer des lignes similaires. Si vous le démontez manuellement, commencez par la section dans laquelle vous connaissez bien les prestations et les tarifs. Après la mise à jour, ouvrez la carte publique et essayez de trouver le service, découvrez son coût et accédez au dossier."
+        "title": "Par où commencer si la liste est longue",
+        "body": "Commencez par une rubrique dont vous connaissez bien les prestations et les tarifs. Une fois la liste mise à jour, ouvrez la fiche publique sur votre téléphone. Cherchez une prestation, vérifiez son prix et suivez le lien de réservation."
       },
       {
-        "title": "Comment commencer l'analyse dans LocalOS",
-        "body": "Un brouillon de regroupement peut être créé en deux clics. Dans la section Cartes et avis → Services, cliquez sur Menu Affiner les services, puis Créer un brouillon de regroupement. Dans le compte web, le bouton apparaît s'il y a 80 services actifs ou plus dans le catalogue.",
+        "title": "Préparez un regroupement dans LocalOS",
+        "body": "Dans le tableau de bord, ouvrez « Cartes et avis », puis « Prestations ». Cliquez sur « Raccourcir le menu des prestations », puis sur « Créer une proposition de regroupement ». L’option apparaît à partir de 80 prestations actives dans le catalogue.",
         "items": [
-          "Dans l'éditeur de groupe, examinez les associations, options et prix proposés. Cliquez ensuite sur Appliquer le regroupement. Veuillez mettre à jour séparément la liste de prix publique dans Yandex Business.",
-          "La deuxième capture d'écran montre un calcul préliminaire pour un groupe, l'épilation au laser."
+          "Vérifiez les regroupements, les variantes et les tarifs proposés avant de les appliquer. Mettez ensuite à jour la liste publique séparément dans Yandex Business.",
+          "La deuxième capture montre une proposition de regroupement des prestations d’épilation laser."
         ],
         "images": [
           {
             "src": "/images/articles/salon-price-list/compression-button.jpg",
-            "alt": "Bouton « Raccourcir le menu des services » dans l'onglet « Services » de LocalOS",
+            "alt": "Le bouton « Raccourcir le menu des prestations » dans l’onglet Prestations de LocalOS.",
             "width": 947,
             "height": 64
           },
           {
             "src": "/images/articles/salon-price-list/group-proposal.jpg",
-            "alt": "LocalOS propose de regrouper les positions d'épilation laser par zone",
+            "alt": "Une proposition de LocalOS pour regrouper les prestations d’épilation laser par zone.",
             "width": 575,
             "height": 132
           }
         ]
       },
       {
-        "title": "Travailler avec des cartes dans LocalOS",
-        "body": "Découvrez comment LocalOS vous aide à vérifier votre carte, à utiliser les services et les avis. Pour vous connecter, sélectionnez le tarif « Cartes ». comment LocalOS vous aide à vérifier votre carte, à travailler avec des services et des avis Tarif \"Cartes\"",
+        "title": "Gérez votre fiche sur les cartes avec LocalOS",
+        "body": "Découvrez comment LocalOS vous aide à vérifier votre fiche, à mettre à jour vos prestations et à répondre aux avis. Pour commencer, choisissez l’offre « Cartes ».",
         "bodyLinks": [
           {
-            "text": "comment LocalOS vous aide à vérifier votre carte, à travailler avec des services et des avis",
+            "text": "comment LocalOS vous aide à vérifier votre fiche, à mettre à jour vos prestations et à répondre aux avis",
             "href": "/prodvizhenie-na-yandex-kartah"
           },
           {
-            "text": "Tarif \"Cartes\"",
+            "text": "l’offre « Cartes »",
             "href": "/pricing"
           }
         ]
@@ -517,12 +517,12 @@
     ],
     "related": [
       {
-        "title": "Promotion et maintenance de Yandex Maps avec LocalOS",
+        "title": "Gérez votre fiche Yandex Maps avec LocalOS",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Cartes"
       },
       {
-        "title": "Souscrivez au tarif \"Cartes\"",
+        "title": "Choisissez l’offre « Cartes »",
         "href": "/pricing",
         "label": "Tarifs"
       }

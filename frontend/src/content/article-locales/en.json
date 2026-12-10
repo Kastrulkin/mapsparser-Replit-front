@@ -420,96 +420,96 @@
     ]
   },
   {
-    "title": "How to maintain a price list for a beauty salon on Yandex Maps",
+    "title": "How to organize your salon’s price list on Yandex Maps",
     "slug": "kak-vesti-prais-list-salona-krasoty",
-    "excerpt": "A client is looking for root coloring and sees several similar names with different prices. Which service should I choose? Let's look at how to remove duplicates, put prices in order and make the price list convenient for recording.",
+    "excerpt": "A client looking for a root touch-up finds several almost identical services at different prices. Remove duplicates, clarify prices and group related services so clients can see what to book.",
     "category": "Maps",
     "tags": [
       "Yandex Maps",
       "Yandex Business",
       "Beauty salons",
-      "Price list",
+      "Price lists",
       "Services",
       "Duplicate services"
     ],
     "publishedAt": "2026-11-30",
     "updatedAt": "2026-11-30",
     "coverImage": "/images/articles/salon-price-list/cover.jpg",
-    "coverAlt": "A salon visitor is looking at a list of services on her phone.",
-    "seoTitle": "How to maintain a price list for a beauty salon on Yandex Maps - LocalOS",
-    "seoDescription": "How to maintain a price list for a beauty salon on Yandex Maps: prices, duplicates and grouping of services. The “Organics” experience consists of 340 lines in 240 positions in 13 categories.",
+    "coverAlt": "A salon client checks the service list on her phone.",
+    "seoTitle": "How to organize your salon’s price list on Yandex Maps | LocalOS",
+    "seoDescription": "A client looking for a root touch-up finds several almost identical services at different prices. Remove duplicates, clarify prices and group related services so clients can see what to book.",
     "draft": false,
     "body": [
       {
-        "title": "Check which services are visible on the card",
-        "body": "Open the card from your phone and find one of the services that people often come to you for. Is it possible to understand what is included in it, how much it costs and how to sign up? Yandex Business does not publish services without a price or with a price of $0 in the card. If a service is available in your account, but is not in the public price list, check the “Price” field. For more details, see the Yandex Business help.",
+        "title": "Check which services appear on your listing",
+        "body": "Open your public listing on your phone and look up a service clients often book. Can you tell what it includes, what it costs and how to book it? Yandex Business says that when you import a YML price list, services with no price or a price of zero won’t appear on the listing. If a service is missing, check its price and consult Yandex Business Help.",
         "bodyLinks": [
           {
-            "text": "Yandex Business help",
+            "text": "Yandex Business Help",
             "href": "https://www.yandex.ru/support/business-priority/ru/manage/price-list"
           }
         ],
         "items": [
-          "If the price depends on the duration, indicate it separately for each session. For example, for a massage for 60 and 90 minutes."
+          "If the price depends on duration, show a price for each option, such as a 60-minute massage and a 90-minute massage."
         ]
       },
       {
-        "title": "Remove duplicates and collect options for one service",
-        "body": "In the Organika price list, a sports massage for 60 minutes was listed twice. The massage was also repeated for 90 minutes. It is enough to leave one line for each duration. When you find two identical titles, compare the composition, duration and price. If only the price differs, check which one is in effect now.",
+        "title": "Remove duplicates and group similar options",
+        "body": "Organika’s price list showed the 60-minute sports massage twice. The 90-minute version was listed twice too. One entry per duration was enough. If two entries have the same name, compare what’s included, how long it takes and what it costs. If only the price differs, confirm which price is current.",
         "items": [
-          "Bixiplasty for short, medium and long hair can be shown under one name if the client can see the price for each length.",
-          "If the options have different record links, keep the individual items and put them side by side so the client can compare prices."
+          "You can list bixiplasty under one name and show separate prices for short, medium-length and long hair.",
+          "If variants have different booking links, keep them as separate entries and put them together so clients can compare."
         ]
       },
       {
-        "title": "Check service names and categories",
-        "body": "A person looking for balayage will likely open Coloring. For a children's haircut, go to the \"For Children\" section. See if you can guess from the names of your categories where to look for the procedure you need. The names of the services themselves should be checked against search queries. If clients are searching for “root coloring” and you provide this service, call it that. In the description, indicate the composition, duration and what the price depends on."
+        "title": "Use service and category names clients recognize",
+        "body": "Someone looking for balayage will probably check “Hair color.” Someone booking a child’s haircut will look under “Kids.” Read through your category names as a client would. Then check how people search for each service. If they look for “root touch-up” and that’s what you offer, use that name. Explain what’s included, how long it takes and what affects the price."
       },
       {
-        "title": "How we reorganized Organika’s 340-entry price list",
-        "body": "On the first pass we found 107 duplicates. Then we grouped related entries, rewrote service names to match what customers search for, and organized the price list into categories. The result was 240 services in 13 categories. Balayage and Air Touch can be found in Color, and sessions of varying lengths can be found in Massage.",
+        "title": "How we reviewed Organika’s 340 price-list entries",
+        "body": "We found 107 duplicates on the first pass. Then we grouped some of the remaining entries, adjusted names to reflect how clients search, and sorted the list into categories. The final list had 240 services in 13 categories. Balayage and Air Touch are under “Hair color.” Massage sessions of different lengths are under “Massage.”",
         "items": [
           "340 entries in the original price list",
-          "107 duplicates found on the first pass",
+          "107 duplicates found in the first review",
           "240 services in 13 categories after the review"
         ]
       },
       {
-        "title": "Which section should I start with?",
-        "body": "In a long price list, the most time is spent on comparing similar lines. If you are disassembling it manually, start with the section in which you know the services and prices well. After the update, open the public card and try to find the service, find out its cost and go to the record."
+        "title": "Where to start with a long price list",
+        "body": "Start with a category whose services and prices you know well. Once you’ve updated it, open the listing on your phone. Try to find a service, check the price and follow the booking link."
       },
       {
-        "title": "How to start parsing in LocalOS",
-        "body": "A draft grouping can be created in two clicks. In the Maps and Reviews → Services section, click Narrow Services Menu, then Create a Grouping Draft. In the web account, the button appears if there are 80 active services or more in the catalog.",
+        "title": "Draft a grouping in LocalOS",
+        "body": "In the web dashboard, go to “Maps and reviews,” then “Services.” Choose “Shorten service menu” and “Create grouping draft.” The option appears in catalogs with at least 80 active services.",
         "items": [
-          "In the Group Editor, review the proposed associations, options, and prices. Then click Apply Grouping. Please update the public price list in Yandex Business separately.",
-          "The second screenshot shows a preliminary calculation for one group, laser hair removal."
+          "Check the proposed groups, variants and prices in the editor before applying the grouping. Then update the public price list separately in Yandex Business.",
+          "The second screenshot shows a proposal to group laser hair removal services."
         ],
         "images": [
           {
             "src": "/images/articles/salon-price-list/compression-button.jpg",
-            "alt": "“Shorten services menu” button in the “Services” tab in LocalOS",
+            "alt": "The “Shorten service menu” button on the Services tab in LocalOS.",
             "width": 947,
             "height": 64
           },
           {
             "src": "/images/articles/salon-price-list/group-proposal.jpg",
-            "alt": "LocalOS offers to combine laser hair removal positions by zone",
+            "alt": "A LocalOS proposal to group laser hair removal services by treatment area.",
             "width": 575,
             "height": 132
           }
         ]
       },
       {
-        "title": "Working with maps in LocalOS",
-        "body": "See how LocalOS helps you check your card, work with services and reviews. To connect, select the “Cards” tariff. Tariff \"Cards\"",
+        "title": "Manage your map listing with LocalOS",
+        "body": "See how LocalOS helps you review your listing, update services and respond to reviews. To get started, choose the Maps plan.",
         "bodyLinks": [
           {
-            "text": "how LocalOS helps you check your card, work with services and reviews",
+            "text": "how LocalOS helps you review your listing, update services and respond to reviews",
             "href": "/prodvizhenie-na-yandex-kartah"
           },
           {
-            "text": "Tariff \"Cards\"",
+            "text": "Maps plan",
             "href": "/pricing"
           }
         ]
@@ -517,12 +517,12 @@
     ],
     "related": [
       {
-        "title": "Promotion and maintenance of Yandex Maps with LocalOS",
+        "title": "Manage your Yandex Maps listing with LocalOS",
         "href": "/prodvizhenie-na-yandex-kartah",
         "label": "Maps"
       },
       {
-        "title": "Sign up for the \"Cards\" tariff",
+        "title": "Choose the Maps plan",
         "href": "/pricing",
         "label": "Tariffs"
       }
