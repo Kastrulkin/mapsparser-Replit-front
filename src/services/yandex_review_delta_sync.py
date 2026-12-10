@@ -122,6 +122,8 @@ def native_delta_completeness(
     }
     normalized_ids.discard("")
     run_meta = card_data.get("_parser_run") if isinstance(card_data.get("_parser_run"), dict) else {}
+    if run_meta.get("reviews_sorted_by_newest") is False:
+        return False, "newest_sort_not_confirmed"
     if known_review_ids:
         if set(known_review_ids).intersection(normalized_ids) or bool(run_meta.get("delta_boundary_reached")):
             return True, "known_review_id"
@@ -130,6 +132,15 @@ def native_delta_completeness(
     allowed_gap = max(2, round(expected * 0.02)) if expected else 0
     if expected and len(normalized_ids) >= expected - allowed_gap:
         return True, "initial_snapshot_complete"
+    if (
+        normalized_ids
+        and run_meta.get("mode") == "reviews_delta"
+        and run_meta.get("reviews_sorted_by_newest") is True
+        and run_meta.get("review_api_responses", 0) > 0
+    ):
+        # A first delta establishes a baseline of newest reviews. It does not
+        # claim a complete historical snapshot or archive existing records.
+        return True, "initial_newest_review_baseline"
     return False, "no_delta_boundary"
 
 

@@ -4876,7 +4876,7 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
             browser_profile = _build_human_browser_profile()
             native_timeout_sec = max(
                 30,
-                int(os.getenv("NATIVE_YANDEX_REVIEWS_DELTA_TIMEOUT_SEC", "90") or 90),
+                int(os.getenv("NATIVE_YANDEX_REVIEWS_DELTA_TIMEOUT_SEC", "180") or 180),
             )
             native_started_at = time.monotonic()
             native_data = _parse_yandex_card_with_playwright_fallback(

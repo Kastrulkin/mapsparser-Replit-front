@@ -263,6 +263,7 @@ class YandexMapsInterceptionParser:
         self.review_api_response_count = 0
         self.review_scroll_count = 0
         self.review_stop_reason = "not_started"
+        self.reviews_sorted_by_newest = False
 
     @staticmethod
     def _review_ids_from_payload(payload: Any) -> set[str]:
@@ -948,6 +949,7 @@ class YandexMapsInterceptionParser:
                         if by_time_button:
                             print("↕️ Сортируем отзывы по новизне для полной догрузки...")
                             _human_click(by_time_button)
+                            self.reviews_sorted_by_newest = True
                             _human_pause(1200, 2600)
                 except Exception:
                     pass
@@ -1153,6 +1155,7 @@ class YandexMapsInterceptionParser:
             "review_scrolls": self.review_scroll_count,
             "review_ids_seen": len(self.review_ids_seen),
             "review_stop_reason": self.review_stop_reason,
+            "reviews_sorted_by_newest": self.reviews_sorted_by_newest,
             "delta_boundary_reached": bool(self.known_review_ids.intersection(self.review_ids_seen)),
         }
 

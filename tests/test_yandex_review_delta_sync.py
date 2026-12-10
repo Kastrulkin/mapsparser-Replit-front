@@ -116,3 +116,18 @@ def test_parser_errors_redact_query_header_and_json_secrets():
     assert "bearer-secret" not in safe
     assert "proxy-secret" not in safe
     assert safe.count("[REDACTED]") == 3
+
+
+def test_first_delta_can_seed_newest_baseline_without_old_card_total():
+    payload = {'reviews': [{'id': 'new-1', 'text': 'Новый отзыв'}], '_parser_run': {
+        'mode': 'reviews_delta', 'reviews_sorted_by_newest': True, 'review_api_responses': 1}}
+    assert native_delta_completeness(payload, known_review_ids=[], expected_total=0) == (True, 'initial_newest_review_baseline')
+    payload['_parser_run']['mode'] = 'reviews_full'
+    assert native_delta_completeness(payload, known_review_ids=[], expected_total=0) == (False, 'no_delta_boundary')
+
+
+def test_unsorted_default_reviews_cannot_hide_new_reviews_behind_known_boundary():
+    payload = {'reviews': [{'id': 'known', 'text': 'Старый отзыв'}], '_parser_run': {
+        'mode': 'reviews_delta', 'reviews_sorted_by_newest': False, 'review_api_responses': 1}}
+    assert native_delta_completeness(payload, known_review_ids=['known'], expected_total=100) == (False, 'newest_sort_not_confirmed')
+    assert native_delta_completeness(payload, known_review_ids=[], expected_total=0) == (False, 'newest_sort_not_confirmed')
