@@ -1294,8 +1294,8 @@ def run_card_automation_action(
     try:
         if action_type == ACTION_REVIEW_SYNC:
             result_payload = _enqueue_review_sync(conn, business_id)
+            result_status = "queued"
             if result_payload.get("existing"):
-                result_status = "noop"
                 result_message = "Задача синхронизации уже есть в очереди"
             else:
                 result_message = "Синхронизация отзывов поставлена в очередь"
@@ -1373,21 +1373,23 @@ def run_card_automation_action(
 
 def run_due_card_automation(conn, batch_size: int = 20) -> dict[str, Any]:
     ensure_card_automation_tables(conn)
+    now = _now()
     cursor = conn.cursor()
     cursor.execute(
         """
         SELECT *
         FROM businesscardautomationsettings
-        WHERE news_enabled = TRUE
-           OR review_sync_enabled = TRUE
-           OR review_reply_enabled = TRUE
+        WHERE (news_enabled = TRUE AND (news_next_run_at IS NULL OR news_next_run_at <= %s))
+           OR (review_sync_enabled = TRUE AND (review_sync_next_run_at IS NULL OR review_sync_next_run_at <= %s))
+           OR (review_reply_enabled = TRUE
+               AND COALESCE(review_reply_trigger, 'schedule') <> 'after_review_sync'
+               AND (review_reply_next_run_at IS NULL OR review_reply_next_run_at <= %s))
         ORDER BY updated_at ASC NULLS FIRST
         LIMIT %s
         """,
-        (batch_size,),
+        (now, now, now, batch_size),
     )
     rows = cursor.fetchall() or []
-    now = _now()
     processed = 0
     success = 0
     noop = 0
@@ -1417,7 +1419,7 @@ def run_due_card_automation(conn, batch_size: int = 20) -> dict[str, Any]:
                 action_type=action_type,
                 triggered_by="scheduler",
             )
-            if result.get("status") == "success":
+            if result.get("status") in {"success", "queued"}:
                 success += 1
             elif result.get("status") == "noop":
                 noop += 1
@@ -1446,6 +1448,14 @@ def handle_review_sync_completion(conn, business_id: str, triggered_by: str = "p
     if not bool(settings.get("review_sync_enabled")):
         return None
 
+    cursor = conn.cursor()
+    cursor.execute(
+        """UPDATE businesscardautomationsettings
+           SET review_sync_last_status = 'success', review_sync_last_run_at = NOW(), updated_at = NOW()
+           WHERE business_id = %s""",
+        (business_id,),
+    )
+
     _record_event(
         conn,
         business_id=business_id,
@@ -1467,6 +1477,23 @@ def handle_review_sync_completion(conn, business_id: str, triggered_by: str = "p
         action_type=ACTION_REVIEW_REPLY,
         triggered_by="review_sync_completed",
     )
+
+
+def handle_review_sync_failure(conn, business_id: str, message: str) -> None:
+    settings = _load_settings_row(conn, business_id)
+    if not bool(settings.get("review_sync_enabled")):
+        return
+    cursor = conn.cursor()
+    cursor.execute(
+        """UPDATE businesscardautomationsettings
+           SET review_sync_last_status = 'error', review_sync_last_run_at = NOW(), updated_at = NOW()
+           WHERE business_id = %s""",
+        (business_id,),
+    )
+    _record_event(conn, business_id=business_id, action_type=ACTION_REVIEW_SYNC,
+                  status="error", triggered_by="parser", message=message,
+                  payload={"business_id": business_id})
+    conn.commit()
 
 
 def _action_planned_for_local_day(settings: dict[str, Any], action_type: str, local_today: date) -> tuple[bool, str]:

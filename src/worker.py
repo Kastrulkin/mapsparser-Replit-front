@@ -62,6 +62,7 @@ from core.card_automation import (
     collect_due_telegram_digest_messages,
     ensure_card_automation_tables,
     handle_review_sync_completion,
+    handle_review_sync_failure,
     mark_telegram_digest_sent,
     run_due_card_automation,
 )
@@ -1001,27 +1002,34 @@ def _load_business_identity_for_fallback(business_id: Any) -> Dict[str, str]:
             pass
 
 
-def _parse_yandex_card_subprocess_entry(result_queue: Any, url: str, kwargs: Dict[str, Any]) -> None:
-    """Изолированный запуск sync Playwright в отдельном процессе."""
+def _parse_yandex_card_subprocess_entry(result_queue: Any, url: str, kwargs: Dict[str, Any], result_file=None) -> None:
+    """Keep the browser result out of the multiprocessing queue feeder."""
     try:
         from parser_config import parse_yandex_card as subprocess_parse_yandex_card
-
         result = subprocess_parse_yandex_card(url, **kwargs)
         if result is None:
-            result_queue.put({"error": "parser_returned_none", "url": url})
+            result = {"error": "parser_returned_none", "url": url}
         elif not isinstance(result, dict):
-            result_queue.put({"error": f"parser_returned_{type(result).__name__}", "url": url})
-        else:
-            result_queue.put(result)
+            result = {"error": f"parser_returned_{type(result).__name__}", "url": url}
     except Exception as exc:
-        result_queue.put(
-            {
-                "error": "parser_subprocess_exception",
-                "message": redact_sensitive_text(exc, limit=1200),
-                "traceback": redact_sensitive_text(traceback.format_exc(), limit=8000),
-                "url": url,
-            }
-        )
+        result = {
+            "error": "parser_subprocess_exception",
+            "message": redact_sensitive_text(exc, limit=1200),
+            "traceback": redact_sensitive_text(traceback.format_exc(), limit=8000),
+            "url": url,
+        }
+    if result_file is None:
+        result_queue.put(result)
+        return
+    try:
+        result_file.seek(0)
+        result_file.truncate()
+        json.dump(result, result_file, ensure_ascii=False, default=str)
+        result_file.flush()
+        result_queue.put({"transport_ready": True})
+    except Exception:
+        result_queue.put({"error": "parser_subprocess_result_write_failed", "url": url})
+
 
 
 def _parse_2gis_card_subprocess_entry(result_queue: Any, url: str, kwargs: Dict[str, Any]) -> None:
@@ -1056,7 +1064,7 @@ def _normalize_yandex_org_url(raw_url: str) -> str:
     text = str(raw_url or "").strip()
     if not text:
         return text
-    match = re.search(r"/org/(?:[^/]+/)?(\d+)", text)
+    match = re.search(r"/org/(?:[^/]+/)?(\d+)", text) or re.search(r"^https?://(?:www\.)?yandex\.(?:ru|com)/profile/(\d+)(?:[/?#]|$)", text)
     if not match:
         return text
     org_id = match.group(1)
@@ -1473,35 +1481,53 @@ def _parse_yandex_card_with_playwright_fallback(
         subprocess_kwargs = dict(kwargs)
         ctx = multiprocessing.get_context("fork")
         result_queue = ctx.Queue(maxsize=1)
+        result_file = tempfile.TemporaryFile(mode="w+", encoding="utf-8")
         proc = ctx.Process(
             target=_parse_yandex_card_subprocess_entry,
-            args=(result_queue, url, subprocess_kwargs),
+            args=(result_queue, url, subprocess_kwargs, result_file),
             daemon=True,
         )
-        proc.start()
-        proc.join(timeout_sec)
-
-        if proc.is_alive():
-            proc.terminate()
-            proc.join(timeout=5)
-            return {
-                "error": "parser_subprocess_timeout",
-                "message": f"parse_yandex_card subprocess timeout after {timeout_sec}s",
-                "url": url,
-            }
-
-        if result_queue.empty():
-            return {
-                "error": "parser_subprocess_no_result",
-                "message": "parse_yandex_card subprocess finished without payload",
-                "url": url,
-            }
-
-        result = result_queue.get()
-        if isinstance(result, dict):
-            result.setdefault("_playwright_fallback", "subprocess")
-            return result
-        return {"error": "parser_subprocess_invalid_result", "url": url}
+        try:
+            proc.start()
+            proc.join(timeout_sec)
+            if proc.is_alive():
+                proc.terminate()
+                proc.join(timeout=1)
+                if proc.is_alive():
+                    proc.kill()
+                    proc.join(timeout=1)
+                return {
+                    "error": "parser_subprocess_timeout",
+                    "message": f"parse_yandex_card subprocess timeout after {timeout_sec}s",
+                    "url": url,
+                }
+            try:
+                marker = result_queue.get(timeout=1)
+            except Exception:
+                return {"error": "parser_subprocess_no_result", "url": url}
+            if not isinstance(marker, dict) or not marker.get("transport_ready"):
+                return marker if isinstance(marker, dict) else {"error": "parser_subprocess_invalid_result", "url": url}
+            try:
+                result_file.seek(0)
+                result = json.load(result_file)
+            except Exception:
+                return {"error": "parser_subprocess_result_read_failed", "url": url}
+            if isinstance(result, dict):
+                result.setdefault("_playwright_fallback", "subprocess")
+                return result
+            return {"error": "parser_subprocess_invalid_result", "url": url}
+        finally:
+            if proc.is_alive():
+                proc.terminate()
+                proc.join(timeout=1)
+                if proc.is_alive():
+                    proc.kill()
+                    proc.join(timeout=1)
+            if not proc.is_alive():
+                proc.close()
+            result_queue.close()
+            result_queue.join_thread()
+            result_file.close()
 
 
 def _parse_2gis_card_with_playwright_fallback(
@@ -3908,6 +3934,17 @@ def _handle_worker_error(queue_id: str, error_msg: str):
         except Exception:
             print(f"[OPERATOR_REFRESH_FAILURE] queue_id={queue_id} failed", flush=True)
         conn.commit()
+        try:
+            cursor.execute("SELECT business_id, task_type FROM parsequeue WHERE id = %s", (queue_id,))
+            failed_review_job = cursor.fetchone()
+            if failed_review_job:
+                task_type = failed_review_job.get("task_type") if hasattr(failed_review_job, "get") else failed_review_job[1]
+                business_id = failed_review_job.get("business_id") if hasattr(failed_review_job, "get") else failed_review_job[0]
+                if task_type in {"reviews_delta", "reviews_full"}:
+                    handle_review_sync_failure(conn, business_id, normalized_error)
+        except Exception:
+            conn.rollback()
+            print("[REVIEW_SYNC_FAILURE] automation_status_update_failed", flush=True)
         cursor.close()
         conn.close()
     except Exception as ex:
@@ -4797,7 +4834,7 @@ def _has_cabinet_account(business_id: str) -> tuple:
 def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
     queue_id = str(queue_dict.get("id") or "").strip()
     business_id = str(queue_dict.get("business_id") or "").strip()
-    url = str(queue_dict.get("url") or "").strip()
+    url = _normalize_yandex_org_url(str(queue_dict.get("url") or "").strip())
     if not queue_id or not business_id or not url:
         _handle_worker_error(queue_id, "reviews_delta_missing_queue_business_or_url")
         return
