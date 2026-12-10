@@ -15,7 +15,7 @@ const copy: Record<Language, readonly [googleUnavailable: string, googleNoResult
   kk: ['Google Maps іздеуі қазір қолжетімсіз.', 'Google Maps дереккөзі қазір нәтиже қайтармай тұр.', 'Яндекс Карталарда іздеу қазір қолжетімсіз.', 'Яндекс Карталарда іздеу үшін санат немесе сұрау енгізіңіз.'],
 };
 
-export function localizePartnershipGeoWarning(language: Language, warning: string, fallback: string): string {
+function localizePartnershipGeoWarning(language: Language, warning: string, fallback: string): string {
   const [googleUnavailable, googleNoResults, yandexUnavailable, yandexQuery] = copy[language];
   switch (warning.trim()) {
     case 'Google geo-search сейчас недоступен: интеграция OpenClaw не настроена на стороне LocalOS.':
@@ -29,4 +29,20 @@ export function localizePartnershipGeoWarning(language: Language, warning: strin
     default:
       return language === 'ru' ? warning : fallback;
   }
+}
+
+
+export function localizePartnershipGeoWarnings(
+  language: Language,
+  warnings: unknown,
+  legacyWarning: unknown,
+  fallback: string,
+): string[] {
+  const messages = Array.isArray(warnings)
+    ? warnings.filter((warning: unknown): warning is string => typeof warning === 'string' && Boolean(warning.trim()))
+    : [];
+  if (!messages.length && typeof legacyWarning === 'string' && legacyWarning.trim()) {
+    messages.push(legacyWarning);
+  }
+  return [...new Set(messages.map(warning => localizePartnershipGeoWarning(language, warning, fallback)))];
 }
