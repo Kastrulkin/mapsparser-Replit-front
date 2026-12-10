@@ -82,16 +82,18 @@ const renderLayout = (path = '/dashboard') => render(
         <Route path="telegram-radar" element={<ScopeProbe />} />
         <Route path="chats" element={<ScopeProbe />} />
         <Route path="agents" element={<ScopeProbe />} />
+        <Route path="ai-chat-promotion" element={<ScopeProbe />} />
+        <Route path="influencers/operations" element={<ScopeProbe />} />
       </Route>
     </Routes>
   </MemoryRouter>,
 );
 
-const configureInitialUser = () => {
+const configureInitialUser = (businesses = [businessA, businessB]) => {
   auth.getCurrentUser.mockResolvedValue({
     id: 'user-1',
     email: 'owner@example.test',
-    businesses: [businessA, businessB],
+    businesses,
   });
 };
 
@@ -209,6 +211,8 @@ describe('DashboardLayout membership scope', () => {
   it.each([
     ['ar', '/dashboard/telegram-radar', 'متابعة تيليغرام ضمن خطة الخرائط', 'اختر خطة'],
     ['fr', '/dashboard/agents', 'L’automatisation est incluse dans le forfait Gestion', 'Choisir une offre'],
+    ['es', '/dashboard/ai-chat-promotion', 'La visibilidad en la IA está incluida en el plan Captación', 'Elegir un plan'],
+    ['kk', '/dashboard/influencers/operations', 'Блогерлермен жұмыс «Клиент тарту» тарифіне кіреді', 'Тарифті таңдау'],
     ['es', '/dashboard/chats', 'La bandeja del equipo está incluida en el plan Gestión', 'Elegir un plan'],
     ['de', '/dashboard/web-analytics', 'Website-Aktivität mit dem Tarif Karten messen', 'Tarif auswählen'],
     ['es', '/dashboard/content', 'Planifica tus redes sociales con el plan Gestión', 'Elegir un plan'],
@@ -218,12 +222,18 @@ describe('DashboardLayout membership scope', () => {
     ['kk', '/dashboard/progress', '«Карталар» тарифімен ілгерілеуді бақылаңыз', 'Тарифті таңдау'],
   ])('shows the localized paywall in %s for %s', async (language, path, title, choosePlan) => {
     mocks.language = language;
-    configureInitialUser();
-    auth.makeRequest.mockResolvedValue({ businesses: [businessA, businessB] });
+    const businesses = path === '/dashboard/ai-chat-promotion'
+      ? [businessA, businessB].map(business => ({ ...business, subscription_tier: 'starter', subscription_status: 'active' }))
+      : [businessA, businessB];
+    configureInitialUser(businesses);
+    auth.makeRequest.mockResolvedValue({ businesses });
     renderLayout(path);
 
     expect(await screen.findByRole('heading', { name: title })).toBeVisible();
     expect(screen.queryByTestId('current-business')).not.toBeInTheDocument();
+    if (path === '/dashboard/ai-chat-promotion') {
+      expect(await screen.findByText('Plan actual · Mapas')).toBeVisible();
+    }
     if (path === '/dashboard/content') {
       expect(screen.getByText(/Las novedades de las fichas están en Mapas y reseñas/)).toBeVisible();
     }

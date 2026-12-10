@@ -1,3 +1,5 @@
+import { miniAppPaywallCopy } from '@/i18n/miniAppPaywallCopy';
+import { dashboardAcquisitionPlanCopy } from '@/i18n/dashboardAcquisitionPlanCopy';
 import { dashboardAutomationPlanCopy } from '@/i18n/dashboardAutomationPlanCopy';
 import { dashboardChannelPlanCopy } from '@/i18n/dashboardChannelPlanCopy';
 import { dashboardWebAnalyticsPlanCopy } from "@/i18n/dashboardWebAnalyticsPlanCopy";
@@ -56,6 +58,9 @@ export type ControlScope = {
 
 type PaidDashboardSection = { path: string; capability: SubscriptionCapability; title: string; hint: string; previewItems: string[]; nextAction: string };
 
+const russianAiPreview = dashboardAcquisitionPlanCopy('ru', 'ai');
+const russianCreatorsPreview = dashboardAcquisitionPlanCopy('ru', 'creators');
+
 const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/progress', capability: 'progress', title: dashboardProgressPlanCopy.ru[0], hint: dashboardProgressPlanCopy.ru[1], previewItems: dashboardProgressPlanCopy.ru.slice(2, 5), nextAction: dashboardProgressPlanCopy.ru[5] },
   { path: '/dashboard/card', capability: 'maps', title: dashboardMapsPlanCopy.ru[0], hint: dashboardMapsPlanCopy.ru[1], previewItems: dashboardMapsPlanCopy.ru.slice(2, 5), nextAction: dashboardMapsPlanCopy.ru[5] },
@@ -64,8 +69,8 @@ const paidDashboardSections: PaidDashboardSection[] = [
   { path: '/dashboard/work-journal', capability: 'operator', title: dashboardOperatorPlanCopy.ru.journal[0], hint: dashboardOperatorPlanCopy.ru.journal[1], previewItems: dashboardOperatorPlanCopy.ru.journal.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.journal[5] },
   { path: '/dashboard/average-ticket', capability: 'average_ticket', title: dashboardAverageTicketPlanCopy.ru[0], hint: dashboardAverageTicketPlanCopy.ru[1], previewItems: dashboardAverageTicketPlanCopy.ru.slice(2, 5), nextAction: dashboardAverageTicketPlanCopy.ru[5] },
   { path: '/dashboard/content', capability: 'social_content', title: dashboardContentPlanCopy.ru[0], hint: dashboardContentPlanCopy.ru[1], previewItems: dashboardContentPlanCopy.ru.slice(2, 5), nextAction: dashboardContentPlanCopy.ru[5] },
-  { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: 'AI-видимость входит в тариф «Привлечение»', hint: 'Проверки и рекомендации по AI-выдаче входят в контур привлечения.', previewItems: ['Проверка упоминаний бизнеса', 'Недостающие факты для AI-ответов', 'План роста видимости'], nextAction: 'После оплаты вернём вас к первой проверке AI-выдачи.' },
-  { path: '/dashboard/influencers/operations', capability: 'influencers', title: 'Полная работа с инфлюенсерами входит в тариф «Привлечение»', hint: 'Откроются сообщения, каналы, размещения и подтверждённая отправка.', previewItems: ['Подбор локальных авторов', 'Предложение и черновики сообщений', 'Статусы размещений'], nextAction: 'Откройте тариф, чтобы продолжить работу с выбранными авторами.' },
+  { path: '/dashboard/ai-chat-promotion', capability: 'ai_visibility', title: russianAiPreview[0], hint: russianAiPreview[1], previewItems: russianAiPreview.slice(2, 5), nextAction: russianAiPreview[5] },
+  { path: '/dashboard/influencers/operations', capability: 'influencers', title: russianCreatorsPreview[0], hint: russianCreatorsPreview[1], previewItems: russianCreatorsPreview.slice(2, 5), nextAction: russianCreatorsPreview[5] },
   { path: '/dashboard/operator', capability: 'operator', title: dashboardOperatorPlanCopy.ru.operator[0], hint: dashboardOperatorPlanCopy.ru.operator[1], previewItems: dashboardOperatorPlanCopy.ru.operator.slice(2, 5), nextAction: dashboardOperatorPlanCopy.ru.operator[5] },
   { path: '/dashboard/telegram-radar', capability: 'telegram_radar', title: dashboardChannelPlanCopy.ru.radar[0], hint: dashboardChannelPlanCopy.ru.radar[1], previewItems: dashboardChannelPlanCopy.ru.radar.slice(2, 5), nextAction: dashboardChannelPlanCopy.ru.radar[5] },
   { path: '/dashboard/agents', capability: 'agents', title: dashboardAutomationPlanCopy.ru[0], hint: dashboardAutomationPlanCopy.ru[1], previewItems: dashboardAutomationPlanCopy.ru.slice(2, 5), nextAction: dashboardAutomationPlanCopy.ru[5] },
@@ -391,6 +396,8 @@ export const DashboardLayout = () => {
     : lockedPaidSection?.capability === 'average_ticket' ? dashboardAverageTicketPlanCopy[language]
     : lockedPaidSection?.capability === 'social_content' ? dashboardContentPlanCopy[language]
     : lockedPaidSection?.capability === 'web_analytics' ? dashboardWebAnalyticsPlanCopy[language]
+    : lockedPaidSection?.capability === 'ai_visibility' ? dashboardAcquisitionPlanCopy(language, 'ai')
+    : lockedPaidSection?.capability === 'influencers' ? dashboardAcquisitionPlanCopy(language, 'creators')
     : lockedPaidSection?.capability === 'agents' ? dashboardAutomationPlanCopy[language]
     : lockedPaidSection?.capability === 'telegram_radar' ? dashboardChannelPlanCopy[language].radar
     : lockedPaidSection?.capability === 'chats' ? dashboardChannelPlanCopy[language].chats
@@ -401,6 +408,12 @@ export const DashboardLayout = () => {
     previewItems: sectionCopy.slice(2, 5), nextAction: sectionCopy[5],
   } : lockedPaidSection;
   const sectionAccess = lockedPaidSection ? getCapabilityAccessForBusiness(currentBusiness, lockedPaidSection.capability) : null;
+  const [, , , , , mapsPlan, acquisitionPlan, managementPlan] = miniAppPaywallCopy[language];
+  const currentTierName = sectionAccess?.tier === 'starter' ? mapsPlan
+    : sectionAccess?.tier === 'professional' ? acquisitionPlan
+    : sectionAccess?.tier === 'concierge' ? managementPlan
+    : sectionAccess?.tier && sectionAccess.tier !== 'none' ? sectionAccess.tierName
+    : planCopy[5];
   const shouldLockPaidSection = Boolean(lockedPaidSection && !ownsBlockAccess && !user.demo_mode && !user.is_superadmin && !sectionAccess?.allowed);
   const canOpenChat = canUseOperator && Boolean(currentBusinessId || controlScope?.kind === 'platform');
   const fullChat = chatRoute && canUseOperator;
@@ -453,7 +466,7 @@ export const DashboardLayout = () => {
               {shouldLockPaidSection && prepared.active ? null : shouldLockPaidSection && localizedPaidSection ? (
                 <LockedSectionPreview
                   section={localizedPaidSection}
-                  currentTierName={sectionAccess?.tierName || planCopy[5]}
+                  currentTierName={currentTierName}
                   copy={planCopy}
                   paywallHref={paywallHref}
                 />
