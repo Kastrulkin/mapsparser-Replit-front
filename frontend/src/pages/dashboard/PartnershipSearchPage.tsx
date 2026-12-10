@@ -1,4 +1,5 @@
-import { partnershipSourceCopy, partnershipSourceLabel } from '@/i18n/partnershipSourceCopy';
+import { partnershipSearchSummaryCopy } from '@/i18n/partnershipSearchSummaryCopy';
+import { partnershipSourceCopy, partnershipSourceFeedback, partnershipSourceLabel } from '@/i18n/partnershipSourceCopy';
 import { partnershipAuditCopy } from '@/i18n/partnershipAuditCopy';
 import { partnershipBoardDescriptions, partnershipStageCopy } from '@/i18n/partnershipStageCopy';
 import type { Language } from '@/i18n/LanguageContext.logic';
@@ -414,6 +415,11 @@ export const PartnershipSearchPage: React.FC = () => {
   const [refreshDraftsForReview, draftReviewChanged, draftApprovalResult, draftApprovalPartial, draftApprovalFailed] =
     partnershipDraftApprovalFeedback[language];
   const companyNumberFormat = localizedNumberFormat(language);
+  const [alreadyInPilot, pilotError, movedToPilot, noSourceCompanies, sourceFlowError,
+    skippedCompanies, sourceErrors, noSourceDrafts, sourceQueueError, noApprovedDrafts, sourceQueueReady] = partnershipSourceFeedback[language];
+  const [, [, , sourceHeading], [, , enrichedMetric, , , auditedMetric, matchedMetric, draftedMetric, approvedMetric, queuedMetric]] =
+    partnershipSearchSummaryCopy[language];
+
   const [linksRequired, linksFailed, linksResult, queryRequired, searchFailed,
     searchResult, searchWarning, shownCompanies] = partnershipIntakeActionCopy[language];
   const yandexLabel = partnershipIntakeMapCopy[language][3];
@@ -1642,15 +1648,15 @@ export const PartnershipSearchPage: React.FC = () => {
     if (!currentBusinessId || !bestSourceThisWeek) return;
     const candidateIds = collectLeadIdsForSource(items, bestSourceThisWeek, { onlyOutsidePilot: true });
     if (candidateIds.length === 0) {
-      setMessage('Для лучшего источника уже нет лидов вне пилотной группы.');
+      setMessage(alreadyInPilot);
       return;
     }
-    await runPartnershipAction('Не удалось перевести лучший источник в пилотную группу', async () => {
+    await runPartnershipAction(pilotError, async () => {
       const data = await bulkUpdatePartnershipLeads(currentBusinessId, candidateIds, {
         pilot_cohort: 'pilot',
       });
       setMessage(
-        `В пилотную группу переведено ${data.updated_count || 0} лидов из источника ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`
+        movedToPilot.replace('{count}', companyNumberFormat.format(Number(data.updated_count || 0))).replace('{source}', partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider))
       );
       setSelectedLeadIds(candidateIds);
       await refreshOperationalData();
@@ -1666,25 +1672,25 @@ export const PartnershipSearchPage: React.FC = () => {
         String(item.source_provider || '').toLowerCase() === String(bestSourceThisWeek.source_provider || '').toLowerCase()
     );
     if (sourceLeads.length === 0) {
-      setMessage('Для лучшего источника пока нет лидов.');
+      setMessage(noSourceCompanies);
       return;
     }
 
-    await runPartnershipAction('Не удалось подготовить цепочку для лучшего источника', async () => {
+    await runPartnershipAction(sourceFlowError, async () => {
       const pilotFlow = await runPartnershipPilotFlow(newAuth.makeRequest, currentBusinessId, sourceLeads);
       setSelectedLeadIds(sourceLeads.map((item) => item.id));
       const summaryParts = [
-        `Источник: ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`,
-        `обогащено ${pilotFlow.enrichedCount}`,
-        `аудитов ${pilotFlow.auditedCount}`,
-        `матчей ${pilotFlow.matchedCount}`,
-        `писем ${pilotFlow.draftedCount}`,
+        `${sourceHeading} · ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)}`,
+        `${enrichedMetric} ${companyNumberFormat.format(pilotFlow.enrichedCount)}`,
+        `${auditedMetric} ${companyNumberFormat.format(pilotFlow.auditedCount)}`,
+        `${matchedMetric} ${companyNumberFormat.format(pilotFlow.matchedCount)}`,
+        `${draftedMetric} ${companyNumberFormat.format(pilotFlow.draftedCount)}`,
       ];
       if (pilotFlow.skippedParseCount > 0) {
-        summaryParts.push(`пропущено без готового парсинга: ${pilotFlow.skippedParseCount}`);
+        summaryParts.push(`${skippedCompanies} ${companyNumberFormat.format(pilotFlow.skippedParseCount)}`);
       }
       if (pilotFlow.errors.length > 0) {
-        summaryParts.push(`ошибок: ${pilotFlow.errors.length}`);
+        summaryParts.push(`${sourceErrors} ${companyNumberFormat.format(pilotFlow.errors.length)}`);
       }
       setMessage(summaryParts.join(' · '));
       await refreshAllPartnershipData();
@@ -1695,7 +1701,7 @@ export const PartnershipSearchPage: React.FC = () => {
     if (!currentBusinessId || !bestSourceThisWeek) return;
     const sourceLeadIds = new Set(collectLeadIdsForSource(items, bestSourceThisWeek));
     if (sourceLeadIds.size === 0) {
-      setMessage('Для лучшего источника пока нет лидов.');
+      setMessage(noSourceCompanies);
       return;
     }
 
@@ -1704,18 +1710,23 @@ export const PartnershipSearchPage: React.FC = () => {
       return sourceLeadIds.has(leadId) && activePartnershipLeadIds.has(leadId);
     });
     if (relatedDrafts.length === 0) {
-      setMessage('Для лучшего источника пока нет писем для очереди.');
+      setMessage(noSourceDrafts);
       return;
     }
 
-    await runPartnershipAction('Не удалось подготовить очередь для лучшего источника', async () => {
+    await runPartnershipAction(sourceQueueError, async () => {
       const batchPrep = await preparePartnershipBatch(newAuth.makeRequest, currentBusinessId, relatedDrafts);
       if (!batchPrep.batchId) {
-        setMessage('После подготовки у лучшего источника не осталось утверждённых писем для очереди.');
+        setMessage(noApprovedDrafts);
         return;
       }
       setMessage(
-        `Очередь подготовлена для ${partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)} · утверждено ${batchPrep.approvedCount} · в очереди ${batchPrep.queuedCount}${batchPrep.errors.length ? ` · ошибок ${batchPrep.errors.length}` : ''}`
+        [
+          sourceQueueReady.replace('{source}', partnershipSourceLabel(language, bestSourceThisWeek.source_kind, bestSourceThisWeek.source_provider)),
+          `${approvedMetric} ${companyNumberFormat.format(batchPrep.approvedCount)}`,
+          `${queuedMetric} ${companyNumberFormat.format(batchPrep.queuedCount)}`,
+          ...(batchPrep.errors.length ? [`${sourceErrors} ${companyNumberFormat.format(batchPrep.errors.length)}`] : []),
+        ].join(' · ')
       );
       await refreshAllPartnershipData();
     });
