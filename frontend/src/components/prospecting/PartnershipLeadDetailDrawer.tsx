@@ -1,3 +1,5 @@
+import { partnershipDetailProposalCopy } from '@/i18n/partnershipDetailProposalCopy';
+import { partnershipCandidateCardCopy } from '@/i18n/partnershipCandidateCardCopy';
 import { partnershipDetailSectionsCopy } from '@/i18n/partnershipDetailSectionsCopy';
 import { partnershipPreparationCopy } from '@/i18n/partnershipPreparationCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
@@ -256,6 +258,11 @@ export default function PartnershipLeadDetailDrawer({
       confidence, audit, services]] = partnershipDetailSectionsCopy[language];
   const [, , , [, , , , , completeProfile], [, , , , , missingSender, missingPartner]] = partnershipPreparationCopy[language];
   const close = useCloseLabel();
+  const [[room, prepare, roomHint, roomReady, openRoom, createRoom, roomTemplate],
+    [firstMessage, outreach, emailSetup, telegramSetup, exclusions],
+    [editTitle, website, telegramLink, whatsappLink]] = partnershipDetailProposalCopy[language];
+  const [[, , , , groupName, , phoneLabel, emailLabel], , , [, , , , businessName, categoryLabel, cityLabel,
+    addressLabel, , saveDetails]] = partnershipCandidateCardCopy[language];
   const numberFormat = localizedNumberFormat(language);
   const percentFormat = localizedNumberFormat(language, { style: 'percent', maximumFractionDigits: 1 });
   const completion = progress
@@ -604,18 +611,17 @@ export default function PartnershipLeadDetailDrawer({
             </details>
           </LeadDetailSection>
 
-          <LeadDetailSection title="Цифровая комната">
+          <LeadDetailSection title={room}>
             <div className="rounded-2xl border border-orange-200 bg-orange-50/70 p-4">
-              <div className="text-sm font-semibold text-orange-900">Подготовить предложение перед первым письмом</div>
+              <div className="text-sm font-semibold text-orange-900">{prepare}</div>
               <p className="mt-1 text-sm leading-6 text-orange-800">
-                Комната нужна для предложения, чата и файлов. Подготовка данных расходует кредиты и помогает сметчить услуги,
-                чтобы предложение было предметным.
+                {roomHint}
               </p>
               {selectedLead.sales_room_url ? (
                 <div className="mt-3 rounded-xl border border-orange-200 bg-white px-3 py-2 text-sm text-orange-900">
-                  Комната готова ·{' '}
+                  {roomReady} ·{' '}
                   <a className="font-semibold underline" href={selectedLead.sales_room_url} target="_blank" rel="noreferrer">
-                    открыть
+                    {openRoom}
                   </a>
                 </div>
               ) : null}
@@ -625,7 +631,7 @@ export default function PartnershipLeadDetailDrawer({
                   onClick={() => void onPrepareSalesRoom?.('audited')}
                   disabled={loading || !onPrepareSalesRoom}
                 >
-                  Создать комнату
+                  {createRoom}
                 </Button>
                 <Button
                   size="sm"
@@ -633,7 +639,7 @@ export default function PartnershipLeadDetailDrawer({
                   onClick={() => void onPrepareSalesRoom?.('template')}
                   disabled={loading || !onPrepareSalesRoom}
                 >
-                  Без подготовки данных
+                  {roomTemplate}
                 </Button>
               </div>
             </div>
@@ -697,15 +703,15 @@ export default function PartnershipLeadDetailDrawer({
           ) : null}
 
           {draftText ? (
-            <LeadDetailSection title="Первое письмо" tone="info">
-              <Textarea value={draftText} rows={8} readOnly />
+            <LeadDetailSection title={firstMessage} tone="info">
+              <Textarea aria-label={firstMessage} value={draftText} rows={8} readOnly />
             </LeadDetailSection>
           ) : null}
 
-          <LeadDetailSection title="Мультиканальный аутрич" tone="info">
+          <LeadDetailSection title={outreach} tone="info">
             <details id="sender-profile-settings" className="scroll-mt-24 rounded-xl border border-slate-200 bg-slate-50 p-4" open={matchNeedsSenderProfile}>
               <summary className="min-h-10 cursor-pointer text-sm font-semibold text-slate-800">
-                Заполнить профиль отправителя
+                {completeProfile}
               </summary>
               <div className="pt-4">
                 <OutreachSenderProfileSetup
@@ -722,7 +728,7 @@ export default function PartnershipLeadDetailDrawer({
             />
             <details className="border-t border-slate-200 pt-3">
               <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-700">
-                Подключить или проверить email
+                {emailSetup}
               </summary>
               <div className="pt-3">
                 <OutreachEmailSetup scopeType="business" businessId={currentBusinessId} compact />
@@ -732,11 +738,11 @@ export default function PartnershipLeadDetailDrawer({
               href={`/dashboard/settings/integrations?focus=telegram&return_to=${encodeURIComponent('/dashboard/partnerships')}`}
               className="inline-flex min-h-10 items-center text-sm font-semibold text-orange-700 hover:text-orange-800"
             >
-              Настроить Telegram бизнеса
+              {telegramSetup}
             </a>
             <details className="border-t border-slate-200 pt-3">
               <summary className="flex min-h-10 cursor-pointer items-center text-sm font-semibold text-slate-700">
-                Исключения из контактов
+                {exclusions}
               </summary>
               <div className="pt-3">
                 <OutreachSuppressionManager
@@ -747,21 +753,21 @@ export default function PartnershipLeadDetailDrawer({
             </details>
           </LeadDetailSection>
 
-          <LeadDetailSection title="Ручное редактирование лида">
+          <LeadDetailSection title={editTitle}>
             <div className="grid grid-cols-1 gap-2 md:grid-cols-2">
-              <Input value={leadEdit.name} onChange={(event) => setLeadEdit((previous) => ({ ...previous, name: event.target.value }))} placeholder="Название" />
-              <Input value={leadEdit.category} onChange={(event) => setLeadEdit((previous) => ({ ...previous, category: event.target.value }))} placeholder="Категория" />
-              <Input value={leadEdit.city} onChange={(event) => setLeadEdit((previous) => ({ ...previous, city: event.target.value }))} placeholder="Город" />
-              <Input value={leadEdit.address} onChange={(event) => setLeadEdit((previous) => ({ ...previous, address: event.target.value }))} placeholder="Адрес" />
-              <Input value={leadEdit.phone} onChange={(event) => setLeadEdit((previous) => ({ ...previous, phone: event.target.value }))} placeholder="Телефон" />
-              <Input value={leadEdit.email} onChange={(event) => setLeadEdit((previous) => ({ ...previous, email: event.target.value }))} placeholder="Email" />
-              <Input value={leadEdit.website} onChange={(event) => setLeadEdit((previous) => ({ ...previous, website: event.target.value }))} placeholder="Сайт" />
-              <Input value={leadEdit.telegram_url} onChange={(event) => setLeadEdit((previous) => ({ ...previous, telegram_url: event.target.value }))} placeholder="Telegram URL" />
-              <Input value={leadEdit.whatsapp_url} onChange={(event) => setLeadEdit((previous) => ({ ...previous, whatsapp_url: event.target.value }))} placeholder="WhatsApp URL" />
+              <Input value={leadEdit.name} onChange={(event) => setLeadEdit((previous) => ({ ...previous, name: event.target.value }))} aria-label={businessName} placeholder={businessName} />
+              <Input value={leadEdit.category} onChange={(event) => setLeadEdit((previous) => ({ ...previous, category: event.target.value }))} aria-label={categoryLabel} placeholder={categoryLabel} />
+              <Input value={leadEdit.city} onChange={(event) => setLeadEdit((previous) => ({ ...previous, city: event.target.value }))} aria-label={cityLabel} placeholder={cityLabel} />
+              <Input value={leadEdit.address} onChange={(event) => setLeadEdit((previous) => ({ ...previous, address: event.target.value }))} aria-label={addressLabel} placeholder={addressLabel} />
+              <Input value={leadEdit.phone} onChange={(event) => setLeadEdit((previous) => ({ ...previous, phone: event.target.value }))} aria-label={phoneLabel} placeholder={phoneLabel} />
+              <Input value={leadEdit.email} onChange={(event) => setLeadEdit((previous) => ({ ...previous, email: event.target.value }))} aria-label={emailLabel} placeholder={emailLabel} />
+              <Input value={leadEdit.website} onChange={(event) => setLeadEdit((previous) => ({ ...previous, website: event.target.value }))} aria-label={website} placeholder={website} />
+              <Input value={leadEdit.telegram_url} onChange={(event) => setLeadEdit((previous) => ({ ...previous, telegram_url: event.target.value }))} aria-label={telegramLink} placeholder={telegramLink} />
+              <Input value={leadEdit.whatsapp_url} onChange={(event) => setLeadEdit((previous) => ({ ...previous, whatsapp_url: event.target.value }))} aria-label={whatsappLink} placeholder={whatsappLink} />
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               <Button variant="outline" onClick={onSaveLeadContacts} disabled={loading}>
-                Сохранить данные лида
+                {saveDetails}
               </Button>
               <Select
                 value={selectedLead.pilot_cohort || 'backlog'}
@@ -770,8 +776,8 @@ export default function PartnershipLeadDetailDrawer({
                   void onPilotCohortChange(value);
                 }}
               >
-                <SelectTrigger className="w-[180px] bg-white">
-                  <SelectValue placeholder="Когорта" />
+                <SelectTrigger aria-label={groupName} className="w-[180px] max-w-full bg-white">
+                  <SelectValue placeholder={groupName} />
                 </SelectTrigger>
                 <SelectContent>
                   {pilotCohortOptions.map((option) => (
