@@ -71,6 +71,27 @@ describe("article translations", () => {
       }
     });
 
+    it(`keeps the salon price increase calculation consistent in ${language}`, () => {
+      const article = articles.find(({ slug }) => slug === "kak-podnyat-tseny-v-salone-krasoty");
+      const rows = article?.body[0]?.table?.rows ?? [];
+      expect(rows).toHaveLength(4);
+
+      const integerAmounts = (values: string[]) => values.map((value) => {
+        const digits = value.replace(/[^0-9]/g, "");
+        expect(digits, value).not.toBe("");
+        return Number(digits);
+      });
+      const [prices, pay, materials, remaining] = rows.map(([, ...values]) => integerAmounts(values));
+      expect(prices.map((price, index) => price - pay[index] - materials[index])).toEqual(remaining);
+      const [oldNet, newNet] = remaining;
+      expect(oldNet * 30).toBe(newNet * 25);
+
+      const comparison = article?.body[3]?.body ?? "";
+      const shownAmounts = Array.from(comparison.matchAll(/[0-9]+(?:[,.\s\u202f][0-9]{3})*/g),
+        ([amount]) => integerAmounts([amount])[0]);
+      expect(shownAmounts).toEqual(expect.arrayContaining([oldNet * 30, newNet * 26, newNet * 23]));
+    });
+
     it(`contains translated resource navigation in ${language}`, () => {
       for (const [label, russian] of [
         [copy.materials, contentCopy.ru.materials],
