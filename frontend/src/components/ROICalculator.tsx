@@ -1,5 +1,7 @@
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { localizedCalendarDate } from '@/i18n/localizedCalendarDate';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import React, { useEffect, useState } from 'react';
 import { getApiEndpoint } from '../config/api';
@@ -20,7 +22,7 @@ interface ROICalculatorProps {
 }
 
 const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
   const [roiData, setRoiData] = useState<ROIData | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -56,7 +58,7 @@ const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
           period_end: data.roi.period_end || new Date().toISOString().split('T')[0]
         });
       } else {
-        setError(data.error || t.dashboard.finance.roi.loadError);
+        setError((language === 'ru' && data.error) || t.dashboard.finance.roi.loadError);
       }
     } catch (error) {
       setError(t.common.error);
@@ -96,7 +98,7 @@ const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
         setEditMode(false);
         onUpdate?.();
       } else {
-        setError(data.error || t.dashboard.finance.roi.saveError);
+        setError((language === 'ru' && data.error) || t.dashboard.finance.roi.saveError);
       }
     } catch (error) {
       setError(t.common.error);
@@ -105,8 +107,14 @@ const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
     }
   };
 
+  const percentage = localizedNumberFormat(language, {
+    style: 'percent',
+    minimumFractionDigits: 1,
+    maximumFractionDigits: 1,
+  });
+
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('ru-RU', {
+    return localizedNumberFormat(language, {
       style: 'currency',
       currency: 'RUB',
       minimumFractionDigits: 0,
@@ -237,7 +245,7 @@ const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
             <>
               <div className="text-center">
                 <div className={`text-4xl font-bold ${getROIColor(roiData.roi_percentage)}`}>
-                  {(Number(roiData.roi_percentage) || 0).toFixed(1)}%
+                  {percentage.format((Number(roiData.roi_percentage) || 0) / 100)}
                 </div>
                 <div className="text-lg text-gray-600 mt-2">
                   {getROIStatus(roiData.roi_percentage).emoji} {getROIStatus(roiData.roi_percentage).text}
@@ -263,7 +271,7 @@ const ROICalculator: React.FC<ROICalculatorProps> = ({ onUpdate }) => {
               <div className="bg-gray-50 rounded-lg p-4">
                 <div className="text-sm text-gray-600 font-medium mb-1">{t.dashboard.finance.roi.period}</div>
                 <div className="text-lg text-gray-900">
-                  {roiData.period_start} — {roiData.period_end}
+                  {localizedCalendarDate(language, roiData.period_start)} — {localizedCalendarDate(language, roiData.period_end)}
                 </div>
               </div>
 

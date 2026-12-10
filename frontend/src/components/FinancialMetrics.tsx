@@ -1,5 +1,8 @@
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { getFinanceWorkspaceCopy } from '@/i18n/financeWorkspaceCopy';
+import { localizedCalendarDate } from '@/i18n/localizedCalendarDate';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import {
 	ArrowDownRight,
@@ -59,7 +62,9 @@ interface BreakdownData {
 const COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#ef4444', '#8b5cf6', '#ec4899', '#6366f1', '#14b8a6', '#f97316', '#a855f7'];
 
 const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentBusinessId }) => {
-  const { t } = useLanguage();
+  const { language, t } = useLanguage();
+  const { refresh, noData } = getFinanceWorkspaceCopy(language);
+  const count = localizedNumberFormat(language);
   const [metrics, setMetrics] = useState<MetricsData | null>(null);
   const [breakdown, setBreakdown] = useState<BreakdownData | null>(null);
   const [loading, setLoading] = useState(true);
@@ -92,7 +97,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
       if (metricsData.success) {
         setMetrics(metricsData);
       } else {
-        setError(metricsData.error || 'Ошибка загрузки метрик');
+        setError((language === 'ru' && metricsData.error) || t.common.error);
       }
 
       // Загружаем разбивку по услугам и мастерам
@@ -108,7 +113,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
         setBreakdown(breakdownData);
       }
     } catch (error) {
-      setError('Ошибка соединения с сервером');
+      setError(t.common.error);
     } finally {
       setLoading(false);
     }
@@ -124,7 +129,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
   };
 
   const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('ru-RU', {
+    return localizedNumberFormat(language, {
       style: 'currency',
       currency: 'RUB',
       minimumFractionDigits: 0,
@@ -133,10 +138,14 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
   };
 
   const formatPercentage = (value: number | string | null | undefined) => {
-    if (value == null) return '0%';
-    const num = Number(value);
-    if (isNaN(num)) return '0%';
-    return `${num >= 0 ? '+' : ''}${num.toFixed(1)}%`;
+    const number = Number(value);
+    const available = value != null && Number.isFinite(number);
+    return localizedNumberFormat(language, {
+      style: 'percent',
+      minimumFractionDigits: available ? 1 : 0,
+      maximumFractionDigits: 1,
+      signDisplay: available ? 'always' : 'auto',
+    }).format(available ? number / 100 : 0);
   };
 
   const getGrowthColor = (value: number | null | undefined) => {
@@ -174,7 +183,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
             {error}
           </div>
           <Button onClick={() => loadMetrics()} variant="outline" className="bg-white hover:bg-red-50">
-            Попробовать снова
+            {refresh}
           </Button>
         </CardContent>
       </Card>
@@ -185,9 +194,9 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
     return (
       <Card>
         <CardContent className="p-8 text-center text-gray-500">
-          <p>Нет данных для отображения</p>
+          <p>{noData}</p>
           <Button onClick={() => loadMetrics()} variant="outline" className="mt-4">
-            Обновить
+            {refresh}
           </Button>
         </CardContent>
       </Card>
@@ -205,7 +214,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
           <div>
             <h3 className="text-xl font-bold text-gray-900">{t.dashboard.finance.metrics.title}</h3>
             <p className="text-sm text-gray-500">
-              {t.dashboard.finance.metrics.period} {metrics.period.start_date} — {metrics.period.end_date}
+              {t.dashboard.finance.metrics.period} {localizedCalendarDate(language, metrics.period.start_date)} — {localizedCalendarDate(language, metrics.period.end_date)}
             </p>
           </div>
         </div>
@@ -215,13 +224,13 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="week">Неделя</SelectItem>
+              <SelectItem value="week">{t.dashboard.network.period.week}</SelectItem>
               <SelectItem value="month">{t.dashboard.finance.metrics.month}</SelectItem>
               <SelectItem value="quarter">{t.dashboard.network.period.quarter}</SelectItem>
               <SelectItem value="year">{t.dashboard.network.period.year}</SelectItem>
             </SelectContent>
           </Select>
-          <Button onClick={() => loadMetrics()} variant="outline" size="icon" className="bg-white/80">
+          <Button onClick={() => loadMetrics()} variant="outline" size="icon" aria-label={refresh} className="bg-white/80">
             <RefreshCw className="w-4 h-4" />
           </Button>
         </div>
@@ -276,7 +285,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
           <div className="relative z-10">
             <p className="text-sm text-gray-500 font-medium mb-1">{t.dashboard.finance.metrics.totalOrders}</p>
             <h3 className="text-2xl font-bold text-gray-900 tracking-tight">
-              {metrics.metrics.total_orders}
+              {count.format(metrics.metrics.total_orders)}
             </h3>
           </div>
         </div>
@@ -316,7 +325,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
           </div>
           <div>
             <p className="text-sm text-gray-500">{t.dashboard.finance.metrics.newClients}</p>
-            <p className="text-lg font-bold text-gray-900">{metrics.metrics.new_clients}</p>
+            <p className="text-lg font-bold text-gray-900">{count.format(metrics.metrics.new_clients)}</p>
           </div>
         </div>
 
@@ -326,7 +335,7 @@ const FinancialMetrics: React.FC<FinancialMetricsProps> = ({ onRefresh, currentB
           </div>
           <div>
             <p className="text-sm text-gray-500">{t.dashboard.finance.metrics.returningClients}</p>
-            <p className="text-lg font-bold text-gray-900">{metrics.metrics.returning_clients}</p>
+            <p className="text-lg font-bold text-gray-900">{count.format(metrics.metrics.returning_clients)}</p>
           </div>
         </div>
 
