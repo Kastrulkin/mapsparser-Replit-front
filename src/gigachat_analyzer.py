@@ -9,50 +9,15 @@ from typing import Dict, Any, List, Tuple
 import time
 import random
 
+
+
 class GigaChatAnalyzer:
     def __init__(self, client_id: str = None, client_secret: str = None):
-        """Поддержка одиночного ключа и пула ключей с ротацией.
+        """Legacy constructor arguments are retained but never sent to Sber."""
+        from services.gigachat_client import get_gigachat_client
+        self.client = get_gigachat_client()
+        self.base_url = self.client.base_url
 
-        Пул можно задать переменной окружения GIGACHAT_KEYS в формате:
-        "id1:secret1;id2:secret2;id3:secret3"
-        """
-        # Загружаем пул ключей из окружения, если переданы неявно
-        keys_env = os.getenv("GIGACHAT_KEYS", "").strip()
-        self.credentials_pool: List[Tuple[str, str]] = []
-        if keys_env:
-            try:
-                for pair in keys_env.split(";"):
-                    pair = pair.strip()
-                    if not pair:
-                        continue
-                    cid, csec = pair.split(":", 1)
-                    self.credentials_pool.append((cid.strip(), csec.strip()))
-            except Exception:
-                # Игнорируем форматные ошибки и fallback к одиночному ключу
-                self.credentials_pool = []
-
-        if client_id and client_secret:
-            self.credentials_pool.insert(0, (client_id, client_secret))
-
-        # Если ничего не нашли в пуле — пробуем старые переменные окружения
-        if not self.credentials_pool:
-            env_id = os.getenv('GIGACHAT_CLIENT_ID')
-            env_secret = os.getenv('GIGACHAT_CLIENT_SECRET')
-            if env_id and env_secret:
-                self.credentials_pool = [(env_id, env_secret)]
-
-        self.current_index = 0
-        self.base_url = "https://gigachat.devices.sberbank.ru/api/v1"
-        ca_bundle = os.getenv("GIGACHAT_CA_BUNDLE") or os.getenv("REQUESTS_CA_BUNDLE")
-        if ca_bundle and os.path.exists(ca_bundle):
-            self.verify_tls = ca_bundle
-        elif os.getenv("GIGACHAT_SSL_VERIFY", "true").lower() == "false":
-            self.verify_tls = False
-        else:
-            self.verify_tls = True
-        self.access_token = None
-        self.token_expires_at = 0
-        self.last_auth_error = None
     
     def _rotate_credentials(self) -> None:
         if not self.credentials_pool:
@@ -68,50 +33,8 @@ class GigaChatAnalyzer:
         return self.credentials_pool[self.current_index]
 
     def get_access_token(self) -> str:
-        """Получить токен доступа с ротацией ключей и retry."""
-        if self.access_token and time.time() < self.token_expires_at:
-            return self.access_token
+        return self.client.get_access_token()
 
-        last_error = None
-        attempts = min(3, max(1, len(self.credentials_pool) or 1))
-        for attempt in range(attempts):
-            client_id, client_secret = self._get_current_credentials()
-            url = f"{self.base_url}/oauth"
-            data = {"scope": "GIGACHAT_API_PERS"}
-            
-            # Согласно документации GigaChat: нужно закодировать Client ID:Client Secret в base64
-            import base64
-            auth_string = f"{client_id}:{client_secret}"
-            auth_bytes = auth_string.encode('utf-8')
-            auth_base64 = base64.b64encode(auth_bytes).decode('utf-8')
-            
-            headers = {
-                "Content-Type": "application/x-www-form-urlencoded",
-                "Accept": "application/json",
-                "Authorization": f"Basic {auth_base64}"
-            }
-            try:
-                response = requests.post(url, data=data, headers=headers, timeout=30, verify=self.verify_tls)
-                if response.status_code in (401, 403):
-                    # Неверный/просроченный ключ — пробуем следующий
-                    last_error = RuntimeError(f"Auth failed for key index {self.current_index}: {response.status_code}")
-                    self._rotate_credentials()
-                    continue
-                response.raise_for_status()
-                token_data = response.json()
-                self.access_token = token_data["access_token"]
-                # Токен действует 30 минут, обновляем за 5 минут до истечения
-                self.token_expires_at = time.time() + (25 * 60)
-                print("✅ GigaChat токен получен успешно")
-                return self.access_token
-            except Exception as e:
-                last_error = e
-                # Экспоненциальная задержка с джиттером
-                time.sleep(0.5 * (2 ** attempt) + random.random() * 0.25)
-                # Попробуем другой ключ
-                self._rotate_credentials()
-
-        raise RuntimeError(f"Не удалось получить токен GigaChat: {last_error}")
     
     def analyze_business_data(self, card_data: Dict[str, Any]) -> Dict[str, Any]:
         """
@@ -229,25 +152,9 @@ class GigaChatAnalyzer:
 """
         return prompt
     
-    def _post_with_retry(self, url: str, headers: Dict[str, str], json_body: Dict[str, Any], max_retries: int = 3) -> Dict[str, Any]:
-        last_error = None
-        for attempt in range(max_retries):
-            try:
-                response = requests.post(url, json=json_body, headers=headers, timeout=60)
-                # Если лимиты/авторизация — пробуем ротацию ключа и повтор
-                if response.status_code in (401, 403, 429, 503):
-                    last_error = RuntimeError(f"HTTP {response.status_code}")
-                    # Сменим ключ и обновим токен
-                    self._rotate_credentials()
-                    self.get_access_token()
-                else:
-                    response.raise_for_status()
-                    return response.json()
-            except Exception as e:
-                last_error = e
-            # Бэк-офф с джиттером
-            time.sleep(0.75 * (2 ** attempt) + random.random() * 0.3)
-        raise RuntimeError(f"Запрос к GigaChat не удался после повторов: {last_error}")
+    def _post_with_retry(self, url, headers, json_body, max_retries=3):
+        return self.client._post_with_retry(url, headers, json_body, max_retries=max_retries)
+
 
     def send_analysis_request(self, prompt: str, token: str) -> str:
         """Отправляет запрос к GigaChat с ретраями и ротацией ключей."""
@@ -346,84 +253,13 @@ class GigaChatAnalyzer:
         }
     
     def analyze_with_image(self, prompt: str, image_base64: str) -> str:
-        """Анализ изображения с текстовым промптом"""
-        try:
-            token = self.get_access_token()
-            
-            url = f"{self.base_url}/chat/completions"
-            headers = {
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json"
-            }
-            
-            # Формируем сообщение с изображением
-            message_content = [
-                {
-                    "type": "text",
-                    "text": prompt
-                },
-                {
-                    "type": "image_url",
-                    "image_url": {
-                        "url": f"data:image/jpeg;base64,{image_base64}"
-                    }
-                }
-            ]
-            
-            data = {
-                "model": "GigaChat-2-Pro",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": message_content
-                    }
-                ],
-                "temperature": 0.1,
-                "max_tokens": 4000
-            }
-            
-            response = requests.post(url, headers=headers, json=data, timeout=60)
-            response.raise_for_status()
-            
-            result = response.json()
-            return result["choices"][0]["message"]["content"]
-            
-        except Exception as e:
-            print(f"❌ Ошибка анализа изображения: {e}")
-            raise
+        return self.client.analyze_screenshot(image_base64, prompt, task_type="card_analysis")
+
     
     def analyze_text(self, prompt: str) -> str:
-        """Анализ текста с промптом"""
-        try:
-            token = self.get_access_token()
-            
-            url = f"{self.base_url}/chat/completions"
-            headers = {
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json"
-            }
-            
-            data = {
-                "model": "GigaChat-2-Pro",
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt
-                    }
-                ],
-                "temperature": 0.1,
-                "max_tokens": 4000
-            }
-            
-            response = requests.post(url, headers=headers, json=data, timeout=60, verify=self.verify_tls)
-            response.raise_for_status()
-            
-            result = response.json()
-            return result["choices"][0]["message"]["content"]
-            
-        except Exception as e:
-            print(f"❌ Ошибка анализа текста: {e}")
-            raise
+        content, usage = self.client.analyze_text(prompt, task_type="card_analysis")
+        return content
+
 
 def analyze_business_data(card_data: Dict[str, Any]) -> Dict[str, Any]:
     """

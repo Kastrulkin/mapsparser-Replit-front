@@ -3,6 +3,7 @@
 GigaChat клиент с ротацией ключей и retry логикой
 """
 import os
+import sys
 import json
 import time
 import random
@@ -18,7 +19,8 @@ class GigaChatProviderError(RuntimeError):
     """Safe provider failure that preserves retry semantics without response bodies."""
 
     def __init__(self, *, code: str, status_code: int, retryable: bool):
-        super().__init__(f"GigaChat request rejected (HTTP {status_code})")
+        super().__init__('Лимит расхода AI достигнут или бюджет недоступен. Генерация остановлена; проверьте бюджет перед повтором.'
+                         if code == 'gigachat_budget_exceeded' else f"GigaChat request rejected (HTTP {status_code})")
         self.code = code
         self.status_code = status_code
         self.retryable = retryable
@@ -26,385 +28,115 @@ class GigaChatProviderError(RuntimeError):
 
 class GigaChatClient:
     def __init__(self):
-        """Инициализация с поддержкой ротации ключей"""
-        self.base_url = str(
-            os.getenv("GIGACHAT_API_BASE_URL") or "https://api.giga.chat/v1"
-        ).rstrip("/")
-        self.oauth_url = "https://ngw.devices.sberbank.ru:9443/api/v2/oauth"
-        self.credentials_pool: List[Tuple[str, str]] = []
-        self.current_index = 0
-        self.access_token = None
-        self.token_expires_at = 0
-        self.last_auth_error = None
-        
-        # Загружаем конфигурацию GigaChat
+        """Compatibility facade; all generation uses Cloud.ru Foundation Models."""
+        from services.cloud_ru_foundation import CloudRuFoundationClient
+        self.cloud = CloudRuFoundationClient()
+        self.base_url = self.cloud.config.base_url
         self.config = get_gigachat_config()
-        
-        # Настройка проверки сертификатов TLS
-        # Можно указать путь к кастомному CA через GIGACHAT_CA_BUNDLE или REQUESTS_CA_BUNDLE
-        ca_bundle = os.getenv("GIGACHAT_CA_BUNDLE") or os.getenv("REQUESTS_CA_BUNDLE")
-        if ca_bundle and os.path.exists(ca_bundle):
-            self.verify_tls = ca_bundle  # verify принимает путь к файлу CA
-            print(f"🔐 Используется пользовательский CA bundle: {ca_bundle}")
-        elif os.getenv("GIGACHAT_SSL_VERIFY", "true").lower() == "false":
-            # Отключаем проверку SSL если явно указано
-            self.verify_tls = False
-            print("⚠️ SSL проверка отключена для GigaChat")
-        else:
-            # По умолчанию используем системные сертификаты
-            self.verify_tls = True
-        
-        # Загружаем ключи из переменных окружения
-        self._load_credentials()
+        self.verify_tls = True
+        self.credentials_pool = []
+        self.current_index = 0
+        self.last_auth_error = None
+
     
     def _load_credentials(self):
-        """Загружает ключи из переменных окружения"""
-        # Формат: GIGACHAT_KEYS="id1:secret1;id2:secret2;id3:secret3"
-        keys_env = os.getenv("GIGACHAT_KEYS", "").strip()
-        if keys_env:
-            try:
-                for pair in keys_env.split(";"):
-                    pair = pair.strip()
-                    if not pair:
-                        continue
-                    cid, csec = pair.split(":", 1)
-                    self.credentials_pool.append((cid.strip(), csec.strip()))
-            except Exception as e:
-                print(f"⚠️ Ошибка парсинга GIGACHAT_KEYS: {e}")
-        
-        # Fallback к старым переменным
-        if not self.credentials_pool:
-            env_id = os.getenv('GIGACHAT_CLIENT_ID')
-            env_secret = os.getenv('GIGACHAT_CLIENT_SECRET')
-            if env_id and env_secret:
-                self.credentials_pool = [(env_id, env_secret)]
-        
-        if not self.credentials_pool:
-            raise RuntimeError("GigaChat ключи не настроены. Установите GIGACHAT_KEYS или GIGACHAT_CLIENT_ID/GIGACHAT_CLIENT_SECRET")
+        """Retired OAuth compatibility hook. Cloud.ru uses one configured API key."""
+        return None
+
     
     def _rotate_credentials(self):
-        """Ротация к следующему ключу"""
-        if not self.credentials_pool:
-            return
-        self.current_index = (self.current_index + 1) % len(self.credentials_pool)
-        # Инвалидируем токен при смене ключа
-        self.access_token = None
-        self.token_expires_at = 0
-        print(f"🔄 Переключение на ключ {self.current_index + 1}/{len(self.credentials_pool)}")
+        """Retired OAuth compatibility hook. Cloud.ru uses one configured API key."""
+        return None
+
     
-    def _get_current_credentials(self) -> Tuple[str, str]:
-        """Получить текущие учетные данные"""
-        if not self.credentials_pool:
-            raise RuntimeError("GigaChat credentials are not configured")
-        return self.credentials_pool[self.current_index]
+    def _get_current_credentials(self):
+        raise RuntimeError("SBER_OAUTH_RETIRED_USE_CLOUD_RU")
+
     
     def get_access_token(self) -> str:
-        """Получить токен доступа с ротацией ключей и retry"""
-        if self.access_token and time.time() < self.token_expires_at:
-            return self.access_token
-        
-        last_error = None
-        attempts = min(3, max(1, len(self.credentials_pool) or 1))
-        
-        for attempt in range(attempts):
-            try:
-                client_id, client_secret = self._get_current_credentials()
-                url = self.oauth_url
-                data = {"scope": "GIGACHAT_API_PERS"}
-                
-                # Генерируем уникальный RqUID для каждого запроса
-                import uuid
-                rquid = str(uuid.uuid4())
-                
-                # Согласно документации GigaChat: нужно закодировать Client ID:Client Secret в base64
-                # и передать в заголовке Authorization как Basic Auth
-                auth_string = f"{client_id}:{client_secret}"
-                auth_bytes = auth_string.encode('utf-8')
-                auth_base64 = base64.b64encode(auth_bytes).decode('utf-8')
-                
-                headers = {
-                    "Content-Type": "application/x-www-form-urlencoded",
-                    "Accept": "application/json",
-                    "RqUID": rquid,
-                    "Authorization": f"Basic {auth_base64}"
-                }
-                
-                response = requests.post(
-                    url, 
-                    data=data, 
-                    headers=headers, 
-                    timeout=30,
-                    verify=self.verify_tls
-                )
-                
-                if response.status_code in (401, 403):
-                    # Неверный/просроченный ключ — пробуем следующий
-                    last_error = RuntimeError(f"Auth failed for key {self.current_index + 1}: {response.status_code}")
-                    self._rotate_credentials()
-                    continue
-                if response.status_code == 402:
-                    raise GigaChatProviderError(
-                        code="gigachat_payment_required",
-                        status_code=402,
-                        retryable=False,
-                    )
-                if 400 <= response.status_code < 500:
-                    raise GigaChatProviderError(
-                        code="gigachat_auth_rejected",
-                        status_code=response.status_code,
-                        retryable=response.status_code in {408, 425, 429},
-                    )
+        """Legacy callers receive the configured Cloud.ru credential; no OAuth request."""
+        if not self.cloud.config.api_key:
+            raise RuntimeError("CLOUD_RU_API_KEY_MISSING")
+        return self.cloud.config.api_key
 
-                response.raise_for_status()
-                token_data = response.json()
-                self.access_token = token_data["access_token"]
-                # Токен действует 30 минут, обновляем за 5 минут до истечения
-                self.token_expires_at = time.time() + (25 * 60)
-                print(f"✅ GigaChat токен получен (ключ {self.current_index + 1})")
-                return self.access_token
-                
-            except GigaChatProviderError as e:
-                if not e.retryable:
-                    raise
-                last_error = e
-                time.sleep(0.5 * (2 ** attempt) + random.random() * 0.25)
-                self._rotate_credentials()
-            except Exception as e:
-                last_error = e
-                # Экспоненциальная задержка с джиттером
-                time.sleep(0.5 * (2 ** attempt) + random.random() * 0.25)
-                # Попробуем другой ключ
-                self._rotate_credentials()
-        
-        raise RuntimeError(f"Не удалось получить токен GigaChat: {last_error}")
     
-    def _post_with_retry(self, url: str, headers: Dict[str, str], json_body: Dict[str, Any], max_retries: int = 3, timeout: int = 60) -> Dict[str, Any]:
-        """POST запрос с retry и ротацией ключей"""
-        last_error = None
-        
-        for attempt in range(max_retries):
-            try:
-                response = requests.post(url, json=json_body, headers=headers, timeout=timeout, verify=self.verify_tls)
-                
-                status_code = int(response.status_code or 0)
-                if 200 <= status_code < 300:
-                    return response.json()
-                if status_code == 402:
-                    raise GigaChatProviderError(
-                        code="gigachat_payment_required",
-                        status_code=status_code,
-                        retryable=False,
-                    )
-                if 400 <= status_code < 500 and status_code not in {408, 425, 429}:
-                    raise GigaChatProviderError(
-                        code="gigachat_request_rejected",
-                        status_code=status_code,
-                        retryable=False,
-                    )
+    def _post_with_retry(self, url, headers, json_body, max_retries=3, timeout=60, budget_context=None):
+        """Translate the legacy payload, preserving privacy and spend gates in the Cloud client.
 
-                last_error = GigaChatProviderError(
-                    code="gigachat_temporarily_unavailable",
-                    status_code=status_code,
-                    retryable=True,
-                )
-                # Для лимитов/авторизации пробуем следующий ключ и новый токен.
-                if status_code in (401, 403, 429, 503):
-                    # Сменим ключ и обновим токен
-                    self._rotate_credentials()
-                    headers["Authorization"] = f"Bearer {self.get_access_token()}"
-            except GigaChatProviderError as e:
-                if not e.retryable:
-                    raise
-                last_error = e
-            except (requests.Timeout, requests.ConnectionError) as e:
-                last_error = e
-            except requests.RequestException as e:
-                status_code = int(e.response.status_code or 0) if e.response is not None else 0
-                if 400 <= status_code < 500 and status_code not in {408, 425, 429}:
-                    raise GigaChatProviderError(
-                        code="gigachat_payment_required" if status_code == 402 else "gigachat_request_rejected",
-                        status_code=status_code,
-                        retryable=False,
-                    ) from None
-                last_error = e
-            except (TypeError, ValueError, KeyError, json.JSONDecodeError):
-                raise GigaChatProviderError(
-                    code="gigachat_invalid_response",
-                    status_code=502,
-                    retryable=False,
-                ) from None
-            
-            # Бэк-офф с джиттером
-            time.sleep(0.75 * (2 ** attempt) + random.random() * 0.3)
-        
-        if isinstance(last_error, GigaChatProviderError):
-            raise last_error
-        raise GigaChatProviderError(
-            code="gigachat_temporarily_unavailable",
-            status_code=503,
-            retryable=True,
-        ) from None
+        Caller URLs and headers are deliberately ignored: retired endpoints cannot be used.
+        Rejected calls never rotate credentials or fall back to the retired provider.
+        """
+        body = dict(json_body)
+        parameters = body.pop("parameters", {})
+        for key in ("temperature", "max_tokens", "top_p", "frequency_penalty", "presence_penalty"):
+            if key in parameters and key not in body:
+                body[key] = parameters[key]
+        body["model"] = self.cloud.config.chat_model
+        functions = body.pop("functions", None)
+        if functions:
+            body["tools"] = [{"type": "function", "function": fn} for fn in functions]
+            body["tool_choice"] = "auto"
+        try:
+            result = self.cloud.chat_completion(body, timeout=timeout, context=budget_context)
+        except requests.HTTPError:
+            error = sys.exc_info()[1]
+            status = int(error.response.status_code) if error.response is not None else 502
+            raise GigaChatProviderError(
+                code="gigachat_payment_required" if status == 402 else "cloudru_request_rejected",
+                status_code=status, retryable=status in {408, 425, 429, 500, 502, 503, 504},
+            ) from None
+        for choice in result.get("choices", []):
+            message = choice.get("message", {})
+            calls = message.get("tool_calls") or []
+            if calls:
+                if len(calls) != 1:
+                    raise RuntimeError("CLOUD_RU_MULTIPLE_TOOL_CALLS_UNSUPPORTED")
+                function = calls[0].get("function", {})
+                arguments = function.get("arguments", {})
+                if isinstance(arguments, str):
+                    arguments = json.loads(arguments)
+                message["function_call"] = {"name": function.get("name"), "arguments": arguments}
+        return result
+
     
     def upload_file_simple(self, file_data: bytes, filename: str) -> str:
-        """Простая загрузка файла в GigaChat"""
-        try:
-            token = self.get_access_token()
-            
-            url = f"{self.base_url}/files"
-            headers = {
-                "Authorization": f"Bearer {token}"
-            }
-            
-            # ИСПРАВЛЕНИЕ: Правильный формат multipart/form-data
-            files = {'file': (filename, file_data, 'image/png')}
-            data = {'purpose': 'general'}
-            
-            response = requests.post(url, headers=headers, files=files, data=data, verify=self.verify_tls, timeout=120)
-            
-            if response.status_code == 200:
-                result = response.json()
-                print(f"DEBUG: Ответ от /files: {result}")
-                return result.get('id')
-            else:
-                print(f"DEBUG: Ошибка загрузки: {response.status_code}")
-                print(f"DEBUG: Тело ответа: {response.text}")
-                raise Exception(f"Ошибка загрузки: {response.status_code} - {response.text}")
-                
-        except Exception as e:
-            print(f"DEBUG: Исключение в upload_file_simple: {str(e)}")
-            raise Exception(f"Ошибка загрузки файла: {str(e)}")
+        raise RuntimeError("SBER_FILE_UPLOAD_RETIRED_USE_CLOUD_RU_IMAGE_CONTENT")
+
 
     def analyze_screenshot(self, image_base64: str, prompt: str, task_type: str = None,
                           business_id: str = None, user_id: str = None) -> str:
-        """Анализ скриншота карточки
-        
-        Args:
-            image_base64: Base64 изображения
-            prompt: Текст промпта
-            task_type: Тип задачи для выбора модели (service_optimization, review_reply, 
-                      news_generation, ai_agent_marketing, ai_agent_booking, ai_agent_booking_complex)
-        """
-        try:
-            print(f"🚨 DEBUG: Начинаем анализ скриншота")
-            print(f"🚨 DEBUG: Размер base64: {len(image_base64)} символов")
-            
-            # Загружаем файл в GigaChat
-            import base64
-            file_data = base64.b64decode(image_base64)
-            file_id = self.upload_file_simple(file_data, "screenshot.png")
-            print(f"🚨 DEBUG: Файл загружен, file_id: {file_id}")
-            
-            # Получаем токен
-            token = self.get_access_token()
-            
-            # Формируем запрос к GigaChat
-            url = f"{self.base_url}/chat/completions"
-            headers = {
-                "Authorization": f"Bearer {token}",
-                "Content-Type": "application/json"
-            }
-            
-            model_config = self.config.get_model_config(task_type=task_type)
-            # Для анализа скриншотов увеличиваем max_tokens до максимума (4000)
-            # чтобы избежать обрезания JSON при большом количестве услуг
-            max_tokens_for_screenshot = min(model_config.get("max_tokens", 4000), 4000)
-            data = {
-                "model": model_config["model"],
-                "messages": [
-                    {
-                        "role": "user",
-                        "content": prompt,
-                        "attachments": [file_id]
-                    }
-                ],
-                "parameters": {
-                    "temperature": model_config.get("temperature", 0.1),
-                    "max_tokens": max_tokens_for_screenshot,
-                    "frequency_penalty": model_config.get("frequency_penalty", 0),
-                    "presence_penalty": model_config.get("presence_penalty", 0)
-                }
-            }
-            
-            # Для анализа скриншотов увеличиваем таймаут до 180 секунд (3 минуты)
-            result = self._post_with_retry(url, headers, data, max_retries=3, timeout=180)
-            print(f"🚨 DEBUG: Полный ответ от GigaChat: {result}")
-            
-            # Извлекаем usage из ответа
-            usage_info = {}
-            if "usage" in result:
-                usage_info = {
-                    "prompt_tokens": result["usage"].get("prompt_tokens", 0),
-                    "completion_tokens": result["usage"].get("completion_tokens", 0),
-                    "total_tokens": result["usage"].get("total_tokens", 0)
-                }
-            elif "alternatives" in result and len(result["alternatives"]) > 0:
-                if "usage" in result["alternatives"][0]:
-                    usage_info = {
-                        "prompt_tokens": result["alternatives"][0]["usage"].get("prompt_tokens", 0),
-                        "completion_tokens": result["alternatives"][0]["usage"].get("completion_tokens", 0),
-                        "total_tokens": result["alternatives"][0]["usage"].get("total_tokens", 0)
-                    }
-            
-            # Сохраняем использование токенов в БД
-            if usage_info and (business_id or user_id):
-                self._save_token_usage(
-                    business_id=business_id,
-                    user_id=user_id,
-                    task_type=task_type or "service_optimization",
-                    model=model_config["model"],
-                    usage_info=usage_info,
-                    endpoint="chat/completions"
-                )
-            
-            # Исправляем согласно документации GigaChat
-            if "alternatives" in result:
-                content = result["alternatives"][0]["message"]["content"]
-                print(f"🚨 DEBUG: Используем структуру 'alternatives'")
-            elif "choices" in result:
-                content = result["choices"][0]["message"]["content"]
-                print(f"🚨 DEBUG: Используем структуру 'choices' (старая)")
-            else:
-                raise Exception("Неизвестная структура ответа от GigaChat")
-            
-            print(f"🚨 DEBUG: Извлеченный контент: {content}")
-            
-            # Очищаем JSON от лишних символов
-            import re
-            import json
-            
-            # Находим последнюю закрывающую скобку }
-            last_brace = content.rfind('}')
-            if last_brace != -1:
-                cleaned_content = content[:last_brace + 1]
-            else:
-                cleaned_content = content
-            
-            print(f"🚨 DEBUG: Оригинальный ответ: {content[:200]}...")
-            print(f"🚨 DEBUG: Очищенный ответ: {cleaned_content[:200]}...")
-            print(f"🚨 DEBUG: Проблемный участок (позиция 830-840): {content[830:840]}")
-            print(f"🚨 DEBUG: Длина оригинального: {len(content)}, очищенного: {len(cleaned_content)}")
-            
-            # Проверяем, что JSON валидный
-            try:
-                json.loads(cleaned_content)
-                print(f"✅ JSON валидный после очистки")
-            except json.JSONDecodeError as e:
-                print(f"❌ JSON все еще невалидный: {e}")
-                # Попробуем более агрессивную очистку
-                cleaned_content = re.sub(r'}[^}]*$', '}', content)
-                print(f"🚨 DEBUG: Агрессивная очистка: {cleaned_content[:200]}...")
-            
-            return cleaned_content
-            
-        except Exception as e:
-            print(f"🚨 DEBUG: Исключение в analyze_screenshot: {str(e)}")
-            raise Exception(f"Ошибка анализа скриншота: {str(e)}")
+        from services.cloud_ru_foundation import DEFAULT_VISION_MODEL
+        model = str(os.getenv("CLOUD_RU_VISION_MODEL") or DEFAULT_VISION_MODEL).strip()
+        body = {
+            "model": model,
+            "messages": [{"role": "user", "content": [
+                {"type": "text", "text": prompt},
+                {"type": "image_url", "image_url": {"url": "data:image/png;base64," + image_base64}},
+            ]}],
+            "temperature": 0.1,
+            "max_tokens": 4000,
+        }
+        result = self.cloud.chat_completion(body, timeout=180, context={
+            "task_key": task_type or "photo_analysis", "business_id": business_id, "user_id": user_id,
+        })
+        choice = (result.get("choices") or [{}])[0]
+        if choice.get("finish_reason") in {"length", "content_filter"}:
+            raise RuntimeError("CLOUD_RU_VISION_RESPONSE_INCOMPLETE")
+        content = str(choice.get("message", {}).get("content") or "")
+        if not content:
+            raise RuntimeError("CLOUD_RU_VISION_EMPTY_RESPONSE")
+        if business_id or user_id:
+            self._save_token_usage(business_id=business_id, user_id=user_id,
+                task_type=task_type or "photo_analysis", model=model,
+                usage_info=result.get("usage", {}), provider="cloudru", endpoint="chat/completions")
+        return content
+
     
     def analyze_text(self, prompt: str, task_type: str = None, functions: List[Dict] = None,
                      business_id: str = None, user_id: str = None,
                      usage_reference: str = None, prompt_version: str = None,
                      shadow: bool = False, record_usage: bool = True,
-                     model_override: str = "") -> Tuple[str, Dict[str, Any]]:
+                     model_override: str = "", max_output_tokens: int = 0) -> Tuple[str, Dict[str, Any]]:
         """Анализ текста с поддержкой Function Calling
         
         Args:
@@ -454,7 +186,11 @@ class GigaChatClient:
                 data["functions"] = functions
                 data["parameters"]["function_call"] = "auto"
             
-            result = self._post_with_retry(url, headers, data, max_retries=3)
+            data['max_tokens'] = min(model_config['max_tokens'], max_output_tokens) if max_output_tokens > 0 else model_config['max_tokens']
+            context = {'task_key': task_type, 'business_id': business_id, 'user_id': user_id}
+            if usage_reference:
+                context['operation_id'] = usage_reference
+            result = self._post_with_retry(url, headers, data, max_retries=3, budget_context=context)
             
             # Извлекаем usage из ответа
             usage_info = {}
@@ -478,10 +214,10 @@ class GigaChatClient:
                     business_id=business_id,
                     user_id=user_id,
                     task_type=task_type or "unknown",
-                    model=model_config["model"],
+                    model=self.cloud.config.chat_model,
                     usage_info=usage_info,
                     endpoint=usage_reference or "chat/completions",
-                    provider="gigachat",
+                    provider="cloudru",
                     provider_request_id=str(result.get("id") or ""),
                     latency_ms=int((time.monotonic() - started_at) * 1000),
                     request_status="completed",
@@ -533,7 +269,7 @@ class GigaChatClient:
     def _save_token_usage(self, business_id: str = None, user_id: str = None,
                          task_type: str = "unknown", model: str = "unknown",
                          usage_info: Dict[str, Any] = None, endpoint: str = "unknown",
-                         provider: str = "gigachat", provider_request_id: str = "",
+                         provider: str = "cloudru", provider_request_id: str = "",
                          latency_ms: int = 0, request_status: str = "completed",
                          prompt_version: str = "", shadow: bool = False,
                          metadata: Dict[str, Any] = None):

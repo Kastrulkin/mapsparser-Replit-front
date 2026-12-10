@@ -7,6 +7,8 @@ import uuid
 from typing import Any
 
 import requests
+from services.pii_protection.gateway import PIIProtectionError
+from services.ai_spend_budget import guarded_post, BudgetDenied
 from services.llm.contracts import LLMTaskDefinition, LLMTaskRequest, LLMTaskResult
 from services.llm.registry import model_for_definition
 
@@ -84,69 +86,12 @@ def _record_llm_usage(
 
 
 class GigaChatAdapter:
-    provider = "gigachat"
+    provider = "cloudru"
 
-    def generate(
-        self,
-        request: LLMTaskRequest,
-        definition: LLMTaskDefinition,
-        *,
-        prompt: str,
-        shadow: bool = False,
-        model_override: str = "",
-    ) -> LLMTaskResult:
-        from services.gigachat_client import GigaChatProviderError, get_gigachat_client
-        from gigachat_config import get_gigachat_config
+    def generate(self, request, definition, *, prompt, shadow=False, model_override=""):
+        """Compatibility alias; obsolete model IDs must never reach Cloud.ru."""
+        return CloudRuAdapter().generate(request, definition, prompt=prompt, shadow=shadow)
 
-        started = time.monotonic()
-        model = str(
-            get_gigachat_config().get_model_config(
-                task_type=request.task_key,
-                model_override=model_override,
-            ).get("model")
-            or ""
-        )
-        try:
-            content, usage = get_gigachat_client().analyze_text(
-                prompt,
-                task_type=request.task_key,
-                business_id=request.business_id or None,
-                user_id=request.user_id or None,
-                usage_reference=request.usage_reference or None,
-                prompt_version=request.prompt_version or definition.prompt_version,
-                shadow=shadow,
-                record_usage=False,
-                model_override=model,
-            )
-            result = LLMTaskResult(
-                status="completed",
-                content=str(content or ""),
-                provider=self.provider,
-                model=model,
-                usage=_usage_dict(usage),
-                latency_ms=int((time.monotonic() - started) * 1000),
-                shadow=shadow,
-            )
-            return result
-        except GigaChatProviderError as error:
-            return LLMTaskResult(
-                status="provider_terminal_error",
-                provider=self.provider,
-                model=model,
-                latency_ms=int((time.monotonic() - started) * 1000),
-                fallback_reason=error.code,
-                shadow=shadow,
-            )
-        except Exception:
-            result = LLMTaskResult(
-                status="provider_error",
-                provider=self.provider,
-                model=model,
-                latency_ms=int((time.monotonic() - started) * 1000),
-                fallback_reason="GIGACHAT_REQUEST_FAILED",
-                shadow=shadow,
-            )
-            return result
 
 
 class DeepSeekAdapter:
@@ -206,12 +151,12 @@ class DeepSeekAdapter:
         attempts = 1 if request.task_key in {"operator_tool_plan", "content_plan_direction"} else 2
         for attempt in range(attempts):
             try:
-                response = requests.post(
-                    f"{self.base_url}/chat/completions",
-                    headers=headers,
-                    json=body,
-                    timeout=definition.timeout_seconds,
-                )
+                response = guarded_post(
+                    lambda: requests.post(
+                        f"{self.base_url}/chat/completions",
+                        headers=headers, json=body, timeout=definition.timeout_seconds),
+                    body, {'provider': 'deepseek', 'task_key': request.task_key,
+                           'business_id': request.business_id, 'user_id': request.user_id})
                 if response.status_code in {429, 500, 502, 503, 504} and attempt + 1 < attempts:
                     last_error = f"HTTP_{response.status_code}"
                     time.sleep(0.4)
@@ -235,6 +180,13 @@ class DeepSeekAdapter:
                     provider_request_id=str(payload.get("id") or ""),
                 )
                 return result
+            except BudgetDenied:
+                return LLMTaskResult(
+                    status="budget_exceeded", provider=self.provider, model=model,
+                    fallback_reason="deepseek_budget_exceeded", shadow=shadow,
+                    latency_ms=int((time.monotonic() - started) * 1000))
+            except PIIProtectionError:
+                raise
             except Exception:
                 last_error = str(sys.exc_info()[1])[:240]
                 failure = sys.exception()
@@ -250,3 +202,141 @@ class DeepSeekAdapter:
             shadow=shadow,
         )
         return result
+
+
+class CloudRuAdapter:
+    """Opt-in Cloud.ru route; defaults to an internal ai-sage model only."""
+
+    provider = "cloudru"
+
+    def generate(
+        self,
+        request: LLMTaskRequest,
+        definition: LLMTaskDefinition,
+        *,
+        prompt: str,
+        shadow: bool = False,
+        model_override: str = "",
+    ) -> LLMTaskResult:
+        from services.cloud_ru_foundation import (
+            CloudRuConfigurationError,
+            CloudRuFoundationClient,
+        )
+
+        started = time.monotonic()
+        try:
+            client = CloudRuFoundationClient()
+        except CloudRuConfigurationError as error:
+            return LLMTaskResult(
+                status="provider_unavailable",
+                provider=self.provider,
+                model=str(model_override or os.getenv("CLOUD_RU_CHAT_MODEL") or ""),
+                fallback_reason=str(error),
+                shadow=shadow,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        model = str(model_override or client.config.chat_model).strip()
+        expects_json = bool(
+            definition.response_kind == "json"
+            or request.response_schema
+            or definition.response_schema
+        )
+        effective_prompt = prompt
+        if expects_json and "json" not in prompt.lower():
+            effective_prompt = prompt + "\n\nReturn only a valid JSON object without markdown."
+        body: dict[str, Any] = {
+            "model": model,
+            "messages": [{"role": "user", "content": effective_prompt}],
+            "temperature": definition.temperature,
+            "max_tokens": definition.max_tokens,
+        }
+        if expects_json:
+            body["response_format"] = {"type": "json_object"}
+        try:
+            payload = client.chat_completion(
+                body,
+                timeout=definition.timeout_seconds,
+                context={
+                    "task_key": request.task_key,
+                    "business_id": request.business_id,
+                    "user_id": request.user_id,
+                },
+            )
+            choices = payload.get("choices") if isinstance(payload.get("choices"), list) else []
+            choice = choices[0] if choices and isinstance(choices[0], dict) else {}
+            message = choice.get("message") if isinstance(choice.get("message"), dict) else {}
+            content = str(message.get("content") or "")
+            finish = str(choice.get("finish_reason") or "")
+            return LLMTaskResult(
+                status=(
+                    "provider_refusal"
+                    if finish == "content_filter" or message.get("refusal")
+                    else "truncated_response"
+                    if finish == "length"
+                    else "completed"
+                    if content
+                    else "empty_response"
+                ),
+                finish_reason=finish,
+                content=content,
+                provider=self.provider,
+                model=str(payload.get("model") or model),
+                usage=_usage_dict(payload.get("usage")),
+                latency_ms=int((time.monotonic() - started) * 1000),
+                fallback_reason=(
+                    "CLOUD_RU_OUTPUT_LIMIT"
+                    if finish == "length"
+                    else ""
+                    if content
+                    else "CLOUD_RU_EMPTY_RESPONSE"
+                ),
+                shadow=shadow,
+                provider_request_id=str(payload.get("id") or ""),
+            )
+        except BudgetDenied:
+            return LLMTaskResult(
+                status="budget_exceeded",
+                provider=self.provider,
+                model=model,
+                fallback_reason="cloudru_budget_exceeded",
+                shadow=shadow,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except PIIProtectionError:
+            raise
+        except CloudRuConfigurationError as error:
+            return LLMTaskResult(
+                status="provider_unavailable",
+                provider=self.provider,
+                model=model,
+                fallback_reason=str(error),
+                shadow=shadow,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except requests.HTTPError:
+            error = sys.exc_info()[1]
+            status = int(error.response.status_code) if error.response is not None else 502
+            return LLMTaskResult(
+                status="provider_terminal_error" if status in {400, 401, 402, 403, 404, 422} else "provider_error",
+                provider=self.provider, model=model, shadow=shadow,
+                fallback_reason="cloudru_payment_required" if status == 402 else "CLOUD_RU_HTTP_" + str(status),
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except requests.Timeout:
+            return LLMTaskResult(
+                status="provider_timeout",
+                provider=self.provider,
+                model=model,
+                fallback_reason="CLOUD_RU_REQUEST_TIMEOUT",
+                shadow=shadow,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )
+        except Exception:
+            return LLMTaskResult(
+                status="provider_error",
+                provider=self.provider,
+                model=model,
+                fallback_reason="CLOUD_RU_REQUEST_FAILED",
+                shadow=shadow,
+                latency_ms=int((time.monotonic() - started) * 1000),
+            )

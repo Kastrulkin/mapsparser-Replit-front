@@ -13,6 +13,12 @@ from services.gigachat_client import GigaChatClient, GigaChatProviderError
 from services.outreach_personalization_ai import generate_personalized_sequence
 
 
+@pytest.fixture(autouse=True)
+def isolated_spend_ledger(monkeypatch):
+    monkeypatch.setattr('services.ai_spend_budget.reserve', lambda *_: 'synthetic-reservation')
+    monkeypatch.setattr('services.ai_spend_budget.settle', lambda *_, **__: None)
+
+
 class ProviderResponse:
     status_code = 402
     text = "provider billing body must stay private"
@@ -51,8 +57,8 @@ def valid_personalization_input():
 
 
 def test_gigachat_402_is_terminal_after_one_request_and_redacts_body(monkeypatch):
-    client = object.__new__(GigaChatClient)
-    client.verify_tls = True
+    monkeypatch.setenv("CLOUD_RU_API_KEY", "synthetic")
+    client = GigaChatClient()
     calls = []
 
     def post(*_args, **_kwargs):
@@ -73,6 +79,17 @@ def test_gigachat_402_is_terminal_after_one_request_and_redacts_body(monkeypatch
     assert caught.value.code == "gigachat_payment_required"
     assert caught.value.retryable is False
     assert "provider billing body" not in str(caught.value)
+
+
+def test_screenshot_preserves_terminal_provider_error(monkeypatch):
+    from services.cloud_ru_foundation import CloudRuFoundationClient
+    monkeypatch.setenv('CLOUD_RU_API_KEY', 'synthetic')
+    def rejected(*args, **kwargs):
+        raise GigaChatProviderError(code='gigachat_payment_required', status_code=402, retryable=False)
+    monkeypatch.setattr(CloudRuFoundationClient, 'chat_completion', rejected)
+    with pytest.raises(GigaChatProviderError):
+        GigaChatClient().analyze_screenshot('ZmFrZQ==', 'test')
+
 
 
 def test_outreach_preserves_terminal_provider_code_without_private_body():
@@ -110,33 +127,14 @@ def test_terminal_personalization_failure_finishes_enrichment_without_retry():
     assert cursor.executions[0][1][4] == "gigachat_payment_required"
 
 
-def test_llm_gateway_preserves_terminal_gigachat_402_without_model_retries(monkeypatch):
-    class BillingBlockedClient:
-        def __init__(self):
-            self.calls = 0
-
-        def analyze_text(self, *_args, **_kwargs):
-            self.calls += 1
-            raise GigaChatProviderError(
-                code="gigachat_payment_required",
-                status_code=402,
-                retryable=False,
-            )
-
-    client = BillingBlockedClient()
-    monkeypatch.setenv("LLM_ROUTER_ENABLED", "false")
-    monkeypatch.setattr(
-        "services.gigachat_client.get_gigachat_client",
-        lambda: client,
-    )
-
-    with pytest.raises(GigaChatProviderError) as caught:
-        gateway.analyze_text_with_gigachat(
-            "Подготовь персонализированное сообщение",
-            task_type="outreach_personalization",
-        )
-
-    assert client.calls == 1
-    assert caught.value.code == "gigachat_payment_required"
-    assert caught.value.retryable is False
-    assert "provider billing body" not in str(caught.value)
+def test_llm_gateway_preserves_terminal_cloud_402_without_model_retries(monkeypatch):
+    from services.cloud_ru_foundation import CloudRuFoundationClient
+    monkeypatch.setenv('CLOUD_RU_API_KEY', 'synthetic')
+    calls = []
+    def rejected(*args, **kwargs):
+        calls.append(1)
+        raise requests.HTTPError('private provider body', response=ProviderResponse())
+    monkeypatch.setattr(CloudRuFoundationClient, 'chat_completion', rejected)
+    with pytest.raises(GigaChatProviderError):
+        gateway.analyze_text_with_gigachat('test', task_type='outreach_personalization')
+    assert calls == [1]

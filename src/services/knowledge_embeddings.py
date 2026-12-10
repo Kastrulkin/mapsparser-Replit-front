@@ -13,7 +13,7 @@ import requests
 from psycopg2.extras import Json, RealDictCursor
 
 from core.knowledge_policy import detect_pii_flags, redact_text
-from services.gigachat_client import get_gigachat_client
+from services.ai_spend_budget import BudgetDenied
 
 
 EMBEDDING_VERSION = "semantic_memory_v1"
@@ -32,6 +32,10 @@ def _enabled() -> bool:
     return str(os.getenv("KNOWLEDGE_EMBEDDINGS_ENABLED") or "").strip().lower() in {
         "1", "true", "yes", "on",
     }
+
+
+def _gigachat_processing_enabled() -> bool:
+    return False
 
 
 def _model() -> str:
@@ -116,57 +120,13 @@ def split_text(text: Any, *, target_chars: int = TARGET_CHARS, overlap_chars: in
 
 
 class GigaChatEmbeddingClient:
-    def __init__(self) -> None:
-        self.base_url = str(
-            os.getenv("KNOWLEDGE_EMBEDDINGS_BASE_URL") or "https://api.giga.chat/v1"
-        ).rstrip("/")
-        self.model = _model()
-
-    def _headers(self) -> dict[str, str]:
-        token = get_gigachat_client().get_access_token()
-        return {"Authorization": f"Bearer {token}", "Content-Type": "application/json"}
-
+    """Retired 2560-dimensional index. Cloud.ru has its own 2048-dimensional index."""
     def embed(self, texts: list[str]) -> dict[str, Any]:
-        if not texts:
-            return {"vectors": [], "usage": 0, "request_id": ""}
-        started = time.monotonic()
-        response = requests.post(
-            f"{self.base_url}/embeddings",
-            headers=self._headers(),
-            json={"model": self.model, "input": texts},
-            timeout=90,
-            verify=get_gigachat_client().verify_tls,
-        )
-        response.raise_for_status()
-        payload = response.json()
-        items = payload.get("data") if isinstance(payload.get("data"), list) else []
-        ordered = sorted(items, key=lambda item: int(item.get("index") or 0))
-        vectors = [item.get("embedding") for item in ordered if isinstance(item.get("embedding"), list)]
-        if len(vectors) != len(texts):
-            raise RuntimeError("GIGACHAT_EMBEDDING_COUNT_MISMATCH")
-        usage = payload.get("usage") if isinstance(payload.get("usage"), dict) else {}
-        prompt_tokens = int(usage.get("prompt_tokens") or sum(_estimate_tokens(text) for text in texts))
-        return {
-            "vectors": vectors,
-            "usage": prompt_tokens,
-            "request_id": str(payload.get("id") or response.headers.get("x-request-id") or ""),
-            "latency_ms": int((time.monotonic() - started) * 1000),
-        }
+        raise RuntimeError("SBER_EMBEDDINGS_RETIRED_USE_CLOUD_RU_INDEX")
 
     def embedding_balance(self) -> int | None:
-        try:
-            response = requests.get(
-                f"{self.base_url}/balance",
-                headers=self._headers(),
-                timeout=20,
-                verify=get_gigachat_client().verify_tls,
-            )
-            if response.status_code == 403:
-                return None
-            response.raise_for_status()
-            return _find_embedding_balance(response.json())
-        except Exception:
-            return None
+        return None
+
 
 
 def _find_embedding_balance(value: Any) -> int | None:
@@ -314,7 +274,10 @@ def enqueue_document_chunks(
                 ),
             )
             linked += 1
-            if str(stored.get("status") or "") != "ready":
+            if (
+                str(stored.get("status") or "") != "ready"
+                and _gigachat_processing_enabled()
+            ):
                 cursor.execute(
                     """
                     INSERT INTO knowledge_embedding_jobs (id, chunk_id, status)
@@ -381,6 +344,8 @@ def _claim_jobs(conn, batch_size: int) -> list[dict[str, Any]]:
 def process_embedding_jobs(conn, *, batch_size: int | None = None) -> dict[str, Any]:
     if not _enabled():
         return {"status": "disabled", "processed": 0}
+    if not _gigachat_processing_enabled():
+        return {"status": "disabled", "processed": 0, "provider": "gigachat"}
     safe_batch = max(1, min(int(batch_size or os.getenv("KNOWLEDGE_EMBEDDINGS_BATCH_SIZE") or 16), 256))
     client = GigaChatEmbeddingClient()
     balance = client.embedding_balance()
@@ -452,6 +417,15 @@ def process_embedding_jobs(conn, *, batch_size: int | None = None) -> dict[str, 
             "tokens": int(response.get("usage") or 0),
             "balance": balance,
         }
+    except BudgetDenied:
+        cursor = conn.cursor()
+        for job in jobs:
+            cursor.execute("""UPDATE knowledge_embedding_jobs SET status='queued',
+                attempt_count=GREATEST(0,attempt_count-1),error_code='embedding_budget_exceeded',
+                next_attempt_at=NOW()+INTERVAL '1 hour',updated_at=NOW() WHERE id=%s""", (job['id'],))
+            cursor.execute("UPDATE knowledge_embedding_chunks SET status='pending',error_code='embedding_budget_exceeded',updated_at=NOW() WHERE id=%s", (job['chunk_id'],))
+        cursor.close()
+        return {'status': 'budget_guard', 'processed': 0, 'attempted': len(jobs)}
     except Exception as error:
         cursor = conn.cursor()
         code = "EMBEDDING_PROVIDER_ERROR"

@@ -1,3 +1,4 @@
+import pytest
 from pathlib import Path
 import threading
 
@@ -44,6 +45,8 @@ def test_registry_has_an_explicit_provider_for_every_supported_task():
         "lead_audit_enrichment",
         "knowledge_semantic_analysis",
         "outreach_corpus_pattern_extract",
+        "outreach_audience_qualify",
+        "outreach_public_copy",
     }
     expected_tasks = {
         "review_reply",
@@ -56,6 +59,7 @@ def test_registry_has_an_explicit_provider_for_every_supported_task():
         "outreach_personalization",
         "outreach_corpus_pattern_extract",
         "outreach_corpus_pattern_review",
+        "outreach_language_review",
         "community_topic_labeling",
         "agent_email_draft",
         "agent_review_replies",
@@ -221,9 +225,10 @@ def test_router_uses_deepseek_only_for_enabled_cohort(monkeypatch):
     )
 
     assert enabled.provider == "deepseek"
-    assert disabled.provider == "gigachat"
+    assert disabled.provider == "cloudru"
     assert calls[0][0] == "deepseek"
-    assert calls[1][0] == "gigachat"
+    assert calls[1][0] == "cloudru"
+
 
 
 def test_operator_router_can_use_deepseek_without_enabling_other_tasks(monkeypatch):
@@ -242,7 +247,8 @@ def test_operator_router_can_use_deepseek_without_enabling_other_tasks(monkeypat
     assert gateway._provider_for_request(
         other_definition,
         LLMTaskRequest(task_key="agent_compiler", prompt="build", business_id="business-2"),
-    ) == "gigachat"
+    ) == "cloudru"
+
 
 
 def test_public_platform_audit_uses_deepseek_without_tenant_id(monkeypatch):
@@ -296,75 +302,30 @@ def test_deepseek_remains_primary_when_shadow_mode_is_enabled(monkeypatch):
     assert calls == [("deepseek", False)]
 
 
-def test_gigachat_pro_provider_failure_escalates_once_to_max(monkeypatch):
+def test_cloud_failure_does_not_retry_retired_model_chain(monkeypatch):
     calls = []
-
-    def fake_generate(request, definition, *, provider, prompt, shadow=False, model_override=""):
-        calls.append((provider, model_override))
-        if model_override == "GigaChat-2-Pro":
-            return LLMTaskResult(
-                status="provider_error",
-                provider=provider,
-                model=model_override,
-                fallback_reason="GIGACHAT_REQUEST_FAILED",
-            )
-        return LLMTaskResult(
-            status="completed",
-            provider=provider,
-            model=model_override,
-            content="Готовый русский текст",
-        )
-
-    monkeypatch.setattr(gateway, "_generate_once", fake_generate)
-
-    result = gateway.run_llm_task(
-        LLMTaskRequest(task_key="outreach_personalization", prompt="Напиши сообщение")
-    )
-
-    assert result.status == "completed"
-    assert result.model == "GigaChat-2-Max"
-    assert calls == [
-        ("gigachat", "GigaChat-2-Pro"),
-        ("gigachat", "GigaChat-2-Max"),
-    ]
-    assert result.attempt_chain == [
-        {
-            "provider": "gigachat",
-            "model": "GigaChat-2-Pro",
-            "status": "provider_error",
-            "reason": "GIGACHAT_REQUEST_FAILED",
-        },
-        {
-            "provider": "gigachat",
-            "model": "GigaChat-2-Max",
-            "status": "completed",
-            "reason": "",
-        },
-    ]
+    def generate(request, definition, **kwargs):
+        calls.append((kwargs['provider'], kwargs.get('model_override')))
+        return LLMTaskResult(status='provider_terminal_error', provider='cloudru', fallback_reason='cloudru_payment_required')
+    monkeypatch.setattr(gateway, '_generate_once', generate)
+    result = gateway.run_llm_task(LLMTaskRequest(task_key='outreach_personalization', prompt='test'))
+    assert result.status == 'provider_terminal_error'
+    assert calls == [('cloudru', None)]
 
 
-def test_gigachat_adapter_passes_selected_fallback_model_to_client(monkeypatch):
-    observed = {}
 
-    class FakeClient:
-        def analyze_text(self, prompt, **kwargs):
-            observed.update(kwargs)
-            return "Русский текст", {"total_tokens": 12}
+def test_legacy_adapter_does_not_pass_retired_model_override(monkeypatch):
+    from services.llm.adapters import CloudRuAdapter
+    observed = []
+    def generate(client, request, definition, **kwargs):
+        observed.append(kwargs)
+        return LLMTaskResult(status='completed', provider='cloudru', content='answer')
+    monkeypatch.setattr(CloudRuAdapter, 'generate', generate)
+    definition = get_task_definition('review_reply')
+    result = GigaChatAdapter().generate(LLMTaskRequest(task_key='review_reply', prompt='test'), definition, prompt='test', model_override='GigaChat-2-Max')
+    assert result.provider == 'cloudru'
+    assert 'model_override' not in observed[0]
 
-    monkeypatch.setattr("services.gigachat_client.get_gigachat_client", lambda: FakeClient())
-
-    definition = get_task_definition("outreach_personalization")
-    assert definition is not None
-    result = GigaChatAdapter().generate(
-        LLMTaskRequest(task_key="outreach_personalization", prompt="Черновик"),
-        definition,
-        prompt="Черновик",
-        model_override="GigaChat-2-Max",
-    )
-
-    assert result.status == "completed"
-    assert result.model == "GigaChat-2-Max"
-    assert observed["model_override"] == "GigaChat-2-Max"
 
 
 def test_shadow_saturation_does_not_replace_deepseek_primary_result(monkeypatch):
@@ -493,7 +454,7 @@ def test_gigachat_chain_failure_uses_deepseek_once_and_records_attempts(monkeypa
 
     def fake_generate(request, definition, *, provider, prompt, shadow=False, **kwargs):
         calls.append(provider)
-        if provider == "gigachat":
+        if provider == "cloudru":
             return LLMTaskResult(status="provider_error", provider=provider, fallback_reason="MAX_DOWN")
         return LLMTaskResult(status="completed", provider=provider, model="deepseek-v4-pro", content="Черновик")
 
@@ -506,14 +467,15 @@ def test_gigachat_chain_failure_uses_deepseek_once_and_records_attempts(monkeypa
 
     result = gateway.run_llm_task(LLMTaskRequest(task_key="news_generation", prompt="Новость"))
 
-    assert calls == ["gigachat", "gigachat", "deepseek"]
+    assert calls == ["cloudru", "deepseek"]
     assert result.status == "completed"
     assert result.provider == "deepseek"
-    assert result.primary_provider == "gigachat"
+    assert result.primary_provider == "cloudru"
     assert result.fallback_provider == "deepseek"
     assert result.primary_failure_reason == "MAX_DOWN"
     assert len(recorded) == 2
-    assert len(recorded[0][2]["attempt_chain"]) == 2
+    assert recorded[0][0] == "cloudru"
+
 
 
 def test_review_fallback_requires_explicit_sanitized_prompt(monkeypatch):
@@ -531,9 +493,9 @@ def test_review_fallback_requires_explicit_sanitized_prompt(monkeypatch):
 
     assert result.status == "provider_error"
     assert calls == [
-        ("gigachat", "Телефон +7 999 123-45-67"),
-        ("gigachat", "Телефон +7 999 123-45-67"),
+        ("cloudru", "Телефон +7 999 123-45-67"),
     ]
+
 
 
 def test_analytics_payloads_are_aggregated_and_anonymized():
@@ -710,3 +672,9 @@ def test_operator_truncation_has_one_bounded_recovery(monkeypatch):
 
 def test_social_post_generation_disables_reasoning_for_interactive_copy():
     assert get_task_definition('social_post_generation').thinking_enabled is False
+
+
+@pytest.fixture(autouse=True)
+def isolated_spend_ledger(monkeypatch):
+    monkeypatch.setattr('services.ai_spend_budget.reserve', lambda *_: 'synthetic-reservation')
+    monkeypatch.setattr('services.ai_spend_budget.settle', lambda *_, **__: None)
