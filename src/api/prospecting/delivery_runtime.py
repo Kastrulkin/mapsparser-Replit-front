@@ -166,7 +166,7 @@ TELEGRAM_REPLY_SYNC_LOOKBACK_DAYS = max(1, int(os.environ.get("TELEGRAM_REPLY_SY
 TELEGRAM_REPLY_SYNC_PER_CHAT_LIMIT = max(1, min(int(os.environ.get("TELEGRAM_REPLY_SYNC_PER_CHAT_LIMIT", "12")), 50))
 TELEGRAM_REPLY_SYNC_TIMEOUT_SEC = max(5, int(os.environ.get("TELEGRAM_REPLY_SYNC_TIMEOUT_SEC", "12")))
 LEAD_OUTREACH_MODERATION_STATUS = "lead_outreach"
-PUBLIC_AUDIT_LANGUAGES = ("ru", "en", "fr", "es", "el", "de", "th", "ar", "ha", "tr")
+PUBLIC_AUDIT_LANGUAGES = ("ru", "en", "fr", "es", "el", "de", "th", "ar", "ha", "tr", "hy", "kk")
 PIPELINE_UNPROCESSED = "unprocessed"
 PIPELINE_IN_PROGRESS = "in_progress"
 PIPELINE_POSTPONED = "postponed"
@@ -396,6 +396,9 @@ def _record_reaction(
         normalized_provider_account_id = str(provider_account_id or "").strip()[:255] or None
         normalized_provider_message_id = _normalize_provider_message_id(provider_message_id)
         if normalized_provider_name and normalized_provider_message_id:
+            if normalized_provider_name == "native_email":
+                cur.execute("SELECT pg_advisory_xact_lock(hashtext(%s))",
+                    (f"email-inbound:{normalized_provider_account_id}:{normalized_provider_message_id.lower()}",))
             cur.execute(
                 """
                 SELECT id, queue_id, lead_id, raw_reply, classified_outcome,
