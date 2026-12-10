@@ -79,8 +79,8 @@ const analyticsModuleLabels: Record<Language, Record<string, string>> = {
   ha: { sales: 'Tallace-tallace da matsakaicin sayayya', services: 'Ayyuka da ƙarin sayarwa', capacity: 'Yawan aikin ma’aikata' },
   tr: { sales: 'Satışlar ve ortalama sepet', services: 'Hizmetler ve ek satışlar', capacity: 'Ekip kapasitesi' },
 
-  hy: { sales: "Վաճառք և միջին վաճառք", services: "Ծառայություններ և վաճառքներ", capacity: "Թիմային կարողություններ" },
-  kk: { sales: "Сату және орташа есепшот", services: "Қызметтер және жоғары сатылымдар", capacity: "Пәрмен жүктелуде" },};
+  hy: { sales: "Վաճառք և միջին չեկ", services: "Ծառայություններ և հավելյալ վաճառք", capacity: "Թիմի զբաղվածություն" },
+  kk: { sales: "Сату және орташа чек", services: "Қызметтер және қосымша сатылым", capacity: "Команданың жұмыс жүктемесі" },};
 
 const analyticsLabel = (language: Language, copy: TodayPageCopy, key?: string, fallback?: string) => {
   if (key === 'trend') return copy.trend;
@@ -129,8 +129,8 @@ const flowLabels: Record<Language, Record<TodayPreference['primary_flow'], strin
   ha: { overview: 'Bayani', content: 'Abun ciki', influencers: 'Masu ƙirƙira', partnerships: 'Haɗin gwiwa', maps: 'Taswira', upsells: 'Ƙarin tallace-tallace', automation: 'Aiki ta atomatik' },
   tr: { overview: 'Genel bakış', content: 'İçerik', influencers: 'İçerik üreticileri', partnerships: 'Ortaklıklar', maps: 'Haritalar', upsells: 'Ek satışlar', automation: 'Otomasyon' },
 
-  hy: { overview: "Ընդհանուր ակնարկ", content: "Բովանդակություն", influencers: "Ստեղծողներ", partnerships: "Գործընկերություններ", maps: "Քարտեզներ", upsells: 'Upsells', automation: "Ավտոմատացում" },
-  kk: { overview: "Қарау", content: "Мазмұны", influencers: "Әсер етушілер", partnerships: "Серіктестік", maps: "Карталар", upsells: "Жоғары сатылымдар", automation: "Автоматтандыру" },};
+  hy: { overview: "Ընդհանուր ակնարկ", content: "Բովանդակություն", influencers: "Ստեղծողներ", partnerships: "Գործընկերություններ", maps: "Քարտեզներ", upsells: "Հավելյալ վաճառք", automation: "Ավտոմատացում" },
+  kk: { overview: "Шолу", content: "Контент", influencers: "Блогерлер", partnerships: "Серіктестік", maps: "Карталар", upsells: "Қосымша сатылым", automation: "Автоматтандыру" },};
 
 export const TodayPage = () => {
   const navigate = useNavigate();
