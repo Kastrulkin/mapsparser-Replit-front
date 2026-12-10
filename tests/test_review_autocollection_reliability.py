@@ -284,14 +284,46 @@ def test_healthy_yandex_remains_primary_when_google_is_connected():
 
 def test_newest_sort_uses_visible_duplicate_controls_and_confirms_both_clicks():
     from parser_interception import _select_newest_reviews
-    clicked = []
-    hidden = types.SimpleNamespace(is_visible=lambda: False)
-    ranking = types.SimpleNamespace(is_visible=lambda: True, evaluate=lambda _: clicked.append('ranking'))
-    newest = types.SimpleNamespace(is_visible=lambda: True, evaluate=lambda _: clicked.append('newest'))
-    page = types.SimpleNamespace(query_selector_all=lambda selector: [hidden, ranking if selector == '.rating-ranking-view' else newest])
+    class Locator:
+        def __init__(self, page, selector):
+            self.page = page
+            self.selector = selector
+        @property
+        def last(self):
+            return self
+        def filter(self, **kwargs):
+            assert kwargs == {'has_text': 'По новизне'}
+            return self
+        def count(self):
+            return int(self.page.open) if 'popup' in self.selector else int(self.page.available)
+        def evaluate(self, expression, **kwargs):
+            assert ':visible' in self.selector
+            if not self.page.available:
+                raise RuntimeError('not attached')
+            if 'popup' in self.selector:
+                self.page.calls.append('newest')
+                if self.page.detached_once:
+                    self.page.detached_once = False
+                    self.page.open = False
+                    raise RuntimeError('panel remounted')
+            else:
+                self.page.calls.append('ranking')
+                self.page.open = True
+    class Page:
+        available = True
+        open = False
+        detached_once = False
+        def __init__(self):
+            self.calls = []
+        def locator(self, selector):
+            return Locator(self, selector)
+    page = Page()
     assert _select_newest_reviews(page, lambda *_: None) is True
-    assert clicked == ['ranking', 'newest']
-    page.query_selector_all = lambda _: [hidden]
+    assert page.calls == ['ranking', 'newest']
+    page = Page(); page.detached_once = True
+    assert _select_newest_reviews(page, lambda *_: None) is True
+    assert page.calls == ['ranking', 'newest', 'ranking', 'newest']
+    page = Page(); page.available = False
     assert _select_newest_reviews(page, lambda *_: None) is False
 
 
@@ -361,3 +393,38 @@ def test_delta_interception_reads_only_requested_business_newest_responses(monke
     assert list(parser.api_responses) == [good_url]
     assert parser.review_ids_seen == {'newest-id'}
     assert parser.review_api_response_count == 1
+
+
+def test_review_transient_failures_reuse_bounded_queue_retries(monkeypatch):
+    from datetime import timedelta
+    import os
+    source = (Path(__file__).parents[1] / 'src/worker.py').read_text()
+    names = {'_queue_transient_parse_retry', '_parse_transient_retry_attempt'}
+    nodes = [n for n in ast.parse(source).body if isinstance(n, ast.FunctionDef) and n.name in names]
+    writes = []
+    class Connection:
+        def cursor(self):
+            return self
+        def execute(self, sql, params):
+            writes.append(params)
+        def commit(self):
+            pass
+        def close(self):
+            pass
+    from parsing_failure_taxonomy import safe_parser_error_code, classify_failure_reason
+    monkeypatch.setenv('TRANSIENT_PARSE_MAX_ATTEMPTS', '8')
+    namespace = {'re': re, 'os': os, 'datetime': datetime, 'STATUS_PENDING': 'pending', 'STATUS_ERROR': 'error',
+        'safe_parser_error_code': safe_parser_error_code, 'classify_failure_reason': classify_failure_reason,
+        'redact_sensitive_text': lambda text, limit: text[:limit], 'get_db_connection': Connection,
+        '_transient_retry_delay_for_task': lambda _job, attempt: timedelta(minutes=10 * attempt)}
+    exec(compile('from __future__ import annotations\n' + '\n'.join(ast.unparse(n) for n in nodes), 'review-retries', 'exec'), namespace)
+    run = namespace['_queue_transient_parse_retry']
+    job = {'id': 'review-job', 'task_type': 'reviews_delta', 'source': 'yandex_maps'}
+    assert run(job, 'sort not ready', {'error': 'newest_sort_not_confirmed'}) is True
+    assert writes[-1][0] == 'pending'
+    assert 'transient_retry_attempt=1' in writes[-1][2]
+    writes.clear()
+    assert run(dict(job, error_message='transient_retry_attempt=3'), 'timeout', {'error': 'parser_subprocess_timeout'}) is False
+    assert run(dict(job, task_type='parse_card'), 'timeout', {'error': 'parser_subprocess_timeout'}) is False
+    assert run(job, 'bad input', {'error': 'reviews_delta_missing_queue_business_or_url'}) is False
+    assert writes == []

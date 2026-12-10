@@ -222,21 +222,23 @@ def _get_nested(obj: Any, path: str) -> Any:
 
 
 def _select_newest_reviews(page, pause) -> bool:
-    """Activate mounted review controls without coordinate/overlay click races."""
-    try:
-        ranking = [el for el in page.query_selector_all(".rating-ranking-view") if el.is_visible()]
-        if not ranking:
-            return False
-        ranking[-1].evaluate("(el) => el.click()")
-        pause(500, 1200)
-        newest = [el for el in page.query_selector_all("text=По новизне") if el.is_visible()]
-        if not newest:
-            return False
-        newest[-1].evaluate("(el) => el.click()")
-        pause(1200, 2600)
-        return True
-    except Exception:
-        return False
+    """Re-resolve controls while Yandex remounts panels after navigation."""
+    ranking = page.locator(".rating-ranking-view:visible").last
+    newest = page.locator(".rating-ranking-view__popup-line:visible").filter(has_text="По новизне").last
+    reviews_tab = page.locator("div.tabs-select-view__title._name_reviews:visible").last
+    for _ in range(3):
+        try:
+            if ranking.count() == 0:
+                reviews_tab.evaluate("(el) => el.click()", timeout=5000)
+                pause(1800, 2500)
+            if newest.count() == 0:
+                ranking.evaluate("(el) => el.click()", timeout=5000)
+            newest.evaluate("(el) => el.click()", timeout=6000)
+            pause(1200, 2600)
+            return True
+        except Exception:
+            pause(700, 1200)
+    return False
 
 
 class YandexMapsInterceptionParser:
@@ -966,7 +968,7 @@ class YandexMapsInterceptionParser:
             if reviews_tab:
                 print("💬 Переходим во вкладку Отзывы...")
                 if self.parse_mode in {PARSER_MODE_REVIEWS_DELTA, PARSER_MODE_REVIEWS_FULL}:
-                    reviews_tab.evaluate("(el) => el.click()")
+                    page.locator("div.tabs-select-view__title._name_reviews:visible").last.evaluate("(el) => el.click()", timeout=10000)
                     _human_pause(2500, 3000)
                 else:
                     _human_click(reviews_tab)

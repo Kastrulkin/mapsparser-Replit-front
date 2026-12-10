@@ -4621,6 +4621,10 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
     if isinstance(card_data, dict):
         parser_message = str(card_data.get("message") or "").strip().lower()
 
+    is_review_task = str(queue_dict.get("task_type") or "") in {"reviews_delta", "reviews_full"}
+    is_review_transient = is_review_task and parser_error in {
+        "parser_subprocess_timeout", "newest_sort_not_confirmed", "yandex_rate_limited",
+    }
     is_2gis_timeout = (
         parser_error == "2gis_parse_failed"
         and (
@@ -4662,6 +4666,7 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
 
     if (
         parser_error not in transient_errors
+        and not is_review_transient
         and not is_2gis_timeout
         and not is_apify_timeout
         and not is_apify_empty_dataset
@@ -4672,6 +4677,8 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
     prev_attempt = _parse_transient_retry_attempt(queue_dict.get("error_message"))
     attempt_no = prev_attempt + 1
     max_attempts = int(os.getenv("TRANSIENT_PARSE_MAX_ATTEMPTS", "8") or 8)
+    if is_review_task:
+        max_attempts = min(max_attempts, 3)
     if is_apify_timeout:
         max_attempts = min(
             max_attempts,
@@ -4971,7 +4978,10 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
             metrics["route"] = "native_only_failed"
             safe_reason = redact_sensitive_text(metrics["fallback_reason"] or "native_incomplete", limit=240)
             print("[PARSER_METRICS] " + json.dumps(metrics, ensure_ascii=False, default=str), flush=True)
-            _handle_worker_error(queue_id, f"reviews_delta_native_only_failed:{safe_reason}")
+            failure_reason = f"reviews_delta_native_only_failed:{safe_reason}"
+            if _queue_transient_parse_retry(queue_dict, failure_reason, {"error": str(metrics["fallback_reason"])}):
+                return
+            _handle_worker_error(queue_id, failure_reason)
             return
 
         fallback_started_at = time.monotonic()
