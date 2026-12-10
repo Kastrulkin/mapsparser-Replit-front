@@ -77,6 +77,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { localizePartnershipGeoWarnings } from '@/i18n/partnershipGeoWarnings';
+import { partnershipDraftReviewCopy } from '@/i18n/partnershipDraftReviewCopy';
 import { partnershipCompanyListCopy } from '@/i18n/partnershipCompanyListCopy';
 import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
 import { partnershipIntakeMapCopy } from '@/i18n/partnershipIntakeMapCopy';
@@ -493,6 +494,9 @@ export const PartnershipSearchPage: React.FC = () => {
   const [companyGroup, selectedPartnerSearch, allGroups, recordsLoaded, loadMore, attention,
     currentStep, companyFilterLabel, allCompanies, suitableCompanies, needsDecision, excludedCompanies] =
     partnershipCompanyListCopy[language];
+  const [reviewTitle, reviewDescription, reviewSelected, reviewRecipient, reviewChannel, reviewSender,
+    reviewTime, reviewBack, reviewApprove, reviewPartner, missingRecipient, missingChannel, chooseSender,
+    unscheduled, missingDraftText] = partnershipDraftReviewCopy[language];
   const companyNumberFormat = localizedNumberFormat(language);
   const [linksRequired, linksFailed, linksResult, queryRequired, searchFailed,
     searchResult, searchWarning, shownCompanies] = partnershipIntakeActionCopy[language];
@@ -1986,16 +1990,16 @@ export const PartnershipSearchPage: React.FC = () => {
         id: draft.id,
         businessId: currentBusinessId,
         digest: draft.review_digest || '',
-        leadName: String(draft.lead_name || draft.lead_id || 'Партнёр'),
-        recipient: String(draft.canonical_review?.recipient || draft.recipient || draft.email || 'Не указан'),
-        channel: String(draft.channel || 'Не выбран'),
-        sender: String(draft.canonical_review?.sender || draft.sender_name || 'Выбирается при ручной отправке'),
-        schedule: String(draft.scheduled_at || 'Не назначено'),
+        leadName: String(draft.lead_name || draft.lead_id || reviewPartner),
+        recipient: String(draft.canonical_review?.recipient || draft.recipient || draft.email || missingRecipient),
+        channel: String(draft.channel || missingChannel),
+        sender: String(draft.canonical_review?.sender || draft.sender_name || chooseSender),
+        schedule: String(draft.scheduled_at || unscheduled),
         text: String(draft.approved_text || draft.edited_text || draft.generated_text || '').trim(),
       };
     }).filter((draft): draft is DraftApprovalReview => draft !== null);
     if (review.length !== selectedDraftIds.length || review.some((draft) => !draft.text)) {
-      setError('В выбранных письмах нет текста. Проверьте их перед утверждением.');
+      setError(missingDraftText);
       return;
     }
     if (review.some((draft) => !draft.digest)) {
@@ -2967,27 +2971,27 @@ export const PartnershipSearchPage: React.FC = () => {
       )}
 
       <Dialog open={Boolean(draftApprovalReview)} onOpenChange={(open) => { if (!open) setDraftApprovalReview(null); }}>
-        <DialogContent className="max-h-[85vh] max-w-3xl overflow-y-auto">
+        <DialogContent className="max-h-[85vh] max-w-3xl grid-cols-1 overflow-y-auto">
           <DialogHeader>
-            <DialogTitle>Проверить письма перед утверждением</DialogTitle>
+            <DialogTitle>{reviewTitle}</DialogTitle>
             <DialogDescription>
-              Утверждение подготовит письма к ручной отправке. Ничего не будет отправлено автоматически.
+              {reviewDescription}
             </DialogDescription>
           </DialogHeader>
           <div className="space-y-3">
-            <div className="text-sm font-medium text-slate-700">Выбрано: {draftApprovalReview?.length || 0}</div>
+            <div className="text-sm font-medium text-slate-700">{reviewSelected}: {companyNumberFormat.format(draftApprovalReview?.length || 0)}</div>
             {draftApprovalReview?.map((draft) => (
               <article key={draft.id} className="rounded-xl border border-slate-200 p-3 text-sm">
                 <div className="font-semibold text-slate-950">{draft.leadName}</div>
-                <div className="mt-1 text-slate-600">Получатель: {draft.recipient} · Канал: {draft.channel}</div>
-                <div className="text-slate-600">Отправитель: {draft.sender} · Время: {draft.schedule}</div>
-                <p className="mt-2 whitespace-pre-wrap rounded-lg bg-slate-50 p-2 text-slate-800">{draft.text}</p>
+                <div className="mt-1 text-slate-600">{reviewRecipient}: <bdi>{draft.recipient}</bdi> · {reviewChannel}: <bdi>{draft.channel}</bdi></div>
+                <div className="text-slate-600">{reviewSender}: <bdi>{draft.sender}</bdi> · {reviewTime}: <bdi>{draft.schedule}</bdi></div>
+                <p className="mt-2 whitespace-pre-wrap break-words rounded-lg bg-slate-50 p-2 text-slate-800">{draft.text}</p>
               </article>
             ))}
           </div>
           <DialogFooter>
-            <Button variant="outline" onClick={() => setDraftApprovalReview(null)} disabled={loading}>Вернуться к редактированию</Button>
-            <Button onClick={() => void bulkApproveDrafts()} disabled={loading || !draftApprovalReview?.length}>Утвердить для ручной отправки</Button>
+            <Button variant="outline" onClick={() => setDraftApprovalReview(null)} disabled={loading} className="h-auto min-h-10 whitespace-normal">{reviewBack}</Button>
+            <Button onClick={() => void bulkApproveDrafts()} disabled={loading || !draftApprovalReview?.length} className="h-auto min-h-10 whitespace-normal">{reviewApprove}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
