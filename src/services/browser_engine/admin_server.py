@@ -24,6 +24,27 @@ DOMAINS = ('yandex.ru', 'yandex.com', 'yandex.net', 'yastatic.net', 'yandex.st',
 KEYS = {'Enter', 'Tab', 'Backspace', 'Delete', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End', 'Escape', 'PageUp', 'PageDown', 'Control+A', 'Meta+A', 'Shift+Tab'}
 
 
+# A server browser cannot use the owner's local face/fingerprint authenticator.
+# Explicitly decline that unsupported method; never emulate a successful key.
+REMOTE_LOGIN_COMPATIBILITY = r"""(() => {
+  if (!['passport.yandex.ru', 'passport.yandex.com', 'id.yandex.ru'].includes(location.hostname)) return;
+  if (window.PublicKeyCredential) {
+    for (const name of ['isUserVerifyingPlatformAuthenticatorAvailable', 'isConditionalMediationAvailable']) {
+      Object.defineProperty(PublicKeyCredential, name, { configurable: true, value: () => Promise.resolve(false) });
+    }
+  }
+  if (navigator.credentials) {
+    for (const name of ['get', 'create']) {
+      const original = navigator.credentials[name].bind(navigator.credentials);
+      Object.defineProperty(navigator.credentials, name, { configurable: true, value: options => {
+        if (options && options.publicKey) return Promise.reject(new DOMException('Use another sign-in method in this remote browser.', 'NotAllowedError'));
+        return original(options);
+      }});
+    }
+  }
+})()"""
+
+
 def allowed_url(url):
     parsed = urlsplit(url)
     host = parsed.hostname or ''
@@ -94,10 +115,11 @@ class BrowserRoom:
             self.context = self.driver.chromium.launch_persistent_context(
                 str(self.directory), executable_path=os.environ['LOCALOS_CHROMIUM_BINARY'],
                 chromium_sandbox=True, headless=True, accept_downloads=False,
-                viewport={'width': 1100, 'height': 760}, locale='ru-RU',
+                viewport={'width': 600, 'height': 760}, locale='ru-RU',
                 ignore_default_args=['--password-store=basic', '--use-mock-keychain'],
                 timeout=30000,
             )
+            self.context.add_init_script(REMOTE_LOGIN_COMPATIBILITY)
             self.context.route('**/*', lambda route: route.continue_() if allowed_url(route.request.url) else route.abort())
             pages = self.context.pages
             self.page = pages[0] if pages else self.context.new_page()
@@ -132,7 +154,8 @@ class BrowserRoom:
                 raise ValueError('Некорректные координаты.')
             if not 0 <= x < 1100 or not 0 <= y < 760:
                 raise ValueError('Некорректные координаты.')
-            self.page.mouse.click(x, y)
+            # Keep the existing 1100x760 input contract for already open tabs.
+            self.page.mouse.click(x * 600 / 1100, y)
         elif kind == 'text':
             value = payload.get('text')
             if not isinstance(value, str) or not 0 < len(value) <= 2048:

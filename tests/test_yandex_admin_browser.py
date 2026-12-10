@@ -86,3 +86,33 @@ def test_private_service_rejects_unauthenticated_frames(monkeypatch):
     monkeypatch.setenv('LOCALOS_BROWSER_CONTROL_TOKEN','private-token')
     response=server.app.test_client().post('/control/frame',json={'user_id':'someone'})
     assert response.status_code == 401
+
+
+def test_existing_client_coordinates_match_narrow_login_view():
+    room = server.BrowserRoom(); room.page = Mock()
+    room.action({'kind': 'click', 'x': 550, 'y': 200})
+    room.page.mouse.click.assert_called_once_with(300, 200)
+
+
+def test_remote_login_declines_passkeys_without_creating_credentials():
+    import os
+    from playwright.sync_api import sync_playwright
+    binary = os.getenv('LOCALOS_TEST_CHROMIUM_BINARY')
+    if not binary:
+        pytest.skip('requires sandboxed Chromium')
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=binary, chromium_sandbox=True)
+        context = browser.new_context()
+        context.add_init_script(server.REMOTE_LOGIN_COMPATIBILITY)
+        context.route('**/*', lambda route: route.fulfill(content_type='text/html', body='<h1>Synthetic sign-in fixture</h1>'))
+        page = context.new_page(); page.goto('https://passport.yandex.ru/auth')
+        assert page.evaluate('PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()') is False
+        for method in ['get', 'create']:
+            result = page.evaluate('''async method => {
+                try { await navigator.credentials[method]({publicKey: {}}); return 'unexpected-success'; }
+                catch (error) { return error.name; }
+            }''', method)
+            assert result == 'NotAllowedError'
+        page.goto('https://business.yandex.ru/')
+        assert page.evaluate("navigator.credentials.get.toString().includes('[native code]')")
+        browser.close()
