@@ -22,7 +22,9 @@ def mail_db(postgres_container,monkeypatch):
         CREATE TABLE lead_contact_points(lead_id TEXT,contact_type TEXT,verification_status TEXT,normalized_value TEXT);
         CREATE TABLE outreach_campaigns(id UUID PRIMARY KEY,workstream_id UUID,status TEXT,stop_reason TEXT,policy_json JSONB,updated_at TIMESTAMPTZ);
         CREATE TABLE outreach_campaign_touches(id UUID PRIMARY KEY,campaign_id UUID,status TEXT,preflight_reason TEXT,updated_at TIMESTAMPTZ);
-        CREATE TABLE outreachsendqueue(campaign_touch_id UUID,delivery_status TEXT,preflight_reason TEXT,updated_at TIMESTAMPTZ);
+        CREATE TABLE outreachsendqueue(campaign_touch_id UUID,delivery_status TEXT,preflight_reason TEXT,updated_at TIMESTAMPTZ,
+          sender_account_id UUID,workstream_id UUID,channel TEXT,provider_message_id TEXT);
+        CREATE TABLE outreach_thread_bindings(sender_account_id UUID,workstream_id UUID,channel TEXT,status TEXT,external_thread_id TEXT,external_peer_id TEXT);
         CREATE TABLE outreach_inbound_events(id UUID PRIMARY KEY,lead_id TEXT,workstream_id UUID,sender_account_id UUID,
           channel TEXT,provider_event_id TEXT UNIQUE,event_type TEXT,classification TEXT,is_human BOOLEAN,stops_campaign BOOLEAN,
           confidence FLOAT,raw_payload_json JSONB,classified_by TEXT,occurred_at TIMESTAMPTZ);
@@ -154,8 +156,8 @@ def test_complete_native_sync_scope_includes_clients_and_own_localos_without_spe
           ADD COLUMN sender_mode TEXT,ADD COLUMN approved_at TIMESTAMPTZ,ADD COLUMN approved_snapshot_hash TEXT;
         ALTER TABLE outreach_campaign_touches ADD COLUMN contact_point_id UUID,ADD COLUMN sequence_index INT;
         ALTER TABLE outreachsendqueue ADD COLUMN id UUID,ADD COLUMN batch_id UUID,ADD COLUMN lead_id TEXT,
-          ADD COLUMN workstream_id UUID,ADD COLUMN sender_account_id UUID,ADD COLUMN channel TEXT,
-          ADD COLUMN provider_name TEXT,ADD COLUMN provider_message_id TEXT,ADD COLUMN recipient_value TEXT,ADD COLUMN sent_at TIMESTAMPTZ,
+          ADD COLUMN IF NOT EXISTS workstream_id UUID,ADD COLUMN IF NOT EXISTS sender_account_id UUID,ADD COLUMN IF NOT EXISTS channel TEXT,
+          ADD COLUMN provider_name TEXT,ADD COLUMN IF NOT EXISTS provider_message_id TEXT,ADD COLUMN recipient_value TEXT,ADD COLUMN sent_at TIMESTAMPTZ,
           ADD COLUMN created_at TIMESTAMPTZ DEFAULT NOW(),ADD COLUMN error_text TEXT;
         CREATE TABLE outreachsendbatches(id UUID,status TEXT);
         CREATE TABLE creator_profiles(id UUID);
@@ -279,3 +281,39 @@ def test_native_import_cannot_bypass_gmail_label_routing_or_conflicts(mail_db):
 
     c.execute('UPDATE outreach_mail_connections SET read_enabled=FALSE')
     assert native_projection_status(c,sender,'<m1@example.test>',work)=='pending'
+
+
+def test_existing_native_peer_binding_precedes_an_ambiguous_contact(mail_db):
+    from services.outreach_mail_history import save_thread
+    conn,sender,work,_=mail_db;c=conn.cursor()
+    c.execute("INSERT INTO prospectingleads VALUES ('other','Other','partner@example.test')")
+    c.execute("INSERT INTO lead_workstreams(id,lead_id,client_business_id,workstream_type) VALUES (%s,'other','a','client_partnership')",(str(uuid.uuid4()),))
+    c.execute("INSERT INTO outreach_thread_bindings VALUES (%s,%s,'email','active',NULL,'partner@example.test')",(sender,work))
+    c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    c.execute('SELECT workstream_id FROM outreach_mail_threads');assert str(c.fetchone()['workstream_id'])==work
+
+
+def test_exact_sent_message_binding_precedes_a_changed_contact(mail_db):
+    from services.outreach_mail_history import save_thread
+    conn,sender,work,_=mail_db;c=conn.cursor()
+    c.execute("UPDATE prospectingleads SET email='old@example.test' WHERE id='lead'")
+    c.execute("INSERT INTO prospectingleads VALUES ('other','Other','partner@example.test')")
+    c.execute("INSERT INTO lead_workstreams(id,lead_id,client_business_id,workstream_type) VALUES (%s,'other','a','client_partnership')",(str(uuid.uuid4()),))
+    c.execute("INSERT INTO outreachsendqueue(sender_account_id,workstream_id,channel,provider_message_id) VALUES (%s,%s,'email','<m2@example.test>')",(sender,work))
+    c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
+    c.execute('SELECT workstream_id FROM outreach_mail_threads');assert str(c.fetchone()['workstream_id'])==work
+
+
+def test_existing_native_thread_in_another_cabinet_blocks_new_body_import(mail_db):
+    from services.outreach_mail_history import save_thread
+    conn,sender,_,_=mail_db;c=conn.cursor();foreign=str(uuid.uuid4())
+    c.execute("INSERT INTO lead_workstreams(id,lead_id,client_business_id,workstream_type) VALUES (%s,'lead','b','client_partnership')",(foreign,))
+    c.execute("INSERT INTO outreach_thread_bindings VALUES (%s,%s,'email','active','<m1@example.test>','partner@example.test')",(sender,foreign))
+    c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
+    assert save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))['conflicts']==1
+    c.execute('SELECT status,business_id,workstream_id FROM outreach_mail_threads');row=c.fetchone()
+    assert row['status']=='conflict' and row['business_id']=='b' and str(row['workstream_id'])==foreign
+    c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==0
+    c.execute('SELECT COUNT(*) n FROM outreach_inbound_events');assert c.fetchone()['n']==0

@@ -1,0 +1,151 @@
+"""Complete Gmail inventory, durable checkpoints, no history import or sends."""
+import uuid
+import json
+import pytest
+import psycopg2
+from psycopg2.extras import RealDictCursor
+from tests.test_outreach_mail_history_pg import mail_db,provider_thread
+
+
+@pytest.fixture()
+def preview_db(mail_db,monkeypatch,postgres_container):
+    from services import outreach_mail_preview as service
+    conn,sender,work,schema=mail_db;c=conn.cursor()
+    c.execute('''CREATE TABLE operator_async_jobs(id UUID PRIMARY KEY,action_id UUID,user_id TEXT,business_id TEXT,
+        kind TEXT,status TEXT,progress INT DEFAULT 0,stage TEXT,payload_json JSONB DEFAULT '{}',result_json JSONB DEFAULT '{}',
+        error_text TEXT,idempotency_key TEXT,max_attempts INT DEFAULT 3,attempt_count INT DEFAULT 0,
+        next_attempt_at TIMESTAMPTZ,heartbeat_at TIMESTAMPTZ,lease_token UUID,completed_at TIMESTAMPTZ,
+        created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW(),UNIQUE(user_id,idempotency_key));''')
+    def connect():
+        db=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+        db.cursor().execute('SET search_path TO '+schema+',public');db.commit();return db
+    monkeypatch.setattr(service,'get_db_connection',connect)
+    def actor(cursor,identifier,user):
+        if identifier!=sender or user!='admin':raise PermissionError()
+    monkeypatch.setattr(service.history,'authorize_sender',actor)
+    monkeypatch.setattr(service.history,'authorize_scope',lambda *args,**kwargs:None)
+    conn.commit()
+    return conn,sender,work
+
+
+def running_job(conn,sender):
+    from services.outreach_mail_preview import start
+    c=conn.cursor();report=start(c,sender,'business','a','admin');lease=str(uuid.uuid4())
+    c.execute("UPDATE operator_async_jobs SET status='running',lease_token=%s WHERE id=%s RETURNING *",(lease,report['job_id']))
+    row=dict(c.fetchone());conn.commit();return row
+
+
+class Inventory:
+    def __init__(self,fail_at=None):self.calls=0;self.fail_at=fail_at
+    def threads(self,label,page=None):
+        if label=='Label_A2':return {'threads':[{'id':'t'+str(i)} for i in range(1,11)]}
+        return {'threads':[{'id':'t'+str(i)} for i in (range(1,26) if not page else range(26,32))],**({'nextPageToken':'next'} if not page else {})}
+    def thread(self,identifier):
+        from services.outreach_gmail_reader import GmailReadError
+        self.calls+=1
+        if self.calls==self.fail_at:raise GmailReadError('gmail_temporarily_unavailable')
+        data=provider_thread();data['id']=identifier;return data
+
+
+def test_full_preview_continues_past_twenty_and_deduplicates_overlapping_labels(preview_db):
+    from services import outreach_mail_preview as service
+    conn,sender,work=preview_db;c=conn.cursor()
+    c.execute("INSERT INTO outreach_mail_routes VALUES (%s,%s,'Label_A2','Second label','business','a',TRUE,FALSE,NOW(),NOW())",(str(uuid.uuid4()),sender));conn.commit()
+    job=running_job(conn,sender);first=service.process_job(job,reader=Inventory())
+    assert first['threads_checked']==20 and not first['complete']
+    c.execute('SELECT * FROM operator_async_jobs WHERE id=%s',(job['id'],));job=dict(c.fetchone())
+    result=service.process_job(job,reader=Inventory())
+    assert result['complete'] and result['threads_checked']==31 and result['matched']==31 and result['messages']==62
+    assert 'checkpoint' not in result
+    c.execute("SELECT result_json::text payload FROM operator_async_jobs WHERE id=%s",(job['id'],))
+    assert 'Обсудим' not in c.fetchone()['payload']
+    for table in ['outreach_mail_threads','outreach_mail_messages','outreach_inbound_events']:
+        c.execute('SELECT COUNT(*) n FROM '+table);assert c.fetchone()['n']==0
+
+
+def test_failed_preview_resumes_the_last_saved_position_and_respects_other_cabinets(preview_db):
+    from services import outreach_mail_preview as service
+    from services.outreach_gmail_reader import GmailReadError
+    conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender)
+    with pytest.raises(GmailReadError):service.process_job(job,reader=Inventory(fail_at=2))
+    c.execute('SELECT * FROM operator_async_jobs WHERE id=%s',(job['id'],));saved=dict(c.fetchone())
+    assert saved['result_json']['threads_checked']==1
+    c.execute("UPDATE operator_async_jobs SET status='failed',error_text='temporary' WHERE id=%s",(job['id'],));conn.commit()
+    resumed=service.start(c,sender,'business','a','admin');assert resumed['job_id']==str(job['id']) and resumed['threads_checked']==1
+    with pytest.raises(PermissionError):service.read(c,str(job['id']),sender,'business','b','admin')
+    c.execute("UPDATE operator_async_jobs SET status='running' WHERE id=%s RETURNING *",(job['id'],));job=dict(c.fetchone());conn.commit()
+    result=service.process_job(job,reader=Inventory(),thread_limit=100)
+    assert result['complete'] and result['threads_checked']==31
+
+
+def test_first_import_needs_a_completed_preview_of_the_current_configuration(preview_db):
+    from services import outreach_mail_preview as service
+    conn,sender,_=preview_db;c=conn.cursor()
+    c.execute("UPDATE outreach_mail_routes SET import_enabled=FALSE WHERE business_id='a'")
+    with pytest.raises(ValueError,match='mail_preview_required'):service.require_first_import_review(c,sender,'business','a')
+    job=running_job(conn,sender);service.process_job(job,reader=Inventory(),thread_limit=100)
+    c.execute("UPDATE operator_async_jobs SET status='completed' WHERE id=%s",(job['id'],))
+    service.require_first_import_review(c,sender,'business','a')
+    c.execute('UPDATE outreach_mail_connections SET version=version+1')
+    with pytest.raises(ValueError,match='mail_preview_required'):service.require_first_import_review(c,sender,'business','a')
+
+
+def test_revoked_rights_after_provider_fetch_do_not_record_a_preview_result(preview_db,monkeypatch):
+    from services import outreach_mail_preview as service
+    conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender);revoked=[]
+    class Reader(Inventory):
+        def thread(self,identifier):revoked.append(True);return super().thread(identifier)
+    def actor(*args,**kwargs):
+        if revoked:raise PermissionError()
+    monkeypatch.setattr(service.history,'authorize_sender',actor)
+    with pytest.raises(PermissionError):service.process_job(job,reader=Reader())
+    c.execute('SELECT result_json FROM operator_async_jobs WHERE id=%s',(job['id'],))
+    assert c.fetchone()['result_json']['threads_checked']==0
+
+
+def test_a_new_preview_can_replace_an_unusable_cursor_without_erasing_the_old_report(preview_db):
+    from services import outreach_mail_preview as service
+    conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender)
+    c.execute("UPDATE operator_async_jobs SET status='failed' WHERE id=%s",(job['id'],));conn.commit()
+    report=service.start(c,sender,'business','a','admin',restart=True)
+    assert report['job_id']!=str(job['id'])
+    c.execute('SELECT COUNT(*) n FROM operator_async_jobs');assert c.fetchone()['n']==2
+
+
+def test_preview_api_cannot_start_import_until_current_scope_has_been_reviewed(preview_db,monkeypatch):
+    from flask import Flask,Blueprint
+    from api import outreach_mail_api as api
+    from api import content_plans_api
+    from services import outreach_mail_preview as service
+    conn,sender,_=preview_db;c=conn.cursor()
+    c.execute("UPDATE outreach_mail_routes SET import_enabled=FALSE WHERE business_id='a'");conn.commit()
+    monkeypatch.setattr(api,'get_db_connection',service.get_db_connection)
+    monkeypatch.setattr(content_plans_api,'_require_auth',lambda:({'user_id':'admin'},None))
+    app=Flask(__name__);bp=Blueprint('mail_preview_tests',__name__);api.register_mail_routes(bp);app.register_blueprint(bp)
+    client=app.test_client();body={'scope_type':'business','business_id':'a'}
+    response=client.post('/api/outreach/mail/sources/'+sender+'/sync',json=body)
+    assert response.status_code==400 and response.json['reason_code']=='mail_preview_required'
+    c.execute('SELECT auto_sync_enabled FROM outreach_mail_connections');assert c.fetchone()['auto_sync_enabled'] is False
+    response=client.post('/api/outreach/mail/sources/'+sender+'/preview',json=body)
+    assert response.status_code==200 and response.json['status']=='queued'
+    job_id=response.json['job_id']
+    assert client.get('/api/outreach/mail/sources/'+sender+'/preview?scope_type=business&business_id=b&job_id='+job_id).status_code==403
+    c.execute("UPDATE operator_async_jobs SET status='running',lease_token=%s WHERE id=%s RETURNING *",(str(uuid.uuid4()),job_id));job=dict(c.fetchone());conn.commit()
+    service.process_job(job,reader=Inventory(),thread_limit=100)
+    c.execute("UPDATE operator_async_jobs SET status='completed' WHERE id=%s",(job_id,));conn.commit()
+    response=client.post('/api/outreach/mail/sources/'+sender+'/sync',json=body)
+    assert response.status_code==200 and response.json['status']=='queued'
+    c.execute('SELECT COUNT(*) n FROM outreach_mail_messages');assert c.fetchone()['n']==0
+
+
+def test_configuration_change_after_fetch_stops_the_old_preview(preview_db):
+    from services import outreach_mail_preview as service
+    from services.outreach_gmail_reader import GmailReadError
+    conn,sender,_=preview_db;c=conn.cursor();job=running_job(conn,sender)
+    class Reader(Inventory):
+        def thread(self,identifier):
+            c.execute('UPDATE outreach_mail_connections SET version=version+1');conn.commit()
+            return super().thread(identifier)
+    with pytest.raises(GmailReadError,match='configuration_changed'):service.process_job(job,reader=Reader())
+    c.execute('SELECT result_json FROM operator_async_jobs WHERE id=%s',(job['id'],))
+    assert c.fetchone()['result_json']['threads_checked']==0

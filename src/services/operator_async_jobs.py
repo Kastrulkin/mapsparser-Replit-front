@@ -16,7 +16,7 @@ RETRYABLE_JOB_KINDS = {
     "content_draft_generate",
     "finance_document_recognize",
     "finance_crm_sync",
-    "diagnostics_retry", "partner_copy_prepare",
+    "diagnostics_retry", "partner_copy_prepare", "outreach_mail_preview",
     "partner_search_drafts",
 }
 CANCELLABLE_JOB_KINDS = {
@@ -25,7 +25,7 @@ CANCELLABLE_JOB_KINDS = {
     "content_draft_generate",
     "finance_document_recognize",
     "finance_crm_sync",
-    "partner_search_drafts",
+    "partner_search_drafts", "outreach_mail_preview",
 }
 OPERATOR_JOB_LEASE_SECONDS = max(30, int(os.getenv("OPERATOR_ASYNC_JOB_LEASE_SECONDS", "300")))
 OPERATOR_JOB_HEARTBEAT_SECONDS = max(5, int(os.getenv("OPERATOR_ASYNC_JOB_HEARTBEAT_SECONDS", "30")))
@@ -516,7 +516,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
         if kind == "outreach_continue":
             from services.outreach_continuation import process_job
             return {"id": job_id, "kind": kind, **process_job(claimed)}
-        if kind == "outreach_mail_sync":
+        if kind == "outreach_mail_preview":
+            from services.outreach_mail_preview import process_job
+            result = process_job(claimed)
+            status, stage, progress = ("completed", "Сверка Gmail завершена без импорта", 100) if result.get('complete') else ("queued", "Продолжаем сверку Gmail без импорта", 25)
+        elif kind == "outreach_mail_sync":
             from services.outreach_mail_history import process_sync_job
             result = process_sync_job(claimed)
             status, stage, progress = ("queued", "Продолжаем проверку Gmail", 25) if result.get('status') in {'partial','busy'} else ("completed", "Проверка Gmail сохранена", 100)
@@ -649,8 +653,8 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             )
             if kind == 'content_plan_network_renewal' and result.get('pending_sources') and updated:
                 finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '30 seconds',attempt_count=GREATEST(0,attempt_count-1) WHERE id=%s AND status='queued'", (job_id,))
-            if updated and kind == 'outreach_mail_sync' and status == 'queued':
-                finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '15 seconds' WHERE id=%s", (job_id,))
+            if updated and kind in {'outreach_mail_sync','outreach_mail_preview'} and status == 'queued':
+                finish_db.conn.cursor().execute("UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '15 seconds',attempt_count=GREATEST(0,attempt_count-1) WHERE id=%s", (job_id,))
             finish_db.conn.commit()
         finally:
             finish_db.close()
@@ -670,6 +674,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
                     from services.agent_outreach_continuation import terminate
                     terminate(fail_cur, {**current, "status": "failed"}, reason="outreach_worker_failed")
             failure_result = (current.get("result_json") if current else {}) if kind == "outreach_continue" else None
+            if kind == "outreach_mail_preview":
+                checkpoint_cursor = fail_db.conn.cursor()
+                checkpoint_cursor.execute("SELECT result_json FROM operator_async_jobs WHERE id=%s AND lease_token=%s", (job_id,lease_token))
+                checkpoint_row = checkpoint_cursor.fetchone()
+                failure_result = _row(checkpoint_cursor,checkpoint_row).get('result_json') if checkpoint_row else {}
             if kind == "partner_copy_prepare":
                 from services.partnership_prepared_campaigns import PartnerContactError
                 if isinstance(exc, PartnerContactError):

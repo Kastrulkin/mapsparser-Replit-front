@@ -65,3 +65,69 @@ test('business Gmail setup keeps the selected cabinet in a scoped session', asyn
   await page.getByRole('button', { name: 'Подключить чтение Gmail' }).click();
   await expect.poll(() => connectBody).toEqual({ scope_type: 'business', business_id: 'cabinet' });
 });
+
+test('first import waits for the entire preview, including later pages', async ({ page }) => {
+  let started = false; let checks = 0;
+  const writes: string[] = [];
+  await page.route('**/api/outreach/mail/**', async route => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === 'POST') {
+      writes.push(path); started = true;
+      return route.fulfill({ json: { job_id: 'preview', status: 'queued' } });
+    }
+    if (path.endsWith('/sources')) {
+      if (started) checks++;
+      const complete = checks > 1;
+      return route.fulfill({ json: { sources: [{ id: 'gmail', routes: [{ label_id: 'A', label_name: 'Клиент', import_enabled: false }], routed: true, read_enabled: true, can_configure: true, can_sync: true,
+        preview: started ? { job_id: 'preview', status: complete ? 'completed' : 'queued', complete, threads_checked: complete ? 31 : 20, messages: complete ? 62 : 40, matched: complete ? 31 : 20, unlinked: 0, conflicts: 0, checked_at: complete ? '2026-12-10T10:00:00Z' : null } : null }] } });
+    }
+    return route.fulfill({ json: { items: [], total: 0 } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  const sync = page.getByRole('button', { name: 'Синхронизировать с Gmail' });
+  await expect(sync).toBeDisabled();
+  await page.getByRole('button', { name: 'Предварительная сверка', exact: true }).click();
+  await expect(page.getByText(/Сверяем историю порциями/)).toBeVisible();
+  await expect(sync).toBeDisabled();
+  await expect(page.getByText(/Сверена вся подборка/)).toBeVisible({ timeout: 10000 });
+  await expect(page.getByText(/Веток: 31/)).toBeVisible();
+  expect(writes).toEqual(['/api/outreach/mail/sources/gmail/preview']);
+  await expect(sync).toBeEnabled();
+});
+
+test('a failed preview survives reload and resumes without importing', async ({ page }) => {
+  let resumed: unknown;
+  await page.route('**/api/outreach/mail/**', async route => {
+    if (route.request().method() === 'POST') { resumed = route.request().postDataJSON(); return route.fulfill({ json: { job_id: 'saved-preview', status: 'queued' } }); }
+    return route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [{ id: 'gmail', routes: [{ label_id: 'A', label_name: 'Клиент', import_enabled: false }], routed: true, read_enabled: true, can_configure: true, can_sync: true,
+      preview: { job_id: 'saved-preview', status: 'failed', error: true, complete: false, threads_checked: 20, messages: 40, matched: 19, unlinked: 1, conflicts: 0 } }] } : { items: [], total: 0 } });
+  });
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await page.reload();
+  await expect(page.getByText(/Веток: 20/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Синхронизировать с Gmail' })).toBeDisabled();
+  await page.getByRole('button', { name: 'Продолжить сверку' }).click();
+  await expect.poll(() => resumed).toEqual({ scope_type: 'business', business_id: 'cabinet', restart: false });
+});
+
+for (const returned of ['mail_connected=1', 'mail_connection_error=1']) {
+  test(`OAuth return gives the next step without starting import: ${returned}`, async ({ page }) => {
+    const writes: string[] = [];
+    await page.route('**/api/outreach/mail/**', async route => {
+      if (route.request().method() === 'POST') writes.push(route.request().url());
+      return route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [{ id: 'mail', routes: [], read_enabled: true }] } : { items: [], total: 0 } });
+    });
+    await page.goto('/e2e/fixtures/outreach-mail.html?' + returned);
+    if (returned.startsWith('mail_connected')) await expect(page.getByText(/Чтение Gmail подключено/)).toBeVisible();
+    else await expect(page.getByRole('alert')).toContainText('Подключение Gmail не завершено');
+    expect(writes).toEqual([]);
+  });
+}
+
+
+test('a redirect flag alone cannot claim Gmail is connected', async ({ page }) => {
+  await page.route('**/api/outreach/mail/**', route => route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [] } : { items: [], total: 0 } }));
+  await page.goto('/e2e/fixtures/outreach-mail.html?mail_connected=1');
+  await expect(page.getByText(/Подключение ещё не подтверждено/)).toBeVisible();
+  await expect(page.getByText(/Чтение Gmail подключено/)).toHaveCount(0);
+});

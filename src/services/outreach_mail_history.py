@@ -62,6 +62,53 @@ def routing_decision(label_ids, routes, previous=None):
     return target or old,None
 
 
+def previous_mail_binding(cursor, sender_id, scope, business, messages):
+    """Prefer recorded communication evidence over a changed/ambiguous contact."""
+    rfcs=sorted({str(m.get('rfc_message_id') or '').strip().lower() for m in messages}-{''})
+    cursor.execute("""WITH recorded AS (
+        SELECT workstream_id FROM outreach_thread_bindings WHERE sender_account_id=%s
+          AND channel='email' AND status='active' AND LOWER(BTRIM(external_thread_id))=ANY(%s)
+        UNION SELECT workstream_id FROM outreachsendqueue WHERE sender_account_id=%s
+          AND channel='email' AND LOWER(BTRIM(provider_message_id))=ANY(%s)
+        UNION SELECT workstream_id FROM outreach_inbound_events WHERE sender_account_id=%s
+          AND channel='email' AND LOWER(BTRIM(raw_payload_json->>'message_id'))=ANY(%s)
+        ) SELECT DISTINCT w.id,w.lead_id,w.client_business_id,w.workstream_type
+        FROM recorded r JOIN lead_workstreams w ON w.id=r.workstream_id
+        WHERE w.workstream_type IN ('client_partnership','localos_sales')""",
+        (sender_id,rfcs,sender_id,rfcs,sender_id,rfcs))
+    rows=[dict(row) for row in cursor.fetchall()]
+    foreign=[row for row in rows if ('business' if row['client_business_id'] else 'platform',row['client_business_id'])!=(scope,business)]
+    if foreign:
+        scopes={(row['client_business_id']) for row in rows}
+        return None,'existing_native_scope_mismatch' if len(scopes)==1 else 'multiple_existing_scopes',foreign[0] if len(scopes)==1 else None
+    if rows:return rows[0] if len(rows)==1 else None,None,None
+    peers=set()
+    for message in messages:
+        peers.update([message['from_email']] if message['direction']=='inbound' else message['to_emails'])
+    peers.discard('')
+    cursor.execute("""SELECT DISTINCT w.id,w.lead_id FROM outreach_thread_bindings b
+        JOIN lead_workstreams w ON w.id=b.workstream_id
+        WHERE b.sender_account_id=%s AND b.channel='email' AND b.status='active'
+          AND LOWER(BTRIM(b.external_peer_id))=ANY(%s)
+          AND ((%s='business' AND w.workstream_type='client_partnership' AND w.client_business_id=%s)
+            OR (%s='platform' AND w.workstream_type='localos_sales' AND w.client_business_id IS NULL))""",
+        (sender_id,sorted(peers),scope,business,scope))
+    rows=[dict(row) for row in cursor.fetchall()]
+    if rows:return rows[0] if len(rows)==1 else None,None,None
+    return find_workstream(cursor,scope,business,messages),None,None
+
+
+def quarantine_mail_thread(cursor, sender_id, provider_id, reason, prior=None):
+    prior=prior or {};business=prior.get('client_business_id')
+    cursor.execute("""INSERT INTO outreach_mail_threads(id,sender_account_id,provider_thread_id,status,conflict_reason,
+        scope_type,business_id,workstream_id,lead_id) VALUES (%s,%s,%s,'conflict',%s,%s,%s,%s,%s)
+        ON CONFLICT(sender_account_id,provider_thread_id) DO UPDATE SET status='conflict',
+        conflict_reason=EXCLUDED.conflict_reason,history_complete=FALSE,updated_at=NOW()""",
+        (str(uuid.uuid4()),sender_id,provider_id,reason,('business' if business else 'platform') if prior else None,
+         business,prior.get('id'),prior.get('lead_id')))
+    return {'threads':0,'messages':0,'conflicts':1}
+
+
 def find_workstream(cursor, scope, business, messages):
     peers=set()
     for message in messages:
@@ -138,16 +185,13 @@ def save_thread(cursor, sender_id, data, routes, own_email, expected_scope):
         # Discovery may overmatch; a scoped job never imports another client's data.
         return {'threads':0,'messages':0,'conflicts':0}
     if not target and not conflict:return {'threads':0,'messages':0,'conflicts':0}
-    if conflict:
-        cursor.execute('''INSERT INTO outreach_mail_threads(id,sender_account_id,provider_thread_id,status,conflict_reason)
-            VALUES (%s,%s,%s,'conflict',%s) ON CONFLICT(sender_account_id,provider_thread_id)
-            DO UPDATE SET status='conflict',conflict_reason=EXCLUDED.conflict_reason,history_complete=FALSE,updated_at=NOW()''',
-            (str(uuid.uuid4()),sender_id,thread_id,conflict))
-        return {'threads':0,'messages':0,'conflicts':1}
+    if conflict:return quarantine_mail_thread(cursor,sender_id,thread_id,conflict)
     scope,business=target
     messages=sorted([normalize_message(m,own_email) for m in data.get('messages') or [] if 'DRAFT' not in (m.get('labelIds') or [])],key=lambda m:(m['occurred_at'],m['provider_message_id']))
     if not messages:return {'threads':0,'messages':0,'conflicts':0}
-    binding={'id':old.get('workstream_id'),'lead_id':old.get('lead_id')} if old.get('workstream_id') else find_workstream(cursor,scope,business,messages)
+    recorded,conflict,prior=previous_mail_binding(cursor,sender_id,scope,business,messages)
+    if conflict:return quarantine_mail_thread(cursor,sender_id,thread_id,conflict,prior)
+    binding={'id':old.get('workstream_id'),'lead_id':old.get('lead_id')} if old.get('workstream_id') else recorded
     identifier=str(old.get('id') or uuid.uuid4())
     cursor.execute('''INSERT INTO outreach_mail_threads(id,sender_account_id,provider_thread_id,scope_type,business_id,
         workstream_id,lead_id,status,subject,labels_json,history_complete)
@@ -287,7 +331,8 @@ def thread_public(row):
     if fresh:
         fresh=(datetime.now(timezone.utc)-datetime.fromisoformat(checked)).total_seconds()<=300
     item['state']=conversation_state(item.get('last_inbound_at'),item.get('last_outbound_at'),item.get('history_complete',True) and fresh,
-        item.get('lifecycle_status') in {'closed_lost','suppressed','disqualified'} or item.get('last_inbound_classification') in {'not_interested','unsubscribe','complaint'})
+        item.get('lifecycle_status') in {'closed_lost','suppressed','disqualified','not_relevant','closed'}
+        or item.get('workstream_status') in {'closed_lost','suppressed','disqualified','not_relevant','closed'} or item.get('last_inbound_classification') in {'not_interested','unsubscribe','complaint'})
     item['original_url']='https://mail.google.com/mail/u/?authuser='+quote(item.get('mailbox_key') or '')+'#all/'+item['provider_thread_id']
     return item
 
@@ -295,7 +340,7 @@ def thread_public(row):
 def _list_gmail_threads(cursor, scope, business, workstream_id=None, limit=50, offset=0):
     cursor.execute('''SELECT t.id,t.sender_account_id,t.provider_thread_id,t.workstream_id,t.lead_id,t.status,t.subject,
         t.history_complete,t.last_inbound_at,t.last_inbound_classification,t.last_outbound_at,t.last_message_at,l.name lead_name,
-        w.lifecycle_status,w.next_step,w.next_action_at,c.mailbox_key,c.error_code,c.version connection_version,c.read_enabled,
+        w.lifecycle_status,w.status workstream_status,w.next_step,w.next_action_at,c.mailbox_key,c.error_code,c.version connection_version,c.read_enabled,
         c.result_json->%s sync_result,COUNT(*) OVER() total
         FROM outreach_mail_threads t JOIN outreach_mail_connections c ON c.sender_account_id=t.sender_account_id
         LEFT JOIN prospectingleads l ON l.id=t.lead_id LEFT JOIN lead_workstreams w ON w.id=t.workstream_id
@@ -330,7 +375,7 @@ def _gmail_thread_detail(cursor, identifier, scope, business):
     return item
 
 
-def list_sources(cursor, scope, business, admin=False, can_write=False):
+def list_sources(cursor, scope, business, admin=False, can_write=False, actor_id=None):
     cursor.execute('''SELECT s.id,s.display_name,s.sender_identity,s.scope_type,s.business_id,
         s.last_reply_sync_at native_last_success,s.reply_sync_error native_error,
         c.read_enabled,c.version,c.last_attempt_at,c.error_code,c.result_json->%s sync_result,
@@ -344,10 +389,12 @@ def list_sources(cursor, scope, business, admin=False, can_write=False):
     sources=[dict(r) for r in cursor.fetchall()]
     for source in sources:
         source['id']=str(source['id'])
+        from services.outreach_mail_preview import latest
+        source['preview']=latest(cursor,source['id'],scope,business,source.get('version'),actor_id) if source.get('version') else None
         source['can_sync']=can_write
         source['can_configure']=can_write and (admin or (source['scope_type']=='business' and source['business_id']==business))
         # A scoped viewer never sees another client's routes or counters.
-        cursor.execute('''SELECT label_id,label_name FROM outreach_mail_routes WHERE sender_account_id=%s
+        cursor.execute('''SELECT label_id,label_name,import_enabled FROM outreach_mail_routes WHERE sender_account_id=%s
             AND active=TRUE AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s''',(source['id'],scope,business))
         source['routes']=[dict(r) for r in cursor.fetchall()]
         cursor.execute('''SELECT COUNT(*) FILTER(WHERE status='unlinked') unlinked,

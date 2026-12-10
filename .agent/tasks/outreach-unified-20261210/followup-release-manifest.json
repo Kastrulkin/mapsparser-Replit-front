@@ -1,0 +1,27 @@
+[
+  {
+    "path": "src/api/outreach_mail_api.py",
+    "before": "94621f9256b5e0c1d2ffbf378e68d3eb571c172076fae971b266baab5810555e",
+    "after": "c3f63147d1f69f43161f0c9663b9f7042b2581f4059190b666005f7873918871"
+  },
+  {
+    "path": "src/services/outreach_mail_history.py",
+    "before": "ea6d1c3512cb8a3dc78d556ba3132df24d2555093344dcd02c1f9bf168693fa2",
+    "after": "720b1f033348bf21f1cccd9226d6e23f40f7032467cfba423976c596ac617d56"
+  },
+  {
+    "path": "src/services/operator_async_jobs.py",
+    "before": "cd7063353e513ba7b211900b063a84d602ddd7142c7eab551c49f83d078aebbf",
+    "after": "d4cb9bd05ffce05b5bcd0acccf3b8c72925412e1e418591369a1791dbaf9bf99"
+  },
+  {
+    "path": "src/services/outreach_mail_preview.py",
+    "before": null,
+    "after": "0d696913462bc0fa9759aee9b8fae5f84ff2be757ac22f7f5f92d4a4d992bb1a"
+  },
+  {
+    "path": "frontend/src/components/prospecting/OutreachConversations.tsx",
+    "before": "0d62ae85081c0c0ebf25618f7656c07c160f026008a05a52c48dbd4f51e47628",
+    "after": "dec00be7f278b788f297be67ba3edd43be45d14ec82c2fc6b90474a1a4c5a0ac"
+  }
+]

@@ -96,3 +96,12 @@ def test_dialog_cannot_claim_waiting_on_a_receipt_from_a_previous_configuration(
     assert thread_public(row)['state']=='waiting_partner'
     row['read_enabled']=False
     assert thread_public(row)['state']=='history_unknown'
+
+
+def test_closed_company_cannot_be_shown_as_waiting_for_partner():
+    from services.outreach_mail_history import thread_public
+    now=datetime.now(timezone.utc)
+    row={'id':'thread','provider_thread_id':'gmail-id','history_complete':True,'read_enabled':True,
+         'last_outbound_at':now,'workstream_status':'not_relevant','connection_version':1,
+         'sync_result':{'complete':True,'version':1,'checked_at':now.isoformat()}}
+    assert thread_public(row)['state']=='closed'

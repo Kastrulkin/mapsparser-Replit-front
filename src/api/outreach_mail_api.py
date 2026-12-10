@@ -6,6 +6,7 @@ from pg_db_utils import get_db_connection
 from psycopg2.extras import Json
 from services import outreach_mail_history as history
 from services import outreach_gmail_reader as gmail
+from services import outreach_mail_preview as preview
 
 
 def register_mail_routes(bp):
@@ -43,11 +44,14 @@ def register_mail_routes(bp):
             conn.rollback();return jsonify(error='Нет доступа к переписке'),403
         except (ValueError,TypeError) as exc:
             conn.rollback();return jsonify(error={
+                'mail_preview_required':'Сначала завершите предварительную сверку ярлыка. История ещё не импортируется.',
+                'mail_scope_not_configured':'Сначала назначьте ярлык текущему кабинету.',
                 'gmail_oauth_configuration_missing':'Подключение Google для чтения почты ещё не настроено администратором.',
                 'gmail_authorization_required':'Подключите чтение Gmail заново.',
                 'gmail_read_permission_missing':'Google не предоставил доступ на чтение Gmail. Повторите подключение.',
                 'gmail_mailbox_identity_mismatch':'Выберите тот же Gmail-ящик, который подключён для этой переписки.',
                 'label_already_routed':'Этот ярлык уже закреплён за другим кабинетом. Сначала разрешите конфликт.',
+                'mail_native_bindings_need_review':'Переписка уже связана с несколькими кабинетами в прежней истории. Администратору нужно проверить эти связи; автоматический перенос заблокирован.',
                 'mail_conflict_needs_existing_scope':'Ветка уже сохранена в другом кабинете. Исправьте ярлыки в Gmail или подтвердите прежний кабинет. Автоматический перенос истории заблокирован.',
             }.get(str(exc),'Не удалось выполнить почтовую операцию. Обновите данные и проверьте подключение.'),reason_code=str(exc)[:100]),400
         except Exception:
@@ -113,6 +117,7 @@ def register_mail_routes(bp):
             cursor.execute("SELECT * FROM outreach_mail_threads WHERE id=%s AND status='conflict' FOR UPDATE",(identifier,))
             thread=dict(cursor.fetchone() or {})
             if not thread or thread['updated_at'].isoformat()!=str(data.get('expected_updated_at')):raise ValueError('mail_conflict_changed')
+            if thread.get('conflict_reason')=='multiple_existing_scopes':raise ValueError('mail_native_bindings_need_review')
             cursor.execute('''SELECT 1 FROM outreach_mail_routes WHERE sender_account_id=%s AND active=TRUE
                 AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s''',(thread['sender_account_id'],kind,business))
             if not cursor.fetchone():raise PermissionError()
@@ -139,7 +144,7 @@ def register_mail_routes(bp):
                 can_write=True
             except PermissionError:
                 can_write=False
-            return history.list_sources(cursor,kind,business,actor['is_superadmin'],can_write)
+            return history.list_sources(cursor,kind,business,actor['is_superadmin'],can_write,user['user_id'])
         return run(operation)
 
     @bp.get('/api/outreach/mail/sources/<sender_id>/labels')
@@ -194,6 +199,7 @@ def register_mail_routes(bp):
             cursor.execute('''SELECT 1 FROM outreach_mail_routes WHERE sender_account_id=%s AND active=TRUE
                 AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s''',(sender_id,kind,business))
             if not cursor.fetchone():raise PermissionError()
+            preview.require_first_import_review(cursor,sender_id,kind,business)
             cursor.execute('UPDATE outreach_mail_routes SET import_enabled=TRUE WHERE sender_account_id=%s AND scope_type=%s AND business_id IS NOT DISTINCT FROM %s AND active=TRUE',(sender_id,kind,business))
             cursor.execute('UPDATE outreach_mail_connections SET auto_sync_enabled=TRUE WHERE sender_account_id=%s AND read_enabled=TRUE',(sender_id,))
             cursor.execute('SELECT pg_advisory_xact_lock(hashtextextended(%s,0))',('mail-job:'+sender_id+history.scope_key(kind,business),))
@@ -210,31 +216,16 @@ def register_mail_routes(bp):
             return {'status':'queued','job_id':job['id']}
         return run(operation)
 
-    @bp.get('/api/outreach/mail/sources/<sender_id>/preview')
+    @bp.route('/api/outreach/mail/sources/<sender_id>/preview',methods=['GET','POST'])
     def mail_preview(sender_id):
         def operation(cursor,user):
-            history.authorize_sender(cursor,sender_id,user['user_id'])
-            cursor.execute('SELECT * FROM outreach_mail_connections WHERE sender_account_id=%s AND read_enabled=TRUE',(sender_id,))
-            connection=cursor.fetchone()
-            if not connection:raise gmail.GmailReadError('gmail_authorization_required')
-            reader=gmail.GmailReader.connected(dict(connection))
-            cursor.execute('SELECT * FROM outreach_mail_routes WHERE sender_account_id=%s AND active=TRUE',(sender_id,))
-            routes=[dict(r) for r in cursor.fetchall()];ids=set();counts={'threads_checked':0,'conflicts':0,'unlinked':0,'matched':0,'messages':0}
-            more=False
-            for route in routes:
-                page=reader.threads(route['label_id']);more=more or bool(page.get('nextPageToken'))
-                for candidate in page.get('threads') or []:
-                    if candidate['id'] in ids:continue
-                    if len(ids)>=20:more=True;break
-                    ids.add(candidate['id']);data=reader.thread(candidate['id']);counts['threads_checked']+=1;counts['messages']+=sum('DRAFT' not in (message.get('labelIds') or []) for message in data.get('messages') or [])
-                    labels={x for m in data.get('messages') or [] for x in m.get('labelIds') or []}
-                    cursor.execute('SELECT * FROM outreach_mail_threads WHERE sender_account_id=%s AND provider_thread_id=%s',(sender_id,data['id']))
-                    target,conflict=history.routing_decision(labels,routes,dict(cursor.fetchone() or {}))
-                    if conflict:counts['conflicts']+=1
-                    elif target:
-                        messages=[gmail.normalize_message(m,connection['mailbox_key']) for m in data.get('messages') or []]
-                        counts['matched' if history.find_workstream(cursor,*target,messages) else 'unlinked']+=1
-            return {**counts,'complete':not more,'dry_run':True,'sent_count':0}
+            data=(request.get_json(silent=True) or {}) if request.method=='POST' else request.args
+            kind,business=scope(data)
+            if request.method=='POST':
+                return preview.start(cursor,sender_id,kind,business,user['user_id'],restart=data.get('restart') is True)
+            identifier=str(data.get('job_id') or '')
+            if not identifier:raise ValueError('mail_preview_job_required')
+            return preview.read(cursor,identifier,sender_id,kind,business,user['user_id'])
         return run(operation)
 
 
