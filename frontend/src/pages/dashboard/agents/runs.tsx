@@ -1,3 +1,4 @@
+import { automationActionPlanCopy } from '@/i18n/automationActionPlanCopy';
 import { automationPreviewListsCopy } from '@/i18n/automationPreviewListsCopy';
 import { automationNextStepCopy } from '@/i18n/automationNextStepCopy';
 import { automationSimulationCopy } from '@/i18n/automationSimulationCopy';
@@ -1296,6 +1297,10 @@ export const OpenClawPreviewActionPlanPanel = ({
   approvalGate: Record<string, unknown>;
   safePreview: boolean;
 }) => {
+  const language = useContext(LanguageContext)?.language || 'ru';
+  const [heading, description, disabled, caution, executor, ownership, owners, queue, counts,
+    numberedAction, policy, needsApproval, noApproval, empty] = automationActionPlanCopy[language];
+  const numbers = new Intl.NumberFormat(language);
   const boundary = userFacingAgentTechText(String(policyEnvelope.execution_boundary || 'openclaw_action_orchestrator'));
   const approvalOwner = String(policyEnvelope.approval_owner || 'LocalOS');
   const billingOwner = String(policyEnvelope.billing_owner || policyEnvelope.cost_owner || 'LocalOS');
@@ -1310,30 +1315,30 @@ export const OpenClawPreviewActionPlanPanel = ({
     <div className="mt-3 rounded-xl bg-white px-3 py-3 text-xs leading-5 text-sky-800 ring-1 ring-sky-100">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <div className="font-semibold text-sky-950">План внешних действий в тесте</div>
+          <div className="font-semibold text-sky-950">{heading}</div>
           <div className="mt-1 text-sky-700">
-            LocalOS показывает будущие действия, но оставляет исполнение за правилами безопасности, лимитами, списаниями и журналом.
+            {description}
           </div>
         </div>
         <span className={cn('rounded-full px-2 py-0.5 font-medium ring-1', safePreview && !externalSideEffectsAllowed ? 'bg-emerald-50 text-emerald-700 ring-emerald-200' : 'bg-amber-50 text-amber-700 ring-amber-200')}>
-          {safePreview && !externalSideEffectsAllowed ? 'внешние действия выключены' : 'нужна проверка внешних действий'}
+          {safePreview && !externalSideEffectsAllowed ? disabled : caution}
         </span>
       </div>
 
       <div className="mt-3 grid gap-2 md:grid-cols-3">
-        <PreviewRunFact label="Граница выполнения" value={boundary} />
-        <PreviewRunFact label="Подтверждение и списания" value={`${approvalOwner} подтверждения · ${billingOwner} списания`} />
-        <PreviewRunFact label="Ожидание" value={`${pendingApprovalsCount} подтверждений · ${waitingCount} действий ждут`} />
+        <PreviewRunFact label={executor} value={boundary} />
+        <PreviewRunFact label={ownership} value={owners.replace(/\{(approval|billing)\}/g, (_, key) => key === 'approval' ? approvalOwner : billingOwner)} />
+        <PreviewRunFact label={queue} value={counts.replace('{approvals}', numbers.format(pendingApprovalsCount)).replace('{actions}', numbers.format(waitingCount))} />
       </div>
 
       {visibleActions.length ? (
         <div className="mt-3 grid gap-2 md:grid-cols-2">
           {visibleActions.map((action, index) => {
-            const title = userFacingAgentTechText(String(action.title || action.provider_action_ref || action.capability || `Действие ${index + 1}`));
+            const title = userFacingAgentTechText(String(action.title || action.provider_action_ref || action.capability || numberedAction.replace('{number}', numbers.format(index + 1))));
             const meta = [
               action.provider_action_ref ? userFacingAgentTechText(String(action.provider_action_ref)) : '',
               action.capability ? userFacingAgentTechText(String(action.capability)) : '',
-              action.provider_policy ? userFacingAgentTechText(String(action.provider_policy)) : 'правила LocalOS',
+              action.provider_policy ? userFacingAgentTechText(String(action.provider_policy)) : policy,
             ].filter(Boolean).join(' · ');
             const requiresApproval = action.requires_approval === true || Boolean(action.approval_class);
             return (
@@ -1341,10 +1346,10 @@ export const OpenClawPreviewActionPlanPanel = ({
                 <div className="flex items-start justify-between gap-2">
                   <div className="min-w-0">
                     <div className="line-clamp-1 font-semibold text-sky-950">{title}</div>
-                    <div className="mt-1 line-clamp-2 text-sky-700">{meta || 'Действие останется внутри правил LocalOS'}</div>
+                    <div className="mt-1 line-clamp-2 text-sky-700">{meta || policy}</div>
                   </div>
-                  <span className={cn('shrink-0 rounded-full px-2 py-0.5 font-medium ring-1', requiresApproval ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200')}>
-                    {requiresApproval ? 'нужно решение' : 'безопасно'}
+                  <span className={cn('max-w-[55%] rounded-full px-2 py-0.5 text-center font-medium ring-1', requiresApproval ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-emerald-50 text-emerald-700 ring-emerald-200')}>
+                    {requiresApproval ? needsApproval : noApproval}
                   </span>
                 </div>
               </div>
@@ -1353,7 +1358,7 @@ export const OpenClawPreviewActionPlanPanel = ({
         </div>
       ) : (
         <div className="mt-3 rounded-lg bg-sky-50 px-2.5 py-2 text-sky-700 ring-1 ring-sky-100">
-          План внешних действий появится после подготовки логики или повторного теста без отправки.
+          {empty}
         </div>
       )}
     </div>

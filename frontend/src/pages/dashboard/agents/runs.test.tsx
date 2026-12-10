@@ -3,7 +3,7 @@ import { en } from '@/i18n/locales/en';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, PreviewRunSummaryPanel } from './runs';
+import { CompiledPreviewSimulationPanel, DomainRequestItem, GenericRunProgress, HumanPayloadView, HumanResultView, JournalEntryCard, OpenClawPreviewActionPlanPanel, PreviewRunSummaryPanel } from './runs';
 import type { AgentRunObservability } from './types';
 
 type DomainRequest = NonNullable<NonNullable<AgentRunObservability['domain_requests']>['items']>[number];
@@ -148,4 +148,17 @@ it('opens the approval from the localized next-step action', () => {
   expect(screen.getByText('El resultado aparecerá cuando esté listo.')).toBeInTheDocument();
   fireEvent.click(screen.getByRole('button', { name: 'Revisar decisiones' }));
   expect(onNextStepAction).toHaveBeenCalledWith('review_approvals');
+});
+
+it('shows the approval requirement and counts in the Spanish action plan', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <OpenClawPreviewActionPlanPanel actions={[{ requires_approval: true }]}
+        approvalGate={{ pending_approvals_count: 1, waiting_actions_count: 2 }}
+        policyEnvelope={{ approval_owner: 'LocalOS' }} safePreview />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText('Plan de acciones externas')).toBeVisible();
+  expect(screen.getByText('Requiere una decisión')).toBeVisible();
+  expect(screen.getByText('Aprobaciones: 1 · Acciones: 2')).toBeVisible();
 });
