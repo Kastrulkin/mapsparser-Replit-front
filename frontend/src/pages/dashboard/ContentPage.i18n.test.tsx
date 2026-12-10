@@ -137,6 +137,7 @@ it.each(planLanguages)('localizes plan creation while keeping the channel and fo
   const request = vi.mocked(newAuth.makeRequest).mock.calls.find(([path]) => path === '/content-plans/generate')?.[1];
   expect(JSON.parse(String(request?.body))).toMatchObject({
     business_id: 'example',
+    language,
     density: 'active',
     content_mix: { sales: false },
   });
