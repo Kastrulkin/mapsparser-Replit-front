@@ -48,7 +48,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { averageTicketFeedbackCopy } from '@/i18n/averageTicketFeedbackCopy';
 import { averageTicketDetailsCopy } from '@/i18n/averageTicketDetailsCopy';
-import { averageTicketFormCopy } from '@/i18n/averageTicketFormCopy';
+import { averageTicketAddLinkCopy, averageTicketFormCopy } from '@/i18n/averageTicketFormCopy';
 import { averageTicketDailyCopy } from '@/i18n/averageTicketDailyCopy';
 import { averageTicketMatrixCopy } from '@/i18n/averageTicketMatrixCopy';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -855,7 +855,7 @@ const BusinessAverageTicketPage = () => {
           </div>
           <DialogFooter>
             <Button variant="outline" onClick={() => setManualLinkOpen(false)}>{t.common.cancel}</Button>
-            <Button disabled={saving || !manualLink.main_service_id || !manualLink.addon_service_id} onClick={createManualLink}>{t.common.add}</Button>
+            <Button disabled={saving || !manualLink.main_service_id || !manualLink.addon_service_id} onClick={createManualLink}>{averageTicketAddLinkCopy[language]}</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

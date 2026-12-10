@@ -20,3 +20,8 @@ export const averageTicketFormCopy: Record<Language, readonly [
   ha: ['Gyara haɗin ayyuka', 'Dalilin da ya sa ayyukan suka dace da juna', 'Abin da mai karɓar baƙi zai iya faɗa', 'Abin da ƙwararren ma’aikaci zai iya faɗa', 'Ƙara haɗin da hannu', 'Zaɓi ayyuka biyu daga bayanan kasuwancinka a taswira, ka bayyana yadda za ka bayar da su tare.', 'Zaɓi aiki', 'Ƙarin aiki', 'Zaɓi ƙarin aiki', 'Gyara fakiti', 'Sabon fakiti', 'Shigar da ID na ayyuka ka raba su da waƙafi. Za ka same su a jerin da ke ƙasa.', 'Sunan fakiti', 'ID na ayyuka, a raba da waƙafi', 'Farashin fakiti', 'Kyauta', 'Amfanin fakitin', 'Abin da za a faɗa wa abokin ciniki', 'Adana fakiti', 'Ƙirƙiri fakiti'],
   kk: ['Қызметтер жұбын өңдеу', 'Қызметтер неліктен бір-біріне сай келеді', 'Әкімші не айта алады', 'Маман не айта алады', 'Қызметтер жұбын қолмен қосу', 'Картадағы бизнес парақшаларыңыздан екі қызметті таңдап, оларды бірге қалай ұсынатыныңызды жазыңыз.', 'Қызметті таңдаңыз', 'Қосымша қызмет', 'Қосымша қызметті таңдаңыз', 'Пакетті өңдеу', 'Жаңа пакет', 'Қызмет ID-лерін үтірмен бөліп жазыңыз. Олар төмендегі тізімде көрсетілген.', 'Пакет атауы', 'Үтірмен бөлінген қызмет ID-лері', 'Пакет бағасы', 'Бонус', 'Пакеттің пайдасы', 'Клиентке не айту керек', 'Пакетті сақтау', 'Пакет жасау'],
 };
+
+export const averageTicketAddLinkCopy: Record<Language, string> = {
+  ru: 'Добавить', en: 'Add', es: 'Añadir', fr: 'Ajouter', de: 'Hinzufügen',
+  el: 'Προσθήκη', tr: 'Ekle', ar: 'إضافة', th: 'เพิ่ม', hy: 'Ավելացնել', ha: 'Ƙara', kk: 'Қосу',
+};
