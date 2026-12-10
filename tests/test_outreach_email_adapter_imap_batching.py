@@ -118,7 +118,7 @@ class _BatchImap:
 def _fetch(monkeypatch, client, **kwargs):
     monkeypatch.setattr(
         "services.outreach_email_adapter.load_mailbox_config",
-        lambda _sender_account: {},
+        lambda _sender_account: {"imap_host":"imap.example.org"},
     )
     monkeypatch.setattr(
         "services.outreach_email_adapter._imap_connection",
@@ -230,3 +230,54 @@ def test_legacy_reader_refuses_partial_batch_instead_of_recording_false_success(
     monkeypatch.setattr(outreach_email_adapter,'_imap_connection',lambda config,timeout:client)
     error=_capture_email_error(lambda:outreach_email_adapter.fetch_mailbox_messages(_sender(),mailbox='inbox',since_at=NOW-timedelta(days=1)))
     assert error.code=='email_imap_fetch_failed'
+
+
+class _DsnCandidateImap(_BatchImap):
+    def __init__(self, raw):
+        super().__init__([1]);self.raw=raw
+    def uid(self, command, message_set, *criteria):
+        if command=='search':return 'OK',[b'1']
+        if 'HEADER.FIELDS' in criteria[0]:return 'OK',[(_metadata(1),self.raw.split(b'\r\n\r\n',1)[0]+b'\r\n\r\n')]
+        return 'OK',[(_metadata(1),self.raw)]
+
+
+def _bulk_mail(from_email='postmaster@bulk.example'):
+    from email.message import EmailMessage
+    from email import policy
+    message=EmailMessage();message['From']=from_email;message['To']='founder@example.org'
+    message['Subject']='Newsletter update';message['Message-ID']='<bulk@example.org>'
+    message['List-Unsubscribe']='<https://bulk.example/unsubscribe/example>'
+    message['List-Unsubscribe-Post']='List-Unsubscribe=One-Click'
+    message.set_content('A newsletter unrelated to outreach recipients.')
+    message.add_alternative('<p>A newsletter.</p>',subtype='html')
+    return message.as_bytes(policy=policy.SMTP)
+
+
+def test_postmaster_bulk_newsletter_is_excluded_without_breaking_the_complete_scope(monkeypatch):
+    result=_fetch(monkeypatch,_DsnCandidateImap(_bulk_mail()))
+    assert result['messages']==[]
+    assert result['folder']['excluded_bulk_uid_count']==1
+    assert result['folder']['header_checked_uid_count']==result['folder']['candidate_uid_count']==1
+
+
+def test_unparseable_postmaster_delivery_notice_still_fails_closed(monkeypatch):
+    raw=b'From: postmaster@example.org\r\nSubject: Delivery failure\r\nContent-Type: text/plain\r\n\r\nUnparsed delivery notice'
+    error=_capture_email_error(lambda:_fetch(monkeypatch,_DsnCandidateImap(raw)))
+    assert error.code=='email_imap_dsn_scope_unverified'
+
+
+def test_bulk_headers_never_exclude_a_message_from_an_exact_authorized_recipient(monkeypatch):
+    result=_fetch(monkeypatch,_DsnCandidateImap(_bulk_mail('author@example.net')))
+    assert len(result['messages'])==1 and result['messages'][0]['from_email']=='author@example.net'
+
+
+def test_a_real_dsn_with_bulk_headers_still_records_the_exact_failed_recipient(monkeypatch):
+    raw=(b'From: postmaster@example.org\r\nSubject: Delivery failure\r\n'
+      b'List-Unsubscribe: <https://bulk.example/unsubscribe>\r\nList-Unsubscribe-Post: List-Unsubscribe=One-Click\r\n'
+      b'Content-Type: multipart/report; report-type=delivery-status; boundary="notice"\r\n\r\n'
+      b'--notice\r\nContent-Type: text/plain\r\n\r\nDelivery failed\r\n'
+      b'--notice\r\nContent-Type: message/delivery-status\r\n\r\nReporting-MTA: dns; example.org\r\n\r\n'
+      b'Final-Recipient: rfc822; author@example.net\r\nAction: failed\r\nStatus: 5.1.1\r\n\r\n--notice--\r\n')
+    result=_fetch(monkeypatch,_DsnCandidateImap(raw))
+    assert result['messages'][0]['dsn_recipient_emails']==['author@example.net']
+    assert result['messages'][0]['dsn_classification']=='permanent_delivery_failure'

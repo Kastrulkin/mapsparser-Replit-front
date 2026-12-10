@@ -1014,6 +1014,7 @@ def _normalized_imap_message(
         "auto_submitted": _text(message.get("Auto-Submitted"))[:100],
         "precedence": _text(message.get("Precedence"))[:100],
         "is_delivery_status_notification": bool(dsn["is_dsn"]),
+        "is_non_delivery_bulk_notification": _is_non_delivery_bulk_notification(message, dsn),
         "dsn_recipient_emails": dsn["recipient_emails"],
         "dsn_original_message_ids": dsn["original_message_ids"],
         "dsn_classification": dsn["classification"],
@@ -1098,6 +1099,20 @@ def _delivery_status_details(message: Message) -> dict[str, Any]:
             else None
         ),
     }
+
+
+def _is_non_delivery_bulk_notification(message: Message, dsn: dict[str, Any]) -> bool:
+    # An off-scope postmaster address is only a search candidate. RFC 8058
+    # one-click bulk mail with no delivery report must not become a false DSN.
+    if dsn['is_dsn'] or dsn['recipient_emails']:
+        return False
+    if _text(message.get('List-Unsubscribe-Post')).lower() != 'list-unsubscribe=one-click':
+        return False
+    if not re.search(r'<(?:https?://|mailto:)[^<>\s]+>', _text(message.get('List-Unsubscribe')), re.IGNORECASE):
+        return False
+    if _text(message.get('Auto-Submitted')).lower() not in {'', 'no'}:
+        return False
+    return all(part.get_content_type() in {'multipart/alternative','text/plain','text/html'} for part in message.walk())
 
 
 def _header_scope_kind(
@@ -1297,6 +1312,7 @@ def fetch_complete_mailbox_window(
         matched_uid_count = 0
         fetched_uid_count = 0
         body_checked_uid_count = 0
+        excluded_bulk_uid_count = 0
         scoped_headers: list[tuple[bytes, str, datetime, str]] = []
         for header_batch in _imap_uid_batches(raw_ids, COMPLETE_SYNC_HEADER_BATCH_SIZE):
             header_records = _imap_fetch_uid_batch(
@@ -1365,6 +1381,9 @@ def fetch_complete_mailbox_window(
                             "IMAP message body changed outside the authorized recipient scope",
                         )
                 elif scope_kind == "dsn":
+                    if message.get("is_non_delivery_bulk_notification"):
+                        excluded_bulk_uid_count += 1
+                        continue
                     dsn_recipients = set(message.get("dsn_recipient_emails") or [])
                     if not message.get("is_delivery_status_notification") or not dsn_recipients:
                         raise EmailAdapterError(
@@ -1406,6 +1425,7 @@ def fetch_complete_mailbox_window(
                 "body_checked_uid_count": body_checked_uid_count,
                 "window_message_count": len(messages),
                 "recipient_scope_count": len(normalized_recipient_emails),
+                **({"excluded_bulk_uid_count": excluded_bulk_uid_count} if excluded_bulk_uid_count else {}),
             },
         }
     except Exception as exc:
