@@ -1,3 +1,4 @@
+import { partnershipSearchSummaryCopy } from '@/i18n/partnershipSearchSummaryCopy';
 import { partnershipBulkCopy } from '@/i18n/partnershipBulkCopy';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -903,6 +904,14 @@ export const PartnershipPipelineList = ({
   const [bulkHeading, selected, bulkStageLabel, bulkChannelLabel, bulkGroup, apply, postpone, update, markIrrelevant,
     reason, date, dateHint, empty, selectAll, selectCompany] = partnershipBulkCopy[language];
   const numberFormat = localizedNumberFormat(language);
+  const [[totalLabel, activeLabel, deferredLabel, returnOverdue, bestFilter],
+    [lastSearchTitle, lastSearchHint, source, topSource], metrics,
+    [enrich, moveToPilot, quickFlow, prepareQueue, clearFilter]] = partnershipSearchSummaryCopy[language];
+  const [total, read, enriched, contacts, ready, audited, matched, drafted, approved, queued, sent, interested] = metrics;
+  const formatMetric = (value: number | undefined) => typeof value === 'number' && Number.isFinite(value)
+    ? numberFormat.format(value)
+    : '—';
+
 
   return (
   <div className="rounded-3xl border border-slate-200/80 bg-white/95 p-5 shadow-sm xl:col-span-12">
@@ -949,18 +958,18 @@ export const PartnershipPipelineList = ({
 
     <div className="mb-4 rounded-2xl border border-slate-200 bg-slate-50/70 px-4 py-3">
       <div className="flex flex-wrap items-center gap-3 text-sm text-slate-600">
-        <span>Всего: <span className="font-semibold text-slate-950">{itemsTotal}</span></span>
-        <span>В работе: <span className="font-semibold text-slate-950">{shortlistCount}</span></span>
-        <span>Отложены: <span className="font-semibold text-amber-800">{deferredLeadsCount}</span></span>
+        <span>{totalLabel}: <span className="font-semibold text-slate-950">{numberFormat.format(itemsTotal)}</span></span>
+        <span>{activeLabel}: <span className="font-semibold text-slate-950">{numberFormat.format(shortlistCount)}</span></span>
+        <span>{deferredLabel}: <span className="font-semibold text-amber-800">{numberFormat.format(deferredLeadsCount)}</span></span>
         {overdueDeferredLeadsCount > 0 ? (
-          <Button size="sm" variant="outline" onClick={onBulkReturnOverdueDeferredLeads} disabled={loading}>Вернуть просроченные: {overdueDeferredLeadsCount}</Button>
+          <Button size="sm" variant="outline" onClick={onBulkReturnOverdueDeferredLeads} disabled={loading}>{returnOverdue}: {numberFormat.format(overdueDeferredLeadsCount)}</Button>
         ) : null}
       </div>
     </div>
 
     {leadView === 'best_source' && preferredSourceLabel ? (
       <div className="mb-4 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs text-emerald-800">
-        Активен фильтр по лучшему источнику недели: {preferredSourceLabel}
+        {bestFilter}: {preferredSourceLabel}
       </div>
     ) : null}
 
@@ -968,36 +977,36 @@ export const PartnershipPipelineList = ({
       <div className="mb-4 rounded-lg border border-sky-200 bg-sky-50 px-3 py-3 text-xs text-sky-800">
         <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
           <div>
-            <div className="font-medium text-sky-900">Активен фильтр по последнему поиску на картах: {lastGeoSearchLeadCount} лидов.</div>
-            <div className="mt-1 text-[11px] text-sky-800">Можно сразу запустить цепочку: обогащение → аудит → подбор оффера → письмо только по этим новым лидам.</div>
-            <div className="mt-1 text-[11px] text-sky-800">Источник: {lastGeoSearchSourceLabel}{lastGeoSearchMatchesBestSource ? ' · совпадает с лучшим источником недели' : ''}</div>
+            <div className="font-medium text-sky-900">{lastSearchTitle.replace('{count}', numberFormat.format(lastGeoSearchLeadCount))}</div>
+            <div className="mt-1 text-[11px] text-sky-800">{lastSearchHint}</div>
+            <div className="mt-1 text-[11px] text-sky-800">{source}: <bdi>{lastGeoSearchSourceLabel}</bdi>{lastGeoSearchMatchesBestSource ? ` · ${topSource}` : ''}</div>
             {lastGeoSearchStats ? (
               <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">всего {lastGeoSearchStats.total}</span>
-                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">парсинг готов {lastGeoSearchStats.parsedCompleted}</span>
-                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">обогащено {lastGeoSearchStats.enriched}</span>
-                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">с контактами {lastGeoSearchStats.withContacts}</span>
-                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">готовы к письму {lastGeoSearchStats.readyForDraft}</span>
+                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">{total}: {formatMetric(lastGeoSearchStats.total)}</span>
+                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">{read}: {formatMetric(lastGeoSearchStats.parsedCompleted)}</span>
+                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">{enriched}: {formatMetric(lastGeoSearchStats.enriched)}</span>
+                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">{contacts}: {formatMetric(lastGeoSearchStats.withContacts)}</span>
+                <span className="rounded-full border border-sky-200 bg-white px-2 py-0.5">{ready}: {formatMetric(lastGeoSearchStats.readyForDraft)}</span>
               </div>
             ) : null}
             {lastGeoSearchFlowSummary ? (
               <div className="mt-2 flex flex-wrap gap-2 text-[11px]">
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">аудит {lastGeoSearchFlowSummary.audited}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">оффер подобран {lastGeoSearchFlowSummary.matched}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">письмо готово {lastGeoSearchFlowSummary.draftReady}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">письмо утверждено {lastGeoSearchFlowSummary.draftsApproved}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">в очереди {lastGeoSearchFlowSummary.queued}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">отправлено {lastGeoSearchFlowSummary.sent}</span>
-                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">интерес {lastGeoSearchFlowSummary.positive}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{audited}: {formatMetric(lastGeoSearchFlowSummary.audited)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{matched}: {formatMetric(lastGeoSearchFlowSummary.matched)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{drafted}: {formatMetric(lastGeoSearchFlowSummary.draftReady)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{approved}: {formatMetric(lastGeoSearchFlowSummary.draftsApproved)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{queued}: {formatMetric(lastGeoSearchFlowSummary.queued)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{sent}: {formatMetric(lastGeoSearchFlowSummary.sent)}</span>
+                <span className="rounded-full border border-indigo-200 bg-white px-2 py-0.5">{interested}: {formatMetric(lastGeoSearchFlowSummary.positive)}</span>
               </div>
             ) : null}
           </div>
           <div className="flex flex-wrap gap-2">
-            <Button size="sm" variant="outline" onClick={onBulkEnrichContacts} disabled={loading || selectedLeadIds.length === 0}>Обогатить контакты</Button>
-            <Button size="sm" variant="outline" onClick={onMoveLastGeoSearchToPilot} disabled={loading || lastGeoSearchLeadCount === 0}>В пилотную группу</Button>
-            <Button size="sm" variant="outline" onClick={onRunLastGeoSearchFlow} disabled={loading || lastGeoSearchLeadCount === 0}>Быстрый сценарий</Button>
-            <Button size="sm" variant="outline" onClick={onPrepareLastGeoSearchBatch} disabled={loading || lastGeoSearchLeadCount === 0}>Подготовить очередь</Button>
-            <Button size="sm" variant="outline" onClick={onClearLastGeoSearch} disabled={loading}>Сбросить фильтр</Button>
+            <Button size="sm" variant="outline" onClick={onBulkEnrichContacts} disabled={loading || selectedLeadIds.length === 0}>{enrich}</Button>
+            <Button size="sm" variant="outline" onClick={onMoveLastGeoSearchToPilot} disabled={loading || lastGeoSearchLeadCount === 0}>{moveToPilot}</Button>
+            <Button size="sm" variant="outline" onClick={onRunLastGeoSearchFlow} disabled={loading || lastGeoSearchLeadCount === 0}>{quickFlow}</Button>
+            <Button size="sm" variant="outline" onClick={onPrepareLastGeoSearchBatch} disabled={loading || lastGeoSearchLeadCount === 0}>{prepareQueue}</Button>
+            <Button size="sm" variant="outline" onClick={onClearLastGeoSearch} disabled={loading}>{clearFilter}</Button>
           </div>
         </div>
       </div>
