@@ -1,3 +1,4 @@
+import { localizePartnershipMatchExplanation, localizePartnershipMatchNextAction } from '@/i18n/partnershipMatchExplanation';
 import { partnershipPreparationCopy } from '@/i18n/partnershipPreparationCopy';
 import { partnershipCandidateCardCopy } from '@/i18n/partnershipCandidateCardCopy';
 import { localizedCalendarDate } from '@/i18n/localizedCalendarDate';
@@ -351,7 +352,7 @@ const LeadPreparationGuide = ({
                 {displayedScore}
               </div>
               <p className="mt-1 text-pretty text-xs leading-5 text-emerald-900">
-                {lead.match_summary_json?.score_explanation || fitHint}
+                {localizePartnershipMatchExplanation(matchAssessment?.score_explanation, language) || fitHint}
               </p>
               {offerAngles.length > 0 ? (
                 <div className="mt-2 flex flex-wrap gap-1.5">
@@ -370,7 +371,7 @@ const LeadPreparationGuide = ({
             {matchNeedsSenderProfile ? missingProfile : missingEvidence}
           </div>
           <p className="mt-1 text-pretty text-xs leading-5 text-amber-900">
-            {matchAssessment?.next_action || missingHint}
+            {localizePartnershipMatchNextAction(matchAssessment?.next_action, language) || missingHint}
           </p>
           {nextAction ? (
             <Button onClick={nextAction.onClick} disabled={loading} className="mt-3 min-h-10">

@@ -1,3 +1,6 @@
+import { useContext } from 'react';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { localizePartnershipMatchExplanation, localizePartnershipMatchNextAction } from '@/i18n/partnershipMatchExplanation';
 import { Link } from 'react-router-dom';
 import { workChatRoute } from '@/lib/workNavigation';
 import { ReactNode, useEffect, useState } from 'react';
@@ -243,6 +246,9 @@ export default function PartnershipLeadDetailDrawer({
   pilotCohortOptions,
   onPilotCohortChange,
 }: PartnershipLeadDetailDrawerProps) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const matchExplanation = localizePartnershipMatchExplanation(matchData?.score_explanation, language);
+  const matchNextAction = localizePartnershipMatchNextAction(matchData?.next_action, language);
   const workstreamId = String(selectedLead.active_workstream_id || selectedLead.workstream_id || '').trim();
   const [leadContacts, setLeadContacts] = useState<LeadContactPoint[]>([]);
   const [leadTelegramSources, setLeadTelegramSources] = useState<LeadTelegramSource[]>([]);
@@ -436,7 +442,7 @@ export default function PartnershipLeadDetailDrawer({
               {matchNeedsEvidence ? (
                 <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm leading-6 text-amber-950">
                   <div className="font-semibold">Нужны дополнительные факты о партнёре</div>
-                  <p className="mt-1">{matchData.next_action || 'Соберите данные карточки и повторите проверку совместимости.'}</p>
+                  <p className="mt-1">{matchNextAction || localizePartnershipMatchNextAction('Соберите недостающие публичные факты и повторите проверку', language)}</p>
                 </div>
               ) : null}
               <LeadDetailMetaList
@@ -453,7 +459,7 @@ export default function PartnershipLeadDetailDrawer({
                   { label: 'Варианты предложения', value: (matchData.offer_angles || []).slice(0, 3).join(' · ') || 'Нужно подготовить' },
                 ]}
               />
-              {matchData.score_explanation ? <p className="text-pretty text-sm leading-6 text-foreground">{String(matchData.score_explanation)}</p> : null}
+              {matchExplanation ? <p className="text-pretty text-sm leading-6 text-foreground">{matchExplanation}</p> : null}
               <LeadDetailChipList items={Array.isArray(matchData.reason_codes) ? matchData.reason_codes : []} emptyText="Дополнительных оснований пока нет." />
             </LeadDetailSection>
           ) : null}
