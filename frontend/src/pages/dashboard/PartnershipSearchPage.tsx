@@ -77,6 +77,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
 import { localizePartnershipGeoWarnings } from '@/i18n/partnershipGeoWarnings';
+import { partnershipDraftApprovalFeedback } from '@/i18n/partnershipDraftApprovalFeedback';
 import { partnershipDraftReviewCopy } from '@/i18n/partnershipDraftReviewCopy';
 import { partnershipCompanyListCopy } from '@/i18n/partnershipCompanyListCopy';
 import { partnershipIntakeActionCopy } from '@/i18n/partnershipIntakeActionCopy';
@@ -497,6 +498,8 @@ export const PartnershipSearchPage: React.FC = () => {
   const [reviewTitle, reviewDescription, reviewSelected, reviewRecipient, reviewChannel, reviewSender,
     reviewTime, reviewBack, reviewApprove, reviewPartner, missingRecipient, missingChannel, chooseSender,
     unscheduled, missingDraftText] = partnershipDraftReviewCopy[language];
+  const [refreshDraftsForReview, draftReviewChanged, draftApprovalResult, draftApprovalPartial, draftApprovalFailed] =
+    partnershipDraftApprovalFeedback[language];
   const companyNumberFormat = localizedNumberFormat(language);
   const [linksRequired, linksFailed, linksResult, queryRequired, searchFailed,
     searchResult, searchWarning, shownCompanies] = partnershipIntakeActionCopy[language];
@@ -2003,7 +2006,7 @@ export const PartnershipSearchPage: React.FC = () => {
       return;
     }
     if (review.some((draft) => !draft.digest)) {
-      setError('Обновите список писем, чтобы получить текущую версию для проверки.');
+      setError(refreshDraftsForReview);
       return;
     }
     setDraftApprovalReview(review);
@@ -2026,7 +2029,7 @@ export const PartnershipSearchPage: React.FC = () => {
     });
     if (currentReview.some((review) => !review.text) || currentReview.some((review, index) => review.text !== draftApprovalReview[index]?.text || review.digest !== draftApprovalReview[index]?.digest)) {
       setDraftApprovalReview(null);
-      setError('Текст выбранных писем изменился. Проверьте список ещё раз перед утверждением.');
+      setError(draftReviewChanged);
       return;
     }
     try {
@@ -2039,8 +2042,10 @@ export const PartnershipSearchPage: React.FC = () => {
       );
       if (currentBusinessRef.current !== reviewedBusinessId) return;
       const failedIds = currentReview.filter((_draft, index) => results[index].status === 'rejected').map((draft) => draft.id);
-      setMessage(`Утверждено писем: ${results.length - failedIds.length} из ${results.length}`);
-      if (failedIds.length) setError('Часть писем не утверждена. Обновлённые версии оставлены выбранными: проверьте их ещё раз.');
+      setMessage(draftApprovalResult
+        .replace('{done}', companyNumberFormat.format(results.length - failedIds.length))
+        .replace('{total}', companyNumberFormat.format(results.length)));
+      if (failedIds.length) setError(draftApprovalPartial);
       setSelectedDraftIds(failedIds);
       setDraftApprovalReview(null);
       await loadDrafts();
@@ -2048,7 +2053,7 @@ export const PartnershipSearchPage: React.FC = () => {
       await loadLeads();
     } catch (e: unknown) {
       if (currentBusinessRef.current !== reviewedBusinessId) return;
-      setError(errorMessage(e) || 'Не удалось массово утвердить письма');
+      setError((language === 'ru' ? errorMessage(e) : '') || draftApprovalFailed);
     } finally {
       if (currentBusinessRef.current === reviewedBusinessId) setLoading(false);
     }
