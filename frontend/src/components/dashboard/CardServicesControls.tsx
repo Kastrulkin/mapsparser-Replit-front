@@ -1,5 +1,5 @@
 import { cardCompressionConfirmation, cardCompressionCopy, cardCompressionDraftCopy, cardCompressionFields, cardCompressionSummary, cardCompressionStatus, cardCompressionStart, cardCompressionRecommendationIntro, cardCompressionGroupNames, cardCompressionAdvice, cardCompressionDecisionHints, cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { type Language, useLanguage } from '@/i18n/LanguageContext.logic';
 import { cardServiceFilterCopy } from '@/i18n/cardServiceFilterCopy';
 import { useMemo, useState } from 'react';
 import { Filter, LayoutGrid, Plus, Search, Sparkles, Wand2, X } from 'lucide-react';
@@ -128,7 +128,7 @@ type CardServiceOptimizerPanelProps = {
   };
   businessName?: string;
   businessId?: string;
-  language: string;
+  language: Language;
   servicesCount: number;
   automationAllowed: boolean;
   automationLockedMessage: string;
@@ -205,7 +205,7 @@ export const CardServiceOptimizerPanel = ({
       <ServiceOptimizer
         businessName={businessName}
         businessId={businessId}
-        language={language === 'ru' ? 'ru' : 'en'}
+        language={language}
         hideTextInput={true}
         onServicesImported={onServicesImported}
       />

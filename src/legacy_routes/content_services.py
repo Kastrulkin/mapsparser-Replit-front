@@ -1,3 +1,4 @@
+from core.operator_response_copy import operator_response_language
 from legacy_routes import shared as _shared
 
 globals().update(_shared.runtime_namespace)
@@ -757,17 +758,9 @@ def services_optimize():
         # Язык результата: получаем из запроса или из профиля пользователя
         requested_language = request.form.get('language') or json_payload.get('language')
         language = get_user_language(user_data['user_id'], requested_language)
-        language_names = {
-            'ru': 'Russian',
-            'en': 'English',
-            'es': 'Spanish',
-            'de': 'German',
-            'fr': 'French',
-            'it': 'Italian',
-            'pt': 'Portuguese',
-            'zh': 'Chinese'
-        }
-        language_name = language_names.get(language, 'Russian')
+        legacy_language_names = {'it': 'Italian', 'pt': 'Portuguese', 'zh': 'Chinese'}
+        language_code = (language or '').strip().lower().replace('_', '-').split('-', 1)[0]
+        language_name = operator_response_language(language_code) or legacy_language_names.get(language_code, 'Russian')
 
         # Источник: файл или текст
         file = request.files.get('file') if 'file' in request.files else None

@@ -15,7 +15,10 @@ it('uses the current interface language without resetting the selected output la
       <ServiceOptimizer />
     </LanguageContext.Provider>,
   );
-  fireEvent.change(screen.getByRole('combobox', { name: 'Output language' }), { target: { value: 'tr' } });
+  const output = screen.getByRole('combobox', { name: 'Output language' });
+  expect(output).toHaveValue('en');
+  expect(within(output).getAllByRole('option')).toHaveLength(15);
+  fireEvent.change(output, { target: { value: 'tr' } });
 
   view.rerender(
     <LanguageContext.Provider value={{ language: 'kk', t: en, setLanguage }}>
@@ -52,6 +55,7 @@ it('renders optimized services and their approval controls in English', async ()
   fireEvent.change(screen.getByPlaceholderText('For example, haircut, blow-dry, hair coloring'), { target: { value: 'Haircut' } });
   fireEvent.click(screen.getByRole('button', { name: 'Optimize' }));
   const table = await screen.findByRole('table');
+  expect(JSON.parse(fetchMock.mock.calls[1][1].body).language).toBe('en');
   expect(within(table).getByRole('columnheader', { name: 'Name status' })).toBeInTheDocument();
   fireEvent.click(within(table).getAllByRole('button', { name: '✓ Accept' })[0]);
   expect(within(table).getByText('✓ In use: Haircut with styling')).toBeInTheDocument();

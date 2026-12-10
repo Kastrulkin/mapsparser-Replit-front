@@ -1,5 +1,5 @@
 import { serviceOptimizerResultCopy } from '@/i18n/serviceOptimizerResultCopy';
-import { useLanguage } from '@/i18n/LanguageContext.logic';
+import { type Language, useLanguage } from '@/i18n/LanguageContext.logic';
 import { serviceOptimizerSettingsCopy } from '@/i18n/serviceOptimizerSettingsCopy';
 import { browserBearerToken } from '@/lib/browserSessionFetch';
 import { errorMessage } from '@/lib/errorMessage';
@@ -20,19 +20,25 @@ interface OptimizeResultService {
   category?: string | null;
 }
 
-const languageOptions = [
+type OutputLanguage = Language | 'it' | 'pt' | 'zh';
+
+const languageOptions: { value: OutputLanguage; label: string }[] = [
   { value: 'ru', label: 'Русский' },
   { value: 'en', label: 'English' },
   { value: 'es', label: 'Español' },
   { value: 'de', label: 'Deutsch' },
   { value: 'fr', label: 'Français' },
+  { value: 'el', label: 'Ελληνικά' },
   { value: 'tr', label: 'Türkçe' },
+  { value: 'ar', label: 'العربية' },
+  { value: 'th', label: 'ไทย' },
   { value: 'hy', label: 'Հայերեն' },
+  { value: 'ha', label: 'Hausa' },
   { value: 'kk', label: 'Қазақша' },
   { value: 'it', label: 'Italiano' },
   { value: 'pt', label: 'Português' },
   { value: 'zh', label: '中文' },
-] as const;
+];
 
 export default function ServiceOptimizer({
   businessName,
@@ -48,7 +54,7 @@ export default function ServiceOptimizer({
   businessName?: string;
   businessId?: string;
   tone?: Tone;
-  language?: 'ru' | 'en' | 'es' | 'de' | 'fr' | 'tr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh';
+  language?: OutputLanguage;
   region?: string;
   descriptionLength?: number;
   instructions?: string;
@@ -78,7 +84,8 @@ export default function ServiceOptimizer({
   const [text, setText] = useState('');
   const [file, setFile] = useState<File | null>(null);
   const [tone, setTone] = useState<Tone>(externalTone || 'professional');
-  const [language, setLanguage] = useState<'ru' | 'en' | 'es' | 'de' | 'fr' | 'tr' | 'hy' | 'kk' | 'it' | 'pt' | 'zh'>(externalLanguage || 'ru');
+  const [selectedOutputLanguage, setLanguage] = useState<OutputLanguage>();
+  const language = selectedOutputLanguage ?? externalLanguage ?? interfaceLanguage;
   const [instructions, setInstructions] = useState(externalInstructions || '');
   const [region, setRegion] = useState(externalRegion || '');
   const [length, setLength] = useState(externalLength || 150);
@@ -86,11 +93,10 @@ export default function ServiceOptimizer({
   // Обновляем значения при изменении пропсов
   useEffect(() => {
     if (externalTone) setTone(externalTone);
-    if (externalLanguage) setLanguage(externalLanguage);
     if (externalRegion !== undefined) setRegion(externalRegion);
     if (externalLength !== undefined) setLength(externalLength);
     if (externalInstructions !== undefined) setInstructions(externalInstructions);
-  }, [externalTone, externalLanguage, externalRegion, externalLength, externalInstructions]);
+  }, [externalTone, externalRegion, externalLength, externalInstructions]);
   const [loading, setLoading] = useState(false);
   const [savingRecognized, setSavingRecognized] = useState(false);
   const [error, setError] = useState<string | null>(null);
