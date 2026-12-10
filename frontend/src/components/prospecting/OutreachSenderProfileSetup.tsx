@@ -1,10 +1,13 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useContext, useEffect, useState } from 'react';
 import { CheckCircle2, RefreshCw, UserRound } from 'lucide-react';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import { LanguageContext } from '@/i18n/LanguageContext.logic';
+import { localizedNumberFormat } from '@/i18n/localizedNumberFormat';
+import { outreachSenderProfileIntro } from '@/i18n/outreachSenderProfileIntro';
 import { newAuth } from '@/lib/auth_new';
 
 type ProfileFact = string | {
@@ -110,6 +113,10 @@ export function OutreachSenderProfileSetup({
   defaultCompanyName?: string;
   onChanged?: (state: { confirmed: boolean; ready: boolean }) => void;
 }) {
+  const language = useContext(LanguageContext)?.language ?? 'ru';
+  const [title, hint, loadingLabel, readyLabel, missingLabel, progress, review, name, role, company,
+    audienceTitle, audienceHint] = outreachSenderProfileIntro[language];
+  const numberFormat = localizedNumberFormat(language);
   const [form, setForm] = useState<FormState>({ ...emptyForm, companyName: defaultCompanyName });
   const [confirmed, setConfirmed] = useState(false);
   const [completeness, setCompleteness] = useState<ProfileCompleteness | null>(null);
@@ -256,24 +263,27 @@ export function OutreachSenderProfileSetup({
       <div className="flex items-start gap-3">
         <UserRound className="mt-0.5 h-5 w-5 text-slate-700" />
         <div>
-          <div className="font-semibold text-slate-950">Почему вы можете быть полезны</div>
-          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">Только подтверждённые факты попадут в сообщения. Гипотезы не станут обещаниями.</p>
+          <div className="font-semibold text-slate-950">{title}</div>
+          <p className="mt-1 text-pretty text-sm leading-6 text-slate-600">{hint}</p>
         </div>
       </div>
 
-      {loading ? <div className="flex min-h-11 items-center gap-2 text-sm text-slate-500"><RefreshCw className="h-4 w-4 animate-spin" /> Загружаем профиль…</div> : (
+      {loading ? <div className="flex min-h-11 items-center gap-2 text-sm text-slate-500"><RefreshCw className="h-4 w-4 animate-spin" /> {loadingLabel}</div> : (
         <>
           <div className={`rounded-xl px-4 py-3 ${completeness?.ready ? 'bg-emerald-50 text-emerald-950 ring-1 ring-emerald-200' : 'bg-amber-50 text-amber-950 ring-1 ring-amber-200'}`}>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="font-semibold">
-                {completeness?.ready ? 'Фактов достаточно' : 'Что нужно заполнить'}
+                {completeness?.ready ? readyLabel : missingLabel}
               </div>
               <div className="text-sm tabular-nums">
-                {Number(completeness?.completed_count || 0)} из {Number(completeness?.required_count || 9)} готово
+                {
+                  progress.replace('{done}', numberFormat.format(Number(completeness?.completed_count || 0)))
+                    .replace('{total}', numberFormat.format(Number(completeness?.required_count || 9)))
+                }
               </div>
             </div>
             {completeness?.ready ? (
-              <p className="mt-1 text-pretty text-sm leading-6">Проверьте поля ниже и подтвердите точность фактов.</p>
+              <p className="mt-1 text-pretty text-sm leading-6">{review}</p>
             ) : (
               <ul className="mt-2 space-y-1 text-sm leading-5">
                 {(completeness?.missing_items || []).map((item) => (
@@ -286,13 +296,13 @@ export function OutreachSenderProfileSetup({
             )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Input value={form.displayName} onChange={(event) => update('displayName', event.target.value)} placeholder="Имя отправителя" className="min-h-11 bg-white" />
-            <Input value={form.roleTitle} onChange={(event) => update('roleTitle', event.target.value)} placeholder="Роль, например: основатель" className="min-h-11 bg-white" />
+            <Input value={form.displayName} onChange={(event) => update('displayName', event.target.value)} placeholder={name} className="min-h-11 bg-white" />
+            <Input value={form.roleTitle} onChange={(event) => update('roleTitle', event.target.value)} placeholder={role} className="min-h-11 bg-white" />
           </div>
-          <Input value={form.companyName} onChange={(event) => update('companyName', event.target.value)} placeholder="Бизнес" className="min-h-11 bg-white" />
+          <Input value={form.companyName} onChange={(event) => update('companyName', event.target.value)} placeholder={company} className="min-h-11 bg-white" />
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-4">
-            <div className="font-semibold text-slate-950">Кому и с чем вы хотите писать</div>
-            <p className="mt-1 text-sm leading-6 text-slate-600">Эти настройки используются для поиска, квалификации и выбора релевантного следующего шага.</p>
+            <div className="font-semibold text-slate-950">{audienceTitle}</div>
+            <p className="mt-1 text-sm leading-6 text-slate-600">{audienceHint}</p>
             <div className="mt-3 space-y-3">
               <Textarea value={form.productOutcome} onChange={(event) => update('productOutcome', event.target.value)} placeholder="Какой результат получает клиент или партнёр" className="min-h-20 bg-white" />
               <Textarea value={form.services} onChange={(event) => update('services', event.target.value)} placeholder="Ваши услуги — по одной на строку" className="min-h-20 bg-white" />
