@@ -10,6 +10,7 @@ const LanguageControl = ({ target }: { target: Language }) => {
   return (
     <div>
       <span data-testid="current-language">{language}</span>
+      <span data-testid="login-label">{t.header.login}</span>
       <span data-testid="home-title">{t.header.whatWeDo}</span>
       <button type="button" onClick={() => setLanguage(target)}>Select language</button>
     </div>
@@ -41,4 +42,16 @@ describe.each(['hy', 'kk'] satisfies Language[])('%s restored language', (langua
     expect(window.history.state).toEqual({ from: 'test' });
     await waitFor(() => expect(screen.getByTestId('current-language')).toHaveTextContent(language));
   });
+});
+
+const loginLabels: Record<Language, string> = {
+  ru: 'Вход', en: 'Log In', es: 'Iniciar sesión', fr: 'Se connecter', de: 'Anmelden',
+  el: 'Σύνδεση', tr: 'Giriş Yap', ar: 'تسجيل الدخول', th: 'เข้าสู่ระบบ',
+  hy: 'Մուտք գործեք', ha: 'Shiga', kk: 'Жүйеге кіру',
+};
+
+it.each(Object.entries(loginLabels))('uses the localized sign-in label for %s', async (language, label) => {
+  window.history.replaceState({}, '', `/articles?lang=${language}`);
+  render(<LanguageProvider><LanguageControl target="ru" /></LanguageProvider>);
+  await waitFor(() => expect(screen.getByTestId('login-label')).toHaveTextContent(label));
 });

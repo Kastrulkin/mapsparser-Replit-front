@@ -27,7 +27,8 @@ export const el = {
     whatWeDo: "Τι Κάνουμε?",
     whoWeAre: "Ποιοί Είμαστε?",
     prices: "Τιμές",
-    tryFree: "Δοκιμή Δωρεάν"
+    tryFree: "Δοκιμή Δωρεάν",
+    login: "Σύνδεση"
   },
 
   // Footer

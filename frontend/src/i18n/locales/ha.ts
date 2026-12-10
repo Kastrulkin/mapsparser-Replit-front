@@ -26,7 +26,8 @@ export const ha = {
     whatWeDo: "Me muke yi?",
     whoWeAre: "Su waye mu?",
     prices: "Farashi",
-    tryFree: "Duba demo"
+    tryFree: "Duba demo",
+    login: "Shiga"
   },
   footer: {
     title: "Local OS",

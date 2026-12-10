@@ -26,7 +26,8 @@ export const ar = {
     whatWeDo: "ماذا نفعل؟",
     whoWeAre: "من نحن؟",
     prices: "الأسعار",
-    tryFree: "عرض النسخة التجريبية"
+    tryFree: "عرض النسخة التجريبية",
+    login: "تسجيل الدخول"
   },
   footer: {
     title: "Local OS",

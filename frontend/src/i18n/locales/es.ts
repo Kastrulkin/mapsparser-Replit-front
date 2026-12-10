@@ -27,7 +27,8 @@ export const es = {
     whatWeDo: "¿Qué Hacemos?",
     whoWeAre: "¿Quiénes Somos?",
     prices: "Precios",
-    tryFree: "Probar Gratis"
+    tryFree: "Probar Gratis",
+    login: "Iniciar sesión"
   },
 
   // Footer
