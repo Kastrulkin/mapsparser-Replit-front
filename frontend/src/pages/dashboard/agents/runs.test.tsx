@@ -1,4 +1,4 @@
-import { AgentSettingsHub } from './detail';
+import { AgentFourAnswerStrip, AgentSettingsHub } from './detail';
 import { automationCategoryLabel } from '@/i18n/automationDetailCopy';
 import { LanguageContext, type Language } from '@/i18n/LanguageContext.logic';
 import { en } from '@/i18n/locales/en';
@@ -280,4 +280,17 @@ it.each([
   expect(automationCategoryLabel('local_seo', language)).toBe(maps);
   fireEvent.click(screen.getByRole('button', { name: button }));
   expect(onOpenConnections).toHaveBeenCalledOnce();
+});
+
+
+it('shows all four readiness labels in Thai', () => {
+  render(
+    <LanguageContext.Provider value={{ language: 'th', t: en, setLanguage: vi.fn() }}>
+      <AgentFourAnswerStrip task="LocalOS" ready="พร้อมทดสอบ" missing="ทดสอบโดยไม่ส่งข้อมูล"
+        lastRun="ยังไม่เคยเริ่มงาน" readyTone="default" missingTone="warning" />
+    </LanguageContext.Provider>,
+  );
+  for (const label of ['ทำอะไร', 'ความพร้อม', 'ยังขาดอะไร', 'การทำงานล่าสุด']) {
+    expect(screen.getByText(label)).toBeVisible();
+  }
 });

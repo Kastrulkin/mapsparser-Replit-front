@@ -1,3 +1,6 @@
+import { automationReadinessCopy } from '@/i18n/automationReadinessCopy';
+import { automationRunStatusCopy } from '@/i18n/automationRunStatusCopy';
+import { formatVersionDate } from './workspace.logic';
 import {
 	AlertTriangle,
 	Archive,
@@ -29,7 +32,6 @@ import {
 	buildEmployeeDescription,
 	approvalDecisionTitle,
 	explainApproval,
-	formatLastRun,
 	getActiveVersionId,
 	getActiveVersionNumber,
 	getAgentListStatus,
@@ -924,6 +926,12 @@ export const AgentOverviewPanel = ({
   onOpenConnections: () => void;
   onOpenVoice: () => void;
 }) => {
+  const { language } = useLanguage();
+  const [, , , , configure, approval, connect, fix, test, enable, approvalNeeded,
+    missingConnections, validate, preview, noBlockers, noRuns, approvalHelp, openApproval, editLogic] =
+    automationReadinessCopy[language];
+  const numbers = new Intl.NumberFormat(language);
+  const statusLabel = (status: string) => automationRunStatusCopy(language, status, humanizeStatus(status));
   const needsApproval = Boolean(pendingApproval || blueprint.pending_approvals_count);
   const compiledValid = metrics?.compiled?.validation_valid === true;
   const compiledKnown = Boolean(metrics?.compiled?.validation_status || metrics?.compiled?.candidate_status);
@@ -933,29 +941,32 @@ export const AgentOverviewPanel = ({
   const previewReady = activationGate?.preview_run_status?.ready === true;
   const activationVersionId = activationGate?.active_version_id || blueprint.active_version_id || '';
   const builderPreview = getBlueprintBuilderPreview(detailsBlueprint || blueprint);
-  const taskAnswer = blueprint.metadata_json?.template_key === 'maps_initial_setup' ? buildEmployeeDescription(blueprint) : builderPreview?.understood_task || blueprint.description || blueprint.active_goal || blueprint.latest_goal || 'Настройте задачу агента.';
+  const taskAnswer = blueprint.metadata_json?.template_key === 'maps_initial_setup' ? buildEmployeeDescription(blueprint) : builderPreview?.understood_task || blueprint.description || blueprint.active_goal || blueprint.latest_goal || configure;
   const readyAnswer = needsApproval
-    ? 'ждёт решения человека'
+    ? approval
     : !connectorsReady
-      ? 'нужно подключить сервисы'
+      ? connect
       : compiledKnown && !compiledValid
-        ? 'нужно исправить логику'
+        ? fix
         : !previewReady
-          ? 'готов к тесту'
+          ? test
           : activationGate?.can_activate
-            ? 'можно включить'
-            : humanizeStatus(listStatus);
+            ? enable
+            : statusLabel(listStatus);
   const readyTone: 'default' | 'warning' = needsApproval || !connectorsReady || (compiledKnown && !compiledValid) ? 'warning' : 'default';
   const missingAnswer = needsApproval
-    ? 'одобрение перед внешним действием'
+    ? approvalNeeded
     : !connectorsReady
-      ? `${missingBindings} из ${requiredBindings} подключений`
+      ? missingConnections.replace('{missing}', numbers.format(missingBindings)).replace('{total}', numbers.format(requiredBindings))
     : compiledKnown && !compiledValid
-        ? 'проверенная логика'
+        ? validate
         : !previewReady
-          ? 'тест без отправки'
-          : 'ничего критичного';
-  const lastRunAnswer = formatLastRun(blueprint);
+          ? preview
+          : noBlockers;
+  const lastRunDate = formatVersionDate(blueprint.last_run_started_at || blueprint.last_run_completed_at || '', language);
+  const lastRunAnswer = blueprint.last_run_id
+    ? [statusLabel(blueprint.last_run_status || 'running'), lastRunDate].filter(Boolean).join(' · ')
+    : noRuns;
 
   return (
     <div className="space-y-4">
@@ -964,12 +975,12 @@ export const AgentOverviewPanel = ({
         <div className="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
           <div className="min-w-0">
             <div className="text-sm font-semibold text-slate-950">
-              {pendingApproval ? approvalDecisionTitle(pendingApproval) : 'Ждёт решения человека'}
+              {pendingApproval ? approvalDecisionTitle(pendingApproval) : approval}
             </div>
             <div className="mt-1 text-sm leading-6 text-amber-900">
               {pendingApproval
                 ? explainApproval(pendingApproval)
-                : 'Проверьте ручное решение: без него агент не продолжит внешний шаг.'}
+                : approvalHelp}
             </div>
             {pendingApproval ? (
               <div className="mt-2 grid gap-2 md:grid-cols-2">
@@ -986,10 +997,10 @@ export const AgentOverviewPanel = ({
           </div>
           <div className="flex shrink-0 flex-wrap gap-2">
             <Button type="button" onClick={onOpenResults}>
-              Открыть решение
+              {openApproval}
             </Button>
             <Button type="button" variant="outline" onClick={onOpenLogic}>
-              Изменить логику
+              {editLogic}
             </Button>
           </div>
         </div>
@@ -1002,7 +1013,7 @@ export const AgentOverviewPanel = ({
         missing={missingAnswer}
         lastRun={lastRunAnswer}
         readyTone={readyTone}
-        missingTone={missingAnswer === 'ничего критичного' ? 'default' : 'warning'}
+        missingTone={missingAnswer === noBlockers ? 'default' : 'warning'}
       />
 
       <AgentProductCockpit
@@ -1228,14 +1239,18 @@ export const AgentFourAnswerStrip = ({
   lastRun: string;
   readyTone: 'default' | 'warning';
   missingTone: 'default' | 'warning';
-}) => (
-  <div className="grid gap-3 xl:grid-cols-4">
-    <AgentAnswerCard label="Что делает" value={task} />
-    <AgentAnswerCard label="Готов ли" value={ready} tone={readyTone} />
-    <AgentAnswerCard label="Чего не хватает" value={missing} tone={missingTone} />
-    <AgentAnswerCard label="Последний запуск" value={lastRun} />
-  </div>
-);
+}) => {
+  const { language } = useLanguage();
+  const [taskLabel, readyLabel, missingLabel, lastRunLabel] = automationReadinessCopy[language];
+  return (
+    <div className="grid gap-3 xl:grid-cols-4">
+      <AgentAnswerCard label={taskLabel} value={task} />
+      <AgentAnswerCard label={readyLabel} value={ready} tone={readyTone} />
+      <AgentAnswerCard label={missingLabel} value={missing} tone={missingTone} />
+      <AgentAnswerCard label={lastRunLabel} value={lastRun} />
+    </div>
+  );
+};
 
 export const AgentAnswerCard = ({
   label,
