@@ -89,3 +89,19 @@ it('shows Spanish schedule fields and preserves the saved time zone', async () =
     mode: 'scheduled', time: '11:15', timezone: 'Europe/Moscow',
   }, true));
 });
+
+it('lets an Arabic user choose text or a file as a source', () => {
+  const scope = makeScope('custom');
+  scope.sourceText = 'معلومات عن النشاط';
+  mount(scope, 'ar');
+  fireEvent.click(screen.getByRole('button', { name: 'تعديل مصادر البيانات' }));
+  const source = screen.getByRole('combobox', { name: 'إضافة مصدر' });
+  fireEvent.change(source, { target: { value: 'text' } });
+  expect(screen.getByLabelText('محتوى المصدر')).toHaveValue(scope.sourceText);
+  fireEvent.click(screen.getByRole('button', { name: 'إضافة نص' }));
+  expect(scope.addTextSource).toHaveBeenCalledOnce();
+  fireEvent.change(source, { target: { value: 'file' } });
+  const file = new File(['report'], 'report.txt', { type: 'text/plain' });
+  fireEvent.change(screen.getByLabelText('رفع ملف'), { target: { files: [file] } });
+  expect(scope.addFileSource).toHaveBeenCalledWith(file);
+});
