@@ -41,3 +41,34 @@ export const operatorResultDetailsCopy: Record<Language, ResultDetails> = {
   hy: ['Թարմացման առաջադրանքի վերականգնում', 'Վերականգնումը հասանելի է', 'Պահված կրեդիտներն ազատվել են', 'Վերականգնումը հասանելի չէ', 'Կարգավիճակ', 'Ազատման ենթակա կրեդիտներ', 'Պատճառներ', 'Նոր կարծիք', 'Առանց պատասխանի', 'Հաստատման այս պայմանները հնացել են։ Որոնման արժեքն այժմ ցուցադրվում է LocalOS կրեդիտներով։'],
   kk: ['Жаңарту тапсырмасын қалпына келтіру', 'Қалпына келтіруге болады', 'Резервтегі кредиттер босатылды', 'Қалпына келтіру мүмкін емес', 'Күйі', 'Босатуға болатын кредиттер', 'Себептері', 'Жаңа пікір', 'Жауап жоқ', 'Осы растау шарттары ескірген. Іздеу құны енді LocalOS кредиттерімен көрсетіледі.'],
 };
+
+type RecoveryMessages = readonly [
+  released: string, canRelease: string, unavailable: string, failed: string,
+  running: string, noAction: string, confirmationRequired: string, otherReason: string,
+];
+
+export const operatorRecoveryMessages: Record<Language, RecoveryMessages> = {
+  ru: ['Зарезервированные кредиты возвращены.', 'Можно вернуть зарезервированные кредиты: {count}.', 'Для этой задачи нет доступного действия по восстановлению.', 'Не удалось проверить восстановление задачи или вернуть кредиты.', 'Задача обновления ещё не завершилась.', 'Для этой задачи нет доступного действия.', 'Подтвердите возврат зарезервированных кредитов.', 'Сервис не смог выполнить восстановление.'],
+  en: ['The reserved credits were returned.', 'Reserved credits available to return: {count}.', 'There are no recovery actions available for this task.', 'Could not check recovery options or return credits.', 'The refresh task is still running.', 'There is no action available for this task.', 'Confirm that you want to release the reserved credits.', 'The service could not complete recovery.'],
+  es: ['Se han devuelto los créditos reservados.', 'Créditos reservados que puedes recuperar: {count}.', 'No hay acciones de recuperación disponibles para esta tarea.', 'No se pudo comprobar la recuperación ni devolver los créditos.', 'La actualización aún no ha terminado.', 'No hay ninguna acción disponible para esta tarea.', 'Confirma la devolución de los créditos reservados.', 'El servicio no pudo completar la recuperación.'],
+  fr: ['Les crédits réservés ont été restitués.', 'Crédits réservés pouvant être restitués : {count}.', 'Aucune action de récupération n’est disponible pour cette tâche.', 'Impossible de vérifier la récupération ou de restituer les crédits.', 'La mise à jour est toujours en cours.', 'Aucune action n’est disponible pour cette tâche.', 'Confirmez la restitution des crédits réservés.', 'Le service n’a pas pu terminer la récupération.'],
+  de: ['Die reservierten Credits wurden zurückgegeben.', 'Reservierte Credits, die zurückgegeben werden können: {count}.', 'Für diese Aufgabe ist keine Wiederherstellungsaktion verfügbar.', 'Die Wiederherstellung konnte nicht geprüft oder die Credits konnten nicht zurückgegeben werden.', 'Die Aktualisierung läuft noch.', 'Für diese Aufgabe ist keine Aktion verfügbar.', 'Bestätigen Sie die Rückgabe der reservierten Credits.', 'Der Dienst konnte die Wiederherstellung nicht abschließen.'],
+  el: ['Οι δεσμευμένες μονάδες επιστράφηκαν.', 'Δεσμευμένες μονάδες που μπορούν να επιστραφούν: {count}.', 'Δεν υπάρχει διαθέσιμη ενέργεια ανάκτησης για αυτή την εργασία.', 'Δεν ήταν δυνατός ο έλεγχος ανάκτησης ή η επιστροφή των μονάδων.', 'Η ενημέρωση βρίσκεται ακόμη σε εξέλιξη.', 'Δεν υπάρχει διαθέσιμη ενέργεια για αυτή την εργασία.', 'Επιβεβαιώστε την επιστροφή των δεσμευμένων μονάδων.', 'Η υπηρεσία δεν μπόρεσε να ολοκληρώσει την ανάκτηση.'],
+  tr: ['Ayrılan krediler iade edildi.', 'İade edilebilecek ayrılmış kredi: {count}.', 'Bu görev için kurtarma işlemi kullanılamıyor.', 'Kurtarma seçenekleri kontrol edilemedi veya krediler iade edilemedi.', 'Güncelleme görevi henüz tamamlanmadı.', 'Bu görev için kullanılabilir işlem yok.', 'Ayrılan kredilerin iadesini onaylayın.', 'Hizmet kurtarma işlemini tamamlayamadı.'],
+  ar: ['أُعيد الرصيد المحجوز.', 'وحدات الرصيد المحجوزة المتاحة للإعادة: {count}.', 'لا تتوفر إجراءات استرداد لهذه المهمة.', 'تعذّر التحقق من خيارات الاسترداد أو إعادة الرصيد.', 'مهمة التحديث ما زالت قيد التنفيذ.', 'لا يتوفر أي إجراء لهذه المهمة.', 'أكّد إعادة الرصيد المحجوز.', 'تعذّر على الخدمة إكمال الاسترداد.'],
+  th: ['คืนเครดิตที่กันไว้แล้ว', 'เครดิตที่กันไว้และคืนได้: {count}', 'ไม่มีตัวเลือกกู้คืนสำหรับงานนี้', 'ตรวจสอบตัวเลือกกู้คืนหรือคืนเครดิตไม่สำเร็จ', 'งานอัปเดตยังทำไม่เสร็จ', 'ไม่มีการดำเนินการที่ใช้ได้สำหรับงานนี้', 'ยืนยันการคืนเครดิตที่กันไว้', 'บริการกู้คืนไม่สำเร็จ'],
+  ha: ['An mayar da kiredit da aka ware.', 'Kiredit da aka ware da za a iya mayarwa: {count}.', 'Babu hanyar dawo da wannan aikin.', 'An kasa duba hanyoyin dawo da aikin ko mayar da kiredit.', 'Har yanzu ana aikin sabuntawa.', 'Babu matakin da za a iya ɗauka kan wannan aikin.', 'Tabbatar da mayar da kiredit da aka ware.', 'Sabis ɗin bai iya kammala aikin dawo da bayanai ba.'],
+  hy: ['Պահված կրեդիտները վերադարձվել են։', 'Վերադարձվող պահված կրեդիտներ՝ {count}։', 'Այս առաջադրանքի համար վերականգնման գործողություն հասանելի չէ։', 'Չհաջողվեց ստուգել վերականգնման հնարավորությունը կամ վերադարձնել կրեդիտները։', 'Թարմացման առաջադրանքը դեռ չի ավարտվել։', 'Այս առաջադրանքի համար հասանելի գործողություն չկա։', 'Հաստատեք պահված կրեդիտների վերադարձը։', 'Ծառայությունը չկարողացավ ավարտել վերականգնումը։'],
+  kk: ['Резервтегі кредиттер қайтарылды.', 'Қайтаруға болатын резервтегі кредиттер: {count}.', 'Бұл тапсырманы қалпына келтіру жолы жоқ.', 'Қалпына келтіру мүмкіндігін тексеру немесе кредиттерді қайтару сәтсіз аяқталды.', 'Жаңарту тапсырмасы әлі аяқталған жоқ.', 'Бұл тапсырма үшін қолжетімді әрекет жоқ.', 'Резервтегі кредиттерді қайтаруды растаңыз.', 'Қызмет қалпына келтіруді аяқтай алмады.'],
+};
+
+export function operatorRecoveryReason(reason: string, language: Language): string {
+  const messages = operatorRecoveryMessages[language];
+  switch (reason) {
+    case 'refresh_job_not_terminal': return messages[4];
+    case 'no_recovery_action_available':
+    case 'release_not_allowed': return messages[5];
+    case 'explicit_release_confirmation_required': return messages[6];
+    default: return messages[7];
+  }
+}

@@ -1,5 +1,5 @@
 import { cardCompressionReview } from '@/i18n/cardCompressionCopy';
-import { operatorResultActionsCopy, operatorResultDetailsCopy } from '@/i18n/operatorResultActionsCopy';
+import { operatorRecoveryMessages, operatorRecoveryReason, operatorResultActionsCopy, operatorResultDetailsCopy } from '@/i18n/operatorResultActionsCopy';
 import { miniAppChatCopy } from '@/i18n/miniAppChatCopy';
 import { operatorCapabilityExample } from '@/i18n/operatorCapabilityExamples';
 import { operatorCapabilityPanelCopy } from '@/i18n/operatorCapabilityPanelCopy';
@@ -766,6 +766,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
 
   const recoverRefreshJob = async (queueId: string | undefined, confirmRelease = false) => {
     if (!currentBusinessId || !queueId) return;
+    const [released, canRelease, unavailable, failed] = operatorRecoveryMessages[language];
     setRecoveringQueueId(queueId);
     try {
       const response = confirmRelease
@@ -783,22 +784,22 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
           queue_id: queueId,
           chat_response:
             recovery.status === 'released'
-              ? 'Зарезервированные кредиты по failed refresh возвращены. Внешних публикаций не было.'
+              ? released
               : recovery.release_allowed
-                ? `Recovery доступен: можно вернуть ${recovery.outstanding_credits || 0} зарезервированных кредитов.`
-                : 'Для этой задачи нет доступного recovery-действия.',
+                ? canRelease.replace('{count}', localizedNumberFormat(language).format(recovery.outstanding_credits || 0))
+                : recovery.status === 'ready' ? operatorResultDetailsCopy[language][1] : unavailable,
           recovery_result: recovery,
           blocked_reasons: recovery.blocked_reasons || [],
           manual_publication_only: true,
         },
         confirmRelease ? 'recovery-release' : 'recovery-plan',
       );
-    } catch (err) {
+    } catch {
       appendOperatorResult(
         {
           status: 'blocked',
           queue_id: queueId,
-          chat_response: err instanceof Error ? err.message : 'Не удалось выполнить recovery refresh job',
+          chat_response: failed,
           blocked_reasons: ['operator_refresh_recovery_failed'],
         },
         'recovery-error',
@@ -1387,7 +1388,7 @@ const OperatorResultActions = ({
             <div>{detailCopy[5]} · {numberFormat.format(recoveryResult.outstanding_credits)}</div>
           ) : null}
           {recoveryResult.blocked_reasons?.length ? (
-            <div className="mt-1 text-sky-800">{detailCopy[6]} · {recoveryResult.blocked_reasons.join(', ')}</div>
+            <div className="mt-1 text-sky-800">{detailCopy[6]} · {[...new Set(recoveryResult.blocked_reasons.map(reason => operatorRecoveryReason(reason, language)))].join(' ')}</div>
           ) : null}
         </div>
       ) : null}
