@@ -31,6 +31,7 @@ from core.parsing_runtime_config import resolve_map_source_for_queue
 from core.telegram_network import build_requests_proxy_kwargs
 from database_manager import DatabaseManager
 from parsequeue_status import STATUS_COMPLETED, STATUS_ERROR
+from services.current_reviews import current_unique_reviews
 from services.vk_oauth_service import (
     VkOAuthError,
     build_vk_authorization_url,
@@ -2031,7 +2032,7 @@ def get_external_reviews(business_id):
 
         review_query = """
             SELECT r.id, r.source, r.external_review_id, r.rating, r.author_name, r.text,
-                   r.response_text, r.response_at, r.published_at, r.created_at,
+                   r.response_text, r.response_at, r.published_at, r.created_at, r.updated_at, r.last_seen_at, r.author_profile_url, r.is_current,
                    d.id AS reply_draft_id, COALESCE(NULLIF(d.edited_text, ''), d.generated_text) AS reply_draft_text, d.status AS reply_draft_status,
                    b.id AS location_business_id, b.name AS location_name, b.address AS location_address
             FROM externalbusinessreviews r
@@ -2059,6 +2060,7 @@ def get_external_reviews(business_id):
         db.close()
 
         reviews = []
+        rows = current_unique_reviews([_row_to_dict(cursor, row) for row in rows])
         for r in rows:
             rd = _row_to_dict(cursor, r)
             if not rd:
@@ -2078,7 +2080,7 @@ def get_external_reviews(business_id):
                 "reply_draft_status": rd.get("reply_draft_status"),
                 "published_at": rd.get("published_at"),
                 "created_at": rd.get("created_at"),
-                "has_response": bool(resp_text),
+                "has_response": bool(str(resp_text or "").strip()),
                 "location_business_id": rd.get("location_business_id"),
                 "location_name": rd.get("location_name"),
                 "location_address": rd.get("location_address"),
@@ -2141,7 +2143,7 @@ def get_external_summary(business_id):
         """)
         tables = {row['table_name'] if isinstance(row, dict) else row[0] for row in cursor.fetchall()}
 
-        if 'externalbusinessstats' not in tables or 'externalbusinessreviews' not in tables:
+        if 'externalbusinessreviews' not in tables:
             # Таблицы не существуют — отдаём хотя бы данные из cards (парсинг)
             cursor.execute("""
                 SELECT created_at, rating, reviews_count, competitors
@@ -2159,7 +2161,6 @@ def get_external_summary(business_id):
                     rating = float(card_row.get("rating")) if card_row.get("rating") is not None else None
                 except (TypeError, ValueError):
                     pass
-                reviews_total = int(card_row.get("reviews_count") or 0)
                 last_parse_date = card_row.get("created_at")
                 competitors = card_row.get("competitors")
             return jsonify({
@@ -2202,8 +2203,10 @@ def get_external_summary(business_id):
             """
             stats_params.append(business_id)
 
-        cursor.execute(stats_query, tuple(stats_params))
-        stats_rows = cursor.fetchall()
+        stats_rows = []
+        if 'externalbusinessstats' in tables:
+            cursor.execute(stats_query, tuple(stats_params))
+            stats_rows = cursor.fetchall()
         stats_dicts = [_row_to_dict(cursor, row) for row in stats_rows]
 
         def _stats_source_priority(source_value):
@@ -2270,11 +2273,10 @@ def get_external_summary(business_id):
             }
 
         reviews_summary_query = """
-            SELECT COUNT(*) AS total,
-                   SUM(CASE WHEN response_text IS NOT NULL AND response_text != '' THEN 1 ELSE 0 END) AS with_response,
-                   SUM(CASE WHEN response_text IS NULL OR response_text = '' THEN 1 ELSE 0 END) AS without_response
+            SELECT id, business_id, source, external_review_id, author_name, author_profile_url,
+                   text, response_text, published_at, created_at, updated_at, last_seen_at, is_current
             FROM externalbusinessreviews
-            WHERE 1 = 1
+            WHERE COALESCE(is_current, TRUE) = TRUE
         """
         reviews_summary_params = []
         reviews_source_filter = _map_source_filter_sql("source", source_filter_raw)
@@ -2291,8 +2293,13 @@ def get_external_summary(business_id):
             reviews_summary_params.append(business_id)
 
         cursor.execute(reviews_summary_query, tuple(reviews_summary_params))
-        raw_reviews = cursor.fetchone()
-        reviews_row = _row_to_dict(cursor, raw_reviews) if raw_reviews else None
+        current_reviews = current_unique_reviews([_row_to_dict(cursor, row) for row in cursor.fetchall()])
+        with_response = sum(bool(str(row.get("response_text") or "").strip()) for row in current_reviews)
+        reviews_row = {
+            "total": len(current_reviews),
+            "with_response": with_response,
+            "without_response": len(current_reviews) - with_response,
+        }
 
         # Карточка для UI:
         # full_card  — последняя snapshot_type='full' (богатый слепок)
@@ -2372,15 +2379,6 @@ def get_external_summary(business_id):
                     rating = float(parse_row.get("rating"))
                 except (TypeError, ValueError):
                     rating = None
-
-        if reviews_total == 0 and stats_row and stats_row.get("reviews_total") is not None:
-            reviews_total = int(stats_row.get("reviews_total") or 0)
-
-        if reviews_total == 0 and not source_filter_raw:
-            if metrics_card and metrics_overview.get("snapshot_type") == "metrics_update" and (metrics_card.get("reviews_count") or 0) != 0:
-                reviews_total = int(metrics_card.get("reviews_count") or 0)
-            elif parse_row and (parse_row.get("reviews_count") or 0) != 0:
-                reviews_total = int(parse_row.get("reviews_count") or 0)
 
         return jsonify({
             "success": True,
