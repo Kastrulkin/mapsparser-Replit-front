@@ -103,3 +103,16 @@ it('explains the review requirement and blocked result in Arabic', () => {
   expect(screen.getByText('المخاطر')).toBeVisible();
   expect(screen.getByText('مسودة')).toBeVisible();
 });
+
+it.each([
+  [false, 'Borrador de Telegram listo para revisar', 'Abrir borrador'],
+  [true, 'Mensaje enviado a Telegram', 'Abrir mensaje'],
+])('localizes Telegram results with external dispatch set to %s', (sent, title, link) => {
+  render(
+    <LanguageContext.Provider value={{ language: 'es', t: en, setLanguage: vi.fn() }}>
+      <HumanResultView result={{ provider: 'telegram', message: 'Hola', url: 'https://t.me/example', external_dispatch_performed: sent }} />
+    </LanguageContext.Provider>,
+  );
+  expect(screen.getByText(title)).toBeVisible();
+  expect(screen.getByRole('link', { name: link })).toHaveAttribute('href', 'https://t.me/example');
+});

@@ -1,3 +1,4 @@
+import { automationDestinationCopy } from '@/i18n/automationDestinationCopy';
 import { automationOutcomeCopy } from '@/i18n/automationOutcomeCopy';
 import { automationResultCopy } from '@/i18n/automationResultCopy';
 import { localizeAutomationJournalText } from '@/i18n/automationJournalText';
@@ -544,7 +545,8 @@ const resultPrimaryItems = (result: Record<string, unknown>, language: keyof typ
   return [];
 };
 
-const resultDestination = (result: Record<string, unknown>) => {
+const resultDestination = (result: Record<string, unknown>, language: keyof typeof automationDestinationCopy) => {
+  const copy = automationDestinationCopy[language];
   const savedDestination = toRecordOrNull(result.saved_destination) || {};
   const urlKeys = ['content_plan_url', 'localos_url', 'result_url', 'item_url', 'message_url', 'telegram_url', 'url'];
   let url = '';
@@ -567,8 +569,8 @@ const resultDestination = (result: Record<string, unknown>) => {
   if (status === 'needs_future_date') {
     return {
       tone: 'warning',
-      title: 'Результат пока не сохранён',
-      detail: nonEmptyText(savedDestination.message) || 'Выберите новую дату для сохранения результата.',
+      title: copy.notSaved,
+      detail: (language === 'ru' && nonEmptyText(savedDestination.message)) || copy.chooseDate,
       url: '',
       cta: '',
     };
@@ -576,46 +578,46 @@ const resultDestination = (result: Record<string, unknown>) => {
   if (isContentPlan) {
     return {
       tone: 'success',
-      title: 'Черновик сохранён в контент-план',
-      detail: nonEmptyText(savedDestination.scheduled_for) ? `Дата: ${nonEmptyText(savedDestination.scheduled_for)}` : 'Результат находится в разделе «Контент».',
+      title: copy.contentSaved,
+      detail: nonEmptyText(savedDestination.scheduled_for) ? `${copy.date}: ${nonEmptyText(savedDestination.scheduled_for)}` : copy.contentDetail,
       url,
-      cta: 'Открыть в контент-плане',
+      cta: copy.contentOpen,
     };
   }
   if (isReviews) {
     return {
       tone: 'success',
-      title: 'Черновик сохранён в разделе «Отзывы»',
-      detail: 'Публикация не выполнялась. Проверьте ответ перед использованием.',
+      title: copy.reviewSaved,
+      detail: copy.reviewDetail,
       url,
-      cta: 'Открыть отзывы',
+      cta: copy.reviewOpen,
     };
   }
   if (isTelegram && externalDispatchPerformed) {
     return {
       tone: 'success',
-      title: 'Сообщение отправлено в Telegram',
-      detail: 'Отправка выполнена после подтверждения.',
+      title: copy.sent,
+      detail: copy.sentDetail,
       url,
-      cta: 'Открыть сообщение',
+      cta: copy.sentOpen,
     };
   }
   if (isTelegram) {
     return {
       tone: 'neutral',
-      title: 'Сообщение подготовлено, но не отправлено',
-      detail: 'Проверьте текст перед отправкой в Telegram.',
+      title: copy.draft,
+      detail: copy.draftDetail,
       url,
-      cta: url ? 'Открыть черновик' : '',
+      cta: url ? copy.draftOpen : '',
     };
   }
   if (isSaved) {
     return {
       tone: 'success',
-      title: 'Результат сохранён в LocalOS',
-      detail: 'Откройте запись, чтобы продолжить работу с результатом.',
+      title: copy.localSaved,
+      detail: copy.localDetail,
       url,
-      cta: url ? 'Открыть сохранённый результат' : '',
+      cta: url ? copy.localOpen : '',
     };
   }
   return null;
@@ -644,7 +646,7 @@ export const HumanResultView = ({
   const savedDestination = toRecordOrNull(result.saved_destination);
   const destinationStatus = String(savedDestination?.status || '').toLowerCase();
   const primaryItems = resultPrimaryItems(result, language);
-  const destination = resultDestination(result);
+  const destination = resultDestination(result, language);
   const technicalKeys = new Set([
     'status', 'schema', 'provider', 'capability', 'trace_id', 'run_id', 'step_id', 'source_run_id',
     'external_dispatch_performed', 'dispatch_state', 'raw', 'payload', 'metadata', 'sentiment',
