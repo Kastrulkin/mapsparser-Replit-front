@@ -241,5 +241,14 @@ def gmail_callback_response():
         conn.commit()
         return redirect('/dashboard/partnerships?section=sent&mail_connected=1'+('&business_id='+str(business) if business else ''))
     except Exception:
+        import sys
+        from flask import current_app
+        error=sys.exc_info()[1]
+        safe_reasons={'gmail_authorization_cancelled','gmail_oauth_state_expired','gmail_authorization_required',
+            'gmail_read_permission_missing','gmail_mailbox_identity_mismatch','gmail_mailbox_already_connected',
+            'gmail_oauth_configuration_missing','mailbox_encryption_not_configured','gmail_read_failed',
+            'gmail_temporarily_unavailable','mailbox_not_connected','gmail_api_not_enabled'}
+        reason=str(error) if isinstance(error,gmail.GmailReadError) and str(error) in safe_reasons else 'gmail_callback_failed'
+        current_app.logger.warning('Gmail readonly callback failed: reason=%s exception=%s',reason,type(error).__name__)
         conn.rollback();return redirect('/dashboard/partnerships?section=sent&mail_connection_error=1')
     finally:conn.close()

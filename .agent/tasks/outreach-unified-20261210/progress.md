@@ -28,3 +28,16 @@ Production: полный backup 3,5 ГБ, migration=20261210_outreach_mail_histo
 Живой браузер: реальная admin-сессия Meliora, список 11 диалогов и настройки Gmail показаны. Для Alex/localosgo@gmail.com открыт Google sign-in; нужен пароль владельца и последующее согласие на gmail.readonly. Согласие не выдано. МЮЗ как полный Gmail-диалог не принят, O6 остаётся открыт. Текущая beta применима ко всем клиентским кабинетам и platform/LocalOS, без массового назначения ярлыков.
 
 Финал продолжения: feature commit 01b0199ab; entry index-mZIBssSA.js, активный граф 221 JS, все frontend/src хеши совпали с сервером. Адреса отправителей показаны. /ready=200, закрытый mail conversations=401. Публичные файлы совпали с контрольной базой до финальной выкладки. Повторные Playwright после подписи ящика: 18 passed. Своя временная локальная QA-база удалена. Подробности: followup-verification.json.
+
+
+## Живое подключение общего Gmail — продолжение
+
+Уточнение владельца: один общий localosgo@gmail.com для всех клиентских кабинетов и собственного LocalOS; Riderra использует отдельный ящик. Работать только во встроенном браузере, Яндекс используется владельцем. Google подтвердил уже выданное разрешение «Просмотр настроек и сообщений электронной почты». Персональное согласие для каждого кабинета не нужно.
+
+Callback после подтверждения возвращает mail_connection_error=1, connections=0. REPRODUCED в живом браузере; state ещё действовал. Старый callback скрывал причину. Добавлена диагностика с фиксированным списком safe reason codes и классом исключения, без code/state/token/provider body. После первого адресного hot-sync: reason=gmail_authorization_required.
+
+В Google Cloud по номеру OAuth-проекта 649313441761 открыт фактический проект localos-gbp / LocalOS GBP. Gmail API показывает кнопку enable this API: сервис выключен. Это наблюдение конфигурации; полная причинная проверка подключения остаётся до включения API. Кнопка принимает Google APIs Terms of Service, Workspace user data and developer policy, Workspace AI Tools Addendum. Запрошено конкретное подтверждение на включение и принятие условий. API пока не включён.
+
+Узкие проверки диагностики: 2 failed до фикса → 13 passed с базовыми unit tests. Неверное отнесение accessNotConfigured к повторной авторизации: 1 failed/2 passed до исправления → 14 passed с базовыми unit tests после. GmailReader различает accessNotConfigured/SERVICE_DISABLED и не пишет raw provider text в лог. Подтверждение полноценного подключения остаётся открытым.
+
+До импорта в Meliora: Chefs Lab и Анлим Ивентс имеют прежние replied-workstreams со следующими шагами, active external_task_bindings=0. Поиск по МЮЗ/ювел в workstreams не дал записи; отсутствие лида по одному названию не считается доказательством отсутствия компании или задачи. Детали сохранены в gmail-three-leads-before.json. Gmail-ветки этих трёх компаний пока не прочитаны новой интеграцией и не импортированы.

@@ -1,0 +1,52 @@
+FF                                                                       [100%]
+=================================== FAILURES ===================================
+___ test_callback_logs_only_safe_reason_without_code_state_or_provider_text ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1059dfd10>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x10624ff50>
+
+    def test_callback_logs_only_safe_reason_without_code_state_or_provider_text(monkeypatch, caplog):
+        from api import outreach_mail_api as api
+        class Connection:
+            def cursor(self):return object()
+            def rollback(self):pass
+            def close(self):pass
+        monkeypatch.setattr(api,'get_db_connection',Connection)
+        def fail(*args):raise GmailReadError('gmail_authorization_required')
+        monkeypatch.setattr(api.gmail,'finish',fail)
+        app=Flask(__name__)
+        with caplog.at_level(logging.WARNING), app.test_request_context('/callback?code=private-code&state=private-state'):
+            response=api.gmail_callback_response()
+        assert response.status_code==302
+>       assert 'gmail_authorization_required' in caplog.text
+E       AssertionError: assert 'gmail_authorization_required' in ''
+E        +  where '' = <_pytest.logging.LogCaptureFixture object at 0x10624ff50>.text
+
+tests/test_outreach_gmail_callback_diagnostics.py:19: AssertionError
+______________ test_callback_never_logs_unknown_exception_content ______________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x1079bc590>
+caplog = <_pytest.logging.LogCaptureFixture object at 0x1079bf710>
+
+    def test_callback_never_logs_unknown_exception_content(monkeypatch,caplog):
+        from api import outreach_mail_api as api
+        class Connection:
+            def cursor(self):return object()
+            def rollback(self):pass
+            def close(self):pass
+        monkeypatch.setattr(api,'get_db_connection',Connection)
+        def fail(*args):raise RuntimeError('secret-provider-response')
+        monkeypatch.setattr(api.gmail,'finish',fail)
+        app=Flask(__name__)
+        with caplog.at_level(logging.WARNING),app.test_request_context('/callback?code=private&state=private'):
+            response=api.gmail_callback_response()
+        assert response.status_code==302
+>       assert 'RuntimeError' in caplog.text
+E       AssertionError: assert 'RuntimeError' in ''
+E        +  where '' = <_pytest.logging.LogCaptureFixture object at 0x1079bf710>.text
+
+tests/test_outreach_gmail_callback_diagnostics.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_gmail_callback_diagnostics.py::test_callback_logs_only_safe_reason_without_code_state_or_provider_text
+FAILED tests/test_outreach_gmail_callback_diagnostics.py::test_callback_never_logs_unknown_exception_content
+2 failed in 0.45s

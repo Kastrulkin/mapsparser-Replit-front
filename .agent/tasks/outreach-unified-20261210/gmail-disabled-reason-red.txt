@@ -1,0 +1,54 @@
+..F                                                                      [100%]
+=================================== FAILURES ===================================
+____ test_disabled_gmail_api_is_reported_without_asking_for_reauthorization ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110167d90>
+
+    def test_disabled_gmail_api_is_reported_without_asking_for_reauthorization(monkeypatch):
+        import pytest
+        from services import outreach_gmail_reader as gmail
+        class Response:
+            status_code=403
+            def json(self):return {'error':{'errors':[{'reason':'accessNotConfigured','message':'private provider text'}]}}
+        monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+        with pytest.raises(GmailReadError,match='^gmail_api_not_enabled$'):
+>           gmail.GmailReader('private').get('profile')
+
+tests/test_outreach_gmail_callback_diagnostics.py:48: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <services.outreach_gmail_reader.GmailReader object at 0x106e982d0>
+resource = 'profile', params = None
+
+    def get(self, resource, params=None):
+        self.calls += 1
+        if self.calls > 120:
+            raise GmailReadError('gmail_read_budget_exceeded')
+        response = requests.get(API+'/'+resource, params=params,
+            headers={'Authorization':'Bearer '+self.token}, timeout=(10,30))
+        if response.status_code in {401,403}:
+>           raise GmailReadError('gmail_authorization_required')
+E           services.outreach_gmail_reader.GmailReadError: gmail_authorization_required
+
+src/services/outreach_gmail_reader.py:77: GmailReadError
+
+During handling of the above exception, another exception occurred:
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0x110167d90>
+
+    def test_disabled_gmail_api_is_reported_without_asking_for_reauthorization(monkeypatch):
+        import pytest
+        from services import outreach_gmail_reader as gmail
+        class Response:
+            status_code=403
+            def json(self):return {'error':{'errors':[{'reason':'accessNotConfigured','message':'private provider text'}]}}
+        monkeypatch.setattr(gmail.requests,'get',lambda *args,**kwargs:Response())
+>       with pytest.raises(GmailReadError,match='^gmail_api_not_enabled$'):
+E       AssertionError: 
+E       - gmail_authorization_required
+E       + gmail_api_not_enabled
+
+tests/test_outreach_gmail_callback_diagnostics.py:47: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_outreach_gmail_callback_diagnostics.py::test_disabled_gmail_api_is_reported_without_asking_for_reauthorization
+1 failed, 2 passed in 0.63s

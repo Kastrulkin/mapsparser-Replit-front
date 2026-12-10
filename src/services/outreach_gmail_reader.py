@@ -3,6 +3,7 @@ import base64
 import hashlib
 import html
 import json
+import logging
 import os
 import re
 import secrets
@@ -48,6 +49,10 @@ def begin(cursor, sender_id, user_id):
 def tokens(data):
     response = requests.post('https://oauth2.googleapis.com/token', data=data, timeout=(10,30))
     if response.status_code != 200:
+        try:reason=response.json().get('error')
+        except ValueError:reason=None
+        safe_reason=reason if isinstance(reason,str) and reason in {'invalid_client','invalid_grant','invalid_scope','unauthorized_client','access_denied'} else 'unknown'
+        logging.getLogger(__name__).warning('Gmail token exchange rejected: status=%s reason=%s',response.status_code,safe_reason)
         raise GmailReadError('gmail_authorization_required')
     result = response.json()
     if not result.get('access_token'):
@@ -74,6 +79,16 @@ class GmailReader:
         response = requests.get(API+'/'+resource, params=params,
             headers={'Authorization':'Bearer '+self.token}, timeout=(10,30))
         if response.status_code in {401,403}:
+            reasons=set()
+            try:
+                error=response.json().get('error')
+                if isinstance(error,dict):
+                    reasons.update(item.get('reason') for item in error.get('errors') or [] if isinstance(item,dict) and isinstance(item.get('reason'),str))
+                    reasons.update(item.get('reason') for item in error.get('details') or [] if isinstance(item,dict) and isinstance(item.get('reason'),str))
+            except ValueError:pass
+            safe_reasons=sorted(reasons & {'accessNotConfigured','SERVICE_DISABLED','insufficientPermissions','ACCESS_TOKEN_SCOPE_INSUFFICIENT','authError','dailyLimitExceeded','userRateLimitExceeded','rateLimitExceeded','domainPolicy'})
+            logging.getLogger(__name__).warning('Gmail read rejected: status=%s reasons=%s',response.status_code,','.join(safe_reasons) or 'unknown')
+            if reasons & {'accessNotConfigured','SERVICE_DISABLED'}:raise GmailReadError('gmail_api_not_enabled')
             raise GmailReadError('gmail_authorization_required')
         if response.status_code == 429 or response.status_code >= 500:
             raise GmailReadError('gmail_temporarily_unavailable')
