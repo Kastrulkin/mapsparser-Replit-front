@@ -365,6 +365,78 @@ def dispatch_due_social_posts(batch_size: int = 20, business_id: str = "") -> di
         "result_summaries_en": _social_dispatch_result_summaries(details, False),
     }
 
+
+def dispatch_due_yandex_browser_posts(batch_size: int = 1) -> dict[str, Any]:
+    """Run at most one explicitly adopted Yandex browser pilot.
+
+    This is intentionally separate from the normal social dispatcher: a queued
+    historic map post is inert unless its own immutable pilot gate is enabled.
+    """
+    limit = max(1, min(int(batch_size or 1), 1))
+    db = DatabaseManager()
+    cursor = db.conn.cursor()
+    try:
+        ensure_social_post_tables(cursor)
+        cursor.execute(
+            """SELECT id, business_id FROM social_posts
+               WHERE platform='yandex_maps' AND publish_mode='local_supervised_browser' AND status='queued'
+                 AND approved_at IS NOT NULL AND approval_id IS NOT NULL
+                 AND scheduled_for <= NOW()
+                 AND metadata_json->'yandex_browser_publish'->>'enabled'='true'
+                 AND metadata_json->'yandex_browser_publish'->>'pilot'='true'
+                 AND jsonb_typeof(metadata_json->'approval_publish_snapshot')='object'
+               ORDER BY scheduled_for, id LIMIT %s""",
+            (limit,),
+        )
+        rows = [_row_to_dict(cursor, row) for row in cursor.fetchall() or []]
+    finally:
+        db.close()
+    posts: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for item in rows:
+        try:
+            owner_id = _owner_id_for_business(str(item.get("business_id") or ""))
+            if not owner_id:
+                raise RuntimeError("business owner not found")
+            posts.append(publish_social_post(owner_id, str(item.get("id") or "")))
+        except Exception:
+            failed.append({"id": str(item.get("id") or ""), "error": str(sys.exc_info()[1])})
+    return {"picked": len(rows), "posts": posts, "failed": failed, "pilot_only": True}
+
+
+def reconcile_due_yandex_browser_posts(batch_size: int = 1) -> dict[str, Any]:
+    """Check one stale browser attempt without creating a second publish intent."""
+    limit = max(1, min(int(batch_size or 1), 1))
+    db = DatabaseManager()
+    cursor = db.conn.cursor()
+    try:
+        ensure_social_post_tables(cursor)
+        cursor.execute(
+            """SELECT id, business_id FROM social_posts
+               WHERE platform='yandex_maps' AND publish_mode='local_supervised_browser' AND status='publishing'
+                 AND metadata_json->'yandex_browser_publish'->>'enabled'='true'
+                 AND metadata_json->'yandex_browser_publish'->>'pilot'='true'
+                 AND jsonb_typeof(metadata_json->'approval_publish_snapshot')='object'
+                 AND jsonb_typeof(metadata_json->'publish_attempt')='object'
+                 AND updated_at <= NOW() - INTERVAL '120 seconds'
+               ORDER BY updated_at, id LIMIT %s""",
+            (limit,),
+        )
+        rows = [_row_to_dict(cursor, row) for row in cursor.fetchall() or []]
+    finally:
+        db.close()
+    posts: list[dict[str, Any]] = []
+    failed: list[dict[str, str]] = []
+    for item in rows:
+        try:
+            owner_id = _owner_id_for_business(str(item.get("business_id") or ""))
+            if not owner_id:
+                raise RuntimeError("business owner not found")
+            posts.append(reconcile_yandex_browser_publication(owner_id, str(item.get("id") or "")))
+        except Exception:
+            failed.append({"id": str(item.get("id") or ""), "error": str(sys.exc_info()[1])})
+    return {"picked": len(rows), "posts": posts, "failed": failed, "reconciliation_only": True}
+
 def _dispatch_live_api_preflight_block(user_id: str, post_id: str) -> dict[str, Any] | None:
     db = DatabaseManager()
     cursor = db.conn.cursor()

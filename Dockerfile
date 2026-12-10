@@ -136,6 +136,7 @@ COPY --from=frontend-builder /opt/localos/website-seo /opt/localos/website-seo
 COPY entrypoint.sh /app/entrypoint.sh
 RUN set -eux; \
     chmod +x /app/entrypoint.sh \
+    && install -d -m 0700 -o localos -g localos /home/localos/browser-state \
     && mkdir -p /app/debug_data /app/uploads /app/operator_audio /home/localos/.cache /ms-playwright \
     && chown -R localos:localos /app/debug_data /app/uploads /app/operator_audio /home/localos
 

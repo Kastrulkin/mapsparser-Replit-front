@@ -1,0 +1,37 @@
+name: localos-yandex-login
+services:
+  yandex-browser:
+    image: localos-yandex-browser:20261210
+    command: [gunicorn, --bind, '0.0.0.0:8096', --workers, '1', --threads, '6', --timeout, '60', --access-logfile, /dev/null, --no-control-socket, 'browser_engine.admin_server:app']
+    init: true
+    restart: unless-stopped
+    user: '10001:10001'
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+      - seccomp=./seccomp.json
+    env_file: /etc/localos/yandex-browser.env
+    environment:
+      LOCALOS_YANDEX_PROFILE: /home/browser/state/yandex
+      LOCALOS_CHROMIUM_BINARY: /root/.cache/ms-playwright/chromium-1234/chrome-linux64/chrome
+    volumes:
+      - /opt/seo-app/src/services/browser_engine:/runner/browser_engine:ro
+      - /opt/seo-app/data/yandex-browser-state:/home/browser/state
+    tmpfs:
+      - /tmp:size=134217728,mode=1777
+      - /home/browser/.cache:size=33554432,uid=10001,gid=10001
+      - /home/browser/.config:size=8388608,uid=10001,gid=10001
+    shm_size: 128m
+    mem_limit: 896m
+    cpus: 0.75
+    pids_limit: 192
+    ulimits:
+      core: 0
+    networks:
+      localos:
+        aliases: [yandex-browser]
+networks:
+  localos:
+    external: true
+    name: seo-app_default

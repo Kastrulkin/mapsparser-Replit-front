@@ -331,6 +331,7 @@ export type SocialSupervisedSafetyContract = {
 };
 
 export type SocialPostMetadata = {
+  browser_check?: { result: string; finished_at: string; attempts: number; retry_at: string | null };
   supervised_publish?: {
     handoff_state?: {
       state?: string;

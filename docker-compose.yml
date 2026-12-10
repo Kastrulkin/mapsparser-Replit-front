@@ -43,6 +43,7 @@ services:
         VITE_BROWSER_COOKIE_AUTH_ENABLED: ${VITE_BROWSER_COOKIE_AUTH_ENABLED:-false}
     restart: unless-stopped
     environment:
+      LOCALOS_YANDEX_PREFLIGHT_BUSINESSES: ${LOCALOS_YANDEX_PREFLIGHT_BUSINESSES:-}
       MAX_ENABLED: ${MAX_ENABLED:-false}
       MAX_PUBLISH_ENABLED: ${MAX_PUBLISH_ENABLED:-false}
       MAX_PUBLISH_CHAT_IDS: ${MAX_PUBLISH_CHAT_IDS:-}
@@ -352,6 +353,8 @@ services:
       - path: ./config/yougile.env
         required: false
     environment:
+      LOCALOS_YANDEX_PREFLIGHT_BUSINESSES: ${LOCALOS_YANDEX_PREFLIGHT_BUSINESSES:-}
+      LOCALOS_YANDEX_PROFILE: /home/localos/browser-state/yandex
       OUTREACH_CONTINUATION_ENABLED: ${OUTREACH_CONTINUATION_ENABLED:-false}
       OUTREACH_CONTINUATION_BUSINESS_IDS: ${OUTREACH_CONTINUATION_BUSINESS_IDS:-}
       MAX_ENABLED: ${MAX_ENABLED:-false}
@@ -637,6 +640,7 @@ services:
       MEDIA_S3_SECRET_ACCESS_KEY: ${MEDIA_S3_SECRET_ACCESS_KEY:-}
       MEDIA_S3_PUBLIC_BASE_URL: ${MEDIA_S3_PUBLIC_BASE_URL:-}
     volumes:
+      - browser_state:/home/localos/browser-state
       - ./debug_data:/app/debug_data
       - ./src:/app/src:ro
       - ./debug_data/media_uploads:/app/debug_data/media_uploads
@@ -655,6 +659,9 @@ services:
   operator-worker:
     extends:
       service: worker
+    volumes:
+      - type: tmpfs
+        target: /home/localos/browser-state
     command: ["python", "-u", "src/operator_worker.py"]
 
   telegram-bot:
@@ -751,6 +758,7 @@ services:
       - if [ -z "$$TELEGRAM_BOT_TOKEN" ]; then echo "Telegram owner-bot is disabled because TELEGRAM_BOT_TOKEN is empty"; exec sleep infinity; else exec python src/telegram_bot.py; fi
 
 volumes:
+  browser_state:
   pgdata:
   redisdata:
 

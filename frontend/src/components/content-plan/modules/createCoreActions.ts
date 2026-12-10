@@ -715,6 +715,20 @@ export const useCoreActions = (scope) => {
     }
   };
 
+  const retryCabinetCheck = async (post: SocialPost) => {
+    setSocialBusyAction(`cabinet-check:${post.id}`);
+    setError('');
+    try {
+      await newAuth.makeRequest(`/social-posts/${encodeURIComponent(post.id)}/retry-cabinet-check`, { method: 'POST' });
+      if (currentPlan?.id) await loadSocialPosts(currentPlan.id);
+      setActionSummary({ tone: 'success', text_ru: 'Проверка кабинета поставлена в очередь.', text_en: 'Cabinet check queued.' });
+    } catch (error) {
+      setError(error instanceof Error ? error.message : (isRu ? 'Не удалось повторить проверку' : 'Could not retry the check'));
+    } finally {
+      setSocialBusyAction('');
+    }
+  };
+
   const rehearseSocialPostPublish = async (post: SocialPost) => {
     setSocialBusyAction(`rehearsal:${post.id}`);
     setError('');
@@ -1104,7 +1118,7 @@ export const useCoreActions = (scope) => {
   return {
     loadPlans, openPlan, deletePlan, loadLearningMetrics, loadSocialRuntimeStatus, loadSocialPosts, loadContext, toggleMix,
     toggleSelectedItem, clearSelectedItems, generatePlan, saveItem, generateDraft, createNews, prepareSocialPosts, openSocialApprovalPreview,
-    approveSocialPostItem, executeSocialApprovalPreview, saveSocialPostText, openSocialQueuePreview, queueSocialPostItem, executeSocialQueuePreview, markSocialPostPublished, rehearseSocialPostPublish,
+    approveSocialPostItem, executeSocialApprovalPreview, saveSocialPostText, openSocialQueuePreview, queueSocialPostItem, executeSocialQueuePreview, markSocialPostPublished, retryCabinetCheck, rehearseSocialPostPublish,
     rehearseSelectedSocialPosts, markSupervisedPostBlocked, createSupervisedPostTask, checkOpenClawBrowserReadiness, checkApiChannelPreflight, checkTelegramPublishTargetProbe, copySocialPostText, copySocialWorkerEnv,
     recordSocialPostAttribution
   };

@@ -9,6 +9,22 @@ from typing import Any
 
 from database_manager import DatabaseManager
 from services.social_posts.approval_binding import current_snapshot_matches, snapshot_is_sendable, snapshot_is_well_formed
+from services.social_posts.yandex_schedule import yandex_scheduled_is_due
+
+
+def _is_enabled_yandex_browser_pilot(post: dict[str, Any]) -> bool:
+    metadata = _json_dict(post.get("metadata_json"))
+    gate = _json_dict(metadata.get("yandex_browser_publish"))
+    return (
+        str(post.get("platform") or "").strip() == "yandex_maps"
+        and str(post.get("publish_mode") or "").strip() == "local_supervised_browser"
+        and gate.get("enabled") is True
+        and gate.get("pilot") is True
+    )
+
+
+def _yandex_browser_due(post: dict[str, Any]) -> bool:
+    return yandex_scheduled_is_due(post.get("scheduled_for"))
 
 
 def _publish_attempt_fingerprint(post: dict[str, Any]) -> str:
@@ -90,9 +106,11 @@ def _claim_social_post_publish(user_id: str, post_id: str) -> dict[str, Any]:
             return post
         if current_status not in {"approved", "queued"} or not post.get("approved_at") or not post.get("approval_id"):
             raise PermissionError("Перед внешней публикацией нужно подтверждение человека")
+        if _is_enabled_yandex_browser_pilot(post) and not _yandex_browser_due(post):
+            raise ValueError("Публикация Яндекс ещё не наступила по расписанию.")
         metadata = _json_dict(post.get("metadata_json"))
         snapshot = metadata.get("approval_publish_snapshot")
-        if str(post.get("publish_mode") or "").strip() == "api" and (
+        if (str(post.get("publish_mode") or "").strip() == "api" or _is_enabled_yandex_browser_pilot(post)) and (
             not snapshot_is_sendable(snapshot, post) or not current_snapshot_matches(cursor, post, snapshot)
         ):
             updated = _invalidate_approval_binding(cursor, post, "approval_snapshot_missing_or_drifted")
@@ -149,11 +167,11 @@ def _claim_social_post_publish(user_id: str, post_id: str) -> dict[str, Any]:
         validate_content_rules(cursor, post, user_id)
         platform = str(post.get("platform") or "").strip()
         publish_mode = str(post.get("publish_mode") or "").strip()
-        if platform in BROWSER_OR_MANUAL_PLATFORMS:
+        if platform in BROWSER_OR_MANUAL_PLATFORMS and not _is_enabled_yandex_browser_pilot(post):
             updated = _create_supervised_publish_task(cursor, post)
             db.conn.commit()
             return updated
-        if publish_mode != "api":
+        if publish_mode != "api" and not _is_enabled_yandex_browser_pilot(post):
             cursor.execute(
                 """
                 UPDATE social_posts
@@ -202,6 +220,7 @@ def _claim_social_post_publish(user_id: str, post_id: str) -> dict[str, Any]:
               AND status IN ('approved', 'queued')
               AND approved_at IS NOT NULL
               AND approval_id = %s
+              AND (platform <> 'yandex_maps' OR (scheduled_for IS NOT NULL AND scheduled_for <= NOW()))
               AND NULLIF(BTRIM(COALESCE(provider_post_id, '')), '') IS NULL
               AND NULLIF(BTRIM(COALESCE(provider_post_url, '')), '') IS NULL
             RETURNING *
@@ -240,10 +259,16 @@ def _finalize_social_post_publish(user_id: str, post_id: str, attempt_id: str, p
         attempt["provider_outcome"] = outcome
         metadata["publish_attempt"] = attempt
         metadata.update(_json_dict(publish_result.get("metadata_json")))
+        if outcome == "accepted" and _is_enabled_yandex_browser_pilot(post) and str(publish_result.get("status") or "").strip() not in {"published", "pending_moderation"}:
+            outcome = "uncertain"
+            attempt["state"] = outcome
+            attempt["provider_outcome"] = outcome
+            metadata["publish_attempt"] = attempt
         if outcome == "accepted":
-            next_status = "published"
-            published_at = datetime.now(timezone.utc)
-            attempt["accepted_at"] = published_at.isoformat()
+            pending_moderation = str(publish_result.get("status") or "").strip() == "pending_moderation"
+            next_status = "publishing" if pending_moderation else "published"
+            published_at = None if pending_moderation else datetime.now(timezone.utc)
+            attempt["accepted_at"] = datetime.now(timezone.utc).isoformat()
             attempt["receipt"] = {
                 "provider_post_id": str(publish_result.get("provider_post_id") or "").strip(),
                 "provider_post_url": str(publish_result.get("provider_post_url") or "").strip(),
@@ -298,7 +323,7 @@ def _finalize_social_post_publish(user_id: str, post_id: str, attempt_id: str, p
             if str(current.get("status") or "").strip() == "publishing":
                 current["next_action"] = "reconcile_publication"
             return current
-        if outcome == "accepted":
+        if outcome == "accepted" and next_status == "published":
             _record_knowledge_publish_event(cursor, updated, user_id, "provider_api")
         db.conn.commit()
         return updated
@@ -354,10 +379,58 @@ def publish_social_post(user_id: str, post_id: str) -> dict[str, Any]:
                 current["next_action"] = "reconcile_publication"
             return current
         try:
-            publish_result = _publish_api_post(cursor, current, approved_snapshot)
+            if _is_enabled_yandex_browser_pilot(current):
+                if not _yandex_browser_due(current):
+                    publish_result = {
+                        "publish_outcome": "not_attempted",
+                        "status": "failed",
+                        "last_error": "yandex_browser_schedule_not_due",
+                        "metadata_json": {"provider_status": "schedule_not_due"},
+                    }
+                else:
+                    from services.yandex_browser_publisher import publish_yandex_browser_post
+                    publish_result = publish_yandex_browser_post(cursor, current, approved_snapshot, attempt_id)
+            else:
+                publish_result = _publish_api_post(cursor, current, approved_snapshot)
         except Exception:
             publish_result = {"publish_outcome": "uncertain", "metadata_json": {"provider_status": "publish_exception"}}
         return _finalize_social_post_publish(user_id, post_id, attempt_id, publish_result)
+    finally:
+        try:
+            cursor.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (_publish_advisory_key(post_id),))
+        except Exception:
+            pass
+        db.close()
+
+
+def reconcile_yandex_browser_publication(user_id: str, post_id: str) -> dict[str, Any]:
+    """Reconcile only a durable existing browser attempt; never submit again."""
+    db = DatabaseManager()
+    cursor = db.conn.cursor()
+    try:
+        db.conn.set_session(autocommit=True)
+        cursor.execute("SELECT pg_try_advisory_lock(hashtextextended(%s, 0))", (_publish_advisory_key(post_id),))
+        if not _advisory_lock_granted(cursor.fetchone()):
+            current = _load_post_for_user(cursor, user_id, post_id)
+            current["next_action"] = "reconcile_publication"
+            return current
+        current = _load_post_for_write(cursor, user_id, post_id)
+        metadata = _json_dict(current.get("metadata_json"))
+        attempt = _json_dict(metadata.get("publish_attempt"))
+        attempt_id = str(attempt.get("id") or "").strip()
+        snapshot = _json_dict(attempt.get("approval_snapshot"))
+        if (
+            str(current.get("status") or "").strip() != "publishing"
+            or not _is_enabled_yandex_browser_pilot(current)
+            or not attempt_id
+            or str(attempt.get("approval_id") or "") != str(current.get("approval_id") or "")
+            or not snapshot_is_well_formed(snapshot, current)
+        ):
+            current["next_action"] = "reconcile_publication"
+            return current
+        from services.yandex_browser_publisher import reconcile_yandex_browser_post
+        result = reconcile_yandex_browser_post(current, snapshot, attempt_id)
+        return _finalize_social_post_publish(user_id, post_id, attempt_id, result)
     finally:
         try:
             cursor.execute("SELECT pg_advisory_unlock(hashtextextended(%s, 0))", (_publish_advisory_key(post_id),))

@@ -746,3 +746,7 @@ def delete_business(business_id):
         print(f"❌ Ошибка удаления бизнеса: {exc}")
         traceback.print_exc()
         return jsonify({"error": str(exc)}), 500
+
+# Browser login reuses this blueprint's existing superadmin authorization boundary.
+from api.yandex_browser_admin import register_yandex_browser_routes
+register_yandex_browser_routes(superadmin_business_bp, _require_superadmin)
