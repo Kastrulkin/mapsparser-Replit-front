@@ -1,3 +1,4 @@
+import { useEffect, type ReactNode } from 'react';
 import { render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -12,11 +13,22 @@ vi.mock('@/lib/auth_new', () => ({
   },
 }));
 
-vi.mock('@/components/FinanceFirstStep', () => ({
-  default: () => <div data-testid="finance-workspace" />,
+const { financeState } = vi.hoisted(() => ({ financeState: { dailyActive: false } }));
+
+vi.mock('@/components/FinanceDailyPanel', () => ({
+  FinanceDailyPanel: ({ onActive }: { onActive: (active: boolean) => void }) => {
+    useEffect(() => onActive(financeState.dailyActive), [onActive]);
+    return null;
+  },
 }));
 
-vi.mock('@/components/FinanceImportPanel', () => ({ default: () => null }));
+vi.mock('@/components/FinanceFirstStep', () => ({
+  default: ({ setupTools }: { setupTools: ReactNode }) => <div data-testid="finance-setup">{setupTools}</div>,
+}));
+
+vi.mock('@/components/FinanceImportPanel', () => ({
+  default: ({ language }: { language?: string }) => <div data-testid="import-language">{language}</div>,
+}));
 vi.mock('@/components/FinanceThresholdsPanel', () => ({ default: () => null }));
 vi.mock('@/components/FinancialMetrics', () => ({ default: () => null }));
 vi.mock('@/components/ROICalculator', () => ({ default: () => null }));
@@ -31,9 +43,10 @@ describe('FinancePage localization', () => {
     vi.mocked(newAuth.makeRequest).mockResolvedValue({ requests: [], data_health: null });
   });
 
-  it('renders the finance page heading in German', async () => {
+  it.each([false, true])('passes German to finance import when daily mode is %s', async (dailyActive) => {
+    financeState.dailyActive = dailyActive;
     render(
-      <MemoryRouter initialEntries={['/dashboard/finance']}>
+      <MemoryRouter initialEntries={['/dashboard/finance?tab=import']}>
         <LanguageProvider>
           <Routes>
             <Route element={<ContextRoute />}>
@@ -45,6 +58,7 @@ describe('FinancePage localization', () => {
     );
 
     expect(await screen.findByRole('heading', { name: 'Finanzen' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Финансы' })).not.toBeInTheDocument();
+    expect(screen.getByTestId('import-language')).toHaveTextContent(/^de$/);
+    expect(Boolean(screen.queryByTestId('finance-setup'))).toBe(!dailyActive);
   });
 });
