@@ -177,4 +177,7 @@ it('shows the journal setup and its empty state in Spanish', () => {
   expect(screen.getByText(/La siguiente ejecución usará la versión v3/)).toBeVisible();
   expect(screen.getByText('Resultado:')).toBeVisible();
   expect(screen.getByText('El registro aparecerá tras la ejecución')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Resultado rechazado' }));
+  expect(noop).toHaveBeenCalledWith('approval_rejected');
+  expect(screen.getByRole('button', { name: 'Guardar comentario' })).toBeDisabled();
 });
