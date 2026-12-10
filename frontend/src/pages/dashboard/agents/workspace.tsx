@@ -16,7 +16,7 @@ import {
 	Workflow,
 	Zap
 } from 'lucide-react';
-import { formatVersionDate, humanizeLearningTrigger, humanizeVersionAction, humanizeVersionState } from './workspace.logic';
+import { formatVersionDate, humanizeLearningTrigger, humanizeVersionAction, humanizeVersionState, versionDiffFields, versionDiffSummary } from './workspace.logic';
 
 import {
 	DashboardEmptyState,
@@ -1260,13 +1260,9 @@ export const VersionSummary = ({
             const versionNumber = getVersionNumber(version);
             const versionId = typeof version.id === 'string' ? version.id : '';
             const isActive = Boolean(version.is_active) || Boolean(versionId && versionId === activeVersionId);
-            const summaryValue = version.diff_from_previous && typeof version.diff_from_previous === 'object' && 'summary' in version.diff_from_previous
-              ? version.diff_from_previous.summary
-              : '';
-            const summary = typeof summaryValue === 'string' ? summaryValue : '';
-            const diffValue = version.diff_from_previous && typeof version.diff_from_previous === 'object' ? version.diff_from_previous : {};
-            const changedFieldsValue = 'changed_fields' in diffValue ? diffValue.changed_fields : [];
-            const changedFields = Array.isArray(changedFieldsValue) ? changedFieldsValue.map((item) => humanizeMeta(String(item))) : [];
+            const diff = version.diff_from_previous && typeof version.diff_from_previous === 'object' ? version.diff_from_previous : {};
+            const changedFields = versionDiffFields('changed_fields' in diff ? diff.changed_fields : [], language);
+            const summary = versionDiffSummary('summary' in diff ? diff.summary : undefined, changedFields.length, language);
             const createdAt = typeof version.created_at === 'string' ? version.created_at : '';
             const versionRole = isActive ? activeLabel : index === 0 ? candidate : previous;
             return (
@@ -1278,9 +1274,9 @@ export const VersionSummary = ({
                 {summary ? <div className="mt-1 text-slate-500">{summary}</div> : null}
                 {changedFields.length ? (
                   <div className="mt-2 flex flex-wrap gap-1">
-                    {changedFields.slice(0, 4).map((field) => (
+                    {changedFields.map(({ field, label }) => (
                       <span key={`${versionId}-${field}`} className="rounded-full bg-white px-2 py-0.5 text-[11px] text-slate-600 ring-1 ring-slate-200">
-                        {field}
+                        {label}
                       </span>
                     ))}
                   </div>

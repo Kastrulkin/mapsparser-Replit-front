@@ -1,3 +1,4 @@
+import { versionDiffFields, versionDiffSummary } from './workspace.logic';
 import { automationFeedbackCopy } from '@/i18n/automationFeedbackCopy';
 import { automationReviewCopy } from '@/i18n/automationReviewCopy';
 import { automationActionPlanCopy } from '@/i18n/automationActionPlanCopy';
@@ -141,12 +142,14 @@ export const AgentRunReviewPanel = ({
   onRollbackFeedbackVersion: (versionId: string) => void;
 }) => {
   const language = useContext(LanguageContext)?.language || 'ru';
+  const changedFields = versionDiffFields(feedbackVersionNotice?.diff?.changed_fields, language);
+  const diffSummary = versionDiffSummary(feedbackVersionNotice?.diff?.summary, changedFields.length, language);
   const [journalTitle, description, nextVersion, setup, extract, rules, unset, used, connected, empty, emptyHelp] = automationReviewCopy[language];
   const [, , , task, sources] = automationJournalCopy[language];
   const [, , , , [result]] = automationRunProgressCopy[language];
   const journal = review?.journal && review.journal.length ? review.journal : buildJournalFromSections(review?.sections || []);
   const [feedbackTitle, feedbackHelp, feedbackPrompt, save, candidate, feedback, active, rolledBack,
-    waiting, change, changes, rollback, edit, rejected, poor, error, comment] = automationFeedbackCopy[language];
+    waiting, change, , rollback, edit, rejected, poor, error, comment] = automationFeedbackCopy[language];
   const enable = automationNextStepCopy[language][6];
   const feedbackLabels = new Map([
     ['manual_edit', edit], ['approval_rejected', rejected], ['bad_outcome', poor],
@@ -245,14 +248,14 @@ export const AgentRunReviewPanel = ({
             <StatusBadge status={noticeState === 'active' ? 'active' : noticeState === 'rolled_back' ? 'paused' : 'needs_approval'} />
           </div>
           <div className="mt-1">{change}: {feedbackVersionNotice.feedback}</div>
-          {feedbackVersionNotice.diff?.summary ? (
-            <div className="mt-1">{changes}: {feedbackVersionNotice.diff.summary}</div>
+          {diffSummary ? (
+            <div className="mt-1">{diffSummary}</div>
           ) : null}
-          {feedbackVersionNotice.diff?.changed_fields?.length ? (
+          {changedFields.length ? (
             <div className="mt-2 flex flex-wrap gap-1">
-              {feedbackVersionNotice.diff.changed_fields.slice(0, 5).map((field) => (
+              {changedFields.map(({ field, label }) => (
                 <span key={`${noticeVersionId}-${field}`} className="rounded-full bg-white px-2 py-0.5 text-[11px] text-slate-700 ring-1 ring-slate-200">
-                  {humanizeMeta(field)}
+                  {label}
                 </span>
               ))}
             </div>

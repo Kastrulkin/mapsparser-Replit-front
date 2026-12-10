@@ -230,11 +230,14 @@ it('displays French version history and keeps actions tied to the original versi
   const onActivateVersion = vi.fn();
   render(
     <LanguageContext.Provider value={{ language: 'fr', t: en, setLanguage: vi.fn() }}>
-      <VersionSummary versions={[{ id: 'candidate', version_number: 2, created_at: '2026-12-10T12:00:00Z' }]} latestVersionNumber={2} activeVersionId="" onActivateVersion={onActivateVersion} onRollbackVersion={vi.fn()} onStartVersionRun={vi.fn()} />
+      <VersionSummary versions={[{ id: 'candidate', version_number: 2, created_at: '2026-12-10T12:00:00Z', diff_from_previous: { summary: 'Изменено: Формат результата, Ручной контроль.', changed_fields: ['output_schema', 'approval_policy'] } }]} latestVersionNumber={2} activeVersionId="" onActivateVersion={onActivateVersion} onRollbackVersion={vi.fn()} onStartVersionRun={vi.fn()} />
       <LearningHistoryPanel learningEvents={[{ trigger_type: 'manual_edit', feedback: 'Note originale' }]} versionEvents={[{ action: 'rollback' }]} legacyMigration={{}} />
     </LanguageContext.Provider>,
   );
   expect(screen.getByText('Aucune version active')).toBeVisible();
+  expect(screen.getByText('Ces paramètres ont changé.')).toBeVisible();
+  expect(screen.getByText('Format du résultat')).toBeVisible();
+  expect(screen.getByText('Règles de validation')).toBeVisible();
   expect(screen.getByText(/^Créée le /)).toBeVisible();
   expect(screen.getByText('Retouche manuelle du texte')).toBeVisible();
   expect(screen.getByText('Note originale')).toBeVisible();

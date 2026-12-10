@@ -1,0 +1,23 @@
+import type { Language } from './LanguageContext.logic';
+
+type VersionDiffCopy = readonly [
+  created: string, unchanged: string, updated: string,
+  goal: string, inputs: string, steps: string, voice: string, actions: string, approval: string,
+  output: string, trigger: string, mode: string, schedule: string, sourceSettings: string,
+  limits: string, connections: string,
+];
+
+export const automationVersionDiffCopy: Record<Language, VersionDiffCopy> = {
+  ru: ['Создана первая версия агента.', 'Между версиями нет изменений.', 'Изменились следующие настройки.', 'Цель агента', 'Входные данные', 'Шаги сценария', 'Голос агента', 'Разрешённые действия', 'Правила согласования', 'Формат результата', 'Способ запуска', 'Режим работы', 'Расписание', 'Параметры источников', 'Лимиты', 'Источники данных'],
+  en: ['The first version was created.', 'There are no changes between these versions.', 'These settings changed.', 'Agent goal', 'Input data', 'Workflow steps', 'Agent voice', 'Allowed actions', 'Approval rules', 'Output format', 'Trigger', 'Run mode', 'Schedule', 'Source settings', 'Limits', 'Data sources'],
+  es: ['Se creó la primera versión.', 'No hay cambios entre estas versiones.', 'Se actualizaron estos ajustes.', 'Objetivo del agente', 'Datos de entrada', 'Pasos del flujo de trabajo', 'Voz del agente', 'Acciones permitidas', 'Reglas de aprobación', 'Formato del resultado', 'Inicio de la ejecución', 'Modo de ejecución', 'Horario', 'Configuración de las fuentes', 'Límites', 'Fuentes de datos'],
+  fr: ['La première version a été créée.', 'Ces deux versions sont identiques.', 'Ces paramètres ont changé.', 'Objectif de l’agent', 'Données d’entrée', 'Étapes du scénario', 'Ton de l’agent', 'Actions autorisées', 'Règles de validation', 'Format du résultat', 'Déclencheur', 'Mode d’exécution', 'Planning', 'Paramètres des sources', 'Limites', 'Sources de données'],
+  de: ['Die erste Version wurde erstellt.', 'Zwischen diesen Versionen gibt es keine Änderungen.', 'Diese Einstellungen wurden geändert.', 'Ziel des Agenten', 'Eingabedaten', 'Ablaufschritte', 'Stimme des Agenten', 'Erlaubte Aktionen', 'Freigaberegeln', 'Ergebnisformat', 'Auslöser', 'Ausführungsmodus', 'Zeitplan', 'Quelleneinstellungen', 'Grenzwerte', 'Datenquellen'],
+  el: ['Δημιουργήθηκε η πρώτη έκδοση.', 'Δεν υπάρχουν αλλαγές μεταξύ αυτών των εκδόσεων.', 'Άλλαξαν οι παρακάτω ρυθμίσεις.', 'Στόχος πράκτορα', 'Δεδομένα εισόδου', 'Βήματα ροής εργασίας', 'Φωνή πράκτορα', 'Επιτρεπόμενες ενέργειες', 'Κανόνες έγκρισης', 'Μορφή αποτελέσματος', 'Έναυσμα', 'Τρόπος εκτέλεσης', 'Πρόγραμμα', 'Ρυθμίσεις πηγών', 'Όρια', 'Πηγές δεδομένων'],
+  tr: ['İlk sürüm oluşturuldu.', 'Bu sürümler arasında değişiklik yok.', 'Şu ayarlar değişti.', 'Ajanın amacı', 'Girdi verileri', 'İş akışı adımları', 'Ajanın üslubu', 'İzin verilen işlemler', 'Onay kuralları', 'Sonuç biçimi', 'Başlatma koşulu', 'Çalıştırma biçimi', 'Zamanlama', 'Kaynak ayarları', 'Sınırlar', 'Veri kaynakları'],
+  ar: ['أُنشئ الإصدار الأول.', 'لا توجد تغييرات بين هذين الإصدارين.', 'تغيّرت هذه الإعدادات.', 'هدف الوكيل', 'بيانات الإدخال', 'خطوات سير العمل', 'نبرة الوكيل', 'الإجراءات المسموح بها', 'قواعد الموافقة', 'تنسيق النتيجة', 'شرط البدء', 'طريقة التشغيل', 'الجدول', 'إعدادات المصادر', 'الحدود', 'مصادر البيانات'],
+  th: ['สร้างเวอร์ชันแรกแล้ว', 'สองเวอร์ชันนี้ไม่มีการเปลี่ยนแปลง', 'การตั้งค่าต่อไปนี้มีการเปลี่ยนแปลง', 'เป้าหมายของเอเจนต์', 'ข้อมูลนำเข้า', 'ลำดับขั้นตอนงาน', 'น้ำเสียงของเอเจนต์', 'การดำเนินการที่อนุญาต', 'กฎการอนุมัติ', 'รูปแบบผลลัพธ์', 'เงื่อนไขเริ่มงาน', 'วิธีเริ่มงาน', 'กำหนดเวลา', 'การตั้งค่าแหล่งข้อมูล', 'ขีดจำกัด', 'แหล่งข้อมูล'],
+  hy: ['Ստեղծվել է առաջին տարբերակը։', 'Այս տարբերակների միջև փոփոխություններ չկան։', 'Փոխվել են հետևյալ կարգավորումները։', 'Գործակալի նպատակը', 'Մուտքային տվյալներ', 'Սցենարի քայլեր', 'Գործակալի տոնը', 'Թույլատրված գործողություններ', 'Հաստատման կանոններ', 'Արդյունքի ձևաչափ', 'Մեկնարկի պայման', 'Գործարկման եղանակ', 'Ժամանակացույց', 'Աղբյուրների կարգավորումներ', 'Սահմանաչափեր', 'Տվյալների աղբյուրներ'],
+  ha: ['An ƙirƙiri siga ta farko.', 'Babu canji tsakanin waɗannan sigogi.', 'Waɗannan saitunan sun canza.', 'Manufar wakili', 'Bayanan shigarwa', 'Matakan aikin', 'Yanayin maganar wakili', 'Ayyukan da aka yarda', 'Ƙa’idojin amincewa', 'Tsarin sakamako', 'Sharadin farawa', 'Hanyar gudanarwa', 'Jadawali', 'Saitunan majiyoyi', 'Iyakoki', 'Majiyoyin bayanai'],
+  kk: ['Агенттің алғашқы нұсқасы жасалды.', 'Бұл нұсқалардың арасында өзгеріс жоқ.', 'Мына баптаулар өзгерді.', 'Агент мақсаты', 'Кіріс деректері', 'Сценарий қадамдары', 'Агенттің сөйлеу мәнері', 'Рұқсат етілген әрекеттер', 'Растау ережелері', 'Нәтиже пішімі', 'Іске қосу шарты', 'Жұмыс режимі', 'Кесте', 'Дереккөз баптаулары', 'Шектеулер', 'Дереккөздер'],
+};
