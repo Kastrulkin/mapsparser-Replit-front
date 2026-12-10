@@ -15,6 +15,15 @@ from services.outreach_relationship_service import (
 )
 
 
+def set_reply_next_step(cursor, workstream_id, lifecycle, reason, step):
+    """Advance cold outreach without replacing a negotiated stage or manual task."""
+    cursor.execute("""UPDATE lead_workstreams SET lifecycle_status=%s,status_reason=%s,
+        next_step=COALESCE(NULLIF(BTRIM(next_step),''),%s),state_changed_at=NOW(),updated_at=NOW()
+        WHERE id=%s AND COALESCE(lifecycle_status,'discovered')=ANY(%s)
+          AND COALESCE(status,'') NOT IN ('tender','negotiating','converted','closed_lost','suppressed','disqualified')""",
+        (lifecycle,reason,step,workstream_id,['discovered','qualified','draft_ready','ready','approved','sent','waiting_reply','contacted','outreach_active','replied','needs_attention']))
+
+
 def record_campaign_inbound_reaction(
     cursor: Any,
     *,
@@ -124,16 +133,7 @@ def record_campaign_inbound_reaction(
             """,
             (classification, campaign_id),
         )
-        cursor.execute(
-            """
-            UPDATE lead_workstreams
-            SET lifecycle_status = 'needs_attention', status_reason = %s,
-                next_step = 'Проверить технический ответ', state_changed_at = NOW(),
-                updated_at = NOW()
-            WHERE id = %s
-            """,
-            (classification, queue_payload.get("workstream_id")),
-        )
+        set_reply_next_step(cursor,queue_payload.get("workstream_id"),'needs_attention',classification,'Проверить технический ответ')
     room_sync_enabled = str(os.getenv("OUTREACH_ROOM_SYNC_ENABLED") or "true").strip().lower() in {
         "1", "true", "yes", "on",
     }
@@ -280,16 +280,7 @@ def _stop_campaign_after_reply(
         """,
         (campaign_id,),
     )
-    cursor.execute(
-        """
-        UPDATE lead_workstreams
-        SET lifecycle_status = 'replied', status_reason = %s,
-            next_step = 'Ответить получателю вручную', state_changed_at = NOW(),
-            updated_at = NOW()
-        WHERE id = %s
-        """,
-        (classification, queue_payload.get("workstream_id")),
-    )
+    set_reply_next_step(cursor,queue_payload.get("workstream_id"),'replied',classification,'Ответить получателю вручную')
 
 
 def _record_learning(

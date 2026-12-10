@@ -474,9 +474,9 @@ def _quarantine_unmatched_scoped_message(sender, reply, scope_candidates):
             preflight_reason='prior_inbound_requires_review',error_text='prior_inbound_requires_review',updated_at=NOW()
             WHERE campaign_touch_id IN(SELECT id FROM outreach_campaign_touches WHERE campaign_id IN ({campaign_slots}))
             AND delivery_status IN ('queued','retry')""",tuple(campaigns))
-        cursor.execute(f"""UPDATE lead_workstreams SET lifecycle_status='needs_attention',
-            status_reason='prior_inbound_requires_review',next_step='Разобрать прежнее входящее до возобновления отправки',
-            state_changed_at=NOW(),updated_at=NOW() WHERE id IN ({workstream_slots})""",tuple(workstreams))
+        from services.outreach_inbound_service import set_reply_next_step
+        for workstream in workstreams:
+            set_reply_next_step(cursor,workstream,'needs_attention','prior_inbound_requires_review','Разобрать прежнее входящее до возобновления отправки')
         conn.commit()
         return True
     except Exception:
@@ -721,16 +721,8 @@ def _record_technical_event(
                 """,
                 (touch.get("campaign_id"),),
             )
-            cursor.execute(
-                """
-                UPDATE lead_workstreams
-                SET lifecycle_status = 'needs_attention', status_reason = 'out_of_office',
-                    next_step = 'Проверить дату возврата или возобновить вручную',
-                    state_changed_at = NOW(), updated_at = NOW()
-                WHERE id = %s
-                """,
-                (touch.get("workstream_id"),),
-            )
+            from services.outreach_inbound_service import set_reply_next_step
+            set_reply_next_step(cursor,touch.get("workstream_id"),'needs_attention','out_of_office','Проверить дату возврата или возобновить вручную')
         elif event_class in {"bounce", "permanent_delivery_failure"}:
             if touch.get("contact_point_id"):
                 cursor.execute(

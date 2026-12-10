@@ -72,7 +72,7 @@
   {
     "path": "src/services/outreach_email_reply_service.py",
     "before": "d135ba1f087e421c9f9c1c41a9f5c815d2c17f920d902288cfae725b17d490ac",
-    "after": "89e6f90b6dcc606e17698f17f2d1744a4b29a46e42900c6042a8118fbb9d075e"
+    "after": "1411cd1f01e966e21eff0e96a8f82a8bb2ef22c99121f5cda911948c9cbba444"
   },
   {
     "path": "src/services/outreach_gmail_reader.py",
@@ -83,6 +83,11 @@
     "path": "src/services/outreach_import_recovery.py",
     "before": null,
     "after": "6f37c3af854c2c9427ce296998f17adebca49339cde2b12fc4681a8b8596011a"
+  },
+  {
+    "path": "src/services/outreach_inbound_service.py",
+    "before": "2afa30b19e676fbaddb659dfc6f385b4454d14616c3c5583cd621751d0dc4006",
+    "after": "90c59522952c16c3b6813dde7a8dd1d3c0ae396a1395bb4269dd93bfa2466092"
   },
   {
     "path": "src/services/outreach_mail_history.py",

@@ -250,3 +250,17 @@ def test_native_rfc_reply_is_not_projected_twice_by_history(mail_db):
     c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
     save_thread(c,sender,provider_thread(),routes,'owner@example.test',('business','a'))
     c.execute('SELECT COUNT(*) n FROM outreach_inbound_events');assert c.fetchone()['n']==1
+
+
+def test_native_reply_and_technical_response_preserve_existing_tender_and_manual_task(mail_db):
+    from services.outreach_inbound_service import set_reply_next_step
+    conn,_,work,_=mail_db;c=conn.cursor()
+    c.execute('ALTER TABLE lead_workstreams ADD COLUMN status_reason TEXT,ADD COLUMN state_changed_at TIMESTAMPTZ,ADD COLUMN updated_at TIMESTAMPTZ')
+    set_reply_next_step(c,work,'replied','question','Ответить вручную')
+    set_reply_next_step(c,work,'needs_attention','out_of_office','Проверить автоответ')
+    c.execute('SELECT lifecycle_status,next_step,next_action_at FROM lead_workstreams WHERE id=%s',(work,));row=c.fetchone()
+    assert row['lifecycle_status']=='tender' and row['next_step']=='Согласовать ТЗ' and row['next_action_at']
+    c.execute("UPDATE lead_workstreams SET lifecycle_status='sent',status='waiting_reply' WHERE id=%s",(work,))
+    set_reply_next_step(c,work,'replied','question','Ответить вручную')
+    c.execute('SELECT lifecycle_status,next_step FROM lead_workstreams WHERE id=%s',(work,));row=c.fetchone()
+    assert row['lifecycle_status']=='replied' and row['next_step']=='Согласовать ТЗ'
