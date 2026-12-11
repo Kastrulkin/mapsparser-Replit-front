@@ -6,6 +6,7 @@ import os
 import json
 import uuid
 import re
+from contextlib import closing
 from datetime import datetime, timedelta
 from typing import List, Dict, Any, Optional, Any
 from psycopg2.extras import Json
@@ -1311,22 +1312,37 @@ class DatabaseManager:
             self.conn.rollback()
             raise
     
-    def get_all_businesses(self) -> List[Dict[str, Any]]:
-        """Получить все бизнесы (только для суперадмина) - только активные"""
-        cursor = self.conn.cursor()
+    def _admin_business_filter(self):
         moderation_filter = ""
         if self._businesses_has_column("moderation_status"):
             moderation_filter = " AND COALESCE(b.moderation_status, '') <> 'lead_outreach'"
         lead_parser_filter = self._lead_parser_business_filter("b.id")
-        cursor.execute(f"""
-            SELECT b.*, u.email as owner_email, u.name as owner_name
-            FROM businesses b
-            LEFT JOIN users u ON b.owner_id = u.id
+        return f"""
             WHERE (b.is_active = TRUE OR b.is_active IS NULL)
             AND COALESCE(b.entity_group, 'lead') IN ('client', 'internal', 'demo')
             AND LOWER(COALESCE(b.description, '')) NOT LIKE 'lead shadow business for outreach lead%%'
             {moderation_filter}
             {lead_parser_filter}
+        """
+
+    def get_admin_map_report_businesses(self):
+        with closing(self.conn.cursor()) as cursor:
+            cursor.execute(f"""
+                SELECT b.id, b.name, b.address, b.city, b.entity_group, b.yandex_url, n.name AS network_name
+                FROM businesses b LEFT JOIN networks n ON b.network_id = n.id
+                {self._admin_business_filter()}
+                ORDER BY lower(b.name), b.address, b.id
+            """)
+            return cursor.fetchall()
+
+    def get_all_businesses(self) -> List[Dict[str, Any]]:
+        """Получить все бизнесы (только для суперадмина) - только активные"""
+        cursor = self.conn.cursor()
+        cursor.execute(f"""
+            SELECT b.*, u.email as owner_email, u.name as owner_name
+            FROM businesses b
+            LEFT JOIN users u ON b.owner_id = u.id
+            {self._admin_business_filter()}
             ORDER BY b.created_at DESC
         """)
         rows = cursor.fetchall()

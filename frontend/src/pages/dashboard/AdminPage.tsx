@@ -57,7 +57,11 @@ const WebTrackingDiagnostics = lazy(() =>
 
 const YandexBrowserConnection = lazy(() => import('../../components/admin/YandexBrowserConnection').then(module => ({ default: module.YandexBrowserConnection })));
 
-type AdminTabId = 'yandexBrowser' | 'businesses' | 'companies' | 'subscriptions' | 'crmRequests' | 'agents' | 'agentApi' | 'tokens' | 'prompts' | 'patterns' | 'proxies' | 'parsing' | 'prospecting' | 'telegramRadar' | 'knowledge' | 'webTracking';
+const MapConnectionsReport = lazy(() =>
+  import('../../components/admin/MapConnectionsReport').then((module) => ({ default: module.MapConnectionsReport })),
+);
+
+type AdminTabId = 'yandexBrowser' | 'businesses' | 'companies' | 'subscriptions' | 'crmRequests' | 'agents' | 'agentApi' | 'tokens' | 'prompts' | 'patterns' | 'proxies' | 'parsing' | 'prospecting' | 'telegramRadar' | 'knowledge' | 'webTracking' | 'map-connections';
 interface Business {
   id: string;
   name: string;
@@ -385,6 +389,7 @@ const adminTabs: AdminTabConfig[] = [
   { id: 'patterns', label: 'Паттерны', icon: ShieldCheck },
   { id: 'proxies', label: 'Прокси', icon: Network },
   { id: 'parsing', label: 'Парсинг', icon: MapPin },
+  { id: 'map-connections', label: 'Подключения карт', icon: MapPin },
   { id: 'webTracking', label: 'Сайты', icon: Activity },
   { id: 'yandexBrowser', label: 'Яндекс.Бизнес', icon: Link2 },
 ];
@@ -398,6 +403,7 @@ const primaryAdminTabs: AdminTabConfig[] = [
 ];
 
 const toolsAdminTabs: AdminTabConfig[] = [
+  { id: 'map-connections', label: 'Подключения карт', icon: MapPin },
   { id: 'agents', label: 'Агенты', icon: Bot },
   { id: 'agentApi', label: 'Agent API', icon: KeyRound },
   { id: 'knowledge', label: 'Знания', icon: BookOpen },
@@ -673,7 +679,7 @@ export const AdminPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTabId>(() => (
     isAdminTabId(requestedTab) ? requestedTab : 'businesses'
   ));
-  const shouldLoadUsers = activeTab !== 'prospecting';
+  const shouldLoadUsers = !['prospecting', 'map-connections'].includes(activeTab);
   const [users, setUsers] = useState<UserWithBusinesses[]>([]);
   const [searchQuery, setSearchQuery] = useState('');
   const [loading, setLoading] = useState(true);
@@ -1969,6 +1975,13 @@ export const AdminPage: React.FC = () => {
             contentClassName="p-0"
           >
             <ProxyManagement />
+          </DashboardSection>
+        ) : activeTab === 'map-connections' ? (
+          <DashboardSection
+            title={activeTabConfig.label}
+            description="Статусы доступов и карточек по активным филиалам. По отчёту видно, где доступ требует внимания."
+          >
+            <MapConnectionsReport />
           </DashboardSection>
         ) : activeTab === 'parsing' ? (
           <DashboardSection

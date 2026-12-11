@@ -1,7 +1,9 @@
+import logging
 import secrets
 import sys
 import traceback
 import uuid
+from contextlib import closing
 from datetime import datetime
 
 from flask import Blueprint, jsonify, request
@@ -13,6 +15,7 @@ from database_manager import DatabaseManager
 
 
 superadmin_business_bp = Blueprint("superadmin_business_api", __name__)
+logger = logging.getLogger(__name__)
 
 
 def _auth_token_from_request():
@@ -289,6 +292,28 @@ def list_manual_access_grants():
     except Exception:
         print(f"❌ Ошибка загрузки ручных начислений: {sys.exc_info()[1]}")
         return jsonify({"success": False, "error": "Не удалось загрузить историю оплат вне LocalOS."}), 500
+    finally:
+        db.close()
+
+
+@superadmin_business_bp.route("/api/superadmin/map-connections", methods=["GET"])
+def admin_map_connections():
+    from services.admin_map_connections import build_report
+
+    db = DatabaseManager()
+    _, error_response = _require_superadmin(db)
+    if error_response:
+        return error_response
+    try:
+        businesses = db.get_admin_map_report_businesses()
+        with closing(db.conn.cursor()) as cursor:
+            report = build_report(cursor, businesses)
+        response = jsonify({"businesses": report})
+        response.headers["Cache-Control"] = "no-store"
+        return response
+    except Exception:
+        logger.exception("Unable to build admin map connection report")
+        return jsonify({"error": "Не удалось загрузить отчёт по картам."}), 503
     finally:
         db.close()
 
