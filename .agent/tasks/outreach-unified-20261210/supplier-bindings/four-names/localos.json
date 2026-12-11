@@ -1,0 +1,38 @@
+{
+  "updated": [
+    {
+      "lead_id": "aaa38dfc-2dc9-4fea-bcd7-ffabc7f4ba75",
+      "company_id": "bbcda91a-f631-46e7-b5e0-7ce79705a1b4",
+      "crm_id": "cmxiu01qm001k12flwc25ft5l",
+      "name": "Taxi Aeropuerto Valencia",
+      "source_url": "https://www.taxiaeropuertovalencia.es/contacto",
+      "duplicate_candidates": 0
+    },
+    {
+      "lead_id": "a9750db3-04fb-44ea-a1b2-ba5a77deb38c",
+      "company_id": "9e0ce645-29f0-4210-8a75-c783dbb45502",
+      "crm_id": "cmxiu01r0001m12fl4z0vl0a5",
+      "name": "Taxi Xàtiva",
+      "source_url": "https://www.taxixativa.es/aviso-legal/",
+      "duplicate_candidates": 0
+    },
+    {
+      "lead_id": "bc6c0cc1-5e52-4b38-92dc-a954daf14d32",
+      "company_id": "a5a0bb9e-dc25-4779-9c62-e23d5c152744",
+      "crm_id": "cmxiu01te002212fl7u55r24r",
+      "name": "Transporte Medina",
+      "source_url": "https://www.transportemedina.com/contacto/",
+      "duplicate_candidates": 0
+    },
+    {
+      "lead_id": "83c1e5f1-27f2-4481-8df1-5f463688bed4",
+      "company_id": "75ae3210-b159-4de1-bc67-254537751378",
+      "crm_id": "cmxiu01vj002g12flk9lgzq35",
+      "name": "Taxi Cullera",
+      "source_url": "https://cullerataxi.es/contacto/",
+      "duplicate_candidates": 0
+    }
+  ],
+  "history_workstreams_tasks_unchanged": true,
+  "sends": 0
+}

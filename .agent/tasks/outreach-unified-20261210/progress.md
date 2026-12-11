@@ -311,3 +311,8 @@ Gmail OAuth и полный импорт1956/2513 завершены;1804active,
 ## Последние55 иThomas закрыты — 11.12.2026
 
 Owner-authorized55canonicalCRMcards+55LocalOSprojections,1956active/0unlinked,2513messagesintact.152sourcekeysunique.Thomas currentexistingTransitcheckbound,dealpreservedseparately;Nov4overdueunchanged.4neutralnamesneedclarification.3providerreplays0/0/0,12freshscopes,all152detailschecked. No externaltasks/sends. Evidence supplier-bindings/final55/.
+
+
+## Имена четырёх карточек уточнены — 11.12.2026
+
+Exactemail official sources +4fullGmailthreads:TaxiAeropuertoValencia,TaxiXàtiva,TransporteMedina,TaxiCullera. Дубли0 поname/domain/email/phone вдвухCRM/registry;existingnamesupdated4+4,no newentities. LocalOS globalmessage/workstream/taskdigestsunchanged;bothsystemsreadbackverified. SourceURLs/receipts supplier-bindings/four-names/. Sends0.
