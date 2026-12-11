@@ -65,6 +65,34 @@ def test_attested_manual_send_is_separate_from_provider_origin_and_small_rate_is
     assert result['by_origin']=={'manual':2000}
     assert result['summary']['conversion_rate']==0.05
 
+def test_original_owner_confirmation_counts_without_inventing_a_provider_id_or_recording_time():
+    evidence={'status':'confirmed','evidence_kind':'user_confirmed','queue_id':'q','workstream_id':'a','channel':'vk','source_ref':{'draft_id':'original-transcript'},'reported_date':'2026-12-01','time_precision':'day'}
+    queue=[{'id':'q','workstream_id':'a','channel':'vk','delivery_status':'sent','provider_message_id':None,'sent_at':None,'manual_confirmation':evidence}]
+    result=aggregate([{'id':'a'}],[],queue,[],now=NOW)
+    assert result['summary']['sent']==1 and result['summary']['unverified_sends']==0
+    assert result['by_origin']=={'manual':1}
+    assert result['daily'][0]['date']=='2026-12-01'
+    assert queue[0]['provider_message_id'] is None and queue[0]['sent_at'] is None
+    queue[0]['delivery_status']='queued'
+    assert aggregate([{'id':'a'}],[],queue,[],now=NOW)['summary']['sent']==0
+
+def test_manual_confirmation_requires_exact_context_and_never_promotes_an_unresolved_record():
+    evidence={'status':'confirmed','evidence_kind':'user_confirmed','queue_id':'q','workstream_id':'other','channel':'telegram','source_ref':'draft','reported_date':'2026-12-01'}
+    queue=[{'id':'q','workstream_id':'a','channel':'telegram','delivery_status':'sent','manual_confirmation':evidence}]
+    assert aggregate([{'id':'a'}],[],queue,[],now=NOW)['summary']['unverified_sends']==1
+    evidence.update(workstream_id='a',status='needs_review')
+    assert aggregate([{'id':'a'}],[],queue,[],now=NOW)['summary']['sent']==0
+
+def test_control_messages_remain_visible_but_do_not_inflate_company_conversions():
+    contexts=[{'id':'a','lifecycle_status':'converted'}, {'id':'test','lifecycle_status':'converted','partnership_outcome_json':{'outreach_audience_role':'internal'}}]
+    mail=[{'id':ws,'workstream_id':ws,'direction':'outbound','occurred_at':'2026-12-01T12:00:00Z'} for ws in ['a','test']]
+    mail.append({'id':'answer','workstream_id':'test','direction':'inbound','is_human':True,'occurred_at':'2026-12-02T12:00:00Z'})
+    result=aggregate(contexts,mail,[],[],now=NOW)
+    assert result['summary']['sent']==2 and result['summary']['contacted']==1 and result['summary']['converted']==1
+    assert result['summary']['replied']==0 and result['summary']['conversion_rate']==100
+    internal=next(row for row in result['by_role'] if row['key']=='internal')
+    assert internal['sent']==1 and internal['contacted']==0 and internal['reply_rate'] is None
+
 def test_legacy_mailboxless_receipt_only_merges_a_unique_match_in_same_company_and_channel():
     contexts=[{'id':'a'},{'id':'b'}]
     mail=[{'id':'m','workstream_id':'a','sender_account_id':'box','rfc_message_id':'<out>','provider_message_id':'gmail','direction':'outbound','occurred_at':'2026-12-01T12:00:00Z'}]

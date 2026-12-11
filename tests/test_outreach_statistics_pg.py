@@ -75,3 +75,13 @@ def test_scope_comparison_is_only_returned_for_authorized_all_scope_request_and_
     cursor.execute("UPDATE prospectingleads SET raw_payload_json=%s WHERE id='la'",(Json({'relationship_role':'supplier'}),))
     cursor.execute("UPDATE lead_workstreams SET partnership_outcome_json=%s WHERE id='a'",(Json({'relationship_roles':['existing_customer','supplier']}),))
     assert overview(cursor,'business','client-a',days=30)['by_role'][1]['sent']==1
+
+def test_manual_review_is_read_from_the_exact_queue_record_in_the_same_workstream(cursor):
+    evidence={'status':'confirmed','evidence_kind':'user_confirmed','queue_id':'manual','workstream_id':'c','channel':'vk','source_ref':{'draft_id':'owner-transcript'},'reported_date':'2026-12-01'}
+    cursor.execute("INSERT INTO outreachsendqueue(id,workstream_id,channel,delivery_status) VALUES('manual','c','vk','sent')")
+    cursor.execute('UPDATE lead_workstreams SET partnership_outcome_json=%s WHERE id=%s',(Json({'outreach_send_reviews':{'manual':evidence}}),'c'))
+    result=overview(cursor,'business','client-a',days=0)
+    assert result['summary']['sent']==2 and result['summary']['unverified_sends']==0
+    assert result['by_origin']['manual']==1
+    cursor.execute("UPDATE lead_workstreams SET partnership_outcome_json='{}' WHERE id='c'")
+    assert overview(cursor,'business','client-a',days=0)['summary']['unverified_sends']==1

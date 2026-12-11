@@ -41,6 +41,15 @@ it('asks to choose a business before requesting client statistics', () => {
   expect(request).not.toHaveBeenCalled();
 });
 
+it('offers a separate control-message filter without making a write request', async () => {
+  const request=vi.spyOn(newAuth,'makeRequest').mockResolvedValue(report());
+  render(<OutreachStatistics platform />);
+  await screen.findByText('12');
+  fireEvent.change(screen.getByLabelText('Кому пишем'),{target:{value:'internal'}});
+  await waitFor(()=>expect(request).toHaveBeenLastCalledWith(expect.stringContaining('role=internal')));
+  expect(request.mock.calls.every(([url])=>url.startsWith('/outreach/analytics/overview?'))).toBe(true);
+});
+
 it('shows conversions and confirmed agreements by recipient and compares businesses only in the all scope view', async () => {
   const breakdown = { label: 'Поставщики', sent: 12, contacted: 10, replied: 2, reply_rate: 20, converted: 1, conversion_rate: 10, confirmed: 2, confirmed_rate: 20 };
   vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ ...report(), by_role: [{ ...breakdown, key: 'suppliers' }], by_scope: [{ ...breakdown, label: 'Riderra', address: 'Tallinn', business_id: 'riderra' }] });

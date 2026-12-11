@@ -9,7 +9,7 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 ROLES = {'clients': 'Клиенты', 'suppliers': 'Поставщики', 'partners': 'Партнёры',
-         'creators': 'Блогеры', 'mixed': 'Клиенты и поставщики', 'unknown': 'Тип не указан'}
+         'creators': 'Блогеры', 'mixed': 'Клиенты и поставщики', 'internal': 'Служебные проверки', 'unknown': 'Тип не указан'}
 
 
 def audience_role(row):
@@ -60,6 +60,22 @@ def _key(row):
     return (str(row.get('workstream_id')), row.get('channel') or 'email', str(row.get('sender_account_id') or ''), identifier)
 
 
+def manual_send_confirmation(message):
+    evidence = message.get('manual_confirmation')
+    if not isinstance(evidence, dict) or message.get('delivery_status') not in {'sent', 'delivered'}:
+        return None
+    if (evidence.get('status') != 'confirmed' or evidence.get('evidence_kind') != 'user_confirmed'
+        or evidence.get('queue_id') != str(message.get('id'))
+        or evidence.get('workstream_id') != str(message.get('workstream_id'))
+        or evidence.get('channel') != message.get('channel') or not evidence.get('source_ref')):
+        return None
+    try:
+        at = datetime.strptime(evidence['reported_date'], '%Y-%m-%d').replace(tzinfo=ZoneInfo('Europe/Moscow'))
+    except (KeyError, TypeError, ValueError):
+        return None
+    return at
+
+
 def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None):
     now = now or datetime.now(timezone.utc)
     start = now - timedelta(days=days) if days else None
@@ -103,16 +119,18 @@ def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None
             continue
         status = message.get('delivery_status') or 'unknown'
         queue_counts[status] += 1
-        if not message.get('provider_message_id') or not message.get('sent_at'):
+        provider_receipt = bool(message.get('provider_message_id') and message.get('sent_at'))
+        manual_at = manual_send_confirmation(message)
+        if not provider_receipt and not manual_at:
             if status in {'sent', 'delivered'}:
                 unverified += 1
             continue
         key = resolve_key(message)
-        origin = 'manual' if message.get('provider_name') in {'manual', 'manual_user'} else 'localos'
+        origin = 'manual' if manual_at or message.get('provider_name') in {'manual', 'manual_user'} else 'localos'
         if key in outbound:
             outbound[key]['origin'] = origin
         else:
-            outbound[key] = {**message, 'at': _time(message['sent_at']), 'origin': origin}
+            outbound[key] = {**message, 'at': _time(message['sent_at']) if provider_receipt else manual_at, 'origin': origin}
     for event in events:
         ws = str(event.get('workstream_id'))
         if ws not in contexts:
@@ -126,22 +144,24 @@ def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None
     for message in sent:
         ws = str(message['workstream_id'])
         cohort[ws] = min(cohort.get(ws, message['at']), message['at'])
+    company_cohort = {ws for ws in cohort if contexts[ws]['role'] != 'internal'}
     replied = {str(m['workstream_id']) for m in inbound.values()
                if m.get('is_human') and m.get('at') and m['at'] <= now
-               and str(m['workstream_id']) in cohort and m['at'] >= cohort[str(m['workstream_id'])]}
-    converted = {ws for ws in cohort if contexts[ws].get('lifecycle_status') == 'converted'}
-    confirmed = {ws for ws in cohort if (contexts[ws].get('agreement_json') or {}).get('relationship_status') == 'confirmed'
+               and str(m['workstream_id']) in company_cohort and m['at'] >= cohort[str(m['workstream_id'])]}
+    converted = {ws for ws in company_cohort if contexts[ws].get('lifecycle_status') == 'converted'}
+    confirmed = {ws for ws in company_cohort if (contexts[ws].get('agreement_json') or {}).get('relationship_status') == 'confirmed'
                  or (contexts[ws].get('agreement_json') or {}).get('status') == 'confirmed'}
     def rate(count, total):
         return round(100 * count / total, 2) if total else None
     def metrics(members):
+        companies = members & company_cohort
         deals = len(converted & members)
         agreements = len(confirmed & members)
         answers = len(replied & members)
         return {'sent': sum(str(m['workstream_id']) in members for m in sent),
-                'contacted': len(members), 'replied': answers, 'reply_rate': rate(answers, len(members)),
-                'converted': deals, 'conversion_rate': rate(deals, len(members)),
-                'confirmed': agreements, 'confirmed_rate': rate(agreements, len(members))}
+                'contacted': len(companies), 'replied': answers, 'reply_rate': rate(answers, len(companies)),
+                'converted': deals, 'conversion_rate': rate(deals, len(companies)),
+                'confirmed': agreements, 'confirmed_rate': rate(agreements, len(companies))}
     breakdown = []
     for key, label in ROLES.items():
         members = {ws for ws in cohort if contexts[ws]['role'] == key}
@@ -165,9 +185,9 @@ def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None
         if message.get('is_human'):
             daily[message['at'].astimezone(ZoneInfo('Europe/Moscow')).date().isoformat()]['human_replies'] += 1
     return {'days': days, 'role': role, 'generated_at': now.isoformat(), 'summary': {
-        'sent': len(sent), 'contacted': len(cohort), 'human_replies': sum(bool(m.get('is_human')) for m in replies),
-        'replied': len(replied), 'reply_rate': rate(len(replied), len(cohort)),
-        'converted': len(converted), 'conversion_rate': rate(len(converted), len(cohort)), 'confirmed': len(confirmed),
+        'sent': len(sent), 'contacted': len(company_cohort), 'human_replies': sum(bool(m.get('is_human')) for m in replies),
+        'replied': len(replied), 'reply_rate': rate(len(replied), len(company_cohort)),
+        'converted': len(converted), 'conversion_rate': rate(len(converted), len(company_cohort)), 'confirmed': len(confirmed),
         'technical_replies': sum(not m.get('is_human') for m in replies), 'unverified_sends': unverified},
         'by_role': breakdown, 'by_scope': sorted(by_scope, key=lambda item: (-item['sent'], item['label'])),
         'by_channel': dict(Counter(m.get('channel') or 'unknown' for m in sent)),
@@ -204,7 +224,10 @@ def overview(cursor, kind, business, *, days=30, role='all', all_scopes=False):
         WHERE t.status='active' AND t.workstream_id::text=ANY(%s::text[])""", (identifiers,))
     mail = [dict(row) for row in cursor.fetchall()]
     cursor.execute("""SELECT q.id,q.workstream_id,q.sender_account_id,q.provider_message_id,q.channel,
-        q.delivery_status,q.sent_at,q.provider_name FROM outreachsendqueue q WHERE q.workstream_id::text=ANY(%s::text[])""", (identifiers,))
+        q.delivery_status,q.sent_at,q.provider_name,
+        w.partnership_outcome_json->'outreach_send_reviews'->q.id manual_confirmation
+        FROM outreachsendqueue q JOIN lead_workstreams w ON w.id=q.workstream_id
+        WHERE q.workstream_id::text=ANY(%s::text[])""", (identifiers,))
     queue = [dict(row) for row in cursor.fetchall()]
     cursor.execute("""SELECT id,workstream_id,sender_account_id,channel,provider_event_id,
         raw_payload_json->>'message_id' rfc_message_id,classification,is_human,occurred_at
