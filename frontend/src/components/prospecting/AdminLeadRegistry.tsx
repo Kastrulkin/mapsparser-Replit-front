@@ -1,3 +1,4 @@
+import { OutreachStatistics } from './OutreachStatistics';
 import { OutreachConversations } from './OutreachConversations';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -3007,6 +3008,7 @@ export function AdminLeadRegistry({ businessOptions, senderBusinessLabel = 'ва
           <>
             {view === 'results' ? (
               <div className="pb-5">
+                <OutreachStatistics platform={scope !== 'client_partnership'} businessId={scope === 'client_partnership' ? clientBusinessId || undefined : undefined} />
                 <OutreachLearningInsights
                   workstreamType={scope === 'client_partnership' ? 'client_partnership' : 'localos_sales'}
                   businessId={scope === 'client_partnership' ? clientBusinessId : null}

@@ -188,10 +188,33 @@ def company_substeps(task, jobs):
     ]
 
 
+def current_company_counts(cursor, task):
+    # Reuse exactly the listing predicates: qualification, contact history and closure.
+    from services.partnership_leads_service import _company_list_filter
+    ids = list(dict.fromkeys(str(value) for value in (task.get('state') or {}).get('lead_ids') or []))
+    counts = {}
+    for name, selection in [('eligible', 'suitable'), ('needs_decision', 'needs_decision'), ('excluded_from_new', 'excluded')]:
+        filters, values = _company_list_filter(cursor, task['business_id'], selection, task.get('state') or {}, str(task['id']))
+        cursor.execute("""SELECT COUNT(DISTINCT active_ws.lead_id) AS count
+            FROM prospectingleads JOIN lead_workstreams active_ws ON active_ws.lead_id=prospectingleads.id
+            LEFT JOIN lead_relationship_states relationship ON relationship.workstream_id=active_ws.id
+            LEFT JOIN LATERAL (SELECT message.body_text FROM sales_rooms room
+                JOIN sales_room_messages message ON message.room_id=room.id
+                WHERE room.lead_id=prospectingleads.id AND (room.workstream_id=active_ws.id OR room.workstream_id IS NULL)
+                  AND NULLIF(BTRIM(COALESCE(message.body_text,'')),'') IS NOT NULL
+                  AND (COALESCE(message.direction,'room')='inbound' OR COALESCE(message.author_type,'visitor') IN ('visitor','partner','recipient'))
+                ORDER BY COALESCE(message.occurred_at,message.created_at) DESC,message.id DESC LIMIT 1) prior_message ON TRUE
+            WHERE active_ws.client_business_id=%s AND active_ws.workstream_type='client_partnership'
+              AND prospectingleads.id::text=ANY(%s::text[]) AND """ + ' AND '.join(filters),
+            (task['business_id'], ids, *values))
+        counts[name] = int(cursor.fetchone()['count'])
+    target = task.get('config', {}).get('target_count')
+    counts['shortfall'] = max(0, target-counts['eligible']) if target is not None else None
+    return counts
+
+
 def enrich_group(cursor, task, *, viewer_id=None):
     """Aggregate by durable group membership, independently of visible pages."""
-    from services.outreach_continuation import qualified_contact_ids
-    qualified_ids = qualified_contact_ids(task.get("state") or {})
     ids = list(dict.fromkeys(str(value) for value in task.get("state", {}).get("lead_ids") or []))
     cursor.execute("""SELECT * FROM operator_async_jobs WHERE business_id=%s
         AND kind='partner_search_drafts' AND payload_json->>'search_task_id'=%s
@@ -200,14 +223,19 @@ def enrich_group(cursor, task, *, viewer_id=None):
     cursor.execute("""SELECT COUNT(DISTINCT d.lead_id) AS prepared
         FROM outreachmessagedrafts d JOIN prospectingleads l ON l.id=d.lead_id
         WHERE l.business_id=%s AND d.learning_note_json->>'search_task_id'=%s""", (task["business_id"], task["id"]))
-    task["report"]["prepared"] = max(task["report"].get("prepared", 0), int((cursor.fetchone() or {}).get("prepared") or 0))
-    cursor.execute("""SELECT COUNT(*) AS needs_decision FROM lead_workstreams ws
-        WHERE ws.client_business_id=%s AND ws.lead_id::text=ANY(%s::text[])
-          AND ws.workstream_type='client_partnership'
-          AND COALESCE(ws.status,'unprocessed') NOT IN ('not_relevant','disqualified','closed_lost','in_progress','contacted','replied','responded','waiting_reply','sent','delivered')
-          AND ws.id::text <> ALL(%s::text[])""",
-        (task["business_id"], ids, qualified_ids))
-    task["report"]["needs_decision"] = int((cursor.fetchone() or {}).get("needs_decision") or 0)
+    task["report"]["legacy_prepared"] = int((cursor.fetchone() or {}).get("prepared") or 0)
+    from services.outreach_continuation import group_campaign_ids
+    campaigns = group_campaign_ids(cursor, task, current_only=True)
+    cursor.execute("""SELECT COUNT(DISTINCT lead_id) AS prepared FROM (
+        SELECT c.lead_id FROM outreach_campaigns c JOIN outreach_campaign_touches t ON t.campaign_id=c.id
+        WHERE c.business_id=%s AND c.id::text=ANY(%s::text[])
+          AND NULLIF(BTRIM(COALESCE(NULLIF(t.approved_text,''),t.generated_text)),'') IS NOT NULL
+        UNION SELECT d.lead_id FROM outreachmessagedrafts d JOIN prospectingleads l ON l.id=d.lead_id
+        WHERE l.business_id=%s AND d.learning_note_json->>'search_task_id'=%s
+          AND NULLIF(BTRIM(COALESCE(NULLIF(d.approved_text,''),NULLIF(d.edited_text,''),d.generated_text)),'') IS NOT NULL
+        ) saved""", (task["business_id"], campaigns, task["business_id"], str(task["id"])))
+    task["report"]["prepared"] = int(cursor.fetchone()["prepared"])
+    task['report'].update(current_company_counts(cursor, task))
     cursor.execute("""SELECT COALESCE(SUM(charged_credits),0) AS charged FROM operatorcreditreservations
         WHERE business_id=%s AND (metadata->>'task_id'=%s OR metadata->>'search_task_id'=%s)""",
         (task["business_id"], task["id"], task["id"]))
@@ -239,6 +267,16 @@ def enrich_group(cursor, task, *, viewer_id=None):
     task["reply_sync"] = {"configured": bool(senders),
         "needs_attention": any(row.get("reply_sync_error") or row.get("status") != "connected" for row in senders),
         "last_checked_at": str(max((row["last_reply_sync_at"] for row in senders if row.get("last_reply_sync_at")), default="")) or None}
+    cursor.execute("""SELECT c.error_code,c.read_enabled,
+        c.result_json->('business:'||r.business_id::text) scope_result
+        FROM outreach_mail_connections c JOIN outreach_mail_routes r ON r.sender_account_id=c.sender_account_id
+        WHERE r.business_id=%s AND r.scope_type='business' AND r.active=TRUE AND r.import_enabled=TRUE""", (task['business_id'],))
+    native = [dict(row) for row in cursor.fetchall()]
+    if native:
+        results = [row.get('scope_result') or {} for row in native]
+        task['reply_sync'] = {'configured': True,
+            'needs_attention': any(row.get('error_code') or not row.get('read_enabled') or not result.get('complete') for row, result in zip(native, results)),
+            'last_checked_at': min((str(result.get('checked_at') or '') for result in results), default='') or None}
     task["presentation"] = presentation(task, draft_job=draft_job, available_credits=available)
     task["draft_job"] = {key: draft_job.get(key) for key in ("id", "status", "result_json")} if draft_job else None
     return task

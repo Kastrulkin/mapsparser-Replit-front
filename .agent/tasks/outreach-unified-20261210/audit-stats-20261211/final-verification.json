@@ -1,0 +1,238 @@
+{
+  "reviewed_contexts": 25,
+  "resolved": 20,
+  "needs_commercial_review": 5,
+  "classification_corrections_persisted": 6,
+  "deadlines_and_tasks_preserved": true,
+  "scope_reports": [
+    {
+      "scope_type": "business",
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "summary": {
+        "sent": 96,
+        "contacted": 50,
+        "human_replies": 24,
+        "replied": 9,
+        "reply_rate": 18.0,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 3,
+        "technical_replies": 9,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "summary": {
+        "sent": 96,
+        "contacted": 92,
+        "human_replies": 14,
+        "replied": 8,
+        "reply_rate": 8.7,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 1,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "summary": {
+        "sent": 271,
+        "contacted": 195,
+        "human_replies": 16,
+        "replied": 11,
+        "reply_rate": 5.64,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 5,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "summary": {
+        "sent": 250,
+        "contacted": 121,
+        "human_replies": 35,
+        "replied": 14,
+        "reply_rate": 11.57,
+        "converted": 1,
+        "conversion_rate": 0.83,
+        "confirmed": 10,
+        "technical_replies": 37,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "summary": {
+        "sent": 2135,
+        "contacted": 1854,
+        "human_replies": 178,
+        "replied": 88,
+        "reply_rate": 4.75,
+        "converted": 1,
+        "conversion_rate": 0.05,
+        "confirmed": 0,
+        "technical_replies": 228,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "business",
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "summary": {
+        "sent": 101,
+        "contacted": 101,
+        "human_replies": 2,
+        "replied": 2,
+        "reply_rate": 1.98,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 8,
+        "unverified_sends": 0
+      },
+      "sync_complete": true
+    },
+    {
+      "scope_type": "platform",
+      "business_id": null,
+      "summary": {
+        "sent": 4047,
+        "contacted": 1931,
+        "human_replies": 212,
+        "replied": 104,
+        "reply_rate": 5.39,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 229,
+        "unverified_sends": 16
+      },
+      "sync_complete": true
+    }
+  ],
+  "all_summary": {
+    "sent": 7428,
+    "contacted": 4775,
+    "human_replies": 559,
+    "replied": 254,
+    "reply_rate": 5.32,
+    "converted": 2,
+    "conversion_rate": 0.04,
+    "confirmed": 13,
+    "technical_replies": 563,
+    "unverified_sends": 16
+  },
+  "channels": {
+    "email": 7291,
+    "manual": 6,
+    "telegram": 59,
+    "whatsapp": 50,
+    "vk": 22
+  },
+  "origins": {
+    "gmail": 1389,
+    "localos": 6033,
+    "manual": 6
+  },
+  "mailboxes": 2
+}

@@ -1,0 +1,227 @@
+[
+  {
+    "id": "a761cc92-5c02-4a1c-b57a-32568082af3a",
+    "name": "ABB Azerbaijan",
+    "reason": "delivery_failure_after_referral",
+    "next_step": "ABB передал предложение в профильный отдел; последнее исходящее 16 ноября получило недоставку из-за переполненного ящика. Проверить рабочий контакт внутри команды, отправку не возобновлять.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "needs_attention"
+  },
+  {
+    "id": "69542815-6543-4f7c-ae71-fff33d604c01",
+    "name": "Absa Bank Ghana LTD",
+    "reason": "manual_pause_preserved",
+    "next_step": "Причина остановки сверена с CRM и историей: действующая пауза/закрытие сохраняется. Техническая задача завершена; возобновлять отправку не нужно.",
+    "requires_review": null,
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "d5d87964-f935-4e2b-94ca-9772acb88349",
+    "name": "Ardshinbank",
+    "reason": "explicit_refusal",
+    "next_step": "Ardshinbank прямо отказал 15 октября; сохранить закрытие и не делать новых касаний.",
+    "requires_review": null,
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "71c7ef94-d98a-4c2e-b7d9-8f658db1cc6c",
+    "name": "baltictours.com",
+    "reason": "no_current_need",
+    "next_step": "Baltic Tours перепродают готовые туры, не бронируют трансферы напрямую; ждать релевантной потребности.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "replied"
+  },
+  {
+    "id": "1ca255e1-8e1e-492b-85c6-2099d839c1b9",
+    "name": "Banco Comercial do Atlântico",
+    "reason": "system_acknowledgement_only",
+    "next_step": "Получено подтверждение регистрации обращения №202610300033, не ответ по партнёрству. Разобрать отсутствие содержательного ответа в существующей задаче; отправку сохранить на паузе.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "needs_attention"
+  },
+  {
+    "id": "52c12a4a-3f00-4714-9241-be7fa58a35c0",
+    "name": "bestvancouvertours.com",
+    "reason": "commercial_review_required",
+    "next_step": "Разобрать обратную связь Best Vancouver Tours о нерабочем target и спаме в существующей задаче; новых писем не отправлять.",
+    "requires_review": "Отрицательная обратная связь о цене и спаме; нужен итог разбора существующей задачи, чтобы отличить полный отказ от возражения.",
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "b61f4ccb-3823-4fdc-86f1-0b6758570ed8",
+    "name": "BizDaddy",
+    "reason": "manual_pause_preserved",
+    "next_step": "Шаблонное приветствие BizDaddy ошибочно распознано как отписка из-за ссылки в подвале. Ручная пауза сохранена; новых писем не отправлять.",
+    "requires_review": null,
+    "status": "waiting_reply",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "b4780d26-d7fa-460f-8451-5b5134b21785",
+    "name": "Cap Monde",
+    "reason": "no_current_need",
+    "next_step": "У Cap Monde нет конкретного запроса; сохранить контекст групп и багажа, ждать новых вводных.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "replied"
+  },
+  {
+    "id": "4b517a1d-2d55-4bc4-a0bf-538b8bdcfb28",
+    "name": "citytours.com",
+    "reason": "rates_under_review",
+    "next_step": "City Tours изучают присланные ставки; проверить текущую внутреннюю задачу реактивации, без автоматического холодного запуска.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "replied"
+  },
+  {
+    "id": "6e5a3870-e82b-40b1-86b2-f19eddf3e81b",
+    "name": "Euroace",
+    "reason": "existing_supplier",
+    "next_step": "Euroace уже обеспечены поставщиком; ждать изменения потребности, старую проверку не возобновлять.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "replied"
+  },
+  {
+    "id": "270b8814-e33c-4995-9725-ba9596f14094",
+    "name": "Globetrotter Travel Service",
+    "reason": "explicit_refusal",
+    "next_step": "Globetrotter прямо отказались работать с Riderra; новых касаний не делать.",
+    "requires_review": null,
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "04304c2a-862b-4a49-ad94-c3eed9b34318",
+    "name": "IBG Travel / Incoming Finland",
+    "reason": "commercial_review_required",
+    "next_step": "Существующую сделку IBG сохранить. Внутри команды проверить роль контрагента и подтверждение сотрудничества в CRM; переписка содержит их премиальное предложение. Цены и отправки не менять.",
+    "requires_review": "В письмах обсуждаются их премиальные машины и ставки. Существующую сделку сохраняем; коммерческую роль и подтверждение сотрудничества проверить в CRM.",
+    "status": "converted",
+    "lifecycle_status": "converted"
+  },
+  {
+    "id": "9d949e5b-029c-4d40-bcee-c32eaf7e0451",
+    "name": "Intelligent Skin",
+    "reason": "own_campaign_exclusion",
+    "next_step": "Исторический ответ сохранён: обсуждали ограничения лицензирования в Яндексе. Конечный клиент исключён из нового собственного партнёрского запуска LocalOS; новых касаний не делать.",
+    "requires_review": null,
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "f41fe118-05e6-4f1a-a25f-b425d9881c6a",
+    "name": "luxentisdmc.com",
+    "reason": "role_review_required",
+    "next_step": "LUXENTIS не ищут покупку наших услуг, но предложили бельгийский chauffeur supply; оценить смену роли на поставщика без нового холодного письма.",
+    "requires_review": "Предлагают свои машины в Бельгии; нужно решение о смене роли с покупателя на поставщика.",
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "8c94cd77-0740-4fa1-9436-3d4932597512",
+    "name": "Majesty",
+    "reason": "own_campaign_exclusion",
+    "next_step": "Исторический интерес к местным блогерам сохранён. Конечный клиент исключён из нового собственного партнёрского запуска LocalOS; новых касаний не делать.",
+    "requires_review": null,
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "a4dae008-a950-47ca-81b4-2eaebfe99d70",
+    "name": "NBU Uzbekistan",
+    "reason": "no_reply_after_referral",
+    "next_step": "NBU перенаправил предложение на официальный адрес; письмо с вложением и последующие касания туда уже отправлены. Ответа после перенаправления нет; паузу сохранить, тот же маршрут повторно не запускать.",
+    "requires_review": null,
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "d9c42a10-c955-4e6c-ac22-9df5d43e3e7e",
+    "name": "PAYONE",
+    "reason": "manual_pause_preserved",
+    "next_step": "Причина остановки сверена с CRM и историей: действующая пауза/закрытие сохраняется. Техническая задача завершена; возобновлять отправку не нужно.",
+    "requires_review": null,
+    "status": "waiting_reply",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "3ce785f7-df61-4f85-9476-b7796a61b5e2",
+    "name": "Purely California / Purely Travel",
+    "reason": "existing_supplier",
+    "next_step": "Purely Travel работает с Blacklane; ждать запроса вне их покрытия, автоматически не напоминать.",
+    "requires_review": null,
+    "status": "paused",
+    "lifecycle_status": "replied"
+  },
+  {
+    "id": "1296c808-5209-475f-9128-db8276108db0",
+    "name": "Renmoney",
+    "reason": "no_reply_after_referral",
+    "next_step": "Renmoney указал адрес партнёрств; предложение и последующие касания туда уже отправлены. Нового ответа нет; паузу сохранить, повторное письмо не создавать.",
+    "requires_review": null,
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "6a69b9c2-bf26-4cd4-b8d2-203f061d6ad7",
+    "name": "Smile Travel Poland",
+    "reason": "quote_outcome_review_required",
+    "next_step": "Проверить внутренний исход запроса расчёта Smile Travel от 20 октября: в ветке нет предметного расчёта, только позднее общее письмо. Завершённую задачу не возобновлять; новых писем не отправлять.",
+    "requires_review": "Есть запрос расчёта 20 октября, но в сохранённой ветке нет предметного расчёта и исхода. Завершённую задачу не открываем повторно.",
+    "status": "contacted",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "8b6de2d8-e2cb-4bba-9205-c39aa4869813",
+    "name": "Standard Chartered Bank",
+    "reason": "manual_pause_preserved",
+    "next_step": "Причина остановки сверена с CRM и историей: действующая пауза/закрытие сохраняется. Техническая задача завершена; возобновлять отправку не нужно.",
+    "requires_review": null,
+    "status": "waiting_reply",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "813f8ffd-6d9f-4b62-b953-c4fa17609e1b",
+    "name": "travelnowasia.com.ph",
+    "reason": "trip_outcome_review_required",
+    "next_step": "Поездка Travel Now Asia на 20 ноября уже в прошлом; проверить внутренний исход запроса и поздние недоставки, не считать старую заявку новой.",
+    "requires_review": "Запрос поездки на 20 ноября и отправленный расчёт подтверждены. Факт заказа/отказа из переписки не установлен; нужен итог в CRM.",
+    "status": "replied",
+    "lifecycle_status": "waiting_reply"
+  },
+  {
+    "id": "fb13a5e3-6a11-44e5-82aa-53ee00c10b0a",
+    "name": "UniCredit",
+    "reason": "manual_pause_preserved",
+    "next_step": "Причина остановки сверена с CRM и историей: действующая пауза/закрытие сохраняется. Техническая задача завершена; возобновлять отправку не нужно.",
+    "requires_review": null,
+    "status": "waiting_reply",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "d35e19d3-0d1e-483e-b9db-59e29db79b1d",
+    "name": "Новая Эра",
+    "reason": "own_campaign_exclusion",
+    "next_step": "Исторический положительный ответ сохранён. Конечный клиент исключён из нового собственного партнёрского запуска LocalOS; новых касаний не делать.",
+    "requires_review": null,
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  },
+  {
+    "id": "17e74f61-24cf-40e3-8123-d6a811159758",
+    "name": "ЮKassa",
+    "reason": "explicit_refusal",
+    "next_step": "ЮKassa прямо отказала 14 октября; сохранить закрытие и не делать новых касаний.",
+    "requires_review": null,
+    "status": "replied",
+    "lifecycle_status": "closed_lost"
+  }
+]

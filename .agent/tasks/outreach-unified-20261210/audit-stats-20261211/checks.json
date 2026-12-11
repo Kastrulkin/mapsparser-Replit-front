@@ -1,0 +1,34 @@
+{
+  "targeted_python_pg_api": "24 passed",
+  "frontend_candidate": "8 passed",
+  "production_build": "passed",
+  "dashboard_integrity": "passed",
+  "regression": "62 passed; one pre-existing missing-table fixture reproduced with baseline code",
+  "full_typecheck": "pre-existing errors outside modified files",
+  "browser": [
+    "Riderra report all history",
+    "Riderra suppliers 239 messages / 152 companies / 46 replied",
+    "all clients plus LocalOS 7428 messages / 4775 companies / 254 replied",
+    "LocalOS own 4047 messages / 1931 companies / 104 replied",
+    "legacy group progress and current native Gmail freshness"
+  ],
+  "data_preservation": {
+    "contexts_reviewed": 25,
+    "resolved": 20,
+    "commercial_review": 5,
+    "exact_classification_corrections": 6,
+    "mail_threads": 31,
+    "messages": 99,
+    "external_task_bindings": 10,
+    "deadlines_preserved": true,
+    "queue_and_campaigns_unchanged": true,
+    "messages_and_tasks_not_deleted": true,
+    "outbound_actions": 0
+  },
+  "remaining": [
+    "Five commercial decisions listed in review.md",
+    "Historical recipient roles without sufficient stored evidence remain unknown",
+    "16 historical send statuses without full evidence remain excluded",
+    "Natural new inbound / ordinary-client browser acceptance from original O6 not fabricated"
+  ]
+}

@@ -1,3 +1,4 @@
+import { OutreachStatistics } from '@/components/prospecting/OutreachStatistics';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
 import { PreparedPartnershipMessages } from '@/components/prospecting/PreparedPartnershipMessages';
@@ -2713,6 +2714,10 @@ export const PartnershipSearchPage: React.FC = () => {
                   <Button size="sm" variant="outline" onClick={() => void refreshInsightsData()} disabled={loading}>Повторить</Button>
                 </div>
               ) : null}
+            <OutreachStatistics businessId={currentBusinessId || undefined} />
+            <details className="rounded-xl border bg-background p-4">
+              <summary className="cursor-pointer text-sm font-medium">Прежние отчёты по этапам и источникам</summary>
+              <p className="my-3 text-xs text-muted-foreground">Эти отчёты используют прежние статусы и загруженную часть списка. Для фактических отправок и ответов используйте статистику выше.</p>
             <PartnershipAnalyticsWorkspace
               loading={loading}
               health={health}
@@ -2755,6 +2760,7 @@ export const PartnershipSearchPage: React.FC = () => {
               onLoadBlockers={() => void loadBlockers()}
               onLoadOutcomes={() => void loadOutcomes()}
             />
+            </details>
             </div>
           ) : null}
 

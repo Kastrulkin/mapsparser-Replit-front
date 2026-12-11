@@ -1,0 +1,60 @@
+import uuid
+import psycopg2
+import pytest
+from psycopg2.extras import RealDictCursor, Json
+from services.outreach_statistics import overview
+from services.partnership_group_view import current_company_counts
+
+@pytest.fixture()
+def cursor(postgres_container):
+    conn=psycopg2.connect(postgres_container.get_connection_url().replace('postgresql+psycopg2://','postgresql://'),cursor_factory=RealDictCursor)
+    conn.autocommit=True;c=conn.cursor();schema='statistics_'+uuid.uuid4().hex
+    c.execute('CREATE SCHEMA '+schema);c.execute('SET search_path TO '+schema+',public')
+    c.execute('''CREATE TABLE prospectingleads(id text,name text,category text,partnership_stage text);
+      CREATE TABLE lead_workstreams(id text,lead_id text,client_business_id text,workstream_type text,status text,lifecycle_status text,agreement_json jsonb,last_contact_at timestamptz);
+      CREATE TABLE outreach_external_task_bindings(workstream_id text,metadata_json jsonb);
+      CREATE TABLE outreach_campaigns(workstream_id text,policy_json jsonb);
+      CREATE TABLE outreach_mail_threads(id text,workstream_id text,status text,last_inbound_at timestamptz,last_outbound_at timestamptz);
+      CREATE TABLE outreach_mail_messages(id text,thread_id text,sender_account_id text,provider_message_id text,rfc_message_id text,direction text,occurred_at timestamptz,classification text,is_human boolean);
+      CREATE TABLE outreachsendqueue(id text,workstream_id text,sender_account_id text,provider_message_id text,channel text,delivery_status text,sent_at timestamptz,provider_name text);
+      CREATE TABLE outreach_inbound_events(id text,workstream_id text,sender_account_id text,channel text,provider_event_id text,raw_payload_json jsonb,classification text,is_human boolean,occurred_at timestamptz);
+      CREATE TABLE outreach_mail_connections(sender_account_id text,last_success_at timestamptz,error_code text,read_enabled boolean,result_json jsonb);
+      CREATE TABLE outreach_mail_routes(sender_account_id text,scope_type text,business_id text,active boolean,import_enabled boolean);
+      CREATE TABLE lead_relationship_states(workstream_id text,negotiation_stage text,do_not_call boolean);
+      CREATE TABLE sales_rooms(id text,lead_id text,workstream_id text);
+      CREATE TABLE sales_room_messages(id text,room_id text,body_text text,direction text,author_type text,occurred_at timestamptz,created_at timestamptz);
+      INSERT INTO prospectingleads VALUES ('la','A','Поставщик трансферов Riderra','imported'),('lb','B','Bank','imported'),('lc','C',NULL,'imported'),('ld','D',NULL,'imported');
+      INSERT INTO lead_workstreams VALUES ('a','la','client-a','client_partnership','unprocessed','discovered','{}',NULL),('b','lb','client-b','client_partnership','unprocessed','discovered','{}',NULL),('c','lc','client-a','client_partnership','unprocessed','discovered','{}',NULL),('d','ld','client-a','client_partnership','unprocessed','closed_lost','{}',NULL);
+      INSERT INTO outreach_mail_threads VALUES ('t','a','active',NOW(),NOW()),('foreign','b','active',NULL,NOW());
+      INSERT INTO outreach_mail_messages VALUES ('o','t','box','go','<out>','outbound',NOW()-INTERVAL '2 days',NULL,FALSE),('i','t','box','gi','<IN>','inbound',NOW()-INTERVAL '1 day','question',TRUE),('x','foreign','box2','gx','<foreign>','outbound',NOW()-INTERVAL '1 day',NULL,FALSE);
+      INSERT INTO outreachsendqueue VALUES ('q','a','box','out','email','sent',NOW()-INTERVAL '2 days','email');
+      INSERT INTO outreach_inbound_events VALUES ('e','a','box','email','imap:1','{"message_id":"<in>"}','question',TRUE,NOW()-INTERVAL '1 day');
+      INSERT INTO outreach_mail_connections VALUES ('box',NOW(),NULL,TRUE,'{"business:client-a":{"complete":true,"checked_at":"2026-12-01T00:00:00Z"}}');
+      INSERT INTO outreach_mail_routes VALUES ('box','business','client-a',TRUE,TRUE);''')
+    try:yield c
+    finally:c.execute('DROP SCHEMA '+schema+' CASCADE');conn.close()
+
+def test_real_query_deduplicates_receipts_and_rfc_events_and_keeps_tenants_separate(cursor):
+    result=overview(cursor,'business','client-a',days=30)
+    assert result['summary']['sent']==1
+    assert result['summary']['human_replies']==1
+    assert result['summary']['replied']==1
+    assert result['by_role'][1]['sent']==1
+    assert result['sync'][0]['last_success_at']=='2026-12-01T00:00:00Z'
+    assert overview(cursor,'platform',None,days=30)['summary']['sent']==0
+    assert overview(cursor,'platform',None,days=30,all_scopes=True)['summary']['sent']==2
+
+def test_group_progress_rechecks_saved_qualified_companies_against_history_and_closure(cursor):
+    task={'id':'old-group','business_id':'client-a','config':{'target_count':3},'state':{'lead_ids':['la','lb','lc','ld'], 'verified_contact_workstream_ids':['a','b','c','d'], 'qualifications':{key:{'status':'qualified'} for key in ['a','b','c','d']}}}
+    assert current_company_counts(cursor,task)=={'eligible':1,'needs_decision':0,'excluded_from_new':1,'shortfall':2}
+    cursor.execute("UPDATE lead_workstreams SET lifecycle_status='closed_lost' WHERE id='c'")
+    assert current_company_counts(cursor,task)=={'eligible':0,'needs_decision':0,'excluded_from_new':2,'shortfall':3}
+
+
+def test_creator_outreach_is_in_its_business_scope_and_never_in_platform_scope(cursor):
+    cursor.execute("INSERT INTO prospectingleads VALUES ('creator-lead','Creator',NULL,'imported'); INSERT INTO lead_workstreams VALUES ('creator','creator-lead','client-a','creator_collaboration','contacted','waiting_reply','{}',NOW()); INSERT INTO outreachsendqueue VALUES ('creator-send','creator','manual','receipt','telegram','sent',NOW()-INTERVAL '1 day','manual_user')")
+    result=overview(cursor,'business','client-a',days=30)
+    assert result['summary']['sent']==2
+    assert result['by_role'][3]['sent']==1
+    assert result['by_origin']['manual']==1
+    assert overview(cursor,'platform',None,days=30)['summary']['sent']==0

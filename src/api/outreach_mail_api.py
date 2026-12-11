@@ -58,6 +58,22 @@ def register_mail_routes(bp):
             conn.rollback();return jsonify(error='Почтовая история временно недоступна',reason_code='mail_history_unavailable'),503
         finally:conn.close()
 
+    @bp.get('/api/outreach/analytics/overview')
+    def outreach_analytics_overview():
+        def operation(cursor,user):
+            from services.outreach_statistics import overview
+            kind,business=scope(request.args)
+            actor=history.authorize_scope(cursor,user['user_id'],kind,business)
+            can_view_all=bool(actor.get('is_superadmin')) and not user.get('_session_scope')
+            all_scopes=request.args.get('all_scopes')=='true'
+            if all_scopes and not can_view_all:
+                raise PermissionError()
+            result=overview(cursor,kind,business,days=int(request.args.get('days','30')),
+                            role=request.args.get('role','all'),all_scopes=all_scopes)
+            result['can_view_all']=can_view_all
+            return result
+        return run(operation)
+
     @bp.get('/api/outreach/mail/conversations')
     def mail_conversations():
         def operation(cursor,user):
