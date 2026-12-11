@@ -301,3 +301,8 @@ inline-вызов в worker.py после ранее сделанного раз
 ## Riderra завершена — 11.12.2026
 
 Gmail OAuth и полный импорт1956/2513 завершены;1804active,152unlinked,0conflicts. Все12scopes автоматическиfresh.1963ws/554прежнихtaskbindings/2012campaigns/2058touches сохранены;Avangardeexistingtaskbound,13Decduepreserved.30providerthreads/96messagesexactmatch;6replays+2quietsync0/0/0;96tests green. Остаток:152ветки требуют явной привязки, не новые дубли компаний. Подробно: riderra-history/README.md.
+
+
+## Разбор152supplierветок — 11.12.2026
+
+97bound(53existingCRM+44existingYouGiledeal projections),55withoutindividualcard;Thomas23messagesbound,butcurrenttaskambiguous2openobjects.2513messagesintact,originaltasks/workstreams/campaignsunchanged,2replays0/0/0,12freshscopes. Evidence supplier-bindings/README.md; full unresolved list supplier-bindings/unresolved.md.

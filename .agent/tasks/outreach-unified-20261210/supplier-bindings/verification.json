@@ -1,0 +1,695 @@
+{
+  "bound": 97,
+  "projection_counts": {
+    "n": 97,
+    "unique_n": 97
+  },
+  "message_counts": {
+    "n": 2513,
+    "unique_n": 2513
+  },
+  "external_tasks_created": 0,
+  "external_sends": 0,
+  "thread_proofs": [
+    {
+      "thread_id": "1a080d8d279fa98d",
+      "workstream_id": "1fccf9f6-0e92-4aad-93ee-76972341d239",
+      "messages": 6,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008cf124703dd",
+      "workstream_id": "ef73bbd8-b69a-4a79-849e-f3e5f02e29a8",
+      "messages": 23,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a00f799172d4a09",
+      "workstream_id": "9c334b6b-ef57-44ec-9a66-6d8a81d5314f",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080de9e4a16a1e",
+      "workstream_id": "33127046-dca1-4052-8043-a975fa40f61b",
+      "messages": 3,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04786072a93ec0",
+      "workstream_id": "3f9327bd-ebfa-474f-b5fc-8a1eb3bd65c2",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d730dfcdaf8",
+      "workstream_id": "6a6b1d7b-e134-4c6d-b187-3ab2caf17d15",
+      "messages": 12,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0852937f25b4c5",
+      "workstream_id": "dbc33b48-5683-4e4b-b795-540097aff2dd",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080da18936cb91",
+      "workstream_id": "855ffc0f-de82-4529-915b-24454e3f66e6",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a09f8467d2bc249",
+      "workstream_id": "64b6d154-5dc4-48fb-b0dc-e30d232a0313",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d75dd4f57ef",
+      "workstream_id": "31ff5243-ec59-4064-a5e0-edc6f76b9a5c",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a090ad7a5452095",
+      "workstream_id": "5a9ee8ee-465c-48b2-92e4-2f40b94e9a07",
+      "messages": 3,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008bd67f35cfc",
+      "workstream_id": "afc6890a-e630-4881-826f-b857a321f95f",
+      "messages": 6,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d9ca82d1ffc",
+      "workstream_id": "64814d2b-3830-405b-9cd6-eb83ee8baef7",
+      "messages": 5,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080db85fca03b5",
+      "workstream_id": "069ef01d-be90-4f02-b29b-c7120f2b6366",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a085226222aeddc",
+      "workstream_id": "4cc343a8-dd34-421f-8ec2-7842c08429bb",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d9ef063fdee",
+      "workstream_id": "91cb79dd-5b5d-41f0-bfd1-c85d90c8f6e9",
+      "messages": 5,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d2b60ac66cd",
+      "workstream_id": "8447f436-6847-41a9-bebc-658359a725c8",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008b16da0d976",
+      "workstream_id": "41d2bf8a-6164-4e94-892c-139859cd2fb7",
+      "messages": 6,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d73e3fed39b",
+      "workstream_id": "24b94f34-2125-4b36-a271-6a326bc2420a",
+      "messages": 10,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a00f79b3d79969d",
+      "workstream_id": "b46f2a50-98d9-43dc-bb1c-e6d143c2ea5b",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a00f7a1d7a65f2c",
+      "workstream_id": "52b3e1a8-8bae-4c72-8e9f-54f64b747d76",
+      "messages": 3,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008bafdd57cc3",
+      "workstream_id": "bb289e43-0e31-4ded-ac47-406d284aa013",
+      "messages": 1,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d7b6bdd108c",
+      "workstream_id": "d5869668-4fff-4adc-ac1d-350c088053e1",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008c96807a02c",
+      "workstream_id": "c035a1ad-4a11-45a6-9cbd-bc0454f349f4",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008b8b19a3505",
+      "workstream_id": "1dac4d9e-791d-474b-947a-97ecc1745060",
+      "messages": 5,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080da2a002554b",
+      "workstream_id": "a61b9963-f9db-445f-9afd-03936a8bccd7",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a090ac79dae2a6b",
+      "workstream_id": "0fcf0585-8ba8-4eaf-b940-e48e43661558",
+      "messages": 3,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a09f860a12b8ae7",
+      "workstream_id": "c4935459-82c6-4245-a388-014dc470e2f2",
+      "messages": 3,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d875a53059d",
+      "workstream_id": "b6a6c9ae-5414-4c30-99b0-d8867044da2d",
+      "messages": 12,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008b3af3628b0",
+      "workstream_id": "f2293be5-aa56-4496-8572-cb9dd16c679e",
+      "messages": 5,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a09f8553d027ca6",
+      "workstream_id": "e4d73672-3e1a-49c0-9920-23d477c6a2de",
+      "messages": 3,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a08529a47fe676d",
+      "workstream_id": "06cec932-1678-49db-966f-7970edfd9ab5",
+      "messages": 5,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008be24400641",
+      "workstream_id": "aae43c60-2553-45be-9e2b-63cf826c43bd",
+      "messages": 1,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080da060cf53f1",
+      "workstream_id": "59d9d2de-2b03-4cea-8d0d-85d24c949823",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d8b3fcd0d7e",
+      "workstream_id": "c79b10ab-0c7f-4d3c-a1d0-3710d425f5cd",
+      "messages": 10,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a090ad9495ff3b1",
+      "workstream_id": "52b706cf-d7cd-4917-93df-0049b0554f8e",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d7f51cd8c3f",
+      "workstream_id": "6ef0f50a-464f-4548-a9f4-795cdfd3d581",
+      "messages": 3,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a090ad6c3acfbd0",
+      "workstream_id": "cbca3dc0-ec54-4623-bb4b-e92b5bff4170",
+      "messages": 6,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448c97c0682c",
+      "workstream_id": "b6105dc3-4d00-4482-8ebd-a3ae02d92e93",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03449553005122",
+      "workstream_id": "073158d1-02a0-4c57-afdf-ec6526cca4b4",
+      "messages": 5,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080df2554cb9ae",
+      "workstream_id": "c599ba7e-8144-418e-9196-01a5b72a8708",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a00f79f93a269f1",
+      "workstream_id": "163e5c15-0fa2-4ebe-a2c2-b05048ab6944",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a034491effed66a",
+      "workstream_id": "608d20f2-9ba5-456d-9535-a3349da9299b",
+      "messages": 6,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008c0628f8546",
+      "workstream_id": "e66fab4b-0184-4162-909b-4b30ab215221",
+      "messages": 8,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a09f8503a076491",
+      "workstream_id": "53721416-8943-405f-9ca9-0a9e74f9679e",
+      "messages": 2,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a090ac6b9101f0f",
+      "workstream_id": "bfdd09f4-d343-4bf1-a1d6-7503f722b96a",
+      "messages": 3,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a00f79d66ac2017",
+      "workstream_id": "17231942-3587-44e7-87e9-9e8cbf89514d",
+      "messages": 2,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d7c9e111ab5",
+      "workstream_id": "e3f7367c-989b-4466-b4de-f40d21248552",
+      "messages": 3,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a09f85e9487f0af",
+      "workstream_id": "0dbcb813-9654-41ff-a968-a064a8bf89f7",
+      "messages": 2,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448584c195f4",
+      "workstream_id": "a4e99230-3012-485b-9b87-882859fbba98",
+      "messages": 4,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a08522523e404a1",
+      "workstream_id": "a803456a-8ffb-4f33-9025-7b70c6b3a5cb",
+      "messages": 2,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008ca87c1e4d0",
+      "workstream_id": "bceb5487-85a2-448a-9949-344312220375",
+      "messages": 1,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0008c4fbdca381",
+      "workstream_id": "fb28e06c-6120-47b4-a9bd-1bf1d374cb8e",
+      "messages": 1,
+      "tasks": 0,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d5d048491a9",
+      "workstream_id": "3ce34778-49f5-41ec-b070-c21084dcc0ff",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d808907e1d1",
+      "workstream_id": "72d93043-9382-4395-968b-50d8c0b619f3",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04786eeb6cd92a",
+      "workstream_id": "972f967c-3dd7-40a0-9f7e-b430c3f840dc",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d8e2967ce57",
+      "workstream_id": "b604c291-1e96-4a66-9d06-4c9f313cc45a",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0478458630f1f1",
+      "workstream_id": "5d9b42a7-6815-47f2-97f3-b401e8127481",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a047863bd505481",
+      "workstream_id": "3444f5cc-95c4-472c-91f2-6655ecc7ab56",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d8265d5ab38",
+      "workstream_id": "b96e4e88-d700-4fad-8fc5-96b006845fe8",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a047870a038bd09",
+      "workstream_id": "db6ad11d-680f-4fe9-a125-dc98a2ecaada",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a034498d75bc288",
+      "workstream_id": "f26991b8-041c-42e8-a0ad-a3d5a52ebb28",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03447ea8e24a4b",
+      "workstream_id": "4badcc3e-515f-461b-aeac-66c3aca4afdd",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d816c9316bb",
+      "workstream_id": "dec90a05-c9f7-4929-bab9-4e7e7eebe2b3",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0344971403d2ad",
+      "workstream_id": "65f68384-debe-4f07-bfe3-7023b609f0f0",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03449fcfaa8fce",
+      "workstream_id": "78a88981-371b-4562-b41e-ed6d2977eef2",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d8c160a1947",
+      "workstream_id": "9fe48f2e-91d4-4141-aea0-e384151a6cd9",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a047869e1275ee3",
+      "workstream_id": "5ab25583-e4b2-4ade-aa55-2c8b5f069e5b",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04784fe177b1e2",
+      "workstream_id": "01acc106-9bb8-4e4e-bac5-7ec98273ffb9",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448acaa37282",
+      "workstream_id": "ba164b09-9b11-4f38-853e-3a77a2cf167a",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080da3ee39617d",
+      "workstream_id": "e7d0308b-08e8-48d2-a549-3f1d23f88c63",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0344a35d1d8eb9",
+      "workstream_id": "6f8dac3d-8fd9-47f7-9396-d1058f184c35",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03449a9bfe5eae",
+      "workstream_id": "02c57dc3-58e0-4a61-82b9-4a9b3295b231",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a047854ed8193d2",
+      "workstream_id": "4908e268-c84c-401a-8b6c-e31777df11ea",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04786d3ec00deb",
+      "workstream_id": "19de6743-5ccc-40ff-af1b-7e7c008cce95",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04785d065c16f1",
+      "workstream_id": "9d4b9e4d-5289-4751-8363-422b5902ec4c",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448e49a594c5",
+      "workstream_id": "c0777c6e-8f65-4301-922f-936776e2b756",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0344903988ffcc",
+      "workstream_id": "b0852a4f-3352-4c4c-8f68-b24b5d52e854",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a034493a2faafbd",
+      "workstream_id": "74424b2a-977c-405f-b3b0-74c55fb4f17f",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448747b4b13e",
+      "workstream_id": "9b3b4882-fac2-476b-8c8b-673a478e5299",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0478621a481f22",
+      "workstream_id": "ac47ba3d-70c5-4491-8984-7afadd09efc7",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a0344a18798d95d",
+      "workstream_id": "a26d2d3a-5e72-4404-9335-1b8dfe00fd6b",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03449c63390f60",
+      "workstream_id": "ab5d6842-9a61-413d-a725-748b9ebe9349",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d864a499bcc",
+      "workstream_id": "60e824b6-0b46-48de-a6b8-5978af83d03c",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04785186dc307c",
+      "workstream_id": "cd685da0-dcb9-40c3-814e-ed8902638c9e",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080da64bd4e2d6",
+      "workstream_id": "241898a8-c6ab-4306-b916-2177adea56d9",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04786b82313ccc",
+      "workstream_id": "f798523b-e135-4c05-9dfd-abe5477f3039",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04787280a3ac8f",
+      "workstream_id": "90101af6-04a0-4d8d-86c4-999362195a4c",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04785334ef9327",
+      "workstream_id": "ddd2dd09-9c0f-419a-a9af-285a833b2e7c",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03448910ff9367",
+      "workstream_id": "6b227604-18b1-4e2a-a9da-a2765a7fd1d8",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080d8969efb738",
+      "workstream_id": "93904b24-d615-4fb5-ac5c-104ec4b5f830",
+      "messages": 4,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a03449e38c8dde8",
+      "workstream_id": "1cdd34ad-a5f9-43b0-9120-05596415abc7",
+      "messages": 2,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a080dc8ceb26e13",
+      "workstream_id": "a5b4ac20-2041-4d10-ac7a-586bfb1d9c90",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04784e2306a5a7",
+      "workstream_id": "8e78cef2-abc4-43aa-ac35-eb099b55db30",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04785b78b665bb",
+      "workstream_id": "c2e61396-2d50-4b18-9fdf-6e9258755d09",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04784c8b8c4b40",
+      "workstream_id": "ff9cfc4f-4ea5-49e1-8b3e-20847a7ba2d7",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    },
+    {
+      "thread_id": "1a04785ea94bd133",
+      "workstream_id": "11c3d04e-87b8-406f-9eea-2adc1a4ad6e5",
+      "messages": 1,
+      "tasks": 1,
+      "future_touches": 0
+    }
+  ],
+  "existing_records_preserved": true
+}
