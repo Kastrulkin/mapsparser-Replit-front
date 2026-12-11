@@ -190,7 +190,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer }: { business: 
                 }
               }}>{ru ? 'Поручить LocalOS' : 'Ask LocalOS'}</Button>
               <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={() => setReview(null)}>
-                {ru ? 'Закрыть' : 'Close'}
+                {ru ? 'Отмена' : 'Cancel'}
               </Button>
             </div>
           </DialogContent>}
