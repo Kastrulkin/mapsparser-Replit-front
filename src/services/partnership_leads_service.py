@@ -111,6 +111,46 @@ def _sanitize_partnership_preview_item(item: dict[str, Any]) -> dict[str, Any]:
         safe.pop(key, None)
     return safe
 
+def _company_list_filter(cursor, business_id, company_filter, task_state, search_task_id):
+    from services.outreach_continuation import qualified_contact_ids
+    from services.outreach_safety_service import (
+        PARTNERSHIP_SUPPRESSED_LIFECYCLES, PARTNERSHIP_CLOSED_RELATIONSHIPS,
+        PARTNERSHIP_ACTIVE_RELATIONSHIPS, PARTNERSHIP_ACTIVE_LIFECYCLES, PARTNERSHIP_REPLY_LIFECYCLES,
+    )
+    if company_filter == 'all':
+        return [], []
+    # SQL projection of the existing repeat-contact guard, before pagination/counting.
+    excluded = """(COALESCE(active_ws.status,'') = ANY(%s)
+        OR COALESCE(active_ws.lifecycle_status,'') = ANY(%s)
+        OR COALESCE(relationship.do_not_call,FALSE)
+        OR COALESCE(relationship.negotiation_stage,'') = ANY(%s)
+        OR COALESCE(partnership_stage,'') IN ('rejected','shortlist_rejected'))"""
+    values = [sorted(PARTNERSHIP_SUPPRESSED_LIFECYCLES | {'closed'}),
+              sorted(PARTNERSHIP_SUPPRESSED_LIFECYCLES | {'closed'}), sorted(PARTNERSHIP_CLOSED_RELATIONSHIPS)]
+    if company_filter == 'excluded':
+        return [excluded], values
+    states = [task_state]
+    if not search_task_id:
+        cursor.execute("SELECT result_json FROM operator_async_jobs WHERE business_id=%s AND kind='outreach_continue'", (business_id,))
+        states = [(row.get('result_json') if hasattr(row, 'keys') else row[0]) or {} for row in cursor.fetchall()]
+    eligible_ids = sorted({identifier for state in states for identifier in qualified_contact_ids(state)})
+    already_contacted = """(active_ws.last_contact_at IS NOT NULL
+        OR COALESCE(active_ws.status,'') IN ('in_progress','contacted','replied','responded','waiting_reply','sent','delivered','second_message_sent','converted','paused')
+        OR COALESCE(active_ws.lifecycle_status,'') = ANY(%s)
+        OR COALESCE(relationship.negotiation_stage,'') = ANY(%s)
+        OR NULLIF(BTRIM(COALESCE(prior_message.body_text,'')),'') IS NOT NULL
+        OR EXISTS(SELECT 1 FROM outreach_inbound_events e WHERE e.workstream_id=active_ws.id AND e.is_human=TRUE)
+        OR EXISTS(SELECT 1 FROM outreach_mail_threads t WHERE t.workstream_id=active_ws.id AND (t.last_inbound_at IS NOT NULL OR t.last_outbound_at IS NOT NULL)))"""
+    values.extend([sorted(PARTNERSHIP_ACTIVE_LIFECYCLES | PARTNERSHIP_REPLY_LIFECYCLES | {'qualified','negotiating','paused'}), sorted(PARTNERSHIP_ACTIVE_RELATIONSHIPS)])
+    clauses = ['NOT ' + excluded, 'NOT ' + already_contacted]
+    if company_filter == 'suitable':
+        clauses.append('active_ws.id IN (' + ','.join(['%s'] * len(eligible_ids)) + ')' if eligible_ids else 'FALSE')
+    elif eligible_ids:
+        clauses.append('active_ws.id NOT IN (' + ','.join(['%s'] * len(eligible_ids)) + ')')
+    values.extend(eligible_ids)
+    return clauses, values
+
+
 def partnership_list_leads():
     """User-level list of partnership leads for one business."""
     user_data, error = _require_auth()
@@ -159,20 +199,9 @@ def partnership_list_leads():
                 params.extend(member_ids)
             if company_filter not in {'all', 'suitable', 'needs_decision', 'excluded'}:
                 return jsonify({'error': 'invalid_company_filter'}), 400
-            from services.outreach_continuation import qualified_contact_ids
-            eligible_ids = qualified_contact_ids(task_state)
-            excluded_sql = "(COALESCE(active_ws.status,'') IN ('not_relevant','disqualified','closed_lost') OR COALESCE(partnership_stage,'') IN ('rejected','shortlist_rejected'))"
-            if company_filter == 'excluded':
-                where_sql.append(excluded_sql)
-            elif company_filter == 'suitable':
-                where_sql.append("NOT " + excluded_sql)
-                where_sql.append("active_ws.id IN (" + ",".join(["%s"] * len(eligible_ids)) + ")" if eligible_ids else "FALSE")
-                params.extend(eligible_ids)
-            elif company_filter == 'needs_decision':
-                where_sql.extend(["NOT " + excluded_sql, "COALESCE(active_ws.status,'') NOT IN ('in_progress','contacted','replied','responded','waiting_reply','sent','delivered')"])
-                if eligible_ids:
-                    where_sql.append("active_ws.id NOT IN (" + ",".join(["%s"] * len(eligible_ids)) + ")")
-                    params.extend(eligible_ids)
+            company_clauses, company_params = _company_list_filter(cur, business_id, company_filter, task_state, search_task_id)
+            where_sql.extend(company_clauses)
+            params.extend(company_params)
             if stage_filter:
                 where_sql.append("COALESCE(partnership_stage, 'imported') = %s")
                 params.append(stage_filter)

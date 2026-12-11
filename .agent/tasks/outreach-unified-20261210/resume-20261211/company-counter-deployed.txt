@@ -1,0 +1,2 @@
+frontend/src/pages/dashboard/PartnershipSearchPage.tsx a3f486d52c3e033735c084ef684aa8c019b23f2899fc41d03e6a9a947d4cb848
+frontend/src/components/prospecting/PartnershipWorkspaceOverview.tsx defb418acd92ab4f072a285499826a1e7dd279bf1bd520b67c8dc08a89017550

@@ -1,0 +1,22 @@
+{
+  "surface": "built-in browser, production, existing SuperAdmin session",
+  "meliora": {
+    "all": 288,
+    "excluded": 152,
+    "excludedCardsAfterLoadMore": 152,
+    "excludedCounterAfterLoadMore": 152,
+    "needsDecision": 117,
+    "suitable": 0,
+    "museumColdSelectionButtons": 0,
+    "miuzCurrentAction": "Continue existing conversation; no cold selection"
+  },
+  "riderra": {
+    "all": 2115,
+    "suitable": 1,
+    "foreignMelioraCards": 0
+  },
+  "qualificationProof": "Real PostgreSQL tests: scoped qualifications, explicit search isolation, lifecycle closure, do_not_call, manual Gmail outbound and legacy room reply excluded from new suitable companies. Existing source jobs reused.",
+  "noProductionImportFixture": "No durable import batches exist in live DB; import recovery tested on PostgreSQL and UI fixtures.",
+  "sourcePreservation": "Fresh server frontend snapshot, four scoped patches and one counter correction; existing translations/public bundle preserved. Backend patched over live source with SHA guards.",
+  "queueOrSendActions": 0
+}

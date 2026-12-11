@@ -1,0 +1,22 @@
+[
+  {
+    "path": "frontend/src/components/prospecting/PartnershipPipelineSections.tsx",
+    "before": "f185aaca69aff7190412bddd3d7b5aa0c8d64f1dfc0a98e0b6030746c4915a89",
+    "after": "4a4c87ab47e2124019fca4f38701abdd50dbaca01a7c3d5bf9662891ab31db0f"
+  },
+  {
+    "path": "frontend/src/components/prospecting/partnershipApi.ts",
+    "before": "9d96f7a79e3183dfaaf0ee9264f4cfb85aabc667cc4c1fc433f6822df8d80742",
+    "after": "aba8b7383311766e06c9f05b92132c530a7226dfbe8697cd1201b024ab05168a"
+  },
+  {
+    "path": "frontend/src/components/prospecting/usePartnershipWorkspaceDerivedData.ts",
+    "before": "c277f2cf109fdc54958296e776c899e8e2be928606fc1c657d101f99c4c411aa",
+    "after": "24d2e66ed4b7a04149599d53d47e1b21c278403eb33d7e54bf47ad7474515af1"
+  },
+  {
+    "path": "frontend/src/pages/dashboard/PartnershipSearchPage.tsx",
+    "before": "8a8a1c0763998e2769f825c214b8a14ebacaecba4012baa410bab563e780ddcd",
+    "after": "20e102755696bf2bd9c33c0608cd4955f70bfffccf7e765716b3c6401460594e"
+  }
+]

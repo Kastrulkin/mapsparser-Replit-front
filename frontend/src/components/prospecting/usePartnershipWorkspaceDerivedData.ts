@@ -116,7 +116,7 @@ const getLeadPipelineStatus = (item: PartnershipDerivedLead) => {
 };
 
 const hasAnyContact = (item: PartnershipDerivedLead) =>
-  Boolean(item.phone || item.email || item.telegram_url || item.whatsapp_url || item.website);
+  Boolean(item.phone || item.email || item.telegram_url || item.whatsapp_url);
 
 const sameSource = (left?: SourceDescriptor | null, right?: SourceDescriptor | null) => {
   if (!left || !right) return false;

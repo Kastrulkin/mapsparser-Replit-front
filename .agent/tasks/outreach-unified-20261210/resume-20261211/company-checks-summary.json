@@ -1,0 +1,19 @@
+{
+  "postgres": {
+    "passed": 4,
+    "tests": [
+      "test_partnership_company_filters_pg.py",
+      "test_partnership_leads_api.py"
+    ]
+  },
+  "candidateUI": {
+    "passed": 7
+  },
+  "build": "passed, vite v7.3.5, existing chunk-size/PURE annotation warnings",
+  "deployments": "dashboard only; public entry index-D9uHfd2r.js preserved",
+  "finalDashboardEntry": "index-Y5u1vNnX.js",
+  "notes": "Initial full-count integration double-counted current page; caught in live verification, fixed using explicit companyCount prop, regression retained.",
+  "localUI": {
+    "passed": 8
+  }
+}

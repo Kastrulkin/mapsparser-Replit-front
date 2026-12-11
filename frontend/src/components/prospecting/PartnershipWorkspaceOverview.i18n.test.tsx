@@ -30,3 +30,9 @@ describe('PartnershipWorkspaceOverview localization', () => {
     expect(container.textContent).not.toMatch(/[А-Яа-яЁё]/);
   });
 });
+
+it('uses the full scoped company total without adding the current page again',async()=>{
+ render(<LanguageProvider><PartnershipWorkspaceOverview workspaceView="raw" rawLeadCount={100} pipelineLeadCount={100} companyCount={152} onWorkspaceChange={()=>{}} part="navigation"/></LanguageProvider>);
+ expect(await screen.findByRole('button',{name:/152/})).toBeVisible();
+ expect(screen.queryByRole('button',{name:/252|304/})).toBeNull();
+});

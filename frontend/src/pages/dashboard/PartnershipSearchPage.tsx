@@ -774,14 +774,21 @@ export const PartnershipSearchPage: React.FC = () => {
     setSearchParams(next, { replace: true });
   };
   const loadMoreSearchLeads = async () => {
-    if (!currentBusinessId || items.length >= leadTotalCount) return;
+    if (!currentBusinessId || loading || items.length >= leadTotalCount) return;
     const version = leadsRequestVersion.current;
-    const data = await loadPartnershipLeads({ businessId: currentBusinessId, stage, pilotCohort, query,
-      companyFilter, searchTaskId: selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined,
-      limit: 100, offset: items.length });
-    if (version !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
-    setItems((current) => [...current, ...(data.items || []).filter((lead: PartnershipLead) => !current.some((item) => item.id === lead.id))]);
-    setLeadTotalCount(Number(data.count || 0));
+    setLoading(true);
+    try {
+      const data = await loadPartnershipLeads({ businessId: currentBusinessId, stage, pilotCohort, query,
+        companyFilter, searchTaskId: selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined,
+        limit: 100, offset: items.length });
+      if (version !== leadsRequestVersion.current || currentBusinessRef.current !== currentBusinessId) return;
+      setItems((current) => [...current, ...(data.items || []).filter((lead: PartnershipLead) => !current.some((item) => item.id === lead.id))]);
+      setLeadTotalCount(Number(data.count || 0));
+    } catch (issue) {
+      if (version === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) setError(errorMessage(issue) || 'Не удалось загрузить компании. Повторите попытку.');
+    } finally {
+      if (version === leadsRequestVersion.current && currentBusinessRef.current === currentBusinessId) setLoading(false);
+    }
   };
 
   const partnershipBoardColumns = useMemo(() => {
@@ -2449,8 +2456,8 @@ export const PartnershipSearchPage: React.FC = () => {
             {candidateSearchGroups.groups.filter((group) => !group.id.startsWith('task:')).map((group) => <option key={group.id} value={group.id}>{group.label} ({group.count})</option>)}
           </select>
         </label>
-        {selectedSearchGroup !== 'all' && <span className="text-sm text-muted-foreground">Загружено {items.length} из {leadTotalCount} записей</span>}
-        {selectedSearchGroup.startsWith('task:') && items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>Загрузить ещё</Button>}
+        <span className="text-sm text-muted-foreground">Загружено {items.length} из {leadTotalCount} записей</span>
+        {items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>Загрузить ещё</Button>}
       </div>}
 
       {currentBusinessId && <OutreachContinuation key={currentBusinessId} businessId={currentBusinessId} compact demoMode={Boolean(user?.demo_mode)} selectedTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onTasksChange={handleSearchTasksChange} onAccessChange={onOutreachAccessChange} onTaskConfirmed={(taskId) => changeSearchGroup(`task:${taskId}`)} />}
@@ -2460,7 +2467,7 @@ export const PartnershipSearchPage: React.FC = () => {
       <PartnershipWorkspaceOverview part="navigation"
         workspaceView={workspaceView}
         currentBusinessId={currentBusinessId}
-        rawLeadCount={rawLeadCount}
+        rawLeadCount={rawLeadCount} companyCount={leadTotalCount}
         pipelineLeadCount={pipelineLeadCount}
         visibleDraftsCount={canManageOutreach ? undefined : canonicalLetterCount}
         sendCount={canonicalSendCount} visibleBatchesCount={canManageOutreach && workspaceView !== 'queue' ? visibleBatches.length : undefined}

@@ -517,8 +517,9 @@ export const PartnershipLeadCard = ({
   const recipient = intelligence?.selected_recipient;
   const stageValue = String(lead.partnership_stage || '').toLowerCase();
   const pipelineStatus = String(lead.pipeline_status || '').toLowerCase();
-  const isUnprocessed = !pipelineStatus || pipelineStatus === 'unprocessed' || pipelineStatus === 'qualified' || (!stageValue || stageValue === 'imported');
-  const hasContacts = Boolean(lead.phone || lead.email || lead.telegram_url || lead.whatsapp_url);
+  const hasConversation = ['closed_contact', 'continue_conversation'].includes(lead.next_best_action?.code || '');
+  const isUnprocessed = !hasConversation && (!pipelineStatus || pipelineStatus === 'unprocessed' || pipelineStatus === 'qualified' || (!stageValue || stageValue === 'imported'));
+  const hasContacts = Boolean(recipient?.value || lead.phone || lead.email || lead.telegram_url || lead.whatsapp_url);
   const verifiedForSearch = !verification || (verification.criteria ? verification.criteria.length > 0 && verification.criteria.every(item => ['verified', 'not_required'].includes(item.status || '')) && verification.contactVerified === true : (['verified', 'not_required'].includes(verification.country?.status || '')
     && ['verified', 'not_required'].includes(verification.destination?.status || '') && verification.contactVerified === true));
   const primaryActionLabel = mode === 'raw'
@@ -538,7 +539,7 @@ export const PartnershipLeadCard = ({
 
   if (compact && mode === 'raw') return <article className="grid gap-3 py-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] md:items-start" aria-label={lead.name || 'Компания'}>
     <div className="min-w-0"><h3 className="break-words text-base font-medium text-foreground">{lead.name || 'Без названия'}</h3><p className="text-sm text-muted-foreground">{lead.category || 'Без категории'} · {lead.city || '—'}</p><span className="text-xs text-muted-foreground">{stagePresentation.label}</span></div>
-    <div className="min-w-0 text-sm"><p>{verification ? verifiedForSearch ? 'Соответствие подтверждено' : 'Соответствие не подтверждено' : 'Соответствие не проверено'}</p><p className="break-all text-xs text-muted-foreground">{recipient?.value || lead.email || lead.phone || 'Контакт не найден'} · {verification?.contactVerified ? 'контакт подтверждён' : 'контакт не проверен'}</p>
+    <div className="min-w-0 text-sm"><p>{hasConversation ? lead.next_best_action?.label : !hasContacts ? 'Нужен контакт' : verification ? verifiedForSearch ? intelligence?.message_readiness?.code === 'ready' ? 'Готово к письму' : 'Соответствие подтверждено' : 'Соответствие не подтверждено' : 'Соответствие не проверено'}</p><p className="break-all text-xs text-muted-foreground">{recipient?.value || lead.email || lead.phone || 'Контакт не найден'} · {verification?.contactVerified ? 'контакт подтверждён' : 'контакт не проверен'}</p>
       <details className="mt-2"><summary className="min-h-10 cursor-pointer py-2 text-xs text-muted-foreground">Сведения и источники</summary><div className="space-y-2 py-2 text-xs text-muted-foreground">
         {verification && <>{(verification.criteria ? verification.criteria.map(criterion => ({ label: criterion.label || 'Требование', criterion })) : [{ label: 'Страна', criterion: verification.country }, { label: 'Направление', criterion: verification.destination }]).map(({ label, criterion }) => <p key={label}>{label}: {criterion?.status === 'verified' ? 'подтверждено' : criterion?.status === 'not_required' ? 'не требуется' : 'не проверено'}{criterion?.source_url && /^https?:\/\//i.test(criterion.source_url) && <a href={criterion.source_url} target="_blank" rel="noreferrer" className="ml-2 underline">Источник</a>}</p>)}</>}
         <p>{collecting ? 'Получаем контакты и сведения…' : intelligence?.research ? 'Сведения собраны' : 'Сведения ещё не собраны'}</p>
