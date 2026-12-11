@@ -1,0 +1,84 @@
+{
+  "source": "existing production GmailReader; read-only original provider thread",
+  "thread": {
+    "id": "e3d6a0f8-053e-475c-bdb1-f3fc141c61d9",
+    "provider_thread_id": "1a134c407fd0fa86",
+    "workstream_id": "7dc6b2ea-cf73-4186-a9a2-08365d02b3b4",
+    "created_at": "2026-12-10 13:09:42.355605+00:00",
+    "last_inbound_at": "2026-12-11 11:07:28+00:00",
+    "last_outbound_at": "2026-11-18 07:18:32+00:00",
+    "history_complete": true,
+    "status": "in_progress",
+    "lifecycle_status": "replied"
+  },
+  "provider_messages": [
+    {
+      "id": "1a134c407fd0fa86",
+      "internalDate": "1791885685000",
+      "label_ids": [
+        "IMPORTANT",
+        "CATEGORY_PERSONAL",
+        "INBOX"
+      ],
+      "has_scope_label": false
+    },
+    {
+      "id": "1a1394ab7e1b786a",
+      "internalDate": "1791962559000",
+      "label_ids": [
+        "SENT"
+      ],
+      "has_scope_label": false
+    },
+    {
+      "id": "1a18d11bb57a42b3",
+      "internalDate": "1793368111000",
+      "label_ids": [
+        "SENT"
+      ],
+      "has_scope_label": false
+    },
+    {
+      "id": "1a1a5c2dcfbbe793",
+      "internalDate": "1793782372000",
+      "label_ids": [
+        "Label_19",
+        "SENT"
+      ],
+      "has_scope_label": true
+    },
+    {
+      "id": "1a1ed858604a9690",
+      "internalDate": "1794986312000",
+      "label_ids": [
+        "Label_19",
+        "SENT"
+      ],
+      "has_scope_label": true
+    },
+    {
+      "id": "1a264c9c96ad3bb8",
+      "internalDate": "1796987248000",
+      "label_ids": [
+        "UNREAD",
+        "IMPORTANT",
+        "CATEGORY_PERSONAL",
+        "INBOX"
+      ],
+      "has_scope_label": false
+    }
+  ],
+  "new_inbound_message": "1a264c9c96ad3bb8",
+  "campaigns": [
+    {
+      "status": "completed",
+      "count": 2
+    },
+    {
+      "status": "stopped",
+      "count": 1
+    }
+  ],
+  "read_calls": 1,
+  "external_sends": 0
+}

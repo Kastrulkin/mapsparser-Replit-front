@@ -1,0 +1,242 @@
+[
+  {
+    "id": "e2252eb8-14f5-47bf-8256-f41c0ae10491",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 37,
+      "excluded_from_new": 4,
+      "prepared": 3,
+      "shortfall": 3
+    }
+  },
+  {
+    "id": "305b1aa4-c360-43f1-8a60-6b5072b2adbb",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 3,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 2
+    }
+  },
+  {
+    "id": "857b24d6-348f-46ca-bc06-8214619bc671",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "waiting_for_review",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "d296e687-a5d9-4644-8cf6-33c4f5cb43ad",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "waiting_for_review",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 3
+    }
+  },
+  {
+    "id": "3754b99a-c821-4119-aa89-979a7c486e34",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 1,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "1b2fa8c1-33e6-4672-af05-fb077f2230db",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 1,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "8fc7d51f-9a7c-45a6-b589-49c316b337b0",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 1,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "34301e4b-09b2-47da-8d25-9aa767eadac6",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 1,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "a8549889-9e13-4bea-9af0-023496f3a5bc",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 1,
+      "prepared": 1,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "e361ce95-586a-441f-a167-455805fdb5ed",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 3,
+      "prepared": 2,
+      "shortfall": 3
+    }
+  },
+  {
+    "id": "73ae0d00-9d3e-4171-902a-edad10b9aae2",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 1,
+      "prepared": 0,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "d4b43860-d176-41f9-8085-462f962f39f3",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 1,
+      "prepared": 1,
+      "shortfall": 1
+    }
+  },
+  {
+    "id": "f6ede573-312b-40d1-b60e-8659534b608c",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 6,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 2
+    }
+  },
+  {
+    "id": "fbfeb341-c1ae-492b-b5d1-aea253953e5d",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 2
+    }
+  },
+  {
+    "id": "49fd9bf6-84e6-48dc-bb8a-7f4ce314b309",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "waiting_for_review",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 6,
+      "excluded_from_new": 0,
+      "prepared": 1,
+      "shortfall": 2
+    }
+  },
+  {
+    "id": "168fffdd-e328-492f-bdea-f5d98490b1bd",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "waiting_for_review",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 9,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 3
+    }
+  },
+  {
+    "id": "9064a05d-4762-4410-aefb-99a408440a65",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 2,
+      "excluded_from_new": 0,
+      "prepared": 0,
+      "shortfall": 2
+    }
+  },
+  {
+    "id": "9add2daf-0c9c-45b3-9e0a-788b5f8e06eb",
+    "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+    "status": "waiting_for_review",
+    "report": {
+      "eligible": 1,
+      "needs_decision": 0,
+      "excluded_from_new": 0,
+      "prepared": 1,
+      "shortfall": 0
+    }
+  },
+  {
+    "id": "6ad02d80-89b6-40bc-9c19-13bd51bd8e90",
+    "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 0,
+      "excluded_from_new": 2,
+      "prepared": 50,
+      "shortfall": 50
+    }
+  },
+  {
+    "id": "dd12b5a9-fc65-4ba2-84ee-c4446adfe738",
+    "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+    "status": "completed",
+    "report": {
+      "eligible": 0,
+      "needs_decision": 2,
+      "excluded_from_new": 2,
+      "prepared": 50,
+      "shortfall": 50
+    }
+  }
+]

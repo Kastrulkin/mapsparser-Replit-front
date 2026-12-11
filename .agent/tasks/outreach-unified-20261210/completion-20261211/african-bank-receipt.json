@@ -1,0 +1,19 @@
+{
+  "workstreams_updated": 1,
+  "message_classifications_updated": 1,
+  "event_classifications_updated": 1,
+  "history_and_tasks_preserved": true,
+  "protected_hash": "9ec795b7022eb027f869fbe6db991f7d924ae03bd3f4acdfc5d1da5b0615982f",
+  "deadline_preserved": true,
+  "campaigns_restarted": 0,
+  "external_sends": 0,
+  "current_step": "African Bank 11.12.2026 ответил: предложение сейчас не входит в приоритеты банка. Пауза по текущему предложению; не готовить новое холодное касание и не обращаться повторно в ESD. Вернуться только при новых подтверждённых вводных и отдельном решении владельца. Прежняя сделка и история сохранены.",
+  "task_id": "e4e7ba03-b728-4209-b805-9c7a2bc8dcaa",
+  "after_state": {
+    "id": "7dc6b2ea-cf73-4186-a9a2-08365d02b3b4",
+    "status": "paused",
+    "lifecycle_status": "replied",
+    "status_reason": "no_current_need",
+    "next_action_at": "2026-11-22 07:18:34.266561+00:00"
+  }
+}

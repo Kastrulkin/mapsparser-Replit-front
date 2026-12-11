@@ -1,0 +1,34 @@
+{
+  "implementation_commit": "4fdb7bfee",
+  "backend_sha256": "333409b54d23b098fc3cf1037cc66f5625108bb1bb065b602c1efd8607115b17",
+  "frontend_component_sha256": "35f8d4e16a8976abcbc7acc1d8f607eeafacb83b7aa1181979dfced86b677c0d",
+  "dashboard_entry": "index-BqmYwYth.js",
+  "public_entry_preserved": "index-D9uHfd2r.js",
+  "source_baseline": "fresh production frontend snapshot; only existing statistics module replaced",
+  "services_restarted": [
+    "app"
+  ],
+  "schema_changes": 0,
+  "outreach_sends_initiated": 0,
+  "backend_tests": 15,
+  "ui_tests": 9,
+  "build": "passed",
+  "frontend_integrity_release_gates": "passed; 229 JS files reachable",
+  "read_only_live_filter_checks": 10,
+  "read_only_live_route_checks": 7,
+  "all_scope_reports_checked": 12,
+  "source_backup": "/opt/seo-app/backups/outreach-completion-20261211",
+  "browser": "unavailable: no browsers registered; getTab/createBrowserTab iab unavailable",
+  "ordinary_client_browser_acceptance": "not newly verified; live read-only authorization and route checks passed",
+  "health": "app HTTP200, DB/Redis healthy; pre-existing telegram-bot healthcheck remains unhealthy",
+  "backend_restart_check": "first immediate HEAD hit connection reset; subsequent retry HTTP200 with matching live module SHA",
+  "deployment_data_writes": 0,
+  "operational_correction": {
+    "workstreams": 1,
+    "mail_classifications": 1,
+    "inbound_classifications": 1,
+    "existing_deal_descriptions": 1,
+    "new_tasks": 0,
+    "sends": 0
+  }
+}

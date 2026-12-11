@@ -1,0 +1,56 @@
+{
+  "method": "Flask route harness with real production data and authorization; authentication identity supplied in isolated process; no browser session or credentials created",
+  "checks": [
+    {
+      "query": "scope_type=platform&all_scopes=true&days=0",
+      "status": 200,
+      "sent": 7428,
+      "by_scope": 13,
+      "can_view_all": true
+    },
+    {
+      "query": "scope_type=business&business_id=edbd961a-273f-4f15-836e-33aacc0aa0e3&role=suppliers&days=0",
+      "status": 200,
+      "sent": 241,
+      "by_scope": 0,
+      "can_view_all": true
+    },
+    {
+      "query": "scope_type=platform&role=mixed&all_scopes=true&days=0",
+      "status": 200,
+      "sent": 1,
+      "by_scope": 1,
+      "can_view_all": true
+    },
+    {
+      "query": "scope_type=business&business_id=edbd961a-273f-4f15-836e-33aacc0aa0e3&all_scopes=true",
+      "status": 403,
+      "sent": null,
+      "by_scope": 0,
+      "can_view_all": null
+    },
+    {
+      "query": "scope_type=business&business_id=37dad308-0f37-4397-abe8-25aa472329cc&days=0",
+      "status": 200,
+      "sent": 271,
+      "by_scope": 0,
+      "can_view_all": false
+    },
+    {
+      "query": "scope_type=business&business_id=37dad308-0f37-4397-abe8-25aa472329cc&all_scopes=true",
+      "status": 403,
+      "sent": null,
+      "by_scope": 0,
+      "can_view_all": null
+    },
+    {
+      "query": "scope_type=business&business_id=0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "status": 403,
+      "sent": null,
+      "by_scope": 0,
+      "can_view_all": null
+    }
+  ],
+  "external_sends": 0,
+  "data_writes": 0
+}
