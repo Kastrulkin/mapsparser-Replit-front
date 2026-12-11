@@ -204,7 +204,9 @@ export const TodayPage = () => {
             return currentCheck && nextCheck?.id === currentCheck.id
               && Date.parse(currentCheck.updated_at) > Date.parse(nextCheck.updated_at)
               ? { ...data, registration_map_check: currentCheck } : data;
-          })
+          });
+        }
+      })
       .catch((requestError: unknown) => {
         // Keep the last confirmed summary visible during a transient refresh error.
         if (requestSequence.current === requestId && currentScopeKey.current === requestedScopeKey) {
