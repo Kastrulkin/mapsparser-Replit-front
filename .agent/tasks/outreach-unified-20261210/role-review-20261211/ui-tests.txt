@@ -1,0 +1,13 @@
+
+> vite_react_shadcn_ts@0.0.0 test
+> vitest run src/components/prospecting/OutreachStatistics.test.tsx src/components/prospecting/AdminLeadRegistry.runtime-state.test.tsx
+
+
+ RUN  v4.1.11 /private/tmp/localos-outreach-final-candidate/frontend
+
+
+ Test Files  2 passed (2)
+      Tests  10 passed (10)
+   Start at  19:07:35
+   Duration  3.77s (transform 962ms, setup 1.16s, import 2.05s, tests 775ms, environment 1.57s)
+

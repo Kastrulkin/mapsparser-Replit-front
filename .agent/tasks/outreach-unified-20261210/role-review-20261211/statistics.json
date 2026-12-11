@@ -1,0 +1,951 @@
+{
+  "days": 0,
+  "role": "all",
+  "generated_at": "2026-12-11T16:12:14.657963+00:00",
+  "summary": {
+    "sent": 7443,
+    "contacted": 4787,
+    "human_replies": 559,
+    "replied": 258,
+    "reply_rate": 5.39,
+    "converted": 2,
+    "conversion_rate": 0.04,
+    "confirmed": 13,
+    "technical_replies": 563,
+    "unverified_sends": 1
+  },
+  "by_role": [
+    {
+      "key": "clients",
+      "label": "Клиенты",
+      "sent": 2578,
+      "contacted": 2253,
+      "replied": 53,
+      "reply_rate": 2.35,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "key": "suppliers",
+      "label": "Поставщики",
+      "sent": 255,
+      "contacted": 164,
+      "replied": 50,
+      "reply_rate": 30.49,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "key": "partners",
+      "label": "Партнёры",
+      "sent": 4159,
+      "contacted": 1922,
+      "replied": 133,
+      "reply_rate": 6.92,
+      "converted": 1,
+      "conversion_rate": 0.05,
+      "confirmed": 13,
+      "confirmed_rate": 0.68
+    },
+    {
+      "key": "creators",
+      "label": "Блогеры",
+      "sent": 448,
+      "contacted": 447,
+      "replied": 21,
+      "reply_rate": 4.7,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "key": "mixed",
+      "label": "Клиенты и поставщики",
+      "sent": 1,
+      "contacted": 1,
+      "replied": 1,
+      "reply_rate": 100.0,
+      "converted": 1,
+      "conversion_rate": 100.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "key": "internal",
+      "label": "Служебные проверки",
+      "sent": 2,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    },
+    {
+      "key": "unknown",
+      "label": "Тип не указан",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    }
+  ],
+  "by_scope": [
+    {
+      "business_id": null,
+      "label": "LocalOS",
+      "address": null,
+      "sent": 4062,
+      "contacted": 1944,
+      "replied": 108,
+      "reply_rate": 5.56,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "label": "Riderra (Tallinn)",
+      "address": "Harju maakond, Lasnamäe linnaosa, Valukoja tn 8/1-110, Estonia",
+      "sent": 2135,
+      "contacted": 1853,
+      "replied": 88,
+      "reply_rate": 4.75,
+      "converted": 1,
+      "conversion_rate": 0.05,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "localos-platform-telegram-radar",
+      "label": "ЛокалОС",
+      "address": null,
+      "sent": 432,
+      "contacted": 431,
+      "replied": 18,
+      "reply_rate": 4.18,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "37dad308-0f37-4397-abe8-25aa472329cc",
+      "label": "MELIORA - Design House",
+      "address": "Николоямская ул., 21/7 стр3, Москва, Россия, 109240",
+      "sent": 271,
+      "contacted": 195,
+      "replied": 11,
+      "reply_rate": 5.64,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "cb674174-8b3d-41a3-8277-525c849935f2",
+      "label": "Весёлая расчёска",
+      "address": "Санкт-Петербург, проспект Энгельса, 154",
+      "sent": 250,
+      "contacted": 121,
+      "replied": 14,
+      "reply_rate": 11.57,
+      "converted": 1,
+      "conversion_rate": 0.83,
+      "confirmed": 10,
+      "confirmed_rate": 8.26
+    },
+    {
+      "business_id": "fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "label": "Jinlian Vegan Ice Cream",
+      "address": "17/83 Sakdidet Rd, Talat Nuea, Mueang Phuket 83000",
+      "sent": 101,
+      "contacted": 101,
+      "replied": 2,
+      "reply_rate": 1.98,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "0f67ac22-132f-41e7-b473-667c46f364fa",
+      "label": "Весёлая расчёска",
+      "address": "Санкт-Петербург, Долгоозёрная улица, 14, корп. 2 (ТРК «5 озёр»)",
+      "sent": 96,
+      "contacted": 50,
+      "replied": 9,
+      "reply_rate": 18.0,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 3,
+      "confirmed_rate": 6.0
+    },
+    {
+      "business_id": "360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "label": "Органика",
+      "address": "Санкт-Петербург, проспект Испытателей, 35",
+      "sent": 96,
+      "contacted": 92,
+      "replied": 8,
+      "reply_rate": 8.7,
+      "converted": 0,
+      "conversion_rate": 0.0,
+      "confirmed": 0,
+      "confirmed_rate": 0.0
+    },
+    {
+      "business_id": "0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "label": "Maley — студия эстетики лица и тела",
+      "address": "Орёл, Комсомольская улица, 23, 3-й этаж, офис 7",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    },
+    {
+      "business_id": "ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "label": "Альфа Моторс",
+      "address": "улица Салова, 21",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    },
+    {
+      "business_id": "1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "label": "ГАРАНТ ДВ",
+      "address": "Орёл, ул. Бурова, 19",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    },
+    {
+      "business_id": "761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "label": "Каток",
+      "address": "Краснодар, улица имени Жлобы, 139",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    },
+    {
+      "business_id": "533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "label": "Оливер",
+      "address": "Санкт-Петербург, улица Савушкина, 127",
+      "sent": 0,
+      "contacted": 0,
+      "replied": 0,
+      "reply_rate": null,
+      "converted": 0,
+      "conversion_rate": null,
+      "confirmed": 0,
+      "confirmed_rate": null
+    }
+  ],
+  "by_channel": {
+    "email": 7291,
+    "manual": 6,
+    "telegram": 71,
+    "whatsapp": 50,
+    "vk": 25
+  },
+  "by_origin": {
+    "gmail": 1389,
+    "localos": 6033,
+    "manual": 21
+  },
+  "reply_types": {
+    "question": 397,
+    "human_unknown": 133,
+    "out_of_office": 218,
+    "permanent_delivery_failure": 217,
+    "complaint": 2,
+    "not_interested": 27,
+    "system_acknowledgement": 25,
+    "temporary_delivery_failure": 72,
+    "interested": 22,
+    "bounce": 9
+  },
+  "queue": {
+    "sent": 6009,
+    "cancelled": 67,
+    "failed": 516,
+    "paused": 928,
+    "queued": 35
+  },
+  "daily": [
+    {
+      "date": "2026-04-16",
+      "sent": 2,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-04-19",
+      "sent": 3,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-04-21",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-04-22",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-05-13",
+      "sent": 100,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-05-14",
+      "sent": 13,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-05-26",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-05-29",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-06-22",
+      "sent": 6,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-06-29",
+      "sent": 2,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-07-27",
+      "sent": 4,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-07-28",
+      "sent": 78,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-07-29",
+      "sent": 33,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-07-30",
+      "sent": 88,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-07-31",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-08-03",
+      "sent": 4,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-08-05",
+      "sent": 2,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-08-06",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-08-10",
+      "sent": 3,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-08-13",
+      "sent": 58,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-08-14",
+      "sent": 121,
+      "human_replies": 8
+    },
+    {
+      "date": "2026-08-15",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-08-16",
+      "sent": 48,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-08-17",
+      "sent": 135,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-08-18",
+      "sent": 74,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-08-20",
+      "sent": 41,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-08-23",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-08-24",
+      "sent": 41,
+      "human_replies": 8
+    },
+    {
+      "date": "2026-08-25",
+      "sent": 262,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-08-26",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-08-27",
+      "sent": 0,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-08-28",
+      "sent": 27,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-08-30",
+      "sent": 1,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-08-31",
+      "sent": 3,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-09-01",
+      "sent": 0,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-09-02",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-09-03",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-04",
+      "sent": 2,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-09-05",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-09-07",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-09-08",
+      "sent": 74,
+      "human_replies": 19
+    },
+    {
+      "date": "2026-09-09",
+      "sent": 293,
+      "human_replies": 20
+    },
+    {
+      "date": "2026-09-10",
+      "sent": 150,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-09-11",
+      "sent": 67,
+      "human_replies": 27
+    },
+    {
+      "date": "2026-09-12",
+      "sent": 0,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-09-13",
+      "sent": 54,
+      "human_replies": 7
+    },
+    {
+      "date": "2026-09-14",
+      "sent": 75,
+      "human_replies": 24
+    },
+    {
+      "date": "2026-09-15",
+      "sent": 18,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-09-16",
+      "sent": 301,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-09-17",
+      "sent": 25,
+      "human_replies": 8
+    },
+    {
+      "date": "2026-09-18",
+      "sent": 13,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-09-19",
+      "sent": 7,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-20",
+      "sent": 46,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-21",
+      "sent": 26,
+      "human_replies": 12
+    },
+    {
+      "date": "2026-09-22",
+      "sent": 3,
+      "human_replies": 7
+    },
+    {
+      "date": "2026-09-23",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-24",
+      "sent": 12,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-25",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-09-28",
+      "sent": 1,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-09-29",
+      "sent": 12,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-09-30",
+      "sent": 12,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-10-01",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-02",
+      "sent": 1,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-04",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-10-05",
+      "sent": 49,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-10-06",
+      "sent": 7,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-10-07",
+      "sent": 3,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-08",
+      "sent": 96,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-10-09",
+      "sent": 51,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-12",
+      "sent": 52,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-10-13",
+      "sent": 177,
+      "human_replies": 14
+    },
+    {
+      "date": "2026-10-14",
+      "sent": 21,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-10-15",
+      "sent": 256,
+      "human_replies": 17
+    },
+    {
+      "date": "2026-10-16",
+      "sent": 150,
+      "human_replies": 15
+    },
+    {
+      "date": "2026-10-17",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-10-18",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-19",
+      "sent": 3,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-20",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-10-21",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-22",
+      "sent": 201,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-10-23",
+      "sent": 101,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-10-25",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-10-26",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-10-28",
+      "sent": 3,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-10-29",
+      "sent": 487,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-10-30",
+      "sent": 464,
+      "human_replies": 20
+    },
+    {
+      "date": "2026-10-31",
+      "sent": 129,
+      "human_replies": 11
+    },
+    {
+      "date": "2026-11-01",
+      "sent": 0,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-11-02",
+      "sent": 20,
+      "human_replies": 8
+    },
+    {
+      "date": "2026-11-03",
+      "sent": 263,
+      "human_replies": 8
+    },
+    {
+      "date": "2026-11-04",
+      "sent": 303,
+      "human_replies": 18
+    },
+    {
+      "date": "2026-11-05",
+      "sent": 86,
+      "human_replies": 18
+    },
+    {
+      "date": "2026-11-06",
+      "sent": 92,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-11-07",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-11-08",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-11-09",
+      "sent": 48,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-11-10",
+      "sent": 19,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-11-11",
+      "sent": 239,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-11-12",
+      "sent": 1,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-11-13",
+      "sent": 1,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-11-15",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-11-16",
+      "sent": 228,
+      "human_replies": 12
+    },
+    {
+      "date": "2026-11-17",
+      "sent": 267,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-11-18",
+      "sent": 207,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-11-19",
+      "sent": 352,
+      "human_replies": 10
+    },
+    {
+      "date": "2026-11-20",
+      "sent": 81,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-11-21",
+      "sent": 30,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-11-22",
+      "sent": 270,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-11-23",
+      "sent": 232,
+      "human_replies": 12
+    },
+    {
+      "date": "2026-11-24",
+      "sent": 35,
+      "human_replies": 6
+    },
+    {
+      "date": "2026-11-25",
+      "sent": 0,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-11-26",
+      "sent": 15,
+      "human_replies": 4
+    },
+    {
+      "date": "2026-11-27",
+      "sent": 11,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-11-29",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-11-30",
+      "sent": 0,
+      "human_replies": 5
+    },
+    {
+      "date": "2026-12-01",
+      "sent": 5,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-12-03",
+      "sent": 9,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-12-04",
+      "sent": 9,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-12-05",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-12-06",
+      "sent": 0,
+      "human_replies": 1
+    },
+    {
+      "date": "2026-12-07",
+      "sent": 10,
+      "human_replies": 2
+    },
+    {
+      "date": "2026-12-08",
+      "sent": 7,
+      "human_replies": 0
+    },
+    {
+      "date": "2026-12-09",
+      "sent": 2,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-12-10",
+      "sent": 4,
+      "human_replies": 3
+    },
+    {
+      "date": "2026-12-11",
+      "sent": 0,
+      "human_replies": 1
+    }
+  ],
+  "sync": [
+    {
+      "sender_account_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "last_success_at": "2026-12-11T16:09:35.170006+00:00",
+      "error_code": null,
+      "complete": true,
+      "read_enabled": true,
+      "scope_checked_at": "2026-12-11T16:11:38.601451+00:00"
+    },
+    {
+      "sender_account_id": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+      "last_success_at": "2026-12-11T16:09:46.129844+00:00",
+      "error_code": null,
+      "complete": true,
+      "read_enabled": true,
+      "scope_checked_at": "2026-12-11T16:09:46.129844+00:00"
+    }
+  ],
+  "scope": "all"
+}

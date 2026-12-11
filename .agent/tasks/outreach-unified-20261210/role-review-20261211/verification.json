@@ -1,0 +1,199 @@
+{
+  "roles_verified": 1450,
+  "filter_checks": [
+    {
+      "days": 0,
+      "role": "all",
+      "summary": {
+        "sent": 7443,
+        "contacted": 4787,
+        "human_replies": 559,
+        "replied": 258,
+        "reply_rate": 5.39,
+        "converted": 2,
+        "conversion_rate": 0.04,
+        "confirmed": 13,
+        "technical_replies": 563,
+        "unverified_sends": 1
+      }
+    },
+    {
+      "days": 0,
+      "role": "clients",
+      "summary": {
+        "sent": 2578,
+        "contacted": 2253,
+        "human_replies": 81,
+        "replied": 53,
+        "reply_rate": 2.35,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 230,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 0,
+      "role": "suppliers",
+      "summary": {
+        "sent": 255,
+        "contacted": 164,
+        "human_replies": 116,
+        "replied": 50,
+        "reply_rate": 30.49,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 28,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 0,
+      "role": "partners",
+      "summary": {
+        "sent": 4159,
+        "contacted": 1922,
+        "human_replies": 276,
+        "replied": 133,
+        "reply_rate": 6.92,
+        "converted": 1,
+        "conversion_rate": 0.05,
+        "confirmed": 13,
+        "technical_replies": 258,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 0,
+      "role": "internal",
+      "summary": {
+        "sent": 2,
+        "contacted": 0,
+        "human_replies": 1,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 0,
+      "role": "unknown",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 1,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 1
+      }
+    },
+    {
+      "days": 30,
+      "role": "all",
+      "summary": {
+        "sent": 1778,
+        "contacted": 1592,
+        "human_replies": 98,
+        "replied": 43,
+        "reply_rate": 2.7,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 3,
+        "technical_replies": 61,
+        "unverified_sends": 1
+      }
+    },
+    {
+      "days": 30,
+      "role": "clients",
+      "summary": {
+        "sent": 207,
+        "contacted": 204,
+        "human_replies": 8,
+        "replied": 5,
+        "reply_rate": 2.45,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 4,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 30,
+      "role": "suppliers",
+      "summary": {
+        "sent": 3,
+        "contacted": 3,
+        "human_replies": 3,
+        "replied": 1,
+        "reply_rate": 33.33,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 30,
+      "role": "partners",
+      "summary": {
+        "sent": 1568,
+        "contacted": 1385,
+        "human_replies": 87,
+        "replied": 37,
+        "reply_rate": 2.67,
+        "converted": 0,
+        "conversion_rate": 0.0,
+        "confirmed": 3,
+        "technical_replies": 57,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 30,
+      "role": "internal",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 0
+      }
+    },
+    {
+      "days": 30,
+      "role": "unknown",
+      "summary": {
+        "sent": 0,
+        "contacted": 0,
+        "human_replies": 0,
+        "replied": 0,
+        "reply_rate": null,
+        "converted": 0,
+        "conversion_rate": null,
+        "confirmed": 0,
+        "technical_replies": 0,
+        "unverified_sends": 1
+      }
+    }
+  ],
+  "provider_ids_left_unchanged": true,
+  "sends": 0
+}

@@ -1,0 +1,28 @@
+{
+  "operation": "outreach-role-review-20261211",
+  "initial_contexts_reviewed": 1435,
+  "roles_updated": 1450,
+  "company_roles_updated": 1433,
+  "control_contexts_classified": 2,
+  "additional_manual_recipient_roles": 15,
+  "manual_sends_confirmed": 15,
+  "manual_sends_needing_review": 1,
+  "workstream_metadata_updates": 1451,
+  "history_and_tasks_preserved": true,
+  "protected_hash": "ed13aca224de26a05716dc46547c48bb154e4d59b9f16413ef55bb14a4dec8c5",
+  "protected_counts": {
+    "messages": 2002,
+    "queue": 1877,
+    "campaigns": 1603,
+    "touches": 1974,
+    "bindings": 27,
+    "drafts": 2690,
+    "leads": 1451
+  },
+  "states_deadlines_contacts_preserved": true,
+  "new_tasks": 0,
+  "new_companies": 0,
+  "provider_message_ids_invented": 0,
+  "queue_writes": 0,
+  "sends": 0
+}

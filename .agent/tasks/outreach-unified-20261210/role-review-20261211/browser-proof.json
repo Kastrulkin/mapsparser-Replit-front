@@ -1,0 +1,44 @@
+{
+  "browser": "ChatGPT in-app browser",
+  "view": "Riderra report; all scopes; all time",
+  "overall_role_rows": {
+    "clients": {
+      "sent": 2578,
+      "contacted": 2253
+    },
+    "suppliers": {
+      "sent": 255,
+      "contacted": 164
+    },
+    "partners": {
+      "sent": 4159,
+      "contacted": 1922
+    },
+    "creators": {
+      "sent": 448,
+      "contacted": 447
+    },
+    "mixed": {
+      "sent": 1,
+      "contacted": 1
+    },
+    "internal": {
+      "sent": 2,
+      "contacted": 0
+    },
+    "unknown": {
+      "sent": 0,
+      "contacted": 0
+    }
+  },
+  "unverified_sends_warning": 1,
+  "internal_filter_verified": {
+    "sent": 2,
+    "contacted": 0,
+    "reply_rate": null
+  },
+  "all_filters_restored": true,
+  "writes_from_browser": 0,
+  "sends": 0,
+  "ordinary_client_login": false
+}

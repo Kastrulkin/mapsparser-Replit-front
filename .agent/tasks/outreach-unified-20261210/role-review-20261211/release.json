@@ -1,0 +1,22 @@
+{
+  "implementation_commit": "c67edbb17",
+  "backend_sha256": "1ab6d59a08e0db72c936d8173c349307c8378e0b8847a0f61004653c8f11d731",
+  "frontend_component_sha256": "752e114d1899edbc08e7af94fab42cd1f88a6e60a4e9a8b69fc2d093812e5aa7",
+  "dashboard_entry": "index-BPCnULJS.js",
+  "previous_entry": "index-CtJPAnoB.js",
+  "public_entry_preserved": "index-D9uHfd2r.js",
+  "backend_checks": 19,
+  "ui_checks": 10,
+  "build": "passed",
+  "reachable_javascript_assets": 231,
+  "source_snapshot_comparison": "only statistics component differed from live source before deployment",
+  "schema_changes": 0,
+  "services_restarted": [
+    "app"
+  ],
+  "sends_initiated": 0,
+  "crm_source_company_rows_checked": 5712,
+  "exact_email_crm_identity_matches": 13,
+  "source_backup": "/opt/seo-app/backups/outreach-role-review-20261211",
+  "native_riderra_crm_writes": 0
+}

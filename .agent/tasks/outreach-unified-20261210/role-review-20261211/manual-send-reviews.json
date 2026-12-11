@@ -1,0 +1,418 @@
+[
+  {
+    "queue_id": "manual-telegram-20260513-myata-response",
+    "workstream_id": "06f5da94-34ac-4a0b-8bb7-0b7c36255b01",
+    "name": "Мята",
+    "draft_id": "manual-draft-telegram-20260513-myata-response",
+    "review": {
+      "status": "needs_review",
+      "evidence_kind": "historical_manual_record",
+      "queue_id": "manual-telegram-20260513-myata-response",
+      "workstream_id": "06f5da94-34ac-4a0b-8bb7-0b7c36255b01",
+      "channel": "telegram",
+      "reported_date": "2026-05-13",
+      "time_precision": "day",
+      "recorded_at": "2026-05-13 16:45:18.006573+00:00",
+      "source_ref": {
+        "kind": "historical_record_and_incoming_reply_without_exact_outgoing",
+        "draft_id": "manual-draft-telegram-20260513-myata-response",
+        "document_id": null,
+        "original_notes_sha256": "fe064e2c8e7230ecb4cb5c309e7c47b69dbf109aa4a580b256562a6bf0454716"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-39bfb6e5",
+    "workstream_id": "b33e96b0-285c-4301-9c54-a382648a3b3c",
+    "name": "Laser Profi",
+    "draft_id": "manual-draft-telegram-20260514-39bfb6e5",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-39bfb6e5",
+      "workstream_id": "b33e96b0-285c-4301-9c54-a382648a3b3c",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 08:01:24.389354+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-39bfb6e5",
+        "document_id": null,
+        "original_notes_sha256": "62003362b241fd812d4d402b2a5a09451098dce9a354fb00181ec1bada46e627"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-a499f570",
+    "workstream_id": "e1a81b5f-a468-4438-9955-6f4c74dbb2a9",
+    "name": "Laserhouse_spb",
+    "draft_id": "manual-draft-telegram-20260514-a499f570",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-a499f570",
+      "workstream_id": "e1a81b5f-a468-4438-9955-6f4c74dbb2a9",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 08:01:24.389354+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-a499f570",
+        "document_id": null,
+        "original_notes_sha256": "59204508fe964eaae5fbb760497895d4b73f68ae236e7efd5f63809c9bdf253b"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-a7dc7911",
+    "workstream_id": "8c94cd77-0740-4fa1-9436-3d4932597512",
+    "name": "Majesty",
+    "draft_id": "manual-draft-telegram-20260514-a7dc7911",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-a7dc7911",
+      "workstream_id": "8c94cd77-0740-4fa1-9436-3d4932597512",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 08:01:24.389354+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-a7dc7911",
+        "document_id": null,
+        "original_notes_sha256": "75d06b24ce06b8b7e51d0f770f9683e07049910e19441e185aaeeb8766654365"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-barhat",
+    "workstream_id": "0e2827fc-76da-410a-821c-9f8e509d3c08",
+    "name": "Бархат",
+    "draft_id": "manual-draft-telegram-20260514-barhat",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-barhat",
+      "workstream_id": "0e2827fc-76da-410a-821c-9f8e509d3c08",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:46:00.348163+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-barhat",
+        "document_id": null,
+        "original_notes_sha256": "10fc3d02d4d6fd0f2d80ad8592aae27516d6d26354bfd6651d97d5618bffca99"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-cirulnik",
+    "workstream_id": "52dbe000-54aa-4486-8773-210505dadb79",
+    "name": "ЦирюльникЪ",
+    "draft_id": "manual-draft-telegram-20260514-cirulnik",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-cirulnik",
+      "workstream_id": "52dbe000-54aa-4486-8773-210505dadb79",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:36:54.031515+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-cirulnik",
+        "document_id": null,
+        "original_notes_sha256": "61efa179faff50482b58d831e9348d173ca71847edea69fc36d31d8e9d6b9bf6"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-easy-top",
+    "workstream_id": "48c18321-02c5-4740-852e-f9ffaa55fa98",
+    "name": "Easy Top",
+    "draft_id": "manual-draft-telegram-20260514-easy-top",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-easy-top",
+      "workstream_id": "48c18321-02c5-4740-852e-f9ffaa55fa98",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:44:54.073565+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-easy-top",
+        "document_id": null,
+        "original_notes_sha256": "36e5ddec3176055fddcdeeda4a812463adae9248a1bc6c2aea9508e479fdfbff"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-gold-estetika",
+    "workstream_id": "fef1ef47-90de-47ff-8d6a-db060b7326be",
+    "name": "Gold Estetika",
+    "draft_id": "manual-draft-telegram-20260514-gold-estetika",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-gold-estetika",
+      "workstream_id": "fef1ef47-90de-47ff-8d6a-db060b7326be",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:58:06.642998+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-gold-estetika",
+        "document_id": null,
+        "original_notes_sha256": "e252ba326839c2a0f1b8f9068499b25d2dcca84aabeb094d8b867188310a1fae"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-irina-anderson",
+    "workstream_id": "95193a35-8fcb-49ac-91e8-151800a601a9",
+    "name": "Ирина Андерсон",
+    "draft_id": "manual-draft-telegram-20260514-irina-anderson",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-irina-anderson",
+      "workstream_id": "95193a35-8fcb-49ac-91e8-151800a601a9",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:33:38.546089+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-irina-anderson",
+        "document_id": null,
+        "original_notes_sha256": "7fe0bee35cf9ad846868d9b47ebac1279f6657998cb0173881b5c04e04c7f7b7"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-medclub",
+    "workstream_id": "0b3457e7-9500-4424-bd57-0351dc168663",
+    "name": "MedClub",
+    "draft_id": "manual-draft-telegram-20260514-medclub",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-medclub",
+      "workstream_id": "0b3457e7-9500-4424-bd57-0351dc168663",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 08:11:52.573793+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-medclub",
+        "document_id": null,
+        "original_notes_sha256": "dd07d00393db5920c542d663f8b5647f551b5d9de9996cc3337d656ca552f839"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-my-skin-lab",
+    "workstream_id": "5639a3ab-ad3d-4e9d-a0d9-b6de70080c3a",
+    "name": "My Skin Lab",
+    "draft_id": "manual-draft-telegram-20260514-my-skin-lab",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-my-skin-lab",
+      "workstream_id": "5639a3ab-ad3d-4e9d-a0d9-b6de70080c3a",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 08:13:32.841864+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-my-skin-lab",
+        "document_id": null,
+        "original_notes_sha256": "db620c475e0597f25f509ff6b07f60f7f650deb634a9afd5dfac3f6d9601b2c9"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-osipovnova",
+    "workstream_id": "1040fd0e-b3c4-4b4f-bc76-e1469dc7fabf",
+    "name": "Имидж-студия Дениса Осипова",
+    "draft_id": "manual-draft-telegram-20260514-osipovnova",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-osipovnova",
+      "workstream_id": "1040fd0e-b3c4-4b4f-bc76-e1469dc7fabf",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:49:00.151207+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-osipovnova",
+        "document_id": null,
+        "original_notes_sha256": "627d3a78d1466c265edf2a55315d1c2bf7ac196447b7bfb94e1bbada4d38e8d7"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-telegram-20260514-pudra-admin",
+    "workstream_id": "0efb5b83-5c79-460e-b2d0-61d0d722db66",
+    "name": "Пудра",
+    "draft_id": "manual-draft-telegram-20260514-pudra-admin",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-telegram-20260514-pudra-admin",
+      "workstream_id": "0efb5b83-5c79-460e-b2d0-61d0d722db66",
+      "channel": "telegram",
+      "reported_date": "2026-05-14",
+      "time_precision": "day",
+      "recorded_at": "2026-05-14 07:30:32.886913+00:00",
+      "source_ref": {
+        "kind": "saved_owner_manual_confirmation",
+        "draft_id": "manual-draft-telegram-20260514-pudra-admin",
+        "document_id": null,
+        "original_notes_sha256": "882884673abd9ac797b8c781549291e3a2cfdd16385ce6a70c90a54b941dbd23"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-vk-academy-kids-20260828",
+    "workstream_id": "b7641ec0-c0b4-43f3-9712-827beb4c1aa0",
+    "name": "Академия детского развития и танца",
+    "draft_id": "manual-vk-academy-kids-20260828",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-vk-academy-kids-20260828",
+      "workstream_id": "b7641ec0-c0b4-43f3-9712-827beb4c1aa0",
+      "channel": "vk",
+      "reported_date": "2026-08-28",
+      "time_precision": "day",
+      "recorded_at": "2026-08-28 14:01:33.057048+00:00",
+      "source_ref": {
+        "kind": "owner_provided_conversation_transcript",
+        "draft_id": "manual-vk-academy-kids-20260828",
+        "document_id": null,
+        "original_notes_sha256": "e7715ea148b99c7da7576c8b0e8699a0be9121d1adc96a9c8f68149d5e686d19"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-vk-futbolika-20260830",
+    "workstream_id": "7d21128f-4a5d-4867-836c-076114373336",
+    "name": "Футболика",
+    "draft_id": "manual-vk-futbolika-20260830",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-vk-futbolika-20260830",
+      "workstream_id": "7d21128f-4a5d-4867-836c-076114373336",
+      "channel": "vk",
+      "reported_date": "2026-08-30",
+      "time_precision": "day",
+      "recorded_at": "2026-08-30 08:49:36.409667+00:00",
+      "source_ref": {
+        "kind": "owner_confirmation_in_original_document",
+        "draft_id": "manual-vk-futbolika-20260830",
+        "document_id": "1wVH-eh8AA0uCy6m4615WqcOq96mNayVtSqp4wKiTnIo",
+        "original_notes_sha256": "bcbbfffff5c0cb5a31b3ef510d018bdc09b96e49ce4a2521d27662d750a42400"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  },
+  {
+    "queue_id": "manual-vk-odont-20260828",
+    "workstream_id": "8100c96d-02d8-450c-83f4-31bf3cc7594b",
+    "name": "Одонт",
+    "draft_id": "manual-vk-odont-20260828",
+    "review": {
+      "status": "confirmed",
+      "evidence_kind": "user_confirmed",
+      "queue_id": "manual-vk-odont-20260828",
+      "workstream_id": "8100c96d-02d8-450c-83f4-31bf3cc7594b",
+      "channel": "vk",
+      "reported_date": "2026-08-28",
+      "time_precision": "day",
+      "recorded_at": "2026-08-28 14:25:35.446060+00:00",
+      "source_ref": {
+        "kind": "owner_provided_conversation_transcript",
+        "draft_id": "manual-vk-odont-20260828",
+        "document_id": null,
+        "original_notes_sha256": "e7715ea148b99c7da7576c8b0e8699a0be9121d1adc96a9c8f68149d5e686d19"
+      },
+      "provider_observed": false,
+      "reviewer": "assistant",
+      "review_date": "2026-12-11",
+      "sends_authorized": false
+    }
+  }
+]
