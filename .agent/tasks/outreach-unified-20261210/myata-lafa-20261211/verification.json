@@ -1,0 +1,90 @@
+{
+  "original_rows_preserved": {
+    "adminprospectingleadpublicoffers": 2,
+    "lead_contact_points": 20,
+    "lead_enrichment_jobs": 1375,
+    "lead_group_items": 2,
+    "lead_relationship_states": 1,
+    "lead_signal_links": 4,
+    "lead_timeline_events": 3,
+    "lead_workstream_research": 2,
+    "lead_workstreams": 2,
+    "outreach_campaigns": 1,
+    "outreach_inbound_events": 1,
+    "outreachlearningexamples": 1,
+    "outreachmessagedrafts": 26,
+    "outreachreactions": 1,
+    "outreachsendqueue": 3,
+    "sales_rooms": 1,
+    "prospectingleads": 2
+  },
+  "allowed_field_changes": [
+    {
+      "table": "lead_relationship_states",
+      "id": "9ad59b47-36d4-4474-a6e3-1ab05c049caa",
+      "fields": [
+        "updated_at",
+        "next_step",
+        "provenance_json"
+      ]
+    },
+    {
+      "table": "lead_workstreams",
+      "id": "a43f8b80-6475-4510-b34e-53dd2fb0a035",
+      "fields": [
+        "partnership_outcome_json",
+        "lifecycle_status",
+        "updated_at",
+        "next_step",
+        "status",
+        "status_reason"
+      ]
+    },
+    {
+      "table": "lead_workstreams",
+      "id": "06f5da94-34ac-4a0b-8bb7-0b7c36255b01",
+      "fields": [
+        "partnership_outcome_json",
+        "updated_at"
+      ]
+    },
+    {
+      "table": "outreachmessagedrafts",
+      "id": "234f0f4f-e7c4-4cf1-83a7-c2cae589eb0f",
+      "fields": [
+        "lead_id",
+        "workstream_id",
+        "updated_at"
+      ]
+    },
+    {
+      "table": "outreachsendqueue",
+      "id": "ac92d14b-40a9-47aa-b6af-36edf7aa4f3a",
+      "fields": [
+        "lead_id",
+        "workstream_id",
+        "updated_at"
+      ]
+    },
+    {
+      "table": "prospectingleads",
+      "id": "9c811a12-2ece-4d88-9179-ea6e8aa2dade",
+      "fields": [
+        "updated_at",
+        "website",
+        "name"
+      ]
+    }
+  ],
+  "new_leads": 1,
+  "new_workstreams": 1,
+  "new_companies": 0,
+  "new_timeline_notes": 3,
+  "queue_count_unchanged": true,
+  "draft_count_unchanged": true,
+  "myata_original_queue_identical": true,
+  "tasks_bindings_unchanged": true,
+  "mail_and_incoming_unchanged": true,
+  "sends": 0,
+  "exact_myata_api_verification": "blocked_by_configured_proxy_timeout"
+}

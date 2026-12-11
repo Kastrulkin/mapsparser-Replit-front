@@ -1,0 +1,18 @@
+{
+  "operation": "outreach-myata-lafa-20261211",
+  "salon_lead_id": "6bc23395-25fb-4295-a863-5103d545f057",
+  "salon_workstream_id": "c6970405-38bc-4fa4-b636-851c3b1a9ebb",
+  "new_leads": 1,
+  "new_companies": 0,
+  "moved_queue_ids": [
+    "ac92d14b-40a9-47aa-b6af-36edf7aa4f3a"
+  ],
+  "moved_draft_ids": [
+    "234f0f4f-e7c4-4cf1-83a7-c2cae589eb0f"
+  ],
+  "protected_before_sha256": "42b081ecdb757101ba7534cb10300c363af2462dd71e60eb81aeabd8627d9468",
+  "protected_after_sha256": "42b081ecdb757101ba7534cb10300c363af2462dd71e60eb81aeabd8627d9468",
+  "sends": 0,
+  "myata_exact_outgoing_api_confirmed": false,
+  "backup": "/opt/seo-app/backups/outreach-myata-lafa-20261211/before.json"
+}
