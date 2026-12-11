@@ -1,3 +1,4 @@
+import type { RegistrationMapCheck } from './TodayRegistrationMapCheck';
 import type { JourneyAction } from '@/lib/leadJourney';
 export type Mission = { id?: string; title: string; reason: string; expected_outcome: string; cta_label: string; screen?: string; cta_url?: string; plan_id?: string; item_id?: string; target_scope?: { kind?: string; id?: string } };
 export type TodayItem = { id: string; status?: string; work_status?: string; kind?: string; entity_type?: string; entity_id?: string; timezone?: string; requires_decision?: boolean; title: string; description?: string; stage?: string; source?: string; occurred_at?: string; progress?: number | null; screen?: string; business_id?: string; business_name?: string; flow?: TodayPreference['primary_flow']; urgency?: 'urgent' | 'normal'; due_at?: string | null; preview?: string | null; action?: { label?: string; label_code?: string; url?: string }; freshness?: { as_of?: string; status?: string }; reason_code?: string; message_code?: string; params?: Record<string, unknown> };
@@ -15,6 +16,7 @@ export type TodayPreference = {
 export type PriorityProposal = { id: string; flow: TodayPreference['primary_flow']; active_days: number; confirmed_actions: number; reason_code: 'activity_shift' };
 type ProblemLocation = { business_id: string; business_name: string; problem?: string; data_health_status?: string; focus_action?: Mission | null };
 export type TodayOverview = {
+  registration_map_check?: RegistrationMapCheck | null;
   as_of?: string; timezone?: string;
   focus_action?: Mission | null;
   journey_actions?: JourneyAction[];

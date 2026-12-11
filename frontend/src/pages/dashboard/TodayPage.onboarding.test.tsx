@@ -1,0 +1,112 @@
+import '@testing-library/jest-dom/vitest';
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { newAuth } from '@/lib/auth_new';
+import { TodayPage } from './TodayPage';
+
+vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
+vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+const ContextRoute = () => <Outlet context={{ currentBusinessId: 'new-business' }} />;
+const renderPage = () => render(<MemoryRouter><Routes><Route element={<ContextRoute />}><Route index element={<TodayPage />} /></Route></Routes></MemoryRouter>);
+const empty = { active_work: [], changes_24h: [], completed_results: [], work_sections: { needs_decision: [], continue_work: [], results: [] } };
+const flags = vi.hoisted(() => ({ funnelHints: false, journeyPostAuthRedirect: false }));
+vi.mock('@/config/featureFlags', () => ({ featureFlags: flags }));
+
+beforeEach(() => { window.localStorage.clear(); vi.mocked(newAuth.makeRequest).mockReset(); flags.funnelHints = false; });
+afterEach(() => { cleanup(); vi.useRealTimers(); });
+
+describe('Today for a newly registered business', () => {
+  const check = { id: 'check', updated_at: '2026-12-11T10:00:00Z', listing_url: 'https://yandex.ru/maps/org/1234567890/' };
+
+  it('polls a running first check and shows the saved public result without asking for the link', async () => {
+    vi.useFakeTimers();
+    const ready = { ...check, status: 'completed', result: { reviews: 7, services: 2 } };
+    vi.mocked(newAuth.makeRequest)
+      .mockResolvedValueOnce({ ...empty, registration_map_check: { ...check, status: 'running' } })
+      .mockResolvedValueOnce({ registration_map_check: ready })
+      .mockResolvedValueOnce({ ...empty, registration_map_check: ready });
+    await act(async () => { renderPage(); });
+    expect(screen.getByText('Проверяем карточку на Яндекс Картах')).toBeVisible();
+    expect(screen.queryByText('За сутки новых результатов нет')).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+    expect(newAuth.makeRequest).toHaveBeenCalledWith(
+      '/operator/today/registration-map-check?business_id=new-business',
+      expect.objectContaining({ signal: expect.any(AbortSignal) }),
+    );
+    expect(screen.getByText('Собрали данные карточки на Яндекс Картах')).toBeVisible();
+    expect(screen.getByText(/Отзывы на карте · 7/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Открыть на Яндекс Картах' })).toHaveAttribute('href', check.listing_url);
+    await act(async () => { await vi.advanceTimersByTimeAsync(16000); });
+    expect(newAuth.makeRequest).toHaveBeenCalledTimes(3);
+  });
+
+  it('retries a failed first check on the existing business with no new link', async () => {
+    vi.mocked(newAuth.makeRequest)
+      .mockResolvedValueOnce({ ...empty, registration_map_check: { ...check, status: 'failed' } })
+      .mockResolvedValueOnce({ registration_map_check: { ...check, status: 'running' } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Повторить проверку' }));
+    expect(await screen.findByText('Проверяем карточку на Яндекс Картах')).toBeVisible();
+    expect(newAuth.makeRequest).toHaveBeenLastCalledWith(
+      '/operator/today/registration-map-check?business_id=new-business',
+      expect.objectContaining({ method: 'POST' }),
+    );
+  });
+
+  it('refreshes suggestions after the check and prioritizes the first result over generic starter work', async () => {
+    flags.funnelHints = true;
+    vi.useFakeTimers();
+    let completed = false;
+    const result = { ...check, status: 'completed', result: { reviews: 7, services: 2 } };
+    const route = '/operator/funnel-hints?business_id=new-business&surface=today';
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path === route) return { orders: [], can_manage: false,
+        offer: completed ? { kind: 'review_first_results', count: 1, version: 'r'.repeat(64) } : null };
+      if (path.startsWith('/operator/today/registration-map-check')) {
+        completed = true;
+        return { registration_map_check: result };
+      }
+      return { ...empty, registration_map_check: completed ? result : { ...check, status: 'running' } };
+    });
+    await act(async () => { renderPage(); });
+    expect(screen.getByRole('heading', { name: 'Проверяем карточку на Яндекс Картах' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Разберём результаты проверки карточки' })).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+    expect(screen.getByRole('heading', { name: 'Разберём результаты проверки карточки' })).toBeVisible();
+    expect(screen.queryByRole('heading', { name: 'Подготовьте следующий материал' })).not.toBeInTheDocument();
+    expect(vi.mocked(newAuth.makeRequest).mock.calls.filter(([path]) => path === route)).toHaveLength(2);
+  });
+
+  it('does not present plan restrictions as temporary failures', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ ...empty,
+      preference: { primary_flow: 'overview', available_flows: ['overview'] },
+      work_source_states: { content: { status: 'unavailable' }, influencers: { status: 'unavailable' }, automation: { status: 'unavailable' } },
+      focus_action: { title: 'Добавьте площадку для проверки', screen: 'settings', cta_label: 'Настроить источник данных' },
+    });
+    renderPage();
+    await screen.findByRole('heading', { name: 'Добавьте площадку для проверки' });
+    expect(screen.queryByText(/Часть рабочих данных временно недоступна/)).not.toBeInTheDocument();
+    expect(screen.queryByText('Данные временно недоступны')).not.toBeInTheDocument();
+    expect(screen.getByText('За сутки новых результатов нет')).toBeVisible();
+  });
+
+  it('names the actual failed source even when it is absent from the priority choices', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ ...empty,
+      preference: { primary_flow: 'overview', available_flows: ['overview', 'maps'] },
+      work_source_states: { content: { status: 'error' } },
+    });
+    renderPage();
+    expect(await screen.findByText(/Часть рабочих данных временно недоступна.*Контент/)).toBeVisible();
+    expect(screen.queryByText(/Часть рабочих данных временно недоступна.*Обзор/)).not.toBeInTheDocument();
+  });
+
+  it.each(['error', 'unavailable'])('still reports an actual accessible source failure (%s)', async (status) => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ ...empty,
+      preference: { primary_flow: 'overview', available_flows: ['overview', 'content'] },
+      work_source_states: { content: { status } },
+    });
+    renderPage();
+    expect(await screen.findByText(/Часть рабочих данных временно недоступна.*Контент/)).toBeVisible();
+  });
+});

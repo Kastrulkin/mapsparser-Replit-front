@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -97,17 +97,22 @@ const evidenceLabel = (offer: Offer, ru: boolean) => {
   return label ? `${label[ru ? 0 : 1]} · ${offer.count}` : '';
 };
 
-export function FunnelHint({ surface, suppressOffer = false }: { surface: Surface; suppressOffer?: boolean }) {
+export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback }: {
+  surface: Surface; suppressOffer?: boolean; refreshKey?: string; fallback?: ReactNode;
+}) {
   const scope = useOutletContext<Scope>();
   const { language } = useLanguage();
   const business = scope?.currentBusinessId;
   if (!featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode
-      || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return null;
-  return <ScopedFunnelHint key={`${business}:${surface}`} business={business} surface={surface} ru={language === 'ru'} suppressOffer={suppressOffer} />;
+      || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
+  return <ScopedFunnelHint key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
+    ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
 }
 
-function ScopedFunnelHint({ business, surface, ru, suppressOffer }: { business: string; surface: Surface; ru: boolean; suppressOffer: boolean }) {
-  const [data, setData] = useState<Payload | null>(null);
+function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
+  business: string; surface: Surface; ru: boolean; suppressOffer: boolean; fallback?: ReactNode;
+}) {
+  const [data, setData] = useState<Payload | null>();
   const [review, setReview] = useState<Offer | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -158,7 +163,8 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer }: { business: 
     }
   }
 
-  if (!data || !offer && !data.orders.length && !message) return null;
+  if (data === undefined) return null;
+  if (!data || !offer && !data.orders.length && !message) return <>{fallback}</>;
 
   return <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
