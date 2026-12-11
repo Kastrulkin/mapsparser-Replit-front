@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { DiskImportPanel } from '@/components/DiskImportPanel';
 import { ExternalDriveVideos } from '@/components/ExternalDriveVideos';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -3524,6 +3525,7 @@ function ContentWorkspace() {
         </div>
       )} />
 
+      {!demoMode && section === 'calendar' && <FunnelHint surface="content" />}
       <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-slate-100 p-1">
         {[
           { key: 'calendar', label: contentCopy.calendar, Icon: CalendarDays },

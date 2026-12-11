@@ -964,7 +964,7 @@ def build_growth_paths(*, actions: list[dict[str, Any]], capabilities: set[str])
 def load_action(cursor: Any, *, action_id: str, business_id: str, lock: bool = False, viewer_id: str | None = None) -> dict[str, Any]:
     lock_clause = "FOR UPDATE" if lock else ""
     cursor.execute(
-        f"SELECT * FROM journey_actions WHERE id = %s AND business_id = %s AND {_CREATOR_GAP_ACCESS} AND NOT (entity_type='operator_colleague' AND action_type='day_brief') {lock_clause}",
+        f"SELECT * FROM journey_actions WHERE id = %s AND business_id = %s AND entity_type NOT IN ('today_map_work','funnel_work') AND {_CREATOR_GAP_ACCESS} AND NOT (entity_type='operator_colleague' AND action_type='day_brief') {lock_clause}",
         (action_id, business_id, CREATOR_GAP_PREFIX + "%", viewer_id),
     )
     action = _row(cursor, cursor.fetchone())

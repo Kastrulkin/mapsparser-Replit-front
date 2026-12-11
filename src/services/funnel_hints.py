@@ -1,0 +1,260 @@
+"""Contextual offers backed by existing business data and supervised work."""
+
+from datetime import datetime, timezone
+from hashlib import sha256
+import json
+import os
+import uuid
+
+from psycopg2.extras import Json
+
+from services import dashboard_hint_preferences
+
+
+ENTITY = "funnel_work"
+ACTIVE = ("ready", "in_progress", "waiting", "blocked")
+TRANSITIONS = {
+    "ready": ("in_progress", "cancelled"),
+    "in_progress": ("waiting", "blocked", "completed", "cancelled"),
+    "waiting": ("in_progress", "completed", "cancelled"),
+    "blocked": ("in_progress", "cancelled"),
+}
+
+# A rule selects only records the client can include in this particular request.
+# The first column identifies the records and the second captures their version.
+RULES = {
+    "setup_sources": (
+        "progress", "onboarding", "Проверить источники карточки", ("businesses", "cards", "parsequeue"), """
+        SELECT id, yandex_url AS revision FROM businesses b WHERE id=%s
+          AND NULLIF(BTRIM(yandex_url),'') IS NOT NULL
+          AND NOT EXISTS (SELECT 1 FROM cards c WHERE c.business_id=b.id AND c.is_latest IS TRUE)
+          AND NOT EXISTS (SELECT 1 FROM parsequeue q WHERE q.business_id=b.id
+                          AND q.status IN ('awaiting_registration_email','pending','processing','queued','running','captcha'))""",
+    ),
+    "review_first_results": (
+        "progress", "first_result", "Разобрать результаты проверки карточки", ("cards",), """
+        SELECT id, url AS revision FROM cards WHERE business_id=%s AND is_latest IS TRUE
+          AND NULLIF(BTRIM(title),'') IS NOT NULL AND NULLIF(BTRIM(address),'') IS NOT NULL
+          AND created_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+        ORDER BY created_at DESC, id LIMIT 1""",
+    ),
+    "review_replies": (
+        "reviews", "first_assignment", "Подготовить ответы на отзывы", ("externalbusinessreviews",), """
+        SELECT id, md5(COALESCE(text,'')) AS revision FROM externalbusinessreviews WHERE business_id=%s
+          AND COALESCE(is_current,TRUE) AND NULLIF(BTRIM(COALESCE(response_text,'')),'') IS NULL
+          AND source IN ('yandex','yandex_maps','yandex_business','2gis','2gis_maps','two_gis','google','google_business')
+        ORDER BY COALESCE(published_at,created_at) DESC NULLS LAST, id LIMIT 10""",
+    ),
+    "prepare_publication": (
+        "content", "first_assignment", "Подготовить публикацию к согласованию", ("social_posts",), """
+        SELECT id, updated_at::text AS revision, platform,
+               LEFT(COALESCE(NULLIF(BTRIM(platform_text),''), BTRIM(base_text)),600) AS preview
+        FROM social_posts WHERE business_id=%s AND status IN ('draft','needs_review') AND published_at IS NULL
+          AND platform IN ('yandex_maps','two_gis','google_business','vk','telegram')
+          AND COALESCE(NULLIF(BTRIM(platform_text),''),NULLIF(BTRIM(base_text),'')) IS NOT NULL
+        ORDER BY updated_at DESC NULLS LAST, id LIMIT 1""",
+    ),
+    "partner_offers": (
+        "partnerships", "additional_services", "Подготовить предложения партнёрам",
+        ("lead_workstreams", "prospectingleads", "lead_relationship_states"), """
+        SELECT w.id, w.updated_at::text AS revision FROM lead_workstreams w
+        JOIN prospectingleads l ON l.id=w.lead_id
+        LEFT JOIN lead_relationship_states r ON r.workstream_id=w.id
+        WHERE w.client_business_id=%s AND w.workstream_type='client_partnership'
+          AND (w.status IN ('qualified','shortlisted','prepared')
+               OR w.status='in_progress' AND l.qualified_at IS NOT NULL)
+          AND w.last_contact_at IS NULL AND COALESCE(r.do_not_call,FALSE)=FALSE
+          AND NULLIF(BTRIM(COALESCE(l.disqualification_reason,'')),'') IS NULL
+        ORDER BY w.updated_at DESC, w.id LIMIT 10""",
+    ),
+    "creator_offers": (
+        "influencers", "additional_services", "Подготовить предложения авторам", ("creator_business_preferences",), """
+        SELECT creator_profile_id AS id, updated_at::text AS revision FROM creator_business_preferences
+        WHERE business_id=%s AND disposition='shortlisted'
+        ORDER BY updated_at DESC, creator_profile_id LIMIT 10""",
+    ),
+    "finance_summary": (
+        "finance", "first_result", "Подготовить финансовую сводку", ("finance_daily_summaries",), """
+        SELECT id, version::text AS revision FROM finance_daily_summaries
+        WHERE business_id=%s AND is_voided IS FALSE AND date>=CURRENT_DATE-30
+        ORDER BY date DESC, id LIMIT 30""",
+    ),
+    "service_packages": (
+        "average_ticket", "additional_services", "Подготовить сочетания услуг", ("userservices",), """
+        SELECT id, md5(name || ':' || price::text) AS revision FROM userservices WHERE business_id=%s
+          AND is_active IS DISTINCT FROM FALSE AND NULLIF(BTRIM(price::text),'') IS NOT NULL
+        ORDER BY id LIMIT 20""",
+    ),
+    "review_monitoring": (
+        "automation", "additional_services", "Настроить регулярную проверку отзывов",
+        ("externalbusinessreviews", "businesscardautomationsettings"), """
+        SELECT to_char(date_trunc('week',r.created_at),'YYYY-MM-DD') AS id, '' AS revision
+        FROM externalbusinessreviews r WHERE r.business_id=%s AND r.created_at>=CURRENT_DATE-28
+          AND r.is_current IS DISTINCT FROM FALSE
+          AND NOT EXISTS (SELECT 1 FROM businesscardautomationsettings a
+                          WHERE a.business_id=r.business_id AND a.review_sync_enabled IS TRUE)
+        GROUP BY date_trunc('week',r.created_at) ORDER BY date_trunc('week',r.created_at) DESC LIMIT 4""",
+    ),
+    "plan_consultation": (
+        "growth", "additional_services", "Подобрать тариф для регулярного ведения", ("subscriptions",), """
+        SELECT a.id, s.tariff_id AS revision FROM subscriptions s
+        JOIN journey_actions a ON a.business_id=s.business_id
+        WHERE s.business_id=%s AND s.status='active'
+          AND s.tariff_id IN ('starter_monthly','pro_monthly')
+          AND a.status='completed' AND a.entity_type IN ('today_map_work','funnel_work')
+          AND a.action_type<>'plan_consultation' AND a.completed_at>=CURRENT_DATE-60
+        ORDER BY a.completed_at DESC, a.id LIMIT 2""",
+    ),
+}
+SURFACES = {"today", *(rule[0] for rule in RULES.values())}
+ONE_OFF = {"setup_sources", "review_first_results", "plan_consultation", "review_monitoring"}
+MINIMUM = {"service_packages": 2, "review_monitoring": 2, "plan_consultation": 2}
+
+
+class Conflict(ValueError):
+    pass
+
+
+def enabled():
+    opted_in = os.getenv("LOCALOS_FUNNEL_HINTS_ENABLED", "").strip().lower() in {"1", "true"}
+    pilot_id = os.getenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "").strip()
+    return opted_in and (bool(pilot_id) or os.getenv("APP_ENV", "").strip().lower() != "production")
+
+
+def allowed_scope(business_id):
+    pilot_id = os.getenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "").strip()
+    return enabled() and (not pilot_id or pilot_id == business_id)
+
+
+def _completed_work(cursor, business_id):
+    cursor.execute("""SELECT EXISTS (
+        SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type IN ('today_map_work','funnel_work')
+        AND status='completed' AND completed_at IS NOT NULL AND action_type<>'plan_consultation'
+    ) AS present""", (business_id,))
+    return cursor.fetchone()["present"]
+
+
+def candidate(cursor, business_id, kind, completed_work=None):
+    _, stage, _, tables, query = RULES[kind]
+    if stage == "additional_services":
+        completed = _completed_work(cursor, business_id) if completed_work is None else completed_work
+        if not completed:
+            return None
+    cursor.execute("SELECT bool_and(to_regclass(name) IS NOT NULL) AS present FROM unnest(%s::text[]) AS names(name)", (list(tables),))
+    if not cursor.fetchone()["present"]:
+        return None
+    cursor.execute(query, (business_id,))
+    rows = [{**dict(row), "id": str(row["id"])} for row in cursor.fetchall()]
+    if len(rows) < MINIMUM.get(kind, 1):
+        return None
+    version = sha256(json.dumps([business_id, kind, rows], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+    offer = {"kind": kind, "stage": stage, "count": len(rows), "version": version}
+    if kind == "prepare_publication":
+        offer.update(platform=rows[0]["platform"], preview=rows[0]["preview"])
+    return offer, [row["id"] for row in rows]
+
+
+def _kinds(surface):
+    return [kind for kind, rule in RULES.items() if surface == "today" or surface == rule[0]]
+
+
+def _orders(cursor, business_id, kinds):
+    cursor.execute("""SELECT id::text, action_type, version AS revision, status, payload_json
+        FROM journey_actions WHERE business_id=%s AND entity_type=%s AND action_type=ANY(%s)
+        ORDER BY updated_at DESC, id LIMIT 60""", (business_id, ENTITY, kinds))
+    return [dict(row) for row in cursor.fetchall()]
+
+
+def overview(cursor, business_id, user, surface):
+    user_id = user.get("user_id") or user.get("id")
+    state = dashboard_hint_preferences.preferences(cursor, user_id)
+    kinds = _kinds(surface)
+    existing = _orders(cursor, business_id, kinds)
+    live = {row["action_type"] for row in existing if row["status"] in ACTIVE}
+    orders = [{key: row[key] for key in ("id", "status", "revision")} | {"offer": row["payload_json"]["offer"]}
+              for row in existing if row["status"] in ACTIVE or surface != "today" and row["status"] == "completed"]
+    if not state["enabled"]:
+        return {"offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
+    versions = {row["payload_json"]["offer"]["version"] for row in existing}
+    finished = {row["action_type"] for row in existing if row["status"] == "completed"}
+    now = datetime.now(timezone.utc).isoformat()
+    completed_work = None
+    for kind in kinds:
+        if kind in live or kind in ONE_OFF and kind in finished:
+            continue
+        if RULES[kind][1] == "additional_services" and completed_work is None:
+            completed_work = _completed_work(cursor, business_id)
+        match = candidate(cursor, business_id, kind, completed_work)
+        if not match:
+            continue
+        offer, _ = match
+        dismissed = state["dismissals"].get(offer["version"], "")
+        if offer["version"] not in versions and dismissed != "hidden" and dismissed <= now:
+            return {"offer": offer, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
+    return {"offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
+
+
+def _event(cursor, action_id, actor_id, command, before, after, revision):
+    cursor.execute("""INSERT INTO journey_action_events
+        (id,action_id,event_type,command,from_status,to_status,actor_id,idempotency_key)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (str(uuid.uuid4()), action_id, ENTITY, command, before, after, actor_id, f"funnel-work:{revision}"))
+
+
+def change(cursor, business_id, user, surface, command):
+    user_id = user.get("user_id") or user.get("id")
+    kind, action = command.get("kind"), command.get("action")
+    if not isinstance(kind, str) or kind not in _kinds(surface):
+        raise ValueError("Выберите поручение из этого раздела.")
+    if action == "set_status":
+        if not user.get("is_superadmin"):
+            raise PermissionError("Статус меняет команда LocalOS.")
+        _set_status(cursor, business_id, user_id, kind, command)
+        return
+    version = command.get("version")
+    if action not in ("accept", "later", "hide") or not isinstance(version, str) or len(version) != 64:
+        raise ValueError("Откройте актуальное предложение.")
+    action_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{ENTITY}:{business_id}:{kind}:{version}"))
+    if action == "accept":
+        cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", (f"{ENTITY}:{business_id}:{kind}",))
+        cursor.execute("SELECT 1 FROM journey_actions WHERE id=%s", (action_id,))
+        if cursor.fetchone():
+            return
+        existing = _orders(cursor, business_id, [kind])
+        if any(row["status"] in ACTIVE or kind in ONE_OFF and row["status"] == "completed" for row in existing):
+            raise Conflict("По этому шагу уже сохранено поручение.")
+    if not dashboard_hint_preferences.preferences(cursor, user_id, lock=action == "accept")["enabled"]:
+        raise Conflict("Подсказки отключены в профиле.")
+    current = candidate(cursor, business_id, kind)
+    if not current or current[0]["version"] != version:
+        raise Conflict("Данные изменились. Откройте предложение ещё раз.")
+    if action != "accept":
+        dashboard_hint_preferences.dismiss_offers(cursor, user_id, [version], hide=action == "hide")
+        return
+    offer, evidence_ids = current
+    cursor.execute("""INSERT INTO journey_actions
+        (id,business_id,user_id,flow_type,entity_type,entity_id,action_type,status,title,
+         cta_label,cta_target_json,payload_json,dedupe_key)
+        VALUES (%s,%s,%s,'work_journal',%s,%s,%s,'ready',%s,%s,%s,%s,%s)""",
+        (action_id, business_id, user_id, ENTITY, business_id, kind, RULES[kind][2], "Открыть поручение",
+         Json({"screen": "today"}), Json({"offer": offer, "evidence_ids": evidence_ids}),
+         f"{ENTITY}:{business_id}:{kind}"))
+    _event(cursor, action_id, user_id, "accept", None, "ready", 1)
+
+
+def _set_status(cursor, business_id, user_id, kind, command):
+    try:
+        action_id = str(uuid.UUID(str(command.get("id"))))
+    except ValueError:
+        raise ValueError("Выберите поручение.") from None
+    cursor.execute("""SELECT status, version FROM journey_actions WHERE id=%s AND business_id=%s
+        AND entity_type=%s AND action_type=%s FOR UPDATE""", (action_id, business_id, ENTITY, kind))
+    row = cursor.fetchone()
+    status = command.get("status")
+    if (not row or row["version"] != command.get("revision") or not isinstance(status, str)
+            or status not in TRANSITIONS.get(row["status"], ())):
+        raise Conflict("Статус поручения изменился. Обновите список.")
+    cursor.execute("""UPDATE journey_actions SET status=%s, version=version+1, updated_at=NOW(),
+        completed_at=CASE WHEN %s='completed' THEN NOW() ELSE NULL END WHERE id=%s""",
+        (status, status, action_id))
+    _event(cursor, action_id, user_id, "set_status", row["status"], status, row["version"] + 1)

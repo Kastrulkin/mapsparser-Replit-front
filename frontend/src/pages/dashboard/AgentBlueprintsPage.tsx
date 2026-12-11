@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { getAgentsWorkspaceCopy } from '@/i18n/agentsWorkspaceCopy';
 import { RiderraAcquisitionAutomation } from './agents/RiderraAcquisitionAutomation';
@@ -40,6 +41,7 @@ export const AgentBlueprintsPage = () => {
         <Button variant={communication ? 'ghost' : 'default'} className="min-h-11 rounded-lg px-4" aria-pressed={!communication} onClick={() => selectSection(false)}>Задачи и обработка данных</Button>
         <Button variant={communication ? 'default' : 'ghost'} className="min-h-11 rounded-lg px-4" aria-pressed={communication} onClick={() => selectSection(true)}>Общение с клиентами</Button>
       </nav>}
+      {!demoMode && !communication && <FunnelHint surface="automation" />}
     <Suspense fallback={<AgentWorkspaceFallback />}>
       {demoMode ? <DemoAgentsPage /> : communication ? <ClientCommunicationWorkspace key={currentBusinessId} /> : <>{googleAutomationBusiness && <GoogleContentAutomation businessId={googleAutomationBusiness}/>}{currentBusinessId === 'edbd961a-273f-4f15-836e-33aacc0aa0e3' && <RiderraAcquisitionAutomation key={currentBusinessId} businessId={currentBusinessId}/>}<AgentBlueprintsWorkspace /><details className="mt-6"><summary className="min-h-11 cursor-pointer py-2">{copy.testEmployee}</summary><Button variant="outline" asChild><Link to="/dashboard/agents?test=dialog">{copy.testEmployee}</Link></Button></details></>}
     </Suspense>

@@ -2637,6 +2637,55 @@ def operator_today():
         db.close()
 
 
+@operator_bp.route("/funnel-hints", methods=["GET", "POST"])
+@operator_bp.route("/funnel-hints/preferences", methods=["GET", "POST"])
+def operator_funnel_hints():
+    from core.auth_context import AuthContext
+    from services import dashboard_hint_preferences, funnel_hints
+    from services.business_permissions import require_permission
+
+    user = require_auth_from_request()
+    if not user:
+        return jsonify({"error": "Требуется авторизация."}), 401
+    auth = AuthContext.from_session(user)
+    business_id = request.args.get("business_id", "").strip()
+    preferences_route = request.path.endswith("/preferences")
+    surface = request.args.get("surface", "")
+    if (not funnel_hints.enabled() or auth.session_kind != "standard" or auth.impersonating
+            or not business_id or len(business_id) > 128 or not preferences_route and surface not in funnel_hints.SURFACES):
+        return jsonify({"error": "Раздел недоступен."}), 404
+    command = request.get_json(silent=True) if request.method == "POST" else {}
+    if not isinstance(command, dict):
+        return jsonify({"error": "Не удалось прочитать действие."}), 400
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        if not funnel_hints.allowed_scope(business_id) or not dashboard_hint_preferences.schema_available(cursor):
+            return jsonify({"error": "Раздел недоступен."}), 404
+        require_permission(cursor, business_id, user, "business.settings.write")
+        if preferences_route:
+            state = (dashboard_hint_preferences.set_preferences(cursor, auth.user_id, command) if request.method == "POST"
+                     else dashboard_hint_preferences.preferences(cursor, auth.user_id))
+            payload = {"preferences": {key: state[key] for key in ("enabled", "maps_enabled")}}
+        else:
+            if request.method == "POST":
+                funnel_hints.change(cursor, business_id, user, surface, command)
+            payload = funnel_hints.overview(cursor, business_id, user, surface)
+        if request.method == "POST":
+            db.conn.commit()
+        return jsonify(payload)
+    except (PermissionError, ValueError) as error:
+        db.conn.rollback()
+        status = 403 if isinstance(error, PermissionError) else 409 if isinstance(error, funnel_hints.Conflict) else 400
+        return jsonify({"error": str(error)}), status
+    except Exception:
+        db.conn.rollback()
+        logger.exception("Unable to process dashboard funnel hint")
+        return jsonify({"error": "Подсказки временно недоступны."}), 503
+    finally:
+        db.close()
+
+
 @operator_bp.route("/content/today", methods=["GET"])
 def operator_content_today():
     """Read-only publication overview for the selected authorized scope or LocalOS platform."""

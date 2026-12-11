@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import type { Competitor, ManualCompetitor } from '@/components/dashboard/CardOverviewTabs';
 import { CompetitorsTab, KeywordsTab, NewsTab, ReviewsTab } from '@/components/dashboard/CardOverviewTabs';
 import { InitialSetupMenuResult } from '@/components/initial-setup/InitialBusinessSetup';
@@ -1321,6 +1322,7 @@ const CardOverviewWorkspace = () => {
           </TabsContent>
 
           <TabsContent value="reviews">
+            {!isDemoMode && !isNetworkRepresentative && !isNetworkMaster && mapsAccess.allowed && selectedSource === 'all' && <FunnelHint surface="reviews" />}
             <ReviewsTab
               automationAllowed={mapsAccess.allowed}
               automationLockedMessage={mapsLockedMessage}

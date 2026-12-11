@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { ArrowRight, CheckCircle2, CircleAlert, Loader2, Megaphone, RefreshCw, Search, Sparkles } from 'lucide-react';
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom';
@@ -164,6 +165,7 @@ export const InfluencersPage = () => {
   return (
     <div className="space-y-6 pb-12">
       <DashboardPageHeader title="Локальные авторы" description={readOnlyPreview ? 'Посмотрите примеры публичных авторов из общей базы. Это пробная выборка, а не подбор для вашего бизнеса.' : 'Изучите общую базу, уберите неподходящих и сформулируйте одно понятное предложение. LocalOS проверит его и покажет всем подходящим авторам.'} actions={<div className="flex flex-wrap gap-2">{!readOnlyPreview && <Button asChild className="min-h-12 rounded-2xl px-4"><Link to="/dashboard/influencers/registry">Отклики и сотрудничества</Link></Button>}<Button type="button" variant="outline" onClick={() => void load()} disabled={loading} className="min-h-12 gap-2 rounded-2xl px-4"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin')} />Обновить</Button></div>} />
+      {!readOnlyPreview && <FunnelHint surface="influencers" />}
 
       {journeyActions.length ? <section aria-label="Текущий шаг по инфлюенсерам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={load} />)}</section> : null}
 

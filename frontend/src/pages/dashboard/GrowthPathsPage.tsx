@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { AccessPreview, type BlockAccess } from '@/components/access/AccessBoundary';
 import { Button } from '@/components/ui/button';
@@ -50,6 +51,7 @@ const GrowthPathsWorkspace = ({ scope, selectScope, clientDirections }: { client
  if (!scope.id) return <DashboardPageHeader title={copy.title} description={copy.chooseBusiness} />;
  const paths = (data?.paths || []).filter(path => path && Object.prototype.hasOwnProperty.call(route, path.flow_type) && (!clientDirections || ['maps','content','partnership','influencer'].includes(path.flow_type))).sort((left, right) => Number(right.flow_type === data?.focus_action?.flow_type) - Number(left.flow_type === data?.focus_action?.flow_type));
  return <div className="space-y-6 pb-10"><DashboardPageHeader title={copy.title} description={extra.focusIntro} />
+ <FunnelHint surface="growth" />
  {error ? <div role="alert" className="rounded-xl border border-amber-200 p-4"><p>{error}</p><Button variant="outline" className="min-h-11 rounded-lg px-4" onClick={() => void load()}>{copy.retry}</Button></div> : null}
  {pending ? <section aria-label={navigation.focus} className="rounded-xl border bg-card p-4"><p>{navigation.focus}: {copy.directions[pending].title}</p><p className="my-2 text-sm text-muted-foreground">{extra.focusHint}</p><div className="flex flex-wrap gap-2"><Button className="min-h-11 rounded-lg px-4" disabled={saving} onClick={() => void choose()}>{navigation.focus}</Button><Button variant="ghost" className="min-h-11 rounded-lg px-4" disabled={saving} onClick={() => setPending(null)}>{extra.cancel}</Button></div></section> : null}
  {loading && !data ? <p role="status">{copy.loading}</p> : paths.length ? <div className="divide-y rounded-xl border bg-card">{paths.map(path => <section key={path.flow_type} className="p-5"><div className="flex flex-wrap items-start justify-between gap-3"><div className="max-w-2xl"><h2 className="text-xl font-semibold">{copy.directions[path.flow_type].title}</h2><p className="mt-1 text-sm text-muted-foreground">{workStatusLabel(path.status, language)}</p><p className="mt-2 text-sm text-muted-foreground">{copy.directions[path.flow_type].description}</p>{path.obstacle && language === 'ru' ? <p className="mt-2 text-sm">{copy.obstacle} {path.obstacle}</p> : null}</div>

@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { OutreachStatistics } from '@/components/prospecting/OutreachStatistics';
 import { DashboardPageHeader } from '@/components/dashboard/DashboardPrimitives';
 import { PartnershipGroupLaunch } from '@/components/prospecting/PartnershipGroupLaunch';
@@ -2461,6 +2462,7 @@ export const PartnershipSearchPage: React.FC = () => {
         {items.length < leadTotalCount && <Button type="button" variant="outline" disabled={loading} onClick={() => void loadMoreSearchLeads()}>Загрузить ещё</Button>}
       </div>}
 
+      {!showDemoPartner && <FunnelHint surface="partnerships" />}
       {currentBusinessId && <OutreachContinuation key={currentBusinessId} businessId={currentBusinessId} compact demoMode={Boolean(user?.demo_mode)} selectedTaskId={selectedSearchGroup.startsWith('task:') ? selectedSearchGroup.slice(5) : undefined} onTasksChange={handleSearchTasksChange} onAccessChange={onOutreachAccessChange} onTaskConfirmed={(taskId) => changeSearchGroup(`task:${taskId}`)} />}
 
       {currentBusinessId && journeyActions.length ? <details><summary className="min-h-10 cursor-pointer py-2 text-sm text-muted-foreground">Требуют внимания · {journeyActions.length}</summary><section aria-label="Текущий шаг по партнёрствам" className="space-y-3">{journeyActions.slice(0, 2).map((action) => <JourneyActionCard key={action.id} action={action} businessId={currentBusinessId} onUpdated={() => void loadPartnershipJourneyActions()} />)}</section></details> : null}

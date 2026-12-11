@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { workNavigationCopy } from '@/lib/workNavigation';
 import {
 	BadgeCheck,
@@ -533,6 +534,7 @@ const BusinessAverageTicketPage = () => {
         }
       />
 
+      <FunnelHint surface="average_ticket" />
       {!currentBusinessId ? (
         <DashboardEmptyState title={copy.chooseBusiness} description={copy.chooseBusinessDescription} />
       ) : (

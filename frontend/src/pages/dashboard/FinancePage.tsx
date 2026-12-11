@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { CheckCircle2, FileSpreadsheet, MessageCircle, Send } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useOutletContext, useSearchParams } from 'react-router-dom';
@@ -93,6 +94,7 @@ export const FinancePage = () => {
     <div className="space-y-6 pb-10">
       <DashboardPageHeader title={copy.title} />
 
+      <FunnelHint surface="finance" />
       <FinanceDailyPanel businessId={currentBusinessId} onActive={setDailyActive} />
       {dailyActive && <FinanceImportPanel currentBusinessId={currentBusinessId} />}
       {!dailyActive && <FinanceFirstStep

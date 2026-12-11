@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import {
 	AlertTriangle,
 	ArrowRight,
@@ -536,6 +537,7 @@ export const ProgressPage = () => {
         )}
       />
 
+      <FunnelHint surface="progress" />
       {updatedAt ? <p className="text-xs tabular-nums text-muted-foreground">{copy.reportUpdated}: <time dateTime={overview.generated_at}>{updatedAt}</time></p> : null}
 
       {error ? <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900" role="status">

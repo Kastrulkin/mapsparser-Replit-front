@@ -1,3 +1,5 @@
+import { AccountMapHintSettings } from '@/components/dashboard/DashboardHintPreferences';
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { workNavigationCopy } from '@/lib/workNavigation';
 import DemoBusinessKnowledge from './demo/DemoBusinessKnowledge';
 import { NetworkManagement } from '@/components/NetworkManagement';
@@ -921,6 +923,7 @@ export const ProfilePage = () => {
       )}
 
       {/* Профиль пользователя */}
+      {section === 'account' && user && !user.demo_mode && <AccountMapHintSettings key={`${user.id}:${currentBusinessId || ''}`} businessId={currentBusinessId} ru={isRu} jump={location.hash === '#map-hints'} />}
       {section === 'account' && <DashboardSection
         title={isRu ? 'Данные аккаунта' : 'Account details'}
         actions={!editMode && user && !user.demo_mode ? (
@@ -1438,6 +1441,7 @@ export const ProfilePage = () => {
           </div>
         </details>}
       </>}
+      {section === 'subscription' && !user?.demo_mode && <FunnelHint surface="growth" />}
       {(section === 'subscription' || subscriptionOpened) && <div hidden={section !== 'subscription'} className="space-y-4 sm:space-y-5">
       <div id="subscription" ref={subscriptionSectionRef} className="scroll-mt-24">
         <DashboardSection

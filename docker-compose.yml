@@ -41,6 +41,7 @@ services:
         VITE_GROWTH_PATHS_NAVIGATION_ENABLED: ${VITE_GROWTH_PATHS_NAVIGATION_ENABLED:-true}
         VITE_BLOCK_ACCESS_V2_ENABLED: ${VITE_BLOCK_ACCESS_V2_ENABLED:-false}
         VITE_BROWSER_COOKIE_AUTH_ENABLED: ${VITE_BROWSER_COOKIE_AUTH_ENABLED:-false}
+        VITE_FUNNEL_HINTS_ENABLED: ${VITE_FUNNEL_HINTS_ENABLED:-false}
     restart: unless-stopped
     environment:
       MAX_ENABLED: ${MAX_ENABLED:-false}
@@ -73,6 +74,8 @@ services:
       DATABASE_URL: postgresql://${POSTGRES_USER:-beautybot}:${POSTGRES_PASSWORD:-beautybot}@postgres:5432/${POSTGRES_DB:-beautybot}
       FLASK_APP: src.main:app
       APP_ENV: ${APP_ENV:-production}
+      LOCALOS_FUNNEL_HINTS_ENABLED: ${LOCALOS_FUNNEL_HINTS_ENABLED:-0}
+      LOCALOS_FUNNEL_HINTS_BUSINESS_ID: ${LOCALOS_FUNNEL_HINTS_BUSINESS_ID:-}
       FRONTEND_URL: ${FRONTEND_URL:-}
       FRONTEND_DIST_DIR: /app/frontend/dist
       PUBLIC_FRONTEND_DIST_DIR: /app/frontend/public-dist

@@ -1,3 +1,4 @@
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
 import { ArrowRight, Check, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
@@ -421,6 +422,7 @@ export const TodayPage = () => {
         </> : <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">{!unavailableSources.length && <Check aria-hidden="true" className="size-4 shrink-0" />}{unavailableSources.length ? ui.unavailable : isRussian ? 'Сегодня ничего не ждёт вашего решения' : ui.emptyDecisions}</p>}
         {sections.decisions.some(item => item.id !== primaryItem?.id) ? <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{isRussian ? 'Другие задачи' : ui.more}</summary><div className="divide-y divide-border">{sections.decisions.filter(item => item.id !== primaryItem?.id).map(item => row(item))}</div></details> : null}
       </section>
+      <FunnelHint surface="today" suppressOffer={Boolean(primaryItem || nextMission)} />
       <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="today-pulse" className="text-lg font-semibold">{pulseTitle}</h2>
