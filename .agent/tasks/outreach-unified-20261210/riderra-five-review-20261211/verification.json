@@ -1,0 +1,160 @@
+{
+  "crm": {
+    "companiesVerified": 4,
+    "auditRecords": 5,
+    "approvedSupplierRowsPreserved": 40,
+    "existingOpsTasksPreserved": 8,
+    "contactsAndRolesPreserved": true,
+    "oldCommentsPreserved": true,
+    "pricesChanged": 0,
+    "newCompanies": 0,
+    "newTasks": 0,
+    "outboundMessages": 0
+  },
+  "localos": {
+    "contexts": [
+      {
+        "name": "bestvancouvertours.com",
+        "workstream_id": "52c12a4a-3f00-4714-9241-be7fa58a35c0",
+        "lifecycle_status": "needs_attention",
+        "mail_state": "paused",
+        "messages": 2,
+        "future_touches": 1,
+        "paused_future_touches": 1,
+        "task_links": [
+          {
+            "completed": false,
+            "url": "https://ru.yougile.com/team/66682c70-6e81-4878-b693-a10dc2b099cc#task-935a3d17-f5a2-4ca6-bc67-438b56c66df9"
+          }
+        ],
+        "next_action_at": "2026-12-14 09:00:00+00:00",
+        "crm_company_id": null,
+        "resolved": true
+      },
+      {
+        "name": "IBG Travel / Incoming Finland",
+        "workstream_id": "04304c2a-862b-4a49-ad94-c3eed9b34318",
+        "lifecycle_status": "converted",
+        "mail_state": "paused",
+        "messages": 3,
+        "future_touches": 0,
+        "paused_future_touches": 0,
+        "task_links": [
+          {
+            "completed": true,
+            "url": "https://ru.yougile.com/team/66682c70-6e81-4878-b693-a10dc2b099cc#task-7879fe5a-bb9b-4ffa-87c3-454b1f2e16f4"
+          }
+        ],
+        "next_action_at": null,
+        "crm_company_id": "b6aacb7b-d848-5d2d-9464-fc44687a4b5e",
+        "resolved": true
+      },
+      {
+        "name": "luxentisdmc.com",
+        "workstream_id": "f41fe118-05e6-4f1a-a25f-b425d9881c6a",
+        "lifecycle_status": "replied",
+        "mail_state": "paused",
+        "messages": 4,
+        "future_touches": 0,
+        "paused_future_touches": 0,
+        "task_links": [],
+        "next_action_at": "2026-12-14 09:00:00+00:00",
+        "crm_company_id": "57720209-2a7a-5410-aa50-1bd9fdd1a7bd",
+        "resolved": true
+      },
+      {
+        "name": "Smile Travel Poland",
+        "workstream_id": "6a69b9c2-bf26-4cd4-b8d2-203f061d6ad7",
+        "lifecycle_status": "needs_attention",
+        "mail_state": "paused",
+        "messages": 3,
+        "future_touches": 0,
+        "paused_future_touches": 0,
+        "task_links": [
+          {
+            "completed": true,
+            "url": "https://ru.yougile.com/team/66682c70-6e81-4878-b693-a10dc2b099cc#task-2b096dd4-224c-4a7c-b1c1-98266f7086bd"
+          }
+        ],
+        "next_action_at": null,
+        "crm_company_id": "b4daa15c-e873-50fb-9568-b69b74bab727",
+        "resolved": false
+      },
+      {
+        "name": "travelnowasia.com.ph",
+        "workstream_id": "813f8ffd-6d9f-4b62-b953-c4fa17609e1b",
+        "lifecycle_status": "needs_attention",
+        "mail_state": "paused",
+        "messages": 5,
+        "future_touches": 0,
+        "paused_future_touches": 0,
+        "task_links": [
+          {
+            "completed": true,
+            "url": "https://ru.yougile.com/team/66682c70-6e81-4878-b693-a10dc2b099cc#task-aeff7a29-7428-429b-996d-0695914bc060"
+          }
+        ],
+        "next_action_at": "2026-12-14 09:00:00+00:00",
+        "crm_company_id": "c05ab91a-8471-5533-b0e3-158876a6b3e1",
+        "resolved": false
+      }
+    ],
+    "history_and_queue_hash": "65ce7b8363cb548a061d5ed1e28bb325d4ed03b94e4b95dd079bb8bb1be1aab8",
+    "messages_campaigns_queue_touches_preserved": true,
+    "existing_deal_converted_preserved": true
+  },
+  "yougile": [
+    {
+      "id": "935a3d17-f5a2-4ca6-bc67-438b56c66df9",
+      "completed": false,
+      "history_preserved": true,
+      "deadline_preserved": true,
+      "type_preserved": true
+    },
+    {
+      "id": "7879fe5a-bb9b-4ffa-87c3-454b1f2e16f4",
+      "completed": true,
+      "history_preserved": true,
+      "deadline_preserved": true,
+      "type_preserved": true
+    },
+    {
+      "id": "2b096dd4-224c-4a7c-b1c1-98266f7086bd",
+      "completed": true,
+      "history_preserved": true,
+      "deadline_preserved": true,
+      "type_preserved": true
+    },
+    {
+      "id": "aeff7a29-7428-429b-996d-0695914bc060",
+      "completed": true,
+      "history_preserved": true,
+      "deadline_preserved": true,
+      "type_preserved": true
+    },
+    {
+      "id": "ab36e2a4-e4f6-494e-b7c9-4cf100b6c831",
+      "completed": true,
+      "history_preserved": true,
+      "deadline_preserved": true,
+      "type_preserved": true
+    }
+  ],
+  "read_evidence": {
+    "gmail_threads": 5,
+    "gmail_messages": 17,
+    "gmail_domain_and_alias_searches_complete": true,
+    "yougile_tasks_scanned": 4456,
+    "related_tasks": 5,
+    "system_history_events": 13,
+    "ordinary_inbox_messages_sent": 0
+  },
+  "browser": [
+    "IBG current next step, outreach paused, completed YouGile task",
+    "Travel Now Asia paused, preserved due14December12MSK, completed task link"
+  ],
+  "new_companies": 0,
+  "new_tasks": 0,
+  "outbound_actions": 0,
+  "production_code_changed": false
+}
