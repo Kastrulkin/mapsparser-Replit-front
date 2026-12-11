@@ -1,0 +1,25 @@
+{
+  "operation": "outreach-existing-source-review-20261211",
+  "existing_workstreams_with_source_observations": 465,
+  "businesses": 9,
+  "target_per_business": 100,
+  "new_leads": 0,
+  "sends": 0,
+  "credits_spent": 0,
+  "ready_count_increment": 0,
+  "protected_before_sha256": "150c600474a3f945ab82494055a2b0f9e1df69430b0655aa5ae47a27613a1511",
+  "protected_after_sha256": "150c600474a3f945ab82494055a2b0f9e1df69430b0655aa5ae47a27613a1511",
+  "protected_rows": {
+    "outreachsendqueue": 22,
+    "outreach_campaigns": 109,
+    "outreach_inbound_events": 0,
+    "outreach_external_task_bindings": 40,
+    "outreachmessagedrafts": 351,
+    "outreach_mail_threads": 0,
+    "lead_workstream_research": 517,
+    "touches": 229,
+    "messages": 0
+  },
+  "status_and_next_steps_unchanged": true,
+  "contact_verification_status_unchanged": true
+}
