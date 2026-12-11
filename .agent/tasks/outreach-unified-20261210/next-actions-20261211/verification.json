@@ -1,0 +1,89 @@
+{
+  "workstreams_verified": 296,
+  "original_messages_preserved": 2513,
+  "current_unique_messages": 2529,
+  "old_task_bindings_preserved": 626,
+  "current_task_bindings": 630,
+  "thomas": {
+    "messages": 2,
+    "next_step": "Сверить 10 подтверждённых net-ставок Ford Transit с прайсом и подготовить внутреннее согласование; учесть праздничные оговорки и Las Vegas по запросу.",
+    "due": "2026-12-11 15:00:00+00:00",
+    "current_task": "https://ru.yougile.com/team/27e764b8-c907-4af6-bb09-0ce6e9dee535#task-1d784288-b6db-486c-ba53-0155f3169b9d"
+  },
+  "freshness": [
+    {
+      "scope": "platform:",
+      "age_seconds": 42,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "age_seconds": 64,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:0f67ac22-132f-41e7-b473-667c46f364fa",
+      "age_seconds": 53,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "age_seconds": 31,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "age_seconds": 28,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:37dad308-0f37-4397-abe8-25aa472329cc",
+      "age_seconds": 21,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "age_seconds": 10,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "age_seconds": 119,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:cb674174-8b3d-41a3-8277-525c849935f2",
+      "age_seconds": 107,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "age_seconds": 97,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "age_seconds": 86,
+      "complete": true,
+      "error": null
+    },
+    {
+      "scope": "business:edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "age_seconds": 75,
+      "complete": true,
+      "error": null
+    }
+  ],
+  "external_sends": 0,
+  "new_external_tasks": 0
+}

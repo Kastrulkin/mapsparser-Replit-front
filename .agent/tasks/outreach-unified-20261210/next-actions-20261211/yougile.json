@@ -1,0 +1,4235 @@
+[
+  {
+    "id": "d61fb78f-96ca-4a78-a7c0-7e7da8fb29fc",
+    "workstream_id": "3ce34778-49f5-41ec-b070-c21084dcc0ff",
+    "title": "Сделка с Jounin Taksi",
+    "previous_title": "Сделка с Jounin Taksi",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892713,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892713,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "31ae6aba-8666-4e4a-82fe-4b18e75a0c6c",
+    "workstream_id": "1fccf9f6-0e92-4aad-93ee-76972341d239",
+    "title": "Сделка с A2B Radio Cars (Birmingham)",
+    "previous_title": "Сделка с A2B Radio Cars (Birmingham)",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868942998,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868942998,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386743826,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868942998,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868942998,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "1d784288-b6db-486c-ba53-0155f3169b9d",
+    "workstream_id": "ef73bbd8-b69a-4a79-849e-f3e5f02e29a8",
+    "title": "Сверить подтверждённые Transit-ставки Thomas с прайсом и подготовить согласование. Riderra",
+    "previous_title": "Проверить подтверждение расчетных ставок Transit — Thomas Transportation. Riderra",
+    "deadline": {
+      "deadline": 1797001200000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1793782800000,
+          "timestamp": 1793441023510,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1793782800000,
+          "timestamp": 1793441023510,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1793782800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1793782800000,
+          "timestamp": 1793441023510,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "59d83406-9210-4fae-98e4-e0a2368d5f7b",
+    "workstream_id": "9c334b6b-ef57-44ec-9a66-6d8a81d5314f",
+    "title": "Обновить не отправленный черновик Henry Pozo / Travel On The Rock по Майами. Riderra",
+    "previous_title": "Обновить не отправленный черновик Henry Pozo / Travel On The Rock по Майами. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743681039,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743681039,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869361199,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137558490,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743681039,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743681039,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869361199,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "ec27fb88-8ce6-4a09-b0aa-1c2bfd62dfcd",
+    "workstream_id": "33127046-dca1-4052-8043-a975fa40f61b",
+    "title": "Сделка с Kilpis Taxi",
+    "previous_title": "Сделка с Kilpis Taxi",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896390,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896390,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386725480,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896390,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896390,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "85f08948-da32-476e-89f3-52e6c3a48f27",
+    "workstream_id": "069ef01d-be90-4f02-b29b-c7120f2b6366",
+    "title": "Сделка с Link Executive Transfers",
+    "previous_title": "Сделка с Link Executive Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386743587,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "9557e99c-afaa-4fdd-95ac-68e6c848d2a7",
+    "workstream_id": "3f9327bd-ebfa-474f-b5fc-8a1eb3bd65c2",
+    "title": "Сделка с AZA Cars",
+    "previous_title": "Сделка с AZA Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071632,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071632,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788178761100,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137473890,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071632,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071632,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788178761100,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "cdf00eea-7253-487e-8e62-871d0bae8d3f",
+    "workstream_id": "6a6b1d7b-e134-4c6d-b187-3ab2caf17d15",
+    "title": "Сделка с Taxi Levi K. Särkelä / Polarworkservice Oy",
+    "previous_title": "Сделка с Taxi Levi K. Särkelä / Polarworkservice Oy",
+    "deadline": {
+      "deadline": 1797001200000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893450,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893450,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386454588,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893450,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893450,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "b2c7e357-2026-413a-8ad1-37f2f8a17462",
+    "workstream_id": "72d93043-9382-4395-968b-50d8c0b619f3",
+    "title": "Сделка с CG Transfers",
+    "previous_title": "Сделка с CG Transfers",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897093,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897093,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "23ffd8b1-6771-4985-9ec4-cf7db204e302",
+    "workstream_id": "9f5366a7-9198-4f06-b503-0947da893776",
+    "title": "Найти рабочий email Thomas Cook India. Riderra",
+    "previous_title": "Найти рабочий email Thomas Cook India. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790197200000,
+          "timestamp": 1790264022003,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790197200000,
+          "timestamp": 1790264022003,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1790197200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1790197200000,
+          "timestamp": 1790264022003,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "5ca35cb4-b206-4d84-b268-7b8b12b9aa88",
+    "workstream_id": "8841095a-4c76-4b4c-bd6c-15bc8970e66f",
+    "title": "Проверить историю нового официального email Khanduri и готовность письма. Riderra",
+    "previous_title": "Проверить историю нового официального email Khanduri и готовность письма. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894561969,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894561969,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789938000000,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894561969,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "cf3a74cb-4b53-4888-9260-4a52398de671",
+    "workstream_id": "9a97a217-1cd9-4de7-b978-0c4f4fb38aaa",
+    "title": "Проверить ответ Sunda Travel по ближайшим поездкам. Riderra",
+    "previous_title": "Проверить ответ Sunda Travel по ближайшим поездкам. Riderra",
+    "deadline": {
+      "deadline": 1797264052000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795418380000,
+          "timestamp": 1795072829575,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1797264052000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795418380000,
+          "timestamp": 1795072829575,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "actual_last_send_plus_4_calendar_days_no_clock_restart"
+  },
+  {
+    "id": "c46eda5d-cc80-4bd1-b55c-e5a7e67fdcf0",
+    "workstream_id": "855ffc0f-de82-4529-915b-24454e3f66e6",
+    "title": "Сделка с Ylläs Express / Liikenne Satokangas Oy",
+    "previous_title": "Сделка с Ylläs Express / Liikenne Satokangas Oy",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894611,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894611,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894611,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "eea0a1bc-4e5e-47bf-9d94-70d2c0661e4e",
+    "workstream_id": "972f967c-3dd7-40a0-9f7e-b430c3f840dc",
+    "title": "Сделка с Aerial Car Services",
+    "previous_title": "Сделка с Aerial Car Services",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073813,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073813,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137595733,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073813,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073813,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "254d4f15-d358-4fe9-9e2e-7d947e945e73",
+    "workstream_id": "31ff5243-ec59-4064-a5e0-edc6f76b9a5c",
+    "title": "Сделка с Liikenne Rundgren Oy",
+    "previous_title": "Сделка с Liikenne Rundgren Oy",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894855,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894855,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386452783,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894855,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868894855,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "bbfd7811-473c-499e-beec-0302ddb4766f",
+    "workstream_id": "b604c291-1e96-4a66-9d06-4c9f313cc45a",
+    "title": "Сделка с Crown Cars Solihull Ltd",
+    "previous_title": "Сделка с Crown Cars Solihull Ltd",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899665,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899665,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "7e37decc-dd5d-45a2-9130-94e04dd8c6c7",
+    "workstream_id": "59d9d2de-2b03-4cea-8d0d-85d24c949823",
+    "title": "Сделка с Taxijessica / VIP One",
+    "previous_title": "Сделка с Taxijessica / VIP One",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893914,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893914,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "ba84b251-31d0-40e6-bd56-5d2f5fbc5c0d",
+    "workstream_id": "64814d2b-3830-405b-9cd6-eb83ee8baef7",
+    "title": "Сделка с Lapland Taxi",
+    "previous_title": "Сделка с Lapland Taxi",
+    "deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892978,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892978,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873620974,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892978,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892978,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873620974,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "00c10753-98a2-4094-81e3-b982c9f71a41",
+    "workstream_id": "5d9b42a7-6815-47f2-97f3-b401e8127481",
+    "title": "Сделка с D&J Airport Transfers",
+    "previous_title": "Сделка с D&J Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066197,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066197,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137597851,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066197,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066197,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "b6fd3042-371d-4947-a9b8-876fe6c09406",
+    "workstream_id": "3444f5cc-95c4-472c-91f2-6655ecc7ab56",
+    "title": "Сделка с Alpha Cars Barnet",
+    "previous_title": "Сделка с Alpha Cars Barnet",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072465,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072465,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137596247,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072465,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072465,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "768ca951-f555-4476-8fcf-a0c3f08f521d",
+    "workstream_id": "b96e4e88-d700-4fad-8fc5-96b006845fe8",
+    "title": "Сделка с Go2Transfers",
+    "previous_title": "Сделка с Go2Transfers",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897693,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897693,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "70d76d38-c8a3-47ca-aad4-829344193d7a",
+    "workstream_id": "bb78312b-f444-48e2-85ee-7553bdc89cf9",
+    "title": "Проверить ответ Concept Holidayz по ближайшим поездкам. Riderra",
+    "previous_title": "Проверить ответ Concept Holidayz по ближайшим поездкам. Riderra",
+    "deadline": {
+      "deadline": 1797264054000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790283600000,
+          "startDate": 1790283600000,
+          "timestamp": 1790001388825,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790283600000,
+          "startDate": 1790283600000,
+          "timestamp": 1790001388825,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1792746000000,
+          "timestamp": 1792396218607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1797264054000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790283600000,
+          "startDate": 1790283600000,
+          "timestamp": 1790001388825,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790283600000,
+          "startDate": 1790283600000,
+          "timestamp": 1790001388825,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1792746000000,
+          "timestamp": 1792396218607,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "6388ba25-96b3-4dab-acb8-9a1f32443c8b",
+    "workstream_id": "0138c680-6eb1-4f97-803f-d6d55f04572b",
+    "title": "Найти действующий контакт HEYDAY TOUR. Riderra",
+    "previous_title": "Найти действующий контакт HEYDAY TOUR. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894573606,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894573606,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789938000000,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789894573606,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "214e5dbb-e817-43f2-943f-4a03d5b8ab5f",
+    "workstream_id": "f26991b8-041c-42e8-a0ad-a3d5a52ebb28",
+    "title": "Сделка с SkyTaxi Vienna",
+    "previous_title": "Сделка с SkyTaxi Vienna",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137646511,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137646511,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "9fe84a36-7c23-47c1-a7b8-c8ffd1e42f1b",
+    "workstream_id": "4badcc3e-515f-461b-aeac-66c3aca4afdd",
+    "title": "Сделка с Fahrtenschmiede",
+    "previous_title": "Сделка с Fahrtenschmiede",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137642267,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137642267,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "bdde467d-5aef-481b-80a0-bea253abaf52",
+    "workstream_id": "4b517a1d-2d55-4bc4-a0bf-538b8bdcfb28",
+    "title": "Подготовить реактивацию City Tours после изучения прайса. Riderra",
+    "previous_title": "Подготовить реактивацию City Tours после изучения прайса. Riderra",
+    "deadline": null,
+    "previous_deadline": {
+      "deadline": 1793959011000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1793959011000,
+          "timestamp": 1793613446862,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "no_active_followup_after_reply"
+  },
+  {
+    "id": "6b13d89f-c1ce-4ec3-a39c-c4313c98a8e5",
+    "workstream_id": "91cb79dd-5b5d-41f0-bfd1-c85d90c8f6e9",
+    "title": "Сделка с Taxi Service Paalulla Oy",
+    "previous_title": "Сделка с Taxi Service Paalulla Oy",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893194,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893194,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873620778,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386455441,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893194,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893194,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873620778,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "bf00f036-4295-4e14-8d80-fe058f3afd0e",
+    "workstream_id": "dec90a05-c9f7-4929-bab9-4e7e7eebe2b3",
+    "title": "Сделка с BHX Airport Transfers",
+    "previous_title": "Сделка с BHX Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897455,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897455,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897455,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "a105f515-69f1-4c0c-9667-23b01e8036b5",
+    "workstream_id": "65f68384-debe-4f07-bfe3-7023b609f0f0",
+    "title": "Сделка с Airport Taxi Wien (.wien)",
+    "previous_title": "Сделка с Airport Taxi Wien (.wien)",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137645947,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137645947,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "aac2d4d1-e4e0-407c-9131-4db8a3cf49d0",
+    "workstream_id": "78a88981-371b-4562-b41e-ed6d2977eef2",
+    "title": "Сделка с FlexTaxi Wien",
+    "previous_title": "Сделка с FlexTaxi Wien",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137648140,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137648140,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "d39c21b9-b4f1-42d2-9311-4a85a810b1bc",
+    "workstream_id": "8447f436-6847-41a9-bebc-658359a725c8",
+    "title": "Сделка с Levi-Kittilän Taksit Oy",
+    "previous_title": "Сделка с Levi-Kittilän Taksit Oy",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892173,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892173,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386451537,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892173,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868892173,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "5893f247-754e-41dc-a58e-b1671aa22542",
+    "workstream_id": "9fe48f2e-91d4-4141-aea0-e384151a6cd9",
+    "title": "Сделка с TOA Taxis Birmingham",
+    "previous_title": "Сделка с TOA Taxis Birmingham",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899437,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899437,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899437,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "c6997671-2d75-48a6-a397-b1a57407b07e",
+    "workstream_id": "24b94f34-2125-4b36-a271-6a326bc2420a",
+    "title": "Сделка с Levin Taksiliikenne Kati",
+    "previous_title": "Сделка с Levin Taksiliikenne Kati",
+    "deadline": {
+      "deadline": 1797001200000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893679,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893679,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873621197,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893679,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868893679,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "ea8e7bfb-3e14-4667-b35f-ce55185c2360",
+    "workstream_id": "5ab25583-e4b2-4ade-aa55-2c8b5f069e5b",
+    "title": "Сделка с Smart Airport Cars",
+    "previous_title": "Сделка с Smart Airport Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072793,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072793,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137606404,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072793,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072793,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "50e97aa2-1723-47bd-ae8e-3582b01bca21",
+    "workstream_id": "b46f2a50-98d9-43dc-bb1c-e6d143c2ea5b",
+    "title": "Проверить ответ Miami Airport Van по net-тарифам. Riderra",
+    "previous_title": "Проверить ответ Miami Airport Van по net-тарифам. Riderra",
+    "deadline": {
+      "deadline": 1797262043000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1797262043000,
+          "timestamp": 1796916778512,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1797262043000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1797262043000,
+          "timestamp": 1796916778512,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "explicit_existing_action_preserved"
+  },
+  {
+    "id": "b0947db6-201b-4f1e-885f-a112f206009b",
+    "workstream_id": "52b3e1a8-8bae-4c72-8e9f-54f64b747d76",
+    "title": "Обновить не отправленный черновик Dave / Lyberi по Майами. Riderra",
+    "previous_title": "Обновить не отправленный черновик Dave / Lyberi по Майами. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743680088,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743680088,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869361038,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137557810,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743680088,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788253200000,
+          "timestamp": 1787743680088,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869361038,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "05f8b0a6-8d3d-43b5-a6f9-89c2f809695f",
+    "workstream_id": "d0601983-4315-4895-bd92-ada6948a7dfc",
+    "title": "Найти рабочий контакт WorldVia Travel Network после bounce. Riderra",
+    "previous_title": "Найти рабочий контакт WorldVia Travel Network после bounce. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912547765,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912547765,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912795690,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1790233200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912547765,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912547765,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "8dff171a-df9f-4cc3-8560-3b662d425b93",
+    "workstream_id": "01acc106-9bb8-4e4e-bac5-7ec98273ffb9",
+    "title": "Сделка с LF Airport Transfers",
+    "previous_title": "Сделка с LF Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068745,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068745,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137600469,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068745,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068745,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "9d9f02ab-0f83-4030-ae84-ca7b10ae8580",
+    "workstream_id": "ba164b09-9b11-4f38-853e-3a77a2cf167a",
+    "title": "Сделка с Wien-Taxiflughafen",
+    "previous_title": "Сделка с Wien-Taxiflughafen",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137643850,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137643850,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "92295d8a-c056-4a1d-a70f-0dc269dd1ece",
+    "workstream_id": "d5869668-4fff-4adc-ac1d-350c088053e1",
+    "title": "Сделка с Let's Go Taxi Levi",
+    "previous_title": "Сделка с Let's Go Taxi Levi",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895654,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895654,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873621397,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386453744,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895654,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895654,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788873621397,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "2a50e467-2346-49f3-861e-4c927e1bb9f0",
+    "workstream_id": "e7d0308b-08e8-48d2-a549-3f1d23f88c63",
+    "title": "Сделка с Accessible and Minivan Taxi Service Hettula Oy",
+    "previous_title": "Сделка с Accessible and Minivan Taxi Service Hettula Oy",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895387,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895387,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "632360da-945a-4906-b9e1-c39a8b03b19a",
+    "workstream_id": "cb3b4224-8253-44fb-a850-0901df94db77",
+    "title": "Подготовить договор для Avangarde на согласование. Riderra",
+    "previous_title": "Подготовить договор для Avangarde на согласование. Riderra",
+    "deadline": {
+      "deadline": 1797141600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794156018000,
+          "timestamp": 1793810738458,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1797141600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794156018000,
+          "timestamp": 1793810738458,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "explicit_existing_action_preserved"
+  },
+  {
+    "id": "cec09f18-87a0-4f03-a028-486058d77b82",
+    "workstream_id": "6f8dac3d-8fd9-47f7-9396-d1058f184c35",
+    "title": "Сделка с Taxi Flughafen Transfer Wien",
+    "previous_title": "Сделка с Taxi Flughafen Transfer Wien",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137649240,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137649240,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "e24e9b71-8beb-4252-b63b-c72c5545e06e",
+    "workstream_id": "a61b9963-f9db-445f-9afd-03936a8bccd7",
+    "title": "Сделка с Tunturilinjat Oy",
+    "previous_title": "Сделка с Tunturilinjat Oy",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895127,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895127,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386660897,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895127,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895127,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "8cfe26c7-b768-4220-a061-30506b128c02",
+    "workstream_id": "02c57dc3-58e0-4a61-82b9-4a9b3295b231",
+    "title": "Сделка с FlyVienna",
+    "previous_title": "Сделка с FlyVienna",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137647058,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137647058,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "0d996e3b-98dc-4fdf-9abd-afbac6167a28",
+    "workstream_id": "4908e268-c84c-401a-8b6c-e31777df11ea",
+    "title": "Сделка с Independent Taxis",
+    "previous_title": "Сделка с Independent Taxis",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069982,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069982,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137599831,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069982,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069982,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "4e087042-ec10-4180-b83c-4000ead82453",
+    "workstream_id": "b6a6c9ae-5414-4c30-99b0-d8867044da2d",
+    "title": "Сделка с Peaceful Cars Ltd / Mr Transporter",
+    "previous_title": "Сделка с Peaceful Cars Ltd / Mr Transporter",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898177,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898177,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386789669,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898177,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898177,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "ee3558bf-63ce-452e-a7cc-9176c0b96782",
+    "workstream_id": "19de6743-5ccc-40ff-af1b-7e7c008cce95",
+    "title": "Сделка с Sutton Express Cars",
+    "previous_title": "Сделка с Sutton Express Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073500,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073500,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137607818,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073500,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073500,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "619dc6d7-9550-47c4-a00f-9405919af278",
+    "workstream_id": "9d4b9e4d-5289-4751-8363-422b5902ec4c",
+    "title": "Сделка с Sky1Ex Cars",
+    "previous_title": "Сделка с Sky1Ex Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070781,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070781,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137605798,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070781,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070781,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "e14486d9-aa22-458d-94c9-3c6964d45904",
+    "workstream_id": "2b9c65a2-8ff8-404c-a5d2-3dad15dc0587",
+    "title": "Найти рабочий email 河南康辉国际旅行社有限责任公司. Riderra",
+    "previous_title": "Найти рабочий email 河南康辉国际旅行社有限责任公司. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251653163,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251653163,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790197200000,
+          "timestamp": 1790252051009,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1790197200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251653163,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251653163,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "090e54b5-8495-4006-b204-3e74ce747df6",
+    "workstream_id": "c0777c6e-8f65-4301-922f-936776e2b756",
+    "title": "Сделка с Flughafentaxi KM",
+    "previous_title": "Сделка с Flughafentaxi KM",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137644387,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137644387,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "712705d0-1bcd-4072-adb8-3db900edefc1",
+    "workstream_id": "b0852a4f-3352-4c4c-8f68-b24b5d52e854",
+    "title": "Сделка с Vienna Airport Transfer",
+    "previous_title": "Сделка с Vienna Airport Transfer",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137644885,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137644885,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "5c5097e0-03a2-4d01-8b6b-156258a353da",
+    "workstream_id": "74424b2a-977c-405f-b3b0-74c55fb4f17f",
+    "title": "Сделка с Airport Taxi Wien (.com)",
+    "previous_title": "Сделка с Airport Taxi Wien (.com)",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137645415,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137645415,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "18b8097e-53bc-46eb-9601-1a0290b50e12",
+    "workstream_id": "9b3b4882-fac2-476b-8c8b-673a478e5299",
+    "title": "Сделка с Airport Transfer Vienna",
+    "previous_title": "Сделка с Airport Transfer Vienna",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137642776,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137642776,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "453928d8-7d06-4823-8adb-87df29e416db",
+    "workstream_id": "c79b10ab-0c7f-4d3c-a1d0-3710d425f5cd",
+    "title": "Сделка с Midlands Airport Travel Ltd",
+    "previous_title": "Сделка с Midlands Airport Travel Ltd",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899161,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899161,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386886801,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899161,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868899161,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "dedfa54a-7e3d-4a5e-a9c5-c52140c542e5",
+    "workstream_id": "ac47ba3d-70c5-4491-8984-7afadd09efc7",
+    "title": "Сделка с A2B Radio Cars",
+    "previous_title": "Сделка с A2B Radio Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137595240,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907072078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "64cb4460-9043-4e18-b0a8-fc3d05cab705",
+    "workstream_id": "a26d2d3a-5e72-4404-9335-1b8dfe00fd6b",
+    "title": "Сделка с Flughafentaxi Wien",
+    "previous_title": "Сделка с Flughafentaxi Wien",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137648690,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137648690,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "af6d4da3-af87-437f-ab12-a54aefad86ac",
+    "workstream_id": "ab5d6842-9a61-413d-a725-748b9ebe9349",
+    "title": "Сделка с WillTaxi",
+    "previous_title": "Сделка с WillTaxi",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137647610,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137647610,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "fcf5f0dc-5d7b-4da9-a24d-79733f74944c",
+    "workstream_id": "60e824b6-0b46-48de-a6b8-5978af83d03c",
+    "title": "Сделка с Birmingham Airport Transfer",
+    "previous_title": "Сделка с Birmingham Airport Transfer",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897913,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868897913,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "625b7cfa-6660-451a-9c01-f7a834bfc5ed",
+    "workstream_id": "cd685da0-dcb9-40c3-814e-ed8902638c9e",
+    "title": "Сделка с Angel City Cars",
+    "previous_title": "Сделка с Angel City Cars",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137596741,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "fbb01e9d-b8eb-4bab-84dc-d2c163d0cddf",
+    "workstream_id": "241898a8-c6ab-4306-b916-2177adea56d9",
+    "title": "Сделка с Muonion Kutsuliikenne / NT Hietalahti Oy",
+    "previous_title": "Сделка с Muonion Kutsuliikenne / NT Hietalahti Oy",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896154,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "197a80d8-43b5-4a95-a9dc-4634e8ecf13a",
+    "workstream_id": "6ef0f50a-464f-4548-a9f4-795cdfd3d581",
+    "title": "Сделка с Transporter Executive",
+    "previous_title": "Сделка с Transporter Executive",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896865,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896865,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386789707,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896865,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868896865,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "b52ffd55-a220-4130-adc0-d942ccd61fba",
+    "workstream_id": "b6105dc3-4d00-4482-8ebd-a3ae02d92e93",
+    "title": "Сделка с ATAV",
+    "previous_title": "Сделка с ATAV",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137650142,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137650142,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137650142,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "ced05109-05e3-4e53-96e0-c70030ca5aff",
+    "workstream_id": "073158d1-02a0-4c57-afdf-ec6526cca4b4",
+    "title": "Сделка с TAXLA",
+    "previous_title": "Сделка с TAXLA",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787910005076,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787910005076,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137576302,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787910005076,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787910005076,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "de1f4ea2-d8a6-4143-8968-b48e3f6319b3",
+    "workstream_id": "f798523b-e135-4c05-9dfd-abe5477f3039",
+    "title": "Сделка с Taxi Enfield",
+    "previous_title": "Сделка с Taxi Enfield",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137609151,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907073157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "47b4e26c-e23b-424b-9f91-4abee04e846c",
+    "workstream_id": "c599ba7e-8144-418e-9196-01a5b72a8708",
+    "title": "Сделка с National Executive Transfers",
+    "previous_title": "Сделка с National Executive Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898922,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898922,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789678800000,
+          "timestamp": 1789386743578,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898922,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898922,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "2d043639-46d8-48b0-b210-8d8e1ea145bb",
+    "workstream_id": "ddd2dd09-9c0f-419a-a9af-285a833b2e7c",
+    "title": "Сделка с Romford Airport Transfers",
+    "previous_title": "Сделка с Romford Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069552,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069552,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137604019,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069552,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907069552,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "df7a14c7-258f-4325-b9eb-08a8ddbdaf7e",
+    "workstream_id": "163e5c15-0fa2-4ebe-a2c2-b05048ab6944",
+    "title": "Обновить не отправленный черновик QLS / Mourice по Майами. Riderra",
+    "previous_title": "Обновить не отправленный черновик QLS / Mourice по Майами. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869364045,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869364045,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137555320,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869364045,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788901200000,
+          "timestamp": 1788869364045,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "820cb401-c429-4028-88f4-070d010579c1",
+    "workstream_id": "6b227604-18b1-4e2a-a9da-a2765a7fd1d8",
+    "title": "Сделка с Vienna Airport Transfers",
+    "previous_title": "Сделка с Vienna Airport Transfers",
+    "deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137643300,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137643300,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "d3c5b646-f5b3-4b93-8615-f000af7de8c1",
+    "workstream_id": "93904b24-d615-4fb5-ac5c-104ec4b5f830",
+    "title": "Сделка с Birmingham Airport Taxi / Safe Journey Rugby Ltd",
+    "previous_title": "Сделка с Birmingham Airport Taxi / Safe Journey Rugby Ltd",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898674,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898674,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898674,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "379549ed-9a10-413a-9439-99dbecfc220e",
+    "workstream_id": "c94cb511-ff77-4b3c-85bd-0e689b5c2d37",
+    "title": "Найти рабочий email 内蒙古中青旅国际旅行社有限责任公司. Riderra",
+    "previous_title": "Найти рабочий email 内蒙古中青旅国际旅行社有限责任公司. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251655464,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251655464,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790197200000,
+          "timestamp": 1790252050702,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1790197200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251655464,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790542800000,
+          "timestamp": 1790251655464,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "935a3d17-f5a2-4ca6-bc67-438b56c66df9",
+    "workstream_id": "52c12a4a-3f00-4714-9241-be7fa58a35c0",
+    "title": "Учесть обратную связь Best Vancouver Tours об оффере и спаме. Riderra",
+    "previous_title": "Учесть обратную связь Best Vancouver Tours об оффере и спаме. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795083738638,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795083738638,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795084530680,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795085075345,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795085231820,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1795428679601,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795083738638,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795083738638,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795084530680,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795428679601,
+          "timestamp": 1795085075345,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "a29a3e8d-0d4c-4665-8d8e-7c6a03fbc049",
+    "workstream_id": "608d20f2-9ba5-456d-9535-a3349da9299b",
+    "title": "Сделка с Wien-Flughafen-Transfer",
+    "previous_title": "Сделка с Wien-Flughafen-Transfer",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788188926157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788188926157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788814800000,
+          "timestamp": 1788517020078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137698849,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789333200000,
+          "timestamp": 1789137790704,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789333200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788188926157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788469200000,
+          "timestamp": 1788188926157,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788814800000,
+          "timestamp": 1788517020078,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137698849,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "46697c80-152f-428e-bb43-f8b7fb264f04",
+    "workstream_id": "1cdd34ad-a5f9-43b0-9120-05596415abc7",
+    "title": "Сделка с FlyTaxi Wien",
+    "previous_title": "Сделка с FlyTaxi Wien",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137649542,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137649542,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789419600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789419600000,
+          "timestamp": 1789137649542,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "f95395b1-cce6-405c-8bc3-53d83c6267f8",
+    "workstream_id": "e3f7367c-989b-4466-b4de-f40d21248552",
+    "title": "Сделка с Go 2 North Oy",
+    "previous_title": "Сделка с Go 2 North Oy",
+    "deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895894,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895894,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789678800000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895894,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868895894,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "29216fb8-5bfc-487a-829e-3181d1a67bd0",
+    "workstream_id": "a5b4ac20-2041-4d10-ac7a-586bfb1d9c90",
+    "title": "Сделка с Solihull Cars",
+    "previous_title": "Сделка с Solihull Cars",
+    "deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898420,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1788868898420,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "existing_task_deadline_preserved"
+  },
+  {
+    "id": "982a39e9-646f-4a61-85b8-40ec4d7f3b47",
+    "workstream_id": "8e78cef2-abc4-43aa-ac35-eb099b55db30",
+    "title": "Сделка с Bromley Airport Transfers",
+    "previous_title": "Сделка с Bromley Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068307,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068307,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137597280,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068307,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907068307,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "46f2aa93-5366-409d-94b7-21c6b95b9ed6",
+    "workstream_id": "c2e61396-2d50-4b18-9fdf-6e9258755d09",
+    "title": "Сделка с London Heathrow Taxi",
+    "previous_title": "Сделка с London Heathrow Taxi",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070375,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070375,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137602322,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070375,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907070375,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "7ed14f4e-34a8-45d7-8c73-2a622fc0c42a",
+    "workstream_id": "070c6b2f-81dd-4f63-a012-e70e7fa25ec3",
+    "title": "Повторить письмо Film Service Partners на проверенный адрес. Riderra",
+    "previous_title": "Повторить письмо Film Service Partners на проверенный адрес. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789461406605,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789461406605,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789462549494,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789462586841,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789765200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789461406605,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789461406605,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789765200000,
+          "timestamp": 1789462549494,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "2b2d2402-83b0-4edc-8259-7de53bcfe5e2",
+    "workstream_id": "ff9cfc4f-4ea5-49e1-8b3e-20847a7ba2d7",
+    "title": "Сделка с A&F Airport Transfers",
+    "previous_title": "Сделка с A&F Airport Transfers",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066635,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066635,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137594708,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066635,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907066635,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "2e0e5e70-8581-4451-ba4e-163af32381f7",
+    "workstream_id": "21ad3c92-f50a-4d40-b50f-bcfdac289ecc",
+    "title": "Найти рабочий контакт BWJ Travel, LLC после bounce. Riderra",
+    "previous_title": "Найти рабочий контакт BWJ Travel, LLC после bounce. Riderra",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789911294024,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789911294024,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912531002,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912795240,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1790233200000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789911294024,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1789938000000,
+          "timestamp": 1789911294024,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad"
+        },
+        {
+          "deadline": 1790233200000,
+          "timestamp": 1789912531002,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  },
+  {
+    "id": "29b54090-8f5f-40ce-837b-61ae14de3060",
+    "workstream_id": "11c3d04e-87b8-406f-9eea-2adc1a4ad6e5",
+    "title": "Сделка с Minicabs Heathrow",
+    "previous_title": "Сделка с Minicabs Heathrow",
+    "deadline": {
+      "deadline": 1797238800000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071219,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071219,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1789160400000,
+          "timestamp": 1789137603072,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "previous_deadline": {
+      "deadline": 1789160400000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071219,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1788210000000,
+          "timestamp": 1787907071219,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "completed_preserved": true,
+    "assignee_preserved": true,
+    "type_preserved": true,
+    "column_preserved": true,
+    "reason": "new_internal_action_from_observed_reply_or_unsent_draft"
+  }
+]

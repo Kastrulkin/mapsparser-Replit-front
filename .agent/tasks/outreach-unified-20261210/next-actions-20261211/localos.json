@@ -1,0 +1,2681 @@
+{
+  "updated": [
+    {
+      "workstream_id": "3ce34778-49f5-41ec-b070-c21084dcc0ff",
+      "name": "Jounin Taksi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "d61fb78f-96ca-4a78-a7c0-7e7da8fb29fc",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "1fccf9f6-0e92-4aad-93ee-76972341d239",
+      "name": "Veezu / A2B",
+      "kind": "review",
+      "next_step": "Проверить условия business account и анкету Veezu/A2B; подготовить решение владельцу, форму не подавать.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "31ae6aba-8666-4e4a-82fe-4b18e75a0c6c",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e9269458-f0a4-4b0e-9023-fa85cfd82cf9",
+      "name": "Status Travel / AsiaPhuket",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "14b57ebf-f2af-44ab-a92e-d6cfefdec377",
+      "name": "Акуна Матата",
+      "kind": "waiting",
+      "next_step": "На последнее входящее уже ответили вручную в Gmail; ждём партнёра, старый вопрос повторно не отправлять.",
+      "due": "2026-09-21 17:44:33+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ef73bbd8-b69a-4a79-849e-f3e5f02e29a8",
+      "name": "Thomas Transportation",
+      "kind": "urgent",
+      "next_step": "Сверить 10 подтверждённых net-ставок Ford Transit с прайсом и подготовить внутреннее согласование; учесть праздничные оговорки и Las Vegas по запросу.",
+      "due": "2026-12-11 15:00:00+00:00",
+      "task_id": "1d784288-b6db-486c-ba53-0155f3169b9d",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b999d891-48fb-4a30-bedd-cf0a4dee66dd",
+      "name": "New York Language Center",
+      "kind": "review",
+      "next_step": "Прежняя задача завершена; перед продолжением вручную проверить актуальность контекста. Разобрать последний ответ партнёра и подготовить внутреннее решение по сотрудничеству; ничего не отправлять.",
+      "due": null,
+      "task_id": "ae562da8-ca20-4138-94c5-20c8e6524eb5",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "2a1657c5-2f34-46fc-868a-341f6793a99d",
+      "name": "Journeys Travel Group Inc",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "15311359-c699-4759-a15f-0b5e9150723b",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "9c334b6b-ef57-44ec-9a66-6d8a81d5314f",
+      "name": "Travel On The Rock",
+      "kind": "draft",
+      "next_step": "Обновить существующий неотправленный черновик Travel On The Rock по условиям и net-ставкам; передать на согласование без отправки.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "59d83406-9210-4fae-98e4-e0a2368d5f7b",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ebf50a2e-9427-4c72-a7db-09befdbda004",
+      "name": "Johnny’s California Shuttles",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:54:50+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "aec2219b-2831-4192-a29b-3ac757e483c7",
+      "name": "KEITH NOOTBAAR",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-20 18:36:26+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "33127046-dca1-4052-8043-a975fa40f61b",
+      "name": "Kilpis Taxi & Arctic Care",
+      "kind": "review",
+      "next_step": "Сверить полученный зимний прайс Kilpis 10.2026–04.2027 и покрытие Kilpisjärvi; отдельно оценить рекомендованный контакт в Kittilä.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "ec27fb88-8ce6-4a09-b0aa-1c2bfd62dfcd",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b8ea708e-f411-4a75-9062-fa60f663abe0",
+      "name": "Star Vacations",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "069ef01d-be90-4f02-b29b-c7120f2b6366",
+      "name": "Link Executive Transfers",
+      "kind": "review",
+      "next_step": "Оценить ответ Ilyas / Link Executive Transfers от 15 сентября: Executive/Luxury, £98 + VAT и доплаты; подготовить сравнение с целевыми ставками.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "85f08948-da32-476e-89f3-52e6c3a48f27",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b857c913-abaf-46b3-9134-a96a0b42c571",
+      "name": "Mango Holidays",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "0cbf006d-370b-4602-9e57-a753de69e8a0",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "6703db1b-00ab-4fa1-a7c5-0511f6b21e92",
+      "name": "MARY BETH LYNN",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-20 18:50:54+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3f9327bd-ebfa-474f-b5fc-8a1eb3bd65c2",
+      "name": "AZA Cars",
+      "kind": "review",
+      "next_step": "Сопоставить net-ставки AZA Cars с учётом VAT, airport fees и бесплатного ожидания; подготовить решение по условиям.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "9557e99c-afaa-4fdd-95ac-68e6c848d2a7",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6a6b1d7b-e134-4c6d-b187-3ab2caf17d15",
+      "name": "Taxi Levi K. Särkelä & BlackCar",
+      "kind": "urgent",
+      "next_step": "Проверить актуальные зимние заявки Taxi Levi и запрос от 24 ноября о контактах клиентов; подготовить внутреннее решение, данные клиентов не передавать.",
+      "due": "2026-12-11 15:00:00+00:00",
+      "task_id": "cdf00eea-7253-487e-8e62-871d0bae8d3f",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "dbc33b48-5683-4e4b-b795-540097aff2dd",
+      "name": "Traslados Valencia",
+      "kind": "review",
+      "next_step": "Оценить предложение Traslados Valencia: обратный тариф, бесплатная отмена и детские кресла, предоплата; подготовить решение по постоплате.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "72d93043-9382-4395-968b-50d8c0b619f3",
+      "name": "CG Transfers",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "b2c7e357-2026-413a-8ad1-37f2f8a17462",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f87bf4a0-454a-48c6-99ea-170791be2cf8",
+      "name": "Taxari Travel Agency",
+      "kind": "on_demand",
+      "next_step": "Группа Taxari уже забронирована у другого DMC; ждать новых запросов, старую поездку не напоминать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "572a48df-0f8b-48a1-98ed-24352422219c",
+      "name": "travelantis.de",
+      "kind": "technical",
+      "next_step": "Получено подтверждение получения письма; содержательного ответа о партнёрстве пока нет.",
+      "due": "2026-11-08 04:32:30+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6fa99cd8-4344-4ce3-87a3-efe12c1e8c57",
+      "name": "Travel Leaders",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "6ef7c62a-22ee-4747-86cb-bf3e52c40397",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "9f5366a7-9198-4f06-b503-0947da893776",
+      "name": "Thomas Cook India",
+      "kind": "recovery",
+      "next_step": "Найти рабочий email Thomas Cook India. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "23ffd8b1-6771-4985-9ec4-cf7db204e302",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9008c547-ada4-41b6-9d25-72515d7530be",
+      "name": "paqueteachina.com.ar",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8841095a-4c76-4b4c-bd6c-15bc8970e66f",
+      "name": "Khanduri Tour And Travels",
+      "kind": "recovery",
+      "next_step": "Проверить историю нового официального email Khanduri и готовность письма. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "5ca35cb4-b206-4d84-b268-7b8b12b9aa88",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9a97a217-1cd9-4de7-b978-0c4f4fb38aaa",
+      "name": "sundatravel.com.cn",
+      "kind": "waiting",
+      "next_step": "Ждём ответа на ручное письмо 10 декабря по ближайшим поездкам; проверить ответ 14 декабря, без автоматического напоминания.",
+      "due": "2026-12-14 16:00:52+00:00",
+      "task_id": "cf3a74cb-4b53-4888-9260-4a52398de671",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4d694c7f-4f9a-4e37-b8c5-d2eaa7af71c5",
+      "name": "Newwest Travel Ltd.",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "7706fa6b-6a22-4922-8e89-7273ac075987",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "c66b5e4b-8b05-4cd4-8737-51df33ce0de6",
+      "name": "ADRIAN MATKAT",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "a7dc34db-32d5-4f86-818e-3b296752791b",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "5bba41e8-92cf-401a-b621-4020a14cfd3d",
+      "name": "SkyRise Tourism India",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "37a03d04-05c2-4632-b9aa-e9c036d3d1d8",
+      "name": "The Hairy Coo",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:22:09+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "855ffc0f-de82-4529-915b-24454e3f66e6",
+      "name": "Liikenne Satokangas Oy / Ylläs Express",
+      "kind": "review",
+      "next_step": "Учесть покрытие Ylläs Express KTT–Ylläs; оценить рекомендацию другого перевозчика для Levi/Kittilä.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "c46eda5d-cc80-4bd1-b55c-e5a7e67fdcf0",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e16401ea-77ff-481e-8da1-53a18859e1e4",
+      "name": "CRD Touristik",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "efeef141-cfd4-4628-8d87-3f46931c4a3d",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "64b6d154-5dc4-48fb-b0dc-e30d232a0313",
+      "name": "TRIPNCAB Thailand",
+      "kind": "review",
+      "next_step": "Проверить готовность пилота TRIPNCAB: USD, вместимость, багаж, Wise/Payoneer до 15 дней и отмена за 6 часов; без запуска и принятия условий.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "27125971-6549-49ac-9b47-436e7178ac15",
+      "name": "TryggTaxi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:59+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a688b7a8-6627-407e-8209-e0ed4e23a5b5",
+      "name": "My Canada Trips",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "2ed312e6-8c03-4bca-b82f-1a7f0cd29c28",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "6652fa9f-7de5-454a-8c38-e577ab56ee81",
+      "name": "onatripholidays.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "972f967c-3dd7-40a0-9f7e-b430c3f840dc",
+      "name": "Aerial Car Services",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Aerial Car Services; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "eea0a1bc-4e5e-47bf-9d94-70d2c0661e4e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "221ebd10-b5a8-495b-b307-4ff34a1628f3",
+      "name": "Twice Agency",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "4f7d5b7f-3561-4b69-baba-3e1a02c9c53d",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "74654a0d-5945-45f5-98b6-2edd3e67e2d7",
+      "name": "Middleton Travel Inc",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "a9faf3d2-1eb8-4cf0-99fe-81414cdc5823",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "2b556dd3-8146-4734-b903-856f2ef9de7e",
+      "name": "deshghumo.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c7235505-6f85-4a4d-b733-ee7ed4538d40",
+      "name": "30sundays.club",
+      "kind": "on_demand",
+      "next_step": "Предложение передано команде 30 Sundays; ждать конкретного интереса, автоматически не напоминать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "65f9de09-9638-4af8-a499-d749da476abe",
+      "name": "Tour America",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "ffa562ee-f7e6-4c4a-94bd-9b498a5848cd",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "0c1ef7ec-c59f-4df6-890d-db1020af8f7b",
+      "name": "Phuket Private Driver",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 11:00:28+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "31ff5243-ec59-4064-a5e0-edc6f76b9a5c",
+      "name": "Liikenne Rundgren Oy",
+      "kind": "review",
+      "next_step": "Проверить актуальность февральских заявок 21/28.02.2027 и предложение Rundgren с VAT и оговорками; подготовить решение по условиям.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "254d4f15-d358-4fe9-9e2e-7d947e945e73",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fe61e382-5f86-4133-a74c-2187a0d9137f",
+      "name": "Taxi Car Valencia",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:44:35+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fa3b941f-b5c5-4103-ad6a-2dd471957231",
+      "name": "Anderson Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:21:44+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "10049b75-1e80-4323-8bc2-fc7faec9dccb",
+      "name": "Mair Touristik",
+      "kind": "waiting",
+      "next_step": "На последнее входящее уже ответили вручную в Gmail; ждём партнёра, старый вопрос повторно не отправлять.",
+      "due": "2026-11-20 08:50:34+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b604c291-1e96-4a66-9d06-4c9f313cc45a",
+      "name": "Crown Cars Solihull Ltd",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "bbfd7811-473c-499e-beec-0302ddb4766f",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8b462394-53ac-4f6a-ad39-feb6d343719a",
+      "name": "Nordic Travel",
+      "kind": "on_demand",
+      "next_step": "Nordic Travel работает через DMC; ждать отдельной потребности, новых автоматических касаний не делать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5a9ee8ee-465c-48b2-92e4-2f40b94e9a07",
+      "name": "Förare",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-18 11:38:16+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a3a1d6ee-5951-4174-b265-599f662ce2fe",
+      "name": "Canadian Affair",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "f3fa0bc4-a0a8-4c8b-a5f7-f722a0eda143",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "59d9d2de-2b03-4cea-8d0d-85d24c949823",
+      "name": "Taxi Jessica",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "7e37decc-dd5d-45a2-9130-94e04dd8c6c7",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f973c387-6549-42f3-9feb-54d914465aff",
+      "name": "СОРЕНЕ-ТУРС",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "35f444d1-377c-4ad3-bb48-7ddc4e79fdc1",
+      "name": "monagence.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "40e3fba7-51cb-4015-96c9-c8e2db71460e",
+      "name": "holidaysg.com",
+      "kind": "technical",
+      "next_step": "Получен ответ службы поддержки HolidaySG с направлением в WhatsApp; коммерческий интерес не подтверждён, новый канал без решения не использовать.",
+      "due": "2026-11-23 10:13:10+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0ea19e7b-69f3-49bb-b559-12be5efdb6a9",
+      "name": "newshan.com",
+      "kind": "manual_preserved",
+      "next_step": "Получен только автоответ. Проверить, появился ли ответ человека; автоматические касания не возобновлять.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "afc6890a-e630-4881-826f-b857a321f95f",
+      "name": "Lux4Rides",
+      "kind": "review",
+      "next_step": "Сверить полученный partner rate sheet Lux4Rides и условия net-ставок; подготовить внутреннее решение по маршрутам.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "64814d2b-3830-405b-9cd6-eb83ee8baef7",
+      "name": "Lapland Taxi",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-17 21:00:00+00:00",
+      "task_id": "ba84b251-31d0-40e6-bd56-5d2f5fbc5c0d",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5858cf20-dc49-4c49-8452-8d501bfc4ba7",
+      "name": "Distant Journeys",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "fadd199c-4af4-4a15-bfc9-3623003b92ec",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "e7a78424-4f15-4f36-9c23-9d40b3a3a404",
+      "name": "Taxi Elit Bålsta",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:44:43+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b05a639b-c62a-454a-a242-40b95567654f",
+      "name": "K1 Travels",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "918a0dac-7db0-4055-9db8-03b81f173b4b",
+      "name": "Ayaanara",
+      "kind": "on_demand",
+      "next_step": "Ayaanara сохранили контакты и вернутся при потребности; ждать конкретного запроса без напоминаний.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "219f206d-85b4-4fb6-b2c0-f0a147ca83a2",
+      "name": "Djoser",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "b7db9e91-a1d8-4fbd-a94a-711273c94546",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "330cdb40-baac-4d42-8799-4a0ea9136fae",
+      "name": "Bede's Summer School",
+      "kind": "manual_preserved",
+      "next_step": "Добавить в 005 подтверждённый маршрут и цену для East Sussex, затем пересоздать черновик",
+      "due": "2026-09-12 16:56:57.558239+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "2509088c-90ae-4285-8d31-2a4754aecfae",
+      "name": "Motion Limo Transportation",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-21 11:38:27+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5d9b42a7-6815-47f2-97f3-b401e8127481",
+      "name": "D&J Airport Transfers",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для D&J Airport Transfers; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "00c10753-98a2-4094-81e3-b982c9f71a41",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9e356951-fe92-4473-98f8-0fea91efe2c9",
+      "name": "eurotrip365.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "04bf115f-6ff2-4761-90d6-056049d86dd6",
+      "name": "havas-voyages.fr",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6eceb956-db4d-45ea-b2ae-cd5304242070",
+      "name": "viajarengancha.com",
+      "kind": "not_fit",
+      "next_step": "Контакт — travel bloggers, не покупатель трансферов; исключить повторное холодное предложение в этом контексте.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3444f5cc-95c4-472c-91f2-6655ecc7ab56",
+      "name": "Alpha Cars Barnet",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Alpha Cars Barnet; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "b6fd3042-371d-4947-a9b8-876fe6c09406",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b96e4e88-d700-4fad-8fc5-96b006845fe8",
+      "name": "Go2Transfers",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "768ca951-f555-4476-8fcf-a0c3f08f521d",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bb78312b-f444-48e2-85ee-7553bdc89cf9",
+      "name": "Concept Holidayz",
+      "kind": "waiting",
+      "next_step": "Ждём ответа на ручное письмо 10 декабря по ближайшим поездкам; проверить ответ 14 декабря, без автоматического напоминания.",
+      "due": "2026-12-14 16:00:54+00:00",
+      "task_id": "70d76d38-c8a3-47ca-aad4-829344193d7a",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "679ddb94-e1e7-4ba0-b3c7-156d6d317c2d",
+      "name": "Tripfik / Velure Living",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "db6ad11d-680f-4fe9-a125-dc98a2ecaada",
+      "name": "Richmond Minicabs",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": null,
+      "task_id": "7b381d07-1b22-4d84-86a9-b5d975e84c4f",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "4cc343a8-dd34-421f-8ec2-7842c08429bb",
+      "name": "TransferValencia24",
+      "kind": "review",
+      "next_step": "Оценить TransferValencia24 только для minivan до 8 пассажиров: минимум €60, VAT включён, booking/cancellation за 24 часа; sedan не предлагать.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8af6e521-a1c9-46ae-b14d-b320178085d8",
+      "name": "Turners Coachways",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:21:56+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0138c680-6eb1-4f97-803f-d6d55f04572b",
+      "name": "HEYDAY TOUR",
+      "kind": "recovery",
+      "next_step": "Найти действующий контакт HEYDAY TOUR. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "6388ba25-96b3-4dab-acb8-9a1f32443c8b",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f26991b8-041c-42e8-a0ad-a3d5a52ebb28",
+      "name": "SkyTaxi Vienna",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "214e5dbb-e817-43f2-943f-4a03d5b8ab5f",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4badcc3e-515f-461b-aeac-66c3aca4afdd",
+      "name": "Fahrtenschmiede",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "9fe84a36-7c23-47c1-a7b8-c8ffd1e42f1b",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cee2753d-b931-4648-b4e1-ed994b7ecb1c",
+      "name": "Ideal Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:54:59+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "813f8ffd-6d9f-4b62-b953-c4fa17609e1b",
+      "name": "travelnowasia.com.ph",
+      "kind": "historical",
+      "next_step": "Поездка Travel Now Asia на 20 ноября уже в прошлом; проверить внутренний исход запроса и поздние недоставки, не считать старую заявку новой.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3ba4ece2-fa24-46f6-8abd-64054ae28a41",
+      "name": "Kon-Tiki Finland",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "c3acb1e8-c7e6-475c-86f1-4017f9a35724",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "5ce554df-58e2-481e-a76f-8a2b1e94ccc7",
+      "name": "South Bay Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:43+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "65526f12-2272-4b98-a1a0-7df61d13ffd3",
+      "name": "Newport Town Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:48+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "809cc330-4e82-44da-a259-0074de6b7d52",
+      "name": "Hallmark Coaches",
+      "kind": "review",
+      "next_step": "Проверить исход предложенного Teams-звонка Hallmark и полученные материалы; при отсутствии результата подготовить решение о новом окне, не назначать встречу автоматически.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4901bbd8-143c-4bd5-971c-3fc5cc043316",
+      "name": "Watermill Coaches",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:22:13+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4b517a1d-2d55-4bc4-a0bf-538b8bdcfb28",
+      "name": "citytours.com",
+      "kind": "on_demand",
+      "next_step": "City Tours изучают присланные ставки; проверить текущую внутреннюю задачу реактивации, без автоматического холодного запуска.",
+      "due": null,
+      "task_id": "bdde467d-5aef-481b-80a0-bea253abaf52",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "91cb79dd-5b5d-41f0-bfd1-c85d90c8f6e9",
+      "name": "Taxi Service Paalulla Oy",
+      "kind": "review",
+      "next_step": "Учесть ограничение Paalulla до 4 пассажиров и недельное выставление счетов; оценить пригодность для маршрутов.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "6b13d89f-c1ce-4ec3-a39c-c4313c98a8e5",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "72ee5337-366d-4caa-8fdd-d051c18748b2",
+      "name": "gulfwingstravel.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "dec90a05-c9f7-4929-bab9-4e7e7eebe2b3",
+      "name": "BHX Airport Transfers",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "bf00f036-4295-4e14-8d80-fe058f3afd0e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3591eb40-8c8f-4acd-8e04-0fff55bacd1b",
+      "name": "TripFactory",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-10-16 10:50:35+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "464ca9dc-0f44-4b1b-84bd-21813f6d9468",
+      "name": "Travelwithdeanna Tours",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "73ec2125-df1b-45af-975b-01b7862176f1",
+      "name": "CTI Business Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "fe150f6a-db39-461b-8ece-4135abbf1ea9",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "65f68384-debe-4f07-bfe3-7023b609f0f0",
+      "name": "Airport Taxi Wien (.wien)",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "a105f515-69f1-4c0c-9667-23b01e8036b5",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b4780d26-d7fa-460f-8451-5b5134b21785",
+      "name": "Cap Monde",
+      "kind": "on_demand",
+      "next_step": "У Cap Monde нет конкретного запроса; сохранить контекст групп и багажа, ждать новых вводных.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3522c3b4-4226-48df-a6bf-efdf273acf3d",
+      "name": "ceysaid.lk",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "78a88981-371b-4562-b41e-ed6d2977eef2",
+      "name": "FlexTaxi Wien",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "aac2d4d1-e4e0-407c-9131-4db8a3cf49d0",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "05f1ee2e-9951-4080-852d-85308abdf0a1",
+      "name": "Art N Soul Escapes LLC",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "6e5d7f45-77ed-4bce-8d7e-536dd874b415",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "8447f436-6847-41a9-bebc-658359a725c8",
+      "name": "Levi-Kittilän Taksit Oy",
+      "kind": "review",
+      "next_step": "Оценить предложение Levi-Kittilän Taksit для 5–8 пассажиров, включённый VAT и собственную систему бронирования; не включать цены автоматически.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "d39c21b9-b4f1-42d2-9311-4a85a810b1bc",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c5e4f056-e383-4a88-a72c-351b379cd082",
+      "name": "Burkhalter Travel & Cruise Shoppe",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "6911c543-32aa-4016-acf6-4e6c24cf0941",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "41d2bf8a-6164-4e94-892c-139859cd2fb7",
+      "name": "LAXToGo",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-21 15:15:35+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5e1b416f-6da7-48ea-a8aa-308179344273",
+      "name": "Taxi Valencia 8 Plazas",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:43:42+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5c88bd4d-4dce-463c-80b7-c78e069ac56b",
+      "name": "Versus Travel",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6ea494c1-8862-417c-a306-f9ab3eb9310f",
+      "name": "finlandpackage.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "17cba83c-378a-45e0-93ea-925331014c18",
+      "name": "Adrian Limousines",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-21 15:15:54+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9fe48f2e-91d4-4141-aea0-e384151a6cd9",
+      "name": "TOA Taxis Birmingham",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "5893f247-754e-41dc-a58e-b1671aa22542",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cdfba5fc-bb8a-47a1-b4ed-9e331d6953a3",
+      "name": "Phuket CL Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:57:17+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "24b94f34-2125-4b36-a271-6a326bc2420a",
+      "name": "Levin Taksiliikenne Kati",
+      "kind": "urgent",
+      "next_step": "Проверить в операционной CRM актуальность запроса Kati на 12.12 и согласованный способ оплаты; отличить старое обсуждение от подтверждённой заявки, ничего не оплачивать.",
+      "due": "2026-12-11 15:00:00+00:00",
+      "task_id": "c6997671-2d75-48a6-a397-b1a57407b07e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "094526b5-7002-4f98-a363-2330eda22663",
+      "name": "India Budget Holidays",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5ab25583-e4b2-4ade-aa55-2c8b5f069e5b",
+      "name": "Smart Airport Cars",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Smart Airport Cars; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "ea8e7bfb-3e14-4667-b35f-ce55185c2360",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5b840169-c403-4868-aa94-66112165cbfc",
+      "name": "suntrips.de",
+      "kind": "manual_preserved",
+      "next_step": "Подтверждено только получение письма. Проверить ответ партнёра; автоматически повторно не писать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b46f2a50-98d9-43dc-bb1c-e6d143c2ea5b",
+      "name": "Miami Airport Van",
+      "kind": "manual_preserved",
+      "next_step": "Проверить ответ Miami Airport Van по net-тарифам. Riderra",
+      "due": "2026-12-14 15:27:23+00:00",
+      "task_id": "50e97aa2-1723-47bd-ae8e-3582b01bca21",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "52b3e1a8-8bae-4c72-8e9f-54f64b747d76",
+      "name": "Lyberi",
+      "kind": "draft",
+      "next_step": "Обновить неотправленный черновик Lyberi: предоплата и отсутствие скидки, сравнить с нашим сценарием; не писать в WhatsApp без решения.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "b0947db6-201b-4f1e-885f-a112f206009b",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "da0c94fa-db49-4aa2-b74b-1122fb097c14",
+      "name": "AMANDA KELLY",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-20 18:46:50+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d0601983-4315-4895-bd92-ada6948a7dfc",
+      "name": "WorldVia Travel Network",
+      "kind": "recovery",
+      "next_step": "Найти рабочий контакт WorldVia Travel Network после bounce. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "05f8b0a6-8d3d-43b5-a6f9-89c2f809695f",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4e96c724-2570-442c-9c3e-3ef5b6f2ef8d",
+      "name": "travhospitality.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d349269b-7c95-4ba4-b1c6-e2e92abce515",
+      "name": "kanadareisen.de",
+      "kind": "waiting",
+      "next_step": "На последнее входящее уже ответили вручную в Gmail; ждём партнёра, старый вопрос повторно не отправлять.",
+      "due": "2026-11-06 07:56:41+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bb289e43-0e31-4ded-ac47-406d284aa013",
+      "name": "info@laprivatecarservice.com",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:39+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d4d6642b-4b73-4efc-a05e-7d27e5321cc6",
+      "name": "thaijourney.travel",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "01acc106-9bb8-4e4e-bac5-7ec98273ffb9",
+      "name": "LF Airport Transfers",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для LF Airport Transfers; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "8dff171a-df9f-4cc3-8560-3b662d425b93",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ba164b09-9b11-4f38-853e-3a77a2cf167a",
+      "name": "Wien-Taxiflughafen",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "9d9f02ab-0f83-4030-ae84-ca7b10ae8580",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ebbf5b96-7f62-44de-8342-89627f2f07a8",
+      "name": "internationalcourierbd.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a5e87af6-7979-4cbe-b6e6-2eff348626cd",
+      "name": "Lobby Limousiner",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:07+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "15ee07de-4d88-4b64-9bbe-8297c187a539",
+      "name": "asapholidays.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "88fdce0c-2ce4-4688-a6d8-d574bb7e90b6",
+      "name": "Phuket Travel & Tours",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d5869668-4fff-4adc-ac1d-350c088053e1",
+      "name": "DRide / Let’s GO Levi",
+      "kind": "review",
+      "next_step": "Проверить B2B-применимость предложения DRide / Let’s GO Levi: отделить ориентировочные публичные тарифы от согласованных net-условий.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "92295d8a-c056-4a1d-a70f-0dc269dd1ece",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3ce785f7-df61-4f85-9476-b7796a61b5e2",
+      "name": "Purely California / Purely Travel",
+      "kind": "on_demand",
+      "next_step": "Purely Travel работает с Blacklane; ждать запроса вне их покрытия, автоматически не напоминать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ce14de2b-0816-44e3-894b-0b9a8cabe6df",
+      "name": "Adventure World",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "8fc2c3cd-8838-44d5-8ca0-76373ff2fd01",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "e7d0308b-08e8-48d2-a549-3f1d23f88c63",
+      "name": "Accessible and Minivan Taxi Service Hettula Oy",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "2a50e467-2346-49f3-861e-4c927e1bb9f0",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "49e73cf1-28ea-43b8-8c4f-d852b1a2ff8b",
+      "name": "Swanson's Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "22c6a47d-8b4d-4ea1-865a-182d16699b81",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "cb3b4224-8253-44fb-a850-0901df94db77",
+      "name": "Avangarde Tourism",
+      "kind": "preserve",
+      "next_step": "Подготовить проект договора Riderra для Avangarde и передать владельцу на согласование. После утверждения ответить в существующей ветке; автоматически не отправлять.",
+      "due": "2026-12-13 06:00:00+00:00",
+      "task_id": "632360da-945a-4906-b9e1-c39a8b03b19a",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "75a4affb-692c-4853-8a8e-ff24d395b1c2",
+      "name": "Oltremare Viaggi",
+      "kind": "technical",
+      "next_step": "Получено подтверждение booking-запроса Oltremare; оно не подтверждает интерес к партнёрству. Проверить правильность адресата без отправки.",
+      "due": "2026-10-19 17:22:05+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c035a1ad-4a11-45a6-9cbd-bc0454f349f4",
+      "name": "Hello Shuttle",
+      "kind": "review",
+      "next_step": "Оценить предложение Hello Shuttle для 5–10 пассажиров; ставки на категории до 5 пассажиров не подтверждены.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "1dac4d9e-791d-474b-947a-97ecc1745060",
+      "name": "VIP City Rides",
+      "kind": "review",
+      "next_step": "Учесть отказ VIP City Rides от $150 LAX–San Diego и встречную оценку около $500; подготовить внутреннее решение по альтернативе.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6f8dac3d-8fd9-47f7-9396-d1058f184c35",
+      "name": "Taxi Flughafen Transfer Wien",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "cec09f18-87a0-4f03-a028-486058d77b82",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a61b9963-f9db-445f-9afd-03936a8bccd7",
+      "name": "Tunturilinjat Oy",
+      "kind": "review",
+      "next_step": "Сверить условия Tunturilinjat: вместимость/лыжи, ожидание, платные остановки, отмена и инвойс из Эстонии; подготовить решение по тесту.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "e24e9b71-8beb-4252-b63b-c72c5545e06e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "37c5e7c1-dd99-4f8f-9916-674c287e9052",
+      "name": "saodatourism.com",
+      "kind": "on_demand",
+      "next_step": "Saoda Tourism сохраняют контакты для будущих Phuket-заявок; ждать конкретного запроса.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0fcf0585-8ba8-4eaf-b940-e48e43661558",
+      "name": "NEXLIMO",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-18 11:37:46+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b0076c5e-9239-4da8-aedf-ac9c9ed56bf2",
+      "name": "squaretours.uk",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "02c57dc3-58e0-4a61-82b9-4a9b3295b231",
+      "name": "FlyVienna",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "8cfe26c7-b768-4220-a061-30506b128c02",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c4935459-82c6-4245-a388-014dc470e2f2",
+      "name": "Friendly Taxi Khao Lak",
+      "kind": "review",
+      "next_step": "Оценить переход к обсуждению Friendly Taxi Khao Lak в WhatsApp; подготовить вопросы по net-ставкам, канал не использовать без решения.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "74d51306-e4f9-4cda-a46f-e4dd8659f8e7",
+      "name": "Mamivan",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-21 11:41:44+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "74af902b-120c-48e0-a25a-584395365b3f",
+      "name": "TOIVIOMATKAT OY",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8db17e7d-f28a-4d8c-9079-9c10df781b69",
+      "name": "Nordic Visitor",
+      "kind": "on_demand",
+      "next_step": "Nordic Visitor рассмотрят предложение и вернутся при потребности; новых автоматических касаний не делать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0137515a-5a65-403a-b622-2f882a69e13f",
+      "name": "vacancesdragon.com",
+      "kind": "not_fit",
+      "next_step": "Vacances Dragon занимается автобусными турами из Montreal, не покупает предложенные airport transfers; повторное холодное предложение не делать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4908e268-c84c-401a-8b6c-e31777df11ea",
+      "name": "Independent Taxis",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Independent Taxis; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "0d996e3b-98dc-4fdf-9abd-afbac6167a28",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4b2c37fd-e640-4967-8d98-a05a6200e8bc",
+      "name": "Redwing Coaches",
+      "kind": "review",
+      "next_step": "Сверить ответы Redwing Coaches на вопросы по флоту и условиям; подготовить внутреннее решение по сотрудничеству.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bcf8a673-2730-4b20-b2b5-3d9fde26421c",
+      "name": "Book Arlanda Taxi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:43:32+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b6a6c9ae-5414-4c30-99b0-d8867044da2d",
+      "name": "Peaceful Cars",
+      "kind": "review",
+      "next_step": "Peaceful Cars предложили перенести старую встречу; проверить исход и подготовить варианты нового обсуждения, встречу не назначать автоматически.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "4e087042-ec10-4180-b83c-4000ead82453",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "1997f917-1178-4610-b3c1-4f8c55af0828",
+      "name": "tripmall.in",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f479273f-44bc-463f-9f78-09859ee3b4fc",
+      "name": "City Cruze L.A.",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-26 18:51:33+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f2293be5-aa56-4496-8572-cb9dd16c679e",
+      "name": "Continental Luxury",
+      "kind": "review",
+      "next_step": "Оценить встречное предложение Continental Luxury для LAX–San Diego; исходный target $150 отклонён, применимость альтернативы согласовать внутри.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "19de6743-5ccc-40ff-af1b-7e7c008cce95",
+      "name": "Sutton Express Cars",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Sutton Express Cars; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "ee3558bf-63ce-452e-a7cc-9176c0b96782",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9d4b9e4d-5289-4751-8363-422b5902ec4c",
+      "name": "Sky1Ex Cars",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Sky1Ex Cars; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "619dc6d7-9550-47c4-a00f-9405919af278",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bd8ab5c6-a0db-4b9a-81ce-47e98001a087",
+      "name": "Angel Phuket Tours",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:55:20+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e4d73672-3e1a-49c0-9920-23d477c6a2de",
+      "name": "Panya Taxi Phuket",
+      "kind": "on_demand",
+      "next_step": "Panya не принимает предложенные ставки; вернуться только при изменении модели/запроса и отдельном решении, автоматически не напоминать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4db127b6-d967-4490-a26b-2842d8fae2a8",
+      "name": "Taxi Valencia 6 Plazas",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:42:35+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "597c8272-3fb1-42ad-b338-5cf72f9e0bc4",
+      "name": "FIXATAXI",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:44:56+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c58deb3d-b616-4fb4-bd0f-1efaab1670e3",
+      "name": "fareglobal.lk",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "77a44124-a1e7-4043-b966-5069abd4f61f",
+      "name": "friigoo.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "004ec8b0-7c2b-43e3-9bed-4997425bbe1c",
+      "name": "yaathraholidays.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "66d292fd-8090-4e19-bace-8cc5e71cf7d9",
+      "name": "bahwantravels.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "2b9c65a2-8ff8-404c-a5d2-3dad15dc0587",
+      "name": "河南康辉国际旅行社有限责任公司",
+      "kind": "recovery",
+      "next_step": "Найти рабочий email 河南康辉国际旅行社有限责任公司. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "e14486d9-aa22-458d-94c9-3c6964d45904",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "06cec932-1678-49db-966f-7970edfd9ab5",
+      "name": "Transfers Valencia",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 11:38:52+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4a6dfd9d-23e1-4b4d-9b2c-b724b3029e03",
+      "name": "Premier Holidays",
+      "kind": "technical",
+      "next_step": "Получена лишь автоматическая квитанция Reservations Premier Holidays; это не подтверждение интереса к партнёрству.",
+      "due": "2026-10-19 14:12:52+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c0777c6e-8f65-4301-922f-936776e2b756",
+      "name": "Flughafentaxi KM",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "090e54b5-8495-4006-b204-3e74ce747df6",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c84361c4-ff99-4e37-b366-f9928c8635df",
+      "name": "Edwards Coaches",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:22:06+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "05cad981-452e-4e9c-b09a-a337d4dbb27a",
+      "name": "Direct Taxi Valencia",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:45:37+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b0852a4f-3352-4c4c-8f68-b24b5d52e854",
+      "name": "Vienna Airport Transfer",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "712705d0-1bcd-4072-adb8-3db900edefc1",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "84c7e2ce-dca6-4c24-95bc-e109862e25bb",
+      "name": "Knecht Reisen",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6620e5cb-2ae7-4ee0-a666-efe865c46da2",
+      "name": "USA Rejser",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "de47da14-a6e3-4a5b-b2f6-bccc29e19c1c",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "1ce78ae8-e05e-4b65-844a-40ccc0a4c430",
+      "name": "South Bay Elite Transportation",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:37+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "74424b2a-977c-405f-b3b0-74c55fb4f17f",
+      "name": "Airport Taxi Wien (.com)",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "5c5097e0-03a2-4d01-8b6b-156258a353da",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "aae43c60-2553-45be-9e2b-63cf826c43bd",
+      "name": "contact@executivecarservicelax.com",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:13+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "938e0787-e816-4f70-a8dc-37a06b676800",
+      "name": "MD Limousine Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:46+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9b3b4882-fac2-476b-8c8b-673a478e5299",
+      "name": "Airport Transfer Vienna",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "18b8097e-53bc-46eb-9601-1a0290b50e12",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c79b10ab-0c7f-4d3c-a1d0-3710d425f5cd",
+      "name": "Midlands Airport Travel",
+      "kind": "review",
+      "next_step": "Проверить внутренний итог звонка Midlands 21 сентября; согласие Yes само по себе не подтверждает состоявшийся звонок или тарифы.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "453928d8-7d06-4823-8adb-87df29e416db",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d757602d-1518-416e-bb48-534dd7bbaeb8",
+      "name": "IslandTransfer",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:59:46+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4175c64e-083d-42ac-a64b-d79eb0818a98",
+      "name": "Black Tie Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:15+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ac47ba3d-70c5-4491-8984-7afadd09efc7",
+      "name": "A2B Radio Cars",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для A2B Radio Cars; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "dedfa54a-7e3d-4a5e-a9c5-c52140c542e5",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "d4243f9e-311f-45cb-b2f9-3d2538da62c8",
+      "name": "Valencia Taxi Aeropuerto",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:44:40+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a26d2d3a-5e72-4404-9335-1b8dfe00fd6b",
+      "name": "Flughafentaxi Wien",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "64cb4460-9043-4e18-b0a8-fc3d05cab705",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3c32cf65-7c52-43d2-8daa-e0023abc6ad5",
+      "name": "Club7 Holidays",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b1e64d8f-8ffd-4e16-aa86-b912c3b1b5ae",
+      "name": "Cercle des Voyages",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "5369995b-b383-4a33-b2bd-14712ea602b5",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "bd6b14ee-8ee8-4f9d-ac8b-5918f64cf2a2",
+      "name": "Limousine Stockholm",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:21+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "64389d38-4e3f-4e24-a1c6-7b3107709a66",
+      "name": "OLYMPIA KAUKOMATKAT",
+      "kind": "technical",
+      "next_step": "Получена квитанция Olympia о приёме обращения; содержательный коммерческий ответ не подтверждён.",
+      "due": "2026-09-13 15:48:58+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ce5418dd-1494-43c7-8c83-ad5668a0be7c",
+      "name": "Taxi Aeropuerto Valencia",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:42:52+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "52b706cf-d7cd-4917-93df-0049b0554f8e",
+      "name": "Stockholm Private Chauffeur",
+      "kind": "review",
+      "next_step": "Сверить all-inclusive net-ставки Stockholm Private Chauffeur и условия аэропортов; подготовить решение по подключению.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ab5d6842-9a61-413d-a725-748b9ebe9349",
+      "name": "WillTaxi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "af6d4da3-af87-437f-ab12-a54aefad86ac",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "60e824b6-0b46-48de-a6b8-5978af83d03c",
+      "name": "Birmingham Airport Transfer",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "fcf5f0dc-5d7b-4da9-a24d-79733f74944c",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cd685da0-dcb9-40c3-814e-ed8902638c9e",
+      "name": "Angel City Cars",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Angel City Cars; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "625b7cfa-6660-451a-9c01-f7a834bfc5ed",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3ca52433-1d2c-4a80-ad60-4201d4dfb7a9",
+      "name": "Taxi Xàtiva",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:44:01+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9ad50368-3b93-4517-9e56-750bfc6b88f2",
+      "name": "广东省中国青年旅行社有限公司",
+      "kind": "manual_preserved",
+      "next_step": "Получен только автоответ. Проверить, появился ли ответ человека; автоматические касания не возобновлять.",
+      "due": null,
+      "task_id": "1dc6d473-6d93-4f7f-80ec-a0dfe2d84e39",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "241898a8-c6ab-4306-b916-2177adea56d9",
+      "name": "Muonion Kutsuliikenne / NT Hietalahti Oy",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "fbb01e9d-b8eb-4bab-84dc-d2c163d0cddf",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cde4a179-ab32-4b5e-94ee-26f3e1814c4e",
+      "name": "destinica.com.co",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6ef0f50a-464f-4548-a9f4-795cdfd3d581",
+      "name": "Transporter Executive",
+      "kind": "review",
+      "next_step": "Transporter Executive пригласил на звонок; проверить, был ли разговор и зафиксированы ли B2B-условия, без нового звонка.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "197a80d8-43b5-4a95-a9dc-4634e8ecf13a",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9ff36b5a-a59c-48c9-81b8-0fd7ab749ec7",
+      "name": "ЖЁЛТЫЙ ЧЕМОДАН",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ded2e201-ed55-4d63-a3b7-4d75b1b091f2",
+      "name": "Karvaann Experiences",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cbca3dc0-ec54-4623-bb4b-e92b5bff4170",
+      "name": "Lyx Nordic",
+      "kind": "review",
+      "next_step": "Lyx Nordic ждёт решения по предложенному флоту; сравнить классы и потребности и подготовить внутренний ответ.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b6105dc3-4d00-4482-8ebd-a3ae02d92e93",
+      "name": "ATAV",
+      "kind": "review",
+      "next_step": "Сверить ATAV: диапазоны тарифов, час ожидания, отмена и инвойсы; подготовить решение по пригодности, цены не применять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "b52ffd55-a220-4130-adc0-d942ccd61fba",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0aa153a0-b6f4-42d0-9075-2148b6d646e7",
+      "name": "OC Airport Shuttles",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:54:52+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "073158d1-02a0-4c57-afdf-ec6526cca4b4",
+      "name": "TAXLA",
+      "kind": "review",
+      "next_step": "Сопоставить предложение TAXLA по классам и уточняемые условия; подготовить внутреннее решение по net-маршрутам.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "ced05109-05e3-4e53-96e0-c70030ca5aff",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f798523b-e135-4c05-9dfd-abe5477f3039",
+      "name": "Taxi Enfield",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Taxi Enfield; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "de1f4ea2-d8a6-4143-8968-b48e3f6319b3",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8b383402-b47b-419e-b0bd-65b6c2ec339c",
+      "name": "MidWilShuttle",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:01+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8dad23d8-354a-4200-853f-6deee0b4dbc0",
+      "name": "taxiVAL Valencia",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "880f3d98-401e-4bf7-990e-9d67f08189bd",
+      "name": "TANDEM Escuela Internacional",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": null,
+      "task_id": "fddbd80d-02dc-40f0-b3a9-9c6bca319fcd",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "f82ead42-dc46-4083-9daf-ce89464959f6",
+      "name": "vholidays.ge",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3fd64dba-2411-4e7e-9e8b-af7db5dded50",
+      "name": "Ellisons Coaches",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:22:17+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c599ba7e-8144-418e-9196-01a5b72a8708",
+      "name": "National Executive Transfers",
+      "kind": "review",
+      "next_step": "Оценить National Executive Transfers как Mercedes-only поставщика; сопоставить классы, net-ставки и прогноз объёма без обещаний.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "47b4e26c-e23b-424b-9f91-4abee04e846c",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "90101af6-04a0-4d8d-86c4-999362195a4c",
+      "name": "One2One Cars",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "3b94c026-0c4c-4eb6-a9e3-d0870d8b7e0e",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "8035e648-8fe5-42f2-a5f1-01f6ad5880b6",
+      "name": "tourhq.com",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-11-08 08:46:18+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ddd2dd09-9c0f-419a-a9af-285a833b2e7c",
+      "name": "Romford Airport Transfers",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Romford Airport Transfers; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "2d043639-46d8-48b0-b210-8d8e1ea145bb",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "163e5c15-0fa2-4ebe-a2c2-b05048ab6944",
+      "name": "QLS Transportation",
+      "kind": "draft",
+      "next_step": "Обновить существующий неотправленный черновик QLS / Mourice по net-ставкам и вместимости; передать на согласование без отправки.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "df7a14c7-258f-4325-b9eb-08a8ddbdaf7e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4dd0f78e-67e1-48b8-a55f-cae21bdff516",
+      "name": "realizarturismo.com.br",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6b227604-18b1-4e2a-a9da-a2765a7fd1d8",
+      "name": "Vienna Airport Transfers",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-14 21:00:00+00:00",
+      "task_id": "820cb401-c429-4028-88f4-070d010579c1",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "2b84bcc0-02c3-4d9a-ba58-aa6ea73d8883",
+      "name": "NICK CHIN",
+      "kind": "on_demand",
+      "next_step": "Текущая поездка клиента Nick Chin уже организована; ждать следующего Thailand-запроса, не напоминать о завершённой потребности.",
+      "due": null,
+      "task_id": "9fa1eba6-9731-4793-ba56-3761ab4c2358",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "18c1685d-a796-48ed-9455-85418c26f76d",
+      "name": "LyxTransport",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:14+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bf1d628a-e303-4699-818d-fe4a4129ae86",
+      "name": "2 Brothers Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:11+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a8feff69-09ef-4ff5-b72e-470b2d593f7d",
+      "name": "Mr Au Phuket Taxi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:57:50+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "89356666-4ebb-4b9a-90ba-c5278943955f",
+      "name": "Belle Vue",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:22:02+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ed578650-89e6-4545-94bc-fbdb2f80c85c",
+      "name": "Bon Voyage Transportation",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:54:43+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "93904b24-d615-4fb5-ac5c-104ec4b5f830",
+      "name": "Birmingham Airport Taxi / Safe Journey Rugby Ltd",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "d3c5b646-f5b3-4b93-8615-f000af7de8c1",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "47622aa0-3d89-48f8-9590-a96271cff1ef",
+      "name": "viajesterradentro.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c94cb511-ff77-4b3c-85bd-0e689b5c2d37",
+      "name": "内蒙古中青旅国际旅行社有限责任公司",
+      "kind": "recovery",
+      "next_step": "Найти рабочий email 内蒙古中青旅国际旅行社有限责任公司. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "379549ed-9a10-413a-9439-99dbecfc220e",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0ca6492b-fefb-4096-a58d-ad3cf9258b53",
+      "name": "Transporte Medina",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:46:04+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8fdde2e7-8b93-42cf-bcec-6162751a5e7b",
+      "name": "viajesfamara.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "82a3c72c-158c-4633-a978-9f3d08f9f561",
+      "name": "Birley Travel",
+      "kind": "review",
+      "next_step": "Birley считает цену под конкретную поездку; подготовить внутренний набор маршрутов/данных, не считать общий прайс полученным.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8ca51fac-b9f0-43af-a52e-ae48e1e22edb",
+      "name": "multidaytourfinder.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "2e32b54f-aeeb-4e64-b9e5-b693ed8bef50",
+      "name": "shoppergotravel.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "52c12a4a-3f00-4714-9241-be7fa58a35c0",
+      "name": "bestvancouvertours.com",
+      "kind": "review",
+      "next_step": "Разобрать обратную связь Best Vancouver Tours о нерабочем target и спаме в существующей задаче; новых писем не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "935a3d17-f5a2-4ca6-bc67-438b56c66df9",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "be1cd8d1-867f-491a-b668-b2db051a4542",
+      "name": "one58travelandtour.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "04037bec-29b8-47e2-a329-a9db3b82ae5b",
+      "name": "Arlanda Airport Transfer",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "608d20f2-9ba5-456d-9535-a3349da9299b",
+      "name": "Wien Flughafen Transfer",
+      "kind": "review",
+      "next_step": "Проверить, получены ли условия Wien-Flughafen-Transfer по lead time, отмене, ожиданию и оплате; исходные ставки не означают завершённый онбординг.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "a29a3e8d-0d4c-4665-8d8e-7c6a03fbc049",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e381700c-cde7-4a28-b9d3-cb9c3c1c7890",
+      "name": "Stockholm Chauffeur",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:44:17+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8ae798e1-6893-4518-a582-58f0ce86c9cb",
+      "name": "Miami Limo",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cc292f74-b374-4e65-8443-96c15b3f14ab",
+      "name": "Your Private Driver Phuket",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e66fab4b-0184-4162-909b-4b30ab215221",
+      "name": "Black Diamond Executive",
+      "kind": "review",
+      "next_step": "Black Diamond предложили старые окна августа и запросили объём/route mix; проверить историю решения и подготовить актуальный внутренний бриф, не использовать старые даты встречи.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0238120f-8621-4dc3-a755-1381bff1f0f2",
+      "name": "Trip With Toro",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "53721416-8943-405f-9ca9-0a9e74f9679e",
+      "name": "Alex Taxi Phuket",
+      "kind": "refusal",
+      "next_step": "Alex Taxi Phuket попросили обратиться к другому поставщику; новых касаний не делать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6f71cef9-eafc-4d5c-b41c-ee18a0fcddb6",
+      "name": "Eccellenza Concierge",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bfdd09f4-d343-4bf1-a1d6-7503f722b96a",
+      "name": "Arlanda Taxi",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-18 11:37:40+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fde9e1e1-7bd4-4aa6-a9ad-43d2ace04b24",
+      "name": "avitour.com.vn",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "7743ad89-d30f-4851-8409-670dd2dd7ab9",
+      "name": "AVIATOUR",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "17231942-3587-44e7-87e9-9e8cbf89514d",
+      "name": "Reservations@AirportSuperExpress.com",
+      "kind": "review",
+      "next_step": "Зафиксировать Daniel как контакт по партнёрству Airport Super Express; подготовить внутренний бриф по условиям до нового обращения.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "41cd15f4-3665-41f1-955c-665ae890581b",
+      "name": "Thoughtful Journey",
+      "kind": "on_demand",
+      "next_step": "Thoughtful Journey обещали вернуться при потребности; ждать конкретного запроса без автоматических напоминаний.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a91676d3-6a50-4a0b-a9c4-5069201607c5",
+      "name": "Aathish Åkeri",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:45:02+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "73ecfdf0-3f75-47d2-b6bf-fa48e7d80254",
+      "name": "viavoytraveldesign.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0a7b121e-ecbd-4868-9116-beb3e25389fa",
+      "name": "Taxi Cullera",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:44:05+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4737eb9b-94a0-426c-8707-949f0412b5b1",
+      "name": "BlackPepper",
+      "kind": "manual_preserved",
+      "next_step": "Получен только автоответ. Проверить, появился ли ответ человека; автоматические касания не возобновлять.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fcbfccf0-7ac0-4158-ae7b-ec22f4765a9b",
+      "name": "Green Lane Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 11:00:05+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "cc7c97b1-e280-4253-83cf-d877fd2c80ac",
+      "name": "Transfer4u",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:45:30+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "71c7ef94-d98a-4c2e-b7d9-8f658db1cc6c",
+      "name": "baltictours.com",
+      "kind": "on_demand",
+      "next_step": "Baltic Tours перепродают готовые туры, не бронируют трансферы напрямую; ждать релевантной потребности.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6a69b9c2-bf26-4cd4-b8d2-203f061d6ad7",
+      "name": "Smile Travel Poland",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": null,
+      "task_id": "2b096dd4-224c-4a7c-b1c1-98266f7086bd",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "6e5a3870-e82b-40b1-86b2-f19eddf3e81b",
+      "name": "Euroace",
+      "kind": "on_demand",
+      "next_step": "Euroace уже обеспечены поставщиком; ждать изменения потребности, старую проверку не возобновлять.",
+      "due": null,
+      "task_id": "1b51fc98-a09a-43c8-b016-b49a878b0eba",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "1cdd34ad-a5f9-43b0-9120-05596415abc7",
+      "name": "FlyTaxi Wien",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "46697c80-152f-428e-bb43-f8b7fb264f04",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8b089674-5317-48e9-9812-0f386e47c1cf",
+      "name": "Akim Phuket Taxi",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:54:55+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "6c825566-a264-400b-9530-47863c33cb06",
+      "name": "Fly Trip Holidays",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e3f7367c-989b-4466-b4de-f40d21248552",
+      "name": "Go 2 North Oy",
+      "kind": "waiting",
+      "next_step": "Ждём ответа партнёра на последнее сохранённое исходящее; не отправлять повтор без отдельного решения.",
+      "due": "2026-09-17 21:00:00+00:00",
+      "task_id": "f95395b1-cce6-405c-8bc3-53d83c6267f8",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b3c9bde8-1466-473a-90c3-608b93f585d7",
+      "name": "Holiday Tour Maker",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "50de813e-4da0-4f4d-95ee-c031baf66b67",
+      "name": "Brookline",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-11-02 17:21:59+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a5b4ac20-2041-4d10-ac7a-586bfb1d9c90",
+      "name": "Solihull Cars",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-11 21:00:00+00:00",
+      "task_id": "29216fb8-5bfc-487a-829e-3181d1a67bd0",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c37e3fd0-a26c-450a-8e12-b164f4a636f3",
+      "name": "tmctraveltours.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "931ac08c-ba37-4cda-a574-8289de491227",
+      "name": "chinawithease.com",
+      "kind": "waiting",
+      "next_step": "На последнее входящее уже ответили вручную в Gmail; ждём партнёра, старый вопрос повторно не отправлять.",
+      "due": "2026-11-26 09:51:34+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "8e78cef2-abc4-43aa-ac35-eb099b55db30",
+      "name": "Bromley Airport Transfers",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Bromley Airport Transfers; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "982a39e9-646f-4a61-85b8-40ec4d7f3b47",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c2e61396-2d50-4b18-9fdf-6e9258755d09",
+      "name": "London Heathrow Taxi",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для London Heathrow Taxi; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "46f2aa93-5366-409d-94b7-21c6b95b9ed6",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "74fc6eba-708c-4b4a-906f-b4de85fa8741",
+      "name": "wayline.ge",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "070c6b2f-81dd-4f63-a012-e70e7fa25ec3",
+      "name": "Film Service Partners",
+      "kind": "recovery",
+      "next_step": "Повторить письмо Film Service Partners на проверенный адрес. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "7ed14f4e-34a8-45d7-8c73-2a622fc0c42a",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "ff9cfc4f-4ea5-49e1-8b3e-20847a7ba2d7",
+      "name": "A&F Airport Transfers",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для A&F Airport Transfers; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "2b2d2402-83b0-4edc-8259-7de53bcfe5e2",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "1ae2638f-038d-4afc-901b-bd84d18e059a",
+      "name": "Exsportise Summer Schools",
+      "kind": "manual_preserved",
+      "next_step": "Добавить в 005 подтверждённый маршрут и цену для Sussex / multi-centre, затем пересоздать черновик",
+      "due": "2026-09-12 16:56:52.388667+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "35494647-3c11-4e21-b46f-59d2518bb51e",
+      "name": "TNT Tours & Transportation",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:03+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f61f7097-7fec-4205-9953-112643aecbbb",
+      "name": "Servitaxi Valencia",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "00607b05-6065-4dd6-96c1-867038d4f645",
+      "name": "TaxiTill / Taxi Järfälla",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:43:26+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fd76f29e-d4de-4f87-b5c0-4957ce297fb0",
+      "name": "Leading Car Service",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-15 13:42:53+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "122f345c-12cc-46de-a05c-6025d1b5642e",
+      "name": "Empirance Events",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "3c3b00a6-38ae-437d-a58d-2fd38b66f371",
+      "name": "Let’s Go Taxi & Tours",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-18 10:58:04+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "1477300d-a0c8-46af-b516-b1066ed42c13",
+      "name": "Windrose Finest Travel",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "8ab3bdbe-169e-4e43-8829-3f2c72d569bb",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "270b8814-e33c-4995-9725-ba9596f14094",
+      "name": "Globetrotter Travel Service",
+      "kind": "refusal",
+      "next_step": "Globetrotter прямо отказались работать с Riderra; новых касаний не делать.",
+      "due": null,
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "f41fe118-05e6-4f1a-a25f-b425d9881c6a",
+      "name": "luxentisdmc.com",
+      "kind": "review",
+      "next_step": "LUXENTIS не ищут покупку наших услуг, но предложили бельгийский chauffeur supply; оценить смену роли на поставщика без нового холодного письма.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "b648d6e4-f20b-4aa1-b7a9-1253e21ba355",
+      "name": "Varni2fly",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "e4356a69-4946-4834-9cb2-9b377409e3ca",
+      "name": "Avanti Destinations",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": null,
+      "task_id": "1dbe84c8-b0c0-4a7d-a542-2fd233d52b78",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "53131bec-ab31-445f-a8c2-a1f6121f9e1d",
+      "name": "KATIE EATMON",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "0dbcb813-9654-41ff-a968-a064a8bf89f7",
+      "name": "Time Taxi Khao Lak",
+      "kind": "review",
+      "next_step": "Оценить Time Taxi только для HKT–Khao Lak: отдельные net-ставки и исключение Ban Nam Khem; Phuket/Krabi на прежнем target не предлагать.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "19466438-8f90-40b2-a36a-c97e438c2021",
+      "name": "azetaviaggiworld.it",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "21ad3c92-f50a-4d40-b50f-bcfdac289ecc",
+      "name": "BWJ Travel, LLC",
+      "kind": "recovery",
+      "next_step": "Найти рабочий контакт BWJ Travel, LLC после bounce. Riderra Перед отправкой проверить источник и получить отдельное решение.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "2e0e5e70-8581-4451-ba4e-163af32381f7",
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a4e99230-3012-485b-9b87-882859fbba98",
+      "name": "GoTaxi",
+      "kind": "waiting",
+      "next_step": "Ждём ответ GoTaxi на запрос net-условий Civitatis от 19 ноября; повторное сообщение не разрешено.",
+      "due": null,
+      "task_id": "0a8ab0c8-1d5e-47b9-b26b-93ff78828ce7",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "a803456a-8ffb-4f33-9025-7b70c6b3a5cb",
+      "name": "Taxi Valencia La Veloz",
+      "kind": "review",
+      "next_step": "Оценить Taxi La Veloz для маршрутов с отправлением из Valencia и десяти машин; таксометр не считать подтверждённым net-прайсом.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "bceb5487-85a2-448a-9949-344312220375",
+      "name": "info@paylessairportshuttle.com",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:54:55+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "7e1f8b54-9ea0-4d4d-9f83-b8087ad8df0d",
+      "name": "Flat Rate LAX",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:21+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "a0cb442a-1726-487d-8f11-eb8b4550eac2",
+      "name": "Taxi Valencia Airport",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-09-13 08:44:58+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "9088cf86-6f77-49cb-9997-b2e6c0d4ad73",
+      "name": "ARBËRIA TRAVEL OY",
+      "kind": "waiting",
+      "next_step": "На последнее входящее уже ответили вручную в Gmail; ждём партнёра, старый вопрос повторно не отправлять.",
+      "due": null,
+      "task_id": "a0a0257b-75c9-422d-9f36-8bab44e887f3",
+      "task_completed": true
+    },
+    {
+      "workstream_id": "ee93ff88-ddfb-4770-84b5-2298c242d11a",
+      "name": "voyage-finlande.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "fb28e06c-6120-47b4-a9bd-1bf1d374cb8e",
+      "name": "booking@wheelsupconnection.com",
+      "kind": "waiting",
+      "next_step": "Ждём содержательного ответа на последнее исходящее; повторное касание без решения не выполнять.",
+      "due": "2026-08-18 13:55:05+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "4fd1d064-242b-4ef5-8b29-fbe3c3710f10",
+      "name": "harristravelgroup.com",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "5a789df8-960d-4778-acb0-069a33d2269f",
+      "name": "Orange County Airport Ride",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "c9ee8b16-238e-4d0d-a1da-ede5479244a9",
+      "name": "Just4You Events",
+      "kind": "recovery",
+      "next_step": "Проверить и восстановить рабочий контакт после недоставки; старый адрес не считать доставленным, повторное письмо не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": null,
+      "task_completed": false
+    },
+    {
+      "workstream_id": "11c3d04e-87b8-406f-9eea-2adc1a4ad6e5",
+      "name": "Minicabs Heathrow",
+      "kind": "draft",
+      "next_step": "Проверить и обновить существующий неотправленный черновик для Minicabs Heathrow; передать на внутреннее согласование, не отправлять.",
+      "due": "2026-12-14 09:00:00+00:00",
+      "task_id": "29b54090-8f5f-40ce-837b-61ae14de3060",
+      "task_completed": false
+    }
+  ],
+  "preserved": [],
+  "concurrent": [],
+  "new_task_bindings": 4,
+  "new_external_tasks": 0,
+  "external_sends": 0,
+  "mail": {
+    "digest": "4089b80e489461c1b203262d695d4dbb",
+    "n": 2529,
+    "unique_n": 2529
+  },
+  "threads": {
+    "active": 1964
+  }
+}

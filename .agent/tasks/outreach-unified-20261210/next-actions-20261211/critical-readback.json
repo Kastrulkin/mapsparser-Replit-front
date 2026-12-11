@@ -1,0 +1,111 @@
+{
+  "1d784288-b6db-486c-ba53-0155f3169b9d": {
+    "id": "1d784288-b6db-486c-ba53-0155f3169b9d",
+    "title": "Сверить подтверждённые Transit-ставки Thomas с прайсом и подготовить согласование. Riderra",
+    "deadline": {
+      "deadline": 1797001200000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1793782800000,
+          "timestamp": 1793441023510,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        },
+        {
+          "deadline": 1793782800000,
+          "timestamp": 1793441023510,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": false
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "completed": false,
+    "type": "deal"
+  },
+  "ac0b4be0-25f6-460e-9457-2c0cc96c83b0": {
+    "id": "ac0b4be0-25f6-460e-9457-2c0cc96c83b0",
+    "title": "Сделка с Thomas Transportation",
+    "deadline": null,
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "completed": false,
+    "type": "deal"
+  },
+  "632360da-945a-4906-b9e1-c39a8b03b19a": {
+    "id": "632360da-945a-4906-b9e1-c39a8b03b19a",
+    "title": "Подготовить договор для Avangarde на согласование. Riderra",
+    "deadline": {
+      "deadline": 1797141600000,
+      "withTime": false,
+      "history": [
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1793716848733,
+          "timestamp": 1793441324294,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794156018000,
+          "timestamp": 1793810738458,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "completed": false,
+    "type": "task"
+  },
+  "cf3a74cb-4b53-4888-9260-4a52398de671": {
+    "id": "cf3a74cb-4b53-4888-9260-4a52398de671",
+    "title": "Проверить ответ Sunda Travel по ближайшим поездкам. Riderra",
+    "deadline": {
+      "deadline": 1797264052000,
+      "withTime": true,
+      "history": [
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1794743255000,
+          "timestamp": 1794398184180,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        },
+        {
+          "deadline": 1795418380000,
+          "timestamp": 1795072829575,
+          "by": "095560dc-9f48-4150-b479-0310ebf0d1ad",
+          "withTime": true
+        }
+      ],
+      "blockedPoints": [],
+      "links": []
+    },
+    "assigned": [
+      "095560dc-9f48-4150-b479-0310ebf0d1ad"
+    ],
+    "completed": false,
+    "type": "task"
+  }
+}

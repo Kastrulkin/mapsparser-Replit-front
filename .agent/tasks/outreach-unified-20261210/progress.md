@@ -316,3 +316,8 @@ Owner-authorized55canonicalCRMcards+55LocalOSprojections,1956active/0unlinked,25
 ## Имена четырёх карточек уточнены — 11.12.2026
 
 Exactemail official sources +4fullGmailthreads:TaxiAeropuertoValencia,TaxiXàtiva,TransporteMedina,TaxiCullera. Дубли0 поname/domain/email/phone вдвухCRM/registry;existingnamesupdated4+4,no newentities. LocalOS globalmessage/workstream/taskdigestsunchanged;bothsystemsreadbackverified. SourceURLs/receipts supplier-bindings/four-names/. Sends0.
+
+
+## Действия/сроки Riderra актуализированы — 11.12.2026
+
+296nativeplans,82existingYouGiletasksupdated,33completedpreserved,126CRMcompanies+1OpsTask.8missingnonDraftthreads/+16messagesimported;16draftsnotSent.ThomasNov4confirmationfound,newinternalratesreviewdue11Dec18MSK,mainDealuntouched. Otherinternalreviews14Dec12;Avangarde13Dec/SundaConcept14Decactualsenddeadlinespreserved.1964active/2529unique messages;original2513intact,626bindingspreserved(+4existingtasklinks),12freshscopes. No sends/pricingwrites/newtasks. Proof next-actions-20261211/.
