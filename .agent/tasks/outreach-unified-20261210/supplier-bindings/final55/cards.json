@@ -1,0 +1,497 @@
+[
+  {
+    "canonical_id": "cmxiu01em000212flcbzkvtsy",
+    "name": "Johnny’s California Shuttles",
+    "email": "info@californiashuttles.com",
+    "external_key": "riderra:customer_company:cmxiu01em000212flcbzkvtsy",
+    "provider_thread_id": "1a0008ccdf3810cd",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01fm000412flltwfdd58",
+    "name": "TryggTaxi",
+    "email": "taxi@tryggtaxi.com",
+    "external_key": "riderra:customer_company:cmxiu01fm000412flltwfdd58",
+    "provider_thread_id": "1a090ade3ff55230",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01fz000612fl3we867jr",
+    "name": "Phuket Private Driver",
+    "email": "tantavan77@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01fz000612fl3we867jr",
+    "provider_thread_id": "1a09f803363bf66e",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01gb000812flrcn684vp",
+    "name": "Taxi Car Valencia",
+    "email": "taxicarvalencia@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01gb000812flrcn684vp",
+    "provider_thread_id": "1a08522f5e7f1f04",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01go000a12fl1676uot6",
+    "name": "Taxi Elit Bålsta",
+    "email": "info@taxielit.se",
+    "external_key": "riderra:customer_company:cmxiu01go000a12fl1676uot6",
+    "provider_thread_id": "1a090ad521054bb2",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01h0000c12flkgsmye7y",
+    "name": "Motion Limo Transportation",
+    "email": "info@motionlimocars.com",
+    "external_key": "riderra:customer_company:cmxiu01h0000c12flkgsmye7y",
+    "provider_thread_id": "1a00f7a41db07d3a",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01hb000e12flytz87uay",
+    "name": "Ideal Car Service",
+    "email": "reservations@idealcarservice.com",
+    "external_key": "riderra:customer_company:cmxiu01hb000e12flytz87uay",
+    "provider_thread_id": "1a0008c84497de75",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ht000g12flflx31rrh",
+    "name": "South Bay Car Service",
+    "email": "info@southbaycarservice.com",
+    "external_key": "riderra:customer_company:cmxiu01ht000g12flflx31rrh",
+    "provider_thread_id": "1a0008b786cb85d5",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01i7000i12flr2xgscwh",
+    "name": "Newport Town Car Service",
+    "email": "krd35@juno.com",
+    "external_key": "riderra:customer_company:cmxiu01i7000i12flr2xgscwh",
+    "provider_thread_id": "1a0008b283fcf056",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ij000k12fl0w6dccgx",
+    "name": "Taxi Valencia 8 Plazas",
+    "email": "taxivalencia8plazas@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01ij000k12fl0w6dccgx",
+    "provider_thread_id": "1a085221a94b08e7",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01it000m12fluao4wa97",
+    "name": "Adrian Limousines",
+    "email": "inquiries@adrianlimousines.com",
+    "external_key": "riderra:customer_company:cmxiu01it000m12fluao4wa97",
+    "provider_thread_id": "1a0008b67f42c56e",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01jd000o12flr90tv5oi",
+    "name": "Phuket CL Travel",
+    "email": "phuketcl.travel@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01jd000o12flr90tv5oi",
+    "provider_thread_id": "1a09f85aed98e129",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ka000q12fllt6h2x0y",
+    "name": "Lobby Limousiner",
+    "email": "info@lobbylimousiner.se",
+    "external_key": "riderra:customer_company:cmxiu01ka000q12fllt6h2x0y",
+    "provider_thread_id": "1a090ae3db505bfb",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01kw000s12fl097ckoh9",
+    "name": "Phuket Travel & Tours",
+    "email": "info@phukettravelandtours.com",
+    "external_key": "riderra:customer_company:cmxiu01kw000s12fl097ckoh9",
+    "provider_thread_id": "1a09f84e27ca2f09",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ln000u12flq9qmy98q",
+    "name": "Mamivan",
+    "email": "mamivantravel@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01ln000u12flq9qmy98q",
+    "provider_thread_id": "1a00f78cea5f69e3",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01mm000w12flbjbuhagj",
+    "name": "Book Arlanda Taxi",
+    "email": "info@bookarlandataxi.se",
+    "external_key": "riderra:customer_company:cmxiu01mm000w12flbjbuhagj",
+    "provider_thread_id": "1a090adbc5d07758",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01n8000y12fleoob5fxq",
+    "name": "City Cruze L.A.",
+    "email": "citycruzela@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01n8000y12fleoob5fxq",
+    "provider_thread_id": "1a0008af3a65ba8b",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01no001012flegkhf9se",
+    "name": "Angel Phuket Tours",
+    "email": "tours@uniquephuket.com",
+    "external_key": "riderra:customer_company:cmxiu01no001012flegkhf9se",
+    "provider_thread_id": "1a09f8629465c7be",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01o2001212flnv5x4v6j",
+    "name": "Taxi Valencia 6 Plazas",
+    "email": "taxinho74@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01o2001212flnv5x4v6j",
+    "provider_thread_id": "1a08520e2c7f017e",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ob001412flqpcxxcce",
+    "name": "FIXATAXI",
+    "email": "info@fixataxi.se",
+    "external_key": "riderra:customer_company:cmxiu01ob001412flqpcxxcce",
+    "provider_thread_id": "1a090ad3a5faeed7",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01on001612fl3to5ao2q",
+    "name": "Direct Taxi Valencia",
+    "email": "taxivalenciaes@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01on001612fl3to5ao2q",
+    "provider_thread_id": "1a0852a8d615f3c8",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ox001812flfolfv8k8",
+    "name": "South Bay Elite Transportation",
+    "email": "info@southbayelitetransport.com",
+    "external_key": "riderra:customer_company:cmxiu01ox001812flfolfv8k8",
+    "provider_thread_id": "1a0008b05146bf52",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01p6001a12flagdt0x7b",
+    "name": "MD Limousine Service",
+    "email": "info@limousine-service.se",
+    "external_key": "riderra:customer_company:cmxiu01p6001a12flagdt0x7b",
+    "provider_thread_id": "1a090ae09f925ddb",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01pf001c12flmvx5mg6b",
+    "name": "IslandTransfer",
+    "email": "islandgroupth@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01pf001c12flmvx5mg6b",
+    "provider_thread_id": "1a09f83a9982a98d",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01pp001e12flt8uk5p60",
+    "name": "Black Tie Car Service",
+    "email": "reservations@blacktiecar.com",
+    "external_key": "riderra:customer_company:cmxiu01pp001e12flt8uk5p60",
+    "provider_thread_id": "1a0008bbf5245c31",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01pz001g12flgl0qn7v7",
+    "name": "Valencia Taxi Aeropuerto",
+    "email": "info@taxivalenciatransfer.com",
+    "external_key": "riderra:customer_company:cmxiu01pz001g12flgl0qn7v7",
+    "provider_thread_id": "1a08527d984679f7",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01q8001i12flevwng87h",
+    "name": "Limousine Stockholm",
+    "email": "info@limousinestockholm.com",
+    "external_key": "riderra:customer_company:cmxiu01q8001i12flevwng87h",
+    "provider_thread_id": "1a090ae20995d5a5",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01qm001k12flwc25ft5l",
+    "name": "Поставщик трансферов Valencia — douglashurtadoa@gmail.com",
+    "email": "douglashurtadoa@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01qm001k12flwc25ft5l",
+    "provider_thread_id": "1a08520f0dfb1096",
+    "name_needs_review": true,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01r0001m12fl4z0vl0a5",
+    "name": "Поставщик трансферов Valencia — ricardotaxixativa@gmail.com",
+    "email": "ricardotaxixativa@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01r0001m12fl4z0vl0a5",
+    "provider_thread_id": "1a08522294b71bb4",
+    "name_needs_review": true,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ra001o12fly4pps314",
+    "name": "OC Airport Shuttles",
+    "email": "ocairportshuttles@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01ra001o12fly4pps314",
+    "provider_thread_id": "1a0008cbb0745784",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01rj001q12flbhg6p4c8",
+    "name": "MidWilShuttle",
+    "email": "midwilshuttle@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01rj001q12flbhg6p4c8",
+    "provider_thread_id": "1a0008c73618e4c4",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01rr001s12fls5r5g1py",
+    "name": "taxiVAL Valencia",
+    "email": "contacto@taxival.eu",
+    "external_key": "riderra:customer_company:cmxiu01rr001s12fls5r5g1py",
+    "provider_thread_id": "1a085286be22246e",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01s0001u12flas7udac9",
+    "name": "LyxTransport",
+    "email": "kontakt@xn--privatchauffrstockholm-5hc.se",
+    "external_key": "riderra:customer_company:cmxiu01s0001u12flas7udac9",
+    "provider_thread_id": "1a090ae2eb336aa6",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01s9001w12fllt3trf2o",
+    "name": "2 Brothers Car Service",
+    "email": "info@2brotherscarservice.com",
+    "external_key": "riderra:customer_company:cmxiu01s9001w12fllt3trf2o",
+    "provider_thread_id": "1a0008bf46873a45",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01sk001y12flo0swhtdx",
+    "name": "Mr Au Phuket Taxi",
+    "email": "au_phuket@hotmail.com",
+    "external_key": "riderra:customer_company:cmxiu01sk001y12flo0swhtdx",
+    "provider_thread_id": "1a09f8591390257b",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01su002012flj1zs1dkn",
+    "name": "Bon Voyage Transportation",
+    "email": "info@bonvoyagetransportation.com",
+    "external_key": "riderra:customer_company:cmxiu01su002012flj1zs1dkn",
+    "provider_thread_id": "1a0008cdfe0cd51f",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01te002212fl7u55r24r",
+    "name": "Поставщик трансферов Valencia — santimedina919@gmail.com",
+    "email": "santimedina919@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01te002212fl7u55r24r",
+    "provider_thread_id": "1a085203f6ab21af",
+    "name_needs_review": true,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01tq002412fls3swedpt",
+    "name": "Arlanda Airport Transfer",
+    "email": "info@arlandaairporttransfer.com",
+    "external_key": "riderra:customer_company:cmxiu01tq002412fls3swedpt",
+    "provider_thread_id": "1a090adae438ee2d",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01u2002612fl0rcw6mtf",
+    "name": "Stockholm Chauffeur",
+    "email": "booking@stockholmchauffeur.com",
+    "external_key": "riderra:customer_company:cmxiu01u2002612fl0rcw6mtf",
+    "provider_thread_id": "1a090ad867c6d304",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01uc002812flv6y7vqve",
+    "name": "Miami Limo",
+    "email": "reservations@miami-limo.com",
+    "external_key": "riderra:customer_company:cmxiu01uc002812flv6y7vqve",
+    "provider_thread_id": "1a00f7a653ade507",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01um002a12fls0lwbsz7",
+    "name": "Your Private Driver Phuket",
+    "email": "info@yourprivatedriverphuket.com",
+    "external_key": "riderra:customer_company:cmxiu01um002a12fls0lwbsz7",
+    "provider_thread_id": "1a09f85ca4739c11",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01uv002c12fle6xavamb",
+    "name": "Eccellenza Concierge",
+    "email": "info@eccellenzaconcierge.com",
+    "external_key": "riderra:customer_company:cmxiu01uv002c12fle6xavamb",
+    "provider_thread_id": "1a090ae4abda7c1e",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01v5002e12flcv0a2g0l",
+    "name": "Aathish Åkeri",
+    "email": "info@aathishakeri.se",
+    "external_key": "riderra:customer_company:cmxiu01v5002e12flcv0a2g0l",
+    "provider_thread_id": "1a090ad205a420fa",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01vj002g12flk9lgzq35",
+    "name": "Поставщик трансферов Valencia — cullerataxi@gmail.com",
+    "email": "cullerataxi@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01vj002g12flk9lgzq35",
+    "provider_thread_id": "1a0852236f77ed81",
+    "name_needs_review": true,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01vt002i12flxz7v1rpj",
+    "name": "Green Lane Travel",
+    "email": "besttransportservicesthai@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01vt002i12flxz7v1rpj",
+    "provider_thread_id": "1a09f812b42a2366",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01w3002k12fllhpyk8w7",
+    "name": "Transfer4u",
+    "email": "info@transfer4u.es",
+    "external_key": "riderra:customer_company:cmxiu01w3002k12fllhpyk8w7",
+    "provider_thread_id": "1a08529f1958e842",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01wd002m12fl4fk50fwq",
+    "name": "Akim Phuket Taxi",
+    "email": "prawat2526wong@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01wd002m12fl4fk50fwq",
+    "provider_thread_id": "1a09f86465d17093",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01wn002o12flfk0nm4ya",
+    "name": "TNT Tours & Transportation",
+    "email": "info@tnttoursandtransportation.com",
+    "external_key": "riderra:customer_company:cmxiu01wn002o12flfk0nm4ya",
+    "provider_thread_id": "1a0008c629e71542",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01ww002q12flogztq205",
+    "name": "Servitaxi Valencia",
+    "email": "empresas@servitaxivalencia.com",
+    "external_key": "riderra:customer_company:cmxiu01ww002q12flogztq205",
+    "provider_thread_id": "1a0852244c7b9d40",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01x6002s12flmawofb4d",
+    "name": "TaxiTill / Taxi Järfälla",
+    "email": "taxijarfalla@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01x6002s12flmawofb4d",
+    "provider_thread_id": "1a090add41ee761f",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01xf002u12flfurb2pdy",
+    "name": "Leading Car Service",
+    "email": "info@leadingcar.se",
+    "external_key": "riderra:customer_company:cmxiu01xf002u12flfurb2pdy",
+    "provider_thread_id": "1a090adef00e14ae",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01xp002w12fl0pnfk8v2",
+    "name": "Let’s Go Taxi & Tours",
+    "email": "letsgotaxiphuket2016@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01xp002w12fl0pnfk8v2",
+    "provider_thread_id": "1a09f8573222caa8",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01xz002y12flhkv9go62",
+    "name": "Flat Rate LAX",
+    "email": "flatrateairport@gmail.com",
+    "external_key": "riderra:customer_company:cmxiu01xz002y12flhkv9go62",
+    "provider_thread_id": "1a0008b9d1d97ea0",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01y8003012fl3wjmgvqq",
+    "name": "Taxi Valencia Airport",
+    "email": "info@taxilowcostvalencia.com",
+    "external_key": "riderra:customer_company:cmxiu01y8003012fl3wjmgvqq",
+    "provider_thread_id": "1a085284c07f7b81",
+    "name_needs_review": false,
+    "crm_created": true
+  },
+  {
+    "canonical_id": "cmxiu01yh003212flhg71kpt1",
+    "name": "Orange County Airport Ride",
+    "email": "comfort@ocairportride.com",
+    "external_key": "riderra:customer_company:cmxiu01yh003212flhg71kpt1",
+    "provider_thread_id": "1a0008c3f89c9871",
+    "name_needs_review": false,
+    "crm_created": true
+  }
+]

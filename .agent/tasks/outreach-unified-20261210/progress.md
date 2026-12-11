@@ -306,3 +306,8 @@ Gmail OAuth и полный импорт1956/2513 завершены;1804active,
 ## Разбор152supplierветок — 11.12.2026
 
 97bound(53existingCRM+44existingYouGiledeal projections),55withoutindividualcard;Thomas23messagesbound,butcurrenttaskambiguous2openobjects.2513messagesintact,originaltasks/workstreams/campaignsunchanged,2replays0/0/0,12freshscopes. Evidence supplier-bindings/README.md; full unresolved list supplier-bindings/unresolved.md.
+
+
+## Последние55 иThomas закрыты — 11.12.2026
+
+Owner-authorized55canonicalCRMcards+55LocalOSprojections,1956active/0unlinked,2513messagesintact.152sourcekeysunique.Thomas currentexistingTransitcheckbound,dealpreservedseparately;Nov4overdueunchanged.4neutralnamesneedclarification.3providerreplays0/0/0,12freshscopes,all152detailschecked. No externaltasks/sends. Evidence supplier-bindings/final55/.
