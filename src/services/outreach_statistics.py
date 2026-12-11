@@ -9,13 +9,28 @@ from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 ROLES = {'clients': 'Клиенты', 'suppliers': 'Поставщики', 'partners': 'Партнёры',
-         'creators': 'Блогеры', 'unknown': 'Тип не указан'}
+         'creators': 'Блогеры', 'mixed': 'Клиенты и поставщики', 'unknown': 'Тип не указан'}
 
 
 def audience_role(row):
     category = str(row.get('category') or '').lower()
     if row.get('workstream_type') == 'creator_collaboration':
         return 'creators'
+    outcome = row.get('partnership_outcome_json') if isinstance(row.get('partnership_outcome_json'), dict) else {}
+    source = row.get('raw_payload_json') if isinstance(row.get('raw_payload_json'), dict) else {}
+    explicit = outcome.get('outreach_audience_role') or source.get('relationship_role')
+    explicit = explicit if isinstance(explicit, str) else None
+    aliases = {'buyer': 'clients', 'client': 'clients', 'existing_customer': 'clients',
+               'supplier': 'suppliers', 'partner': 'partners', 'creator': 'creators'}
+    if explicit in aliases:
+        return aliases[explicit]
+    if explicit in ROLES:
+        return explicit
+    relationship_roles = {value for value in outcome.get('relationship_roles', []) if isinstance(value, str)} if isinstance(outcome.get('relationship_roles'), list) else set()
+    if relationship_roles & {'buyer', 'client', 'existing_customer'} and 'supplier' in relationship_roles:
+        return 'mixed'
+    if relationship_roles == {'supplier'}:
+        return 'suppliers'
     if 'поставщик трансферов riderra' in category or row.get('supplier_project'):
         return 'suppliers'
     if row.get('buyer_campaign') or row.get('buyer_project') or any(word in category for word in
@@ -23,9 +38,11 @@ def audience_role(row):
         return 'clients'
     if row.get('workstream_type') == 'client_partnership' and category:
         return 'partners'
-    if any(word in category for word in ('банк', 'bank', 'fintech', 'финтех', 'e-commerce', 'payment', 'платёж')):
+    if any(word in category for word in ('банк', 'bank', 'fintech', 'финтех', 'e-commerce', 'payment', 'платёж',
+                                        'платеж', 'business service partner', 'epos', 'erp', 'хостинг', 'микрофинанс')):
         return 'partners'
-    if any(word in category for word in ('салон', 'магазин', 'стоматолог', 'клиник', 'ресторан', 'beauty', 'retail')):
+    if any(word in category for word in ('салон', 'магазин', 'стоматолог', 'клиник', 'ресторан', 'beauty', 'retail',
+                                        'косметолог', 'эпиляц', 'депиляц', 'фитнес', 'парикмахер')):
         return 'clients'
     return 'unknown'
 
@@ -117,12 +134,30 @@ def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None
                  or (contexts[ws].get('agreement_json') or {}).get('status') == 'confirmed'}
     def rate(count, total):
         return round(100 * count / total, 2) if total else None
+    def metrics(members):
+        deals = len(converted & members)
+        agreements = len(confirmed & members)
+        answers = len(replied & members)
+        return {'sent': sum(str(m['workstream_id']) in members for m in sent),
+                'contacted': len(members), 'replied': answers, 'reply_rate': rate(answers, len(members)),
+                'converted': deals, 'conversion_rate': rate(deals, len(members)),
+                'confirmed': agreements, 'confirmed_rate': rate(agreements, len(members))}
     breakdown = []
     for key, label in ROLES.items():
         members = {ws for ws in cohort if contexts[ws]['role'] == key}
-        breakdown.append({'key': key, 'label': label, 'sent': sum(contexts[str(m['workstream_id'])]['role'] == key for m in sent),
-                          'contacted': len(members), 'replied': len(replied & members), 'converted': len(converted & members),
-                          'reply_rate': rate(len(replied & members), len(members))})
+        breakdown.append({'key': key, 'label': label, **metrics(members)})
+    scopes = {}
+    for ws, context in contexts.items():
+        key = context.get('business_id') or 'platform'
+        if key not in scopes:
+            scopes[key] = {'business_id': context.get('business_id'),
+                          'label': context.get('business_name') or ('LocalOS' if key == 'platform' else str(key)),
+                          'address': context.get('business_address'), 'members': set(), 'connected': False}
+        scopes[key]['connected'] = scopes[key]['connected'] or context.get('mail_connected', False)
+        if ws in cohort:
+            scopes[key]['members'].add(ws)
+    by_scope = [{'business_id': group['business_id'], 'label': group['label'], 'address': group['address'],
+                 **metrics(group['members'])} for group in scopes.values() if group['members'] or group['connected']]
     daily = defaultdict(lambda: Counter(sent=0, human_replies=0))
     for message in sent:
         daily[message['at'].astimezone(ZoneInfo('Europe/Moscow')).date().isoformat()]['sent'] += 1
@@ -134,7 +169,8 @@ def aggregate(workstreams, mail, queue, events, *, days=30, role='all', now=None
         'replied': len(replied), 'reply_rate': rate(len(replied), len(cohort)),
         'converted': len(converted), 'conversion_rate': rate(len(converted), len(cohort)), 'confirmed': len(confirmed),
         'technical_replies': sum(not m.get('is_human') for m in replies), 'unverified_sends': unverified},
-        'by_role': breakdown, 'by_channel': dict(Counter(m.get('channel') or 'unknown' for m in sent)),
+        'by_role': breakdown, 'by_scope': sorted(by_scope, key=lambda item: (-item['sent'], item['label'])),
+        'by_channel': dict(Counter(m.get('channel') or 'unknown' for m in sent)),
         'by_origin': dict(Counter(m['origin'] for m in sent)),
         'reply_types': dict(Counter(m.get('classification') or 'unknown' for m in replies)),
         'queue': dict(queue_counts), 'daily': [{'date': date, **daily[date]} for date in sorted(daily)]}
@@ -148,13 +184,18 @@ def overview(cursor, kind, business, *, days=30, role='all', all_scopes=False):
         "w.workstream_type IN ('client_partnership','creator_collaboration') AND w.client_business_id=%s")
     params = () if all_scopes or kind == 'platform' else (business,)
     cursor.execute("""SELECT w.id,w.lifecycle_status,w.workstream_type,w.agreement_json,l.category,
+        w.partnership_outcome_json,l.raw_payload_json,w.client_business_id business_id,
+        b.name business_name,b.address business_address,
+        EXISTS(SELECT 1 FROM outreach_mail_routes r WHERE r.active=TRUE AND r.import_enabled=TRUE
+          AND r.business_id IS NOT DISTINCT FROM w.client_business_id) mail_connected,
         EXISTS(SELECT 1 FROM outreach_external_task_bindings b WHERE b.workstream_id=w.id
           AND b.metadata_json->>'projection_project_id'='27e764b8-c907-4af6-bb09-0ce6e9dee535') supplier_project,
         EXISTS(SELECT 1 FROM outreach_external_task_bindings b WHERE b.workstream_id=w.id
           AND b.metadata_json->>'projection_project_id'='66682c70-6e81-4878-b693-a10dc2b099cc') buyer_project,
         EXISTS(SELECT 1 FROM outreach_campaigns c WHERE c.workstream_id=w.id
           AND c.policy_json->>'template_key'='riderra_buyer_first_email') buyer_campaign
-        FROM lead_workstreams w JOIN prospectingleads l ON l.id=w.lead_id WHERE """ + condition, params)
+        FROM lead_workstreams w JOIN prospectingleads l ON l.id=w.lead_id
+        LEFT JOIN businesses b ON b.id=w.client_business_id WHERE """ + condition, params)
     workstreams = [dict(row) for row in cursor.fetchall()]
     identifiers = [str(w['id']) for w in workstreams]
     cursor.execute("""SELECT m.id,t.workstream_id,m.sender_account_id,m.provider_message_id,m.rfc_message_id,
@@ -176,6 +217,8 @@ def overview(cursor, kind, business, *, days=30, role='all', all_scopes=False):
             event['provider_message_id'] = provider.rsplit(':', 1)[-1]
         events.append(event)
     result = aggregate(workstreams, mail, queue, events, days=days, role=role)
+    if not all_scopes:
+        result.pop('by_scope', None)
     route_where = 'TRUE' if all_scopes else 'r.scope_type=%s AND r.business_id IS NOT DISTINCT FROM %s'
     route_params = () if all_scopes else (kind, business)
     cursor.execute("""SELECT DISTINCT c.sender_account_id,c.last_success_at,c.error_code,

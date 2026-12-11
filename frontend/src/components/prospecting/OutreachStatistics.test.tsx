@@ -40,3 +40,15 @@ it('asks to choose a business before requesting client statistics', () => {
   expect(screen.getByText('Выберите кабинет клиента, чтобы увидеть его отправки и ответы.')).toBeVisible();
   expect(request).not.toHaveBeenCalled();
 });
+
+it('shows conversions and confirmed agreements by recipient and compares businesses only in the all scope view', async () => {
+  const breakdown = { label: 'Поставщики', sent: 12, contacted: 10, replied: 2, reply_rate: 20, converted: 1, conversion_rate: 10, confirmed: 2, confirmed_rate: 20 };
+  vi.spyOn(newAuth, 'makeRequest').mockResolvedValue({ ...report(), by_role: [{ ...breakdown, key: 'suppliers' }], by_scope: [{ ...breakdown, label: 'Riderra', address: 'Tallinn', business_id: 'riderra' }] });
+  render(<OutreachStatistics platform />);
+  expect(await screen.findByRole('cell', { name: '1 · 10%' })).toBeVisible();
+  expect(screen.getByRole('cell', { name: '2 · 20%' })).toBeVisible();
+  expect(screen.queryByRole('table', { name: 'По кабинетам · выбранный период и тип адресата' })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByLabelText('Охват'), { target: { value: 'true' } });
+  expect(await screen.findByRole('table', { name: 'По кабинетам · выбранный период и тип адресата' })).toBeVisible();
+  expect(screen.getByText('Tallinn')).toBeVisible();
+});

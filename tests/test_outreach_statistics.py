@@ -32,6 +32,32 @@ def test_audience_uses_existing_explicit_supplier_and_buyer_evidence():
     assert audience_role({'workstream_type':'localos_sales','category':'Bank'})=='partners'
     assert audience_role({'workstream_type':'localos_sales'})=='unknown'
 
+def test_saved_roles_and_specific_partner_categories_do_not_guess_unlabelled_companies():
+    assert audience_role({'raw_payload_json':{'relationship_role':'supplier'},'buyer_project':True})=='suppliers'
+    assert audience_role({'partnership_outcome_json':{'relationship_roles':['existing_customer','supplier']},'buyer_project':True})=='mixed'
+    assert audience_role({'category':'Business service partner','workstream_type':'localos_sales'})=='partners'
+    assert audience_role({'category':'Косметология','workstream_type':'localos_sales'})=='clients'
+    assert audience_role({'raw_payload_json':{'relationship_role':[]},'partnership_outcome_json':[]})=='unknown'
+
+def test_role_and_scope_conversions_share_the_same_sent_cohort_and_never_double_count_mixed_roles():
+    contexts=[{'id':'a','business_id':'client-a','business_name':'A','category':'Поставщик трансферов Riderra','lifecycle_status':'converted','agreement_json':{'status':'confirmed'}},
+              {'id':'b','business_id':'client-a','business_name':'A','partnership_outcome_json':{'relationship_roles':['existing_customer','supplier']}},
+              {'id':'c','business_id':None,'lifecycle_status':'converted'},
+              {'id':'empty','business_id':'empty','business_name':'Empty','mail_connected':True}]
+    mail=[{'id':ws,'workstream_id':ws,'direction':'outbound','occurred_at':'2026-12-01T12:00:00Z'} for ws in ['a','b']]
+    result=aggregate(contexts,mail,[],[],now=NOW)
+    assert sum(r['sent'] for r in result['by_role'])==sum(s['sent'] for s in result['by_scope'])==result['summary']['sent']==2
+    supplier=next(r for r in result['by_role'] if r['key']=='suppliers')
+    assert supplier['converted']==supplier['confirmed']==1
+    assert supplier['conversion_rate']==supplier['confirmed_rate']==100
+    scope=result['by_scope'][0]
+    assert scope['business_id']=='client-a' and scope['conversion_rate']==scope['confirmed_rate']==50
+    empty=result['by_scope'][1]
+    assert empty['sent']==0 and empty['conversion_rate'] is None
+    assert next(r for r in result['by_role'] if r['key']=='mixed')['sent']==1
+    filtered=aggregate(contexts,mail,[],[],now=NOW,role='suppliers')
+    assert filtered['summary']['sent']==1 and filtered['by_scope'][0]['conversion_rate']==100
+
 def test_attested_manual_send_is_separate_from_provider_origin_and_small_rate_is_visible():
     contexts=[{'id':str(i),'lifecycle_status':'converted' if i==0 else 'waiting_reply'} for i in range(2000)]
     queue=[{'id':str(i),'workstream_id':str(i),'provider_message_id':str(i),'sent_at':'2026-12-01T12:00:00Z','provider_name':'manual_user','delivery_status':'sent','channel':'manual'} for i in range(2000)]

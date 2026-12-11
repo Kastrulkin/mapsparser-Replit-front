@@ -30,7 +30,11 @@ def cursor(postgres_container):
       INSERT INTO outreachsendqueue VALUES ('q','a','box','out','email','sent',NOW()-INTERVAL '2 days','email');
       INSERT INTO outreach_inbound_events VALUES ('e','a','box','email','imap:1','{"message_id":"<in>"}','question',TRUE,NOW()-INTERVAL '1 day');
       INSERT INTO outreach_mail_connections VALUES ('box',NOW(),NULL,TRUE,'{"business:client-a":{"complete":true,"checked_at":"2026-12-01T00:00:00Z"}}');
-      INSERT INTO outreach_mail_routes VALUES ('box','business','client-a',TRUE,TRUE);''')
+      INSERT INTO outreach_mail_routes VALUES ('box','business','client-a',TRUE,TRUE);
+      ALTER TABLE lead_workstreams ADD COLUMN partnership_outcome_json jsonb;
+      ALTER TABLE prospectingleads ADD COLUMN raw_payload_json jsonb;
+      CREATE TABLE businesses(id text,name text,address text);
+      INSERT INTO businesses VALUES ('client-a','Client A','Address A'),('client-b','Client B',NULL);''')
     try:yield c
     finally:c.execute('DROP SCHEMA '+schema+' CASCADE');conn.close()
 
@@ -52,9 +56,22 @@ def test_group_progress_rechecks_saved_qualified_companies_against_history_and_c
 
 
 def test_creator_outreach_is_in_its_business_scope_and_never_in_platform_scope(cursor):
-    cursor.execute("INSERT INTO prospectingleads VALUES ('creator-lead','Creator',NULL,'imported'); INSERT INTO lead_workstreams VALUES ('creator','creator-lead','client-a','creator_collaboration','contacted','waiting_reply','{}',NOW()); INSERT INTO outreachsendqueue VALUES ('creator-send','creator','manual','receipt','telegram','sent',NOW()-INTERVAL '1 day','manual_user')")
+    cursor.execute("INSERT INTO prospectingleads(id,name,category,partnership_stage) VALUES ('creator-lead','Creator',NULL,'imported'); INSERT INTO lead_workstreams(id,lead_id,client_business_id,workstream_type,status,lifecycle_status,agreement_json,last_contact_at) VALUES ('creator','creator-lead','client-a','creator_collaboration','contacted','waiting_reply','{}',NOW()); INSERT INTO outreachsendqueue VALUES ('creator-send','creator','manual','receipt','telegram','sent',NOW()-INTERVAL '1 day','manual_user')")
     result=overview(cursor,'business','client-a',days=30)
     assert result['summary']['sent']==2
     assert result['by_role'][3]['sent']==1
     assert result['by_origin']['manual']==1
     assert overview(cursor,'platform',None,days=30)['summary']['sent']==0
+
+def test_scope_comparison_is_only_returned_for_authorized_all_scope_request_and_preserves_totals(cursor):
+    cursor.execute("UPDATE lead_workstreams SET lifecycle_status='converted',agreement_json=%s WHERE id='a'",(Json({'status':'confirmed'}),))
+    normal=overview(cursor,'business','client-a',days=30)
+    assert 'by_scope' not in normal
+    result=overview(cursor,'platform',None,days=30,all_scopes=True)
+    assert sum(s['sent'] for s in result['by_scope'])==result['summary']['sent']==2
+    scoped=next(s for s in result['by_scope'] if s['business_id']=='client-a')
+    assert scoped['label']=='Client A' and scoped['address']=='Address A'
+    assert scoped['converted']==scoped['confirmed']==1 and scoped['conversion_rate']==100
+    cursor.execute("UPDATE prospectingleads SET raw_payload_json=%s WHERE id='la'",(Json({'relationship_role':'supplier'}),))
+    cursor.execute("UPDATE lead_workstreams SET partnership_outcome_json=%s WHERE id='a'",(Json({'relationship_roles':['existing_customer','supplier']}),))
+    assert overview(cursor,'business','client-a',days=30)['by_role'][1]['sent']==1
