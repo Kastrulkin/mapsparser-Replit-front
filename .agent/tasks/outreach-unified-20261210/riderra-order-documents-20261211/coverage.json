@@ -1,0 +1,52 @@
+{
+  "sheets": [
+    {
+      "id": "1mhHv2oYcpksN3E8IjZGU9dBy4h5UYGKiVuZJJTdc2YQ",
+      "mainRange": "A1:J3172",
+      "detailRange": "B1:B39356",
+      "aliases": [
+        "Smile",
+        "Pluci",
+        "Stansted",
+        "Hounslow"
+      ],
+      "matches": 0
+    },
+    {
+      "id": "121zASTHpMPZ1OySGL4YfCuXj3wN1maxoSJCedIYsDow",
+      "mainRange": "A1:J2066",
+      "detailRange": "A1:B21658",
+      "aliases": [
+        "travelnowasia",
+        "Travel Now",
+        "16 pax",
+        "city tour"
+      ],
+      "matches": 0,
+      "helsinki20NovOrdersReviewed": 11
+    }
+  ],
+  "gmail": {
+    "operatorCompanyMatches": 0,
+    "ownerForwardedMatches": 0,
+    "unrelatedTravelThruBookingsExcluded": [
+      "TT1438102583",
+      "TT1448301787",
+      "TT1394813171"
+    ],
+    "royalDriveOctoberInvoice": {
+      "messageId": "1a1a21c0e7f18b83",
+      "tripDates": [
+        "2026-10-03",
+        "2026-10-21"
+      ],
+      "smileMatch": false
+    },
+    "travelQuoteMessageId": "1a18cc08a736a6dd"
+  },
+  "limitations": [
+    "OpsEventDraft and OpsEvent broad read-only content searches hit 15s statement timeout; no absence claim for these sources.",
+    "No independent booking/fulfilment document located; no cancelled/lost/performed status inferred."
+  ]
+}
+

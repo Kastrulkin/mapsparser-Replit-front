@@ -1,0 +1,24 @@
+{
+  "crm_companies_updated": 2,
+  "localos_workstreams_updated": 2,
+  "cross_system_next_steps_equal": true,
+  "crm_readback_verified": true,
+  "localos_readback_verified": true,
+  "preserved_messages": 8,
+  "preserved_task_bindings": 2,
+  "yougile_tasks_verified": 3,
+  "tasks_and_history_unchanged": true,
+  "deadlines_preserved": true,
+  "immutable_mail_campaign_queue_touch_binding_hash": "073f7719443f50090c8d72ba9ea024e4e53995529dc2ec455799ada41bf95a45",
+  "crm_price_hash": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+  "crm_ops_task_hash": "0aa1450f10a66a6df86fff2b3235b45de08ffa36c88daf2d364e86747241e416",
+  "new_companies": 0,
+  "new_tasks": 0,
+  "price_changes": 0,
+  "outbound_messages": 0,
+  "booking_confirmations": 0,
+  "browser_verified": [
+    "Smile Travel: paused, next step, 3 historical messages, completed task link, future touches 0",
+    "Travel Now Asia: paused, next step, deadline 14.12.2026 12:00 MSK, 5 historical messages, completed task link, future touches 0"
+  ]
+}
