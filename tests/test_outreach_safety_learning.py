@@ -471,6 +471,22 @@ def test_campaign_no_reply_rejects_recorded_human_reply():
         raise AssertionError("Expected no-reply conflict")
 
 
+def test_no_reply_rejects_manual_gmail_reply_outside_the_old_campaign(monkeypatch):
+    monkeypatch.setattr(outreach_campaign_service, 'record_learning_event', lambda *args, **kwargs: 'learning-test')
+    monkeypatch.setattr(outreach_campaign_service, 'record_campaign_event', lambda *args, **kwargs: None)
+    cursor = _CampaignOutcomeCursor(status="completed", has_human_reply=False)
+    original = cursor.execute
+    def execute(query, params=None):
+        original(query, params)
+        if "AS has_workstream_reply" in str(query):
+            cursor.current['has_workstream_reply'] = True
+    cursor.execute = execute
+    import pytest
+    with pytest.raises(ValueError, match='conflicts with a recorded reply'):
+        record_campaign_business_outcome(cursor, 'campaign-1', 'no_reply', user_id=None)
+    assert not any('UPDATE lead_workstreams' in query for query, _ in cursor.executed)
+
+
 class _NoReplyFinalizerCursor:
     def __init__(self):
         self.params = None

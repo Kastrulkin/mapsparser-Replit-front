@@ -60,6 +60,7 @@ def fix_contact(cursor,business,user,batch_id,index,contact):
     batch=load(cursor,business,str(user.get('user_id') or user.get('id')),batch_id,lock=True);row=row_for(batch,index)
     if not isinstance(contact,str) or not contact.strip():raise ValueError('Укажите контакт.')
     if row['status']=='saving':raise ValueError('Дождитесь завершения сохранения строки.')
+    if row['status']=='saved':raise ValueError('Строка уже сохранена. Измените контакт в карточке компании, сохранив результат импорта.')
     row['item']['contact']=contact.strip();row.update(status='ready',error=None,contactIssue=False)
     row.pop('job_id',None);write(cursor,batch)
     return {'success':True}

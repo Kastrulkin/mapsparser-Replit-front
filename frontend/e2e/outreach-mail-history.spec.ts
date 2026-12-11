@@ -2,6 +2,14 @@ import { test, expect } from '@playwright/test';
 
 const conversation = { id: 'thread', subject: 'Тендер', lead_name: 'Компания', workstream_id: 'work', lead_id: 'lead', status: 'active', state: 'waiting_partner', history_complete: true, last_message_at: '2026-12-10T09:00:00Z' };
 
+test('old preview counts remain historical after import and linking', async ({ page }) => {
+  await page.route('**/api/outreach/mail/**', async route => route.fulfill({ json: route.request().url().includes('/sources') ? { sources: [{ id: 'gmail', routes: [], routed: true, counts: { threads: 1964, unlinked: 0 }, sync_result: { checked_at: '2026-12-11T11:00:00Z', complete: true }, preview: { status: 'completed', complete: true, checked_at: '2026-12-10T19:00:00Z', threads_checked: 1956, messages: 2513, matched: 1804, unlinked: 152, conflicts: 0 } }] } : { items: [], total: 0 } }));
+  await page.goto('/e2e/fixtures/outreach-mail.html');
+  await expect(page.getByText(/Архив предварительной сверки до импорта/)).toBeVisible();
+  await expect(page.getByText(/Без привязки на момент сверки: 152/)).toBeVisible();
+  await expect(page.getByText(/Диалогов: 1964 · Нужно связать: 0/)).toBeVisible();
+});
+
 test('conversation keeps the task, both directions and paused touches visible', async ({ page }, testInfo) => {
   await page.route('**/api/outreach/mail/**', async route => {
     const url = new URL(route.request().url());

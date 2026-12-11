@@ -115,10 +115,12 @@ function ConversationsPanel({ businessId, platform = false, workstreamId, onCoun
   const previewBody = (source: Source) => {
     const report = source.preview;
     const pending = report && ['queued','running'].includes(report.status);
+    const historical = Boolean(report?.complete && source.sync_result?.checked_at && report.checked_at && new Date(source.sync_result.checked_at).getTime() > new Date(report.checked_at).getTime());
     return <section aria-label="Предварительная сверка Gmail" className="space-y-2">
+      {historical && <p className="text-muted-foreground">Архив предварительной сверки до импорта. Эти числа не отражают текущие привязки; актуальный итог — в состоянии синхронизации выше.</p>}
       {report && <div role={report.error ? 'alert' : 'status'} className="space-y-1">
         <p>{report.complete ? `Сверена вся подборка · ${moment(report.checked_at)}` : report.error ? 'Сверка прервалась. Позиция сохранена: продолжите или начните заново.' : pending ? 'Сверяем историю порциями. Импорт ещё не выполняется.' : 'Сверка остановлена.'}</p>
-        <p>Веток: {report.threads_checked} · Сообщений для импорта: {report.messages} · Совпадений с компаниями: {report.matched} · Нужно связать: {report.unlinked} · Конфликтов: {report.conflicts}{Boolean(report.skipped) && ` · Не импортируются: ${report.skipped}`}</p>
+        <p>Веток: {report.threads_checked} · Сообщений для импорта: {report.messages} · Совпадений с компаниями: {report.matched} · {historical ? 'Без привязки на момент сверки' : 'Нужно связать'}: {report.unlinked} · Конфликтов: {report.conflicts}{Boolean(report.skipped) && ` · Не импортируются: ${report.skipped}`}</p>
       </div>}
       {source.can_configure && <div className="flex flex-wrap gap-2"><Button variant="outline" disabled={Boolean(busy) || Boolean(pending)} onClick={() => startPreview(source)}>{pending ? 'Сверка выполняется…' : report?.error ? 'Продолжить сверку' : report?.complete ? 'Повторить сверку без импорта' : 'Предварительная сверка'}</Button>{report?.error && <Button variant="ghost" disabled={Boolean(busy)} onClick={() => startPreview(source, true)}>Начать сверку заново</Button>}</div>}
       {reviewRequired(source) && <p className="text-muted-foreground">Перед первым импортом завершите сверку и проверьте её результат.{!source.can_configure && ' Её запускает администратор подключённого ящика.'}</p>}

@@ -216,7 +216,31 @@ def test_import_report_survives_retry_and_keeps_successful_rows(mail_db,monkeypa
     recovered=recovery.load(c,'a','admin',batch['id'])
     assert recovered['rows'][0]['campaignId']=='campaign' and recovered['rows'][1]['status']=='ready'
     assert recovered['rows'][1]['item']['contact']=='fixed@example.test'
+    with pytest.raises(ValueError,match='Строка уже сохранена'):
+        recovery.fix_contact(c,'a',{'user_id':'admin'},batch['id'],0,'changed@example.test')
+    preserved=recovery.load(c,'a','admin',batch['id'])
+    assert preserved['rows'][0]==recovered['rows'][0]
+    assert preserved['rows'][1]==recovered['rows'][1]
     with pytest.raises(PermissionError):recovery.load(c,'b','admin',batch['id'])
+    with pytest.raises(PermissionError):recovery.load(c,'a','other-user',batch['id'])
+
+
+def test_no_reply_finalizer_respects_imported_human_reply_without_campaign_id(mail_db,monkeypatch):
+    from services import outreach_campaign_service as campaigns
+    conn,_,work,_=mail_db;c=conn.cursor()
+    c.execute('ALTER TABLE outreach_campaigns ADD COLUMN last_reply_at timestamptz')
+    c.execute('ALTER TABLE outreach_inbound_events ADD COLUMN campaign_id uuid')
+    c.execute('CREATE TABLE outreach_learning_events(campaign_id uuid,outcome_type text)')
+    closed=str(uuid.uuid4());untouched=str(uuid.uuid4());other_work=str(uuid.uuid4())
+    for campaign,workstream in [(closed,work),(untouched,other_work)]:
+        c.execute("INSERT INTO outreach_campaigns VALUES (%s,%s,'completed',NULL,'{}',NOW()-INTERVAL '10 days',NULL)",(campaign,workstream))
+        c.execute("INSERT INTO outreach_campaign_touches(id,campaign_id,status) VALUES (%s,%s,'sent')",(str(uuid.uuid4()),campaign))
+    c.execute("INSERT INTO outreach_inbound_events(id,workstream_id,is_human,provider_event_id) VALUES (%s,%s,TRUE,'manual-gmail-reply')",(str(uuid.uuid4()),work))
+    c.execute("INSERT INTO outreach_inbound_events(id,workstream_id,is_human,provider_event_id) VALUES (%s,%s,FALSE,'technical-ack')",(str(uuid.uuid4()),other_work))
+    recorded=[]
+    monkeypatch.setattr(campaigns,'record_campaign_business_outcome',lambda cursor,campaign,*args,**kwargs: recorded.append(campaign) or {'reused':False})
+    assert campaigns.finalize_no_reply_campaigns(c)==1
+    assert recorded==[untouched]
 
 
 def test_oauth_state_is_one_time_and_checks_the_mailbox_identity(mail_db,monkeypatch):

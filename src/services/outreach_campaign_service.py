@@ -6009,6 +6009,10 @@ def record_campaign_business_outcome(
                    FROM outreach_inbound_events inbound
                    WHERE inbound.campaign_id = c.id AND inbound.is_human = TRUE
                ) AS has_human_reply,
+               EXISTS (
+                   SELECT 1 FROM outreach_inbound_events inbound
+                   WHERE inbound.workstream_id = c.workstream_id AND inbound.is_human = TRUE
+               ) AS has_workstream_reply,
                (
                    SELECT inbound.touch_id
                    FROM outreach_inbound_events inbound
@@ -6044,7 +6048,7 @@ def record_campaign_business_outcome(
     if outcome_type == "no_reply":
         if campaign.get("status") != "completed":
             raise ValueError("No-reply can be recorded only after the campaign is completed")
-        if has_human_reply or campaign.get("last_reply_at"):
+        if has_human_reply or campaign.get("last_reply_at") or campaign.get("has_workstream_reply"):
             raise ValueError("No-reply conflicts with a recorded reply")
         cursor.execute(
             """
@@ -6230,7 +6234,8 @@ def finalize_no_reply_campaigns(
           AND NOT EXISTS (
               SELECT 1
               FROM outreach_inbound_events inbound
-              WHERE inbound.campaign_id = campaign.id AND inbound.is_human = TRUE
+              WHERE (inbound.campaign_id = campaign.id OR inbound.workstream_id = campaign.workstream_id)
+                AND inbound.is_human = TRUE
           )
           AND EXISTS (
               SELECT 1
