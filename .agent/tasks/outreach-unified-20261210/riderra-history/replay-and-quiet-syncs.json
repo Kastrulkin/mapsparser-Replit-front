@@ -1,0 +1,58 @@
+{
+  "replays": [
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0
+    }
+  ],
+  "quiet_syncs": [
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0,
+      "status": "checked",
+      "complete": true,
+      "version": 2,
+      "attempted_at": "2026-12-11T09:52:00.510373+00:00",
+      "checked_at": "2026-12-11T09:52:00.510404+00:00",
+      "history_id": "2600862"
+    },
+    {
+      "threads": 0,
+      "messages": 0,
+      "conflicts": 0,
+      "status": "checked",
+      "complete": true,
+      "version": 2,
+      "attempted_at": "2026-12-11T09:52:02.791131+00:00",
+      "checked_at": "2026-12-11T09:52:02.791160+00:00",
+      "history_id": "2600862"
+    }
+  ]
+}

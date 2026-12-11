@@ -296,3 +296,8 @@ inline-вызов в worker.py после ранее сделанного раз
 По отдельному «доделфывай» проверены все известные email пяти кабинетов, Gmail names/all-folder contacts, native provider sends/inbound. Реальных исторических отправок этих кабинетов нет. 28 уникальных совпавших веток оказались собственным LocalOS/Органикой; чужие письма не переносились. При этом найдены и штатно импортированы 3 ранее пропущенные ветки Органики /8 сообщений, все3 на существующие workstreams, решения/сроки/задачи сохранены. Итого2193/4619,conflict/unlinked0.
 
 Исправлена область native warning: нерелевантный shared sender больше не показывает ошибку IMAP в Riderra. 94Python/PG+36Playwright, backend-only guarded release, ready200; параллельный frontend/переводы сохранены. Встроенный браузер снова доступен. Riderra native IMAP работает, но полная Gmail connection ещё не создана: открыт собственный Google account riderracs и экран unverified-app перед новым gmail.readonly consent. Новое право запрошено у пользователя; до его фактического предоставления полный Gmail import Riderra не заявляется готовым. Следующие действия и evidence: coverage/README.md.
+
+
+## Riderra завершена — 11.12.2026
+
+Gmail OAuth и полный импорт1956/2513 завершены;1804active,152unlinked,0conflicts. Все12scopes автоматическиfresh.1963ws/554прежнихtaskbindings/2012campaigns/2058touches сохранены;Avangardeexistingtaskbound,13Decduepreserved.30providerthreads/96messagesexactmatch;6replays+2quietsync0/0/0;96tests green. Остаток:152ветки требуют явной привязки, не новые дубли компаний. Подробно: riderra-history/README.md.

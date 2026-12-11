@@ -555,7 +555,8 @@ def test_platform_yougile_binding_does_not_borrow_integration_business_scope(mai
 
 
 def test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing(mail_db):
-    from services import outreach_mail_history as h
+    from services import outreach_mail_history
+    h=outreach_mail_history
     conn,sender,_,_=mail_db;c=conn.cursor();c.execute('SELECT * FROM outreach_mail_routes');routes=[dict(r) for r in c.fetchall()]
     class Reader:
         def profile(self):return {}
@@ -572,7 +573,8 @@ def test_new_thread_reads_full_history_once_and_still_refuses_foreign_routing(ma
 
 
 def test_gmail_detail_links_each_message_in_the_verified_mailbox(mail_db):
-    from services import outreach_mail_history as h
+    from services import outreach_mail_history
+    h=outreach_mail_history
     conn,sender,_,_=mail_db;c=conn.cursor()
     c.execute('CREATE TABLE outreach_external_task_bindings(workstream_id UUID,external_url TEXT,status TEXT,metadata_json JSONB)')
     c.execute('ALTER TABLE outreach_campaign_touches ADD COLUMN subject TEXT,ADD COLUMN channel TEXT,ADD COLUMN scheduled_at TIMESTAMPTZ,ADD COLUMN approved_text TEXT,ADD COLUMN generated_text TEXT')

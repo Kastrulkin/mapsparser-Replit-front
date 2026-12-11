@@ -1,0 +1,291 @@
+{
+  "observed_at": "2026-12-11T09:51:13.469232+00:00",
+  "sender": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+  "business": "edbd961a-273f-4f15-836e-33aacc0aa0e3",
+  "external_sends_by_operation": 0,
+  "retention": {
+    "workstreams": {
+      "before": 1963,
+      "after": 1963,
+      "lost": 0,
+      "added": 0,
+      "changed_existing": 7
+    },
+    "tasks": {
+      "before": 554,
+      "after": 555,
+      "lost": 0,
+      "added": 1,
+      "changed_existing": 0
+    },
+    "campaigns": {
+      "before": 2012,
+      "after": 2012,
+      "lost": 0,
+      "added": 0,
+      "changed_existing": 0
+    },
+    "touches": {
+      "before": 2058,
+      "after": 2058,
+      "lost": 0,
+      "added": 0,
+      "changed_existing": 0
+    },
+    "native_events": {
+      "before": 252,
+      "after": 283,
+      "lost": 0,
+      "added": 31,
+      "changed_existing": 6
+    }
+  },
+  "mail_threads_by_status": {
+    "unlinked": 152,
+    "active": 1804
+  },
+  "mail_messages": {
+    "total": 2513,
+    "unique_provider_ids": 2513
+  },
+  "freshness": [
+    {
+      "sender_id": "5e9ce7db-44d1-49dc-9aed-b35ed7174089",
+      "scope_key": "business:edbd961a-273f-4f15-836e-33aacc0aa0e3",
+      "version": 2,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:39.633858+00:00",
+      "age_seconds": 34.6,
+      "error": null,
+      "result_version": 2
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "platform:",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:28.485571+00:00",
+      "age_seconds": 45.7,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:0f56526f-f374-426d-8d23-71f2fb8eabd5",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:17.376922+00:00",
+      "age_seconds": 56.8,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:0f67ac22-132f-41e7-b473-667c46f364fa",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:23.911677+00:00",
+      "age_seconds": 50.3,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:1df7e586-c26f-4ccd-9778-d8d6f074b716",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:51.118295+00:00",
+      "age_seconds": 23.1,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:360b90ef-cf2b-4eb4-acd4-a8524e4600ae",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:51:03.347462+00:00",
+      "age_seconds": 10.9,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:37dad308-0f37-4397-abe8-25aa472329cc",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:49:10.518970+00:00",
+      "age_seconds": 123.7,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:533c1300-8a54-43a8-aa1f-69a8ed9c24ba",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:49:21.478455+00:00",
+      "age_seconds": 112.7,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:761b0d73-bd35-4f20-9501-2fac1e822f1c",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:49:32.253468+00:00",
+      "age_seconds": 102.0,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:cb674174-8b3d-41a3-8277-525c849935f2",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:49:43.039088+00:00",
+      "age_seconds": 91.2,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:ce2a26c1-7f00-4935-b972-f7945ada1f9b",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:49:54.320713+00:00",
+      "age_seconds": 79.9,
+      "error": null,
+      "result_version": 4
+    },
+    {
+      "sender_id": "912646e4-1c3f-45d8-91da-e6080eef23db",
+      "scope_key": "business:fd7de36e-442f-4360-aec2-3e7fa0d91696",
+      "version": 4,
+      "complete": true,
+      "checked_at": "2026-12-11T09:50:05.897677+00:00",
+      "age_seconds": 68.3,
+      "error": null,
+      "result_version": 4
+    }
+  ],
+  "critical_threads": [
+    {
+      "provider_thread_id": "1a085f5eceae12b6",
+      "messages": 2,
+      "state": "closed",
+      "has_original_link": true,
+      "workstream_id": "d9ec290d-099e-47b8-88ee-60658a1508dd",
+      "tasks": 0,
+      "future_touches": 0,
+      "message_ids": [
+        "1a085f5eceae12b6",
+        "1a0860775ac80515"
+      ],
+      "directions": [
+        "outbound",
+        "inbound"
+      ],
+      "times": [
+        "2026-09-09 11:38:01+00:00",
+        "2026-09-09 11:56:33+00:00"
+      ]
+    },
+    {
+      "provider_thread_id": "1a18d4191160b254",
+      "messages": 9,
+      "state": "needs_reply",
+      "has_original_link": true,
+      "workstream_id": "cb3b4224-8253-44fb-a850-0901df94db77",
+      "tasks": 1,
+      "future_touches": 0,
+      "message_ids": [
+        "1a18d4191160b254",
+        "1a1a36e34dca8237",
+        "1a1a5cb2934ef33d",
+        "1a1a5d9c022054b0",
+        "1a1a76ecb1d4dc58",
+        "1a1ac03e80297fa9",
+        "1a207a3ec188eba5",
+        "1a259bf816463f18",
+        "1a25f47dd60e99c8"
+      ],
+      "directions": [
+        "outbound",
+        "inbound",
+        "outbound",
+        "inbound",
+        "outbound",
+        "outbound",
+        "outbound",
+        "outbound",
+        "inbound"
+      ],
+      "times": [
+        "2026-10-30 14:40:46+00:00",
+        "2026-11-03 22:01:09+00:00",
+        "2026-11-04 09:01:57+00:00",
+        "2026-11-04 09:17:52+00:00",
+        "2026-11-04 16:40:18+00:00",
+        "2026-11-05 14:01:39+00:00",
+        "2026-11-23 09:01:53+00:00",
+        "2026-12-09 07:40:52+00:00",
+        "2026-12-10 09:27:54+00:00"
+      ]
+    }
+  ],
+  "provider_comparison": {
+    "threads": 30,
+    "messages": 96,
+    "mismatches": 0
+  },
+  "manual_classifications": [
+    {
+      "provider_message_id": "1a188b10f6bc69e1",
+      "expected": "out_of_office",
+      "actual": "out_of_office"
+    },
+    {
+      "provider_message_id": "1a190be2d936fdad",
+      "expected": "out_of_office",
+      "actual": "out_of_office"
+    },
+    {
+      "provider_message_id": "1a1a4d0097f2ef7e",
+      "expected": "system_acknowledgement",
+      "actual": "system_acknowledgement"
+    },
+    {
+      "provider_message_id": "1a1ca5155371e444",
+      "expected": "not_interested",
+      "actual": "not_interested"
+    },
+    {
+      "provider_message_id": "1a0d3448cf32eca0",
+      "expected": "out_of_office",
+      "actual": "out_of_office"
+    },
+    {
+      "provider_message_id": "1a0860775ac80515",
+      "expected": "not_interested",
+      "actual": "not_interested"
+    }
+  ],
+  "import_job": {
+    "status": "completed",
+    "error_text": null,
+    "completed_at": "2026-12-10 20:19:15.909991+00:00"
+  },
+  "import_result": {
+    "status": "checked",
+    "threads": 1956,
+    "version": 2,
+    "complete": true,
+    "messages": 2513,
+    "conflicts": 0,
+    "checked_at": "2026-12-10T20:19:15.882876+00:00",
+    "history_id": "2594833",
+    "attempted_at": "2026-12-10T20:19:15.882851+00:00"
+  }
+}
