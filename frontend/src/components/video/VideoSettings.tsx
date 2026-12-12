@@ -68,7 +68,7 @@ export function VideoSettings() {
         <label className="block">ID кабинетов пилота через запятую<Input name="business_ids" defaultValue={data.business_ids.join(', ')} /></label>
         <p className="text-sm">SpeechKit: {data.speechkit_configured ? 'серверный ключ настроен' : 'серверный ключ не настроен'}. Используется существующее подключение Оператора. Неизвестный результат TTS не повторяется автоматически.</p>
       </fieldset>
-      <fieldset className="space-y-3 rounded-lg border bg-card p-4"><legend className="font-semibold">Расчёт стоимости · наценка ×10 один раз</legend>
+      <fieldset className="space-y-3 rounded-lg border bg-card p-4"><legend className="font-semibold">Расчёт стоимости · наценка ×4 один раз</legend>
         {priceFields.map(f => <label key={f.key} className="block">{f.label}<Input name={f.key} defaultValue={String(initial[f.key] ?? '')} /></label>)}
       </fieldset>
       <fieldset className="space-y-3 rounded-lg border bg-card p-4"><legend className="font-semibold">Лимиты</legend>
