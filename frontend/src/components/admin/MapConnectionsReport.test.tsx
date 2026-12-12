@@ -38,3 +38,26 @@ it('clears the previous report if the administrator loses access on refresh', as
   expect(await screen.findByRole('alert')).toHaveTextContent('Не удалось загрузить отчёт');
   expect(screen.queryByRole('table')).not.toBeInTheDocument();
 });
+
+it('filters the next action by provider and shows separately verified Yandex cabinet access', async () => {
+  const first = branch('a', 'Ленина, 1', 'listing_only');
+  const second = branch('b', 'Мира, 7', 'unknown');
+  vi.mocked(newAuth.makeRequest).mockResolvedValue({ businesses: [
+    { ...first, maps: { ...first.maps, yandex: { ...missing, status: 'cabinet_access', access_verified_at: '2026-12-12' },
+      '2gis': { ...first.maps['2gis'], next_action: 'request_access' } } },
+    { ...second, maps: { ...second.maps, yandex: { ...missing, status: 'connected', access_verified_at: '2026-12-12' },
+      google: { ...missing, next_action: 'create_listing' },
+      '2gis': { ...missing, next_action: 'check' } } },
+  ] });
+  render(<MapConnectionsReport />);
+  const table = within(await screen.findByRole('table'));
+  expect(table.getAllByText(/Доступ в Яндекс Бизнесе/)).toHaveLength(2);
+  fireEvent.change(screen.getByRole('combobox', { name: 'Статус' }), { target: { value: 'cabinet_access' } });
+  expect(screen.getByRole('status')).toHaveTextContent('Найдено филиалов: 2');
+  fireEvent.change(screen.getByRole('combobox', { name: 'Статус' }), { target: { value: '' } });
+  fireEvent.change(screen.getByRole('combobox', { name: 'Следующее действие' }), { target: { value: 'create_listing' } });
+  expect(screen.getByRole('rowheader', { name: /Мира, 7/ })).toBeVisible();
+  expect(screen.queryByRole('rowheader', { name: /Ленина, 1/ })).not.toBeInTheDocument();
+  fireEvent.change(screen.getByRole('combobox', { name: 'Площадка' }), { target: { value: '2gis' } });
+  expect(screen.getByRole('status')).toHaveTextContent('По этим условиям филиалов нет.');
+});

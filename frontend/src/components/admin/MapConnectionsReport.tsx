@@ -5,8 +5,9 @@ import { TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/compon
 import { HttpError, newAuth } from '@/lib/auth_new';
 
 type Provider = 'yandex' | '2gis' | 'google' | 'apple';
-type Status = 'connected' | 'sync_error' | 'choose_listing' | 'disabled' | 'listing_only' | 'unknown';
-type Connection = { status: Status; link_saved: boolean; last_sync_at: string | null };
+type Status = 'connected' | 'cabinet_access' | 'sync_error' | 'choose_listing' | 'disabled' | 'listing_only' | 'unknown';
+type NextAction = 'request_access' | 'create_listing' | 'check';
+type Connection = { status: Status; link_saved: boolean; last_sync_at: string | null; next_action?: NextAction | null; access_verified_at?: string };
 type Business = {
   id: string; name: string; city: string | null; address: string | null;
   entity_group: string; network_name: string | null; maps: Record<Provider, Connection>;
@@ -17,19 +18,23 @@ const platforms: { id: Provider; name: string }[] = [
   { id: 'google', name: 'Google Карты' }, { id: 'apple', name: 'Apple Карты' },
 ];
 const statusCopy: Record<Status, { text: string; tone: string }> = {
-  connected: { text: 'Подключено', tone: 'text-emerald-700 dark:text-emerald-300' },
+  connected: { text: 'Интеграция подключена', tone: 'text-emerald-700 dark:text-emerald-300' },
+  cabinet_access: { text: 'Доступ в Яндекс Бизнесе', tone: 'text-emerald-700 dark:text-emerald-300' },
   sync_error: { text: 'Ошибка синхронизации', tone: 'text-destructive' },
   choose_listing: { text: 'Выберите карточку', tone: 'text-amber-700 dark:text-amber-300' },
   disabled: { text: 'Доступ отключён', tone: 'text-muted-foreground' },
   listing_only: { text: 'Только карточка', tone: 'text-foreground' },
   unknown: { text: 'Нет данных', tone: 'text-muted-foreground' },
 };
+const actionLabels: Record<NextAction, string> = {
+  request_access: 'Запросить доступ', create_listing: 'Создать карточку', check: 'Проверить',
+};
 const dateFormat = new Intl.DateTimeFormat('ru-RU', { day: 'numeric', month: 'short', year: 'numeric' });
 const selectStyle = 'h-11 rounded-md border border-input bg-background px-3 text-sm text-foreground';
 const pageSize = 25;
 
 function MapStatus({ connection }: { connection: Connection }) {
-  const { status, link_saved, last_sync_at } = connection;
+  const { status, link_saved, last_sync_at, next_action, access_verified_at } = connection;
   const copy = statusCopy[status];
   const synced = last_sync_at ? new Date(last_sync_at) : null;
   return <>
@@ -38,6 +43,10 @@ function MapStatus({ connection }: { connection: Connection }) {
       Обновлено <time dateTime={last_sync_at || undefined}>{dateFormat.format(synced)}</time>
     </span>}
     {status === 'disabled' && link_saved && <span className="mt-1 block text-xs text-muted-foreground">Ссылка сохранена</span>}
+    {access_verified_at && <span className="mt-1 block text-xs text-emerald-700 dark:text-emerald-300">
+      {status === 'cabinet_access' ? 'Сверено' : 'Доступ в Яндекс Бизнесе'} · <time dateTime={access_verified_at}>{dateFormat.format(new Date(`${access_verified_at}T12:00:00`))}</time>
+    </span>}
+    {next_action && <span className="mt-1 block text-xs text-foreground">{actionLabels[next_action]}</span>}
   </>;
 }
 
@@ -46,6 +55,7 @@ export function MapConnectionsReport() {
   const [search, setSearch] = useState('');
   const [provider, setProvider] = useState('');
   const [status, setStatus] = useState('');
+  const [action, setAction] = useState('');
   const [page, setPage] = useState(0);
   const [refresh, setRefresh] = useState(0);
   const [pending, setPending] = useState(true);
@@ -75,7 +85,11 @@ export function MapConnectionsReport() {
   const query = search.trim().toLocaleLowerCase('ru');
   const rows = (businesses || []).filter(business => {
     const nameAndAddress = [business.name, business.city, business.address, business.network_name].join(' ').toLocaleLowerCase('ru');
-    return nameAndAddress.includes(query) && (!status || shownPlatforms.some(platform => business.maps[platform.id].status === status));
+    return nameAndAddress.includes(query) && shownPlatforms.some(platform => {
+      const map = business.maps[platform.id];
+      const statusMatches = status === 'cabinet_access' ? Boolean(map.access_verified_at) : map.status === status;
+      return (!status || statusMatches) && (!action || map.next_action === action);
+    });
   });
   const lastPage = Math.max(0, Math.ceil(rows.length / pageSize) - 1);
   const currentPage = Math.min(page, lastPage);
@@ -85,11 +99,17 @@ export function MapConnectionsReport() {
     <div className="flex flex-wrap items-start justify-between gap-3">
       {businesses && <dl className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
         <div><dt className="text-muted-foreground">Филиалов</dt><dd className="text-lg tabular-nums">{businesses.length}</dd></div>
-        {platforms.map(platform => <div key={platform.id}>
-          <dt className="text-muted-foreground">{platform.name}</dt>
-          <dd className="text-lg tabular-nums">{businesses.filter(business => business.maps[platform.id].status === 'connected').length}
-            <span className="ml-1 text-xs text-muted-foreground">подключено</span></dd>
-        </div>)}
+        {platforms.map(platform => {
+          const maps = businesses.map(business => business.maps[platform.id]);
+          const cabinetAccess = maps.filter(map => map.access_verified_at).length;
+          return <div key={platform.id}>
+            <dt className="text-muted-foreground">{platform.name}</dt>
+            <dd className="text-xs tabular-nums text-muted-foreground">Интеграции · {maps.filter(map => map.status === 'connected').length}</dd>
+            {cabinetAccess > 0 && <dd className="text-xs tabular-nums text-muted-foreground">Сверено с кабинетом · {cabinetAccess}</dd>}
+            {platform.id !== 'apple' && Object.entries(actionLabels).map(([value, label]) =>
+              <dd key={value} className="text-xs tabular-nums text-muted-foreground">{maps.filter(map => map.next_action === value).length} · {label}</dd>)}
+          </div>;
+        })}
       </dl>}
       <Button variant="outline" onClick={() => setRefresh(value => value + 1)} disabled={pending}>Обновить</Button>
     </div>
@@ -101,9 +121,15 @@ export function MapConnectionsReport() {
           <Input className="h-11" value={search} placeholder="Название, сеть или адрес" onChange={event => { setSearch(event.target.value); setPage(0); }} />
         </label>
         <label className="grid gap-1 text-sm"><span>Площадка</span>
-          <select value={provider} className={selectStyle} onChange={event => { setProvider(event.target.value); setPage(0); }}>
+          <select value={provider} className={selectStyle} onChange={event => { setProvider(event.target.value); if (event.target.value === 'apple') setAction(''); setPage(0); }}>
             <option value="">Все площадки</option>
             {platforms.map(platform => <option key={platform.id} value={platform.id}>{platform.name}</option>)}
+          </select>
+        </label>
+        <label className="grid gap-1 text-sm"><span>Следующее действие</span>
+          <select value={action} disabled={provider === 'apple'} className={selectStyle} onChange={event => { setAction(event.target.value); setPage(0); }}>
+            <option value="">Все действия</option>
+            {Object.entries(actionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}
           </select>
         </label>
         <label className="grid gap-1 text-sm"><span>Статус</span>
