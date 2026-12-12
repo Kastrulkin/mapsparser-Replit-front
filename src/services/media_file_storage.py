@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import shutil
 from typing import Any
 from urllib.parse import quote, urlparse
 
@@ -227,3 +228,31 @@ def _metadata_safe_value(value: str) -> str:
         return clean[:240]
     except UnicodeEncodeError:
         return quote(clean[:180])
+
+
+def store_media_path(*, business_id: str, asset_id: str, variant: str, extension: str,
+                     path: str, mime_type: str) -> dict[str, Any]:
+    """Store a large generated asset without loading it into application memory."""
+    key = build_media_object_key(business_id=business_id, asset_id=asset_id, variant=variant, extension=extension)
+    if media_storage_backend() == 's3':
+        bucket = _required_env('MEDIA_S3_BUCKET')
+        prefix = os.getenv('MEDIA_S3_PREFIX', 'localos-media').strip('/')
+        key = '/'.join(part for part in (prefix, key) if part)
+        _s3_client().upload_file(path, bucket, key, ExtraArgs={'ContentType': mime_type})
+        storage_path = f's3://{bucket}/{key}'
+    else:
+        storage_path = os.path.join(media_upload_root(), key)
+        os.makedirs(os.path.dirname(storage_path), exist_ok=True)
+        temporary = storage_path + '.' + os.path.basename(os.path.dirname(path)) + '.tmp'
+        shutil.copyfile(path, temporary)
+        os.replace(temporary, storage_path)
+    return {'storage_path': storage_path, 'storage_key': key, 'mime_type': mime_type, 'size_bytes': os.path.getsize(path)}
+
+
+def planned_media_path(*, business_id: str, asset_id: str, variant: str, extension: str) -> str:
+    """Stable destination recorded before a paid synthesis starts."""
+    key = build_media_object_key(business_id=business_id,asset_id=asset_id,variant=variant,extension=extension)
+    if media_storage_backend() == 's3':
+        prefix = os.getenv('MEDIA_S3_PREFIX','localos-media').strip('/')
+        return 's3://' + _required_env('MEDIA_S3_BUCKET') + '/' + '/'.join(p for p in (prefix,key) if p)
+    return os.path.join(media_upload_root(),key)

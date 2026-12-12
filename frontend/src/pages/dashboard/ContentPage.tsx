@@ -1,3 +1,4 @@
+import { PolloStudio } from '@/components/video/PolloStudio';
 import { DiskImportPanel } from '@/components/DiskImportPanel';
 import { ExternalDriveVideos } from '@/components/ExternalDriveVideos';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -289,7 +290,7 @@ type MediaRecommendation = {
 };
 
 type CalendarView = 'month' | 'week' | 'list';
-type ContentSection = 'calendar' | 'media' | 'audience';
+type ContentSection = 'calendar' | 'media' | 'audience' | 'video';
 type MediaFilter = 'all' | 'maps' | 'posts' | 'weak';
 type ModalStep = 'setup' | 'preview';
 type ContentSetupStep = 'business' | 'audience' | 'voice';
@@ -856,7 +857,7 @@ function ContentWorkspace() {
   const [section, setSection] = useState<ContentSection>(() => {
     if (typeof window === 'undefined') return 'calendar';
     const requested = new URLSearchParams(window.location.search).get('section');
-    if (requested === 'media' || requested === 'audience' || requested === 'calendar') return requested;
+    if (requested === 'media' || requested === 'audience' || requested === 'calendar' || requested === 'video') return requested;
     const saved = window.localStorage.getItem(CONTENT_SECTION_STORAGE_KEY);
     return saved === 'media' || saved === 'audience' ? saved : 'calendar';
   });
@@ -1195,7 +1196,7 @@ function ContentWorkspace() {
 
   useEffect(() => {
     const requested = new URLSearchParams(location.search).get('section');
-    if (requested === 'media' || requested === 'audience' || requested === 'calendar') {
+    if (requested === 'media' || requested === 'audience' || requested === 'calendar' || requested === 'video') {
       setSection(requested);
     }
   }, [location.search]);
@@ -3732,13 +3733,14 @@ function ContentWorkspace() {
       <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-slate-100 p-1">
         {[
           { key: 'calendar', label: contentCopy.calendar, Icon: CalendarDays },
+          { key: 'video', label: 'Видео', Icon: ImageIcon },
           { key: 'media', label: contentCopy.media, Icon: ImageIcon },
           { key: 'audience', label: contentCopy.audience, Icon: MessageCircleQuestion },
         ].map(({ key, label, Icon }) => (
           <button
             key={String(key)}
             type="button"
-            onClick={() => setSection(key === 'media' || key === 'audience' ? key : 'calendar')}
+            onClick={() => setSection(key === 'media' || key === 'audience' || key === 'video' ? key : 'calendar')}
             className={cn(
               'inline-flex min-h-10 items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition-colors',
               section === key ? 'bg-white text-slate-950 shadow-sm' : 'text-slate-600 hover:text-slate-950',
@@ -3766,6 +3768,7 @@ function ContentWorkspace() {
       ) : null}
 
       {section === 'media' ? renderMediaLibrary() : null}
+      {section === 'video' && currentBusinessId ? <PolloStudio key={currentBusinessId} businessId={currentBusinessId} /> : null}
 
       {section === 'audience' ? <AudienceInsights businessId={currentBusinessId} /> : null}
 

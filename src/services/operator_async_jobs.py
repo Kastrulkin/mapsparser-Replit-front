@@ -299,13 +299,13 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
         SELECT *
         FROM operator_async_jobs
         WHERE status = 'queued'
-          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file'))
-          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file'))
+          AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','video_generation'))
+          AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','video_generation'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
-        ORDER BY CASE WHEN kind IN ('disk_import_scan','disk_import_file') THEN
+        ORDER BY CASE WHEN kind IN ('disk_import_scan','disk_import_file','video_generation') THEN
           COALESCE((SELECT MAX(previous.updated_at) FROM operator_async_jobs previous
             WHERE previous.business_id=operator_async_jobs.business_id
-            AND previous.kind IN ('disk_import_scan','disk_import_file')
+            AND previous.kind IN ('disk_import_scan','disk_import_file','video_generation')
             AND previous.status IN ('running','completed','failed')), created_at)
           ELSE created_at END, CASE WHEN kind='disk_import_scan' THEN 0 ELSE 1 END, created_at
         FOR UPDATE SKIP LOCKED
@@ -490,6 +490,9 @@ def process_next_operator_async_job(*, background: bool = False, background_only
     heartbeat = _OperatorJobHeartbeat(job_id, lease_token)
     heartbeat.start()
     try:
+        if kind == 'video_generation':
+            from services.video_jobs import process_job
+            return {'id': job_id, 'kind': kind, **process_job(claimed)}
         if kind == "outreach_continue":
             from services.outreach_continuation import process_job
             return {"id": job_id, "kind": kind, **process_job(claimed)}

@@ -1,0 +1,485 @@
+{
+  "checked_at": "2026-12-11",
+  "commands": [
+    {
+      "id": "ad-variant-editing",
+      "command": "/ad-variant-editing",
+      "title": "ad-variant-editing",
+      "description": "Make comparable content variants of an existing ad (different opening, proof, audience angle or CTA) with the shared parts kept fixed."
+    },
+    {
+      "id": "ad-video-clone",
+      "command": "/ad-video-clone",
+      "title": "Ad Video Clone",
+      "description": "Recreate a reference ad's persuasive structure, shot language, performance and pacing for the user's product, with explicit replacement scope, source-backed product facts and evidence-based fidelity checks. Supports direct video reference, long-reference reconstruction, trials and continued production."
+    },
+    {
+      "id": "ad-video-creation",
+      "command": "/ad-video-creation",
+      "title": "Ad Video Creation",
+      "description": "Develop and generate original ads from product photos, source pages, business materials or a user script. Choose source-backed selling points, credible demonstrations, presenter performance, creative sequencing and quality checks across creator, product-use and cinematic formats."
+    },
+    {
+      "id": "ai-shot-assembly",
+      "command": "/ai-shot-assembly",
+      "title": "ai-shot-assembly",
+      "description": "Review AI-generated clips for defects and continuity breaks and edit them into one coherent sequence: keep each shot's usable part, and drop or swap in replacements where faces, products or actions drift."
+    },
+    {
+      "id": "animated-overlays",
+      "command": "/animated-overlays",
+      "title": "animated-overlays",
+      "description": "Animated text and graphics over a video: title and end cards, name strips, key-point text, stickers and info cards."
+    },
+    {
+      "id": "audio-creation",
+      "command": "/audio-creation",
+      "title": "audio-creation",
+      "description": "Create voiceovers, dialogue, voice design, voice cloning, custom ambience/foley, dubbing, and audiobooks across host tools."
+    },
+    {
+      "id": "audio-mixing",
+      "command": "/audio-mixing",
+      "title": "audio-mixing",
+      "description": "Balance dialogue, music and effects with ducking, consistent loudness, peak control and fades."
+    },
+    {
+      "id": "brand-packaging",
+      "command": "/brand-packaging",
+      "title": "brand-packaging",
+      "description": "Apply a consistent brand look to an edited video: logo placement, brand fonts and colors, a branded intro, outro or end card, and CTA cards. Uses the logo, fonts, colors and CTA wording the user supplies."
+    },
+    {
+      "id": "broll-storytelling",
+      "command": "/broll-storytelling",
+      "title": "broll-storytelling",
+      "description": "Add or fix B-roll and cutaways over narration or a talking-head video: footage or images that show what each line says, placed on the right words, with sources tracked."
+    },
+    {
+      "id": "callouts-and-annotations",
+      "command": "/callouts-and-annotations",
+      "title": "callouts-and-annotations",
+      "description": "Arrows, circles, outline boxes and short labels that point at a specific object in a video and follow it as it moves."
+    },
+    {
+      "id": "camera-motion",
+      "command": "/camera-motion",
+      "title": "camera-motion",
+      "description": "Camera moves for generated shots, chosen while writing a script, storyboard or shot prompts, or fixing a static or shaky shot."
+    },
+    {
+      "id": "caption",
+      "command": "/caption",
+      "title": "caption",
+      "description": "Add, style, fix, or burn in speech or dialogue subtitles on a video or Director timeline: transcribe or import SRT/VTT, sync, and highlight or pop words as spoken."
+    },
+    {
+      "id": "color-matching",
+      "command": "/color-matching",
+      "title": "color-matching",
+      "description": "Match exposure, white balance, contrast and skin across mixed sources while preserving meaningful lighting differences."
+    },
+    {
+      "id": "continuity-editing",
+      "command": "/continuity-editing",
+      "title": "continuity-editing",
+      "description": "Fix cuts that don't join: action, eyeline or screen direction that jumps, or a person, prop or setting that changes across a cut."
+    },
+    {
+      "id": "delivery-validation",
+      "command": "/delivery-validation",
+      "title": "delivery-validation",
+      "description": "Export the finished video and check the actual file: right version, duration, orientation, resolution, sound and captions, and every requested version present."
+    },
+    {
+      "id": "dialogue-cleanup",
+      "command": "/dialogue-cleanup",
+      "title": "dialogue-cleanup",
+      "description": "Treat dialogue noise and level anomalies while preserving natural voice, meaning and synchronization."
+    },
+    {
+      "id": "director-editor",
+      "command": "/director-editor",
+      "title": "director-editor",
+      "description": "Assemble clips into a new Pollo Director project or edit an existing timeline. Not for clip generation or subtitle-only work."
+    },
+    {
+      "id": "duration-conforming",
+      "command": "/duration-conforming",
+      "title": "duration-conforming",
+      "description": "Shorten or lengthen an existing edit to a required runtime or to the length of a song."
+    },
+    {
+      "id": "editing-qa",
+      "command": "/editing-qa",
+      "title": "editing-qa",
+      "description": "Inspect timeline structure, cuts, images, captions, sound and asset references and report evidence-based editing quality."
+    },
+    {
+      "id": "element-library",
+      "command": "/element-library",
+      "title": "element-library",
+      "description": "Save, find and reuse the user's Pollo elements - characters, products, scenes, styles and props - across shots, including character outfits."
+    },
+    {
+      "id": "event-recap-editing",
+      "command": "/event-recap-editing",
+      "title": "event-recap-editing",
+      "description": "Edit footage of an event, such as a launch or keynote, into a recap showing what happened, who was there and the key moments."
+    },
+    {
+      "id": "explainer-editing",
+      "command": "/explainer-editing",
+      "title": "explainer-editing",
+      "description": "Edit an explainer video around an existing script or voiceover and the user's visuals, matching each point with diagrams, charts and footage."
+    },
+    {
+      "id": "focus-and-zoom",
+      "command": "/focus-and-zoom",
+      "title": "focus-and-zoom",
+      "description": "Punch-ins, push-ins and held crops that zoom in on a detail in an existing edit to draw the eye."
+    },
+    {
+      "id": "footage-logging",
+      "command": "/footage-logging",
+      "title": "footage-logging",
+      "description": "Analyze existing footage for people, scenes, shot sizes, actions and usable source intervals, with traceable evidence."
+    },
+    {
+      "id": "footage-repair",
+      "command": "/footage-repair",
+      "title": "footage-repair",
+      "description": "Choose treatments for shake, noise, flicker and other defects, comparing improvement with image loss."
+    },
+    {
+      "id": "game-concept-pv-producer",
+      "command": "/game-concept-pv-producer",
+      "title": "Game Concept PV Producer",
+      "description": "Develop game trailers and concept PVs from game briefs, captures, art or scripts. Owns player fantasy, readable game-loop communication, world/character direction, generation strategy, creative sequencing and evidence-based quality review, while distinguishing actual gameplay from proposed concept footage."
+    },
+    {
+      "id": "highlight-reel",
+      "command": "/highlight-reel",
+      "title": "highlight-reel",
+      "description": "Cut one highlight reel or montage of the best moments from uploaded footage, such as sports, gaming, travel or personal clips."
+    },
+    {
+      "id": "hook-optimization",
+      "command": "/hook-optimization",
+      "title": "hook-optimization",
+      "description": "Strengthen the hook, the opening seconds, of a video edit the user already has."
+    },
+    {
+      "id": "j-l-cut-editing",
+      "command": "/j-l-cut-editing",
+      "title": "j-l-cut-editing",
+      "description": "Use J-cuts, L-cuts and ambience bridges to improve dialogue and scene transitions."
+    },
+    {
+      "id": "line-doodle-explainer",
+      "command": "/line-doodle-explainer",
+      "title": "Line-Doodle Explainer",
+      "description": "Develop narrated whiteboard line-doodle explainers from a topic, source or script. Preserve facts and causal meaning, use sparse stick figures and contour-based knowledge objects, design visual actions around accepted narration, and verify legible text, continuity and the requested subtitle version. Covers science, humanities, history, planning, production and revisions; concrete editing belongs to the current execution capability."
+    },
+    {
+      "id": "long-to-shorts",
+      "command": "/long-to-shorts",
+      "title": "long-to-shorts",
+      "description": "Cut a long talking video (YouTube video, podcast, interview, livestream) into standalone clips for Shorts, Reels or TikTok."
+    },
+    {
+      "id": "long-video-creation",
+      "command": "/long-video-creation",
+      "title": "Long Video Creation",
+      "description": "Develop and generate multi-scene story films from a premise, script or existing production, with narrative progression, timed performances, persistent character and world states, cross-clip continuity and evidence-based quality review. Supports planning, representative trials and continued production."
+    },
+    {
+      "id": "look-development",
+      "command": "/look-development",
+      "title": "look-development",
+      "description": "Build a coherent color style from references and content while protecting highlights, shadows, skin and brand colors."
+    },
+    {
+      "id": "model-selection",
+      "command": "/model-selection",
+      "title": "Model Selection & Comparison",
+      "description": "Choose or compare image, video, speech, sound-scene and music models by capability, accepted inputs, quality, speed and credit cost. Use when model choice is unresolved, a comparison is requested, or the current model cannot meet the task."
+    },
+    {
+      "id": "motion-graphics",
+      "command": "/motion-graphics",
+      "title": "motion-graphics",
+      "description": "Animated text, shapes and data that explain or emphasize content in a video: infographics, charts, step diagrams and kinetic typography."
+    },
+    {
+      "id": "multi-platform-versioning",
+      "command": "/multi-platform-versioning",
+      "title": "multi-platform-versioning",
+      "description": "Turn one finished video into a set of versions for different platforms: other aspect ratios, shorter lengths or caption languages."
+    },
+    {
+      "id": "multicam-editing",
+      "command": "/multicam-editing",
+      "title": "multicam-editing",
+      "description": "Synchronize multiple camera sources and select angles for speech, reactions and action."
+    },
+    {
+      "id": "music-driven-montage",
+      "command": "/music-driven-montage",
+      "title": "music-driven-montage",
+      "description": "Edit existing footage or photos to a song so cuts, actions and the visual climax follow its sections, beats and mood."
+    },
+    {
+      "id": "music-selection-and-placement",
+      "command": "/music-selection-and-placement",
+      "title": "music-selection-and-placement",
+      "description": "Pick and place music for a video: a track or excerpt suited to its purpose and mood, with deliberate entries, loops and ending."
+    },
+    {
+      "id": "mv-story",
+      "command": "/mv-story",
+      "title": "Narrative Music Video",
+      "description": "Develop narrative music videos from a selected song or song range. Interpret lyrics and musical structure, build a visual motif and story progression, design purposeful cuts, maintain characters and locations, generate coherent footage, and judge the result against the original music. Use for story-led MVs, full-song productions, trials and revisions; pass concrete timeline assembly to the current editing capability."
+    },
+    {
+      "id": "pacing-refinement",
+      "command": "/pacing-refinement",
+      "title": "pacing-refinement",
+      "description": "Fix the rhythm of an existing edit that feels slow, rushed or hard to follow by adjusting shot holds and pauses."
+    },
+    {
+      "id": "paper-collage-explainer",
+      "command": "/paper-collage-explainer",
+      "title": "Paper-Collage Explainer",
+      "description": "Develop paper-collage explainers from a topic, source or script. Preserve facts and causal meaning, design halftone paper compositions and purposeful assembly motion, match visuals to accepted narration, retain meaningful colors and object states, and judge the requested subtitle version. Supports planning, production, multilingual output and targeted revisions; concrete editing belongs to the current execution capability."
+    },
+    {
+      "id": "podcast-interview-editing",
+      "command": "/podcast-interview-editing",
+      "title": "podcast-interview-editing",
+      "description": "Edit a recorded podcast or interview into a tighter full-length cut, switching between speakers and camera angles."
+    },
+    {
+      "id": "pollo-motion",
+      "command": "/pollo-motion",
+      "title": "Pollo Motion",
+      "description": "Make a motion-graphics video from the user's own logo, screenshots, data or link: logo reveals, intros, outros, end cards, kinetic titles, lower thirds, animated posters, loops, app or SaaS promos, UI animation, explainers and infographics, with names and numbers exact. A reference motion video or a Motion template is optional and is followed shot by shot. Supports editable Director previews and the existing local MP4 rendering workflow. Not for live-action ads, animating a person's photo, drama, talking heads, static images or music."
+    },
+    {
+      "id": "product-ad-editing",
+      "command": "/product-ad-editing",
+      "title": "product-ad-editing",
+      "description": "Edit the user's existing product footage into a product ad: product reveal, benefits, real usage and proof, ending on a call to action."
+    },
+    {
+      "id": "product-launch-walkthrough",
+      "command": "/product-launch-walkthrough",
+      "title": "Product Launch Walkthrough",
+      "description": "Make a product launch film or feature demo for an AI, SaaS or developer tool from the user's screenshots, recordings, product video or brief; not a screenshot walkthrough or a fixed-style release film. Adds music, action sounds, optional voice-over and a closing call to action, and can also cut, subtitle and mix the user's footage into such a film. Renders on the user's computer with ffmpeg and may use Pollo generation for model shots."
+    },
+    {
+      "id": "product-microdrama-video",
+      "command": "/product-microdrama-video",
+      "title": "Product Microdrama Video",
+      "description": "Develop and generate a product-led microdrama in which a source-backed product value causes a meaningful story turn and gives viewers a credible reason to consider the product. Owns story, commerce proof, performance, continuity, creative sequencing and quality judgment."
+    },
+    {
+      "id": "product-showcase-video",
+      "command": "/product-showcase-video",
+      "title": "Product Showcase Video",
+      "description": "Create catalog-style product showcase videos and virtual try-on clips for a product, or a person with a product, using the user's photos when provided or an entry from the built-in catalog."
+    },
+    {
+      "id": "product-walkthrough",
+      "command": "/product-walkthrough",
+      "title": "Product Walkthrough",
+      "description": "Create clear, evidence-based walkthrough videos for software, app and AI products from uploaded screenshots or screen recordings plus a short product description. Use for SaaS launches, feature announcements, product explainers, and update promos, not unrelated narrative films. Renders on the user's computer with Python and ffmpeg."
+    },
+    {
+      "id": "production-planning",
+      "command": "/production-planning",
+      "title": "Production Planning & Creative Approaches",
+      "description": "Choose how to make an image, short video, film or short drama and write the plan: compare AI video, footage reuse, images and code animation, adapt a reference or viral video, and fit budget and time."
+    },
+    {
+      "id": "real-estate-home-lifestyle",
+      "command": "/real-estate-home-lifestyle",
+      "title": "real-estate-home-lifestyle",
+      "description": "Residential lifestyle video of people living in a home - reading, cooking, eating together, playing with a pet - for property marketing. Not for empty-room walkthroughs, virtual staging, or renovation before/after. Use for listing or property videos that show life in the space, from room photos, optional person or pet references, or a written brief."
+    },
+    {
+      "id": "real-estate-virtual-staging",
+      "command": "/real-estate-virtual-staging",
+      "title": "real-estate-virtual-staging",
+      "description": "Virtual staging and renovation videos for real-estate listings: an empty, unfurnished, mid-renovation, or dated room shown furnished, redecorated, or renovated. Not for camera-only walkthroughs of finished spaces, editing real footage, ads, or tutorials. Use when a user has a room photo and wants that change shown as a video, or has before/after images of a room to turn into an in-scene transformation or a wipe/split-screen comparison. Also makes or revises the staged still on its own."
+    },
+    {
+      "id": "real-estate-walkthrough",
+      "command": "/real-estate-walkthrough",
+      "title": "real-estate-walkthrough",
+      "description": "Turn uploaded real estate photos into a steady walkthrough video, one shot per photo, for a property tour or listing. Not for single-image clips, non-property footage, or requests that need staging, people, or added rooms."
+    },
+    {
+      "id": "reference-style-analysis",
+      "command": "/reference-style-analysis",
+      "title": "Reference Style Analysis (compatibility)",
+      "description": "Compatibility entry for reference style analysis. The maintained reference analysis and style-transfer guidance is in /reference-video-breakdown."
+    },
+    {
+      "id": "reference-video-breakdown",
+      "command": "/reference-video-breakdown",
+      "title": "Reference Video Analysis and Breakdown",
+      "description": "Break down a reference video's shots, pacing, framing, captions, sound and transitions; explain how it was likely made, extract its reusable style, or plan a remake."
+    },
+    {
+      "id": "screen-demo-editing",
+      "command": "/screen-demo-editing",
+      "title": "screen-demo-editing",
+      "description": "Clean up a screen recording or software demo: cut loading waits, failed clicks and private details, and crop or zoom to the controls being used."
+    },
+    {
+      "id": "script-based-assembly",
+      "command": "/script-based-assembly",
+      "title": "script-based-assembly",
+      "description": "Arrange existing clips in the order of an approved script or voiceover: match each line to supporting shots and list the lines no footage covers."
+    },
+    {
+      "id": "selects-assembly",
+      "command": "/selects-assembly",
+      "title": "selects-assembly",
+      "description": "Pick the best take among repeated takes or alternate shots of the same moment, keep a backup, and build a selects list or timeline."
+    },
+    {
+      "id": "short-drama-creator",
+      "command": "/short-drama-creator",
+      "title": "Short Drama Creator",
+      "description": "Develop and generate short dramas from an idea, prose, or a script, with timed dialogue, cinematic performance, consistent characters and scenes, and evidence-based quality checks. Supports story development, trial scenes and continued production."
+    },
+    {
+      "id": "signature-launch",
+      "command": "/signature-launch",
+      "title": "Signature Launch",
+      "description": "Make a formal product release or major-update launch film in one fixed, polished house style from the user's product screenshots, recordings or docs, with title cards, number rolls, UI actions, a logo end card, instrumental music and sound effects. Use when the user wants a consistent release video without choosing a look. Renders on the user's computer, needs Python and ffmpeg, and spends no generation credits."
+    },
+    {
+      "id": "smart-reframing",
+      "command": "/smart-reframing",
+      "title": "smart-reframing",
+      "description": "Reframe or crop the frame of one existing video to a new aspect ratio, such as widescreen to vertical or square, keeping subjects, action and on-screen text in frame."
+    },
+    {
+      "id": "sound-design",
+      "command": "/sound-design",
+      "title": "sound-design",
+      "description": "Select, time, and mix sound effects for videos and timeline projects. Not for generating voice, music, custom ambience/foley, or standalone multi-track loudness mastering."
+    },
+    {
+      "id": "space-assets",
+      "command": "/space-assets",
+      "title": "space-assets",
+      "description": "Create editable motion graphics and code videos (animated titles, data animations, diagrams, 3D and footage overlays) and motion-editor effects on Pollo footage (zooms, punches, film looks, slammed text); organize media libraries and editable texts."
+    },
+    {
+      "id": "speed-ramping",
+      "command": "/speed-ramping",
+      "title": "speed-ramping",
+      "description": "Speed ramps, slow motion and fast motion on an action moment in existing footage or an edit."
+    },
+    {
+      "id": "split-screen-layout",
+      "command": "/split-screen-layout",
+      "title": "split-screen-layout",
+      "description": "Split screen, side-by-side and picture-in-picture videos that show two or more clips at once."
+    },
+    {
+      "id": "story-restructuring",
+      "command": "/story-restructuring",
+      "title": "story-restructuring",
+      "description": "Reorder an existing interview, talk or other video edit so its story or argument is easier to follow, without changing what anyone meant."
+    },
+    {
+      "id": "subtitle-localization",
+      "command": "/subtitle-localization",
+      "title": "subtitle-localization",
+      "description": "Translate a video's subtitles or a subtitle file into another language, following a glossary if given, and re-break, shorten and re-time lines to fit reading time."
+    },
+    {
+      "id": "talking-head-editing",
+      "command": "/talking-head-editing",
+      "title": "talking-head-editing",
+      "description": "Tighten a recorded talking-head video: cut filler words, stumbles, bad takes, repeated lines and dead air."
+    },
+    {
+      "id": "template-matching",
+      "command": "/template-matching",
+      "title": "template-matching",
+      "description": "Finds finished-video references in Pollo's inspiration library: when the user asks for example videos or picks or names a library reference, and before the brief or plan of a new video or major revision is written, even when the user never asks. Its Talking Heads references are speech-led videos with the speaker on camera or as voiceover, such as talking-head explainers, vlogs, walk-and-talk tours, interviews, podcasts, presenter overlays and voiceover over footage."
+    },
+    {
+      "id": "testimonial-editing",
+      "command": "/testimonial-editing",
+      "title": "testimonial-editing",
+      "description": "Organize a customer’s problem, experience and result with faithful context and traceable claims."
+    },
+    {
+      "id": "title-and-lower-thirds",
+      "command": "/title-and-lower-thirds",
+      "title": "title-and-lower-thirds",
+      "description": "Titles, chapter cards and name-and-role strips (lower thirds) in a video: wording, order, font, placement and timing."
+    },
+    {
+      "id": "trailer-teaser-editing",
+      "command": "/trailer-teaser-editing",
+      "title": "trailer-teaser-editing",
+      "description": "Edit a trailer, teaser or coming-soon preview from existing footage of a film, series, game or project."
+    },
+    {
+      "id": "transcript-alignment",
+      "command": "/transcript-alignment",
+      "title": "transcript-alignment",
+      "description": "Align speakers, sentence and word times, and uncertain transcription to support text-based editing."
+    },
+    {
+      "id": "transition-design",
+      "command": "/transition-design",
+      "title": "transition-design",
+      "description": "Transitions at the cuts between shots and clip entry or exit animations, such as dissolves, fades, wipes, whip pans and J/L cuts. Use when the user asks for, names or wants to compare transitions. Not for plain clip concatenation, single-shot videos without transitions, image tasks, or audio-only tasks."
+    },
+    {
+      "id": "tutorial-editing",
+      "command": "/tutorial-editing",
+      "title": "tutorial-editing",
+      "description": "Edit recorded demonstrations and narration into a step-by-step how-to tutorial or lesson that viewers can follow along."
+    },
+    {
+      "id": "tvc-video-creation",
+      "command": "/tvc-video-creation",
+      "title": "TVC Video Creation",
+      "description": "Develop and generate a brand or product commercial with a source-backed idea, distinctive visual carrier, purposeful narrative or motif progression, coherent sound/look, creative sequencing and evidence-based quality review. Supports treatments, trials and continued film production."
+    },
+    {
+      "id": "ugc-ad-editing",
+      "command": "/ugc-ad-editing",
+      "title": "ugc-ad-editing",
+      "description": "Edit existing creator footage (a speaker's real experience, product use or demonstration) into a natural, credible UGC ad."
+    },
+    {
+      "id": "video-download",
+      "command": "/video-download",
+      "title": "video-download",
+      "description": "Download a YouTube, TikTok or Instagram video for free on the user's computer with yt-dlp and upload it to Pollo, ready as input for generation and editing. Falls back to extract_from_url (consumes credits) when local download is not possible."
+    },
+    {
+      "id": "voiceover-conforming",
+      "command": "/voiceover-conforming",
+      "title": "voiceover-conforming",
+      "description": "Fit a video's pictures to its narration or voiceover so each line plays over the right image, without cutting sentences short."
+    },
+    {
+      "id": "youtube-download",
+      "command": "/youtube-download",
+      "title": "YouTube Download",
+      "description": "Download a YouTube video for free on the user's computer with yt-dlp and upload it to Pollo, ready as input for generation and editing. Falls back to extract_from_url (consumes credits) when local download is not possible."
+    }
+  ]
+}

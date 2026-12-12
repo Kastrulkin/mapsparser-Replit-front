@@ -98,6 +98,9 @@ from ai_agent_webhooks import ai_webhooks_bp
 from ai_agents_api import ai_agents_api_bp
 from chats_api import chats_bp
 from messengers_api import messengers_bp
+from api.video_generation_api import video_generation_bp
+from api.pollo_connection_api import pollo_connection_bp
+from api.pollo_studio_api import pollo_studio_bp
 from api.services_api import services_bp
 from api.business_types_api import business_types_bp
 from api.growth_api import growth_bp
@@ -294,6 +297,9 @@ if limiter:
         ), 429
 
 # Регистрируем Blueprint'ы сразу после создания app, чтобы они имели приоритет над SPA fallback
+app.register_blueprint(video_generation_bp)
+app.register_blueprint(pollo_connection_bp)
+app.register_blueprint(pollo_studio_bp)
 app.register_blueprint(chatgpt_bp)
 app.register_blueprint(chatgpt_search_bp)
 app.register_blueprint(stripe_bp)
