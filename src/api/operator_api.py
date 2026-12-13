@@ -2681,7 +2681,8 @@ def operator_today():
         if scope.get("kind") == "business" and auth.session_kind == "standard" and not auth.impersonating:
             cursor.execute("SAVEPOINT registration_map_check")
             try:
-                check = registration_map_onboarding.status(cursor, scope["id"], user_id)
+                cabinet = today_branch_setup.owner(cursor, scope["id"], auth.user_id, superadmin=auth.is_superadmin)
+                check = registration_map_onboarding.status(cursor, scope["id"], cabinet["owner_id"] if cabinet else user_id)
                 if check:
                     payload["registration_map_check"] = check
             except Exception:
@@ -2693,7 +2694,7 @@ def operator_today():
                 and not auth.impersonating and "registration_map_check" not in payload and today_map_work.pilot_configured()):
             cursor.execute("SAVEPOINT today_branch_setup")
             try:
-                cabinet = today_branch_setup.owner(cursor, scope["id"], auth.user_id)
+                cabinet = today_branch_setup.owner(cursor, scope["id"], auth.user_id, superadmin=auth.is_superadmin)
                 if cabinet:
                     setup, _ = today_branch_setup.pending_setup(cursor, scope["id"], cabinet)
                     if setup:
@@ -2745,7 +2746,9 @@ def operator_today_branch():
     db = DatabaseManager()
     try:
         cursor = db.conn.cursor()
-        cabinet = today_branch_setup.owner(cursor, business_id, auth.user_id, lock=action != "search")
+        cabinet = today_branch_setup.owner(
+            cursor, business_id, auth.user_id, superadmin=auth.is_superadmin, lock=action != "search",
+        )
         if not cabinet:
             return jsonify({"code": "branch_setup_unavailable"}), 404
         if action == "search":
@@ -2756,7 +2759,7 @@ def operator_today_branch():
                                      external_allowed=bool(current_app.config.get("TODAY_BRANCH_LOOKUP_RATE_LIMITED")))
             return jsonify(branches=result)
         check = today_branch_setup.start(
-            cursor, db.conn, business_id, auth.user_id, cabinet, action, command.get("token"), signer,
+            cursor, db.conn, business_id, cabinet["owner_id"], cabinet, action, command.get("token"), signer,
         )
         if not check:
             db.conn.rollback()
@@ -2782,7 +2785,7 @@ def operator_today_branch():
 @operator_bp.route("/today/registration-map-check", methods=["GET", "POST"])
 def operator_registration_map_check():
     from core.auth_context import AuthContext
-    from services import registration_map_onboarding
+    from services import registration_map_onboarding, today_branch_setup
 
     user_data = require_auth_from_request()
     if not user_data:
@@ -2795,12 +2798,14 @@ def operator_registration_map_check():
     db = DatabaseManager()
     try:
         cursor = db.conn.cursor()
+        cabinet = today_branch_setup.owner(cursor, business_id, auth.user_id, superadmin=auth.is_superadmin)
+        owner_id = cabinet["owner_id"] if cabinet else auth.user_id
         if request.method == "POST":
-            outcome = registration_map_onboarding.retry(cursor, business_id, auth.user_id)
+            outcome = registration_map_onboarding.retry(cursor, business_id, owner_id)
             if outcome != "running":
                 db.conn.rollback()
                 return jsonify({"code": outcome}), 404 if outcome == "not_found" else 409
-        check = registration_map_onboarding.status(cursor, business_id, auth.user_id)
+        check = registration_map_onboarding.status(cursor, business_id, owner_id)
         db.conn.commit()
         return jsonify({"registration_map_check": check})
     except Exception:

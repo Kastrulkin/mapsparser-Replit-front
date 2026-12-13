@@ -12,15 +12,15 @@ def workspace_pilot(business_id):
                 and os.getenv("LOCALOS_MAP_WORK_PILOT_BUSINESS_ID", "").strip() == business_id)
 
 
-def owner(cursor, business_id, user_id, *, lock=False):
-    if not workspace_pilot(business_id):
+def owner(cursor, business_id, user_id, *, superadmin=False, lock=False):
+    if not user_id or not workspace_pilot(business_id):
         return None
     cursor.execute(
-        """SELECT b.name, b.city FROM businesses b
+        """SELECT b.owner_id, b.name, b.city FROM businesses b
            JOIN users u ON u.id=b.owner_id AND u.is_verified IS TRUE
-           WHERE b.id=%s AND b.owner_id=%s AND b.is_active IS NOT FALSE"""
+           WHERE b.id=%s AND (b.owner_id=%s OR %s) AND b.is_active IS NOT FALSE"""
         + (" FOR UPDATE OF b" if lock else ""),
-        (business_id, user_id),
+        (business_id, user_id, superadmin),
     )
     return cursor.fetchone()
 
