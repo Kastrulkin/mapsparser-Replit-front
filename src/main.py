@@ -384,6 +384,13 @@ if limiter:
     )(_registration_lookup_view)
     app.config["REGISTRATION_LOOKUP_RATE_LIMITED"] = True
 
+    _today_branch_lookup = "operator_api.operator_today_branch"
+    _today_branch_view = limiter.limit("12 per minute")(app.view_functions[_today_branch_lookup])
+    app.view_functions[_today_branch_lookup] = limiter.limit(
+        "600 per hour", key_func=lambda: "today_branch_lookup",
+    )(_today_branch_view)
+    app.config["TODAY_BRANCH_LOOKUP_RATE_LIMITED"] = True
+
     _web_tracking_endpoint = "web_tracking_api.receive_tracking_events"
     _web_tracking_view = app.view_functions[_web_tracking_endpoint]
     _web_tracking_view = limiter.limit(

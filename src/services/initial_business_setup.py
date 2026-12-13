@@ -293,6 +293,54 @@ def snapshot(cursor, business_id, source):
     return initial_setup_registry_sources.snapshot(cursor, business_id, source)
 
 
+def mark_branch_workspace(cursor, business_id):
+    if not enabled() or not installed(cursor):
+        return
+    row = load(cursor, business_id, lock=True) or init(cursor, business_id, 'registration')
+    if not row['provisional'] and not row['data'].get('branch_workspace_pilot'):
+        row['data']['branch_workspace_pilot'] = True
+        persist(cursor, row)
+
+
+def adopt_registration_check(cursor, job, card):
+    """Use the already collected public card to prepare the owner's first draft."""
+    if not enabled() or not installed(cursor):
+        return
+    business_id = job['business_id']
+    cursor.execute(
+        """SELECT 1 FROM users u JOIN businesses b ON b.owner_id=u.id
+           WHERE b.id=%s AND u.id=%s AND u.is_verified IS TRUE AND b.is_active IS NOT FALSE""",
+        (business_id, job['user_id']),
+    )
+    if not cursor.fetchone():
+        return
+    profile = read_business(cursor, business_id)
+    if not profile:
+        return
+    row = load(cursor, business_id, lock=True)
+    data = row.get('data', {})
+    if not data.get('branch_workspace_pilot') or row['provisional'] or data.get('registration_check_id') or data.get('saved'):
+        return
+    sources = data.get('sources', {})
+    if any(_link_matches('yandex', item['url'], job['url']) and item['status'] != 'added'
+           for item in sources.values() if not item.get('competitor')):
+        return
+    key = next((key for key, item in sources.items() if not item.get('competitor')
+                and _link_matches('yandex', item['url'], job['url'])), None)
+    if not key:
+        key = register_source(row, job['url'])
+    source = data['sources'][key]
+    result = read_map(source, card)
+    if result['status'] != 'ready':
+        return
+    source.update(result, checked_at=datetime.now(timezone.utc).isoformat())
+    data.update(started=True, registration_check_id=str(job['id']))
+    if source.get('catalog') and not data.get('seo_prepared') and not data.get('draft_job', {}).get('id'):
+        draft_profile = {**profile, **_profile_fill_values(row, profile)}
+        prepare_seo(cursor, row, draft_profile, live_wordstat=False)
+    persist(cursor, row)
+
+
 def setup_map_read_budget_used(cursor, business_id):
     cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE business_id=%s
         AND kind=%s AND jsonb_exists(payload_json,'apify_started') LIMIT 1""", (business_id, JOB_KIND))

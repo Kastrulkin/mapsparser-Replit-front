@@ -3,6 +3,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
 import { api } from '@/services/api';
+import { LanguageProvider } from '@/i18n/LanguageContext';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
 
 type SetupProps = Parameters<typeof InitialSetupChat>[0]['setup'];
@@ -74,6 +75,25 @@ it('retains the map result as the progress moves from SEO to partner search and 
   expect(screen.queryByRole('link', {name: 'Открыть задачу'})).not.toBeInTheDocument();
   expect(screen.getByText('1 запрос')).toBeVisible();
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
+});
+
+it('shows the saved branch check in chat without asking the owner for a link', async () => {
+  const send = vi.fn(async () => true);
+  render(<MemoryRouter><LanguageProvider><InitialSetupChat businessId="check" isStaff={false} onExit={vi.fn()} setup={{
+    state: null, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
+    send, refresh: vi.fn(async () => {}),
+    registrationCheck: {
+      id: 'map-check', business_id: 'check', status: 'completed', updated_at: '2026-12-13T12:00:00Z',
+      listing_url: card.url, branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'улица Савушкина, 127' },
+      result: { reviews: 27, services: 2 },
+    },
+  }} /></LanguageProvider></MemoryRouter>);
+  expect(await screen.findByText('Проверили карточку на Яндекс Картах.', {}, { timeout: 6000 })).toBeVisible();
+  expect(screen.getByText('Оливер · Санкт-Петербург, улица Савушкина, 127')).toBeVisible();
+  expect(screen.getByText('Отзывы · 27 / Услуги · 2')).toBeVisible();
+  expect(screen.getByRole('link', { name: 'К результату на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today?business_id=check');
+  expect(screen.queryByText(/Пришлите ссылку/)).not.toBeInTheDocument();
+  expect(send).not.toHaveBeenCalled();
 });
 
 it('shows recognized photos in chat and lets an editor correct a category', () => {

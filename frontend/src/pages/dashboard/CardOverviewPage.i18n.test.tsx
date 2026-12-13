@@ -216,6 +216,7 @@ describe('CardOverviewPage localization', () => {
     expect(services).toHaveAttribute('aria-selected', 'true');
     expect(platform.compareDocumentPosition(sections) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(await screen.findByText('4.6', { exact: true })).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Результат проверки карт' })).not.toBeInTheDocument();
     expect(screen.getAllByText('Рейтинг', { exact: true })).toHaveLength(1);
 
     fireEvent.click(yandex);

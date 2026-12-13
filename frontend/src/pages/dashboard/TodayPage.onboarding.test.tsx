@@ -6,15 +6,18 @@ import { newAuth } from '@/lib/auth_new';
 import { TodayPage } from './TodayPage';
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+vi.mock(import('@/i18n/LanguageContext.logic'), async importOriginal => ({
+  ...await importOriginal(),
+  useLanguage: () => ({ language: 'ru', setLanguage: vi.fn() }),
+}));
 const ContextRoute = () => <Outlet context={{ currentBusinessId: 'new-business' }} />;
 const renderPage = () => render(<MemoryRouter><Routes><Route element={<ContextRoute />}><Route index element={<TodayPage />} /></Route></Routes></MemoryRouter>);
 const empty = { active_work: [], changes_24h: [], completed_results: [], work_sections: { needs_decision: [], continue_work: [], results: [] } };
 const flags = vi.hoisted(() => ({ funnelHints: false, journeyPostAuthRedirect: false }));
 vi.mock('@/config/featureFlags', () => ({ featureFlags: flags }));
 
-beforeEach(() => { window.localStorage.clear(); vi.mocked(newAuth.makeRequest).mockReset(); flags.funnelHints = false; });
-afterEach(() => { cleanup(); vi.useRealTimers(); });
+beforeEach(() => { vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'new-business'); window.localStorage.clear(); vi.mocked(newAuth.makeRequest).mockReset(); flags.funnelHints = false; });
+afterEach(() => { vi.unstubAllEnvs(); cleanup(); vi.useRealTimers(); });
 
 describe('Today for a newly registered business', () => {
   const check = { id: 'check', updated_at: '2026-12-11T10:00:00Z', listing_url: 'https://yandex.ru/maps/org/1234567890/' };
@@ -36,7 +39,8 @@ describe('Today for a newly registered business', () => {
     );
     expect(screen.getByText('Собрали данные карточки на Яндекс Картах')).toBeVisible();
     expect(screen.getByText(/Отзывы на карте · 7/)).toBeVisible();
-    expect(screen.getByRole('link', { name: 'Открыть на Яндекс Картах' })).toHaveAttribute('href', check.listing_url);
+    expect(screen.getByRole('link', { name: 'Посмотреть разбор' })).toHaveAttribute('href', '/dashboard/operator?setup=1&business_id=new-business');
+    expect(screen.getByRole('link', { name: 'Карточка и отзывы' })).toHaveAttribute('href', '/dashboard/card?business_id=new-business');
     await act(async () => { await vi.advanceTimersByTimeAsync(16000); });
     expect(newAuth.makeRequest).toHaveBeenCalledTimes(3);
   });
@@ -76,6 +80,47 @@ describe('Today for a newly registered business', () => {
     expect(screen.getByRole('heading', { name: 'Разберём результаты проверки карточки' })).toBeVisible();
     expect(screen.queryByRole('heading', { name: 'Подготовьте следующий материал' })).not.toBeInTheDocument();
     expect(vi.mocked(newAuth.makeRequest).mock.calls.filter(([path]) => path === route)).toHaveLength(2);
+  });
+
+  it('replaces the profile detour with branch selection and starts the check on Today', async () => {
+    const branch = { name: 'Оливер', city: 'Санкт-Петербург', address: 'Санкт-Петербург, улица Савушкина, 127', token: 'chosen' };
+    const legacy = { id: 'growth:settings', title: 'Добавьте площадку для проверки', status: 'blocked',
+      action: { url: '/dashboard/profile' } };
+    vi.mocked(newAuth.makeRequest)
+      .mockResolvedValueOnce({ ...empty, branch_setup: { status: 'needs_selection', ...branch },
+        work_sections: { ...empty.work_sections, needs_decision: [legacy] } })
+      .mockResolvedValueOnce({ branches: [branch] })
+      .mockResolvedValueOnce({ registration_map_check: { ...check, status: 'running', branch } });
+
+    renderPage();
+    const find = await screen.findByRole('button', { name: 'Найти филиал' });
+    expect(screen.queryByText(legacy.title)).not.toBeInTheDocument();
+    fireEvent.click(find);
+    const result = await screen.findByRole('button', { name: /Савушкина, 127/ });
+    expect(result).toHaveTextContent('Санкт-Петербург, улица Савушкина, 127');
+    expect(result).not.toHaveTextContent('Санкт-Петербург, Санкт-Петербург');
+    fireEvent.click(result);
+    expect(await screen.findByRole('heading', { name: 'Проверяем карточку на Яндекс Картах' })).toBeVisible();
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(newAuth.makeRequest).toHaveBeenLastCalledWith('/operator/today/branch?business_id=new-business',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ action: 'select', token: branch.token }) }));
+  });
+
+  it('starts the check for a saved branch and retries launch with the same branch', async () => {
+    const branch = { name: 'Оливер', city: 'Санкт-Петербург', address: 'улица Савушкина, 127' };
+    vi.mocked(newAuth.makeRequest)
+      .mockResolvedValueOnce({ ...empty, branch_setup: { status: 'selected', ...branch } })
+      .mockRejectedValueOnce(new Error('request interrupted'))
+      .mockResolvedValueOnce({ registration_map_check: { ...check, status: 'running', branch } });
+
+    renderPage();
+    const retry = await screen.findByRole('button', { name: 'Повторить проверку' });
+    expect(screen.queryByRole('button', { name: 'Найти филиал' })).not.toBeInTheDocument();
+    fireEvent.click(retry);
+    expect(await screen.findByRole('heading', { name: 'Проверяем карточку на Яндекс Картах' })).toBeVisible();
+    const launches = vi.mocked(newAuth.makeRequest).mock.calls.filter(([url]) => url === '/operator/today/branch?business_id=new-business');
+    expect(launches.map(([, request]) => request?.body)).toEqual(['{"action":"resume"}', '{"action":"resume"}']);
   });
 
   it('does not present plan restrictions as temporary failures', async () => {

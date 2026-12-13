@@ -129,6 +129,25 @@ def staff_availability():
         db.rollback_and_close()
 
 
+def registration_review(cursor, business_id, actor):
+    from core.auth_context import AuthContext
+    from services import registration_map_onboarding
+    from services.today_branch_setup import workspace_pilot
+
+    auth = AuthContext.from_session(actor)
+    if auth.session_kind != 'standard' or auth.impersonating or not workspace_pilot(business_id):
+        return None
+    cursor.execute('SAVEPOINT initial_setup_registration_review')
+    try:
+        return registration_map_onboarding.status(cursor, business_id, auth.user_id)
+    except Exception:
+        cursor.execute('ROLLBACK TO SAVEPOINT initial_setup_registration_review')
+        logger.exception('Unable to load the first registration check in Chat')
+        return None
+    finally:
+        cursor.execute('RELEASE SAVEPOINT initial_setup_registration_review')
+
+
 @initial_setup_bp.route('/<business_id>', methods=['GET', 'POST'])
 def business_setup(business_id):
     actor = require_auth_from_request()
@@ -137,8 +156,10 @@ def business_setup(business_id):
     db = DatabaseManager()
     try:
         cursor = db.conn.cursor()
+        check = registration_review(cursor, business_id, actor) if request.method == 'GET' else None
+        initial_result = {'registration_map_check': check} if check else {}
         if not setup.actor_allowed(cursor, business_id, actor):
-            return reply({'available': False})
+            return reply({'available': False, **initial_result})
         roles = actor_roles(cursor, business_id, actor)
         if not roles_allow(roles, 'business.read'):
             return reply({'error': 'Нет доступа к компании.'}, 403)
@@ -148,7 +169,7 @@ def business_setup(business_id):
             profile = setup.read_business(cursor, business_id)
             if not profile:
                 return reply({'error': 'Компания недоступна.'}, 404)
-            return reply({'available': True, 'can_edit': can_edit,
+            return reply({'available': True, 'can_edit': can_edit, **initial_result,
                           'network_business_id': business_id if profile.get('network_id') == business_id else None,
                           'can_enable_network': initial_setup_network.can_enable(cursor, profile, actor, row),
                           'setup': setup_for_viewer(cursor, row, profile, can_edit, actor['user_id'])})

@@ -1,4 +1,7 @@
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
+import { FunnelHint } from '@/components/dashboard/FunnelHint';
+import { branchAddressLabel } from '@/lib/registrationBranch';
+import type { RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -70,7 +73,7 @@ type Setup = {
   comparisons: Comparison[];
   activity: { message: string; reply: string; at: string }[];
 };
-type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null; can_enable_network?: boolean };
+type SetupResponse = { available: boolean; registration_map_check?: RegistrationMapCheck; can_edit?: boolean; setup?: Setup | null; message?: string; network_business_id?: string | null; can_enable_network?: boolean };
 type Action = { action: string; category?: string; key?: string; message?: string; name?: string; description?: string; text?: string; auto?: boolean; confirmed?: boolean };
 type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
@@ -138,7 +141,9 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
 
   const state = context && data?.setup?.business_id === context ? data.setup : null;
   const { reading, working, searchingOpportunities } = setupRunState(state);
-  const polling = working || searchingOpportunities;
+  const registrationCheck = context && data?.registration_map_check?.business_id === context
+    ? data.registration_map_check : undefined;
+  const polling = working || searchingOpportunities || registrationCheck?.status === 'running';
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();
@@ -167,7 +172,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
     try {
       const result = await api.post(setupUrl(context), { ...action, revision: state?.revision });
       if (!isCurrent()) return false;
-      setData(result.data);
+      setData(current => ({ ...result.data, registration_map_check: current?.registration_map_check }));
       const submittedMessage = action.action === 'message' || action.action === 'start';
       if (!submittedMessage) setNotice(result.data.message || '');
       return result.data.available;
@@ -183,7 +188,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
       }
     }
   };
-  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh,
+  return { state, registrationCheck, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh,
     networkBusinessId: data?.network_business_id === context ? context : null,
     canEnableNetwork: data?.can_enable_network === true, networkRequest };
 }
@@ -707,9 +712,34 @@ function EnableNetwork({ setup }: { setup: Pick<SetupController, 'busy' | 'error
   </AlertDialog>;
 }
 
-export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onRestartDismiss, networkRequested }: {
-  setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork'>
-    & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork'>>;
+function FirstListingReview({ check, businessId, changes }: {
+  check: RegistrationMapCheck; businessId: string; changes: number;
+}) {
+  const branch = check.branch;
+  const metrics = [
+    check.result?.reviews == null ? null : `Отзывы · ${check.result.reviews}`,
+    check.result?.services == null ? null : `Услуги · ${check.result.services}`,
+  ].filter(Boolean);
+  return <SetupReply active={check.status === 'running'}>
+    <div role="status" className="space-y-1 break-words">
+      {branch && <p className="text-muted-foreground">{branch.name} · {branchAddressLabel(branch)}</p>}
+      {check.status === 'completed' ? <>
+        <p>Проверили карточку на Яндекс Картах.</p>
+        {metrics.length > 0 && <p>{metrics.join(' / ')}</p>}
+        {changes > 0 && <p>Подготовили {counted(changes, 'правку', 'правки', 'правок')}. Их можно открыть ниже.</p>}
+      </> : <p>{check.status === 'running' ? 'Проверяем карточку на Яндекс Картах. Разбор появится здесь.'
+        : 'Данные карточки пока недоступны. На «Сегодня» можно проверить статус.'}</p>}
+    </div>
+    {check.status !== 'running' && <Button asChild size="sm" variant="link" className="min-h-11 px-0 font-normal">
+      <Link to={companyUrl('/dashboard/today', businessId)}>К результату на «Сегодня»</Link>
+    </Button>}
+  </SetupReply>;
+}
+
+export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRequested, onRestartDismiss, networkRequested }: {
+  setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork' | 'registrationCheck'>
+    & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork' | 'registrationCheck'>>;
+  businessId?: string;
   isStaff: boolean;
   onExit: () => void;
   restartRequested?: boolean;
@@ -717,7 +747,17 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
   onRestartDismiss?: () => void;
 }) {
   const { state, send, available, loading, canEdit, error, notice, busy } = setup;
+  const check = networkRequested || setup.networkBusinessId ? undefined : setup.registrationCheck;
+  const run = setupRunState(state);
+  const changes = run.review && state
+    ? state.services.filter(service => service.proposed !== service.original || service.proposed_description !== service.description).length
+    : 0;
+  const review = check && businessId && <FirstListingReview check={check} businessId={businessId} changes={changes} />;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
+  if (available !== true && review) return <section aria-label="Разбор карточки" className="mx-auto max-w-4xl space-y-3">
+    {review}
+    {check?.status === 'completed' && <FunnelHint surface="progress" />}
+  </section>;
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
     {error && <Button variant="outline" onClick={() => void setup.refresh()}>Повторить</Button>}
     <Button variant="ghost" onClick={onExit}>Вернуться к рабочему чату</Button></div>;
@@ -734,10 +774,9 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     </SetupReply>
   </section>;
 
-  const run = setupRunState(state);
   const ownCabinet = state?.viewer_is_owner === true && !state.provisional;
   const forClient = isStaff && !ownCabinet;
-  const sentSources = state?.sources.filter(source => !source.found_on) ?? [];
+  const sentSources = state?.sources.filter(source => !source.found_on && (!check || source.provider !== 'yandex')) ?? [];
   const activity = state?.activity.filter(item => item.message !== 'Добавлены ссылки к настройке') ?? [];
   const hasAddedSources = state?.sources.some(source => source.status === 'added');
   const hasResults = state?.sources.some(source => source.status === 'ready');
@@ -750,12 +789,14 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
       <h2 id="initial-setup-title" className="text-sm font-semibold">{setup.networkBusinessId ? 'Первичная настройка сети' : 'Первичная настройка'}</h2>
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
+    {review}
+    {check?.status === 'completed' && changes === 0 && <FunnelHint surface="progress" />}
     {!setup.networkBusinessId && state?.opportunities && <section aria-label="Партнёрства" className="space-y-2 border-b pb-3">
       <h3 className="px-1 text-sm font-semibold">Партнёрства</h3>
       {run.searchingOpportunities ? <SetupReply active><p role="status">Ищем партнёров рядом…</p></SetupReply>
         : <OpportunityReplies opportunities={state.opportunities} />}
     </section>}
-    {!setup.networkBusinessId && !state?.sources.length && !state?.saved && !run.working && <SetupReply>
+    {!check && !setup.networkBusinessId && !state?.sources.length && !state?.saved && !run.working && <SetupReply>
       <p>Пришлите ссылку на карты, сайт или соцсеть.</p>
       {canEdit && !state?.started && <Button size="sm" variant="ghost" disabled={busy} onClick={() => void send({ action: 'start' })}>Начать без ссылки</Button>}
     </SetupReply>}
@@ -777,7 +818,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
     {notice && !run.working && !(state?.saved && notice.startsWith('Данные сохранены.')) && <SetupReply><p role="status">{notice}</p></SetupReply>}
-    {state && !run.working && run.waitingForSource && <SetupReply><p>Для черновика нужна ссылка, которую получится прочитать. Попробуйте сайт или соцсеть.</p></SetupReply>}
+    {!check && state && !run.working && run.waitingForSource && <SetupReply><p>Для черновика нужна ссылка, которую получится прочитать. Попробуйте сайт или соцсеть.</p></SetupReply>}
     {state && canPrepare && (hasAddedSources || run.preparingFailed || hasResults || hasCompanyDetails || activity.length > 0) && <SetupReply>
       <p>{run.preparingFailed ? 'Не удалось подготовить черновик.' : hasAddedSources ? 'Есть ссылки для чтения.' : 'Можно подготовить черновик кабинета.'}</p>
       <Button size="sm" disabled={busy} onClick={() => void send({

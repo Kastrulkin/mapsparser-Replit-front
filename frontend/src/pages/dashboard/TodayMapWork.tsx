@@ -339,7 +339,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   </>;
 }
 
-export function CardMapWork({ businessId, ru }: { businessId: string; ru: boolean }) {
+export function CardMapWork({ businessId, ru, highlight = false }: { businessId: string; ru: boolean; highlight?: boolean }) {
   const query = new URLSearchParams({ scope_type: 'business', scope_id: businessId }).toString();
   const [data, setData] = useState<MapWorkOverview | null>(null);
   const [refreshVersion, setRefreshVersion] = useState(0);
@@ -358,9 +358,14 @@ export function CardMapWork({ businessId, ru }: { businessId: string; ru: boolea
 
   if (!data) return null;
   const refresh = () => setRefreshVersion(current => current + 1);
-  return <>
+  const requests = <>
     <TodayMapWork data={data} scopeQuery={query} part="services" ru={ru} onChange={setData} refresh={refresh} />
     <TodayMapWork data={data} scopeQuery={query} part="attention" ru={ru} onChange={setData} refresh={refresh} />
     <TodayMapWork data={data} scopeQuery={query} part="other" ru={ru} onChange={setData} refresh={refresh} />
   </>;
+  if (!highlight || !data.offers.length) return requests;
+  return <section aria-labelledby="card-map-work-heading" className="space-y-2">
+    <h2 id="card-map-work-heading" className="text-lg font-normal">{ru ? 'Можно поручить LocalOS' : 'Request help from LocalOS'}</h2>
+    {requests}
+  </section>;
 }

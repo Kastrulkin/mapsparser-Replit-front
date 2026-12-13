@@ -1,3 +1,5 @@
+import type { MapWorkOverview } from './TodayMapWork';
+import type { BranchSetup } from './TodayBranchSetup';
 import type { RegistrationMapCheck } from './TodayRegistrationMapCheck';
 import type { JourneyAction } from '@/lib/leadJourney';
 export type Mission = { id?: string; title: string; reason: string; expected_outcome: string; cta_label: string; screen?: string; cta_url?: string; plan_id?: string; item_id?: string; target_scope?: { kind?: string; id?: string } };
@@ -17,6 +19,9 @@ export type PriorityProposal = { id: string; flow: TodayPreference['primary_flow
 type ProblemLocation = { business_id: string; business_name: string; problem?: string; data_health_status?: string; focus_action?: Mission | null };
 export type TodayOverview = {
   registration_map_check?: RegistrationMapCheck | null;
+  branch_setup?: BranchSetup;
+  map_work?: MapWorkOverview;
+  map_work_unavailable?: boolean;
   as_of?: string; timezone?: string;
   focus_action?: Mission | null;
   journey_actions?: JourneyAction[];
@@ -103,13 +108,15 @@ export const todayResultHighlights = (overview: TodayOverview, results: TodayIte
   return { items: recent, recent: recent.length > 0 };
 };
 
-export const workSections = (overview: TodayOverview, observedAt: number) => {
+export const workSections = (overview: TodayOverview, observedAt: number, workspacePilot = false) => {
   const sections = overview.work_sections;
   const current = sections
     ? [...(sections.needs_decision || []).filter(item => !isPreparedPost(item)).map(item => ({ ...item, requires_decision: true })), ...(sections.continue_work || [])]
     : overview.active_work || [];
   const unique = [...new Map([...current].reverse().map(item => [workIdentity(item), { ...item, status: item.work_status || item.status }])).values()]
-    .filter(item => !completedStatuses.has(item.status || '') && !isPreparedPost(item) && !isInternalCreatorGap(item));
+    .filter(item => !completedStatuses.has(item.status || '') && !isPreparedPost(item) && !isInternalCreatorGap(item))
+    .filter(item => !(workspacePilot && (overview.branch_setup || overview.registration_map_check))
+      || !(item.message_code === 'add_provider' || item.id.endsWith(':select-provider') || item.id === 'growth:settings'));
   const ordered = orderWork(unique, overview.preference?.primary_flow, observedAt);
   const decisions = ordered.filter(needsHuman);
   const continuing = ordered.filter(item => !needsHuman(item));

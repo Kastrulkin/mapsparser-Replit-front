@@ -88,6 +88,7 @@ const isDiskImportRequest = (input: RequestInfo | URL) => String(input).includes
 describe('Content page DOM ownership', () => {
   afterEach(() => {
     vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
   });
 
   beforeEach(() => {
@@ -104,6 +105,24 @@ describe('Content page DOM ownership', () => {
       if (path.endsWith('/generate-draft')) return new Promise(() => undefined);
       return {};
     });
+  });
+
+  it('offers one first step when the calendar has no plan', async () => {
+    vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'business-1');
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => {
+      if (path.startsWith('/content-plans/context')) return { context: {} };
+      if (path.startsWith('/content-plans?')) return { plans: [] };
+      return {};
+    });
+    renderContentPage();
+    const create = await screen.findByRole('button', { name: 'Создать первый план' }, { timeout: 6000 });
+    expect(screen.getAllByRole('button', { name: /Создать.*план/ })).toEqual([create]);
+    const settings = screen.getByText('Источники и настройки контента', { exact: true }).closest('details');
+    expect(settings).toBeInTheDocument();
+    expect(settings).not.toHaveAttribute('open');
+    fireEvent.click(create);
+    expect(await screen.findByRole('dialog', { name: 'Создать контент-план' }, { timeout: 6000 })).toBeVisible();
+    expect(vi.mocked(newAuth.makeRequest).mock.calls.some(([path]) => path === '/content-plans/generate')).toBe(false);
   });
 
   it('does not crash when a browser translator encounters a draft action label', async () => {

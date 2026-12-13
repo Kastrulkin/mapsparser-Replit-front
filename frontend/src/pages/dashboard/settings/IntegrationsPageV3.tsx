@@ -1,3 +1,4 @@
+import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
 import { AppearanceSettings } from '@/components/dashboard/AppearanceSettings';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { ConnectionHelpButton } from '@/components/ConnectionHelpButton';
@@ -1243,7 +1244,7 @@ export const IntegrationsPageV3 = ({ currentBusinessId, currentBusiness, demoMod
               </div>
               <div className="divide-y divide-slate-100">
                 {groupServices.map((service) => (
-                  <ServiceRow key={service.id} service={service} active={service.id === activeServiceId} onOpen={setActiveServiceId} />
+                  <ServiceRow key={service.id} service={service} active={service.id === activeServiceId} onOpen={setActiveServiceId} workspacePilot={!demoMode && senderScope === 'business' && isBranchWorkspacePilot(currentBusinessId)} />
                 ))}
               </div>
             </section>
@@ -1312,12 +1313,17 @@ const ServiceRow = ({
   service,
   active,
   onOpen,
+  workspacePilot,
 }: {
   service: ServiceConnection;
   active: boolean;
   onOpen: (id: string) => void;
+  workspacePilot: boolean;
 }) => {
   const Icon = serviceIcon(service.id);
+  const action = service.primaryAction.label;
+  const visibleLabel = workspacePilot && (action === 'Подключить' || action === 'Настроить') ? `${action} ${service.name}` : action;
+  const accessibleLabel = visibleLabel === action ? `${action} · ${service.name}` : visibleLabel;
   return (
     <article
       className={cn(
@@ -1345,8 +1351,9 @@ const ServiceRow = ({
       <ServiceStatusBadge status={service.status} />
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:flex-col md:items-stretch">
         <div className="truncate text-sm text-slate-600">{service.nextAction}</div>
-        <Button type="button" onClick={() => onOpen(service.id)} className="min-h-11 rounded-lg px-4">
-          {service.primaryAction.label}
+        <Button type="button" onClick={() => onOpen(service.id)} aria-label={workspacePilot ? accessibleLabel : undefined}
+          className={workspacePilot ? "min-h-11 whitespace-normal rounded-lg px-3 text-center" : "min-h-11 rounded-lg px-4"}>
+          {visibleLabel}
         </Button>
       </div>
     </article>

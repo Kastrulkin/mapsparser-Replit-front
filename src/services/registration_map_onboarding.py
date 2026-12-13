@@ -1,6 +1,8 @@
 """Owner-facing status of the first Yandex check started by registration."""
 
 import json
+import logging
+import os
 import uuid
 
 from psycopg2.extras import Json
@@ -10,15 +12,21 @@ from parsequeue_status import STATUS_AWAITING_REGISTRATION_EMAIL
 from services.registration_business_lookup import _map_identity
 
 
+logger = logging.getLogger(__name__)
+
+
 def claim_registration_job(cursor, email):
     """Use the same queue and locks while keeping the pilot worker scoped."""
+    cursor.execute("SELECT to_regclass('initial_business_setups') AS present")
+    marker = """ OR EXISTS (SELECT 1 FROM initial_business_setups s
+                             WHERE s.business_id=b.id AND s.data->>'branch_workspace_pilot'='true' AND NOT s.provisional)""" if cursor.fetchone()["present"] else ""
     cursor.execute(
-        """WITH next_job AS (
+        f"""WITH next_job AS (
             SELECT q.id, q.status
             FROM parsequeue q
             JOIN users u ON u.id=q.user_id AND u.is_verified IS TRUE
             JOIN businesses b ON b.id=q.business_id AND b.owner_id=u.id
-            WHERE lower(u.email)=%s AND b.is_active IS NOT FALSE
+            WHERE (lower(u.email)=%s{marker}) AND b.is_active IS NOT FALSE
               AND q.source=%s AND q.task_type='parse_card'
               AND q.company_location_id IS NOT NULL AND q.external_profile_id IS NOT NULL
               AND q.created_at > CURRENT_TIMESTAMP - INTERVAL '14 days'
@@ -56,14 +64,16 @@ def save_registration_snapshot(cursor, job, card):
     details = {"registration_check_id": job["id"], "snapshot_type": "metrics_update"}
     if "reviews_count" in card:
         details["reviews_count_verified"] = True
+    pilot = has_workspace_marker(cursor, job["business_id"])
+    products = service_items(card.get("products") or card.get("services")) if pilot else []
     cursor.execute(
-        """INSERT INTO cards (id,business_id,url,title,address,rating,reviews_count,categories,overview,
+        """INSERT INTO cards (id,business_id,url,title,address,rating,reviews_count,categories,overview,products,
                               company_location_id,external_profile_id,version,is_latest,created_at)
-           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,CURRENT_TIMESTAMP)""",
+           VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,CURRENT_TIMESTAMP)""",
         (
             str(uuid.uuid4()), job["business_id"], job["url"], card["title"], card["address"],
             card["rating"] or None, card.get("reviews_count"), Json(card["categories"]), Json(details),
-            job["company_location_id"], job["external_profile_id"], version["version"], version["is_latest"],
+            Json(products) if products else None, job["company_location_id"], job["external_profile_id"], version["version"], version["is_latest"],
         ),
     )
     cursor.execute(
@@ -71,17 +81,62 @@ def save_registration_snapshot(cursor, job, card):
                error_message=NULL, warnings=NULL, retry_after=NULL WHERE id=%s""",
         (job["id"],),
     )
+    if pilot:
+        _prepare_initial_review(cursor, job, {**card, "products": products})
     return True
+
+
+def has_workspace_marker(cursor, business_id):
+    if os.getenv("LOCALOS_INITIAL_SETUP_ENABLED", "").lower() not in ("1", "true", "yes"):
+        return False
+    cursor.execute("SELECT to_regclass('initial_business_setups') AS present")
+    if not cursor.fetchone()["present"]:
+        return False
+    cursor.execute(
+        """SELECT 1 FROM initial_business_setups
+           WHERE business_id=%s AND data->>'branch_workspace_pilot'='true' AND NOT provisional""",
+        (business_id,),
+    )
+    return bool(cursor.fetchone())
+
+
+def service_items(value):
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return []
+    if isinstance(value, dict):
+        return [{"category": category, "items": items} for category, items in value.items() if isinstance(items, list)]
+    return value if isinstance(value, list) else []
+
+
+def _prepare_initial_review(cursor, job, card):
+    if os.getenv("LOCALOS_INITIAL_SETUP_ENABLED", "").lower() not in ("1", "true", "yes"):
+        return
+    cursor.execute("SAVEPOINT registration_setup_draft")
+    try:
+        from services.initial_business_setup import adopt_registration_check
+        adopt_registration_check(cursor, job, card)
+    except Exception:
+        cursor.execute("ROLLBACK TO SAVEPOINT registration_setup_draft")
+        logger.exception("Unable to add the first map snapshot to initial setup")
+    finally:
+        cursor.execute("RELEASE SAVEPOINT registration_setup_draft")
 
 
 def _job(cursor, business_id, user_id, *, lock=False):
     cursor.execute(
         """
         SELECT q.id, q.business_id, q.status, q.url, q.created_at, q.updated_at,
+               COALESCE(NULLIF(TRIM(l.display_name), ''), c.canonical_name) AS branch_name,
+               l.city AS branch_city, l.address AS branch_address,
                q.company_location_id, q.external_profile_id,
                q.updated_at <= CURRENT_TIMESTAMP - INTERVAL '30 seconds' AS can_retry
         FROM parsequeue q
         JOIN businesses b ON b.id = q.business_id
+        LEFT JOIN company_locations l ON l.id = q.company_location_id
+        LEFT JOIN companies c ON c.id = l.company_id
         WHERE q.business_id = %s AND q.user_id = %s AND q.user_id = b.owner_id
           AND b.is_active IS NOT FALSE AND q.source = %s AND q.task_type = 'parse_card'
           AND q.company_location_id IS NOT NULL AND q.external_profile_id IS NOT NULL
@@ -111,22 +166,20 @@ def _snapshot(cursor, job):
     row = cursor.fetchone()
     if not row:
         return None
-    products = row["products"]
-    if isinstance(products, str):
-        try:
-            products = json.loads(products)
-        except ValueError:
-            products = None
     result = {}
     if isinstance(row["reviews_count"], int) and (row["reviews_count"] > 0 or row["reviews_count_verified"] is True):
         result["reviews"] = row["reviews_count"]
-    if isinstance(products, list):
-        service_count = sum(
-            len(group["items"]) for group in products
-            if isinstance(group, dict) and isinstance(group.get("items"), list)
-        )
-        if service_count:
-            result["services"] = service_count
+    services = 0
+    for entry in service_items(row["products"]):
+        if not isinstance(entry, dict):
+            continue
+        items = entry.get("items")
+        if isinstance(items, list):
+            services += sum(1 for item in items if isinstance(item, dict) and (item.get("name") or item.get("title")))
+        elif entry.get("name") or entry.get("title"):
+            services += 1
+    if services:
+        result["services"] = services
     return result
 
 
@@ -134,7 +187,12 @@ def status(cursor, business_id, user_id):
     job = _job(cursor, business_id, user_id)
     if not job:
         return None
-    report = {"id": job["id"], "updated_at": job["updated_at"].isoformat(), "listing_url": job["url"]}
+    report = {"id": job["id"], "business_id": job["business_id"], "updated_at": job["updated_at"].isoformat(),
+              "listing_url": job["url"]}
+    if job["branch_name"] and job["branch_address"]:
+        report["branch"] = {
+            "name": job["branch_name"], "city": job["branch_city"] or "", "address": job["branch_address"],
+        }
     if job["status"] in {"pending", "processing", "queued", "running"}:
         return {**report, "status": "running"}
     if job["status"] in {"completed", "done"}:

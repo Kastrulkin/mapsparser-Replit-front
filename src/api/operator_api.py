@@ -12,7 +12,7 @@ import uuid
 from datetime import date, datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, current_app, jsonify, request
 
 from auth_system import create_session
 from core.auth_helpers import require_auth_from_request, verify_business_access, verify_business_write_access
@@ -2676,7 +2676,7 @@ def operator_today():
         user_id = str(user_data.get("user_id") or user_data.get("id") or "")
         payload = build_mobile_today(cursor, scope=scope, user_id=user_id)
         from core.auth_context import AuthContext
-        from services import registration_map_onboarding, today_map_work
+        from services import registration_map_onboarding, today_branch_setup, today_map_work
         auth = AuthContext.from_session(user_data)
         if scope.get("kind") == "business" and auth.session_kind == "standard" and not auth.impersonating:
             cursor.execute("SAVEPOINT registration_map_check")
@@ -2689,6 +2689,20 @@ def operator_today():
                 logger.exception("Unable to load registration map check")
             finally:
                 cursor.execute("RELEASE SAVEPOINT registration_map_check")
+        if (scope.get("kind") == "business" and auth.session_kind == "standard"
+                and not auth.impersonating and "registration_map_check" not in payload and today_map_work.pilot_configured()):
+            cursor.execute("SAVEPOINT today_branch_setup")
+            try:
+                cabinet = today_branch_setup.owner(cursor, scope["id"], auth.user_id)
+                if cabinet:
+                    setup, _ = today_branch_setup.pending_setup(cursor, scope["id"], cabinet)
+                    if setup:
+                        payload["branch_setup"] = setup
+            except Exception:
+                cursor.execute("ROLLBACK TO SAVEPOINT today_branch_setup")
+                logger.exception("Unable to load Today branch setup")
+            finally:
+                cursor.execute("RELEASE SAVEPOINT today_branch_setup")
         if auth.session_kind != "demo" and not auth.impersonating and today_map_work.pilot_configured():
             cursor.execute("SAVEPOINT today_map_work_read")
             try:
@@ -2701,6 +2715,66 @@ def operator_today():
             finally:
                 cursor.execute("RELEASE SAVEPOINT today_map_work_read")
         return jsonify({"success": True, **payload})
+    finally:
+        db.close()
+
+
+@operator_bp.post("/today/branch")
+def operator_today_branch():
+    from core.auth_context import AuthContext
+    from services import registration_business_lookup as branches
+    from services import today_branch_setup
+
+    user_data = require_auth_from_request()
+    if not user_data:
+        return jsonify({"code": "auth_required"}), 401
+    auth = AuthContext.from_session(user_data)
+    business_id = request.args.get("business_id", "").strip()
+    if not business_id or len(business_id) > 128 or auth.session_kind != "standard" or auth.impersonating:
+        return jsonify({"code": "branch_setup_unavailable"}), 404
+    if request.content_length and request.content_length > 2048:
+        return jsonify({"code": "invalid_search_input"}), 413
+    command = request.get_json(silent=True)
+    action = command.get("action") if isinstance(command, dict) else None
+    if action not in ("search", "select", "resume"):
+        return jsonify({"code": "invalid_action"}), 400
+    signer = branches.serializer(current_app.secret_key)
+    if not signer:
+        return jsonify({"code": "branch_setup_unavailable"}), 503
+
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        cabinet = today_branch_setup.owner(cursor, business_id, auth.user_id, lock=action != "search")
+        if not cabinet:
+            return jsonify({"code": "branch_setup_unavailable"}), 404
+        if action == "search":
+            name = branches.search_input(command.get("name"), 2)
+            city = branches.search_input(command.get("city", ""), 0)
+            db.conn.rollback()
+            result = branches.lookup(name, city, signer,
+                                     external_allowed=bool(current_app.config.get("TODAY_BRANCH_LOOKUP_RATE_LIMITED")))
+            return jsonify(branches=result)
+        check = today_branch_setup.start(
+            cursor, db.conn, business_id, auth.user_id, cabinet, action, command.get("token"), signer,
+        )
+        if not check:
+            db.conn.rollback()
+            return jsonify({"code": "branch_selection_changed"}), 409
+        db.conn.commit()
+        return jsonify(registration_map_check=check)
+    except branches.SelectionError:
+        db.conn.rollback()
+        return jsonify({"code": "branch_selection_expired"}), 409
+    except ValueError:
+        db.conn.rollback()
+        return jsonify({"code": "invalid_search_input"}), 400
+    except branches.SearchUnavailable:
+        return jsonify({"code": "business_lookup_unavailable"}), 503
+    except Exception:
+        db.conn.rollback()
+        logger.exception("Today branch setup request failed")
+        return jsonify({"code": "branch_setup_unavailable"}), 503
     finally:
         db.close()
 

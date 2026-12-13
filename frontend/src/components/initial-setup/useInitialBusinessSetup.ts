@@ -1,3 +1,4 @@
+import type { RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { setupRunState } from './SetupRunProgress';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/services/api';
@@ -65,7 +66,7 @@ export type Setup = {
   comparisons: Comparison[];
   activity: { message: string; reply: string; at: string }[];
 };
-type SetupResponse = { available: boolean; can_edit?: boolean; setup?: Setup | null; message?: string };
+type SetupResponse = { available: boolean; registration_map_check?: RegistrationMapCheck; can_edit?: boolean; setup?: Setup | null; message?: string };
 export type Action = { action: string; key?: string; message?: string; name?: string; description?: string; text?: string; category?: string };
 export type Invite = { email: string; invite_url?: string; login_path?: string; existing_account: boolean };
 
@@ -124,7 +125,9 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   }, [context, refresh]);
 
   const state = context && data?.setup?.business_id === context ? data.setup : null;
-  const { reading, working: polling } = setupRunState(state);
+  const registrationCheck = context && data?.registration_map_check?.business_id === context ? data.registration_map_check : undefined;
+  const { reading, working } = setupRunState(state);
+  const polling = working || registrationCheck?.status === 'running';
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();
@@ -146,7 +149,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
     try {
       const result = await api.post(setupUrl(context), { ...action, revision: state?.revision });
       if (!isCurrent()) return false;
-      setData(result.data);
+      setData(current => ({ ...result.data, registration_map_check: current?.registration_map_check }));
       setNotice(result.data.message || '');
       return result.data.available;
     } catch (err) {
@@ -161,5 +164,5 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
       }
     }
   };
-  return { state, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh };
+  return { state, registrationCheck, available: data?.available, canEdit: state?.can_edit ?? data?.can_edit ?? false, error, busy, loading, notice, reading, send, refresh };
 }

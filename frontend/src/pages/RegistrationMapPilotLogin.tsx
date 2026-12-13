@@ -9,21 +9,7 @@ import Footer from "../components/Footer";
 import { Button } from "../components/ui/button";
 import { newAuth } from "../lib/auth_new";
 
-type RegistrationBranch = {
-  name: string;
-  address: string;
-  city: string;
-  country: string | null;
-  token: string;
-};
-
-function branchAddressLabel({ city, address }: RegistrationBranch) {
-  const locality = city.trim();
-  const streetAddress = address.trim();
-  const firstPart = streetAddress.split(',', 1)[0].trim();
-  if (firstPart.toLowerCase() === locality.toLowerCase()) return streetAddress;
-  return [locality, streetAddress].filter(Boolean).join(', ');
-}
+import { branchAddressLabel, type RegistrationBranch } from '@/lib/registrationBranch';
 
 const Login = () => {
   const [searchParams, setSearchParams] = useSearchParams();

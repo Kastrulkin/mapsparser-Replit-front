@@ -1,3 +1,5 @@
+import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
+import { calendarEmptyCopy } from '@/i18n/calendarCardCopy';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { DiskImportPanel } from '@/components/DiskImportPanel';
 import { ExternalDriveVideos } from '@/components/ExternalDriveVideos';
@@ -826,12 +828,13 @@ function ContentWorkspace() {
   const calendarCopy = getContentCalendarCopy(language);
   const contentControls = getContentWorkspaceControlsCopy(language);
   const { currentBusinessId, demoMode } = useOutletContext<DashboardOutletContext>();
+  const workspacePilot = !demoMode && isBranchWorkspacePilot(currentBusinessId);
   const [context, setContext] = useState<ContentPlanContext | null>(null);
   const [plans, setPlans] = useState<PlanPayload[]>([]);
   const [currentPlan, setCurrentPlan] = useState<PlanPayload | null>(null);
   const [socialPosts, setSocialPosts] = useState<SocialPost[]>([]);
   const [socialSummary, setSocialSummary] = useState<SocialSummary | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(workspacePilot);
   const [busyAction, setBusyAction] = useState('');
   const [draftGenerationReady, setDraftGenerationReady] = useState(false);
   const [error, setError] = useState('');
@@ -884,6 +887,7 @@ function ContentWorkspace() {
   const [mediaActionMessage, setMediaActionMessage] = useState('');
   const [mediaAttentionMessage, setMediaAttentionMessage] = useState('');
   const [createOpen, setCreateOpen] = useState(false);
+  const createTrigger = useRef<HTMLButtonElement | null>(null);
   const [deletePlanOpen, setDeletePlanOpen] = useState(false);
   const [createStep, setCreateStep] = useState<ModalStep>('setup');
   const [createDraft, setCreateDraft] = useState<CreatePlanDraft>(DEFAULT_CREATE_DRAFT);
@@ -2051,9 +2055,22 @@ function ContentWorkspace() {
     setPublicationChannelsTouched(true);
   };
 
+  function openPlanSetup(trigger: HTMLButtonElement) {
+    createTrigger.current = trigger;
+    setCreateStep('setup');
+    setCreateOpen(true);
+  }
+
   const renderPlanModal = () => (
     <Dialog open={createOpen} onOpenChange={setCreateOpen}>
-      <DialogContent className="flex max-h-[calc(100dvh-2rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border-border p-0">
+      <DialogContent
+        onCloseAutoFocus={event => {
+          if (!workspacePilot || !createTrigger.current?.isConnected) return;
+          event.preventDefault();
+          createTrigger.current.focus();
+        }}
+        className="flex max-h-[calc(100dvh-2rem)] max-w-3xl flex-col overflow-hidden rounded-2xl border-border p-0"
+      >
         <div className="min-h-0 overflow-y-auto p-4 sm:p-6">
           <DialogHeader>
             <DialogTitle className="text-2xl">Создать контент-план</DialogTitle>
@@ -2392,14 +2409,28 @@ function ContentWorkspace() {
     </div>
   );
 
+  const emptyCalendar = section === 'calendar' && items.length === 0;
+  const firstStepVisible = workspacePilot && emptyCalendar;
+  const firstPlan = !currentPlan && plans.length === 0;
+  const [, emptyTitle, emptyDescription, firstPlanAction] = calendarEmptyCopy[language];
+  const contentSettingsActions = <>
+    <Button id="content-sources-entry" type="button" variant="outline" className="min-h-11 rounded-lg px-3" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
+    <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-11 rounded-lg px-3">
+      <Star aria-hidden="true" className="mr-2 h-4 w-4" />{contentControls.configureContent}
+    </Button>
+  </>;
+
   const renderEmptyState = () => (
-    <section className="flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card px-5 py-7">
+    <section aria-labelledby="content-empty-title" className={workspacePilot
+      ? 'localos-work-surface flex items-start gap-3 rounded-xl border border-border bg-card px-5 py-6'
+      : 'flex items-start gap-3 rounded-2xl border border-dashed border-border bg-card px-5 py-7'}>
       <CalendarDays className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
-      <div>
-        <h2 className="text-lg font-medium text-foreground">{language === 'ru' ? 'Календарь пока пуст' : 'Your calendar is empty'}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {language === 'ru' ? 'Выберите каналы и период для первого плана.' : 'Choose channels and dates for your first plan.'}
-        </p>
+      <div className="min-w-0">
+        <h2 id="content-empty-title" className="text-balance text-lg font-normal">{emptyTitle}</h2>
+        <p className="mt-1 text-sm leading-6 text-muted-foreground">{emptyDescription}</p>
+        {workspacePilot && <Button type="button" className="mt-4 min-h-11 gap-2 font-normal" onClick={event => openPlanSetup(event.currentTarget)}>
+          <Plus aria-hidden="true" className="size-4 shrink-0" />{firstPlan ? firstPlanAction : contentCopy.createPlan}
+        </Button>}
       </div>
     </section>
   );
@@ -3513,19 +3544,16 @@ function ContentWorkspace() {
       <ContentPersonalization key={currentBusinessId} businessId={currentBusinessId} open={voiceOpen} onOpenChange={setVoiceOpen} />
       {renderDrawer()}
 
-      <DashboardPageHeader title={contentCopy.title} actions={(
+      <DashboardPageHeader title={contentCopy.title} actions={!firstStepVisible && (
         <div className="flex flex-wrap gap-2">
-          <Button id="content-sources-entry" type="button" variant="outline" className="min-h-12 rounded-2xl px-4" onClick={() => setSourcesOpen(true)}>{language === 'ru' ? 'Источники и подходы' : 'Sources and approaches'}</Button>
-          <Button id="content-settings-button" type="button" variant="outline" onClick={() => { void openVoiceSettings(); }} className="min-h-12 rounded-2xl px-4">
-            <Star className="mr-2 h-4 w-4" />{contentControls.configureContent}
-          </Button>
-          <Button type="button" onClick={() => { setCreateStep('setup'); setCreateOpen(true); }} disabled={generating || loading} variant={items.length > 0 ? 'outline' : 'default'} className="min-h-12 rounded-2xl px-4">
-            <Plus className="mr-2 h-4 w-4" />{contentCopy.createPlan}
+          {contentSettingsActions}
+          <Button type="button" onClick={event => openPlanSetup(event.currentTarget)} disabled={generating || loading} variant={workspacePilot || items.length ? "outline" : "default"} className="min-h-11 rounded-lg px-3">
+            <Plus aria-hidden="true" className="mr-2 h-4 w-4" />{contentCopy.createPlan}
           </Button>
         </div>
       )} />
 
-      {!demoMode && section === 'calendar' && <FunnelHint surface="content" />}
+      {!demoMode && section === 'calendar' && <FunnelHint surface="content" suppressOffer={firstStepVisible} />}
       <div className="inline-flex max-w-full flex-wrap rounded-2xl bg-slate-100 p-1">
         {[
           { key: 'calendar', label: contentCopy.calendar, Icon: CalendarDays },
@@ -3569,7 +3597,13 @@ function ContentWorkspace() {
 
       {section === 'calendar' && generating ? renderGenerating() : null}
 
-      {section === 'calendar' && !generating && !loading && items.length === 0 ? renderEmptyState() : null}
+      {emptyCalendar && !generating && !loading && (!workspacePilot || !error) ? renderEmptyState() : null}
+      {firstStepVisible && !generating && !loading && <details className="rounded-xl border border-border bg-card px-4 py-2">
+        <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+          {language === 'ru' ? 'Источники и настройки контента' : 'Content sources and settings'}
+        </summary>
+        <div className="flex flex-wrap gap-2 pb-2">{contentSettingsActions}</div>
+      </details>}
 
       {section === 'calendar' && !generating && (loading || items.length > 0) ? (
         <div className="space-y-5" data-tour-target="content-calendar">

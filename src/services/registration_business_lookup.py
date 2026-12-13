@@ -297,23 +297,55 @@ def resolve_selection(conn, token, signer):
     return card
 
 
-def attach_branch(cursor, business_id, user_id, card):
+def saved_branch(cursor, location_id, urls):
+    cursor.execute(
+        f"""SELECT {_CARD_FIELDS} {_CARD_FROM} {_AVAILABLE}
+            AND l.id=%s ORDER BY p.id""",
+        (_PROVIDERS, location_id),
+    )
+    cards = {}
+    for row in cursor.fetchall():
+        card = _available_card(row)
+        if card:
+            cards.setdefault(card["external_id"], card)
+    if len(cards) != 1:
+        return None
+    card = next(iter(cards.values()))
+    if urls:
+        matching_url = next((url for url in urls if (identity := _map_identity(url))
+                             and identity[0] == card["external_id"]), None)
+        if not matching_url:
+            return None
+        card["url"] = matching_url
+    return card
+
+
+def attach_branch(cursor, business_id, user_id, card, *, awaiting_email=True):
     cursor.execute(
         """INSERT INTO business_company_links (business_id, company_id, company_location_id, relation_role, is_primary)
            VALUES (%s, %s, %s, 'owner', TRUE)""",
         (business_id, card["company_id"], card["location_id"]),
     )
+    save_branch_map_link(cursor, business_id, user_id, card["url"])
+    queue_branch_check(cursor, business_id, user_id, card, awaiting_email=awaiting_email)
+
+
+def save_branch_map_link(cursor, business_id, user_id, url):
     cursor.execute(
         """INSERT INTO businessmaplinks (id, user_id, business_id, url, map_type, created_at)
-           VALUES (%s, %s, %s, %s, 'yandex', CURRENT_TIMESTAMP)""",
-        (str(uuid.uuid4()), user_id, business_id, card["url"]),
+           SELECT %s, %s, %s, %s, 'yandex', CURRENT_TIMESTAMP
+           WHERE NOT EXISTS (SELECT 1 FROM businessmaplinks WHERE business_id=%s AND map_type='yandex' AND url=%s)""",
+        (str(uuid.uuid4()), user_id, business_id, url, business_id, url),
     )
+
+
+def queue_branch_check(cursor, business_id, user_id, card, *, awaiting_email=False):
     cursor.execute(
         """INSERT INTO parsequeue (id, business_id, user_id, url, source, task_type, status,
                                     company_location_id, external_profile_id, created_at, updated_at)
            VALUES (%s, %s, %s, %s, %s, 'parse_card', %s, %s, %s, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)""",
-        (str(uuid.uuid4()), business_id, user_id, card["url"], PARSER_SOURCE, STATUS_AWAITING_REGISTRATION_EMAIL,
-         card["location_id"], card["profile_id"]),
+        (str(uuid.uuid4()), business_id, user_id, card["url"], PARSER_SOURCE,
+         STATUS_AWAITING_REGISTRATION_EMAIL if awaiting_email else "pending", card["location_id"], card["profile_id"]),
     )
 
 

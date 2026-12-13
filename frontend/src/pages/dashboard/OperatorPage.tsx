@@ -1034,7 +1034,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div className="operator-chat-surface relative isolate flex min-h-0 min-w-0 flex-1 bg-muted/30">
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
-            <InitialSetupChat key={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true}
+            <InitialSetupChat key={setupBusinessId} businessId={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true}
               networkRequested={networkSetup} onExit={exitInitialSetup} restartRequested={Boolean(setupBusinessId && setupRestartRequest === setupBusinessId)}
               onRestartDismiss={() => setSetupRestartRequest(null)} /> :
             <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
@@ -1154,7 +1154,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               className="min-h-12 max-h-36 min-w-0 flex-1 resize-none overflow-y-auto rounded-xl border border-input bg-background px-3 py-2.5 text-sm leading-6 text-foreground outline-none placeholder:text-muted-foreground focus-visible:ring-2 focus-visible:ring-ring"
               value={chatMessage}
               onChange={(event) => setChatMessage(event.target.value)}
-              placeholder={setupMode ? 'Ссылка на карты, сайт или соцсеть' : 'Напишите, что нужно сделать…'}
+              placeholder={setupMode
+                ? (initialSetup.registrationCheck ? 'Уточните данные компании…' : 'Ссылка на карты, сайт или соцсеть')
+                : 'Напишите, что нужно сделать…'}
               onKeyDown={(event) => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
                   event.preventDefault();

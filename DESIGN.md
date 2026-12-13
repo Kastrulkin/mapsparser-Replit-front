@@ -29,6 +29,18 @@ in the advanced layer. The current internal JSON pilot is not the finished
 nontechnical data-source editor. Draft approval never claims that a message was
 sent; changed text or contact requires a refreshed review.
 
+## Work LocalOS Does For The Customer
+
+Apply the same sequence across product sections. Reuse the business details
+the customer has already confirmed. Show the work in progress and where the
+result will appear. When the work is complete, show the actual result and offer
+only the next decision that needs the customer's input. Keep status visible
+after a reload and show a recovery action when a step fails.
+
+Use the existing product colors, fine rules and restrained type for work
+status. Use motion sparingly to reflect an active operation. Show measured
+progress when available and a plain-language status when it is unknown.
+
 ## Product Surfaces Before Brand Surfaces
 
 LocalOS has two different surface types:

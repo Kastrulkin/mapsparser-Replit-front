@@ -1,3 +1,5 @@
+import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
+import { WorkStatusPanel } from '@/components/dashboard/WorkStatusPanel';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { CardMapWork } from './TodayMapWork';
 import type { Competitor, ManualCompetitor } from '@/components/dashboard/CardOverviewTabs';
@@ -141,7 +143,8 @@ const CardOverviewWorkspace = () => {
   const initialTabParam = String(searchParams.get('tab') || '').trim().toLowerCase();
   const initialReviewFocusParam = String(searchParams.get('review_filter') || '').trim().toLowerCase();
   const [activeTab, setActiveTab] = useState<CardTabValue>(isCardTabValue(initialTabParam) ? initialTabParam : 'services');
-  const initialSetup = useInitialBusinessSetup(currentBusinessId || null, !isDemoMode && activeTab === 'services');
+  const workspacePilot = !isDemoMode && isBranchWorkspacePilot(currentBusinessId);
+  const initialSetup = useInitialBusinessSetup(currentBusinessId || null, !isDemoMode && (workspacePilot || activeTab === 'services'));
   const reviewFocus = isReviewFocusValue(initialReviewFocusParam) ? initialReviewFocusParam : 'all';
 
   // Состояния для рейтинга и отзывов
@@ -151,7 +154,7 @@ const CardOverviewWorkspace = () => {
     source: string;
     network: boolean;
     rating: number | null;
-    reviewsTotal: number;
+    reviewsTotal: number | null;
     lastParseDate: string | null;
     competitors: Competitor[];
   } | null>(null);
@@ -162,6 +165,7 @@ const CardOverviewWorkspace = () => {
   const [requestingAuditId, setRequestingAuditId] = useState<string | null>(null);
   const [deletingManualCompetitorId, setDeletingManualCompetitorId] = useState<string | null>(null);
   const [loadingSummary, setLoadingSummary] = useState(false);
+  const [summaryFailed, setSummaryFailed] = useState(false);
 
   // Состояния для услуг
   const [userServices, setUserServices] = useState<ServiceTableItem[]>([]);
@@ -252,9 +256,14 @@ const CardOverviewWorkspace = () => {
     if (!currentBusinessId) return;
     const requestId = ++summaryRequestId.current;
     setLoadingSummary(true);
+    setSummaryFailed(false);
     try {
-      const { data } = await loadCardExternalSummary(currentBusinessId, isNetworkRepresentative, selectedSource);
-      if (requestId !== summaryRequestId.current || !data.success) return;
+      const { response, data } = await loadCardExternalSummary(currentBusinessId, isNetworkRepresentative, selectedSource);
+      if (requestId !== summaryRequestId.current) return;
+      if (!response.ok || !data.success) {
+        setSummaryFailed(true);
+        return;
+      }
       let competitors: Competitor[] = [];
       try {
         if (isDemoMode) {
@@ -270,11 +279,12 @@ const CardOverviewWorkspace = () => {
         source: selectedSource,
         network: isNetworkRepresentative,
         rating: data.rating ?? null,
-        reviewsTotal: data.reviews_total || 0,
+        reviewsTotal: typeof data.reviews_total === 'number' ? data.reviews_total : null,
         lastParseDate: data.last_parse_date || null,
         competitors,
       });
     } catch (error) {
+      if (requestId === summaryRequestId.current) setSummaryFailed(true);
       console.error('Ошибка загрузки сводки:', error);
     } finally {
       if (requestId === summaryRequestId.current) setLoadingSummary(false);
@@ -690,10 +700,23 @@ const CardOverviewWorkspace = () => {
     && summary.source === selectedSource
     && summary.network === isNetworkRepresentative ? summary : null;
   const { rating, reviewsTotal, lastParseDate = null, competitors = [] } = currentSummary ?? {};
+  const savedCheck = initialSetup.registrationCheck;
+  const canShowFirstCheck = !isNetworkRepresentative && (selectedSource === 'yandex'
+    || (selectedSource === 'all' && orderedMapSources.every(source => source === 'yandex')));
+  const firstCheck = workspacePilot && canShowFirstCheck && savedCheck?.status === 'completed' ? savedCheck : null;
+  const hasSummaryResult = Boolean(lastParseDate || rating != null || (reviewsTotal ?? 0) > 0);
+  const resultDate = lastParseDate || firstCheck?.updated_at;
+  const hasMapResult = Boolean(hasSummaryResult || firstCheck);
+  const resultTitle = hasMapResult
+    ? (isRu ? 'Результат проверки карт' : 'Map listing results')
+    : (isRu ? 'Данные карточек' : 'Listing data');
   const mapMetrics = [
     { label: pageCopy.rating, value: rating != null ? Number(rating).toFixed(1) : '—' },
-    { label: pageCopy.reviews, value: reviewsTotal ?? '—' },
-    { label: pageCopy.lastRefresh, value: lastParseDate ? new Date(lastParseDate).toLocaleDateString(language) : '—' },
+    { label: pageCopy.reviews, value: workspacePilot
+      ? (hasSummaryResult ? reviewsTotal : null) ?? firstCheck?.result?.reviews ?? '—'
+      : currentSummary ? reviewsTotal ?? 0 : '—' },
+    ...(firstCheck?.result?.services == null ? [] : [{ label: pageCopy.servicesTab, value: firstCheck.result.services }]),
+    { label: pageCopy.lastRefresh, value: resultDate ? new Date(resultDate).toLocaleDateString(language) : '—' },
   ];
   const sectionTabs = [
     { value: 'services', label: pageCopy.servicesTab, icon: List },
@@ -901,6 +924,61 @@ const CardOverviewWorkspace = () => {
   }
 
 
+  const mapResultMetrics = (
+    <dl aria-busy={loadingSummary} className={cn("flex flex-wrap gap-x-4 gap-y-1 text-sm", workspacePilot && "mt-3 gap-x-6 gap-y-2")}>
+      {mapMetrics.map(({ label, value }) => (
+        <div key={label} className="flex items-baseline gap-1.5">
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd className={cn("tabular-nums text-foreground", workspacePilot ? "font-normal" : "font-semibold")}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+  const platformSelector = (
+    orderedMapSources.length > 0 && (
+      <div role="group" aria-label={pageCopy.mapSources} className={cn("flex flex-wrap gap-1", workspacePilot && "mt-4")}>
+        {['all', ...orderedMapSources].map(source => (
+          <Button
+            key={source}
+            type="button"
+            variant={selectedSource === source ? 'default' : 'outline'}
+            aria-pressed={selectedSource === source}
+            onClick={() => setSelectedSource(source)}
+            className="min-h-10 rounded-lg px-3"
+          >
+            {source === 'all' ? pageCopy.allMaps : source === 'yandex' ? pageCopy.yandex : formatMapSourceTab(source, language)}
+          </Button>
+        ))}
+      </div>
+    )
+  );
+  const mapControls = (
+    <div className="flex flex-wrap items-start gap-2">
+      <div className="flex flex-col items-start gap-1">
+        <Button
+          type="button"
+          onClick={handleRefreshCardData}
+          disabled={!currentBusinessId || refreshingCardData || !canTriggerRefresh}
+          variant={workspacePilot ? "outline" : "default"}
+          className={workspacePilot ? "min-h-11 rounded-lg px-3 font-normal" : "min-h-12 rounded-2xl px-4"}
+          aria-describedby="card-refresh-cost"
+        >
+          <RefreshCw aria-hidden="true" className={cn('mr-2 h-4 w-4', refreshingCardData && 'motion-safe:animate-spin')} />
+          {refreshingCardData ? pageCopy.refreshing : refreshCardDataLabel}
+        </Button>
+        <span id="card-refresh-cost" className="max-w-72 text-xs leading-4 text-muted-foreground">
+          {refreshCardDataHint}
+        </span>
+      </div>
+      <Button asChild variant={workspacePilot ? "ghost" : "outline"} className={workspacePilot ? "min-h-11 rounded-lg px-3 font-normal" : "min-h-12 rounded-2xl px-4"}>
+        <a href="/dashboard/progress?section=maps&audit=open" title={pageCopy.auditTitle}>
+          <FileSearch aria-hidden="true" className="mr-2 h-4 w-4" />
+          {t.dashboard.card.progressTab}
+        </a>
+      </Button>
+    </div>
+  );
+
   return (
     <div className="space-y-6 pb-10" data-tour-target="card-overview">
       {/* Blur Overlay for Network Master Accounts */}
@@ -929,39 +1007,36 @@ const CardOverviewWorkspace = () => {
         </div>
       )}
 
-      <div className={cn("transition-all duration-300", isNetworkMaster ? "pointer-events-none select-none blur-sm opacity-50" : "")}>
-        <DashboardPageHeader
-          title={pageCopy.title}
-          actions={(
-            <div className="flex flex-wrap items-start gap-2">
-              <div className="flex flex-col items-start gap-1">
-                <Button
-                  type="button"
-                  onClick={handleRefreshCardData}
-                  disabled={!currentBusinessId || refreshingCardData || !canTriggerRefresh}
-                  className="min-h-12 rounded-2xl px-4"
-                  aria-describedby="card-refresh-cost"
-                >
-                  <RefreshCw className={cn("mr-2 h-4 w-4", refreshingCardData ? "animate-spin" : "")} />
-                  {refreshingCardData ? pageCopy.refreshing : refreshCardDataLabel}
-                </Button>
-                <span id="card-refresh-cost" className="max-w-72 text-xs leading-4 text-muted-foreground">
-                  {refreshCardDataHint}
-                </span>
-              </div>
-              <Button asChild variant="outline" className="min-h-12 rounded-2xl px-4">
-                <a href="/dashboard/progress?section=maps&audit=open" title={pageCopy.auditTitle}>
-                  <FileSearch className="mr-2 h-4 w-4" />
-                  {t.dashboard.card.progressTab}
-                </a>
+      <div className={cn("transition-all duration-300", workspacePilot && "space-y-4", isNetworkMaster ? "pointer-events-none select-none blur-sm opacity-50" : "")}>
+        <DashboardPageHeader title={pageCopy.title} actions={workspacePilot ? undefined : mapControls} />
+
+        {workspacePilot && <WorkStatusPanel headingId="card-result-heading">
+          <h2 id="card-result-heading" className="text-balance text-lg font-normal">{resultTitle}</h2>
+          {hasMapResult ? (
+            mapResultMetrics
+          ) : summaryFailed && !(canShowFirstCheck && savedCheck?.status === 'running') ? (
+            <div className="mt-2 flex flex-wrap items-center gap-2">
+              <p role="status" className="text-sm text-muted-foreground">{isRu ? 'Не удалось загрузить результаты.' : 'Could not load listing results.'}</p>
+              <Button type="button" variant="outline" className="min-h-11 font-normal" onClick={() => void loadSummary()}>
+                {isRu ? 'Повторить' : 'Retry'}
               </Button>
             </div>
+          ) : (
+            <p role="status" className="mt-2 text-sm text-muted-foreground">
+              {canShowFirstCheck && savedCheck?.status === 'running'
+                ? (isRu ? 'Проверяем карточку…' : 'Checking your listing…')
+                : loadingSummary
+                  ? (isRu ? 'Загружаем результаты…' : 'Loading results…')
+                  : (isRu ? 'Данных карточек пока нет.' : 'No listing data yet.')}
+            </p>
           )}
-        />
+          {platformSelector}
+        </WorkStatusPanel>}
 
-        {!isDemoMode && !isNetworkMaster && mapsAccess.allowed && currentBusinessId && activeTab === 'services' && (
-          <CardMapWork key={currentBusinessId} businessId={currentBusinessId} ru={isRu} />
+        {!isDemoMode && !isNetworkMaster && mapsAccess.allowed && currentBusinessId && (workspacePilot || activeTab === 'services') && (
+          <CardMapWork key={currentBusinessId} businessId={currentBusinessId} ru={isRu} highlight={workspacePilot} />
         )}
+        {workspacePilot && mapControls}
 
         {error && (
           <div className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-700 px-6 py-4 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">
@@ -1001,32 +1076,10 @@ const CardOverviewWorkspace = () => {
           className="mt-5 min-w-0 space-y-5"
         >
           <div className="rounded-2xl border border-border bg-card shadow-sm">
-            <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border px-3 py-3 sm:px-4">
-              {orderedMapSources.length > 0 && (
-                <div role="group" aria-label={pageCopy.mapSources} className="flex flex-wrap gap-1">
-                  {['all', ...orderedMapSources].map((source) => (
-                    <Button
-                      key={source}
-                      type="button"
-                      variant={selectedSource === source ? 'default' : 'outline'}
-                      aria-pressed={selectedSource === source}
-                      onClick={() => setSelectedSource(source)}
-                      className="min-h-10 rounded-lg px-3"
-                    >
-                      {source === 'all' ? pageCopy.allMaps : source === 'yandex' ? pageCopy.yandex : formatMapSourceTab(source, language)}
-                    </Button>
-                  ))}
-                </div>
-              )}
-              <dl aria-busy={loadingSummary} className="flex flex-wrap gap-x-4 gap-y-1 text-sm">
-                {mapMetrics.map(({ label, value }) => (
-                  <div key={label} className="flex items-baseline gap-1.5">
-                    <dt className="text-muted-foreground">{label}</dt>
-                    <dd className="font-semibold tabular-nums text-foreground">{value}</dd>
-                  </div>
-                ))}
-              </dl>
-            </div>
+            {!workspacePilot && <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-b border-border px-3 py-3 sm:px-4">
+              {platformSelector}
+              {mapResultMetrics}
+            </div>}
             <TabsList
               aria-label={pageCopy.title}
               className="h-auto min-h-11 w-full flex-wrap justify-start gap-1 rounded-xl bg-transparent p-1.5"

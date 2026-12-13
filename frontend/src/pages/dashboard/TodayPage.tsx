@@ -1,4 +1,6 @@
+import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
+import { TodayBranchSetup } from './TodayBranchSetup';
 import { TodayMapWork, type MapWorkOverview } from './TodayMapWork';
 import { TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayRegistrationMapCheck';
 import { todayPulseCopy, todayRecentResultsCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
@@ -166,6 +168,7 @@ export const TodayPage = () => {
   currentScopeKey.current = scopeKey;
   // Guard the first render of a new scope, before effects clear cached state.
   const overview = loadedScope.current === scopeKey ? cachedOverview : null;
+  const focusNewCheck = useRef(false);
   const registrationCheck = controlScope?.kind !== 'network' ? overview?.registration_map_check : null;
 
   const load = useLatestCallback(() => {
@@ -260,6 +263,25 @@ export const TodayPage = () => {
     };
   }, [currentBusinessId, registrationCheck?.id, registrationCheck?.status, scopeKey, load, updateRegistrationCheck]);
 
+  const workspacePilot = controlScope?.kind !== 'network' && isBranchWorkspacePilot(currentBusinessId);
+  const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
+  const onboardingInProgress = Boolean(branchSetup || (registrationCheck && registrationCheck.status !== 'completed'));
+
+  function onBranchStart(check: RegistrationMapCheck, selectedNow: boolean) {
+    if (currentScopeKey.current !== scopeKey || loadedScope.current !== scopeKey) return;
+    // A summary requested before the selection may still describe an empty cabinet.
+    requestSequence.current += 1;
+    setLoading(false);
+    focusNewCheck.current = selectedNow;
+    setOverview(current => current ? { ...current, branch_setup: undefined, registration_map_check: check } : current);
+  }
+
+  useEffect(() => {
+    if (!focusNewCheck.current || !registrationCheck) return;
+    focusNewCheck.current = false;
+    document.getElementById('today-map-check-heading')?.focus();
+  }, [registrationCheck]);
+
   useEffect(() => { setViewed({ key: seenKey, versions: seenKey ? readResultVersions(seenKey) : [] }); }, [seenKey]);
 
   useEffect(() => {
@@ -317,7 +339,7 @@ export const TodayPage = () => {
   const displayedMission = mission || emptyPrimaryMission;
   const ui = todayClarityCopy(language);
   const observedAt = validDate(overview?.as_of) ? Date.parse(overview?.as_of || '') : Date.now();
-  const sections = workSections(overview || {}, observedAt);
+  const sections = workSections(overview || {}, observedAt, workspacePilot);
   const primaryItem = sections.primary;
   const journeyAction = overview?.journey_actions?.find(action => action.business_id === currentBusinessId && controlScope?.kind !== 'network' && !isInternalCreatorGap(action) && !['completed', 'superseded', 'cancelled'].includes(action.status));
   const journeyMission: Mission | null = journeyAction ? {
@@ -329,11 +351,13 @@ export const TodayPage = () => {
   const unavailableSources = Object.entries(overview?.work_source_states || {}).filter(([flow, state]) => state?.status === 'error' || (state?.status === 'unavailable' && availableFlows.some(available => available === flow)));
   const starterFlow = availableFlows.find(flow => emptyPrimaryMissions[flow]);
   const highlights = todayResultHighlights(overview || {}, sections.results, observedAt, primaryItem?.title || journeyMission?.title || mission?.title);
-  const mapWork = overview?.map_work;
+  const mapWork = workspacePilot && onboardingInProgress && overview?.map_work
+    ? { ...overview.map_work, offers: [] }
+    : overview?.map_work;
   const hasMapWork = Boolean(mapWork?.offers.length || mapWork?.orders.length);
-  const starterMission = !hasMapWork && !unavailableSources.length && !sections.decisions.length && !sections.continuing.length && !highlights.items.length && starterFlow ? emptyPrimaryMissions[starterFlow] : null;
-  const onboardingInProgress = registrationCheck && registrationCheck.status !== 'completed';
-  const nextMission = journeyMission || (!onboardingInProgress ? displayedMission || starterMission : null);
+  const starterMission = !(workspacePilot && registrationCheck) && !hasMapWork && !unavailableSources.length && !sections.decisions.length && !sections.continuing.length && !highlights.items.length && starterFlow ? emptyPrimaryMissions[starterFlow] : null;
+  const nextMission = workspacePilot && onboardingInProgress
+    ? null : journeyMission || (!onboardingInProgress ? displayedMission || starterMission : null);
   const starterIsFallback = Boolean(starterMission && !journeyMission && !displayedMission && !primaryItem && !onboardingInProgress);
   const primaryStatus = primaryItem ? statusKey(primaryItem, observedAt) : 'unknown';
   const primaryDue = formatDate(language, primaryItem?.due_at, primaryItem?.timezone || overview?.timezone);
@@ -476,40 +500,45 @@ export const TodayPage = () => {
   </section>
   );
 
+  const checkPanel = registrationCheck && <TodayRegistrationMapCheck key={`${scopeKey}:${registrationCheck.id}`} check={registrationCheck}
+    businessId={currentBusinessId} ru={isRussian} workspacePilot={workspacePilot} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
+
   return (
     <div key={scopeKey} className="space-y-6 pb-10" data-tour-target="today-overview">
-      <DashboardPageHeader title={copy.title} icon={Clock3} actions={<Button type="button" variant="outline" onClick={load} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{copy.refresh}</Button>} />
+      <DashboardPageHeader title={copy.title} icon={Clock3} actions={workspacePilot && onboardingInProgress ? undefined : <Button type="button" variant="outline" onClick={load} disabled={loading} className="min-h-11 gap-2"><RefreshCw className={cn('h-4 w-4', loading && 'animate-spin motion-reduce:animate-none')} />{copy.refresh}</Button>} />
       {error && overview ? <div role="status" className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-amber-50 p-4 text-sm text-amber-950"><span>{copy.retryHint}</span><Button type="button" variant="outline" onClick={load} disabled={loading}>{copy.retry}</Button></div> : null}
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
-      <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
+      {branchSetup && <TodayBranchSetup setup={branchSetup} businessId={currentBusinessId} ru={isRussian} onStart={onBranchStart} />}
+      {workspacePilot && registrationCheck?.status !== 'completed' && checkPanel}
+      {(!workspacePilot || !onboardingInProgress || highlights.items.length > 0 || hasMapWork) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="today-highlights" className="text-lg font-semibold">{isRussian ? 'Что сделали' : ui.completed}</h2>
           {highlights.recent ? <span className="text-xs text-muted-foreground">{recentResults}</span> : null}
         </div>
-        {registrationCheck && <TodayRegistrationMapCheck key={`${scopeKey}:${registrationCheck.id}`} check={registrationCheck}
-          businessId={currentBusinessId} ru={isRussian} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />}
+        {(!workspacePilot || registrationCheck?.status === 'completed') && checkPanel}
         {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
         {mapWork && <TodayMapWork part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
-        <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
-      </section>
+        {(!workspacePilot || registrationCheck?.status !== 'completed' || highlights.items.length > 0) &&
+          <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
+      </section>}
       {!starterIsFallback && attention}
       {mapWork && <TodayMapWork part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
       <FunnelHint surface="today" refreshKey={registrationCheck?.status} fallback={starterIsFallback ? attention : undefined}
         suppressOffer={Boolean(mapWork?.offers.length || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
-      <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
+      {(!workspacePilot || !onboardingInProgress || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
           <h2 id="today-pulse" className="text-lg font-semibold">{copy.pulseTitle}</h2>
           <Button type="button" variant="ghost" className="min-h-11" onClick={() => navigate('/dashboard/feed')}>{openFeed}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
         </div>
         {pulse ? <div className="border-t border-border py-2"><p className="break-words text-sm font-medium">{pulse.title}</p><p className="text-xs text-muted-foreground">{[pulse.source_name, formatDate(language, pulse.last_discussed_at || pulse.occurred_at, overview?.timezone)].filter(Boolean).join(' · ')}</p></div> : <p className="pb-2 text-sm text-muted-foreground">{noTopics}</p>}
-      </section>
+      </section>}
       {continuing.length ? <section aria-labelledby="today-continuing" className="border-t border-border pt-5">
         <h2 id="today-continuing" className="mb-4 text-lg font-semibold">{ui.continue}</h2>
         <div className="divide-y divide-border">{(expandedWork ? continuing : continuing.slice(0, 3)).map(row)}</div>
         {continuing.length > 3 ? <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => expand('continuing')} aria-expanded={expandedWork}>{expandedWork ? ui.details : ui.more} ({continuing.length})</Button> : null}
       </section> : null}
-      <div className="space-y-3 border-t border-border pt-5">
+      <div className="space-y-3 border-t border-border pt-5 empty:hidden">
         {changes.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{copy.changesTitle}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mb-3 text-sm text-muted-foreground">{copy.changesHint}</p><div className="divide-y divide-border">{changes.map(item => row(item))}</div></details> : null}
         {controlScope?.kind === 'network' ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.locations} · {overview?.network_summary?.locations_count ?? '—'}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><p className="mt-2 text-sm text-muted-foreground">{ui.networkHint}</p><div className="mt-3 divide-y divide-border">{(expandedSections.includes('locations') ? problemLocations : problemLocations.slice(0, 3)).map(location => <button key={location.business_id} type="button" onClick={() => openItem(location.focus_action, location.business_id, location.business_name)} className="flex min-h-16 w-full items-center justify-between gap-3 py-3 text-left focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring"><span className="min-w-0"><strong className="block break-words text-sm">{location.business_name}</strong><span className="block text-sm text-muted-foreground">{localizedGrowthText(language, location.problem || copy.locationAttention)}</span></span><ArrowRight className="h-4 w-4 shrink-0" /></button>)}</div>{problemLocations.length > 3 ? <Button type="button" variant="ghost" className="min-h-11" onClick={() => expand('locations')} aria-expanded={expandedSections.includes('locations')}>{ui.more} ({problemLocations.length})</Button> : null}</details> : null}
         {dataHealth || dataRhythm || analyticsModules.length ? <details className="group rounded-xl border border-border p-4"><summary className="flex min-h-11 cursor-pointer items-center justify-between gap-3 font-medium">{ui.data}<ChevronDown className="h-4 w-4 group-open:rotate-180" /></summary><div className="mt-3 space-y-3 text-sm text-muted-foreground"><p>{copy.dataHint}</p><p>{copy.financeSource} {sourceName(dataHealth?.source_label || dataHealth?.source)}{formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at) ? ` · ${formatDate(language, dataHealth?.source_updated_at || dataHealth?.updated_at || dataHealth?.last_updated_at)}` : ''}</p>
