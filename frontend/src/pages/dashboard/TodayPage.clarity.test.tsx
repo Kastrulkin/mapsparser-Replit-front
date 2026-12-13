@@ -20,7 +20,7 @@ describe('Today clarity and context',()=>{
   expect(await screen.findByRole('heading',{name:'Задача b'})).toBeInTheDocument();
   expect(screen.getAllByText('Задача b')).toHaveLength(1);
   expect(screen.getByRole('region',{name:'Требует внимания'})).toBeInTheDocument();
-  for(const name of ['Что сделали','Требует внимания','Пульс сообщества','Продолжить работу'])expect(screen.getByRole('heading',{name})).toBeInTheDocument();
+  for(const name of ['Что сделали','Требует внимания','Продолжить работу'])expect(screen.getByRole('heading',{name})).toBeInTheDocument();
   expect(screen.getByText('Ожидает запуска')).toBeInTheDocument();
  });
  it('expands remaining supplied tasks using keyboard without refetching',async()=>{

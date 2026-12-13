@@ -6,7 +6,10 @@ import { AccountMapHintSettings } from '@/components/dashboard/DashboardHintPref
 import { HttpError, newAuth } from '@/lib/auth_new';
 
 vi.mock('@/config/featureFlags', () => ({ featureFlags: { funnelHints: true } }));
-vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language: 'ru' }) }));
+vi.mock('@/i18n/LanguageContext.logic', async importOriginal => ({
+  ...await importOriginal<typeof import('@/i18n/LanguageContext.logic')>(),
+  useLanguage: () => ({ language: 'ru' }),
+}));
 vi.mock('@/lib/auth_new', async importOriginal => {
   const original = await importOriginal<typeof import('@/lib/auth_new')>();
   return { ...original, newAuth: { makeRequest: vi.fn() } };
