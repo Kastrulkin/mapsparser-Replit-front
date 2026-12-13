@@ -17,6 +17,14 @@ type RegistrationBranch = {
   token: string;
 };
 
+function branchAddressLabel({ city, address }: RegistrationBranch) {
+  const locality = city.trim();
+  const streetAddress = address.trim();
+  const firstPart = streetAddress.split(',', 1)[0].trim();
+  if (firstPart.toLowerCase() === locality.toLowerCase()) return streetAddress;
+  return [locality, streetAddress].filter(Boolean).join(', ');
+}
+
 const Login = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { language } = useLanguage();
@@ -603,7 +611,7 @@ const Login = () => {
                   {!showManualAddress && (
                     branch ? (
                       <div className="space-y-2 rounded-md border border-orange-200 bg-orange-50/50 px-3 py-2 text-sm text-slate-700">
-                        <p role="status">{branch.city}, {branch.address}</p>
+                        <p role="status">{branchAddressLabel(branch)}</p>
                         <Button type="button" variant="link" className="h-auto p-0 text-slate-700" onClick={() => {
                           setBranch(null);
                           setRegisterForm((current) => ({ ...current, business_address: '', business_city: '' }));
@@ -658,7 +666,7 @@ const Login = () => {
                                   onClick={() => chooseBranch(candidate)}
                                 >
                                   <span className="block">{candidate.name}</span>
-                                  <span className="block text-slate-600">{candidate.city}, {candidate.address}</span>
+                                  <span className="block text-slate-600">{branchAddressLabel(candidate)}</span>
                                 </button>
                               </li>
                             ))}
