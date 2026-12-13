@@ -1,4 +1,5 @@
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
+import { CardMapWork } from './TodayMapWork';
 import type { Competitor, ManualCompetitor } from '@/components/dashboard/CardOverviewTabs';
 import { CompetitorsTab, KeywordsTab, NewsTab, ReviewsTab } from '@/components/dashboard/CardOverviewTabs';
 import { InitialSetupMenuResult } from '@/components/initial-setup/InitialBusinessSetup';
@@ -957,6 +958,10 @@ const CardOverviewWorkspace = () => {
             </div>
           )}
         />
+
+        {!isDemoMode && !isNetworkMaster && mapsAccess.allowed && currentBusinessId && activeTab === 'services' && (
+          <CardMapWork key={currentBusinessId} businessId={currentBusinessId} ru={isRu} />
+        )}
 
         {error && (
           <div className="bg-red-50/80 backdrop-blur-sm border border-red-200 text-red-700 px-6 py-4 rounded-xl flex items-center gap-3 animate-in fade-in slide-in-from-top-2">

@@ -1407,6 +1407,7 @@ def register():
             result['email'],
             result.get('name'),
             result.get('verification_token'),
+            language=data.get('language'),
         )
 
         return jsonify({
@@ -1489,7 +1490,9 @@ def auth_verify_email():
             },
             "journey_action": resumed_action,
         }
-        if not resumed_action:
+        if not resumed_action and result.get('registration_map_business_id'):
+            payload['registration_map_business_id'] = result['registration_map_business_id']
+        elif not resumed_action:
             from services import initial_business_setup
             if initial_business_setup.enabled():
                 setup_db = DatabaseManager()
@@ -1534,6 +1537,7 @@ def auth_resend_verification():
 
         send_verification_email(
             result['email'], result.get('name'), result.get('verification_token'),
+            language=data.get('language'),
         )
         return jsonify(generic_response), 200
     except Exception as error:

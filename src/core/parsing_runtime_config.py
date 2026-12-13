@@ -5,6 +5,7 @@ from core.db_helpers import assert_schema_columns
 
 
 RUNTIME_SETTING_KEY_USE_APIFY_MAP_PARSING = "use_apify_map_parsing"
+REGISTRATION_YANDEX_SOURCE = "yandex_maps_native"
 
 
 def _env_default_use_apify() -> bool:

@@ -92,9 +92,10 @@ def create_user(
     consent_ip: str = None,
     consent_user_agent: str = None,
     is_verified: bool = False,
+    connection=None,
 ) -> Dict[str, Any]:
     """Создать нового пользователя"""
-    conn = get_db_connection()
+    conn = connection if connection is not None else get_db_connection()
     cursor = conn.cursor()
     normalized_email = normalize_email(email)
     
@@ -142,7 +143,8 @@ def create_user(
             tuple(insert_values),
         )
         
-        conn.commit()
+        if connection is None:
+            conn.commit()
         
         return {
             "id": user_id,
@@ -156,7 +158,9 @@ def create_user(
     except Exception as e:
         return {"error": str(e)}
     finally:
-        conn.close()
+        cursor.close()
+        if connection is None:
+            conn.close()
 
 def authenticate_user(email: str, password: str) -> Dict[str, Any]:
     """Аутентификация пользователя"""
@@ -320,6 +324,7 @@ def verify_email_token(token: str) -> Dict[str, Any]:
             FROM Users
             WHERE verification_token = {PLACEHOLDER}
             LIMIT 1
+            FOR UPDATE
             """,
             (str(token or "").strip(),),
         )
@@ -343,6 +348,8 @@ def verify_email_token(token: str) -> Dict[str, Any]:
             f"UPDATE Users SET {', '.join(updates)} WHERE id = %s",
             tuple(values),
         )
+        from services.registration_business_lookup import release_verified_branch
+        registration_map_business_id = release_verified_branch(cursor, user_id)
         conn.commit()
 
         return {
@@ -351,6 +358,7 @@ def verify_email_token(token: str) -> Dict[str, Any]:
             "email": email,
             "name": name,
             "phone": phone,
+            "registration_map_business_id": registration_map_business_id,
         }
     except Exception:
         return {"error": "Ошибка подтверждения email"}

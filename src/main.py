@@ -98,6 +98,9 @@ from ai_agent_webhooks import ai_webhooks_bp
 from ai_agents_api import ai_agents_api_bp
 from chats_api import chats_bp
 from messengers_api import messengers_bp
+from api.video_generation_api import video_generation_bp
+from api.pollo_connection_api import pollo_connection_bp
+from api.pollo_studio_api import pollo_studio_bp
 from api.services_api import services_bp
 from api.business_types_api import business_types_bp
 from api.growth_api import growth_bp
@@ -119,6 +122,7 @@ from api.finance_api import finance_bp
 from api.dashboard_feedback_api import dashboard_feedback_bp
 from api.external_accounts_api import external_accounts_bp
 from api.trello_api import trello_bp
+from api.yougile_api import yougile_bp
 from api.parsing_admin_api import parsing_admin_bp
 from api.admin_prospecting import (
     admin_prospecting_bp,
@@ -133,6 +137,7 @@ from api.admin_knowledge_api import admin_knowledge_bp
 from api.knowledge_api import knowledge_bp
 from api.agent_security_api import agent_security_bp
 from api.agent_prospecting_api import agent_prospecting_bp
+from api.inbound_cases_api import inbound_cases_bp
 from api.agent_builder_api import agent_builder_bp
 from api.agent_blueprints_api import agent_blueprints_bp
 from api.capabilities_api import capabilities_bp, PHASE1_ACTION_ORCHESTRATOR
@@ -140,8 +145,11 @@ from api.work_journal_api import work_journal_bp
 from api.business_knowledge_api import business_knowledge_bp
 from api.average_ticket_api import average_ticket_bp
 from api.reports_api import reports_bp
-from api.operator_api import operator_bp
 from api.initial_business_setup_api import initial_setup_bp
+from api.salla_app_api import salla_app_bp, salla_pages_bp
+from core.salla_access_logging import register_salla_access_logging
+register_salla_access_logging()
+from api.operator_api import operator_bp
 from api.auth_user_api import auth_user_bp
 from api.guided_tour_api import guided_tour_bp
 from api.superadmin_business_api import superadmin_business_bp
@@ -296,6 +304,9 @@ if limiter:
         ), 429
 
 # Регистрируем Blueprint'ы сразу после создания app, чтобы они имели приоритет над SPA fallback
+app.register_blueprint(video_generation_bp)
+app.register_blueprint(pollo_connection_bp)
+app.register_blueprint(pollo_studio_bp)
 app.register_blueprint(chatgpt_bp)
 app.register_blueprint(chatgpt_search_bp)
 app.register_blueprint(stripe_bp)
@@ -329,6 +340,7 @@ app.register_blueprint(finance_bp)
 app.register_blueprint(dashboard_feedback_bp)
 app.register_blueprint(external_accounts_bp)
 app.register_blueprint(trello_bp)
+app.register_blueprint(yougile_bp)
 app.register_blueprint(parsing_admin_bp)
 app.register_blueprint(partnership_leads_bp)
 app.register_blueprint(admin_prospecting_bp)
@@ -338,6 +350,7 @@ app.register_blueprint(admin_knowledge_bp)
 app.register_blueprint(knowledge_bp)
 app.register_blueprint(agent_security_bp)
 app.register_blueprint(agent_prospecting_bp)
+app.register_blueprint(inbound_cases_bp)
 app.register_blueprint(agent_builder_bp)
 app.register_blueprint(agent_blueprints_bp)
 app.register_blueprint(capabilities_bp)
@@ -345,8 +358,10 @@ app.register_blueprint(average_ticket_bp)
 app.register_blueprint(work_journal_bp)
 app.register_blueprint(business_knowledge_bp)
 app.register_blueprint(reports_bp)
-app.register_blueprint(operator_bp)
 app.register_blueprint(initial_setup_bp)
+app.register_blueprint(salla_app_bp)
+app.register_blueprint(salla_pages_bp)
+app.register_blueprint(operator_bp)
 app.register_blueprint(auth_user_bp)
 app.register_blueprint(guided_tour_bp)
 from api.max_api import max_bp
@@ -362,6 +377,13 @@ app.register_blueprint(creator_portal_bp)
 app.register_blueprint(lead_journey_bp)
 app.register_blueprint(web_tracking_bp)
 if limiter:
+    _registration_lookup = "messengers.lookup_registration_businesses"
+    _registration_lookup_view = limiter.limit("12 per minute")(app.view_functions[_registration_lookup])
+    app.view_functions[_registration_lookup] = limiter.limit(
+        "600 per hour", key_func=lambda: "registration_business_lookup",
+    )(_registration_lookup_view)
+    app.config["REGISTRATION_LOOKUP_RATE_LIMITED"] = True
+
     _web_tracking_endpoint = "web_tracking_api.receive_tracking_events"
     _web_tracking_view = app.view_functions[_web_tracking_endpoint]
     _web_tracking_view = limiter.limit(
@@ -409,7 +431,7 @@ PUBLIC_FRONTEND_DIST_DIR = os.path.abspath(
 )
 CONTENT_SEO_FILE = "content-seo.json"
 SITE_URL = "https://localos.pro"
-DEFAULT_OG_IMAGE = "https://localos.pro/assets/hero-image-BXgvVNKj.jpg"
+DEFAULT_OG_IMAGE = "https://localos.pro/images/articles/pochemu-predprinimateli-vygorayut-cover.png"
 PUBLIC_AUDIT_APP_ROUTES = {
     "about",
     "articles",

@@ -6,7 +6,7 @@ API endpoints для ChatGPT интеграции
 - Подключение Telegram/WhatsApp
 - Определение часового пояса
 """
-from flask import Blueprint, request, jsonify
+from flask import Blueprint, current_app, request, jsonify
 import os
 import sys
 import urllib.error
@@ -30,6 +30,7 @@ from core.channel_router import (
     dispatch_with_routing,
 )
 from services.lead_journey_service import JourneyError, journey_enabled, load_public_journey, reserve_journey
+from services import registration_business_lookup
 import uuid
 import json
 from datetime import datetime, timedelta
@@ -555,8 +556,39 @@ def _claim_public_audit_business(cursor, audit_slug: str, user_id: str, requeste
     }
 
 
-@messengers_bp.route('/api/auth/register-with-business', methods=['POST'])
-def register_with_business():
+@messengers_bp.post('/api/auth/registration-businesses')
+def lookup_registration_businesses():
+    if request.content_length and request.content_length > 2048:
+        return jsonify(code="invalid_search_input"), 413
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(code="invalid_search_input"), 400
+    if not registration_business_lookup.pilot_allows_registration(
+        data.get("registration_pilot"), secret=current_app.secret_key,
+    ):
+        return jsonify(code="business_lookup_unavailable"), 404
+    try:
+        name = registration_business_lookup.search_input(data.get("name"), 2)
+        city = registration_business_lookup.search_input(data.get("city", ""), 0)
+    except ValueError:
+        return jsonify(code="invalid_search_input"), 400
+
+    signer = registration_business_lookup.serializer(current_app.secret_key)
+    if not signer:
+        return jsonify(code="business_lookup_unavailable"), 503
+    try:
+        return jsonify(branches=registration_business_lookup.lookup(
+            name, city, signer,
+            external_allowed=bool(current_app.config.get("REGISTRATION_LOOKUP_RATE_LIMITED")),
+        ))
+    except registration_business_lookup.SearchUnavailable:
+        return jsonify(code="business_lookup_unavailable"), 503
+    except Exception as exc:
+        current_app.logger.warning("Registration branch lookup failed: %s", type(exc).__name__)
+        return jsonify(code="business_lookup_unavailable"), 503
+
+
+def _register_map_pilot():
     """Регистрация пользователя с автоматическим созданием бизнеса"""
     try:
         data = request.get_json()
@@ -574,6 +606,7 @@ def register_with_business():
         business_country = data.get('business_country', 'US').strip()
         audit_slug = data.get('audit_slug', '').strip()
         journey_token = str(data.get('journey_token') or '').strip()
+        branch_token = data.get('business_branch_token')
         
         if not email or not password:
             return jsonify({"error": "Email и пароль обязательны"}), 400
@@ -600,6 +633,196 @@ def register_with_business():
             finally:
                 journey_db.close()
         
+        from auth_system import create_user
+        db = DatabaseManager()
+        try:
+            branch = None
+            if branch_token is not None:
+                try:
+                    if not registration_business_lookup.pilot_allows_registration(
+                        data.get("registration_pilot"), email=email, secret=current_app.secret_key,
+                    ):
+                        return jsonify({
+                            "error": "Воспользуйтесь адресом почты из приглашения в пилот.",
+                            "code": "registration_pilot_required",
+                        }), 403
+                    if audit_slug:
+                        raise registration_business_lookup.SelectionError
+                    branch = registration_business_lookup.resolve_selection(
+                        db.conn, branch_token, registration_business_lookup.serializer(current_app.secret_key),
+                    )
+                    if (business_name, business_address, business_city) != (branch["name"], branch["address"], branch["city"]):
+                        raise registration_business_lookup.SelectionError
+                    business_country = branch["country"]
+                except registration_business_lookup.SelectionError:
+                    return jsonify({
+                        "error": "Выберите филиал ещё раз.",
+                        "code": "registration_branch_stale",
+                    }), 400
+
+            result = create_user(
+                email,
+                password,
+                name,
+                phone,
+                personal_data_consent=personal_data_consent,
+                consent_version=consent_version,
+                consent_ip=request.headers.get('X-Forwarded-For') or request.remote_addr,
+                consent_user_agent=request.headers.get('User-Agent'),
+                is_verified=False,
+                **({"connection": db.conn} if branch else {}),
+            )
+            if 'error' in result:
+                if branch:
+                    db.conn.rollback()
+                return jsonify({"error": result['error']}), 400
+            user_id = result['id']
+
+            timezone_result = (
+                {key: branch[key] for key in ("latitude", "longitude", "timezone")}
+                if branch else get_timezone_from_address(business_address, business_city)
+            )
+            cursor = db.conn.cursor()
+            claimed_business = _claim_public_audit_business(cursor, audit_slug, user_id, business_name)
+            if claimed_business:
+                business_id = claimed_business['id']
+            else:
+                business_id = db.create_business(
+                    name=business_name,
+                    address=business_address,
+                    city=business_city,
+                    country=business_country,
+                    owner_id=user_id,
+                    moderation_status='pending',
+                    business_type=None,
+                    **({"yandex_url": branch["url"]} if branch else {}),
+                )
+                if branch:
+                    registration_business_lookup.attach_branch(cursor, business_id, user_id, branch)
+
+            # Обновляем часовой пояс и координаты, если они определены
+            update_fields = []
+            update_values = []
+
+            if timezone_result.get('timezone') and db._businesses_has_column('timezone') and not timezone_result.get('error'):
+                update_fields.append('timezone = %s')
+                update_values.append(timezone_result['timezone'])
+
+            if timezone_result.get('latitude') and db._businesses_has_column('latitude'):
+                update_fields.append('latitude = %s')
+                update_values.append(timezone_result['latitude'])
+
+            if timezone_result.get('longitude') and db._businesses_has_column('longitude'):
+                update_fields.append('longitude = %s')
+                update_values.append(timezone_result['longitude'])
+
+            if update_fields and not claimed_business:
+                update_values.append(business_id)
+                cursor.execute(f"""
+                    UPDATE Businesses
+                    SET {', '.join(update_fields)}
+                    WHERE id = %s
+                """, update_values)
+
+            if journey_token:
+                reserve_journey(
+                    cursor,
+                    token=journey_token,
+                    user_id=user_id,
+                    business_id=business_id,
+                )
+
+            from services import initial_business_setup
+            if initial_business_setup.allowed(business_id) and initial_business_setup.installed(cursor):
+                initial_business_setup.init(cursor, business_id, 'registration')
+            db.conn.commit()
+        except Exception as e:
+            db.conn.rollback()
+            return jsonify({"error": f"Ошибка создания бизнеса: {str(e)}"}), 500
+        finally:
+            db.close()
+
+        email_sent = not result['email'].endswith('.example.test') and send_verification_email(
+            result['email'],
+            result.get('name'),
+            result.get('verification_token'),
+        )
+
+        return jsonify({
+            "success": True,
+            "verification_required": True,
+            "email_sent": bool(email_sent),
+            "message": "Проверьте почту и подтвердите email",
+            "user": {
+                "id": user_id,
+                "email": result['email'],
+                "name": result['name'],
+                "phone": result['phone']
+            },
+            "business": {
+                "id": business_id,
+                "name": claimed_business.get('name') if claimed_business else business_name,
+                "moderation_status": claimed_business.get('moderation_status') if claimed_business else "pending",
+                "claimed_from_audit_slug": claimed_business.get('claimed_from_audit_slug') if claimed_business else None,
+            },
+            "timezone": timezone_result.get('timezone') or 'UTC',
+            "journey_pending": bool(journey_token),
+            "map_check_awaiting_email": branch is not None,
+        }), 201
+
+    except Exception as e:
+        print(f"❌ Ошибка регистрации: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
+
+@messengers_bp.route('/api/auth/register-with-business', methods=['POST'])
+def register_with_business():
+    """Регистрация пользователя с автоматическим созданием бизнеса"""
+    try:
+        data = request.get_json()
+        if isinstance(data, dict) and data.get('business_branch_token') is not None:
+            return _register_map_pilot()
+        email = data.get('email', '').strip()
+        password = data.get('password', '').strip()
+        name = data.get('name', '').strip()
+        phone = data.get('phone', '').strip()
+        personal_data_consent = bool(data.get('personal_data_consent'))
+        consent_version = str(data.get('consent_version') or CONSENT_VERSION).strip()
+
+        # Данные бизнеса
+        business_name = data.get('business_name', '').strip()
+        business_address = data.get('business_address', '').strip()
+        business_city = data.get('business_city', '').strip()
+        business_country = data.get('business_country', 'US').strip()
+        audit_slug = data.get('audit_slug', '').strip()
+        journey_token = str(data.get('journey_token') or '').strip()
+
+        if not email or not password:
+            return jsonify({"error": "Email и пароль обязательны"}), 400
+        if not personal_data_consent:
+            return jsonify({"error": "Необходимо согласие на обработку персональных данных"}), 400
+
+        if not business_name:
+            return jsonify({"error": "Укажите название бизнеса"}), 400
+
+        if _looks_like_url(business_address):
+            return jsonify({"error": "Поле «Адрес» не должно содержать ссылку на карту"}), 400
+
+        if _looks_like_url(business_city):
+            return jsonify({"error": "Поле «Город» не должно содержать ссылку на карту"}), 400
+
+        if journey_token:
+            if not journey_enabled():
+                return jsonify({"error": "Персональная ссылка пока недоступна"}), 404
+            journey_db = DatabaseManager()
+            try:
+                load_public_journey(journey_db.conn.cursor(), journey_token)
+            except JourneyError as exc:
+                return jsonify({"error": str(exc), "code": exc.code}), exc.status_code
+            finally:
+                journey_db.close()
+
         # Создаём пользователя
         from auth_system import create_user
         result = create_user(
@@ -620,7 +843,7 @@ def register_with_business():
         user_id = result['id']
         
         # Определяем часовой пояс по адресу (асинхронно, не блокируем регистрацию)
-        timezone_result = get_timezone_from_address(business_address, business_city)
+        timezone_result = get_timezone_from_address(business_address, business_city) if business_address or business_city else {}
         
         # Создаём бизнес
         db = DatabaseManager()
@@ -637,7 +860,7 @@ def register_with_business():
                     country=business_country,
                     owner_id=user_id,
                     moderation_status='pending',
-                    business_type='beauty_salon'
+                    business_type=None
                 )
             
             # Обновляем часовой пояс и координаты, если они определены
@@ -672,10 +895,13 @@ def register_with_business():
                     business_id=business_id,
                 )
             
+            if not claimed_business and not journey_token:
+                from services.initial_business_setup import begin_new_cabinet
+                begin_new_cabinet(cursor, business_id, 'registration')
             db.conn.commit()
             db.close()
         except Exception as e:
-            db.close()
+            db.rollback_and_close()
             return jsonify({"error": f"Ошибка создания бизнеса: {str(e)}"}), 500
         
         email_sent = send_verification_email(
@@ -841,6 +1067,14 @@ def update_business_profile():
             update_fields.append('telegram_chat_id = %s')
             update_values.append(str(data.get('telegram_chat_id') or '').strip() or None)
         
+        if 'ai_agent_id' in data or 'ai_agents_config' in data:
+            from services.client_agent_scope import validate_selection
+            try:
+                validate_selection(cursor, business_id, data)
+            except (ValueError, TypeError):
+                db.close()
+                return jsonify({"error": "Выберите агента этого бизнеса"}), 400
+
         # AI Agent settings
         if 'ai_agent_enabled' in data:
             update_fields.append('ai_agent_enabled = %s')

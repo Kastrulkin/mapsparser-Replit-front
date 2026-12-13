@@ -1,3 +1,7 @@
+import RegistrationMapPilotLogin from './RegistrationMapPilotLogin';
+import { urlWithLanguage } from '@/i18n/languagePreference';
+import { loginFailureCopy } from '@/i18n/loginFailureCopy';
+import { loginRecoveryCopy } from '@/i18n/loginRecoveryCopy';
 import { rememberMaxConnection, consumeMaxConnection } from "@/lib/maxAuthContinuation";
 import { featureFlags } from '@/config/featureFlags';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -13,6 +17,8 @@ const Login = () => {
   const [searchParams, setSearchParams] = useSearchParams();
   const { language } = useLanguage();
   const copy = loginCopyFor(language);
+  const [checkCredentials, signInFailed, accountExists] = loginFailureCopy[language];
+  const [unverifiedEmail, journeyUnavailable] = loginRecoveryCopy[language];
   const countryOptions = countryOptionsFor(language);
 
   const [tab, setTab] = useState<'login' | 'register' | 'reset'>('login');
@@ -75,8 +81,8 @@ const Login = () => {
     const tierFromUrl = searchParams.get('tier');
     const source = searchParams.get('source');
 
-    if (initialTab === 'register') {
-      setTab('register');
+    if (initialTab === 'register' || initialTab === 'reset') {
+      setTab(initialTab);
     }
 
     if (searchParams.get('return_to') === '/dashboard/max') rememberMaxConnection();
@@ -129,9 +135,10 @@ const Login = () => {
           navigate('/set-password', { state: { email: loginForm.email } });
         } else if (error.includes('EMAIL_NOT_VERIFIED')) {
           setLoginVerificationEmail(loginForm.email);
-          setError(language === 'ru' ? 'Email не подтверждён. Проверьте почту или запросите письмо ещё раз.' : language === 'es' ? 'El email no está confirmado. Revisa tu bandeja o solicita otro mensaje.' : 'Email is not verified. Check your inbox or request another email.');
+          setError(unverifiedEmail);
         } else {
-          setError(error);
+          const invalidCredentials = ['Неверный пароль', 'Пользователь не найден', 'Не удалось войти. Проверьте email и пароль.'].includes(error);
+          setError(invalidCredentials ? checkCredentials : signInFailed);
         }
       } else if (user) {
         const tierFromUrl = searchParams.get('tier');
@@ -143,8 +150,8 @@ const Login = () => {
           try {
             const resolved = await resolveStoredLeadJourney();
             navigate(resolved?.route || '/dashboard/today');
-          } catch (journeyError) {
-            setError(language === 'ru' ? `Вход выполнен, но выбранное направление пока не открылось: ${journeyError instanceof Error ? journeyError.message : 'повторите попытку'}` : language === 'es' ? 'Has iniciado sesión, pero la dirección elegida no se ha podido abrir. Inténtalo de nuevo.' : 'Signed in, but the chosen direction could not be opened yet. Please retry.');
+          } catch {
+            setError(journeyUnavailable);
           }
         } else if (tierFromUrl && source === 'pricing') {
           localStorage.setItem('selectedTier', tierFromUrl);
@@ -154,8 +161,8 @@ const Login = () => {
           navigate('/dashboard');
         }
       }
-    } catch (error) {
-      setError(copy.loginError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(signInFailed);
     } finally {
       setLoading(false);
     }
@@ -212,6 +219,7 @@ const Login = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
+          language,
           name: registerForm.name,
           email: registerForm.email,
           phone: registerForm.phone,
@@ -242,11 +250,11 @@ const Login = () => {
         });
         setRegisterForm((current) => ({ ...current, password: '' }));
       } else {
-        setError(data.error || copy.registrationFailed);
+        setError(data.error === 'Пользователь с таким email уже существует' ? accountExists : copy.registrationFailed);
         setUnavailableJourney(['journey_expired', 'journey_revoked', 'journey_not_found'].includes(data.code));
       }
-    } catch (error) {
-      setError(copy.registerError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(copy.registrationFailed);
     } finally {
       setLoading(false);
     }
@@ -265,19 +273,18 @@ const Login = () => {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          email: registerForm.email
+          email: registerForm.email,
+          language,
         })
       });
-
-      const data = await response.json();
 
       if (response.ok) {
         setInfo(copy.resetSent);
       } else {
-        setError(data.error || copy.resetFailed);
+        setError(copy.resetFailed);
       }
-    } catch (error) {
-      setError(copy.resetError + (error instanceof Error ? error.message : String(error)));
+    } catch {
+      setError(copy.resetFailed);
     } finally {
       setLoading(false);
     }
@@ -294,16 +301,16 @@ const Login = () => {
       const response = await fetch('/api/auth/resend-verification', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({ email, language }),
       });
       const data = await response.json();
       if (response.ok && data.success) {
         setRegistrationReceipt((current) => current?.email === email ? { ...current, emailSent: true } : current);
-        setInfo(tab === 'login' && typeof data.message === 'string' ? data.message : copy.resendVerificationDone);
+        setInfo(copy.resendVerificationDone);
       } else {
-        setError(data.error || copy.resendVerificationFailed);
+        setError(copy.resendVerificationFailed);
       }
-    } catch (error) {
+    } catch {
       setError(copy.resendVerificationFailed);
     } finally {
       setResendingVerification(false);
@@ -628,7 +635,7 @@ const Login = () => {
                 />
                 <span>
                   {copy.consentText}{' '}
-                  <a className="font-medium text-indigo-600 hover:text-indigo-700" href="/policy" target="_blank" rel="noreferrer">
+                  <a className="font-medium text-indigo-600 hover:text-indigo-700" href={urlWithLanguage("/policy", "", "", language)} target="_blank" rel="noreferrer">
                     {copy.policyLabel}
                   </a>
                 </span>
@@ -680,4 +687,8 @@ const Login = () => {
   );
 };
 
-export default Login;
+export default function LoginEntry() {
+  const [params] = useSearchParams();
+  return params.get('tab') === 'register' && params.has('registration_pilot')
+    ? <RegistrationMapPilotLogin /> : <Login />;
+}

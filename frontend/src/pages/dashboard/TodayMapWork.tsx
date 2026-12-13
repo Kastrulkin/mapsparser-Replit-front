@@ -1,0 +1,352 @@
+import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Link } from 'react-router-dom';
+import { Ellipsis } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { HttpError, newAuth } from '@/lib/auth_new';
+
+type CreateKind = 'create_2gis' | 'create_yandex' | 'create_google';
+type Kind = CreateKind | 'update_yandex_services';
+type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
+type Branch = { business_id: string; business_name: string; address: string; version: string };
+type CreateOffer = Branch & { kind: CreateKind; fields: Record<string, string> };
+type Offer = CreateOffer | (Branch & {
+  kind: 'update_yandex_services'; listing_url: string; changes: { id: string; name: string; before: string; after: string }[];
+});
+type Order = { id: string; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
+export type MapWorkOverview = { offers: Offer[]; orders: Order[]; can_manage: boolean };
+
+const serviceCount = new Intl.PluralRules('ru');
+const countEndings: Record<string, string> = { one: 'услуги', few: 'услуг', many: 'услуг', other: 'услуги' };
+
+const COPY = {
+  ru: {
+    offerLabel: 'Можем сделать за вас', add: 'Добавить ваш филиал в 2ГИС?', prepared: 'Карточки филиала в 2ГИС пока нет. Мы уже заполнили заявку. Если 2ГИС позвонит, подтвердите данные филиала.',
+    what: 'Что отправим', self: 'Добавлю сам', yes: 'Да, добавьте', later: 'Позже', hide: 'Скрыть это предложение',
+    options: 'Настройки подсказки', review: 'Посмотреть изменения',
+    serviceTitle: (count: number) => `Подготовили новые описания для ${count} ${countEndings[serviceCount.select(count)]}`, services: 'Обновление услуг на Яндекс Картах',
+    hire: 'Поручить обновление', old: 'Сейчас в LocalOS', next: 'После обновления', twoGis: 'Добавление филиала в 2ГИС',
+    draft: 'Проверьте данные, которые мы передадим площадке.', compare: 'Проверьте описания, которые команда LocalOS перенесёт в карточку.',
+    selfHelp: 'Используйте данные ниже, чтобы подать заявку. Когда карточка появится, откройте «Управление доступом» в 2ГИС, чтобы пригласить LocalOS.',
+    selfOther: 'Используйте данные ниже, чтобы подать заявку на площадке.',
+    profile: 'Исправить данные профиля', guide: 'Инструкция 2ГИС', fail: 'Не удалось сохранить. Обновите «Сегодня» или попробуйте ещё раз.',
+    result: 'Открыть на карте', work: 'Поручения по картам', access: 'Подробнее о доступе', claim: 'Управление карточкой в 2ГИС', manage: 'Обновить статус',
+    verification: 'Проверил, что результат виден на карте', link: 'Ссылка на карточку', save: 'Сохранить статус', cancel: 'Отменено', step: 'Что нужно сделать владельцу',
+    status: { ready: 'Поручение принято', in_progress: 'В работе у LocalOS', blocked: 'Нужно ваше участие', waiting: 'На проверке площадки', completed: 'Результат проверен', cancelled: 'Поручение отменено' },
+    fields: { name: 'Название', city: 'Город', address: 'Адрес', business_type: 'Категория', phone: 'Телефон', website: 'Сайт', working_hours: 'Часы работы' },
+    twoGisConfirmation: 'Мы отправим заявку и при необходимости запросим доступ к карточке. Если 2ГИС свяжется с вами, подтвердите данные филиала или запрос на доступ.',
+    yandexConfirmation: 'Если у нас ещё нет доступа, мы сами его запросим. Если Яндекс пришлёт СМС или позвонит на номер компании, подтвердите запрос. После получения доступа обновим услуги.',
+    close: 'Закрыть', saved: 'Поручение сохранено.',
+    groupTitle: 'Подготовили заявки для недостающих карт', groupReview: 'Посмотреть заявки', groupApprove: 'Поручить подачу',
+    groupHint: 'Выберите площадки. Мы отправим заявки по данным филиала и сообщим, если понадобится ваше подтверждение.',
+    selfGuide: 'Инструкция',
+    settings: 'Подсказки', enabled: 'Показывать подсказки LocalOS', maps: 'Показывать подсказки в Картах',
+    preferences: 'Личные настройки действуют на всех устройствах. Статусы поручений остаются доступны.',
+  },
+  en: {
+    offerLabel: 'We can do this for you', add: 'Add your location to 2GIS?', prepared: 'This location has no 2GIS listing yet. The application is ready. If 2GIS calls, please confirm your location details.',
+    what: 'What we’ll send', self: 'I’ll add it myself', yes: 'Yes, add it', later: 'Later', hide: 'Hide this suggestion',
+    options: 'Suggestion options', review: 'Review changes',
+    serviceTitle: (count: number) => `Prepared new descriptions for ${count} ${count === 1 ? 'service' : 'services'}`, services: 'Update services on Yandex Maps',
+    hire: 'Ask LocalOS to update', old: 'Current in LocalOS', next: 'After update', twoGis: 'Add a location to 2GIS',
+    draft: 'Review the details we’ll send to the platform.', compare: 'Review the descriptions LocalOS will transfer to the listing.',
+    selfHelp: 'Use the details below to apply. Once the listing is live, use access management in 2GIS to invite LocalOS.',
+    selfOther: 'Use the details below to submit your application on the platform.',
+    profile: 'Edit business details', guide: '2GIS instructions', fail: 'Could not save. Refresh Today or try again.',
+    result: 'Open on the map', work: 'Map requests', access: 'About listing access', claim: 'Managing your listing in 2GIS', manage: 'Update status',
+    verification: 'I verified the result is visible on the map', link: 'Public listing URL', save: 'Save status', cancel: 'Cancelled', step: 'What the owner needs to do',
+    status: { ready: 'Request accepted', in_progress: 'LocalOS is working on it', blocked: 'Your help is needed', waiting: 'Under platform review', completed: 'Result verified', cancelled: 'Request cancelled' },
+    fields: { name: 'Name', city: 'City', address: 'Address', business_type: 'Category', phone: 'Phone', website: 'Website', working_hours: 'Hours' },
+    twoGisConfirmation: 'We’ll submit the application and request listing access if needed. If 2GIS contacts you, confirm your location details or the access request.',
+    yandexConfirmation: 'If we need access, we’ll request it. If Yandex texts or calls your business number, confirm the request. We’ll update your services once we have access.',
+    close: 'Close', saved: 'Request saved.',
+    groupTitle: 'Applications are ready for missing map listings', groupReview: 'Review applications', groupApprove: 'Ask LocalOS to submit',
+    groupHint: 'Choose the platforms. We’ll submit the details for this location and let you know if you need to verify anything.',
+    selfGuide: 'Instructions',
+    settings: 'Suggestions', enabled: 'Show LocalOS suggestions', maps: 'Show Maps suggestions',
+    preferences: 'Personal settings apply on all devices. Request statuses remain available.',
+  },
+};
+
+const transitions: Record<Status, string[]> = {
+  ready: ['in_progress', 'blocked', 'cancelled'], blocked: ['in_progress', 'cancelled'], in_progress: ['waiting', 'blocked', 'completed', 'cancelled'],
+  waiting: ['blocked', 'in_progress', 'completed', 'cancelled'], completed: [], cancelled: [],
+};
+const addGuides: Record<CreateKind, string> = {
+  create_2gis: 'https://help.2gis.ru/question/kak-dobavit-kompaniyu-v-2gis',
+  create_yandex: 'https://yandex.ru/support/business-priority/ru/troubleshooting/feedback-company',
+  create_google: 'https://support.google.com/business/answer/2911778?hl=ru',
+};
+const accessGuides: Record<Kind, string> = {
+  create_2gis: 'https://help.2gis.ru/question/kak-vnesti-izmeneniya-vnbspkartochku-kompanii',
+  create_yandex: 'https://yandex.ru/support/business-priority/ru/manage/verify',
+  create_google: 'https://support.google.com/business/answer/7107242?hl=ru',
+  update_yandex_services: 'https://yandex.ru/support/business-priority/ru/manage/accesses',
+};
+const additionalPlacements = {
+  ru: {
+    create_yandex: { name: 'Яндекс Карты', add: 'Добавить ваш филиал на Яндекс Карты?', title: 'Добавление филиала на Яндекс Карты',
+      prepared: 'Карточки филиала пока нет. Мы подготовили заявку.', confirmation: 'Мы подадим заявку. Если Яндекс пришлёт СМС или позвонит, подтвердите запрос.' },
+    create_google: { name: 'Google Карты', add: 'Добавить ваш филиал на Google Карты?', title: 'Добавление филиала на Google Карты',
+      prepared: 'Карточки филиала пока нет. Мы подготовили данные для профиля.', confirmation: 'Мы займёмся добавлением карточки и сообщим, какое подтверждение предложит Google.' },
+  },
+  en: {
+    create_yandex: { name: 'Yandex Maps', add: 'Add your location to Yandex Maps?', title: 'Add a location to Yandex Maps',
+      prepared: 'The location is missing from Yandex Maps. The application is ready.', confirmation: 'We’ll submit the application. If Yandex texts or calls, confirm the request.' },
+    create_google: { name: 'Google Maps', add: 'Add your location to Google Maps?', title: 'Add a location to Google Maps',
+      prepared: 'The location is missing from Google Maps. The profile details are ready.', confirmation: 'We’ll help add the listing and tell you which verification method Google offers.' },
+  },
+};
+const createsListing = (offer: Offer): offer is CreateOffer => offer.kind !== 'update_yandex_services';
+const actionStyle = 'min-h-11 whitespace-normal font-normal';
+const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words rounded-2xl font-normal sm:w-full';
+
+export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, quiet }: {
+  data: MapWorkOverview; scopeQuery: string; part: 'services' | 'attention' | 'other'; ru: boolean;
+  onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean;
+}) {
+  const copy = ru ? COPY.ru : COPY.en;
+  const placements = { create_2gis: { name: ru ? '2ГИС' : '2GIS', add: copy.add, title: copy.twoGis, prepared: copy.prepared,
+    confirmation: copy.twoGisConfirmation }, ...additionalPlacements[ru ? 'ru' : 'en'] };
+  const [detail, setDetail] = useState<{ offer: Offer; self?: boolean; readOnly?: boolean } | null>(null);
+  const [batch, setBatch] = useState<{ offers: CreateOffer[]; selected: CreateKind[] } | null>(null);
+  const [managing, setManaging] = useState<Order | null>(null);
+  const [status, setStatus] = useState('');
+  const [url, setUrl] = useState('');
+  const [verified, setVerified] = useState(false);
+  const [nextStep, setNextStep] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState('');
+  const [notice, setNotice] = useState('');
+  const opener = useRef<HTMLElement | null>(null);
+  const service = data.offers.find(offer => offer.kind === 'update_yandex_services');
+  const places = data.offers.filter(createsListing);
+  const place = places[0];
+  const grouped = places.length > 1;
+  const active = data.orders.filter(order => part === 'attention' ? order.status === 'blocked' : order.status !== 'completed' && order.status !== 'blocked');
+  const results = data.orders.filter(order => order.status === 'completed');
+  const orderTitle = (offer: Offer) => createsListing(offer) ? placements[offer.kind].title : copy.services;
+
+  async function mutate(offer: Offer | CreateOffer[], action: string, extra: Record<string, unknown> = {}) {
+    if (busy) return false;
+    setBusy(true);
+    setError('');
+    setNotice('');
+    const ids = Array.isArray(offer)
+      ? { business_id: offer[0].business_id, offers: offer.map(({ kind, version }) => ({ kind, version })) }
+      : { business_id: offer.business_id, kind: offer.kind, version: offer.version };
+    try {
+      const response: { map_work: MapWorkOverview } = await newAuth.makeRequest(`/operator/today/map-work?${scopeQuery}`, {
+        method: 'POST', body: JSON.stringify({ action, ...ids, ...extra }),
+      });
+      onChange(response.map_work);
+      if (action === 'accept') setNotice(copy.saved);
+      return true;
+    } catch (caught) {
+      setError(ru && caught instanceof Error && caught.message ? caught.message : copy.fail);
+      if (caught instanceof HttpError && [401, 403, 404, 409].includes(caught.status || 0)) refresh();
+      return false;
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const offerMenu = (offer: Offer | CreateOffer[]) => <DropdownMenu>
+    <DropdownMenuTrigger asChild><Button type="button" className="size-11 font-normal" variant="ghost" size="icon" disabled={busy} aria-label={copy.options}><Ellipsis aria-hidden="true" className="size-4" /></Button></DropdownMenuTrigger>
+    <DropdownMenuContent align="end">
+      <DropdownMenuItem onSelect={() => void mutate(offer, 'hide')}>{copy.hide}</DropdownMenuItem>
+      <DropdownMenuItem asChild><Link to="/dashboard/profile?section=account#map-hints">{copy.settings}</Link></DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>;
+
+  function openDetail(value: NonNullable<typeof detail>, trigger: HTMLElement) {
+    opener.current = trigger;
+    setError('');
+    setDetail(value);
+  }
+
+  const renderFields = (offer: CreateOffer) => <>
+    <dl className="divide-y divide-border text-sm">{Object.entries(copy.fields).map(([key, label]) => offer.fields[key] ? <div key={key} className="grid gap-x-3 gap-y-1 py-2 sm:grid-cols-3"><dt className="text-muted-foreground">{label}</dt><dd className="break-words sm:col-span-2">{offer.fields[key]}</dd></div> : null)}</dl>
+    <Button asChild variant="link" className={`${actionStyle} justify-self-start px-0`}><Link to={`/dashboard/profile?business_id=${encodeURIComponent(offer.business_id)}`}>{copy.profile}</Link></Button>
+  </>;
+
+  function openStatus(order: Order, trigger: HTMLElement) {
+    opener.current = trigger;
+    setError('');
+    setStatus('');
+    setUrl(order.offer.kind === 'update_yandex_services' ? order.offer.listing_url : '');
+    setVerified(false);
+    setNextStep('');
+    setManaging(order);
+  }
+
+  async function updateStatus(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (managing && await mutate(managing.offer, 'set_status', { id: managing.id, revision: managing.revision, status, result_url: url, verified, next_step: nextStep })) setManaging(null);
+  }
+
+  function restoreFocus(event: Event) {
+    if (!opener.current?.isConnected) return;
+    event.preventDefault();
+    opener.current.focus();
+  }
+
+  return <>
+    {part === 'services' ? <>
+      {service?.kind === 'update_yandex_services' && <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
+        <div className="min-w-0 flex-1 basis-56">
+          <h3 className="text-balance font-normal">{copy.serviceTitle(service.changes.length)}</h3>
+          <p className="break-words text-sm text-muted-foreground">{[service.business_name, service.address].filter(Boolean).join(' · ')}</p>
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button type="button" variant="outline" className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
+          {offerMenu(service)}
+        </div>
+      </div>}
+      {results.map(order => <div key={order.id} className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
+        <div><p>{orderTitle(order.offer)}</p><p className="text-sm text-muted-foreground">{order.offer.business_name} · {copy.status.completed}</p></div>
+        <div className="flex flex-wrap gap-1">
+          {order.result_url && <Button asChild variant="ghost" className={actionStyle}><a href={order.result_url} target="_blank" rel="noreferrer">{copy.result}</a></Button>}
+          {order.offer.kind === 'create_2gis' && <Button asChild variant="ghost" className={actionStyle}><a href={accessGuides.create_2gis} target="_blank" rel="noreferrer">{copy.claim}</a></Button>}
+        </div>
+      </div>)}
+    </> : <>
+      {part === 'other' && place && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-sm text-muted-foreground">{copy.offerLabel}</p>
+          {offerMenu(grouped ? places : place)}
+        </div>
+        <h3 id="today-map-offer" className="text-balance text-lg font-normal">{grouped ? copy.groupTitle : placements[place.kind].add}</h3>
+        <p className="mt-1 text-pretty text-sm leading-6 text-muted-foreground">{grouped
+          ? places.map(offer => placements[offer.kind].name).join(' · ') : placements[place.kind].prepared}</p>
+        <div className="flex flex-wrap items-center gap-x-3">
+          <p className="break-words text-sm text-muted-foreground">{[place.business_name, place.address].filter(Boolean).join(' · ')}</p>
+          {!grouped && <Button type="button" variant="link" className={`${actionStyle} px-0`} onClick={event => openDetail({ offer: place }, event.currentTarget)}>{copy.what}</Button>}
+        </div>
+        <div className="mt-1 flex flex-wrap gap-2">
+          <Button type="button" variant={quiet ? 'outline' : 'default'} className={actionStyle} disabled={busy} onClick={event => {
+            if (!grouped) { void mutate(place, 'accept'); return; }
+            opener.current = event.currentTarget;
+            setError('');
+            setBatch({ offers: places, selected: places.map(offer => offer.kind) });
+          }}>{grouped ? copy.groupReview : copy.yes}</Button>
+          {!grouped && <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: place, self: true }, event.currentTarget)}>{copy.self}</Button>}
+          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => void mutate(grouped ? places : place, 'later')}>{copy.later}</Button>
+        </div>
+      </section>}
+      {active.length > 0 && <section aria-labelledby={part === 'other' ? 'today-map-orders' : undefined} className={part === 'other' ? 'rounded-2xl border border-border bg-card px-5 py-4 font-normal sm:px-6' : 'mt-4 border-t border-border font-normal'}>
+        {part === 'other' && <h3 id="today-map-orders" className="text-lg font-normal">{copy.work}</h3>}
+        <ul className="mt-2 divide-y divide-border">
+          {active.map(order => <li key={order.id} className="flex flex-wrap items-center gap-2 py-2">
+            <div className="min-w-0 flex-1 basis-56"><p>{orderTitle(order.offer)}</p><p className="break-words text-sm text-muted-foreground">{[order.offer.business_name, order.offer.address, copy.status[order.status]].filter(Boolean).join(' · ')}</p>{order.next_step && <p className="mt-1 break-words text-sm">{order.next_step}</p>}</div>
+            {order.status === 'blocked' && <Button asChild variant="outline" className={actionStyle}><a href={accessGuides[order.offer.kind]} target="_blank" rel="noreferrer">{copy.access}</a></Button>}
+            <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: order.offer, readOnly: true }, event.currentTarget)}>{createsListing(order.offer) ? copy.what : copy.review}</Button>
+            {data.can_manage && transitions[order.status].length > 0 && <Button type="button" variant="outline" className={actionStyle} onClick={event => openStatus(order, event.currentTarget)}>{copy.manage}</Button>}
+          </li>)}
+        </ul>
+      </section>}
+    </>}
+    {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
+    {error && !detail && !batch && !managing && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <Dialog open={Boolean(detail)} onOpenChange={open => { if (!open && !busy) setDetail(null); }}>
+      {detail && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+        <DialogHeader className="pr-7 text-left"><DialogTitle className="text-balance font-normal">{orderTitle(detail.offer)}</DialogTitle>
+          <DialogDescription>{createsListing(detail.offer)
+            ? detail.self ? detail.offer.kind === 'create_2gis' ? copy.selfHelp : copy.selfOther : copy.draft
+            : copy.compare}</DialogDescription></DialogHeader>
+        <p className="text-sm text-muted-foreground">{[detail.offer.business_name, detail.offer.address].filter(Boolean).join(' · ')}</p>
+        {createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
+          <h4 className="font-normal">{change.name}</h4><dl className="grid gap-3 text-sm sm:grid-cols-2">
+            <div><dt className="text-muted-foreground">{copy.old}</dt><dd className="break-words">{change.before || '—'}</dd></div>
+            <div><dt className="text-muted-foreground">{copy.next}</dt><dd className="break-words">{change.after}</dd></div>
+          </dl>
+        </li>)}</ul>}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
+          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation : copy.yandexConfirmation}
+        </p>}
+        <div className="flex flex-wrap gap-2">
+          {detail.self && createsListing(detail.offer) ? <Button asChild className={actionStyle}><a href={addGuides[detail.offer.kind]} target="_blank" rel="noreferrer">{detail.offer.kind === 'create_2gis' ? copy.guide : placements[detail.offer.kind].name}</a></Button>
+            : !detail.readOnly && <Button type="button" className={actionStyle} disabled={busy} onClick={async () => { if (await mutate(detail.offer, 'accept')) setDetail(null); }}>{createsListing(detail.offer) ? copy.yes : copy.hire}</Button>}
+          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setDetail(null)}>{copy.close}</Button>
+        </div>
+      </DialogContent>}
+    </Dialog>
+    <Dialog open={Boolean(batch)} onOpenChange={open => { if (!open && !busy) setBatch(null); }}>
+      {batch && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+        <DialogHeader className="pr-7 text-left">
+          <DialogTitle className="text-balance font-normal">{copy.groupTitle}</DialogTitle>
+          <DialogDescription>{copy.groupHint}</DialogDescription>
+        </DialogHeader>
+        <p className="text-sm text-muted-foreground">{[batch.offers[0].business_name, batch.offers[0].address].filter(Boolean).join(' · ')}</p>
+        <div className="divide-y divide-border">
+          {batch.offers.map(offer => <div key={offer.kind} className="py-2">
+            <label className="flex min-h-11 cursor-pointer items-start gap-3 rounded-sm text-sm">
+              <input type="checkbox" className="mt-1" disabled={busy} checked={batch.selected.includes(offer.kind)}
+                onChange={event => {
+                  const selected = event.target.checked;
+                  setBatch(current => current && { ...current, selected: selected
+                    ? [...current.selected, offer.kind] : current.selected.filter(kind => kind !== offer.kind) });
+                }} />
+              <span className="min-w-0"><span className="block">{placements[offer.kind].name}</span>
+                <span className="block text-muted-foreground">{placements[offer.kind].confirmation}</span></span>
+            </label>
+            <Button asChild variant="link" className={`${actionStyle} ml-6 px-0`}>
+              <a href={addGuides[offer.kind]} target="_blank" rel="noreferrer" aria-label={`${copy.selfGuide} · ${placements[offer.kind].name}`}>{copy.selfGuide}</a>
+            </Button>
+          </div>)}
+        </div>
+        {renderFields(batch.offers[0])}
+        {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+        <div className="flex flex-wrap gap-2">
+          <Button type="button" className={actionStyle} disabled={busy || !batch.selected.length} onClick={async () => {
+            if (await mutate(batch.offers.filter(offer => batch.selected.includes(offer.kind)), 'accept')) setBatch(null);
+          }}>{copy.groupApprove}</Button>
+          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setBatch(null)}>{copy.close}</Button>
+        </div>
+      </DialogContent>}
+    </Dialog>
+    <Dialog open={Boolean(managing)} onOpenChange={open => { if (!open && !busy) setManaging(null); }}>
+      {managing && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+        <DialogHeader className="pr-7 text-left"><DialogTitle className="font-normal">{copy.manage}</DialogTitle><DialogDescription>{orderTitle(managing.offer)}</DialogDescription></DialogHeader>
+        <form onSubmit={updateStatus} className="space-y-4 text-sm">
+          <label className="grid gap-2">{copy.manage}<select value={status} onChange={event => setStatus(event.target.value)} required className="min-h-11 rounded-lg border border-input bg-background px-3">
+            <option value="">—</option>{transitions[managing.status].map(item => <option key={item} value={item}>{item === 'cancelled' ? copy.cancel : Object.entries(copy.status).find(([key]) => key === item)?.[1]}</option>)}
+          </select></label>
+          {status === 'blocked' && <label className="grid gap-2">{copy.step}<textarea value={nextStep} onChange={event => setNextStep(event.target.value)} required maxLength={300} className="min-h-20 rounded-lg border border-input bg-background px-3 py-2" /></label>}
+          {status === 'completed' && <><label className="grid gap-2">{copy.link}<input type="url" value={url} onChange={event => setUrl(event.target.value)} required className="min-h-11 rounded-lg border border-input px-3" /></label>
+            <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={verified} required onChange={event => setVerified(event.target.checked)} />{copy.verification}</label></>}
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          <Button className={actionStyle} type="submit" disabled={busy || !status}>{copy.save}</Button>
+        </form>
+      </DialogContent>}
+    </Dialog>
+  </>;
+}
+
+export function CardMapWork({ businessId, ru }: { businessId: string; ru: boolean }) {
+  const query = new URLSearchParams({ scope_type: 'business', scope_id: businessId }).toString();
+  const [data, setData] = useState<MapWorkOverview | null>(null);
+  const [refreshVersion, setRefreshVersion] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    void newAuth.makeRequest(`/operator/today/map-work?${query}`, { signal: controller.signal })
+      .then((response: { map_work?: MapWorkOverview }) => {
+        if (!controller.signal.aborted) setData(response.map_work || null);
+      })
+      .catch((caught: unknown) => {
+        if (!controller.signal.aborted && caught instanceof HttpError &&
+          [401, 403, 404].includes(caught.status || 0)) setData(null);
+      });
+    return () => controller.abort();
+  }, [query, refreshVersion]);
+
+  if (!data) return null;
+  const refresh = () => setRefreshVersion(current => current + 1);
+  return <>
+    <TodayMapWork data={data} scopeQuery={query} part="services" ru={ru} onChange={setData} refresh={refresh} />
+    <TodayMapWork data={data} scopeQuery={query} part="attention" ru={ru} onChange={setData} refresh={refresh} />
+    <TodayMapWork data={data} scopeQuery={query} part="other" ru={ru} onChange={setData} refresh={refresh} />
+  </>;
+}

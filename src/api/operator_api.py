@@ -53,7 +53,7 @@ from services.operator_async_jobs import (
     retry_operator_async_job,
 )
 from services.operator_mobile_modules import list_operator_mobile_module
-from services.operator_mobile_today import build_mobile_feed, build_mobile_progress, build_mobile_today
+from services.operator_mobile_today import build_mobile_feed, build_mobile_progress, build_mobile_today, list_mobile_result_history
 from services.operator_mobile_jobs import load_mobile_job
 from services.operator_mobile_deep_links import resolve_mobile_deep_link
 from services.product_telemetry_service import record_product_event, validate_product_event
@@ -329,6 +329,8 @@ def _mobile_navigation(
             items.append({"key": "companies", "label": "Компании", "group": "more", "status": "available", "available_actions": ["search", "open_profile", "add_to_work"], "supported_scopes": ["platform"], "deep_link_targets": ["company"], "version": 2})
         items.append({"key": "diagnostics", "label": "Диагностика", "group": "more", "status": "available", "reason": "", "available_actions": ["retry_one"], "supported_scopes": ["platform"], "deep_link_targets": ["diagnostic_job", "integration_error"], "version": 2})
     if kind == 'business':
+        items.append({'key':'client_handoffs','label':'Сообщения клиентов','group':'more','status':'available','supported_scopes':['business'],'available_actions':['open'],'deep_link_targets':['client_conversation'],'version':1})
+    if kind == 'business':
         items.append({'key':'work_journal','label':'Планёрка и журнал','group':'more','status':'available','supported_scopes':['business'],'available_actions':['open'],'version':1})
     if kind in {'business','network'}:
         items.append({'key':'business_knowledge','label':'Знания о бизнесе','group':'more','status':'available','supported_scopes':['business','network'],'available_actions':['open'],'version':1})
@@ -346,7 +348,7 @@ def _mobile_navigation(
             if not access.get("allowed"):
                 if item.get("key") in {"influencers", "partnerships"}:
                     item["status"] = "available"
-                    item["reason"] = "Каталог и shortlist доступны. Сообщения и отправка требуют тариф «Привлечение»."
+                    item["reason"] = "Сообщения и отправка доступны на любом активном тарифе. Отправка требует подтверждения."
                     item["available_actions"] = ["browse", "shortlist"]
                     item["operations_access"] = access
                     item["preview_available"] = False
@@ -368,6 +370,7 @@ def _mobile_active_job(cursor, *, user_id: str, scope: dict, is_superadmin: bool
         FROM operator_async_jobs
         WHERE user_id = %s
           AND status IN ('queued', 'running', 'waiting_for_review')
+          AND (payload_json->'team_task_delivery') IS NULL
           AND (%s OR business_id = ANY(%s))
         ORDER BY updated_at DESC
         LIMIT 1
@@ -452,6 +455,7 @@ def _mobile_background_tasks(cursor, scope: dict) -> list[dict]:
         FROM operator_async_jobs job
         LEFT JOIN businesses business ON business.id = job.business_id
         WHERE (%s OR job.business_id = ANY(%s))
+          AND (job.payload_json->'team_task_delivery') IS NULL
         ORDER BY job.updated_at DESC
         LIMIT 25
         """,
@@ -668,6 +672,28 @@ def operator_telegram_bootstrap():
     db = DatabaseManager()
     try:
         cursor = db.conn.cursor()
+        claimed_business = None
+        activation = payload.get("activation")
+        platform = _control_platform()
+        if activation is not None:
+            from services.business_access_invites import redeem
+            from services.max_webapp_auth import validate_max_init_data
+
+            if payload.get("personal_data_consent") is not True:
+                return jsonify(success=False, error="Подтвердите согласие на обработку данных."), 400
+            check_identity = validate_max_init_data if platform == "max" else validate_telegram_webapp_init_data
+            verified = check_identity(payload.get("init_data"), max_age_seconds=900)
+            if not verified:
+                return jsonify(success=False, error="Откройте приглашение заново в своём мессенджере."), 401
+            external_id = verified["max_id" if platform == "max" else "telegram_id"]
+            try:
+                invitation = redeem(cursor, channel=platform, start=activation, external_id=external_id)
+            except (ValueError, PermissionError) as error:
+                db.conn.rollback()
+                return jsonify(success=False, code="invalid_cabinet_invitation", error=str(error)), 409
+            claimed_business = invitation["business_id"]
+            db.conn.commit()
+
         verified, user = _telegram_control_actor(cursor, payload)
         if not verified or not user:
             return jsonify({"success": False, "error": "Свяжите аккаунт LocalOS с MAX" if verified else "Сессия недействительна. Откройте приложение заново.", "code": "max_link_required" if verified and _control_platform() == "max" else "invalid_session"}), 401
@@ -682,13 +708,21 @@ def operator_telegram_bootstrap():
             business_cursor=business_cursor,
         )
         requested_kind, requested_id = _scope_request_values(payload)
+        if claimed_business:
+            requested_kind, requested_id = "business", claimed_business
         selected = resolve_control_scope(
             cursor,
             user_id=user_id,
             requested_kind=requested_kind,
             requested_id=requested_id,
             platform=_control_platform(),
+            persist=bool(claimed_business),
+            telegram_id=external_id if claimed_business else "",
         )
+        if claimed_business:
+            if not selected:
+                return jsonify(success=False, error="Приглашённый кабинет недоступен."), 403
+            db.conn.commit()
         if not selected and requested_kind:
             selected = resolve_control_scope(cursor, user_id=user_id, platform=_control_platform())
         summary = build_operator_scope_summary(cursor, scope=selected, user_id=user_id) if selected else None
@@ -1388,7 +1422,8 @@ def operator_chat():
     payload = request.get_json(silent=True) or {}
     business_id = str(payload.get("business_id") or "").strip()
     message = str(payload.get("message") or "").strip()
-    if not business_id:
+    platform_chat = payload.get('scope_type') == 'platform'
+    if not business_id and not platform_chat:
         return jsonify({"success": False, "error": "business_id обязателен"}), 400
     if not message:
         return jsonify({"success": False, "error": "message обязателен"}), 400
@@ -1396,7 +1431,15 @@ def operator_chat():
     db = DatabaseManager()
     cursor = db.conn.cursor()
     try:
-        has_access, owner_id = verify_business_access(cursor, business_id, user_data)
+        if platform_chat:
+            from services.operator_platform_context import platform_chat_business
+            if user_data.get('session_kind') == 'demo' or not user_data.get('is_superadmin'):
+                return jsonify({'success': False, 'error': 'Нет доступа к платформе LocalOS'}), 403
+            platform_business = platform_chat_business(cursor, str(user_data.get('user_id') or user_data.get('id') or ''))
+            if not platform_business:
+                return jsonify({'success': False, 'error': 'Рабочий контекст LocalOS недоступен'}), 403
+            business_id = str(platform_business['id'])
+        has_access, owner_id = verify_business_write_access(cursor, business_id, user_data)
         if not has_access:
             status_code = 403 if owner_id else 404
             message_text = "Нет доступа" if owner_id else "Бизнес не найден"
@@ -2632,7 +2675,118 @@ def operator_today():
             return jsonify({"success": False, "error": "Выберите бизнес или сеть"}), 409
         user_id = str(user_data.get("user_id") or user_data.get("id") or "")
         payload = build_mobile_today(cursor, scope=scope, user_id=user_id)
+        from core.auth_context import AuthContext
+        from services import registration_map_onboarding, today_map_work
+        auth = AuthContext.from_session(user_data)
+        if scope.get("kind") == "business" and auth.session_kind == "standard" and not auth.impersonating:
+            cursor.execute("SAVEPOINT registration_map_check")
+            try:
+                check = registration_map_onboarding.status(cursor, scope["id"], user_id)
+                if check:
+                    payload["registration_map_check"] = check
+            except Exception:
+                cursor.execute("ROLLBACK TO SAVEPOINT registration_map_check")
+                logger.exception("Unable to load registration map check")
+            finally:
+                cursor.execute("RELEASE SAVEPOINT registration_map_check")
+        if auth.session_kind != "demo" and not auth.impersonating and today_map_work.pilot_configured():
+            cursor.execute("SAVEPOINT today_map_work_read")
+            try:
+                if today_map_work.enabled_for_scope(scope, cursor) and today_map_work.schema_available(cursor):
+                    payload["map_work"] = today_map_work.overview(cursor, scope, user_data)
+            except Exception:
+                cursor.execute("ROLLBACK TO SAVEPOINT today_map_work_read")
+                logger.exception("Unable to load Today map work")
+                payload["map_work_unavailable"] = True
+            finally:
+                cursor.execute("RELEASE SAVEPOINT today_map_work_read")
         return jsonify({"success": True, **payload})
+    finally:
+        db.close()
+
+
+@operator_bp.route("/today/registration-map-check", methods=["GET", "POST"])
+def operator_registration_map_check():
+    from core.auth_context import AuthContext
+    from services import registration_map_onboarding
+
+    user_data = require_auth_from_request()
+    if not user_data:
+        return jsonify({"error": "Требуется авторизация"}), 401
+    auth = AuthContext.from_session(user_data)
+    business_id = request.args.get("business_id", "").strip()
+    if not business_id or len(business_id) > 128 or auth.session_kind != "standard" or auth.impersonating:
+        return jsonify({"error": "Проверка недоступна"}), 404
+
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        if request.method == "POST":
+            outcome = registration_map_onboarding.retry(cursor, business_id, auth.user_id)
+            if outcome != "running":
+                db.conn.rollback()
+                return jsonify({"code": outcome}), 404 if outcome == "not_found" else 409
+        check = registration_map_onboarding.status(cursor, business_id, auth.user_id)
+        db.conn.commit()
+        return jsonify({"registration_map_check": check})
+    except Exception:
+        db.conn.rollback()
+        logger.exception("Registration map check request failed")
+        return jsonify({"code": "registration_map_check_unavailable"}), 503
+    finally:
+        db.close()
+
+
+@operator_bp.route("/today/map-work", methods=["GET", "POST"])
+@operator_bp.route("/today/map-hints", methods=["GET", "POST"])
+def operator_today_map_work():
+    from core.auth_context import AuthContext
+    from services.business_permissions import require_permission
+    from services import today_map_work
+
+    user_data = require_auth_from_request()
+    if not user_data:
+        return jsonify({"error": "Требуется авторизация."}), 401
+    auth = AuthContext.from_session(user_data)
+    if not today_map_work.pilot_configured() or auth.session_kind == "demo" or auth.impersonating:
+        return jsonify({"error": "Раздел недоступен."}), 404
+    command = request.get_json(silent=True) if request.method == "POST" else {}
+    if not isinstance(command, dict):
+        return jsonify({"error": "Не удалось прочитать действие."}), 400
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        pilot_id = today_map_work.pilot_business_id(cursor)
+        if not pilot_id:
+            return jsonify({"error": "Раздел недоступен."}), 404
+        if not today_map_work.schema_available(cursor):
+            return jsonify({"error": "Подсказки временно недоступны."}), 503
+        if request.path.endswith("/map-hints"):
+            try:
+                require_permission(cursor, pilot_id, user_data, "business.settings.write")
+            except PermissionError:
+                return jsonify({"error": "Раздел недоступен."}), 404
+            state = (today_map_work.set_preferences(cursor, auth.user_id, command) if request.method == "POST"
+                     else today_map_work.preferences(cursor, auth.user_id))
+            result = {"preferences": {key: state[key] for key in ("enabled", "maps_enabled")}}
+        else:
+            scope = _resolve_operator_read_scope(cursor, user_data)
+            if not scope or scope.get("kind") != "business" or scope.get("id") != pilot_id:
+                return jsonify({"error": "Филиал недоступен."}), 403
+            if request.method == "POST":
+                today_map_work.change(cursor, scope, user_data, command)
+            result = {"map_work": today_map_work.overview(cursor, scope, user_data)}
+        if request.method == "POST":
+            db.conn.commit()
+        return jsonify(result)
+    except (PermissionError, ValueError) as error:
+        db.conn.rollback()
+        status = 403 if isinstance(error, PermissionError) else 409 if isinstance(error, today_map_work.MapWorkConflict) else 400
+        return jsonify({"error": str(error)}), status
+    except Exception:
+        db.conn.rollback()
+        logger.exception("Unable to process Today map work")
+        return jsonify({"error": "Действие временно недоступно. Повторите позже."}), 503
     finally:
         db.close()
 
@@ -2930,6 +3084,11 @@ def operator_mobile_progress():
         payload = build_mobile_progress(cursor, scope=scope, user_id=user_id)
         if payload.get("status") == "hidden":
             return jsonify({"success": False, "error": "Прогресс доступен после выбора бизнеса или сети"}), 409
+        subscription_access = _scope_subscription_access(cursor, scope, bool(user_data.get("is_superadmin")))
+        payload["recent_results"] = _mobile_filter_payload_items(
+            list_mobile_result_history(cursor, scope, {"recent_achievements": payload.get("recent_results") or []}),
+            subscription_access,
+        )
         return jsonify({"success": True, **payload})
     finally:
         db.close()
@@ -4157,6 +4316,7 @@ def operator_mobile_action_confirm(action_id: str):
                     "scope_target_id": str(resolved_scope.get("id") or business_id),
                     "period_days": int(envelope.get("period_days") or 30),
                     "density": str(envelope.get("density") or "standard"),
+                    "language": str(envelope.get("language") or "ru"),
                     "content_mix": envelope.get("content_mix") if isinstance(envelope.get("content_mix"), dict) else {},
                 },
                 idempotency_key=f"content-plan:{action_key}:{business_id}",
@@ -4186,7 +4346,7 @@ def operator_mobile_action_confirm(action_id: str):
                 action_id=str(envelope.get("_action_id") or "") or None,
                 business_id=business_id,
                 kind="content_draft_generate",
-                payload={"item_id": item_id, "language": str(envelope.get("language") or "ru")},
+                payload={"item_id": item_id, "language": envelope.get("language")},
                 idempotency_key=f"content-draft:{action_key}:{item_id}",
                 stage="Сверяем тему с данными бизнеса",
             )
