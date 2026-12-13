@@ -824,7 +824,7 @@ const Login = () => {
                 {loading ? copy.signingUp : copy.signUp}
               </Button>
               <p className="text-xs text-gray-500 text-center">
-                {branch && !showManualAddress ? lookupCopy.afterEmail : copy.postRegisterHint}
+                {showManualAddress ? copy.postRegisterHint : lookupCopy.afterEmail}
               </p>
             </form>
           )}

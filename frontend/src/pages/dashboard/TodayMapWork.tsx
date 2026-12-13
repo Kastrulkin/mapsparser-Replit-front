@@ -12,7 +12,8 @@ type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'c
 type Branch = { business_id: string; business_name: string; address: string; version: string };
 type CreateOffer = Branch & { kind: CreateKind; fields: Record<string, string> };
 type Offer = CreateOffer | (Branch & {
-  kind: 'update_yandex_services'; listing_url: string; changes: { id: string; name: string; before: string; after: string }[];
+  kind: 'update_yandex_services'; listing_url: string; access_verified_at?: string;
+  changes: { id: string; name: string; before: string; after: string }[];
 });
 type Order = { id: string; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
 export type MapWorkOverview = { offers: Offer[]; orders: Order[]; can_manage: boolean };
@@ -37,7 +38,8 @@ const COPY = {
     fields: { name: 'Название', city: 'Город', address: 'Адрес', business_type: 'Категория', phone: 'Телефон', website: 'Сайт', working_hours: 'Часы работы' },
     twoGisConfirmation: 'Мы отправим заявку и при необходимости запросим доступ к карточке. Если 2ГИС свяжется с вами, подтвердите данные филиала или запрос на доступ.',
     yandexConfirmation: 'Если у нас ещё нет доступа, мы сами его запросим. Если Яндекс пришлёт СМС или позвонит на номер компании, подтвердите запрос. После получения доступа обновим услуги.',
-    close: 'Закрыть', saved: 'Поручение сохранено.',
+    yandexAccessReady: 'По последней сверке у нас есть доступ к карточке в Яндекс Бизнесе. После вашего согласия обновим услуги.',
+    updatedServices: 'Посмотреть, что обновили', cancelDialog: 'Отмена', close: 'Закрыть', saved: 'Поручение сохранено.',
     groupTitle: 'Подготовили заявки для недостающих карт', groupReview: 'Посмотреть заявки', groupApprove: 'Поручить подачу',
     groupHint: 'Выберите площадки. Мы отправим заявки по данным филиала и сообщим, если понадобится ваше подтверждение.',
     selfGuide: 'Инструкция',
@@ -60,7 +62,8 @@ const COPY = {
     fields: { name: 'Name', city: 'City', address: 'Address', business_type: 'Category', phone: 'Phone', website: 'Website', working_hours: 'Hours' },
     twoGisConfirmation: 'We’ll submit the application and request listing access if needed. If 2GIS contacts you, confirm your location details or the access request.',
     yandexConfirmation: 'If we need access, we’ll request it. If Yandex texts or calls your business number, confirm the request. We’ll update your services once we have access.',
-    close: 'Close', saved: 'Request saved.',
+    yandexAccessReady: 'Our latest check confirmed access to the listing in Yandex Business. We’ll update the services after you approve.',
+    updatedServices: 'See what changed', cancelDialog: 'Cancel', close: 'Close', saved: 'Request saved.',
     groupTitle: 'Applications are ready for missing map listings', groupReview: 'Review applications', groupApprove: 'Ask LocalOS to submit',
     groupHint: 'Choose the platforms. We’ll submit the details for this location and let you know if you need to verify anything.',
     selfGuide: 'Instructions',
@@ -120,6 +123,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const opener = useRef<HTMLElement | null>(null);
+  const confirmation = useRef<HTMLParagraphElement | null>(null);
   const service = data.offers.find(offer => offer.kind === 'update_yandex_services');
   const places = data.offers.filter(createsListing);
   const place = places[0];
@@ -141,7 +145,10 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         method: 'POST', body: JSON.stringify({ action, ...ids, ...extra }),
       });
       onChange(response.map_work);
-      if (action === 'accept') setNotice(copy.saved);
+      if (action === 'accept') {
+        setNotice(copy.saved);
+        requestAnimationFrame(() => confirmation.current?.focus());
+      }
       return true;
     } catch (caught) {
       setError(ru && caught instanceof Error && caught.message ? caught.message : copy.fail);
@@ -163,6 +170,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   function openDetail(value: NonNullable<typeof detail>, trigger: HTMLElement) {
     opener.current = trigger;
     setError('');
+    setNotice('');
     setDetail(value);
   }
 
@@ -174,6 +182,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   function openStatus(order: Order, trigger: HTMLElement) {
     opener.current = trigger;
     setError('');
+    setNotice('');
     setStatus('');
     setUrl(order.offer.kind === 'update_yandex_services' ? order.offer.listing_url : '');
     setVerified(false);
@@ -187,9 +196,10 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   }
 
   function restoreFocus(event: Event) {
-    if (!opener.current?.isConnected) return;
+    const target = confirmation.current || opener.current;
+    if (!target?.isConnected) return;
     event.preventDefault();
-    opener.current.focus();
+    target.focus();
   }
 
   return <>
@@ -207,6 +217,8 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
       {results.map(order => <div key={order.id} className="mt-2 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
         <div><p>{orderTitle(order.offer)}</p><p className="text-sm text-muted-foreground">{order.offer.business_name} · {copy.status.completed}</p></div>
         <div className="flex flex-wrap gap-1">
+          {order.offer.kind === 'update_yandex_services' && <Button type="button" variant="ghost" className={actionStyle}
+            onClick={event => openDetail({ offer: order.offer, readOnly: true }, event.currentTarget)}>{copy.updatedServices}</Button>}
           {order.result_url && <Button asChild variant="ghost" className={actionStyle}><a href={order.result_url} target="_blank" rel="noreferrer">{copy.result}</a></Button>}
           {order.offer.kind === 'create_2gis' && <Button asChild variant="ghost" className={actionStyle}><a href={accessGuides.create_2gis} target="_blank" rel="noreferrer">{copy.claim}</a></Button>}
         </div>
@@ -229,6 +241,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
             if (!grouped) { void mutate(place, 'accept'); return; }
             opener.current = event.currentTarget;
             setError('');
+            setNotice('');
             setBatch({ offers: places, selected: places.map(offer => offer.kind) });
           }}>{grouped ? copy.groupReview : copy.yes}</Button>
           {!grouped && <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: place, self: true }, event.currentTarget)}>{copy.self}</Button>}
@@ -247,10 +260,10 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         </ul>
       </section>}
     </>}
-    {notice && <p role="status" className="text-sm text-muted-foreground">{notice}</p>}
+    {notice && <p ref={confirmation} tabIndex={-1} role="status" className="text-sm text-muted-foreground">{notice}</p>}
     {error && !detail && !batch && !managing && <p role="alert" className="text-sm text-destructive">{error}</p>}
     <Dialog open={Boolean(detail)} onOpenChange={open => { if (!open && !busy) setDetail(null); }}>
-      {detail && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+      {detail && <DialogContent className={dialogStyle} closeLabel={copy.close} onCloseAutoFocus={restoreFocus}>
         <DialogHeader className="pr-7 text-left"><DialogTitle className="text-balance font-normal">{orderTitle(detail.offer)}</DialogTitle>
           <DialogDescription>{createsListing(detail.offer)
             ? detail.self ? detail.offer.kind === 'create_2gis' ? copy.selfHelp : copy.selfOther : copy.draft
@@ -264,17 +277,18 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         </li>)}</ul>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
-          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation : copy.yandexConfirmation}
+          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
+            : detail.offer.access_verified_at ? copy.yandexAccessReady : copy.yandexConfirmation}
         </p>}
         <div className="flex flex-wrap gap-2">
           {detail.self && createsListing(detail.offer) ? <Button asChild className={actionStyle}><a href={addGuides[detail.offer.kind]} target="_blank" rel="noreferrer">{detail.offer.kind === 'create_2gis' ? copy.guide : placements[detail.offer.kind].name}</a></Button>
             : !detail.readOnly && <Button type="button" className={actionStyle} disabled={busy} onClick={async () => { if (await mutate(detail.offer, 'accept')) setDetail(null); }}>{createsListing(detail.offer) ? copy.yes : copy.hire}</Button>}
-          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setDetail(null)}>{copy.close}</Button>
+          {!detail.readOnly && <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setDetail(null)}>{copy.cancelDialog}</Button>}
         </div>
       </DialogContent>}
     </Dialog>
     <Dialog open={Boolean(batch)} onOpenChange={open => { if (!open && !busy) setBatch(null); }}>
-      {batch && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+      {batch && <DialogContent className={dialogStyle} closeLabel={copy.close} onCloseAutoFocus={restoreFocus}>
         <DialogHeader className="pr-7 text-left">
           <DialogTitle className="text-balance font-normal">{copy.groupTitle}</DialogTitle>
           <DialogDescription>{copy.groupHint}</DialogDescription>
@@ -303,12 +317,12 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
           <Button type="button" className={actionStyle} disabled={busy || !batch.selected.length} onClick={async () => {
             if (await mutate(batch.offers.filter(offer => batch.selected.includes(offer.kind)), 'accept')) setBatch(null);
           }}>{copy.groupApprove}</Button>
-          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setBatch(null)}>{copy.close}</Button>
+          <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setBatch(null)}>{copy.cancelDialog}</Button>
         </div>
       </DialogContent>}
     </Dialog>
     <Dialog open={Boolean(managing)} onOpenChange={open => { if (!open && !busy) setManaging(null); }}>
-      {managing && <DialogContent className={dialogStyle} onCloseAutoFocus={restoreFocus}>
+      {managing && <DialogContent className={dialogStyle} closeLabel={copy.close} onCloseAutoFocus={restoreFocus}>
         <DialogHeader className="pr-7 text-left"><DialogTitle className="font-normal">{copy.manage}</DialogTitle><DialogDescription>{orderTitle(managing.offer)}</DialogDescription></DialogHeader>
         <form onSubmit={updateStatus} className="space-y-4 text-sm">
           <label className="grid gap-2">{copy.manage}<select value={status} onChange={event => setStatus(event.target.value)} required className="min-h-11 rounded-lg border border-input bg-background px-3">
@@ -318,7 +332,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
           {status === 'completed' && <><label className="grid gap-2">{copy.link}<input type="url" value={url} onChange={event => setUrl(event.target.value)} required className="min-h-11 rounded-lg border border-input px-3" /></label>
             <label className="flex min-h-11 items-center gap-2"><input type="checkbox" checked={verified} required onChange={event => setVerified(event.target.checked)} />{copy.verification}</label></>}
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          <Button className={actionStyle} type="submit" disabled={busy || !status}>{copy.save}</Button>
+          <Button className={actionStyle} type="submit" disabled={busy || !status || status === 'completed' && (!url.trim() || !verified)}>{copy.save}</Button>
         </form>
       </DialogContent>}
     </Dialog>

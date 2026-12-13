@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { FunnelHint } from './FunnelHint';
-import { AccountMapHintSettings } from './DashboardHintPreferences';
+import { AccountMapHintSettings } from '@/components/dashboard/DashboardHintPreferences';
 import { HttpError, newAuth } from '@/lib/auth_new';
 
 vi.mock('@/config/featureFlags', () => ({ featureFlags: { funnelHints: true } }));
@@ -55,6 +55,32 @@ describe('Contextual requests', () => {
     expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
   });
 
+  it('snoozes a suggestion and offers to restore it without creating a request', async () => {
+    const available = { offer: review, orders: [], can_manage: false };
+    request.mockResolvedValueOnce(available).mockResolvedValueOnce({ ...available, offer: null }).mockResolvedValueOnce(available);
+    render(workspace({ currentBusinessId: 'point' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Позже' }));
+    const undo = await screen.findByRole('button', { name: 'Вернуть подсказку' });
+    expect(screen.getByRole('status')).toHaveTextContent('Напомним через неделю');
+    fireEvent.click(undo);
+    expect(await screen.findByRole('button', { name: 'Посмотреть и поручить' })).toBeVisible();
+    expect(request).toHaveBeenLastCalledWith(
+      '/operator/funnel-hints?business_id=point&surface=reviews',
+      expect.objectContaining({ body: JSON.stringify({ action: 'restore', kind: review.kind, version: review.version }) }),
+    );
+    expect(screen.queryByText('Поручение принято')).not.toBeInTheDocument();
+  });
+
+  it('lets the owner compare plan prices without requesting a consultation', async () => {
+    request.mockResolvedValueOnce({ offer: { ...review, kind: 'plan_consultation' }, orders: [], can_manage: false });
+    render(workspace({ currentBusinessId: 'point' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть и поручить' }));
+    expect(screen.getByRole('link', { name: 'Сравнить тарифы' }))
+      .toHaveAttribute('href', '/dashboard/profile?section=subscription#subscription');
+    expect(screen.getByRole('button', { name: 'Попросить подобрать тариф' })).toBeVisible();
+    expect(request).toHaveBeenCalledTimes(1);
+  });
+
   it('clears the obsolete preview when the approved evidence changes', async () => {
     request.mockResolvedValueOnce({ offer: review, orders: [], can_manage: false });
     request.mockRejectedValueOnce(new HttpError('Данные изменились. Откройте предложение ещё раз.', 409, 'conflict'));
@@ -64,6 +90,17 @@ describe('Contextual requests', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Поручить LocalOS' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
     expect(screen.getByRole('alert')).toHaveTextContent('Данные изменились');
+  });
+
+  it('clears the preview and previous requests if access is revoked during approval', async () => {
+    request.mockResolvedValueOnce({ offer: review, orders: [ready], can_manage: false });
+    request.mockRejectedValueOnce(new HttpError('Нет доступа к бизнесу.', 403, 'forbidden'));
+    render(workspace({ currentBusinessId: 'point' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть и поручить' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Поручить LocalOS' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Нет доступа к бизнесу');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    expect(screen.queryByText('Поручение принято')).not.toBeInTheDocument();
   });
 
   it('does not fetch or show prompts outside a selected real business', () => {

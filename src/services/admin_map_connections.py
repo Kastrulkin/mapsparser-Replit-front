@@ -94,6 +94,17 @@ def _yandex_cabinet_snapshot():
         return None, set()
 
 
+def yandex_cabinet_access_date(url):
+    """Return the date when this exact card was seen in the LocalOS cabinet."""
+    if _saved_provider(url) != "yandex":
+        return None
+    identity = _listing_id("yandex", url)
+    if identity is None:
+        return None
+    checked_at, cabinet_ids = _yandex_cabinet_snapshot()
+    return checked_at if identity in cabinet_ids else None
+
+
 def _map_evidence(cursor, business_ids):
     cursor.execute("""SELECT to_regclass('cards') IS NOT NULL AS cards,
         to_regclass('business_company_links') IS NOT NULL AND to_regclass('company_external_profiles') IS NOT NULL

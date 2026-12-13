@@ -42,3 +42,9 @@ def dismiss_offers(cursor, user_id, versions, *, hide):
         state["dismissals"][version] = value
     state["dismissals"] = dict(list(state["dismissals"].items())[-200:])
     _save_preferences(cursor, user_id, state)
+
+
+def restore_dismissed_offer(cursor, user_id, version):
+    state = preferences(cursor, user_id, lock=True)
+    if state["dismissals"].pop(version, None) is not None:
+        _save_preferences(cursor, user_id, state)

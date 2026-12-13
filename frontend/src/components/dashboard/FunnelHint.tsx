@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { useOutletContext } from 'react-router-dom';
+import { Link, useOutletContext } from 'react-router-dom';
+import { Ellipsis } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { featureFlags } from '@/config/featureFlags';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { HttpError, newAuth } from '@/lib/auth_new';
@@ -116,8 +118,11 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
   const [review, setReview] = useState<Offer | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
+  const [dismissal, setDismissal] = useState<{ offer: Offer; action: 'later' | 'hide' } | null>(null);
   const lifetime = useRef<AbortController | null>(null);
   const queue = useRef<HTMLDivElement | null>(null);
+  const undo = useRef<HTMLButtonElement | null>(null);
+  const reviewButton = useRef<HTMLButtonElement | null>(null);
   const url = '/operator/funnel-hints?' + new URLSearchParams({ business_id: business, surface });
   const language = ru ? 0 : 2;
   const labelIndex = ru ? 0 : 1;
@@ -147,7 +152,11 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
     } catch (error) {
       if (!controller.signal.aborted) {
         setMessage(ru && error instanceof Error ? error.message : 'We couldn’t save this. Try again.');
-        if (error instanceof HttpError && error.status === 409) {
+        if (error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) {
+          setReview(null);
+          setDismissal(null);
+          setData(null);
+        } else if (error instanceof HttpError && error.status === 409) {
           setReview(null);
           try {
             const next: Payload = await newAuth.makeRequest(url, { signal: controller.signal });
@@ -163,19 +172,39 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
     }
   }
 
+  async function dismiss(current: Offer, action: 'later' | 'hide') {
+    if (await change({ action, kind: current.kind, version: current.version })) {
+      setDismissal({ offer: current, action });
+      requestAnimationFrame(() => undo.current?.focus());
+    }
+  }
+
   if (data === undefined) return null;
-  if (!data || !offer && !data.orders.length && !message) return <>{fallback}</>;
+  if (!data) return <>{fallback}{message && <p role="alert" className="text-sm text-destructive">{message}</p>}</>;
+  if (!offer && !data.orders.length && !message && !dismissal) return <>{fallback}</>;
 
   return <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
-      <h3 className="text-base font-normal text-foreground">{names[offer.kind][language]}</h3>
+      <div className="flex min-w-0 items-center justify-between gap-2">
+        <h3 className="min-w-0 break-words text-base font-normal text-foreground">{names[offer.kind][language]}</h3>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={busy}
+            className="size-11 shrink-0" aria-label={ru ? 'Настройки подсказки' : 'Suggestion options'}>
+            <Ellipsis aria-hidden="true" className="size-4" />
+          </Button></DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onSelect={() => void dismiss(offer, 'hide')}>{ru ? 'Скрыть это предложение' : 'Hide this suggestion'}</DropdownMenuItem>
+            <DropdownMenuItem asChild><Link to="/dashboard/profile?section=account#map-hints">{ru ? 'Все настройки подсказок' : 'Suggestion settings'}</Link></DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
+      </div>
       <p className="text-sm leading-6 text-muted-foreground">{names[offer.kind][language + 1]}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button type="button" variant="outline" className="min-h-11 font-normal" disabled={busy}>
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant="outline" className="min-h-11 font-normal" disabled={busy}>
             {ru ? 'Посмотреть и поручить' : 'Review and request'}
           </Button></DialogTrigger>
-          {review && <DialogContent className="max-h-[90dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl"
+          {review && <DialogContent className="max-h-[90dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl" closeLabel={ru ? 'Закрыть' : 'Close'}
             onCloseAutoFocus={event => {
               if (queue.current && !offer) { event.preventDefault(); queue.current.focus(); }
             }}>
@@ -186,15 +215,20 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
             {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{platform[review.platform][labelIndex]}</p>}
             {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
             {evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
-            <p className="text-sm text-muted-foreground">{ru ? 'Статус поручения появится здесь и на «Сегодня».' : 'Follow the request here and on Today.'}</p>
+            {review.kind === 'plan_consultation'
+              ? <p className="text-sm text-muted-foreground">{ru ? 'Можно сравнить цены и условия прямо сейчас или попросить нас подобрать тариф.' : 'Compare prices and terms now, or ask us to suggest a plan.'}</p>
+              : <p className="text-sm text-muted-foreground">{ru ? 'Статус поручения появится здесь и на «Сегодня».' : 'Follow the request here and on Today.'}</p>}
             {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
             <div className="flex flex-wrap gap-2">
-              <Button type="button" className="min-h-11 font-normal" disabled={busy} onClick={async () => {
+              {review.kind === 'plan_consultation' && <Button asChild className="min-h-11 font-normal">
+                <Link to="/dashboard/profile?section=subscription#subscription" onClick={() => setReview(null)}>{ru ? 'Сравнить тарифы' : 'Compare plans'}</Link>
+              </Button>}
+              <Button type="button" variant={review.kind === 'plan_consultation' ? 'outline' : 'default'} className="min-h-11 font-normal" disabled={busy} onClick={async () => {
                 if (await change({ action: 'accept', kind: review.kind, version: review.version })) {
                   setReview(null);
                   requestAnimationFrame(() => queue.current?.focus());
                 }
-              }}>{ru ? 'Поручить LocalOS' : 'Ask LocalOS'}</Button>
+              }}>{review.kind === 'plan_consultation' ? (ru ? 'Попросить подобрать тариф' : 'Ask for a recommendation') : (ru ? 'Поручить LocalOS' : 'Ask LocalOS')}</Button>
               <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={() => setReview(null)}>
                 {ru ? 'Отмена' : 'Cancel'}
               </Button>
@@ -202,11 +236,21 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
           </DialogContent>}
         </Dialog>
         <Button type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy}
-          onClick={() => void change({ action: 'later', kind: offer.kind, version: offer.version })}>
+          onClick={() => void dismiss(offer, 'later')}>
           {ru ? 'Позже' : 'Later'}
         </Button>
       </div>
     </section>}
+    {dismissal && <div className="flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+      <p role="status">{dismissal.action === 'hide' ? (ru ? 'Предложение скрыто.' : 'Suggestion hidden.') : (ru ? 'Напомним через неделю.' : 'We’ll show this again in a week.')}</p>
+      <Button ref={undo} type="button" variant="ghost" className="min-h-11 font-normal" disabled={busy} onClick={async () => {
+        const { kind, version } = dismissal.offer;
+        if (await change({ action: 'restore', kind, version })) {
+          setDismissal(null);
+          requestAnimationFrame(() => reviewButton.current?.focus());
+        }
+      }}>{ru ? 'Вернуть подсказку' : 'Restore suggestion'}</Button>
+    </div>}
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {data.orders.map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">

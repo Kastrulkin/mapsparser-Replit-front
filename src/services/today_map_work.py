@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
+from services.admin_map_connections import yandex_cabinet_access_date
 from services.business_permissions import actor_roles, require_permission, roles_allow
 from services.card_growth_service import _latest_sources
 from services.dashboard_hint_preferences import dismiss_offers, preferences, schema_available, set_preferences
@@ -135,7 +136,11 @@ def candidates(cursor, business_id):
             ORDER BY id""", (business_id,))
         changes = [dict(row) for row in cursor.fetchall()]
         if changes:
-            result.append({**branch, "kind": "update_yandex_services", "listing_url": yandex_url, "changes": changes})
+            offer = {**branch, "kind": "update_yandex_services", "listing_url": yandex_url, "changes": changes}
+            checked_at = yandex_cabinet_access_date(yandex_url)
+            if checked_at:
+                offer["access_verified_at"] = checked_at
+            result.append(offer)
     return [{**entry, "version": _version(entry)} for entry in result]
 
 
@@ -241,7 +246,7 @@ def change(cursor, scope, user, command):
     if any(offers.get(kind, {}).get("version") != version for kind, version in requested.items()):
         raise MapWorkConflict("Данные изменились. Обновите «Сегодня» и проверьте предложение снова.")
     if action != "accept":
-        dismiss_offers(cursor, user_id, requested, hide=action == "hide")
+        dismiss_offers(cursor, user_id, requested.values(), hide=action == "hide")
         return
     cursor.execute("""SELECT 1 FROM journey_actions WHERE business_id=%s AND entity_type=%s
         AND action_type=ANY(%s) AND status IN ('ready','blocked','waiting','in_progress') LIMIT 1""",

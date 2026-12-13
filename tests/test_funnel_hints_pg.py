@@ -139,6 +139,11 @@ def test_requests_require_current_evidence_and_survive_global_opt_out(local_funn
     today = "/api/operator/funnel-hints?business_id=point&surface=today"
     review = client.get(reviews).json["offer"]
     draft = client.get(content).json["offer"]
+    assert client.post(reviews, json={**review, "action": "hide"}).json["offer"] is None
+    assert client.get(reviews).json["offer"] is None
+    assert client.post(reviews, json={**review, "action": "restore"}).json["offer"] == review
+    assert client.post(reviews, json={**review, "action": "later"}).json["offer"] is None
+    assert client.post(reviews, json={**review, "action": "restore"}).json["offer"] == review
     assert draft["preview"].startswith("В субботу")
     with db.cursor() as cursor:
         cursor.execute("UPDATE social_posts SET status='published', published_at=NOW() WHERE id='draft'")

@@ -212,7 +212,7 @@ def change(cursor, business_id, user, surface, command):
         _set_status(cursor, business_id, user_id, kind, command)
         return
     version = command.get("version")
-    if action not in ("accept", "later", "hide") or not isinstance(version, str) or len(version) != 64:
+    if action not in ("accept", "later", "hide", "restore") or not isinstance(version, str) or len(version) != 64:
         raise ValueError("Откройте актуальное предложение.")
     action_id = str(uuid.uuid5(uuid.NAMESPACE_URL, f"{ENTITY}:{business_id}:{kind}:{version}"))
     if action == "accept":
@@ -228,6 +228,9 @@ def change(cursor, business_id, user, surface, command):
     current = candidate(cursor, business_id, kind)
     if not current or current[0]["version"] != version:
         raise Conflict("Данные изменились. Откройте предложение ещё раз.")
+    if action == "restore":
+        dashboard_hint_preferences.restore_dismissed_offer(cursor, user_id, version)
+        return
     if action != "accept":
         dashboard_hint_preferences.dismiss_offers(cursor, user_id, [version], hide=action == "hide")
         return

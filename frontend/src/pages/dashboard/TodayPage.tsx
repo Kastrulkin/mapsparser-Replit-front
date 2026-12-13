@@ -4,7 +4,7 @@ import { TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayReg
 import { todayPulseCopy, todayRecentResultsCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
-import { ArrowRight, Check, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
+import { ArrowRight, ChevronDown, Clock3, RefreshCw } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate, useOutletContext } from 'react-router-dom';
 
@@ -453,7 +453,7 @@ export const TodayPage = () => {
     return <div className="space-y-6" data-tour-target="today-overview"><DashboardPageHeader title={copy.title} description={copy.loadError} /><DashboardEmptyState title={copy.unavailable} description={accessError ? ui.accessUnavailable : copy.retryHint} action={<Button type="button" onClick={load} className="min-h-11 gap-2 transition-transform active:scale-[0.96]"><RefreshCw className="h-4 w-4" />{copy.retry}</Button>} /></div>;
   }
 
-  const attention = (!onboardingInProgress || primaryItem || nextMission || mapWorkNeedsAttention) && (
+  const attention = (primaryItem || nextMission || mapWorkNeedsAttention || sections.decisions.length > 0) && (
     <section aria-labelledby="today-attention-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
     <h2 id="today-attention-title" className="text-lg font-semibold">{attentionTitle}</h2>
     {primaryItem || nextMission ? <h3 className="mt-2 break-words text-xl font-semibold text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
@@ -470,7 +470,7 @@ export const TodayPage = () => {
     </> : nextMission ? <>
       {nextMission.reason ? <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">{nextMission.reason}</p> : null}
       <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{(nextMission.cta_url?.startsWith('/dashboard/profile') || nextMission.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission.cta_label || ui.open}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
-    </> : !mapWorkNeedsAttention && <p className="mt-2 flex items-center gap-2 text-sm text-muted-foreground">{!unavailableSources.length && <Check aria-hidden="true" className="size-4 shrink-0" />}{unavailableSources.length ? ui.unavailable : isRussian ? 'Сегодня ничего не ждёт вашего решения' : ui.emptyDecisions}</p>}
+    </> : null}
     {mapWork && <TodayMapWork part="attention" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
     {sections.decisions.some(item => item.id !== primaryItem?.id) ? <details className="mt-4 border-t border-border pt-2"><summary className="min-h-11 cursor-pointer py-2 text-sm font-medium">{otherTasks}</summary><div className="divide-y divide-border">{sections.decisions.filter(item => item.id !== primaryItem?.id).map(item => row(item))}</div></details> : null}
   </section>
