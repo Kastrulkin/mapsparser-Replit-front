@@ -1,0 +1,1 @@
+{"existing_expired_token_refreshed": true, "second_refresh_rotated": true, "future_expiry": true, "tool_count": 94, "balance_before": 20, "balance_after": 20, "paid_enabled": false, "execution_mode": "disabled", "status": "connected", "model_records": 333, "recipes": 80, "blocked_paid_tools": ["generate_audio", "generate_video", "upload_image"]}

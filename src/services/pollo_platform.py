@@ -3,6 +3,7 @@ import base64
 import hashlib
 import hmac
 import json
+import os
 import secrets
 import time
 from urllib.parse import urlencode
@@ -31,6 +32,8 @@ def row(cursor):
 def begin(cursor, uid):
     admin(cursor, uid)
     config = configuration()
+    if os.getenv('POLLO_OAUTH_GRANT_ORIGIN') == 'local-pilot':
+        raise ValueError('Для этого аккаунта используется ранее выданный доступ локального OAuth-клиента. Повторный вход выполняется через локальное подключение с последующим переносом доступа на сервер; переход на localhost из production отключён.')
     lock(cursor)
     current = row(cursor)
     state, binding, verifier = secrets.token_urlsafe(32), secrets.token_urlsafe(32), secrets.token_urlsafe(48)
