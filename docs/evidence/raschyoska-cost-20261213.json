@@ -1,0 +1,251 @@
+{
+  "date": "2026-12-13",
+  "units": "Pollo credits, supplier cost before LocalOS markup",
+  "source": "Production OAuth MCP estimate_generation_cost; read-only",
+  "storyboard_version": "editorial-v3",
+  "frames": 50,
+  "estimated_runtime_sec": 355.8260869565217,
+  "timing_measured": false,
+  "first_frame_ids": [
+    "01.1",
+    "01.2",
+    "01.3"
+  ],
+  "first_frame_target_sec": [
+    10.347826086956522,
+    4.173913043478261,
+    5.130434782608695
+  ],
+  "video_model": {
+    "brand": "pollo-ai",
+    "model": "pollo-v2-5",
+    "mode": "basic",
+    "resolution": "720p",
+    "generateAudio": false
+  },
+  "audio_model": {
+    "brand": "elevenlabs",
+    "model": "eleven-v4-turbo",
+    "per_short_request": 5
+  },
+  "pilot": {
+    "two_short_silent": 10,
+    "three_short_silent": 15,
+    "three_short_plus_one_voice_sample": 20,
+    "first_two_full_timing_video": 16,
+    "first_three_full_timing_video": 22,
+    "first_two_full_timing_with_voices": 26,
+    "first_three_full_timing_with_voices": 37
+  },
+  "whole": {
+    "video_sec_generated": 387,
+    "video_jobs": 54,
+    "video_credits": 387,
+    "audio_by_role": {
+      "role_Ася": 5,
+      "role_Федя": 5,
+      "role_Расчёска": 15
+    },
+    "audio_three_role_tracks": 25,
+    "optimized_total": 412,
+    "separate_utterances_including_chorus": 61,
+    "separate_utterance_audio_estimate": 305,
+    "separate_utterance_total_estimate": 692,
+    "current_caption_tts_chunks": 116,
+    "current_audio_cost": 580,
+    "current_total": 967,
+    "budget_with_visual_retries_and_contingency": [
+      550,
+      650
+    ]
+  },
+  "account_final": {
+    "account": {
+      "available_credits": 20,
+      "subscription_active": false
+    },
+    "paid_enabled": false,
+    "execution_mode": "disabled",
+    "pricing_configured": false
+  },
+  "verified_quotes": [
+    {
+      "model": "pollo-v2-5",
+      "duration": 5,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 5
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 11,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 11
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 6,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 6
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 5,
+      "resolution": "480p",
+      "audio": false,
+      "characters": null,
+      "credits": 10
+    },
+    {
+      "model": "pollo-v1-6",
+      "duration": 5,
+      "resolution": "720p",
+      "audio": null,
+      "characters": null,
+      "credits": 10
+    },
+    {
+      "model": "pollo-v1-6",
+      "duration": 10,
+      "resolution": "720p",
+      "audio": null,
+      "characters": null,
+      "credits": 25
+    },
+    {
+      "model": "pollo-v1-6",
+      "duration": 5,
+      "resolution": "480p",
+      "audio": null,
+      "characters": null,
+      "credits": 5
+    },
+    {
+      "model": "kling-v2-5-turbo",
+      "duration": 5,
+      "resolution": null,
+      "audio": null,
+      "characters": null,
+      "credits": 30
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 4,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 10
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 5,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 12
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 6,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 15
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 10,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 28
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 11,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 32
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 15,
+      "resolution": "720p",
+      "audio": true,
+      "characters": null,
+      "credits": 48
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 4,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 4
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 7,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 7
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 8,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 8
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 9,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 9
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 10,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 10
+    },
+    {
+      "model": "pollo-v2-5",
+      "duration": 12,
+      "resolution": "720p",
+      "audio": false,
+      "characters": null,
+      "credits": 12
+    },
+    {
+      "model": "eleven-v4-turbo",
+      "duration": null,
+      "resolution": null,
+      "audio": null,
+      "characters": null,
+      "credits": 5
+    }
+  ],
+  "notes": [
+    "No upload, generation, export or paid tool invoked",
+    "No production project, budget or pricing settings changed",
+    "Three-role tracks need segmentation and synchronization; not current one-click executor",
+    "Current executor creates a TTS request per short caption; must optimize before spending",
+    "Live model contracts now expose openapi.schema, while executor expects normalized fields; fix preflight before a launch",
+    "Money/LocalOS credit quote unavailable: production pricing_json is empty",
+    "Native audio is more expensive: first three 11/5/6s clips cost 32+12+15=59",
+    "61 identical numOutputs quote was rejected; per-utterance total is extrapolated from verified 4-170-character floor quotes, not an accepted bulk quote"
+  ]
+}
