@@ -122,11 +122,11 @@ export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallbac
   if (!featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
   return <ScopedFunnelHint key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
-    ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
+    inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
 }
 
-function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
-  business: string; surface: Surface; ru: boolean; suppressOffer: boolean; fallback?: ReactNode;
+function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inChat }: {
+  inChat: boolean; business: string; surface: Surface; ru: boolean; suppressOffer: boolean; fallback?: ReactNode;
 }) {
   const [data, setData] = useState<Payload | null>();
   const [review, setReview] = useState<Offer | null>(null);
@@ -223,7 +223,9 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
       {offer.preview && <p className="break-words border-l-2 border-border pl-3 text-sm leading-6">
         {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
       </p>}
-      <p className="text-sm leading-6 text-muted-foreground">{names[offer.kind][language + 1]}</p>
+      <p className={inChat && offer.kind === 'review_first_results'
+        ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
+        : 'text-sm leading-6 text-muted-foreground'}>{names[offer.kind][language + 1]}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
           <DialogTrigger asChild><Button ref={reviewButton} type="button" className="min-h-11 font-normal" disabled={busy}>

@@ -762,7 +762,7 @@ function FirstListingReview({ check, changes }: {
       {branch && <p className="text-muted-foreground">{branch.name} · {branchAddressLabel(branch)}</p>}
       {check.status === 'completed' ? <>
         <p>Проверили карточку на Яндекс Картах.</p>
-        {metrics.length > 0 && <p>{metrics.join(' / ')}</p>}
+        {metrics.length > 0 && <p className="text-balance">{metrics.join(' / ')}</p>}
         {progress && <p>{progress}</p>}
         {changes > 0 && <p>Подготовили {counted(changes, 'правку', 'правки', 'правок')}. Их можно открыть ниже.</p>}
       </> : <p>{check.status === 'running' ? 'Проверяем карточку на Яндекс Картах. Разбор появится здесь.'
