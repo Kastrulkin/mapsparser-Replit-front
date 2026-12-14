@@ -6,10 +6,11 @@ import json
 
 # Only one current Yandex listing may represent the selected business. Older
 # clients often have no registration job. Never infer a branch from its name.
+# Use {0,1} here. A question mark switches the runtime cursor to legacy parameter binding.
 _CARD = """
     FROM cards c
     WHERE c.business_id=%s AND c.is_latest IS TRUE
-        AND c.url ~* '^https?://([a-z0-9-]+[.])?(yandex[.][a-z.]+|ya[.]ru)/'
+        AND c.url ~* '^https{0,1}://([a-z0-9-]+[.]){0,1}(yandex[.][a-z.]+|ya[.]ru)/'
         AND NULLIF(BTRIM(c.title),'') IS NOT NULL AND NULLIF(BTRIM(c.address),'') IS NOT NULL
         AND NOT EXISTS (SELECT 1 FROM cards other WHERE other.business_id=c.business_id
                         AND other.is_latest IS TRUE AND other.id<>c.id)

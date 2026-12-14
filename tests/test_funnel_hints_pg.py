@@ -8,6 +8,7 @@ from psycopg2.extras import RealDictCursor
 from flask import Flask
 
 from api import operator_api
+from database_manager import DBConnectionWrapper
 from services import business_permissions, funnel_hints
 
 
@@ -85,7 +86,9 @@ def local_funnel(monkeypatch):
 
         monkeypatch.setattr(business_permissions, "require_permission", permission)
         monkeypatch.setattr(operator_api, "require_auth_from_request", lambda: identity)
-        monkeypatch.setattr(operator_api, "DatabaseManager", lambda: SimpleNamespace(conn=db, close=lambda: None))
+        # Exercise the application's parameter handling, including regex literals in listing queries.
+        wrapped = DBConnectionWrapper(db)
+        monkeypatch.setattr(operator_api, "DatabaseManager", lambda: SimpleNamespace(conn=wrapped, close=lambda: None))
         app = Flask(__name__)
         app.register_blueprint(operator_api.operator_bp)
         yield app.test_client(), db, identity
@@ -366,7 +369,8 @@ def test_followup_rechecks_live_reviews_without_rewriting_report(local_funnel, m
     assert current["orders"] == saved["orders"] and current["offer"] is None
 
 
-def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, monkeypatch):
+@pytest.mark.parametrize("url", ["https://yandex.ru/maps/org/123456/", "http://maps.yandex.ru/org/123456/", "https://ya.ru/maps/org/123456/"])
+def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, monkeypatch, url):
     client, db, identity = local_funnel
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
@@ -380,7 +384,7 @@ def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, m
             ALTER TABLE userservices ADD COLUMN description text, ADD COLUMN optimized_name text,
                 ADD COLUMN optimized_description text;
             CREATE TEMP TABLE initial_business_setups (business_id text, provisional boolean, data jsonb);
-            INSERT INTO cards VALUES ('old','point','https://yandex.ru/maps/org/123456/','Филиал',
+            INSERT INTO cards VALUES ('old','point',%s,'Филиал',
                 'Улица, 10',true,NOW()-interval '90 days','chosen','Предыдущее описание');
             INSERT INTO cards VALUES ('foreign','foreign','https://yandex.ru/maps/org/654321/','Другой',
                 'Улица, 1',true,NOW(),'second','{}');
@@ -389,11 +393,13 @@ def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, m
             UPDATE userservices SET optimized_description='Добавили описание' WHERE id='a';
             INSERT INTO userservices(id,business_id,name,is_active) VALUES
                  ('foreign','foreign','Чужая услуга',true),('archived','point','Скрыта',false);
-        """)
+        """, (url,))
     db.commit()
     route = "/api/operator/funnel-hints?business_id=point&surface=progress"
     assert client.get(route.replace("=point", "=foreign")).status_code == 403
-    offer = client.get(route).json["offer"]
+    response = client.get(route)
+    assert response.status_code == 200, response.json
+    offer = response.json["offer"]
     assert offer["branch"] == "Филиал" and offer["address"] == "Улица, 10"
     order = client.post(route, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json["orders"][0]
     identity.update(user_id="staff", is_superadmin=True)
