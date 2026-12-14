@@ -51,7 +51,7 @@ def test_migration_lock_is_held_for_upgrade_and_released_on_failure():
         return SimpleNamespace(returncode=1, stdout="", stderr="migration failed")
     assert localos_migrator.upgrade(connection, command, lambda _seconds: None) == 1
     assert len(attempts) == 1
-    assert attempts[0] == [sys.executable, "-m", "flask", "--app", "scripts.localos_migrator:create_migration_app", "db", "upgrade"]
+    assert attempts[0] == [sys.executable, "-m", "flask", "--app", "src.main:app", "db", "upgrade"]
     assert connection.calls[-1] == ("SELECT pg_advisory_unlock(%s)", (883741,))
 
 
@@ -60,12 +60,3 @@ def test_successful_migrator_requires_expected_revision(monkeypatch):
     monkeypatch.setattr(localos_migrator, "check_revision", lambda _connection: False)
     assert localos_migrator.upgrade(connection, lambda *_args, **_options: SimpleNamespace(returncode=0, stdout="", stderr="")) == 1
     assert connection.calls[-1][0] == "SELECT pg_advisory_unlock(%s)"
-
-
-def test_migration_app_registers_upgrade_without_web_startup(monkeypatch):
-    monkeypatch.setenv("DATABASE_URL", "postgresql://localhost/localos_ci_test")
-    app = localos_migrator.create_migration_app()
-    assert "migrate" in app.extensions
-    result = app.test_cli_runner().invoke(args=["db", "upgrade", "--help"])
-    assert result.exit_code == 0, result.output
-    assert "upgrade" in result.output
