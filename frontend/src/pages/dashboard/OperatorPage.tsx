@@ -403,7 +403,9 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const [pendingChatPhase, setPendingChatPhase] = useState('Отправляем команду…');
   const [commandWaiting, setCommandWaiting] = useState(false);
   const [commandAccepted, setCommandAccepted] = useState(false);
-  const chatScroll = useChatAutoScroll(currentBusinessId, messages.length + (pendingChatMessage ? 1 : 0));
+  const showingListingReview = setupMode && !networkSetup && !initialSetup.networkBusinessId
+    && initialSetup.registrationCheck?.status === 'completed';
+  const chatScroll = useChatAutoScroll(currentBusinessId, messages.length + (pendingChatMessage ? 1 : 0), showingListingReview);
   const workspaceRef = useRef<HTMLDivElement>(null);
   const [workspaceHeight, setWorkspaceHeight] = useState<number>();
   const menuTriggerRef = useRef<HTMLButtonElement>(null);

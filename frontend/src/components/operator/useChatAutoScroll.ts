@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react';
 
 /** Keep following replies unless the reader deliberately leaves the bottom. */
-export function useChatAutoScroll(conversationKey: string | null | undefined, messageCount = 0) {
+export function useChatAutoScroll(conversationKey: string | null | undefined, messageCount = 0, startAtTop = false) {
   const element = useRef<HTMLDivElement | null>(null);
   const following = useRef(true);
   const cleanup = useRef<(() => void) | undefined>();
@@ -21,8 +21,17 @@ export function useChatAutoScroll(conversationKey: string | null | undefined, me
   }, [follow]);
   const ref = useCallback((node: HTMLDivElement | null) => {
     cleanup.current?.();
-    element.current = node;
+    cleanup.current = undefined;
+    element.current = startAtTop ? null : node;
     if (!node) return;
+    if (startAtTop) {
+      // The listing summary and approval are above the details, even while they load.
+      node.scrollTop = 0;
+      following.current = true;
+      setReadingHistory(false);
+      setHasNewMessages(false);
+      return;
+    }
     const onScroll = () => {
       following.current = node.scrollHeight - node.clientHeight - node.scrollTop <= 48;
       setReadingHistory(!following.current);
@@ -41,7 +50,7 @@ export function useChatAutoScroll(conversationKey: string | null | undefined, me
       resize?.disconnect();
     };
     follow();
-  }, [follow]);
+  }, [follow, startAtTop]);
   useLayoutEffect(() => {
     if (previousConversation.current !== conversationKey) {
       previousConversation.current = conversationKey;
