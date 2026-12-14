@@ -15,7 +15,7 @@ type Offer = { kind: Kind; count: number; version: string; platform?: string; pr
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = { id: string; status: Status; revision: number; offer: Offer };
 type Payload = { enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
-type Scope = {
+export type FunnelHintScope = {
   currentBusinessId?: string | null;
   controlScope?: { kind?: string; id?: string } | null;
   user?: { demo_mode?: boolean } | null;
@@ -111,10 +111,12 @@ const evidenceLabel = (offer: Offer, ru: boolean) => {
   return label ? `${label[ru ? 0 : 1]} · ${offer.count}` : '';
 };
 
-export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback }: {
+export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback, scope: panelScope }: {
+  scope?: FunnelHintScope;
   surface: Surface; suppressOffer?: boolean; refreshKey?: string; fallback?: ReactNode;
 }) {
-  const scope = useOutletContext<Scope>();
+  const routeScope = useOutletContext<FunnelHintScope>();
+  const scope = panelScope ?? routeScope;
   const { language } = useLanguage();
   const business = scope?.currentBusinessId;
   if (!featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode

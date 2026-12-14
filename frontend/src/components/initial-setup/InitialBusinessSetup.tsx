@@ -1,7 +1,7 @@
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
 import { ServiceProposals } from './ServiceProposals';
 import type { WebsiteAudit } from './useInitialBusinessSetup';
-import { FunnelHint } from '@/components/dashboard/FunnelHint';
+import { FunnelHint, type FunnelHintScope } from '@/components/dashboard/FunnelHint';
 import { branchAddressLabel } from '@/lib/registrationBranch';
 import { registrationProgress, reviewTexts, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
@@ -748,8 +748,8 @@ function EnableNetwork({ setup }: { setup: Pick<SetupController, 'busy' | 'error
   </AlertDialog>;
 }
 
-function FirstListingReview({ check, businessId, changes }: {
-  check: RegistrationMapCheck; businessId: string; changes: number;
+function FirstListingReview({ check, changes }: {
+  check: RegistrationMapCheck; changes: number;
 }) {
   const branch = check.branch;
   const progress = registrationProgress(check, true);
@@ -768,13 +768,11 @@ function FirstListingReview({ check, businessId, changes }: {
       </> : <p>{check.status === 'running' ? 'Проверяем карточку на Яндекс Картах. Разбор появится здесь.'
         : 'Данные карточки пока недоступны. На «Сегодня» можно проверить статус.'}</p>}
     </div>
-    {check.status !== 'running' && <Button asChild size="sm" variant="link" className="min-h-11 px-0 font-normal">
-      <Link to={companyUrl('/dashboard/today', businessId)}>К результату на «Сегодня»</Link>
-    </Button>}
   </SetupReply>;
 }
 
-export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRequested, onRestartDismiss, networkRequested }: {
+export function InitialSetupChat({ setup, businessId, hintScope, isStaff, onExit, restartRequested, onRestartDismiss, networkRequested }: {
+  hintScope?: FunnelHintScope;
   setup: Omit<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork' | 'registrationCheck'>
     & Partial<Pick<SetupController, 'networkBusinessId' | 'networkRequest' | 'canEnableNetwork' | 'registrationCheck'>>;
   businessId?: string;
@@ -790,11 +788,18 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
   const changes = run.review && state
     ? state.services.filter(service => service.proposed !== service.original || service.proposed_description !== service.description).length
     : 0;
-  const review = check && businessId && <FirstListingReview check={check} businessId={businessId} changes={changes} />;
+  const todayLink = businessId && <Button asChild size="sm" variant="link" className="min-h-11 px-0 font-normal">
+    <Link to={companyUrl('/dashboard/today', businessId)}>К результату на «Сегодня»</Link>
+  </Button>;
+  const review = check && businessId && check.business_id === businessId && <>
+    <FirstListingReview check={check} changes={changes} />
+    {check.status === 'completed'
+      ? check.result?.details_status !== 'running' && <FunnelHint surface="progress" scope={hintScope} fallback={todayLink} />
+      : check.status !== 'running' && todayLink}
+  </>;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;
   if (available !== true && review) return <section aria-label="Разбор карточки" className="mx-auto max-w-4xl space-y-3">
     {review}
-    {check?.status === 'completed' && <FunnelHint surface="progress" />}
   </section>;
   if (available !== true) return <div className="space-y-3"><p role="status">{error || 'Первичная настройка пока недоступна для этой компании.'}</p>
     {error && <Button variant="outline" onClick={() => void setup.refresh()}>Повторить</Button>}
@@ -828,7 +833,6 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
     {review}
-    {check?.status === 'completed' && changes === 0 && <FunnelHint surface="progress" />}
     {!setup.networkBusinessId && state?.opportunities && <section aria-label="Партнёрства" className="space-y-2 border-b pb-3">
       <h3 className="px-1 text-sm font-semibold">Партнёрства</h3>
       {run.searchingOpportunities ? <SetupReply active><p role="status">Ищем партнёров рядом…</p></SetupReply>

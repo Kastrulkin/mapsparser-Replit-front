@@ -295,6 +295,14 @@ const draftText = (result: OperatorChatResult | RefreshResult | null) => {
   );
 };
 
+function historyStatus(error: unknown) {
+  if (!error || typeof error !== 'object') return null;
+  if ('status' in error && typeof error.status === 'number') return error.status;
+  if ('response' in error && error.response && typeof error.response === 'object'
+      && 'status' in error.response && typeof error.response.status === 'number') return error.response.status;
+  return null;
+}
+
 const mapStoredMessages = (items: Array<{
   id?: string;
   role?: string;
@@ -538,42 +546,32 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     const version = ++historyVersion.current;
     setHistoryLoading(true);
     setHistoryError(null);
+    const loadCurrent = () => api.get('/operator/conversations/current', {
+      params: { business_id: currentBusinessId, channel: 'web', limit: 100 },
+    });
+    let selectedId = storedConversationId;
     const request = storedConversationId
       ? api.get(`/operator/conversations/${encodeURIComponent(storedConversationId)}/messages`, {
           params: { business_id: currentBusinessId, limit: 100 },
+        }).catch((error: unknown) => {
+          const status = historyStatus(error);
+          if (cancelled || version !== historyVersion.current || (status !== 403 && status !== 404)) throw error;
+          if (window.localStorage.getItem(storageKey) === storedConversationId) window.localStorage.removeItem(storageKey);
+          selectedId = null;
+          return loadCurrent();
         })
-      : api.get('/operator/conversations/current', {
-          params: { business_id: currentBusinessId, channel: 'web', limit: 100 },
-        });
+      : loadCurrent();
     request.then((response) => {
       if (cancelled || version !== historyVersion.current) return;
       const storedMessages = Array.isArray(response.data.messages) ? response.data.messages : [];
-      const loadedConversationId = storedConversationId || response.data.conversation?.id || null;
+      const loadedConversationId = selectedId || response.data.conversation?.id || null;
       setConversationId(loadedConversationId);
       setMessages(mapStoredMessages(storedMessages));
       if (loadedConversationId && !demoMode) window.localStorage.setItem(storageKey, loadedConversationId);
     }).catch((error: unknown) => {
-      if (cancelled) return;
-      const status = (
-        typeof error === 'object'
-        && error !== null
-        && 'response' in error
-        && typeof error.response === 'object'
-        && error.response !== null
-        && 'status' in error.response
-        && typeof error.response.status === 'number'
-      ) ? error.response.status : null;
-      if (status === 404 && storedConversationId) {
-        window.localStorage.removeItem(storageKey);
-        setConversationId(null);
-        setMessages([]);
-        setHistoryError('Предыдущая переписка больше недоступна. Можно начать новую задачу.');
-        return;
-      }
+      if (cancelled || version !== historyVersion.current) return;
+      const status = historyStatus(error);
       if (status === 403) {
-        window.localStorage.removeItem(storageKey);
-        setConversationId(null);
-        setMessages([]);
         setHistoryError('Нет доступа к этой истории. Проверьте выбранный бизнес или обратитесь к владельцу.');
         return;
       }
@@ -684,6 +682,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
     if (pendingRequest.current.businessId !== currentBusinessId || pendingRequest.current.text !== text || pendingRequest.current.groupId !== `${selectedSearchId}:${workActionId || workRef || ""}`) pendingRequest.current = { businessId: currentBusinessId, text, groupId: `${selectedSearchId}:${workActionId || workRef || ""}`, id: crypto.randomUUID() };
     historyVersion.current++;
     setHistoryLoading(false);
+    setHistoryError(null);
     chatSendInFlightRef.current = true;
     setPendingChatMessage(text);
     setPendingChatPhase('Отправляем команду…');
@@ -1048,7 +1047,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         <div className="operator-chat-surface relative isolate flex min-h-0 min-w-0 flex-1 bg-muted/30">
         <div ref={chatScroll.ref} data-testid="operator-message-list" className="relative min-h-0 min-w-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-4 [overflow-wrap:anywhere]">
           {setupMode ? (setupBusinessId ?
-            <InitialSetupChat key={setupBusinessId} businessId={setupBusinessId} setup={initialSetup} isStaff={user?.is_superadmin === true}
+            <InitialSetupChat key={setupBusinessId} businessId={setupBusinessId} setup={initialSetup} hintScope={context} isStaff={user?.is_superadmin === true}
               networkRequested={networkSetup} onExit={exitInitialSetup} restartRequested={Boolean(setupBusinessId && setupRestartRequest === setupBusinessId)}
               onRestartDismiss={() => setSetupRestartRequest(null)} /> :
             <div className="space-y-2 p-4"><p role="status">{setupHint}</p>

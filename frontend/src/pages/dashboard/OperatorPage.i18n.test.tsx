@@ -68,6 +68,26 @@ describe('OperatorPage localization', () => {
     expect(screen.getByRole('button', { name: 'Повторить' })).toBeInTheDocument();
   });
 
+  it.each([403, 404])('restores the current web chat when the saved id returns %s', async status => {
+    const key = 'localos_operator_conversation_demo-business';
+    window.localStorage.setItem(key, 'expired');
+    vi.mocked(api.get).mockImplementation(async url => {
+      if (url === '/operator/conversations/expired/messages') throw { status };
+      if (url === '/operator/conversations/current') return { data: {
+        conversation: { id: 'new-chat' },
+        messages: [{ id: '1', role: 'operator', content: 'Нашли ваш филиал' }],
+      } };
+      return { data: {} };
+    });
+    render(<MemoryRouter><LanguageProvider><Routes><Route element={<ContextRoute />}><Route index element={<OperatorPage />} /></Route></Routes></LanguageProvider></MemoryRouter>);
+    expect(await screen.findByText('Нашли ваш филиал')).toBeVisible();
+    expect(api.get).toHaveBeenCalledWith('/operator/conversations/current', {
+      params: { business_id: 'demo-business', channel: 'web', limit: 100 },
+    });
+    expect(window.localStorage.getItem(key)).toBe('new-chat');
+    expect(screen.queryByText(/Не удалось обновить историю|Нет доступа к этой истории/)).not.toBeInTheDocument();
+  });
+
   it('clears stored history after access is revoked', async () => {
     window.localStorage.setItem('language', 'ru');
     window.localStorage.setItem('localos_operator_conversation_demo-business', 'saved-conversation');

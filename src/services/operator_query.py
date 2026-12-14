@@ -3,6 +3,7 @@ from __future__ import annotations
 from datetime import date, datetime, timezone
 from typing import Any
 
+from services import journey_pilot
 from services.operator_mobile_modules import list_operator_mobile_module
 
 
@@ -134,14 +135,28 @@ def _load_module_items(cursor: Any, *, business_id: str, module: str, user_id=No
     }
 
 
-def _load_reviews(cursor: Any, *, business_id: str, user_id=None) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+def _load_reviews(cursor: Any, *, business_id: str, user_id=None, pilot: bool = False) -> tuple[list[dict[str, Any]], dict[str, Any]]:
     business_ids = query_business_ids(cursor, business_id, user_id)
-    cursor.execute(
+    name_sql = "b.name"
+    location_sql = ""
+    if pilot:
+        name_sql = "COALESCE(NULLIF(BTRIM(l.display_name), ''), NULLIF(BTRIM(c.canonical_name), ''), b.name)"
+        location_sql = """
+            LEFT JOIN company_locations l ON l.id=r.company_location_id AND EXISTS (
+                SELECT 1 FROM business_company_links link
+                WHERE link.business_id=r.business_id AND link.company_location_id=l.id
+                  AND link.company_id=l.company_id AND link.relation_role='owner'
+            )
+            LEFT JOIN companies c ON c.id=l.company_id
         """
+    cursor.execute(
+        f"""
         SELECT r.id, r.business_id, r.source, r.external_review_id, r.rating, r.author_name,
-               r.text, r.response_text, r.published_at, r.created_at, r.updated_at, b.name AS business_name
+               r.text, r.response_text, r.published_at, r.created_at, r.updated_at, {name_sql} AS business_name
         FROM externalbusinessreviews r JOIN businesses b ON b.id=r.business_id
+        {location_sql}
         WHERE r.business_id = ANY(%s)
+          {"AND r.is_current IS NOT FALSE" if pilot else ""}
           AND COALESCE(TRIM(r.text), '') <> ''
         ORDER BY r.published_at DESC NULLS LAST, r.created_at DESC
         LIMIT 500
@@ -310,11 +325,13 @@ def _render_service(item: dict[str, Any], *, full: bool) -> str:
     return line + (f"\n{description}" if full and description else "")
 
 
-def _render_review(item: dict[str, Any], *, full: bool) -> str:
+def _render_review(item: dict[str, Any], *, full: bool, pilot: bool = False) -> str:
     author = str(item.get("author_name") or "Автор не указан").strip()
     rating = str(item.get("rating") or "").strip()
     published_at = str(item.get("published_at") or item.get("created_at") or "").strip()[:10]
     source = str(item.get("source") or "").strip()
+    if pilot:
+        source = {"yandex_maps": "Яндекс Карты", "google_maps": "Google Maps", "two_gis": "2ГИС"}.get(source, source)
     details = " · ".join(value for value in (published_at, f"{rating}/5" if rating else "", source) if value)
     branch = str(item.get("business_name") or "").strip()
     line = author + (f" — {branch}" if branch else "") + (f" — {details}" if details else "")
@@ -339,12 +356,20 @@ def _render_content(item: dict[str, Any], *, full: bool) -> str:
     return line + (f"\n{body}" if full and body else "")
 
 
+def _unanswered_reviews(query: dict[str, Any]) -> bool:
+    return query["resource"] == "reviews" and any(
+        item["field"] == "has_response" and item["operator"] == "eq" and _normalized(item["value"]) == "false"
+        for item in query["filters"]
+    )
+
+
 def render_operator_query(
     query: dict[str, Any],
     items: list[dict[str, Any]],
     total_count: int,
     *,
     result_is_partial: bool = False,
+    review_pilot: bool = False,
 ) -> str:
     resource = query["resource"]
     resource_title = RESOURCE_TITLES[resource]
@@ -361,6 +386,15 @@ def render_operator_query(
     full = query["view"] == "full" or (query["view"] == "auto" and query["limit"] <= 10)
     renderer = {"services": _render_service, "reviews": _render_review, "content": _render_content}[resource]
     rendered_items = items[:10] if full else items
+    if review_pilot and resource == "reviews":
+        lines = [f"{index}. {_render_review(item, full=full, pilot=True)}" for index, item in enumerate(rendered_items, start=1)]
+        title = "Отзывы без ответа" if _unanswered_reviews(query) else "Отзывы"
+        if result_is_partial:
+            title += " в доступном окне"
+        heading = f"{title} · {total_count}"
+        if total_count > len(rendered_items):
+            heading += f"\nПоказываю первые {len(rendered_items)}."
+        return heading + "\n\n" + "\n\n".join(lines)
     lines = [f"{index}. {renderer(item, full=full)}" for index, item in enumerate(rendered_items, start=1)]
     response = f"Нашёл {location}{total_count} записей в разделе «{resource_title}»:\n\n" + "\n\n".join(lines)
     if len(items) > len(rendered_items):
@@ -380,8 +414,9 @@ def execute_operator_query(cursor: Any, *, business_id: str, arguments: Any, use
             "chat_response": "Не удалось безопасно применить фильтры запроса. Уточните условие.",
             "external_writes_performed": False,
         }
+    review_pilot = query["resource"] == "reviews" and journey_pilot.matches(business_id)
     if query["resource"] == "reviews":
-        items, metadata = _load_reviews(cursor, business_id=business_id, user_id=user_id)
+        items, metadata = _load_reviews(cursor, business_id=business_id, user_id=user_id, pilot=review_pilot)
     else:
         items, metadata = _load_module_items(cursor, business_id=business_id, module=query["resource"], user_id=user_id)
     matched = [item for item in items if all(_matches(item, query_filter) for query_filter in query["filters"])]
@@ -395,6 +430,7 @@ def execute_operator_query(cursor: Any, *, business_id: str, arguments: Any, use
         selected,
         total_count,
         result_is_partial=bool(metadata.get("is_truncated")),
+        review_pilot=review_pilot,
     )
     if query["resource"] == "reviews":
         latest_seen_at = str((metadata.get("freshness") or {}).get("latest_seen_at") or "").strip()
@@ -406,6 +442,11 @@ def execute_operator_query(cursor: Any, *, business_id: str, arguments: Any, use
         last_updated_at = (metadata.get('freshness') or {}).get('last_updated_at')
         freshness_note += f" Последнее сохранённое обновление: {str(last_updated_at)[:10]}." if last_updated_at else " Дата обновления неизвестна."
         chat_response += "\n\n" + freshness_note
+    href = RESOURCE_HREFS[query["resource"]]
+    label = f"Открыть раздел «{RESOURCE_TITLES[query['resource']]}»"
+    if review_pilot and _unanswered_reviews(query):
+        href += "&review_filter=needs_reply"
+        label = "Открыть отзывы без ответа"
     return {
         "status": "completed",
         "intent": "operator.query",
@@ -423,14 +464,14 @@ def execute_operator_query(cursor: Any, *, business_id: str, arguments: Any, use
         "result_ref": {
             "entity_type": f"{query['resource']}.query",
             "entity_id": None,
-            "label": f"Открыть раздел «{RESOURCE_TITLES[query['resource']]}»",
-            "href": RESOURCE_HREFS[query["resource"]],
+            "label": label,
+            "href": href,
         },
         "ui_actions": [
             {
                 "action": "open_result",
-                "label": f"Открыть раздел «{RESOURCE_TITLES[query['resource']]}»",
-                "href": RESOURCE_HREFS[query["resource"]],
+                "label": label,
+                "href": href,
                 "payload": {},
             }
         ],

@@ -2,13 +2,19 @@ import '@testing-library/jest-dom/vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { beforeEach, expect, it, vi } from 'vitest';
+import { newAuth } from '@/lib/auth_new';
 import { api } from '@/services/api';
 import { LanguageProvider } from '@/i18n/LanguageContext';
+import { OperatorWorkspace } from '@/pages/dashboard/OperatorPage';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
 
 type SetupProps = Parameters<typeof InitialSetupChat>[0]['setup'];
 type State = NonNullable<SetupProps['state']>;
 
+vi.mock('@/config/featureFlags', () => ({ featureFlags: { funnelHints: true } }));
+vi.mock('@/lib/auth_new', async importOriginal => ({
+  ...await importOriginal<typeof import('@/lib/auth_new')>(), newAuth: { makeRequest: vi.fn() },
+}));
 vi.mock('@/services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 
 const maps = { step: 'maps', can_edit: true, can_plan: true, viewer_is_owner: true, facts_version: 'v1', facts: [] };
@@ -220,4 +226,52 @@ it('corrects a fact before confirming the new version of the list', async () => 
   expect(api.post).toHaveBeenNthCalledWith(2, '/operator/initial-setup/check/next-steps', {
     action: 'confirm_facts', version: 'v2',
   });
+});
+
+it('accepts the first assignment inside chat with prepared changes, only after confirmation', async () => {
+  window.localStorage.setItem('language', 'ru');
+  const request = vi.mocked(newAuth.makeRequest);
+  const offer = { kind: 'review_first_results', count: 1, version: 'a'.repeat(64) };
+  request.mockResolvedValueOnce({ offer, orders: [] }).mockResolvedValue({
+    offer: null, orders: [{ id: 'first', status: 'ready', revision: 1, offer }],
+  });
+  let phase = 'running';
+  vi.mocked(api.get).mockImplementation(async path => {
+    if (path === '/operator/initial-setup/check') return { data: {
+      available: true,
+      setup: { ...base, seo_dirty: false, seo_prepared: true, draft_ready: true,
+        services: [{ key: 'hair', original: 'Стрижка', description: '', proposed: 'Стрижка',
+          proposed_description: 'Стрижка в салоне Оливер', keywords: [term] }] },
+      registration_map_check: { id: 'map', business_id: 'check', status: 'completed', updated_at: '2026-12-14',
+        listing_url: card.url, result: { reviews: 74, review_texts: 74, services: 63, details_status: phase } },
+    } };
+    return { data: { ...maps, messages: [] } };
+  });
+  // DashboardLayout mounts the chat panel next to the router outlet.
+  const chat = () => <MemoryRouter initialEntries={['/dashboard/operator?setup=1&business_id=check']}>
+    <LanguageProvider><OperatorWorkspace context={{ currentBusinessId: 'check' }} /></LanguageProvider>
+  </MemoryRouter>;
+  const pendingView = render(chat());
+  expect(await screen.findByText('Проверили карточку на Яндекс Картах.')).toBeVisible();
+  expect(request).not.toHaveBeenCalledWith(expect.stringContaining('/funnel-hints'), expect.anything());
+  pendingView.unmount();
+  phase = 'ready';
+  const view = render(chat());
+  expect(await screen.findByText(/Подготовили 1 правку/)).toBeVisible();
+  const open = await screen.findByRole('button', { name: 'Посмотреть и поручить' });
+  expect(screen.queryByRole('link', { name: /К результату/ })).not.toBeInTheDocument();
+  fireEvent.click(open);
+  fireEvent.click(within(screen.getByRole('dialog')).getByText('Отмена'));
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(open);
+  fireEvent.click(within(screen.getByRole('dialog')).getByText('Поручить LocalOS'));
+  expect(await screen.findByText('Поручение принято')).toBeVisible();
+  expect(request).toHaveBeenCalledWith('/operator/funnel-hints?business_id=check&surface=progress', expect.objectContaining({
+    method: 'POST', body: JSON.stringify({ action: 'accept', kind: offer.kind, version: offer.version }),
+  }));
+  view.unmount();
+  render(chat());
+  expect(await screen.findByText('Поручение принято')).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
+  expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
 });
