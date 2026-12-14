@@ -2685,6 +2685,10 @@ def operator_today():
                 check = registration_map_onboarding.status(cursor, scope["id"], cabinet["owner_id"] if cabinet else user_id)
                 if check:
                     payload["registration_map_check"] = check
+                from services import journey_pilot
+                if cabinet or (check and journey_pilot.enabled_for(scope["id"])
+                               and registration_map_onboarding.has_workspace_marker(cursor, scope["id"])):
+                    payload["branch_workspace_id"] = scope["id"]
             except Exception:
                 cursor.execute("ROLLBACK TO SAVEPOINT registration_map_check")
                 logger.exception("Unable to load registration map check")

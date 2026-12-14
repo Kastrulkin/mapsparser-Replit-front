@@ -69,18 +69,20 @@ const VerifyEmail: React.FC = () => {
         }
         const selectedTier = localStorage.getItem('selectedTier') || '';
         const selectedTierSource = localStorage.getItem('selectedTierSource') || '';
+        if (typeof data.registration_map_business_id === 'string' && data.registration_map_business_id) {
+          localStorage.removeItem('selectedTier');
+          localStorage.removeItem('selectedTierSource');
+          navigate('/dashboard/today?business_id=' + encodeURIComponent(data.registration_map_business_id), { replace: true });
+          return;
+        }
         const shouldStartPricingCheckout = Boolean(selectedTier && selectedTierSource === 'pricing');
         if (shouldStartPricingCheckout) {
           localStorage.removeItem('selectedTier');
           localStorage.removeItem('selectedTierSource');
-          setTimeout(() => navigate(`/dashboard/profile?payment=required&source=pricing&autostart=1&tier=${encodeURIComponent(selectedTier)}#subscription`, { replace: true }), 1200);
+          setTimeout(() => navigate(`/dashboard/profile?payment=required&source=pricing&review=1&tier=${encodeURIComponent(selectedTier)}#subscription`, { replace: true }), 1200);
           return;
         }
 
-        if (typeof data.registration_map_business_id === 'string' && data.registration_map_business_id) {
-          navigate('/dashboard/today?business_id=' + encodeURIComponent(data.registration_map_business_id), { replace: true });
-          return;
-        }
         if (typeof data.initial_setup_business_id === 'string' && data.initial_setup_business_id) {
           navigate('/dashboard/operator?setup=1&business_id=' + encodeURIComponent(data.initial_setup_business_id), { replace: true });
           return;

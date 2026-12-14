@@ -1,4 +1,6 @@
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
+import { ServiceProposals } from './ServiceProposals';
+import type { WebsiteAudit } from './useInitialBusinessSetup';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { branchAddressLabel } from '@/lib/registrationBranch';
 import type { RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
@@ -16,6 +18,7 @@ import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from 
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
 type Proposal = {
+  has_original?: boolean;
   key: string;
   original: string;
   description: string;
@@ -30,6 +33,7 @@ type Proposal = {
   accepted?: boolean;
 };
 type Source = SetupProgressSource & {
+  website_audit?: WebsiteAudit;
   connection_required?: string;
 };
 type Finding = { key: string; text: string; url: string; accepted?: boolean; observed_at?: string; quote?: string; origin?: string };
@@ -475,6 +479,21 @@ function SourceActions({ source, state, send, busy }: {
         to={companyUrl('/dashboard/settings', state.business_id)}>Подключить ВКонтакте</Link>}
       {state.saved && own && source.kind === 'map' && <Link className="text-sm underline"
         to={companyUrl('/dashboard/card', state.business_id)}>Открыть «Карты и отзывы»</Link>}
+      {source.kind === 'website' && own && ready && <div className="space-y-3">
+        {source.website_audit?.status === 'ready' && <details className="border-t py-2">
+          <summary className="min-h-11 cursor-pointer py-2">SEO-аудит сайта · Рекомендаций: {source.website_audit.pages.reduce((count, page) => count + page.findings.length, 0)}</summary>
+          {source.website_audit.pages.map(page => <div key={page.url} className="space-y-2">
+            <a className="break-all underline" href={page.url} target="_blank" rel="noreferrer">{page.url}</a>
+            {page.findings.map(finding => <div key={finding.rule}><p>{finding.title}</p><p className="text-sm">{finding.fix}</p></div>)}
+          </div>)}
+        </details>}
+        {source.website_audit?.status === 'unavailable' && <p role="status">{source.website_audit.note || 'Проверку сайта не удалось завершить.'}</p>}
+        {source.website_audit?.status === 'queued' || source.website_audit?.status === 'running'
+          ? <p role="status">SEO-проверка в очереди</p>
+          : state.can_edit && <Button variant="outline" className="min-h-11 font-normal" disabled={busy} onClick={() => void send({ action: 'website_audit', key: source.key })}>
+              {source.website_audit ? 'Повторить SEO-проверку' : 'Провести SEO-аудит сайта'}
+            </Button>}
+      </div>}
       {state.can_edit && own && source.kind !== 'map' && <SourceTextForm source={source} send={send} disabled={busy} />}
       {state.can_edit && <div className="flex flex-wrap gap-2">
         {ready && own && source.kind !== 'map' && <Button size="sm" variant="outline" disabled={busy}
@@ -581,7 +600,8 @@ function PhotoReply({ photos, send, busy }: {
   </SetupReply>;
 }
 
-function SeoReplies({ state, send, busy }: {
+function SeoReplies({ state, send, busy, error }: {
+  error?: string;
   state: Setup;
   send: (action: Action) => Promise<boolean>;
   busy: boolean;
@@ -597,6 +617,8 @@ function SeoReplies({ state, send, busy }: {
     else topics.add(text);
   }
   for (const term of confirmed) topics.delete(term);
+  const example = state.services.find(item => (item.proposed && item.original !== item.proposed)
+    || (item.proposed_description && item.proposed_description !== item.description));
   const variants = state.services.filter(item => item.proposed || item.proposed_description).length;
   return <>
     <SetupReply>
@@ -612,8 +634,15 @@ function SeoReplies({ state, send, busy }: {
       <p className="font-medium">Подготовили SEO-варианты · <span className="tabular-nums">{counted(variants, 'услуга', 'услуги', 'услуг')}</span></p>
       <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
         : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
+      {example && !state.seo_dirty && !state.saved && <div className="space-y-1 border-l-2 border-border pl-3 text-sm">
+        <p className="break-words text-muted-foreground">Сейчас · {example.original} {example.description}</p>
+        <p className="break-words">Предлагаем · {example.proposed || example.original} {example.proposed_description || example.description}</p>
+      </div>}
       <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
-        <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+        {state.services.some(item => item.price_conflict || item.source_quote)
+          ? <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+          : <ServiceProposals items={state.services.map(item => ({ ...item, has_original: item.has_original ?? Boolean(item.original) }))}
+              send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} error={error} />}
       </SetupDetails>
     </SetupReply>}
   </>;
@@ -764,7 +793,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
 
   if (networkRequested && !setup.networkBusinessId) return <section aria-labelledby="initial-setup-title" className="mx-auto max-w-4xl space-y-3">
     <header className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
-      <h2 id="initial-setup-title" className="text-sm font-semibold">Первичная настройка сети</h2>
+      <h2 id="initial-setup-title" className="text-sm font-normal">Первичная настройка сети</h2>
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
     <SetupReply>
@@ -786,7 +815,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
 
   return <section className="mx-auto max-w-4xl space-y-3" aria-labelledby="initial-setup-title">
     <header className="flex flex-wrap items-center justify-between gap-2 px-1 pb-1">
-      <h2 id="initial-setup-title" className="text-sm font-semibold">{setup.networkBusinessId ? 'Первичная настройка сети' : 'Первичная настройка'}</h2>
+      <h2 id="initial-setup-title" className="text-sm font-normal">{setup.networkBusinessId ? 'Первичная настройка сети' : 'Первичная настройка'}</h2>
       <Button size="sm" variant="ghost" onClick={onExit}>Рабочий чат</Button>
     </header>
     {review}
@@ -809,7 +838,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
     </div>)}
     {state && <SetupRunProgress state={state} sourceActions={source => <SourceActions
       source={source} state={state} send={send} busy={busy} />}>
-      <SeoReplies state={state} send={send} busy={busy} />
+      <SeoReplies state={state} send={send} busy={busy} error={error} />
       {state.facts.length > 0 && <SetupReply>
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
         <p>Они пригодятся для первого контент-плана.</p>
@@ -831,7 +860,9 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       <div className="flex flex-wrap gap-2">
         <ReviewDetails state={state} send={send} busy={busy} />
         {canEdit && state.saved && !setup.networkBusinessId && <RestartSetup setup={setup} requested={restartRequested} onDismiss={onRestartDismiss} />}
-        {canEdit && run.review && !state.saved && <Button size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить кабинет</Button>}
+        {canEdit && run.review && !state.saved && <div className="space-y-2">
+          <p className="text-sm text-muted-foreground">Сохраним изменения в кабинете. Обновление на картах согласуем отдельно.</p>
+          <Button className="min-h-11 font-normal" size="sm" disabled={busy} onClick={() => void send({ action: 'save' })}>Сохранить в LocalOS</Button></div>}
       </div>
       {state.saved && state.owner_bot_links && <SetupMiniAppLinks links={state.owner_bot_links} forClient={forClient} />}
       {forClient && state.saved && !state.seo_dirty && <SetupDetails label="Подготовить доступ по почте"

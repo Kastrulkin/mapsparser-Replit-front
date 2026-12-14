@@ -10,11 +10,11 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
-  'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
+  'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
 type Offer = { kind: Kind; count: number; version: string; platform?: string; preview?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
 type Order = { id: string; status: Status; revision: number; offer: Offer };
-type Payload = { offer: Offer | null; orders: Order[]; can_manage: boolean };
+type Payload = { enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 type Scope = {
   currentBusinessId?: string | null;
   controlScope?: { kind?: string; id?: string } | null;
@@ -39,6 +39,18 @@ const names: Record<Kind, [string, string, string, string]> = {
     'Подготовим новость к публикации', 'Проверим текст и материалы для выбранной площадки и вернём новость на согласование.',
     'Prepare the post for publication', 'We’ll check the copy and media for this channel and return the post for your approval.',
   ],
+  prepare_content_plan: [
+    'Составить план на две недели?', 'Возьмём за основу согласованную новость. Предложим темы и даты, вы выберете подходящие.',
+    'Plan the next two weeks?', 'We’ll use your approved post to suggest topics and dates for you to review.',
+  ],
+  connect_publication_channels: [
+    'Подключить площадку из плана?', 'В плане есть согласованный пост. Поможем подключить площадку и проверить доступ. Расписание и публикации согласуем отдельно.',
+    'Connect a channel from your plan?', 'Your plan has an approved post. We’ll help connect the channel. You approve scheduling and publishing separately.',
+  ],
+  video_ideas: [
+    'Сделать из постов короткое видео?', 'У вас вышли три текстовых поста. Подберём один сюжет и покажем сценарий. Создание ролика и расходы согласуем отдельно.',
+    'Turn your posts into a short video?', 'We’ll suggest a script based on three published text posts. Production and costs need separate approval.',
+  ],
   partner_offers: [
     'Подготовим предложения партнёрам', 'Составим предложения для выбранных компаний. Вы сможете согласовать их перед отправкой.',
     'Draft partnership offers', 'We’ll prepare offers for the selected companies for you to review before sending.',
@@ -60,7 +72,7 @@ const names: Record<Kind, [string, string, string, string]> = {
     'Set up regular review checks', 'We’ll propose a schedule and agree when to notify you about new reviews.',
   ],
   plan_consultation: [
-    'Подберём тариф для регулярного ведения', 'Посмотрим, какие поручения вы уже давали, и предложим подходящий тариф. Решение останется за вами.',
+    'Сравнить стоимость регулярной работы?', 'Сверим выполненные поручения с текущим тарифом. Покажем, есть ли смысл менять условия. Тариф останется прежним до вашего решения.',
     'Find a plan for ongoing support', 'We’ll review your past requests and suggest a plan. You can decide whether to switch.',
   ],
 };
@@ -181,7 +193,14 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
 
   if (data === undefined) return null;
   if (!data) return <>{fallback}{message && <p role="alert" className="text-sm text-destructive">{message}</p>}</>;
-  if (!offer && !data.orders.length && !message && !dismissal) return <>{fallback}</>;
+  if (!offer && !data.orders.length && !message && !dismissal) {
+    if (surface === 'today' && data.enabled === false && fallback) {
+      return <p className="rounded-xl border border-border bg-card px-5 py-4 text-sm text-muted-foreground">
+        {ru ? 'Сегодня ничего не ждёт вашего решения.' : 'Nothing needs your decision today.'}
+      </p>;
+    }
+    return <>{fallback}</>;
+  }
 
   return <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
     {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
@@ -198,10 +217,14 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback }: {
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
+      {offer.platform && platform[offer.platform] && <p className="text-sm">{platform[offer.platform][labelIndex]}</p>}
+      {offer.preview && <p className="break-words border-l-2 border-border pl-3 text-sm leading-6">
+        {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
+      </p>}
       <p className="text-sm leading-6 text-muted-foreground">{names[offer.kind][language + 1]}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant="outline" className="min-h-11 font-normal" disabled={busy}>
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" className="min-h-11 font-normal" disabled={busy}>
             {ru ? 'Посмотреть и поручить' : 'Review and request'}
           </Button></DialogTrigger>
           {review && <DialogContent className="max-h-[90dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl" closeLabel={ru ? 'Закрыть' : 'Close'}

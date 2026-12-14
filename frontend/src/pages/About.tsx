@@ -25,7 +25,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
   const pricingHeading = language === 'hy' ? 'LocalOS-ի սակագները' : language === 'kk' ? 'LocalOS тарифтері' : language === 'tr' ? 'LocalOS Fiyatları' : 'Тарифы LocalOS';
   const pricingMetaTitle = language === 'tr' ? 'LocalOS Fiyatları — Yerel işletmeler için planlar' : language === 'hy' ? pricingHeading : language === 'kk' ? pricingHeading : 'Тарифы LocalOS для локального бизнеса';
 
-  const handleSubscribeLanding = async (tierId: "starter" | "professional" | "concierge") => {
+  const handleSubscribeLanding = (tierId: "starter" | "professional" | "concierge") => {
     const token = newAuth.getToken();
 
     if (!browserAuthenticationAvailable(token)) {
@@ -35,35 +35,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
       return;
     }
 
-    const paymentProvider = isRu ? "yookassa" : "stripe";
-
-    const selectedBusinessId = localStorage.getItem("selectedBusinessId") || "";
-
-    try {
-      const response = await fetch("/api/billing/checkout/session/start", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        body: JSON.stringify({
-          provider: paymentProvider,
-          entry_point: "registered_paywall",
-          channel: "web",
-          tariff_id: tierId,
-          business_id: selectedBusinessId || undefined,
-          source: "about_pricing_page",
-        }),
-      });
-      const data = await response.json();
-      const redirectUrl = String(data?.confirmation_url || data?.url || "").trim();
-      if (!response.ok || !redirectUrl) {
-        throw new Error(String(data?.error || "Не удалось создать сессию оплаты"));
-      }
-      window.location.href = redirectUrl;
-    } catch (error) {
-      alert(error instanceof Error ? error.message : "Не удалось перейти к оплате");
-    }
+    navigate('/dashboard/profile?payment=required&source=pricing&review=1&tier=' + tierId + '#subscription');
   };
 
   useEffect(() => {
@@ -213,7 +185,8 @@ const About = ({ pricingOnly = false }: AboutProps) => {
           ) : (
             <h2 className="text-4xl md:text-5xl font-bold text-gray-900 mb-6">{t.about.pricingTitle}</h2>
           )}
-          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-12">{planCopy.subtitle}</p>
+          <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-4">{planCopy.subtitle}</p>
+          <p className="text-sm text-muted-foreground mb-8"><a className="underline" href="/dashboard/profile?focus=subscription#credits">{isRu ? 'Докупить 1 000 кредитов за 5 000 ₽ в кабинете' : 'Buy 1,000 extra credits for $55 in your account'}</a></p>
 
           <p className="text-sm text-muted-foreground mb-8">{planCopy.approval}</p>
           <div className="grid lg:grid-cols-4 gap-8 mb-8 items-stretch">
@@ -275,6 +248,7 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                 <div className="text-sm text-gray-600 mb-4">
                   {isRu ? `${publicSubscriptionPrices.concierge.rub} ₽/месяц` : `$${publicSubscriptionPrices.concierge.usd} ${t.dashboard.subscription.perMonth}`}
                 </div>
+                <div className="text-sm text-gray-600 mb-3">{isRu ? '5 000 кредитов в месяц' : '5,000 credits per month'}</div>
                 <div className="text-sm text-gray-600 mb-3">{planCopy.concierge.lead}</div>
                 <div className="space-y-2 text-muted-foreground mb-6 flex-1">
                   {planCopy.concierge.features.map((feature) => <div key={feature}>- {feature}</div>)}
@@ -297,13 +271,9 @@ const About = ({ pricingOnly = false }: AboutProps) => {
                   {isRu ? "Особый (Elite)" : "Elite"}
                 </div>
                 <div className="text-sm text-gray-600 mb-4">{isRu ? "7% от оплат привлечённых клиентов" : t.about.pricingOption2Subtitle}</div>
-                {isRu ? <div className="text-sm text-gray-600 mb-3">(Мы делаем всё за вас и даже больше)</div> : null}
+                {isRu ? <div className="text-sm text-gray-600 mb-3">Количество кредитов — по договорённости</div> : null}
                 <div className="space-y-2 text-muted-foreground mb-6 flex-1">
-                  <div>- {isRu ? "Привлечение клиентов онлайн" : t.about.pricingOption2Point1}</div>
-                  <div>- {isRu ? "Коммуникация с клиентами" : t.about.pricingOption2Point2}</div>
-                  <div>- {isRu ? "Привлечение клиентов оффлайн" : t.about.pricingOption2Point3}</div>
-                  <div>- {isRu ? "Оптимизация бизнес-процессов" : t.about.pricingOption2Point4}</div>
-                  {isRu ? <div>- Выделенный менеджер</div> : null}
+                  {planCopy.concierge.features.map(feature => <div key={feature}>- {feature}</div>)}
                 </div>
                 {!isRu ? (
                   <div className="text-sm text-muted-foreground italic mt-4">

@@ -132,15 +132,20 @@ def staff_availability():
 def registration_review(cursor, business_id, actor):
     from core.auth_context import AuthContext
     from services import registration_map_onboarding
-    from services.today_branch_setup import owner, workspace_pilot
+    from services.today_branch_setup import owner
 
     auth = AuthContext.from_session(actor)
-    if auth.session_kind != 'standard' or auth.impersonating or not workspace_pilot(business_id):
+    if auth.session_kind != 'standard' or auth.impersonating:
         return None
     cursor.execute('SAVEPOINT initial_setup_registration_review')
     try:
         cabinet = owner(cursor, business_id, auth.user_id, superadmin=auth.is_superadmin)
-        return registration_map_onboarding.status(cursor, business_id, cabinet['owner_id']) if cabinet else None
+        if cabinet:
+            return registration_map_onboarding.status(cursor, business_id, cabinet['owner_id'])
+        from services import journey_pilot
+        if journey_pilot.enabled_for(business_id) and registration_map_onboarding.has_workspace_marker(cursor, business_id):
+            return registration_map_onboarding.status(cursor, business_id, auth.user_id)
+        return None
     except Exception:
         cursor.execute('ROLLBACK TO SAVEPOINT initial_setup_registration_review')
         logger.exception('Unable to load the first registration check in Chat')

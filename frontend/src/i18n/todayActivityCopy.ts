@@ -83,3 +83,18 @@ export const todayWorkCopy: Record<Language, readonly [
   ha: ['Wasu bayanai ba sa samuwa a yanzu.', 'Sakamakon baya-bayan nan', 'Sauran ayyuka', 'Ayyukan da ake yi'],
   kk: ['Кейбір деректер әзірге қолжетімсіз.', 'Соңғы нәтижелер', 'Басқа тапсырмалар', 'Орындалып жатқан жұмыс'],
 };
+
+export const todayRecentResultsCopy: Record<Language, readonly [empty: string, preparedPost: string]> = {
+  ru: ['За сутки новых результатов нет', 'Пост подготовлен'],
+  en: ['No new results in the past 24 hours', 'Post prepared'],
+  es: ['No hay resultados nuevos en las últimas 24 horas', 'Publicación preparada'],
+  fr: ['Aucun nouveau résultat au cours des dernières 24 heures', 'Publication préparée'],
+  de: ['Keine neuen Ergebnisse in den letzten 24 Stunden', 'Beitrag vorbereitet'],
+  el: ['Δεν υπάρχουν νέα αποτελέσματα τις τελευταίες 24 ώρες', 'Η ανάρτηση είναι έτοιμη'],
+  tr: ['Son 24 saatte yeni sonuç yok', 'Gönderi hazır'],
+  ar: ['لا توجد نتائج جديدة في آخر 24 ساعة', 'تم إعداد المنشور'],
+  th: ['ไม่มีผลลัพธ์ใหม่ในช่วง 24 ชั่วโมงที่ผ่านมา', 'เตรียมโพสต์แล้ว'],
+  hy: ['Վերջին 24 ժամում նոր արդյունքներ չկան', 'Գրառումը պատրաստ է'],
+  ha: ['Babu sabon sakamako a cikin awa 24 da suka wuce', 'An shirya wallafa'],
+  kk: ['Соңғы 24 сағатта жаңа нәтиже жоқ', 'Жазба дайын'],
+};

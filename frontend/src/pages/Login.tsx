@@ -1,3 +1,4 @@
+import { isExistingBranchRegistration } from '@/lib/branchWorkspacePilot';
 import RegistrationMapPilotLogin from './RegistrationMapPilotLogin';
 import { urlWithLanguage } from '@/i18n/languagePreference';
 import { loginFailureCopy } from '@/i18n/loginFailureCopy';
@@ -156,7 +157,7 @@ const Login = () => {
         } else if (tierFromUrl && source === 'pricing') {
           localStorage.setItem('selectedTier', tierFromUrl);
           localStorage.setItem('selectedTierSource', 'pricing');
-          navigate(`/dashboard/profile?payment=required&source=pricing&autostart=1&tier=${tierFromUrl}#subscription`);
+          navigate(`/dashboard/profile?payment=required&source=pricing&review=1&tier=${tierFromUrl}#subscription`);
         } else {
           navigate('/dashboard');
         }
@@ -322,6 +323,12 @@ const Login = () => {
     setError(null);
     setInfo(null);
     setUnavailableJourney(false);
+    if (next === 'register' && (searchParams.has('registration_pilot') || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true')) {
+      const params = new URLSearchParams(searchParams);
+      params.set('tab', 'register');
+      setSearchParams(params);
+      return;
+    }
     setTab(next);
   };
 
@@ -689,6 +696,6 @@ const Login = () => {
 
 export default function LoginEntry() {
   const [params] = useSearchParams();
-  return params.get('tab') === 'register' && params.has('registration_pilot')
+  return params.get('tab') === 'register' && (isExistingBranchRegistration(params) || params.has('registration_pilot') || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true')
     ? <RegistrationMapPilotLogin /> : <Login />;
 }

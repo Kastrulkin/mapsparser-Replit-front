@@ -123,6 +123,7 @@ def _next_month_anniversary(base_dt: datetime) -> datetime:
 
 
 def _ensure_subscription_row(cursor, *, user_id: str, business_id: str | None, tariff_id: str) -> dict[str, Any]:
+    cursor.execute("SELECT pg_advisory_xact_lock(hashtext(%s))", ('billing-subscription:' + (business_id or user_id),))
     if business_id:
         cursor.execute("SELECT * FROM subscriptions WHERE business_id = %s LIMIT 1", (business_id,))
         existing = _row_to_dict(cursor, cursor.fetchone())
@@ -140,7 +141,7 @@ def _ensure_subscription_row(cursor, *, user_id: str, business_id: str | None, t
         (user_id,),
     )
     existing = _row_to_dict(cursor, cursor.fetchone())
-    if existing:
+    if existing and (not business_id or not existing.get("business_id") or str(existing.get("business_id")) == business_id):
         if business_id and not existing.get("business_id"):
             cursor.execute(
                 """
@@ -168,6 +169,7 @@ def _ensure_subscription_row(cursor, *, user_id: str, business_id: str | None, t
         (subscription_id, user_id, business_id, tariff_id),
     )
     return _row_to_dict(cursor, cursor.fetchone())
+
 
 
 def _mark_business_subscription(
@@ -210,46 +212,15 @@ def _mark_business_subscription(
     cursor.execute(f"UPDATE businesses SET {', '.join(set_parts)} WHERE id = %s", tuple(values))
 
 
-def _set_user_credits(
-    cursor,
-    *,
-    user_id: str,
-    subscription_id: str,
-    tariff_id: str,
-    external_id: str,
-    period_start: datetime,
-    period_end: datetime,
-) -> None:
+def _set_user_credits(cursor, *, user_id: str, subscription_id: str, tariff_id: str,
+                      external_id: str, period_start: datetime, period_end: datetime) -> None:
+    from services.subscription_credit_grant import grant_period_credits
     credits = TARIFFS.get(tariff_id, {}).get("credits")
-    if credits is None:
-        return
-    cursor.execute("SELECT credits_balance FROM users WHERE id = %s", (user_id,))
-    row = cursor.fetchone()
-    old_balance = int((_row_to_dict(cursor, row).get("credits_balance") if row else 0) or 0)
-    new_balance = int(credits)
-    delta = new_balance - old_balance
-    cursor.execute(
-        "UPDATE users SET credits_balance = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
-        (new_balance, user_id),
-    )
-    cursor.execute(
-        """
-        INSERT INTO credit_ledger (
-            id, user_id, subscription_id, delta, reason, period_start, period_end, external_id, created_at
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
-        """,
-        (
-            str(uuid.uuid4()),
-            user_id,
-            subscription_id,
-            delta,
-            "period_refresh",
-            _as_str_dt(period_start),
-            _as_str_dt(period_end),
-            external_id,
-        ),
-    )
+    if credits is not None:
+        grant_period_credits(cursor, user_id=user_id, subscription_id=subscription_id,
+                             credits=credits, external_id=external_id,
+                             period_start=_as_str_dt(period_start), period_end=_as_str_dt(period_end))
+
 
 
 def _checkout_payload(session: dict[str, Any]) -> dict[str, Any]:
@@ -258,11 +229,12 @@ def _checkout_payload(session: dict[str, Any]) -> dict[str, Any]:
 
 
 def _load_session_for_update(cursor, session_id: str) -> dict[str, Any]:
-    cursor.execute("SELECT * FROM checkout_sessions WHERE id = %s LIMIT 1", (session_id,))
+    cursor.execute("SELECT * FROM checkout_sessions WHERE id = %s LIMIT 1 FOR UPDATE", (session_id,))
     session = _row_to_dict(cursor, cursor.fetchone())
     if not session:
         raise RuntimeError(f"Checkout session not found: {session_id}")
     return session
+
 
 
 def create_checkout_session(
@@ -428,6 +400,7 @@ def mark_checkout_paid(
     *,
     provider_payment_id: str | None,
     provider_status: str | None,
+    payload_patch: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     conn = get_db_connection()
     try:
@@ -442,6 +415,7 @@ def mark_checkout_paid(
                 provider_payment_id = COALESCE(%s, provider_payment_id),
                 provider_status = COALESCE(%s, provider_status),
                 paid_at = COALESCE(paid_at, CURRENT_TIMESTAMP),
+                payload_json = COALESCE(payload_json, '{}'::jsonb) || %s::jsonb,
                 updated_at = CURRENT_TIMESTAMP
             WHERE id = %s
             RETURNING *
@@ -449,6 +423,7 @@ def mark_checkout_paid(
             (
                 str(provider_payment_id or "").strip() or None,
                 str(provider_status or "").strip() or None,
+                json.dumps(payload_patch or {}, ensure_ascii=False),
                 session_id,
             ),
         )
@@ -462,6 +437,7 @@ def mark_checkout_paid(
         raise
     finally:
         conn.close()
+
 
 
 def mark_checkout_failed(session_id: str, *, provider_status: str | None, error_message: str | None = None) -> dict[str, Any]:
@@ -695,6 +671,24 @@ def attach_checkout_context(session: dict[str, Any], user_id: str, business_id: 
     cursor.execute(f"UPDATE businesses SET {', '.join(set_parts)} WHERE id = %s", tuple(values))
 
 
+def _bind_stripe_checkout(cursor, session: dict[str, Any], *, replace_existing: bool) -> None:
+    if session.get('provider') != 'stripe' or not session.get('business_id'):
+        return
+    context = _checkout_payload(session)
+    provider_id = str(context.get('stripe_subscription_id') or '')
+    if not provider_id:
+        return
+    clause = '' if replace_existing else " AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '' OR stripe_subscription_id = %s)"
+    values = [provider_id, context.get('stripe_customer_id') or None, session['business_id']]
+    if not replace_existing:
+        values.append(provider_id)
+    cursor.execute(
+        "UPDATE businesses SET stripe_subscription_id = %s, stripe_customer_id = COALESCE(%s, stripe_customer_id) WHERE id = %s" + clause,
+        tuple(values),
+    )
+
+
+
 def activate_subscription_from_checkout(
     session: dict[str, Any],
     user_id: str,
@@ -748,7 +742,9 @@ def activate_subscription_from_checkout(
         status="active",
         next_billing_date=next_billing,
     )
+    _bind_stripe_checkout(cursor, {**session, 'business_id': business_id}, replace_existing=True)
     return updated
+
 
 
 def complete_checkout(session_id: str) -> dict[str, Any]:
@@ -757,7 +753,10 @@ def complete_checkout(session_id: str) -> dict[str, Any]:
         cursor = conn.cursor()
         session = _load_session_for_update(cursor, session_id)
         if str(session.get("status") or "").strip() == "completed":
-            return build_checkout_status_payload(session, cursor)
+            _bind_stripe_checkout(cursor, session, replace_existing=False)
+            result = build_checkout_status_payload(session, cursor)
+            conn.commit()
+            return result
         if not session.get("paid_at") and not session.get("provider_payment_id"):
             raise RuntimeError("Checkout session is not marked as paid")
 
@@ -819,6 +818,7 @@ def complete_checkout(session_id: str) -> dict[str, Any]:
         raise
     finally:
         conn.close()
+
 
 
 def build_checkout_status_payload(session: dict[str, Any], cursor=None) -> dict[str, Any]:

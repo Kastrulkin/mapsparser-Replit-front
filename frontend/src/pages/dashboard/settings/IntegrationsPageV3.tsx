@@ -1344,13 +1344,13 @@ const ServiceRow = ({
               </span>
             ) : null}
           </span>
-          <span className="mt-1 block truncate text-sm text-slate-600">{service.description}</span>
+          <span className="mt-1 block whitespace-normal break-words text-sm leading-6 text-muted-foreground">{service.description}</span>
         </span>
       </button>
       <div className="text-sm text-slate-600">{typeCopy[service.connectionType]}</div>
       <ServiceStatusBadge status={service.status} />
       <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-center md:flex-col md:items-stretch">
-        <div className="truncate text-sm text-slate-600">{service.nextAction}</div>
+        <div className="whitespace-normal break-words text-sm leading-6 text-muted-foreground">{service.nextAction}</div>
         <Button type="button" onClick={() => onOpen(service.id)} aria-label={workspacePilot ? accessibleLabel : undefined}
           className={workspacePilot ? "min-h-11 whitespace-normal rounded-lg px-3 text-center" : "min-h-11 rounded-lg px-4"}>
           {visibleLabel}

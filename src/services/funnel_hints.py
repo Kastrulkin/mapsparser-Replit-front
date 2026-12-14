@@ -54,6 +54,42 @@ RULES = {
           AND COALESCE(NULLIF(BTRIM(platform_text),''),NULLIF(BTRIM(base_text),'')) IS NOT NULL
         ORDER BY updated_at DESC NULLS LAST, id LIMIT 1""",
     ),
+    "prepare_content_plan": (
+        "content", "regular_work", "Составить контент-план на две недели", ("usernews", "contentplans"), """
+        SELECT n.id, md5(n.generated_text) AS revision FROM usernews n
+        WHERE n.business_id=%s AND n.approved::text IN ('true','1')
+          AND NULLIF(BTRIM(n.generated_text),'') IS NOT NULL
+          AND COALESCE(n.updated_at,n.created_at)>=CURRENT_TIMESTAMP-INTERVAL '60 days'
+          AND NOT EXISTS (SELECT 1 FROM contentplans p WHERE p.business_id=n.business_id
+                          AND p.plan_status<>'archived' AND p.period_end>=CURRENT_DATE)
+        ORDER BY COALESCE(n.updated_at,n.created_at) DESC,n.id LIMIT 1""",
+    ),
+    "connect_publication_channels": (
+        "content", "regular_work", "Подключить площадку из плана к публикации",
+        ("contentplans", "social_posts", "externalbusinessaccounts"), """
+        SELECT p.id, p.updated_at::text AS revision, sp.platform FROM contentplans p
+        JOIN social_posts sp ON sp.content_plan_id=p.id AND sp.business_id=p.business_id
+        WHERE p.business_id=%s AND p.plan_status<>'archived' AND p.period_end>=CURRENT_DATE
+          AND sp.status IN ('approved','needs_manual_publish','needs_supervised_publish')
+          AND sp.published_at IS NULL AND sp.approved_at IS NOT NULL
+          AND sp.platform IN ('vk','google_business') AND sp.external_account_id IS NULL
+          AND NOT EXISTS (SELECT 1 FROM externalbusinessaccounts a WHERE a.business_id=p.business_id
+            AND (a.source=sp.platform OR (sp.platform='vk' AND a.source IN ('vk_group','vk_business')))
+            AND a.is_active IS NOT FALSE)
+        ORDER BY p.updated_at DESC, p.id, sp.platform LIMIT 1""",
+    ),
+    "video_ideas": (
+        "content", "additional_services", "Предложить сценарий видео по публикациям", ("social_posts", "contentplans"), """
+        SELECT s.id, s.updated_at::text AS revision FROM social_posts s
+        WHERE s.business_id=%s AND s.status='published'
+          AND s.published_at>=CURRENT_TIMESTAMP-INTERVAL '60 days'
+          AND NULLIF(BTRIM(COALESCE(NULLIF(s.platform_text,''),s.base_text)),'') IS NOT NULL
+          AND s.media_json='[]'::jsonb
+          AND NOT EXISTS (SELECT 1 FROM social_posts v WHERE v.business_id=s.business_id
+            AND v.status='published' AND v.published_at>=CURRENT_TIMESTAMP-INTERVAL '60 days'
+            AND (v.media_json @> '[{"type":"video"}]'::jsonb OR v.media_json @> '[{"kind":"video"}]'::jsonb))
+        ORDER BY s.published_at DESC,s.id LIMIT 3""",
+    ),
     "partner_offers": (
         "partnerships", "additional_services", "Подготовить предложения партнёрам",
         ("lead_workstreams", "prospectingleads", "lead_relationship_states"), """
@@ -108,7 +144,8 @@ RULES = {
 }
 SURFACES = {"today", *(rule[0] for rule in RULES.values())}
 ONE_OFF = {"setup_sources", "review_first_results", "plan_consultation", "review_monitoring"}
-MINIMUM = {"service_packages": 2, "review_monitoring": 2, "plan_consultation": 2}
+CONTENT_FOLLOWUPS = {"prepare_content_plan", "connect_publication_channels", "video_ideas"}
+MINIMUM = {"video_ideas": 3, "service_packages": 2, "review_monitoring": 2, "plan_consultation": 2}
 
 
 class Conflict(ValueError):
@@ -149,6 +186,8 @@ def candidate(cursor, business_id, kind, completed_work=None):
         return None
     version = sha256(json.dumps([business_id, kind, rows], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     offer = {"kind": kind, "stage": stage, "count": len(rows), "version": version}
+    if kind == "connect_publication_channels":
+        offer.update(platform=rows[0]["platform"])
     if kind == "prepare_publication":
         offer.update(platform=rows[0]["platform"], preview=rows[0]["preview"])
     return offer, [row["id"] for row in rows]
@@ -174,12 +213,16 @@ def overview(cursor, business_id, user, surface):
     orders = [{key: row[key] for key in ("id", "status", "revision")} | {"offer": row["payload_json"]["offer"]}
               for row in existing if row["status"] in ACTIVE or surface != "today" and row["status"] == "completed"]
     if not state["enabled"]:
-        return {"offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
+        return {"enabled": False, "offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
     versions = {row["payload_json"]["offer"]["version"] for row in existing}
     finished = {row["action_type"] for row in existing if row["status"] == "completed"}
     now = datetime.now(timezone.utc).isoformat()
     completed_work = None
     for kind in kinds:
+        if kind in CONTENT_FOLLOWUPS and live.intersection(CONTENT_FOLLOWUPS | {"prepare_publication"}):
+            continue
+        if kind == "plan_consultation" and live:
+            continue
         if kind in live or kind in ONE_OFF and kind in finished:
             continue
         if RULES[kind][1] == "additional_services" and completed_work is None:

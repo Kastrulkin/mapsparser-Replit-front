@@ -735,6 +735,9 @@ def _register_map_pilot():
             from services import initial_business_setup
             if initial_business_setup.allowed(business_id) and initial_business_setup.installed(cursor):
                 initial_business_setup.init(cursor, business_id, 'registration')
+                from services import journey_pilot
+                if branch and not claimed_business and journey_pilot.enabled_for(business_id):
+                    initial_business_setup.mark_branch_workspace(cursor, business_id)
             db.conn.commit()
         except Exception as e:
             db.conn.rollback()

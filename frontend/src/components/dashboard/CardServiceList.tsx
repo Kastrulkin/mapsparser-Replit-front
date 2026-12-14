@@ -24,10 +24,10 @@ export function CardServiceList({ heading, description, count, children }: {
   return <>
     {heading && <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
       <div>
-        <div className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">{heading}</div>
+        <div className="text-xs font-normal uppercase tracking-[0.16em] text-slate-500">{heading}</div>
         {description && <div className="mt-1 text-sm text-slate-500">{description}</div>}
       </div>
-      <div className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-semibold text-slate-700">{count}</div>
+      <div className="rounded-full bg-slate-100 px-2.5 py-1 text-xs font-normal text-slate-700">{count}</div>
     </div>}
     <div className="space-y-2 p-2">{children}</div>
   </>;
@@ -60,10 +60,10 @@ export function CardServiceRow({ title, status, subtitle, footer, selected, dimm
   >
     <div className="flex items-start justify-between gap-3">
       <div className="min-w-0">
-        <div className={cn('text-sm font-semibold', controls ? 'break-words' : 'truncate', selected ? 'text-white' : 'text-slate-950')}>{title}</div>
+        <div className={cn('text-sm font-normal', controls ? 'break-words' : 'truncate', selected ? 'text-white' : 'text-slate-950')}>{title}</div>
         {subtitle && <div className={cn('mt-1 flex flex-wrap items-center gap-1.5 text-xs', selected ? 'text-slate-300' : 'text-slate-500')}>{subtitle}</div>}
       </div>
-      <span className={cn('shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-semibold', status.className)}>{status.label}</span>
+      <span className={cn('shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-normal', status.className)}>{status.label}</span>
     </div>
     {footer && <div className={cn('mt-3 flex items-center justify-between gap-2 text-xs', selected ? 'text-slate-300' : 'text-slate-500')}>{footer}</div>}
   </button>;
@@ -91,10 +91,10 @@ export function CardServiceDetail({ id, focusRef, title, status, badges, metadat
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
           <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
-            <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-semibold', status.className)}>{status.label}</span>
+            <span className={cn('rounded-full border px-2 py-0.5 text-[11px] font-normal', status.className)}>{status.label}</span>
             {badges}
           </div>
-          <h3 id={titleId} className="max-w-4xl break-words text-xl font-semibold leading-tight tracking-tight text-slate-950">{title}</h3>
+          <h3 id={titleId} className="max-w-4xl break-words text-xl font-normal leading-tight tracking-tight text-slate-950">{title}</h3>
           {metadata && <div className="mt-1 flex flex-wrap gap-2 text-xs text-slate-500">{metadata}</div>}
         </div>
         <Button type="button" variant="ghost" onClick={onClose} aria-label="Закрыть карточку услуги"
@@ -104,11 +104,11 @@ export function CardServiceDetail({ id, focusRef, title, status, badges, metadat
       </div>
       {(description || keywords) && <div className="space-y-3 rounded-2xl bg-slate-50/80 px-3 py-3 ring-1 ring-slate-100">
         {description && <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">{descriptionLabel}</div>
+          <div className="text-[10px] font-normal uppercase tracking-[0.14em] text-slate-400">{descriptionLabel}</div>
           <p className="mt-1 max-h-56 overflow-y-auto whitespace-pre-line break-words pr-1 text-sm leading-6 text-slate-700">{description}</p>
         </div>}
         {keywords && <div className="min-w-0">
-          <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400">SEO-запросы</div>
+          <div className="text-[10px] font-normal uppercase tracking-[0.14em] text-slate-400">SEO-запросы</div>
           <div className="mt-1 flex flex-wrap gap-1">
             {keywords.slice(0, 3).map(keyword => <span key={keyword} title={keyword}
               className="max-w-[13rem] truncate rounded-full bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 ring-1 ring-slate-200">{keyword}</span>)}
@@ -125,7 +125,7 @@ export function CardServiceDetail({ id, focusRef, title, status, badges, metadat
 
 export function CardServiceDraft({ title, children }: { title: string; children: ReactNode }) {
   return <div className="rounded-2xl border border-slate-200 bg-white p-3">
-    <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">
+    <div className="flex items-center gap-2 text-xs font-normal uppercase tracking-[0.16em] text-slate-500">
       <Sparkles className="h-3.5 w-3.5" />
       {title}
     </div>

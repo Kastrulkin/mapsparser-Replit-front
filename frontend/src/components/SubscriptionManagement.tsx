@@ -1,4 +1,5 @@
-import { safeCheckoutReturn } from "@/lib/miniAppPlatform";
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { safeWorkReturn } from '@/lib/workNavigation';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { subscriptionPlanCopy } from '@/content/subscriptionPlanCopy';
@@ -72,10 +73,12 @@ const paymentProviderForLanguage = (language: string): 'yookassa' | 'stripe' => 
   language === 'ru' ? 'yookassa' : 'stripe'
 );
 
-export const SubscriptionManagement = ({ businessId, business }: { businessId: string | null; business: Partial<Pick<BusinessRecord, 'subscription_id' | 'subscription_tier' | 'subscription_status' | 'subscription_ends_at' | 'trial_ends_at' | 'moderation_status'>> | null }) => {
+export const SubscriptionManagement = ({ businessId, business }: { businessId: string | null; business: Partial<Pick<BusinessRecord, 'name' | 'subscription_id' | 'subscription_tier' | 'subscription_status' | 'subscription_ends_at' | 'trial_ends_at' | 'moderation_status'>> | null }) => {
   const [subscription, setSubscription] = useState<BusinessSubscription | null>(null);
   const [loading, setLoading] = useState(true);
   const [billingLoading, setBillingLoading] = useState(false);
+  const [creditPackages, setCreditPackages] = useState<{ id: string; credits: number; prices: Record<string, string> }[]>([]);
+  const [creditsBalance, setCreditsBalance] = useState<number | null>(null);
   const [processing, setProcessing] = useState(false);
   const [unlinkingCard, setUnlinkingCard] = useState(false);
   const [unlinkConfirmed, setUnlinkConfirmed] = useState(false);
@@ -85,10 +88,14 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
   const [searchParams] = useSearchParams();
   const paymentStatus = searchParams.get('payment');
   const paymentSource = searchParams.get('source');
-  const autoStartCheckout = searchParams.get('autostart') === '1';
+  const reviewRequested = searchParams.get('review') === '1' || searchParams.get('autostart') === '1';
   const selectedTierFromUrl = searchParams.get('tier');
-  const checkoutReturnTo = safeCheckoutReturn(searchParams.get('return_to') || (typeof window !== 'undefined' ? window.sessionStorage.getItem('localos_checkout_return_to') : null));
-  const autoCheckoutStartedRef = useRef(false);
+  const checkoutReturnTo = safeWorkReturn(searchParams.get('return_to') || (typeof window !== 'undefined' ? window.sessionStorage.getItem('localos_checkout_return_to') : null));
+  const reviewedLink = useRef('');
+  const submitting = useRef(false);
+  const [review, setReview] = useState<{ business: string; tier: string } | null>(null);
+  const [returnMessage, setReturnMessage] = useState('');
+  const [checkAgain, setCheckAgain] = useState(0);
   const { language, t } = useLanguage();
 
   const tiers: SubscriptionTier[] = useMemo(() => {
@@ -100,7 +107,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         name: copy.starter.name,
         price: isRu ? 1200 : 15,
         currency: isRu ? '₽' : '$',
-        period: isRu ? '₽/месяц (240 кредитов)' : t.dashboard.subscription.perMonth,
+        period: isRu ? '₽/месяц (240 кредитов)' : `${t.dashboard.subscription.perMonth} (240 credits)`,
         lead: copy.starter.lead,
         icon: Rocket,
         features: copy.starter.features,
@@ -110,7 +117,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         name: copy.professional.name,
         price: isRu ? 5000 : 55,
         currency: isRu ? '₽' : '$',
-        period: isRu ? '₽/месяц (1000 кредитов)' : t.dashboard.subscription.perMonth,
+        period: isRu ? '₽/месяц (1000 кредитов)' : `${t.dashboard.subscription.perMonth} (1000 credits)`,
         lead: copy.professional.lead,
         popular: true,
         icon: Zap,
@@ -121,7 +128,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         name: copy.concierge.name,
         price: isRu ? 25000 : 310,
         currency: isRu ? '₽' : '$',
-        period: isRu ? '₽/месяц' : t.dashboard.subscription.perMonth,
+        period: isRu ? '₽/месяц (5000 кредитов)' : `${t.dashboard.subscription.perMonth} (5000 credits)`,
         lead: copy.concierge.lead,
         icon: Crown,
         features: copy.concierge.features,
@@ -132,28 +139,40 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         price: 0,
         currency: '',
         period: '',
-        lead: isRu ? '(Мы делаем всё за вас и даже больше)' : undefined,
+        lead: isRu ? 'Количество кредитов — по договорённости' : 'Credit allowance by agreement',
         icon: Shield,
-        features: isRu
-          ? [
-              'Привлечение клиентов онлайн',
-              'Коммуникация с клиентами',
-              'Привлечение клиентов оффлайн',
-              'Оптимизация бизнес-процессов',
-              'Выделенный менеджер',
-            ]
-          : [
-              t.dashboard.subscription.eliteFeature1,
-              t.dashboard.subscription.eliteFeature2,
-              t.dashboard.subscription.eliteFeature3,
-              t.dashboard.subscription.eliteFeature4,
-              t.dashboard.subscription.eliteFeature5,
-            ],
+        features: copy.concierge.features,
       },
     ];
   }, [language, t]);
 
   const token = typeof window !== 'undefined' ? browserBearerToken() : null;
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setCreditPackages([]);
+    setCreditsBalance(null);
+    fetch('/api/billing/credits/packages', { signal: controller.signal })
+      .then(response => response.ok ? response.json() : Promise.reject(new Error('catalog')))
+      .then(data => setCreditPackages(Array.isArray(data.packages) ? data.packages : []))
+      .catch(() => {});
+    return () => controller.abort();
+  }, [businessId]);
+
+  const buyCredits = async (packageId: string) => {
+    setProcessing(true);
+    try {
+      const response = await fetch('/api/billing/credits/checkout', {
+        method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ package_id: packageId, provider: paymentProviderForLanguage(language), business_id: businessId }),
+      });
+      const data = await response.json();
+      if (!response.ok || !data.confirmation_url) throw new Error(data.error || 'Payment unavailable');
+      window.location.assign(data.confirmation_url);
+    } catch (error) {
+      toast({ title: language === 'ru' ? 'Не удалось открыть оплату' : 'Could not open payment', description: error instanceof Error ? error.message : undefined, variant: 'destructive' });
+    } finally { setProcessing(false); }
+  };
 
   const formatDateTime = (value?: string | null) => {
     if (!value) return language === 'ru' ? '—' : '—';
@@ -171,6 +190,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
   };
 
   const applyBillingStatus = (data: BillingStatusResponse) => {
+    if (typeof data.credits_balance === 'number') setCreditsBalance(data.credits_balance);
     if (data.subscription) {
       setSubscription((prev) => ({
         ...(prev || {}),
@@ -211,72 +231,56 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
   });
 
   useEffect(() => {
-    if (paymentStatus === 'success') {
-      toast({
-        title: language === 'ru' ? 'Оплата успешна!' : 'Payment successful!',
-        description: language === 'ru' ? 'Ваша подписка активирована.' : 'Your subscription is activated.',
-      });
-      window.history.replaceState({}, '', window.location.pathname);
-    } else if (paymentStatus === 'cancelled') {
-      toast({
-        title: language === 'ru' ? 'Оплата отменена' : 'Payment cancelled',
-        description: language === 'ru' ? 'Вы можете выбрать тариф позже.' : 'You can choose a plan later.',
-        variant: 'destructive',
-      });
-      window.history.replaceState({}, '', window.location.pathname);
+    const ru = language === 'ru';
+    const session = searchParams.get('checkout_session');
+    const returning = searchParams.get('yookassa_return') === '1' || window.location.pathname.endsWith('/billing/return');
+    setReturnMessage('');
+    if (paymentStatus === 'cancelled') {
+      setReturnMessage(ru ? 'Оплата отменена.' : 'Payment cancelled.');
+      return;
     }
-  }, [paymentStatus, toast, language]);
-
-  useEffect(() => {
-    const isReturnPage = window.location.pathname.endsWith('/billing/return') || searchParams.get('yookassa_return') === '1';
-    if (!isReturnPage || !businessId) return;
-
-    if (!browserAuthenticationAvailable(token)) return;
-
-    let aborted = false;
-    let completedReturnTo = '';
-    (async () => {
+    if (!businessId || !returning || !browserAuthenticationAvailable(token)) return;
+    if (!session) {
+      void loadBillingStatus({ silent: true });
+      return;
+    }
+    const controller = new AbortController();
+    const signal = controller.signal;
+    setReturnMessage(ru ? 'Проверяем оплату…' : 'Checking payment…');
+    const verify = async () => {
       try {
-        const params = new URLSearchParams({ business_id: businessId });
-        const response = await fetch(`/api/billing/status?${params.toString()}`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        const data: BillingStatusResponse = await response.json();
-        if (!response.ok || aborted) return;
-
-        const status = data?.subscription?.status;
-        applyBillingStatus(data);
-        if (status === 'active') {
-          toast({
-            title: language === 'ru' ? 'Оплата успешна!' : 'Payment successful!',
-            description: language === 'ru' ? 'Подписка активирована. Карта сохранена для ежемесячного продления, если вы не отвяжете её в кабинете.' : 'Subscription activated. The card is saved for monthly renewal until you unlink it in your account.',
-          });
-          if (checkoutReturnTo) {
-            completedReturnTo = checkoutReturnTo;
+        const response = await fetch('/api/billing/checkout/session/status?session_id=' + encodeURIComponent(session), { signal });
+        const result = await response.json();
+        if (signal.aborted) return;
+        const checkout = result?.checkout;
+        if (!response.ok || !result.success || !checkout || checkout.session_id !== session || checkout.business_id !== businessId) {
+          setReturnMessage(ru ? 'Не удалось подтвердить платёж для выбранного бизнеса. Проверьте кабинет.' : 'Could not confirm payment for this business. Check the selected account.');
+          return;
+        }
+        if (checkout.status === 'completed') {
+          void loadBillingStatus({ silent: true });
+          setReturnMessage(ru ? 'Оплата подтверждена.' : 'Payment confirmed.');
+          const destination = safeWorkReturn(checkout.return_to);
+          if (destination) {
+            const target = new URL(destination, window.location.origin);
+            if (target.searchParams.has('business_id') && target.searchParams.get('business_id') !== businessId) return;
+            window.sessionStorage.removeItem('localos_checkout_return_to');
+            window.location.replace(destination);
           }
-        } else if (status === 'blocked') {
-          toast({
-            title: language === 'ru' ? 'Оплата не завершена' : 'Payment not completed',
-            description: language === 'ru' ? 'Подписка заблокирована до успешной оплаты.' : 'Subscription is blocked until payment succeeds.',
-            variant: 'destructive',
-          });
+          return;
+        }
+        if (['failed', 'expired', 'cancelled', 'canceled'].includes(checkout.status)) {
+          setReturnMessage(ru ? 'Платёж не завершён. Проверьте условия перед новой оплатой.' : 'Payment not completed. Review your plan before paying again.');
+        } else {
+          setReturnMessage(ru ? 'Ждём подтверждения оплаты. Не платите повторно.' : 'Awaiting payment confirmation. Do not pay again.');
         }
       } catch {
-        // ignore return status fetch errors
-      } finally {
-        if (!aborted) {
-          if (completedReturnTo) {
-            window.sessionStorage.removeItem('localos_checkout_return_to');
-            window.location.replace(completedReturnTo);
-          }
-          else window.history.replaceState({}, '', '/dashboard/profile');
-        }
+        if (!signal.aborted) setReturnMessage(ru ? 'Не удалось проверить платёж. Проверьте ещё раз.' : 'Could not verify payment. Try again.');
       }
-    })();
-    return () => {
-      aborted = true;
     };
-  }, [businessId, checkoutReturnTo, language, toast, searchParams, token]);
+    void verify();
+    return () => controller.abort();
+  }, [businessId, language, paymentStatus, searchParams, token, checkAgain, loadBillingStatus]);
 
   useEffect(() => {
     if (business) {
@@ -312,6 +316,8 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
       return;
     }
 
+    if (submitting.current) return;
+    submitting.current = true;
     setProcessing(true);
     try {
       const token = browserBearerToken();
@@ -353,26 +359,20 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         variant: 'destructive',
       });
     } finally {
+      submitting.current = false;
       setProcessing(false);
     }
   });
 
   useEffect(() => {
-    if (autoCheckoutStartedRef.current) return;
-    if (processing) return;
-    if (paymentStatus !== 'required') return;
-    if (paymentSource !== 'pricing' || !autoStartCheckout) return;
-
-    const tierId = selectedTierFromUrl || 'starter';
-    if (!tierId) return;
-
-    if (subscription && subscription.status === 'active' && subscription.tier === tierId) {
-      return;
-    }
-
-    autoCheckoutStartedRef.current = true;
-    handleSubscribe(tierId);
-  }, [autoStartCheckout, paymentSource, paymentStatus, selectedTierFromUrl, subscription, processing, handleSubscribe]);
+    if (!businessId || loading || paymentStatus !== 'required' || paymentSource !== 'pricing' || !reviewRequested) return;
+    const id = selectedTierFromUrl || '';
+    if (!tiers.some(tier => tier.id === id && tier.price > 0)) return;
+    if (reviewedLink.current === id) return;
+    reviewedLink.current = id;
+    if (subscription?.status !== 'active' || subscription.tier !== id) setReview({ business: businessId, tier: id });
+  }, [reviewRequested, businessId, loading, paymentSource, paymentStatus, selectedTierFromUrl, subscription, tiers]);
+  const chosen = review?.business === businessId ? tiers.find(tier => tier.id === review?.tier && tier.price > 0) : undefined;
 
   const handleUnlinkCard = async () => {
     if (!businessId || !token || !subscription?.id) {
@@ -421,7 +421,8 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
     if (!subscription?.tier) {
       return;
     }
-    void handleSubscribe(normalizeTierId(subscription.tier));
+    const id = normalizeTierId(subscription.tier);
+    if (businessId) setReview({ business: businessId, tier: id === 'pro' ? 'professional' : id });
   };
 
   const getTierName = (tierId: string) => {
@@ -538,9 +539,29 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
 
   return (
     <div className="space-y-8">
+      {returnMessage && <div className="space-y-2 rounded-xl border bg-card p-4">
+        <p role="status">{returnMessage}</p>
+        {searchParams.has('checkout_session') && <Button variant="outline" onClick={() => setCheckAgain(value => value + 1)}>{language === 'ru' ? 'Проверить статус' : 'Check status'}</Button>}
+      </div>}
+      <Dialog open={Boolean(chosen)} onOpenChange={open => { if (!open && !processing) setReview(null); }}>
+        {chosen && <DialogContent closeLabel={language === 'ru' ? 'Закрыть' : 'Close'} className="max-h-[90dvh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="break-words font-normal">{business?.name || (language === 'ru' ? 'Выбранный бизнес' : 'Selected business')} · {chosen.name}</DialogTitle>
+            <DialogDescription>{language === 'ru' ? 'Проверьте условия подписки перед переходом в ЮKassa.' : 'Review the subscription before proceeding to Stripe.'}</DialogDescription>
+          </DialogHeader>
+          <p className="text-xl tabular-nums">{chosen.price.toLocaleString(language === 'ru' ? 'ru-RU' : 'en-US')} {chosen.period.startsWith(chosen.currency) ? '' : chosen.currency}{chosen.period}</p>
+          <p className="text-sm leading-6">{language === 'ru'
+            ? 'Первый платёж — сейчас. При сохранении карты подписка продлевается каждый месяц. Чтобы отключить автосписания, отвяжите карту в разделе «Подписка».'
+            : 'You pay now. The subscription renews monthly. Review the recurring payment terms at checkout.'}</p>
+          <Button disabled={processing} className="min-h-11 font-normal" onClick={() => void handleSubscribe(chosen.id)}>
+            {language === 'ru' ? 'Перейти к оплате подписки' : 'Continue to subscription payment'}
+          </Button>
+          <Button variant="ghost" disabled={processing} onClick={() => setReview(null)}>{language === 'ru' ? 'Отмена' : 'Cancel'}</Button>
+        </DialogContent>}
+      </Dialog>
       {/* Current Subscription Status */}
       <div className="bg-white/50 backdrop-blur-sm rounded-xl p-6 border border-white/40">
-        <h3 className="text-lg font-bold text-gray-900 mb-4">{t.dashboard.subscription.currentSubscription}</h3>
+        <h3 className="mb-4 text-lg font-normal text-foreground">{t.dashboard.subscription.currentSubscription}</h3>
         {subscription ? (
           <div className="flex flex-wrap gap-6 items-center">
             <div className="flex items-center gap-3 bg-white/60 px-4 py-2 rounded-lg">
@@ -697,6 +718,16 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
         </div>
       </div>
 
+      <div className="rounded-xl border bg-card p-6 space-y-4" id="credits">
+        <h3 className="text-lg font-semibold">{language === 'ru' ? 'Докупить кредиты' : 'Buy extra credits'}</h3>
+        <p className="text-sm text-muted-foreground">{language === 'ru' ? 'Разовая покупка без смены тарифа и автоплатежа. Кредиты поступят после подтверждения оплаты платёжной системой и сохранятся при продлении.' : 'A one-time purchase without changing your plan or autopay. Credits arrive after payment confirmation and carry over at renewal.'}</p>
+        {creditsBalance !== null && <p>{language === 'ru' ? 'Баланс' : 'Balance'}: {creditsBalance}</p>}
+        {creditPackages.filter(pack => pack.prices[language === 'ru' ? 'RUB' : 'USD']).map(pack => <Button key={pack.id} disabled={processing || !businessId || !browserAuthenticationAvailable(token)} onClick={() => buyCredits(pack.id)}>
+          {pack.credits} {language === 'ru' ? 'кредитов' : 'credits'} · {pack.prices[language === 'ru' ? 'RUB' : 'USD']} {language === 'ru' ? '₽' : '$'}
+        </Button>)}
+        {!creditPackages.some(pack => pack.prices[language === 'ru' ? 'RUB' : 'USD']) && <p className="text-sm text-muted-foreground">{language === 'ru' ? 'Пакеты кредитов пока недоступны. Попробуйте позже.' : 'Credit packages are currently unavailable. Try again later.'}</p>}
+      </div>
+
       {/* Tiers Grid */}
       <p className="text-sm text-muted-foreground">{subscriptionPlanCopy(language).approval}</p>
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
@@ -797,7 +828,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
                           : "Please contact support to activate Elite plan.",
                     });
                   } else {
-                    handleSubscribe(tier.id);
+                    if (businessId) setReview({ business: businessId, tier: tier.id });
                   }
                 }}
               >

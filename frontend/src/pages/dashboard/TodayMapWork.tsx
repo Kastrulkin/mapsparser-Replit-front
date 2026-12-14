@@ -37,7 +37,7 @@ const COPY = {
     status: { ready: 'Поручение принято', in_progress: 'В работе у LocalOS', blocked: 'Нужно ваше участие', waiting: 'На проверке площадки', completed: 'Результат проверен', cancelled: 'Поручение отменено' },
     fields: { name: 'Название', city: 'Город', address: 'Адрес', business_type: 'Категория', phone: 'Телефон', website: 'Сайт', working_hours: 'Часы работы' },
     twoGisConfirmation: 'Мы отправим заявку и при необходимости запросим доступ к карточке. Если 2ГИС свяжется с вами, подтвердите данные филиала или запрос на доступ.',
-    yandexConfirmation: 'Если у нас ещё нет доступа, мы сами его запросим. Если Яндекс пришлёт СМС или позвонит на номер компании, подтвердите запрос. После получения доступа обновим услуги.',
+    yandexConfirmation: 'Сначала согласуем удобное время и сами запросим доступ. Держите телефон компании под рукой. Если Яндекс пришлёт код, подтвердите запрос в срок из СМС. Не отправляйте код в Чат. После получения доступа обновим услуги.',
     yandexAccessReady: 'По последней сверке у нас есть доступ к карточке в Яндекс Бизнесе. После вашего согласия обновим услуги.',
     updatedServices: 'Посмотреть, что обновили', cancelDialog: 'Отмена', close: 'Закрыть', saved: 'Поручение сохранено.',
     groupTitle: 'Подготовили заявки для недостающих карт', groupReview: 'Посмотреть заявки', groupApprove: 'Поручить подачу',
@@ -105,9 +105,9 @@ const createsListing = (offer: Offer): offer is CreateOffer => offer.kind !== 'u
 const actionStyle = 'min-h-11 whitespace-normal font-normal';
 const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words rounded-2xl font-normal sm:w-full';
 
-export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, quiet }: {
+export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, quiet, discuss = false }: {
   data: MapWorkOverview; scopeQuery: string; part: 'services' | 'attention' | 'other'; ru: boolean;
-  onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean;
+  onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean; discuss?: boolean;
 }) {
   const copy = ru ? COPY.ru : COPY.en;
   const placements = { create_2gis: { name: ru ? '2ГИС' : '2GIS', add: copy.add, title: copy.twoGis, prepared: copy.prepared,
@@ -128,6 +128,11 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   const places = data.offers.filter(createsListing);
   const place = places[0];
   const grouped = places.length > 1;
+  const chat = (branch: Branch) => discuss && <Button variant="link" className={actionStyle} asChild>
+    <Link to={'/dashboard/operator?map_work=1&business_id=' + encodeURIComponent(branch.business_id)}>
+      {ru ? 'Обсудить в Чате' : 'Discuss in Chat'}
+    </Link>
+  </Button>;
   const active = data.orders.filter(order => part === 'attention' ? order.status === 'blocked' : order.status !== 'completed' && order.status !== 'blocked');
   const results = data.orders.filter(order => order.status === 'completed');
   const orderTitle = (offer: Offer) => createsListing(offer) ? placements[offer.kind].title : copy.services;
@@ -208,9 +213,14 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         <div className="min-w-0 flex-1 basis-56">
           <h3 className="text-balance font-normal">{copy.serviceTitle(service.changes.length)}</h3>
           <p className="break-words text-sm text-muted-foreground">{[service.business_name, service.address].filter(Boolean).join(' · ')}</p>
+          {service.changes[0] && <p className="mt-2 break-words text-sm leading-6">
+            {ru ? 'Пример' : 'Example'} · {service.changes[0].after.length > 170
+              ? service.changes[0].after.slice(0, 170).trimEnd() + '…' : service.changes[0].after}
+          </p>}
         </div>
         <div className="flex flex-wrap items-center gap-1">
-          <Button type="button" variant="outline" className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
+          <Button type="button" variant="default" className={actionStyle} onClick={event => openDetail({ offer: service }, event.currentTarget)}>{copy.review}</Button>
+          {chat(service)}
           {offerMenu(service)}
         </div>
       </div>}
@@ -224,7 +234,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         </div>
       </div>)}
     </> : <>
-      {part === 'other' && place && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
+      {part === 'other' && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">{copy.offerLabel}</p>
           {offerMenu(grouped ? places : place)}
@@ -244,6 +254,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
             setNotice('');
             setBatch({ offers: places, selected: places.map(offer => offer.kind) });
           }}>{grouped ? copy.groupReview : copy.yes}</Button>
+          {!service && chat(place)}
           {!grouped && <Button type="button" variant="ghost" className={actionStyle} onClick={event => openDetail({ offer: place, self: true }, event.currentTarget)}>{copy.self}</Button>}
           <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => void mutate(grouped ? places : place, 'later')}>{copy.later}</Button>
         </div>
@@ -269,6 +280,10 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
             ? detail.self ? detail.offer.kind === 'create_2gis' ? copy.selfHelp : copy.selfOther : copy.draft
             : copy.compare}</DialogDescription></DialogHeader>
         <p className="text-sm text-muted-foreground">{[detail.offer.business_name, detail.offer.address].filter(Boolean).join(' · ')}</p>
+        {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
+          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
+            : detail.offer.access_verified_at ? copy.yandexAccessReady : copy.yandexConfirmation}
+        </p>}
         {createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
           <h4 className="font-normal">{change.name}</h4><dl className="grid gap-3 text-sm sm:grid-cols-2">
             <div><dt className="text-muted-foreground">{copy.old}</dt><dd className="break-words">{change.before || '—'}</dd></div>
@@ -276,11 +291,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
           </dl>
         </li>)}</ul>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
-          {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
-            : detail.offer.access_verified_at ? copy.yandexAccessReady : copy.yandexConfirmation}
-        </p>}
-        <div className="flex flex-wrap gap-2">
+        <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-4">
           {detail.self && createsListing(detail.offer) ? <Button asChild className={actionStyle}><a href={addGuides[detail.offer.kind]} target="_blank" rel="noreferrer">{detail.offer.kind === 'create_2gis' ? copy.guide : placements[detail.offer.kind].name}</a></Button>
             : !detail.readOnly && <Button type="button" className={actionStyle} disabled={busy} onClick={async () => { if (await mutate(detail.offer, 'accept')) setDetail(null); }}>{createsListing(detail.offer) ? copy.yes : copy.hire}</Button>}
           {!detail.readOnly && <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setDetail(null)}>{copy.cancelDialog}</Button>}
@@ -313,10 +324,10 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         </div>
         {renderFields(batch.offers[0])}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-        <div className="flex flex-wrap gap-2">
+        <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-4">
           <Button type="button" className={actionStyle} disabled={busy || !batch.selected.length} onClick={async () => {
             if (await mutate(batch.offers.filter(offer => batch.selected.includes(offer.kind)), 'accept')) setBatch(null);
-          }}>{copy.groupApprove}</Button>
+          }}>{copy.groupApprove}{batch.selected.length > 0 && ' · ' + batch.selected.map(kind => placements[kind].name).join(', ')}</Button>
           <Button type="button" variant="ghost" className={actionStyle} disabled={busy} onClick={() => setBatch(null)}>{copy.cancelDialog}</Button>
         </div>
       </DialogContent>}

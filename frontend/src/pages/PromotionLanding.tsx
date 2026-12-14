@@ -77,7 +77,9 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <h1 id="promotion-title" className="whitespace-normal sm:whitespace-pre-line text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-primary sm:text-5xl">{page.title}</h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">{page.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            {home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
+            {home && import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true' ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7 font-normal">
+              <Link to={'/login?tab=register' + (location.search ? '&' + location.search.slice(1) : '')}>{l('Найти мой бизнес', 'Find my business')}<ArrowRight size={16} className="ms-2" aria-hidden="true" /></Link>
+            </Button> : home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
               : <PromotionLeadDialog key={page.key} page={page} english={english} className="min-h-12 px-7" />}
             <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
           </div>

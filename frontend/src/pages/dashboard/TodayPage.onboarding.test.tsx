@@ -22,6 +22,26 @@ afterEach(() => { vi.unstubAllEnvs(); cleanup(); vi.useRealTimers(); });
 describe('Today for a newly registered business', () => {
   const check = { id: 'check', updated_at: '2026-12-11T10:00:00Z', listing_url: 'https://yandex.ru/maps/org/1234567890/' };
 
+  it.each(['new-business', 'another-business'])('resumes only the server-selected pilot without a build flag (%s)', async id => {
+    vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', '');
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({ ...empty, branch_workspace_id: id, branch_setup: { status: 'needs_selection', name: 'Корица' } });
+    renderPage();
+    await screen.findByRole('heading', { name: 'Сегодня' });
+    if (id === 'new-business') expect(await screen.findByRole('button', { name: 'Найти филиал' })).toBeVisible();
+    else expect(screen.queryByRole('button', { name: 'Найти филиал' })).not.toBeInTheDocument();
+  });
+
+  it('keeps a quiet day quiet when the owner turns off suggestions', async () => {
+    flags.funnelHints = true;
+    vi.mocked(newAuth.makeRequest).mockImplementation(async path => path.includes('/funnel-hints')
+      ? { enabled: false, offer: null, orders: [], can_manage: false }
+      : { ...empty, preference: { primary_flow: 'content', available_flows: ['content'] } });
+    renderPage();
+    expect(await screen.findByText('Сегодня ничего не ждёт вашего решения.')).toBeVisible();
+    expect(screen.queryByText('Подготовьте следующий материал')).not.toBeInTheDocument();
+    expect(screen.queryByText('Требует внимания')).not.toBeInTheDocument();
+  });
+
   it('polls a running first check and shows the saved public result without asking for the link', async () => {
     vi.useFakeTimers();
     const ready = { ...check, status: 'completed', result: { reviews: 7, services: 2 } };
@@ -133,7 +153,8 @@ describe('Today for a newly registered business', () => {
     await screen.findByRole('heading', { name: 'Добавьте площадку для проверки' });
     expect(screen.queryByText(/Часть рабочих данных временно недоступна/)).not.toBeInTheDocument();
     expect(screen.queryByText('Данные временно недоступны')).not.toBeInTheDocument();
-    expect(screen.getByText('За сутки новых результатов нет')).toBeVisible();
+    expect(screen.queryByText('За сутки новых результатов нет')).not.toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Что сделали' })).not.toBeInTheDocument();
   });
 
   it('names the actual failed source even when it is absent from the priority choices', async () => {

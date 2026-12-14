@@ -206,7 +206,12 @@ def _normalize_content_route(path: str = "") -> str:
     return f"/{clean_path}"
 
 def _read_frontend_index_html() -> Optional[str]:
+    from flask import has_request_context
+    from services.journey_pilot import index_name
     index_path = os.path.join(FRONTEND_DIST_DIR, "index.html")
+    pilot = index_name(request.path, request.args) if has_request_context() else None
+    if pilot and os.path.isfile(os.path.join(FRONTEND_DIST_DIR, pilot)):
+        index_path = os.path.join(FRONTEND_DIST_DIR, pilot)
     try:
         with open(index_path, "r", encoding="utf-8") as file:
             return file.read()

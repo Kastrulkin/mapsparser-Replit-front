@@ -48,6 +48,8 @@ import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { InitialSetupChat, useInitialBusinessSetup } from '@/components/initial-setup/InitialBusinessSetup';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import { ServiceProposals } from '@/components/initial-setup/ServiceProposals';
+import { CardMapWork } from './TodayMapWork';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { cn } from '@/lib/utils';
 import { api } from '@/services/api';
@@ -171,6 +173,7 @@ type OperatorChatResult = {
     id?: string;
     service_id?: string;
     before_name?: string;
+    before_description?: string;
     optimized_name?: string;
     seo_description?: string;
   }>;
@@ -270,6 +273,15 @@ const resultText = (result: OperatorChatResult | RefreshResult | null) => {
   );
 };
 
+function operatorReplyText(message: ChatMessage) {
+  const result = message.result;
+  const text = message.text.replace(/DeepSeek/gi, 'ИИ');
+  if (!result || !('service_suggestions' in result) || !result.service_suggestions?.length) return text;
+  const comparisons = new Set(result.service_suggestions.map(item =>
+    (item.before_name + ' → ' + item.optimized_name).replace(/DeepSeek/gi, 'ИИ')));
+  return text.split('\n').filter(line => !comparisons.has(line.trim())).join('\n').trim();
+}
+
 const draftText = (result: OperatorChatResult | RefreshResult | null) => {
   if (!result) return '';
   return (
@@ -325,6 +337,8 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
   const setupLink = workParams.get('setup') === '1';
   const setupMode = !demoMode && Boolean(currentBusinessId) && (setupLink || setupRequested);
   const setupTarget = workParams.get('business_id');
+  const mapDiscussion = !demoMode && !setupMode && controlScope?.kind !== 'network' && controlScope?.kind !== 'platform'
+    && Boolean(currentBusinessId && setupTarget === currentBusinessId && workParams.get('map_work') === '1');
   const setupBusinessId = setupTarget && setupTarget !== currentBusinessId ? null : currentBusinessId;
   const initialSetup = useInitialBusinessSetup(setupBusinessId, setupMode);
   const networkSetup = Boolean(setupBusinessId && (networkSetupRequest === setupBusinessId || workParams.get('setup_scope') === 'network'));
@@ -683,7 +697,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
         locale: language,
         journey_action_id: workActionId || undefined,
         work_ref: workRef || undefined,
-        selected_object: workRef && new URL(workRef, 'https://localos.pro').searchParams.get('item_id') ? { type: 'content_item', id: new URL(workRef, 'https://localos.pro').searchParams.get('item_id') } : undefined,
+        selected_object: selectedWork,
         conversation_id: conversationId,
         channel: 'web',
         search_task_id: selectedSearchId || null,
@@ -1039,6 +1053,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               onRestartDismiss={() => setSetupRestartRequest(null)} /> :
             <div className="space-y-2 p-4"><p role="status">{setupHint}</p>
               <Button variant="ghost" onClick={exitInitialSetup}>{backToChat}</Button></div>) : <>
+          {mapDiscussion && currentBusinessId && <CardMapWork key={currentBusinessId} businessId={currentBusinessId} ru={language === 'ru'} highlight />}
           {historyError ? (
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-950" role="status">
               <span>{historyError}</span>
@@ -1053,7 +1068,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               <Loader2 className="mr-2 h-4 w-4 animate-spin" />
               <span translate="no" className="notranslate">{copy.loadingHistory}</span>
             </div>
-          ) : messages.length === 0 && !pendingChatMessage ? (
+          ) : messages.length === 0 && !pendingChatMessage && !mapDiscussion ? (
             <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-white">
                 <Bot className="h-6 w-6" />
@@ -1088,7 +1103,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                 >
                   {message.role === 'operator' ? <OperatorReply animate={message.fresh} text={message.result && 'approval' in message.result && message.result.approval?.capability === 'partnerships.continue_outreach' && !('credit_quote' in message.result && message.result.credit_quote)
                     ? operatorSearchApprovalCopy[language][0]
-                    : message.text.replace(/DeepSeek/gi, 'ИИ')} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
+                    : operatorReplyText(message)} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
                   {message.role === 'operator' && currentBusinessId && message.result && 'task' in message.result && message.result.task?.id && message.result.task.id !== selectedSearchId && (!message.result.task.business_id || message.result.task.business_id === currentBusinessId) && <Button size="sm" variant="ghost" onClick={() => {
                     const task = searchTaskFromResult(message.result); if (!task) return;
                     setSavedSearchTask({ ...task, business_id: currentBusinessId }); setSelectedSearchId(task.id);
@@ -1468,18 +1483,18 @@ const OperatorResultActions = ({
         </div>
       ) : null}
 
-      {serviceSuggestions.length > 0 ? (
-        <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
-          <div className="font-semibold text-slate-950">{suggestedEdits}</div>
-          {serviceSuggestions.map((item) => (
-            <div key={item.id || item.service_id} className="rounded-lg bg-white px-3 py-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{item.before_name}</div>
-              <div className="font-semibold text-slate-950">{item.optimized_name}</div>
-              {item.seo_description ? <div className="text-slate-700">{item.seo_description}</div> : null}
-            </div>
-          ))}
-        </div>
-      ) : null}
+      {serviceSuggestions.length > 0 && <section className="space-y-2 rounded-xl border border-border p-3">
+        <h3 className="font-normal">{suggestedEdits}</h3>
+        <ServiceProposals items={serviceSuggestions.map((item, index) => ({
+          key: item.id || item.service_id || String(index),
+          original: item.before_name || '',
+          description: item.before_description || '',
+          proposed: item.optimized_name || item.before_name || 'Без названия',
+          proposed_description: item.seo_description || '',
+          has_original: Boolean(item.before_name),
+          keywords: [],
+        }))} />
+      </section>}
 
       {services.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">

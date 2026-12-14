@@ -9,6 +9,7 @@ import Footer from "../components/Footer";
 import { Button } from "../components/ui/button";
 import { newAuth } from "../lib/auth_new";
 
+import { isExistingBranchRegistration } from '@/lib/branchWorkspacePilot';
 import { branchAddressLabel, type RegistrationBranch } from '@/lib/registrationBranch';
 
 const Login = () => {
@@ -51,7 +52,10 @@ const Login = () => {
   const businessNameInput = useRef<HTMLInputElement>(null);
   const hasAudit = Boolean(searchParams.get('audit_slug'));
   const registrationPilot = searchParams.get('registration_pilot') || '';
-  const lookupAllowed = Boolean(registrationPilot) || !import.meta.env.PROD;
+  const resumeId = isExistingBranchRegistration(searchParams) ? searchParams.get('business_id') : null;
+  const resumePath = '/operator/today/branch?business_id=' + encodeURIComponent(resumeId || '');
+  const submitting = useRef(false);
+  const lookupAllowed = Boolean(resumeId) || Boolean(registrationPilot) || !import.meta.env.PROD || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true';
   const showManualAddress = manualAddress || hasAudit || !lookupAllowed;
   const [unavailableJourney, setUnavailableJourney] = useState(false);
   const [skipJourney, setSkipJourney] = useState(false);
@@ -114,7 +118,7 @@ const Login = () => {
       const nextBusinessAddress = searchParams.get('business_address') || '';
       const nextBusinessCity = searchParams.get('business_city') || '';
       const nextBusinessCountry = searchParams.get('business_country') || '';
-      if (nextBusinessAddress && nextBusinessCity) setManualAddress(true);
+      if (!resumeId && nextBusinessAddress && nextBusinessCity) setManualAddress(true);
       setRegisterForm((current) => ({
         ...current,
         business_name: nextBusinessName || current.business_name,
@@ -146,6 +150,17 @@ const Login = () => {
     lookupRequest.current = controller;
     setLookupStatus('loading');
     try {
+      if (resumeId) {
+        const result = await newAuth.makeRequest(resumePath, {
+          method: 'POST', signal: controller.signal,
+          body: JSON.stringify({ action: 'search', name, city: lookupCity.trim() }),
+        });
+        if (controller.signal.aborted) return;
+        setBranchResults(result.branches);
+        setLookupStatus(result.branches.length ? 'idle' : 'empty');
+        if (!result.branches.length) setCityFilter(true);
+        return;
+      }
       const response = await fetch('/api/auth/registration-businesses', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -176,7 +191,7 @@ const Login = () => {
       business_city: selected.city,
       business_country: selected.country || '',
     }));
-    document.getElementById('register-name')?.focus();
+    requestAnimationFrame(() => document.getElementById(resumeId ? 'confirm-branch' : 'register-email')?.focus());
   };
 
   const handleLogin = async (e: React.FormEvent) => {
@@ -220,7 +235,7 @@ const Login = () => {
         } else if (tierFromUrl && source === 'pricing') {
           localStorage.setItem('selectedTier', tierFromUrl);
           localStorage.setItem('selectedTierSource', 'pricing');
-          navigate(`/dashboard/profile?payment=required&source=pricing&autostart=1&tier=${tierFromUrl}#subscription`);
+          navigate(`/dashboard/profile?payment=required&source=pricing&review=1&tier=${tierFromUrl}#subscription`);
         } else {
           navigate('/dashboard');
         }
@@ -234,7 +249,26 @@ const Login = () => {
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (loading || registrationReceipt) return;
+    if (loading || registrationReceipt || submitting.current) return;
+    if (resumeId) {
+      if (!branch) return;
+      submitting.current = true;
+      setLoading(true);
+      setError(null);
+      try {
+        const reply = await newAuth.makeRequest(resumePath, {
+          method: 'POST', body: JSON.stringify({ action: 'select', token: branch.token }),
+        });
+        if (!reply.registration_map_check) throw new Error('No check');
+        navigate('/dashboard/today?business_id=' + encodeURIComponent(resumeId), { replace: true });
+      } catch {
+        setError('Не удалось подтвердить филиал. Проверьте, что вы вошли в свой кабинет, и выберите адрес ещё раз.');
+      } finally {
+        submitting.current = false;
+        setLoading(false);
+      }
+      return;
+    }
     setUnavailableJourney(false);
     const registrationJourneyToken = skipJourney ? '' : journeyTokenParam;
     // Only the current URL may opt registration into a personal offer. History
@@ -412,19 +446,25 @@ const Login = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
-      <div className="flex min-h-screen items-center justify-center px-4 py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-background text-foreground">
+      <div className="flex min-h-screen items-center justify-center px-4 py-6 sm:px-6 lg:px-8">
         <div className="max-w-md w-full space-y-8">
         <div>
-          <h2 className="mt-6 text-center text-3xl font-extrabold text-gray-900">
-            {journey && tab === 'register' ? copy.journeyTitle : tab === 'register' ? copy.registerTitle : tab === 'reset' ? copy.resetTitle : copy.loginTitle}
+          <h2 className="mt-4 text-center text-2xl font-normal tracking-tight text-foreground">
+            {resumeId && tab === 'register' ? 'Регистрация филиала' : journey && tab === 'register' ? copy.journeyTitle : tab === 'register' ? copy.registerTitle : tab === 'reset' ? copy.resetTitle : copy.loginTitle}
           </h2>
           <p className="mt-2 text-center text-sm text-gray-600">
-            {journey && tab === 'register' ? copy.journeyResultText : copy.loginSubtitle}
+            {resumeId && tab === 'register'
+              ? 'Кабинет уже создан. Подтвердите адрес, и мы проверим карточку на Яндекс Картах.'
+              : journey && tab === 'register' ? copy.journeyResultText
+              : tab === 'register' && !registrationReceipt && !showManualAddress && language === 'ru'
+                ? branch ? 'После подтверждения почты проверим карточку и покажем результат в разделе «Сегодня».'
+                  : 'Введите название и выберите свой филиал. Мы сами найдём карточку на Яндекс Картах.'
+                : copy.loginSubtitle}
           </p>
         </div>
 
-        <div className="bg-white py-8 px-4 shadow sm:rounded-lg sm:px-10">
+        <div className="rounded-2xl border border-border bg-card px-4 py-6 shadow-sm sm:px-8">
           {/* Табы */}
           <div className="flex space-x-1 mb-6">
             <button
@@ -499,7 +539,7 @@ const Login = () => {
                   required
                   value={loginForm.email}
                   onChange={(e) => setLoginForm({ ...loginForm, email: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                 />
               </div>
               <div>
@@ -513,12 +553,12 @@ const Login = () => {
                   required
                   value={loginForm.password}
                   onChange={(e) => setLoginForm({ ...loginForm, password: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                 />
               </div>
               <Button
                 type="submit"
-                className="w-full btn-iridescent"
+                className="w-full btn-iridescent font-normal"
                 disabled={loading || resendingVerification}
               >
                 {loading ? copy.signingIn : copy.signIn}
@@ -591,7 +631,7 @@ const Login = () => {
                           if (!e.nativeEvent.isComposing && lookupStatus !== 'loading') void findBranches();
                         }
                       }}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                     />
                   </div>
                   {!showManualAddress && (
@@ -622,21 +662,21 @@ const Login = () => {
                                   if (!e.nativeEvent.isComposing && lookupStatus !== 'loading') void findBranches();
                                 }
                               }}
-                              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                              className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                             />
                           </div>
                         )}
                         <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                          <Button type="button" variant="outline" disabled={lookupStatus === 'loading'} onClick={() => void findBranches()}>
-                            {lookupCopy.find}
+                          <Button type="button" className="min-h-11 font-normal" disabled={lookupStatus === 'loading'} onClick={() => void findBranches()}>
+                            {lookupStatus === 'loading' && language === 'ru' ? 'Ищем филиалы…' : lookupCopy.find}
                           </Button>
-                          <Button type="button" variant="link" className="h-auto p-0 text-slate-700" onClick={() => {
+                          {!resumeId && <Button type="button" variant="link" className="h-auto p-0 text-slate-700" onClick={() => {
                             clearBranchResults();
                             setManualAddress(true);
                             if (lookupCity.trim()) setRegisterForm((current) => ({ ...current, business_city: lookupCity.trim() }));
                           }}>
                             {lookupCopy.manual}
-                          </Button>
+                          </Button>}
                         </div>
                         <div role="status" className="text-sm text-slate-600">
                           {lookupStatus !== 'idle' ? lookupCopy[lookupStatus === 'loading' ? 'searching' : lookupStatus] : null}
@@ -679,7 +719,7 @@ const Login = () => {
                         value={registerForm.business_address}
                         onChange={(e) => setRegisterForm({ ...registerForm, business_address: e.target.value })}
                         placeholder={copy.addressPlaceholder}
-                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                        className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                       />
                     </div>
                     <div className="grid grid-cols-2 gap-4">
@@ -694,7 +734,7 @@ const Login = () => {
                           required
                           value={registerForm.business_city}
                           onChange={(e) => setRegisterForm({ ...registerForm, business_city: e.target.value })}
-                          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                         />
                       </div>
                       <div>
@@ -710,7 +750,7 @@ const Login = () => {
                             setRegisterForm({ ...registerForm, business_country: e.target.value })
                           }
                           placeholder={copy.countryPlaceholder}
-                          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                          className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                         />
                         <datalist id="business-country-options">
                           {countryOptions.map((country) => (
@@ -735,6 +775,10 @@ const Login = () => {
                 </div>
               </div>
 
+              {resumeId && branch && <Button type="submit" id="confirm-branch" disabled={loading} className="min-h-11 w-full font-normal">
+                {loading ? 'Начинаем проверку…' : 'Подтвердить филиал и начать проверку'}
+              </Button>}
+              {!resumeId && (branch || showManualAddress) && <>
               <div className="border-b border-gray-200 pb-4">
                 <h3 className="text-sm font-medium text-gray-700 mb-3">{copy.personalData}</h3>
                 <div className="space-y-4">
@@ -748,7 +792,7 @@ const Login = () => {
                       type="text"
                       value={registerForm.name}
                       onChange={(e) => setRegisterForm({ ...registerForm, name: e.target.value })}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                     />
                   </div>
                   <div>
@@ -762,7 +806,7 @@ const Login = () => {
                       required
                       value={registerForm.email}
                       onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                     />
                   </div>
                   <div>
@@ -776,7 +820,7 @@ const Login = () => {
                       required
                       value={registerForm.password}
                       onChange={(e) => setRegisterForm({ ...registerForm, password: e.target.value })}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                     />
                   </div>
                   <div>
@@ -789,7 +833,7 @@ const Login = () => {
                       type="tel"
                       value={registerForm.phone}
                       onChange={(e) => setRegisterForm({ ...registerForm, phone: e.target.value })}
-                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                      className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                     />
                   </div>
                 </div>
@@ -812,7 +856,7 @@ const Login = () => {
 
               <Button
                 type="submit"
-                className="w-full btn-iridescent"
+                className="w-full btn-iridescent font-normal"
                 disabled={loading || !registerForm.personal_data_consent || (!showManualAddress && !branch)}
               >
                 {loading ? copy.signingUp : copy.signUp}
@@ -820,6 +864,7 @@ const Login = () => {
               <p className="text-xs text-gray-500 text-center">
                 {showManualAddress ? copy.postRegisterHint : lookupCopy.afterEmail}
               </p>
+              </>}
             </form>
           )}
 
@@ -836,12 +881,12 @@ const Login = () => {
                   required
                   value={registerForm.email}
                   onChange={(e) => setRegisterForm({ ...registerForm, email: e.target.value })}
-                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-indigo-500 focus:border-indigo-500"
+                  className="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:outline-none focus:ring-ring focus:border-ring"
                 />
               </div>
               <Button
                 type="submit"
-                className="w-full btn-iridescent"
+                className="w-full btn-iridescent font-normal"
                 disabled={loading}
               >
                 {loading ? copy.sendingReset : copy.sendReset}

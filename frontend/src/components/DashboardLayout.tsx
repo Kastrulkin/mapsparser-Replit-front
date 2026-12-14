@@ -1,3 +1,4 @@
+import { isBranchWorkspacePilot, isJourneyShell } from '@/lib/branchWorkspacePilot';
 import { ThemeProvider } from '@/components/theme-provider';
 import './dashboard/DashboardTheme.css';
 import { PreparedCabinetPanel } from './PreparedCabinet';
@@ -204,6 +205,10 @@ const DashboardWorkspace = () => {
               : businessesData[0];
           }
 
+          if (isJourneyShell() && (!isBranchWorkspacePilot(businessToSelect.id) || currentUser.demo_mode)) {
+            window.location.replace(currentUser.demo_mode ? '/dashboard/today' : '/dashboard/today?business_id=' + encodeURIComponent(businessToSelect.id));
+            return;
+          }
           setCurrentBusinessId(businessToSelect.id);
           setCurrentBusiness(businessToSelect);
           const restoredScope = resolveDashboardBusinessScope(businessToSelect, linkedBusinessId ? (new URLSearchParams(window.location.search).get('scope_type') === 'network' ? 'network' : 'business') : undefined, Boolean(currentUser.demo_mode));
@@ -239,10 +244,23 @@ const DashboardWorkspace = () => {
     window.sessionStorage.setItem('localos_checkout_return_to', `${location.pathname}${location.search}`);
   }, [location.pathname, location.search]);
 
+  // A direct refresh must keep the same isolated release and cabinet.
+  useEffect(() => {
+    if (!isJourneyShell() || !isBranchWorkspacePilot(currentBusinessId) || !currentBusinessId) return;
+    const params = new URLSearchParams(location.search);
+    if (params.has('business_id')) return;
+    params.set('business_id', currentBusinessId);
+    navigate({ pathname: location.pathname, search: '?' + params, hash: location.hash }, { replace: true });
+  }, [currentBusinessId, location.pathname, location.search, location.hash, navigate]);
+
   const handleBusinessChange = useCallback(async (businessId: string, requestedKind?: 'business' | 'network') => {
     const business = businesses.find(b => b.id === businessId);
     if (business) {
       scopeRevisionRef.current += 1;
+      if (isJourneyShell() && !isBranchWorkspacePilot(businessId)) {
+        window.location.replace('/dashboard/today?business_id=' + encodeURIComponent(businessId));
+        return;
+      }
       setCurrentBusinessId(businessId);
       setCurrentBusiness(business);
       const nextScope = resolveDashboardBusinessScope(business, requestedKind, Boolean(user?.demo_mode));

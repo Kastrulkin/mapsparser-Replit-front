@@ -5,10 +5,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { useLanguage } from '@/i18n/LanguageContext.logic';
 import { Loader2, Mail } from "lucide-react";
-import { useState } from 'react';
+import { useRef, useState } from 'react';
+import { submitPublicLead } from '@/lib/submitPublicLead';
 
 const Contact = () => {
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submissionLock = useRef(false);
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -20,29 +22,20 @@ const Contact = () => {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    if (isSubmitting) return;
+    if (submissionLock.current) return;
 
+    submissionLock.current = true;
     setIsSubmitting(true);
 
     try {
-      const response = await fetch('/api/public/contact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData)
-      });
-
-      const result = await response.json();
-
-      if (response.ok) {
-        alert(t.contact.success);
-        setFormData({ name: '', email: '', phone: '', message: '' });
-      } else {
-        throw new Error(result.error || t.contact.error);
-      }
+      await submitPublicLead(formData, t.contact.error);
+      alert(t.contact.success);
+      setFormData({ name: '', email: '', phone: '', message: '' });
     } catch (error) {
       console.error('Ошибка отправки:', error);
       alert(error instanceof Error ? error.message : t.contact.error);
     } finally {
+      submissionLock.current = false;
       setIsSubmitting(false);
     }
   };

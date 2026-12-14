@@ -5,7 +5,8 @@ import os
 
 import psycopg2
 import pytest
-from flask import Flask, request
+import flask
+from flask import Flask
 from psycopg2.extras import RealDictCursor
 
 import database_manager
@@ -20,7 +21,7 @@ JINLIAN = 'pilot-jinlian'
 
 
 @pytest.fixture()
-def pilot(monkeypatch):
+def pilot(monkeypatch, request):
     dsn = os.getenv('INITIAL_SETUP_TEST_DSN')
     if not dsn:
         pytest.skip('Set INITIAL_SETUP_TEST_DSN to the disposable pilot cluster')
@@ -35,9 +36,9 @@ def pilot(monkeypatch):
     monkeypatch.delenv('LOCALOS_INITIAL_SETUP_LEAD_IDS', raising=False)
     monkeypatch.setattr(database_manager, 'get_db_connection', connect)
     monkeypatch.setattr(initial_business_setup_api, 'require_auth_from_request', lambda: {
-        'user_id': request.headers.get('X-Pilot-Actor', 'owner'),
-        'session_kind': request.headers.get('X-Pilot-Session', 'standard'),
-        'is_superadmin': request.headers.get('X-Pilot-Actor') == 'staff',
+        'user_id': flask.request.headers.get('X-Pilot-Actor', 'owner'),
+        'session_kind': flask.request.headers.get('X-Pilot-Session', 'standard'),
+        'is_superadmin': flask.request.headers.get('X-Pilot-Actor') == 'staff',
     })
     conn = connect()
     cursor = conn.cursor()
@@ -46,12 +47,13 @@ def pilot(monkeypatch):
         CREATE SCHEMA public;
         CREATE TABLE users(id text PRIMARY KEY, email text, is_active boolean, is_superadmin boolean, password_hash text, created_at timestamptz DEFAULT now());
         CREATE TABLE businesses(id text PRIMARY KEY, owner_id text, name text, address text, city text, country text,
+            subscription_tier text, subscription_status text, subscription_ends_at timestamptz,
             business_type text, website text, phone text, email text, is_active boolean DEFAULT true, network_id text,
             entity_group text DEFAULT 'client', moderation_status text, updated_at timestamptz DEFAULT now());
         CREATE TABLE business_members(business_id text, user_id text, role text, status text);
         CREATE TABLE network_members(network_id text, user_id text, role text, status text);
         CREATE TABLE networks(id text, owner_id text);
-        CREATE TABLE businessprofiles(business_id text PRIMARY KEY, contact_phone text, contact_email text);
+        CREATE TABLE businessprofiles(business_id text PRIMARY KEY, contact_phone text, contact_email text, updated_at timestamptz);
         CREATE TABLE businessmaplinks(id text PRIMARY KEY, user_id text, business_id text, url text, map_type text,
             created_at timestamptz DEFAULT now());
         CREATE TABLE userservices(id text PRIMARY KEY, user_id text, business_id text, name text, description text,
@@ -87,6 +89,16 @@ def pilot(monkeypatch):
             ('card','pilot-jinlian','https://yandex.com/maps/org/jinlian/123456','Jinlian fixture',
              '[{"name":"Coconut scoop","description":"Coconut dessert"}]',4.6,30,true);
     ''')
+    if 'network_pilot' not in request.fixturenames:
+        cursor.execute("""
+            DROP TABLE business_company_links;
+            CREATE TABLE parsequeue(id TEXT PRIMARY KEY);
+            CREATE TABLE knowledge_sources(id UUID PRIMARY KEY);
+            CREATE TABLE knowledge_evidence(id UUID PRIMARY KEY);
+        """)
+        registry = importlib.import_module('alembic_migrations.versions.20260727_add_company_registry')
+        monkeypatch.setattr(registry.op, 'execute', cursor.execute)
+        registry.upgrade()
     for name in ('20260727_add_operator_async_jobs', '20260905_add_runtime_job_leases',
                  '20261012_business_knowledge', '20261105_prepared_cabinet', '20261122_initial_business_setup'):
         migration = importlib.import_module('alembic_migrations.versions.' + name)
@@ -369,8 +381,12 @@ def test_network_import_with_twenty_points_bad_row_and_repeat(network_pilot, mon
 
 
 def process_next(conn):
-    claimed = claim_next_operator_async_job(conn.cursor())
-    assert claimed is not None
+    # Only claim source jobs here. The opportunity worker has its own tests.
+    cursor = conn.cursor()
+    cursor.execute("""UPDATE operator_async_jobs SET next_attempt_at=NOW()+INTERVAL '1 hour'
+                      WHERE status='queued' AND kind<>%s""", (setup.JOB_KIND,))
+    claimed = claim_next_operator_async_job(cursor)
+    assert claimed and claimed['kind'] == setup.JOB_KIND
     conn.commit()
     return setup.process_source(claimed)
 
@@ -417,7 +433,7 @@ def test_jinlian_preserves_sources_original_and_owner_scope(pilot, monkeypatch):
     state = client.get(SETUP + JINLIAN).get_json()['setup']
     assert state['sources'][0]['service_count'] == 1
     state = action(client, JINLIAN, 'message', state, message='Конкурент: https://yandex.com/maps/org/fixture/789012')
-    monkeypatch.setattr(initial_setup_sources.map_card_initial_audit, 'initial_native_readers', lambda: {'yandex': lambda url: {
+    monkeypatch.setattr(initial_setup_sources.map_card_initial_audit, 'initial_native_readers', lambda **options: {'yandex': lambda url: {
         'title': 'Fixture competitor', 'rating': 4.4, 'reviews_count': 12, 'products': [{'name': 'Soy scoop'}],
     }})
     assert process_next(conn)['state'] == 'ready'
@@ -449,6 +465,7 @@ def test_jinlian_preserves_sources_original_and_owner_scope(pilot, monkeypatch):
                        headers={'X-Pilot-Actor': 'staff'}).status_code == 409
     assert client.post(SETUP + JINLIAN + '/owner', json={'email': 'pilot-owner@example.com', 'revision': state['revision']},
                        headers={'X-Pilot-Actor': 'staff'}).get_json()['existing_account']
+    state = client.get(SETUP + JINLIAN).get_json()['setup']
     site = 'https://example.com/'
     state = action(client, JINLIAN, 'message', state, message=site)
     monkeypatch.setattr(setup, 'read_website', lambda url: {
@@ -659,11 +676,11 @@ def test_website_audit_refresh_is_separate_from_saved_catalog_and_uses_same_perm
     assert process_next(conn)['state'] == 'ready'
     state = client.get(SETUP + HAMIK).get_json()['setup']
     key = state['sources'][0]['key']
-    facts = state['facts']
     assert 'website_audit' not in state['sources'][0]
     state = action(client, HAMIK, 'prepare', state)
     state = action(client, HAMIK, 'save', state)
     assert state['saved'] and not state['seo_dirty']
+    facts = state['facts']
     refused = client.post(SETUP + HAMIK, json={'action': 'website_audit', 'key': key, 'revision': state['revision']},
                           headers={'X-Pilot-Actor': 'other'})
     assert refused.status_code == 403
@@ -671,7 +688,7 @@ def test_website_audit_refresh_is_separate_from_saved_catalog_and_uses_same_perm
     assert state['sources'][0]['status'] == 'ready'
     assert state['sources'][0]['website_audit'] == {'status': 'queued'}
     state = action(client, HAMIK, 'website_audit', state, key=key)
-    cursor.execute("SELECT count(*) AS total FROM operator_async_jobs WHERE status='queued'")
+    cursor.execute("SELECT count(*) AS total FROM operator_async_jobs WHERE status='queued' AND payload_json->>'audit_only'='true'")
     assert cursor.fetchone()['total'] == 1
     conn.commit()
     monkeypatch.setattr(setup, 'read_website', lambda url: {'status': 'ready', 'website_audit': refreshed})
@@ -699,6 +716,10 @@ def test_staff_lead_draft_is_idempotent_and_handoff_requires_review(pilot, monke
         VALUES ('new-lead','Sample apartment','Street 8','Yerevan','AM','Apartment rental','+37491123456','business@example.com')""")
     conn.commit()
     identity = {'company_id': '918956c9-9f4f-4bfd-84eb-200ac553ed4d', 'company_location_id': '50bc7bd0-3585-4c05-94fb-57c96d970816'}
+    cursor.execute("INSERT INTO companies(id,canonical_name) VALUES (%s,'Sample apartment')", (identity['company_id'],))
+    cursor.execute("INSERT INTO company_locations(id,company_id,city) VALUES (%s,%s,'Yerevan')",
+                   (identity['company_location_id'],identity['company_id']))
+    conn.commit()
     monkeypatch.setattr(company_registry_service, 'ensure_company_for_lead', lambda *_args, **_kwargs: identity)
     staff = {'X-Pilot-Actor': 'staff'}
     response = client.post(SETUP + 'lead/new-lead', json={}, headers=staff)

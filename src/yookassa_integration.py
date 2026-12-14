@@ -13,8 +13,10 @@ from urllib.parse import quote, urlsplit
 import requests
 from flask import Blueprint, jsonify, request
 
+from services import journey_pilot
+from services.checkout_origin import CheckoutOriginError, checkout_origin
 from auth_system import verify_session
-from billing_constants import TARIFFS, TARIFF_ALIASES
+from billing_constants import TARIFFS, TARIFF_ALIASES, tariff_payment_description
 from core.auth_helpers import verify_business_access
 from database_manager import DatabaseManager
 from services.checkout_session_service import (
@@ -268,40 +270,15 @@ def _mark_business_subscription(cursor, business_id: Optional[str], *, tariff_id
     cursor.execute(f"UPDATE businesses SET {', '.join(set_parts)} WHERE id = %s", tuple(values))
 
 
-def _set_user_credits(cursor, *, user_id: str, subscription_id: str, tariff_id: str, payment_id: Optional[str], period_start: Optional[datetime], period_end: Optional[datetime]) -> None:
+def _set_user_credits(cursor, *, user_id: str, subscription_id: str, tariff_id: str,
+                      payment_id: Optional[str], period_start: Optional[datetime], period_end: Optional[datetime]) -> None:
+    from services.subscription_credit_grant import grant_period_credits
     credits = TARIFFS.get(tariff_id, {}).get("credits")
-    if credits is None:
-        return
+    if credits is not None:
+        grant_period_credits(cursor, user_id=user_id, subscription_id=subscription_id,
+                             credits=credits, external_id=payment_id,
+                             period_start=_as_str_dt(period_start), period_end=_as_str_dt(period_end))
 
-    cursor.execute("SELECT credits_balance FROM users WHERE id = %s", (user_id,))
-    row = cursor.fetchone()
-    old_balance = int((_row_to_dict(cursor, row).get("credits_balance") if row else 0) or 0)
-    new_balance = int(credits)
-    delta = new_balance - old_balance
-
-    cursor.execute(
-        "UPDATE users SET credits_balance = %s, updated_at = CURRENT_TIMESTAMP WHERE id = %s",
-        (new_balance, user_id),
-    )
-
-    cursor.execute(
-        """
-        INSERT INTO credit_ledger (
-            id, user_id, subscription_id, delta, reason, period_start, period_end, external_id, created_at
-        )
-        VALUES (%s, %s, %s, %s, %s, %s, %s, %s, CURRENT_TIMESTAMP)
-        """,
-        (
-            str(uuid.uuid4()),
-            user_id,
-            subscription_id,
-            delta,
-            "period_refresh",
-            _as_str_dt(period_start),
-            _as_str_dt(period_end),
-            payment_id,
-        ),
-    )
 
 
 def _next_month_anniversary(dt: datetime) -> datetime:
@@ -414,13 +391,15 @@ def _safe_checkout_return_to(value: Any) -> str:
 
 
 def _build_checkout_return_url(session: Dict[str, Any]) -> str:
-    frontend_base = (os.getenv("FRONTEND_BASE_URL") or "http://localhost:8000").rstrip("/")
+    pilot = journey_pilot.enabled_for(session.get("business_id"))
+    frontend_base = checkout_origin() if pilot else (os.getenv("FRONTEND_BASE_URL") or "http://localhost:8000").rstrip("/")
+    branch_query = "&business_id=" + quote(str(session["business_id"]), safe="") if pilot and session.get("business_id") else ""
     if str(session.get("entry_point") or "").strip() == "registered_paywall" and str(session.get("business_id") or "").strip():
         payload = session.get("payload_json") if isinstance(session.get("payload_json"), dict) else {}
         return_to = _safe_checkout_return_to(payload.get("return_to"))
         return_suffix = f"&return_to={quote(return_to, safe='')}" if return_to else ""
-        return f"{frontend_base}/dashboard/profile?yookassa_return=1&checkout_session={session.get('id')}{return_suffix}"
-    return f"{frontend_base}/checkout/return?session_id={session.get('id')}"
+        return f"{frontend_base}/dashboard/profile?yookassa_return=1&checkout_session={session.get('id')}{branch_query}{return_suffix}"
+    return f"{frontend_base}/checkout/return?session_id={session.get('id')}{branch_query}"
 
 
 def create_yookassa_payment_for_checkout_session(session_id: str) -> Dict[str, Any]:
@@ -448,7 +427,7 @@ def create_yookassa_payment_for_checkout_session(session_id: str) -> Dict[str, A
                 amount=amount,
                 currency=currency,
                 return_url=_build_checkout_return_url(session),
-                description=f"LocalOS {tariff_id} checkout",
+                description=tariff_payment_description(tariff_id),
                 metadata=metadata,
                 payment_method_id=None,
                 save_payment_method=True,
@@ -470,7 +449,7 @@ def create_yookassa_payment_for_checkout_session(session_id: str) -> Dict[str, A
                 amount=amount,
                 currency=currency,
                 return_url=_build_checkout_return_url(session),
-                description=f"LocalOS {tariff_id} checkout",
+                description=tariff_payment_description(tariff_id),
                 metadata=fallback_metadata,
                 payment_method_id=None,
                 save_payment_method=False,
@@ -620,18 +599,25 @@ def _apply_payment_succeeded(cursor, *, payment: Dict[str, Any], source_event: s
     if not subscription_id:
         raise RuntimeError("YooKassa payment metadata.subscription_id is missing")
 
-    cursor.execute("SELECT * FROM subscriptions WHERE id = %s", (subscription_id,))
+    cursor.execute("SELECT * FROM subscriptions WHERE id = %s FOR UPDATE", (subscription_id,))
     sub = _row_to_dict(cursor, cursor.fetchone())
     if not sub:
         raise RuntimeError(f"Subscription not found: {subscription_id}")
 
     payment_id = str(payment.get("id") or "")
+    from services.subscription_credit_grant import period_credit_exists
+    if period_credit_exists(cursor, user_id=str(sub["user_id"]), external_id=payment_id):
+        return {"subscription_id": subscription_id, "payment_id": payment_id, "status": sub["status"], "deduplicated": True}
     paid_at = _parse_dt(payment.get("captured_at") or payment.get("paid_at") or payment.get("created_at")) or _utcnow()
 
-    effective_tariff = sub.get("pending_tariff_id") or sub.get("tariff_id")
+    effective_tariff = metadata.get("tariff_id") or sub.get("pending_tariff_id") or sub.get("tariff_id")
     if effective_tariff not in TARIFFS:
         effective_tariff = _normalize_tariff_id(str(effective_tariff)) or "starter_monthly"
 
+    amount = payment.get("amount") or {}
+    tariff = TARIFFS[effective_tariff]
+    if Decimal(str(amount.get("value"))) != tariff["amount"] or amount.get("currency") != tariff["currency"]:
+        raise ValueError("Subscription payment amount/currency mismatch")
     next_billing = _next_month_anniversary(paid_at)
     payment_method = (payment.get("payment_method") or {}).get("id") or sub.get("payment_method_id")
 
@@ -686,6 +672,7 @@ def _apply_payment_succeeded(cursor, *, payment: Dict[str, Any], source_event: s
         "status": "active",
         "event": source_event,
     }
+
 
 
 def _attach_checkout_payment_method(cursor, *, checkout_payload: Dict[str, Any], payment: Dict[str, Any]) -> Dict[str, Any]:
@@ -857,7 +844,7 @@ def run_due_renewals(batch_size: int = 25) -> Dict[str, Any]:
                 amount=amount,
                 currency=currency,
                 return_url=(os.getenv("YOOKASSA_RETURN_URL") or "").strip() or ((os.getenv("FRONTEND_BASE_URL") or "http://localhost:8000").rstrip("/") + "/dashboard/profile?yookassa_return=1"),
-                description=f"LocalOS {tariff_id} subscription {attempt_type}",
+                description=tariff_payment_description(tariff_id),
                 metadata={
                     "subscription_id": sub.get("id"),
                     "user_id": sub.get("user_id"),
@@ -936,6 +923,70 @@ def run_due_renewals(batch_size: int = 25) -> Dict[str, Any]:
     return summary
 
 
+@billing_bp.route("/api/billing/credits/packages", methods=["GET"])
+def billing_credit_packages():
+    from services.credit_topup import credit_packages
+    return jsonify({"packages": [{"id": key, "credits": value["credits"], "prices": {currency: str(amount) for currency, amount in value["prices"].items()}} for key, value in credit_packages().items()]})
+
+
+@billing_bp.route("/api/billing/credits/checkout", methods=["POST"])
+def billing_credit_checkout():
+    from services.credit_topup import credit_packages
+    user = _require_auth()
+    if not user:
+        return jsonify({"error": "Требуется авторизация"}), 401
+    user_id = str(user.get("user_id") or user.get("id") or "")
+    data = request.get_json(silent=True) or {}
+    package_id = str(data.get("package_id") or "")
+    package = credit_packages().get(package_id)
+    provider = data.get("provider", "yookassa")
+    if not user_id or not package or provider not in {"yookassa", "stripe"}:
+        return jsonify({"error": "Неверный пакет или способ оплаты"}), 400
+    business_id = str(data.get("business_id") or "")
+    if not business_id:
+        return jsonify({"error": "business_id обязателен"}), 400
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        cursor.execute("SELECT owner_id FROM businesses WHERE id = %s", (business_id,))
+        business = _row_to_dict(cursor, cursor.fetchone())
+        if not business:
+            return jsonify({"error": "Бизнес не найден"}), 404
+        owner_id = str(business.get("owner_id") or "")
+        if user_id != owner_id and not user.get("is_superadmin"):
+            return jsonify({"error": "Покупка доступна владельцу бизнеса"}), 403
+        user_id = owner_id
+    finally:
+        db.close()
+    currency = "RUB" if provider == "yookassa" else "USD"
+    if currency not in package["prices"]:
+        return jsonify({"error": "Пакет недоступен в выбранной валюте"}), 400
+    amount = package["prices"][currency]
+    metadata = {"kind": "credit_purchase", "package_id": package_id, "credit_user_id": user_id, "credit_count": str(package["credits"]), "credit_amount": str(amount), "credit_currency": currency}
+    try:
+        pilot = journey_pilot.enabled_for(business_id)
+        base = checkout_origin() if pilot else (os.getenv("FRONTEND_BASE_URL") or "http://localhost:8000").rstrip("/")
+    except CheckoutOriginError:
+        return jsonify({"error": "Не удалось настроить возврат в кабинет. Оплата не начата."}), 503
+    branch_query = "&business_id=" + quote(business_id, safe="") if pilot else ""
+    return_url = base + "/dashboard/profile?credit_purchase_return=1" + branch_query + "#subscription"
+    try:
+        if provider == "stripe":
+            from stripe_integration import stripe, STRIPE_SECRET_KEY, get_credit_package_stripe_price
+            if not stripe or not STRIPE_SECRET_KEY:
+                return jsonify({"error": "Stripe is not configured"}), 503
+            price_id = get_credit_package_stripe_price(package_id, amount=amount, currency=currency, credits=package["credits"])
+            session = stripe.checkout.Session.create(mode="payment", line_items=[{"price": price_id, "quantity": 1}], metadata=metadata, success_url=return_url, cancel_url=return_url)
+            return jsonify({"confirmation_url": session.url})
+        client = YooKassaClient()
+        if not client.configured():
+            return jsonify({"error": "YooKassa is not configured"}), 503
+        payment = client.create_payment(payload=_build_payment_payload(amount=amount, currency=currency, return_url=return_url, description=f"LocalOS: {package['credits']} кредитов", metadata=metadata, payment_method_id=None, save_payment_method=False, recurring=False), idempotency_key=str(uuid.uuid4()))
+        return jsonify({"confirmation_url": (payment.get("confirmation") or {}).get("confirmation_url")})
+    except Exception:
+        return jsonify({"error": "Не удалось открыть оплату кредитов"}), 502
+
+
 @billing_bp.route("/api/billing/checkout/session/start", methods=["POST", "OPTIONS"])
 def billing_checkout_session_start():
     if request.method == "OPTIONS":
@@ -944,6 +995,11 @@ def billing_checkout_session_start():
     client_payload = request.get_json(silent=True) or {}
     user_data = _require_auth()
     raw_provider = str(client_payload.get("provider") or client_payload.get("payment_provider") or "yookassa").strip()
+    if journey_pilot.enabled_for(client_payload.get("business_id")) and raw_provider.lower() in {"yookassa", "russia", "ru", "stripe"}:
+        try:
+            checkout_origin()
+        except CheckoutOriginError:
+            return jsonify({"error": "Не удалось настроить возврат в кабинет. Оплата не начата."}), 503
     raw_entry_point = str(client_payload.get("entry_point") or "pricing_page").strip()
     raw_tariff = str(client_payload.get("tariff_id") or client_payload.get("tier") or "").strip()
     tariff_id = _normalize_tariff_id(raw_tariff)
@@ -1108,11 +1164,12 @@ def billing_checkout_session_status():
                 checkout = get_stripe_checkout_session_status(provider_invoice_id)
                 checkout_status = str(checkout.get("status") or "").strip().lower()
                 payment_status = str(checkout.get("payment_status") or "").strip().lower()
-                if checkout_status == "complete" or payment_status == "paid":
+                if payment_status == "paid":
                     mark_checkout_paid(
                         session_id,
-                        provider_payment_id=str(checkout.get("payment_intent") or provider_invoice_id),
-                        provider_status=payment_status or checkout_status,
+                        provider_payment_id=str(checkout.get("invoice") or checkout.get("payment_intent") or provider_invoice_id),
+                        provider_status=payment_status,
+                        payload_patch={"stripe_subscription_id": checkout.get("subscription"), "stripe_customer_id": checkout.get("customer")},
                     )
                     status_payload = complete_checkout(session_id)
                 elif checkout_status == "expired":
@@ -1124,6 +1181,7 @@ def billing_checkout_session_status():
         return jsonify({"error": str(e)}), 500
 
 
+
 @billing_bp.route("/api/billing/checkout/start", methods=["POST", "OPTIONS"])
 def billing_checkout_start():
     if request.method == "OPTIONS":
@@ -1133,11 +1191,17 @@ def billing_checkout_start():
     if not user_data:
         return jsonify({"error": "Требуется авторизация"}), 401
 
+    data = request.get_json(silent=True) or {}
+    if journey_pilot.enabled_for(data.get("business_id")):
+        try:
+            checkout_origin()
+        except CheckoutOriginError:
+            return jsonify({"error": "Не удалось настроить возврат в кабинет. Оплата не начата."}), 503
+
     client = YooKassaClient()
     if not client.configured():
         return jsonify({"error": "YOOKASSA is not configured"}), 500
 
-    data = request.get_json(silent=True) or {}
     business_id = str(data.get("business_id") or "").strip()
     raw_tariff = str(data.get("tariff_id") or data.get("tier") or "").strip()
     tariff_id = _normalize_tariff_id(raw_tariff)
@@ -1486,7 +1550,15 @@ def yookassa_webhook():
         metadata = dict(api_payment.get("metadata") or {})
         checkout_session_id = str(metadata.get("checkout_session_id") or "").strip()
 
-        if checkout_session_id and event_name == "payment.succeeded":
+        if metadata.get("kind") == "credit_purchase":
+            if event_name == "payment.succeeded" and api_status == "succeeded":
+                from services.credit_topup import apply_credit_purchase
+                result = apply_credit_purchase(cursor, payment_id="yookassa:" + payment_id, metadata=metadata, amount=api_payment["amount"]["value"], currency=api_payment["amount"]["currency"])
+            elif event_name == "payment.succeeded":
+                raise RuntimeError("Credit payment is not succeeded")
+            else:
+                result = {"status": "ignored"}
+        elif checkout_session_id and event_name == "payment.succeeded":
             if api_status != "succeeded":
                 raise RuntimeError(f"payment status mismatch: webhook={event_name} api={api_status}")
             mark_checkout_paid(

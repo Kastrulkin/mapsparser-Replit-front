@@ -263,7 +263,9 @@ export const TodayPage = () => {
     };
   }, [currentBusinessId, registrationCheck?.id, registrationCheck?.status, scopeKey, load, updateRegistrationCheck]);
 
-  const workspacePilot = controlScope?.kind !== 'network' && isBranchWorkspacePilot(currentBusinessId);
+  const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
+    isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
+  ));
   const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
   const onboardingInProgress = Boolean(branchSetup || (registrationCheck && registrationCheck.status !== 'completed'));
 
@@ -336,7 +338,6 @@ export const TodayPage = () => {
   const emptyPrimaryMission = preferredFlow && !hasPreferredWork && !hasPreferredMission
     ? emptyPrimaryMissions[preferredFlow]
     : null;
-  const displayedMission = mission || emptyPrimaryMission;
   const ui = todayClarityCopy(language);
   const observedAt = validDate(overview?.as_of) ? Date.parse(overview?.as_of || '') : Date.now();
   const sections = workSections(overview || {}, observedAt, workspacePilot);
@@ -356,9 +357,10 @@ export const TodayPage = () => {
     : overview?.map_work;
   const hasMapWork = Boolean(mapWork?.offers.length || mapWork?.orders.length);
   const starterMission = !(workspacePilot && registrationCheck) && !hasMapWork && !unavailableSources.length && !sections.decisions.length && !sections.continuing.length && !highlights.items.length && starterFlow ? emptyPrimaryMissions[starterFlow] : null;
+  const suggestedStart = workspacePilot && (hasMapWork || registrationCheck) ? null : emptyPrimaryMission || starterMission;
   const nextMission = workspacePilot && onboardingInProgress
-    ? null : journeyMission || (!onboardingInProgress ? displayedMission || starterMission : null);
-  const starterIsFallback = Boolean(starterMission && !journeyMission && !displayedMission && !primaryItem && !onboardingInProgress);
+    ? null : journeyMission || (!onboardingInProgress ? mission || suggestedStart : null);
+  const starterIsFallback = Boolean(suggestedStart && !journeyMission && !mission && !primaryItem && !onboardingInProgress);
   const primaryStatus = primaryItem ? statusKey(primaryItem, observedAt) : 'unknown';
   const primaryDue = formatDate(language, primaryItem?.due_at, primaryItem?.timezone || overview?.timezone);
   const pulse = overview?.community_pulse?.[0];
@@ -479,8 +481,8 @@ export const TodayPage = () => {
 
   const attention = (primaryItem || nextMission || mapWorkNeedsAttention || sections.decisions.length > 0) && (
     <section aria-labelledby="today-attention-title" className="rounded-2xl border border-border bg-card p-5 sm:p-6">
-    <h2 id="today-attention-title" className="text-lg font-semibold">{attentionTitle}</h2>
-    {primaryItem || nextMission ? <h3 className="mt-2 break-words text-xl font-semibold text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
+    <h2 id="today-attention-title" className="text-lg font-normal">{attentionTitle}</h2>
+    {primaryItem || nextMission ? <h3 className="mt-2 break-words text-xl font-normal text-foreground">{primaryItem ? localizedGrowthText(language, primaryItem.title) : nextMission?.title}</h3> : null}
     {primaryItem ? <>
       <div className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground">
         {primaryItem.urgency === 'urgent' && primaryStatus !== 'overdue' ? <span className="font-medium text-amber-800">{isRussian ? 'Срочно' : copy.now}</span> : null}
@@ -488,11 +490,11 @@ export const TodayPage = () => {
         {primaryItem.business_name ? <span>{primaryItem.business_name}</span> : null}
         {primaryDue ? <span>{ui.due}: {primaryDue}{!validTimezone(primaryItem.timezone || overview?.timezone) ? ` · ${ui.deviceTime}` : ''}</span> : null}
       </div>
-      {primaryItem.description || primaryItem.stage ? <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">{todayWorkDescription(language, primaryItem.message_code, localizedGrowthText(language, primaryItem.description || primaryItem.stage))}</p> : null}
+      {primaryItem.description || primaryItem.stage ? <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{todayWorkDescription(language, primaryItem.message_code, localizedGrowthText(language, primaryItem.description || primaryItem.stage))}</p> : null}
       {workRoute(primaryItem) ? <Button type="button" onClick={() => openWork(primaryItem)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{itemLabel(primaryItem)}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button> : <><p className="mt-3 text-sm text-muted-foreground">{ui.blockedAction}</p><Button type="button" className="mt-4 min-h-11" onClick={() => navigate('/dashboard/operator')}>{ui.openManagement}<ArrowRight className="ml-2 h-4 w-4" /></Button></>}
       {workRoute(primaryItem) && primaryItem.business_id ? <Button variant="ghost" className="mt-2" onClick={() => navigate(workChatRoute(workRoute(primaryItem) || '', primaryItem.business_id || '', primaryItem.entity_type === 'journey_action' ? primaryItem.entity_id : undefined))}>{workNavigationCopy(language).discuss}</Button> : null}
     </> : nextMission ? <>
-      {nextMission.reason ? <p className="mt-2 line-clamp-2 break-words text-sm leading-6 text-muted-foreground">{nextMission.reason}</p> : null}
+      {nextMission.reason ? <p className="mt-2 break-words text-sm leading-6 text-muted-foreground">{nextMission.reason}</p> : null}
       <Button type="button" onClick={() => openMission(nextMission)} className="mt-4 min-h-11 w-full whitespace-normal sm:w-auto">{(nextMission.cta_url?.startsWith('/dashboard/profile') || nextMission.screen === 'settings') && journeyAction?.access?.allowed !== false ? ui.setup : nextMission.cta_label || ui.open}<ArrowRight className="ml-2 h-4 w-4 shrink-0" /></Button>
     </> : null}
     {mapWork && <TodayMapWork part="attention" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
@@ -510,31 +512,31 @@ export const TodayPage = () => {
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
       {branchSetup && <TodayBranchSetup setup={branchSetup} businessId={currentBusinessId} ru={isRussian} onStart={onBranchStart} />}
       {workspacePilot && registrationCheck?.status !== 'completed' && checkPanel}
-      {(!workspacePilot || !onboardingInProgress || highlights.items.length > 0 || hasMapWork) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
+      {(!workspacePilot || registrationCheck?.status === 'completed' || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="today-highlights" className="text-lg font-semibold">{isRussian ? 'Что сделали' : ui.completed}</h2>
+          <h2 id="today-highlights" className="text-lg font-normal">{isRussian ? 'Что сделали' : ui.completed}</h2>
           {highlights.recent ? <span className="text-xs text-muted-foreground">{recentResults}</span> : null}
         </div>
         {(!workspacePilot || registrationCheck?.status === 'completed') && checkPanel}
         {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
-        {mapWork && <TodayMapWork part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
+        {mapWork && <TodayMapWork discuss={workspacePilot} part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
         {(!workspacePilot || registrationCheck?.status !== 'completed' || highlights.items.length > 0) &&
           <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
       </section>}
       {!starterIsFallback && attention}
-      {mapWork && <TodayMapWork part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
+      {mapWork && <TodayMapWork discuss={workspacePilot} part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
       <FunnelHint surface="today" refreshKey={registrationCheck?.status} fallback={starterIsFallback ? attention : undefined}
-        suppressOffer={Boolean(mapWork?.offers.length || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
-      {(!workspacePilot || !onboardingInProgress || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
+        suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
+      {(!workspacePilot || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <h2 id="today-pulse" className="text-lg font-semibold">{copy.pulseTitle}</h2>
+          <h2 id="today-pulse" className="text-lg font-normal">{copy.pulseTitle}</h2>
           <Button type="button" variant="ghost" className="min-h-11" onClick={() => navigate('/dashboard/feed')}>{openFeed}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>
         </div>
         {pulse ? <div className="border-t border-border py-2"><p className="break-words text-sm font-medium">{pulse.title}</p><p className="text-xs text-muted-foreground">{[pulse.source_name, formatDate(language, pulse.last_discussed_at || pulse.occurred_at, overview?.timezone)].filter(Boolean).join(' · ')}</p></div> : <p className="pb-2 text-sm text-muted-foreground">{noTopics}</p>}
       </section>}
       {continuing.length ? <section aria-labelledby="today-continuing" className="border-t border-border pt-5">
-        <h2 id="today-continuing" className="mb-4 text-lg font-semibold">{ui.continue}</h2>
+        <h2 id="today-continuing" className="mb-4 text-lg font-normal">{ui.continue}</h2>
         <div className="divide-y divide-border">{(expandedWork ? continuing : continuing.slice(0, 3)).map(row)}</div>
         {continuing.length > 3 ? <Button type="button" variant="ghost" className="mt-3 min-h-11" onClick={() => expand('continuing')} aria-expanded={expandedWork}>{expandedWork ? ui.details : ui.more} ({continuing.length})</Button> : null}
       </section> : null}

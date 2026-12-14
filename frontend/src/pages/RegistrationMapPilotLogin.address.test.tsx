@@ -9,6 +9,7 @@ vi.mock('@/i18n/LanguageContext.logic', () => ({ useLanguage: () => ({ language:
 
 afterEach(() => {
   cleanup();
+  vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   window.localStorage.clear();
 });
@@ -24,6 +25,7 @@ it.each([
     .mockResolvedValueOnce({ ok: true, json: async () => ({ success: true, email_sent: true }) });
   vi.stubGlobal('fetch', fetchMock);
   render(<MemoryRouter initialEntries={['/login?tab=register&registration_pilot=test-pilot']}><Login /></MemoryRouter>);
+  expect(screen.queryByLabelText('Email *')).not.toBeInTheDocument();
   fireEvent.change(screen.getByLabelText('Название бизнеса *'), { target: { value: 'Оливер' } });
   fireEvent.click(screen.getByRole('button', { name: 'Найти мой бизнес' }));
 
@@ -43,4 +45,43 @@ it.each([
     body: expect.stringContaining(JSON.stringify({ business_address: address }).slice(1, -1)),
     method: 'POST',
   }));
+});
+
+it('opens the same branch search from sign-in and supports manual registration', async () => {
+  vi.stubEnv('VITE_REGISTRATION_BRANCH_SEARCH', 'true');
+  render(<MemoryRouter initialEntries={['/login']}><Login /></MemoryRouter>);
+  fireEvent.click(screen.getByRole('button', { name: 'Регистрация' }));
+  expect(await screen.findByRole('button', { name: 'Найти мой бизнес' })).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Указать адрес вручную' }));
+  expect(screen.getByLabelText('Email *')).toBeVisible();
+});
+
+it('continues in the authenticated pilot without creating another user', async () => {
+  vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'point');
+  vi.stubEnv('VITE_LOCALOS_JOURNEY_SHELL', 'true');
+  const { newAuth } = await import('../lib/auth_new');
+  const calls = vi.spyOn(newAuth, 'makeRequest')
+    .mockResolvedValueOnce({branches: [{ name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127', token: 'branch' }]})
+    .mockResolvedValueOnce({registration_map_check: {status: 'pending'}});
+  try {
+    render(<MemoryRouter initialEntries={['/login?tab=register&business_id=point']}><Login /></MemoryRouter>);
+    fireEvent.change(await screen.findByLabelText('Название бизнеса *'), {target: {value: 'Оливер'}});
+    fireEvent.click(screen.getByRole('button', {name: 'Найти мой бизнес'}));
+    fireEvent.click(await screen.findByRole('button', {name: /Оливер.*Савушкина/}));
+    expect(screen.queryByLabelText('Email *')).not.toBeInTheDocument();
+    expect(calls).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', {name:'Подтвердить филиал и начать проверку'}));
+    expect(calls).toHaveBeenLastCalledWith('/operator/today/branch?business_id=point',
+      expect.objectContaining({method: 'POST',body: JSON.stringify({action:'select',token:'branch'})}));
+  } finally {
+    calls.mockRestore();
+  }
+});
+
+it('leaves other registrations on the standard screen', () => {
+  vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'point');
+  vi.stubEnv('VITE_LOCALOS_JOURNEY_SHELL', 'true');
+  render(<MemoryRouter initialEntries={['/login?tab=register&business_id=other']}><Login /></MemoryRouter>);
+  expect(screen.queryByText('Регистрация филиала')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', {name:'Подтвердить филиал и начать проверку'})).not.toBeInTheDocument();
 });

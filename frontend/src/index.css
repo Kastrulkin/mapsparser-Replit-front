@@ -195,7 +195,7 @@
   }
 
   .btn-iridescent {
-    @apply bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-[length:200%_auto] border border-orange-300/50 text-white shadow-lg shadow-orange-500/20 transition-[background-position,box-shadow,transform] duration-300 hover:bg-[position:100%_0] hover:scale-[1.02] active:scale-[0.96] font-semibold motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100;
+    @apply bg-gradient-to-r from-orange-400 via-amber-400 to-orange-500 bg-[length:200%_auto] border border-orange-300/50 text-primary shadow-lg shadow-orange-500/20 transition-[background-position,box-shadow,transform] duration-300 hover:bg-[position:100%_0] hover:scale-[1.02] active:scale-[0.96] font-semibold motion-reduce:transition-none motion-reduce:hover:scale-100 motion-reduce:active:scale-100;
   }
 
   .media-outline {

@@ -4,6 +4,8 @@ Stripe интеграция для обработки платежей и под
 """
 import os
 import logging
+from services import journey_pilot
+from services.checkout_origin import checkout_origin
 from typing import Any, Dict
 try:
     import stripe
@@ -12,8 +14,9 @@ except ImportError:
 from flask import Blueprint, request, jsonify
 from database_manager import DatabaseManager
 from auth_system import verify_session
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 import uuid
+from decimal import Decimal
 from services.checkout_session_service import (
     complete_checkout,
     load_checkout_session,
@@ -58,42 +61,33 @@ TIERS = {
         'price_id': os.getenv('STRIPE_STARTER_PRICE_ID', ''),
         'amount': 1500,
         'name': 'Maps',
-        'display_name': 'Maps',
+        'display_name': 'Карты',
         'display_price_usd': 15,
         'display_price_rub': 1200,
-        'features': [
-            'Подключение к профессиональной сети BeautyBot',
-            'ChatGPT для лидогенерации',
-        ]
+        'credits': 240,
+        'features': ['all_features'],
     },
     'professional': {
         # Professional (Профессиональный) - 5000₽
         'price_id': os.getenv('STRIPE_PROFESSIONAL_PRICE_ID', ''),
         'amount': 5500,
-        'name': 'Professional (Профессиональный)',
-        'display_name': 'Профессиональный',
+        'name': 'Acquisition',
+        'display_name': 'Привлечение',
         'display_price_usd': 55,
         'display_price_rub': 5000,
-        'features': [
-            'Всё из Starter',
-            'Полный доступ к личному кабинету',
-            'Управление клиентами и автоматизация переписки',
-            'Интеграция с CRM',
-        ]
+        'credits': 1000,
+        'features': ['all_features'],
     },
     'concierge': {
         # Concierge (Консьерж) - 25000₽
         'price_id': os.getenv('STRIPE_CONCIERGE_PRICE_ID', ''),
         'amount': 31000,
-        'name': 'Concierge (Консьерж)',
-        'display_name': 'Консьерж',
+        'name': 'Management',
+        'display_name': 'Управление',
         'display_price_usd': 310,
         'display_price_rub': 25000,
-        'features': [
-            'Мы делаем всё за вас',
-            'Персональная настройка и приоритетная поддержка',
-            'Стратегия развития бизнеса',
-        ]
+        'credits': 5000,
+        'features': ['all_features'],
     },
     'elite': {
         # Elite (Особый) - 7% от оплат привлечённых клиентов
@@ -114,6 +108,17 @@ TIERS = {
         'note': 'Доступно после 3 месяцев подписки или по рекомендации'
     }
 }
+
+def get_credit_package_stripe_price(package_id: str, *, amount, currency: str, credits: int) -> str:
+    prices = stripe.Price.list(lookup_keys=[f"localos_{package_id}_{currency.lower()}"], active=True, limit=2).data
+    if len(prices) != 1:
+        raise RuntimeError("Credit package price is not configured")
+    price = prices[0]
+    if price['currency'] != currency.lower() or price['unit_amount'] != amount * 100 or price['type'] != 'one_time' or price['product'] != f'localos_{package_id}' or price['metadata']['credits'] != str(credits):
+        raise RuntimeError("Credit package price does not match the approved offer")
+    return price['id']
+
+
 
 def require_auth():
     """Проверка авторизации"""
@@ -158,13 +163,15 @@ def create_stripe_checkout_for_checkout_session(session_id: str) -> Dict[str, An
     if not price_id:
         raise RuntimeError(f"Для тарифа '{stripe_tier}' не настроен price_id")
 
-    frontend_base = (
-        os.getenv("FRONTEND_BASE_URL")
-        or os.getenv("FRONTEND_URL")
-        or "http://localhost:8000"
+    pilot = journey_pilot.enabled_for(session.get("business_id"))
+    frontend_base = checkout_origin() if pilot else (
+        os.getenv("FRONTEND_BASE_URL") or os.getenv("FRONTEND_URL") or "http://localhost:8000"
     ).rstrip("/")
     success_url = f"{frontend_base}/checkout/return?session_id={session_id}&provider=stripe"
-    cancel_url = f"{frontend_base}/checkout/return?session_id={session_id}&provider=stripe&status=cancelled"
+    if pilot and session.get("business_id"):
+        from urllib.parse import quote
+        success_url += "&business_id=" + quote(str(session["business_id"]), safe="")
+    cancel_url = success_url + "&status=cancelled"
     metadata = {
         "checkout_session_id": session_id,
         "entry_point": str(session.get("entry_point") or ""),
@@ -202,8 +209,12 @@ def get_stripe_checkout_session_status(checkout_id: str) -> Dict[str, Any]:
         "id": str(getattr(session, "id", "") or ""),
         "status": str(getattr(session, "status", "") or ""),
         "payment_status": str(getattr(session, "payment_status", "") or ""),
-        "payment_intent": str(getattr(session, "payment_intent", "") or ""),
+        "payment_intent": _stripe_object_id(getattr(session, "payment_intent", None)),
+        "invoice": _stripe_object_id(getattr(session, "invoice", None)),
+        "subscription": _stripe_object_id(getattr(session, "subscription", None)),
+        "customer": _stripe_object_id(getattr(session, "customer", None)),
     }
+
 
 @stripe_bp.route('/api/stripe/create-checkout', methods=['POST'])
 def create_stripe_checkout():
@@ -301,6 +312,10 @@ def create_stripe_checkout():
         
         # Создаём Checkout Session
         try:
+            from urllib.parse import quote
+            pilot = journey_pilot.enabled_for(business_id)
+            return_base = checkout_origin() if pilot else os.getenv("FRONTEND_URL", "http://localhost:8000")
+            branch_query = "&business_id=" + quote(business_id, safe="") if pilot else ""
             checkout_session = stripe.checkout.Session.create(
                 customer=customer.id,
                 payment_method_types=['card'],
@@ -309,8 +324,8 @@ def create_stripe_checkout():
                     'quantity': 1,
                 }],
                 mode='subscription',
-                success_url=f"{os.getenv('FRONTEND_URL', 'http://localhost:8000')}/dashboard?payment=success&session_id={{CHECKOUT_SESSION_ID}}",
-                cancel_url=f"{os.getenv('FRONTEND_URL', 'http://localhost:8000')}/dashboard?payment=cancelled",
+                success_url=f"{return_base}/dashboard?payment=success&session_id={{CHECKOUT_SESSION_ID}}{branch_query}",
+                cancel_url=f"{return_base}/dashboard?payment=cancelled{branch_query}",
                 metadata={
                     'business_id': business_id,
                     'tier': tier
@@ -356,24 +371,45 @@ def stripe_webhook():
         except ValueError as e:
             print(f"❌ Неверный payload: {e}")
             return jsonify({"error": "Неверный payload"}), 400
-        except stripe.error.SignatureVerificationError as e:
+        except stripe.SignatureVerificationError as e:
             print(f"❌ Неверная подпись: {e}")
             return jsonify({"error": "Неверная подпись"}), 400
         
         # Обрабатываем события
+        if not isinstance(event, dict):
+            event = event.to_dict()
         event_type = event['type']
         data = event['data']['object']
         
         print(f"📨 Получено событие Stripe: {event_type}")
         
-        if event_type == 'checkout.session.completed':
+        if event_type in {'checkout.session.completed', 'checkout.session.async_payment_succeeded'}:
+            if data.get('payment_status') != 'paid':
+                return jsonify({'received': True, 'status': 'awaiting_payment'}), 200
             metadata = dict(data.get('metadata') or {})
             checkout_session_id = str(metadata.get('checkout_session_id') or '').strip()
-            if checkout_session_id:
+            if metadata.get('kind') == 'credit_purchase':
+                if data.get('payment_status') != 'paid':
+                    return jsonify({'received': True}), 200
+                from services.credit_topup import apply_credit_purchase
+                db = DatabaseManager()
+                try:
+                    apply_credit_purchase(db.conn.cursor(), payment_id='stripe:' + str(data.get('id') or ''), metadata=metadata, amount=Decimal(str(data.get('amount_total'))) / 100, currency=str(data.get('currency') or '').upper())
+                    db.conn.commit()
+                except Exception:
+                    db.conn.rollback()
+                    raise
+                finally:
+                    db.close()
+            elif checkout_session_id:
                 mark_checkout_paid(
                     checkout_session_id,
-                    provider_payment_id=str(data.get('payment_intent') or data.get('id') or '').strip() or None,
-                    provider_status=str(data.get('payment_status') or data.get('status') or 'paid').strip() or 'paid',
+                    provider_payment_id=_stripe_object_id(data.get('invoice') or data.get('payment_intent') or data.get('id')) or None,
+                    provider_status='paid',
+                    payload_patch={
+                        'stripe_subscription_id': _stripe_object_id(data.get('subscription')),
+                        'stripe_customer_id': _stripe_object_id(data.get('customer')),
+                    },
                 )
                 complete_checkout(checkout_session_id)
             else:
@@ -422,8 +458,11 @@ def stripe_webhook():
         traceback.print_exc()
         return jsonify({"error": str(e)}), 500
 
+
 def handle_checkout_completed(session):
     """Обработка успешного checkout"""
+    if session.get('metadata', {}).get('tier') in {'starter', 'professional', 'concierge'}:
+        return _activate_legacy_paid_checkout(session)
     try:
         business_id = session.get('metadata', {}).get('business_id')
         tier = session.get('metadata', {}).get('tier', 'trial')
@@ -484,6 +523,7 @@ def handle_checkout_completed(session):
         import traceback
         traceback.print_exc()
 
+
 def handle_subscription_created(subscription):
     """Обработка создания подписки"""
     try:
@@ -496,16 +536,16 @@ def handle_subscription_created(subscription):
         
         cursor.execute("""
             UPDATE Businesses 
-            SET stripe_subscription_id = %s,
-                subscription_status = 'active'
-            WHERE id = %s
-        """, (subscription['id'], business_id))
+            SET stripe_subscription_id = %s
+            WHERE id = %s AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '' OR stripe_subscription_id = %s)
+        """, (subscription['id'], business_id, subscription['id']))
         
         db.conn.commit()
         db.close()
         
     except Exception as e:
         print(f"❌ Ошибка обработки subscription.created: {e}")
+
 
 def handle_subscription_updated(subscription):
     """Обработка обновления подписки"""
@@ -560,56 +600,77 @@ def handle_subscription_deleted(subscription):
         print(f"❌ Ошибка обработки subscription.deleted: {e}")
 
 def handle_payment_succeeded(invoice):
-    """Обработка успешного платежа (продление)"""
+    """Grant each paid renewal once; first-cycle credits belong to Checkout."""
+    from services.checkout_session_service import _ensure_subscription_row, _set_user_credits
+    from services.subscription_credit_grant import period_credit_exists
+    if invoice.get('billing_reason') == 'subscription_create':
+        return {'status': 'initial_invoice_handled_by_checkout'}
+    if invoice.get('status') != 'paid' or invoice.get('paid') is False:
+        raise ValueError('Invoice is not paid')
+    details = (invoice.get('parent') or {}).get('subscription_details') or {}
+    subscription_id = _stripe_object_id(invoice.get('subscription') or details.get('subscription'))
+    payment_id = str(invoice.get('id') or '')
+    if not subscription_id or not payment_id:
+        raise ValueError('Invoice subscription/payment identity missing')
+    db = DatabaseManager()
     try:
-        subscription_id = invoice.get('subscription')
-        if not subscription_id:
-            return
-        
-        db = DatabaseManager()
         cursor = db.conn.cursor()
-        
-        # Находим бизнес по subscription_id
-        cursor.execute("SELECT id FROM Businesses WHERE stripe_subscription_id = %s", (subscription_id,))
+        cursor.execute('SELECT id, owner_id, subscription_tier FROM businesses WHERE stripe_subscription_id = %s', (subscription_id,))
         business = cursor.fetchone()
-        
+        recovered_binding = False
         if not business:
-            db.close()
-            return
-        
-        business_id = business[0]
-        
-        # Продлеваем подписку на месяц
-        cursor.execute("""
-            UPDATE Businesses 
-            SET subscription_status = 'active',
-                subscription_ends_at = CURRENT_TIMESTAMP + INTERVAL '1 month'
-            WHERE id = %s
-        """, (business_id,))
-        
-        # Логируем платёж
-        payment_id = str(uuid.uuid4())
-        cursor.execute("""
-            INSERT INTO StripePayments 
-            (id, business_id, stripe_invoice_id, amount, currency, status, subscription_tier)
-            VALUES (%s, %s, %s, %s, %s, %s, %s)
-        """, (
-            payment_id,
-            business_id,
-            invoice['id'],
-            invoice.get('amount_paid', 0),
-            invoice.get('currency', 'usd'),
-            'succeeded',
-            None  # Можно получить из subscription metadata
-        ))
-        
+            metadata = details.get('metadata') or (invoice.get('subscription_details') or {}).get('metadata') or {}
+            checkout_id = str(metadata.get('checkout_session_id') or '')
+            if checkout_id:
+                cursor.execute("""SELECT b.id, b.owner_id, b.subscription_tier
+                               FROM businesses b JOIN checkout_sessions c ON c.business_id = b.id
+                               WHERE c.id = %s AND c.provider = 'stripe' AND c.status = 'completed'
+                                 AND (b.stripe_subscription_id IS NULL OR b.stripe_subscription_id = '' OR b.stripe_subscription_id = %s)""",
+                               (checkout_id, subscription_id))
+                business = cursor.fetchone()
+                recovered_binding = bool(business)
+            if not business:
+                # Other products on this Stripe account are outside LocalOS billing.
+                return {'status': 'unmapped_subscription'}
+        tier = _normalize_checkout_tariff_for_stripe(str(business['subscription_tier']))
+        tariff_id = {'starter': 'starter_monthly', 'professional': 'pro_monthly', 'concierge': 'concierge_monthly'}[tier]
+        user_id = str(business['owner_id'])
+        sub = _ensure_subscription_row(cursor, user_id=user_id, business_id=str(business['id']), tariff_id=tariff_id)
+        cursor.execute('SELECT * FROM subscriptions WHERE id = %s FOR UPDATE', (sub['id'],))
+        sub = cursor.fetchone()
+        if period_credit_exists(cursor, user_id=user_id, external_id=payment_id):
+            db.conn.commit()
+            return {'status': 'active', 'deduplicated': True}
+        period_start = datetime.fromtimestamp(invoice['period_start'], timezone.utc)
+        period_end = datetime.fromtimestamp(invoice['period_end'], timezone.utc)
+        if period_end <= period_start:
+            raise ValueError('Invalid invoice period')
+        _set_user_credits(cursor, user_id=user_id, subscription_id=str(sub['id']), tariff_id=tariff_id,
+                          external_id=payment_id, period_start=period_start, period_end=period_end)
+        cursor.execute("""UPDATE subscriptions SET status = 'active', tariff_id = %s,
+                       period_start = CASE WHEN next_billing_date IS NULL OR next_billing_date <= %s THEN %s ELSE period_start END,
+                       next_billing_date = GREATEST(next_billing_date, %s), last_payment_id = %s,
+                       retry_count = 0, next_retry_at = NULL, updated_at = CURRENT_TIMESTAMP WHERE id = %s""",
+                       (tariff_id, period_end, period_start, period_end, payment_id, sub['id']))
+        cursor.execute("""UPDATE businesses SET subscription_status = 'active',
+                       subscription_ends_at = GREATEST(subscription_ends_at, %s),
+                       updated_at = CURRENT_TIMESTAMP WHERE id = %s""", (period_end, business['id']))
+        if recovered_binding:
+            cursor.execute("UPDATE businesses SET stripe_subscription_id = %s WHERE id = %s AND (stripe_subscription_id IS NULL OR stripe_subscription_id = '')", (subscription_id, business['id']))
+        cursor.execute('SELECT id FROM stripepayments WHERE stripe_invoice_id = %s LIMIT 1', (payment_id,))
+        if not cursor.fetchone():
+            cursor.execute("""INSERT INTO stripepayments
+                           (id, business_id, stripe_invoice_id, amount, currency, status, subscription_tier)
+                           VALUES (%s, %s, %s, %s, %s, 'succeeded', %s)""",
+                           (str(uuid.uuid4()), business['id'], payment_id, invoice.get('amount_paid', 0), invoice.get('currency', 'usd'), tier))
         db.conn.commit()
+        return {'status': 'active', 'payment_id': payment_id}
+    except Exception:
+        db.conn.rollback()
+        raise
+    finally:
         db.close()
-        
-        print(f"✅ Платёж успешен, подписка продлена для бизнеса {business_id}")
-        
-    except Exception as e:
-        print(f"❌ Ошибка обработки payment.succeeded: {e}")
+
 
 def handle_payment_failed(invoice):
     """Обработка неудачного платежа"""
@@ -692,3 +753,42 @@ def stripe_cancel():
         "success": False,
         "message": "Оплата отменена"
     })
+
+
+def _stripe_object_id(value) -> str:
+    if isinstance(value, dict):
+        return str(value.get('id') or '')
+    return str(getattr(value, 'id', value) or '')
+
+
+
+def _activate_legacy_paid_checkout(session):
+    from services.checkout_session_service import activate_subscription_from_checkout, _ensure_subscription_row
+    from services.subscription_credit_grant import period_credit_exists
+    if session.get('payment_status') != 'paid':
+        return
+    metadata = session.get('metadata') or {}
+    business_id = str(metadata.get('business_id') or '')
+    tariff_id = {'starter': 'starter_monthly', 'professional': 'pro_monthly', 'concierge': 'concierge_monthly'}[metadata['tier']]
+    payment_id = _stripe_object_id(session.get('invoice') or session.get('payment_intent') or session.get('id'))
+    db = DatabaseManager()
+    try:
+        cursor = db.conn.cursor()
+        cursor.execute('SELECT owner_id FROM businesses WHERE id = %s', (business_id,))
+        business = cursor.fetchone()
+        if not business:
+            raise ValueError('Checkout business not found')
+        user_id = str(business['owner_id'])
+        _ensure_subscription_row(cursor, user_id=user_id, business_id=business_id, tariff_id=tariff_id)
+        if not period_credit_exists(cursor, user_id=user_id, external_id=payment_id):
+            activate_subscription_from_checkout({
+                'provider': 'stripe', 'tariff_id': tariff_id, 'provider_payment_id': payment_id,
+                'payload_json': {'stripe_subscription_id': _stripe_object_id(session.get('subscription')),
+                                 'stripe_customer_id': _stripe_object_id(session.get('customer'))},
+            }, user_id, business_id, cursor)
+        db.conn.commit()
+    except Exception:
+        db.conn.rollback()
+        raise
+    finally:
+        db.close()

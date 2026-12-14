@@ -17,7 +17,7 @@ import {
 	Target,
 	Users,
 } from 'lucide-react';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
 	Area,
@@ -272,7 +272,9 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
-  const [historyMonths, setHistoryMonths] = useState(6);
+  const dashboardRequest = useRef(0);
+  const historyRequest = useRef(0);
+  const [historyMonths, setHistoryMonths] = useState(3);
   const [history, setHistory] = useState<FinanceHistoryPoint[]>([]);
   const [impact, setImpact] = useState<FinanceImpact | null>(null);
   const [selectedMetric, setSelectedMetric] = useState<FinanceMetricKey | null>(null);
@@ -328,6 +330,8 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
   });
 
   const loadDashboard = useCallback(async () => {
+    const request = ++dashboardRequest.current;
+    const historyVersion = ++historyRequest.current;
     if (!currentBusinessId) return;
     setLoading(true);
     setMessage(null);
@@ -345,17 +349,21 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
         { headers: { Authorization: `Bearer ${token}` } },
       );
       const data = await response.json();
+      if (request !== dashboardRequest.current) return;
       if (!data.success) {
         setMessage(data.error || 'Не удалось загрузить финансовые данные');
         return;
       }
       setDashboard(data);
-      setHistory(data.period_history || []);
+      if (historyVersion === historyRequest.current) {
+        setHistoryMonths(periodPreset === 'last_3_months' ? 3 : 0);
+        setHistory(data.period_history || []);
+      }
       setImpact(data.action_impact || null);
     } catch (error) {
-      setMessage('Ошибка соединения с сервером');
+      if (request === dashboardRequest.current) setMessage('Ошибка соединения с сервером');
     } finally {
-      setLoading(false);
+      if (request === dashboardRequest.current) setLoading(false);
     }
   }, [currentBusinessId, period.end, period.start, periodPreset]);
 
@@ -377,16 +385,19 @@ export const FinanceFirstStep: React.FC<FinanceFirstStepProps> = ({ currentBusin
 
   const loadHistory = useCallback(async (months: number) => {
     if (!currentBusinessId) return;
-    setHistoryMonths(months);
+    const request = ++historyRequest.current;
     try {
       const token = browserBearerToken();
       const response = await fetch(`/api/finance/history?business_id=${currentBusinessId}&months=${months}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
       const data = await response.json();
-      if (data.success) setHistory(data.history || []);
-    } catch (error) {
-      setMessage('Не удалось загрузить историю периодов');
+      if (request !== historyRequest.current) return;
+      if (!response.ok || !data.success) throw new Error('history');
+      setHistory(data.history || []);
+      setHistoryMonths(months);
+    } catch {
+      if (request === historyRequest.current) setMessage('Не удалось загрузить историю периодов');
     }
   }, [currentBusinessId]);
 
@@ -1337,7 +1348,7 @@ const FinanceRevenueChart: React.FC<{
         </div>
         <div className="flex gap-1">
           {[3, 6, 12].map((item) => (
-            <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
+            <Button key={item} size="sm" aria-pressed={months === item} variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
               {item} {copy.months}
             </Button>
           ))}
@@ -1876,7 +1887,7 @@ const HistoryPanel: React.FC<{
         <span>История периодов</span>
         <div className="flex gap-1">
           {[3, 6, 12].map((item) => (
-            <Button key={item} size="sm" variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
+            <Button key={item} size="sm" aria-pressed={months === item} variant={months === item ? 'default' : 'outline'} onClick={() => onChangeMonths(item)}>
               {item} мес.
             </Button>
           ))}

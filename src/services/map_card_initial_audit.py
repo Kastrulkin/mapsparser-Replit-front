@@ -210,15 +210,50 @@ def enqueue(cursor, run, user_id, provider, method, url='', paid_consent=False, 
     return {**payload, 'id': audit_id}
 
 
+def linked_map_providers(cursor, business_id):
+    """A linked profile is evidence of presence even without a saved public URL."""
+    cursor.execute("""SELECT to_regclass('externalbusinessaccounts') IS NOT NULL AS accounts,
+        to_regclass('business_company_links') IS NOT NULL
+        AND to_regclass('company_external_profiles') IS NOT NULL AS registry""")
+    tables = cursor.fetchone()
+    sources = set()
+    if tables["accounts"]:
+        cursor.execute("""SELECT source FROM externalbusinessaccounts
+            WHERE business_id=%s AND is_active AND NULLIF(btrim(external_id),'') IS NOT NULL
+                AND source IN ('google_business', 'yandex_business', '2gis')""", (business_id,))
+        sources.update(row["source"] for row in cursor.fetchall())
+    if tables["registry"]:
+        cursor.execute("""SELECT p.provider AS source FROM business_company_links b
+            JOIN company_external_profiles p ON p.company_location_id=b.company_location_id
+            WHERE b.business_id=%s AND b.is_primary AND p.status <> 'archived'""", (business_id,))
+        sources.update(row["source"] for row in cursor.fetchall())
+    return {provider for provider, aliases in {
+        "yandex": {"yandex", "yandex_maps", "yandex_business", "apify_yandex"},
+        "google": {"google", "google_maps", "google_business", "apify_google"},
+        "2gis": {"2gis", "two_gis", "apify_2gis"},
+    }.items() if sources & aliases}
+
+
+def _recent_map_observation(cursor, business_id, provider):
+    cursor.execute("""SELECT a.id, a.payload_json FROM agent_artifacts a
+        JOIN agent_runs r ON r.id=a.run_id JOIN businesses b ON b.id=r.business_id
+        WHERE r.business_id=%s AND a.artifact_type=%s AND a.payload_json->>'provider'=%s
+          AND a.created_at>=NOW()-INTERVAL '30 days'
+          AND a.created_at>=COALESCE(b.updated_at,'-infinity'::timestamptz)
+        ORDER BY a.created_at DESC, a.id DESC LIMIT 1""", (business_id, ARTIFACT, provider))
+    row = cursor.fetchone()
+    return {**record(row['payload_json']), 'id': str(row['id'])} if row else None
+
+
 def confirm_not_created(cursor, run, user_id, provider):
-    if provider not in ('yandex','2gis'):
-        raise ValueError('Отметка доступна для ещё не созданной карточки Яндекса или 2ГИС.')
-    card = next(c for c in view(cursor, str(run['business_id']))['cards'] if c['provider'] == provider)
-    if card.get('url'):
-        raise ValueError('Уже есть ссылка карточки. Сначала проверьте её, чтобы не потерять существующие данные.')
+    if not isinstance(provider, str) or provider not in LABELS:
+        raise ValueError('Выберите площадку.')
     cursor.execute('SELECT pg_advisory_xact_lock(hashtext(%s))', ('map-not-created:'+str(run['business_id'])+provider,))
-    saved = next((a for a in items(cursor, str(run['business_id'])) if a['provider'] == provider and a.get('status') == 'not_created'), None)
-    if saved:
+    card = next(c for c in view(cursor, str(run['business_id']))['cards'] if c['provider'] == provider)
+    if card.get('url') or provider in linked_map_providers(cursor, str(run['business_id'])):
+        raise ValueError('Карточка уже известна LocalOS. Сначала проверьте существующую карточку.')
+    saved = _recent_map_observation(cursor, str(run['business_id']), provider)
+    if saved and saved.get('status') == 'not_created' and saved.get('method') == 'owner_confirmation':
         return saved
     payload = {'provider':provider,'method':'owner_confirmation','status':'not_created',
                'observed_at':now(),'confirmed_by':str(user_id),'url':'',

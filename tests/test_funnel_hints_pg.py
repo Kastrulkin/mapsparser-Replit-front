@@ -156,7 +156,7 @@ def test_requests_require_current_evidence_and_survive_global_opt_out(local_funn
     assert client.get(today).json["offer"] is not None
     assert client.post(prefs, json={"enabled": False}).status_code == 200
     payload = client.get(today).json
-    assert payload["offer"] is None
+    assert payload["offer"] is None and payload["enabled"] is False
     assert [row["id"] for row in payload["orders"]] == [order["id"]]
     assert client.get(reviews).json["orders"][0]["id"] == order["id"]
     change = {"action": "set_status", "kind": "review_replies", "id": order["id"], "revision": order["revision"], "status": "in_progress"}
@@ -178,3 +178,56 @@ def test_production_hint_scope_requires_the_pilot_id(monkeypatch):
     monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "point")
     assert funnel_hints.allowed_scope("point")
     assert not funnel_hints.allowed_scope("foreign")
+
+
+def test_next_content_step_is_scoped_rechecked_and_suppressed(local_funnel):
+    client, db, _ = local_funnel
+    url = "/api/operator/funnel-hints?business_id=point&surface=content"
+    with db.cursor() as cursor:
+        cursor.execute("""
+            DELETE FROM social_posts;
+            CREATE TEMP TABLE usernews(id TEXT,business_id TEXT,generated_text TEXT,approved INT,
+                created_at TIMESTAMPTZ DEFAULT NOW(),updated_at TIMESTAMPTZ DEFAULT NOW());
+            CREATE TEMP TABLE contentplans(id TEXT,business_id TEXT,plan_status TEXT,period_end DATE,
+                updated_at TIMESTAMPTZ DEFAULT NOW());
+            ALTER TABLE social_posts ADD COLUMN content_plan_id TEXT, ADD COLUMN approved_at TIMESTAMPTZ,
+                ADD COLUMN external_account_id TEXT, ADD COLUMN media_json JSONB DEFAULT '[]';
+            CREATE TEMP TABLE externalbusinessaccounts(business_id TEXT,source TEXT,is_active BOOLEAN);
+            INSERT INTO usernews(id,business_id,generated_text,approved)
+                VALUES ('own','point','Новая услуга',0),('else','foreign','Не наш текст',1);
+        """)
+    db.commit()
+    assert client.get(url).json["offer"] is None
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE usernews SET approved=1 WHERE id='own'")
+    db.commit()
+    plan = client.get(url).json["offer"]
+    assert plan["kind"] == "prepare_content_plan"
+    with db.cursor() as cursor:
+        cursor.execute("""
+            INSERT INTO contentplans VALUES ('plan','point','generated',CURRENT_DATE+7);
+            INSERT INTO social_posts(id,business_id,platform,content_plan_id,status,approved_at)
+                VALUES ('p','point','vk','plan','approved',NOW());
+            INSERT INTO externalbusinessaccounts VALUES ('foreign','vk',TRUE);
+        """)
+    db.commit()
+    assert client.post(url, json={**plan,"action":"accept"}).status_code == 409
+    channel = client.get(url).json["offer"]
+    assert channel["kind"] == "connect_publication_channels" and channel["platform"] == "vk"
+    with db.cursor() as cursor:
+        cursor.execute("""
+            INSERT INTO externalbusinessaccounts VALUES ('point','vk_group',TRUE);
+            INSERT INTO social_posts(id,business_id,status,published_at,base_text)
+              SELECT i::text,'point','published',NOW(),'Пост '||i FROM generate_series(1,3) i;
+        """)
+    db.commit()
+    assert client.get(url).json["offer"] is None
+    with db.cursor() as cursor:
+        cursor.execute("""INSERT INTO journey_actions (id,business_id,entity_type,action_type,status,completed_at)
+            VALUES ('00000000-0000-0000-0000-000000000003','point','today_map_work','update_yandex_services','completed',NOW())""")
+    db.commit()
+    video = client.get(url).json["offer"]
+    assert video["kind"] == "video_ideas"
+    assert client.post(url,json={**video,"action":"accept"}).status_code == 200
+    assert client.get(url).json["offer"] is None
+    assert client.get(url).json["orders"][0]["status"] == "ready"

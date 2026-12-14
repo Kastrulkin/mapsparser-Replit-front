@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { promotionGoal } from '@/lib/promotionAnalytics';
+import { submitPublicLead } from '@/lib/submitPublicLead';
 import { promotionAttribution, type PromotionPage } from '@/content/promotionContent';
 
 
@@ -39,7 +40,7 @@ export function PromotionLeadDialog({ page, english, label, className }: {
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (lock.current || !consent) return;
+    if (lock.current || status === 'success' || !consent) return;
     const digits = phone.replace(/\D/g, '').length;
     if (!name.trim() || !/^[+0-9() .−-]+$/.test(phone.trim()) || digits < 7 || digits > 15) {
       setValidation(l('Укажите имя и телефон: от 7 до 15 цифр, можно с кодом страны.', 'Enter your name and a phone number with 7 to 15 digits, including the country code if needed.'));
@@ -51,12 +52,7 @@ export function PromotionLeadDialog({ page, english, label, className }: {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 20000);
     try {
-      const response = await fetch('/api/public/contact', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: controller.signal,
-        body: JSON.stringify({ request_kind: 'promotion', name: name.trim(), phone: phone.trim(), direction: page.key, page: page.path, attribution: attribution.current, personal_data_consent: true }),
-      });
-      const result: unknown = await response.json();
-      if (!response.ok || !result || typeof result !== 'object' || !('success' in result) || result.success !== true) throw new Error('delivery_failed');
+      await submitPublicLead({ request_kind: 'promotion', name: name.trim(), phone: phone.trim(), direction: page.key, page: page.path, attribution: attribution.current, personal_data_consent: true }, 'delivery_failed', controller.signal);
       setStatus('success');
       promotionGoal('promotion_request_accepted', page.key);
     } catch { setStatus('error'); promotionGoal('promotion_request_error', page.key); }

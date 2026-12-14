@@ -299,7 +299,7 @@ def get_allowed_content_plan_horizons(business_id: str) -> list[int]:
     if info.get('is_superadmin'):
         return [14, 30, 60, 90]
     tier = _normalize_tier(info.get('tier'))
-    if tier in {'concierge', 'elite'}:
+    if info.get('is_paid') or tier in PAID_TIERS and info.get('status') in ACTIVE_SUBSCRIPTION_STATUSES and not info.get('subscription_expired'):
         return [14, 30, 60, 90]
     if tier in {'starter', 'professional', 'promo'}:
         return [14, 30]

@@ -19,6 +19,7 @@ export type PriorityProposal = { id: string; flow: TodayPreference['primary_flow
 type ProblemLocation = { business_id: string; business_name: string; problem?: string; data_health_status?: string; focus_action?: Mission | null };
 export type TodayOverview = {
   registration_map_check?: RegistrationMapCheck | null;
+  branch_workspace_id?: string;
   branch_setup?: BranchSetup;
   map_work?: MapWorkOverview;
   map_work_unavailable?: boolean;

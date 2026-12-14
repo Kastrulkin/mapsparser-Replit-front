@@ -146,7 +146,7 @@ describe('TodayPage', () => {
 
     expect(await screen.findByText('Requiere tu decisión')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Проверьте подготовленный ответ' })).toBeVisible();
-    fireEvent.click(screen.getByText('Mostrar más'));
+    fireEvent.click(screen.getByText('Otras tareas'));
     expect(screen.getByText('Выберите следующий шаг')).toBeInTheDocument();
     expect(vi.mocked(newAuth.makeRequest)).toHaveBeenCalledTimes(1);
     expect(vi.mocked(newAuth.makeRequest)).toHaveBeenCalledWith('/operator/today?scope_type=business&scope_id=business-1', { method: 'GET' });
@@ -531,7 +531,7 @@ describe('TodayPage', () => {
     expect(screen.getByText('Сравнение показателей по неделям: загрузите сводку')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Что сделали' })).toBeVisible();
     expect(screen.queryByText('Контент-план создан')).not.toBeInTheDocument();
-    expect(within(screen.getByRole('region', { name: 'Пульс сообщества' })).getByText('Вопрос из Telegram')).toBeVisible();
+    expect(within(screen.getByRole('region', { name: 'Что обсуждают в ваших источниках' })).getByText('Вопрос из Telegram')).toBeVisible();
     expect(screen.getByText('Источник финансовых данных:', { exact: false })).toBeInTheDocument();
     expect(screen.getByText('Источник не указан', { exact: false })).toBeInTheDocument();
     expect(container.textContent).not.toMatch(/выбранного контура|ритм данных|финансовую картину|точки роста|доказательные рекомендации|путь роста/i);

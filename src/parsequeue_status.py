@@ -8,6 +8,7 @@ STATUS_COMPLETED = "completed"
 STATUS_ERROR = "error"
 STATUS_CAPTCHA = "captcha"
 STATUS_PAUSED = "paused"
+STATUS_AWAITING_REGISTRATION_EMAIL = "awaiting_registration_email"
 
 # Все канонические статусы (для валидации/подсказок)
 STATUSES = frozenset({
@@ -17,6 +18,7 @@ STATUSES = frozenset({
     STATUS_ERROR,
     STATUS_CAPTCHA,
     STATUS_PAUSED,
+    STATUS_AWAITING_REGISTRATION_EMAIL,
 })
 
 # При чтении: считаем задачу «завершённой», если статус completed или legacy done
