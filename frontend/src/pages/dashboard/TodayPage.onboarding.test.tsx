@@ -176,3 +176,34 @@ describe('Today for a newly registered business', () => {
     expect(await screen.findByText(/Часть рабочих данных временно недоступна.*Контент/)).toBeVisible();
   });
 });
+
+describe('pilot work arriving from the production workspace', () => {
+  const now = new Date().toISOString();
+  const overview = {
+    ...empty, as_of: now,
+    focus_action: {id:'growth:cards',screen:'cards',title:'Обновите данные Яндекс',priority:125},
+    work_sections: {
+      needs_decision: [{id:'attention:growth:cards',entity_id:'growth:cards',entity_type:'attention',flow:'maps',title:'Обновите данные Яндекс',status:'needs_review'}],
+      continue_work: [{id:'canonical_work:parse:queue-1',entity_id:'parse:queue-1',kind:'map_refresh',status:'queued',title:'Обновляет данные карточки'}],
+      results:[]
+    }
+  };
+  it.each(['running','completed'])('replaces duplicate prompts with the %s registration check', async status => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({...overview, registration_map_check:{
+      id:'queue-1', status, updated_at:now, listing_url:'https://yandex.ru/maps/org/1234567890/',result:{reviews:74}
+    }});
+    renderPage();
+    expect(await screen.findByText(status==='running' ? 'Проверяем карточку на Яндекс Картах' : 'Собрали данные карточки на Яндекс Картах')).toBeVisible();
+    expect(screen.queryByText('Обновите данные Яндекс')).not.toBeInTheDocument();
+    expect(screen.queryByText('Обновляет данные карточки')).not.toBeInTheDocument();
+  });
+
+  it('keeps other jobs and approvals visible during the check', async () => {
+    vi.mocked(newAuth.makeRequest).mockResolvedValue({...overview, registration_map_check:{
+      id:'another', status:'running',updated_at:now,listing_url:'https://yandex.ru/maps/org/1234567890/'
+    }, work_sections: {...overview.work_sections,needs_decision:[{id:'journey_action:approval',flow:'maps',title:'Согласуйте публикацию',status:'needs_review'}]}});
+    renderPage();
+    expect(await screen.findByText('Согласуйте публикацию')).toBeVisible();
+    expect(screen.getByText('Обновляет данные карточки')).toBeVisible();
+  });
+});

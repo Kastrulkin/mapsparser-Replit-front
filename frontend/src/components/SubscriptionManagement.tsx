@@ -95,6 +95,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
   const submitting = useRef(false);
   const [review, setReview] = useState<{ business: string; tier: string } | null>(null);
   const [returnMessage, setReturnMessage] = useState('');
+  const [failedCheckout, setFailedCheckout] = useState('');
   const [checkAgain, setCheckAgain] = useState(0);
   const { language, t } = useLanguage();
 
@@ -235,6 +236,7 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
     const session = searchParams.get('checkout_session');
     const returning = searchParams.get('yookassa_return') === '1' || window.location.pathname.endsWith('/billing/return');
     setReturnMessage('');
+    setFailedCheckout('');
     if (paymentStatus === 'cancelled') {
       setReturnMessage(ru ? 'Оплата отменена.' : 'Payment cancelled.');
       return;
@@ -265,11 +267,15 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
             const target = new URL(destination, window.location.origin);
             if (target.searchParams.has('business_id') && target.searchParams.get('business_id') !== businessId) return;
             window.sessionStorage.removeItem('localos_checkout_return_to');
-            window.location.replace(destination);
+            if (target.pathname.startsWith('/dashboard/') && !target.searchParams.has('business_id')) {
+              target.searchParams.set('business_id', businessId);
+              window.location.replace(target.pathname + target.search + target.hash);
+            } else window.location.replace(destination);
           }
           return;
         }
         if (['failed', 'expired', 'cancelled', 'canceled'].includes(checkout.status)) {
+          setFailedCheckout(session);
           setReturnMessage(ru ? 'Платёж не завершён. Проверьте условия перед новой оплатой.' : 'Payment not completed. Review your plan before paying again.');
         } else {
           setReturnMessage(ru ? 'Ждём подтверждения оплаты. Не платите повторно.' : 'Awaiting payment confirmation. Do not pay again.');
@@ -541,6 +547,10 @@ export const SubscriptionManagement = ({ businessId, business }: { businessId: s
     <div className="space-y-8">
       {returnMessage && <div className="space-y-2 rounded-xl border bg-card p-4">
         <p role="status">{returnMessage}</p>
+        {businessId && failedCheckout && failedCheckout === searchParams.get('checkout_session') &&
+          <Button variant="link" asChild><a href={'/dashboard/today?business_id=' + encodeURIComponent(businessId)}>
+            {language === 'ru' ? 'Вернуться на «Сегодня»' : 'Back to Today'}
+          </a></Button>}
         {searchParams.has('checkout_session') && <Button variant="outline" onClick={() => setCheckAgain(value => value + 1)}>{language === 'ru' ? 'Проверить статус' : 'Check status'}</Button>}
       </div>}
       <Dialog open={Boolean(chosen)} onOpenChange={open => { if (!open && !processing) setReview(null); }}>

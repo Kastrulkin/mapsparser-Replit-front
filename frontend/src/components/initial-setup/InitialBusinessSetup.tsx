@@ -836,8 +836,13 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       {item.message !== 'Уточнение по настройке' && <p className="ml-auto w-fit max-w-[85%] break-words rounded-2xl bg-primary px-4 py-3 text-primary-foreground">{item.message}</p>}
       <SetupReply><p>{item.reply}</p></SetupReply>
     </div>)}
-    {state && <SetupRunProgress state={state} sourceActions={source => <SourceActions
-      source={source} state={state} send={send} busy={busy} />}>
+    {state && <SetupRunProgress state={state} sourceActions={source => <>
+      {Boolean(check?.result?.reviews) && source.provider === 'yandex' && !source.competitor
+        && source.status === 'ready' && !source.review_import && <p className="text-sm text-muted-foreground">
+          На карте видно количество отзывов. Загрузите тексты, чтобы мы нашли отзывы без ответа.
+        </p>}
+      <SourceActions source={source} state={state} send={send} busy={busy} />
+    </>}>
       <SeoReplies state={state} send={send} busy={busy} error={error} />
       {state.facts.length > 0 && <SetupReply>
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
@@ -846,7 +851,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       <PhotoReply photos={state.photo_report} send={state.can_edit ? send : undefined} busy={busy} />
     </SetupRunProgress>}
     {error && <SetupReply><p role="alert" className="text-destructive">{error}</p></SetupReply>}
-    {notice && !run.working && !(state?.saved && notice.startsWith('Данные сохранены.')) && <SetupReply><p role="status">{notice}</p></SetupReply>}
+    {notice && !run.working && !(run.review && notice === 'Подготовка черновика запущена.') && !(state?.saved && notice.startsWith('Данные сохранены.')) && <SetupReply><p role="status">{notice}</p></SetupReply>}
     {!check && state && !run.working && run.waitingForSource && <SetupReply><p>Для черновика нужна ссылка, которую получится прочитать. Попробуйте сайт или соцсеть.</p></SetupReply>}
     {state && canPrepare && (hasAddedSources || run.preparingFailed || hasResults || hasCompanyDetails || activity.length > 0) && <SetupReply>
       <p>{run.preparingFailed ? 'Не удалось подготовить черновик.' : hasAddedSources ? 'Есть ссылки для чтения.' : 'Можно подготовить черновик кабинета.'}</p>

@@ -173,7 +173,7 @@ export function SetupRunProgress({ state, sourceActions, children }: {
     : run.checkingReviews ? 'Загружаем отзывы с Яндекс Карт…'
     : run.checkingSite ? 'Проверяем SEO сайта…'
     : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
-    : run.checkingPhotos ? 'Распознаём фотографии для карт…'
+    : run.checkingPhotos ? 'Проверяем фотографии для карт. Можно уйти со страницы и вернуться к черновику в Чате.'
     : run.searchingOpportunities ? (state.opportunities?.phase === 'map'
       ? 'Ищем партнёров на карте в радиусе 2 км…'
       : state.opportunities?.phase === 'creators' ? 'Проверяем каталог блогеров…'

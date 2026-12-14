@@ -21,7 +21,7 @@ import { newAuth } from '@/lib/auth_new';
 import { readLeadJourneyToken, resolveStoredLeadJourney } from '@/lib/leadJourney';
 import { cn } from '@/lib/utils';
 import { todayClarityCopy } from '@/i18n/todayClarityCopy';
-import { isInternalCreatorGap, isPreparedPost, todayResultHighlights, workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
+import { hasFirstMapCheck, isInternalCreatorGap, isPreparedPost, todayResultHighlights, workSections, workRoute, statusKey, validDate, needsHuman } from './todayWorkModel';
 import { localizedFocusAction, localizedGrowthText } from './progressPageCopy';
 
 type DashboardContext = { currentBusinessId?: string | null; controlScope?: ControlScope | null; onControlScopeChange?: (scope: ControlScope) => void; onBusinessChange?: (businessId: string) => void };
@@ -325,7 +325,10 @@ export const TodayPage = () => {
     navigate(missionRoute(selectedMission));
   };
 
-  const mission = isInternalCreatorGap(overview?.focus_action) ? null : missionCopy(language, overview?.focus_action, copy);
+  const observedAt = validDate(overview?.as_of) ? Date.parse(overview?.as_of || '') : Date.now();
+  const duplicateCheck = workspacePilot && overview?.focus_action?.id === 'growth:cards'
+    && hasFirstMapCheck(overview, observedAt);
+  const mission = duplicateCheck || isInternalCreatorGap(overview?.focus_action) ? null : missionCopy(language, overview?.focus_action, copy);
   const emptyPrimaryMissions: Partial<Record<TodayPreference['primary_flow'], Mission>> = {
     content: { ...operationalCopy.emptyMissions.content, expected_outcome: '', cta_label: operationalCopy.emptyMissions.content.cta, screen: 'content' },
     influencers: { ...operationalCopy.emptyMissions.influencers, expected_outcome: '', cta_label: operationalCopy.emptyMissions.influencers.cta, screen: 'influencers' },
@@ -339,7 +342,6 @@ export const TodayPage = () => {
     ? emptyPrimaryMissions[preferredFlow]
     : null;
   const ui = todayClarityCopy(language);
-  const observedAt = validDate(overview?.as_of) ? Date.parse(overview?.as_of || '') : Date.now();
   const sections = workSections(overview || {}, observedAt, workspacePilot);
   const primaryItem = sections.primary;
   const journeyAction = overview?.journey_actions?.find(action => action.business_id === currentBusinessId && controlScope?.kind !== 'network' && !isInternalCreatorGap(action) && !['completed', 'superseded', 'cancelled'].includes(action.status));

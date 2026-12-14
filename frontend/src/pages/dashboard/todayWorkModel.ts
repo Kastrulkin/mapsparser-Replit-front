@@ -109,13 +109,29 @@ export const todayResultHighlights = (overview: TodayOverview, results: TodayIte
   return { items: recent, recent: recent.length > 0 };
 };
 
+// The first snapshot owns this prompt while it runs and on the day it arrives.
+// Unrelated approvals and subsequent map maintenance must stay visible.
+export function hasFirstMapCheck(overview: TodayOverview, observedAt: number) {
+  const check = overview.registration_map_check;
+  if (!check) return Boolean(overview.branch_setup);
+  if (check.status === 'running') return true;
+  return validDate(check.updated_at) && Math.abs(observedAt - Date.parse(check.updated_at)) < 86_400_000;
+}
+
 export const workSections = (overview: TodayOverview, observedAt: number, workspacePilot = false) => {
   const sections = overview.work_sections;
+  const firstCheck = workspacePilot && hasFirstMapCheck(overview, observedAt);
+  const queueId = overview.registration_map_check?.id;
   const current = sections
     ? [...(sections.needs_decision || []).filter(item => !isPreparedPost(item)).map(item => ({ ...item, requires_decision: true })), ...(sections.continue_work || [])]
     : overview.active_work || [];
   const unique = [...new Map([...current].reverse().map(item => [workIdentity(item), { ...item, status: item.work_status || item.status }])).values()]
     .filter(item => !completedStatuses.has(item.status || '') && !isPreparedPost(item) && !isInternalCreatorGap(item))
+    .filter(item => {
+      if (!firstCheck) return true;
+      if (item.id === 'attention:growth:cards' || item.id === 'growth:cards') return false;
+      return !queueId || (item.id !== 'canonical_work:parse:' + queueId && item.id !== 'parse:' + queueId);
+    })
     .filter(item => !(workspacePilot && (overview.branch_setup || overview.registration_map_check))
       || !(item.message_code === 'add_provider' || item.id.endsWith(':select-provider') || item.id === 'growth:settings'));
   const ordered = orderWork(unique, overview.preference?.primary_flow, observedAt);

@@ -40,6 +40,11 @@ describe('payment provider follows the selected interface language', () => {
       <LanguageProvider><SubscriptionManagement businessId="business-1" business={{ subscription_tier: 'starter', subscription_status: 'active' }} /></LanguageProvider>
     </MemoryRouter>);
     expect(await screen.findByText(message)).toBeVisible();
+    if (status === 'cancelled') {
+      expect(screen.getByRole('link', { name: 'Back to Today' })).toHaveAttribute('href', '/dashboard/today?business_id=business-1');
+    } else {
+      expect(screen.queryByRole('link', { name: 'Back to Today' })).not.toBeInTheDocument();
+    }
     expect(request.mock.calls.some(([url]) => String(url).includes('session/start'))).toBe(false);
   });
 
