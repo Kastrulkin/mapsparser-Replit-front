@@ -77,6 +77,25 @@ it('retains the map result as the progress moves from SEO to partner search and 
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
 });
 
+it('describes the current registration phase once, then shows a single service name', async () => {
+  const view = render(<MemoryRouter><LanguageProvider><InitialSetupChat businessId="check" isStaff={false} onExit={vi.fn()} setup={{
+    state: { ...base, sources: [{ ...card, review_import: { status: 'running' } }] },
+    available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: true,
+    send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
+    registrationCheck: {
+      id: 'map-check', business_id: 'check', status: 'completed', updated_at: '2026-12-14T12:00:00Z',
+      listing_url: card.url, result: { reviews: 74, review_texts: 74, details_status: 'running' },
+    },
+  }} /></LanguageProvider></MemoryRouter>);
+  expect(await screen.findByText('Загружаем услуги с Яндекс Карт.')).toBeVisible();
+  expect(screen.queryByText(/Загружаем отзывы с Яндекс/)).not.toBeInTheDocument();
+  view.rerender(pending({ ...base, seo_dirty: false, seo_prepared: true, draft_ready: true,
+    services: [{ key: 'hair', original: 'Стрижка', description: '', proposed: 'Стрижка',
+      proposed_description: 'Стрижка — Оливер, Санкт-Петербург.', keywords: [term] }],
+  }));
+  expect(screen.getByText('Предлагаем · Стрижка — Оливер, Санкт-Петербург.')).toBeVisible();
+});
+
 it('shows imported texts separately from the public counter in chat', async () => {
   render(<MemoryRouter><LanguageProvider><InitialSetupChat businessId="check" isStaff={false} onExit={vi.fn()} setup={{
     state: null, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,

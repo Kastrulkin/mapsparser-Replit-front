@@ -159,7 +159,8 @@ function workingText(source: SetupProgressSource) {
   return 'Читаем ' + setupSourceLabel(source) + '…';
 }
 
-export function SetupRunProgress({ state, sourceActions, children }: {
+export function SetupRunProgress({ state, sourceActions, children, registrationLoading = false }: {
+  registrationLoading?: boolean;
   state: SetupRunState;
   sourceActions: (source: SetupProgressSource) => ReactNode;
   children?: ReactNode;
@@ -170,7 +171,7 @@ export function SetupRunProgress({ state, sourceActions, children }: {
   const current = state.sources.find(source => source.status === 'running')
     || state.sources.find(source => source.status === 'queued');
   const workingMessage = current ? workingText(current)
-    : run.checkingReviews ? 'Загружаем отзывы с Яндекс Карт…'
+    : run.checkingReviews && !registrationLoading ? 'Загружаем отзывы с Яндекс Карт…'
     : run.checkingSite ? 'Проверяем SEO сайта…'
     : run.drafting ? 'Подбираем запросы для услуг и готовим новые названия и описания…'
     : run.checkingPhotos ? 'Проверяем фотографии для карт. Можно уйти со страницы и вернуться к черновику в Чате.'

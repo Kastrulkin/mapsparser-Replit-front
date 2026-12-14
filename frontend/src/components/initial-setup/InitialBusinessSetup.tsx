@@ -600,6 +600,13 @@ function PhotoReply({ photos, send, busy }: {
   </SetupReply>;
 }
 
+function servicePreview(title: string, description?: string) {
+  const name = title.trim();
+  const text = description?.trim() || '';
+  if (!text || name === text) return name;
+  return text.startsWith(name + ' — ') ? text : [name, text].filter(Boolean).join(' · ');
+}
+
 function SeoReplies({ state, send, busy, error }: {
   error?: string;
   state: Setup;
@@ -635,8 +642,8 @@ function SeoReplies({ state, send, busy, error }: {
       <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
         : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
       {example && !state.seo_dirty && !state.saved && <div className="space-y-1 border-l-2 border-border pl-3 text-sm">
-        <p className="break-words text-muted-foreground">Сейчас · {example.original} {example.description}</p>
-        <p className="break-words">Предлагаем · {example.proposed || example.original} {example.proposed_description || example.description}</p>
+        <p className="break-words text-muted-foreground">Сейчас · {servicePreview(example.original, example.description)}</p>
+        <p className="break-words">Предлагаем · {servicePreview(example.proposed || example.original, example.proposed_description || example.description)}</p>
       </div>}
       <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
         {state.services.some(item => item.price_conflict || item.source_quote)
@@ -838,7 +845,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       {item.message !== 'Уточнение по настройке' && <p className="ml-auto w-fit max-w-[85%] break-words rounded-2xl bg-primary px-4 py-3 text-primary-foreground">{item.message}</p>}
       <SetupReply><p>{item.reply}</p></SetupReply>
     </div>)}
-    {state && <SetupRunProgress state={state} sourceActions={source => <>
+    {state && <SetupRunProgress state={state} registrationLoading={check?.result?.details_status === 'running'} sourceActions={source => <>
       {Boolean(check?.result?.reviews) && !check?.result?.details_status && source.provider === 'yandex' && !source.competitor
         && source.status === 'ready' && !source.review_import && <p className="text-sm text-muted-foreground">
           На карте видно количество отзывов. Загрузите тексты, чтобы мы нашли отзывы без ответа.
