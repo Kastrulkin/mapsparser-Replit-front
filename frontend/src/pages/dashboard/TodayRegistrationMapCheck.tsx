@@ -12,8 +12,34 @@ export type RegistrationMapCheck = {
   updated_at: string;
   listing_url: string;
   branch?: BranchAddress;
-  result?: { reviews?: number; services?: number };
+  result?: {
+    reviews?: number;
+    services?: number;
+    review_texts?: number;
+    details_status?: 'running' | 'partial' | 'ready';
+  };
 };
+
+export function reviewTexts(check: RegistrationMapCheck, ru: boolean) {
+  const count = check.result?.review_texts;
+  const total = check.result?.reviews;
+  if (count == null) return null;
+  const progress = total == null ? count : ru ? `${count} из ${total}` : `${count} of ${total}`;
+  return ru ? `Тексты отзывов · ${progress}` : `Review texts · ${progress}`;
+}
+
+export function registrationProgress(check: RegistrationMapCheck, ru: boolean) {
+  const result = check.result;
+  if (result?.details_status === 'running') {
+    if (result.reviews != null && result.review_texts != null && result.review_texts >= result.reviews) {
+      return ru ? 'Загружаем услуги с Яндекс Карт.' : 'Loading services from Yandex Maps.';
+    }
+    if (result.services) return ru ? 'Загружаем тексты отзывов.' : 'Loading review texts.';
+    return ru ? 'Загружаем отзывы и услуги. Результат обновится здесь.' : 'Loading reviews and services. This view will update automatically.';
+  }
+  if (result?.details_status === 'partial') return ru ? 'Яндекс вернул только часть данных.' : 'Yandex returned only part of the data.';
+  return null;
+}
 
 const copy = {
   ru: {
@@ -82,16 +108,18 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
   const details = check.status === 'running' ? text.runningBody
     : check.status === 'failed' ? text.failedBody
     : check.status === 'blocked' ? text.blockedBody : [
-      check.result?.reviews == null ? null : `${text.reviews} · ${check.result.reviews}`,
+      reviewTexts(check, ru) ?? (check.result?.reviews == null ? null : `${text.reviews} · ${check.result.reviews}`),
       check.result?.services == null ? null : `${text.services} · ${check.result.services}`,
     ].filter(Boolean).join('  /  ');
+  const progress = registrationProgress(check, ru);
   const completed = check.status === 'completed';
   const Heading = completed || !workspacePilot ? 'h3' : 'h2';
   const content = <div className="space-y-3">
     <div role="status">
-      <Heading id="today-map-check-heading" tabIndex={-1} className="text-lg font-normal tracking-tight">{text[check.status]}</Heading>
+      <Heading id="today-map-check-heading" tabIndex={-1} className="text-lg font-normal tracking-tight">{check.result?.details_status === 'running' ? (ru ? 'Проверили карточку на Яндекс Картах' : 'Checked your Yandex Maps listing') : text[check.status]}</Heading>
       {workspacePilot && check.branch && <p className="mt-1 text-sm text-muted-foreground">{check.branch.name} · {branchAddressLabel(check.branch)}</p>}
       {details && <p className="mt-1 text-sm leading-6 text-muted-foreground">{details}</p>}
+      {progress && <p className="mt-1 text-sm text-muted-foreground">{progress}</p>}
     </div>
     {check.status === 'failed' && <Button type="button" variant="outline" className="min-h-11 font-normal" disabled={submitting} onClick={() => void retry()}>{submitting ? text.sending : text.retry}</Button>}
     {workspacePilot && completed && <div className="flex flex-wrap items-center gap-2">

@@ -93,3 +93,33 @@ def normalize_overview(fields):
         "overview": overview,
         "registration_overview_verified": True,
     }
+
+
+def read_catalog(page, parser):
+    """Read only the public price tab of the confirmed organization."""
+    org_id = parser.org_id
+    if not _matches_overview(page.url, org_id):
+        return {}
+    tab = page.locator('.tabs-select-view__title:visible').filter(
+        has_text=re.compile(r'^\s*(?:Цены|Услуги|Товары(?: и услуги)?|Меню|Прайс)\s*\d*\s*$', re.I))
+    if not tab.count():
+        return {}
+    tab.first.click(timeout=6000)
+    page.wait_for_timeout(2500)
+    for _ in range(5):
+        page.evaluate("""() => {
+            for (const el of document.querySelectorAll('.scroll__container')) {
+                if (el.clientHeight && el.scrollHeight > el.clientHeight) el.scrollTop = el.scrollHeight;
+            }
+        }""")
+        page.wait_for_timeout(650)
+    identity = _map_identity(page.url)
+    if not identity or identity[0] != org_id:
+        return {}
+    result = parser._extract_data_from_responses()
+    if not result.get('products'):
+        from yandex_maps_scraper import parse_products
+        result['products'] = parser._filter_products_quality(parse_products(page))
+    if _map_identity(page.url) != identity:
+        return {}
+    return {'org_id': org_id, 'products': result.get('products') or []}

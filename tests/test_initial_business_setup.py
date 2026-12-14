@@ -799,3 +799,99 @@ def test_network_setup_enable_preserves_standalone_cabinet_and_requires_confirma
         assert cursor.fetchone()['n'] == 1
         cursor.execute("SELECT COUNT(*) AS n FROM operator_async_jobs")
         assert cursor.fetchone()['n'] == 0
+
+
+@pytest.mark.parametrize('scenario', ['complete', 'partial', 'stale', 'outside'])
+def test_registration_collects_exact_branch_details_after_overview(pilot, monkeypatch, scenario):
+    from services import initial_setup_reviews, registration_details, registration_map_onboarding
+
+    _, conn = pilot
+    cursor = conn.cursor()
+    monkeypatch.setenv('LOCALOS_MAP_WORK_PILOT', '1')
+    monkeypatch.setenv('LOCALOS_MAP_WORK_PILOT_BUSINESS_ID', JINLIAN if scenario == 'outside' else HAMIK)
+    cursor.execute("""
+        ALTER TABLE users ADD COLUMN is_verified boolean DEFAULT true;
+        ALTER TABLE cards ADD COLUMN overview text, ADD COLUMN address text, ADD COLUMN version int, ADD COLUMN categories text;
+        INSERT INTO companies(canonical_name) VALUES ('Оливер');
+        INSERT INTO company_locations(company_id,display_name,city,address)
+            SELECT id,canonical_name,'Санкт-Петербург','ул. Савушкина, 127' FROM companies;
+        INSERT INTO company_external_profiles(company_location_id,provider,external_id)
+            SELECT id,'yandex','12345678' FROM company_locations;
+        ALTER TABLE parsequeue ADD COLUMN business_id text, ADD COLUMN user_id text, ADD COLUMN url text,
+            ADD COLUMN status text, ADD COLUMN source text, ADD COLUMN task_type text,
+            ADD COLUMN created_at timestamptz DEFAULT now(), ADD COLUMN updated_at timestamptz DEFAULT now(),
+            ADD COLUMN error_message text, ADD COLUMN warnings text, ADD COLUMN retry_after timestamptz;
+        CREATE TABLE externalbusinessreviews(id text PRIMARY KEY, business_id text, source text, external_review_id text,
+            rating int, author_name text, author_profile_url text, text text, response_text text, response_at timestamptz,
+            published_at timestamptz, raw_payload jsonb, is_current boolean, last_seen_at timestamptz,
+            created_at timestamptz, updated_at timestamptz);
+        INSERT INTO businessmaplinks(id,business_id,user_id,url,map_type)
+            VALUES ('link','pilot-hamik','owner','https://yandex.ru/maps/org/12345678/','yandex');
+    """)
+    setup.mark_branch_workspace(cursor, HAMIK)
+    cursor.execute("""INSERT INTO parsequeue(id,business_id,user_id,url,status,source,task_type,company_location_id,external_profile_id)
+        SELECT 'reg',business_id,user_id,url,'processing',%s,'parse_card',p.company_location_id,p.id
+        FROM businessmaplinks m CROSS JOIN company_external_profiles p WHERE m.id='link' RETURNING *""", (registration_map_onboarding.REGISTRATION_YANDEX_SOURCE,))
+    check = cursor.fetchone()
+    overview = {'title': 'Оливер', 'address': 'ул. Савушкина, 127', 'rating': '4.7',
+                'reviews_count': 2, 'categories': ['Салон красоты']}
+    assert registration_map_onboarding.save_registration_snapshot(cursor, check, overview)
+
+    def report():
+        return registration_map_onboarding.status(cursor, HAMIK, 'owner')['result']
+
+    if scenario == 'outside':
+        assert report() == {'reviews': 2}
+        assert not claim_next_operator_async_job(cursor)
+        return
+    assert report() == {'reviews': 2, 'details_status': 'running', 'review_texts': 0}
+    row = setup.load(cursor, HAMIK)
+    key = next(iter(row['data']['sources']))
+    assert not registration_details.schedule(cursor, row, 'owner', key)
+    cursor.execute("SELECT count(*) n FROM operator_async_jobs")
+    assert cursor.fetchone()['n'] == 1
+    calls = []
+
+    def capture(url, mode):
+        assert url == check['url']
+        calls.append(mode)
+        if scenario == 'stale':
+            cursor.execute("UPDATE businessmaplinks SET url='https://yandex.ru/maps/org/999999/' WHERE id='link'")
+            conn.commit()
+        if mode == 'registration_catalog':
+            return {'products': [{'items': [{'name': f'Стрижка {i}'} for i in range(63)]}]}
+        first = {'reviewId': 'one', 'text': 'Первый отзыв'}
+        reviews = [first, first, {'reviewId': 'blank', 'text': '  '}]
+        if scenario != 'partial' or len(calls) > 2:
+            reviews.append({'reviewId': 'two', 'text': 'Второй отзыв'})
+        return {'reviews': reviews}
+
+    monkeypatch.setattr(registration_details, '_read', capture)
+
+    def process():
+        cursor.execute("UPDATE operator_async_jobs SET next_attempt_at=now() WHERE status='queued'")
+        job = claim_next_operator_async_job(cursor)
+        assert job and job['kind'] == initial_setup_reviews.KIND
+        conn.commit()
+        return initial_setup_reviews.process(job)
+
+    first = process()
+    if scenario == 'stale':
+        assert first == {'state': 'obsolete'}
+        cursor.execute('SELECT count(*) n FROM externalbusinessreviews')
+        assert cursor.fetchone()['n'] == 0
+        return
+    assert report()['review_texts'] == (1 if scenario == 'partial' else 2)
+    process()
+    assert report()['services'] == 63
+    if scenario == 'partial':
+        assert report()['details_status'] == 'running'
+        process()
+    assert report() == {'reviews': 2, 'review_texts': 2, 'details_status': 'ready', 'services': 63}
+    assert calls[:2] == ['reviews_full', 'registration_catalog']
+    assert not claim_next_operator_async_job(cursor)
+    cursor.execute('SELECT count(*) n FROM externalbusinessreviews WHERE business_id=%s', (HAMIK,))
+    assert cursor.fetchone()['n'] == 2
+    assert len(setup.load(cursor, HAMIK)['data']['services']) == 63
+    cursor.execute("SELECT 1 FROM userservices WHERE business_id=%s AND is_active", (HAMIK,))
+    assert not cursor.fetchone()

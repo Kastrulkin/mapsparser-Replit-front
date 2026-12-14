@@ -19,7 +19,7 @@ def supports(source):
     )
 
 
-def queue(cursor, row, actor_id, key, *, retry=False):
+def queue(cursor, row, actor_id, key, *, retry=False, registration_id=None):
     from services import initial_business_setup as setup
     from services.operator_async_jobs import create_operator_async_job
 
@@ -39,11 +39,17 @@ def queue(cursor, row, actor_id, key, *, retry=False):
     if not retry and (tracker or item.get('review_import')):
         return
     attempt = int(tracker.get('attempt') or 0) + 1
+    payload = {'source_key': key}
+    if row['data'].get('network_import'):
+        payload['network_import'] = True
+    if registration_id:
+        payload['registration_check_id'] = registration_id
     job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
-        kind=KIND, payload={'source_key': key, **({'network_import': True} if row['data'].get('network_import') else {})},
+        kind=KIND, payload=payload,
         idempotency_key=setup.setup_job_key(row, 'initial-setup-reviews', key, attempt),
-        stage='Ожидает загрузки отзывов', max_attempts=1)
+        stage='Загрузка отзывов и услуг' if registration_id else 'Ожидает загрузки отзывов', max_attempts=1)
     tracker.update(id=job['id'], attempt=attempt)
+    return job['id']
 
 
 def _public_review_rows(rows):
@@ -149,10 +155,19 @@ def process(job):
         item = row.get('data', {}).get('sources', {}).get(key) or {}
         if not supports(item) or item.get('reviews_job', {}).get('id') != str(job['id']):
             return {'state': 'obsolete'}
-        prior = setup._completed_apify_run(cursor, job, key)
-        registry_rows = initial_setup_registry_sources.reviews(cursor, business_id, item)
-        db.conn.rollback()
-        items, result = read_reviews(item, prior, registry_rows)
+        registration_id = job['payload_json'].get('registration_check_id')
+        if registration_id:
+            from services import registration_details
+            card = registration_details.current_card(cursor, row, user_id, key, registration_id)
+            if not card:
+                return {'state': 'obsolete'}
+            db.conn.rollback()
+            capture = registration_details.collect(item, card)
+        else:
+            prior = setup._completed_apify_run(cursor, job, key)
+            registry_rows = initial_setup_registry_sources.reviews(cursor, business_id, item)
+            db.conn.rollback()
+            items, result = read_reviews(item, prior, registry_rows)
         profile = setup.read_business(cursor, business_id, lock=True)
         row = setup.load(cursor, business_id, lock=True)
         current = row.get('data', {}).get('sources', {}).get(key) or {}
@@ -163,6 +178,14 @@ def process(job):
                 or current.get('reviews_job', {}).get('id') != str(job['id'])
                 or current['url'] != item['url'] or not setup.runtime_allowed(cursor, business_id)):
             return {'state': 'obsolete'}
+        if registration_id:
+            card = registration_details.current_card(cursor, row, user_id, key, registration_id, lock=True)
+            if not card:
+                return {'state': 'obsolete'}
+            outcome = registration_details.store(cursor, profile, row, key, card, capture)
+            setup.persist(cursor, row)
+            db.conn.commit()
+            return outcome
         if items:
             written = apply_yandex_review_delta(cursor, business_id=business_id, reviews=items)
             result['count'] = written['upserted']

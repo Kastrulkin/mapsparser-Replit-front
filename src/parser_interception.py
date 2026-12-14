@@ -40,12 +40,14 @@ PARSER_MODE_CARD_SNAPSHOT = "card_snapshot"
 PARSER_MODE_REVIEWS_DELTA = "reviews_delta"
 PARSER_MODE_REVIEWS_FULL = "reviews_full"
 PARSER_MODE_CONTENT_SNAPSHOT = "content_snapshot"
+PARSER_MODE_REGISTRATION_CATALOG = "registration_catalog"
 PARSER_MODES = {
     PARSER_MODE_FULL,
     PARSER_MODE_CARD_SNAPSHOT,
     PARSER_MODE_REVIEWS_DELTA,
     PARSER_MODE_REVIEWS_FULL,
     PARSER_MODE_CONTENT_SNAPSHOT,
+    PARSER_MODE_REGISTRATION_CATALOG,
 }
 
 
@@ -889,6 +891,11 @@ class YandexMapsInterceptionParser:
                         pass
         else:
             print("✅ Страница похожа на карточку организации.")
+
+        if self.parse_mode == PARSER_MODE_REGISTRATION_CATALOG:
+            from services.registration_card_snapshot import read_catalog
+
+            return read_catalog(page, self)
 
         # Вспомогательная функция для прокрутки
         def scroll_page(times: int = 5) -> None:

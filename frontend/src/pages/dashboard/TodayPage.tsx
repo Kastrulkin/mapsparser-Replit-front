@@ -232,7 +232,7 @@ export const TodayPage = () => {
   });
 
   useEffect(() => {
-    if (!currentBusinessId || registrationCheck?.status !== 'running') return;
+    if (!currentBusinessId || (registrationCheck?.status !== 'running' && registrationCheck?.result?.details_status !== 'running')) return;
     const controller = new AbortController();
     const requestedScopeKey = scopeKey;
     const url = `/operator/today/registration-map-check?business_id=${encodeURIComponent(currentBusinessId)}`;
@@ -243,7 +243,7 @@ export const TodayPage = () => {
         if (controller.signal.aborted) return;
         const check = response.registration_map_check;
         updateRegistrationCheck(check, requestedScopeKey);
-        if (check?.status !== 'running') {
+        if (check?.status !== 'running' && check?.result?.details_status !== 'running') {
           if (currentScopeKey.current === requestedScopeKey) load();
           return;
         }
@@ -261,7 +261,7 @@ export const TodayPage = () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [currentBusinessId, registrationCheck?.id, registrationCheck?.status, scopeKey, load, updateRegistrationCheck]);
+  }, [currentBusinessId, registrationCheck?.id, registrationCheck?.status, registrationCheck?.result?.details_status, scopeKey, load, updateRegistrationCheck]);
 
   const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId

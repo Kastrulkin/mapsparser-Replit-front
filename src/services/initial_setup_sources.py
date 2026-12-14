@@ -425,7 +425,7 @@ def read_social(provider, url):
             'name': title, 'profile': _profile_rows(url, name=title), 'evidence': evidence}
 
 
-def catalog_rows(raw, url):
+def catalog_rows(raw, url, *, limit=60):
     value = raw.get('serviceItems') or raw.get('products') or raw.get('services_json') or raw.get('services') or []
     if isinstance(value, str):
         try:
@@ -443,7 +443,7 @@ def catalog_rows(raw, url):
         if name:
             rows.append({'name': name, 'description': clean(row.get('description') or label.get('description') or structured.get('description'), 900),
                          'category': clean(row.get('category'), 140), 'url': url})
-        if len(rows) == 60:
+        if len(rows) == limit:
             break
     return rows
 

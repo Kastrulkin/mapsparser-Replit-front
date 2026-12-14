@@ -77,6 +77,20 @@ it('retains the map result as the progress moves from SEO to partner search and 
   expect(screen.getByText('Кабинет сохранён.')).toBeVisible();
 });
 
+it('shows imported texts separately from the public counter in chat', async () => {
+  render(<MemoryRouter><LanguageProvider><InitialSetupChat businessId="check" isStaff={false} onExit={vi.fn()} setup={{
+    state: null, available: true, canEdit: true, busy: false, loading: false, error: '', notice: '', reading: false,
+    send: vi.fn(async () => true), refresh: vi.fn(async () => {}),
+    registrationCheck: {
+      id: 'map-check', business_id: 'check', status: 'completed', updated_at: '2026-12-14T12:00:00Z',
+      listing_url: card.url, result: { reviews: 74, review_texts: 50, services: 63, details_status: 'partial' },
+    },
+  }} /></LanguageProvider></MemoryRouter>);
+  expect(await screen.findByText('Тексты отзывов · 50 из 74 / Услуги · 63')).toBeVisible();
+  expect(screen.getByText('Яндекс вернул только часть данных.')).toBeVisible();
+  expect(screen.queryByText(/Загрузите тексты/)).not.toBeInTheDocument();
+});
+
 it('shows the saved branch check in chat without asking the owner for a link', async () => {
   const send = vi.fn(async () => true);
   render(<MemoryRouter><LanguageProvider><InitialSetupChat businessId="check" isStaff={false} onExit={vi.fn()} setup={{

@@ -151,23 +151,38 @@ def _job(cursor, business_id, user_id, *, lock=False):
     return row if row and _map_identity(row["url"]) else None
 
 
-def _snapshot(cursor, job):
+def registration_card(cursor, job, *, lock=False):
     cursor.execute(
         """
-        SELECT reviews_count, products, overview::jsonb->'reviews_count_verified' AS reviews_count_verified FROM cards
+        SELECT id, reviews_count, products, overview::jsonb AS metadata FROM cards
         WHERE business_id = %s AND url = %s
           AND company_location_id = %s AND external_profile_id = %s
           AND created_at >= %s AND overview::jsonb ->> 'registration_check_id' = %s
         ORDER BY created_at DESC LIMIT 1
-        """,
+        """ + (" FOR UPDATE" if lock else ""),
         (job["business_id"], job["url"], job["company_location_id"], job["external_profile_id"],
          job["created_at"], job["id"]),
     )
-    row = cursor.fetchone()
+    return cursor.fetchone()
+
+
+def _snapshot(cursor, job):
+    row = registration_card(cursor, job)
     if not row:
         return None
+    metadata = row["metadata"]
     result = {}
-    if isinstance(row["reviews_count"], int) and (row["reviews_count"] > 0 or row["reviews_count_verified"] is True):
+    details = metadata.get("registration_details")
+    if details:
+        state = details["status"]
+        if state == "running":
+            cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE id=%s AND business_id=%s
+                              AND kind='initial_setup_reviews' AND status IN ('queued','running')""",
+                           (details["job_id"], job["business_id"]))
+            if not cursor.fetchone():
+                state = "partial"
+        result.update(details_status=state, review_texts=details["review_texts"])
+    if isinstance(row["reviews_count"], int) and (row["reviews_count"] > 0 or metadata.get("reviews_count_verified") is True):
         result["reviews"] = row["reviews_count"]
     services = 0
     for entry in service_items(row["products"]):

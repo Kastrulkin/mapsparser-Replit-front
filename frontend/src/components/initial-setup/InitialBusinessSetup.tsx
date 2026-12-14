@@ -3,7 +3,7 @@ import { ServiceProposals } from './ServiceProposals';
 import type { WebsiteAudit } from './useInitialBusinessSetup';
 import { FunnelHint } from '@/components/dashboard/FunnelHint';
 import { branchAddressLabel } from '@/lib/registrationBranch';
-import type { RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
+import { registrationProgress, reviewTexts, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
@@ -147,7 +147,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   const { reading, working, searchingOpportunities } = setupRunState(state);
   const registrationCheck = context && data?.registration_map_check?.business_id === context
     ? data.registration_map_check : undefined;
-  const polling = working || searchingOpportunities || registrationCheck?.status === 'running';
+  const polling = working || searchingOpportunities || registrationCheck?.status === 'running' || registrationCheck?.result?.details_status === 'running';
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();
@@ -745,8 +745,9 @@ function FirstListingReview({ check, businessId, changes }: {
   check: RegistrationMapCheck; businessId: string; changes: number;
 }) {
   const branch = check.branch;
+  const progress = registrationProgress(check, true);
   const metrics = [
-    check.result?.reviews == null ? null : `Отзывы · ${check.result.reviews}`,
+    reviewTexts(check, true) ?? (check.result?.reviews == null ? null : `Отзывы · ${check.result.reviews}`),
     check.result?.services == null ? null : `Услуги · ${check.result.services}`,
   ].filter(Boolean);
   return <SetupReply active={check.status === 'running'}>
@@ -755,6 +756,7 @@ function FirstListingReview({ check, businessId, changes }: {
       {check.status === 'completed' ? <>
         <p>Проверили карточку на Яндекс Картах.</p>
         {metrics.length > 0 && <p>{metrics.join(' / ')}</p>}
+        {progress && <p>{progress}</p>}
         {changes > 0 && <p>Подготовили {counted(changes, 'правку', 'правки', 'правок')}. Их можно открыть ниже.</p>}
       </> : <p>{check.status === 'running' ? 'Проверяем карточку на Яндекс Картах. Разбор появится здесь.'
         : 'Данные карточки пока недоступны. На «Сегодня» можно проверить статус.'}</p>}
@@ -837,7 +839,7 @@ export function InitialSetupChat({ setup, businessId, isStaff, onExit, restartRe
       <SetupReply><p>{item.reply}</p></SetupReply>
     </div>)}
     {state && <SetupRunProgress state={state} sourceActions={source => <>
-      {Boolean(check?.result?.reviews) && source.provider === 'yandex' && !source.competitor
+      {Boolean(check?.result?.reviews) && !check?.result?.details_status && source.provider === 'yandex' && !source.competitor
         && source.status === 'ready' && !source.review_import && <p className="text-sm text-muted-foreground">
           На карте видно количество отзывов. Загрузите тексты, чтобы мы нашли отзывы без ответа.
         </p>}

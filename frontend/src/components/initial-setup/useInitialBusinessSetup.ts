@@ -127,7 +127,7 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   const state = context && data?.setup?.business_id === context ? data.setup : null;
   const registrationCheck = context && data?.registration_map_check?.business_id === context ? data.registration_map_check : undefined;
   const { reading, working } = setupRunState(state);
-  const polling = working || registrationCheck?.status === 'running';
+  const polling = working || registrationCheck?.status === 'running' || registrationCheck?.result?.details_status === 'running';
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();

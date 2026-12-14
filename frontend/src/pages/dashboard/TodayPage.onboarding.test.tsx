@@ -42,6 +42,25 @@ describe('Today for a newly registered business', () => {
     expect(screen.queryByText('Требует внимания')).not.toBeInTheDocument();
   });
 
+  it('continues polling after the overview until review texts and services are stored', async () => {
+    vi.useFakeTimers();
+    const listing = { ...check, status: 'completed' };
+    const start = { ...listing, result: { reviews: 74, review_texts: 50, details_status: 'running' } };
+    const ready = { ...listing, result: { reviews: 74, review_texts: 74, services: 63, details_status: 'ready' } };
+    vi.mocked(newAuth.makeRequest)
+      .mockResolvedValueOnce({ ...empty, registration_map_check: start })
+      .mockResolvedValueOnce({ registration_map_check: ready })
+      .mockResolvedValueOnce({ ...empty, registration_map_check: ready });
+    await act(async () => { renderPage(); });
+    expect(screen.getByText('Тексты отзывов · 50 из 74')).toBeVisible();
+    expect(screen.getByText(/Загружаем отзывы и услуги/)).toBeVisible();
+    await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+    expect(screen.getByText(/Тексты отзывов · 74 из 74.*Услуги в карточке · 63/)).toBeVisible();
+    expect(screen.queryByText(/Загружаем отзывы/)).not.toBeInTheDocument();
+    await act(async () => { await vi.advanceTimersByTimeAsync(16000); });
+    expect(newAuth.makeRequest).toHaveBeenCalledTimes(3);
+  });
+
   it('polls a running first check and shows the saved public result without asking for the link', async () => {
     vi.useFakeTimers();
     const ready = { ...check, status: 'completed', result: { reviews: 7, services: 2 } };

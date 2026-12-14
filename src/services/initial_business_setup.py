@@ -297,8 +297,15 @@ def mark_branch_workspace(cursor, business_id):
     if not enabled() or not installed(cursor):
         return
     row = load(cursor, business_id, lock=True) or init(cursor, business_id, 'registration')
-    if not row['provisional'] and not row['data'].get('branch_workspace_pilot'):
-        row['data']['branch_workspace_pilot'] = True
+    if row['provisional']:
+        return
+    from services import journey_pilot
+    flags = {'branch_workspace_pilot': True}
+    # The registration worker does not inherit the web process's pilot settings.
+    if journey_pilot.matches(business_id):
+        flags['registration_details_enabled'] = True
+    if any(not row['data'].get(key) for key in flags):
+        row['data'].update(flags)
         persist(cursor, row)
 
 
@@ -335,6 +342,9 @@ def adopt_registration_check(cursor, job, card):
         return
     source.update(result, checked_at=datetime.now(timezone.utc).isoformat())
     data.update(started=True, registration_check_id=str(job['id']))
+    if data.get('registration_details_enabled'):
+        from services.registration_details import schedule
+        schedule(cursor, row, job['user_id'], key)
     if source.get('catalog') and not data.get('seo_prepared') and not data.get('draft_job', {}).get('id'):
         draft_profile = {**profile, **_profile_fill_values(row, profile)}
         prepare_seo(cursor, row, draft_profile, live_wordstat=False)
