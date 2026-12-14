@@ -1,3 +1,4 @@
+import { ServiceProposals, ServiceEvidence, type ServiceProposal as Proposal } from './ServiceProposals';
 import { SetupReply, SetupRunProgress } from './SetupRunProgress';
 import { counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './setupRunProgressState';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
@@ -15,20 +16,6 @@ import { NetworkSetupPanel } from './NetworkSetupPanel';
 import type { NetworkSetupRequest } from './networkChatRequest';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
-type Proposal = {
-  key: string;
-  original: string;
-  description: string;
-  proposed: string;
-  proposed_description: string;
-  keywords: Keyword[];
-  source_url?: string;
-  source_quote?: string;
-  source_origin?: string;
-  price_conflict?: boolean;
-  source_variants?: { url: string; description?: string; price_text?: string }[];
-  accepted?: boolean;
-};
 type Source = SetupProgressSource & {
   connection_required?: string;
 };
@@ -104,12 +91,7 @@ function Services({ items, send, disabled }: { items: Proposal[]; send?: (action
         <div><h4 className="font-medium">Предлагаем</h4><p>{item.proposed}</p><p className="text-muted-foreground">{item.proposed_description || 'Описание пока не подготовлено'}</p></div>
       </div>
       <p className="mb-2 text-sm">Запросы по услуге · {item.keywords.map(keyword => keyword.text).join(', ')}</p>
-      {item.price_conflict && !item.accepted && <div className="mb-2 rounded-md border p-2 text-sm" role="note">
-        <p className="font-medium">В источниках разные цены. Проверьте и подтвердите описание услуги.</p>
-        <ul>{item.source_variants?.map((variant, index) => <li key={variant.url + index}><a className="underline" href={variant.url} target="_blank" rel="noreferrer">Источник</a> · {variant.price_text || variant.description}</li>)}</ul>
-      </div>}
-      {item.source_quote && <blockquote className="mb-2 border-l-2 pl-2 text-sm text-muted-foreground">{item.source_origin === 'owner_text' ? 'Из предоставленного текста: ' : 'В источнике: '}{item.source_quote}</blockquote>}
-      {item.source_url && <a className="text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+      <ServiceEvidence item={item} />
       {send && !item.accepted && <ServiceEdit key={item.key + item.proposed + item.proposed_description} item={item} send={send} disabled={disabled} />}
     </details>)}
   </div>;
@@ -355,6 +337,22 @@ function SourceActions({ source, state, send, busy }: {
     <SetupDetails label={ready ? label : 'Открыть источник'} title={platform}
       description={source.competitor ? 'Карточка для сравнения' : 'Что нашли по этой ссылке'}>
       <a href={source.url} target="_blank" rel="noreferrer" className="break-all text-sm underline underline-offset-4">Открыть исходную ссылку</a>
+      {ready && own && source.kind === 'website' && <>
+        {source.website_audit?.status === 'queued' || source.website_audit?.status === 'running'
+          ? <p role="status">{source.website_audit.status === 'queued' ? 'SEO-проверка в очереди' : 'Проверяем SEO сайта…'}</p>
+          : state.can_edit && <Button size="sm" variant="outline" disabled={busy}
+            onClick={() => void send({ action: 'website_audit', key: source.key })}>Провести SEO-аудит сайта</Button>}
+        {source.website_audit?.status === 'unavailable' && <p role="alert">{source.website_audit.note || 'Не удалось проверить сайт.'}</p>}
+        {source.website_audit?.status === 'ready' && source.website_audit.pages && <details>
+          <summary className="cursor-pointer font-medium">SEO-аудит сайта · Рекомендаций: {source.website_audit.pages.reduce((total, page) => total + page.findings.length, 0)}</summary>
+          {source.website_audit.pages.map(page => <section key={page.url} className="mt-2 space-y-2 text-sm">
+            <a href={page.url} target="_blank" rel="noreferrer" className="break-all underline">{page.url}</a>
+            {page.findings.map(finding => <div key={finding.rule}>
+              <p className="font-medium">{finding.title}</p><p>{finding.fix}</p>
+            </div>)}
+          </section>)}
+        </details>}
+      </>}
       {source.working_hours && <p className="text-sm break-words">Часы работы · {source.working_hours}</p>}
       {source.service_count > 0 && <p className="text-sm">Нашли {counted(source.service_count, 'услугу', 'услуги', 'услуг')}.</p>}
       {services.length > 0 && <Services items={services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />}
@@ -471,7 +469,8 @@ function PhotoReply({ photos, send, busy }: {
   </SetupReply>;
 }
 
-function SeoReplies({ state, send, busy }: {
+function SeoReplies({ state, send, busy, error }: {
+  error: string;
   state: Setup;
   send: (action: Action) => Promise<boolean>;
   busy: boolean;
@@ -503,7 +502,8 @@ function SeoReplies({ state, send, busy }: {
       <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
         : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
       <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
-        <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
+        <ServiceProposals items={state.services} send={state.can_edit ? send : undefined}
+          disabled={busy || state.seo_dirty} error={error} />
       </SetupDetails>
     </SetupReply>}
   </>;
@@ -663,7 +663,7 @@ export function InitialSetupChat({ setup, isStaff, onExit, restartRequested, onR
     </div>)}
     {state && <SetupRunProgress state={state} sourceActions={source => <SourceActions
       source={source} state={state} send={send} busy={busy} />}>
-      <SeoReplies state={state} send={send} busy={busy} />
+      <SeoReplies state={state} send={send} busy={busy} error={error} />
       {state.facts.length > 0 && <SetupReply>
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
         <p>Они пригодятся для первого контент-плана.</p>

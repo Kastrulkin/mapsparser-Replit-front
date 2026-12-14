@@ -3,7 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
-import { useInitialBusinessSetup } from '@/components/initial-setup/useInitialBusinessSetup';
+import { useInitialBusinessSetup } from '@/components/initial-setup/initialBusinessSetupState';
 import { LanguageProvider } from '@/i18n/LanguageContext';
 import { api } from '@/services/api';
 import { OperatorPage } from './OperatorPage';
@@ -53,18 +53,19 @@ it('routes the existing chat composer to the selected company and opens the same
   render(<MemoryRouter initialEntries={['/dashboard/operator?setup=1&business_id=' + businessId]}>
     <LanguageProvider><Routes><Route element={<Context />}><Route path="/dashboard/operator" element={<OperatorPage />} /></Route></Routes></LanguageProvider>
   </MemoryRouter>);
-  expect(await screen.findByRole('heading', { name: 'Первичная настройка компании' }, { timeout: 5000 })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Первичная настройка' })).toBeInTheDocument();
   expect(screen.queryByRole('button', { name: 'Провести SEO-аудит сайта' })).not.toBeInTheDocument();
-  expect(screen.getByRole('link', { name: 'Семантическое ядро' })).toHaveAttribute('href', '/dashboard/card?tab=keywords&business_id=' + businessId);
   const input = screen.getByRole('textbox', { name: 'Сообщение для первичной настройки' });
   fireEvent.change(input, { target: { value: 'Вид деятельности: Веганское мороженое' } });
   fireEvent.keyDown(input, { key: 'Enter' });
   await waitFor(() => expect(api.post).toHaveBeenCalledWith(endpoint, {
-    action: 'message', message: 'Вид деятельности: Веганское мороженое', revision: 3,
+    action: 'message', auto: true, message: 'Вид деятельности: Веганское мороженое', revision: 3,
   }));
   expect(await screen.findByText('Вид деятельности сохранён.')).toBeInTheDocument();
-  fireEvent.click(screen.getByText('Семантическое ядро', { selector: 'summary' }));
-  fireEvent.click(screen.getByText('Vegan ice cream', { selector: 'summary' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Проверить черновик' }));
+  expect(screen.getByRole('link', { name: 'Семантическое ядро' })).toHaveAttribute('href', '/dashboard/card?tab=keywords&business_id=' + businessId);
+  const queries = screen.getByRole('heading', { name: 'Поисковые запросы' }).closest('section')!;
+  fireEvent.click(within(queries).getByText('Vegan ice cream', { selector: 'summary' }));
   expect(screen.getByText('Vegan ice cream Bangkok')).toBeVisible();
 });
 
@@ -83,7 +84,7 @@ it('reviews new and existing services in the same list and only shows original d
     return <InitialSetupChat setup={initialSetup} isStaff={false} onExit={() => {}} />;
   }
   render(<MemoryRouter><SetupChat /></MemoryRouter>);
-  fireEvent.click(await screen.findByText('Услуги и предложенные изменения · 2'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Показать варианты услуг' }));
 
   const newRow = await screen.findByRole('button', { name: 'Пошив мерча на заказ Новая услуга' });
   expect(screen.queryByText(added.proposed_description)).not.toBeInTheDocument();
@@ -184,7 +185,7 @@ it('refreshes a previously read site and shows the page and proposed SEO fix', a
   render(<MemoryRouter initialEntries={['/dashboard/operator?setup=1&business_id=' + businessId]}>
     <LanguageProvider><Routes><Route element={<Context />}><Route path="/dashboard/operator" element={<OperatorPage />} /></Route></Routes></LanguageProvider>
   </MemoryRouter>);
-  fireEvent.click(await screen.findByText('Сайт, карты и соцсети · 1'));
+  fireEvent.click(await screen.findByRole('button', { name: 'Показать результаты по сайту' }));
   fireEvent.click(await screen.findByRole('button', { name: 'Провести SEO-аудит сайта' }));
   await waitFor(() => expect(api.post).toHaveBeenLastCalledWith(endpoint, {
     action: 'website_audit', key: 'site', revision: 3,

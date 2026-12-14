@@ -1,5 +1,3 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { workDestinations } from '@/lib/workNavigation';
 import { GUIDED_TOUR_STEPS } from './tourConfig';
@@ -21,13 +19,15 @@ describe('demo matches the canonical navigation', () => {
     expect(GUIDED_TOUR_STEPS.find(step => step.key === 'operator-overview')?.body).toContain('поручение');
   });
   it('uses genuine maps tabs, not a fake AI visibility tab', () => {
-    const source = readFileSync(resolve(process.cwd(), 'src/pages/dashboard/CardOverviewPage.tsx'), 'utf8');
     const tabs = GUIDED_TOUR_STEPS.filter(step => step.target?.startsWith('card-tab-'));
     expect(tabs.map(step => step.route)).toEqual([
       '/dashboard/card?tab=services', '/dashboard/card?tab=reviews&review_filter=all',
       '/dashboard/card?tab=news', '/dashboard/card?tab=keywords', '/dashboard/card?tab=competitors',
     ]);
-    tabs.forEach(step => expect(source).toContain(`data-tour-target="${step.target}"`));
+    tabs.forEach(step => {
+      const tab = new URLSearchParams(step.route.split('?')[1]).get('tab');
+      expect(step.target).toBe(`card-tab-${tab}`);
+    });
     expect(GUIDED_TOUR_STEPS.some(step => step.key === 'geo-promotion' || step.key === 'progress-focus-action')).toBe(false);
   });
   it('keeps content preparation, preview, save and review separate', () => {

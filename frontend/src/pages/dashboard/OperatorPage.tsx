@@ -46,6 +46,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
+import { ServiceProposals } from '@/components/initial-setup/ServiceProposals';
 import { InitialSetupChat } from '@/components/initial-setup/InitialBusinessSetup';
 import { useInitialBusinessSetup } from '@/components/initial-setup/initialBusinessSetupState';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
@@ -172,6 +173,7 @@ type OperatorChatResult = {
     id?: string;
     service_id?: string;
     before_name?: string;
+    before_description?: string;
     optimized_name?: string;
     seo_description?: string;
   }>;
@@ -187,6 +189,7 @@ type OperatorChatResult = {
     id?: string;
     service_id?: string;
     before_name?: string;
+    before_description?: string;
     optimized_name?: string;
     seo_description?: string;
   }>;
@@ -261,6 +264,13 @@ type ChatMessage = {
   fresh?: boolean;
   result?: OperatorChatResult | RefreshResult;
 };
+
+function operatorMessageText({ text, result }: ChatMessage) {
+  const suggestions = result && 'service_suggestions' in result && result.service_suggestions;
+  if (!suggestions || !suggestions.length) return text;
+  const rows = new Set(suggestions.map(item => `${item.before_name} → ${item.optimized_name}`));
+  return text.split('\n').filter(line => !rows.has(line.trim())).join('\n');
+}
 
 const resultText = (result: OperatorChatResult | RefreshResult | null) => {
   if (!result) return '';
@@ -1089,7 +1099,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
                 >
                   {message.role === 'operator' ? <OperatorReply animate={message.fresh} text={message.result && 'approval' in message.result && message.result.approval?.capability === 'partnerships.continue_outreach' && !('credit_quote' in message.result && message.result.credit_quote)
                     ? operatorSearchApprovalCopy[language][0]
-                    : message.text.replace(/DeepSeek/gi, 'ИИ')} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
+                    : operatorMessageText(message).replace(/DeepSeek/gi, 'ИИ')} /> : <div className="whitespace-pre-wrap">{message.text}</div>}
                   {message.role === 'operator' && currentBusinessId && message.result && 'task' in message.result && message.result.task?.id && message.result.task.id !== selectedSearchId && (!message.result.task.business_id || message.result.task.business_id === currentBusinessId) && <Button size="sm" variant="ghost" onClick={() => {
                     const task = searchTaskFromResult(message.result); if (!task) return;
                     setSavedSearchTask({ ...task, business_id: currentBusinessId }); setSelectedSearchId(task.id);
@@ -1470,13 +1480,15 @@ const OperatorResultActions = ({
       {serviceSuggestions.length > 0 ? (
         <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
           <div className="font-semibold text-slate-950">{suggestedEdits}</div>
-          {serviceSuggestions.map((item) => (
-            <div key={item.id || item.service_id} className="rounded-lg bg-white px-3 py-2">
-              <div className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">{item.before_name}</div>
-              <div className="font-semibold text-slate-950">{item.optimized_name}</div>
-              {item.seo_description ? <div className="text-slate-700">{item.seo_description}</div> : null}
-            </div>
-          ))}
+          <ServiceProposals items={serviceSuggestions.map((item, index) => ({
+            key: item.id || item.service_id || String(index),
+            has_original: Boolean(item.before_name),
+            original: item.before_name || '',
+            description: item.before_description || '',
+            proposed: item.optimized_name || item.before_name || '',
+            proposed_description: item.seo_description || '',
+            keywords: [],
+          }))} />
         </div>
       ) : null}
 

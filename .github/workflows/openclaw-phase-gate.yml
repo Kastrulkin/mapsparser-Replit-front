@@ -43,8 +43,16 @@ jobs:
       - name: Check migration dependencies and Flask CLI registration
         run: |
           python -m pip check
-          python -m pip show Flask Flask-Migrate Flask-SQLAlchemy SQLAlchemy alembic
-          python -m flask --app scripts.localos_migrator:create_migration_app db upgrade --help
+          python - <<'PYTHON'
+          from importlib.metadata import version
+          packages = ("Flask", "Flask-Migrate", "Flask-SQLAlchemy", "SQLAlchemy", "alembic", "click", "psycopg2-binary")
+          print("::notice::" + ", ".join(f"{name} {version(name)}" for name in packages))
+          PYTHON
+          python -m flask --app scripts.localos_migrator:create_migration_app db upgrade --help 2> "$RUNNER_TEMP/flask-cli-error" || {
+            cat "$RUNNER_TEMP/flask-cli-error" >&2
+            grep -E '^[a-zA-Z.]+(Error|Exception):|^Error:' "$RUNNER_TEMP/flask-cli-error" | tail -4 | sed 's/^/::error::/'
+            exit 1
+          }
       - name: Migrate clean isolated PostgreSQL
         run: python scripts/localos_migrator.py upgrade
       - name: Verify migration head and content schema

@@ -11,7 +11,11 @@ export type SetupProgressSource = {
   working_hours?: string;
   competitor: boolean;
   service_count: number;
-  website_audit?: { status: string };
+  website_audit?: {
+    status: string;
+    note?: string;
+    pages?: { url: string; findings: { rule: string; title: string; fix: string }[] }[];
+  };
   extraction?: { status: string };
   review_import?: { status: string; count?: number; total?: number | null; note?: string };
 };
