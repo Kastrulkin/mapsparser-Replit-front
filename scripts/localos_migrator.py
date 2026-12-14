@@ -14,13 +14,37 @@ LOCK_ID = 883741
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def create_migration_app():
+    """Upgrade existing revisions without importing the web server and its providers."""
+    from flask import Flask
+    from flask_migrate import Migrate
+    from flask_sqlalchemy import SQLAlchemy
+    from sqlalchemy.engine import URL
+
+    app = Flask(__name__)
+
+    app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("DATABASE_URL") or URL.create(
+        "postgresql+psycopg2", **postgres_parameters()
+    )
+    db = SQLAlchemy(app)
+    Migrate(app, db, directory=str(ROOT / "alembic_migrations"))
+    return app
+
+
+def postgres_parameters():
+    return dict(host=os.getenv("POSTGRES_HOST", "postgres"), port=int(os.getenv("POSTGRES_PORT", "5432")),
+                username=os.getenv("POSTGRES_USER", "local"), password=os.getenv("POSTGRES_PASSWORD", "local"),
+                database=os.getenv("POSTGRES_DB", "local"))
+
+
 def connect():
     dsn = os.environ.get("DATABASE_URL")
     if dsn:
         return psycopg2.connect(dsn)
-    return psycopg2.connect(host=os.getenv("POSTGRES_HOST", "postgres"), port=os.getenv("POSTGRES_PORT", "5432"),
-        user=os.getenv("POSTGRES_USER", "local"), password=os.getenv("POSTGRES_PASSWORD", "local"),
-        dbname=os.getenv("POSTGRES_DB", "local"))
+    params = postgres_parameters()
+    params["user"] = params.pop("username")
+    params["dbname"] = params.pop("database")
+    return psycopg2.connect(**params)
 
 
 def expected_heads():
@@ -57,7 +81,7 @@ def upgrade(connection, run_command=None, wait=None):
         cursor.execute("SELECT pg_advisory_lock(%s)", (LOCK_ID,))
         locked = True
         for attempt in range(3):
-            result = run_command([sys.executable, "-m", "flask", "--app", "src.main:app", "db", "upgrade"], cwd=str(ROOT), capture_output=True, text=True, check=False)
+            result = run_command([sys.executable, "-m", "flask", "--app", "scripts.localos_migrator:create_migration_app", "db", "upgrade"], cwd=str(ROOT), capture_output=True, text=True, check=False)
             if result.stdout:
                 print(result.stdout, end="")
             if result.stderr:

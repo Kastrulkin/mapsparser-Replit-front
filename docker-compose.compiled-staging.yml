@@ -39,7 +39,12 @@ services:
       PYTHONDONTWRITEBYTECODE: "1"
     entrypoint: ["python", "/opt/audit-proxy/proxy.py"]
     volumes:
-      - ./docker/audit-ingress/proxy.py:/opt/audit-proxy/proxy.py:ro
+      - type: bind
+        source: ./docker/audit-ingress/proxy.py
+        target: /opt/audit-proxy/proxy.py
+        read_only: true
+        bind:
+          create_host_path: false
     tmpfs:
       - /tmp:rw,noexec,nosuid,size=8m
     cap_drop: ["ALL"]

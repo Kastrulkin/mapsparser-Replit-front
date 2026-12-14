@@ -40,7 +40,12 @@ def test_staging_compose_passes_preview_opt_in_to_the_build():
         timeout=30,
     )
     assert result.returncode == 0, "Compose rendering failed; do not expose rendered credentials"
-    app = json.loads(result.stdout)["services"]["app"]
+    services = json.loads(result.stdout)["services"]
+    for name, service in services.items():
+        build = service.get("build", {})
+        assert build.get("network") != "host", name
+        assert "network.host" not in build.get("entitlements", []), name
+    app = services["app"]
     assert app["build"]["args"].get(FLAG) == "true"
 
 

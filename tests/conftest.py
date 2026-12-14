@@ -17,6 +17,36 @@ if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
 
+# sys.addaudithook cannot be unregistered. Run each guarded unittest module
+# in its own interpreter so its prohibitions cannot affect Docker teardown.
+AUDITED_WORKER_MODULES = {
+    "test_worker_apify_ipc_safety.py",
+    "test_worker_failure_reason_safety.py",
+    "test_worker_parser_artifact_safety.py",
+    "test_worker_parser_diagnostic_logs.py",
+    "test_worker_proxy_diagnostic_safety.py",
+}
+
+
+class AuditedWorkerModule(pytest.Module):
+    def collect(self):
+        def run_guarded_suite():
+            subprocess.run(
+                [sys.executable, "-m", "unittest", "-v", f"tests.{self.path.stem}"],
+                cwd=PROJECT_ROOT,
+                check=True,
+                timeout=120,
+            )
+
+        yield pytest.Function.from_parent(self, name=self.path.stem, callobj=run_guarded_suite)
+
+
+@pytest.hookimpl(tryfirst=True)
+def pytest_pycollect_makemodule(module_path, parent):
+    if module_path.parent == PROJECT_ROOT / "tests" and module_path.name in AUDITED_WORKER_MODULES:
+        return AuditedWorkerModule.from_parent(parent, path=module_path)
+
+
 def _docker_available() -> bool:
     """Проверка доступности Docker daemon (реальная, не флаги)."""
     try:
