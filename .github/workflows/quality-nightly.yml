@@ -88,13 +88,17 @@ jobs:
               failures = collections.Counter()
               examples = {}
               for case in ET.parse(report).iter("testcase"):
-                  if case.find("failure") is not None or case.find("error") is not None:
+                  issue = case.find("failure")
+                  if issue is None:
+                      issue = case.find("error")
+                  if issue is not None:
                       module = case.get("classname", "").split(".")
                       name = next((part for part in module if re.fullmatch(r"test_[a-zA-Z0-9_]+", part)), "other")
                       failures[name] += 1
                       test = case.get("name", "").split("[", 1)[0]
                       if re.fullmatch(r"test_[a-zA-Z0-9_]+", test):
-                          examples[name] = test
+                          lines = re.findall(rf"tests/(?:\w+/)*{name}\.py:(\d+):", issue.text or "")
+                          examples[name] = f"{test} line {lines[-1]}" if lines else test
               print(f"::notice::Backend failures and errors: {sum(failures.values())} in {len(failures)} modules")
               # Actions retains only ten notices per step. Group modules and
               # never expose parameter values, exception text or captured logs.

@@ -87,15 +87,29 @@ def test_compiled_staging_profile_is_loopback_only_with_a_tracked_readonly_ingre
     assert app["environment"]["COMPILED_SCRIPT_ADVANCED_ENABLED"] == "true"
     assert app["environment"]["COMPILED_SCRIPT_PILOT_BUSINESS_IDS"] == "00000000-0000-4000-8000-000000000001"
     assert "*" not in app["environment"]["COMPILED_SCRIPT_PILOT_BUSINESS_IDS"]
-    assert ingress["ports"] == [{"mode": "ingress", "host_ip": "127.0.0.1", "published": "18017", "target": 8000, "protocol": "tcp"}]
+    port, = ingress["ports"]
+    assert port["host_ip"] == "127.0.0.1"
+    assert str(port["published"]) == "18017"
+    assert port["target"] == 8000
+    assert port.get("protocol", "tcp") == "tcp"
+    assert port.get("mode", "ingress") == "ingress"
     assert ingress["read_only"] is True
     assert ingress["environment"] == {"PYTHONDONTWRITEBYTECODE": "1"}
     assert ingress["entrypoint"] == ["python", "/opt/audit-proxy/proxy.py"]
-    assert ingress["volumes"] == [{"type": "bind", "source": str(ROOT / "docker/audit-ingress/proxy.py"), "target": "/opt/audit-proxy/proxy.py", "read_only": True, "bind": {}}]
+    mount, = ingress["volumes"]
+    source = ROOT / "docker/audit-ingress/proxy.py"
+    assert source.is_file()
+    assert mount["type"] == "bind"
+    assert mount["source"] == str(source)
+    assert mount["target"] == "/opt/audit-proxy/proxy.py"
+    assert mount["read_only"] is True
+    # Compose versions differ in how they serialize empty long-form options.
+    assert mount.get("bind") in (None, {}, {"create_host_path": False})
     assert rendered["networks"]["default"]["internal"] is True
     assert rendered["networks"]["ingress_access"].get("internal", False) is False
     assert runner["read_only"] is True
-    assert runner["networks"] == {"compiled_script_internal": None}
+    assert set(runner["networks"]) == {"compiled_script_internal"}
+    assert runner["networks"]["compiled_script_internal"] in (None, {})
 
 
 def test_compiled_staging_default_services_exclude_all_worker_and_bot_variants():
