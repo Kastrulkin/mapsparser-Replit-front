@@ -47,6 +47,24 @@ jobs:
       - name: Install Chromium
         working-directory: frontend
         run: npx playwright install --with-deps chromium
+      - name: Verify Docker cleanup after the isolated worker safety suite
+        run: |
+          python - <<'PYTHON'
+          import docker
+          import pytest
+
+          # Keep pytest and teardown in the same interpreter. The container
+          # uses the existing service image, has no network and never starts.
+          client = docker.from_env()
+          probe = client.containers.create("pgvector/pgvector:0.8.0-pg16-trixie", network_disabled=True)
+          try:
+              status = pytest.main(["-q", "-s", "tests/test_worker_apify_ipc_safety.py"])
+          finally:
+              probe.remove(v=True)
+          if client.containers.list(all=True, filters={"id": probe.id}):
+              raise RuntimeError("Docker failed to remove the temporary container")
+          raise SystemExit(status)
+          PYTHON
       - name: Run full sequential quality gate
         run: bash scripts/ci_gate_nightly.sh
       - name: Read-only production health smoke

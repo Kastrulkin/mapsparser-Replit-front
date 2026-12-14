@@ -39,25 +39,31 @@ test('network owner switches aggregate and location scopes without foreign tenan
   const secondBusinessId = fixture.business_ids[secondIndex];
   expect(primaryBusinessId).toBeTruthy();
   expect(secondBusinessId).toBeTruthy();
+  // Aggregate APIs list branches only. The parent is a scope selector, not a third salon.
+  const branches = [primaryBusinessId, secondBusinessId].sort();
+  expect([...fixture.business_ids].sort()).toEqual([...branches, fixture.network_id].sort());
 
   await loginOwner(page, primaryBusinessId);
   await page.goto('/dashboard/today');
 
+  const locationSwitcher = page.locator('[data-tour-target="network-switcher"]');
+  const selectNetwork = async () => {
+    await locationSwitcher.getByRole('button').first().click();
+    await locationSwitcher.getByRole('button', { name: fixture.network_name }).click();
+  };
   const networkToday = page.waitForResponse((response) => (
     response.url().includes('/api/operator/today?')
     && response.url().includes('scope_type=network')
     && response.url().includes(`scope_id=${fixture.network_id}`)
   ));
-  await page.getByRole('combobox', { name: 'Бизнес' }).click();
-  await page.getByRole('option', { name: 'Вся сеть' }).click();
+  await selectNetwork();
   const networkResponse = await networkToday;
   expect(networkResponse.status()).toBe(200);
   const networkPayload = await networkResponse.json();
   expect(networkPayload.scope.kind).toBe('network');
-  expect(networkPayload.scope.business_ids.sort()).toEqual([...fixture.business_ids].sort());
+  expect(networkPayload.scope.business_ids.sort()).toEqual(branches);
   expect(JSON.stringify(networkPayload)).not.toContain(fixture.foreign_business_name);
 
-  const locationSwitcher = page.locator('[data-tour-target="network-switcher"]');
   await locationSwitcher.getByRole('button').first().click();
   const locationToday = page.waitForResponse((response) => (
     response.url().includes('/api/operator/today?')
@@ -74,8 +80,7 @@ test('network owner switches aggregate and location scopes without foreign tenan
     && response.url().includes('scope_type=network')
     && response.url().includes(`scope_id=${fixture.network_id}`)
   ));
-  await page.getByRole('combobox', { name: 'Бизнес' }).click();
-  await page.getByRole('option', { name: 'Вся сеть' }).click();
+  await selectNetwork();
   expect((await restoredNetworkToday).status()).toBe(200);
   await expect.poll(() => page.evaluate(() => window.localStorage.getItem('dashboard_control_scope'))).toContain(fixture.network_id);
 
@@ -93,6 +98,6 @@ test('network owner switches aggregate and location scopes without foreign tenan
   );
   expect(locationsResponse.status()).toBe(200);
   const locationsPayload = await locationsResponse.json();
-  expect(locationsPayload.items.map((item: { id: string }) => item.id).sort()).toEqual([...fixture.business_ids].sort());
+  expect(locationsPayload.items.map((item: { id: string }) => item.id).sort()).toEqual(branches);
   expect(JSON.stringify(locationsPayload)).not.toContain(fixture.foreign_business_name);
 });
