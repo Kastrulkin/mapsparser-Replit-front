@@ -26,7 +26,11 @@ echo "== Python undefined-name gate =="
 PYTHON_BIN="${PYTHON_BIN}" bash scripts/ci_gate_python_f821.sh
 
 echo "== Full backend suite with isolated PostgreSQL =="
-DATABASE_URL="${LOCALOS_TEST_DATABASE_URL}" "${python_command[@]}" -m pytest -q --durations=30
+pytest_args=(-q --durations=30)
+if [[ -n "${NIGHTLY_JUNIT:-}" ]]; then
+  pytest_args+=("--junitxml=$NIGHTLY_JUNIT")
+fi
+DATABASE_URL="${LOCALOS_TEST_DATABASE_URL}" "${python_command[@]}" -m pytest "${pytest_args[@]}"
 
 echo "== Frontend unit tests =="
 npm --prefix frontend run test -- --maxWorkers=2

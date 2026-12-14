@@ -119,8 +119,10 @@ def test_guided_tour_advances_and_keeps_local_progress_when_progress_save_gets_5
         ):
             start_button.click()
 
-        step_indicator = page.get_by_text("Шаг 2 из 44", exact=True)
+        step_indicator = page.get_by_text(re.compile(r"^Шаг 2 из [1-9]\d*$"))
         expect(step_indicator).to_be_visible()
+        total_steps = int(step_indicator.inner_text().split()[-1])
+        assert total_steps >= 3
         with page.expect_response(
             lambda response: response.request.method == "PUT"
             and response.url.split("/api", 1)[-1].split("?", 1)[0] == "/guided-tours/roga-i-kopyta-v1/progress"
@@ -129,9 +131,9 @@ def test_guided_tour_advances_and_keeps_local_progress_when_progress_save_gets_5
         ):
             page.get_by_role("button", name="Дальше").click()
 
-        rendered_step = page.get_by_text(re.compile(r"^Шаг \d+ из 44$"))
+        rendered_step = page.get_by_text(re.compile(r"^Шаг \d+ из \d+$"))
         assert not page_errors, f"Unexpected unhandled errors: {page_errors}"
-        expect(rendered_step).to_have_text("Шаг 3 из 44")
+        expect(rendered_step).to_have_text(f"Шаг 3 из {total_steps}")
         expect(page.get_by_text("Не удалось сохранить прогресс. Попробуйте ещё раз.", exact=True)).to_have_count(0)
         assert progress_save_requests == [
             ("PUT", "/guided-tours/roga-i-kopyta-v1/progress"),

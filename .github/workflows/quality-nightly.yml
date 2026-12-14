@@ -44,9 +44,13 @@ jobs:
       - name: Install locked frontend dependencies
         working-directory: frontend
         run: npm ci
-      - name: Install Chromium
+      - name: Install Chromium for Node and Python Playwright
         working-directory: frontend
-        run: npx playwright install --with-deps chromium
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_GC: "1"
+        run: |
+          npx playwright install --with-deps chromium
+          python -m playwright install --only-shell chromium
       - name: Verify Docker cleanup after the isolated worker safety suite
         run: |
           python - <<'PYTHON'
@@ -66,6 +70,30 @@ jobs:
           raise SystemExit(status)
           PYTHON
       - name: Run full sequential quality gate
+        env:
+          NIGHTLY_JUNIT: ${{ runner.temp }}/backend.xml
         run: bash scripts/ci_gate_nightly.sh
+      - name: Summarize backend failures without exposing test data
+        if: failure()
+        run: |
+          python - <<'PYTHON'
+          import collections
+          import os
+          import pathlib
+          import re
+          import xml.etree.ElementTree as ET
+
+          report = pathlib.Path(os.environ["RUNNER_TEMP"]) / "backend.xml"
+          if report.is_file():
+              failures = collections.Counter()
+              for case in ET.parse(report).iter("testcase"):
+                  if case.find("failure") is not None or case.find("error") is not None:
+                      module = case.get("classname", "").split(".")
+                      name = next((part for part in module if re.fullmatch(r"test_[a-zA-Z0-9_]+", part)), "other")
+                      failures[name] += 1
+              print(f"::notice::Backend failures and errors: {sum(failures.values())} in {len(failures)} modules")
+              for name, count in failures.most_common(40):
+                  print(f"::notice::{name}: {count}")
+          PYTHON
       - name: Read-only production health smoke
         run: curl --fail --silent --show-error --retry 3 --max-time 20 https://localos.pro/health
