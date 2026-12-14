@@ -6,6 +6,7 @@ import os
 import traceback
 from datetime import datetime, timedelta, timezone
 import signal
+from contextlib import closing
 import sys
 import multiprocessing
 import queue
@@ -43,7 +44,7 @@ from parsed_payload_validation import (
     FIELDS_CRITICAL,
     SOURCE_YANDEX_BUSINESS,
 )
-from parsing_failure_taxonomy import with_reason_code_prefix
+from parsing_failure_taxonomy import classify_failure_reason, safe_parser_error_code, with_reason_code_prefix
 from core.action_orchestrator import ActionOrchestrator
 from core.parsing_runtime_config import get_use_apify_map_parsing, resolve_map_source_for_queue
 from core.map_url_normalizer import is_google_map_url
@@ -659,8 +660,8 @@ def _mark_proxy_result(proxy_id: Optional[str], *, success: bool, reason: str = 
                 (fatal_proxy_reason, min_samples, min_score, proxy_id),
             )
         conn.commit()
-    except Exception as e:
-        print(f"⚠️ Не удалось обновить статистику прокси {proxy_id}: {e}; reason={reason}", flush=True)
+    except Exception:
+        print("⚠️ Не удалось обновить статистику прокси", flush=True)
     finally:
         try:
             if cursor:
@@ -672,6 +673,17 @@ def _mark_proxy_result(proxy_id: Optional[str], *, success: bool, reason: str = 
                 conn.close()
         except Exception:
             pass
+
+
+def _proxy_preflight_diagnostic_reason(value: Any) -> str:
+    """Keep transport exceptions private while preserving local preflight codes."""
+    reason = str(value or "")
+    if reason in {
+        "ok", "direct_native", "proxy_unavailable", "proxy_server_missing",
+        "forbidden", "rate_limited", "limited", "captcha", "empty_body", "org_id_missing",
+    } or re.fullmatch(r"http_[45][0-9]{2}", reason):
+        return reason
+    return "proxy_preflight_failed"
 
 
 def _preflight_yandex_proxy(url: str, active_proxy: Optional[Dict[str, Any]]) -> Dict[str, Any]:
@@ -1709,7 +1721,7 @@ def _sync_outreach_replies_if_due() -> dict[str, Any]:
         # complete-history receipt. Idle reply monitoring resumes after draining.
         pending_sender_db = DatabaseManager()
         try:
-            with pending_sender_db.conn.cursor() as pending_sender_cursor:
+            with closing(pending_sender_db.conn.cursor()) as pending_sender_cursor:
                 pending_sender_cursor.execute("""SELECT q.sender_account_id
                     FROM outreachsendqueue q
                     JOIN outreachsendbatches b ON b.id=q.batch_id
@@ -1933,14 +1945,39 @@ def _dispatch_outreach_queue_cycle() -> None:
 
 from services.outreach_dispatch_loop import SerializedDispatchLoop
 _OUTREACH_SEND_LOOP = SerializedDispatchLoop(_dispatch_outreach_queue_cycle)
-_WORKER_SHUTDOWN = threading.Event()
 
 
-def _request_worker_shutdown(signum, frame):
-    print("[OUTREACH_SHUTDOWN] stop requested; draining active cycle", flush=True)
-    _WORKER_SHUTDOWN.set()
-    _OUTREACH_SEND_LOOP.request_stop()
+class WorkerStopRequest:
+    """A signal handler only flips a flag, never taking a lock or writing to stdout."""
 
+    def __init__(self):
+        self._requested = False
+
+    def set(self):
+        self._requested = True
+
+    def is_set(self):
+        return self._requested
+
+    def wait(self, seconds):
+        deadline = time.monotonic() + seconds
+        while not self._requested:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                break
+            time.sleep(min(0.1, remaining))
+        return self._requested
+
+
+_WORKER_SHUTDOWN = WorkerStopRequest()
+
+
+def install_worker_shutdown_handlers(stop_event):
+    def request_shutdown(signum, frame):
+        stop_event.set()
+
+    signal.signal(signal.SIGTERM, request_shutdown)
+    signal.signal(signal.SIGINT, request_shutdown)
 
 
 def _dispatch_outreach_queue_if_due():
@@ -4317,12 +4354,9 @@ def _validate_parsing_result(card_data: dict, source: str = SOURCE_YANDEX_BUSINE
     if card_data.get("error") == "captcha_detected":
         return False, "captcha_detected", None
     if card_data.get("error"):
-        error_name = str(card_data.get("error") or "").strip()
-        detail = str(card_data.get("message") or "").strip()
-        if detail:
-            detail = detail.replace("\n", " ")[:220]
-            return False, f"error: {error_name} detail={detail}", None
-        return False, f"error: {error_name}", None
+        code = safe_parser_error_code(card_data.get("error"))
+        category = classify_failure_reason(STATUS_ERROR, f"{code} {card_data.get('message') or ''}")
+        return False, f"reason_code={category}; error: {code}", None
 
     validation = validate_parsed_payload(card_data, source=source or SOURCE_YANDEX_BUSINESS)
     hard_missing = validation.get("hard_missing") or []
@@ -4662,6 +4696,8 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
     )
     is_apify_timeout = parser_error == "apify_parser_subprocess_timeout"
     reason_text = str(reason or "").lower()
+    # Classify using the original payload in memory, never persist provider prose.
+    reason_text = " ".join((reason_text, parser_error.lower(), parser_message))
     if "business_closed:" in reason_text:
         return False
     is_apify_empty_dataset = (
@@ -4713,13 +4749,16 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
 
     retry_delay = _transient_retry_delay_for_task(queue_dict, attempt_no)
     retry_after = datetime.now() + retry_delay
-    detail = redact_sensitive_text(reason, limit=220)
+    diagnostic_code = safe_parser_error_code(parser_error)
+    if is_apify_empty_dataset and diagnostic_code == "parser_error":
+        diagnostic_code = "apify_empty_dataset"
+    detail = classify_failure_reason(STATUS_ERROR, reason_text)
     timeout_profile = ""
     if is_apify_timeout:
         timeout_profile = "slow_lane" if attempt_no >= max(int(os.getenv("APIFY_TIMEOUT_SLOW_LANE_AFTER_ATTEMPT", "1") or 1), 1) else "default"
     comment = (
         f"transient_retry_attempt={attempt_no}; "
-        f"transient_error={parser_error or 'unknown'}; "
+        f"transient_error={diagnostic_code}; "
         f"timeout_profile={timeout_profile or 'default'}; "
         f"detail={detail}"
     )
@@ -4748,13 +4787,13 @@ def _queue_transient_parse_retry(queue_dict: dict, reason: str, card_data: Optio
         conn.commit()
         print(
             f"🔁 Transient parse retry scheduled: queue_id={queue_dict.get('id')} "
-            f"error={parser_error} attempt={attempt_no}/{max_attempts} "
+            f"error={diagnostic_code} attempt={attempt_no}/{max_attempts} "
             f"retry_after={retry_after.isoformat()}",
             flush=True,
         )
         return True
-    except Exception as ex:
-        print(f"⚠️ Не удалось поставить transient retry для {queue_dict.get('id')}: {ex}", flush=True)
+    except Exception:
+        print(f"⚠️ Не удалось поставить transient retry для {queue_dict.get('id')}", flush=True)
         return False
     finally:
         try:
@@ -4889,7 +4928,7 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
         else:
             preflight = _preflight_yandex_proxy(url, active_proxy)
         metrics["proxy_preflight_ms"] = int(preflight.get("elapsed_ms") or 0)
-        metrics["proxy_preflight_reason"] = str(preflight.get("reason") or "")
+        metrics["proxy_preflight_reason"] = _proxy_preflight_diagnostic_reason(preflight.get("reason"))
         native_data: Dict[str, Any] = {"error": "proxy_preflight_failed"}
 
         if bool(preflight.get("ok")):
@@ -4924,9 +4963,18 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
                 expected_total=expected_total,
             )
             run_meta = native_data.get("_parser_run") if isinstance(native_data.get("_parser_run"), dict) else {}
+            def review_code(value: Any) -> str:
+                if value in (
+                    "known_review_id", "known_review_id_not_reached", "initial_snapshot_complete",
+                    "no_delta_boundary", "max_scrolls", "no_new_review_ids", "interaction_error",
+                    "skipped_for_parser_mode", "not_started", "native_error",
+                ):
+                    return value
+                return safe_parser_error_code(value)
+
             metrics.update(
                 {
-                    "native_stop_reason": str(run_meta.get("review_stop_reason") or completeness_reason),
+                    "native_stop_reason": review_code(run_meta.get("review_stop_reason") or completeness_reason),
                     "native_review_pages": int(run_meta.get("review_api_responses") or 0),
                     "native_review_scrolls": int(run_meta.get("review_scrolls") or 0),
                 }
@@ -4981,11 +5029,11 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
                 _mark_proxy_result(proxy_id, success=True, reason="reviews_delta_complete")
                 print("[PARSER_METRICS] " + json.dumps(metrics, ensure_ascii=False, default=str), flush=True)
                 return
-            metrics["fallback_reason"] = completeness_reason
+            metrics["fallback_reason"] = review_code(completeness_reason)
             _mark_proxy_result(proxy_id, success=False, reason=completeness_reason)
         else:
-            metrics["fallback_reason"] = str(preflight.get("reason") or "proxy_preflight_failed")
-            _mark_proxy_result(proxy_id, success=False, reason=metrics["fallback_reason"])
+            metrics["fallback_reason"] = metrics["proxy_preflight_reason"]
+            _mark_proxy_result(proxy_id, success=False, reason=str(preflight.get("reason") or "proxy_preflight_failed"))
 
         if not use_apify_fallback:
             metrics["route"] = "native_only_failed"
@@ -5049,8 +5097,8 @@ def _process_yandex_reviews_delta_task(queue_dict: Dict[str, Any]) -> None:
         print("[PARSER_METRICS] " + json.dumps(metrics, ensure_ascii=False, default=str), flush=True)
     except Exception as exc:
         metrics["route"] = "failed"
-        metrics["error_type"] = exc.__class__.__name__
-        safe_error = redact_sensitive_text(exc, limit=1200)
+        safe_error = classify_failure_reason(STATUS_ERROR, exc)
+        metrics["error_type"] = safe_error
         print("[PARSER_METRICS] " + json.dumps(metrics, ensure_ascii=False, default=str), flush=True)
         _handle_worker_error(queue_id, f"reviews_delta_failed:{safe_error}")
 
@@ -5808,23 +5856,19 @@ def _execute_map_card_task(
         proxy_id = str((active_proxy or {}).get("id") or "").strip()
         if parsed_source == "yandex_maps" and active_proxy:
             proxy_preflight = _preflight_yandex_proxy(url, active_proxy)
+            preflight_code = _proxy_preflight_diagnostic_reason(proxy_preflight.get("reason"))
             print(
                 f"🌐 Proxy preflight id={proxy_id} ok={bool(proxy_preflight.get('ok'))} "
-                f"reason={proxy_preflight.get('reason')} elapsed_ms={proxy_preflight.get('elapsed_ms')}",
+                f"reason={preflight_code} elapsed_ms={proxy_preflight.get('elapsed_ms')}",
                 flush=True,
             )
             if not bool(proxy_preflight.get("ok")):
-                native_failure_reason = f"proxy_preflight:{proxy_preflight.get('reason') or 'failed'}"
-                _mark_proxy_result(proxy_id, success=False, reason=native_failure_reason)
+                native_failure_reason = f"proxy_preflight:{preflight_code}"
+                _mark_proxy_result(proxy_id, success=False, reason=f"proxy_preflight:{proxy_preflight.get('reason') or 'failed'}")
                 active_proxy = None
                 proxy_id = ""
         if active_proxy:
-            proxy_country = str((active_proxy or {}).get("country_code") or "base")
-            print(
-                f"🌐 Используем proxyservers прокси: {active_proxy.get('host')}:{active_proxy.get('port')} "
-                f"(id={proxy_id}, country={proxy_country})",
-                flush=True,
-            )
+            print("🌐 Используем выбранный прокси", flush=True)
 
         try:
             if preparsed_card_data is not None:
@@ -5972,11 +6016,11 @@ def _execute_map_card_task(
             if isinstance(card_data, dict) and not card_data.get("error"):
                 before_keys = set(card_data.keys())
                 card_data = _promote_nested_card_payload(card_data)
-                added_keys = sorted(list(set(card_data.keys()) - before_keys))
-                if added_keys:
-                    print(f"[WORKER_NORMALIZE] promoted keys: {', '.join(added_keys[:10])}", flush=True)
+                added_count = len(set(card_data) - before_keys)
+                if added_count:
+                    print(f"[WORKER_NORMALIZE] promoted fields: {added_count}", flush=True)
                 if card_data.get("title_or_name"):
-                    print(f"[WORKER_NORMALIZE] title_or_name='{str(card_data.get('title_or_name'))[:60]}'", flush=True)
+                    print("[WORKER_NORMALIZE] title_or_name present", flush=True)
                 else:
                     print("[CRITICAL] Нет источников для title_or_name", flush=True)
                     identity = _load_business_identity_for_fallback(business_id)
@@ -5985,18 +6029,14 @@ def _execute_map_card_task(
                         business_name=identity.get("name") or "",
                         business_address=identity.get("address") or "",
                     ):
-                        print(
-                            f"[WORKER_NORMALIZE] title_or_name fallback from business record: "
-                            f"'{str(card_data.get('title_or_name'))[:60]}'",
-                            flush=True,
-                        )
+                        print("[WORKER_NORMALIZE] title_or_name fallback from business record", flush=True)
         except Exception as e:
             msg = str(e)
             recovered_without_proxy = False
             _mark_proxy_result(proxy_id, success=False, reason=msg[:240])
             if active_proxy and parsed_source == "yandex_maps":
                 print(
-                    f"⚠️ Ошибка при парсинге через прокси ({proxy_id}): {msg[:160]} | retry without proxy",
+                    "⚠️ parser_exception | retry without proxy",
                     flush=True,
                 )
                 try:
@@ -6021,7 +6061,7 @@ def _execute_map_card_task(
                     recovered_without_proxy = True
                 except Exception as retry_exc:
                     retry_msg = str(retry_exc)
-                    print(f"❌ Retry without proxy failed: {retry_msg[:180]}", flush=True)
+                    print("❌ Retry without proxy failed: parser_exception", flush=True)
                     if _is_playwright_sync_in_async_error(retry_msg):
                         e = retry_exc
                         msg = retry_msg
@@ -6040,19 +6080,17 @@ def _execute_map_card_task(
                         exc_path = os.path.join(bundle_dir, "exception.txt")
                         with open(exc_path, "w", encoding="utf-8") as f:
                             f.write("Playwright Sync-in-async crash\n\n")
-                            f.write(repr(e) + "\n\n")
-                            f.write(traceback.format_exc())
-                except Exception as we:
-                    print(f"⚠️ Не удалось сохранить exception.txt: {we}")
+                except Exception:
+                    print("⚠️ Не удалось сохранить exception.txt")
 
-                err_msg = f"playwright_sync_in_async_loop exc={type(e).__name__}"
+                err_msg = "playwright_sync_in_async_loop"
                 if bundle_path:
                     err_msg = f"{err_msg} bundle={bundle_path}"
 
                 try:
                     _handle_worker_error(queue_dict["id"], err_msg)
-                except Exception as db_ex:
-                    print(f"❌ Не удалось обновить parsequeue для playwright-sync ошибки: {db_ex}")
+                except Exception:
+                    print("❌ Не удалось обновить parsequeue для playwright-sync ошибки")
                 return
             elif "apify returned empty dataset" in msg.lower() or "empty dataset for business card parsing" in msg.lower():
                 print(
@@ -6072,13 +6110,7 @@ def _execute_map_card_task(
         if isinstance(card_data, dict):
             card_error = str(card_data.get("error") or "").strip()
             if card_error == "parser_subprocess_exception":
-                sub_msg = str(card_data.get("message") or "").strip()
-                if sub_msg:
-                    print(f"⚠️ parser_subprocess_exception: {sub_msg[:240]}", flush=True)
-                sub_tb = str(card_data.get("traceback") or "").strip()
-                if sub_tb:
-                    tb_head = sub_tb.splitlines()[:5]
-                    print("⚠️ traceback head: " + " | ".join(tb_head), flush=True)
+                print("⚠️ parser_subprocess_exception", flush=True)
                 if active_proxy and parsed_source == "yandex_maps":
                     print(
                         f"⚠️ parser_subprocess_exception через proxy ({proxy_id}) -> retry without proxy",
@@ -6107,10 +6139,9 @@ def _execute_map_card_task(
                             card_error = ""
                             print("✅ Retry without proxy succeeded after parser_subprocess_exception", flush=True)
                         else:
-                            retry_err = str((retry_card_data or {}).get("error") or "unknown")
-                            print(f"❌ Retry without proxy returned error: {retry_err[:140]}", flush=True)
-                    except Exception as retry_exc:
-                        print(f"❌ Retry without proxy failed: {str(retry_exc)[:180]}", flush=True)
+                            print("❌ Retry without proxy returned error", flush=True)
+                    except Exception:
+                        print("❌ Retry without proxy failed: parser_exception", flush=True)
             if hybrid_yandex_parser and used_apify_parser:
                 _mark_proxy_result(proxy_id, success=False, reason=native_failure_reason[:120])
             elif not card_error:
@@ -6142,30 +6173,26 @@ def _execute_map_card_task(
             try:
                 apify_debug_path = os.path.join(bundle_dir, "apify_debug.json")
                 with open(apify_debug_path, "w", encoding="utf-8") as f:
-                    json.dump(apify_debug_payload, f, ensure_ascii=False, indent=2, default=str)
-            except Exception as apify_debug_exc:
-                print(f"⚠️ Failed to write apify_debug.json: {apify_debug_exc}")
+                    json.dump({"diagnostics_version": 2, "shape": debug_value_shape(apify_debug_payload)}, f)
+            except Exception:
+                print("⚠️ Failed to write apify_debug.json")
 
-        # пишем validation.json в bundle (если он есть)
         if bundle_dir and validation_result:
             try:
                 v_path = os.path.join(bundle_dir, "validation.json")
-                val_warnings = list(validation_result.get("warnings") or [])
-                parser_warnings = list(card_data.get("warnings") or []) if isinstance(card_data, dict) else []
-                all_warnings = list(dict.fromkeys(val_warnings + parser_warnings))
                 payload = {
+                    "diagnostics_version": 2,
                     "is_successful": bool(is_successful),
-                    "reason": str(reason),
-                    "quality_score": validation_result.get("quality_score"),
-                    "hard_missing": validation_result.get("hard_missing") or [],
-                    "missing_fields": validation_result.get("missing_fields") or [],
-                    "found_fields": validation_result.get("found_fields") or [],
-                    "warnings": all_warnings,
+                    "field_counts": {
+                        field: len(validation_result.get(field) or [])
+                        for field in ("hard_missing", "missing_fields", "found_fields", "warnings")
+                    },
+                    "parser_warning_count": len(card_data.get("warnings") or []) if isinstance(card_data, dict) else 0,
                 }
                 with open(v_path, "w", encoding="utf-8") as f:
-                    json.dump(payload, f, ensure_ascii=False, indent=2, default=str)
-            except Exception as ve:
-                print(f"⚠️ Failed to write validation.json: {ve}")
+                    json.dump(payload, f)
+            except Exception:
+                print("⚠️ Failed to write validation.json")
 
         # Лог покрытия полей (coverage), если валидация отработала
         if validation_result:
@@ -6175,7 +6202,7 @@ def _execute_map_card_task(
             quality_score = validation_result.get("quality_score", 0.0)
             print(
                 f"📊 Parsing coverage: found={len(found_fields)} "
-                f"missing={len(missing_fields)} hard_missing={hard_missing} "
+                f"missing={len(missing_fields)} hard_missing={len(hard_missing)} "
                 f"quality={quality_score}"
             )
 
@@ -7117,10 +7144,9 @@ def _execute_map_card_task(
     except Exception as e:
         signal.alarm(0)  # Отключаем таймаут при ошибке
         queue_id = queue_dict.get('id', 'unknown') if queue_dict else 'unknown'
-        print(f"❌ Ошибка при обработке заявки {queue_id}: {e}")
-        traceback.print_exc()
-        
-        _handle_worker_error(queue_id, str(e))
+        category = classify_failure_reason(STATUS_ERROR, e)
+        print(f"❌ Ошибка при обработке заявки {queue_id}: {category}")
+        _handle_worker_error(queue_id, f"reason_code={category}; parser_exception")
         print(f"⚠️ Заявка {queue_id} помечена как ошибка.")
         
         # Отправляем email (ошибка не критична)
@@ -7129,10 +7155,10 @@ def _execute_map_card_task(
             send_email(
                 "demyanovap@yandex.ru",
                 "Ошибка парсинга карты",
-                f"URL: {queue_dict.get('url', 'unknown') if queue_dict else 'unknown'}\nОшибка: {e}"
+                f"Заявка: {queue_id}\nКатегория: {category}"
             )
-        except Exception as email_error:
-            print(f"⚠️ Не удалось отправить email: {email_error}")
+        except Exception:
+            print("⚠️ Не удалось отправить email об ошибке парсинга")
 
 
 def process_queue() -> None:
@@ -7975,18 +8001,80 @@ def _process_sync_2gis_task(queue_dict):
 
 
 def _agent_work_cycle():
-    _dispatch_agent_schedules_if_due()
-    _process_agent_run_queue_if_due()
-    _process_sheet_provider_queue_if_due()
+    for callback in (_dispatch_agent_schedules_if_due, _process_agent_run_queue_if_due, _process_sheet_provider_queue_if_due):
+        if _WORKER_SHUTDOWN.is_set():
+            return
+        callback()
+
+
+def _max_work_cycle():
+    if not _WORKER_SHUTDOWN.is_set():
+        _process_max_event_if_due()
 
 
 _AGENT_WORK_LOOP = SerializedDispatchLoop(_agent_work_cycle, interval=2)
-_MAX_WORK_LOOP = SerializedDispatchLoop(_process_max_event_if_due, interval=2)
+_MAX_WORK_LOOP = SerializedDispatchLoop(_max_work_cycle, interval=2)
+
+
+def _worker_callbacks():
+    """Keep the same order and shared tick locks as the dedicated worker threads."""
+    if _worker_role_enabled("parser"):
+        yield process_queue
+    if _worker_role_enabled("dispatcher"):
+        yield _prepare_riderra_systematic_outreach_if_due
+        yield _dispatch_outreach_queue_if_due
+        yield _run_card_automation_if_due
+        yield _run_founder_content_if_due
+        yield _dispatch_social_posts_if_due
+        yield _collect_social_post_metrics_if_due
+        yield _process_creator_offer_distribution_if_due
+        yield _dispatch_creator_notifications_if_due
+        yield _notify_superadmin_outreach_replies_if_due
+        yield _notify_superadmin_community_sources_if_due
+        yield _dispatch_openclaw_callback_outbox_if_due
+        yield _check_openclaw_callback_alerts_if_due
+    if _worker_role_enabled("maintenance"):
+        yield _enrich_creator_sources_if_due
+        yield _revalidate_creator_profiles_if_due
+        yield _process_creator_search_if_due
+        yield _process_contact_intelligence_if_due
+        yield _run_telegram_opportunity_monitor_if_due
+        yield _run_knowledge_telegram_monitor_if_due
+        yield _refresh_outreach_pain_library_if_due
+        yield _run_knowledge_embeddings_if_due
+        yield _reconcile_openclaw_billing_if_due
+        yield _run_yookassa_renewals_if_due
+        yield _run_web_tracking_maintenance_if_due
+        yield _materialize_today_priority_proposals_if_due
+        yield _purge_compiled_inputs_if_due
+    if _worker_role_enabled("agent"):
+        yield _AGENT_WORK_LOOP.tick
+    if _worker_role_enabled("operator"):
+        if _env_bool("OPENCLAW_WEBSITE_RESEARCH_ENABLED", False) and not _worker_role_enabled("maintenance"):
+            yield lambda: _process_contact_intelligence_if_due(reviewed_sources_only=True)
+        yield _MAX_WORK_LOOP.tick
+        yield _process_operator_async_job_if_due
+
+
+def _run_worker_polling_cycle(stop_event):
+    for callback in _worker_callbacks():
+        if stop_event.is_set():
+            return
+        callback()
+
+
+def run_worker_polling_loop(stop_event, sleep_seconds=10):
+    while not stop_event.is_set():
+        try:
+            _run_worker_polling_cycle(stop_event)
+        except Exception as exc:
+            print(f"❌ Критическая ошибка worker loop: {redact_sensitive_text(exc, limit=240)}", flush=True)
+        if stop_event.wait(sleep_seconds):
+            break
 
 
 if __name__ == "__main__":
-    signal.signal(signal.SIGTERM, _request_worker_shutdown)
-    signal.signal(signal.SIGINT, _request_worker_shutdown)
+    install_worker_shutdown_handlers(_WORKER_SHUTDOWN)
     if _worker_role_enabled("dispatcher"):
         _OUTREACH_SEND_LOOP.start()
     if _worker_role_enabled("agent"):
@@ -7995,61 +8083,12 @@ if __name__ == "__main__":
         from services.disk_import_worker import start
         start()
         _MAX_WORK_LOOP.start()
-    print("Worker запущен. Проверка очереди каждые 5 минут...")
-    while not _WORKER_SHUTDOWN.is_set():
-        try:
-            if _worker_role_enabled("parser"):
-                process_queue()
-            if _worker_role_enabled("dispatcher"):
-                _prepare_riderra_systematic_outreach_if_due()
-                _dispatch_outreach_queue_if_due()
-                if _WORKER_SHUTDOWN.is_set():
-                    break
-                _run_card_automation_if_due()
-                _run_founder_content_if_due()
-                _dispatch_social_posts_if_due()
-                _collect_social_post_metrics_if_due()
-                _process_creator_offer_distribution_if_due()
-                _dispatch_creator_notifications_if_due()
-                _notify_superadmin_outreach_replies_if_due()
-                _notify_superadmin_community_sources_if_due()
-                _dispatch_openclaw_callback_outbox_if_due()
-                _check_openclaw_callback_alerts_if_due()
-            if _worker_role_enabled("maintenance"):
-                _enrich_creator_sources_if_due()
-                _revalidate_creator_profiles_if_due()
-                _process_creator_search_if_due()
-                _process_contact_intelligence_if_due()
-                _run_telegram_opportunity_monitor_if_due()
-                _run_knowledge_telegram_monitor_if_due()
-                _refresh_outreach_pain_library_if_due()
-                _run_knowledge_embeddings_if_due()
-                _reconcile_openclaw_billing_if_due()
-                _run_yookassa_renewals_if_due()
-                _run_web_tracking_maintenance_if_due()
-                _materialize_today_priority_proposals_if_due()
-                _purge_compiled_inputs_if_due()
-            if _worker_role_enabled("general"):
-                # Keep a slot for unclassified legacy work while individual
-                # workloads move into the five explicit roles above.
-                pass
-            if _worker_role_enabled("agent"):
-                _AGENT_WORK_LOOP.tick()
-            if _worker_role_enabled("operator"):
-                if _env_bool("OPENCLAW_WEBSITE_RESEARCH_ENABLED", False) and not _worker_role_enabled("maintenance"):
-                    _process_contact_intelligence_if_due(reviewed_sources_only=True)
-                _MAX_WORK_LOOP.tick()
-                _process_operator_async_job_if_due()
-        except Exception as e:
-            print(f"❌ Критическая ошибка worker loop: {e}", flush=True)
-            traceback.print_exc(file=sys.stdout)
-            sys.stdout.flush()
-
-        try:
-            _WORKER_SHUTDOWN.wait(10)  # Wake immediately on a stop request
-        except Exception as e:
-             # Если sleep прерван сигналом или ошибкой, просто логируем и продолжаем
-             print(f"⚠️ Sleep interrupted: {e}", flush=True)
-
-    _OUTREACH_SEND_LOOP.stop()
-    print("[OUTREACH_SHUTDOWN] active cycle drained; exit", flush=True)
+    try:
+        run_worker_polling_loop(_WORKER_SHUTDOWN)
+    finally:
+        loops = (_OUTREACH_SEND_LOOP, _AGENT_WORK_LOOP, _MAX_WORK_LOOP)
+        for loop in loops:
+            loop.request_stop()
+        for loop in loops:
+            loop.stop()
+        print("[WORKER_SHUTDOWN] active cycles drained; exit", flush=True)

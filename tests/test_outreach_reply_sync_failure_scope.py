@@ -173,10 +173,23 @@ def test_worker_applies_known_telegram_failure_as_sender_only_block(monkeypatch)
     monkeypatch.setattr(worker.time, "time", lambda: 10_000.0)
     monkeypatch.setenv("OUTREACH_REPLY_SYNC_FAIL_CLOSED", "true")
     monkeypatch.setenv("OUTREACH_YOUGILE_SYNC_ENABLED", "false")
-    worker._LAST_OUTREACH_REPLY_SYNC_AT = 0.0
+    from unittest.mock import MagicMock
+    from database_manager import DBCursorWrapper
+
+    pending_db = MagicMock()
+    cursor = MagicMock()
+    pending_db.conn.cursor.return_value = DBCursorWrapper(cursor)
+    cursor.fetchall.return_value = [
+        {"sender_account_id": "sender-email"}
+    ]
+    monkeypatch.setattr(worker, "DatabaseManager", lambda: pending_db)
+    monkeypatch.setattr(worker, "_LAST_OUTREACH_REPLY_SYNC_AT", 0.0)
+    monkeypatch.setattr(worker, "_OUTREACH_REPLY_SYNC_STATE", {})
 
     state = worker._sync_outreach_replies_if_due()
 
+    cursor.close.assert_called_once()
+    pending_db.close.assert_called_once()
     assert state["healthy"] is False
     assert state["global_block"] is False
     assert state["blocked_sender_ids"] == ["sender-telegram"]
@@ -210,3 +223,12 @@ def test_reply_sync_failure_count_and_identity_mismatches_remain_unscoped():
     for result in cases:
         scope = worker._classify_reply_sync_failures((result,))
         assert scope["has_unscoped_failures"] is True
+
+def test_email_sync_keeps_due_senders_deferred_until_their_own_receipt():
+    import pytest
+    from services.outreach_dispatch_loop import email_sync_sender_scope
+
+    assert email_sync_sender_scope([]) == (None, [])
+    assert email_sync_sender_scope(["b", "a", "b", "c"]) == ("b", ["a", "c"])
+    with pytest.raises(ValueError):
+        email_sync_sender_scope([""])

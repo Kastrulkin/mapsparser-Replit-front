@@ -243,3 +243,28 @@ def test_worker_stop_request_returns_when_requested_during_idle_wait(monkeypatch
 
     assert stop_event.wait(10) is True
     assert sleeps == [0.1]
+
+
+def test_serialized_loop_drains_and_rejects_new_work_after_stop():
+    entered = threading.Event()
+    release = threading.Event()
+    calls = []
+
+    def run():
+        calls.append("started")
+        entered.set()
+        release.wait(5)
+        calls.append("finished")
+
+    loop = worker.SerializedDispatchLoop(run, interval=60)
+    thread = loop.start()
+    try:
+        assert entered.wait(5)
+        assert loop.tick() is False
+        loop.request_stop()
+    finally:
+        release.set()
+        loop.stop()
+    assert not thread.is_alive()
+    assert loop.tick() is False
+    assert calls == ["started", "finished"]
