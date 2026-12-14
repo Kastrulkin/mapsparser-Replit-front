@@ -231,3 +231,180 @@ def test_next_content_step_is_scoped_rechecked_and_suppressed(local_funnel):
     assert client.post(url,json={**video,"action":"accept"}).status_code == 200
     assert client.get(url).json["offer"] is None
     assert client.get(url).json["orders"][0]["status"] == "ready"
+
+
+def _pilot_review(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    monkeypatch.setenv("LOCALOS_MAP_WORK_PILOT", "1")
+    monkeypatch.setenv("LOCALOS_MAP_WORK_PILOT_BUSINESS_ID", "point")
+    with db.cursor() as cursor:
+        cursor.execute("""
+            ALTER TABLE cards ADD COLUMN company_location_id text, ADD COLUMN overview jsonb;
+            ALTER TABLE userservices ADD COLUMN description text, ADD COLUMN optimized_name text,
+                ADD COLUMN optimized_description text;
+            ALTER TABLE externalbusinessreviews ADD COLUMN company_location_id text DEFAULT 'branch',
+                ADD COLUMN rating int DEFAULT 5;
+            CREATE TEMP TABLE initial_business_setups (business_id text, provisional boolean, data jsonb);
+            INSERT INTO cards VALUES ('card','point','https://yandex.ru/maps/org/123456/','Оливер',
+                'Санкт-Петербург, улица Савушкина, 127',TRUE,NOW(),'branch',
+                '{"registration_check_id":"check","registration_details":{"status":"ready","review_texts":14}}');
+            INSERT INTO initial_business_setups VALUES ('point',false,
+                '{"registration_check_id":"check","seo_prepared":true,"services":[
+                  {"original":"Стрижка","description":"","proposed_description":"Стрижка с укладкой"},
+                  {"original":"Укладка","proposed":"Укладка"}]}');
+            INSERT INTO externalbusinessreviews SELECT 'r'||n,'point','yandex_maps','Отзыв '||n,
+                NULL,true,NOW()-n*interval '1 day',NOW(),'branch',CASE WHEN n=12 THEN 2 ELSE 5 END
+                FROM generate_series(1,12) n;
+            INSERT INTO externalbusinessreviews VALUES
+                ('empty','point','yandex_maps',' ',NULL,true,NOW(),NOW(),'branch',1),
+                ('old','point','yandex_maps','Снят',NULL,false,NOW(),NOW(),'branch',1),
+                ('elsewhere','point','yandex_maps','Чужой',NULL,true,NOW(),NOW(),'second',1);
+        """)
+    db.commit()
+    chat = "/api/operator/funnel-hints?business_id=point&surface=progress"
+    today = chat.replace("progress", "today")
+    offer = client.get(chat).json["offer"]
+    accept = dict(action="accept", kind="review_first_results", version=offer["version"])
+    accepted = client.post(chat, json=accept).json
+    order = accepted["orders"][0]
+    assert accepted["offer"] is None and order["status"] == "ready"
+    assert client.post(chat, json=accept).json["orders"] == [order]
+    assert client.get(today).json["offer"] is None
+    step = dict(action="set_status", kind=offer["kind"], id=order["id"], revision=1, status="in_progress")
+    assert client.post(today, json=step).status_code == 403
+    identity.update(user_id="staff", is_superadmin=True)
+    started = client.post(today, json=step).json["orders"][0]
+    assert started["status"] == "in_progress" and "result" not in started
+    proof = started["preview"]["proof"]
+    return chat, today, dict(step, revision=2, status="completed", proof=proof)
+
+
+def test_confirmed_listing_result_and_scoped_followup(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    chat, today, confirm = _pilot_review(local_funnel, monkeypatch)
+    identity.update(user_id="owner", is_superadmin=False)
+    assert "preview" not in client.get(chat).json["orders"][0]
+    assert client.post(today, json=confirm).status_code == 403
+    identity.update(user_id="staff", is_superadmin=True)
+    assert client.post(today, json=dict(confirm, proof=None)).status_code == 409
+    assert client.post(today, json=dict(confirm, result={"texts":999})).status_code == 200
+    assert client.post(today, json=confirm).status_code == 409
+    identity.update(user_id="owner", is_superadmin=False)
+    response = client.get(today).json
+    order = response["orders"][0]
+    report = order["result"]
+    assert report["confirmed_at"] and order["status"] == "completed"
+    assert (report["title"], report["texts"], report["unanswered"], report["priority"]) == ("Оливер", 14, 13, 1)
+    assert report["changes"] == 1 and report["example"]["after"] == "Стрижка с укладкой"
+    assert client.get(chat).json["orders"] == [order]
+    offer = response["offer"]
+    assert (offer["kind"], offer["count"], offer["remaining"]) == ("review_replies", 10, 13)
+    prefs = "/api/operator/funnel-hints/preferences?business_id=point"
+    client.post(prefs, json={"enabled": False})
+    quiet = client.get(today).json
+    assert quiet["orders"] == [order] and quiet["offer"] is None
+    client.post(prefs, json={"enabled": True})
+    command = dict(kind=offer["kind"], version=offer["version"], action="accept")
+    assert client.post(today, json=dict(command, action="later")).json["offer"] is None
+    assert client.post(today, json=dict(command, action="restore")).json["offer"] == offer
+    saved = client.post(today, json=command).json
+    assert len(saved["orders"]) == 2 and saved["offer"] is None
+    assert client.post(today, json=command).json == saved
+    with db.cursor() as cursor:
+        cursor.execute("SELECT payload_json->'evidence_ids' AS ids FROM journey_actions WHERE action_type='review_replies'")
+        ids = cursor.fetchone()["ids"]
+        assert len(ids) == 10 and ids[0] == "r12" and set(ids) <= {"recent", *(f"r{i}" for i in range(1,13))}
+        cursor.execute("SELECT command,actor_id FROM journey_action_events WHERE to_status='completed'")
+        assert cursor.fetchall() == [{"command": "confirm_report", "actor_id": "staff"}]
+        cursor.execute("SELECT count(*) AS n FROM externalbusinessreviews WHERE response_text IS NOT NULL")
+        assert cursor.fetchone()["n"] == 1
+
+
+def test_stale_or_incomplete_listing_cannot_be_confirmed(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    _, today, confirm = _pilot_review(local_funnel, monkeypatch)
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET text='Изменился текст' WHERE id='r1'")
+    db.commit()
+    assert client.post(today, json=confirm).status_code == 409
+    current = client.get(today).json["orders"][0]
+    assert current["status"] == "in_progress" and "result" not in current
+    confirm["proof"] = current["preview"]["proof"]
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE initial_business_setups SET data=data||'{\"seo_dirty\":true}'::jsonb")
+    db.commit()
+    assert client.post(today, json=confirm).status_code == 409
+    assert client.get(today).json["orders"][0]["preview"] is None
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE initial_business_setups SET data=data-'seo_dirty'")
+        cursor.execute("UPDATE externalbusinessreviews SET is_current=FALSE WHERE id='r3'")
+    db.commit()
+    assert client.get(today).json["orders"][0]["preview"] is None
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET is_current=TRUE WHERE id='r3'")
+        cursor.execute("UPDATE cards SET url='https://yandex.ru/maps/org/654321/'")
+    db.commit()
+    assert client.get(today).json["orders"][0]["preview"] is None
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE cards SET is_latest=FALSE")
+    db.commit()
+    assert client.post(today, json=confirm).status_code == 409
+    assert client.get(today).json["offer"] is None
+
+
+def test_followup_rechecks_live_reviews_without_rewriting_report(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    _, today, confirm = _pilot_review(local_funnel, monkeypatch)
+    saved = client.post(today, json=confirm).json
+    identity.update(user_id="owner", is_superadmin=False)
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET response_text='Ответ' WHERE company_location_id='branch'")
+    db.commit()
+    assert client.post(today, json=dict(action="accept", kind="review_replies",
+                                       version=saved["offer"]["version"])).status_code == 409
+    current = client.get(today).json
+    assert current["orders"] == saved["orders"] and current["offer"] is None
+
+
+def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.setenv("LOCALOS_MAP_WORK_PILOT_BUSINESS_ID", "unrelated")
+    assert funnel_hints.allowed_scope("point") and not funnel_hints.allowed_scope("")
+    assert not funnel_hints.journey_pilot.matches("point")
+    with db.cursor() as cursor:
+        cursor.execute("""
+            ALTER TABLE cards ADD COLUMN company_location_id text, ADD COLUMN overview text;
+            ALTER TABLE externalbusinessreviews ADD COLUMN company_location_id text, ADD COLUMN rating int;
+            ALTER TABLE userservices ADD COLUMN description text, ADD COLUMN optimized_name text,
+                ADD COLUMN optimized_description text;
+            CREATE TEMP TABLE initial_business_setups (business_id text, provisional boolean, data jsonb);
+            INSERT INTO cards VALUES ('old','point','https://yandex.ru/maps/org/123456/','Филиал',
+                'Улица, 10',true,NOW()-interval '90 days','chosen','Предыдущее описание');
+            INSERT INTO cards VALUES ('foreign','foreign','https://yandex.ru/maps/org/654321/','Другой',
+                'Улица, 1',true,NOW(),'second','{}');
+            UPDATE externalbusinessreviews SET company_location_id='chosen',rating=4 WHERE id='recent';
+            UPDATE externalbusinessreviews SET company_location_id='second' WHERE id='answered';
+            UPDATE userservices SET optimized_description='Добавили описание' WHERE id='a';
+            INSERT INTO userservices(id,business_id,name,is_active) VALUES
+                 ('foreign','foreign','Чужая услуга',true),('archived','point','Скрыта',false);
+        """)
+    db.commit()
+    route = "/api/operator/funnel-hints?business_id=point&surface=progress"
+    assert client.get(route.replace("=point", "=foreign")).status_code == 403
+    offer = client.get(route).json["offer"]
+    assert offer["branch"] == "Филиал" and offer["address"] == "Улица, 10"
+    order = client.post(route, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json["orders"][0]
+    identity.update(user_id="staff", is_superadmin=True)
+    step = dict(action="set_status", kind=offer["kind"], id=order["id"], revision=1, status="in_progress")
+    preview = client.post(route, json=step).json["orders"][0]["preview"]
+    report = preview["report"]
+    assert report["texts"] == 1 and report["services"] == 2 and report["changes"] == 1
+    assert report["example"]["after"] == "Добавили описание"
+    confirmed = dict(step, status="completed", revision=2, proof=preview["proof"])
+    assert client.post(route, json=confirmed).status_code == 200
+    identity.update(user_id="owner", is_superadmin=False)
+    today = client.get(route.replace("progress", "today")).json
+    assert today["orders"][0]["result"]["title"] == "Филиал"
+    assert today["offer"]["kind"] == "review_replies" and today["offer"]["count"] == 1

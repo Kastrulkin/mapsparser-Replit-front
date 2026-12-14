@@ -1,7 +1,7 @@
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
 import { ServiceProposals } from './ServiceProposals';
 import type { WebsiteAudit } from './useInitialBusinessSetup';
-import { FunnelHint, type FunnelHintScope } from '@/components/dashboard/FunnelHint';
+import { FunnelHint, type FunnelHintScope, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
 import { branchAddressLabel } from '@/lib/registrationBranch';
 import { registrationProgress, reviewTexts, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { LocalOSChatAvatar } from '@/components/operator/LocalOSChatAvatar';
@@ -791,10 +791,15 @@ export function InitialSetupChat({ setup, businessId, hintScope, isStaff, onExit
   const todayLink = businessId && <Button asChild size="sm" variant="link" className="min-h-11 px-0 font-normal">
     <Link to={companyUrl('/dashboard/today', businessId)}>К результату на «Сегодня»</Link>
   </Button>;
+  const reviewKey = `${businessId}:${check?.id}`;
+  const [reportedCheck, setReportedCheck] = useState<string | null>(null);
+  const onListingReview = useCallback((stage: ListingReviewStage) => {
+    setReportedCheck(stage === 'done' || stage === 'next' ? reviewKey : null);
+  }, [reviewKey]);
   const review = check && businessId && check.business_id === businessId && <>
-    <FirstListingReview check={check} changes={changes} />
+    {reportedCheck !== reviewKey && <FirstListingReview check={check} changes={changes} />}
     {check.status === 'completed'
-      ? check.result?.details_status !== 'running' && <FunnelHint surface="progress" scope={hintScope} fallback={todayLink} />
+      ? check.result?.details_status !== 'running' && <FunnelHint surface="progress" scope={hintScope} listingShown={Boolean(check.branch)} onListingReview={onListingReview} fallback={todayLink} />
       : check.status !== 'running' && todayLink}
   </>;
   if (loading || available === undefined && !error) return <div role="status" className="flex items-center gap-2"><LocalOSChatAvatar />Открываем настройку компании…</div>;

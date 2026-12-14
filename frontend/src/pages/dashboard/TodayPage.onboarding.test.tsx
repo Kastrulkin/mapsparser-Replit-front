@@ -6,10 +6,10 @@ import { newAuth } from '@/lib/auth_new';
 import { TodayPage } from './TodayPage';
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
-vi.mock(import('@/i18n/LanguageContext.logic'), async importOriginal => ({
-  ...await importOriginal(),
-  useLanguage: () => ({ language: 'ru', setLanguage: vi.fn() }),
-}));
+vi.mock(import('@/i18n/LanguageContext.logic'), async importOriginal => {
+  const { en } = await import('@/i18n/locales/en');
+  return { ...await importOriginal(), useLanguage: () => ({ language: 'ru', setLanguage: vi.fn(), t: en }) };
+});
 const ContextRoute = () => <Outlet context={{ currentBusinessId: 'new-business' }} />;
 const renderPage = () => render(<MemoryRouter><Routes><Route element={<ContextRoute />}><Route index element={<TodayPage />} /></Route></Routes></MemoryRouter>);
 const empty = { active_work: [], changes_24h: [], completed_results: [], work_sections: { needs_decision: [], continue_work: [], results: [] } };
@@ -224,5 +224,80 @@ describe('pilot work arriving from the production workspace', () => {
     renderPage();
     expect(await screen.findByText('Согласуйте публикацию')).toBeVisible();
     expect(screen.getByText('Обновляет данные карточки')).toBeVisible();
+  });
+});
+
+describe('First listing request on Today', () => {
+  const order = { id: 'review', offer: { kind: 'review_first_results', count: 1, version: 'v' },
+    status: 'in_progress', revision: 2, requires_report: true };
+  const report = { title: 'Оливер', address: 'Савушкина, 127', texts: 74, unanswered: 34, priority: 3,
+    services: 63, changes: 63, example: { name: 'Стрижка', before: '', proposed: 'Стрижка', after: 'Стрижка с укладкой' } };
+  const confirmed = { ...order, revision: 3, status: 'completed', result: { ...report, confirmed_at: '2026-12-14T10:00:00Z' } };
+  const next = { kind: 'review_replies', version: 'next', count: 10, remaining: 34, branch: 'Оливер', platform: 'yandex_maps' };
+  const today = { ...empty, registration_map_check: { id: 'check', status: 'completed', branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
+    result: { details_status: 'ready', services: 63, review_texts: 74 } } };
+
+  it('switches to the confirmed report without reloading and stops polling at completion', async () => {
+    flags.funnelHints = true;
+    vi.useFakeTimers();
+    const api = vi.mocked(newAuth.makeRequest);
+    api.mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [order], can_manage: false, offer: null })
+      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+    await act(async () => { renderPage(); });
+    expect(screen.getByText('В работе у LocalOS')).toBeVisible();
+    expect(screen.getByText('Оливер · Санкт-Петербург, Савушкина, 127')).toBeVisible();
+    expect(screen.queryByText('Разбор подтверждён')).toBeNull();
+    expect(screen.queryByText(/Подготовим .*ответ.* на отзывы/)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(12000); });
+    expect(screen.getByText('Разбор подтверждён')).toBeVisible();
+    expect(screen.getByRole('heading', { name: /Разобрали карточку «Оливер»/ })).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Открыть отзывы без ответа' }))
+      .toHaveAttribute('href', '/dashboard/card?tab=reviews&review_filter=needs_reply&business_id=new-business');
+    fireEvent.click(screen.getByText('Пример правки · Стрижка'));
+    expect(screen.getByText(/Стрижка с укладкой/)).toBeVisible();
+    expect(screen.getByText(/34 отзыва без ответа.*черновики/)).toBeVisible();
+    expect(screen.getByText('Подготовим 10 ответов на отзывы')).toBeVisible();
+    expect(screen.queryByRole('button', { name: /Подтвердить разбор/ })).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(24000); });
+    expect(api).toHaveBeenCalledTimes(3);
+  });
+
+  it('only allows staff to confirm the reviewed version, never a generic completed status', async () => {
+    flags.funnelHints = true;
+    const api = vi.mocked(newAuth.makeRequest);
+    api.mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [{ ...order, preview: { report, proof: 'snapshot' } }], can_manage: true, offer: null })
+      .mockResolvedValueOnce({ orders: [confirmed], can_manage: true, offer: next });
+    renderPage();
+    const button = await screen.findByRole('button', { name: 'Подтвердить разбор для клиента' });
+    expect(screen.queryByRole('option', { name: 'Готово' })).toBeNull();
+    expect(screen.getByText(/Стрижка с укладкой/)).toBeVisible();
+    fireEvent.click(button);
+    expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
+    expect(api).toHaveBeenLastCalledWith('/operator/funnel-hints?business_id=new-business&surface=today',
+      expect.objectContaining({ method: 'POST', body: JSON.stringify({ action: 'set_status', kind: 'review_first_results',
+        id: 'review', revision: 2, status: 'completed', proof: 'snapshot' }) }));
+  });
+
+  it('removes the empty day message for an existing business with a confirmed report', async () => {
+    vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'unrelated');
+    flags.funnelHints = true;
+    vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(empty)
+      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+    renderPage();
+    expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
+    expect(screen.queryByText(/За сутки новых результатов нет/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Поручить ответы' })).toBeVisible();
+  });
+
+  it('keeps the result visible with suggestions off', async () => {
+    flags.funnelHints = true;
+    vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, enabled: false, offer: null });
+    renderPage();
+    expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
+    expect(screen.queryByText(/Подготовим .*ответ.* на отзывы/)).toBeNull();
+    expect(screen.queryByRole('link', { name: /Разобрать в Чате/i })).toBeNull();
   });
 });

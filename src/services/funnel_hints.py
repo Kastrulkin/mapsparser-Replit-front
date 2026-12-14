@@ -8,7 +8,7 @@ import uuid
 
 from psycopg2.extras import Json
 
-from services import dashboard_hint_preferences
+from services import dashboard_hint_preferences, first_listing_report, journey_pilot
 
 
 ENTITY = "funnel_work"
@@ -160,7 +160,11 @@ def enabled():
 
 def allowed_scope(business_id):
     pilot_id = os.getenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "").strip()
-    return enabled() and (not pilot_id or pilot_id == business_id)
+    return bool(business_id and enabled() and (not pilot_id or pilot_id in ("*", business_id)))
+
+
+def _report_enabled(business_id):
+    return os.getenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "").strip() == "*" or journey_pilot.matches(business_id)
 
 
 def _completed_work(cursor, business_id):
@@ -173,6 +177,14 @@ def _completed_work(cursor, business_id):
 
 def candidate(cursor, business_id, kind, completed_work=None):
     _, stage, _, tables, query = RULES[kind]
+    branch_replies = kind == "review_replies" and _report_enabled(business_id)
+    listing = kind == "review_first_results" and _report_enabled(business_id)
+    if listing:
+        tables = (*tables, "externalbusinessreviews", "userservices", "initial_business_setups")
+        query = first_listing_report.LISTING
+    if branch_replies:
+        tables = (*tables, "cards")
+        query = first_listing_report.REPLY_BATCH
     if stage == "additional_services":
         completed = _completed_work(cursor, business_id) if completed_work is None else completed_work
         if not completed:
@@ -186,6 +198,10 @@ def candidate(cursor, business_id, kind, completed_work=None):
         return None
     version = sha256(json.dumps([business_id, kind, rows], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     offer = {"kind": kind, "stage": stage, "count": len(rows), "version": version}
+    if listing:
+        offer.update(branch=rows[0]["branch"], address=rows[0]["address"], platform="yandex_maps")
+    if branch_replies:
+        offer.update(platform="yandex_maps", card_id=rows[0]["card_id"], branch=rows[0]["branch"], remaining=rows[0]["remaining"])
     if kind == "connect_publication_channels":
         offer.update(platform=rows[0]["platform"])
     if kind == "prepare_publication":
@@ -198,7 +214,7 @@ def _kinds(surface):
 
 
 def _orders(cursor, business_id, kinds):
-    cursor.execute("""SELECT id::text, action_type, version AS revision, status, payload_json
+    cursor.execute("""SELECT id::text, action_type, version AS revision, status, payload_json, completed_at
         FROM journey_actions WHERE business_id=%s AND entity_type=%s AND action_type=ANY(%s)
         ORDER BY updated_at DESC, id LIMIT 60""", (business_id, ENTITY, kinds))
     return [dict(row) for row in cursor.fetchall()]
@@ -210,12 +226,37 @@ def overview(cursor, business_id, user, surface):
     kinds = _kinds(surface)
     existing = _orders(cursor, business_id, kinds)
     live = {row["action_type"] for row in existing if row["status"] in ACTIVE}
-    orders = [{key: row[key] for key in ("id", "status", "revision")} | {"offer": row["payload_json"]["offer"]}
-              for row in existing if row["status"] in ACTIVE or surface != "today" and row["status"] == "completed"]
+    can_manage = bool(user.get("is_superadmin"))
+    report_enabled = _report_enabled(business_id)
+    orders = []
+    first = None
+    for row in existing:
+        payload = row["payload_json"]
+        confirmed = row["status"] == "completed" and row["completed_at"] and payload.get("result")
+        if row["status"] not in ACTIVE and not (row["status"] == "completed" and (surface != "today" or confirmed)):
+            continue
+        order = {key: row[key] for key in ("id", "status", "revision")}
+        order["offer"] = payload["offer"]
+        if row["action_type"] == "review_first_results" and (report_enabled or payload.get("requires_report") or confirmed):
+            order["requires_report"] = True
+            if confirmed:
+                order["result"] = {**confirmed, "confirmed_at": row["completed_at"].isoformat()}
+            elif can_manage and row["status"] in ("in_progress", "waiting"):
+                order["preview"] = first_listing_report.preview(cursor, business_id, payload)
+            if confirmed or row["status"] in ACTIVE:
+                first = row
+        orders.append(order)
+    response = {"offer": None, "orders": orders, "can_manage": can_manage}
     if not state["enabled"]:
-        return {"enabled": False, "offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
-    versions = {row["payload_json"]["offer"]["version"] for row in existing}
+        return {**response, "enabled": False}
     finished = {row["action_type"] for row in existing if row["status"] == "completed"}
+    if first:
+        # Keep one decision in focus until the review has a verified outcome.
+        if first["status"] in ACTIVE or surface != "today" or "review_replies" in live:
+            return response
+        if "review_replies" not in finished:
+            kinds = ["review_replies"]
+    versions = {row["payload_json"]["offer"]["version"] for row in existing}
     now = datetime.now(timezone.utc).isoformat()
     completed_work = None
     for kind in kinds:
@@ -231,10 +272,12 @@ def overview(cursor, business_id, user, surface):
         if not match:
             continue
         offer, _ = match
+        if first and kind == "review_replies" and first["payload_json"]["evidence_ids"] != [offer.get("card_id")]:
+            continue
         dismissed = state["dismissals"].get(offer["version"], "")
         if offer["version"] not in versions and dismissed != "hidden" and dismissed <= now:
-            return {"offer": offer, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
-    return {"offer": None, "orders": orders, "can_manage": bool(user.get("is_superadmin"))}
+            return {**response, "offer": offer}
+    return response
 
 
 def _event(cursor, action_id, actor_id, command, before, after, revision):
@@ -278,12 +321,15 @@ def change(cursor, business_id, user, surface, command):
         dashboard_hint_preferences.dismiss_offers(cursor, user_id, [version], hide=action == "hide")
         return
     offer, evidence_ids = current
+    payload = {"offer": offer, "evidence_ids": evidence_ids}
+    if kind == "review_first_results" and _report_enabled(business_id):
+        payload["requires_report"] = True
     cursor.execute("""INSERT INTO journey_actions
         (id,business_id,user_id,flow_type,entity_type,entity_id,action_type,status,title,
          cta_label,cta_target_json,payload_json,dedupe_key)
         VALUES (%s,%s,%s,'work_journal',%s,%s,%s,'ready',%s,%s,%s,%s,%s)""",
         (action_id, business_id, user_id, ENTITY, business_id, kind, RULES[kind][2], "Открыть поручение",
-         Json({"screen": "today"}), Json({"offer": offer, "evidence_ids": evidence_ids}),
+         Json({"screen": "today"}), Json(payload),
          f"{ENTITY}:{business_id}:{kind}"))
     _event(cursor, action_id, user_id, "accept", None, "ready", 1)
 
@@ -293,14 +339,23 @@ def _set_status(cursor, business_id, user_id, kind, command):
         action_id = str(uuid.UUID(str(command.get("id"))))
     except ValueError:
         raise ValueError("Выберите поручение.") from None
-    cursor.execute("""SELECT status, version FROM journey_actions WHERE id=%s AND business_id=%s
+    cursor.execute("""SELECT status, version, payload_json FROM journey_actions WHERE id=%s AND business_id=%s
         AND entity_type=%s AND action_type=%s FOR UPDATE""", (action_id, business_id, ENTITY, kind))
     row = cursor.fetchone()
     status = command.get("status")
     if (not row or row["version"] != command.get("revision") or not isinstance(status, str)
             or status not in TRANSITIONS.get(row["status"], ())):
         raise Conflict("Статус поручения изменился. Обновите список.")
+    evidence = {}
+    if (status == "completed" and kind == "review_first_results"
+            and (row["payload_json"].get("requires_report") or _report_enabled(business_id))):
+        preview = first_listing_report.preview(cursor, business_id, row["payload_json"])
+        if not preview or command.get("proof") != preview["proof"]:
+            raise Conflict("Разбор изменился или данные ещё не готовы. Проверьте результат заново.")
+        evidence = {"result": preview["report"], "result_proof": preview["proof"]}
     cursor.execute("""UPDATE journey_actions SET status=%s, version=version+1, updated_at=NOW(),
+        payload_json=payload_json || %s::jsonb,
         completed_at=CASE WHEN %s='completed' THEN NOW() ELSE NULL END WHERE id=%s""",
-        (status, status, action_id))
-    _event(cursor, action_id, user_id, "set_status", row["status"], status, row["version"] + 1)
+        (status, Json(evidence), status, action_id))
+    _event(cursor, action_id, user_id, "confirm_report" if evidence else "set_status",
+           row["status"], status, row["version"] + 1)

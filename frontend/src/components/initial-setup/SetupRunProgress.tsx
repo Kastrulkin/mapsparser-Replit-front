@@ -37,14 +37,14 @@ export type SetupOpportunitySummary = {
   map_search_budget_used: boolean;
 };
 
-export type SetupRunState = {
+export type SetupRunState<TSource extends SetupProgressSource = SetupProgressSource> = {
   started: boolean;
   saved: boolean;
   seo_prepared: boolean;
   seo_dirty: boolean;
   draft_status?: string | null;
   draft_ready?: boolean;
-  sources: SetupProgressSource[];
+  sources: TSource[];
   services: { keywords: Query[] }[];
   category_keywords: Query[];
   facts: unknown[];
@@ -159,10 +159,10 @@ function workingText(source: SetupProgressSource) {
   return 'Читаем ' + setupSourceLabel(source) + '…';
 }
 
-export function SetupRunProgress({ state, sourceActions, children, registrationLoading = false }: {
+export function SetupRunProgress<TSource extends SetupProgressSource>({ state, sourceActions, children, registrationLoading = false }: {
   registrationLoading?: boolean;
-  state: SetupRunState;
-  sourceActions: (source: SetupProgressSource) => ReactNode;
+  state: SetupRunState<TSource>;
+  sourceActions: (source: TSource) => ReactNode;
   children?: ReactNode;
 }) {
   const run = setupRunState(state);

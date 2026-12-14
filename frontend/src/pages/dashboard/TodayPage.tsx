@@ -1,5 +1,5 @@
 import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
-import { FunnelHint } from '@/components/dashboard/FunnelHint';
+import { FunnelHint, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
 import { TodayBranchSetup } from './TodayBranchSetup';
 import { TodayMapWork, type MapWorkOverview } from './TodayMapWork';
 import { TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayRegistrationMapCheck';
@@ -266,6 +266,11 @@ export const TodayPage = () => {
   const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
   ));
+  const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage }>();
+  const onListingReview = useLatestCallback((stage: ListingReviewStage) => {
+    setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage ? previous : { scope: scopeKey, stage });
+  });
+  const reviewStage = reviewState?.scope === scopeKey ? reviewState.stage : null;
   const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
   const onboardingInProgress = Boolean(branchSetup || (registrationCheck && registrationCheck.status !== 'completed'));
 
@@ -354,7 +359,7 @@ export const TodayPage = () => {
   const unavailableSources = Object.entries(overview?.work_source_states || {}).filter(([flow, state]) => state?.status === 'error' || (state?.status === 'unavailable' && availableFlows.some(available => available === flow)));
   const starterFlow = availableFlows.find(flow => emptyPrimaryMissions[flow]);
   const highlights = todayResultHighlights(overview || {}, sections.results, observedAt, primaryItem?.title || journeyMission?.title || mission?.title);
-  const mapWork = workspacePilot && onboardingInProgress && overview?.map_work
+  const mapWork = workspacePilot && (onboardingInProgress || reviewStage === 'pending' || reviewStage === 'next') && overview?.map_work
     ? { ...overview.map_work, offers: [] }
     : overview?.map_work;
   const hasMapWork = Boolean(mapWork?.offers.length || mapWork?.orders.length);
@@ -504,8 +509,9 @@ export const TodayPage = () => {
   </section>
   );
 
+  const showCheckSummary = (!workspacePilot || registrationCheck?.status === 'completed') && (!reviewStage || reviewStage === 'pending');
   const checkPanel = registrationCheck && <TodayRegistrationMapCheck key={`${scopeKey}:${registrationCheck.id}`} check={registrationCheck}
-    businessId={currentBusinessId} ru={isRussian} workspacePilot={workspacePilot} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
+    businessId={currentBusinessId} ru={isRussian} workspacePilot={workspacePilot} reviewPending={reviewStage === 'pending'} onUpdate={next => updateRegistrationCheck(next, scopeKey)} refresh={load} />;
 
   return (
     <div key={scopeKey} className="space-y-6 pb-10" data-tour-target="today-overview">
@@ -514,12 +520,12 @@ export const TodayPage = () => {
       {unavailableSources.length ? <p role="status" className="text-sm text-muted-foreground">{ui.sourceUnavailable}: {unavailableSources.map(([flow]) => { const knownFlow = flowOrder.find(value => value === flow); return knownFlow ? flowLabels[language][knownFlow] : ui.data; }).join(', ')}</p> : null}
       {branchSetup && <TodayBranchSetup setup={branchSetup} businessId={currentBusinessId} ru={isRussian} onStart={onBranchStart} />}
       {workspacePilot && registrationCheck?.status !== 'completed' && checkPanel}
-      {(!workspacePilot || registrationCheck?.status === 'completed' || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
+      {(showCheckSummary || highlights.items.length > 0 || mapWorkHasResult) && <section aria-labelledby="today-highlights" className="rounded-2xl border border-border bg-card px-5 py-4 sm:px-6">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h2 id="today-highlights" className="text-lg font-normal">{isRussian ? 'Что сделали' : ui.completed}</h2>
           {highlights.recent ? <span className="text-xs text-muted-foreground">{recentResults}</span> : null}
         </div>
-        {(!workspacePilot || registrationCheck?.status === 'completed') && checkPanel}
+        {showCheckSummary && checkPanel}
         {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
         {mapWork && <TodayMapWork discuss={workspacePilot} part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
         {(!workspacePilot || registrationCheck?.status !== 'completed' || highlights.items.length > 0) &&
@@ -528,7 +534,7 @@ export const TodayPage = () => {
       {!starterIsFallback && attention}
       {mapWork && <TodayMapWork discuss={workspacePilot} part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
-      <FunnelHint surface="today" refreshKey={registrationCheck?.status} fallback={starterIsFallback ? attention : undefined}
+      <FunnelHint surface="today" onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
         suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
       {(!workspacePilot || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">

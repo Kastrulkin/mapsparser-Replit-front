@@ -270,8 +270,19 @@ it('accepts the first assignment inside chat with prepared changes, only after c
     method: 'POST', body: JSON.stringify({ action: 'accept', kind: offer.kind, version: offer.version }),
   }));
   view.unmount();
-  render(chat());
+  const restored = render(chat());
   expect(await screen.findByText('Поручение принято')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
   expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
+  restored.unmount();
+  request.mockResolvedValue({ offer: null, orders: [{
+    id: 'first', status: 'completed', revision: 3, offer, requires_report: true,
+    result: { title: 'Оливер', address: 'Савушкина, 127', texts: 74, unanswered: 34, priority: 3,
+      services: 63, changes: 1, confirmed_at: '2026-12-14T10:00:00Z' },
+  }] });
+  render(chat());
+  expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
+  expect(screen.queryByText('Проверили карточку на Яндекс Картах.')).not.toBeInTheDocument();
+  expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
+  expect(screen.getByRole('link', { name: 'Перейти на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today?business_id=check');
 });

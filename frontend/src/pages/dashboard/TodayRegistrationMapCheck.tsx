@@ -64,11 +64,12 @@ const copy = {
   },
 };
 
-export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, onUpdate, refresh }: {
+export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, reviewPending = false, onUpdate, refresh }: {
   check: RegistrationMapCheck;
   businessId: string;
   ru: boolean;
   workspacePilot?: boolean;
+  reviewPending?: boolean;
   onUpdate: (check: RegistrationMapCheck | null) => void;
   refresh: () => void;
 }) {
@@ -122,7 +123,7 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
       {progress && <p className="mt-1 text-sm text-muted-foreground">{progress}</p>}
     </div>
     {check.status === 'failed' && <Button type="button" variant="outline" className="min-h-11 font-normal" disabled={submitting} onClick={() => void retry()}>{submitting ? text.sending : text.retry}</Button>}
-    {workspacePilot && completed && <div className="flex flex-wrap items-center gap-2">
+    {workspacePilot && completed && !reviewPending && <div className="flex flex-wrap items-center gap-2">
       <Button asChild className="min-h-11 font-normal">
         <Link to={`/dashboard/operator?setup=1&business_id=${encodeURIComponent(businessId)}`}>{text.review}</Link>
       </Button>

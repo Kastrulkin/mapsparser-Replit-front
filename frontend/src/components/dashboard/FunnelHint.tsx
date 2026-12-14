@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
+import { counted } from '@/components/initial-setup/SetupRunProgress';
+import { FirstListingReport, type ListingReport } from './FirstListingReport';
+import { businessResultHref } from '@/components/operator/businessResultHref';
 import { Ellipsis } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
@@ -11,9 +14,15 @@ import { HttpError, newAuth } from '@/lib/auth_new';
 type Surface = 'today' | 'progress' | 'reviews' | 'content' | 'partnerships' | 'influencers' | 'finance' | 'average_ticket' | 'automation' | 'growth';
 type Kind = 'setup_sources' | 'review_first_results' | 'review_replies' | 'prepare_publication' | 'partner_offers' |
   'prepare_content_plan' | 'connect_publication_channels' | 'video_ideas' | 'creator_offers' | 'finance_summary' | 'service_packages' | 'review_monitoring' | 'plan_consultation';
-type Offer = { kind: Kind; count: number; version: string; platform?: string; preview?: string };
+type Offer = { kind: Kind; count: number; version: string; platform?: string; preview?: string; remaining?: number; branch?: string; address?: string };
 type Status = 'ready' | 'in_progress' | 'blocked' | 'waiting' | 'completed' | 'cancelled';
-type Order = { id: string; status: Status; revision: number; offer: Offer };
+type Order = {
+  id: string; status: Status; revision: number; offer: Offer; requires_report?: boolean;
+  result?: ListingReport & { confirmed_at: string };
+  preview?: { report: ListingReport; proof: string } | null;
+};
+export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
+type ReviewListener = (stage: ListingReviewStage) => void;
 type Payload = { enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
@@ -111,7 +120,28 @@ const evidenceLabel = (offer: Offer, ru: boolean) => {
   return label ? `${label[ru ? 0 : 1]} · ${offer.count}` : '';
 };
 
-export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback, scope: panelScope }: {
+function offerTitle(offer: Offer, ru: boolean) {
+  if (offer.kind === 'review_replies' && offer.branch) {
+    return ru ? `Подготовим ${counted(offer.count, 'ответ', 'ответа', 'ответов')} на отзывы`
+      : `Draft replies to ${offer.count} reviews`;
+  }
+  return names[offer.kind][ru ? 0 : 2];
+}
+
+function offerDescription(offer: Offer, ru: boolean) {
+  if (offer.kind === 'review_replies' && offer.branch && offer.remaining) {
+    return ru
+      ? `Сейчас ${counted(offer.remaining, 'отзыв', 'отзыва', 'отзывов')} без ответа. Покажем вам черновики. Публикацию согласуем отдельно.`
+      : `${offer.branch} · ${offer.remaining} unanswered. We’ll draft ${offer.count} replies for you to review. Nothing will be posted without approval.`;
+  }
+  return names[offer.kind][ru ? 1 : 3];
+}
+
+export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
+  listingShown?: boolean;
+  active?: boolean;
+  compact?: boolean;
+  onListingReview?: ReviewListener;
   scope?: FunnelHintScope;
   surface: Surface; suppressOffer?: boolean; refreshKey?: string; fallback?: ReactNode;
 }) {
@@ -119,13 +149,16 @@ export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallbac
   const scope = panelScope ?? routeScope;
   const { language } = useLanguage();
   const business = scope?.currentBusinessId;
-  if (!featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode
+  if (!active || !featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
   return <ScopedFunnelHint key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
-    inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
+    compact={compact} listingShown={listingShown} onListingReview={onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
 }
 
-function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inChat }: {
+function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+  listingShown: boolean;
+  compact: boolean;
+  onListingReview?: ReviewListener;
   inChat: boolean; business: string; surface: Surface; ru: boolean; suppressOffer: boolean; fallback?: ReactNode;
 }) {
   const [data, setData] = useState<Payload | null>();
@@ -134,6 +167,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const [message, setMessage] = useState('');
   const [dismissal, setDismissal] = useState<{ offer: Offer; action: 'later' | 'hide' } | null>(null);
   const lifetime = useRef<AbortController | null>(null);
+  const polling = useRef<AbortController | null>(null);
   const queue = useRef<HTMLDivElement | null>(null);
   const undo = useRef<HTMLButtonElement | null>(null);
   const reviewButton = useRef<HTMLButtonElement | null>(null);
@@ -151,9 +185,47 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     return () => controller.abort();
   }, [url]);
 
+  const first = data?.orders.find(order => order.requires_report && (order.result || order.status !== 'completed'));
+  const pending = Boolean(first && first.status !== 'completed');
+  const watchStatus = pending && !first?.preview;
+  const phase = !first ? null : pending ? 'pending'
+    : data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies') ? 'next' : 'done';
+
+  useEffect(() => {
+    if (data !== undefined) onListingReview?.(phase);
+  }, [onListingReview, phase, data]);
+
+  useEffect(() => {
+    if (!watchStatus || busy || review) return;
+    const refresh = async () => {
+      if (document.hidden || polling.current) return;
+      const controller = new AbortController();
+      polling.current = controller;
+      try {
+        const next: Payload = await newAuth.makeRequest(url, { signal: controller.signal });
+        if (!controller.signal.aborted) setData(next);
+      } catch (error) {
+        if (!controller.signal.aborted && error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) {
+          setData(null);
+        }
+      } finally {
+        if (polling.current === controller) polling.current = null;
+      }
+    };
+    const timer = window.setInterval(refresh, 12000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      polling.current?.abort();
+      polling.current = null;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [url, watchStatus, busy, review]);
+
   async function change(command: Record<string, unknown>) {
     const controller = lifetime.current;
     if (!controller || controller.signal.aborted || busy) return false;
+    polling.current?.abort();
     setBusy(true);
     setMessage('');
     try {
@@ -204,10 +276,62 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     return <>{fallback}</>;
   }
 
-  return <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
+  const content = <div className="space-y-3" aria-label={ru ? 'Следующий шаг' : 'Next step'}>
+    {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
+      aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
+      {first?.result && <div className="py-4">
+        <FirstListingReport report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru} />
+      </div>}
+      {data.orders.filter(order => !order.result).map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
+        <div className="min-w-0">
+          <p>{offerTitle(order.offer, ru)}</p>
+          {order.offer.address && !order.preview && !listingShown && <p className="break-words text-muted-foreground">{order.offer.branch} · {order.offer.address}</p>}
+          <p role="status" className="text-muted-foreground">{statuses[order.status][labelIndex]}</p>
+          {order.requires_report && !data.can_manage && (order.status === 'ready' || order.status === 'in_progress') &&
+            <p className="mt-1 text-muted-foreground">{surface === 'today'
+              ? (ru ? 'Здесь появится разбор отзывов и услуг. От вас пока ничего не требуется.' : 'Your report will appear here. No action is needed yet.')
+              : (ru ? 'Разбор отзывов и услуг появится здесь и на «Сегодня».' : 'The review and services report will appear here and on Today.')}</p>}
+          <details className="mt-1">
+            <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">{ru ? 'Что поручили' : 'Request details'}</summary>
+            <p className="mb-2 text-muted-foreground">{names[order.offer.kind][language + 1]}</p>
+            {order.offer.branch && <p className="mb-2 text-muted-foreground">{order.offer.branch} · {platform.yandex_maps[labelIndex]}{order.offer.address && ` · ${order.offer.address}`}</p>}
+            {order.offer.preview && <p className="mb-2 whitespace-pre-wrap break-words">{order.offer.preview}</p>}
+            {!order.offer.branch && evidenceLabel(order.offer, ru) && <p className="mb-2 text-muted-foreground">{evidenceLabel(order.offer, ru)}</p>}
+          </details>
+        </div>
+        {data.can_manage && order.requires_report && order.status === 'ready' && <Button type="button"
+          className="min-h-11 font-normal" disabled={busy}
+          onClick={() => void change({ action: 'set_status', kind: order.offer.kind, id: order.id, revision: order.revision, status: 'in_progress' })}>
+          {ru ? 'Взять в работу' : 'Start review'}
+        </Button>}
+        {data.can_manage && transitions[order.status] && <select className="min-h-11 rounded-md border border-border bg-background px-2 text-sm"
+          aria-label={ru ? 'Статус поручения' : 'Request status'} value={order.status} disabled={busy} onChange={event => {
+            void change({ action: 'set_status', kind: order.offer.kind, id: order.id, revision: order.revision, status: event.target.value });
+          }}>
+          <option value={order.status}>{statuses[order.status][labelIndex]}</option>
+          {transitions[order.status]?.filter(status => !order.requires_report || status !== 'completed').map(status => <option key={status} value={status}>{statuses[status][labelIndex]}</option>)}
+        </select>}
+        {data.can_manage && order.requires_report && (order.status === 'in_progress' || order.status === 'waiting') &&
+          <div className="w-full space-y-3 border-t border-border pt-3">
+            {order.preview ? <>
+              <FirstListingReport key={order.preview.proof} report={order.preview.report} business={business} ru={ru} />
+              <Button type="button" className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}
+                onClick={() => void change({ action: 'set_status', kind: order.offer.kind, id: order.id, revision: order.revision,
+                  status: 'completed', proof: order.preview?.proof })}>
+                {ru ? 'Подтвердить разбор для клиента' : 'Confirm report for client'}
+              </Button>
+            </> : <p role="status" className="text-muted-foreground">
+              {ru ? 'Пока нельзя подтвердить разбор. Проверьте филиал, загрузку отзывов и подготовку услуг.' : 'Check the branch, review import and service drafts before confirming.'}
+            </p>}
+          </div>}
+      </div>)}
+      {first && inChat && <Button asChild variant="link" className="min-h-11 px-0 font-normal">
+        <Link to={businessResultHref('/dashboard/today', business)}>{ru ? 'Перейти на «Сегодня»' : 'Go to Today'}</Link>
+      </Button>}
+    </div>}
     {offer && <section className="space-y-2 rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4">
       <div className="flex min-w-0 items-center justify-between gap-2">
-        <h3 className="min-w-0 break-words text-base font-normal text-foreground">{names[offer.kind][language]}</h3>
+        <h3 className="min-w-0 break-words text-base font-normal text-foreground">{offerTitle(offer, ru)}</h3>
         <DropdownMenu>
           <DropdownMenuTrigger asChild><Button type="button" variant="ghost" size="icon" disabled={busy}
             className="size-11 shrink-0" aria-label={ru ? 'Настройки подсказки' : 'Suggestion options'}>
@@ -219,32 +343,38 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
           </DropdownMenuContent>
         </DropdownMenu>
       </div>
-      {offer.platform && platform[offer.platform] && <p className="text-sm">{platform[offer.platform][labelIndex]}</p>}
+      {offer.platform && platform[offer.platform] && <p className="text-sm">{offer.branch && `${offer.branch} · `}{platform[offer.platform][labelIndex]}</p>}
+      {offer.address && !listingShown && <p className="break-words text-sm text-muted-foreground">{offer.address}</p>}
       {offer.preview && <p className="break-words border-l-2 border-border pl-3 text-sm leading-6">
         {offer.preview.length > 200 ? offer.preview.slice(0, 200).trimEnd() + '…' : offer.preview}
       </p>}
       <p className={inChat && offer.kind === 'review_first_results'
         ? 'hidden text-sm leading-6 text-muted-foreground sm:block'
-        : 'text-sm leading-6 text-muted-foreground'}>{names[offer.kind][language + 1]}</p>
+        : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" className="min-h-11 font-normal" disabled={busy}>
-            {ru ? 'Посмотреть и поручить' : 'Review and request'}
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
+            {offer.kind === 'review_replies' && offer.branch
+              ? (ru ? 'Поручить ответы' : 'Request draft replies')
+              : (ru ? 'Посмотреть и поручить' : 'Review and request')}
           </Button></DialogTrigger>
           {review && <DialogContent className="max-h-[90dvh] w-11/12 max-w-lg overflow-y-auto rounded-2xl" closeLabel={ru ? 'Закрыть' : 'Close'}
             onCloseAutoFocus={event => {
               if (queue.current && !offer) { event.preventDefault(); queue.current.focus(); }
             }}>
             <DialogHeader className="pr-6 text-left">
-              <DialogTitle className="font-normal">{names[review.kind][language]}</DialogTitle>
-              <DialogDescription>{names[review.kind][language + 1]}</DialogDescription>
+              <DialogTitle className="font-normal">{offerTitle(review, ru)}</DialogTitle>
+              <DialogDescription>{offerDescription(review, ru)}</DialogDescription>
             </DialogHeader>
-            {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{platform[review.platform][labelIndex]}</p>}
+            {review.platform && platform[review.platform] && <p className="text-sm text-muted-foreground">{review.branch && `${review.branch} · `}{platform[review.platform][labelIndex]}</p>}
+            {review.address && <p className="break-words text-sm">{review.address}</p>}
             {review.preview && <p className="whitespace-pre-wrap break-words rounded-xl border border-border p-3 text-sm">{review.preview}</p>}
-            {evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
+            {!review.branch && evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
             {review.kind === 'plan_consultation'
               ? <p className="text-sm text-muted-foreground">{ru ? 'Можно сравнить цены и условия прямо сейчас или попросить нас подобрать тариф.' : 'Compare prices and terms now, or ask us to suggest a plan.'}</p>
-              : <p className="text-sm text-muted-foreground">{ru ? 'Статус поручения появится здесь и на «Сегодня».' : 'Follow the request here and on Today.'}</p>}
+              : <p className="text-sm text-muted-foreground">{surface === 'today'
+                ? (ru ? 'Статус поручения появится на «Сегодня».' : 'Follow the request on Today.')
+                : (ru ? 'Статус поручения появится здесь и на «Сегодня».' : 'Follow the request here and on Today.')}</p>}
             {message && <p role="alert" className="text-sm text-destructive">{message}</p>}
             <div className="flex flex-wrap gap-2">
               {review.kind === 'plan_consultation' && <Button asChild className="min-h-11 font-normal">
@@ -278,28 +408,14 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
         }
       }}>{ru ? 'Вернуть подсказку' : 'Restore suggestion'}</Button>
     </div>}
-    {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
-      aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
-      {data.orders.map(order => <div key={order.id} className="flex flex-wrap items-start justify-between gap-2 py-3 text-sm">
-        <div className="min-w-0">
-          <p>{names[order.offer.kind][language]}</p>
-          <p className="text-muted-foreground">{statuses[order.status][labelIndex]}</p>
-          <details className="mt-1">
-            <summary className="min-h-11 cursor-pointer py-3 text-muted-foreground">{ru ? 'Что поручили' : 'Request details'}</summary>
-            <p className="mb-2 text-muted-foreground">{names[order.offer.kind][language + 1]}</p>
-            {order.offer.preview && <p className="mb-2 whitespace-pre-wrap break-words">{order.offer.preview}</p>}
-            {evidenceLabel(order.offer, ru) && <p className="mb-2 text-muted-foreground">{evidenceLabel(order.offer, ru)}</p>}
-          </details>
-        </div>
-        {data.can_manage && transitions[order.status] && <select className="min-h-11 rounded-md border border-border bg-background px-2 text-sm"
-          aria-label={ru ? 'Статус поручения' : 'Request status'} value={order.status} disabled={busy} onChange={event => {
-            void change({ action: 'set_status', kind: order.offer.kind, id: order.id, revision: order.revision, status: event.target.value });
-          }}>
-          <option value={order.status}>{statuses[order.status][labelIndex]}</option>
-          {transitions[order.status]?.map(status => <option key={status} value={status}>{statuses[status][labelIndex]}</option>)}
-        </select>}
-      </div>)}
-    </div>}
     {message && !review && <p role="alert" className="text-sm text-destructive">{message}</p>}
   </div>;
+  if (!compact) return content;
+  return <details className="mx-auto max-w-3xl">
+    <summary className="min-h-11 cursor-pointer py-3 text-sm text-muted-foreground">
+      {first?.result ? (ru ? 'Разбор карточки готов' : 'Listing report ready')
+        : first ? statuses[first.status][labelIndex] : offer && offerTitle(offer, ru)}
+    </summary>
+    {content}
+  </details>;
 }
