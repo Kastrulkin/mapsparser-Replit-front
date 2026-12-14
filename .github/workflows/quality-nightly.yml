@@ -86,14 +86,25 @@ jobs:
           report = pathlib.Path(os.environ["RUNNER_TEMP"]) / "backend.xml"
           if report.is_file():
               failures = collections.Counter()
+              examples = {}
               for case in ET.parse(report).iter("testcase"):
                   if case.find("failure") is not None or case.find("error") is not None:
                       module = case.get("classname", "").split(".")
                       name = next((part for part in module if re.fullmatch(r"test_[a-zA-Z0-9_]+", part)), "other")
                       failures[name] += 1
+                      test = case.get("name", "").split("[", 1)[0]
+                      if re.fullmatch(r"test_[a-zA-Z0-9_]+", test):
+                          examples[name] = test
               print(f"::notice::Backend failures and errors: {sum(failures.values())} in {len(failures)} modules")
-              for name, count in failures.most_common(40):
-                  print(f"::notice::{name}: {count}")
+              # Actions retains only ten notices per step. Group modules and
+              # never expose parameter values, exception text or captured logs.
+              rows = []
+              for name, count in failures.most_common():
+                  example = f" ({examples[name]})" if count == 1 and name in examples else ""
+                  rows.append(f"{name}: {count}{example}")
+              size = max(4, (len(rows) + 8) // 9)
+              for start in range(0, len(rows), size):
+                  print("::notice::" + " | ".join(rows[start:start + size]))
           PYTHON
       - name: Read-only production health smoke
         run: curl --fail --silent --show-error --retry 3 --max-time 20 https://localos.pro/health
