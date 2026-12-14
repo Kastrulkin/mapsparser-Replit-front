@@ -43,7 +43,18 @@ def test_catalog_follows_only_the_selected_organization():
     tab = page.locator.return_value.filter.return_value
     tab.count.return_value = 1
     products = [{'name': 'Услуга', 'price': '100'}]
-    parser._extract_data_from_responses.return_value = {'products': products}
+    url = 'https://yandex.ru/maps/api/search?business_oid=1111133333'
+    def listing(oid, items):
+        return {'id': oid, 'fullObjects': {'categories': [{'categoryItems': items}]},
+                'topObjects': {'categories': [{'categoryItems': items[:1]}]}}
+    other = listing('2222233333', [{'name': 'Реклама'}] * 50)
+    selected = listing('1111133333', products)
+    parser.api_responses = {
+        url: {'data': {'data': {'items': [other, selected]}}},
+        url.replace('business_oid', 'uri'): {'data': {'data': {'items': [other]}}},
+    }
+    parser._extract_products_from_api.side_effect = lambda obj: obj['categoryItems']
+    parser._filter_products_quality.side_effect = lambda items: items
     assert read_catalog(page, parser) == {'org_id': '1111133333', 'products': products}
     tab.first.click.assert_called_once()
 
@@ -52,4 +63,8 @@ def test_catalog_follows_only_the_selected_organization():
 
     tab.first.click.side_effect = redirect
     assert read_catalog(page, parser) == {}
-    parser._extract_data_from_responses.assert_called_once()
+    parser._extract_products_from_api.assert_called_once_with({'categoryItems': products})
+    page.url = 'https://yandex.ru/maps/org/1111133333/'
+    tab.first.click.side_effect = None
+    parser.api_responses[url]['data']['data']['items'] = [other]
+    assert read_catalog(page, parser)['products'] == []

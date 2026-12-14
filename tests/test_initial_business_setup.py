@@ -859,7 +859,7 @@ def test_registration_collects_exact_branch_details_after_overview(pilot, monkey
             cursor.execute("UPDATE businessmaplinks SET url='https://yandex.ru/maps/org/999999/' WHERE id='link'")
             conn.commit()
         if mode == 'registration_catalog':
-            return {'products': [{'items': [{'name': f'Стрижка {i}'} for i in range(63)]}]}
+            return {'org_id': '12345678', 'products': [{'items': [{'name': f'Стрижка {i}'} for i in range(63)]}]}
         first = {'reviewId': 'one', 'text': 'Первый отзыв'}
         reviews = [first, first, {'reviewId': 'blank', 'text': '  '}]
         if scenario != 'partial' or len(calls) > 2:
@@ -888,10 +888,12 @@ def test_registration_collects_exact_branch_details_after_overview(pilot, monkey
         assert report()['details_status'] == 'running'
         process()
     assert report() == {'reviews': 2, 'review_texts': 2, 'details_status': 'ready', 'services': 63}
-    assert calls[:2] == ['reviews_full', 'registration_catalog']
+    assert calls[:2] == ['registration_reviews', 'registration_catalog']
     assert not claim_next_operator_async_job(cursor)
     cursor.execute('SELECT count(*) n FROM externalbusinessreviews WHERE business_id=%s', (HAMIK,))
     assert cursor.fetchone()['n'] == 2
-    assert len(setup.load(cursor, HAMIK)['data']['services']) == 63
+    proposals = setup.load(cursor, HAMIK)['data']['services']
+    assert len(proposals) == 63
+    assert 'Оливер' in proposals[0]['proposed_description']
     cursor.execute("SELECT 1 FROM userservices WHERE business_id=%s AND is_active", (HAMIK,))
     assert not cursor.fetchone()

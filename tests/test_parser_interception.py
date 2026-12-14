@@ -17,6 +17,13 @@ from parser_interception import (
 import json
 
 
+def test_registration_scrolls_the_review_list_without_relaxing_org_filter():
+    parser = YandexMapsInterceptionParser(parse_mode='registration_reviews')
+    assert parser.registration_reviews
+    assert parser.parse_mode == 'reviews_full'
+    assert not YandexMapsInterceptionParser(parse_mode='reviews_full').registration_reviews
+
+
 def test_reviews_delta_parser_tracks_only_review_ids():
     parser = YandexMapsInterceptionParser(
         parse_mode=PARSER_MODE_REVIEWS_DELTA,

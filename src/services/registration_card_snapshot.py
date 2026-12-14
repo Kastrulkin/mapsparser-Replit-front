@@ -1,7 +1,7 @@
 """Read a first result from the public overview of the confirmed Yandex card."""
 
 import re
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 from services.registration_business_lookup import _map_identity
 
@@ -116,10 +116,39 @@ def read_catalog(page, parser):
     identity = _map_identity(page.url)
     if not identity or identity[0] != org_id:
         return {}
-    result = parser._extract_data_from_responses()
-    if not result.get('products'):
-        from yandex_maps_scraper import parse_products
-        result['products'] = parser._filter_products_quality(parse_products(page))
-    if _map_identity(page.url) != identity:
-        return {}
-    return {'org_id': org_id, 'products': result.get('products') or []}
+    return {'org_id': org_id, 'products': confirmed_products(parser)}
+
+
+def confirmed_products(parser):
+    """Map search also returns nearby ads. Never rank candidate lists by size."""
+    for url, response in reversed(list(parser.api_responses.items())):
+        parsed = urlsplit(url)
+        if (parsed.scheme != 'https' or parsed.hostname not in ('yandex.ru', 'yandex.com', 'yandex.kz')
+                or parsed.path != '/maps/api/search'
+                or parse_qs(parsed.query).get('business_oid') != [parser.org_id]):
+            continue
+        body = response.get('data')
+        data = body.get('data') if isinstance(body, dict) else None
+        results = data.get('items') if isinstance(data, dict) else None
+        if not isinstance(results, list):
+            continue
+        for org in results:
+            if not isinstance(org, dict) or str(org.get('id')) != parser.org_id:
+                continue
+            full = org.get('fullObjects')
+            if not isinstance(full, dict) or not isinstance(full.get('categories'), list):
+                continue
+            # topObjects is a repeat of featured services. Other objects can
+            # include paid placements, even on the correct organization page.
+            products = []
+            for group in full['categories']:
+                if not isinstance(group, dict) or not isinstance(group.get('categoryItems'), list):
+                    continue
+                items = parser._extract_products_from_api({'categoryItems': group['categoryItems']})
+                for item in parser._filter_products_quality(items):
+                    if not item.get('category'):
+                        item['category'] = group.get('name') or group.get('title') or ''
+                    products.append(item)
+            if products:
+                return products
+    return []

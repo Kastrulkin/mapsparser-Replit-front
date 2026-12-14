@@ -890,7 +890,8 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
                     proposed = name + ' — ' + city
                     break
         if (not service.get('optimized_description') or service.get('optimized_description') == description) and city and city.casefold() not in description.casefold():
-            context = f'{name} — {profile["name"]}, {city}.'
+            listing_name = service.get('listing_name') or profile['name']
+            context = f'{name} — {listing_name}, {city}.'
             proposed_desc = f'{description} {context}'.strip()[:1200]
         if not keywords:
             keywords = _local_topics(name, city, 'Тема из каталога')

@@ -41,6 +41,7 @@ PARSER_MODE_REVIEWS_DELTA = "reviews_delta"
 PARSER_MODE_REVIEWS_FULL = "reviews_full"
 PARSER_MODE_CONTENT_SNAPSHOT = "content_snapshot"
 PARSER_MODE_REGISTRATION_CATALOG = "registration_catalog"
+PARSER_MODE_REGISTRATION_REVIEWS = "registration_reviews"
 PARSER_MODES = {
     PARSER_MODE_FULL,
     PARSER_MODE_CARD_SNAPSHOT,
@@ -48,6 +49,7 @@ PARSER_MODES = {
     PARSER_MODE_REVIEWS_FULL,
     PARSER_MODE_CONTENT_SNAPSHOT,
     PARSER_MODE_REGISTRATION_CATALOG,
+    PARSER_MODE_REGISTRATION_REVIEWS,
 }
 
 
@@ -258,6 +260,9 @@ class YandexMapsInterceptionParser:
         _base = os.getenv("DEBUG_DIR", "/app/debug_data")
         self.debug_bundle_dir: Optional[str] = os.path.join(_base, debug_bundle_id) if debug_bundle_id else None
         self.parse_mode = _normalize_parser_mode(parse_mode)
+        self.registration_reviews = self.parse_mode == PARSER_MODE_REGISTRATION_REVIEWS
+        if self.registration_reviews:
+            self.parse_mode = PARSER_MODE_REVIEWS_FULL
         self.known_review_ids = {
             str(item).strip() for item in (known_review_ids or []) if str(item).strip()
         }
@@ -954,6 +959,8 @@ class YandexMapsInterceptionParser:
                 else:
                     max_review_scrolls = max(5, int(os.getenv("YANDEX_REVIEWS_FULL_MAX_SCROLLS", "80") or 80))
                     stagnant_limit = max(3, int(os.getenv("YANDEX_REVIEWS_FULL_STAGNANT_ROUNDS", "5") or 5))
+                if self.registration_reviews:
+                    stagnant_limit = max(10, stagnant_limit)
                 print(f"📜 Скроллим отзывы: mode={self.parse_mode}, max={max_review_scrolls}")
                 previous_ids = set(self.review_ids_seen)
                 stagnant_rounds = 0
@@ -980,6 +987,13 @@ class YandexMapsInterceptionParser:
                     except Exception:
                         pass
 
+                    if self.registration_reviews:
+                        # The first 50 reviews can span more than five viewport scrolls.
+                        # Advance the actual review panel even when the map has focus.
+                        page.evaluate("""() => {
+                            const reviews = document.querySelectorAll('.business-review-view');
+                            if (reviews.length) reviews[reviews.length - 1].scrollIntoView({block: 'end'});
+                        }""")
                     _human_pause(320, 1200)
                     self.review_scroll_count = i + 1
 

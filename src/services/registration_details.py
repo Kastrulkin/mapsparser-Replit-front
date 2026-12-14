@@ -87,7 +87,7 @@ def collect(item, card):
     if need_catalog and (not need_reviews or tracker.get('review_passes', 0) > tracker.get('catalog_passes', 0)):
         mode = 'registration_catalog'
     elif need_reviews:
-        mode = 'reviews_full'
+        mode = 'registration_reviews'
     else:
         return '', {}
     try:
@@ -102,6 +102,8 @@ def _catalog(cursor, profile, row, item, products):
     rows = initial_setup_sources.catalog_rows({'products': products}, item['url'], limit=500)
     if not rows:
         return
+    for entry in rows:
+        entry['listing_name'] = item.get('name')
     item['catalog'] = rows
     data = row['data']
     if (not data.get('saved') and not data.get('services') and not data.get('seo_dirty')
@@ -120,7 +122,7 @@ def store(cursor, profile, row, key, card, capture):
     tracker.pop('id')
     mode, raw = capture
     products = None
-    if mode == 'reviews_full':
+    if mode == 'registration_reviews':
         tracker['review_passes'] = tracker.get('review_passes', 0) + 1
         seen = set(tracker.get('review_ids', []))
         fresh = {}
@@ -135,6 +137,8 @@ def store(cursor, profile, row, key, card, capture):
             apply_yandex_review_delta(cursor, business_id=row['business_id'], reviews=list(fresh.values()))
         tracker['review_ids'] = sorted(seen)
     if mode == 'registration_catalog':
+        if str(raw.get('org_id')) != _map_identity(item['url'])[0]:
+            raw = {}
         tracker['catalog_passes'] = tracker.get('catalog_passes', 0) + 1
         products = _catalog(cursor, profile, row, item, registration_map_onboarding.service_items(raw.get('products')))
 
