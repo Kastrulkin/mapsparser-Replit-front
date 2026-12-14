@@ -291,6 +291,23 @@ describe('First listing request on Today', () => {
     expect(screen.getByRole('button', { name: 'Поручить ответы' })).toBeVisible();
   });
 
+  it('keeps the report follow-up available next to an unrelated decision without starting it', async () => {
+    vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'unrelated');
+    flags.funnelHints = true;
+    const api = vi.mocked(newAuth.makeRequest);
+    const decision = { id: 'attention:growth:cards', entity_id: 'growth:cards', entity_type: 'attention',
+      flow: 'maps', title: 'Обновите данные 2ГИС', status: 'needs_review' };
+    api.mockResolvedValueOnce({ ...empty, work_sections: { ...empty.work_sections, needs_decision: [decision] } })
+      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+    renderPage();
+    expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
+    expect(screen.getByText('Обновите данные 2ГИС')).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Поручить ответы' }));
+    expect(await screen.findByRole('dialog', { name: 'Подготовим 10 ответов на отзывы' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+    expect(api).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps the result visible with suggestions off', async () => {
     flags.funnelHints = true;
     vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(today)

@@ -174,7 +174,6 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const url = '/operator/funnel-hints?' + new URLSearchParams({ business_id: business, surface });
   const language = ru ? 0 : 2;
   const labelIndex = ru ? 0 : 1;
-  const offer = suppressOffer ? null : data?.offer;
 
   useEffect(() => {
     const controller = new AbortController();
@@ -186,6 +185,9 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   }, [url]);
 
   const first = data?.orders.find(order => order.requires_report && (order.result || order.status !== 'completed'));
+  // Keep the next step attached to its verified report even when Today has a higher priority.
+  const reportFollowup = surface === 'today' && first?.result && data?.offer?.kind === 'review_replies';
+  const offer = suppressOffer && !reportFollowup ? null : data?.offer;
   const pending = Boolean(first && first.status !== 'completed');
   const watchStatus = pending && !first?.preview;
   const phase = !first ? null : pending ? 'pending'
@@ -353,7 +355,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
         : 'text-sm leading-6 text-muted-foreground'}>{offerDescription(offer, ru)}</p>
       <div className="flex flex-wrap gap-2">
         <Dialog open={Boolean(review)} onOpenChange={open => { if (open) setReview(offer); else if (!busy) setReview(null); }}>
-          <DialogTrigger asChild><Button ref={reviewButton} type="button" className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
+          <DialogTrigger asChild><Button ref={reviewButton} type="button" variant={suppressOffer ? 'outline' : 'default'} className="h-auto min-h-11 whitespace-normal font-normal" disabled={busy}>
             {offer.kind === 'review_replies' && offer.branch
               ? (ru ? 'Поручить ответы' : 'Request draft replies')
               : (ru ? 'Посмотреть и поручить' : 'Review and request')}
