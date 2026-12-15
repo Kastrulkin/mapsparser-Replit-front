@@ -748,3 +748,42 @@ def test_after_report_prioritizes_edits_then_only_confirmed_missing_listings(loc
     request.update(action="accept", kind="create_2gis", version=next_offers[0]["version"])
     assert client.post(today, json=step).status_code == 409
     assert "map_work" not in client.get(chat).json
+
+
+def test_legacy_automatic_summary_matches_current_edits_without_rewriting_history(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    cursor = db.cursor()
+    cursor.execute("""UPDATE externalbusinessreviews SET response_text='Ответ' WHERE company_location_id='branch';
+        UPDATE initial_business_setups SET data=jsonb_set(data, '{services}', '[
+          {"original":"Тонирование","description":"","proposed_description":"Тонирование — Оливер, Санкт-Петербург."},
+          {"original":"Стрижка женская","description":"Цена от 900 ₽.",
+           "proposed_description":"Цена от 900 ₽. Стрижка женская — Оливер, Санкт-Петербург.",
+           "keywords":[{"text":"женская стрижка","source":"Wordstat","views":12,"dated":"2026-11-01"}]}
+        ]'::jsonb)""")
+    db.commit()
+    accepted = client.post(chat, json=accept).json
+    first = accepted['orders'][0]
+    assert first['result']['automatic']
+    cursor.execute("""UPDATE journey_actions SET payload_json=jsonb_set(
+        payload_json #- '{result,seo_revision}', '{result,changes}', '63'::jsonb) WHERE id=%s
+        RETURNING payload_json""", (first['id'],))
+    persisted = cursor.fetchone()['payload_json']
+    db.commit()
+    for path in (today, chat):
+        current = client.get(path).json
+        result = current['orders'][0]['result']
+        assert result['services'] == 2 and result['changes'] == 1
+        edit, = current['map_work']['offers'][0]['changes']
+        assert edit['proposed'] == 'Женская стрижка' and edit['after'] == 'Цена от 900 ₽.'
+        assert result['example']['reason'] == edit['reason']
+        assert result['example']['search_query']['views'] == 12
+    cursor.execute("SELECT payload_json FROM journey_actions WHERE id=%s", (first['id'],))
+    assert cursor.fetchone()['payload_json'] == persisted
+    cursor.execute("""UPDATE initial_business_setups SET data=jsonb_set(data,'{services}',(data->'services') - 1)""")
+    db.commit()
+    no_changes = client.get(today).json
+    assert no_changes['orders'][0]['result']['changes'] == 0
+    assert not no_changes.get('map_work')
+    cursor.close()

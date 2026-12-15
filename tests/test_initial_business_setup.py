@@ -446,7 +446,8 @@ def test_jinlian_preserves_sources_original_and_owner_scope(pilot, monkeypatch):
     ))
     state = action(client, JINLIAN, 'prepare', state)
     original = next(item for item in state['services'] if item['original'] == 'Vegan ice cream')
-    assert original['proposed'] == 'Vegan ice cream — Bangkok'
+    assert original['proposed'] == 'Vegan ice cream'
+    assert 'reason' not in original  # A city-only suffix is not a service improvement.
     assert original['service_id'] == 's'
     assert original['has_original'] is True
     assert original['keywords'][0]['views'] == 140
@@ -483,7 +484,7 @@ def test_jinlian_preserves_sources_original_and_owner_scope(pilot, monkeypatch):
     assert context['sources'][0]['source'] == site
     cursor.execute('SELECT name,optimized_name,description FROM userservices WHERE id=%s', ('s',))
     assert dict(cursor.fetchone()) == {
-        'name': 'Vegan ice cream', 'optimized_name': 'Vegan ice cream — Bangkok', 'description': 'Wholesale orders',
+        'name': 'Vegan ice cream', 'optimized_name': 'Vegan ice cream', 'description': 'Wholesale orders',
     }
 
 
@@ -894,6 +895,46 @@ def test_registration_collects_exact_branch_details_after_overview(pilot, monkey
     assert cursor.fetchone()['n'] == 2
     proposals = setup.load(cursor, HAMIK)['data']['services']
     assert len(proposals) == 63
-    assert 'Оливер' in proposals[0]['proposed_description']
+    assert all(item['proposed_description'] == item['description'] for item in proposals)
+    assert not any(item.get('reason') for item in proposals)
     cursor.execute("SELECT 1 FROM userservices WHERE business_id=%s AND is_active", (HAMIK,))
     assert not cursor.fetchone()
+
+
+def test_automatic_seo_prefers_an_exact_query_for_detail_already_in_description(pilot, monkeypatch):
+    _, conn = pilot
+    cursor = conn.cursor()
+    cursor.execute("""
+        INSERT INTO userservices(id,user_id,business_id,name,description,is_active)
+        VALUES ('repair','owner',%s,'Замена масла','Замена масла в двигателе. Фильтр оплачивается отдельно.',true);
+        INSERT INTO wordstatkeywords(id,keyword,views,category)
+        VALUES ('exact','замена масла в двигателе',12,'other'), ('noise','масла ли',40000,'other'),
+               ('wrong','замена масла в коробке',999,'other');
+        INSERT INTO wordstatkeywords(id,keyword,views,category)
+        SELECT 'general-' || n, 'замена масла ' || n, 2000, 'other' FROM generate_series(1,160) n
+    """, (HAMIK,))
+    monkeypatch.setattr(setup._SetupWordstatSearch, 'lookup', lambda *_args: pytest.fail('No external calls'))
+    row = dict(business_id=HAMIK, data={})
+    setup.prepare_seo(cursor, row, dict(name='Автосервис', city='Омск'), live_wordstat=False)
+    edit, = row['data']['services']
+    assert edit['proposed'] == 'Замена масла в двигателе'
+    assert edit['proposed_description'] == 'Фильтр оплачивается отдельно.'
+    assert edit['search_query']['views'] == 12
+    assert [term['text'] for term in edit['keywords']] == ['замена масла в двигателе']
+    cursor.execute("SELECT optimized_name FROM userservices WHERE id='repair'")
+    assert not cursor.fetchone()['optimized_name']
+
+
+def test_saving_setup_preserves_a_saved_edit_omitted_from_seo_suggestions(pilot, monkeypatch):
+    _, conn = pilot
+    cursor = conn.cursor()
+    cursor.execute("""UPDATE userservices SET description='Цена от 100 ₽.',optimized_description='Цена от 200 ₽.'
+        WHERE id='s' AND business_id=%s""", (JINLIAN,))
+    monkeypatch.setattr(setup, '_wordstat', lambda *_args: [])
+    row = dict(business_id=JINLIAN, data={})
+    setup.prepare_seo(cursor, row, dict(name='Компания'), live_wordstat=False)
+    item = next(item for item in row['data']['services'] if item['service_id'] == 's')
+    assert not item.get('reason')
+    setup._apply_service(cursor, row, 'owner', {}, dict(key=item['key']))
+    cursor.execute("SELECT description,optimized_description FROM userservices WHERE id='s'")
+    assert cursor.fetchone() == dict(description='Цена от 100 ₽.', optimized_description='Цена от 200 ₽.')

@@ -3,6 +3,8 @@
 from hashlib import sha256
 import json
 
+from services import service_seo
+
 
 # Only one current Yandex listing may represent the selected business. Older
 # clients often have no registration job. Never infer a branch from its name.
@@ -50,17 +52,17 @@ def _metadata(raw):
     return raw if isinstance(raw, dict) else {}
 
 
-def _changes(services):
+def _changes(services, *, prepare=True):
     changes = []
-    for service in services:
-        if not isinstance(service, dict) or service.get("accepted"):
+    for service in service_seo.review_catalog(services, prepare=prepare):
+        if service.get('accepted') or not service.get('reason'):
             continue
-        name = (service.get("original") or "").strip()
-        before = (service.get("description") or "").strip()
-        proposed = (service.get("proposed") or "").strip() or name
-        after = (service.get("proposed_description") or "").strip() or before
-        if name and (name != proposed or before != after):
-            changes.append({"name": name, "before": before, "proposed": proposed, "after": after})
+        change = dict(name=service['original'], before=service.get('description') or '',
+                      proposed=service['proposed'], after=service['proposed_description'],
+                      reason=service['reason'])
+        if service.get('search_query'):
+            change['search_query'] = service['search_query']
+        changes.append(change)
     return changes
 
 
@@ -113,12 +115,13 @@ def preview(cursor, business_id, payload, *, include_edits=False):
     version = sha256(json.dumps(card_evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if version != payload["offer"]["version"]:
         return None
-    changes = _changes(services)
-    example = next((item for item in changes if not item["before"] and item["after"]), None)
+    changes = _changes(services, prepare=bool(row["check_id"]))
+    example = max(changes, key=lambda item: (bool(item.get('search_query')), item['name'] != item['proposed'],
+                                             not item['before']), default=None)
     result = {key: row[key] for key in ("title", "address", "texts", "unanswered", "priority")}
     result.update(listing_date=row["created_at"].isoformat() if row["created_at"] else None,
                   services=len(services), changes=len(changes),
-                  example=example or (changes[0] if changes else None))
+                  example=example, seo_revision=service_seo.REVISION)
     evidence = [business_id, cards, row["check_id"], row["location"], row["url"],
                 row["review_version"], services, result]
     proof = sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -128,3 +131,14 @@ def preview(cursor, business_id, payload, *, include_edits=False):
         # from other sources require separate provider and external-id checks.
         preview_data.update(edits=changes if row["check_id"] else None, listing_url=row["url"])
     return preview_data
+
+
+def current_service_summary(cursor, business_id, payload):
+    """Upgrade the service section of older automatic reports without changing proof or review history."""
+    result = payload['result']
+    if not result.get('automatic') or result.get('seo_revision') == service_seo.REVISION:
+        return result
+    latest = preview(cursor, business_id, payload)
+    if not latest or any(latest['report'][key] != result.get(key) for key in ('title', 'address')):
+        return dict(result, services=0, changes=0, example=None)
+    return {**result, **{key: latest['report'][key] for key in ('services', 'changes', 'example', 'seo_revision')}}

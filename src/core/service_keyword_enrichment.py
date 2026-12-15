@@ -10,6 +10,7 @@ from core.service_safe_wordstat import (
     build_safe_seed_queries,
     detect_service_keyword_category,
     filter_wordstat_candidates,
+    incomplete_service_query,
     is_unsafe_query,
     normalize_query_text,
 )
@@ -112,13 +113,13 @@ def find_service_wordstat_evidence(
                     SELECT keyword, views, category, updated_at
                     FROM wordstatkeywords
                     WHERE views > 0 AND LOWER(REPLACE(keyword, 'ё', 'е')) LIKE ANY(%s)
-                    ORDER BY views DESC, keyword
+                    ORDER BY (LOWER(REPLACE(keyword, 'ё', 'е')) = %s) DESC, views DESC, keyword
                     LIMIT 150
                 ) matching_global
             ) matching
             ORDER BY priority, views DESC, keyword
             """,
-            (business_id, [f"%{term}%" for term in sorted(title_terms)]),
+            (business_id, [f"%{term}%" for term in sorted(title_terms)], normalize_query_text(name)),
         )
         candidates = [dict(item) for item in cursor.fetchall()]
 
@@ -140,7 +141,7 @@ def find_service_wordstat_evidence(
         terms = set(tokenize_keyword_text(keyword)) - ignored
         if not terms or not terms <= title_terms or normalized in excluded or normalized in seen:
             continue
-        if is_unsafe_query(keyword)[0] or not candidate["views"] or candidate["views"] <= 0:
+        if incomplete_service_query(keyword) or is_unsafe_query(keyword)[0] or not candidate["views"] or candidate["views"] <= 0:
             continue
         category = str(candidate.get("category") or "").casefold()
         if any(phrase and phrase in normalized and (scope != "category" or key == category)
@@ -148,9 +149,13 @@ def find_service_wordstat_evidence(
             continue
         result.append(candidate)
         seen.add(normalized)
-        if len(result) == 5:
-            break
-    return result
+    # Broad head terms can otherwise crowd the exact service out of the five slots.
+    if len(result) > 5:
+        result.sort(key=lambda item: (
+            normalize_query_text(item['keyword']) != normalize_query_text(name),
+            -len(set(tokenize_keyword_text(item['keyword'])) & title_terms),
+        ))
+    return result[:5]
 
 
 def _fetch_wordstat_candidates(cursor: Any, seeds: list[str], limit_per_seed: int = 30) -> list[dict[str, Any]]:

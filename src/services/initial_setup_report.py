@@ -264,6 +264,8 @@ def render_report(state):
                 paragraph('Предложение для каталога', small)
             if service.get('proposed_description'):
                 paragraph(service['proposed_description'])
+            if service.get('reason'):
+                paragraph(service['reason'], small)
             keywords(service['keywords'])
 
     def footer(canvas, document):

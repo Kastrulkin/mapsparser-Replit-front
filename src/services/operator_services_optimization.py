@@ -5,6 +5,7 @@ import uuid
 from typing import Any, Callable
 
 from core.db_helpers import assert_schema_columns
+from services import service_seo
 from services.llm import analyze_text_with_gigachat
 from services.knowledge_retrieval import semantic_context_for_cursor
 from services.llm.analytics import queue_service_catalog_analysis
@@ -105,7 +106,10 @@ def _build_services_prompt(services: list[dict[str, Any]], search_demand=None) -
     return "\n".join(
         [
             "Ты - SEO-редактор услуг локального бизнеса.",
-            "Предложи улучшенные названия и короткие SEO-описания для услуг.",
+            "Сравни название и описание каждой услуги. Если содержательной правки нет, пропусти её.",
+            "Используй только факты этой строки. Вынеси важное отличие из описания в название или убери повторы. "
+            "Сохрани все цены, сроки, оговорки, состав и условия. Не добавляй город, обещания и одинаковые окончания. "
+            "Фразу Wordstat используй только если она точно обозначает услугу. Ответ без правок — пустой массив services.",
             "Не меняй смысл услуги, не выдумывай бренды, препараты, цены или ограничения.",
             "Верни СТРОГО JSON: {\"services\": [{\"service_id\": \"...\", \"optimized_name\": \"...\", \"seo_description\": \"...\"}]}",
             "",
@@ -125,46 +129,38 @@ def _default_services_generator(prompt: str, *, business_id: str, user_id: str) 
     )
 
 
-def _parse_suggestions(value: Any, services: list[dict[str, Any]]) -> list[dict[str, Any]]:
+def _parse_suggestions(value, services, demand=None):
     parsed = _extract_json_candidate(_clean_text(value))
-    raw_items = []
-    if isinstance(parsed, dict) and isinstance(parsed.get("services"), list):
-        raw_items = parsed.get("services") or []
-    elif isinstance(parsed, list):
-        raw_items = parsed
+    raw_items = parsed.get("services") if isinstance(parsed, dict) else parsed
+    if not isinstance(raw_items, list):
+        return []
     by_id = {_clean_text(item.get("id")): item for item in services}
-    suggestions: list[dict[str, Any]] = []
+    keywords = [dict(text=item.get("keyword"), views=item.get("views"), source="Wordstat",
+                     dated=(item.get("updated_at") or "")[:10]) for item in (demand or {}).get("items", [])]
+    edits = {}
     for raw in raw_items:
         if not isinstance(raw, dict):
             continue
         service_id = _clean_text(raw.get("service_id") or raw.get("id"))
         source = by_id.get(service_id)
-        if not source:
+        if not source or service_id in edits:
             continue
-        optimized_name = _clean_text(raw.get("optimized_name") or raw.get("name") or source.get("optimized_name") or source.get("name"))
-        seo_description = _clean_text(raw.get("seo_description") or raw.get("description") or source.get("optimized_description") or source.get("description"))
-        if optimized_name:
-            suggestions.append(
-                {
-                    "service_id": service_id,
-                    "before_name": _clean_text(source.get("optimized_name") or source.get("name")),
-                    "before_description": _clean_text(source.get("optimized_description") or source.get("description")),
-                    "optimized_name": optimized_name,
-                    "seo_description": seo_description,
-                }
-            )
-    if suggestions:
-        return suggestions
-    for source in services:
-        suggestions.append(
-            {
-                "service_id": _clean_text(source.get("id")),
-                "before_name": _clean_text(source.get("optimized_name") or source.get("name")),
-                "before_description": _clean_text(source.get("optimized_description") or source.get("description")),
-                "optimized_name": _clean_text(source.get("optimized_name") or source.get("name")),
-                "seo_description": _clean_text(source.get("optimized_description") or source.get("description")),
-            }
-        )
+        name = _clean_text(source.get("optimized_name") or source.get("name"))
+        before = _clean_text(source.get("optimized_description") or source.get("description"))
+        proposed = _clean_text(raw.get("optimized_name") or raw.get("name")) or name
+        after = _clean_text(raw.get("seo_description") or raw.get("description")) or before
+        edits[service_id] = dict(service_id=service_id, original=name, description=before,
+                                 proposed=proposed, proposed_description=after, keywords=keywords)
+    suggestions = []
+    for item in service_seo.review_catalog(edits.values()):
+        if not item.get("reason"):
+            continue
+        reason = service_seo.model_edit(item)
+        if reason:
+            suggestions.append(dict(service_id=item["service_id"], before_name=item["original"],
+                                    before_description=item["description"], optimized_name=item["proposed"],
+                                    seo_description=item["proposed_description"], reason=reason,
+                                    search_query=item.get("search_query")))
     return suggestions
 
 
@@ -242,6 +238,8 @@ def _save_suggestions(
                 "service_id": saved.get("service_id") or suggestion.get("service_id"),
                 "status": saved.get("status") or "suggested",
                 "before_name": suggestion.get("before_name"),
+                "reason": suggestion.get("reason"),
+                "search_query": suggestion.get("search_query"),
                 "before_description": suggestion.get("before_description"),
                 "optimized_name": saved.get("after_optimized_name") or suggestion.get("optimized_name"),
                 "seo_description": saved.get("after_optimized_description") or suggestion.get("seo_description"),
@@ -275,6 +273,8 @@ def optimize_services_from_operator(
 
     from services.operator_search_demand import stored_demand
     search_demand = stored_demand(cursor, business_id, user_id, services=services)
+    search_demand = {**search_demand, "items": [item for item in search_demand.get("items", [])
+                                               if item.get("business_id") == business_id]}
     estimated_credits = len(services) * SERVICES_OPTIMIZE_CREDITS_PER_SERVICE
     preflight = build_paid_action_preflight(
         cursor,
@@ -358,13 +358,14 @@ def optimize_services_from_operator(
             "и не придумывай данные:\n" + knowledge_context
         )
     generator = services_generator or _default_services_generator
+    generated = None
     try:
         generated = generator(
             services_prompt,
             business_id=business_id,
             user_id=user_id,
         )
-        suggestions = _parse_suggestions(generated, services)
+        suggestions = _parse_suggestions(generated, services, search_demand)
     except Exception:
         suggestions = []
 
@@ -380,7 +381,9 @@ def optimize_services_from_operator(
         return {
             "status": "blocked",
             "intent": SERVICES_OPTIMIZE_ACTION_KEY,
-            "chat_response": "Не удалось подготовить предложения по услугам. Кредиты не списаны.",
+            "chat_response": ("Нет подтверждённых улучшений для согласования. Кредиты не списаны."
+                              if generated and _extract_json_candidate(_clean_text(generated)) is not None
+                              else "Не удалось подготовить предложения по услугам. Кредиты не списаны."),
             "preflight": preflight,
             "reservation_result": reservation,
             "finalization_result": release,
@@ -422,7 +425,9 @@ def optimize_services_from_operator(
             [
                 f"Подготовил предложения по услугам: {len(job.get('items') or suggestions)}.",
                 *[f"{item.get('before_name')} → {item.get('optimized_name')}" for item in (job.get('items') or suggestions)],
-                "Основа: релевантные сохранённые запросы Wordstat; рост спроса и регион частотности не подтверждены.",
+                ("Показали подходящие запросы из сохранённых данных Wordstat."
+                 if any(item.get('search_query') for item in suggestions)
+                 else "Использовали названия и описания из вашего каталога."),
                 f"Списано кредитов: {charged}.",
                 "Изменения не применялись: применение названий и описаний должно идти отдельным подтверждённым действием.",
             ]

@@ -246,6 +246,7 @@ def overview(cursor, business_id, user, surface):
         if row["action_type"] == "review_first_results" and (report_enabled or payload.get("requires_report") or confirmed):
             order["requires_report"] = True
             if confirmed:
+                confirmed = first_listing_report.current_service_summary(cursor, business_id, payload)
                 order["result"] = {**confirmed, "confirmed_at": row["completed_at"].isoformat()}
                 if confirmed.get("unanswered") and payload.get("result_proof") and report_enabled:
                     if payload.get("reply_batch") or not any(r["action_type"] == "review_replies" for r in existing):

@@ -613,4 +613,14 @@ export const getDisplayedServiceUpdatedAt = (
 const savedStatus = { label: 'Сохранено', className: 'border-emerald-200 bg-emerald-50 text-emerald-700' };
 const updateStatus = { label: 'На проверке', className: 'border-amber-200 bg-amber-50 text-amber-800' };
 const newStatus = { label: 'Новая услуга', className: 'border-slate-200 bg-slate-100 text-slate-700' };
-export const serviceProposalStatus = (item: ServiceProposal) => item.accepted ? savedStatus : item.has_original ? updateStatus : newStatus;
+export function hasServiceEdit(item: ServiceProposal) {
+  return !item.accepted && !item.price_conflict && (item.seo_revision ? Boolean(item.reason)
+    : item.original !== item.proposed || item.description !== item.proposed_description);
+}
+
+export const serviceProposalStatus = (item: ServiceProposal) => {
+  if (item.accepted) return savedStatus;
+  if (item.price_conflict) return { ...updateStatus, label: 'Уточнить цену' };
+  if (item.has_original && item.seo_revision && !item.reason) return { ...newStatus, label: 'Без правок' };
+  return item.has_original ? updateStatus : newStatus;
+};

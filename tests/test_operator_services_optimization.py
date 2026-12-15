@@ -21,7 +21,7 @@ class FakeCursor:
             {
                 "id": "svc-1",
                 "name": "Массаж лица",
-                "description": "Расслабляющий массаж",
+                "description": "Расслабляющий массаж с уходом и рекомендациями по уходу.",
                 "optimized_name": "",
                 "optimized_description": "",
                 "category": "beauty",
@@ -30,7 +30,7 @@ class FakeCursor:
             {
                 "id": "svc-2",
                 "name": "Коррекция бровей",
-                "description": "Форма бровей",
+                "description": "Аккуратная коррекция формы бровей у мастера для естественного результата.",
                 "optimized_name": "",
                 "optimized_description": "",
                 "category": "beauty",
@@ -205,7 +205,7 @@ def test_optimize_services_saves_suggestions_and_charges() -> None:
     assert result["external_writes_performed"] is False
     assert len(cursor.items) == 2
     assert cursor.items[0]["after_optimized_name"] == "Массаж лица с уходом"
-    assert result["service_suggestions"][0]["before_description"] == "Расслабляющий массаж"
+    assert result["service_suggestions"][0]["before_description"] == "Расслабляющий массаж с уходом и рекомендациями по уходу."
     assert cursor.ledger_entries[0][2] == -2
 
 
@@ -307,3 +307,34 @@ def test_apply_service_optimization_blocks_unknown_job() -> None:
 
     assert result["status"] == "blocked"
     assert "service_suggestion_job_not_found" in result["blocked_reasons"]
+
+
+@pytest.mark.parametrize('generated', [
+    '{"services":[]}',
+    '{"services":[{"service_id":"svc-1","optimized_name":"Массаж лица"}]}',
+    '{"services":[{"service_id":"svc-2","optimized_name":"Коррекция бровей с окрашиванием","seo_description":"Бесплатное окрашивание за 10 минут."}]}',
+    '{"services":[{"service_id":"svc-1","optimized_name":"Массаж лица с лечением","seo_description":"Гарантируем результат."}]}',
+    '{"services":[{"service_id":"foreign","optimized_name":"Из другой компании"}]}',
+])
+def test_no_charge_for_unchanged_unverified_or_irrelevant_model_output(generated):
+    cursor = FakeCursor()
+    result = optimize_services_from_operator(cursor, business_id='biz-1', user_id='user-1',
+                                             services_generator=lambda *args, **kwargs: generated)
+    assert not result['service_suggestions'] and not cursor.items
+    assert not result['credit_charged'] and result['charged_credits'] == 0
+    assert result['finalization_result']['status'] == 'released'
+
+
+def test_a_duplicate_service_id_is_charged_only_once_and_other_business_queries_are_ignored(monkeypatch):
+    monkeypatch.setattr('services.operator_search_demand.stored_demand', lambda *args, **kwargs: {'items': [
+        dict(keyword='массаж лица', views=900, business_id='foreign'),
+        dict(keyword='массаж лица', views=12, business_id='biz-1'),
+    ]})
+    proposal = '{"service_id":"svc-1","optimized_name":"Массаж лица с уходом"}'
+    cursor = FakeCursor()
+    result = optimize_services_from_operator(
+        cursor, business_id='biz-1', user_id='user-1',
+        services_generator=lambda *args, **kwargs: '{"services":[' + proposal + ',' + proposal + ']}')
+    assert result['charged_credits'] == 1
+    item, = result['service_suggestions']
+    assert item['reason'] and item['search_query']['views'] == 12

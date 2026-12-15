@@ -1,3 +1,4 @@
+import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Link } from 'react-router-dom';
 import { Ellipsis } from 'lucide-react';
@@ -13,7 +14,7 @@ type Branch = { business_id: string; business_name: string; address: string; ver
 type CreateOffer = Branch & { kind: CreateKind; fields: Record<string, string> };
 type Offer = CreateOffer | (Branch & {
   kind: 'update_yandex_services'; listing_url: string; access_verified_at?: string;
-  changes: { id: string; name: string; proposed?: string; before: string; after: string }[];
+  changes: (ServiceExplanation & { id: string; name: string; proposed?: string; before: string; after: string })[];
 });
 type Order = { id: string; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
 export type MapWorkOverview = { offers: Offer[]; orders: Order[]; can_manage: boolean };
@@ -306,9 +307,10 @@ export function TodayMapWork(props: MapWorkProps) {
         </p>}
         {createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
           <h4 className="font-normal">{change.name}</h4><dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">{copy.old}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.name}</p>}{change.before || '—'}</dd></div>
+            <div><dt className="text-muted-foreground">{part === 'report' ? (ru ? 'В карточке при проверке' : 'Listing when checked') : copy.old}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.name}</p>}{change.before || '—'}</dd></div>
             <div><dt className="text-muted-foreground">{copy.next}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.proposed}</p>}{change.after || '—'}</dd></div>
           </dl>
+          <ServiceChangeReason item={change} ru={ru} />
         </li>)}</ul>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <div className="sticky -bottom-6 -mx-6 -mb-6 flex flex-wrap gap-2 border-t border-border bg-background px-6 py-4">

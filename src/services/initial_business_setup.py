@@ -18,7 +18,7 @@ from core.service_safe_wordstat import normalize_query_text
 from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
-from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit
+from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit, service_seo
 from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import (
     TELEGRAM_CHANNEL_HINT, TelegramChannelLinkRequired, clean, dated, read_map, read_social, read_website, source_url,
@@ -110,7 +110,13 @@ def read_business(cursor, business_id, lock=False):
 
 def load(cursor, business_id, lock=False):
     cursor.execute('SELECT * FROM initial_business_setups WHERE business_id=%s' + (' FOR UPDATE' if lock else ''), (business_id,))
-    return dict(cursor.fetchone() or {})
+    row = dict(cursor.fetchone() or {})
+    data = row.get('data') or {}
+    if data.get('services') and data.get('seo_revision') != service_seo.REVISION:
+        # Refresh old automatic drafts in memory before both preview and approval.
+        data['services'] = service_seo.review_catalog(data['services'], prepare=True)
+        data['seo_revision'] = service_seo.REVISION
+    return row
 
 
 def init(cursor, business_id, origin, *, lead_id=None, provisional=False):
@@ -805,9 +811,10 @@ def _query_numbers_supported(query, service_name):
 
 def _wordstat(cursor, business_id, service, city, search):
     name = service['name']
-    matches = find_service_wordstat_evidence(cursor, business_id, name, city)
+    label = service_seo.search_label(name, service.get('description'))
+    matches = find_service_wordstat_evidence(cursor, business_id, label, city)
     if not matches and (found := search.lookup(name)):
-        matches = find_service_wordstat_evidence(cursor, business_id, name, city, candidates=found)
+        matches = find_service_wordstat_evidence(cursor, business_id, label, city, candidates=found)
     return [{'text': clean(item['keyword'], 220), 'views': item['views'], 'source': 'Wordstat',
              'dated': str(item.get('updated_at') or '')[:10], 'category': item.get('category')}
             for item in matches if _query_numbers_supported(item['keyword'], name)]
@@ -879,20 +886,6 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
         description = service.get('description') or ''
         proposed = service.get('optimized_name') or name
         proposed_desc = service.get('optimized_description') or description
-        # A conservative draft must not infer a service feature from a search term.
-        if city and not service.get('optimized_name'):
-            original_key = ' '.join(re.findall(r'\w+', name.casefold()))
-            city_key = ' '.join(re.findall(r'\w+', city.casefold()))
-            safe_names = {original_key + ' ' + city_key, city_key + ' ' + original_key}
-            for query in keywords:
-                candidate = ' '.join(re.findall(r'\w+', query['text'].casefold()))
-                if original_key and city_key and candidate in safe_names:
-                    proposed = name + ' — ' + city
-                    break
-        if (not service.get('optimized_description') or service.get('optimized_description') == description) and city and city.casefold() not in description.casefold():
-            listing_name = service.get('listing_name') or profile['name']
-            context = f'{name} — {listing_name}, {city}.'
-            proposed_desc = f'{description} {context}'.strip()[:1200]
         if not keywords:
             keywords = _local_topics(name, city, 'Тема из каталога')
         key = fingerprint(name.casefold())
@@ -910,11 +903,12 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
                           'source_variants': variants_by_name.get(name.casefold(), [])[:6],
                           'price_conflict': len({entry.get('price_text') for entry in variants_by_name.get(name.casefold(), []) if entry.get('price_text')}) > 1, 'category': service.get('category'),
                           'keywords': keywords})
+    proposals = service_seo.review_catalog(proposals, prepare=True)
     category_keywords = []
     if category:
         keywords = _wordstat(cursor, row['business_id'], {'name': category}, city, search)
         category_keywords = keywords or _local_topics(category, city, 'Вид деятельности')
-    row['data'].update(services=proposals, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
+    row['data'].update(services=proposals, seo_revision=service_seo.REVISION, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
                        seo_profile_scope=fingerprint(profile.get('name'), profile.get('city'), profile.get('business_type')))
     return len(services) > MAX_ANALYZED_SERVICES
 
@@ -1133,7 +1127,8 @@ def _apply_service(cursor, row, actor_id, profile, payload):
     candidates = [{'keyword': item['text'], 'views': item['views'], 'category': item.get('category')}
                   for item in _measured_wordstat(selected.get('keywords', []))]
     matches = find_service_wordstat_evidence(
-        cursor, business_id, selected['original'], clean(profile.get('city'), 120), candidates=candidates,
+        cursor, business_id, service_seo.search_label(selected['original'], selected.get('description')),
+        clean(profile.get('city'), 120), candidates=candidates,
     ) if candidates else []
     phrases = [item['keyword'] for item in matches]
     if selected.get('service_id'):
@@ -1152,8 +1147,15 @@ def _apply_service(cursor, row, actor_id, profile, payload):
                 assigned = [phrase for phrase in assigned if _query_numbers_supported(phrase, selected['original'])]
             merged = merge_service_wordstat_keywords(assigned, phrases)
             keywords = json.dumps(merged, ensure_ascii=False)
-        cursor.execute('''UPDATE userservices SET optimized_name=%s,optimized_description=%s,keywords=%s,updated_at=NOW()
-            WHERE business_id=%s AND id=%s''', (override_name, override_desc, keywords, business_id, current['id']))
+        # Saving the whole cabinet must not replace a filtered-out manual draft.
+        if (not selected.get('reason') and 'name' not in payload and 'description' not in payload
+                and (current['optimized_name'] or current['optimized_description'])):
+            if keywords != current['keywords']:
+                cursor.execute('''UPDATE userservices SET keywords=%s,updated_at=NOW()
+                    WHERE business_id=%s AND id=%s''', (keywords, business_id, current['id']))
+        else:
+            cursor.execute('''UPDATE userservices SET optimized_name=%s,optimized_description=%s,keywords=%s,updated_at=NOW()
+                WHERE business_id=%s AND id=%s''', (override_name, override_desc, keywords, business_id, current['id']))
     else:
         cursor.execute('SELECT id FROM userservices WHERE business_id=%s AND LOWER(BTRIM(name))=LOWER(%s) AND is_active IS NOT FALSE LIMIT 1',
                        (business_id, selected['original']))
@@ -1166,6 +1168,9 @@ def _apply_service(cursor, row, actor_id, profile, payload):
             (service_id, actor_id, business_id, selected['original'], selected['description'],
              selected.get('category') or '', override_name, override_desc, json.dumps(phrases, ensure_ascii=False)))
         selected['service_id'] = service_id
+    if override_name != selected['proposed'] or override_desc != selected['proposed_description']:
+        selected.pop('reason', None)
+        selected.pop('search_query', None)
     selected.update(accepted=True, proposed=override_name, proposed_description=override_desc)
     return 'Вариант сохранён в разделе «Услуги».'
 

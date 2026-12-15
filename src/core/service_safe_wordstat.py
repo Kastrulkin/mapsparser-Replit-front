@@ -189,6 +189,14 @@ def build_safe_seed_queries(service: dict[str, Any], limit: int = 8) -> list[str
     return unique[:limit]
 
 
+def incomplete_service_query(query: str) -> bool:
+    """Fragments from old suggestions can pass stemming because short words are ignored."""
+    words = normalize_query_text(query).split()
+    return (not words or 'ли' in words or words[-1] in {
+        'и', 'у', 'со', 'с', 'от', 'до', 'в', 'на', 'для', 'или', 'без', 'по', 'ул', 'вк',
+    } or bool(re.search(r'\b\d+к\b', words[-1])))
+
+
 def is_unsafe_query(query: str) -> tuple[bool, str | None]:
     normalized = normalize_query_text(query)
     for pattern in UNSAFE_PATTERNS:

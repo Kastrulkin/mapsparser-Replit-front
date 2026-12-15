@@ -8,7 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
-from services import first_listing_report
+from services import first_listing_report, service_seo
 from services.admin_map_connections import yandex_cabinet_access_date
 from services.business_permissions import actor_roles, require_permission, roles_allow
 from services.card_growth_service import _latest_sources
@@ -69,6 +69,17 @@ def enabled_for_scope(scope, cursor=None):
 
 def _version(data):
     return hashlib.sha256(json.dumps(data, ensure_ascii=False, sort_keys=True).encode()).hexdigest()
+
+
+def _edit_fields(change):
+    # Changing an explanation or a Wordstat snapshot alone must not reopen a completed order.
+    return {key: value for key, value in change.items() if key not in ('reason', 'search_query')}
+
+
+def _offer_version(offer):
+    if 'changes' in offer:
+        offer = dict(offer, changes=[_edit_fields(edit) for edit in offer['changes']])
+    return _version(offer)
 
 
 def _listing_url(provider, value):
@@ -135,14 +146,18 @@ def candidates(cursor, business_id, *, only_listings=False):
               AND NULLIF(btrim(optimized_description),'') IS NOT NULL
               AND btrim(optimized_description) IS DISTINCT FROM btrim(COALESCE(description,''))
             ORDER BY id""", (business_id,))
-        changes = [dict(row) for row in cursor.fetchall()]
+        saved = [dict(item) for item in cursor.fetchall()]
+        reviewed = service_seo.review_catalog([dict(original=item['name'], description=item['before'],
+                                                     proposed_description=item['after']) for item in saved])
+        changes = [dict(item, reason=edit['reason']) for item, edit in zip(saved, reviewed)
+                   if edit.get('reason') and edit['proposed_description'] == item['after']]
         if changes:
             offer = {**branch, "kind": "update_yandex_services", "listing_url": yandex_url, "changes": changes}
             checked_at = yandex_cabinet_access_date(yandex_url)
             if checked_at:
                 offer["access_verified_at"] = checked_at
             result.append(offer)
-    return [{**entry, "version": _version(entry)} for entry in result]
+    return [{**entry, "version": _offer_version(entry)} for entry in result]
 
 
 def _matches_scope(scope, business_id):
@@ -217,11 +232,11 @@ def _report_candidates(cursor, business_id, report_id, *, starting=False):
     if latest["edits"]:
         offer = dict(business_id=business_id, business_name=branch["title"], address=branch["address"],
                      kind="update_yandex_services", listing_url=url, report_id=report_id,
-                     changes=[dict(item, id=_version([i, item])) for i, item in enumerate(latest["edits"])])
+                     changes=[dict(item, id=_version([i, _edit_fields(item)])) for i, item in enumerate(latest["edits"])])
         access = yandex_cabinet_access_date(url)
         if access:
             offer["access_verified_at"] = access
-        results.append(dict(offer, version=_version(offer)))
+        results.append(dict(offer, version=_offer_version(offer)))
     cursor.execute("""SELECT to_regclass('agent_runs') IS NOT NULL AND
         to_regclass('agent_artifacts') IS NOT NULL AS audits""")
     if not cursor.fetchone()["audits"]:

@@ -1,3 +1,4 @@
+import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
@@ -13,7 +14,7 @@ export type ListingReport = {
   priority: number;
   services: number;
   changes: number;
-  example?: { name: string; before: string; proposed: string; after: string } | null;
+  example?: ServiceExplanation & { name: string; before: string; proposed: string; after: string } | null;
 };
 
 export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview }: {
@@ -61,6 +62,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
         <dt className="text-muted-foreground">{ru ? 'Предлагаем' : 'Suggested'}</dt>
         <dd>{example.proposed}{example.after && ` · ${example.after}`}</dd>
       </dl>
+      <div className="mt-3"><ServiceChangeReason item={example} ru={ru} /></div>
       <p className="mt-2 text-muted-foreground">{ru ? 'Это черновик. На карте ничего не меняли.' : 'Draft only. The listing is unchanged.'}</p>
     </details>}
     {!servicePreview && confirmedAt && !unanswered && services > 0 && <Link

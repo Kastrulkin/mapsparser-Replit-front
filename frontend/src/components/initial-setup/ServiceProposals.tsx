@@ -1,10 +1,13 @@
+import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { CardServiceDetail, CardServiceDraft, CardServiceList, CardServiceRow, CardServiceWorkspace } from '@/components/dashboard/CardServiceList';
-import { serviceProposalStatus } from '@/components/dashboard/cardServicesLogic';
+import { hasServiceEdit, serviceProposalStatus } from '@/components/dashboard/cardServicesLogic';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 
-export type ServiceProposal = {
+export type ServiceProposal = ServiceExplanation & {
+  seo_revision?: number;
+  price_conflict?: boolean;
   key: string;
   service_id?: string | null;
   has_original?: boolean;
@@ -99,7 +102,7 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
   const [name, setName] = useState(item.proposed);
   const [description, setDescription] = useState(item.proposed_description);
   const [saveFailed, setSaveFailed] = useState(false);
-  const canSave = Boolean(send && !item.accepted);
+  const canSave = Boolean(send && !item.accepted && !item.price_conflict && (!item.service_id || hasServiceEdit(item)));
   const saveLabel = item.service_id ? 'Сохранить вариант' : 'Добавить в услуги';
   const save = async (nextName: string, nextDescription: string) => {
     if (!send || disabled) return;
@@ -113,13 +116,13 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
   return <CardServiceDetail id={id} focusRef={focusRef} title={serviceTitle(item)} status={serviceProposalStatus(item)}
     description={item.has_original ? item.description : editing ? undefined : item.proposed_description}
     descriptionLabel={item.has_original ? 'Текущее описание' : 'Описание'}
-    keywords={item.keywords.length ? item.keywords.map(keyword => keyword.text) : undefined}
+    keywords={item.seo_revision || !item.keywords.length ? undefined : item.keywords.map(keyword => keyword.text)}
     onClose={onClose}
     actions={!editing && (canSave || backAction) ? <>
       {canSave && <>
         <Button size="sm" disabled={disabled} onClick={() => void save(item.proposed, item.proposed_description)}>{saveLabel}</Button>
         <Button size="sm" variant="outline" disabled={disabled} onClick={() => setEditing(true)}>Изменить</Button>
-        {item.has_original && <Button size="sm" variant="ghost" disabled={disabled}
+        {item.has_original && hasServiceEdit(item) && <Button size="sm" variant="ghost" disabled={disabled}
           onClick={() => void save(item.original, item.description)}>Оставить исходную</Button>}
       </>}
       {backAction}
@@ -149,6 +152,8 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
         <p className="mt-2 whitespace-pre-line break-words text-sm leading-6 text-slate-700">{item.proposed_description || 'Без описания'}</p>
       </CardServiceDraft>}
     </>}
+    {!editing && <ServiceChangeReason item={item} />}
+    {item.price_conflict && !item.accepted && <p role="note">В источниках разные цены. Уточните цену в первичной настройке.</p>}
     {item.source_url && <a className="block w-fit text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
     {saveFailed && <p role="alert" className="text-sm text-destructive">{error || 'Не удалось сохранить услугу. Попробуйте ещё раз.'}</p>}
   </CardServiceDetail>;

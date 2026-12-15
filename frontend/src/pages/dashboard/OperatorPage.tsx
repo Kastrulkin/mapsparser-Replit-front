@@ -49,6 +49,7 @@ import { Button } from '@/components/ui/button';
 import { Breadcrumb, BreadcrumbItem, BreadcrumbLink, BreadcrumbList, BreadcrumbPage, BreadcrumbSeparator } from '@/components/ui/breadcrumb';
 import { InitialSetupChat, useInitialBusinessSetup } from '@/components/initial-setup/InitialBusinessSetup';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
+import type { ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { ServiceProposals } from '@/components/initial-setup/ServiceProposals';
 import { CardMapWork } from './TodayMapWork';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
@@ -170,7 +171,7 @@ type OperatorChatResult = {
     status?: string;
     selected_count?: number;
   };
-  service_suggestions?: Array<{
+  service_suggestions?: Array<ServiceExplanation & {
     id?: string;
     service_id?: string;
     before_name?: string;
@@ -1497,6 +1498,8 @@ const OperatorResultActions = ({
           description: item.before_description || '',
           proposed: item.optimized_name || item.before_name || 'Без названия',
           proposed_description: item.seo_description || '',
+          reason: item.reason,
+          search_query: item.search_query,
           has_original: Boolean(item.before_name),
           keywords: [],
         }))} />

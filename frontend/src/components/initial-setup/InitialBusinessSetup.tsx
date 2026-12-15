@@ -1,4 +1,6 @@
+import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
+import { hasServiceEdit } from '@/components/dashboard/cardServicesLogic';
 import { ServiceProposals } from './ServiceProposals';
 import type { WebsiteAudit } from './useInitialBusinessSetup';
 import { FunnelHint, type FunnelHintScope, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
@@ -17,7 +19,8 @@ import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type Preparation
 import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from './NetworkSetupPanel';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
-type Proposal = {
+type Proposal = ServiceExplanation & {
+  seo_revision?: number;
   has_original?: boolean;
   key: string;
   original: string;
@@ -215,9 +218,11 @@ function Services({ items, send, disabled }: { items: Proposal[]; send?: (action
       <summary className="cursor-pointer font-medium">{item.original}{item.accepted ? ' · Сохранено' : ''}</summary>
       <div className="my-3 grid gap-4 text-sm sm:grid-cols-2">
         <div><h4 className="font-medium">Исходный вариант</h4><p>{item.original}</p><p className="text-muted-foreground">{item.description || 'Описание отсутствует'}</p></div>
-        <div><h4 className="font-medium">Предлагаем</h4><p>{item.proposed}</p><p className="text-muted-foreground">{item.proposed_description || 'Описание пока не подготовлено'}</p></div>
+        {hasServiceEdit(item) || item.accepted
+          ? <div><h4 className="font-normal">{item.accepted ? 'Сохранено' : 'Предлагаем'}</h4><p>{item.proposed}</p><p className="text-muted-foreground">{item.proposed_description || 'Без описания'}</p></div>
+          : !item.price_conflict && <p className="text-muted-foreground">Без правок</p>}
       </div>
-      <p className="mb-2 text-sm">Запросы по услуге · {item.keywords.map(keyword => keyword.text).join(', ')}</p>
+      <ServiceChangeReason item={item} />
       {item.price_conflict && !item.accepted && <div className="mb-2 rounded-md border p-2 text-sm" role="note">
         <p className="font-medium">В источниках разные цены. Проверьте и подтвердите описание услуги.</p>
         <ul>{item.source_variants?.map((variant, index) => <li key={variant.url + index}><a className="underline" href={variant.url} target="_blank" rel="noreferrer">Источник</a> · {variant.price_text || variant.description}</li>)}</ul>
@@ -624,9 +629,14 @@ function SeoReplies({ state, send, busy, error }: {
     else topics.add(text);
   }
   for (const term of confirmed) topics.delete(term);
-  const example = state.services.find(item => (item.proposed && item.original !== item.proposed)
-    || (item.proposed_description && item.proposed_description !== item.description));
-  const variants = state.services.filter(item => item.proposed || item.proposed_description).length;
+  const edits = state.services.filter(hasServiceEdit);
+  const example = edits.find(item => item.search_query && item.original !== item.proposed)
+    ?? edits.find(item => item.search_query) ?? edits[0];
+  const variants = edits.length;
+  const queue = state.services.filter(item => item.accepted
+    ? item.original !== item.proposed || item.description !== item.proposed_description
+    : hasServiceEdit(item));
+  const remaining = state.services.filter(item => !queue.includes(item));
   return <>
     <SetupReply>
       <p className="font-medium">Подобрали поисковые запросы</p>
@@ -637,20 +647,27 @@ function SeoReplies({ state, send, busy, error }: {
       {confirmed.size + topics.size > 0 && <SetupDetails label="Показать запросы" title="Поисковые запросы"
         description="Запросы по услугам и их частотность"><Keywords state={state} /></SetupDetails>}
     </SetupReply>
-    {variants > 0 && <SetupReply>
-      <p className="font-medium">Подготовили SEO-варианты · <span className="tabular-nums">{counted(variants, 'услуга', 'услуги', 'услуг')}</span></p>
-      <p>{state.seo_dirty ? 'Источники обновились. Варианты требуют повторной проверки.'
-        : state.saved ? 'Варианты сохранены в каталоге.' : 'Сравните новые названия и описания с текущими.'}</p>
-      {example && !state.seo_dirty && !state.saved && <div className="space-y-1 border-l-2 border-border pl-3 text-sm">
+    {state.services.length > 0 && <SetupReply>
+      <p>Проверили {counted(state.services.length, 'услугу', 'услуги', 'услуг')}.{' '}
+        {state.seo_dirty ? 'Источники обновились. Повторите проверку.'
+          : state.saved ? 'Каталог сохранён.' : variants > 0
+            ? <>К согласованию — {counted(variants, 'правка', 'правки', 'правок')}.</> : 'Новых правок нет.'}</p>
+      {example && !state.seo_dirty && !state.saved && <div className="space-y-2 text-sm">
         <p className="break-words text-muted-foreground">Сейчас · {servicePreview(example.original, example.description)}</p>
         <p className="break-words">Предлагаем · {servicePreview(example.proposed || example.original, example.proposed_description || example.description)}</p>
+        <ServiceChangeReason item={example} />
       </div>}
-      <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Названия, описания и запросы">
-        {state.services.some(item => item.price_conflict || item.source_quote)
-          ? <Services items={state.services} send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} />
-          : <ServiceProposals items={state.services.map(item => ({ ...item, has_original: item.has_original ?? Boolean(item.original) }))}
-              send={state.can_edit ? send : undefined} disabled={busy || state.seo_dirty} error={error} />}
-      </SetupDetails>
+      {queue.length > 0 && !state.seo_dirty && <SetupDetails label="Показать варианты услуг" title="Варианты услуг" description="Что изменили и зачем">
+        {queue.some(item => item.source_quote)
+          ? <Services items={queue} send={state.can_edit ? send : undefined} disabled={busy} />
+          : <ServiceProposals items={queue.map(item => ({ ...item, has_original: item.has_original ?? Boolean(item.original) }))}
+              send={state.can_edit ? send : undefined} disabled={busy} error={error} />}
+      </SetupDetails>}
+      {remaining.length > 0 && !state.seo_dirty && <SetupDetails
+        label={remaining.some(item => item.price_conflict && !item.accepted) ? 'Проверить цены в каталоге' : 'Открыть остальные услуги'}
+        title="Услуги в каталоге" description="Сохранённые услуги и исходные данные">
+        <Services items={remaining} send={state.can_edit ? send : undefined} disabled={busy} />
+      </SetupDetails>}
     </SetupReply>}
   </>;
 }
@@ -786,7 +803,7 @@ export function InitialSetupChat({ setup, businessId, hintScope, isStaff, onExit
   const check = networkRequested || setup.networkBusinessId ? undefined : setup.registrationCheck;
   const run = setupRunState(state);
   const changes = run.review && state
-    ? state.services.filter(service => service.proposed !== service.original || service.proposed_description !== service.description).length
+    ? state.services.filter(hasServiceEdit).length
     : 0;
   const todayLink = businessId && <Button asChild size="sm" variant="link" className="min-h-11 px-0 font-normal">
     <Link to={companyUrl('/dashboard/today', businessId)}>К результату на «Сегодня»</Link>

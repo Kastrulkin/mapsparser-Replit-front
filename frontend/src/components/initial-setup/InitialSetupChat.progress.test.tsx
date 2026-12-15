@@ -296,3 +296,24 @@ it.each([false, true])('accepts the first assignment inside chat only after conf
   expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
   expect(screen.getByRole('link', { name: 'Перейти на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today?business_id=check');
 });
+
+it('shows only substantive edits with dated evidence and keeps unchanged services outside the queue', () => {
+  const original = { key: 'plain', original: 'Полировка', description: 'Цена от 500 ₽.', proposed: 'Полировка',
+    proposed_description: 'Цена от 500 ₽.', seo_revision: 1, keywords: [] };
+  const ready = { ...base, seo_dirty: false, seo_prepared: true, draft_ready: true };
+  const view = render(pending({ ...ready, services: [original] }));
+  expect(screen.getByText(/Новых правок нет/)).toBeVisible();
+  expect(screen.queryByRole('button', { name: 'Показать варианты услуг' })).not.toBeInTheDocument();
+  const changed = { ...original, key: 'changed', original: 'Ремонт', proposed: 'Кузовной ремонт',
+    description: 'Кузовной ремонт. Смета после осмотра.', proposed_description: 'Смета после осмотра.',
+    reason: 'Вынесли тип ремонта в название.', search_query: { text: 'кузовной ремонт', views: 23, dated: '2026-07-08' } };
+  view.rerender(pending({ ...ready, services: [original, changed] }));
+  expect(screen.getByText(/К согласованию — 1 правка/)).toBeVisible();
+  expect(screen.getByText('Вынесли тип ремонта в название.')).toBeVisible();
+  expect(screen.getByText('08.07.2026')).toBeVisible();
+  fireEvent.click(screen.getByRole('button', { name: 'Показать варианты услуг' }));
+  const dialog = within(screen.getByRole('dialog'));
+  expect(dialog.queryByText('Полировка')).not.toBeInTheDocument();
+  fireEvent.click(dialog.getByRole('button', { name: /Ремонт На проверке/ }));
+  expect(dialog.getByText(/23 показа/)).toBeVisible();
+});
