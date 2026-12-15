@@ -201,3 +201,48 @@ def test_successful_empty_wordstat_messages_count_without_fabricating_keywords(m
     rows = [dict(original=name) for name in ('Уход за волосами', 'Общий массаж 60 минут', 'Массаж стоп')]
     found = setup_service_editor.regional_queries(CITY, rows, client)
     assert found == {'Уход за волосами': [], 'Общий массаж 60 минут': [], 'Массаж стоп': None}
+
+
+def test_schedule_is_not_a_wordstat_operator_and_service_conditions_stay_intact(monkeypatch):
+    title = 'Льготная стрижка для пенсионеров (будни 10:00-13:00)'
+    phrase = 'Льготная стрижка для пенсионеров'
+    original = dict(original=title, description='По будням с 10:00 до 13:00.')
+    calls = []
+
+    class Client:
+        def get_regions_tree(self):
+            return TREE
+
+        def get_popular_queries(self, keywords, region):
+            calls.extend(keywords)
+            return [{'results': [{'phrase': phrase, 'count': '2'}]}]
+
+    monkeypatch.setattr(setup_service_editor, '_REGION_CACHE', {})
+    evidence = setup_service_editor.regional_queries(CITY, [original], Client())
+    assert calls == [phrase] and evidence[title][0]['text'] == phrase
+    assert original['original'] == title
+
+
+def test_editor_allowance_expires_and_never_changes_other_scopes_or_monthly_caps():
+    from datetime import datetime, timezone
+    from services import ai_spend_budget
+
+    scope = dict(business_id='6f35b1d2-88af-4d8d-bd86-5e55abaf7bc5', task_key='service_copy_generation')
+    limits = ai_spend_budget.CLOUD_RU_LIMITS
+    day = datetime(2026, 12, 15, tzinfo=timezone.utc)
+    ref = 'setup-seo-fixture'
+    approved = ai_spend_budget._approved_service_review
+    assert approved(limits, day, 'cloudru', scope, ref) == dict(limits, daily_calls=26)
+    assert approved(limits, day.replace(day=16), 'cloudru', scope, ref) == limits
+    assert approved(limits, day, 'cloudru', dict(scope, business_id='other'), ref) == limits
+    assert approved(limits, day, 'cloudru', dict(scope, task_key='news'), ref) == limits
+    assert approved(limits, day, 'cloudru', scope, '') == limits
+    assert approved(limits, day, 'deepseek', scope, ref) == limits
+    policy = approved(limits, day, 'cloudru', scope, ref)
+    usage = dict(daily_tokens=76076, monthly_tokens=205618, operation_tokens=0,
+                 daily_calls=25, monthly_calls=95, operation_calls=0)
+    ai_spend_budget._check(usage, policy, 10000)
+    with pytest.raises(ai_spend_budget.BudgetDenied):
+        ai_spend_budget._check(dict(usage, daily_calls=26), policy, 10000)
+    with pytest.raises(ai_spend_budget.BudgetDenied):
+        ai_spend_budget._check(dict(usage, monthly_calls=100), policy, 10000)

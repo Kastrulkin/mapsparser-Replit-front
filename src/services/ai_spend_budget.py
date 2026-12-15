@@ -103,6 +103,18 @@ def _usage(cursor, day, month, operation_id, provider='gigachat'):
     return dict(cursor.fetchone()['usage'])
 
 
+def _approved_service_review(policy, day, provider, scope, reference):
+    """Owner-approved six extra Cloud.ru calls on 15 Dec, for the Oliver test listing only."""
+    if (day.date().isoformat() != '2026-12-15' or provider != 'cloudru'
+            or scope.get('business_id') != '6f35b1d2-88af-4d8d-bd86-5e55abaf7bc5'
+            or scope.get('task_key') != 'service_copy_generation'
+            or not str(reference or '').startswith('setup-seo-')):
+        return policy
+    # The shared daily counter is already at 20. The same locked ledger counts
+    # every attempt, including failures. All monthly and per-operation checks apply.
+    return dict(policy, daily_calls=min(26, policy['daily_calls'] + 6))
+
+
 def _check(used, policy, reserved):
     for key in ('daily_tokens', 'monthly_tokens', 'operation_tokens'):
         if used[key] + reserved > policy[key]:
@@ -155,6 +167,7 @@ def reserve(body, context=None, *, database_factory=None):
                 raise BudgetDenied('AI-подготовка этого запуска уже выполнялась. Автоматический повтор остановлен; проверьте сохранённый результат.')
         day, month = windows()
         used = _usage(cursor, day, month, operation) if provider == 'gigachat' else _usage(cursor, day, month, operation, provider)
+        policy = _approved_service_review(policy, day, provider, scope, _SCOPE.get().get('service_editor_reference'))
         _check(used, policy, reserved)
         identifier = str(uuid.uuid4())
         cursor.execute('''INSERT INTO ai_spend_reservations

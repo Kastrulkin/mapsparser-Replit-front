@@ -48,9 +48,9 @@ def enqueue_due(cursor):
                                 WHERE request.business_id=s.business_id AND request.kind='initial_setup_complete'
                                 AND request.payload_json->>'include_service_demand'='true'
                                 AND request.status IN ('completed','waiting_for_review'))))) OR
-               (s.data->'service_ai'->>'state'='ready'
+               (s.data->'service_ai'->>'state' IN ('ready','fallback')
                 AND (s.data->'service_ai'->>'coverage_version' IS NULL OR
-                     (s.data->'service_ai'->>'coverage_version'='2'
+                     (s.data->'service_ai'->>'coverage_version' IN ('2','3')
                       AND s.data->'service_ai'->'regional_checked' < s.data->'service_ai'->'total'))
                 AND s.data->>'registration_check_id' IS NOT NULL
                 AND EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=s.business_id
