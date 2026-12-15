@@ -112,33 +112,142 @@ def _review(store, ref, entry, source):
     date = _text(entry.get("datePublished")) or _text(entry.get("date"))
     key = _text(entry.get("id")) or _text(entry.get("@id"))
     if not key:
-        key = hashlib.sha256("|".join([ref[1], body, date, str(rating)]).encode()).hexdigest()
+        # A relative Google date changes on every revisit.
+        stamp = "" if ref[0] == "google_maps" else date
+        key = hashlib.sha256("|".join([ref[1], body, stamp, str(rating)]).encode()).hexdigest()
+    if key in store and len(store[key]["text"]) > len(body):
+        return
     store[key] = dict(id=key, text=body, rating=rating, date_label=date,
                       response_text=_text(entry.get("reply")), source_url=source)
+    if store[key]["response_text"].endswith("…"):
+        store[key]["response_truncated"] = True
 
 
 _DOM = r"""() => {
-  const root=document.querySelector('[role=main]') || document.body;
-  const text=(n,s)=>n.querySelector(s)?.innerText?.trim()||'';
-  const addr=root.querySelector('[data-item-id=address]');
-  const named=(el)=>el.getAttribute('aria-label')||'';
-  const stars=[...root.querySelectorAll('[role=img][aria-label]')].find(e=>/звезд|звёзд|stars/i.test(named(e))&&!e.closest('[data-review-id]'));
-  const count=[...root.querySelectorAll('button[aria-label], [role=tab]')].map(named)
-     .find(s=>/\d[\d\s]*\s*(отзыв|review)/i.test(s));
-  const reviews=[...root.querySelectorAll('[data-review-id],[itemprop=review]')].map(el=>({
-    id:el.getAttribute('data-review-id')||'',text:text(el,'.wiI7pd,[itemprop=reviewBody]'),
-    rating:el.querySelector('[role=img][aria-label*="зв"],[role=img][aria-label*="star"]')?.getAttribute('aria-label')?.match(/[1-5]/)?.[0],
-    date:text(el,'.rsqaWe,[itemprop=datePublished]'),reply:text(el,'.CDe7pd .wiI7pd,[itemprop=comment]')}));
-  const offers=[...root.querySelectorAll('[itemprop=offers],[itemtype$="/Offer"]')].filter(e=>!e.closest('[data-review-id],[itemprop=review]')).map(e=>({
-      name:text(e,'[itemprop=name]')||text(e.closest('[itemtype$="/Product"],[itemtype$="/Service"]')||e,'[itemprop=name]'),
-      price:e.querySelector('[itemprop=price]')?.getAttribute('content')||text(e,'[itemprop=price]'),
-      currency:e.querySelector('[itemprop=priceCurrency]')?.getAttribute('content')||text(e,'[itemprop=priceCurrency]')}));
-  return {offers,title:text(root,'h1'),address:addr?named(addr).replace(/^(Адрес|Address):\s*/i,'').trim():text(root,'[itemprop=streetAddress]'),
-    rating:stars?named(stars).match(/[1-5](?:[.,]\d+)?/)?.[0]:null,count, reviews,
-    category:text(root,'button[jsaction*="category"]'),
-    limited:/ограниченная версия Google Карт|limited version of Google Maps/i.test(document.body.innerText),
+  const dg=location.hostname==='2gis.ru';
+  const root=dg?document.body:document.querySelector('[role=main]')||document.body;
+  const read=n=>(n?.innerText||n?.textContent||'').trim();
+  const text=(n,s)=>read(n?.querySelector(s));
+  const label=n=>n?.getAttribute('aria-label')?.trim()||'';
+  const address=label(root.querySelector('[data-item-id=address]')).replace(/^(Адрес|Address):\s*/i,'');
+  const geo=[...root.querySelectorAll('a[href*="/geo/"]')].find(e=>/\d/.test(read(e)));
+  const tabs=[...root.querySelectorAll('a[href*="/tab/"]')].filter(a=>a.pathname.split('/tab/')[0]===location.pathname.split('/tab/')[0].replace(/\/$/,''));
+  const tabText=tab=>read(tabs.find(a=>a.pathname.endsWith('/tab/'+tab)));
+  const stars=[...root.querySelectorAll('[role=img][aria-label]')].find(e=>/звезд|звёзд|stars/i.test(label(e))&&!e.closest('[data-review-id],a[href*="/maps/place/"]'));
+  const labels=[...root.querySelectorAll('[aria-label]')].filter(n=>!n.closest('[data-review-id],a[href*="/maps/place/"]')).map(label);
+  const count=dg?tabText('reviews'):labels.find(s=>/^(?:\d[\d\s,]*\s*(?:отзыв|review)|(?:отзывов|reviews):\s*\d)/i.test(s));
+  const range=labels.find(s=>/^(диапазон цен|price range):/i.test(s));
+  const services=[...root.querySelectorAll('a[href]')].find(a=>/^(Услуги |Открыть список услуг|Services |Menu |Open menu)/i.test(label(a)));
+  const reviews=[];
+  const branchOnly=!root.querySelector('button[aria-pressed=true]') ||
+    ![...root.querySelectorAll('button[aria-pressed=true]')].some(e=>/^все филиалы$/i.test(read(e)));
+  const reviewPage=dg && location.pathname.endsWith('/tab/reviews') && branchOnly;
+  if(reviewPage){
+    for(const row of root.querySelectorAll('._1rowqpjv')){
+      const field=row.querySelector('._83kmcy');
+      const date=text(row,'._10c0hgu');
+      const symbols=row.querySelectorAll('._hf8ayi svg[color]');
+      const rating=[...symbols].filter(s=>s.getAttribute('color')==='#ffb81c').length;
+      if(date && field?.firstElementChild) reviews.push({text:read(field.firstElementChild),date,
+        rating:symbols.length===5 && rating?rating:null,reply:text(row,'._sgs1pz ._1wk3bjs')});
+    }
+  }
+  if(!dg || reviewPage){
+    for(const el of root.querySelectorAll('.jftiEf[data-review-id],[itemprop=review]')){
+      const body=el.querySelector('.MyEned .wiI7pd,[itemprop=reviewBody]');
+      if(!body || body.closest('.CDe7pd'))continue;
+      reviews.push({id:el.getAttribute('data-review-id')||'', text:read(body),
+        rating:label(el.querySelector('[role=img][aria-label*="зв"],[role=img][aria-label*="star"]')).match(/[1-5]/)?.[0],
+        date:text(el,'.rsqaWe,[itemprop=datePublished]'),reply:text(el,'.CDe7pd .wiI7pd,[itemprop=comment]')});
+    }
+  }
+  const offers=[];
+  const pricePage=dg && /\/tab\/(prices|services)$/.test(location.pathname);
+  if(pricePage){
+    let category='';
+    for(const el of root.querySelectorAll('._19i46pu,._1lpeuic')){
+      if(el.matches('._19i46pu')) category=read(el).split('\n')[0];
+      else offers.push({category,name:read(el.firstElementChild),price:read(el.lastElementChild),currency:'RUB'});
+    }
+  }
+  const catalog=!dg && [...root.querySelectorAll('[role=tab][aria-selected=true]')].some(e=>/^(услуги|цены|меню|services|prices|menu)\b/i.test(read(e))||/^(услуги|цены|меню|services|prices|menu)$/i.test(read(e)));
+  if(catalog){
+    for(const el of root.querySelectorAll('[role=listitem],[role=article],[data-item-id^="menu:"]')){
+      if(el.closest('[data-review-id],a[href*="/maps/place/"]'))continue;
+      const lines=read(el).split('\n').map(t=>t.trim()).filter(Boolean);
+      const money=lines.filter(v=>/₽|руб\.?|RUB/i.test(v));
+      if(lines.length>=2 && money.length===1 && money[0]!==lines[0])offers.push({name:lines[0],price:money[0],currency:'RUB'});
+    }
+  }
+  for(const el of root.querySelectorAll('[itemprop=offers],[itemtype$="/Offer"]')){
+    if(el.closest('[data-review-id],[itemprop=review],a[href*="/maps/place/"]'))continue;
+    const field=key=>el.querySelector('[itemprop='+key+']')?.getAttribute('content')||text(el,'[itemprop='+key+']');
+    offers.push({name:field('name')||text(el.closest('[itemtype$="/Product"],[itemtype$="/Service"]'),'[itemprop=name]'),
+      price:field('price'),currency:field('priceCurrency')});
+  }
+  const listCount=reviewPage?[...root.querySelectorAll('div,span')].find(e=>!e.children.length&&!e.closest('._1rowqpjv')&&/^\d[\d\s]*\sотзыв[а-я]*$/i.test(read(e))):null;
+  return {offers,reviews,title:text(root,'h1'),address:address||text(root,'[itemprop=streetAddress]')||read(geo),
+    rating:dg?text(root,'._1pfef7u ._y10azs'):label(stars).match(/[1-5](?:[.,]\d+)?/)?.[0],
+    count, listCount:read(listCount), priceCount:tabText('prices'), tabs:tabs.map(a=>a.pathname.split('/').pop()),
+    range,services:services?.href,category:text(root,'button[jsaction*="category"]'),
+    limited:/ограниченная версия Google Карт|limited version of Google Maps/i.test(read(document.body)),
     schema:[...document.querySelectorAll('script[type="application/ld+json"]')].map(n=>n.textContent)};
 }"""
+
+
+def _number(label):
+    value = re.search(r"\d[\d\s,]*", _text(label))
+    if value:
+        digits = re.sub(r"[,\s]", "", value[0])
+        if re.fullmatch(r"0|[1-9]\d{0,8}", digits):
+            return json.loads(digits)
+    return None
+
+
+def _product(entry):
+    name = " ".join(_text(entry.get("name")).split())
+    price = " ".join(_text(entry.get("price")).split())
+    amount = r"(?:\d{1,3}(?: \d{3})+|\d+)(?:[.,]\d{1,2})?"
+    if not name or len(name) > 120 or not re.fullmatch(
+        rf"(?:(?:от|до) )?{amount}(?:\s*(?:₽\s*)?[-–—]\s*{amount})?\s*(?:₽|руб\.?|RUB)?", price, re.I
+    ):
+        return None
+    return dict(name=name, price=price, category=_text(entry.get("category")), currency=_text(entry.get("currency")))
+
+
+def _extend(page, tab):
+    if tab == "reviews":
+        page.evaluate("""() => document.querySelectorAll(
+          '.jftiEf .MyEned button.w8nwRe,.jftiEf .CDe7pd button.w8nwRe'
+        ).forEach(b=>{if(/^(ещё|еще|more)$/i.test(b.getAttribute('aria-label')||b.innerText))b.click()})""")
+    if tab == "reviews" and urlsplit(page.url).hostname == "2gis.ru":
+        more = page.get_by_role("button", name="Загрузить ещё", exact=True)
+        if more.count() == 1 and more.is_visible() and more.is_enabled():
+            more.click(timeout=4000)
+            return
+    selector = ("._1rowqpjv,.jftiEf[data-review-id],[itemprop=review]" if tab == "reviews"
+                else "._1lpeuic,[itemprop=offers],[role=listitem],[data-item-id^='menu:']")
+    page.evaluate("""selector=>{const rows=document.querySelectorAll(selector);
+                     if(rows.length)rows[rows.length-1].scrollIntoView({block:'end'})}""",selector)
+
+
+def _coverage(overview, reviews, products, list_count, expected, price_range, services):
+    count = overview.get("reviews_count")
+    overview["reviews_collected"] = len(reviews)
+    overview["reviews_status"] = "partial" if reviews else "unconfirmed"
+    if list_count is not None:
+        overview["reviews_list_count"] = list_count
+    if reviews and count == len(reviews) and list_count in (None, count):
+        overview["reviews_status"] = "complete"
+    overview["catalog_status"] = "observed" if products else "unconfirmed"
+    if expected is not None:
+        overview["catalog_expected"] = expected
+        if products and len(products) != expected:
+            overview["catalog_status"] = "partial"
+    if _text(price_range):
+        overview["reported_price_range"] = price_range
+    if _text(services).startswith("https://"):
+        overview["services_link"] = services
 
 
 def _collect(page, ref):
@@ -162,68 +271,73 @@ def _collect(page, ref):
     rating = aggregate.get("ratingValue") or first.get("rating")
     count = aggregate.get("reviewCount")
     if first.get("count") and count is None:
-        found = re.search(r"(\d[\d\s]*)\s*(?:отзыв|review)",first["count"],re.I)
-        if found:
-            count = "".join(found[1].split())
+        count = _number(first["count"])
     if count is not None:
         count = json.loads(str(count)) if re.fullmatch("0|[1-9][0-9]*", str(count)) else None
     if rating is not None:
         value = str(rating).replace(",",".")
         rating = json.loads(value) if re.fullmatch(r"[1-4](?:\.\d+)?|5(?:\.0+)?",value) else None
     store, products, sources = {}, {}, [base]
+    expected = _number(first.get("priceCount"))
+    list_count = None
+    deadline = time.monotonic() + 150
 
     def consume(dom, source):
+        nonlocal list_count, expected
+        list_count = _number(dom.get("listCount")) or list_count
+        expected = _number(dom.get("priceCount")) or expected
         obj = _schema(dom['schema'], ref) if provider == "2gis" else {}
-        for offer in _offers(obj):
-            products[offer['name'],offer['category'],offer['price']] = offer
-        if not products:
-            for offer in dom.get("offers", []):
-                if offer["name"] and re.fullmatch(r"\d+(?:[.,]\d+)?", offer["price"]):
-                    products[offer["name"],"",offer["price"]] = offer
+        for row in [*_offers(obj), *dom.get("offers", [])]:
+            offer = _product(row)
+            if offer:
+                products[offer['name'],offer['category'],offer['price']] = offer
         for entry in dom['reviews'] or _items(obj.get('review')):
             _review(store,ref,entry,source)
 
     consume(first, base)
-    if provider == "2gis":
-        for tab in ("prices","reviews"):
-            link = base + "/tab/" + tab
-            if not page.locator('a[href$="/firm/'+key+'/tab/'+tab+'"]').count():
-                continue
-            _go(page,link,ref)
-            sources.append(link)
-            consume(page.evaluate(_DOM),link)
-    elif not first["limited"]:
-        prices = page.get_by_role("tab", name=re.compile(r"^(услуги|цены|services|prices|меню|menu)$", re.I))
-        if prices.count() == 1:
-            prices.click(timeout=4500)
-            page.wait_for_timeout(1500)
-            _check(page, ref)
-            consume(page.evaluate(_DOM),base)
-        tab = page.get_by_role("tab",name=re.compile("отзывы|reviews",re.I))
-        if tab.count() == 1:
-            tab.click(timeout=4500)
-            page.wait_for_timeout(1500)
-    idle = 0
-    start = time.monotonic()
-    while not first["limited"] and idle < 3 and time.monotonic()-start < 150:
-        _check(page, ref)
-        before = len(store)
-        page.evaluate("""() => document.querySelectorAll('[data-review-id] button.w8nwRe').forEach(b=>b.click())""")
-        consume(page.evaluate(_DOM),sources[-1])
-        if not store or (count and len(store) >= count):
+    for tab in ("prices", "services", "reviews"):
+        if time.monotonic() >= deadline:
             break
-        idle = idle+1 if before == len(store) else 0
-        page.evaluate("""() => {const rows=document.querySelectorAll('[data-review-id],[itemprop=review]');
-                           if (rows.length) rows[rows.length-1].scrollIntoView();}""")
-        page.wait_for_timeout(1600)
+        if provider == "2gis":
+            if tab not in first.get("tabs", []):
+                continue
+            source = base + "/tab/" + tab
+            _go(page, source, ref)
+            if urlsplit(page.url).path.rstrip("/") != urlsplit(source).path:
+                continue
+            sources.append(source)
+        else:
+            if tab == "services" or first["limited"]:
+                continue
+            pattern = r"^(отзывы|reviews)" if tab == "reviews" else r"^(услуги|цены|services|prices|меню|menu)(?:\s|$)"
+            target = page.get_by_role("tab", name=re.compile(pattern, re.I))
+            if target.count() != 1:
+                continue
+            target.click(timeout=4500)
+            page.wait_for_timeout(1200)
+            if target.get_attribute("aria-selected") != "true":
+                continue
+            source = base
+        idle = 0
+        while idle < 3 and time.monotonic() < deadline:
+            _check(page, ref)
+            before = len(store), len(products)
+            dom = page.evaluate(_DOM)
+            consume(dom, source)
+            idle = idle + 1 if before == (len(store), len(products)) else 0
+            if tab != "reviews" and expected and len(products) >= expected:
+                break
+            if idle >= 3:
+                break
+            _extend(page, tab)
+            page.wait_for_timeout(1300)
     _check(page,ref)
     reviews = list(store.values())
-    overview = dict(org_id=key,provider=provider,title=title,address=address,rating=rating,reviews_count=count,
-                    catalog_status="observed" if products else "unconfirmed",reviews_collected=len(reviews),
-                    reviews_status="complete" if reviews and count==len(reviews) else "partial" if reviews else "unconfirmed",
+    overview = dict(org_id=key, provider=provider, title=title, address=address, rating=rating, reviews_count=count,
                     limited_view=first["limited"], observed_at=started, source_urls=sources)
+    _coverage(overview, reviews, list(products.values()), list_count, expected, first.get("range"), first.get("services"))
     if reviews:
-        overview["review_snapshot"] = dict(observed_at=started,source_url=sources[-1],items=reviews)
+        overview["review_snapshot"] = dict(observed_at=started,source_url=reviews[0]["source_url"],items=reviews)
     return dict(title=title,title_or_name=title,address=address,rating=rating,reviews_count=count,
                 categories=[first["category"]] if first["category"] else [],url=base,overview=overview,
                 observed_at=started,sources=sources,products=list(products.values()),reviews=reviews)

@@ -84,3 +84,56 @@ def test_registry_2gis_does_not_use_catalog_or_fallback(monkeypatch):
                         lambda url, platform: dict(url=url, platform=platform, error='access_check'))
     assert worker._parse_2gis_card_with_playwright_fallback(DG, public_only=True) == dict(
         url=DG, platform='2gis', error='access_check')
+
+
+def test_ranges_and_counts_do_not_turn_summary_into_an_offer():
+    assert public_map_browser._number('Отзывы\n1 265') == 1265
+    assert public_map_browser._number('10 отзывов') == 10
+    assert public_map_browser._product(dict(name="Стрижка", price="400–2 000 ₽"))["price"] == "400–2 000 ₽"
+    assert public_map_browser._product(dict(name="Стрижка", price="платили 1000 ₽")) is None
+    overview = dict(reviews_count=65)
+    public_map_browser._coverage(overview, [{}]*66, [], 66, None, "1 000–2 000 ₽", "https://example.org/prices")
+    assert overview['reviews_status'] == 'partial' and overview['reviews_list_count'] == 66
+    assert overview['catalog_status'] == 'unconfirmed' and overview['reported_price_range']
+
+
+def test_two_gis_follows_both_tabs_and_load_more(monkeypatch):
+    class Tabs(Fixture):
+        n = 0
+        def evaluate(self, script):
+            data = dict(self.dom)
+            if self.url.endswith('/prices'):
+                data['offers'] = [dict(name='Стрижка', price='1 200 ₽')]
+            if self.url.endswith('/reviews'):
+                data.update(listCount='502 отзыва', reviews=[dict(text=f'Отзыв {i}',date='5 мая 2026',reply='Спасибо…')
+                                                            for i in range(self.n, self.n+251)])
+            return data
+    def extend(page, tab):
+        page.n = 251
+    monkeypatch.setattr(public_map_browser, '_extend', extend)
+    page = Tabs(dict(title='Салон',address='Улица, 1',rating='4.1',count='Отзывы 502',
+                     tabs=['prices','reviews'],priceCount='Цены 1',category='',reviews=[],schema=[],limited=False))
+    card = public_map_browser._collect(page,public_map_browser.identity(DG))
+    assert len(card['products']) == 1 and len(card['reviews']) == 502
+    assert card['reviews'][0]['response_truncated']
+    assert card['overview']['reviews_status'] == 'complete'
+
+
+def test_google_expansion_and_partial_catalog(monkeypatch):
+    class Tabs(Fixture):
+        tab = ''
+        def get_by_role(self, role, name):
+            self.next_tab = 'Отзывы' if name.search('Отзывы о месте') else 'Услуги'
+            return SimpleNamespace(count=lambda:1, click=self.activate, get_attribute=lambda key:'true')
+        def activate(self, **kwargs):
+            self.tab = self.next_tab
+        def evaluate(self, script):
+            if self.tab == 'Услуги':
+                return dict(self.dom, offers=[dict(name='Стрижка', price='от 900 ₽')])
+            return dict(self.dom, reviews=[dict(id='1',text='Полностью',reply='Ответ')])
+    monkeypatch.setattr(public_map_browser, '_extend', lambda *args: None)
+    page = Tabs(dict(title='Салон',address='Улица, 1',count='1 отзыв',category='',reviews=[dict(id='1',text='Пол…')],schema=[],limited=False))
+    card = public_map_browser._collect(page,public_map_browser.identity(GO))
+    assert len(card['reviews']) == len(card['products']) == 1
+    assert card['reviews'][0]['text'] == 'Полностью'
+    assert card['reviews'][0]['response_text'] == 'Ответ'
