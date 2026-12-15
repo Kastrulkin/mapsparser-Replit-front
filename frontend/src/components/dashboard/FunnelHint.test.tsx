@@ -125,3 +125,47 @@ describe('Contextual requests', () => {
     expect(screen.getByRole('checkbox', { name: 'Показывать подсказки в Картах' })).toBeDisabled();
   });
 });
+
+
+it('offers the same service comparison in Chat and Today when all reviews have answers', async () => {
+  const result = { title: 'Оливер', address: 'Савушкина, 127', texts: 12, unanswered: 0, priority: 0,
+    services: 3, changes: 1, confirmed_at: '2026-12-15T12:00:00Z', automatic: true };
+  const report = { id: 'report', requires_report: true, result, offer: { kind: 'review_first_results' }, status: 'completed' };
+  const service = { business_id: 'point', business_name: result.title, address: result.address,
+    kind: 'update_yandex_services', version: 'a'.repeat(64), listing_url: 'https://yandex.ru/maps/org/123456/',
+    changes: [{ id: 'edit', name: 'Стрижка', proposed: 'Стрижка с укладкой', before: '', after: 'С укладкой феном' }] };
+  const state = { offer: null, orders: [report], can_manage: false };
+  const accepted = { ...state, map_work: { offers: [], orders: [{ id: 'work', status: 'ready', revision: 1, offer: service }], can_manage: false } };
+  request.mockResolvedValueOnce({ ...state, map_work: { offers: [service], orders: [], can_manage: false } })
+    .mockResolvedValue(accepted);
+  const scope = { currentBusinessId: 'point' };
+  const page = render(<MemoryRouter><FunnelHint surface="progress" scope={scope} /></MemoryRouter>);
+  const compare = await screen.findByRole('button', { name: 'Посмотреть изменения' });
+  expect(screen.getByText('Проверили 12 отзывов. Все с ответами.')).toBeTruthy();
+  expect(screen.queryByText('Посмотреть услуги')).toBeNull();
+  fireEvent.click(compare);
+  expect(screen.getByText('Стрижка с укладкой')).toBeTruthy();
+  expect(request).toHaveBeenCalledTimes(1);
+  fireEvent.click(screen.getByRole('button', { name: 'Поручить обновление' }));
+  await screen.findByText('Обновление услуг на Яндекс Картах');
+  expect(request.mock.calls[1][1]?.body).toEqual(JSON.stringify({
+    action: 'report_map_work', report_id: 'report',
+    request: { action: 'accept', business_id: 'point', kind: service.kind, version: service.version },
+  }));
+  page.rerender(<MemoryRouter><FunnelHint surface="today" scope={scope} /></MemoryRouter>);
+  await screen.findByText('Обновление услуг на Яндекс Картах');
+  expect(screen.queryByText('Обновим услуги на Яндекс Картах?')).toBeNull();
+});
+
+
+it('does not promise more replies than the location needs', async () => {
+  const scope = { currentBusinessId: 'point' };
+  const display = (key: string) => <MemoryRouter><FunnelHint surface="progress" scope={scope} refreshKey={key} /></MemoryRouter>;
+  const offer = { kind: 'review_first_results', branch: 'Оливер', count: 1, remaining: 0, version: 'a'.repeat(64) };
+  request.mockResolvedValueOnce({ offer, orders: [] }).mockResolvedValueOnce({ offer: { ...offer, remaining: 1 }, orders: [] });
+  const page = render(display('none'));
+  await screen.findByText(/Отзывов без ответа не нашли/);
+  expect(screen.queryByText(/10 ответов/)).toBeNull();
+  page.rerender(display('one'));
+  await screen.findByText(/подготовим 1 ответ на отзыв\./);
+});

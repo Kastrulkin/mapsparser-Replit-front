@@ -651,3 +651,100 @@ def test_partial_legacy_batch_resumes_exact_missing_drafts_once(local_funnel, mo
     batch = client.get(today).json["orders"][0]["replies"]
     assert batch["state"] == "ready" and len(batch["items"]) == 10
     assert any(item["reply"] == "Ответ владельца" for item in batch["items"])
+
+
+def test_branch_without_open_reviews_can_delegate_current_service_changes(local_funnel, monkeypatch):
+    from services import today_map_work
+    client, db, identity = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    monkeypatch.setattr(today_map_work, "require_permission", business_permissions.require_permission)
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET response_text='Спасибо' WHERE company_location_id='branch'")
+    db.commit()
+    fresh = client.get(chat).json["offer"]
+    assert fresh["remaining"] == 0 and fresh["version"] == accept["version"]
+    saved = client.post(chat, json=accept).json
+    report = saved["orders"][0]
+    assert report["result"]["unanswered"] == 0 and "replies" not in report
+    assert not saved["offer"]
+    work = saved["map_work"]
+    assert len(work["offers"]) == 1 and not work["orders"]
+    assert client.get(today).json["map_work"] == work
+    assert "map_work" not in client.get(today.replace("today", "reviews")).json
+    offer = work["offers"][0]
+    assert offer["business_name"] == "Оливер" and offer["changes"][0]["after"] == "Стрижка с укладкой"
+    request = dict(business_id="point", kind=offer["kind"], version=offer["version"], action="accept")
+    submit = dict(action="report_map_work", report_id=report["id"], request=request)
+    assert client.post(chat, json=dict(submit, request=dict(request, business_id="foreign"))).status_code == 400
+    assert client.post(chat, json=dict(submit, report_id="different")).status_code == 409
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET response_text=NULL WHERE id='recent'")
+    db.commit()
+    assert "map_work" not in client.get(chat).json
+    assert client.post(today, json=submit).status_code == 409
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET response_text='Ответ' WHERE id='recent'")
+        cursor.execute("UPDATE initial_business_setups SET data=jsonb_set(data,'{services,0,proposed_description}',to_jsonb('Новая версия'::text))")
+    db.commit()
+    assert client.post(chat, json=submit).status_code == 409
+    request["version"] = client.get(chat).json["map_work"]["offers"][0]["version"]
+    prefs = "/api/operator/funnel-hints/preferences?business_id=point"
+    assert client.post(prefs, json={"enabled":False}).status_code == 200
+    assert "map_work" not in client.get(chat).json
+    assert client.post(chat, json=submit).status_code == 409
+    client.post(prefs, json={"enabled":True})
+    current = client.post(chat, json=submit).json["map_work"]
+    assert current == client.post(today, json=submit).json["map_work"]
+    assert not current["offers"] and len(current["orders"]) == 1
+    order = current["orders"][0]
+    assert order["status"] == "ready" and order["offer"]["changes"][0]["after"] == "Новая версия"
+    client.post(prefs, json={"enabled":False})
+    assert client.get(today).json["map_work"] == current
+    step = dict(submit, request=dict(request, action="set_status", id=order["id"], revision=order["revision"], status="in_progress"))
+    assert client.post(chat, json=step).status_code == 403
+    identity.update(user_id="staff", is_superadmin=True)
+    assert client.post(today, json=step).json["map_work"]["orders"][0]["status"] == "in_progress"
+
+def test_after_report_prioritizes_edits_then_only_confirmed_missing_listings(local_funnel, monkeypatch):
+    from services import today_map_work
+    client, db, identity = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    monkeypatch.setattr(today_map_work, "require_permission", business_permissions.require_permission)
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("""
+            UPDATE externalbusinessreviews SET response_text='Ответ' WHERE company_location_id='branch';
+            ALTER TABLE cards ADD COLUMN updated_at timestamptz DEFAULT now();
+            ALTER TABLE businesses ADD COLUMN name text DEFAULT 'Оливер', ADD COLUMN city text DEFAULT 'Санкт-Петербург',
+                ADD COLUMN address text DEFAULT 'улица Савушкина, 127', ADD COLUMN phone text DEFAULT '+70000000000',
+                ADD COLUMN business_type text DEFAULT 'Салон', ADD COLUMN website text, ADD COLUMN working_hours text,
+                ADD COLUMN is_active bool DEFAULT true, ADD COLUMN updated_at timestamptz DEFAULT now();
+            CREATE TEMP TABLE agent_runs(id text, business_id text);
+            CREATE TEMP TABLE agent_artifacts(id text, run_id text, artifact_type text, payload_json jsonb, created_at timestamptz DEFAULT now());
+            INSERT INTO agent_runs VALUES ('audit', 'point');
+            INSERT INTO agent_artifacts VALUES
+                ('a','audit','map_card_initial_audit','{"provider":"2gis","status":"not_created","method":"owner_confirmation"}'),
+                ('b','audit','map_card_initial_audit','{"provider":"google","status":"unknown","method":"owner_confirmation"}');
+        """)
+    db.commit()
+    saved = client.post(chat, json=accept).json
+    offers = saved["map_work"]["offers"]
+    assert [item["kind"] for item in offers] == ["update_yandex_services"]
+    service = offers[0]
+    request = dict(action="later", business_id="point", kind=service["kind"], version=service["version"])
+    step = dict(action="report_map_work", report_id=saved["orders"][0]["id"], request=request)
+    next_offers = client.post(chat, json=step).json["map_work"]["offers"]
+    assert [item["kind"] for item in next_offers] == ["create_2gis"]
+    assert client.get(today).json["map_work"]["offers"] == next_offers
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("UPDATE businesses SET address='Другая, 7' WHERE id='point'")
+    db.commit()
+    request.update(action="accept", kind="create_2gis", version=next_offers[0]["version"])
+    assert client.post(today, json=step).status_code == 409
+    assert "map_work" not in client.get(chat).json

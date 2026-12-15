@@ -266,9 +266,9 @@ export const TodayPage = () => {
   const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
   ));
-  const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage }>();
-  const onListingReview = useLatestCallback((stage: ListingReviewStage) => {
-    setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage ? previous : { scope: scopeKey, stage });
+  const [reviewState, setReviewState] = useState<{ scope: string | null; stage: ListingReviewStage; hasReportWork: boolean }>();
+  const onListingReview = useLatestCallback((stage: ListingReviewStage, hasReportWork: boolean) => {
+    setReviewState(previous => previous?.scope === scopeKey && previous.stage === stage && previous.hasReportWork === hasReportWork ? previous : { scope: scopeKey, stage, hasReportWork });
   });
   const reviewStage = reviewState?.scope === scopeKey ? reviewState.stage : null;
   const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
@@ -359,7 +359,7 @@ export const TodayPage = () => {
   const unavailableSources = Object.entries(overview?.work_source_states || {}).filter(([flow, state]) => state?.status === 'error' || (state?.status === 'unavailable' && availableFlows.some(available => available === flow)));
   const starterFlow = availableFlows.find(flow => emptyPrimaryMissions[flow]);
   const highlights = todayResultHighlights(overview || {}, sections.results, observedAt, primaryItem?.title || journeyMission?.title || mission?.title);
-  const mapWork = workspacePilot && (onboardingInProgress || reviewStage === 'pending' || reviewStage === 'next') && overview?.map_work
+  const mapWork = reviewState?.scope === scopeKey && reviewState.hasReportWork ? undefined : workspacePilot && (onboardingInProgress || reviewStage === 'pending' || reviewStage === 'next') && overview?.map_work
     ? { ...overview.map_work, offers: [] }
     : overview?.map_work;
   const hasMapWork = Boolean(mapWork?.offers.length || mapWork?.orders.length);

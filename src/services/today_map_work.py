@@ -8,6 +8,7 @@ from datetime import datetime, timedelta, timezone
 from urllib.parse import parse_qs, urlsplit
 
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
+from services import first_listing_report
 from services.admin_map_connections import yandex_cabinet_access_date
 from services.business_permissions import actor_roles, require_permission, roles_allow
 from services.card_growth_service import _latest_sources
@@ -94,7 +95,7 @@ def _branch_formats(business):
     return ", ".join(dict.fromkeys(value.strip() for value in (business["city"], business["address"]) if value and value.strip()))
 
 
-def candidates(cursor, business_id):
+def candidates(cursor, business_id, *, only_listings=False):
     cursor.execute("""SELECT name, city, address, business_type, phone, website, working_hours, yandex_url, updated_at
         FROM businesses WHERE id=%s AND is_active IS DISTINCT FROM FALSE""", (business_id,))
     business = cursor.fetchone()
@@ -127,7 +128,7 @@ def candidates(cursor, business_id):
         result.extend({**branch, "kind": kind, "fields": fields, "evidence_id": confirmed[provider]}
                       for kind, provider in CREATE_KINDS.items() if provider in confirmed)
     yandex_url = _map_record("yandex", links, parsed) or _listing_url("yandex", business["yandex_url"])
-    if yandex_url:
+    if yandex_url and not only_listings:
         cursor.execute("""SELECT id, name, COALESCE(description,'') AS before, btrim(optimized_description) AS after, external_id
             FROM userservices WHERE business_id=%s AND is_active IS DISTINCT FROM FALSE
               AND source IN ('yandex_maps','yandex_business') AND NULLIF(btrim(external_id),'') IS NOT NULL
@@ -191,6 +192,78 @@ def overview(cursor, scope, user):
     return {"offers": offers, "orders": orders, "can_manage": operator}
 
 
+def _report_candidates(cursor, business_id, report_id, *, starting=False):
+    cursor.execute("""SELECT id::text, payload_json FROM journey_actions
+        WHERE business_id=%s AND entity_type='funnel_work' AND flow_type='work_journal'
+          AND action_type='review_first_results' AND status='completed' AND completed_at IS NOT NULL
+          AND payload_json->>'result_proof' IS NOT NULL
+        ORDER BY completed_at DESC, id DESC LIMIT 1""", (business_id,))
+    row = cursor.fetchone()
+    if not row or row["id"] != report_id:
+        return []
+    payload = row["payload_json"]
+    latest = first_listing_report.preview(cursor, business_id, payload, include_edits=True)
+    if not latest:
+        return []
+    branch = latest["report"]
+    if any(branch[key] != payload["result"][key] for key in ("title", "address")):
+        return []
+    if not starting and branch["unanswered"]:
+        return []
+    url = _listing_url("yandex", latest["listing_url"])
+    if not url:
+        return []
+    results = []
+    if latest["edits"]:
+        offer = dict(business_id=business_id, business_name=branch["title"], address=branch["address"],
+                     kind="update_yandex_services", listing_url=url, report_id=report_id,
+                     changes=[dict(item, id=_version([i, item])) for i, item in enumerate(latest["edits"])])
+        access = yandex_cabinet_access_date(url)
+        if access:
+            offer["access_verified_at"] = access
+        results.append(dict(offer, version=_version(offer)))
+    cursor.execute("""SELECT to_regclass('agent_runs') IS NOT NULL AND
+        to_regclass('agent_artifacts') IS NOT NULL AS audits""")
+    if not cursor.fetchone()["audits"]:
+        return results
+    if latest["edits"] is not None:
+        cursor.execute("""SELECT 1 FROM agent_artifacts a JOIN agent_runs r ON r.id=a.run_id
+            WHERE r.business_id=%s AND a.artifact_type='map_card_initial_audit'
+              AND a.created_at>=now()-interval '30 days' AND a.payload_json->>'status'='not_created' LIMIT 1""",
+            (business_id,))
+        if not cursor.fetchone():
+            return results
+    for entry in candidates(cursor, business_id, only_listings=latest["edits"] is not None):
+        if entry["kind"] == "update_yandex_services":
+            if entity_key("yandex", entry["listing_url"]) == entity_key("yandex", url):
+                results.insert(0, entry)
+        elif (entry["kind"] != "create_yandex" and entry["business_name"] == branch["title"]
+              and entry["address"] == branch["address"]):
+            results.append(entry)
+    return results
+
+
+def report_work(cursor, business_id, user, report_id, state):
+    """Same work queue and approvals in Chat and Today, limited to the confirmed branch."""
+    cursor.execute("""SELECT id, status, version, payload_json FROM journey_actions
+        WHERE business_id=%s AND entity_type=%s AND status <> 'superseded'
+        ORDER BY updated_at DESC LIMIT 50""", (business_id, ENTITY))
+    orders = [_public_order(row) for row in cursor.fetchall()]
+    result = dict(offers=[], orders=orders, can_manage=bool(user.get("is_superadmin")))
+    if not state["enabled"] or not state["maps_enabled"] or any(o["status"] in TRANSITIONS for o in orders):
+        return result
+    now = datetime.now(timezone.utc).isoformat()
+    ordered = {order["offer"]["version"] for order in orders}
+    for offer in _report_candidates(cursor, business_id, report_id):
+        version = offer["version"]
+        dismissal = state["dismissals"].get(version, "")
+        if version not in ordered and dismissal != "hidden" and dismissal <= now:
+            result["offers"].append(offer)
+            if offer["kind"] == "update_yandex_services":
+                break
+    return result
+
+
 def _event(cursor, action_id, user_id, command, before, after, revision):
     cursor.execute("""INSERT INTO journey_action_events
         (id,action_id,event_type,command,from_status,to_status,actor_id,idempotency_key)
@@ -198,7 +271,7 @@ def _event(cursor, action_id, user_id, command, before, after, revision):
         (str(uuid.uuid4()), action_id, "map_work", command, before, after, user_id, f"map-work:{revision}"))
 
 
-def change(cursor, scope, user, command):
+def change(cursor, scope, user, command, *, report_id=None):
     business_id = command.get("business_id")
     if not isinstance(business_id, str):
         raise ValueError("Укажите филиал и действие.")
@@ -242,7 +315,12 @@ def change(cursor, scope, user, command):
         if not requested:
             return
 
-    offers = {item["kind"]: item for item in candidates(cursor, business_id)}
+    if report_id:
+        state = preferences(cursor, user_id, lock=action == "accept")
+        available = report_work(cursor, business_id, user, report_id, state)["offers"]
+    else:
+        available = candidates(cursor, business_id)
+    offers = {item["kind"]: item for item in available}
     if any(offers.get(kind, {}).get("version") != version for kind, version in requested.items()):
         raise MapWorkConflict("Данные изменились. Обновите «Сегодня» и проверьте предложение снова.")
     if action != "accept":
@@ -280,10 +358,12 @@ def _update_order(cursor, business_id, kind, user_id, command):
         # After submission, an approved creation request may already have a listing
         # when the owner confirms it. Starting a new request still uses fresh evidence.
         needs_review = row["status"] in {"ready", "blocked"} and (kind not in CREATE_KINDS or not data.get("started"))
-        if needs_review and not any(
-            offer["kind"] == kind and offer["version"] == data["offer"]["version"] for offer in candidates(cursor, business_id)
-        ):
-            raise MapWorkConflict("Подтверждённые данные изменились. Отмените устаревшее поручение и запросите новое согласие.")
+        if needs_review:
+            report_id = data["offer"].get("report_id")
+            current = (_report_candidates(cursor, business_id, report_id, starting=True)
+                       if report_id else candidates(cursor, business_id))
+            if not any(offer["kind"] == kind and offer["version"] == data["offer"]["version"] for offer in current):
+                raise MapWorkConflict("Подтверждённые данные изменились. Отмените устаревшее поручение и запросите новое согласие.")
         data["started"] = True
     if status == "blocked":
         step = command.get("next_step")

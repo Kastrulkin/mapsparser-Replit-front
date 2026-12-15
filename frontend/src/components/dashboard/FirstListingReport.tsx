@@ -16,8 +16,8 @@ export type ListingReport = {
   example?: { name: string; before: string; proposed: string; after: string } | null;
 };
 
-export function FirstListingReport({ report, confirmedAt, business, ru }: {
-  report: ListingReport; confirmedAt?: string; business: string; ru: boolean;
+export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview }: {
+  report: ListingReport; servicePreview?: boolean; confirmedAt?: string; business: string; ru: boolean;
 }) {
   const { title, address, texts, unanswered, priority, services, changes, example } = report;
   const timestamp = confirmedAt && new Date(confirmedAt).toLocaleString(ru ? 'ru-RU' : 'en-GB', {
@@ -42,7 +42,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru }: {
       {ru ? 'Карточка от ' : 'Listing dated '}{new Date(report.listing_date).toLocaleDateString(ru ? 'ru-RU' : 'en-GB')}
     </p>}
     {texts > 0 && <p>{ru
-      ? `Из ${counted(texts, 'отзыва', 'отзывов', 'отзывов')} без ответа — ${unanswered}.`
+      ? !unanswered ? `Проверили ${counted(texts, 'отзыв', 'отзыва', 'отзывов')}. Все с ответами.` : `Из ${counted(texts, 'отзыва', 'отзывов', 'отзывов')} без ответа — ${unanswered}.`
       : `Reviews checked · ${texts}. Unanswered · ${unanswered}.`}{' '}
       {priority > 0
         ? (ru ? `Рекомендуем начать с оценок от 1 до 3 звёзд. Таких отзывов — ${priority}.`
@@ -51,7 +51,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru }: {
     </p>}
     {services > 0 && <p>{ru ? `Проверили ${counted(services, 'услугу', 'услуги', 'услуг')}. ${changes ? `Подготовили ${counted(changes, 'правку', 'правки', 'правок')}.` : 'Новых правок нет.'}`
       : `Services checked · ${services}. Suggested edits · ${changes}.`}</p>}
-    {example && <details open={confirmedAt ? undefined : true}>
+    {!servicePreview && example && <details open={confirmedAt ? undefined : true}>
       <summary className="min-h-11 cursor-pointer py-2 text-foreground underline decoration-border underline-offset-4">
         {ru ? `Пример правки · ${example.name}` : `Example edit · ${example.name}`}
       </summary>
@@ -63,7 +63,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru }: {
       </dl>
       <p className="mt-2 text-muted-foreground">{ru ? 'Это черновик. На карте ничего не меняли.' : 'Draft only. The listing is unchanged.'}</p>
     </details>}
-    {confirmedAt && !unanswered && services > 0 && <Link
+    {!servicePreview && confirmedAt && !unanswered && services > 0 && <Link
       className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
       to={businessResultHref('/dashboard/card?tab=services', business)}>
       {ru ? 'Посмотреть услуги' : 'View services'}

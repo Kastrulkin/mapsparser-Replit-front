@@ -22,7 +22,8 @@ _REVIEWS = """
         AND r.is_current IS NOT FALSE AND NULLIF(BTRIM(r.text),'') IS NOT NULL
 """
 LISTING = """
-    SELECT c.id,c.url AS revision,c.title AS branch,c.address,c.company_location_id::text AS location
+    SELECT c.id,c.url AS revision,c.title AS branch,c.address,c.company_location_id::text AS location,
+           (SELECT COUNT(*) """ + _REVIEWS + """ AND NULLIF(BTRIM(r.response_text),'') IS NULL) AS remaining
 """ + _CARD + """
     AND (EXISTS (SELECT 1 """ + _REVIEWS + """)
          OR EXISTS (SELECT 1 FROM userservices u WHERE u.business_id=c.business_id
@@ -63,7 +64,7 @@ def _changes(services):
     return changes
 
 
-def preview(cursor, business_id, payload):
+def preview(cursor, business_id, payload, *, include_edits=False):
     cards = payload.get("evidence_ids", [])
     if len(cards) != 1:
         return None
@@ -121,4 +122,9 @@ def preview(cursor, business_id, payload):
     evidence = [business_id, cards, row["check_id"], row["location"], row["url"],
                 row["review_version"], services, result]
     proof = sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
-    return {"report": result, "proof": proof}
+    preview_data = {"report": result, "proof": proof}
+    if include_edits:
+        # Only setup changes are bound to this exact Yandex check. Saved services
+        # from other sources require separate provider and external-id checks.
+        preview_data.update(edits=changes if row["check_id"] else None, listing_url=row["url"])
+    return preview_data

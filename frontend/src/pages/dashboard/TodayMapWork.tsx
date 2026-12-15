@@ -13,7 +13,7 @@ type Branch = { business_id: string; business_name: string; address: string; ver
 type CreateOffer = Branch & { kind: CreateKind; fields: Record<string, string> };
 type Offer = CreateOffer | (Branch & {
   kind: 'update_yandex_services'; listing_url: string; access_verified_at?: string;
-  changes: { id: string; name: string; before: string; after: string }[];
+  changes: { id: string; name: string; proposed?: string; before: string; after: string }[];
 });
 type Order = { id: string; revision: number; status: Status; result_url?: string; next_step?: string; offer: Offer };
 export type MapWorkOverview = { offers: Offer[]; orders: Order[]; can_manage: boolean };
@@ -105,10 +105,15 @@ const createsListing = (offer: Offer): offer is CreateOffer => offer.kind !== 'u
 const actionStyle = 'min-h-11 whitespace-normal font-normal';
 const dialogStyle = 'max-h-[90dvh] w-11/12 max-w-2xl overflow-y-auto break-words rounded-2xl font-normal sm:w-full';
 
-export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, quiet, discuss = false }: {
-  data: MapWorkOverview; scopeQuery: string; part: 'services' | 'attention' | 'other'; ru: boolean;
+type MapWorkProps = { data: MapWorkOverview; ru: boolean } & ({
+  scopeQuery: string; part: 'services' | 'attention' | 'other';
   onChange: (data: MapWorkOverview) => void; refresh: () => void; quiet?: boolean; discuss?: boolean;
-}) {
+} | { part: 'report'; submit: (request: Record<string, unknown>) => Promise<boolean> });
+
+export function TodayMapWork(props: MapWorkProps) {
+  const { data, part, ru } = props;
+  const discuss = part !== 'report' && props.discuss;
+  const quiet = part !== 'report' && props.quiet;
   const copy = ru ? COPY.ru : COPY.en;
   const placements = { create_2gis: { name: ru ? '2ГИС' : '2GIS', add: copy.add, title: copy.twoGis, prepared: copy.prepared,
     confirmation: copy.twoGisConfirmation }, ...additionalPlacements[ru ? 'ru' : 'en'] };
@@ -133,7 +138,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
       {ru ? 'Обсудить в Чате' : 'Discuss in Chat'}
     </Link>
   </Button>;
-  const active = data.orders.filter(order => part === 'attention' ? order.status === 'blocked' : order.status !== 'completed' && order.status !== 'blocked');
+  const active = data.orders.filter(order => part === 'report' ? order.status !== 'completed' : part === 'attention' ? order.status === 'blocked' : order.status !== 'completed' && order.status !== 'blocked');
   const results = data.orders.filter(order => order.status === 'completed');
   const orderTitle = (offer: Offer) => createsListing(offer) ? placements[offer.kind].title : copy.services;
 
@@ -146,10 +151,20 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
       ? { business_id: offer[0].business_id, offers: offer.map(({ kind, version }) => ({ kind, version })) }
       : { business_id: offer.business_id, kind: offer.kind, version: offer.version };
     try {
-      const response: { map_work: MapWorkOverview } = await newAuth.makeRequest(`/operator/today/map-work?${scopeQuery}`, {
-        method: 'POST', body: JSON.stringify({ action, ...ids, ...extra }),
-      });
-      onChange(response.map_work);
+      const request = { action, ...ids, ...extra };
+      if (props.part === 'report') {
+        if (!await props.submit(request)) {
+          setDetail(null);
+          setBatch(null);
+          setManaging(null);
+          return false;
+        }
+      } else {
+        const response: { map_work: MapWorkOverview } = await newAuth.makeRequest(`/operator/today/map-work?${props.scopeQuery}`, {
+          method: 'POST', body: JSON.stringify(request),
+        });
+        props.onChange(response.map_work);
+      }
       if (action === 'accept') {
         setNotice(copy.saved);
         requestAnimationFrame(() => confirmation.current?.focus());
@@ -157,7 +172,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
       return true;
     } catch (caught) {
       setError(ru && caught instanceof Error && caught.message ? caught.message : copy.fail);
-      if (caught instanceof HttpError && [401, 403, 404, 409].includes(caught.status || 0)) refresh();
+      if (props.part !== 'report' && caught instanceof HttpError && [401, 403, 404, 409].includes(caught.status || 0)) props.refresh();
       return false;
     } finally {
       setBusy(false);
@@ -208,12 +223,16 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
   }
 
   return <>
-    {part === 'services' ? <>
+    {(part === 'services' || part === 'report') && <>
       {service?.kind === 'update_yandex_services' && <div className="mt-2 flex min-w-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-border py-3 font-normal">
         <div className="min-w-0 flex-1 basis-56">
-          <h3 className="text-balance font-normal">{copy.serviceTitle(service.changes.length)}</h3>
-          <p className="break-words text-sm text-muted-foreground">{[service.business_name, service.address].filter(Boolean).join(' · ')}</p>
-          {service.changes[0] && <p className="mt-2 break-words text-sm leading-6">
+          <h3 className="text-balance font-normal">{part === 'report'
+            ? (ru ? 'Обновим услуги на Яндекс Картах?' : 'Update your services on Yandex Maps?')
+            : copy.serviceTitle(service.changes.length)}</h3>
+          {part === 'report'
+            ? <p className="text-sm text-muted-foreground">{ru ? 'Покажем все правки. Внесём их после вашего согласия.' : 'Review all changes before you approve them.'}</p>
+            : <p className="break-words text-sm text-muted-foreground">{[service.business_name, service.address].filter(Boolean).join(' · ')}</p>}
+          {part !== 'report' && service.changes[0] && <p className="mt-2 break-words text-sm leading-6">
             {ru ? 'Пример' : 'Example'} · {service.changes[0].after.length > 170
               ? service.changes[0].after.slice(0, 170).trimEnd() + '…' : service.changes[0].after}
           </p>}
@@ -233,8 +252,9 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
           {order.offer.kind === 'create_2gis' && <Button asChild variant="ghost" className={actionStyle}><a href={accessGuides.create_2gis} target="_blank" rel="noreferrer">{copy.claim}</a></Button>}
         </div>
       </div>)}
-    </> : <>
-      {part === 'other' && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
+    </>}
+    {part !== 'services' && <>
+      {(part === 'other' || part === 'report') && place && (!discuss || !data.orders.some(order => order.status !== 'completed')) && <section aria-labelledby="today-map-offer" className="rounded-2xl border border-border border-l-2 border-l-amber-600/70 bg-card px-5 py-4 font-normal sm:px-6">
         <div className="flex items-center justify-between gap-3">
           <p className="text-sm text-muted-foreground">{copy.offerLabel}</p>
           {offerMenu(grouped ? places : place)}
@@ -278,7 +298,7 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         <DialogHeader className="pr-7 text-left"><DialogTitle className="text-balance font-normal">{orderTitle(detail.offer)}</DialogTitle>
           <DialogDescription>{createsListing(detail.offer)
             ? detail.self ? detail.offer.kind === 'create_2gis' ? copy.selfHelp : copy.selfOther : copy.draft
-            : copy.compare}</DialogDescription></DialogHeader>
+            : part === 'report' ? (ru ? 'Сравните названия и описания услуг перед обновлением.' : 'Compare service names and descriptions before updating.') : copy.compare}</DialogDescription></DialogHeader>
         <p className="text-sm text-muted-foreground">{[detail.offer.business_name, detail.offer.address].filter(Boolean).join(' · ')}</p>
         {!detail.readOnly && !detail.self && <p className="text-sm text-muted-foreground">
           {createsListing(detail.offer) ? placements[detail.offer.kind].confirmation
@@ -286,8 +306,8 @@ export function TodayMapWork({ data, scopeQuery, part, ru, onChange, refresh, qu
         </p>}
         {createsListing(detail.offer) ? renderFields(detail.offer) : <ul className="divide-y divide-border">{detail.offer.changes.map(change => <li key={change.id} className="space-y-2 py-3">
           <h4 className="font-normal">{change.name}</h4><dl className="grid gap-3 text-sm sm:grid-cols-2">
-            <div><dt className="text-muted-foreground">{copy.old}</dt><dd className="break-words">{change.before || '—'}</dd></div>
-            <div><dt className="text-muted-foreground">{copy.next}</dt><dd className="break-words">{change.after}</dd></div>
+            <div><dt className="text-muted-foreground">{copy.old}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.name}</p>}{change.before || '—'}</dd></div>
+            <div><dt className="text-muted-foreground">{copy.next}</dt><dd className="break-words">{change.proposed && change.proposed !== change.name && <p>{change.proposed}</p>}{change.after || '—'}</dd></div>
           </dl>
         </li>)}</ul>}
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { ListingReplies, type ReplyBatch, type ReplyItem } from './ListingReplies';
+import { TodayMapWork, type MapWorkOverview } from '@/pages/dashboard/TodayMapWork';
 import { FirstListingReport, type ListingReport } from './FirstListingReport';
 import { businessResultHref } from '@/components/operator/businessResultHref';
 import { Ellipsis } from 'lucide-react';
@@ -24,8 +25,8 @@ type Order = {
   preview?: { report: ListingReport; proof: string } | null;
 };
 export type ListingReviewStage = 'pending' | 'next' | 'done' | null;
-type ReviewListener = (stage: ListingReviewStage) => void;
-type Payload = { enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
+type ReviewListener = (stage: ListingReviewStage, hasReportWork: boolean) => void;
+type Payload = { map_work?: MapWorkOverview; enabled?: boolean; offer: Offer | null; orders: Order[]; can_manage: boolean };
 export type FunnelHintScope = {
   currentBusinessId?: string | null;
   controlScope?: { kind?: string; id?: string } | null;
@@ -132,6 +133,15 @@ function offerTitle(offer: Offer, ru: boolean) {
 }
 
 function offerDescription(offer: Offer, ru: boolean) {
+  if (offer.kind === 'review_first_results' && offer.remaining !== undefined) {
+    if (!offer.remaining) return ru
+      ? 'Отзывов без ответа не нашли. Проверим оформление и покажем, что можно улучшить в услугах.'
+      : 'No unanswered reviews found. We’ll check your listing and suggest service improvements.';
+    const count = Math.min(10, offer.remaining);
+    return ru
+      ? `Проверим услуги и подготовим ${counted(count, 'ответ на отзыв', 'ответа на отзывы', 'ответов на отзывы')}. Публикацию согласуем отдельно.`
+      : `We’ll check your services and draft ${count} ${count === 1 ? 'reply' : 'replies'}. Publishing requires separate approval.`;
+  }
   if (offer.kind === 'review_replies' && offer.branch && offer.remaining) {
     return ru
       ? `Сейчас ${counted(offer.remaining, 'отзыв', 'отзыва', 'отзывов')} без ответа. Покажем вам черновики. Публикацию согласуем отдельно.`
@@ -176,7 +186,6 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const undo = useRef<HTMLButtonElement | null>(null);
   const reviewButton = useRef<HTMLButtonElement | null>(null);
   const url = '/operator/funnel-hints?' + new URLSearchParams({ business_id: business, surface });
-  const language = ru ? 0 : 2;
   const labelIndex = ru ? 0 : 1;
 
   useEffect(() => {
@@ -210,7 +219,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     : drafting || batch?.items.length || data?.offer?.kind === 'review_replies' || data?.orders.some(order => order.offer.kind === 'review_replies' && order.status !== 'completed') ? 'next' : 'done';
 
   useEffect(() => {
-    if (data !== undefined) onListingReview?.(phase);
+    if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work));
   }, [onListingReview, phase, data]);
 
   useEffect(() => {
@@ -258,7 +267,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
       });
       if (controller.signal.aborted) return false;
       setData(next);
-      if (command.action === 'request_publication' || (command.action === 'accept' && command.kind === 'review_first_results')) {
+      if (command.action === 'report_map_work' || command.action === 'request_publication' || (command.action === 'accept' && command.kind === 'review_first_results')) {
         listingChannel.current?.postMessage('accepted');
       }
       return true;
@@ -307,7 +316,11 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {first?.result && <div className="py-4">
-        <FirstListingReport report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru} />
+        <FirstListingReport report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
+          servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
+            || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />
+        {data.map_work && <TodayMapWork part="report" data={data.map_work} ru={ru}
+          submit={request => change({ action: 'report_map_work', report_id: first.id, request })} />}
         {batch && <ListingReplies key={first.id} batch={batch} branch={first.result.title} ru={ru} busy={busy}
           requested={requested} onPublish={(selected, version) => change({
             action: 'request_publication', kind: 'review_replies', version, selected,
@@ -338,7 +351,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
               {order.approved_replies.map(item => <div key={item.id} className="break-words">
                 <p className="text-muted-foreground">{item.text}</p><p>{item.reply}</p>
               </div>)}
-            </div> : <p className="mb-2 text-muted-foreground">{names[order.offer.kind][language + 1]}</p>}
+            </div> : <p className="mb-2 text-muted-foreground">{offerDescription(order.offer, ru)}</p>}
             {order.offer.branch && <p className="mb-2 text-muted-foreground">{order.offer.branch} · {platform.yandex_maps[labelIndex]}{order.offer.address && ` · ${order.offer.address}`}</p>}
             {order.offer.preview && <p className="mb-2 whitespace-pre-wrap break-words">{order.offer.preview}</p>}
             {!order.offer.branch && evidenceLabel(order.offer, ru) && <p className="mb-2 text-muted-foreground">{evidenceLabel(order.offer, ru)}</p>}
