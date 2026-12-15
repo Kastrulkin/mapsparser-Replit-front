@@ -137,3 +137,82 @@ def test_google_expansion_and_partial_catalog(monkeypatch):
     assert len(card['reviews']) == len(card['products']) == 1
     assert card['reviews'][0]['text'] == 'Полностью'
     assert card['reviews'][0]['response_text'] == 'Ответ'
+
+
+def test_google_star_only_pages_do_not_stop_pagination(monkeypatch):
+    class Ratings(Fixture):
+        step = 0
+        def get_by_role(self, role, name):
+            return SimpleNamespace(count=lambda:1 if name.search('Отзывы о месте') else 0,
+                                   click=lambda **kwargs:None, get_attribute=lambda key:'true')
+        def evaluate(self, script):
+            n = min(6, self.step)
+            rows = [dict(id='g6', text='В самом конце')] if n == 6 else []
+            return dict(self.dom, ratings=[dict(id=f'g{n}',hasText=bool(rows))], reviews=rows)
+    def advance(page, tab):
+        page.step += 1
+    monkeypatch.setattr(public_map_browser,'_extend',advance)
+    page = Ratings(dict(title='Салон',address='Улица, 1',count='7 отзывов',category='',schema=[],limited=False))
+    card = public_map_browser._collect(page,public_map_browser.identity(GO))
+    assert [r['text'] for r in card['reviews']] == ['В самом конце']
+    assert card['overview']['ratings_observed'] == 7
+    assert card['overview']['ratings_without_text'] == 6
+    assert card['overview']['reviews_status'] == 'complete'
+
+
+def test_blocked_second_tab_preserves_verified_prices_but_not_foreign_branch(monkeypatch):
+    class Blocked(Fixture):
+        reason = 'access_check'
+        def goto(self, url, **kwargs):
+            if url.endswith('/reviews'):
+                raise ValueError(self.reason)
+            return super().goto(url,**kwargs)
+        def evaluate(self, script):
+            prices = [dict(name='Стрижка',price='1 200 ₽')] if self.url.endswith('/prices') else []
+            return dict(self.dom, offers=prices)
+    page = Blocked(dict(title='Салон',address='Улица, 1',count='Отзывы 19',tabs=['prices','reviews'],
+                        priceCount='Цены 1',category='',schema=[],reviews=[],limited=False))
+    card = public_map_browser._collect(page,public_map_browser.identity(DG))
+    assert len(card['products']) == 1 and card['reviews_count'] == 19
+    assert card['overview']['collection_issues'] == {'reviews':'access_check'}
+    assert card['overview']['reviews_status'] == 'unconfirmed'
+    page.reason = "branch_mismatch"
+    with pytest.raises(ValueError,match='branch_mismatch'):
+        public_map_browser._collect(page,public_map_browser.identity(DG))
+
+
+def test_short_repaint_preserves_both_expanded_fields():
+    ref = public_map_browser.identity(GO)
+    store = {}
+    for text,reply in [('Полный отзыв','Ответ…'),('Пол…','Ответ целиком'),('Пол…','')]:
+        public_map_browser._review(store,ref,dict(id='a',text=text,reply=reply),GO)
+    assert store['a']['text'] == 'Полный отзыв'
+    assert store['a']['response_text'] == 'Ответ целиком'
+    assert 'response_truncated' not in store['a']
+
+
+def test_visible_export_is_scoped_to_one_branch_and_omits_authors():
+    at = '2026-12-15T12:00:00+00:00'
+    data = dict(url=DG, key=DG.split('/')[-1], title='Салон', address='Дом 2', branchOnly=True,
+                tabs=[['Отзывы 3',DG+'/tab/reviews'],['Цены 1',DG+'/tab/prices']], listCount='2 отзыва',
+                offers=[dict(name='Стрижка',price='900–1 500 ₽')],
+                reviews=[dict(text='Отлично',date='12 мая',author='excluded',reply='Спасибо')]*2)
+    card = public_map_browser.normalize_visible_card(data,DG,at)
+    assert len(card['reviews']) == len(card['products']) == 1
+    assert 'excluded' not in json.dumps(card)
+    assert card['overview']['reviews_status'] == 'partial'
+    assert card['overview']['reviews_list_count'] == 2
+    for changes in [dict(branchOnly=False),dict(url=DG+'2'),dict(key='1'),dict(tabs=[['Отзывы',DG+'2/tab/reviews']])]:
+        with pytest.raises(ValueError):
+            public_map_browser.normalize_visible_card(dict(data,**changes),DG,at)
+
+
+def test_visible_google_text_count_and_unexpanded_results():
+    at = '2026-12-15T12:00:00+00:00'
+    data = dict(url=GO, key=GO.split('=')[-1], visibleUrl=GO, title='Салон',address='Дом 2',
+                count='60 отзывов',rating='4,8-звездочные',ratings=60,remaining=0,reviews=[dict(text='Отлично')])
+    overview = public_map_browser.normalize_visible_card(data,GO,at)['overview']
+    assert overview['ratings_without_text']==59 and overview['reviews_status']=='complete'
+    assert public_map_browser.normalize_visible_card(dict(data,remaining=1),GO,at)['overview']['reviews_status']=='partial'
+    with pytest.raises(ValueError):
+        public_map_browser.normalize_visible_card(dict(data,visibleUrl=GO+'2'),GO,at)

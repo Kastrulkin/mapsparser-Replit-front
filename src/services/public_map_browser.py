@@ -8,6 +8,8 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 
 def identity(url):
+    if not isinstance(url, str):
+        return None
     try:
         parsed = urlsplit(url)
     except ValueError:
@@ -115,10 +117,15 @@ def _review(store, ref, entry, source):
         # A relative Google date changes on every revisit.
         stamp = "" if ref[0] == "google_maps" else date
         key = hashlib.sha256("|".join([ref[1], body, stamp, str(rating)]).encode()).hexdigest()
-    if key in store and len(store[key]["text"]) > len(body):
-        return
+    previous = store.get(key, {})
+    # Scrolling may replace an expanded row with a compact copy.
+    if len(previous.get("text", "")) > len(body):
+        body = previous["text"]
+    reply = _text(entry.get("reply"))
+    if len(previous.get("response_text", "")) > len(reply):
+        reply = previous["response_text"]
     store[key] = dict(id=key, text=body, rating=rating, date_label=date,
-                      response_text=_text(entry.get("reply")), source_url=source)
+                      response_text=reply, source_url=source)
     if store[key]["response_text"].endswith("…"):
         store[key]["response_truncated"] = True
 
@@ -138,7 +145,7 @@ _DOM = r"""() => {
   const count=dg?tabText('reviews'):labels.find(s=>/^(?:\d[\d\s,]*\s*(?:отзыв|review)|(?:отзывов|reviews):\s*\d)/i.test(s));
   const range=labels.find(s=>/^(диапазон цен|price range):/i.test(s));
   const services=[...root.querySelectorAll('a[href]')].find(a=>/^(Услуги |Открыть список услуг|Services |Menu |Open menu)/i.test(label(a)));
-  const reviews=[];
+  const reviews=[], ratings=[];
   const branchOnly=!root.querySelector('button[aria-pressed=true]') ||
     ![...root.querySelectorAll('button[aria-pressed=true]')].some(e=>/^все филиалы$/i.test(read(e)));
   const reviewPage=dg && location.pathname.endsWith('/tab/reviews') && branchOnly;
@@ -155,6 +162,10 @@ _DOM = r"""() => {
   if(!dg || reviewPage){
     for(const el of root.querySelectorAll('.jftiEf[data-review-id],[itemprop=review]')){
       const body=el.querySelector('.MyEned .wiI7pd,[itemprop=reviewBody]');
+      const id=el.getAttribute('data-review-id');
+      if(!dg && id && el.querySelector('[role=img][aria-label*="зв"],[role=img][aria-label*="star"]')){
+        ratings.push({id,hasText:!!read(body),collapsed:!!el.querySelector('.MyEned button.w8nwRe[aria-expanded=false]')});
+      }
       if(!body || body.closest('.CDe7pd'))continue;
       reviews.push({id:el.getAttribute('data-review-id')||'', text:read(body),
         rating:label(el.querySelector('[role=img][aria-label*="зв"],[role=img][aria-label*="star"]')).match(/[1-5]/)?.[0],
@@ -186,7 +197,7 @@ _DOM = r"""() => {
       price:field('price'),currency:field('priceCurrency')});
   }
   const listCount=reviewPage?[...root.querySelectorAll('div,span')].find(e=>!e.children.length&&!e.closest('._1rowqpjv')&&/^\d[\d\s]*\sотзыв[а-я]*$/i.test(read(e))):null;
-  return {offers,reviews,title:text(root,'h1'),address:address||text(root,'[itemprop=streetAddress]')||read(geo),
+  return {offers,reviews,ratings,allBranches:dg&&!branchOnly,title:text(root,'h1'),address:address||text(root,'[itemprop=streetAddress]')||read(geo),
     rating:dg?text(root,'._1pfef7u ._y10azs'):label(stars).match(/[1-5](?:[.,]\d+)?/)?.[0],
     count, listCount:read(listCount), priceCount:tabText('prices'), tabs:tabs.map(a=>a.pathname.split('/').pop()),
     range,services:services?.href,category:text(root,'button[jsaction*="category"]'),
@@ -216,7 +227,7 @@ def _product(entry):
 
 
 def _extend(page, tab):
-    if tab == "reviews":
+    if tab == "reviews" and urlsplit(page.url).hostname != "2gis.ru":
         page.evaluate("""() => document.querySelectorAll(
           '.jftiEf .MyEned button.w8nwRe,.jftiEf .CDe7pd button.w8nwRe'
         ).forEach(b=>{if(/^(ещё|еще|more)$/i.test(b.getAttribute('aria-label')||b.innerText))b.click()})""")
@@ -250,6 +261,18 @@ def _coverage(overview, reviews, products, list_count, expected, price_range, se
         overview["services_link"] = services
 
 
+def _open_firm_tab(page, source, ref):
+    # Keep the current firm's page and loaded data when the site offers a real link.
+    target = urlsplit(source).path
+    link = page.locator('a[href="' + target + '"]')
+    if link.count() != 1:
+        _go(page, source, ref)
+        return
+    link.click(timeout=4500)
+    page.wait_for_timeout(1500)
+    _check(page, ref)
+
+
 def _collect(page, ref):
     provider, key, base = ref
     started = datetime.now(timezone.utc).isoformat()
@@ -258,6 +281,7 @@ def _collect(page, ref):
         page.locator('[data-item-id="address"]').first.wait_for(timeout=10000)
     _check(page, ref)
     first = page.evaluate(_DOM)
+    _check(page, ref)
     branch = _schema(first['schema'],ref) if provider == "2gis" else {}
     title = _text(branch.get("name")) or first["title"]
     address = branch.get("address") or first["address"]
@@ -277,13 +301,31 @@ def _collect(page, ref):
     if rating is not None:
         value = str(rating).replace(",",".")
         rating = json.loads(value) if re.fullmatch(r"[1-4](?:\.\d+)?|5(?:\.0+)?",value) else None
+    return _read_sections(page, ref, first, title, address, rating, count, started)
+
+
+def _read_sections(page, ref, first, title, address, rating, count, started):
+    from playwright.sync_api import Error
+    provider, key, base = ref
     store, products, sources = {}, {}, [base]
+    ratings, expanded = set(), set()
+    problems = {}
+    # Signed-out Maps may show only the summary. Do not equate this with zero.
+    if first["limited"]:
+        problems["overview"] = "limited_view"
     expected = _number(first.get("priceCount"))
     list_count = None
     deadline = time.monotonic() + 150
 
     def consume(dom, source):
         nonlocal list_count, expected
+        if dom.get("allBranches"):
+            raise ValueError("branch_mismatch")
+        for item in dom.get("ratings", []):
+            if item.get("id"):
+                ratings.add(item["id"])
+                if item.get("hasText") and not item.get("collapsed"):
+                    expanded.add(item["id"])
         list_count = _number(dom.get("listCount")) or list_count
         expected = _number(dom.get("priceCount")) or expected
         obj = _schema(dom['schema'], ref) if provider == "2gis" else {}
@@ -298,49 +340,149 @@ def _collect(page, ref):
     for tab in ("prices", "services", "reviews"):
         if time.monotonic() >= deadline:
             break
-        if provider == "2gis":
-            if tab not in first.get("tabs", []):
-                continue
-            source = base + "/tab/" + tab
-            _go(page, source, ref)
-            if urlsplit(page.url).path.rstrip("/") != urlsplit(source).path:
-                continue
-            sources.append(source)
-        else:
-            if tab == "services" or first["limited"]:
-                continue
-            pattern = r"^(отзывы|reviews)" if tab == "reviews" else r"^(услуги|цены|services|prices|меню|menu)(?:\s|$)"
-            target = page.get_by_role("tab", name=re.compile(pattern, re.I))
-            if target.count() != 1:
-                continue
-            target.click(timeout=4500)
-            page.wait_for_timeout(1200)
-            if target.get_attribute("aria-selected") != "true":
-                continue
-            source = base
-        idle = 0
-        while idle < 3 and time.monotonic() < deadline:
-            _check(page, ref)
-            before = len(store), len(products)
-            dom = page.evaluate(_DOM)
-            consume(dom, source)
-            idle = idle + 1 if before == (len(store), len(products)) else 0
-            if tab != "reviews" and expected and len(products) >= expected:
+        try:
+            if provider == "2gis":
+                if tab not in first.get("tabs", []):
+                    continue
+                source = base + "/tab/" + tab
+                _open_firm_tab(page, source, ref)
+                if urlsplit(page.url).path.rstrip("/") != urlsplit(source).path:
+                    problems[tab] = "tab_unavailable"
+                    continue
+                sources.append(source)
+            else:
+                if tab == "services" or first["limited"]:
+                    continue
+                pattern = r"^(отзывы|reviews)" if tab == "reviews" else r"^(услуги|цены|services|prices|меню|menu)(?:\s|$)"
+                target = page.get_by_role("tab", name=re.compile(pattern, re.I))
+                if target.count() != 1:
+                    continue
+                target.click(timeout=4500)
+                page.wait_for_timeout(1200)
+                _check(page, ref)
+                if target.get_attribute("aria-selected") != "true":
+                    continue
+                source = base
+            idle = 0
+            while idle < 3 and time.monotonic() < deadline:
+                _check(page, ref)
+                before = len(store), len(products), len(ratings), len(expanded)
+                dom = page.evaluate(_DOM)
+                _check(page, ref)
+                if provider == "2gis" and urlsplit(page.url).path.rstrip("/") != urlsplit(source).path:
+                    problems[tab] = "tab_unavailable"
+                    break
+                consume(dom, source)
+                idle = idle + 1 if before == (len(store), len(products), len(ratings), len(expanded)) else 0
+                if tab != "reviews" and expected and len(products) >= expected:
+                    break
+                if idle >= 3:
+                    break
+                _extend(page, tab)
+                page.wait_for_timeout(1300)
+        except ValueError as exc:
+            if str(exc) not in {"access_check", "page_unavailable"}:
+                raise
+            problems[tab] = str(exc)
+            if str(exc) == "access_check":
+                if not products and not store:
+                    raise
                 break
-            if idle >= 3:
+        except Error:
+            # Revalidate identity before retaining any previous tab's results.
+            try:
+                _check(page, ref)
+            except ValueError as exc:
+                if str(exc) != "access_check" or not (store or products):
+                    raise
+                problems[tab] = "access_check"
                 break
-            _extend(page, tab)
-            page.wait_for_timeout(1300)
-    _check(page,ref)
+            problems[tab] = "tab_unavailable"
+    if time.monotonic() >= deadline:
+        problems["collection"] = "time_limit"
     reviews = list(store.values())
     overview = dict(org_id=key, provider=provider, title=title, address=address, rating=rating, reviews_count=count,
                     limited_view=first["limited"], observed_at=started, source_urls=sources)
     _coverage(overview, reviews, list(products.values()), list_count, expected, first.get("range"), first.get("services"))
+    if ratings:
+        overview["ratings_observed"] = len(ratings)
+        text_ids = ratings.intersection(store)
+        overview["ratings_without_text"] = len(ratings) - len(text_ids)
+        if count == len(ratings) and text_ids == expanded and len(store) == len(text_ids) and not problems:
+            overview["reviews_status"] = "complete"
+        elif text_ids - expanded:
+            overview["reviews_status"] = "partial"
+    if problems:
+        overview["collection_issues"] = problems
+        if "reviews" in problems or "collection" in problems:
+            overview["reviews_status"] = "partial" if reviews else "unconfirmed"
     if reviews:
         overview["review_snapshot"] = dict(observed_at=started,source_url=reviews[0]["source_url"],items=reviews)
     return dict(title=title,title_or_name=title,address=address,rating=rating,reviews_count=count,
                 categories=[first["category"]] if first["category"] else [],url=base,overview=overview,
                 observed_at=started,sources=sources,products=list(products.values()),reviews=reviews)
+
+
+def normalize_visible_card(capture, expected_url, observed_at):
+    """Normalize an operator's visible-page export. No navigation or database writes."""
+    ref = identity(expected_url)
+    if not ref or identity(capture.get("url")) != ref or capture.get("key") != ref[1]:
+        raise ValueError("branch_mismatch")
+    provider, key, base = ref
+    stamp = datetime.fromisoformat(observed_at)
+    if stamp.tzinfo is None:
+        raise ValueError("missing_timezone")
+    title, address = _text(capture.get("title")), _text(capture.get("address"))
+    if not title or not address or not isinstance(capture.get("reviews"), list):
+        raise ValueError("branch_unconfirmed")
+    sources = [base]
+    expected = list_count = None
+    if provider == "2gis":
+        if capture.get("branchOnly") is not True:
+            raise ValueError("branch_mismatch")
+        links = {url: label for label, url in capture.get("tabs", []) if identity(url) == ref}
+        if base + "/tab/reviews" not in links:
+            raise ValueError("branch_unconfirmed")
+        if capture.get("offers"):
+            if base + "/tab/prices" not in links:
+                raise ValueError("unconfirmed_prices")
+            sources.append(base + "/tab/prices")
+        sources.append(base + "/tab/reviews")
+        expected = _number(links.get(base + "/tab/prices"))
+        count = _number(links[sources[-1]])
+        list_count = _number(capture.get("listCount"))
+    else:
+        if identity(capture.get("visibleUrl")) != ref:
+            raise ValueError("branch_mismatch")
+        count = _number(capture.get("count"))
+    rating_match = re.fullmatch(r"([1-4](?:[.,]\d+)?|5(?:[.,]0+)?)(?:-звездочные| stars)?", _text(capture.get("rating")))
+    rating = json.loads(rating_match[1].replace(",", ".")) if rating_match else None
+    reviews, products = {}, {}
+    for entry in _items(capture["reviews"]):
+        _review(reviews, ref, entry, sources[-1])
+    for row in _items(capture.get("offers")):
+        product = _product(row)
+        if product:
+            products[product["name"], product["category"], product["price"]] = product
+    texts = list(reviews.values())
+    offers = list(products.values())
+    if not texts and not offers:
+        raise ValueError("empty_capture")
+    overview = dict(org_id=key, provider=provider, title=title, address=address, rating=rating, reviews_count=count,
+                    observed_at=observed_at, source_urls=sources, origin="public_branch_visible_browser")
+    _coverage(overview, texts, offers, list_count, expected, capture.get("range"), capture.get("services"))
+    if provider == "google_maps":
+        observed = capture.get("ratings")
+        if not isinstance(observed, int) or isinstance(observed, bool) or observed < len(capture["reviews"]):
+            raise ValueError("invalid_ratings")
+        overview.update(ratings_observed=observed, ratings_without_text=observed-len(capture["reviews"]))
+        complete = observed == count and len(texts) == len(capture["reviews"]) and capture.get("remaining") == 0
+        overview["reviews_status"] = "complete" if complete else "partial"
+    if texts:
+        overview["review_snapshot"] = dict(observed_at=observed_at, source_url=sources[-1], items=texts)
+    return dict(title=title, title_or_name=title, url=base, address=address, rating=rating, reviews_count=count,
+                overview=overview, observed_at=observed_at, sources=sources, products=offers, reviews=texts)
+
 
 
 def read_public_browser(url, provider):
