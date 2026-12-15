@@ -95,3 +95,30 @@ def test_retry_after_and_incomplete_catalog():
     _, data = replay(SimpleNamespace(status_code=404, headers={}, body=b''), page(1), pages=1)
     assert data['overview']['catalog_status'] == 'unconfirmed' and data['products'] == []
     assert data['overview']['reviews_collected'] == 1
+
+
+def test_all_advertised_pages_beyond_500_reviews():
+    pages = [page()]
+    for number in range(1, 12):
+        response = page(number, next_page=number < 11)
+        head, raw = response.body.decode().split('>', 1)
+        encoded, end = raw.split('</script>')
+        state = json.loads(encoded)
+        item = state['stack'][0]['results']['items'][0]
+        item['reviewResults']['params']['totalPages'] = 11
+        item['reviewResults']['reviews'] = [
+            dict(reviewId=f'r{i}', businessId=OID, text='Отзыв') for i in
+            range((number - 1) * 50, min(508, number * 50))]
+        response.body = (head + '>' + json.dumps(state) + '</script>' + end).encode()
+        pages.append(response)
+    pages[0].body = pages[0].body.replace(b'"reviewCount": 2', b'"reviewCount": 508')
+    urls, data = replay(*pages, pages=None)
+    assert urls[-1] == BASE + 'reviews/?page=11'
+    assert len(data['reviews']) == 508 and data['overview']['reviews_status'] == 'complete'
+
+
+def test_public_paging_stops_on_repeated_ids():
+    repeated = page(2)
+    repeated.body = repeated.body.replace(b'"r2"', b'"r1"')
+    urls, data = replay(page(), page(1), repeated, pages=None)
+    assert len(urls) == 3 and 'no_new_review_ids' in data['warnings']

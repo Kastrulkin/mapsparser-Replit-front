@@ -112,8 +112,8 @@ def plan(profiles, cards, active, now, evidence=()):
             state = "Есть задание"
         elif unavailable:
             state = "Проверить доступность"
-        elif source == "google":
-            state = "Google — отдельно"
+        elif source == "google" and not key.isdigit():
+            state = "Google — проверить идентификатор карточки"
         elif at and at > now - timedelta(days=30):
             state = "Снимок за 30 дней"
         else:

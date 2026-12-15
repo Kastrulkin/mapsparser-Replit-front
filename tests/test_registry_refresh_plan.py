@@ -37,7 +37,8 @@ def test_same_branch_different_platforms_and_time_cutoff():
     result = {r[0]: r for r in rows}
     assert result["Яндекс Карты"][4] == 2
     assert result["Яндекс Карты"][-2:] == ["Снимок за 30 дней", ""]
-    assert result["Google Maps"][-2:] == ["Google — отдельно", ""]
+    assert result["Google Maps"][-2] == "Первый снимок"
+    assert "2026-12-15" <= result["Google Maps"][-1] <= "2027-01-13"
     assert result["2ГИС"][-2] == "Повторить"
     assert "2026-12-15" <= result["2ГИС"][-1] <= "2027-01-13"
 

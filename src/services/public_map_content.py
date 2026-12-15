@@ -1,4 +1,5 @@
-"""Bounded public HTML snapshots of a single Yandex organization. No account or API."""
+"""Public HTML snapshots of a single Yandex organization. No account or API."""
+import itertools
 import json
 import re
 import time
@@ -20,7 +21,7 @@ def read_registry_url(url):
             {"yandex.ru", "yandex.com", "yandex.by", "yandex.kz", "yandex.uz"}
             or params.get("oid", [path[1]]) != [path[1]] or "uri" in params):
         return {"error": "invalid_registry_url"}
-    return read_public_yandex(path[1], pages=10)
+    return read_public_yandex(path[1])
 
 
 def _text(value):
@@ -137,9 +138,10 @@ def _read(url, fetch):
     return html
 
 
-def read_public_yandex(oid, *, pages=5, fetch=_fetch, pause=time.sleep):
+def read_public_yandex(oid, *, pages=None, fetch=_fetch, pause=time.sleep):
     """Fetch only advertised public review pages and the same branch's price tab."""
-    if not re.fullmatch(r"[1-9][0-9]{4,19}", oid) or not 1 <= pages <= 10:
+    if not re.fullmatch(r"[1-9][0-9]{4,19}", oid) or (
+            pages is not None and (not isinstance(pages, int) or isinstance(pages, bool) or pages < 1)):
         return {"error": "invalid_snapshot_request"}
     base = "https://yandex.ru/maps/org/" + oid + "/"
     reviews = {}
@@ -149,7 +151,10 @@ def read_public_yandex(oid, *, pages=5, fetch=_fetch, pause=time.sleep):
     overview = {}
     expected = None
     started = datetime.now(timezone.utc).isoformat()
-    for number in range(pages + 1):
+    seen_ids = set()
+    for number in itertools.count():
+        if pages is not None and number > pages:
+            break
         tab = "prices" if not number else "reviews"
         url = base + ("menu/" if not number else "reviews/")
         if number > 1:
@@ -191,10 +196,17 @@ def read_public_yandex(oid, *, pages=5, fetch=_fetch, pause=time.sleep):
         if params.get("page", 1) != number:
             warnings.append("wrong_review_page")
             break
-        before = len(reviews)
+        before = len(seen_ids)
+        seen_ids.update(_text(row.get("reviewId")) for row in _rows(results.get("reviews"))
+                        if row.get("businessId") == oid and _text(row.get("reviewId")))
         for review in _reviews(results, oid, url):
             reviews.setdefault(review["id"], review)
-        if len(reviews) == before:
+        if len(seen_ids) == before:
+            if number > 1:
+                warnings.append("no_new_review_ids")
+            break
+        total = params.get("totalPages")
+        if isinstance(total, int) and total > 0 and number >= total:
             break
         if not re.search(r"""href=["']/maps/org/(?:[\w%-]+/)?""" + oid +
                          r"""/reviews/\?page=""" + str(number + 1) + r"""["']""", html):

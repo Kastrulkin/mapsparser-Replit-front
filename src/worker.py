@@ -1513,6 +1513,10 @@ def _parse_2gis_card_with_playwright_fallback(
     """
     Вызов 2GIS парсера с fallback в subprocess при sync-in-async ошибке Playwright.
     """
+    if kwargs.pop("public_only", False):
+        from services.public_map_browser import read_public_browser
+
+        return read_public_browser(url, "2gis")
     try:
         result = parse_2gis_card(url, timeout_sec=timeout_sec, **kwargs)
         if isinstance(result, dict):
@@ -5663,6 +5667,13 @@ def _execute_map_card_task(
         except Exception as runtime_config_error:
             print(f"⚠️ Не удалось прочитать runtime-настройку парсинга: {runtime_config_error}", flush=True)
 
+        registry_only = bool(queue_dict.get("company_location_id") and not queue_dict.get("business_id"))
+        if registry_only:
+            if parsed_source not in {"yandex_maps", "2gis", "google_maps"}:
+                _handle_worker_error(queue_dict["id"], "unsupported_native_registry_source")
+                return
+            source_hint = parsed_source
+
         # --- АВТОМАТИЧЕСКОЕ ИСПРАВЛЕНИЕ ССЫЛОК (SPRAV -> MAPS) ---
         if parsed_source == "yandex_maps" and '/sprav/' in url:
             import re
@@ -5731,7 +5742,7 @@ def _execute_map_card_task(
         # Основной вызов парсера с защитой от Playwright Sync-in-async краша
         use_apify_parser = source_hint in {"apify_yandex", "apify_2gis", "apify_google", "apify_apple"}
         hybrid_yandex_parser = _should_try_native_yandex(source_hint, parsed_source)
-        active_proxy = None if use_apify_parser and not hybrid_yandex_parser else _get_next_proxy_for_playwright()
+        active_proxy = None if registry_only or (use_apify_parser and not hybrid_yandex_parser) else _get_next_proxy_for_playwright()
         if parsed_source == "2gis":
             active_proxy = None
         used_apify_parser = False
@@ -5760,7 +5771,16 @@ def _execute_map_card_task(
             )
 
         try:
-            if preparsed_card_data is not None:
+            if registry_only and parsed_source == "2gis":
+                card_data = _parse_2gis_card_with_playwright_fallback(url, public_only=True)
+            elif registry_only and parsed_source == "google_maps":
+                from services.public_map_browser import read_public_browser
+
+                card_data = read_public_browser(url, parsed_source)
+            elif registry_only and parsed_source == "yandex_maps":
+                card_data = _parse_yandex_card_with_playwright_fallback(
+                    url, keep_open_on_captcha=False, parse_mode="registry_snapshot")
+            elif preparsed_card_data is not None:
                 card_data = preparsed_card_data
                 print("♻️ Используем уже полученные данные из CAPTCHA flow", flush=True)
             elif use_apify_parser:
