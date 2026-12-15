@@ -1003,3 +1003,68 @@ def test_service_editor_rechecks_branch_and_revision_before_saving(pilot, monkey
     assert setup.load(cursor, HAMIK)['data']['service_ai']['state'] == ('fallback' if stale else 'ready')
     cursor.execute('SELECT * FROM userservices WHERE business_id=%s ORDER BY id', (HAMIK,))
     assert cursor.fetchall() == original_services
+
+
+def test_all_services_across_leases_retry_only_missing_and_never_publish(pilot, monkeypatch):
+    from collections import Counter
+    from services import setup_service_editor, setup_service_job
+
+    _, conn = pilot
+    cursor = conn.cursor()
+    cursor.execute("""
+        ALTER TABLE users ADD COLUMN is_verified boolean DEFAULT true;
+        ALTER TABLE userservices ADD COLUMN external_id text;
+        ALTER TABLE cards ADD COLUMN address text, ADD COLUMN overview jsonb;
+        CREATE TABLE journey_actions (id text,business_id text,entity_type text,action_type text,status text,
+                                      completed_at timestamptz,payload_json jsonb);
+        INSERT INTO userservices (id,business_id,user_id,name,description,is_active)
+        SELECT 'id'||i, 'pilot-hamik','owner','Проверка услуги '||i, '', true
+        FROM generate_series(1,137) i;
+    """)
+    row = setup.init(cursor, HAMIK, 'registration')
+    monkeypatch.setattr(setup, '_wordstat', lambda *_: [])
+    setup.prepare_seo(cursor, row, dict(city='Ереван', name='Хамик'), live_wordstat=False)
+    total = len(row['data']['services'])
+    assert total == 137
+    setup.persist(cursor, row)
+    conn.commit()
+    names = Counter()
+    batches = []
+
+    def queries(city, items):
+        results = {}
+        for item in items:
+            name = item['original']
+            names[name] += 1
+            results[name] = [] if name != 'Проверка услуги 12' or names[name] > 1 else None
+        return results
+
+    def generate(prompt, *args):
+        services = json.loads(prompt.splitlines()[-1])['services']
+        batches.append(len(services))
+        return json.dumps(dict(edits=[dict(id=key, action='skip') for key in services]))
+
+    monkeypatch.setattr(setup_service_editor, '_generate', generate)
+    monkeypatch.setattr(setup_service_editor, 'regional_queries', queries)
+    monkeypatch.setattr(setup_service_job, '_next_scan', 0)
+    setup_service_job.enqueue_due(cursor)
+    conn.commit()
+    for _ in range(16):
+        cursor.execute("UPDATE operator_async_jobs SET next_attempt_at=NOW() WHERE status='queued'")
+        job = claim_next_operator_async_job(cursor)
+        assert job and job['attempt_count'] == 1
+        conn.commit()
+        result = setup_service_job.run(conn, job)
+        if result['state'] != 'queued':
+            break
+        state = setup.load(cursor, HAMIK)
+        assert state['revision'] == row['revision']
+        assert len(state['data']['services']) == total
+        assert state['data']['service_ai']['processed'] == sum(batches)
+    assert result['state'] == 'ready'
+    assert result['assessed'] == result['regional_checked'] == sum(batches) == total
+    assert len(names) == total and sum(names.values()) == total + 1
+    assert names['Проверка услуги 12'] == 2
+    cursor.execute("SELECT payload_json FROM operator_async_jobs WHERE id=%s", (job['id'],))
+    assert 'seo_work' not in cursor.fetchone()['payload_json']
+    assert setup.load(cursor, HAMIK)['revision'] == row['revision'] + 1

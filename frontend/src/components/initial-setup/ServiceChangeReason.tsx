@@ -31,16 +31,24 @@ export type ServiceAnalysis = {
   sites?: number;
   city?: string;
   regional?: number;
+  regional_checked?: number;
+  total?: number;
+  processed?: number;
+  written?: number;
+  selected?: number;
 };
 
 export function ServiceAnalysisNote({ analysis, ru = true }: { analysis?: ServiceAnalysis; ru?: boolean }) {
   if (!analysis || analysis.state === 'unchanged') return null;
   if (analysis.state === 'pending' || analysis.state === 'queued') {
     return <p className="text-sm text-muted-foreground" role="status">
-      {ru ? 'Дополнительно сверяем услуги с поиском и данными филиала. Результат появится здесь.' : 'Checking search data and branch details. Results will appear here.'}
+      {analysis.total && analysis.processed !== undefined
+        ? (ru ? 'Проверяем услуги по данным филиала и Wordstat. Готово ' : 'Reviewing services with Wordstat. Completed ')
+          + analysis.processed + (ru ? ' из ' : ' of ') + analysis.total + '.'
+        : ru ? 'Дополнительно сверяем услуги с поиском и данными филиала. Результат появится здесь.' : 'Checking search data and branch details. Results will appear here.'}
     </p>;
   }
-  if (analysis.state !== 'ready' || !analysis.assessed) return <p className="text-sm text-muted-foreground">
+  if (!analysis.assessed && !analysis.regional_checked) return <p className="text-sm text-muted-foreground">
     {ru ? 'Проверка ИИ не завершена. Доступен разбор по каталогу.' : 'AI review is incomplete. Catalog checks are available.'}
   </p>;
   return <details className="text-sm text-muted-foreground">
@@ -48,10 +56,21 @@ export function ServiceAnalysisNote({ analysis, ru = true }: { analysis?: Servic
       {ru ? 'Что учли при проверке услуг' : 'Sources for this review'}
     </summary>
     <ul className="space-y-1 border-l-2 border-border pl-3">
-      <li>{ru ? 'ИИ проверил ' + counted(analysis.assessed, 'услугу', 'услуги', 'услуг') + '.' : 'Services reviewed by AI · ' + analysis.assessed}</li>
-      <li>{analysis.city && analysis.regional
-        ? 'Wordstat · ' + analysis.city + ' · ' + (ru ? counted(analysis.regional, 'услуга', 'услуги', 'услуг') : analysis.regional)
-        : (ru ? 'Спрос по городу не подтверждён.' : 'Local demand unavailable.')}</li>
+      <li>{analysis.assessed
+        ? (ru ? 'ИИ проверил ' + counted(analysis.assessed, 'услугу', 'услуги', 'услуг') + '.' : 'Services reviewed by AI · ' + analysis.assessed)
+        : (ru ? 'Проверка ИИ не завершена.' : 'AI review is incomplete.')}</li>
+      {analysis.written !== undefined && analysis.selected !== undefined && analysis.written + analysis.selected > 0 &&
+        <li>{ru ? 'Правки ИИ · ' + analysis.written + '. Из готовых вариантов ИИ выбрал ' + analysis.selected + '.'
+          : 'AI drafts · ' + analysis.written + '. Existing drafts selected by AI · ' + analysis.selected + '.'}</li>}
+      {analysis.total && analysis.regional_checked !== undefined && analysis.city ? <>
+        <li>Wordstat · {analysis.city} · {ru ? 'проверено ' : 'checked '}
+          {analysis.regional_checked}{ru ? ' из ' : ' of '}{ru ? counted(analysis.total, 'услуги', 'услуг', 'услуг') : analysis.total + ' services'}.</li>
+        <li>{ru ? 'Услуг с подходящими запросами — ' : 'Services with relevant queries · '}{analysis.regional || 0}.</li>
+        {analysis.total > analysis.regional_checked && <li>{ru ? 'Без данных Wordstat — ' : 'No Wordstat data · '}
+          {analysis.total - analysis.regional_checked}.</li>}
+      </> : <li>{analysis.city && analysis.regional
+          ? 'Wordstat · ' + analysis.city + ' · ' + (ru ? counted(analysis.regional, 'услуга', 'услуги', 'услуг') : analysis.regional)
+          : (ru ? 'Спрос по городу не подтверждён.' : 'Local demand unavailable.')}</li>}
       <li>{analysis.reviews
         ? (ru ? 'Проверили, что упоминают клиенты в отзывах филиала. Всего отзывов — ' : 'Branch reviews checked · ') + analysis.reviews
         : (ru ? 'Нет отзывов с текстом для этой точки.' : 'No written branch reviews available.')}</li>

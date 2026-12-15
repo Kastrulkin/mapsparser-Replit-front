@@ -594,6 +594,9 @@ def process_next_operator_async_job(*, background: bool = False, background_only
         elif kind == 'initial_setup_seo':
             from services.setup_service_job import process
             result = process(claimed)
+            if result['state'] == 'queued':
+                # The checkpoint and release of this lease were committed together.
+                return {'id': job_id, 'kind': kind, 'status': 'queued', 'result': result}
             status = 'cancelled' if result['state'] == 'obsolete' else 'completed'
             stage, progress = 'Проверка вариантов услуг завершена', 100
         elif kind == "initial_setup_draft":

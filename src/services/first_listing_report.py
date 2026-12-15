@@ -104,7 +104,8 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
     if meta.get("registration_check_id") or row["check_id"]:
         details = meta.get("registration_details") or {}
         if (not row["check_id"] or row["check_id"] != meta.get("registration_check_id")
-                or details.get("status") != "ready" or row["prepared"] != "true" or row["dirty"] == "true"
+                or details.get("status") != "ready" or row["dirty"] == "true"
+                or (row["prepared"] != "true" and (row["service_ai"] or {}).get("state") != 'ready')
                 or not isinstance(row["drafts"], list) or not row["drafts"]
                 or not isinstance(details.get("review_texts"), int) or row["texts"] < details["review_texts"]):
             return None
@@ -125,12 +126,12 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
     if not row['check_id'] and (include_inputs or ai):
         menu = [dict(item, previous_name=item.get('proposed'), previous_description=item.get('proposed_description'))
                 for item in services if item.get('source') in ('yandex_maps', 'yandex_business')
-                and (item.get('external_id') or '').strip()][:120]
+                and (item.get('external_id') or '').strip()]
         menu_version = sha256(json.dumps([version, menu], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
         if (ai and menu_version == ai.get('menu_version') and ai.get('menu')
                 and [i['service_id'] for i in menu] == [i.get('service_id') for i in ai['menu']]):
             services = ai['menu']
-        else:
+        elif not ai or ai.get('state') not in ('queued', 'pending'):
             ai = None
     changes = _changes(services, prepare=bool(row["check_id"]))
     example = max(changes, key=lambda item: (bool((item.get('search_query') or {}).get('region_id')),
@@ -142,7 +143,8 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
                   example=example, seo_revision=service_seo.REVISION)
     if ai:
         result['service_ai'] = {key: ai[key] for key in ('state', 'reviews', 'assessed', 'written', 'selected',
-                                                        'sites', 'city', 'regional') if key in ai}
+                                                        'sites', 'city', 'regional', 'regional_checked',
+                                                        'total', 'processed', 'skipped', 'rejected', 'missing') if key in ai}
     evidence = [business_id, cards, row["check_id"], row["location"], row["url"],
                 row["review_version"], services, result]
     proof = sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
@@ -153,7 +155,7 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
         # Only setup changes are bound to this exact Yandex check. Saved services
         # from other sources require separate provider and external-id checks.
         # A legacy AI menu has also passed the source, external-id and current-menu checks above.
-        preview_data.update(edits=changes if row['check_id'] or ai else None, listing_url=row['url'])
+        preview_data.update(edits=changes if row['check_id'] or (ai and ai.get('menu')) else None, listing_url=row['url'])
     return preview_data
 
 

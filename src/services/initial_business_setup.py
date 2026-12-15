@@ -33,8 +33,7 @@ JOB_KIND = 'initial_setup_source'
 DRAFT_JOB_KIND = 'initial_setup_draft'
 CURRENT_FIELDS = ('name', 'address', 'city', 'country', 'business_type', 'website', 'contact_phone', 'contact_email')
 MAX_SOURCES = 18
-MAX_ANALYZED_SERVICES = 120
-MAX_WORDSTAT_LOOKUPS = 8
+MAX_INLINE_WORDSTAT_LOOKUPS = 8
 WORDSTAT_LOOKUP_WINDOW = 8
 WORDSTAT_REQUEST_TIMEOUT = 2.5
 SETUP_APIFY_CAP = Decimal('0.02')
@@ -768,6 +767,7 @@ def process_photos(claimed):
 
 
 class _SetupWordstatSearch:
+    """Bound only the synchronous, unscoped preview. Regional coverage is a separate queued pass."""
     def __init__(self, live=True):
         self.client = WordstatClient.from_config(config) if live and config.is_configured() else None
         if self.client and config.oauth_token:
@@ -786,7 +786,7 @@ class _SetupWordstatSearch:
         if self.deadline is None:
             self.deadline = monotonic() + WORDSTAT_LOOKUP_WINDOW
         remaining = self.deadline - monotonic()
-        if len(self.results) >= MAX_WORDSTAT_LOOKUPS or remaining <= 0:
+        if len(self.results) >= MAX_INLINE_WORDSTAT_LOOKUPS or remaining <= 0:
             return []
         self.client.request_timeout = min(WORDSTAT_REQUEST_TIMEOUT, remaining)
         try:
@@ -855,7 +855,7 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
     cursor.execute('''SELECT DISTINCT ON (LOWER(BTRIM(name)))
         id,name,description,category,optimized_name,optimized_description,keywords FROM userservices
         WHERE business_id=%s AND is_active IS NOT FALSE
-        ORDER BY LOWER(BTRIM(name)),name,id LIMIT %s''', (row['business_id'], MAX_ANALYZED_SERVICES + 1))
+        ORDER BY LOWER(BTRIM(name)),name,id''', (row['business_id'],))
     services = {}
     for value in cursor.fetchall():
         item = dict(value)
@@ -880,7 +880,7 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
     search = _SetupWordstatSearch(live=live_wordstat)
     previous_by_key = {item['key']: item for item in row['data'].get('services', [])}
     proposals = []
-    for service in list(services.values())[:MAX_ANALYZED_SERVICES]:
+    for service in services.values():
         name = service['name']
         keywords = _wordstat(cursor, row['business_id'], service, city, search)
         description = service.get('description') or ''
@@ -912,7 +912,6 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
         row['data']['service_ai'] = {'state': 'pending'}
     row['data'].update(services=proposals, seo_revision=service_seo.REVISION, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
                        seo_profile_scope=fingerprint(profile.get('name'), profile.get('city'), profile.get('business_type')))
-    return len(services) > MAX_ANALYZED_SERVICES
 
 
 def source_findings(row, kind):
@@ -1492,8 +1491,7 @@ def operate(cursor, row, actor, profile, payload):
                 and not row['data'].get('photo_job', {}).get('id')
                 and row['data'].get('photo_report_scope') != _photo_scope(row)):
             _queue_photos(cursor, row, actor_id)
-        if prepare_seo(cursor, row, profile):
-            return f'Разбор и поисковые запросы готовы для первых {MAX_ANALYZED_SERVICES} услуг. В каталоге есть и другие позиции.'
+        prepare_seo(cursor, row, profile)
         return 'Разбор каталога готов. Проверьте услуги и поисковые запросы.'
     if action == 'profile':
         choice = source_findings(row, 'profile').get(payload.get('key'))

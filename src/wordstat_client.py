@@ -20,6 +20,13 @@ class WordstatTemporaryUnavailable(Exception):
     """External Wordstat API is temporarily unavailable or misconfigured upstream."""
 
 
+class WordstatRateLimited(WordstatTemporaryUnavailable):
+    def __init__(self, partial=None, retry_after=60):
+        self.partial = partial or {}
+        self.retry_after = retry_after
+        super().__init__(f"Превышена квота Wordstat API. Повторите через {retry_after} секунд")
+
+
 def extract_popular_queries(api_payload):
     if not api_payload:
         return []
@@ -169,10 +176,9 @@ class WordstatClient:
         try:
             response = requests.post(url, headers=headers, json=body, timeout=self.request_timeout)
             if response.status_code == 429:
-                retry_after = int(response.headers.get('Retry-After', 60))
-                raise WordstatTemporaryUnavailable(
-                    f"Превышена квота Wordstat API. Повторите через {retry_after} секунд"
-                )
+                value = response.headers.get('Retry-After', '')
+                delay = int(value) if value.isdigit() else 60
+                raise WordstatRateLimited(retry_after=max(1, delay))
             if response.status_code == 503:
                 print("Сервис временно недоступен")
                 return None

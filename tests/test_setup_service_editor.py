@@ -92,3 +92,99 @@ def test_model_can_rewrite_but_must_respect_business_exclusions():
     assert summary['regional'] == 0 and summary['written'] == 1
     assert items[0]['ai_edit'] == 'written'
     assert not items[0].get('search_query')
+
+
+def test_every_service_including_empty_protected_duplicate_and_late_names(monkeypatch):
+    calls = []
+
+    class Client:
+        def get_regions_tree(self):
+            return TREE
+
+        def get_popular_queries(self, keywords, region):
+            name = keywords[0]
+            calls.append(name)
+            if name == 'Диагностика':
+                raise TimeoutError
+            if name == 'Новый уход':
+                return [{'topRequests': []}]
+            return [{'topRequests': [{'phrase': name, 'count': '7'}]}]
+
+    monkeypatch.setattr(setup_service_editor, '_REGION_CACHE', {})
+    rows = [dict(original='Педикюр ' + str(i), description='') for i in range(35)]
+    rows.extend([dict(original='Диагностика'), dict(original='Новый уход'), dict(original=NAME, accepted=True),
+                 dict(original=NAME), dict(original='Стрижка +7 911 333 22 11')])
+    found = setup_service_editor.regional_queries(CITY, rows, Client())
+    assert len(calls) == 38 and calls.count(NAME) == 1
+    assert found['Диагностика'] is None and found['Новый уход'] == []
+    assert found[NAME][0]['views'] == 7
+    assert rows[-1]['original'] not in found
+
+
+def test_full_menu_separates_checked_hits_ai_decisions_and_invalid_outputs():
+    rows = [dict(original=f'Услуга номер {i}', description='') for i in range(137)]
+    batches = []
+
+    def generate(prompt, *args):
+        data = json.loads(prompt.splitlines()[-1])['services']
+        batches.append(len(data))
+        decisions = [dict(id=key, action='skip') for key in data]
+        decisions[0] = dict(id='S01', action='write', description='Лучшая цена, гарантия 5 лет')
+        return json.dumps(dict(edits=decisions))
+
+    def regional(city, named):
+        return {item['original']: [] for item in named[:-1]}
+
+    result, stats = setup_service_editor.edit_catalog(
+        rows, dict(city=CITY), [], [], 'owner', 'branch', 'run', generate=generate, regional=regional)
+    assert len(result) == stats['assessed'] == stats['total'] == sum(batches) == 137
+    assert stats['regional_checked'] == 136 and not stats['regional']
+    assert stats['rejected'] == len(batches) and stats['skipped'] + stats['rejected'] == 137
+    assert not any(item.get('reason') for item in result)
+    assert not stats['written'] and not stats['missing']
+
+
+def test_rate_limit_returns_completed_prefix_for_resumption(monkeypatch):
+    from wordstat_client import WordstatRateLimited
+
+    class Client:
+        def get_regions_tree(self):
+            return TREE
+
+        def get_popular_queries(self, keywords, region):
+            if keywords[0] == NAME:
+                return [{'topRequests': [{'phrase': NAME, 'count': 17}]}]
+            raise WordstatRateLimited(retry_after=90)
+
+    monkeypatch.setattr(setup_service_editor, '_REGION_CACHE', {})
+    error = pytest.raises(WordstatRateLimited, setup_service_editor.regional_queries,
+                          CITY, [ROW, dict(original='Полировка')], Client())
+    assert error.value.retry_after == 90
+    assert error.value.partial[NAME][0]['views'] == 17
+
+
+def test_network_demand_isolated_by_branch_even_for_identical_service_names(monkeypatch):
+    from services import setup_service_job
+
+    calls = []
+    prompts = []
+    snapshot = dict(profile=dict(city=CITY), reviews=[NAME + ' долго'], sources=[],
+                    branches={'child': dict(city='Москва')},
+                    items=[dict(ROW, source_business_id='child'), dict(ROW, source_business_id='main')])
+    job = dict(id='job', user_id='owner', business_id='main')
+    work = dict(items=[], summary={})
+
+    def queries(city, rows):
+        calls.append(city)
+        return {NAME: []}
+
+    def generate(prompt, *args):
+        prompts.append(json.loads(prompt.splitlines()[-1])['services']['S01']['reviews']['mentions'])
+        return '{"edits":[{"id":"S01","action":"skip"}]}'
+
+    monkeypatch.setattr(setup_service_editor, 'regional_queries', queries)
+    monkeypatch.setattr(setup_service_editor, '_generate', generate)
+    assert setup_service_job._slice(snapshot, job, work) > 0
+    assert setup_service_job._slice(snapshot, job, work) == 0
+    assert calls == ['Москва', CITY] and prompts == [0, 1]
+    assert work['summary']['regional_checked'] == 2

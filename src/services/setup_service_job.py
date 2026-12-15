@@ -1,9 +1,11 @@
 """Lease one initial service review through the normal Operator queue, with no provider writes."""
 from time import monotonic
+import sys
 
 from psycopg2.extras import Json
 
 from services import first_listing_report, initial_business_setup, setup_service_editor
+from wordstat_client import WordstatRateLimited
 
 KIND = 'initial_setup_seo'
 _next_scan = 0
@@ -35,16 +37,20 @@ def enqueue_due(cursor):
         FROM initial_business_setups s JOIN businesses b ON b.id=s.business_id
         JOIN users u ON u.id=b.owner_id
         WHERE NOT s.provisional AND b.is_active IS NOT FALSE AND u.is_verified IS TRUE
-          AND s.data->>'seo_prepared'='true' AND s.data->>'seo_dirty'='false'
-          AND coalesce(s.data->>'saved','false')='false' AND jsonb_typeof(s.data->'services')='array'
-          AND s.data->'services' <> '[]'::jsonb
+          AND s.data->>'seo_dirty'='false' AND coalesce(s.data->>'saved','false')='false'
+          AND jsonb_typeof(s.data->'services')='array' AND s.data->'services'->0 IS NOT NULL
           AND (s.data->'service_ai'->>'state'='pending' OR
-               (s.data->'service_ai' IS NULL AND s.data->>'registration_check_id' IS NOT NULL
+               (s.data->'service_ai' IS NULL AND
+                  (s.data->>'registration_check_id' IS NOT NULL OR
+                   (s.data->'completion'->>'status' IN ('ready','needs_attention')
+                    AND s.data->'completion'->'stages'->'seo'->>'processed' IS NOT NULL))) OR
+               (s.data->'service_ai'->>'state'='ready' AND s.data->'service_ai'->>'coverage_version' IS NULL
+                AND s.data->>'registration_check_id' IS NOT NULL
                 AND EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=s.business_id
                      AND a.entity_type='funnel_work' AND a.action_type='review_first_results'
                      AND a.status='completed' AND a.payload_json->>'result_proof' IS NOT NULL)))
           AND NOT EXISTS (SELECT 1 FROM operator_async_jobs j WHERE j.business_id=s.business_id
-              AND j.kind IN ('initial_setup_source','initial_setup_draft','initial_setup_reviews','initial_setup_seo')
+              AND j.kind IN ('initial_setup_source','initial_setup_draft','initial_setup_reviews','initial_setup_seo','initial_setup_complete')
               AND j.status IN ('running','queued'))
         ORDER BY s.updated_at DESC LIMIT 1 FOR UPDATE OF s SKIP LOCKED""")
     target = cursor.fetchone()
@@ -59,7 +65,9 @@ def enqueue_due(cursor):
             FROM journey_actions a JOIN businesses b ON b.id=a.business_id JOIN users u ON u.id=b.owner_id
             WHERE a.entity_type='funnel_work' AND a.action_type='review_first_results'
               AND a.status='completed' AND a.completed_at IS NOT NULL AND a.payload_json->>'result_proof' IS NOT NULL
-              AND a.payload_json->'service_ai' IS NULL AND b.is_active IS NOT FALSE AND u.is_verified IS TRUE
+              AND (a.payload_json->'service_ai' IS NULL OR
+                  (a.payload_json->'service_ai'->>'state'='ready' AND a.payload_json->'service_ai'->>'coverage_version' IS NULL))
+              AND b.is_active IS NOT FALSE AND u.is_verified IS TRUE
               AND NOT EXISTS (SELECT 1 FROM initial_business_setups s WHERE s.business_id=b.id
                               AND (s.provisional OR s.data->>'registration_check_id' IS NOT NULL))
               AND EXISTS (SELECT 1 FROM userservices sv WHERE sv.business_id=b.id
@@ -70,7 +78,7 @@ def enqueue_due(cursor):
         if not target:
             return
         report_id = target['report_id']
-        key = 'report:' + report_id
+        key = 'report:' + report_id + ':coverage-2'
     business = target['business_id']
     if not initial_business_setup.runtime_allowed(cursor, business):
         return
@@ -85,6 +93,16 @@ def enqueue_due(cursor):
     else:
         cursor.execute("""UPDATE initial_business_setups SET data=jsonb_set(data,'{service_ai}',%s)
                            WHERE business_id=%s AND revision=%s""", (pending, business, target['revision']))
+
+
+def _filters(cursor, business):
+    cursor.execute('SELECT keyword FROM wordstatkeywordsexcluded WHERE business_id=%s ORDER BY keyword', (business,))
+    excluded = [setup_service_editor._clean(r['keyword']) for r in cursor.fetchall()]
+    cursor.execute('''SELECT phrase, scope, category FROM seonegativekeywords
+                      WHERE business_id=%s AND is_active IS TRUE ORDER BY phrase,scope,category''', (business,))
+    negative = [(setup_service_editor._clean(r['phrase']), r['scope'], setup_service_editor._clean(r['category']))
+                           for r in cursor.fetchall()]
+    return dict(excluded=excluded, negative=negative)
 
 
 def _inputs(cursor, job, lock=False):
@@ -139,16 +157,22 @@ def _inputs(cursor, job, lock=False):
         reviews = [r['text'] for r in cursor.fetchall()]
     if card and not profile.get('website'):
         profile['website'] = card.get('site')
-    cursor.execute('SELECT keyword FROM wordstatkeywordsexcluded WHERE business_id=%s ORDER BY keyword', (business,))
-    profile['excluded'] = [setup_service_editor._clean(r['keyword']) for r in cursor.fetchall()]
-    cursor.execute('''SELECT phrase, scope, category FROM seonegativekeywords
-                      WHERE business_id=%s AND is_active IS TRUE ORDER BY phrase,scope,category''', (business,))
-    profile['negative'] = [(setup_service_editor._clean(r['phrase']), r['scope'], setup_service_editor._clean(r['category']))
-                           for r in cursor.fetchall()]
-    stamp = initial_business_setup.fingerprint(version, profile['excluded'], profile['negative'], profile.get('website'), profile.get('city'),
+    profile.update(_filters(cursor, business))
+    # A network overview can contain other locations. Never use the parent's
+    # city, reviews, website or exclusions for one of its branches.
+    branches = {}
+    for child in sorted({item['source_business_id'] for item in items
+                         if item.get('source_business_id') and item['source_business_id'] != business}):
+        cursor.execute("""SELECT city FROM businesses WHERE id=%s AND network_id=%s AND is_active IS NOT FALSE""",
+                       (child, business))
+        branch = cursor.fetchone()
+        if not branch:
+            return None
+        branches[child] = dict(city=branch['city'], **_filters(cursor, child))
+    stamp = initial_business_setup.fingerprint(version, branches, profile['excluded'], profile['negative'], profile.get('website'), profile.get('city'),
                                               profile.get('network_id'), (card or {}).get('id'),
                                               (card or {}).get('company_location_id'), reviews)
-    return dict(row=row, items=items, profile=profile, reviews=reviews, sources=sources,
+    return dict(row=row, items=items, profile=profile, reviews=reviews, sources=sources, branches=branches,
                 stamp=stamp, version=version)
 
 
@@ -161,15 +185,94 @@ def process(job):
         db.rollback_and_close()
 
 
+def _slice(snapshot, job, work):
+    """One bounded batch per lease. Only the finished catalog becomes a reviewable draft."""
+    offset = len(work['items'])
+    batch = snapshot['items'][offset:offset + setup_service_editor.BATCH_SIZE]
+    branch = (batch[0].get('source_business_id') if batch else None) or job['business_id']
+    for index, item in enumerate(batch):
+        if (item.get('source_business_id') or job['business_id']) != branch:
+            batch = batch[:index]
+            break
+    own = branch == job['business_id']
+    profile = snapshot['profile'] if own else snapshot['branches'][branch]
+    done = work.setdefault('measurements', {}).setdefault(branch, {})
+    pending = [row for row in batch if row.get('original') and row['original'] not in done]
+    delay = 2
+    limited = False
+    if pending:
+        try:
+            measurements = setup_service_editor.regional_queries(profile.get('city'), pending)
+        except WordstatRateLimited:
+            quota = sys.exc_info()[1]
+            measurements = quota.partial
+            delay = quota.retry_after
+            limited = True
+        failed = set()
+        for row in pending:
+            name = row['original']
+            if measurements.get(name) is None and (limited or name in measurements):
+                failed.add(name)
+            else:
+                done[name] = measurements.get(name)
+        if failed:
+            retries = work.get('retries', 0)
+            if retries < 2:
+                work['retries'] = retries + 1
+                return max(delay, 5 * (retries + 1))
+            for name in failed:
+                done[name] = None
+    work.pop('retries', None)
+    if own and 'sites' not in work:
+        work['sites'] = setup_service_editor._site_sources(snapshot['sources'], profile)
+    items, stats = setup_service_editor.edit_catalog(
+        batch, profile, snapshot['sources'] if own else [], snapshot['reviews'] if own else [],
+        job['business_id'], job['user_id'], 'setup-seo-' + str(job['id']) + '-' + str(offset),
+        regional=lambda *_: done, sites=work['sites'] if own else [])
+    work['items'].extend(items)
+    summary = work['summary']
+    for key in ('total', 'regional_checked', 'regional', 'assessed', 'skipped', 'missing'):
+        summary[key] = summary.get(key, 0) + stats[key]
+    cities = work.setdefault('cities', [])
+    if stats['city'] and stats['city'] not in cities:
+        cities.append(stats['city'])
+    summary.update(reviews=max(stats['reviews'], summary.get('reviews', 0)),
+                   sites=max(stats['sites'], summary.get('sites', 0)), city=', '.join(cities))
+    return delay if len(work['items']) < len(snapshot['items']) else 0
+
+
+def _pause(cursor, job, work, total, delay):
+    summary = dict(state='queued', processed=len(work['items']), total=total, job_id=str(job['id']),
+                   regional_checked=work['summary'].get('regional_checked', 0))
+    stage = f"Проверяем услуги · {summary['processed']} из {total}"
+    cursor.execute("""UPDATE operator_async_jobs SET status='queued', lease_token=NULL,
+        payload_json=jsonb_set(payload_json,'{seo_work}',%s), stage=%s, progress=%s,
+        attempt_count=GREATEST(0,attempt_count-1), updated_at=NOW(),
+        next_attempt_at=NOW() + %s * INTERVAL '1 second'
+        WHERE id=%s AND status='running' AND lease_token=%s""",
+        (Json(work), stage, max(5, 95 * len(work['items']) // total), delay, job['id'], job['lease_token']))
+    if cursor.rowcount != 1:
+        raise RuntimeError('Service review lease changed')
+    report = job['payload_json'].get('report_id')
+    if report:
+        cursor.execute("""UPDATE journey_actions SET payload_json=jsonb_set(payload_json,'{service_ai}',%s)
+                          WHERE business_id=%s AND id=%s""", (Json(summary), job['business_id'], report))
+    else:
+        cursor.execute("""UPDATE initial_business_setups SET data=jsonb_set(data,'{service_ai}',%s)
+                          WHERE business_id=%s""", (Json(summary), job['business_id']))
+    return summary
+
+
 def run(conn, job):
     cursor = conn.cursor()
     snapshot = _inputs(cursor, job)
     conn.rollback()
-    if not snapshot:
+    work = job['payload_json'].get('seo_work')
+    if not snapshot or (work and work['stamp'] != snapshot['stamp']):
         return {'state': 'obsolete'}
-    items, summary = setup_service_editor.edit_catalog(
-        snapshot['items'], snapshot['profile'], snapshot['sources'], snapshot['reviews'],
-        job['business_id'], job['user_id'], 'setup-seo-' + str(job['id']))
+    if not work:
+        work = dict(stamp=snapshot['stamp'], items=[], summary={})
+    delay = _slice(snapshot, job, work)
     cursor = conn.cursor()
     cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE id=%s AND business_id=%s AND lease_token=%s
                       AND status='running' AND kind=%s FOR UPDATE""",
@@ -181,6 +284,12 @@ def run(conn, job):
     if not current or current['stamp'] != snapshot['stamp']:
         conn.rollback()
         return {'state': 'obsolete'}
+    if delay:
+        progress = _pause(cursor, job, work, len(snapshot['items']), delay)
+        conn.commit()
+        return progress
+    items, summary = setup_service_editor.finish_catalog(work['items'], work['summary'])
+    cursor.execute("UPDATE operator_async_jobs SET payload_json=payload_json - 'seo_work' WHERE id=%s", (job['id'],))
     if current['row']:
         row = current['row']
         row['data'].update(services=items, service_ai=summary)
