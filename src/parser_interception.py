@@ -2675,6 +2675,11 @@ def parse_yandex_card(
     - управляет жизненным циклом BrowserSession через BrowserSessionManager
     - сам парсер работает только с готовой сессией (session.page/session.context)
     """
+    if parse_mode == "registry_snapshot" and not session_id:
+        from services.public_map_content import read_registry_url
+
+        return read_registry_url(url)
+
     manager = BrowserSessionManager()
     session: Optional[BrowserSession] = None
 

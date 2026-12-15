@@ -34,13 +34,12 @@ def save(path, data):
 
 def plan(rows):
     tasks = []
-    companies, points = set(), set()
+    points = set()
     for row in rows:
-        company = uuid.UUID(row['company_id'])
+        uuid.UUID(row['company_id'])
         point = uuid.UUID(row['location_id'])
-        if company in companies or point in points:
+        if point in points:
             raise ValueError('duplicate')
-        companies.add(company)
         points.add(point)
         prefix = row['name'] + ', '
         query = row['query']
@@ -238,6 +237,60 @@ def run(folder,tasks,valid,limit):
             summary(folder,tasks)
 
 
+def refine(folder, rows, tasks, valid, limit):
+    """One independent address check per unresolved point, for human review only."""
+    from apply_company_map_discovery import address_candidate, matches, norm, mall_street
+
+    target = folder/'address'
+    target.mkdir(exist_ok=True)
+    sent = failures = 0
+    for i, (row, job) in enumerate(zip(rows, tasks, strict=True)):
+        point = row['location_id']
+        first = folder/f'{i:04}.json'
+        output = target/f'{i:04}.json'
+        if sent >= limit or (folder/'PAUSE').exists() or (folder/'challenge.json').exists():
+            break
+        if point not in valid or output.exists() or not first.exists():
+            continue
+        previous = read(first)
+        if previous['ids'] != [point] or previous['query'] != job['query']:
+            raise ValueError('job mismatch')
+        if previous['state'] != 'done' or any(matches(row, c) for c in previous['cards']):
+            continue
+        address = mall_street(row['address']) or row['address']
+        if not re.search(r'\d', address):
+            continue
+        # Search by address alone when the full name + address was already tried.
+        parts = [row['city'], address]
+        if norm(address) not in norm(job['query']):
+            parts.insert(0, row['name'])
+        query = ', '.join(parts)
+        if len(query) > 300 or re.search(r'[@\r\n]|://|\d{7}|\+7\s*\(?\d', query):
+            continue
+        if sent:
+            time.sleep(7)
+        if (folder/'PAUSE').exists():
+            break
+        try:
+            state, cards = search(query)
+        except Exception:
+            state, cards = 'unavailable', []
+        sent += 1
+        if state == 'blocked':
+            save(folder/'challenge.json', dict(time=now(), index=i, stage='address'))
+            break
+        findings = []
+        for card in cards:
+            closed = card.get('closed') or card.get('status') != 'open'
+            kind = address_candidate(row, dict(card, closed=False, status='open') if closed else card)
+            if kind:
+                findings.append(dict(card, match='check_status' if closed else kind))
+        save(output, dict(query=query, ids=[point], state=state, finished=now(), cards=findings))
+        failures = 0 if state == 'done' else failures + 1
+        if failures >= 3:
+            break
+
+
 def summary(folder,tasks):
     states=collections.Counter()
     hints=collections.Counter()
@@ -264,11 +317,11 @@ def main():
     os.umask(0o077)
     parser=argparse.ArgumentParser()
     parser.add_argument('folder',type=Path)
-    parser.add_argument('action',choices=['prepare','run','websites','status'])
+    parser.add_argument('action',choices=['prepare','run','refine','websites','status'])
     parser.add_argument('--limit',type=int,default=MAX_CALLS)
     args=parser.parse_args()
     folder=args.folder
-    lock=(folder/(args.action+'.lock')).open('a')
+    lock=(folder/('run.lock' if args.action=='refine' else args.action+'.lock')).open('a')
     if args.action!='status':
         fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
     source=(folder/'search-plan.jsonl').read_bytes()
@@ -286,6 +339,8 @@ def main():
         raise ValueError('queue manifest mismatch')
     if args.action=='run' and not (folder/'challenge.json').exists():
         run(folder,tasks,check_registry(rows),args.limit)
+    if args.action=='refine':
+        refine(folder,rows,tasks,check_registry(rows),min(args.limit,MAX_CALLS))
     if args.action=='websites':
         websites(folder,tasks,check_registry(rows),args.limit)
     summary(folder,tasks)

@@ -114,3 +114,52 @@ def test_mall_with_close_coordinates_and_exact_house():
     assert not apply_company_map_discovery.close_enough((60,30),None,True)
     assert not apply_company_map_discovery.close_enough((60,30),[30,60.001],True)
     assert apply_company_map_discovery.close_enough((60,30),[30.0002,60.0004],True)
+
+
+def test_same_company_distinct_branches():
+    a, b = row(), row()
+    b['company_id'] = a['company_id']
+    assert len(run_company_map_discovery.plan([a, b])) == 2
+
+
+@pytest.mark.parametrize('street,other,kind', [
+    ('пр-т Мира, 12', 'просп. Мира, 12', 'exact'),
+    ('ул. 3 Интернационала, 8', 'ул. 3-го Интернационала, 8', 'exact'),
+    ('пр. Молодёжный, 2А', 'Молодёжный просп., 2А', 'ambiguous_address'),
+    ('ул. 70 лет Октября, 12/1', 'ул. 70 лет Октября, 12, корп. 1', 'ambiguous_address'),
+    ('ул. Терешковой, 35б', 'ул. Валентины Терешковой, 35Б', 'check_street'),
+    ('ул. Петра Смородина, 13а', 'ул. П.И. Смородина, 13А', 'check_street'),
+    ('Коломяжский просп., 17/2', 'Коломяжский просп., 17, корп. 1', None),
+    ('ул. Ефимова, 3', 'ул. Ефимова, 3С', None),
+    ('пр-д Мира, 12', 'просп. Мира, 12', None),
+    ('ул. Мира, 12/1', 'ул. Мира, 12', None),
+])
+def test_addresses(street, other, kind):
+    point = dict(row(), address=street)
+    result = dict(card(), address=other + ', Санкт-Петербург')
+    assert apply_company_map_discovery.address_candidate(point, result) == kind
+    assert apply_company_map_discovery.matches(point, result) == (kind == 'exact')
+    for bad in (dict(closed=True), dict(name='Расчёска Kids'), dict(address=other + ', Пермь')):
+        assert not apply_company_map_discovery.address_candidate(point, dict(result, **bad))
+
+
+def test_refine_is_review_only_and_resumable(monkeypatch, tmp_path):
+    rows = [row(), row(), row()]
+    jobs = run_company_map_discovery.plan(rows)
+    valid = {v['location_id'] for v in rows}
+    run_company_map_discovery.save(tmp_path/'sources.json', {k: {'links': []} for k in valid})
+    for i, job in enumerate(jobs):
+        run_company_map_discovery.save(tmp_path/f'{i:04}.json', dict(job, state='done', cards=[]))
+    calls = []
+    def search(query):
+        calls.append(query)
+        return ('done', [card(), dict(card(), name='Other')]) if len(calls) == 1 else ('blocked', [])
+    monkeypatch.setattr(run_company_map_discovery, 'search', search)
+    monkeypatch.setattr(run_company_map_discovery.time, 'sleep', lambda _: None)
+    for _ in range(2):
+        run_company_map_discovery.refine(tmp_path, rows, jobs, valid, 3)
+    assert calls == ['Санкт-Петербург, ул. Гончарная, д. 14'] * 2
+    found = run_company_map_discovery.read(tmp_path/'address/0000.json')['cards']
+    assert found == [dict(card(), match='exact')]
+    assert not apply_company_map_discovery.decisions(tmp_path, rows, jobs)[0]
+    assert not (tmp_path/'address/0001.json').exists()

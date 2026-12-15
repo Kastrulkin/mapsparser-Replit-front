@@ -19,6 +19,9 @@ def norm(s):
 
 def street(s):
     s = re.sub(r'\b(?:дом|д)\.?\s*(?=\d)', '', s.lower())
+    s = re.sub(r'\bпр-?кт\b|\bпр-т\b', 'проспект', s)
+    s = re.sub(r'\bпр-д\b', 'проезд', s)
+    s = re.sub(r'\b(\d+)-го(?=\s+[а-яё])', r'\1', s)
     s = re.sub(r'(?<=\d)\s*/\s*(?=\d)', ' дробь ', s)
     aliases = {'ул':'улица', 'просп':'проспект', 'пер':'переулок', 'ш':'шоссе',
                'пл':'площадь', 'наб':'набережная', 'им':'имени', 'корп':'корпус',
@@ -81,6 +84,48 @@ def matches(row, card):
     return False
 
 
+def address_candidate(row, card):
+    """Find address variations for manual review only. Never relax ownership checks."""
+    if matches(row, card):
+        return 'exact'
+    city = norm(row['city'])
+    if not city or not row['address'] or not norm(row['name']):
+        return None
+    if norm(card.get('name')) != norm(row['name']):
+        # Generic category prefixes are not evidence of branch ownership.
+        prefix, _, tail = norm(card.get('name')).rpartition(norm(row['name']))
+        if tail or prefix.strip() not in {'детская парикмахерская', 'парикмахерская', 'салон красоты'}:
+            return None
+        candidate = address_candidate(row, dict(card, name=row['name']))
+        return 'check_name' if candidate else None
+    address = mall_street(row['address']) or row['address']
+    variants = [re.sub(r'(?i)\bпр\.(?=\s|$)', street_type, address)
+                for street_type in ('проспект', 'проезд')]
+    # A slash may be a corpus or a fractional house number. Neither is assumed.
+    variants.append(re.sub(r'(?<=\d)\s*/\s*(?=\d+\s*$)', ' корпус ', address))
+    for alternative in variants:
+        if alternative != address and matches(dict(row, address=alternative), card):
+            return 'ambiguous_address'
+    key = address_key(address, city)
+    if not key or len(key[1]) < 2 or not key[1][-1][0].isdigit():
+        return None
+    for value in (card.get('address'), card.get('full_address')):
+        if not value or not matches(dict(row, address=value), card):
+            continue
+        other = address_key(value, city)
+        if not other or other[0] != key[0] or other[1][-2:] != key[1][-2:]:
+            continue
+        # Same surname and house. First name or initials can only trigger review.
+        left, right = key[1][:-2], other[1][:-2]
+        if (len(key[1][-2]) >= 5 and key[1][-2].isalpha()
+                and len(left) <= 2 and len(right) <= 2
+                and all(word.isalpha() for word in left + right)
+                and all(x == y or (x[0] == y[0] and min(len(x),len(y)) == 1)
+                        for x, y in zip(left, right))):
+            return 'check_street'
+    return None
+
+
 def decisions(folder,rows,jobs,verified=()):
     report={}
     candidates=[]
@@ -122,9 +167,17 @@ def decisions(folder,rows,jobs,verified=()):
                     external_id=c['external_id'],url=c['url'],proof=c['title'],method='direct_html_exact',
                     observed=result['finished'],source_url=c['source'],coordinates=c.get('coordinates')))
         candidates.extend(reviewed)
-        report[point]=dict(search_results=[c['url'] for c in result.get('cards',[])
+        report[point]=dict(address_review=[dict(url=c['url'],reason=kind) for c in result.get('cards',[])
+                            if (kind:=address_candidate(row,c)) and kind!='exact'],
+                           search_results=[c['url'] for c in result.get('cards',[])
                             if norm(c.get('name'))==norm(row['name'])],state=result.get('state','pending'),
                            archive=[v[2] for v in archived],website=web.get('cards',[]))
+        second = folder/'address'/file.name
+        if second.exists():
+            followup = read(second)
+            if followup.get('ids') != [point]:
+                raise ValueError('address job mismatch')
+            report[point]['address_followup'] = followup
     owners=collections.defaultdict(set)
     groups=collections.defaultdict(dict)
     for c in candidates:
