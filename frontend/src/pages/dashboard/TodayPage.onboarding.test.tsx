@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newAuth } from '@/lib/auth_new';
@@ -233,7 +233,9 @@ describe('First listing request on Today', () => {
   const report = { title: 'Оливер', address: 'Савушкина, 127', texts: 74, unanswered: 34, priority: 3,
     services: 63, changes: 63, example: { name: 'Стрижка', before: '', proposed: 'Стрижка', after: 'Стрижка с укладкой' } };
   const confirmed = { ...order, revision: 3, status: 'completed', result: { ...report, confirmed_at: '2026-12-14T10:00:00Z' } };
-  const next = { kind: 'review_replies', version: 'next', count: 10, remaining: 34, branch: 'Оливер', platform: 'yandex_maps' };
+  const batch = { state: 'ready', version: 'texts', access: false, items: Array.from({ length: 10 }, (_, n) =>
+    ({ id: 'review-' + n, rating: 2, text: 'Отзыв клиента ' + n, reply: 'Текст ответа ' + n })) };
+  const ready = { ...confirmed, replies: batch };
   const today = { ...empty, registration_map_check: { id: 'check', status: 'completed', branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
     result: { details_status: 'ready', services: 63, review_texts: 74 } } };
 
@@ -243,7 +245,7 @@ describe('First listing request on Today', () => {
     const api = vi.mocked(newAuth.makeRequest);
     api.mockResolvedValueOnce(today)
       .mockResolvedValueOnce({ orders: [order], can_manage: false, offer: null })
-      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+      .mockResolvedValueOnce({ orders: [ready], can_manage: false, offer: null });
     await act(async () => { renderPage(); });
     expect(screen.getByText('В работе у LocalOS')).toBeVisible();
     expect(screen.getByText('Оливер · Санкт-Петербург, Савушкина, 127')).toBeVisible();
@@ -256,8 +258,8 @@ describe('First listing request on Today', () => {
       .toHaveAttribute('href', '/dashboard/card?tab=reviews&review_filter=needs_reply&business_id=new-business');
     fireEvent.click(screen.getByText('Пример правки · Стрижка'));
     expect(screen.getByText(/Стрижка с укладкой/)).toBeVisible();
-    expect(screen.getByText(/34 отзыва без ответа.*черновики/)).toBeVisible();
-    expect(screen.getByText('Подготовим 10 ответов на отзывы')).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Поручить ответы' })).toBeNull();
+    expect(screen.getByText('Подготовили 10 ответов на отзывы')).toBeVisible();
     expect(screen.queryByRole('button', { name: /Подтвердить разбор/ })).toBeNull();
     await act(async () => { await vi.advanceTimersByTimeAsync(24000); });
     expect(api).toHaveBeenCalledTimes(3);
@@ -268,13 +270,13 @@ describe('First listing request on Today', () => {
     const api = vi.mocked(newAuth.makeRequest);
     api.mockResolvedValueOnce(today)
       .mockResolvedValueOnce({ orders: [], can_manage: false, offer: order.offer })
-      .mockResolvedValueOnce({ orders: [{ ...confirmed, result: { ...confirmed.result, automatic: true } }],
-        can_manage: false, offer: next });
+      .mockResolvedValueOnce({ orders: [{ ...ready, result: { ...confirmed.result, automatic: true } }],
+        can_manage: false, offer: null });
     renderPage();
     expect(await screen.findByRole('button', { name: 'Посмотреть и поручить' })).toBeVisible();
     fireEvent(document, new Event('visibilitychange'));
     expect(await screen.findByText('Разбор готов')).toBeVisible();
-    expect(screen.getByRole('heading', { name: 'Подготовим 10 ответов на отзывы' })).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Подготовили 10 ответов на отзывы' })).toBeVisible();
     expect(screen.queryByText('Разбор подтверждён')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Взять в работу' })).toBeNull();
     expect(api.mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
@@ -285,7 +287,7 @@ describe('First listing request on Today', () => {
     const api = vi.mocked(newAuth.makeRequest);
     api.mockResolvedValueOnce(today)
       .mockResolvedValueOnce({ orders: [{ ...order, preview: { report, proof: 'snapshot' } }], can_manage: true, offer: null })
-      .mockResolvedValueOnce({ orders: [confirmed], can_manage: true, offer: next });
+      .mockResolvedValueOnce({ orders: [ready], can_manage: true, offer: null });
     renderPage();
     const button = await screen.findByRole('button', { name: 'Подтвердить разбор для клиента' });
     expect(screen.queryByRole('option', { name: 'Готово' })).toBeNull();
@@ -301,11 +303,11 @@ describe('First listing request on Today', () => {
     vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', 'unrelated');
     flags.funnelHints = true;
     vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(empty)
-      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+      .mockResolvedValueOnce({ orders: [ready], can_manage: false, offer: null });
     renderPage();
     expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
     expect(screen.queryByText(/За сутки новых результатов нет/)).toBeNull();
-    expect(screen.getByRole('button', { name: 'Поручить ответы' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Посмотреть ответы' })).toBeVisible();
   });
 
   it('keeps the report follow-up available next to an unrelated decision without starting it', async () => {
@@ -315,23 +317,101 @@ describe('First listing request on Today', () => {
     const decision = { id: 'attention:growth:cards', entity_id: 'growth:cards', entity_type: 'attention',
       flow: 'maps', title: 'Обновите данные 2ГИС', status: 'needs_review' };
     api.mockResolvedValueOnce({ ...empty, work_sections: { ...empty.work_sections, needs_decision: [decision] } })
-      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, offer: next });
+      .mockResolvedValueOnce({ orders: [ready], can_manage: false, offer: null });
     renderPage();
     expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
     expect(screen.getByText('Обновите данные 2ГИС')).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Поручить ответы' }));
-    expect(await screen.findByRole('dialog', { name: 'Подготовим 10 ответов на отзывы' })).toBeVisible();
-    fireEvent.click(screen.getByRole('button', { name: 'Отмена' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }));
+    expect(await screen.findByRole('dialog', { name: 'Подготовили 10 ответов на отзывы' })).toBeVisible();
+    expect(screen.getAllByRole('button', { name: 'Скопировать' })).toHaveLength(10);
+    expect(screen.getByRole('button', { name: /Дать доступ/ })).toBeDisabled();
+    fireEvent.click(screen.getByRole('checkbox', { name: 'Опубликовать ответ 2' }));
+    fireEvent.click(screen.getByRole('button', { name: /Дать доступ/ }));
+    expect(screen.getByText('Текст ответа 1')).toBeVisible();
+    expect(screen.queryByText('Текст ответа 2')).toBeNull();
+    expect(screen.getByText(/Не отправляйте код/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Назад' }));
     expect(api).toHaveBeenCalledTimes(2);
+  });
+
+  it('copies just the reply, supports clipboard denial and asks only to publish selected replies', async () => {
+    flags.funnelHints = true;
+    const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    const writeText = vi.fn().mockResolvedValueOnce(undefined).mockRejectedValueOnce(new Error('denied'));
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+    try {
+      const api = vi.mocked(newAuth.makeRequest);
+      const available = { orders: [{ ...ready, replies: { ...batch, access: true } }], can_manage: false, offer: null };
+      api.mockResolvedValueOnce(today).mockResolvedValueOnce(available).mockResolvedValueOnce(available);
+      renderPage();
+      fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть ответы' }));
+      fireEvent.click(screen.getAllByRole('button', { name: 'Скопировать' })[2]);
+      expect(await screen.findByRole('button', { name: 'Скопировано' })).toBeVisible();
+      expect(writeText).toHaveBeenCalledWith('Текст ответа 2');
+      fireEvent.click(screen.getAllByRole('button', { name: 'Скопировать' })[0]);
+      expect(await screen.findByRole('textbox')).toHaveValue('Текст ответа 0');
+      fireEvent.click(screen.getByRole('checkbox', { name: 'Опубликовать ответ 3' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Поручить публикацию · 1' }));
+      expect(screen.getByText(/По последней проверке доступ есть/)).toBeVisible();
+      expect(screen.queryByText(/по СМС/)).toBeNull();
+      expect(api).toHaveBeenCalledTimes(2);
+      fireEvent.click(screen.getByRole('button', { name: 'Поручить публикацию · 1' }));
+      expect(api).toHaveBeenLastCalledWith('/operator/funnel-hints?business_id=new-business&surface=today',
+        expect.objectContaining({ method: 'POST', body: JSON.stringify({ action: 'request_publication',
+          kind: 'review_replies', version: 'texts', selected: ['review-2'] }) }));
+      await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+    } finally {
+      if (original) Object.defineProperty(navigator, 'clipboard', original);
+      else Reflect.deleteProperty(navigator, 'clipboard');
+    }
+  });
+
+  it('refreshes pending drafts and stops after the replies arrive', async () => {
+    flags.funnelHints = true;
+    vi.useFakeTimers();
+    const api = vi.mocked(newAuth.makeRequest);
+    api.mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [{ ...confirmed, replies: { state: 'preparing', items: [] } }], offer: null })
+      .mockResolvedValueOnce({ orders: [{ ...confirmed, replies: { state: 'pending', items: batch.items.slice(0, 9) } }], offer: null })
+      .mockResolvedValueOnce({ orders: [ready], offer: null });
+    await act(async () => { renderPage(); });
+    expect(screen.getByText(/Пишем ответы/)).toBeVisible();
+    await act(async () => { await vi.advanceTimersByTimeAsync(12000); });
+    expect(screen.getByText(/Эти ответы уже можно копировать/)).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Посмотреть ответы' }));
+    expect(screen.getAllByRole('button', { name: 'Скопировать' })).toHaveLength(9);
+    expect(screen.queryByRole('checkbox')).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(12000); });
+    expect(screen.getAllByRole('button', { name: 'Скопировать' })).toHaveLength(10);
+    await act(async () => { await vi.advanceTimersByTimeAsync(24000); });
+    expect(api).toHaveBeenCalledTimes(4);
+  });
+
+  it('reports publication only after the synchronized status arrives', async () => {
+    flags.funnelHints = true;
+    vi.useFakeTimers();
+    const publication = { id: 'publish', revision: 1, status: 'ready', approved_replies: [batch.items[0]],
+      offer: { kind: 'review_replies', branch: 'Оливер', count: 1, publication: true } };
+    const api = vi.mocked(newAuth.makeRequest);
+    api.mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [ready, publication], offer: null })
+      .mockResolvedValueOnce({ orders: [confirmed, { ...publication, status: 'completed' }], offer: null });
+    await act(async () => { renderPage(); });
+    expect(screen.getByText(/Если нужен доступ/)).toBeVisible();
+    expect(screen.queryByText(/Опубликовано · проверили/)).toBeNull();
+    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+    expect(screen.getByText(/Опубликовано · проверили/)).toBeVisible();
+    await act(async () => { await vi.advanceTimersByTimeAsync(60000); });
+    expect(api).toHaveBeenCalledTimes(3);
   });
 
   it('keeps the result visible with suggestions off', async () => {
     flags.funnelHints = true;
     vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(today)
-      .mockResolvedValueOnce({ orders: [confirmed], can_manage: false, enabled: false, offer: null });
+      .mockResolvedValueOnce({ orders: [ready], can_manage: false, enabled: false, offer: null });
     renderPage();
     expect(await screen.findByText('Разбор подтверждён')).toBeVisible();
-    expect(screen.queryByText(/Подготовим .*ответ.* на отзывы/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Посмотреть ответы' })).toBeVisible();
     expect(screen.queryByRole('link', { name: /Разобрать в Чате/i })).toBeNull();
   });
 });

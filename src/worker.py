@@ -2334,6 +2334,12 @@ def _run_card_automation_if_due() -> None:
             except Exception:
                 db.conn.rollback()
                 logging.getLogger(__name__).exception("Unable to reconcile listing reports")
+            try:
+                from services.listing_replies import prepare_next
+                prepare_next(db.conn)
+            except Exception:
+                db.conn.rollback()
+                logging.getLogger(__name__).exception("Unable to prepare listing replies")
         digest_messages = collect_due_telegram_digest_messages(db.conn)
         for digest in digest_messages:
             telegram_id = str(digest.get("telegram_id") or "").strip()

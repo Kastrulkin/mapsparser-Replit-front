@@ -9,7 +9,7 @@ from flask import Flask
 
 from api import operator_api
 from database_manager import DBConnectionWrapper
-from services import business_permissions, funnel_hints
+from services import business_permissions, funnel_hints, listing_replies
 
 
 @pytest.fixture
@@ -263,6 +263,12 @@ def _pilot_input(local_funnel, monkeypatch):
                 ('empty','point','yandex_maps',' ',NULL,true,NOW(),NOW(),'branch',1),
                 ('old','point','yandex_maps','Снят',NULL,false,NOW(),NOW(),'branch',1),
                 ('elsewhere','point','yandex_maps','Чужой',NULL,true,NOW(),NOW(),'second',1);
+            ALTER TABLE externalbusinessreviews ADD COLUMN author_name text, ADD COLUMN raw_payload jsonb,
+                ADD COLUMN last_seen_at timestamptz;
+            ALTER TABLE journey_action_events ADD COLUMN occurred_at timestamptz DEFAULT now();
+            CREATE TEMP TABLE reviewreplydrafts(id text PRIMARY KEY,business_id text,review_id text UNIQUE,user_id text,
+                source text,rating int,author_name text,review_text text,generated_text text,edited_text text,status text,
+                tone text,prompt_key text,prompt_version text,created_at timestamptz,updated_at timestamptz);
         """)
     db.commit()
     chat = "/api/operator/funnel-hints?business_id=point&surface=progress"
@@ -313,23 +319,16 @@ def test_confirmed_listing_result_and_scoped_followup(local_funnel, monkeypatch)
     assert (report["title"], report["texts"], report["unanswered"], report["priority"]) == ("Оливер", 14, 13, 1)
     assert report["changes"] == 1 and report["example"]["after"] == "Стрижка с укладкой"
     assert client.get(chat).json["orders"] == [order]
-    offer = response["offer"]
-    assert (offer["kind"], offer["count"], offer["remaining"]) == ("review_replies", 10, 13)
+    assert response["offer"] is None and order["replies"]["state"] == "pending"
     prefs = "/api/operator/funnel-hints/preferences?business_id=point"
     client.post(prefs, json={"enabled": False})
+    listing_replies.prepare_next(db, _generated)
     quiet = client.get(today).json
-    assert quiet["orders"] == [order] and quiet["offer"] is None
-    client.post(prefs, json={"enabled": True})
-    command = dict(kind=offer["kind"], version=offer["version"], action="accept")
-    assert client.post(today, json=dict(command, action="later")).json["offer"] is None
-    assert client.post(today, json=dict(command, action="restore")).json["offer"] == offer
-    saved = client.post(today, json=command).json
-    assert len(saved["orders"]) == 2 and saved["offer"] is None
-    assert client.post(today, json=command).json == saved
+    assert quiet["offer"] is None
+    items = quiet["orders"][0]["replies"]["items"]
+    assert len(items) == 10 and items[0]["id"] == "r12"
+    assert {item["id"] for item in items} <= {"recent", *(f"r{i}" for i in range(1,13))}
     with db.cursor() as cursor:
-        cursor.execute("SELECT payload_json->'evidence_ids' AS ids FROM journey_actions WHERE action_type='review_replies'")
-        ids = cursor.fetchone()["ids"]
-        assert len(ids) == 10 and ids[0] == "r12" and set(ids) <= {"recent", *(f"r{i}" for i in range(1,13))}
         cursor.execute("SELECT command,actor_id FROM journey_action_events WHERE to_status='completed'")
         assert cursor.fetchall() == [{"command": "confirm_report", "actor_id": "staff"}]
         cursor.execute("SELECT count(*) AS n FROM externalbusinessreviews WHERE response_text IS NOT NULL")
@@ -377,7 +376,7 @@ def test_followup_rechecks_live_reviews_without_rewriting_report(local_funnel, m
         cursor.execute("UPDATE externalbusinessreviews SET response_text='Ответ' WHERE company_location_id='branch'")
     db.commit()
     assert client.post(today, json=dict(action="accept", kind="review_replies",
-                                       version=saved["offer"]["version"])).status_code == 409
+                                       version="x"*64)).status_code == 409
     current = client.get(today).json
     assert current["orders"] == saved["orders"] and current["offer"] is None
 
@@ -421,10 +420,10 @@ def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, m
     assert report["example"]["after"] == "Добавили описание"
     today = client.get(route.replace("progress", "today")).json
     assert today["orders"][0]["result"]["title"] == "Филиал"
-    assert today["offer"]["kind"] == "review_replies" and today["offer"]["count"] == 1
+    assert today["offer"] is None and today["orders"][0]["replies"]["state"] == "pending"
 
 
-def test_accept_in_chat_returns_verified_result_and_only_offers_reply_drafts(local_funnel, monkeypatch):
+def test_accept_in_chat_returns_verified_result_and_includes_reply_drafts(local_funnel, monkeypatch):
     client, db, _ = local_funnel
     chat, today, accept = _pilot_input(local_funnel, monkeypatch)
     forged = dict(accept, proof="fake", result={"texts": 999}, status="completed")
@@ -440,8 +439,14 @@ def test_accept_in_chat_returns_verified_result_and_only_offers_reply_drafts(loc
     assert client.get(chat).json == result
     current = client.get(today).json
     assert current["orders"] == [order]
-    offer = current["offer"]
-    assert (offer["kind"], offer["count"], offer["remaining"]) == ("review_replies", 10, 13)
+    assert current["offer"] is None
+    listing_replies.prepare_next(db, _generated)
+    listing_replies.prepare_next(db, lambda *_: pytest.fail("generated twice"))
+    for route in (chat, today, today.replace("today","reviews")):
+        response = client.get(route).json
+        assert response["offer"] is None
+        replies = response["orders"][0]["replies"]
+        assert replies["state"] == "ready" and len(replies["items"]) == 10
     cursor = db.cursor()
     cursor.execute("SELECT count(*) n FROM journey_actions WHERE payload_json->>'result_proof' IS NOT NULL")
     assert cursor.fetchone()["n"] == 1
@@ -452,9 +457,11 @@ def test_accept_in_chat_returns_verified_result_and_only_offers_reply_drafts(loc
     cursor.execute("SELECT count(*) n FROM externalbusinessreviews WHERE response_text IS NOT NULL")
     assert cursor.fetchone()["n"] == 1
     cursor.close()
-    second = client.post(today, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json
-    assert sorted(row["status"] for row in second["orders"]) == ["completed", "ready"]
-    assert second["offer"] is None
+    assert client.post(today,json=dict(action="accept",kind="review_replies",version="x"*64)).status_code == 409
+
+
+def _generated(rows, *_):
+    return {row["id"]: "Ответ на " + row["text"] for row in rows}
 
 
 def test_pending_review_retries_only_after_matching_data_arrives(local_funnel, monkeypatch):
@@ -482,7 +489,7 @@ def test_pending_review_retries_only_after_matching_data_arrives(local_funnel, m
     db.commit()
     result = client.get(today).json
     assert result["orders"][0]["result"]["automatic"]
-    assert result["offer"]["count"] == 10
+    assert result["offer"] is None and result["orders"][0]["replies"]["state"] == "pending"
 
 
 def test_manual_review_is_not_taken_over(local_funnel, monkeypatch):
@@ -513,3 +520,109 @@ def test_cancelled_and_unapproved_reports_stay_closed(local_funnel, monkeypatch)
     cursor.execute("SELECT status FROM journey_actions")
     assert cursor.fetchone()["status"] == "cancelled"
     cursor.close()
+
+
+def test_publication_is_separate_scoped_and_bound_to_exact_drafts(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    client.post(chat, json=accept)
+    listing_replies.prepare_next(db, _generated)
+    batch = client.get(today).json["orders"][0]["replies"]
+    item = batch["items"][0]
+    command = dict(action="request_publication", kind="review_replies", version=batch["version"], selected=[item["id"]])
+    assert client.post(today.replace("point","foreign"), json=command).status_code == 403
+    assert client.post(today, json=dict(command,selected=["elsewhere"])).status_code == 409
+    assert client.post(today, json=dict(command,selected=[])).status_code == 400
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE reviewreplydrafts SET edited_text='Моя правка' WHERE review_id=%s", (item["id"],))
+    db.commit()
+    assert client.post(today,json=command).status_code == 409
+    batch = client.get(today).json["orders"][0]["replies"]
+    assert batch["items"][0]["reply"] == "Моя правка"
+    command.update(version=batch["version"])
+    monkeypatch.setattr(listing_replies, "yandex_cabinet_access_date", lambda url: "2026-12-15")
+    assert client.post(today,json=command).status_code == 409
+    batch = client.get(chat).json["orders"][0]["replies"]
+    assert batch["access"]
+    command.update(version=batch["version"])
+    response = client.post(chat,json=command).json
+    order = next(row for row in response["orders"] if row["offer"].get("publication"))
+    assert order["status"] == "ready" and order["approved_replies"] == [batch["items"][0]]
+    assert len(client.post(today,json=command).json["orders"]) == 2
+    staff_action = dict(action="set_status",kind="review_replies",id=order["id"],revision=1,status="in_progress")
+    assert client.post(today,json=staff_action).status_code == 403
+    identity.update(user_id="staff",is_superadmin=True)
+    assert client.post(today,json=staff_action).status_code == 200
+    staff_action.update(revision=2,status="completed")
+    assert client.post(today,json=staff_action).status_code == 409
+    with db.cursor() as cursor:
+        cursor.execute("SELECT response_text FROM externalbusinessreviews WHERE id='r12'")
+        assert cursor.fetchone()["response_text"] is None
+        cursor.execute("UPDATE externalbusinessreviews SET response_text='Моя правка' WHERE id='r12'")
+    db.commit()
+    assert client.post(today,json=staff_action).status_code == 409
+    with db.cursor() as cursor:
+        cursor.execute("UPDATE externalbusinessreviews SET raw_payload=jsonb_build_object('ownerReplyText',response_text),last_seen_at=now() WHERE id='r12'")
+        funnel_hints.reconcile_listing_reports(cursor)
+        funnel_hints.reconcile_listing_reports(cursor)
+        cursor.execute("SELECT count(*) n FROM journey_action_events WHERE command='verify_published' AND actor_type='system'")
+        assert cursor.fetchone()["n"] == 1
+    db.commit()
+    assert next(row for row in client.get(today).json["orders"] if row["offer"].get("publication"))["status"] == "completed"
+    assert not any(row["id"] == "r12" for row in client.get(chat).json["orders"][0]["replies"]["items"])
+
+
+def test_replies_keep_edits_and_skip_changes_during_generation(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    client.post(chat,json=accept)
+    cursor = db.cursor()
+    cursor.execute("""INSERT INTO reviewreplydrafts (id,business_id,review_id,review_text,rating,edited_text,status)
+        SELECT 'manual',business_id,id,text,rating,'Проверенный ответ','edited' FROM externalbusinessreviews WHERE id='r12'""")
+    db.commit()
+    def generate(rows, *_):
+        assert len(rows) == 9 and all(row["id"] != "r12" for row in rows)
+        cursor.execute("UPDATE externalbusinessreviews SET text='Изменились детали' WHERE id='r1'")
+        cursor.execute("UPDATE externalbusinessreviews SET response_text='Уже ответили' WHERE id='r2'")
+        db.commit()
+        return _generated(rows)
+    listing_replies.prepare_next(db, generate)
+    items = client.get(today).json["orders"][0]["replies"]["items"]
+    assert len(items) == 8 and items[0]["reply"] == "Проверенный ответ"
+    cursor.execute("SELECT count(*) n FROM reviewreplydrafts WHERE review_id IN ('r1','r2')")
+    assert cursor.fetchone()["n"] == 0
+    cursor.execute("UPDATE cards SET company_location_id='new-location'")
+    db.commit()
+    assert not client.get(today).json["orders"][0]["replies"]["items"]
+    cursor.close()
+
+
+def test_partial_generation_retries_only_missing_reviews(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    client.post(chat,json=accept)
+    listing_replies.prepare_next(db, lambda rows,*_: _generated(rows[:8]))
+    listing_replies.prepare_next(db, lambda *_: pytest.fail("must back off"))
+    cursor = db.cursor()
+    cursor.execute("""UPDATE journey_actions SET payload_json=jsonb_set(payload_json,'{reply_batch,retry_at}','0')""")
+    db.commit()
+    def finish(rows,*_):
+        assert len(rows) == 2
+        return _generated(rows)
+    listing_replies.prepare_next(db, finish)
+    replies = client.get(today).json["orders"][0]["replies"]
+    assert replies["state"] == "ready" and len(replies["items"]) == 10
+    cursor.close()
+
+
+def test_listing_prompt_filters_pii_unsafe_and_unmatched_replies(monkeypatch):
+    from services import agent_review_reply_analysis
+    import json
+
+    def model(prompt, **context):
+        assert "user@example.com" not in prompt and context["business_id"] == "point"
+        return json.dumps({"reply_drafts":[dict(review_id="a",reply="Спасибо, что оценили стрижку!"),
+            dict(review_id="b",reply="Вернем деньги и дадим скидку."),dict(review_id="c",reply="Неверный отзыв.")]})
+    monkeypatch.setattr(agent_review_reply_analysis, "_default_review_generator", model)
+    rows = [dict(id="a",text="Хорошая стрижка user@example.com",rating=5),dict(id="b",text="Не понравилось",rating=2)]
+    assert agent_review_reply_analysis.draft_listing_replies(rows,"point","owner","run") == {"a":"Спасибо, что оценили стрижку!"}
