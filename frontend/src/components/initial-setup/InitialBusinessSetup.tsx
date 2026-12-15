@@ -1,4 +1,4 @@
-import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
+import { ServiceAnalysisNote, ServiceChangeReason, type ServiceAnalysis, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { SetupReply, SetupRunProgress, counted, setupRunState, setupSourceLabel, type SetupOpportunitySummary, type SetupProgressSource } from './SetupRunProgress';
 import { hasServiceEdit } from '@/components/dashboard/cardServicesLogic';
 import { ServiceProposals } from './ServiceProposals';
@@ -53,6 +53,7 @@ type Comparison = {
 };
 type OwnerBotLinks = { telegram?: string; max?: string };
 type Setup = {
+  service_ai?: ServiceAnalysis;
   business_id: string;
   revision: number;
   can_edit: boolean;
@@ -652,6 +653,7 @@ function SeoReplies({ state, send, busy, error }: {
         {state.seo_dirty ? 'Источники обновились. Повторите проверку.'
           : state.saved ? 'Каталог сохранён.' : variants > 0
             ? <>К согласованию — {counted(variants, 'правка', 'правки', 'правок')}.</> : 'Новых правок нет.'}</p>
+      {!state.seo_dirty && !state.saved && <ServiceAnalysisNote analysis={state.service_ai} />}
       {example && !state.seo_dirty && !state.saved && <div className="space-y-2 text-sm">
         <p className="break-words text-muted-foreground">Сейчас · {servicePreview(example.original, example.description)}</p>
         <p className="break-words">Предлагаем · {servicePreview(example.proposed || example.original, example.proposed_description || example.description)}</p>

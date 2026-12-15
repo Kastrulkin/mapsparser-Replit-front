@@ -183,6 +183,12 @@ class WordstatClient:
                 f"Яндекс.Вордстат временно недоступен. Попробуйте обновить SEO-ключи позже. detail={e}"
             ) from e
     
+    def get_regions_tree(self):
+        """Cloud exposes the canonical labels and identifiers used by topRequests."""
+        if self.api_key and self.folder_id:
+            return self._make_cloud_request("getRegionsTree", {})
+        return None
+
     def get_popular_queries(self, keywords: List[str], region: int = 225) -> Dict:
         """
         Получение популярных запросов

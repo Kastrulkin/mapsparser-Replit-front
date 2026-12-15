@@ -1,10 +1,11 @@
-import { ServiceChangeReason, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
+import { ServiceAnalysisNote, ServiceChangeReason, type ServiceAnalysis, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
 import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { businessResultHref } from '@/components/operator/businessResultHref';
 
 export type ListingReport = {
+  service_ai?: ServiceAnalysis;
   automatic?: boolean;
   title: string;
   address: string;
@@ -52,6 +53,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
     </p>}
     {services > 0 && <p>{ru ? `Проверили ${counted(services, 'услугу', 'услуги', 'услуг')}. ${changes ? `Подготовили ${counted(changes, 'правку', 'правки', 'правок')}.` : 'Новых правок нет.'}`
       : `Services checked · ${services}. Suggested edits · ${changes}.`}</p>}
+    {services > 0 && <ServiceAnalysisNote analysis={report.service_ai} ru={ru} />}
     {!servicePreview && example && <details open={confirmedAt ? undefined : true}>
       <summary className="min-h-11 cursor-pointer py-2 text-foreground underline decoration-border underline-offset-4">
         {ru ? `Пример правки · ${example.name}` : `Example edit · ${example.name}`}

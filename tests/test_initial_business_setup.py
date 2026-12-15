@@ -938,3 +938,68 @@ def test_saving_setup_preserves_a_saved_edit_omitted_from_seo_suggestions(pilot,
     setup._apply_service(cursor, row, 'owner', {}, dict(key=item['key']))
     cursor.execute("SELECT description,optimized_description FROM userservices WHERE id='s'")
     assert cursor.fetchone() == dict(description='Цена от 100 ₽.', optimized_description='Цена от 200 ₽.')
+
+
+@pytest.mark.parametrize('stale', [False, True])
+def test_service_editor_rechecks_branch_and_revision_before_saving(pilot, monkeypatch, stale):
+    from services import setup_service_editor, setup_service_job
+
+    _, conn = pilot
+    cursor = conn.cursor()
+    cursor.execute("""
+        ALTER TABLE users ADD COLUMN is_verified boolean DEFAULT true;
+        ALTER TABLE userservices ADD COLUMN external_id text;
+        ALTER TABLE cards RENAME COLUMN company_location_id TO registry_location;
+        ALTER TABLE cards ADD COLUMN company_location_id text, ADD COLUMN address text, ADD COLUMN overview jsonb;
+        CREATE TABLE journey_actions (id text,business_id text,entity_type text,action_type text,status text,
+                                      completed_at timestamptz,payload_json jsonb);
+        CREATE TABLE externalbusinessreviews (id text,business_id text,company_location_id text,source text,
+                                             is_current bool,text text,published_at timestamptz);
+        INSERT INTO cards (id,business_id,url,title,address,is_latest,company_location_id,overview) VALUES
+            ('selected','pilot-hamik','https://yandex.ru/maps/org/123456/','Хамик','Ереван',true,'loc',
+             '{"registration_check_id":"check"}');
+        INSERT INTO externalbusinessreviews VALUES
+            ('1','pilot-hamik','loc','yandex',true,'Ремонт двигателя. Цены.',now()),
+            ('2','pilot-hamik','other','yandex',true,'Ремонт двигателя. Сроки.',now()),
+            ('3','pilot-jinlian','loc','yandex',true,'Ремонт двигателя. Сроки.',now());
+    """)
+    cursor.execute('SELECT * FROM userservices WHERE business_id=%s ORDER BY id', (HAMIK,))
+    original_services = cursor.fetchall()
+    row = setup.init(cursor, HAMIK, 'registration')
+    row['data'].update(registration_check_id='check', seo_prepared=True, seo_dirty=False, service_ai=dict(state='pending'),
+                       services=[dict(key='one', original='Ремонт двигателя', keywords=[],
+                                      description='Ремонт двигателя. Согласуем смету перед началом работ.')])
+    setup.persist(cursor, row)
+    conn.commit()
+    monkeypatch.setattr(setup_service_job, '_next_scan', 0)
+    setup_service_job.enqueue_due(cursor)
+    job = claim_next_operator_async_job(cursor)
+    assert job['kind'] == setup_service_job.KIND
+    conn.commit()
+
+    def generate(prompt, *args):
+        if stale:
+            updated = setup.load(cursor, HAMIK, lock=True)
+            updated['data']['services'][0]['description'] = 'Правка владельца'
+            setup.persist(cursor, updated)
+            conn.commit()
+        return '{"edits":[{"id":"S01","action":"keep"}]}'
+
+    monkeypatch.setattr(setup_service_editor, '_generate', generate)
+    monkeypatch.setattr(setup_service_editor, 'regional_queries', lambda *_: {})
+    result = setup_service_job.run(conn, job)
+    saved = setup.load(cursor, HAMIK)['data']
+    if stale:
+        assert result['state'] == 'obsolete'
+        assert saved['services'][0]['description'] == 'Правка владельца'
+        cursor.execute("UPDATE operator_async_jobs SET status='cancelled' WHERE id=%s", (job['id'],))
+    else:
+        assert result['state'] == 'ready' and result['reviews'] == result['assessed'] == 1
+        assert saved['services'][0]['ai_edit'] == 'selected'
+        cursor.execute("UPDATE operator_async_jobs SET status='completed' WHERE id=%s", (job['id'],))
+    monkeypatch.setattr(setup_service_job, '_next_scan', 0)
+    setup_service_job.enqueue_due(cursor)
+    assert not claim_next_operator_async_job(cursor)
+    assert setup.load(cursor, HAMIK)['data']['service_ai']['state'] == ('fallback' if stale else 'ready')
+    cursor.execute('SELECT * FROM userservices WHERE business_id=%s ORDER BY id', (HAMIK,))
+    assert cursor.fetchall() == original_services

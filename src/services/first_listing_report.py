@@ -60,13 +60,15 @@ def _changes(services, *, prepare=True):
         change = dict(name=service['original'], before=service.get('description') or '',
                       proposed=service['proposed'], after=service['proposed_description'],
                       reason=service['reason'])
+        if service.get('ai_edit'):
+            change['ai_edit'] = service['ai_edit']
         if service.get('search_query'):
             change['search_query'] = service['search_query']
         changes.append(change)
     return changes
 
 
-def preview(cursor, business_id, payload, *, include_edits=False):
+def preview(cursor, business_id, payload, *, include_edits=False, include_inputs=False):
     cards = payload.get("evidence_ids", [])
     if len(cards) != 1:
         return None
@@ -74,10 +76,12 @@ def preview(cursor, business_id, payload, *, include_edits=False):
     cursor.execute("""
         SELECT c.title,c.address,c.url,c.company_location_id::text AS location,c.overview,
                c.created_at,s.data->>'registration_check_id' AS check_id,
+               s.data->'service_ai' AS service_ai,
                s.data->'services' AS drafts, s.data->>'seo_prepared' AS prepared,
                s.data->>'seo_dirty' AS dirty, s.provisional, reviews.*,
                (SELECT jsonb_agg(jsonb_build_object('original',u.name,'description',u.description,
-                         'proposed',u.optimized_name,'proposed_description',u.optimized_description) ORDER BY u.id)
+                         'proposed',u.optimized_name,'proposed_description',u.optimized_description,
+                         'service_id',u.id,'external_id',to_jsonb(u)->>'external_id','source',to_jsonb(u)->>'source') ORDER BY u.id)
                 FROM userservices u WHERE u.business_id=c.business_id AND u.is_active IS NOT FALSE
                 AND NULLIF(BTRIM(u.name),'') IS NOT NULL) AS saved
         FROM (SELECT c.* """ + _CARD + """ AND c.id=%s) c
@@ -115,30 +119,54 @@ def preview(cursor, business_id, payload, *, include_edits=False):
     version = sha256(json.dumps(card_evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     if version != payload["offer"]["version"]:
         return None
+    ai = row.get('service_ai') if row['check_id'] else payload.get('service_ai')
+    menu = []
+    menu_version = None
+    if not row['check_id'] and (include_inputs or ai):
+        menu = [dict(item, previous_name=item.get('proposed'), previous_description=item.get('proposed_description'))
+                for item in services if item.get('source') in ('yandex_maps', 'yandex_business')
+                and (item.get('external_id') or '').strip()][:120]
+        menu_version = sha256(json.dumps([version, menu], sort_keys=True, ensure_ascii=False).encode()).hexdigest()
+        if (ai and menu_version == ai.get('menu_version') and ai.get('menu')
+                and [i['service_id'] for i in menu] == [i.get('service_id') for i in ai['menu']]):
+            services = ai['menu']
+        else:
+            ai = None
     changes = _changes(services, prepare=bool(row["check_id"]))
-    example = max(changes, key=lambda item: (bool(item.get('search_query')), item['name'] != item['proposed'],
+    example = max(changes, key=lambda item: (bool((item.get('search_query') or {}).get('region_id')),
+                                             bool(item.get('ai_edit')), bool(item.get('search_query')), item['name'] != item['proposed'],
                                              not item['before']), default=None)
     result = {key: row[key] for key in ("title", "address", "texts", "unanswered", "priority")}
     result.update(listing_date=row["created_at"].isoformat() if row["created_at"] else None,
                   services=len(services), changes=len(changes),
                   example=example, seo_revision=service_seo.REVISION)
+    if ai:
+        result['service_ai'] = {key: ai[key] for key in ('state', 'reviews', 'assessed', 'written', 'selected',
+                                                        'sites', 'city', 'regional') if key in ai}
     evidence = [business_id, cards, row["check_id"], row["location"], row["url"],
                 row["review_version"], services, result]
     proof = sha256(json.dumps(evidence, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
     preview_data = {"report": result, "proof": proof}
+    if include_inputs and not row['check_id']:
+        preview_data.update(menu=menu, menu_version=menu_version)
     if include_edits:
         # Only setup changes are bound to this exact Yandex check. Saved services
         # from other sources require separate provider and external-id checks.
-        preview_data.update(edits=changes if row["check_id"] else None, listing_url=row["url"])
+        # A legacy AI menu has also passed the source, external-id and current-menu checks above.
+        preview_data.update(edits=changes if row['check_id'] or ai else None, listing_url=row['url'])
     return preview_data
 
 
 def current_service_summary(cursor, business_id, payload):
     """Upgrade the service section of older automatic reports without changing proof or review history."""
     result = payload['result']
-    if not result.get('automatic') or result.get('seo_revision') == service_seo.REVISION:
+    if not result.get('automatic'):
         return result
     latest = preview(cursor, business_id, payload)
     if not latest or any(latest['report'][key] != result.get(key) for key in ('title', 'address')):
         return dict(result, services=0, changes=0, example=None)
-    return {**result, **{key: latest['report'][key] for key in ('services', 'changes', 'example', 'seo_revision')}}
+    refreshed = {**result, **{key: latest['report'][key] for key in ('services', 'changes', 'example', 'seo_revision')}}
+    refreshed.pop('service_ai', None)
+    if latest['report'].get('service_ai'):
+        refreshed['service_ai'] = latest['report']['service_ai']
+    return refreshed

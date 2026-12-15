@@ -50,7 +50,7 @@ def search_label(name, text):
     return _sentence(lead)
 
 
-def _query_for(name, keywords, description):
+def query_for(name, keywords, description):
     """A measured phrase must identify the service. A query never supplies a fact."""
     title = _words(name)
     expanded = _words(search_label(name, description))
@@ -72,8 +72,11 @@ def _query_for(name, keywords, description):
             continue
         matches.append(query)
     if matches:
-        best = max(matches, key=lambda q: (len(_words(q['text'])), q['views']))
-        return {key: best.get(key) for key in ('text', 'views', 'dated')}
+        best = max(matches, key=lambda q: (bool(q.get('region_id')), len(_words(q['text'])), q['views']))
+        evidence = {key: best.get(key) for key in ('text', 'views', 'dated')}
+        if best.get('region') and best.get('region_id'):
+            evidence.update(region=best['region'], region_id=best['region_id'])
+        return evidence
 
 
 def _legacy(name, before, after):
@@ -128,7 +131,9 @@ def _rewrite(name, text, query):
             keep.append(part)
     if not keep:
         return name, text, []
-    if proposed != name and _key(keep[0]) == _key(proposed) and len(keep) > 1:
+    if _key(keep[0]) == _key(proposed) and len(keep) > 1:
+        if proposed == name:
+            reasons.append('Убрали повтор названия, чтобы сразу показать условия услуги.')
         keep.pop(0)
     first = _sentence(_INTRO.sub('', keep[0]))
     # Keep the measured wording at the start and surface real alternatives in the title.
@@ -202,7 +207,7 @@ def _review(item, prepare):
     result.pop('search_query', None)
     if not name or item.get('price_conflict'):
         return result
-    query = _query_for(name, item.get('keywords'), before)
+    query = query_for(name, item.get('keywords'), before)
     legacy = _legacy(name, before, after)
     source = before or _own_description(item)
     if legacy or (prepare and not item.get('seo_revision') and not _changed(name, before, proposed, after)):

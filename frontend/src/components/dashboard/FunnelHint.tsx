@@ -212,7 +212,8 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const pending = Boolean(first && first.status !== 'completed');
   const batch = first?.replies;
   const drafting = batch?.state === 'pending' || batch?.state === 'preparing';
-  const watchStatus = (pending && !first?.preview) || drafting;
+  const serviceCheck = first?.result?.service_ai?.state;
+  const watchStatus = (pending && !first?.preview) || drafting || serviceCheck === 'queued' || serviceCheck === 'pending';
   const hasResult = Boolean(first?.result);
   const requested = data?.orders.some(order => order.offer.publication && order.status !== 'completed') ?? false;
   const phase = !first ? null : pending ? 'pending'

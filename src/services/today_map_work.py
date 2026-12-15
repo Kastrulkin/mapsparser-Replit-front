@@ -73,7 +73,7 @@ def _version(data):
 
 def _edit_fields(change):
     # Changing an explanation or a Wordstat snapshot alone must not reopen a completed order.
-    return {key: value for key, value in change.items() if key not in ('reason', 'search_query')}
+    return {key: value for key, value in change.items() if key not in ('reason', 'search_query', 'ai_edit')}
 
 
 def _offer_version(offer):

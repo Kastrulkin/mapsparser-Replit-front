@@ -2,6 +2,7 @@ import type { RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMa
 import { setupRunState } from './SetupRunProgress';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from '@/services/api';
+import type { ServiceAnalysis } from './ServiceChangeReason';
 import type { ServiceProposal } from './ServiceProposals';
 
 type Keyword = { text: string; views: number | null; source: string; dated: string };
@@ -54,6 +55,7 @@ export type Setup = {
   services: ServiceProposal[];
   seo_dirty: boolean;
   seo_prepared: boolean;
+  service_ai?: ServiceAnalysis;
   draft_status?: string | null;
   draft_ready?: boolean;
   saved: boolean;
@@ -127,15 +129,16 @@ export function useInitialBusinessSetup(businessId: string | null, active: boole
   const state = context && data?.setup?.business_id === context ? data.setup : null;
   const registrationCheck = context && data?.registration_map_check?.business_id === context ? data.registration_map_check : undefined;
   const { reading, working } = setupRunState(state);
-  const polling = working || registrationCheck?.status === 'running' || registrationCheck?.result?.details_status === 'running';
+  const checkingServices = !state?.saved && !state?.seo_dirty && ['pending', 'queued'].includes(state?.service_ai?.state || '');
+  const polling = checkingServices || working || registrationCheck?.status === 'running' || registrationCheck?.result?.details_status === 'running';
   useEffect(() => {
     if (!context || !polling || busy) return;
     const controller = new AbortController();
     const interval = window.setInterval(() => {
       if (!inFlight.current) void refresh(controller.signal);
-    }, 2500);
+    }, checkingServices && !working ? 10000 : 2500);
     return () => { window.clearInterval(interval); controller.abort(); };
-  }, [context, polling, busy, refresh]);
+  }, [context, polling, busy, refresh, checkingServices, working]);
 
   const send = async (action: Action) => {
     if (!context || inFlight.current) return false;

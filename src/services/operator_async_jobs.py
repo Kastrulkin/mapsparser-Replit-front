@@ -508,6 +508,9 @@ def process_next_operator_async_job(*, background: bool = False, background_only
         cleanup_audio(claim_db.conn.cursor())
         recover_stale_operator_async_jobs(claim_db.conn.cursor())
         claimed = claim_next_operator_async_job(claim_db.conn.cursor(), background=background, background_only=background_only)
+        if not claimed and not background and not background_only:
+            from services.setup_service_job import enqueue_due
+            enqueue_due(claim_db.conn.cursor())
         claim_db.conn.commit()
     except Exception:
         claim_db.conn.rollback()
@@ -588,6 +591,11 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             result = process_source(claimed)
             status = "failed" if result.get("state") == "unavailable" else "completed"
             stage, progress = "Чтение источника проверено", 100
+        elif kind == 'initial_setup_seo':
+            from services.setup_service_job import process
+            result = process(claimed)
+            status = 'cancelled' if result['state'] == 'obsolete' else 'completed'
+            stage, progress = 'Проверка вариантов услуг завершена', 100
         elif kind == "initial_setup_draft":
             from services.initial_business_setup import process_draft
             result = process_draft(claimed)

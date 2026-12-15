@@ -308,7 +308,7 @@ def mark_branch_workspace(cursor, business_id):
     from services import journey_pilot
     flags = {'branch_workspace_pilot': True}
     # The registration worker does not inherit the web process's pilot settings.
-    if journey_pilot.matches(business_id):
+    if journey_pilot.matches(business_id) or os.getenv('LOCALOS_FUNNEL_HINTS_BUSINESS_ID', '').strip() == '*':
         flags['registration_details_enabled'] = True
     if any(not row['data'].get(key) for key in flags):
         row['data'].update(flags)
@@ -908,6 +908,8 @@ def prepare_seo(cursor, row, profile, *, live_wordstat=True):
     if category:
         keywords = _wordstat(cursor, row['business_id'], {'name': category}, city, search)
         category_keywords = keywords or _local_topics(category, city, 'Вид деятельности')
+    if proposals and not row.get('provisional') and not row['data'].get('saved'):
+        row['data']['service_ai'] = {'state': 'pending'}
     row['data'].update(services=proposals, seo_revision=service_seo.REVISION, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
                        seo_profile_scope=fingerprint(profile.get('name'), profile.get('city'), profile.get('business_type')))
     return len(services) > MAX_ANALYZED_SERVICES
@@ -1080,6 +1082,7 @@ def status(cursor, row, profile, can_edit):
 
     return {'business_id': row['business_id'], 'revision': row['revision'], 'origin': row['origin'], 'can_edit': can_edit,
             'provisional': row['provisional'], 'profile': {k: profile.get(k) for k in CURRENT_FIELDS},
+            'service_ai': {k: v for k, v in (data.get('service_ai') or {}).items() if k != 'job_id'},
             'sources': sources, 'services': _service_review_items(cursor, row), 'seo_dirty': bool(data.get('seo_dirty')),
             'seo_prepared': bool(data.get('seo_prepared')), 'saved': _cabinet_saved(row, profile),
             'started': bool(data.get('started')), 'activity_type': data.get('activity_type'),

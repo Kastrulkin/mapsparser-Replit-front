@@ -306,11 +306,17 @@ it('shows only substantive edits with dated evidence and keeps unchanged service
   expect(screen.queryByRole('button', { name: 'Показать варианты услуг' })).not.toBeInTheDocument();
   const changed = { ...original, key: 'changed', original: 'Ремонт', proposed: 'Кузовной ремонт',
     description: 'Кузовной ремонт. Смета после осмотра.', proposed_description: 'Смета после осмотра.',
-    reason: 'Вынесли тип ремонта в название.', search_query: { text: 'кузовной ремонт', views: 23, dated: '2026-07-08' } };
-  view.rerender(pending({ ...ready, services: [original, changed] }));
+    reason: 'Вынесли тип ремонта в название.', search_query: { text: 'кузовной ремонт', views: 23, dated: '2026-07-08', region: 'Ереван' } };
+  view.rerender(pending({ ...ready, service_ai: {
+    state: 'ready', assessed: 2, reviews: 12, city: 'Ереван', regional: 1, sites: 0,
+  }, services: [original, changed] }));
   expect(screen.getByText(/К согласованию — 1 правка/)).toBeVisible();
   expect(screen.getByText('Вынесли тип ремонта в название.')).toBeVisible();
   expect(screen.getByText('08.07.2026')).toBeVisible();
+  fireEvent.click(screen.getByText('Что учли при проверке услуг'));
+  expect(screen.getByText('ИИ проверил 2 услуги.')).toBeVisible();
+  expect(screen.getByText('Wordstat · Ереван · 1 услуга')).toBeVisible();
+  expect(screen.getByText('Подтверждённых данных с сайта нет.')).toBeVisible();
   fireEvent.click(screen.getByRole('button', { name: 'Показать варианты услуг' }));
   const dialog = within(screen.getByRole('dialog'));
   expect(dialog.queryByText('Полировка')).not.toBeInTheDocument();
