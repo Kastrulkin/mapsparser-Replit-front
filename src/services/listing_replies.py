@@ -94,7 +94,10 @@ def prepare_next(conn, generate=None):
           AND a.status='completed' AND a.completed_at IS NOT NULL AND a.payload_json->>'result_proof' IS NOT NULL
           AND (a.payload_json->'result'->>'unanswered')::integer>0
           AND (%s OR a.business_id=%s)
-          AND COALESCE(a.payload_json->'reply_batch'->>'state','pending') IN ('pending','preparing')
+          AND (COALESCE(a.payload_json->'reply_batch'->>'state','pending') IN ('pending','preparing')
+               OR (a.payload_json->'reply_batch'->>'state'='failed'
+                   AND a.payload_json->'reply_batch'->>'prompt_version' IS NULL
+                   AND a.payload_json->'reply_batch'->>'attempts'='3'))
           AND COALESCE((a.payload_json->'reply_batch'->>'retry_at')::double precision,0) <= extract(epoch FROM now())
           AND EXISTS (SELECT 1 FROM journey_action_events e WHERE e.action_id=a.id AND e.command='accept'
                       AND e.event_type=a.entity_type AND e.actor_id=a.user_id AND e.to_status='ready')
@@ -111,6 +114,12 @@ def prepare_next(conn, generate=None):
     rows = _rows(cursor, business, payload, batch.get("selection"))
     batch.setdefault("selection", {row["id"]: row["revision"] for row in rows})
     needed = [row for row in rows if not row.get("draft_id")]
+    if batch.get("prompt_version") is None:
+        # A partially completed v1 batch may retry its missing drafts with the new prompt.
+        # Preserve the original selection, edits, and bounded retry counter for subsequent ticks.
+        if batch.get("attempts"):
+            batch["previous_attempts"] = batch.pop("attempts")
+        batch["prompt_version"] = "v2"
     if not needed or batch.get("attempts", 0) >= 3:
         batch.update(state="failed" if needed else "ready")
         _save(cursor, action["id"], batch)
@@ -135,17 +144,19 @@ def prepare_next(conn, generate=None):
         return
     rows = _rows(cursor, business, current["payload_json"], batch["selection"], lock=True)
     missing = False
+    used = {row["reply"] for row in rows if row.get("draft_id")}
     for row in rows:
         if row.get("draft_id"):
             continue
         reply = replies.get(row["id"])
-        if not reply:
+        if not reply or reply in used:
             missing = True
             continue
+        used.add(reply)
         cursor.execute("""INSERT INTO reviewreplydrafts
             (id,business_id,review_id,user_id,source,rating,author_name,review_text,generated_text,
             status,tone,prompt_key,prompt_version,created_at,updated_at)
-            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'draft','professional','listing_report','v1',NOW(),NOW())
+            VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,'draft','professional','listing_report','v2',NOW(),NOW())
             ON CONFLICT (review_id) DO NOTHING""",
             (str(uuid.uuid4()),business,row["id"],action["user_id"],row["source"],row["rating"],
              row["author_name"],row["text"],reply))

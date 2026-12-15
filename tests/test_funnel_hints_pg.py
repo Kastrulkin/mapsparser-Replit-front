@@ -621,8 +621,33 @@ def test_listing_prompt_filters_pii_unsafe_and_unmatched_replies(monkeypatch):
 
     def model(prompt, **context):
         assert "user@example.com" not in prompt and context["business_id"] == "point"
-        return json.dumps({"reply_drafts":[dict(review_id="a",reply="Спасибо, что оценили стрижку!"),
-            dict(review_id="b",reply="Вернем деньги и дадим скидку."),dict(review_id="c",reply="Неверный отзыв.")]})
+        batch = json.loads(prompt.split("INPUT_JSON:\n")[1])["reviews"]
+        assert [item["review_id"] for item in batch] == ["R01", "R02"]
+        return json.dumps({"reply_drafts":[dict(review_id="R02",reply="Вернем деньги и дадим скидку."),
+            dict(review_id="R03",reply="Неверный отзыв."),dict(review_id="R01",reply="Спасибо, что оценили стрижку!")]})
     monkeypatch.setattr(agent_review_reply_analysis, "_default_review_generator", model)
     rows = [dict(id="a",text="Хорошая стрижка user@example.com",rating=5),dict(id="b",text="Не понравилось",rating=2)]
     assert agent_review_reply_analysis.draft_listing_replies(rows,"point","owner","run") == {"a":"Спасибо, что оценили стрижку!"}
+
+
+def test_partial_legacy_batch_resumes_exact_missing_drafts_once(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    client.post(chat, json=accept)
+    listing_replies.prepare_next(db, lambda rows, *_: _generated(rows[:1]))
+    cursor = db.cursor()
+    with cursor:
+        cursor.execute("""UPDATE journey_actions SET payload_json=jsonb_set(payload_json,'{reply_batch}',
+            ((payload_json->'reply_batch') - 'prompt_version') || '{"attempts":3,"state":"failed","retry_at":0}'::jsonb)""")
+        cursor.execute("UPDATE reviewreplydrafts SET edited_text='Ответ владельца', status='edited'")
+    db.commit()
+
+    def finish(rows, *_):
+        assert len(rows) == 9
+        return _generated(rows)
+
+    listing_replies.prepare_next(db, finish)
+    listing_replies.prepare_next(db, lambda *_: pytest.fail("done"))
+    batch = client.get(today).json["orders"][0]["replies"]
+    assert batch["state"] == "ready" and len(batch["items"]) == 10
+    assert any(item["reply"] == "Ответ владельца" for item in batch["items"])
