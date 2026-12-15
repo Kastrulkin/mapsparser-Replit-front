@@ -43,7 +43,11 @@ def enqueue_due(cursor):
                (s.data->'service_ai' IS NULL AND
                   (s.data->>'registration_check_id' IS NOT NULL OR
                    (s.data->'completion'->>'status' IN ('ready','needs_attention')
-                    AND s.data->'completion'->'stages'->'seo'->>'processed' IS NOT NULL))) OR
+                    AND s.data->'completion'->'stages'->'seo'->>'processed' IS NOT NULL
+                    AND EXISTS (SELECT 1 FROM operator_async_jobs request
+                                WHERE request.business_id=s.business_id AND request.kind='initial_setup_complete'
+                                AND request.payload_json->>'include_service_demand'='true'
+                                AND request.status IN ('completed','waiting_for_review'))))) OR
                (s.data->'service_ai'->>'state'='ready' AND s.data->'service_ai'->>'coverage_version' IS NULL
                 AND s.data->>'registration_check_id' IS NOT NULL
                 AND EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=s.business_id
@@ -52,7 +56,8 @@ def enqueue_due(cursor):
           AND NOT EXISTS (SELECT 1 FROM operator_async_jobs j WHERE j.business_id=s.business_id
               AND j.kind IN ('initial_setup_source','initial_setup_draft','initial_setup_reviews','initial_setup_seo','initial_setup_complete')
               AND j.status IN ('running','queued'))
-        ORDER BY s.updated_at DESC LIMIT 1 FOR UPDATE OF s SKIP LOCKED""")
+        ORDER BY (s.data->'service_ai'->>'state'='ready') DESC NULLS LAST, s.updated_at DESC
+        LIMIT 1 FOR UPDATE OF s SKIP LOCKED""")
     target = cursor.fetchone()
     if target:
         key = 'setup:' + str(target['revision'])

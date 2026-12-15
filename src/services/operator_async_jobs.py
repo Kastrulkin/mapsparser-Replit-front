@@ -105,6 +105,10 @@ def create_operator_async_job(
     next_attempt_at: datetime | None = None,
 ) -> dict[str, Any]:
     job_id = str(uuid.uuid4())
+    if kind == 'initial_setup_complete':
+        # A new setup request can include the regional pass. Old saved drafts
+        # must not be bulk-resubmitted just because the release is installed.
+        payload = dict(payload, include_service_demand=True)
     cursor.execute(
         """
         INSERT INTO operator_async_jobs (
