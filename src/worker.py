@@ -1,6 +1,7 @@
 import time
 import uuid
 import json
+import logging
 import re
 import os
 import traceback
@@ -2324,6 +2325,15 @@ def _run_card_automation_if_due() -> None:
             db.conn.rollback()
         except Exception:
             pass
+        # Finish local reports whose source data arrived after consent, independently of notifications.
+        if _env_bool("LOCALOS_FUNNEL_HINTS_ENABLED", False):
+            try:
+                from services.funnel_hints import reconcile_listing_reports
+                reconcile_listing_reports(db.conn.cursor())
+                db.conn.commit()
+            except Exception:
+                db.conn.rollback()
+                logging.getLogger(__name__).exception("Unable to reconcile listing reports")
         digest_messages = collect_due_telegram_digest_messages(db.conn)
         for digest in digest_messages:
             telegram_id = str(digest.get("telegram_id") or "").strip()

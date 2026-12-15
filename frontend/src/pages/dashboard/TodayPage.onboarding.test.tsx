@@ -263,6 +263,23 @@ describe('First listing request on Today', () => {
     expect(api).toHaveBeenCalledTimes(3);
   });
 
+  it('loads an automatic result when returning to an already open Today, without a staff action', async () => {
+    flags.funnelHints = true;
+    const api = vi.mocked(newAuth.makeRequest);
+    api.mockResolvedValueOnce(today)
+      .mockResolvedValueOnce({ orders: [], can_manage: false, offer: order.offer })
+      .mockResolvedValueOnce({ orders: [{ ...confirmed, result: { ...confirmed.result, automatic: true } }],
+        can_manage: false, offer: next });
+    renderPage();
+    expect(await screen.findByRole('button', { name: 'Посмотреть и поручить' })).toBeVisible();
+    fireEvent(document, new Event('visibilitychange'));
+    expect(await screen.findByText('Разбор готов')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Подготовим 10 ответов на отзывы' })).toBeVisible();
+    expect(screen.queryByText('Разбор подтверждён')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Взять в работу' })).toBeNull();
+    expect(api.mock.calls.every(([, options]) => !options?.method || options.method === 'GET')).toBe(true);
+  });
+
   it('only allows staff to confirm the reviewed version, never a generic completed status', async () => {
     flags.funnelHints = true;
     const api = vi.mocked(newAuth.makeRequest);

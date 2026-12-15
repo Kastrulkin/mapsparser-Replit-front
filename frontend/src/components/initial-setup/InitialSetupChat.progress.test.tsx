@@ -228,12 +228,16 @@ it('corrects a fact before confirming the new version of the list', async () => 
   });
 });
 
-it('accepts the first assignment inside chat with prepared changes, only after confirmation', async () => {
+it.each([false, true])('accepts the first assignment inside chat only after confirmation (automatic %s)', async automatic => {
   window.localStorage.setItem('language', 'ru');
   const request = vi.mocked(newAuth.makeRequest);
   const offer = { kind: 'review_first_results', count: 1, version: 'a'.repeat(64) };
   request.mockResolvedValueOnce({ offer, orders: [] }).mockResolvedValue({
-    offer: null, orders: [{ id: 'first', status: 'ready', revision: 1, offer }],
+    offer: null, orders: [automatic ? {
+      id: 'first', status: 'completed', revision: 3, offer, requires_report: true,
+      result: { title: 'Оливер', address: 'Савушкина, 127', texts: 74, unanswered: 34, priority: 3,
+        services: 63, changes: 1, automatic: true, confirmed_at: '2026-12-15T10:00:00Z' },
+    } : { id: 'first', status: 'ready', revision: 1, offer }],
   });
   let phase = 'running';
   vi.mocked(api.get).mockImplementation(async path => {
@@ -265,13 +269,19 @@ it('accepts the first assignment inside chat with prepared changes, only after c
   expect(request).toHaveBeenCalledTimes(1);
   fireEvent.click(open);
   fireEvent.click(within(screen.getByRole('dialog')).getByText('Поручить LocalOS'));
-  expect(await screen.findByText('Поручение принято')).toBeVisible();
+  expect(await screen.findByText(automatic ? 'Разбор готов' : 'Поручение принято')).toBeVisible();
   expect(request).toHaveBeenCalledWith('/operator/funnel-hints?business_id=check&surface=progress', expect.objectContaining({
     method: 'POST', body: JSON.stringify({ action: 'accept', kind: offer.kind, version: offer.version }),
   }));
+  if (automatic) {
+    expect(screen.getByText(/Из 74 отзывов без ответа — 34/)).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Перейти на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today?business_id=check');
+    expect(screen.queryByText('Поручение принято')).toBeNull();
+    expect(request).toHaveBeenCalledTimes(2);
+  }
   view.unmount();
   const restored = render(chat());
-  expect(await screen.findByText('Поручение принято')).toBeVisible();
+  expect(await screen.findByText(automatic ? 'Разбор готов' : 'Поручение принято')).toBeVisible();
   expect(screen.queryByRole('button', { name: 'Посмотреть и поручить' })).not.toBeInTheDocument();
   expect(request.mock.calls.filter(([, options]) => options?.method === 'POST')).toHaveLength(1);
   restored.unmount();

@@ -282,9 +282,10 @@ def overview(cursor, business_id, user, surface):
 
 def _event(cursor, action_id, actor_id, command, before, after, revision):
     cursor.execute("""INSERT INTO journey_action_events
-        (id,action_id,event_type,command,from_status,to_status,actor_id,idempotency_key)
-        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)""",
-        (str(uuid.uuid4()), action_id, ENTITY, command, before, after, actor_id, f"funnel-work:{revision}"))
+        (id,action_id,event_type,command,from_status,to_status,actor_id,idempotency_key,actor_type,surface)
+        VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+        (str(uuid.uuid4()), action_id, ENTITY, command, before, after, actor_id, f"funnel-work:{revision}",
+         "system" if actor_id is None else "user", "system" if actor_id is None else "web"))
 
 
 def change(cursor, business_id, user, surface, command):
@@ -332,6 +333,46 @@ def change(cursor, business_id, user, surface, command):
          Json({"screen": "today"}), Json(payload),
          f"{ENTITY}:{business_id}:{kind}"))
     _event(cursor, action_id, user_id, "accept", None, "ready", 1)
+    if payload.get("requires_report"):
+        _complete_listing(cursor, business_id, action_id, payload, 1)
+
+
+def _complete_listing(cursor, business_id, action_id, payload, revision):
+    # The caller owns a newly inserted or locked ready request. No provider writes.
+    preview = first_listing_report.preview(cursor, business_id, payload)
+    if not preview:
+        return False
+    evidence = {"result": {**preview["report"], "automatic": True}, "result_proof": preview["proof"]}
+    _record_step(cursor, action_id, None, "start_report", "ready", "in_progress", revision, {})
+    _record_step(cursor, action_id, None, "complete_report", "in_progress", "completed", revision + 1, evidence)
+    return True
+
+
+def reconcile_listing_reports(cursor):
+    """Retry accepted reports after parsing. Skip staff-owned, blocked and cancelled work."""
+    if not enabled():
+        return 0
+    scope = os.getenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "").strip()
+    # Rotate across pending branches so a few incomplete listings cannot stall the rest.
+    cursor.execute("""SELECT id, business_id, payload_json, version FROM journey_actions
+        WHERE entity_type=%s AND flow_type='work_journal' AND action_type='review_first_results'
+          AND status='ready' AND completed_at IS NULL
+          AND (%s OR business_id=%s)
+          AND payload_json->'offer'->>'kind'='review_first_results'
+          AND payload_json->'offer'->>'version' IS NOT NULL
+          AND EXISTS (SELECT 1 FROM journey_action_events e WHERE e.action_id=journey_actions.id
+                      AND e.command='accept' AND e.to_status='ready' AND e.event_type=journey_actions.entity_type
+                      AND e.actor_id=journey_actions.user_id)
+        ORDER BY random() LIMIT 12 FOR UPDATE SKIP LOCKED""", (ENTITY, scope in ("", "*"), scope))
+    pending = cursor.fetchall()
+    completed = 0
+    for row in pending:
+        business_id = row["business_id"]
+        if not allowed_scope(business_id) or not _report_enabled(business_id):
+            continue
+        if _complete_listing(cursor, business_id, row["id"], row["payload_json"], row["version"]):
+            completed += 1
+    return completed
 
 
 def _set_status(cursor, business_id, user_id, kind, command):
@@ -353,9 +394,16 @@ def _set_status(cursor, business_id, user_id, kind, command):
         if not preview or command.get("proof") != preview["proof"]:
             raise Conflict("Разбор изменился или данные ещё не готовы. Проверьте результат заново.")
         evidence = {"result": preview["report"], "result_proof": preview["proof"]}
+    _record_step(cursor, action_id, user_id, "confirm_report" if evidence else "set_status",
+                 row["status"], status, row["version"], evidence)
+
+
+def _record_step(cursor, action_id, actor_id, command, before, status, revision, evidence):
     cursor.execute("""UPDATE journey_actions SET status=%s, version=version+1, updated_at=NOW(),
         payload_json=payload_json || %s::jsonb,
-        completed_at=CASE WHEN %s='completed' THEN NOW() ELSE NULL END WHERE id=%s""",
-        (status, Json(evidence), status, action_id))
-    _event(cursor, action_id, user_id, "confirm_report" if evidence else "set_status",
-           row["status"], status, row["version"] + 1)
+        completed_at=CASE WHEN %s='completed' THEN NOW() ELSE NULL END
+        WHERE id=%s AND status=%s AND version=%s""",
+        (status, Json(evidence), status, action_id, before, revision))
+    if cursor.rowcount != 1:
+        raise Conflict("Статус поручения изменился. Обновите список.")
+    _event(cursor, action_id, actor_id, command, before, status, revision + 1)

@@ -4,6 +4,7 @@ import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { businessResultHref } from '@/components/operator/businessResultHref';
 
 export type ListingReport = {
+  automatic?: boolean;
   title: string;
   address: string;
   listing_date?: string | null;
@@ -26,7 +27,9 @@ export function FirstListingReport({ report, confirmedAt, business, ru }: {
   return <section className="min-w-0 space-y-2 break-words text-sm leading-6">
     {confirmedAt && <div role="status" className="flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground">
       <CircleCheck aria-hidden="true" className="size-4 text-foreground" />
-      {ru ? 'Разбор подтверждён' : 'Review confirmed'}
+      {report.automatic
+        ? (ru ? 'Разбор готов' : 'Report ready')
+        : (ru ? 'Разбор подтверждён' : 'Review confirmed')}
       <time dateTime={confirmedAt}>{timestamp}</time>
     </div>}
     <h3 className="text-base font-normal text-foreground">

@@ -168,6 +168,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const [dismissal, setDismissal] = useState<{ offer: Offer; action: 'later' | 'hide' } | null>(null);
   const lifetime = useRef<AbortController | null>(null);
   const polling = useRef<AbortController | null>(null);
+  const listingChannel = useRef<BroadcastChannel | null>(null);
   const queue = useRef<HTMLDivElement | null>(null);
   const undo = useRef<HTMLButtonElement | null>(null);
   const reviewButton = useRef<HTMLButtonElement | null>(null);
@@ -178,11 +179,19 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   useEffect(() => {
     const controller = new AbortController();
     lifetime.current = controller;
+    // A request accepted in the chat panel or a separate tab can finish before the first read.
+    if ((surface === 'today' || surface === 'progress') && typeof BroadcastChannel !== 'undefined') {
+      listingChannel.current = new BroadcastChannel(`localos:listing:${business}`);
+    }
     void newAuth.makeRequest(url, { signal: controller.signal })
-      .then((next: Payload) => { if (!controller.signal.aborted) setData(next); })
-      .catch(() => { if (!controller.signal.aborted) setData(null); });
-    return () => controller.abort();
-  }, [url]);
+      .then((next: Payload) => { if (!controller.signal.aborted) setData(current => current === undefined ? next : current); })
+      .catch(() => { if (!controller.signal.aborted) setData(current => current === undefined ? null : current); });
+    return () => {
+      controller.abort();
+      listingChannel.current?.close();
+      listingChannel.current = null;
+    };
+  }, [url, surface, business]);
 
   const first = data?.orders.find(order => order.requires_report && (order.result || order.status !== 'completed'));
   // Keep the next step attached to its verified report even when Today has a higher priority.
@@ -198,9 +207,10 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   }, [onListingReview, phase, data]);
 
   useEffect(() => {
-    if (!watchStatus || busy || review) return;
-    const refresh = async () => {
-      if (document.hidden || polling.current) return;
+    if ((!watchStatus && surface !== 'today') || busy || review) return;
+    const refresh = async (changed = false) => {
+      if (changed) polling.current?.abort();
+      else if (document.hidden || polling.current) return;
       const controller = new AbortController();
       polling.current = controller;
       try {
@@ -214,15 +224,20 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
         if (polling.current === controller) polling.current = null;
       }
     };
-    const timer = window.setInterval(refresh, 12000);
-    document.addEventListener('visibilitychange', refresh);
+    const channel = listingChannel.current;
+    const onAccepted = () => void refresh(true);
+    const onVisible = () => void refresh();
+    const timer = watchStatus ? window.setInterval(onVisible, 12000) : undefined;
+    channel?.addEventListener('message', onAccepted);
+    document.addEventListener('visibilitychange', onVisible);
     return () => {
       polling.current?.abort();
       polling.current = null;
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', refresh);
+      channel?.removeEventListener('message', onAccepted);
+      document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [url, watchStatus, busy, review]);
+  }, [url, surface, watchStatus, busy, review]);
 
   async function change(command: Record<string, unknown>) {
     const controller = lifetime.current;
@@ -236,6 +251,9 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
       });
       if (controller.signal.aborted) return false;
       setData(next);
+      if (command.action === 'accept' && command.kind === 'review_first_results') {
+        listingChannel.current?.postMessage('accepted');
+      }
       return true;
     } catch (error) {
       if (!controller.signal.aborted) {
@@ -374,6 +392,10 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
             {!review.branch && evidenceLabel(review, ru) && <p className="text-sm text-muted-foreground">{evidenceLabel(review, ru)}</p>}
             {review.kind === 'plan_consultation'
               ? <p className="text-sm text-muted-foreground">{ru ? 'Можно сравнить цены и условия прямо сейчас или попросить нас подобрать тариф.' : 'Compare prices and terms now, or ask us to suggest a plan.'}</p>
+              : review.kind === 'review_first_results' && review.branch
+              ? <p className="text-sm text-muted-foreground">{ru
+                ? 'Разбор появится здесь и на «Сегодня». На карте ничего не изменим.'
+                : 'The report will appear here and on Today. Your listing will stay unchanged.'}</p>
               : <p className="text-sm text-muted-foreground">{surface === 'today'
                 ? (ru ? 'Статус поручения появится на «Сегодня».' : 'Follow the request on Today.')
                 : (ru ? 'Статус поручения появится здесь и на «Сегодня».' : 'Follow the request here and on Today.')}</p>}

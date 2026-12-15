@@ -51,7 +51,8 @@ def local_funnel(monkeypatch):
                 CREATE UNIQUE INDEX active_work ON journey_actions(dedupe_key)
                     WHERE status IN ('ready','in_progress','waiting','blocked');
                 CREATE TEMP TABLE journey_action_events (id UUID PRIMARY KEY,action_id UUID,event_type TEXT,command TEXT,
-                    from_status TEXT,to_status TEXT,actor_id TEXT,idempotency_key TEXT,UNIQUE(action_id,idempotency_key));
+                    from_status TEXT,to_status TEXT,actor_id TEXT,actor_type TEXT DEFAULT 'user',
+                    surface TEXT DEFAULT 'web',idempotency_key TEXT,UNIQUE(action_id,idempotency_key));
                 INSERT INTO users(id) VALUES ('owner'),('other'),('staff');
                 INSERT INTO businesses VALUES ('point','https://yandex.ru/maps/org/123456/'),('foreign',NULL);
                 INSERT INTO externalbusinessreviews VALUES
@@ -236,7 +237,7 @@ def test_next_content_step_is_scoped_rechecked_and_suppressed(local_funnel):
     assert client.get(url).json["orders"][0]["status"] == "ready"
 
 
-def _pilot_review(local_funnel, monkeypatch):
+def _pilot_input(local_funnel, monkeypatch):
     client, db, identity = local_funnel
     monkeypatch.setenv("LOCALOS_MAP_WORK_PILOT", "1")
     monkeypatch.setenv("LOCALOS_MAP_WORK_PILOT_BUSINESS_ID", "point")
@@ -268,12 +269,24 @@ def _pilot_review(local_funnel, monkeypatch):
     today = chat.replace("progress", "today")
     offer = client.get(chat).json["offer"]
     accept = dict(action="accept", kind="review_first_results", version=offer["version"])
+    return chat, today, accept
+
+
+def _pilot_review(local_funnel, monkeypatch):
+    # Keep the manual path covered when source data is not ready at acceptance.
+    client, db, identity = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    cursor = db.cursor()
+    cursor.execute("UPDATE initial_business_setups SET provisional=true")
     accepted = client.post(chat, json=accept).json
+    cursor.execute("UPDATE initial_business_setups SET provisional=false")
+    cursor.close()
+    db.commit()
     order = accepted["orders"][0]
     assert accepted["offer"] is None and order["status"] == "ready"
     assert client.post(chat, json=accept).json["orders"] == [order]
     assert client.get(today).json["offer"] is None
-    step = dict(action="set_status", kind=offer["kind"], id=order["id"], revision=1, status="in_progress")
+    step = dict(action="set_status", kind=accept["kind"], id=order["id"], revision=1, status="in_progress")
     assert client.post(today, json=step).status_code == 403
     identity.update(user_id="staff", is_superadmin=True)
     started = client.post(today, json=step).json["orders"][0]
@@ -402,15 +415,101 @@ def test_all_clients_uses_saved_listing_without_registration_job(local_funnel, m
     offer = response.json["offer"]
     assert offer["branch"] == "Филиал" and offer["address"] == "Улица, 10"
     order = client.post(route, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json["orders"][0]
-    identity.update(user_id="staff", is_superadmin=True)
-    step = dict(action="set_status", kind=offer["kind"], id=order["id"], revision=1, status="in_progress")
-    preview = client.post(route, json=step).json["orders"][0]["preview"]
-    report = preview["report"]
+    assert order["status"] == "completed"
+    report = order["result"]
     assert report["texts"] == 1 and report["services"] == 2 and report["changes"] == 1
     assert report["example"]["after"] == "Добавили описание"
-    confirmed = dict(step, status="completed", revision=2, proof=preview["proof"])
-    assert client.post(route, json=confirmed).status_code == 200
-    identity.update(user_id="owner", is_superadmin=False)
     today = client.get(route.replace("progress", "today")).json
     assert today["orders"][0]["result"]["title"] == "Филиал"
     assert today["offer"]["kind"] == "review_replies" and today["offer"]["count"] == 1
+
+
+def test_accept_in_chat_returns_verified_result_and_only_offers_reply_drafts(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    forged = dict(accept, proof="fake", result={"texts": 999}, status="completed")
+    response = client.post(chat, json=forged)
+    assert response.status_code == 200, response.json
+    result = response.json
+    order, = result["orders"]
+    assert order["status"] == "completed" and order["revision"] == 3
+    assert order["result"]["automatic"] and order["result"]["confirmed_at"]
+    assert order["result"]["texts"] == 14 and order["result"]["unanswered"] == 13
+    assert "preview" not in order and result["offer"] is None
+    assert client.post(chat, json=accept).json == result
+    assert client.get(chat).json == result
+    current = client.get(today).json
+    assert current["orders"] == [order]
+    offer = current["offer"]
+    assert (offer["kind"], offer["count"], offer["remaining"]) == ("review_replies", 10, 13)
+    cursor = db.cursor()
+    cursor.execute("SELECT count(*) n FROM journey_actions WHERE payload_json->>'result_proof' IS NOT NULL")
+    assert cursor.fetchone()["n"] == 1
+    cursor.execute("SELECT actor_type,actor_id,surface,to_status FROM journey_action_events ORDER BY idempotency_key")
+    assert [tuple(row.values()) for row in cursor.fetchall()] == [
+        ("user","owner","web","ready"), ("system",None,"system","in_progress"),
+        ("system",None,"system","completed")]
+    cursor.execute("SELECT count(*) n FROM externalbusinessreviews WHERE response_text IS NOT NULL")
+    assert cursor.fetchone()["n"] == 1
+    cursor.close()
+    second = client.post(today, json=dict(action="accept", kind=offer["kind"], version=offer["version"])).json
+    assert sorted(row["status"] for row in second["orders"]) == ["completed", "ready"]
+    assert second["offer"] is None
+
+
+def test_pending_review_retries_only_after_matching_data_arrives(local_funnel, monkeypatch):
+    client, db, _ = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    cursor = db.cursor()
+    cursor.execute("UPDATE externalbusinessreviews SET is_current=false WHERE id='r2'")
+    cursor.close()
+    accepted = client.post(chat, json=accept).json
+    assert accepted["orders"][0]["status"] == "ready"
+    assert client.get(today).json["offer"] is None
+    cursor = db.cursor()
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.execute("UPDATE externalbusinessreviews SET is_current=true WHERE id='r2'")
+    cursor.execute("UPDATE cards SET company_location_id='another'")
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.execute("UPDATE cards SET company_location_id='branch'")
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "another")
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
+    assert client.get(chat).json == accepted
+    assert funnel_hints.reconcile_listing_reports(cursor) == 1
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.close()
+    db.commit()
+    result = client.get(today).json
+    assert result["orders"][0]["result"]["automatic"]
+    assert result["offer"]["count"] == 10
+
+
+def test_manual_review_is_not_taken_over(local_funnel, monkeypatch):
+    _, db, _ = local_funnel
+    _pilot_review(local_funnel, monkeypatch)
+    cursor = db.cursor()
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.execute("SELECT status FROM journey_actions")
+    assert cursor.fetchone()["status"] == "in_progress"
+    cursor.close()
+
+
+def test_cancelled_and_unapproved_reports_stay_closed(local_funnel, monkeypatch):
+    client, db, identity = local_funnel
+    chat, today, accept = _pilot_input(local_funnel, monkeypatch)
+    cursor = db.cursor()
+    cursor.execute("UPDATE initial_business_setups SET provisional=true")
+    pending = client.post(chat, json=accept).json["orders"][0]
+    cursor.execute("UPDATE initial_business_setups SET provisional=false")
+    cursor.execute("UPDATE journey_action_events SET command='preview'")
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.execute("UPDATE journey_action_events SET command='accept'")
+    db.commit()
+    identity.update(user_id="staff", is_superadmin=True)
+    cancel = dict(action="set_status", kind=accept["kind"], id=pending["id"], revision=1, status="cancelled")
+    assert client.post(today, json=cancel).status_code == 200
+    assert funnel_hints.reconcile_listing_reports(cursor) == 0
+    cursor.execute("SELECT status FROM journey_actions")
+    assert cursor.fetchone()["status"] == "cancelled"
+    cursor.close()
