@@ -216,7 +216,11 @@ class WordstatClient:
                     'numPhrases': 50,
                 }
                 data = self._make_request('topRequests', payload)
-                if data:
+                # An HTTP 200 empty protobuf message is a successful lookup
+                # with no returned phrases. Transport failure still returns None.
+                if data == {}:
+                    results.append({'results': []})
+                elif data:
                     results.append(data)
             return results
 

@@ -48,7 +48,10 @@ def enqueue_due(cursor):
                                 WHERE request.business_id=s.business_id AND request.kind='initial_setup_complete'
                                 AND request.payload_json->>'include_service_demand'='true'
                                 AND request.status IN ('completed','waiting_for_review'))))) OR
-               (s.data->'service_ai'->>'state'='ready' AND s.data->'service_ai'->>'coverage_version' IS NULL
+               (s.data->'service_ai'->>'state'='ready'
+                AND (s.data->'service_ai'->>'coverage_version' IS NULL OR
+                     (s.data->'service_ai'->>'coverage_version'='2'
+                      AND s.data->'service_ai'->'regional_checked' < s.data->'service_ai'->'total'))
                 AND s.data->>'registration_check_id' IS NOT NULL
                 AND EXISTS (SELECT 1 FROM journey_actions a WHERE a.business_id=s.business_id
                      AND a.entity_type='funnel_work' AND a.action_type='review_first_results'
@@ -220,6 +223,9 @@ def _slice(snapshot, job, work):
                 failed.add(name)
             else:
                 done[name] = measurements.get(name)
+        if limited and work.get('quota_pauses', 0) < 5:
+            work['quota_pauses'] = work.get('quota_pauses', 0) + 1
+            return delay
         if failed:
             retries = work.get('retries', 0)
             if retries < 2:
@@ -228,6 +234,7 @@ def _slice(snapshot, job, work):
             for name in failed:
                 done[name] = None
     work.pop('retries', None)
+    work.pop('quota_pauses', None)
     if own and 'sites' not in work:
         work['sites'] = setup_service_editor._site_sources(snapshot['sources'], profile)
     items, stats = setup_service_editor.edit_catalog(
@@ -276,7 +283,7 @@ def run(conn, job):
     if not snapshot or (work and work['stamp'] != snapshot['stamp']):
         return {'state': 'obsolete'}
     if not work:
-        work = dict(stamp=snapshot['stamp'], items=[], summary={})
+        work = dict(stamp=snapshot['stamp'], items=[], summary={}, version=setup_service_editor.COVERAGE_VERSION)
     delay = _slice(snapshot, job, work)
     cursor = conn.cursor()
     cursor.execute("""SELECT 1 FROM operator_async_jobs WHERE id=%s AND business_id=%s AND lease_token=%s
@@ -294,6 +301,8 @@ def run(conn, job):
         conn.commit()
         return progress
     items, summary = setup_service_editor.finish_catalog(work['items'], work['summary'])
+    # A partially processed job may have been leased by the prior release.
+    summary['coverage_version'] = work.get('version', 2)
     cursor.execute("UPDATE operator_async_jobs SET payload_json=payload_json - 'seo_work' WHERE id=%s", (job['id'],))
     if current['row']:
         row = current['row']

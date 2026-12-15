@@ -188,3 +188,16 @@ def test_network_demand_isolated_by_branch_even_for_identical_service_names(monk
     assert setup_service_job._slice(snapshot, job, work) == 0
     assert calls == ['Москва', CITY] and prompts == [0, 1]
     assert work['summary']['regional_checked'] == 2
+
+
+def test_successful_empty_wordstat_messages_count_without_fabricating_keywords(monkeypatch):
+    from wordstat_client import WordstatClient
+
+    client = WordstatClient(api_key='fixture', folder_id='fixture')
+    replies = iter([{}, {'totalCount': '3'}, None])
+    monkeypatch.setattr(client, '_make_request', lambda *_: next(replies))
+    monkeypatch.setattr(client, 'get_regions_tree', lambda: TREE)
+    monkeypatch.setattr(setup_service_editor, '_REGION_CACHE', {})
+    rows = [dict(original=name) for name in ('Уход за волосами', 'Общий массаж 60 минут', 'Массаж стоп')]
+    found = setup_service_editor.regional_queries(CITY, rows, client)
+    assert found == {'Уход за волосами': [], 'Общий массаж 60 минут': [], 'Массаж стоп': None}

@@ -5,7 +5,7 @@ import json
 import logging
 import re
 import sys
-from time import monotonic
+from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 from core.service_keyword_scoring import tokenize_keyword_text
@@ -16,7 +16,7 @@ from wordstat_client import WordstatClient, WordstatRateLimited, extract_popular
 from wordstat_config import config
 
 logger = logging.getLogger(__name__)
-COVERAGE_VERSION = 2
+COVERAGE_VERSION = 3
 BATCH_SIZE = 12
 _REGION_CACHE = {}
 _TOPICS = {
@@ -76,6 +76,7 @@ def regional_queries(city, rows, client=None):
     if not region:
         return {}
     region_id, label = region
+    next_lookup = 0
     result = {}
     cache = {}
     for row in rows:
@@ -85,11 +86,18 @@ def regional_queries(city, rows, client=None):
             continue
         try:
             if key not in cache:
+                if isinstance(client, WordstatClient):
+                    # Leave room for the second consumer of this shared quota.
+                    remaining = next_lookup - monotonic()
+                    if remaining > 0:
+                        sleep(remaining)
+                    next_lookup = monotonic() + 0.25
                 response = client.get_popular_queries([name], region_id)
                 blocks = response if isinstance(response, list) else [response]
                 if not any(isinstance(b, dict) and (
                         any(isinstance(b.get(k), list) for k in ('topRequests', 'top_requests', 'results'))
-                        or str(b.get('totalCount')) == '0') for b in blocks):
+                        or isinstance(b.get('associations'), list)
+                        or str(b.get('totalCount')).isdigit()) for b in blocks):
                     cache[key] = None
                 else:
                     cache[key] = extract_popular_queries(response)
