@@ -13,7 +13,7 @@ BASE = 'https://yandex.ru/maps/org/' + OID + '/'
 def page(number=0, *, other_id=OID, status='open', next_page=True):
     product = dict(title='Стрижка', minPrice={'value': 900}, volume='30 мин', matchKey='a')
     group = dict(categoryName='Детям', categoryItems=[product, product])
-    review = dict(reviewId='r' + str(number), businessId=OID, text='Отзыв', rating=5,
+    review = dict(reviewId='r' + str(number), businessId=OID, text='Отзыв', rating=5, author={'name': 'Private'},
                   businessComment={'text': 'Спасибо'}, updatedTime='2026-12-01T12:00:00Z')
     reviews = [review, dict(review, reviewId='other', businessId='123456789'), dict(review, text='')]
     if number == 2:
@@ -48,6 +48,9 @@ def test_complete_prices_and_reviews():
     assert data['overview']['reviews_status'] == 'complete'
     assert [r['id'] for r in data['reviews']] == ['r1', 'r2']
     assert all(r['response_text'] == 'Спасибо' for r in data['reviews'])
+    saved = json.loads(json.dumps(data['overview']))['review_snapshot']
+    assert saved['observed_at'] == data['observed_at'] and saved['source_url'] == BASE + 'reviews/'
+    assert saved['items'] == data['reviews'] and all('author' not in row for row in saved['items'])
     assert len(data['products']) == 1
     service = data['products'][0]
     assert (service['category'], service['price'], service['description']) == ('Детям', 'от 900', '30 мин')

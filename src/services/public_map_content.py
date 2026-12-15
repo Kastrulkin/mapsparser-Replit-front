@@ -207,11 +207,16 @@ def read_public_yandex(oid, *, pages=5, fetch=_fetch, pause=time.sleep):
     review_status = "partial" if reviews else "unconfirmed"
     if count == len(reviews) and any("/reviews/" in s for s in sources):
         review_status = "complete"
+    texts = list(reviews.values())
     overview.update(catalog_status="observed" if products else "unconfirmed",
                     catalog_expected=expected, reviews_status=review_status, reviews_collected=len(reviews))
+    # Registry-only cards have no business_id for ExternalBusinessReviews.
+    # The worker versions cards.overview atomically with the price list.
+    if any("/reviews/" in source for source in sources):
+        overview["review_snapshot"] = dict(observed_at=started, source_url=base + "reviews/", items=texts)
     if products and expected and expected != len(products):
         warnings.append("catalog_count_mismatch")
     return dict(overview=overview, title=overview["title"], title_or_name=overview["title"],
                 address=overview["address"], rating=overview["rating"], reviews_count=count,
-                products=products, reviews=list(reviews.values()), url=base, sources=sources,
+                products=products, reviews=texts, url=base, sources=sources,
                 observed_at=started, warnings=warnings)
