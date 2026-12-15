@@ -740,7 +740,7 @@ def extract_contacts_from_html(html: str, page_url: str) -> list[dict[str, Any]]
     return found
 
 
-def _contact_pages(html: str, website_url: str, limit: int = 5) -> list[str]:
+def _contact_pages(html: str, website_url: str, limit: int = 5, extra_hints=()) -> list[str]:
     soup = BeautifulSoup(html or "", "html.parser")
     base_host = urlparse(website_url).netloc.lower().removeprefix("www.")
     pages: list[str] = []
@@ -751,7 +751,7 @@ def _contact_pages(html: str, website_url: str, limit: int = 5) -> list[str]:
         parsed = urlparse(absolute)
         host = parsed.netloc.lower().removeprefix("www.")
         haystack = f"{text} {parsed.path.lower()}"
-        if host == base_host and any(hint in haystack for hint in CONTACT_PAGE_HINTS):
+        if host == base_host and any(hint in haystack for hint in (*CONTACT_PAGE_HINTS, *extra_hints)):
             clean = absolute.split("#", 1)[0]
             if clean not in pages:
                 pages.append(clean)
