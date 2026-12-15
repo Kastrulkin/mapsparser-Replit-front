@@ -33,7 +33,8 @@ JOB_KIND = 'initial_setup_source'
 DRAFT_JOB_KIND = 'initial_setup_draft'
 CURRENT_FIELDS = ('name', 'address', 'city', 'country', 'business_type', 'website', 'contact_phone', 'contact_email')
 MAX_SOURCES = 18
-MAX_INLINE_WORDSTAT_LOOKUPS = 8
+# Inline preview only. Full regional coverage runs in setup_service_job.
+MAX_WORDSTAT_LOOKUPS = 8
 WORDSTAT_LOOKUP_WINDOW = 8
 WORDSTAT_REQUEST_TIMEOUT = 2.5
 SETUP_APIFY_CAP = Decimal('0.02')
@@ -786,7 +787,7 @@ class _SetupWordstatSearch:
         if self.deadline is None:
             self.deadline = monotonic() + WORDSTAT_LOOKUP_WINDOW
         remaining = self.deadline - monotonic()
-        if len(self.results) >= MAX_INLINE_WORDSTAT_LOOKUPS or remaining <= 0:
+        if len(self.results) >= MAX_WORDSTAT_LOOKUPS or remaining <= 0:
             return []
         self.client.request_timeout = min(WORDSTAT_REQUEST_TIMEOUT, remaining)
         try:

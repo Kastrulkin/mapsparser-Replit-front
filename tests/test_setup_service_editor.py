@@ -246,3 +246,24 @@ def test_editor_allowance_expires_and_never_changes_other_scopes_or_monthly_caps
         ai_spend_budget._check(dict(usage, daily_calls=26), policy, 10000)
     with pytest.raises(ai_spend_budget.BudgetDenied):
         ai_spend_budget._check(dict(usage, monthly_calls=100), policy, 10000)
+
+
+def test_editor_requests_every_actual_id_without_two_preselected_answers():
+    rows = [dict(original=f'Услуга номер {i}', description='') for i in range(15)]
+    seen = []
+
+    def generate(prompt, *args):
+        instructions, data = prompt.rsplit('\n', 1)
+        keys = list(json.loads(data)['services'])
+        seen.append(len(keys))
+        assert ', '.join(keys) in instructions
+        assert f'из {len(keys)} объектов' in instructions
+        assert '"action":' not in instructions
+        # A syntactically valid two-decision response is still incomplete.
+        return '{"edits":[{"id":"S01","action":"skip"},{"id":"S02","action":"skip"}]}'
+
+    _, stats = run(rows, generate)
+    assert seen == [12, 3]
+    assert stats['assessed'] == stats['skipped'] == 4
+    assert stats['missing'] == 11
+    assert stats['written'] == stats['selected'] == stats['rejected'] == 0
