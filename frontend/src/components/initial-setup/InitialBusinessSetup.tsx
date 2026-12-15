@@ -18,7 +18,7 @@ import { api } from '@/services/api';
 import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
 import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from './NetworkSetupPanel';
 
-type Keyword = { text: string; views: number | null; source: string; dated: string };
+type Keyword = { region?: string; region_id?: string; text: string; views: number | null; source: string; dated: string };
 type Proposal = ServiceExplanation & {
   seo_revision?: number;
   has_original?: boolean;
@@ -253,13 +253,18 @@ function ServiceEdit({ item, send, disabled }: { item: Proposal; send: (action: 
 
 function Keywords({ state }: { state: Setup }) {
   return <div className="space-y-3">
-    <p className="text-sm text-muted-foreground">Город компании · {state.profile.city || 'не указан'}. Частотность Wordstat — из сохранённых данных. Регион частотности источника может отличаться.</p>
+    <p className="text-sm text-muted-foreground">Город компании · {state.profile.city || 'не указан'}. Для каждого запроса Wordstat показываем регион, если он известен.</p>
     {[...(state.category_keywords?.length ? [{ key: 'activity-type', original: state.activity_type ?? 'Вид деятельности', keywords: state.category_keywords }] : []), ...state.services].map(item => <details className="rounded-lg border p-3" key={item.key}>
       <summary className="cursor-pointer font-medium">{item.original}</summary>
       <ul className="mt-2 space-y-2 text-sm">
         {item.keywords.map(keyword => <li key={keyword.text}>
           <span>{keyword.text}</span>
-          <p className="text-muted-foreground">{[keyword.source, keyword.dated, typeof keyword.views === 'number' ? keyword.views.toLocaleString('ru-RU') + ' показов' : 'частотность не подтверждена'].filter(Boolean).join(' · ')}</p>
+          <p className="text-muted-foreground">{[
+            keyword.source,
+            keyword.source === 'Wordstat' && (keyword.region_id && keyword.region || 'регион не указан'),
+            keyword.dated, typeof keyword.views === 'number'
+              ? counted(keyword.views, 'показ', 'показа', 'показов') : 'частотность не подтверждена',
+          ].filter(Boolean).join(' · ')}</p>
         </li>)}
       </ul>
     </details>)}
@@ -613,7 +618,8 @@ function servicePreview(title: string, description?: string) {
   return text.startsWith(name + ' — ') ? text : [name, text].filter(Boolean).join(' · ');
 }
 
-function SeoReplies({ state, send, busy, error }: {
+function SeoReplies({ state, send, busy, error, reportVisible }: {
+  reportVisible: boolean;
   error?: string;
   state: Setup;
   send: (action: Action) => Promise<boolean>;
@@ -649,12 +655,12 @@ function SeoReplies({ state, send, busy, error }: {
         description="Запросы по услугам и их частотность"><Keywords state={state} /></SetupDetails>}
     </SetupReply>
     {state.services.length > 0 && <SetupReply>
-      <p>Проверили {counted(state.services.length, 'услугу', 'услуги', 'услуг')}.{' '}
+      <p>{!reportVisible && <>Проверили {counted(state.services.length, 'услугу', 'услуги', 'услуг')}. </>}
         {state.seo_dirty ? 'Источники обновились. Повторите проверку.'
           : state.saved ? 'Каталог сохранён.' : variants > 0
             ? <>К согласованию — {counted(variants, 'правка', 'правки', 'правок')}.</> : 'Новых правок нет.'}</p>
-      {!state.seo_dirty && !state.saved && <ServiceAnalysisNote analysis={state.service_ai} />}
-      {example && !state.seo_dirty && !state.saved && <div className="space-y-2 text-sm">
+      {!reportVisible && !state.seo_dirty && !state.saved && <ServiceAnalysisNote analysis={state.service_ai} />}
+      {!reportVisible && example && !state.seo_dirty && !state.saved && <div className="space-y-2 text-sm">
         <p className="break-words text-muted-foreground">Сейчас · {servicePreview(example.original, example.description)}</p>
         <p className="break-words">Предлагаем · {servicePreview(example.proposed || example.original, example.proposed_description || example.description)}</p>
         <ServiceChangeReason item={example} />
@@ -880,7 +886,8 @@ export function InitialSetupChat({ setup, businessId, hintScope, isStaff, onExit
         </p>}
       <SourceActions source={source} state={state} send={send} busy={busy} />
     </>}>
-      <SeoReplies state={state} send={send} busy={busy} error={error} />
+      <SeoReplies state={state} send={send} busy={busy} error={error}
+        reportVisible={Boolean(review) && reportedCheck === reviewKey && state.service_ai?.state === 'ready'} />
       {state.facts.length > 0 && <SetupReply>
         <p className="font-medium">Собрали {counted(state.facts.length, 'факт о компании', 'факта о компании', 'фактов о компании')}</p>
         <p>Они пригодятся для первого контент-плана.</p>

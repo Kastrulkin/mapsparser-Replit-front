@@ -232,18 +232,19 @@ it.each([false, true])('accepts the first assignment inside chat only after conf
   window.localStorage.setItem('language', 'ru');
   const request = vi.mocked(newAuth.makeRequest);
   const offer = { kind: 'review_first_results', count: 1, version: 'a'.repeat(64) };
+  const analysis = { state: 'ready', assessed: 60, reviews: 74 };
   request.mockResolvedValueOnce({ offer, orders: [] }).mockResolvedValue({
     offer: null, orders: [automatic ? {
       id: 'first', status: 'completed', revision: 3, offer, requires_report: true,
       result: { title: 'Оливер', address: 'Савушкина, 127', texts: 74, unanswered: 34, priority: 3,
-        services: 63, changes: 1, automatic: true, confirmed_at: '2026-12-15T10:00:00Z' },
+        services: 63, changes: 1, automatic: true, service_ai: analysis, confirmed_at: '2026-12-15T10:00:00Z' },
     } : { id: 'first', status: 'ready', revision: 1, offer }],
   });
   let phase = 'running';
   vi.mocked(api.get).mockImplementation(async path => {
     if (path === '/operator/initial-setup/check') return { data: {
       available: true,
-      setup: { ...base, seo_dirty: false, seo_prepared: true, draft_ready: true,
+      setup: { ...base, service_ai: automatic ? analysis : undefined, seo_dirty: false, seo_prepared: true, draft_ready: true,
         services: [{ key: 'hair', original: 'Стрижка', description: '', proposed: 'Стрижка',
           proposed_description: 'Стрижка в салоне Оливер', keywords: [term] }] },
       registration_map_check: { id: 'map', business_id: 'check', status: 'completed', updated_at: '2026-12-14',
@@ -274,6 +275,7 @@ it.each([false, true])('accepts the first assignment inside chat only after conf
     method: 'POST', body: JSON.stringify({ action: 'accept', kind: offer.kind, version: offer.version }),
   }));
   if (automatic) {
+    expect(screen.getAllByText('Что учли при проверке услуг')).toHaveLength(1);
     expect(screen.getByText(/Из 74 отзывов без ответа — 34/)).toBeVisible();
     expect(screen.getByRole('link', { name: 'Перейти на «Сегодня»' })).toHaveAttribute('href', '/dashboard/today?business_id=check');
     expect(screen.queryByText('Поручение принято')).toBeNull();
