@@ -174,7 +174,7 @@ def test_network_demand_isolated_by_branch_even_for_identical_service_names(monk
     job = dict(id='job', user_id='owner', business_id='main')
     work = dict(items=[], summary={})
 
-    def queries(city, rows):
+    def queries(city, rows, **options):
         calls.append(city)
         return {NAME: []}
 
@@ -194,7 +194,7 @@ def test_successful_empty_wordstat_messages_count_without_fabricating_keywords(m
     from wordstat_client import WordstatClient
 
     client = WordstatClient(api_key='fixture', folder_id='fixture')
-    replies = iter([{}, {'totalCount': '3'}, None])
+    replies = iter([{}, {'totalCount': '3'}, {}, {}, None])
     monkeypatch.setattr(client, '_make_request', lambda *_: next(replies))
     monkeypatch.setattr(client, 'get_regions_tree', lambda: TREE)
     monkeypatch.setattr(setup_service_editor, '_REGION_CACHE', {})

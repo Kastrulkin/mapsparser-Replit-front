@@ -986,7 +986,7 @@ def test_service_editor_rechecks_branch_and_revision_before_saving(pilot, monkey
         return '{"edits":[{"id":"S01","action":"keep"}]}'
 
     monkeypatch.setattr(setup_service_editor, '_generate', generate)
-    monkeypatch.setattr(setup_service_editor, 'regional_queries', lambda *_: {})
+    monkeypatch.setattr(setup_service_editor, 'regional_queries', lambda *_, **options: {})
     result = setup_service_job.run(conn, job)
     saved = setup.load(cursor, HAMIK)['data']
     if stale:
@@ -1031,7 +1031,7 @@ def test_all_services_across_leases_retry_only_missing_and_never_publish(pilot, 
     names = Counter()
     batches = []
 
-    def queries(city, items):
+    def queries(city, items, **options):
         results = {}
         for item in items:
             name = item['original']

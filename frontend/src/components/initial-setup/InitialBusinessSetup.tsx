@@ -18,7 +18,7 @@ import { api } from '@/services/api';
 import { SetupNextStep, SetupReportDownload, SetupPhotoResults, type PreparationTask, type SetupPhotos } from './SetupFollowUp';
 import { NetworkSetupPanel, networkChatRequest, type NetworkSetupRequest } from './NetworkSetupPanel';
 
-type Keyword = { region?: string; region_id?: string; text: string; views: number | null; source: string; dated: string };
+type Keyword = { match_type?: 'direct' | 'variant' | 'broader'; region?: string; region_id?: string; text: string; views: number | null; source: string; dated: string };
 type Proposal = ServiceExplanation & {
   seo_revision?: number;
   has_original?: boolean;
@@ -28,6 +28,7 @@ type Proposal = ServiceExplanation & {
   proposed: string;
   proposed_description: string;
   keywords: Keyword[];
+  related_query?: Keyword;
   source_url?: string;
   source_quote?: string;
   source_origin?: string;
@@ -254,15 +255,20 @@ function ServiceEdit({ item, send, disabled }: { item: Proposal; send: (action: 
 function Keywords({ state }: { state: Setup }) {
   return <div className="space-y-3">
     <p className="text-sm text-muted-foreground">Город компании · {state.profile.city || 'не указан'}. Для каждого запроса Wordstat показываем регион, если он известен.</p>
-    {[...(state.category_keywords?.length ? [{ key: 'activity-type', original: state.activity_type ?? 'Вид деятельности', keywords: state.category_keywords }] : []), ...state.services].map(item => <details className="rounded-lg border p-3" key={item.key}>
-      <summary className="cursor-pointer font-medium">{item.original}</summary>
+    {[...(state.category_keywords?.length ? [{ related_query: undefined, key: 'activity-type', original: state.activity_type ?? 'Вид деятельности', keywords: state.category_keywords }] : []), ...state.services].map(item => <details className="rounded-lg border p-3" key={item.key}>
+      <summary className="cursor-pointer font-normal">{item.original}</summary>
+      {item.related_query?.views && item.related_query.region ? <p className="mt-2 border-l-2 border-primary/30 pl-3 text-sm text-muted-foreground">
+        Для справки · Wordstat · {item.related_query.region} · «{item.related_query.text}» · {counted(item.related_query.views, 'показ', 'показа', 'показов')} · {item.related_query.dated.split('-').reverse().join('.')}.
+        {' '}Это спрос на всю категорию. В ключевые слова услуги запрос не добавили.
+      </p> : null}
       <ul className="mt-2 space-y-2 text-sm">
         {item.keywords.map(keyword => <li key={keyword.text}>
           <span>{keyword.text}</span>
           <p className="text-muted-foreground">{[
             keyword.source,
+            keyword.match_type === 'variant' && 'другая формулировка',
             keyword.source === 'Wordstat' && (keyword.region_id && keyword.region || 'регион не указан'),
-            keyword.dated, typeof keyword.views === 'number'
+            keyword.dated?.split('-').reverse().join('.'), typeof keyword.views === 'number'
               ? counted(keyword.views, 'показ', 'показа', 'показов') : 'частотность не подтверждена',
           ].filter(Boolean).join(' · ')}</p>
         </li>)}
@@ -417,7 +423,7 @@ function SetupDetails({ label, title, description, children, report = false }: {
     <DialogTrigger asChild>
       <Button size="sm" variant="outline" className="h-auto min-h-9 max-w-full whitespace-normal py-2 text-left">{label}</Button>
     </DialogTrigger>
-    <DialogContent className={report
+    <DialogContent closeLabel="Закрыть" className={report
       ? 'max-h-[85dvh] w-[calc(100%-2rem)] gap-0 overflow-y-auto rounded-2xl border-warning/30 p-0 sm:max-w-3xl'
       : 'max-h-[85dvh] w-[calc(100%-2rem)] overflow-y-auto rounded-lg sm:max-w-2xl'}>
       <DialogHeader className={report
@@ -627,6 +633,7 @@ function SeoReplies({ state, send, busy, error, reportVisible }: {
 }) {
   if (!state.seo_prepared) return null;
   const queries = [...state.category_keywords, ...state.services.flatMap(item => item.keywords)];
+  const hasRelated = state.services.some(item => item.related_query?.views);
   const confirmed = new Set<string>();
   const topics = new Set<string>();
   for (const query of queries) {
@@ -648,10 +655,10 @@ function SeoReplies({ state, send, busy, error, reportVisible }: {
     <SetupReply>
       <p className="font-medium">Подобрали поисковые запросы</p>
       <p>{confirmed.size
-        ? <><strong className="tabular-nums">{counted(confirmed.size, 'запрос', 'запроса', 'запросов')}</strong> с частотностью в Wordstat.</>
-        : 'Частотность в Wordstat пока не подтверждена.'}
+        ? <><span className="tabular-nums">{counted(confirmed.size, 'запрос', 'запроса', 'запросов')}</span> с частотностью в Wordstat.</>
+        : hasRelated ? 'Есть данные по общим запросам. Показали их отдельно.' : 'Частотность в Wordstat пока не подтверждена.'}
         {topics.size > 0 && ` Ещё ${counted(topics.size, 'тема', 'темы', 'тем')} для проверки.`}</p>
-      {confirmed.size + topics.size > 0 && <SetupDetails label="Показать запросы" title="Поисковые запросы"
+      {(hasRelated || confirmed.size + topics.size > 0) && <SetupDetails label="Показать запросы" title="Поисковые запросы"
         description="Запросы по услугам и их частотность"><Keywords state={state} /></SetupDetails>}
     </SetupReply>
     {state.services.length > 0 && <SetupReply>

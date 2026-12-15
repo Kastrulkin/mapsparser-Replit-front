@@ -9,14 +9,14 @@ from time import monotonic, sleep
 from urllib.parse import urlsplit
 
 from core.service_keyword_scoring import tokenize_keyword_text
-from services import service_seo
+from services import service_demand, service_seo
 from services.initial_setup_sources import source_url
 from services.llm.analytics import redact_review_text
 from wordstat_client import WordstatClient, WordstatRateLimited, extract_popular_queries
 from wordstat_config import config
 
 logger = logging.getLogger(__name__)
-COVERAGE_VERSION = 4
+COVERAGE_VERSION = 5
 BATCH_SIZE = 12
 _REGION_CACHE = {}
 _TOPICS = {
@@ -64,12 +64,17 @@ def _search_phrase(name):
     return ' '.join(name.split())
 
 
-def regional_queries(city, rows, client=None):
-    """A list means a successful measurement (possibly no hits), None means retry.
+def _permitted(keyword, item, profile):
+    key = _clean(keyword.get('text'))
+    if key in profile.get('excluded', []):
+        return False
+    category = _clean(item.get('category'))
+    return not any(word and word in key and (scope != 'category' or category == target)
+                   for word, scope, target in profile.get('negative', []))
 
-    An absent key means no safe query or no unambiguous regional configuration.
-    The caller controls scheduling, not the number of services to analyse.
-    """
+
+def regional_queries(city, rows, client=None, *, checkpoint=None, profile=None):
+    """Return measured phrases, [] for no hit, None for retry. Never cache failures."""
     if not city or not rows or not client and not config.is_cloud_configured():
         return {}
     try:
@@ -86,45 +91,68 @@ def regional_queries(city, rows, client=None):
     region_id, label = region
     next_lookup = 0
     result = {}
-    cache = {}
+    cache = {} if checkpoint is None else checkpoint.setdefault(region_id, {})
+
+    def lookup(phrase):
+        nonlocal next_lookup
+        key = _clean(phrase)
+        if key in cache:
+            return cache[key]
+        if isinstance(client, WordstatClient):
+            remaining = next_lookup - monotonic()
+            if remaining > 0:
+                sleep(remaining)
+            next_lookup = monotonic() + 0.25
+        response = client.get_popular_queries([phrase], region_id)
+        blocks = response if isinstance(response, list) else [response]
+        if not any(isinstance(b, dict) and (
+                any(isinstance(b.get(k), list) for k in ('topRequests', 'top_requests', 'results', 'associations'))
+                or str(b.get('totalCount')).isdigit()) for b in blocks):
+            return None
+        # Persist only qualified measurements, not unrelated provider suggestions.
+        hits = []
+        for hit in extract_popular_queries(response):
+            text = hit['keyword']
+            if (hit['views'] <= 0 or not service_demand.safe_title(text)
+                    or not service_demand.equivalent(text, phrase)
+                    or not service_seo.query_for(text, [dict(text=text, views=hit['views'], source='Wordstat')], '')):
+                continue
+            hits.append(dict(text=text, views=hit['views'], source='Wordstat',
+                             dated=datetime.now(timezone.utc).date().isoformat(), region=label, region_id=region_id))
+        exact = [hit for hit in hits if Counter(_clean(hit['text']).split()) == Counter(key.split())]
+        cache[key] = sorted(exact or hits, key=lambda h: (_clean(h['text']) != key, -h['views']))[:5]
+        return cache[key]
+
     for row in rows:
         name = row['original']
         phrase = _search_phrase(name)
-        key = _clean(phrase)
-        if not key or re.search(r'@|https?://|\+?\d[\d ()-]{6,}', name, re.I):
+        if not service_demand.safe_title(name) or not service_demand.safe_title(phrase):
             continue
         try:
-            if key not in cache:
-                if isinstance(client, WordstatClient):
-                    # Leave room for the second consumer of this shared quota.
-                    remaining = next_lookup - monotonic()
-                    if remaining > 0:
-                        sleep(remaining)
-                    next_lookup = monotonic() + 0.25
-                response = client.get_popular_queries([phrase], region_id)
-                blocks = response if isinstance(response, list) else [response]
-                if not any(isinstance(b, dict) and (
-                        any(isinstance(b.get(k), list) for k in ('topRequests', 'top_requests', 'results'))
-                        or isinstance(b.get('associations'), list)
-                        or str(b.get('totalCount')).isdigit()) for b in blocks):
-                    cache[key] = None
-                else:
-                    cache[key] = extract_popular_queries(response)
-            if cache[key] is None:
-                result[name] = None
-                continue
-            terms = [dict(text=hit['keyword'], views=hit['views'], source='Wordstat',
-                          dated=datetime.now(timezone.utc).date().isoformat(), region=label, region_id=region_id)
-                     for hit in cache[key]
-                     if service_seo.query_for(name, [dict(text=hit['keyword'], views=hit['views'], source='Wordstat')],
-                                              row.get('description'))]
-            result[name] = terms[:5]
+            result[name] = []
+            for seed, kind in [(phrase, 'direct'), *service_demand.alternatives(phrase)]:
+                if not _permitted(dict(text=seed), row, profile or {}):
+                    continue
+                hits = lookup(seed)
+                if hits is None:
+                    result[name] = None
+                    break
+                allowed = []
+                for q in hits:
+                    if not _permitted(q, row, profile or {}):
+                        continue
+                    match = kind
+                    if kind == 'direct' and Counter(_clean(q['text']).split()) != Counter(_clean(seed).split()):
+                        match = 'variant'
+                    allowed.append(dict(q, match_type=match))
+                if allowed:
+                    result[name] = allowed
+                    break
         except WordstatRateLimited:
-            # Keep the successes from this slice and defer the unprocessed suffix.
+            result.pop(name, None)
             sys.exc_info()[1].partial = result
             raise
         except Exception:
-            cache[key] = None
             result[name] = None
             logger.warning('Regional lookup failed for one service')
     return result
@@ -204,10 +232,12 @@ def _prompt(batch, city):
         f'В каталоге {len(data)} услуг. Верни JSON с единственным полем edits — массивом из {len(data)} объектов. '
         f'Обязательные id в порядке ответа: {", ".join(data)}. Каждый id ровно один раз, даже если менять нечего. '
         'В каждом объекте укажи id и action. Выбери действие отдельно для каждой услуги. '
-        'Сравни name и description с proposed_name и proposal. Если готовая правка полезна, action=keep. '
-        'Если proposal отсутствует, keep запрещён. Если есть более точный вариант, action=write. '
-        'Для write верни также полные name и description. Используй слова из исходной услуги без синонимов. '
-        'Вынеси отличительную деталь в заголовок, убери повтор заголовка или вынеси состав в начало. '
+        'Сначала найди в исходном description главную деталь, по которой выбирают эту услугу. '
+        'Если в отзывах важны время, цена, материалы или состав, начни с подтверждённого ответа. '
+        'Где есть выбор, назови варианты. Не повторяй одинаковое окончание и не добавляй призыв записаться. '
+        'Для содержательной правки выбери action=write и верни полные name и description. '
+        'Можно превратить «подбор» в «подбираем», «длительность» в «занимает», поменять порядок независимых фраз. '
+        'Если предложенный вариант proposal уже решает задачу, action=keep. Без proposal действие keep запрещено. '
         'Сохрани все условия, цены, ограничения и числа, не меняй их смысл. '
         'При пустом описании и точных данных этой услуги в website выбери action=site. '
         'Если улучшения нет, action=skip. Для keep, site и skip напиши только id и action. '
@@ -280,14 +310,6 @@ def finish_catalog(items, stats):
 def edit_catalog(items, profile, sources, reviews, business, user, reference, *, generate=None, regional=None,
                  sites=None):
     """Demand covers every service, including rows that cannot be rewritten."""
-    def permitted(keyword, item):
-        key = _clean(keyword.get('text'))
-        if key in profile.get('excluded', []):
-            return False
-        category = _clean(item.get('category'))
-        return not any(word and word in key and (scope != 'category' or category == target)
-                       for word, scope, target in profile.get('negative', []))
-
     reviewed = service_seo.review_catalog(items, prepare=True)
     city = profile.get('city') or ''
     sites = _site_sources(sources, profile) if sites is None else sites
@@ -295,28 +317,41 @@ def edit_catalog(items, profile, sources, reviews, business, user, reference, *,
     pages = [_clean(page.get('text')) for site in sites for key in ('evidence', 'facts')
              for page in site.get(key) or [] if _brand_site(page.get('url') or site['url']) == _brand_site(site['url'])]
     named = [item for item in reviewed if item.get('original')]
-    demand = (regional or regional_queries)(city, named)
+    demand = regional(city, named) if regional else regional_queries(city, named, profile=profile)
     selected = []
-    checked = matched = 0
+    checked = matched = related = variants = 0
     for item in named:
         name = item['original']
         hits = demand.get(name)
         checked += hits is not None
-        local = [q for q in hits or [] if permitted(q, item)]
-        local_names = {_clean(q['text']) for q in local}
-        prior = [q for q in item.get('keywords') or [] if not q.get('region_id') and permitted(q, item)
-                 and _clean(q['text']) not in local_names]
+        available = [q for q in hits or [] if _permitted(q, item, profile)]
+        local = [q for q in available if q.get('match_type') != 'broader']
+        item.pop('related_query', None)
+        if not local and available:
+            item['related_query'] = available[0]
+            related += 1
+        variants += bool(local and all(q.get('match_type') == 'variant' for q in local))
+        # Old automatic matches may be unrelated single words. Once local
+        # evidence exists, never mix in an unscoped snapshot. This only affects
+        # proposed terms, not the user's already assigned keywords.
+        prior = []
+        if not available:
+            prior = [q for q in item.get('keywords') or []
+                     if not q.get('region_id') and _permitted(q, item, profile)
+                     and (q.get('source') != 'Wordstat' or service_demand.equivalent(q.get('text'), name))]
         item['keywords'] = local + prior
         matched += bool(local)
         if (item.get('accepted') or item.get('price_conflict')
                 or item.get('previous_name') not in (None, '', name)
                 or item.get('previous_description') not in (None, '', item.get('description'))):
             continue
-        item.pop('ai_edit', None)
+        previous_edit = item.pop('ai_edit', None)
         item['_mentions'] = sum(' ' + _clean(name) + ' ' in ' ' + page + ' ' for page in pages)
         item['_reviews'] = _insight(name, analysis)
         item['_site'] = _site_detail(item, sites)
-        if local:
+        # Refresh only automatic proposals. Existing AI copy must not be
+        # replaced by a less specific draft after a demand refresh.
+        if not item.get('reason') or (local and not previous_edit and item.get('seo_revision')):
             baseline = dict(item, proposed=name, proposed_description=item.get('description') or '', seo_revision=None)
             updated = service_seo.review_catalog([baseline], prepare=True)[0]
             if updated.get('reason'):
@@ -349,5 +384,6 @@ def edit_catalog(items, profile, sources, reviews, business, user, reference, *,
         item.pop('_mentions', None)
     stats = dict(assessed=assessed, skipped=skipped, missing=len(selected)-assessed, reviews=len(reviews),
                  sites=len(sites), regional=matched, regional_checked=checked, total=len(reviewed),
+                 regional_related=related, regional_variants=variants,
                  city=city if checked else '')
     return finish_catalog(reviewed, stats)

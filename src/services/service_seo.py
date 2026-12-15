@@ -3,6 +3,7 @@ from collections import Counter
 import re
 
 from core.service_safe_wordstat import incomplete_service_query, is_unsafe_query
+from services import service_demand
 
 REVISION = 1
 _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[А-ЯЁA-Z0-9])')
@@ -65,7 +66,14 @@ def query_for(name, keywords, description):
         words = _words(phrase)
         if len(phrase) > 220 or incomplete_service_query(phrase) or is_unsafe_query(phrase)[0]:
             continue
-        if words not in (title, expanded) and (
+        if query.get('match_type') == 'broader':
+            continue
+        verified = query.get('region_id') and (
+            service_demand.equivalent(phrase, name) or
+            (query.get('match_type') == 'variant' and any(
+                kind == 'variant' and service_demand.equivalent(phrase, seed)
+                for seed, kind in service_demand.alternatives(name))))
+        if not verified and words not in (title, expanded) and (
                 sum(len(word) >= 3 for word in words) < 2 or Counter(words) - Counter(title)):
             continue
         if any(word in title and word not in words for word in ('без', 'не', 'до', 'от')):
@@ -96,6 +104,75 @@ def _own_description(item):
     return ''
 
 
+def _individual_copy(name, parts):
+    """Use only complete, independent clauses from this offer. Leave ambiguous copy to review."""
+    if not parts or len(parts) < 2 or any(_PROMISE.search(s) for s in parts):
+        return None
+    first, *rest = parts
+    if any(re.match(r'^(?:это|также|затем|после этого|она|он|они|далее|здесь)\b', s, re.I) for s in rest):
+        return None
+
+    # Lead with a concrete choice instead of copying an entire catalog title.
+    options = re.fullmatch(r'(?:Комплексный )?(?:мани|педи)кюр с покрытием (гель-лаком или классическим лаком)\.', first)
+    if options and rest[0].startswith('Включает '):
+        result = ['Можно выбрать гель-лак или классический лак.',
+                  rest[0].replace('Включает ', 'Услуга включает ', 1), *rest[1:]]
+        return result, 'Показали варианты покрытия и перечислили, что входит в услугу.'
+
+    # Where a surcharge applies, preserve the whole condition and its amount.
+    if len(parts) >= 3 and re.match(r'^Доплата за .+ (?:-|—) (?:от |до )?\d', parts[-1]):
+        charge = parts[-1].replace(' - ', ' — ', 1)
+        return [first, charge, *rest[:-1]], 'Поставили условия доплаты сразу после состава услуги.'
+
+    # Convert a nominalized method into an action, preserving the exact device.
+    method = re.fullmatch(r'Диагностика (.+) с помощью ([а-яё -]+)\.', first)
+    if method and _key(name).startswith(_key('Диагностика ' + method[1])) and not _CONDITION.search(first):
+        return [f'С помощью {method[2]} проводим диагностику {method[1]}.', *rest], (
+            'Уточнили, как проходит диагностика и какое оборудование используют.')
+
+    # The age limit belongs in the description even if it is also in the title.
+    child = re.fullmatch(r'Детск(?:ая стрижка|ие стрижки)(?: для детей)? (до \d+ лет)\.', first)
+    if (child and name.lower().startswith('детск') and child[1] in name.lower()
+            and len(rest) == 2 and rest[0].startswith('Цена ') and _DURATION.match(rest[1])):
+        return [f'Для детей {child[1]}.', rest[1], rest[0]], 'Вынесли возрастное ограничение перед временем и ценой.'
+
+    variant = re.fullmatch(r'(?:Мужская |Женская )?[сС]трижка машинкой \((\d+[–-]\d+ насадки)\)\.', first)
+    if variant and len(rest) == 1 and _DURATION.match(rest[0]):
+        return [f'Для стрижки машинкой используем {variant[1]}.', *rest], (
+            'Уточнили, сколько насадок используют при стрижке.')
+
+    if first.startswith('Индивидуальное обучение ') and rest[0].startswith('Разбор '):
+        topic = first[len('Индивидуальное обучение '):].removesuffix('.')
+        return [*rest, f'Формат обучения {topic} — индивидуальный.'], (
+            'Сначала показали программу занятия, затем формат обучения.')
+
+    # Keep scope and exceptions together when foregrounding audience or materials.
+    if first.startswith('Консультация ') and ' при ' in first and rest[0].startswith('Подбор '):
+        return [*rest, first], 'Показали, что клиент получит на консультации и когда она подходит.'
+    if (not _CONDITION.search(first) or first.startswith('Глубокое очищение ')) and re.match(r'^Подходит (?:при|для) ', rest[0]):
+        return [rest[0], first, *rest[1:]], 'Сначала показали, кому подходит услуга.'
+    for prefix in ('Подбор ', 'Индивидуальный подбор '):
+        if len(parts) == 2 and rest[0].startswith(prefix) and not _CONDITION.search(rest[0]):
+            return [rest[0], first], 'Показали, что подбирают индивидуально для клиента.'
+
+    # Turn a repeated product name into an audience cue when it is fully
+    # accounted for by the title. Keep the result sentence and its qualifiers.
+    audience = re.fullmatch(r'([А-ЯЁа-яё-]+) для (восстановления .+ волос)\.', first)
+    if audience and _key(name) == _key(audience[1] + ' для волос'):
+        return [_sentence('для ' + audience[2] + '.'), *rest], 'Уточнили назначение услуги и для каких волос она подходит.'
+
+    # Separate the finish from the list of available looks, if both are explicit.
+    if ' укладка ' in first.lower() and len(rest) == 1:
+        styles = re.fullmatch(r'(.+) и (стойкая фиксация волос)\.', rest[0])
+        if styles and ',' in styles[1]:
+            return [styles[1] + '. ' + _sentence(styles[2]) + '.', first], (
+                'Перечислили варианты укладки отдельно от фиксации.')
+    if 'макияж' in name.lower() and ' макияж для ' in first.lower() and len(rest) == 1:
+        if re.search(r'\b(?:тон|глаза|оттенки|акцент)\b', rest[0], re.I):
+            return [rest[0], first], 'Сначала описали результат, чтобы было проще сравнить варианты макияжа.'
+    return None
+
+
 def _rewrite(name, text, query):
     """Compose from the service's own wording, keeping qualifications and numbers intact."""
     parts = _SENTENCE.split(text)
@@ -111,6 +188,15 @@ def _rewrite(name, text, query):
         if match:
             proposed = _sentence(match[2]) + ' ' + match[1].lower()
             reasons.append('В названии использовали привычный порядок слов из поискового запроса.')
+    # A short tariff can still distinguish a technique from the generic
+    # service. Preserve it before generic title de-duplication.
+    technique = re.fullmatch(r'(Мужская|Женская) стрижка с техникой ([а-яё-]+)\.', parts[0])
+    if (technique and len(parts) == 2 and _key(parts[0]) == _key(name)
+            and query and query.get('region_id') and technique[2] in _words(query['text'])
+            and re.fullmatch(r'Продолжительность — \d+ минут\.', parts[1])):
+        duration = parts[1].split(' — ')[1]
+        return name, f'Стрижка в технике {technique[2]} занимает {duration}', [
+            'Связали технику из поисковой фразы с длительностью стрижки.']
     keep = []
     seen = set()
     for part in parts:
@@ -131,7 +217,7 @@ def _rewrite(name, text, query):
             keep.append(part)
     if not keep:
         return name, text, []
-    if _key(keep[0]) == _key(proposed) and len(keep) > 1:
+    if _key(keep[0]) == _key(proposed) and len(keep) > 1 and not _CONDITION.search(keep[0]):
         if proposed == name:
             reasons.append('Убрали повтор названия, чтобы сразу показать условия услуги.')
         keep.pop(0)
@@ -180,6 +266,11 @@ def _rewrite(name, text, query):
     elif len(keep) > 1 and _DURATION.match(keep[-1]) and len(keep[0]) > 95:
         keep.insert(0, keep.pop())
         reasons.append('Вынесли длительность в начало, чтобы было проще спланировать визит.')
+    if not reasons:
+        individual = _individual_copy(name, keep)
+        if individual:
+            keep, explanation = individual
+            reasons.append(explanation)
     # A cosmetic rewrite by itself is not an improvement.
     if not reasons:
         return name, text, []
@@ -290,11 +381,21 @@ def model_edit(item):
         return None
     original, draft = name + ' ' + before, proposed + ' ' + after
 
+    # Only reversible changes of form. A new verb must be supported by the
+    # corresponding noun in this service; no open-ended synonyms or sales claims.
+    forms = {'подбираем': 'подбор', 'подберем': 'подбор', 'подбирает': 'подбор',
+             'длится': 'продолжительность', 'занимает': 'продолжительность',
+             'длительность': 'продолжительность', 'очищаем': 'очищение',
+             'обрабатываем': 'обработка', 'наносим': 'нанесение', 'проверяем': 'проверка',
+             'заменяем': 'замена', 'ремонтируем': 'ремонт'}
+
     def facts(text):
-        return {normalize_keyword_token(word) for word in _words(text)
+        return {normalize_keyword_token(forms.get(word, word)) for word in _words(text)
                 if word not in ('и', 'в', 'на', 'с', 'к', 'по', 'для', 'из', 'от', 'или', 'а', 'у', 'при', 'во',
                                 'это', 'что', 'входит', 'входят', 'услугу', 'услуга', 'включает')}
 
+    if Counter(_TERMS.findall(original.lower())) != Counter(_TERMS.findall(draft.lower())):
+        return None
     if facts(draft) - facts(original) or not facts(name) <= facts(proposed):
         return None
     if not facts(before) <= facts(draft):
@@ -304,6 +405,16 @@ def model_edit(item):
             return 'Вынесли деталь из описания в название, чтобы различать услуги уже в списке.'
         if item.get('search_query') and _key(proposed) == _key(item['search_query']['text']):
             return 'Привели название к формулировке из поиска, сохранив условия услуги.'
+    if (before and after and _key(before) != _key(after)
+            and _copy_key(before) == _copy_key(after)
+            and (_DURATION.match(after) or _INCLUDED.search(after)
+                 or re.match(r'^(?:Цена|Стоимость|Доплата|Подходит) ', after))
+            and not any(re.match(r'^(?:Это|Затем|Далее|После этого|Также) ', s) for s in _SENTENCE.split(before))):
+        return 'Поставили важное условие в начало, чтобы его было видно сразу.'
+    if (facts(before) == facts(after) and set(_words(after)) - set(_words(before))
+            and any(w in forms for w in set(_words(after)) - set(_words(before)))
+            and len(_words(after)) <= len(_words(before)) + 1):
+        return 'Описали действия и условия услуги простыми словами.'
     if len(_words(after)) < len(_words(before)) and facts(before) <= facts(after):
         return 'Сократили повторяющиеся формулировки, чтобы клиент быстрее прочитал условия.'
     if len(_SENTENCE.split(after)) > len(_SENTENCE.split(before)) and len(before) >= 80:

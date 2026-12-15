@@ -210,7 +210,9 @@ def _slice(snapshot, job, work):
     limited = False
     if pending:
         try:
-            measurements = setup_service_editor.regional_queries(profile.get('city'), pending)
+            cache = work.setdefault('search_cache', {}).setdefault(branch, {})
+            measurements = setup_service_editor.regional_queries(
+                profile.get('city'), pending, checkpoint=cache, profile=profile)
         except WordstatRateLimited:
             quota = sys.exc_info()[1]
             measurements = quota.partial
@@ -243,7 +245,8 @@ def _slice(snapshot, job, work):
         regional=lambda *_: done, sites=work['sites'] if own else [])
     work['items'].extend(items)
     summary = work['summary']
-    for key in ('total', 'regional_checked', 'regional', 'assessed', 'skipped', 'missing'):
+    for key in ('total', 'regional_checked', 'regional', 'regional_related', 'regional_variants',
+                'assessed', 'skipped', 'missing'):
         summary[key] = summary.get(key, 0) + stats[key]
     cities = work.setdefault('cities', [])
     if stats['city'] and stats['city'] not in cities:

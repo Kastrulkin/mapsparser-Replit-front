@@ -32,6 +32,8 @@ export type ServiceAnalysis = {
   city?: string;
   regional?: number;
   regional_checked?: number;
+  regional_variants?: number;
+  regional_related?: number;
   total?: number;
   processed?: number;
   written?: number;
@@ -66,6 +68,9 @@ export function ServiceAnalysisNote({ analysis, ru = true }: { analysis?: Servic
         <li>Wordstat · {analysis.city} · {ru ? 'проверено ' : 'checked '}
           {analysis.regional_checked}{ru ? ' из ' : ' of '}{ru ? counted(analysis.total, 'услуги', 'услуг', 'услуг') : analysis.total + ' services'}.</li>
         <li>{ru ? 'Услуг с подходящими запросами — ' : 'Services with relevant queries · '}{analysis.regional || 0}.</li>
+        {Boolean(analysis.regional_variants) && <li>{ru ? 'Из них нашли по другой формулировке — ' : 'Matched by alternate wording · '}{analysis.regional_variants}.</li>}
+        {Boolean(analysis.regional_related) && <li>{ru ? 'Услуг только с общим запросом — ' : 'Broader query only · '}{analysis.regional_related}.
+          {ru ? ' Частотность относится ко всей категории.' : ' Its volume covers the entire category.'}</li>}
         {analysis.total > analysis.regional_checked && <li>{ru ? 'Без данных Wordstat — ' : 'No Wordstat data · '}
           {analysis.total - analysis.regional_checked}.</li>}
       </> : <li>{analysis.city && analysis.regional

@@ -144,6 +144,7 @@ def preview(cursor, business_id, payload, *, include_edits=False, include_inputs
     if ai:
         result['service_ai'] = {key: ai[key] for key in ('state', 'reviews', 'assessed', 'written', 'selected',
                                                         'sites', 'city', 'regional', 'regional_checked',
+                                                        'regional_related', 'regional_variants',
                                                         'total', 'processed', 'skipped', 'rejected', 'missing') if key in ai}
     evidence = [business_id, cards, row["check_id"], row["location"], row["url"],
                 row["review_version"], services, result]
