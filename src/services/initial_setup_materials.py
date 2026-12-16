@@ -100,12 +100,42 @@ def reply(review):
     return 'neutral', 'Спасибо, что нашли время рассказать о своём опыте. Ваш отзыв важен для нашей команды.'
 
 
+def registration_reviews(cursor, row, actor, reviews):
+    """Free welcome drafts only for this verified owner's initial Yandex import."""
+    data = row['data']
+    check_id = data.get('registration_check_id')
+    if (not check_id or not data.get('registration_details_enabled') or row.get('provisional')
+            or data.get('saved') or data.get('network_import')):
+        return []
+    cursor.execute("""SELECT q.url, q.company_location_id FROM parsequeue q
+        JOIN businesses b ON b.id=q.business_id AND b.owner_id=q.user_id
+        JOIN users u ON u.id=b.owner_id AND u.is_verified IS TRUE
+        JOIN businessmaplinks m ON m.business_id=q.business_id AND m.map_type='yandex' AND m.url=q.url
+        WHERE q.business_id=%s AND q.id=%s AND q.user_id=%s AND b.is_active IS NOT FALSE
+          AND q.status IN ('completed','done') AND q.task_type='parse_card'
+          AND q.company_location_id IS NOT NULL AND q.external_profile_id IS NOT NULL
+          AND q.created_at > CURRENT_TIMESTAMP - INTERVAL '14 days'""",
+        (row['business_id'], check_id, actor['user_id']))
+    check = cursor.fetchone()
+    if not check:
+        return []
+    from services.initial_setup_registry_sources import card_id
+    identity = card_id('yandex', check['url'])
+    if not identity:
+        return []
+    ids = {key for card in own_maps(data)
+           if card.get('provider') == 'yandex' and card_id('yandex', card.get('url')) == identity
+           for key in (card.get('reviews_job') or {}).get('review_ids') or []}
+    return [r for r in reviews if r['source'] in ('yandex', 'yandex_maps', 'yandex_business')
+            and r['company_location_id'] == check['company_location_id'] and r['external_review_id'] in ids]
+
+
 def review_stage(cursor, row, actor=None, *, limit=250):
     """Load the current branch only. Recheck after each bounded insert."""
     bid = row['business_id']
     writing = actor is not None
     cursor.execute(
-        """SELECT r.id,r.source,r.external_review_id,r.rating,r.author_name,r.text,r.response_text,
+        """SELECT r.id,r.source,r.company_location_id,r.external_review_id,r.rating,r.author_name,r.text,r.response_text,
                       d.id draft_id,d.has_text,d.status draft_status
         FROM externalbusinessreviews r LEFT JOIN LATERAL (
             SELECT id,status, NULLIF(BTRIM(generated_text),'') IS NOT NULL has_text
@@ -164,9 +194,10 @@ def review_stage(cursor, row, actor=None, *, limit=250):
         blocked = not get_capability_access(bid, 'maps.reviews', bool(actor.get('is_superadmin'))).get(
             'allowed'
         )
-        if not blocked:
+        eligible = registration_reviews(cursor, row, actor, todo) if blocked else todo
+        if eligible:
             values = []
-            for review in todo[:limit]:
+            for review in eligible[:limit]:
                 topic, text = reply(review)
                 identifier = str(uuid.uuid5(uuid.NAMESPACE_URL, f"initial-reply:{bid}:{review['id']}"))
                 values.append(
@@ -195,7 +226,7 @@ def review_stage(cursor, row, actor=None, *, limit=250):
                 template='(%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,NOW(),NOW())',
             )
             result = review_stage(cursor, row)
-            result['continuing'] = result['missing'] < len(todo) and len(todo) > limit
+            result['continuing'] = result['missing'] < len(todo) and len(eligible) > limit
             return result
     ready = not (todo or ambiguous or gaps) and bool(maps or records)
     return {

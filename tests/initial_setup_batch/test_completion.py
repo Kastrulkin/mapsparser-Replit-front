@@ -192,3 +192,25 @@ def test_coordinates_are_reused_only_for_the_same_address():
     assert _same_address(point,dict(point))
     assert not _same_address(point,dict(point,address='Советская улица, 22'))
     assert not _same_address(point,dict(point,city='Тула'))
+
+
+def test_welcome_drafts_are_limited_to_confirmed_registration_import():
+    from services.initial_setup_materials import registration_reviews
+    class Cursor:
+        def execute(self, sql, params):
+            assert params == ('b','q','u') and 'is_verified IS TRUE' in sql
+        def fetchone(self):
+            return dict(company_location_id='loc', url='https://yandex.ru/maps/org/203293742306/')
+    actor = {'user_id':'u'}
+    card = dict(kind='map', provider='yandex', url='https://yandex.ru/maps/org/oliver/203293742306/',
+                reviews_job={'review_ids':['first']})
+    data = dict(sources={'y':card}, registration_check_id='q', registration_details_enabled=True)
+    row = dict(business_id='b',data=data)
+    good = dict(source='yandex_maps',company_location_id='loc',external_review_id='first')
+    records = [good, dict(good,source='google'), dict(good,company_location_id='other'),
+               dict(good,external_review_id='later')]
+    assert registration_reviews(Cursor(),row,actor,records) == [good]
+    for flag in ['saved','network_import']:
+        assert not registration_reviews(Cursor(),dict(row,data=dict(data, **{flag:True})),actor,records)
+    card['url'] = 'https://yandex.ru/maps/org/22222222222/'
+    assert not registration_reviews(Cursor(),row,actor,records)
