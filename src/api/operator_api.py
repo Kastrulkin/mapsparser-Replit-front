@@ -2682,7 +2682,7 @@ def operator_today():
             cursor.execute("SAVEPOINT registration_map_check")
             try:
                 cabinet = today_branch_setup.owner(cursor, scope["id"], auth.user_id, superadmin=auth.is_superadmin)
-                check = registration_map_onboarding.status(cursor, scope["id"], cabinet["owner_id"] if cabinet else user_id)
+                check = registration_map_onboarding.status(cursor, scope["id"], cabinet["owner_id"] if cabinet else user_id, analysis=True)
                 if check:
                     payload["registration_map_check"] = check
                 from services import journey_pilot
@@ -2809,7 +2809,10 @@ def operator_registration_map_check():
             if outcome != "running":
                 db.conn.rollback()
                 return jsonify({"code": outcome}), 404 if outcome == "not_found" else 409
-        check = registration_map_onboarding.status(cursor, business_id, owner_id)
+        check = registration_map_onboarding.status(
+            cursor, business_id, owner_id, analysis=True,
+            preview_id=request.args.get("preview") if request.method == "GET" else None,
+        )
         db.conn.commit()
         return jsonify({"registration_map_check": check})
     except Exception:

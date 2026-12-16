@@ -198,7 +198,66 @@ def _snapshot(cursor, job):
     return result
 
 
-def status(cursor, business_id, user_id):
+def _registration_analysis(cursor, job, preview):
+    """A read-only summary for both surfaces. Never start work or infer an approval from a view."""
+    cursor.execute("""
+        SELECT s.data->'services' items, s.data->>'seo_dirty' dirty,
+               s.data->'service_ai'->>'regional_checked' regional_checked,
+               s.data->'completion'->'stages'->'seo'->>'processed' processed,
+               (EXISTS (SELECT 1 FROM operator_async_jobs j
+                    WHERE j.business_id=s.business_id AND j.status IN ('queued','running')
+                    AND j.kind IN ('initial_setup_complete','initial_setup_reviews','initial_setup_seo'))
+                OR (s.updated_at > CURRENT_TIMESTAMP - INTERVAL '5 minutes'
+                    AND s.data->'services'->0 IS NOT NULL AND s.data->>'seo_dirty'='false'
+                    AND COALESCE(s.data->'service_ai'->>'state','pending') IN ('pending','queued'))) working
+        FROM initial_business_setups s
+        WHERE s.business_id=%s AND NOT s.provisional AND s.data->>'registration_check_id'=%s
+          AND s.data->>'registration_details_enabled'='true'
+          AND s.data->>'saved' IS DISTINCT FROM 'true'
+        """, (job['business_id'], job['id']))
+    setup = cursor.fetchone()
+    if not setup:
+        return None
+    cursor.execute("""
+        SELECT r.id, r.rating, r.text,
+            (SELECT COALESCE(NULLIF(BTRIM(d.edited_text),''), NULLIF(BTRIM(d.generated_text),''))
+             FROM reviewreplydrafts d WHERE d.business_id=r.business_id AND d.review_id=r.id
+               AND d.review_text=r.text AND d.rating IS NOT DISTINCT FROM r.rating
+               AND d.status IN ('draft','generated','pending_review','edited','approved')
+             ORDER BY d.updated_at DESC NULLS LAST, d.id LIMIT 1) reply
+        FROM externalbusinessreviews r
+        WHERE r.business_id=%s AND r.company_location_id=%s AND r.is_current IS NOT FALSE
+          AND r.source IN ('yandex','yandex_maps','yandex_business')
+          AND NULLIF(BTRIM(r.text),'') IS NOT NULL AND NULLIF(BTRIM(r.response_text),'') IS NULL
+        ORDER BY (r.rating BETWEEN 1 AND 3) DESC NULLS LAST, r.published_at DESC NULLS LAST, r.id
+        """, (job['business_id'], job['company_location_id']))
+    unanswered = cursor.fetchall()
+    drafts = [dict(row) for row in unanswered if row['reply']]
+    target = _map_identity(job['url'])[0]
+    items = [item for item in setup['items'] or [] if item.get('source_business_id') == job['business_id']
+             and (_map_identity(item.get('source_url')) or (None,))[0] == target]
+    changes = [item for item in items if item.get('reason') and not item.get('price_conflict')
+               and not item.get('accepted') and item.get('key') and setup['dirty'] != 'true'
+               and (item.get('original') != item.get('proposed')
+                    or (item.get('description') or '') != (item.get('proposed_description') or ''))]
+    summary = dict(working=bool(setup['working']), unanswered=len(unanswered), drafts=len(drafts),
+                   changes=len(changes))
+    if items and len(items) == len(setup['items']) and setup['dirty'] != 'true':
+        if setup['processed'] == str(len(items)):
+            summary['checked'] = len(items)
+        if setup['regional_checked'] == str(len(items)):
+            summary['regional_checked'] = len(items)
+            summary['related'] = sum(bool(item.get('related_query')) for item in items)
+    if preview:
+        fields = ('key','original','description','proposed','proposed_description','reason','category',
+                  'seo_revision','search_query','ai_edit')
+        summary['edits'] = [dict({key: item.get(key) for key in fields}, has_original=True, keywords=[])
+                            for item in changes]
+        summary['replies'] = drafts
+    return summary
+
+
+def status(cursor, business_id, user_id, *, analysis=False, preview_id=None):
     job = _job(cursor, business_id, user_id)
     if not job:
         return None
@@ -213,6 +272,10 @@ def status(cursor, business_id, user_id):
     if job["status"] in {"completed", "done"}:
         result = _snapshot(cursor, job)
         if result is not None:
+            if analysis and result.get("details_status") in ("ready", "partial"):
+                summary = _registration_analysis(cursor, job, preview_id == str(job['id']))
+                if summary is not None:
+                    result["analysis"] = summary
             return {**report, "status": "completed", "result": result}
     if job["status"] in {"error", "failed", "completed", "done"}:
         return {**report, "status": "failed"}

@@ -1072,7 +1072,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
               <span translate="no" className="notranslate">{copy.loadingHistory}</span>
             </div>
           ) : messages.length === 0 && !pendingChatMessage && !mapDiscussion ? (
-            <FunnelHint surface="progress" scope={context} active={visible && !workRef && !workActionId} fallback={
+            <FunnelHint surface="progress" registrationChat scope={context} active={visible && !workRef && !workActionId} fallback={
             <div className="mx-auto flex min-h-full max-w-2xl flex-col items-center justify-center text-center">
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-950 text-white">
                 <Bot className="h-6 w-6" />
@@ -1147,7 +1147,7 @@ export function OperatorWorkspace({ context, panel = false, visible = true, onCo
             ))
           )}
           {visible && messages.length > 0 && !pendingChatMessage && !workRef && !workActionId && !workParams.has('map_work') &&
-            <FunnelHint surface="progress" scope={context} compact />}
+            <FunnelHint surface="progress" registrationChat scope={context} compact />}
           {pendingChatMessage && <div className="flex justify-end">
             <div className="max-w-3xl rounded-2xl bg-slate-950 px-4 py-3 text-sm leading-6 text-white shadow-sm">
               <div className="whitespace-pre-wrap">{pendingChatMessage}</div>

@@ -2,7 +2,7 @@ import { isBranchWorkspacePilot } from '@/lib/branchWorkspacePilot';
 import { FunnelHint, type ListingReviewStage } from '@/components/dashboard/FunnelHint';
 import { TodayBranchSetup } from './TodayBranchSetup';
 import { TodayMapWork, type MapWorkOverview } from './TodayMapWork';
-import { TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayRegistrationMapCheck';
+import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapCheck } from './TodayRegistrationMapCheck';
 import { todayPulseCopy, todayRecentResultsCopy, todayWorkCopy } from '@/i18n/todayActivityCopy';
 import { workChatRoute, workNavigationCopy } from '@/lib/workNavigation';
 import { useLatestCallback } from '@/hooks/useLatestCallback';
@@ -171,6 +171,7 @@ export const TodayPage = () => {
   const focusNewCheck = useRef(false);
   const registrationCheck = controlScope?.kind !== 'network' ? overview?.registration_map_check : null;
 
+  const checkingRegistration = registrationWorking(registrationCheck);
   const load = useLatestCallback(() => {
     const requestId = requestSequence.current + 1;
     requestSequence.current = requestId;
@@ -232,7 +233,7 @@ export const TodayPage = () => {
   });
 
   useEffect(() => {
-    if (!currentBusinessId || (registrationCheck?.status !== 'running' && registrationCheck?.result?.details_status !== 'running')) return;
+    if (!currentBusinessId || !checkingRegistration) return;
     const controller = new AbortController();
     const requestedScopeKey = scopeKey;
     const url = `/operator/today/registration-map-check?business_id=${encodeURIComponent(currentBusinessId)}`;
@@ -243,7 +244,7 @@ export const TodayPage = () => {
         if (controller.signal.aborted) return;
         const check = response.registration_map_check;
         updateRegistrationCheck(check, requestedScopeKey);
-        if (check?.status !== 'running' && check?.result?.details_status !== 'running') {
+        if (!registrationWorking(check)) {
           if (currentScopeKey.current === requestedScopeKey) load();
           return;
         }
@@ -261,7 +262,7 @@ export const TodayPage = () => {
       controller.abort();
       window.clearTimeout(timer);
     };
-  }, [currentBusinessId, registrationCheck?.id, registrationCheck?.status, registrationCheck?.result?.details_status, scopeKey, load, updateRegistrationCheck]);
+  }, [currentBusinessId, registrationCheck?.id, checkingRegistration, scopeKey, load, updateRegistrationCheck]);
 
   const workspacePilot = controlScope?.kind !== 'network' && Boolean(currentBusinessId && (
     isBranchWorkspacePilot(currentBusinessId) || overview?.branch_workspace_id === currentBusinessId
@@ -272,7 +273,7 @@ export const TodayPage = () => {
   });
   const reviewStage = reviewState?.scope === scopeKey ? reviewState.stage : null;
   const branchSetup = workspacePilot && !registrationCheck ? overview?.branch_setup : undefined;
-  const onboardingInProgress = Boolean(branchSetup || (registrationCheck && registrationCheck.status !== 'completed'));
+  const onboardingInProgress = Boolean(branchSetup || checkingRegistration || (registrationCheck && registrationCheck.status !== 'completed'));
 
   function onBranchStart(check: RegistrationMapCheck, selectedNow: boolean) {
     if (currentScopeKey.current !== scopeKey || loadedScope.current !== scopeKey) return;
@@ -528,13 +529,13 @@ export const TodayPage = () => {
         {showCheckSummary && checkPanel}
         {highlights.items.length ? <div className="mt-2 divide-y divide-border">{highlights.items.slice(0, 4).map(resultRow)}</div> : !mapWorkHasResult && !registrationCheck && <p className="mt-3 text-sm text-muted-foreground">{unavailableSources.length ? ui.unavailable : noRecentResults}</p>}
         {mapWork && <TodayMapWork discuss={workspacePilot} part="services" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} />}
-        {(!workspacePilot || registrationCheck?.status !== 'completed' || highlights.items.length > 0) &&
+        {!registrationCheck &&
           <Button type="button" variant="ghost" className="mt-2 min-h-11" onClick={() => navigate('/dashboard/progress')}>{highlights.items.length && isRussian ? 'Все результаты' : copy.openProgress}<ArrowRight aria-hidden="true" className="ml-2 size-4" /></Button>}
       </section>}
       {!starterIsFallback && attention}
       {mapWork && <TodayMapWork discuss={workspacePilot} part="other" data={mapWork} scopeQuery={mapWorkQuery} ru={isRussian} onChange={onMapWorkChange} refresh={load} quiet={Boolean(primaryItem || nextMission || mapWorkNeedsAttention)} />}
       {overview?.map_work_unavailable && <p role="status" className="text-sm text-muted-foreground">{isRussian ? 'Подсказки по картам временно недоступны.' : 'Map suggestions are temporarily unavailable.'}</p>}
-      <FunnelHint surface="today" onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
+      <FunnelHint surface="today" automaticReview={Boolean(registrationCheck?.result?.analysis)} onListingReview={onListingReview} listingShown={Boolean(registrationCheck?.branch)} refreshKey={`${registrationCheck?.status}:${requestSequence.current}`} fallback={starterIsFallback ? attention : undefined}
         suppressOffer={Boolean(mapWork?.offers.length || mapWork?.orders.some(order => order.status !== 'completed') || primaryItem || (nextMission && !starterIsFallback) || onboardingInProgress)} />
       {(!workspacePilot || pulse) && <section aria-labelledby="today-pulse" className="rounded-2xl border border-border bg-card px-5 py-3 sm:px-6">
         <div className="flex flex-wrap items-center justify-between gap-x-3">

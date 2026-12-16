@@ -278,6 +278,45 @@ def _pause(cursor, job, work, total, delay):
     return summary
 
 
+def reconcile_registration_demand(data):
+    """The regional editor finishes after the first catalog pass, under the same revision lock."""
+    state = data.get('completion') or {}
+    stages = state.get('stages') or {}
+    seo = stages.get('seo') or {}
+    results = (data.get('completion_checkpoint') or {}).get('results') or {}
+    if (not data.get('registration_check_id') or not results or data.get('seo_dirty')
+            or seo.get('total') != len(results) or state.get('status') == 'working'):
+        return
+
+    def measured(query):
+        return (query.get('source') == 'Wordstat' and query.get('region_id') and query.get('dated')
+                and query.get('text') and type(query.get('views')) is int and query['views'] > 0)
+
+    for item in data.get('services') or []:
+        record = results.get(item.get('completion_identity'))
+        if not record or not item.get('key') or record.get('key') != item['key']:
+            continue
+        exact = [q for q in item.get('keywords') or [] if measured(q) and q.get('match_type') != 'broader']
+        topic = item.get('related_query') or {}
+        if not exact and not (measured(topic) and topic.get('match_type') == 'broader'):
+            continue
+        scope = 'direct' if exact else 'related'
+        record.update(state='ready', scope=scope)
+        check = item.setdefault('seo_check', {})
+        check.update(state='ready', scope=scope, queries=len(exact))
+        if not exact:
+            check['recommendation'] = 'Есть данные по более широкому запросу. Спрос на точную формулировку не подтверждён.'
+        elif item.get('reason'):
+            check['recommendation'] = item['reason']
+    gaps = [key for key, record in results.items() if record.get('state') != 'ready']
+    seo.update(gaps=gaps, ready=len(results) - len(gaps), processed=len(results),
+               related=sum(record.get('scope') == 'related' for record in results.values()),
+               status='needs_attention' if gaps else 'ready')
+    data['seo_prepared'] = not gaps
+    if not gaps and all(stage.get('status') == 'ready' for stage in stages.values()):
+        state['status'] = 'ready'
+
+
 def run(conn, job):
     cursor = conn.cursor()
     snapshot = _inputs(cursor, job)
@@ -310,6 +349,7 @@ def run(conn, job):
     if current['row']:
         row = current['row']
         row['data'].update(services=items, service_ai=summary)
+        reconcile_registration_demand(row['data'])
         initial_business_setup.persist(cursor, row)
     else:
         result = dict(summary, menu=items, menu_version=snapshot['version'])

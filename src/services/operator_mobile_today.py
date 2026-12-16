@@ -1183,7 +1183,7 @@ def list_mobile_result_history(
                     WHERE business_id=ANY(%s) AND created_at >= %s AND NULLIF(BTRIM(keyword), '') IS NOT NULL
                 ), topics AS (
                     SELECT business_id, topic, COUNT(DISTINCT phrase) AS count
-                    FROM saved WHERE topic IS NOT NULL AND LOWER(topic) <> 'wordstat'
+                    FROM saved WHERE topic IS NOT NULL AND LOWER(topic) NOT IN ('wordstat', 'initial_setup')
                     GROUP BY business_id, topic
                 )
                 SELECT s.business_id, b.name AS business_name, COUNT(DISTINCT s.phrase) AS count,

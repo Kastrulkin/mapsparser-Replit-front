@@ -1,3 +1,4 @@
+import { registrationWorking, TodayRegistrationMapCheck, type RegistrationMapCheck } from '@/pages/dashboard/TodayRegistrationMapCheck';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
@@ -150,7 +151,45 @@ function offerDescription(offer: Offer, ru: boolean) {
   return names[offer.kind][ru ? 1 : 3];
 }
 
-export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
+function ChatCheck({ business, ru, children }: {
+  business: string; ru: boolean; children: (showing: boolean) => ReactNode;
+}) {
+  const [check, setCheck] = useState<RegistrationMapCheck | null>();
+  const [revision, setRevision] = useState(0);
+  const working = registrationWorking(check);
+  useEffect(() => {
+    if (check !== undefined && !working) return;
+    const controller = new AbortController();
+    let timer: number;
+    const read = async () => {
+      try {
+        const response = await newAuth.makeRequest('/operator/today/registration-map-check?business_id=' +
+          encodeURIComponent(business), { signal: controller.signal });
+        if (controller.signal.aborted) return;
+        const next = response.registration_map_check;
+        setCheck(next?.business_id === business ? next : null);
+        if (!registrationWorking(next) || next.business_id !== business) return;
+      } catch (error) {
+        if (controller.signal.aborted) return;
+        if (error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) { setCheck(null); return; }
+        if (check === undefined) { setCheck(null); return; }
+      }
+      timer = window.setTimeout(read, 8000);
+    };
+    if (check === undefined) void read();
+    else timer = window.setTimeout(read, 8000);
+    return () => { controller.abort(); window.clearTimeout(timer); };
+  }, [business, check, working, revision]);
+  return <>
+    {check && <TodayRegistrationMapCheck key={check.id} inChat check={check} businessId={business} ru={ru}
+      onUpdate={setCheck} refresh={() => { setCheck(undefined); setRevision(n => n + 1); }} />}
+    {children(Boolean(check) || check === undefined)}
+  </>;
+}
+
+export function FunnelHint({ surface, automaticReview = false, registrationChat = false, suppressOffer = false, refreshKey, fallback, scope: panelScope, onListingReview, compact = false, active = true, listingShown = false }: {
+  automaticReview?: boolean;
+  registrationChat?: boolean;
   listingShown?: boolean;
   active?: boolean;
   compact?: boolean;
@@ -162,13 +201,16 @@ export function FunnelHint({ surface, suppressOffer = false, refreshKey, fallbac
   const scope = panelScope ?? routeScope;
   const { language } = useLanguage();
   const business = scope?.currentBusinessId;
-  if (!active || !featureFlags.funnelHints || !business || scope.demoMode || scope.user?.demo_mode
+  if (!active || !business || scope.demoMode || scope.user?.demo_mode
       || scope.controlScope?.kind && (scope.controlScope.kind !== 'business' || scope.controlScope.id !== business)) return <>{fallback}</>;
-  return <ScopedFunnelHint key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
-    compact={compact} listingShown={listingShown} onListingReview={onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={fallback} />;
+  const renderHint = (showing: boolean) => !featureFlags.funnelHints ? (showing ? null : fallback) :
+    <ScopedFunnelHint automaticReview={automaticReview || showing} key={`${business}:${surface}:${refreshKey || ''}`} business={business} surface={surface}
+    compact={compact} listingShown={listingShown} onListingReview={onListingReview} inChat={Boolean(panelScope)} ru={language === 'ru'} suppressOffer={suppressOffer} fallback={showing ? undefined : fallback} />;
+  return registrationChat ? <ChatCheck key={business} business={business} ru={language === 'ru'}>{renderHint}</ChatCheck> : renderHint(false);
 }
 
-function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+function ScopedFunnelHint({ automaticReview, business, surface, ru, suppressOffer, fallback, inChat, onListingReview, compact, listingShown }: {
+  automaticReview: boolean;
   listingShown: boolean;
   compact: boolean;
   onListingReview?: ReviewListener;
@@ -208,7 +250,8 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
   const first = data?.orders.find(order => order.requires_report && (order.result || order.status !== 'completed'));
   // Keep the next step attached to its verified report even when Today has a higher priority.
   const reportFollowup = surface === 'today' && first?.result && data?.offer?.kind === 'review_replies';
-  const offer = suppressOffer && !reportFollowup ? null : data?.offer;
+  const redundant = automaticReview && data?.offer?.kind === 'review_first_results';
+  const offer = redundant || (suppressOffer && !reportFollowup) ? null : data?.offer;
   const pending = Boolean(first && first.status !== 'completed');
   const batch = first?.replies;
   const drafting = batch?.state === 'pending' || batch?.state === 'preparing';

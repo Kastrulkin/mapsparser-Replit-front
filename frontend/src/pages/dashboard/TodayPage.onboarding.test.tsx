@@ -468,3 +468,23 @@ describe('First listing request on Today', () => {
     expect(screen.queryByRole('link', { name: /Разобрать в Чате/i })).toBeNull();
   });
 });
+
+it('keeps public signup live through the separate analysis stage without a paid progress link', async () => {
+  vi.useFakeTimers();
+  vi.stubEnv('VITE_LOCALOS_BRANCH_WORKSPACE_PILOT_ID', '');
+  const check = { business_id: 'new-business', id: 'check', status: 'completed', result:{
+    reviews:74, review_texts:74, services:63, details_status:'ready',
+    analysis:{ working:true, unanswered:34, drafts:0, changes:0 } } };
+  const final = { ...check, result:{...check.result, analysis:{working:false,unanswered:34,drafts:34,checked:63,changes:36}} };
+  vi.mocked(newAuth.makeRequest).mockResolvedValueOnce({ ...empty, registration_map_check:check })
+    .mockResolvedValueOnce({ registration_map_check:final }).mockResolvedValueOnce({ ...empty, registration_map_check:final });
+  await act(async () => { renderPage(); });
+  expect(screen.getByText(/Готовим разбор/)).toBeVisible();
+  expect(screen.queryByText('Открыть прогресс')).toBeNull();
+  await act(async () => { await vi.advanceTimersByTimeAsync(8000); });
+  expect(screen.getByRole('button',{ name:'Посмотреть результат' })).toBeVisible();
+  expect(screen.getByText(/Предложили правки · 36/)).toBeVisible();
+  expect(screen.getByRole('link',{ name:'Обсудить в Чате' })).toHaveAttribute('href','/dashboard/operator?business_id=new-business');
+  await act(async () => { await vi.advanceTimersByTimeAsync(16000); });
+  expect(newAuth.makeRequest).toHaveBeenCalledTimes(3);
+});

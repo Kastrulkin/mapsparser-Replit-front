@@ -8,6 +8,7 @@ import services.operator_mobile_today as mobile_today
 def legacy_today_contract(monkeypatch):
     # These tests isolate the existing builder sources; new adapters have real-PG tests.
     monkeypatch.setenv("LOCALOS_TODAY_PERSONALIZATION_ENABLED", "false")
+    monkeypatch.setattr("services.operator_owner_actions.today_items", lambda *_args: [])
 
 
 def _growth(priority=80):
@@ -47,7 +48,7 @@ def test_today_and_progress_use_the_same_focus(monkeypatch):
     monkeypatch.setattr(mobile_today, "_load_active_work", lambda *_args: [])
     monkeypatch.setattr(mobile_today, "_load_changes", lambda *_args: [])
     monkeypatch.setattr(mobile_today, "_load_community_pulse", lambda *_args: [])
-    monkeypatch.setattr(mobile_today, "_load_completed_results", lambda *_args: [])
+    monkeypatch.setattr(mobile_today, "list_mobile_result_history", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(mobile_today, "_load_story_facts_action", lambda *_args: None)
     scope = {"kind": "business", "id": "business-1", "business_ids": ["business-1"]}
 
@@ -75,7 +76,7 @@ def test_network_today_and_progress_expose_same_location_contract(monkeypatch):
     monkeypatch.setattr(mobile_today, "_load_active_work", lambda *_args: [])
     monkeypatch.setattr(mobile_today, "_load_changes", lambda *_args: [])
     monkeypatch.setattr(mobile_today, "_load_community_pulse", lambda *_args: [])
-    monkeypatch.setattr(mobile_today, "_load_completed_results", lambda *_args: [])
+    monkeypatch.setattr(mobile_today, "list_mobile_result_history", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(mobile_today, "_load_story_facts_action", lambda *_args: None)
     scope = {"kind": "network", "id": "n-1", "business_ids": ["b-1", "b-2"]}
 
@@ -94,7 +95,7 @@ def test_today_uses_exact_rolling_24_hour_window(monkeypatch):
     monkeypatch.setattr(mobile_today, "_load_active_work", lambda *_args: [])
     monkeypatch.setattr(mobile_today, "_load_changes", lambda _cursor, _scope, cutoff: observed_cutoffs.append(cutoff) or [])
     monkeypatch.setattr(mobile_today, "_load_community_pulse", lambda *_args: [])
-    monkeypatch.setattr(mobile_today, "_load_completed_results", lambda *_args: [])
+    monkeypatch.setattr(mobile_today, "list_mobile_result_history", lambda *_args, **_kwargs: [])
     monkeypatch.setattr(mobile_today, "_load_story_facts_action", lambda *_args: None)
     now = datetime(2026, 7, 27, 9, 30, tzinfo=timezone.utc)
 

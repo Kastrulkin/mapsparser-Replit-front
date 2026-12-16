@@ -1,3 +1,4 @@
+import { RegistrationResult, type RegistrationAnalysis } from './RegistrationResult';
 import { Link } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import { WorkStatusPanel } from '@/components/dashboard/WorkStatusPanel';
@@ -13,12 +14,17 @@ export type RegistrationMapCheck = {
   listing_url: string;
   branch?: BranchAddress;
   result?: {
+    analysis?: RegistrationAnalysis;
     reviews?: number;
     services?: number;
     review_texts?: number;
     details_status?: 'running' | 'partial' | 'ready';
   };
 };
+
+export function registrationWorking(check?: RegistrationMapCheck | null) {
+  return check?.status === 'running' || check?.result?.details_status === 'running' || Boolean(check?.result?.analysis?.working);
+}
 
 export function reviewTexts(check: RegistrationMapCheck, ru: boolean) {
   const count = check.result?.review_texts;
@@ -64,12 +70,13 @@ const copy = {
   },
 };
 
-export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, reviewPending = false, onUpdate, refresh }: {
+export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilot = false, reviewPending = false, inChat = false, onUpdate, refresh }: {
   check: RegistrationMapCheck;
   businessId: string;
   ru: boolean;
   workspacePilot?: boolean;
   reviewPending?: boolean;
+  inChat?: boolean;
   onUpdate: (check: RegistrationMapCheck | null) => void;
   refresh: () => void;
 }) {
@@ -114,16 +121,23 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
     ].filter(Boolean).join('  /  ');
   const progress = registrationProgress(check, ru);
   const completed = check.status === 'completed';
+  const automatic = Boolean(check.result?.details_status);
+  const branch = check.branch ? [check.branch.name, branchAddressLabel(check.branch)].filter(Boolean).join(' · ') : '';
   const Heading = completed || !workspacePilot ? 'h3' : 'h2';
   const content = <div className="space-y-3">
     <div role="status">
-      <Heading id="today-map-check-heading" tabIndex={-1} className="text-lg font-normal tracking-tight">{check.result?.details_status === 'running' ? (ru ? 'Проверили карточку на Яндекс Картах' : 'Checked your Yandex Maps listing') : text[check.status]}</Heading>
-      {workspacePilot && check.branch && <p className="mt-1 text-sm text-muted-foreground">{check.branch.name} · {branchAddressLabel(check.branch)}</p>}
+      <Heading id={inChat ? undefined : 'today-map-check-heading'} tabIndex={-1} className="text-lg font-normal tracking-tight">{check.result?.details_status === 'running' ? (ru ? 'Проверили карточку на Яндекс Картах' : 'Checked your Yandex Maps listing') : text[check.status]}</Heading>
+      {branch && <p className="mt-1 text-sm text-muted-foreground">{branch}</p>}
       {details && <p className="mt-1 text-sm leading-6 text-muted-foreground">{details}</p>}
       {progress && <p className="mt-1 text-sm text-muted-foreground">{progress}</p>}
     </div>
     {check.status === 'failed' && <Button type="button" variant="outline" className="min-h-11 font-normal" disabled={submitting} onClick={() => void retry()}>{submitting ? text.sending : text.retry}</Button>}
-    {workspacePilot && completed && !reviewPending && <div className="flex flex-wrap items-center gap-2">
+    {completed && check.result?.analysis && <RegistrationResult result={check.result.analysis} ru={ru}
+      branch={branch} id={check.id} endpoint={endpoint} />}
+    {completed && automatic && !inChat && !registrationWorking(check) &&
+      <Link className="inline-flex min-h-11 items-center text-sm underline underline-offset-4"
+        to={`/dashboard/operator?business_id=${encodeURIComponent(businessId)}`}>{ru ? 'Обсудить в Чате' : 'Discuss in Chat'}</Link>}
+    {workspacePilot && completed && !reviewPending && !automatic && <div className="flex flex-wrap items-center gap-2">
       <Button asChild className="min-h-11 font-normal">
         <Link to={`/dashboard/operator?setup=1&business_id=${encodeURIComponent(businessId)}`}>{text.review}</Link>
       </Button>
@@ -131,7 +145,7 @@ export function TodayRegistrationMapCheck({ check, businessId, ru, workspacePilo
         <Link to={`/dashboard/card?business_id=${encodeURIComponent(businessId)}`}>{text.maps}</Link>
       </Button>
     </div>}
-    {(check.status === 'blocked' || (completed && !workspacePilot)) &&
+    {(check.status === 'blocked' || (completed && !workspacePilot && !automatic)) &&
       <Button asChild variant="outline" className="min-h-11 font-normal"><a href={check.listing_url} target="_blank" rel="noreferrer">{text.open}</a></Button>}
     {error && check.status === 'failed' && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </div>;

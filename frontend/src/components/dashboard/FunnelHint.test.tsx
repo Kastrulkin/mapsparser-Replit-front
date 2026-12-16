@@ -31,7 +31,7 @@ function workspace(context: { currentBusinessId: string; demoMode?: boolean; con
   </MemoryRouter>;
 }
 
-beforeEach(() => request.mockReset());
+beforeEach(() => { request.mockReset(); });
 afterEach(cleanup);
 
 describe('Contextual requests', () => {
@@ -168,4 +168,31 @@ it('does not promise more replies than the location needs', async () => {
   expect(screen.queryByText(/10 ответов/)).toBeNull();
   page.rerender(display('one'));
   await screen.findByText(/подготовим 1 ответ на отзыв\./);
+});
+
+it('shows the verified welcome result in Chat, suppresses the duplicate request and clears the old branch', async () => {
+  request.mockReset();
+  const summary = { working: false, unanswered: 34, drafts: 34, changes: 36, checked: 63, regional_checked: 63, related: 20 };
+  const check = { id: 'check', business_id: 'a', status: 'completed', branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
+    result: { services: 63, reviews: 74, review_texts: 74, details_status: 'ready', analysis: summary } };
+  request.mockImplementation(async path => {
+    if (path.includes('funnel-hints')) return { orders: [], offer: { kind:'review_first_results', count:1, version:'v' } };
+    if (path.includes('business_id=b')) return { registration_map_check: null };
+    if (path.includes('preview=check')) return { registration_map_check: { ...check, result: { analysis: {
+      ...summary, edits: [], replies: [{ id: 'draft', text: 'Отзыв', reply: 'Черновик без публикации' }] } } } };
+    return { registration_map_check: check };
+  });
+  const chat = (id: string) => <MemoryRouter>
+    <FunnelHint registrationChat surface="progress" scope={{ currentBusinessId: id }} />
+  </MemoryRouter>;
+  const page = render(chat('a'));
+  fireEvent.click(await screen.findByRole('button',{ name:'Посмотреть результат' }));
+  expect(await screen.findByText('Черновик без публикации')).toBeVisible();
+  expect(screen.queryByText('Посмотреть и поручить')).toBeNull();
+  expect(screen.queryByText('Выбрать все для публикации')).toBeNull();
+  expect(request.mock.calls.every(([,options]) => !options?.method || options.method === 'GET')).toBe(true);
+  page.rerender(chat('b'));
+  expect(screen.queryByText('Черновик без публикации')).toBeNull();
+  expect(screen.queryByText(/Оливер/)).toBeNull();
+  expect(await screen.findByText('Посмотреть и поручить')).toBeVisible();
 });

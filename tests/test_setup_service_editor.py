@@ -267,3 +267,28 @@ def test_editor_requests_every_actual_id_without_two_preselected_answers():
     assert stats['assessed'] == stats['skipped'] == 4
     assert stats['missing'] == 11
     assert stats['written'] == stats['selected'] == stats['rejected'] == 0
+
+
+def test_registration_rechecks_final_demand_without_using_broader_keywords():
+    from services.setup_service_job import reconcile_registration_demand
+
+    hit = dict(text='studex прокол ушей', views=36, source='Wordstat', region_id='2',
+               region=CITY, match_type='broader', dated='2026-12-16')
+    item = dict(key='k', completion_identity='s', keywords=[], related_query=hit)
+    record = dict(key='k', state='needs_attention')
+    seo = dict(total=1, ready=0, gaps=['s'], status='needs_attention')
+    data = dict(registration_check_id='check', services=[item], completion_checkpoint={'results':{'s':record}},
+                completion=dict(status='needs_attention', stages={'seo':seo,'posts':{'status':'blocked'}}))
+    for invalid in [dict(views=0),dict(region_id=None),dict(match_type='direct'),dict(source='Тема')]:
+        item['related_query'] = dict(hit, **invalid)
+        reconcile_registration_demand(data)
+        assert not data['seo_prepared'] and seo['gaps'] == ['s']
+    item['related_query'] = hit
+    item['key'] = 'old'
+    reconcile_registration_demand(data)
+    assert not data['seo_prepared']
+    item['key'] = 'k'
+    reconcile_registration_demand(data)
+    assert not item['keywords'] and item['seo_check']['queries'] == 0
+    assert record['scope'] == 'related' and seo['ready'] == seo['related'] == 1
+    assert data['seo_prepared'] and not seo['gaps'] and data['completion']['status'] == 'needs_attention'

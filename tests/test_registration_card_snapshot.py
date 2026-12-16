@@ -68,3 +68,31 @@ def test_catalog_follows_only_the_selected_organization():
     tab.first.click.side_effect = None
     parser.api_responses[url]['data']['data']['items'] = [other]
     assert read_catalog(page, parser)['products'] == []
+
+
+def test_welcome_analysis_scoped_to_the_checked_listing_and_preview():
+    from services.registration_map_onboarding import _registration_analysis
+
+    url = 'https://yandex.ru/maps/org/203293742306/'
+    service = dict(source_business_id='b', source_url=url.rstrip('/'), original='Стрижка', proposed='Детская стрижка',
+                   reason='Уточнили услугу', key='cut')
+    job = dict(business_id='b', company_location_id='loc', url=url, id='check')
+    class Cursor:
+        def execute(self, sql, params):
+            if 'externalbusinessreviews' in sql:
+                assert params == ('b','loc') and 'd.business_id=r.business_id' in sql
+            else:
+                assert params == ('b','check') and 'registration_check_id' in sql
+
+        def fetchone(self):
+            return dict(items=[service,dict(service,accepted=True),dict(service,source_business_id='other'),
+                               dict(service,source_url=url.replace('203293742306','123456789'))],
+                        working=False,dirty='false')
+
+        def fetchall(self):
+            return [dict(id='a',reply='Спасибо'),dict(id='b',reply=None)]
+    result = _registration_analysis(Cursor(),job,False)
+    assert result == dict(working=False,unanswered=2,drafts=1,changes=1)
+    preview = _registration_analysis(Cursor(),job,True)
+    assert [edit['key'] for edit in preview['edits']] == ['cut']
+    assert [row['id'] for row in preview['replies']] == ['a']
