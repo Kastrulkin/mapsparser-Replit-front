@@ -15,7 +15,7 @@ from psycopg2.extras import RealDictCursor
 from database_manager import get_db_connection
 from core.parsing_runtime_config import REGISTRATION_YANDEX_SOURCE
 from parsequeue_status import STATUS_AWAITING_REGISTRATION_EMAIL
-from services import outreach_web_search
+from services import registration_map_search
 from services.company_registry_service import observe_company_candidate
 
 
@@ -25,12 +25,6 @@ PARSER_SOURCE = REGISTRATION_YANDEX_SOURCE
 _PROVIDERS = ("yandex", "yandex_maps", "apify_yandex")
 _HOSTS = ("yandex.ru", "yandex.com", "yandex.by", "yandex.kz", "yandex.uz")
 _LIMIT = 6
-_STREET = re.compile(
-    r"\b(?:улица|ул|проспект|просп|пр-т|переулок|пер|набережная|наб|бульвар|бул|"
-    r"шоссе|площадь|пл|проезд|аллея|тупик|линия|микрорайон|квартал|тракт|дорога)\b",
-    re.IGNORECASE,
-)
-_HOUSE = re.compile(r"(?:д\.?\s*)?\d[\w/–-]*(?:\s+(?:к|корп|с|стр)\.?\s*\d[\w/-]*)?", re.IGNORECASE)
 _CARD_FROM = """
     FROM company_external_profiles p
     JOIN company_locations l ON l.id = p.company_location_id
@@ -54,8 +48,7 @@ class SelectionError(ValueError):
     pass
 
 
-class SearchUnavailable(RuntimeError):
-    pass
+SearchUnavailable = registration_map_search.SearchUnavailable
 
 
 def serializer(secret=None):
@@ -165,37 +158,7 @@ def _unique_cards(rows, name):
     return list(cards.values())[:_LIMIT]
 
 
-def _web_candidate(item, name, city):
-    identity = _map_identity(item["source_url"])
-    # The indexed title of an organization card includes its category and full
-    # address. Snippets can mention nearby branches and are not address evidence.
-    title = re.sub(r"\s+[—–-]\s+Яндекс\s+Карты.*$", "", item["name"], flags=re.I)
-    chunks = [part.strip() for part in title.split(",")]
-    if not identity or len(chunks) < 5 or not (_name_key(chunks[0]) + " ").startswith(_name_key(name) + " "):
-        return None
-    street = next((i for i in range(2, len(chunks) - 1) if _STREET.search(chunks[i])), None)
-    if street is None or not _HOUSE.fullmatch(chunks[street + 1]):
-        return None
-    address_parts = chunks[street:street + 2]
-    if len(chunks) > street + 2 and re.fullmatch(r"(?:корпус|строение|владение)\s+\w+", chunks[street + 2], re.I):
-        address_parts.append(chunks[street + 2])
-    # Some card titles put the city after the street and house number.
-    if street == 2:
-        tail = chunks[street + len(address_parts):]
-        if len(tail) != 1 or not re.fullmatch(r"[А-ЯЁA-Z][А-ЯЁа-яёA-Za-z .–-]+", tail[0]):
-            return None
-        found_city = tail[0]
-    else:
-        found_city = chunks[street - 1]
-    if not found_city or city and _name_key(found_city) != _name_key(city):
-        return None
-    return {
-        "name": chunks[0], "address": ", ".join(address_parts), "city": found_city,
-        "source_external_id": identity[0], "source_url": identity[1], "source": "yandex_maps",
-    }
-
-
-def _persist_candidates(candidates, name):
+def _persist_candidates(candidates, name, city):
     conn = get_db_connection()
     try:
         with closing(conn.cursor(cursor_factory=RealDictCursor)) as cursor:
@@ -220,7 +183,7 @@ def _persist_candidates(candidates, name):
             for external_id, candidate in candidates.items():
                 profiles = existing.get(external_id, [])
                 if not profiles:
-                    observe_company_candidate(conn, candidate, source="registration_web_search")
+                    observe_company_candidate(conn, candidate, source="registration_map_search")
                     continue
                 if len({profile["location_id"] for profile in profiles}) != 1:
                     continue
@@ -244,9 +207,10 @@ def _persist_candidates(candidates, name):
                     )
             cursor.execute(
                 f"""SELECT {_CARD_FIELDS} {_CARD_FROM} {_AVAILABLE}
+                      AND (%s = '' OR lower(l.city) = lower(%s))
                       AND (p.id = ANY(%s::uuid[]) OR (p.provider = 'yandex_maps' AND p.external_id = ANY(%s)))
                       ORDER BY l.city, l.address, p.id""",
-                (_PROVIDERS, profile_ids, list(candidates.keys() - existing.keys())),
+                (_PROVIDERS, city, city, profile_ids, list(candidates.keys() - existing.keys())),
             )
             cards = _unique_cards(cursor.fetchall(), name)
         conn.commit()
@@ -257,21 +221,21 @@ def _persist_candidates(candidates, name):
 
 def lookup(name, city, signer, *, external_allowed=False):
     cards = _registry_cards(name, city)
-    source = "registry" if cards else "external"
+    source = "registry" if cards else "map_parser"
     if not cards:
-        if not external_allowed or not outreach_web_search.configured():
+        if not external_allowed:
             raise SearchUnavailable
-        results = outreach_web_search.search(
-            f"{name} Яндекс Карты", city, 10,
-            domains=_HOSTS, distinct_urls=True, timeout=(2, 3),
-        )
+        if re.search(r"\d{7}|\+7\s*\(?\d", name + " " + city):
+            raise SearchUnavailable
         candidates = {}
-        for item in results:
-            candidate = _web_candidate(item, name, city)
-            if candidate:
-                candidates.setdefault(candidate["source_external_id"], candidate)
+        for item in registration_map_search.search(name, city):
+            if not (_name_key(item["name"]) + " ").startswith(_name_key(name) + " "):
+                continue
+            if city and _name_key(city) != _name_key(item["city"]):
+                continue
+            candidates.setdefault(item["source_external_id"], item)
         if candidates:
-            cards = _persist_candidates(candidates, name)
+            cards = _persist_candidates(candidates, name, city)
     logging.getLogger(__name__).info("Branch lookup source=%s results=%d", source, len(cards))
     return [
         {

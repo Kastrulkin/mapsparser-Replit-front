@@ -1,4 +1,5 @@
 import importlib
+import json
 import os
 from types import SimpleNamespace
 from unittest.mock import Mock
@@ -18,11 +19,19 @@ from services import initial_business_setup, registration_business_lookup as loo
 from tests.helpers.postgres_safety import IsolatedTestSchema
 
 
-def web_result(external_id, address, *, city="Москва", name="Пекарня Тест"):
+def map_result(external_id, address, *, city="Москва", name="Пекарня Тест"):
     return {
-        "source_url": f"https://yandex.ru/maps/org/test_bakery/{external_id}/?utm_source=test",
-        "name": f"{name}, пекарня, {city}, {address} — Яндекс Карты",
+        "id": external_id, "uri": "ymapsbm1://org?oid=" + external_id,
+        "type": "business", "status": "open", "title": name,
+        "address": f"{address}, {city}", "compositeAddress": {"locality": city},
+        "coordinates": [37.62, 55.75],
     }
+
+
+def map_response(items):
+    state = {"stack": [{"results": {"items": items}}]}
+    html = '<script type="application/json" class="state-view">' + json.dumps(state) + '</script>'
+    return SimpleNamespace(body=html.encode(), status_code=200)
 
 
 @pytest.mark.parametrize("url", [
@@ -36,40 +45,52 @@ def test_lookup_never_treats_unrelated_urls_as_cards(url):
     assert lookup._map_identity(url) is None
 
 
-def test_external_candidate_requires_a_branch_address_and_matching_name():
-    result = web_result("1234567890", "Тестовая улица, 4, строение 2")
-    assert lookup._web_candidate(result, "Пекарня Тест", "") == {
+def test_map_parser_reads_list_and_building_tenants_and_excludes_closed_or_ambiguous_cards(monkeypatch):
+    shop = map_result("1234567890", "Тестовая улица, 4, строение 2")
+    second = map_result("1234567891", "Первая улица, 6")
+    fetch = Mock(return_value=map_response([
+        shop, {**shop, "uri": "ymapsbm1://org?oid=1234567891", "id": "1234567892"},
+        {**map_result("1234567893", "Улица, 1"), "status": "closed"},
+        {**map_result("1234567894", "Улица, 1"), "permanentClosed": True},
+        {**map_result("1234567895", "Улица, 1"), "compositeAddress": {}},
+        {**map_result("1234567896", "Улица, 1"), "type": "street"},
+        map_result("1234567897", "Улица"),
+        {"type": "house", "businesses": {"items": [shop, second]}},
+    ]))
+    monkeypatch.setattr(lookup.registration_map_search, "public_pinned_get", fetch)
+    cards = lookup.registration_map_search.search("Пекарня Тест", "Москва")
+    assert [card["source_external_id"] for card in cards] == ["1234567890", "1234567891"]
+    assert cards[0] == {
         "name": "Пекарня Тест", "address": "Тестовая улица, 4, строение 2", "city": "Москва",
         "source_external_id": "1234567890", "source_url": "https://yandex.ru/maps/org/1234567890/",
-        "source": "yandex_maps",
+        "source": "yandex_maps", "longitude": 37.62, "latitude": 55.75,
     }
-    assert lookup._web_candidate(result, "Пекарня Тест", "Казань") is None
-    assert lookup._web_candidate(result, "Другая пекарня", "") is None
-    incomplete = web_result("1234567890", "Тестовая улица")
-    incomplete["search_snippet"] = "Рядом с домом 4"
-    assert lookup._web_candidate(incomplete, "Пекарня Тест", "") is None
+    assert fetch.call_count == 1 and fetch.call_args.args[0].startswith("https://yandex.ru/maps/?text=")
 
 
-def test_web_adapter_keeps_distinct_map_cards_from_the_same_site(monkeypatch):
-    adapter = lookup.outreach_web_search
-    monkeypatch.setattr(adapter, "_providers", lambda: ["tavily"])
-    source = Mock(return_value=[
-        {"url": web_result("1234567890", "")["source_url"], "title": "Первая точка"},
-        {"url": web_result("1234567891", "")["source_url"], "title": "Вторая точка"},
-    ])
-    monkeypatch.setattr(adapter, "_tavily", source)
-    results = adapter.search("Тест", "Москва", 3, domains=("yandex.ru",), distinct_urls=True, timeout=(2, 3))
-    assert [item["name"] for item in results] == ["Первая точка", "Вторая точка"]
-    source.assert_called_once_with("Тест Москва", 3, domains=("yandex.ru",), timeout=(2, 3))
+@pytest.mark.parametrize("status,body", [
+    (403, b""), (429, b""), (302, b""), (200, b"showcaptcha"), (200, b"<html/>"),
+    (200, b'<script class="state-view">invalid</script>'),
+])
+def test_map_parser_reports_blocks_or_unreadable_results_without_retry(monkeypatch, status, body):
+    fetch = Mock(return_value=SimpleNamespace(status_code=status, body=body))
+    monkeypatch.setattr(lookup.registration_map_search, "public_pinned_get", fetch)
+    with pytest.raises(lookup.SearchUnavailable):
+        lookup.registration_map_search.search("Книги", "")
+    fetch.assert_called_once()
 
 
-def test_web_candidate_can_read_city_after_street_without_guessing():
-    item = {"source_url": "https://yandex.ru/maps/org/1234567890/",
-            "name": "Книги, книжный магазин, Литейный просп., 57, Санкт-Петербург — Яндекс Карты"}
-    card = lookup._web_candidate(item, "Книги", "")
-    assert (card["city"], card["address"]) == ("Санкт-Петербург", "Литейный просп., 57")
-    assert lookup._web_candidate(item, "Книги", "Москва") is None
-    assert lookup._web_candidate({**item, "name": "Книги, магазин, ул. Мира, 5, этаж 1"}, "Книги", "") is None
+def test_wrong_city_and_unrelated_name_are_not_registered(monkeypatch):
+    monkeypatch.setattr(lookup, "_registry_cards", Mock(return_value=[]))
+    persist = Mock()
+    monkeypatch.setattr(lookup, "_persist_candidates", persist)
+    fetch = Mock(return_value=map_response([
+        map_result("1234567800", "Улица, 1", name="Книги", city="Казань"),
+        map_result("1234567801", "Улица, 1", name="Книгиня"),
+    ]))
+    monkeypatch.setattr(lookup.registration_map_search, "public_pinned_get", fetch)
+    assert lookup.lookup("Книги", "Москва", lookup.serializer("test"), external_allowed=True) == []
+    persist.assert_not_called()
 
 
 def test_public_search_only_calls_external_when_rate_limited_and_registry_has_no_result(monkeypatch):
@@ -82,9 +103,8 @@ def test_public_search_only_calls_external_when_rate_limited_and_registry_has_no
     path = "/api/auth/registration-businesses"
     request = {"name": "Книги"}
     monkeypatch.setattr(lookup, "_registry_cards", Mock(return_value=[]))
-    monkeypatch.setattr(lookup.outreach_web_search, "configured", lambda: True)
     provider = Mock(side_effect=TimeoutError)
-    monkeypatch.setattr(lookup.outreach_web_search, "search", provider)
+    monkeypatch.setattr(lookup.registration_map_search, "search", provider)
     assert client.post(path, json=request).status_code == 503
     provider.assert_not_called()
     app.config["REGISTRATION_LOOKUP_RATE_LIMITED"] = True
@@ -211,13 +231,12 @@ def test_registration_uses_registry_then_external_and_queues_only_the_confirmed_
             SELECT id, 'apify_yandex', 'https://yandex.ru/maps/org/old_slug/1234567890' FROM location
         """)
     conn.commit()
-    provider = Mock(return_value=[
-        web_result("1234567890", "Первая улица, 1"),
-        web_result("1234567891", "Вторая улица, 2"),
-        web_result("1234567891", "Вторая улица, 2"),
-    ])
-    monkeypatch.setattr(lookup.outreach_web_search, "configured", lambda: True)
-    monkeypatch.setattr(lookup.outreach_web_search, "search", provider)
+    provider = Mock(return_value=map_response([
+        map_result("1234567890", "Первая улица, 1"),
+        map_result("1234567891", "Вторая улица, 2"),
+        map_result("1234567891", "Вторая улица, 2"),
+    ]))
+    monkeypatch.setattr(lookup.registration_map_search, "public_pinned_get", provider)
     request = {"name": "Пекарня Тест", "city": ""}
     first = client.post("/api/auth/registration-businesses", json=request)
     assert first.status_code == 200
@@ -232,6 +251,13 @@ def test_registration_uses_registry_then_external_and_queues_only_the_confirmed_
         assert {row["canonical_url"] for row in cursor.fetchall()} == {
             "https://yandex.ru/maps/org/old_slug/1234567890", "https://yandex.ru/maps/org/1234567891",
         }
+        cursor.execute("""SELECT l.latitude, l.longitude, c.first_seen_source
+                          FROM company_locations l JOIN companies c ON c.id=l.company_id
+                          WHERE l.address='Вторая улица, 2'""")
+        geo = cursor.fetchone()
+        assert geo["first_seen_source"] == "registration_map_search"
+        assert round(geo["latitude"] * 100) == 5575
+        assert round(geo["longitude"] * 100) == 3762
         # The registry can have coordinates even when the cabinet schema has no place for them.
         cursor.execute("""UPDATE company_locations l SET latitude=55.75, longitude=37.62, timezone='Europe/Moscow'
                           FROM company_external_profiles p
