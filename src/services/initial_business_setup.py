@@ -18,7 +18,7 @@ from core.service_safe_wordstat import normalize_query_text
 from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
-from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit, service_seo
+from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit, service_demand, service_seo
 from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import (
     TELEGRAM_CHANNEL_HINT, TelegramChannelLinkRequired, clean, dated, read_map, read_social, read_website, source_url,
@@ -777,7 +777,7 @@ class _SetupWordstatSearch:
         self.deadline = None
 
     def lookup(self, name):
-        if not self.client or re.search(r'https?://|@|(?:\d[\s()+-]*){7,}', name, re.I):
+        if not self.client or not service_demand.safe_title(name) or re.search(r'(?:\d[\s()+-]*){7,}', name, re.I):
             return []
         seed = normalize_query_text(name)
         if not seed:

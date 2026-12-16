@@ -3,7 +3,7 @@ from collections import Counter
 import re
 
 from core.service_safe_wordstat import incomplete_service_query, is_unsafe_query
-from services import service_demand
+from services import service_copy_privacy, service_demand
 
 REVISION = 1
 _SENTENCE = re.compile(r'(?<=[.!?])\s+(?=[А-ЯЁA-Z0-9])')
@@ -14,7 +14,7 @@ _BENEFIT = re.compile(
     r'\b(?:бесплатн\w*|подар\w*|премиальн\w*|эксклюзивн\w*|скидк\w*|сертифицирован\w*|'
     r'круглосуточн\w*|без доплат\w*|без очеред\w*|без ограничений)\b', re.I)
 _TERMS = re.compile(
-    r'(?:(?:от|до|за|около|с)\s+)?\d+(?:[.,:–—-]\d+)*(?:\s*(?:₽|%|минут\w*|руб\w*|час\w*|лет))?'
+    r'(?:\b(?:от|до|за|около|с)\s+)?\d+(?:[.,:–—-]\d+)*(?:\s*(?:₽|%|минут\w*|руб\w*|час\w*|лет))?'
     r'|\b(?:без|кроме|не|только|бесплатно|вместо|доплат\w*)\b', re.I)
 _FILLER = re.compile(
     r'^(?:идеальн(?:о|ый уход) для |быстро, (?:точно|аккуратно)[,.]|'
@@ -173,9 +173,69 @@ def _individual_copy(name, parts):
     return None
 
 
+# Drop only recognisable promotional clauses. A qualification, another
+# sentence or an unfamiliar word must keep the original out of this path.
+_EFFECT = re.compile(
+    r'(?:(?:Мягкое прикосновение|Процедура|Методика|Сеанс|Системный подход|Курс) '
+    r'(?:активирует процессы самовосстановления|обеспечивает (?:стойкую )?подтяжку|'
+    r'гарантирует (?:быстрый|идеальный|стойкий) результат)'
+    r'(?:, (?:улучшает сон и ясность мышления|разглаживание морщин и улучшение тонуса кожи))?|'
+    r'Быстрое заживление(?: под контролем опытного мастера)?|'
+    r'(?:Гарантируем|Обещаем) (?:мгновенный|быстрый|идеальный|лучший) результат)[.!]'
+)
+_PURPOSE = re.compile(
+    r' для (?:(?:максимального эффекта |естественного )?омоложения|'
+    r'(?:глубокого )?расслабления(?: и освобождения от стресса)?)\.$'
+)
+_TIME = re.compile(r'(?:Сеанс|Продолжительность|Длительность) (?:— )?(\d+(?:[–-]\d+)? минут)\.')
+
+
+def _factual_copy(name, parts, query):
+    """A price, duration or inclusion must be an independent fact in the same service."""
+    if len(parts) != 3:
+        return None
+    first, second, last = parts
+    duration = _TIME.fullmatch(last)
+    if (duration and query and query.get('region_id') and _key(first) == _key(query['text'])
+            and _key(first) != _key(name) and re.fullmatch(r'[А-ЯЁ][а-яё -]+(?:стрижка|чистка|замена|диагностика)\.', first)
+            and re.fullmatch(r'Цена (?:от |до )?\d[\d ]* ₽\.', second)):
+        return (f'{first[:-1]} занимает {duration[1]}. {second}',
+                'Объединили название из поиска со временем услуги и сохранили условие цены.')
+
+    products = service_copy_privacy.products(name)
+    if _EFFECT.fullmatch(second) and _PURPOSE.search(first):
+        subject = _sentence(_INTRO.sub('', _PURPOSE.sub('.', first)))
+        if (duration and products and service_copy_privacy.products(subject) == products
+                and re.fullmatch(r'Техника [\w -]+ — [а-яё -]+массаж \d+ точек на [а-яё-]+\.', subject)):
+            return (f'{subject} Сеанс длится {duration[1]}.',
+                    'Оставили технику, число точек и время сеанса. Убрали обещания результата.')
+        course = re.fullmatch(r'(?:Полный )?[Кк]урс ([\w -]+) из (\d+ сеансов)\.', subject)
+        if (course and re.search(r'\b' + re.escape(course[2]) + r'\b', name) and _key(name).startswith('курс ')
+                and re.fullmatch(r'Экономия [\d ]+ рублей при покупке курса — [\d ]+ вместо [\d ]+\.', last)):
+            return (f'Курс {course[1]} из {course[2]}. {last}',
+                    'Показали число сеансов и условия покупки курса без обещаний результата.')
+
+    device = re.fullmatch(r'Безопасный (прокол [а-яё -]+?) ((?:стерильной )?системой [\w -]+)'
+                          r' с минимальной болью и риском\.', first)
+    if (device and products and service_copy_privacy.products(device[2]) == products
+            and _EFFECT.fullmatch(last) and _INCLUDED.match(second) and '₽' in second):
+        return (f'{_sentence(device[1])} выполняют {device[2]}. {second}',
+                'Указали систему и что входит в цену. Убрали обещания о боли и сроках заживления.')
+    # The same rule applies to non-salon catalogs. Keep the work and the
+    # independent price or inclusion verbatim. Never omit a caveat.
+    if (_EFFECT.fullmatch(second) and not _CONDITION.search(second)
+            and not _PROMISE.search(first) and not _PURPOSE.search(first)
+            and (_INCLUDED.match(last) or re.fullmatch(r'(?:Цена|Стоимость) (?:от |до )?\d[\d ]* ₽\.', last))):
+        return (f'{first} {last}', 'Убрали обещание результата. Оставили описание работы и условия услуги.')
+    return None
+
+
 def _rewrite(name, text, query):
     """Compose from the service's own wording, keeping qualifications and numbers intact."""
     parts = _SENTENCE.split(text)
+    factual = _factual_copy(name, parts, query)
+    if factual:
+        return name, factual[0], [factual[1]]
     reasons = []
     proposed = name
     expanded = search_label(name, text)
@@ -197,6 +257,9 @@ def _rewrite(name, text, query):
         duration = parts[1].split(' — ')[1]
         return name, f'Стрижка в технике {technique[2]} занимает {duration}', [
             'Связали технику из поисковой фразы с длительностью стрижки.']
+    # Removing the only identifying detail would leave a bare duration.
+    if len(parts) == 2 and _key(parts[0]) == _key(name) and _TIME.fullmatch(parts[1]) and proposed == name:
+        return name, text, []
     keep = []
     seen = set()
     for part in parts:
@@ -296,7 +359,8 @@ def _review(item, prepare):
     result = dict(item, proposed=name, proposed_description=before, seo_revision=REVISION)
     result.pop('reason', None)
     result.pop('search_query', None)
-    if not name or item.get('price_conflict'):
+    if (not name or item.get('price_conflict') or service_copy_privacy.sensitive(name)
+            or service_copy_privacy.sensitive(before)):
         return result
     query = query_for(name, item.get('keywords'), before)
     legacy = _legacy(name, before, after)
@@ -321,6 +385,10 @@ def _review(item, prepare):
     if not _changed(name, before, proposed, after) or len(after) > 1200 or len(proposed) > 240:
         return result
     basis, draft = (name + ' ' + source).lower(), (proposed + ' ' + after).lower()
+    if (service_copy_privacy.sensitive(proposed) or service_copy_privacy.sensitive(after)
+            or service_copy_privacy.products(name) != service_copy_privacy.products(proposed)
+            or service_copy_privacy.products(source) != service_copy_privacy.products(after)):
+        return result
     if Counter(_TERMS.findall(basis)) != Counter(_TERMS.findall(draft)):
         return result
     if set(_BENEFIT.findall(draft)) - set(_BENEFIT.findall(basis)):
@@ -389,11 +457,24 @@ def model_edit(item):
              'обрабатываем': 'обработка', 'наносим': 'нанесение', 'проверяем': 'проверка',
              'заменяем': 'замена', 'ремонтируем': 'ремонт'}
 
+    def token(word):
+        return normalize_keyword_token('оттенка' if word == 'оттенок' else forms.get(word, word))
+
     def facts(text):
-        return {normalize_keyword_token(forms.get(word, word)) for word in _words(text)
+        return {token(word) for word in _words(text)
                 if word not in ('и', 'в', 'на', 'с', 'к', 'по', 'для', 'из', 'от', 'или', 'а', 'у', 'при', 'во',
                                 'это', 'что', 'входит', 'входят', 'услугу', 'услуга', 'включает')}
 
+    def ordered(text):
+        # A bag of words misses swapped prices, negation moved to another line,
+        # or "и" becoming "или". Allow inflection and the listed verbs only.
+        return [token(word) for word in _words(text)]
+
+    # The separate full-catalog editor may promote a detail to the title.
+    # Protect the sequence for body edits and for any offer with conditions.
+    if ((_key(name) == _key(proposed) or _CONDITION.search(original) or _CONDITION.search(draft))
+            and _copy_key(before) != _copy_key(after) and ordered(original) != ordered(draft)):
+        return None
     if Counter(_TERMS.findall(original.lower())) != Counter(_TERMS.findall(draft.lower())):
         return None
     if facts(draft) - facts(original) or not facts(name) <= facts(proposed):

@@ -3,11 +3,13 @@ from collections import Counter
 import re
 
 from core.service_keyword_scoring import normalize_keyword_token
+from services import service_copy_privacy
 from core.service_safe_wordstat import incomplete_service_query, is_unsafe_query, normalize_query_text
 
 
 def safe_title(text):
     return bool(text and len(text) <= 220 and normalize_query_text(text)
+                and not service_copy_privacy.sensitive(text)
                 and not re.search(r'@|https?://|www\.|\+?\d[\d ()-]{6,}', text, re.I))
 
 
