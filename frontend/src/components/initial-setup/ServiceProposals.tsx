@@ -118,15 +118,6 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
     descriptionLabel={item.has_original ? 'Текущее описание' : 'Описание'}
     keywords={item.seo_revision || !item.keywords.length ? undefined : item.keywords.map(keyword => keyword.text)}
     onClose={onClose}
-    actions={!editing && (canSave || backAction) ? <>
-      {canSave && <>
-        <Button size="sm" disabled={disabled} onClick={() => void save(item.proposed, item.proposed_description)}>{saveLabel}</Button>
-        <Button size="sm" variant="outline" disabled={disabled} onClick={() => setEditing(true)}>Изменить</Button>
-        {item.has_original && hasServiceEdit(item) && <Button size="sm" variant="ghost" disabled={disabled}
-          onClick={() => void save(item.original, item.description)}>Оставить исходную</Button>}
-      </>}
-      {backAction}
-    </> : undefined}
   >
     {editing ? <CardServiceDraft title="Редактирование предложения">
       <form className="mt-2 space-y-3" onSubmit={event => {
@@ -155,6 +146,15 @@ export function ServiceProposalDetail({ id, focusRef, item, send, disabled, erro
     {!editing && <ServiceChangeReason item={item} />}
     {item.price_conflict && !item.accepted && <p role="note">В источниках разные цены. Уточните цену в первичной настройке.</p>}
     {item.source_url && <a className="block w-fit text-sm underline" href={item.source_url} rel="noreferrer" target="_blank">Источник услуги</a>}
+    {!editing && (canSave || backAction) && <div className="flex flex-wrap items-center gap-2">
+      {canSave && <>
+        <Button size="sm" disabled={disabled} onClick={() => void save(item.proposed, item.proposed_description)}>{saveLabel}</Button>
+        <Button size="sm" variant="outline" disabled={disabled} onClick={() => setEditing(true)}>Изменить</Button>
+        {item.has_original && hasServiceEdit(item) && <Button size="sm" variant="ghost" disabled={disabled}
+          onClick={() => void save(item.original, item.description)}>Оставить исходную</Button>}
+      </>}
+      {backAction}
+    </div>}
     {saveFailed && <p role="alert" className="text-sm text-destructive">{error || 'Не удалось сохранить услугу. Попробуйте ещё раз.'}</p>}
   </CardServiceDetail>;
 }

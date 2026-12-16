@@ -121,17 +121,21 @@ test('materials show titles above their descriptions and remain keyboard accessi
   await expect(page.locator('h1')).toContainText('Документы');
 });
 
-test('pricing returns to the restored home and keeps both forms available', async ({ page }) => {
+test('pricing returns to business registration and the contact form without a separate audit request', async ({ page }) => {
   await page.goto('/pricing?lang=ru');
   await expect(page.locator('h1')).toHaveText('Тарифы LocalOS');
   await page.getByRole('banner').getByRole('link', { name: 'Local OS' }).click();
   await expect(page.locator('h1')).toContainText('Привлекайте клиентов рядом');
-  const audit = page.getByRole('region', { name: 'Начните с аудита карт' });
-  await expect(audit.getByLabel('Email')).toBeVisible();
-  await expect(audit.getByLabel('Ссылка на карточку на картах')).toBeVisible();
+  const find = page.getByRole('link', { name: 'Найти мой бизнес' });
+  await expect(find).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Начните с аудита карт' })).toHaveCount(0);
+  await expect(page.getByLabel('Ссылка на карточку на картах')).toHaveCount(0);
   await page.getByRole('button', { name: 'Хочу клиентов' }).first().click();
   await expect(page.getByRole('dialog').getByLabel('Имя')).toBeFocused();
   await expect(page.getByRole('dialog').getByLabel('Номер телефона')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(page.getByRole('dialog')).toHaveCount(0);
+  await find.click();
+  await expect(page).toHaveURL(/\/login\?.*tab=register/);
+  await expect(page.getByLabel('Название бизнеса *')).toBeVisible();
 });

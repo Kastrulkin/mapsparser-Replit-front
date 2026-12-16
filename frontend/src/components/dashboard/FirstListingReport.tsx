@@ -1,4 +1,10 @@
 import { ServiceAnalysisNote, ServiceChangeReason, type ServiceAnalysis, type ServiceExplanation } from '@/components/initial-setup/ServiceChangeReason';
+import { ServiceProposals, type SaveServiceProposal } from '@/components/initial-setup/ServiceProposals';
+import { useInitialBusinessSetup } from '@/components/initial-setup/useInitialBusinessSetup';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { useState } from 'react';
+import { hasServiceEdit } from './cardServicesLogic';
 import { CircleCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
@@ -18,10 +24,61 @@ export type ListingReport = {
   example?: ServiceExplanation & { name: string; before: string; proposed: string; after: string } | null;
 };
 
-export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview }: {
+function ServiceChanges({ business, report, ru, onChanged }: {
+  business: string; report: ListingReport; ru: boolean; onChanged: () => void;
+}) {
+  const [open, setOpen] = useState(false);
+  const [changed, setChanged] = useState(false);
+  const setup = useInitialBusinessSetup(business, open);
+  const { state, available, loading, error, busy } = setup;
+  const edits = state?.services.filter(hasServiceEdit) ?? [];
+  const save: SaveServiceProposal = async action => {
+    const saved = await setup.send(action);
+    if (saved) setChanged(true);
+    return saved;
+  };
+
+  return <Dialog open={open} onOpenChange={next => {
+    if (busy) return;
+    if (!next && (changed || (state && edits.length !== report.changes))) onChanged();
+    setChanged(false);
+    setOpen(next);
+  }}>
+    <DialogTrigger asChild>
+      <Button type="button" size="sm" variant="outline" className="h-auto min-h-11 max-w-full whitespace-normal font-normal">
+        {ru ? 'Посмотреть все изменения' : 'View all changes'}
+      </Button>
+    </DialogTrigger>
+    <DialogContent closeLabel={ru ? 'Закрыть' : 'Close'} className="max-h-[90dvh] w-11/12 max-w-4xl overflow-y-auto break-words rounded-2xl p-4 sm:p-6">
+      <DialogHeader className="min-w-0 pr-7 text-left">
+        <DialogTitle className="font-normal">{ru ? 'Изменения в услугах' : 'Service changes'}</DialogTitle>
+        <DialogDescription>{[report.title, report.address].filter(Boolean).join(' · ')}</DialogDescription>
+      </DialogHeader>
+      {loading || (available === undefined && !error)
+        ? <p role="status">{ru ? 'Загружаем правки…' : 'Loading changes…'}</p>
+        : !available || !state || state.seo_dirty
+          ? <div className="space-y-3 text-sm">
+            <p role="alert">{ru ? 'Не удалось показать актуальные правки. Попробуйте ещё раз или откройте услуги филиала.' : 'Current edits are unavailable. Try again or open the branch services.'}</p>
+            <Button type="button" variant="outline" onClick={() => void setup.refresh()}>{ru ? 'Повторить' : 'Retry'}</Button>
+            <Link className="block underline" to={businessResultHref('/dashboard/card?tab=services', business)}>
+              {ru ? 'Открыть услуги' : 'Open services'}
+            </Link>
+          </div>
+          : edits.length ? <>
+            <p className="text-sm text-muted-foreground">{ru ? 'Сравните варианты. На карте ничего не меняли.' : 'Compare drafts. The listing is unchanged.'}</p>
+            <ServiceProposals items={edits.map(item => ({ ...item, has_original: item.has_original ?? Boolean(item.original) }))}
+              send={state.can_edit ? save : undefined} disabled={busy} error={error} />
+          </> : <p role="status">{ru ? 'Новых правок нет.' : 'No pending changes.'}</p>}
+    </DialogContent>
+  </Dialog>;
+}
+
+export function FirstListingReport({ report, confirmedAt, business, ru, servicePreview, onServicesChanged }: {
   report: ListingReport; servicePreview?: boolean; confirmedAt?: string; business: string; ru: boolean;
+  onServicesChanged?: () => void;
 }) {
   const { title, address, texts, unanswered, priority, services, changes, example } = report;
+  const showChanges = confirmedAt && !servicePreview && services > 0 && changes > 0 && onServicesChanged;
   const timestamp = confirmedAt && new Date(confirmedAt).toLocaleString(ru ? 'ru-RU' : 'en-GB', {
     day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit',
   });
@@ -53,6 +110,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
     </p>}
     {services > 0 && <p>{ru ? `Проверили ${counted(services, 'услугу', 'услуги', 'услуг')}. ${changes ? `Подготовили ${counted(changes, 'правку', 'правки', 'правок')}.` : 'Новых правок нет.'}`
       : `Services checked · ${services}. Suggested edits · ${changes}.`}</p>}
+    {showChanges && <ServiceChanges business={business} report={report} ru={ru} onChanged={onServicesChanged} />}
     {services > 0 && <ServiceAnalysisNote analysis={report.service_ai} ru={ru} />}
     {!servicePreview && example && <details open={confirmedAt ? undefined : true}>
       <summary className="min-h-11 cursor-pointer py-2 text-foreground underline decoration-border underline-offset-4">
@@ -67,7 +125,7 @@ export function FirstListingReport({ report, confirmedAt, business, ru, serviceP
       <div className="mt-3"><ServiceChangeReason item={example} ru={ru} /></div>
       <p className="mt-2 text-muted-foreground">{ru ? 'Это черновик. На карте ничего не меняли.' : 'Draft only. The listing is unchanged.'}</p>
     </details>}
-    {!servicePreview && confirmedAt && !unanswered && services > 0 && <Link
+    {!servicePreview && !showChanges && confirmedAt && !unanswered && services > 0 && <Link
       className="inline-flex min-h-11 items-center text-muted-foreground underline underline-offset-4 hover:text-foreground"
       to={businessResultHref('/dashboard/card?tab=services', business)}>
       {ru ? 'Посмотреть услуги' : 'View services'}

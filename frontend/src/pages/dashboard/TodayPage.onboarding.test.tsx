@@ -1,11 +1,13 @@
 import '@testing-library/jest-dom/vitest';
-import { act, cleanup, fireEvent, waitFor, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, waitFor, render, screen, within } from '@testing-library/react';
 import { MemoryRouter, Outlet, Route, Routes } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { newAuth } from '@/lib/auth_new';
+import { api } from '@/services/api';
 import { TodayPage } from './TodayPage';
 
 vi.mock('@/lib/auth_new', () => ({ newAuth: { makeRequest: vi.fn() } }));
+vi.mock('@/services/api', () => ({ api: { get: vi.fn(), post: vi.fn() } }));
 vi.mock(import('@/i18n/LanguageContext.logic'), async importOriginal => {
   const { en } = await import('@/i18n/locales/en');
   return { ...await importOriginal(), useLanguage: () => ({ language: 'ru', setLanguage: vi.fn(), t: en }) };
@@ -238,6 +240,57 @@ describe('First listing request on Today', () => {
   const ready = { ...confirmed, replies: batch };
   const today = { ...empty, registration_map_check: { id: 'check', status: 'completed', branch: { name: 'Оливер', city: 'Санкт-Петербург', address: 'Савушкина, 127' },
     result: { details_status: 'ready', services: 63, review_texts: 74 } } };
+
+  const proposal = { key: 'cut', original: 'Стрижка', description: '', proposed: 'Стрижка',
+    proposed_description: 'Стрижка с укладкой', seo_revision: 1, reason: 'Уточнили состав услуги.', keywords: [] };
+  const setup = { business_id: 'new-business', revision: 17, can_edit: true, sources: [], seo_dirty: false,
+    services: [proposal, { ...proposal, key: 'old', accepted: true }, { ...proposal, key: 'same', reason: undefined }] };
+  const result = { ...ready, result: { ...confirmed.result, automatic: true, changes: 1 } };
+
+  it('opens only pending changes beside the unanswered reviews, saves explicitly and refreshes Today', async () => {
+    flags.funnelHints = true;
+    const request = vi.mocked(newAuth.makeRequest);
+    request.mockResolvedValueOnce(today).mockResolvedValueOnce({ orders: [result], offer: null })
+      .mockResolvedValueOnce({ orders: [{ ...result, result: { ...result.result, changes: 0, example: null } }], offer: null });
+    vi.mocked(api.get).mockResolvedValueOnce({ data: { available: true, setup } });
+    vi.mocked(api.post).mockResolvedValueOnce({ data: { available: true, setup: { ...setup, services: [{ ...proposal, accepted: true }] } } });
+    renderPage();
+    const open = await screen.findByRole('button', { name: 'Посмотреть все изменения' });
+    expect(api.get).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'Открыть отзывы без ответа' })).toBeVisible();
+    fireEvent.click(open);
+    const dialog = within(screen.getByRole('dialog', { name: 'Изменения в услугах' }));
+    expect(await dialog.findAllByRole('button', { name: /Стрижка На проверке/ })).toHaveLength(1);
+    expect(api.get).toHaveBeenCalledWith('/operator/initial-setup/new-business', expect.anything());
+    fireEvent.click(dialog.getByRole('button', { name: /Стрижка На проверке/ }));
+    expect(dialog.getByText(proposal.proposed_description)).toBeVisible();
+    expect(api.post).not.toHaveBeenCalled();
+    fireEvent.click(dialog.getByRole('button', { name: 'Добавить в услуги' }));
+    expect(await dialog.findByText('Новых правок нет.')).toBeVisible();
+    expect(api.post).toHaveBeenCalledTimes(1);
+    expect(api.post).toHaveBeenCalledWith('/operator/initial-setup/new-business', {
+      action: 'service', revision: 17, key: 'cut', name: proposal.proposed, description: proposal.proposed_description,
+    });
+    fireEvent.click(dialog.getByRole('button', { name: 'Закрыть' }));
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Посмотреть все изменения' })).toBeNull());
+    expect(screen.getByText(/Проверили 63 услуги. Новых правок нет/)).toBeVisible();
+  });
+
+  it('rejects another business’s setup and allows retry in read-only mode', async () => {
+    flags.funnelHints = true;
+    vi.mocked(newAuth.makeRequest).mockResolvedValueOnce(today).mockResolvedValueOnce({ orders: [result], offer: null });
+    vi.mocked(api.get).mockResolvedValueOnce({ data: { available: true, setup: { ...setup, business_id: 'other' } } })
+      .mockResolvedValueOnce({ data: { available: true, setup: { ...setup, can_edit: false } } });
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Посмотреть все изменения' }));
+    const dialog = within(screen.getByRole('dialog'));
+    expect(await dialog.findByRole('link', { name: 'Открыть услуги' })).toHaveAttribute('href', '/dashboard/card?tab=services&business_id=new-business');
+    expect(dialog.queryByRole('button', { name: /Стрижка/ })).toBeNull();
+    fireEvent.click(dialog.getByRole('button', { name: 'Повторить' }));
+    fireEvent.click(await dialog.findByRole('button', { name: /Стрижка На проверке/ }));
+    expect(dialog.getByText(proposal.proposed_description)).toBeVisible();
+    expect(dialog.queryByRole('button', { name: 'Добавить в услуги' })).toBeNull();
+  });
 
   it('switches to the confirmed report without reloading and stops polling at completion', async () => {
     flags.funnelHints = true;

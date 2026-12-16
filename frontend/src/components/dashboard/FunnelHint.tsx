@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { counted } from '@/components/initial-setup/SetupRunProgress';
 import { ListingReplies, type ReplyBatch, type ReplyItem } from './ListingReplies';
@@ -223,24 +223,25 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     if (data !== undefined) onListingReview?.(phase, Boolean(data?.map_work));
   }, [onListingReview, phase, data]);
 
+  const refresh = useCallback(async (changed = false) => {
+    if (changed) polling.current?.abort();
+    else if (document.hidden || polling.current) return;
+    const controller = new AbortController();
+    polling.current = controller;
+    try {
+      const next: Payload = await newAuth.makeRequest(url, { signal: controller.signal });
+      if (!controller.signal.aborted) setData(next);
+    } catch (error) {
+      if (!controller.signal.aborted && error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) {
+        setData(null);
+      }
+    } finally {
+      if (polling.current === controller) polling.current = null;
+    }
+  }, [url]);
+
   useEffect(() => {
     if ((!watchStatus && !requested && surface !== 'today' && !hasResult) || busy || review) return;
-    const refresh = async (changed = false) => {
-      if (changed) polling.current?.abort();
-      else if (document.hidden || polling.current) return;
-      const controller = new AbortController();
-      polling.current = controller;
-      try {
-        const next: Payload = await newAuth.makeRequest(url, { signal: controller.signal });
-        if (!controller.signal.aborted) setData(next);
-      } catch (error) {
-        if (!controller.signal.aborted && error instanceof HttpError && [401, 403, 404].includes(error.status ?? 0)) {
-          setData(null);
-        }
-      } finally {
-        if (polling.current === controller) polling.current = null;
-      }
-    };
     const channel = listingChannel.current;
     const onAccepted = () => void refresh(true);
     const onVisible = () => void refresh();
@@ -254,7 +255,7 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
       channel?.removeEventListener('message', onAccepted);
       document.removeEventListener('visibilitychange', onVisible);
     };
-  }, [url, surface, watchStatus, busy, review, hasResult, requested]);
+  }, [refresh, surface, watchStatus, busy, review, hasResult, requested]);
 
   async function change(command: Record<string, unknown>) {
     const controller = lifetime.current;
@@ -317,7 +318,11 @@ function ScopedFunnelHint({ business, surface, ru, suppressOffer, fallback, inCh
     {data.orders.length > 0 && <div ref={queue} tabIndex={-1} className="divide-y divide-border rounded-2xl border border-border bg-card px-5"
       aria-label={ru ? 'Поручения LocalOS' : 'LocalOS requests'}>
       {first?.result && <div className="py-4">
-        <FirstListingReport report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
+        <FirstListingReport key={first.id} report={first.result} confirmedAt={first.result.confirmed_at} business={business} ru={ru}
+          onServicesChanged={surface === 'today' ? () => {
+            void refresh(true);
+            listingChannel.current?.postMessage('services');
+          } : undefined}
           servicePreview={data.map_work?.offers.some(item => item.kind === 'update_yandex_services')
             || data.map_work?.orders.some(item => item.offer.kind === 'update_yandex_services' && item.status !== 'cancelled')} />
         {data.map_work && <TodayMapWork part="report" data={data.map_work} ru={ru}

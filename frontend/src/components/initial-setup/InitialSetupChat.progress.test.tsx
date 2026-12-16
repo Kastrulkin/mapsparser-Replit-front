@@ -333,4 +333,12 @@ it('shows only substantive edits with dated evidence and keeps unchanged service
   expect(dialog.queryByText('Полировка')).not.toBeInTheDocument();
   fireEvent.click(dialog.getByRole('button', { name: /Ремонт На проверке/ }));
   expect(dialog.getByText(/23 показа/)).toBeVisible();
+  const add = dialog.getByRole('button', { name: 'Добавить в услуги' });
+  for (const text of [changed.proposed, changed.proposed_description, changed.reason]) {
+    expect(dialog.getByText(text).compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+  fireEvent.click(dialog.getByRole('button', { name: 'Изменить' }));
+  expect(dialog.getByRole('textbox', { name: 'Описание' })).toHaveValue(changed.proposed_description);
+  fireEvent.click(dialog.getByRole('button', { name: 'Отменить правки' }));
+  expect(dialog.getByRole('button', { name: 'Оставить исходную' })).toBeVisible();
 });

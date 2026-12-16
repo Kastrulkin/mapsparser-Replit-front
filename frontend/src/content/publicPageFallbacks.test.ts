@@ -33,7 +33,10 @@ describe("public page fallback manifest", () => {
 
     const copy = promotionContent().home;
     expect(home).toMatchObject({ title: copy.seoTitle, description: copy.description, heading: copy.title, intro: [copy.description] });
-    expect(home.sections.map((section) => section.heading)).toContain("Начните с аудита карт");
+    expect(JSON.stringify(home)).not.toMatch(/Начните с аудита карт|Укажите email и ссылку/);
+    expect(home.sections.flatMap(section => section.links ?? [])).toContainEqual({
+      href: '/login?tab=register', label: 'Найти мой бизнес',
+    });
     expect(pricing.sections.map((section) => section.heading)).toEqual(expect.arrayContaining([
       expect.stringContaining("1 200 ₽"),
       expect.stringContaining("5 000 ₽"),

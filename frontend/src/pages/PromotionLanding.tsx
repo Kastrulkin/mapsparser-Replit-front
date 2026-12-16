@@ -23,7 +23,7 @@ import { PromotionDirectionPreview } from '@/components/promotion/PromotionDirec
 import { promotionContent, promotionTrust, promotionLinkSearch, promotionContextSearch, promotionWorkSteps, promotionPricing, promotionLandingQuestions, type PromotionKey } from '@/content/promotionContent';
 import { useLocalizedCases } from '@/content/useLocalizedCollections';
 import { useLanguage } from '@/i18n/LanguageContext.logic';
-import { PromotionAuditForm } from '@/components/promotion/PromotionAuditForm';
+import { registrationLookupCopyFor } from '@/i18n/loginCopy';
 import '@/components/promotion/promotion.css';
 
 export default function PromotionLanding({ direction = 'home' }: { direction?: PromotionKey }) {
@@ -36,6 +36,8 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
     ...content.home, eyebrow: hero[0], title: hero[1], description: hero[2], seoTitle: `${hero[0]} — LocalOS`,
   } : content[direction];
   const home = direction === 'home';
+  const registration = new URLSearchParams(promotionLinkSearch(location.search));
+  registration.set('tab', 'register');
   const workCopy = home && language !== 'ru' && language !== 'en' ? publicWorkCopy[language] : undefined;
   const directionsCopy = home && language !== 'ru' && language !== 'en' ? publicDirectionsCopy[language] : undefined;
   const directionSections = directionsCopy ? [directionsCopy[6], directionsCopy[7], directionsCopy[8]] : undefined;
@@ -53,7 +55,8 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
 
   useEffect(() => {
     if (!location.hash) { window.scrollTo(0, 0); return; }
-    const id = location.hash === '#agents' ? 'how-it-works' : location.hash.slice(1);
+    const id = ['#audit', '#hero-form'].includes(location.hash) ? 'find-business'
+      : location.hash === '#agents' ? 'how-it-works' : location.hash.slice(1);
     const timeout = window.setTimeout(() => document.getElementById(id)?.scrollIntoView(), 100);
     return () => window.clearTimeout(timeout);
   }, [location.pathname, location.hash]);
@@ -77,9 +80,9 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
           <h1 id="promotion-title" className="whitespace-normal sm:whitespace-pre-line text-balance text-4xl font-semibold leading-[1.1] tracking-tight text-primary sm:text-5xl">{page.title}</h1>
           <p className="mt-6 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg">{page.description}</p>
           <div className="mt-8 flex flex-wrap items-center gap-5">
-            {home && import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true' ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7 font-normal">
-              <Link to={'/login?tab=register' + (location.search ? '&' + location.search.slice(1) : '')}>{l('Найти мой бизнес', 'Find my business')}<ArrowRight size={16} className="ms-2" aria-hidden="true" /></Link>
-            </Button> : home ? <Button variant="brand" size="lg" asChild className="min-h-12 px-7"><a href="#directions">{(hero?.[3] ?? l('Выбрать направление', 'Choose a direction'))}<ArrowDown size={16} className="ms-2" aria-hidden="true" /></a></Button>
+            {home ? <Button variant="brand" size="lg" asChild className="min-h-12 scroll-mt-36 px-7 font-normal">
+              <Link id="find-business" to={`/login?${registration}`}>{registrationLookupCopyFor(language).find}<ArrowRight size={16} className="ms-2" aria-hidden="true" /></Link>
+            </Button>
               : <PromotionLeadDialog key={page.key} page={page} english={english} className="min-h-12 px-7" />}
             <a href={home ? '#how-it-works' : '#examples'} className="inline-flex min-h-11 items-center gap-2 text-sm font-medium underline-offset-4 hover:underline">{home ? publicMenuCopy[language][1] : l('Посмотреть пример', 'See an example')}<ArrowDown size={15} aria-hidden="true" /></a>
           </div>
@@ -139,7 +142,6 @@ export default function PromotionLanding({ direction = 'home' }: { direction?: P
         {home && <Link to={`/cases${promotionLinkSearch(location.search)}`} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">{l('Все кейсы', 'All cases')}<ArrowRight size={14} aria-hidden="true" /></Link>}
       </section>}
 
-      {home && <PromotionAuditForm english={english} />}
 
       {direction === 'maps' && language === 'ru' ? (
         <section className="promotion-section promotion-faq-section" aria-labelledby="maps-articles-title">
