@@ -7,9 +7,9 @@ from collections import defaultdict
 from psycopg2.extras import Json, execute_values
 
 from services.initial_setup_prices import price_identity
+from services.initial_review_replies import ReplyBatch, VERSION, concern
 
 MAPS = {'yandex': 'Яндекс', '2gis': '2ГИС', 'google': 'Google'}
-SAFETY = re.compile(r'ожог|травм|порез|кров|инфекц|отрав|аллерг|больн|опасн|угро[зж]', re.I)
 
 
 def own_maps(data):
@@ -59,45 +59,7 @@ def review_groups(rows):
 
 
 def reply(review):
-    text = normalized(review['text'])
-    rating = review.get('rating')
-    if SAFETY.search(text):
-        return 'safety', (
-            'Спасибо, что сообщили о случившемся. Хотим внимательно разобраться. '
-            'Пожалуйста, свяжитесь с нами лично и укажите дату визита. '
-            'Так мы сможем уточнить обстоятельства, сохранив ваши данные в тайне.'
-        )
-    if (rating and rating <= 3) or re.search(r'плох|ужас|груб|отврат|разочар|хамств|недовол|не понрав', text):
-        if re.search(r'ждал|ожидан|опозд|задерж|очеред', text):
-            return (
-                'wait',
-                'Спасибо, что рассказали об ожидании. Подскажите нам в личном сообщении день и время визита, чтобы мы могли проверить, как шла запись.',
-            )
-        if re.search(r'цен|оплат|стоимост|чек', text):
-            return (
-                'cost',
-                'Спасибо за обратную связь. Уточните, пожалуйста, в личном сообщении дату визита и услугу. Так мы сможем проверить расчёт стоимости.',
-            )
-        return (
-            'concern',
-            'Спасибо, что поделились впечатлениями. Нам жаль, что визит вас разочаровал. Уточните, пожалуйста, дату и время визита в личном сообщении, чтобы мы могли разобраться.',
-        )
-    if rating and rating >= 4:
-        if re.search(r'ребен|дочк|сын|малыш', text):
-            return (
-                'family',
-                'Спасибо, что рассказали о визите с ребёнком! Очень рады вашей оценке. Будем рады увидеться снова.',
-            )
-        if re.search(r'мастер|администратор|сотрудни|команд', text):
-            return (
-                'team',
-                'Спасибо за добрые слова о нашей команде! Коллегам будет приятно прочитать ваш отзыв.',
-            )
-        return (
-            'positive',
-            'Спасибо за высокую оценку и за то, что нашли время поделиться впечатлениями. До новых встреч!',
-        )
-    return 'neutral', 'Спасибо, что нашли время рассказать о своём опыте. Ваш отзыв важен для нашей команды.'
+    return ReplyBatch().reply(review)
 
 
 def registration_reviews(cursor, row, actor, reviews):
@@ -136,9 +98,10 @@ def review_stage(cursor, row, actor=None, *, limit=250):
     writing = actor is not None
     cursor.execute(
         """SELECT r.id,r.source,r.company_location_id,r.external_review_id,r.rating,r.author_name,r.text,r.response_text,
-                      d.id draft_id,d.has_text,d.status draft_status
+                      d.id draft_id,d.has_text,d.status draft_status,d.previous_reply
         FROM externalbusinessreviews r LEFT JOIN LATERAL (
-            SELECT id,status, NULLIF(BTRIM(generated_text),'') IS NOT NULL has_text
+            SELECT id,status, NULLIF(BTRIM(generated_text),'') IS NOT NULL has_text,
+                   left(coalesce(nullif(trim(edited_text),''),generated_text),1000) previous_reply
             FROM reviewreplydrafts WHERE business_id=r.business_id AND review_id=r.id
             ORDER BY updated_at DESC NULLS LAST,id LIMIT 1) d ON TRUE
         WHERE r.business_id=%s AND r.is_current IS NOT FALSE AND NULLIF(BTRIM(r.text),'') IS NOT NULL
@@ -156,7 +119,7 @@ def review_stage(cursor, row, actor=None, *, limit=250):
         if clean(review['response_text']):
             continue
         unanswered += 1
-        if SAFETY.search(review['text']) or (review.get('rating') or 5) <= 3:
+        if concern(review):
             concerns.append(str(review['id']))
         if review.get('draft_id'):
             if review.get('has_text') and review.get('draft_status') not in (
@@ -197,8 +160,9 @@ def review_stage(cursor, row, actor=None, *, limit=250):
         eligible = registration_reviews(cursor, row, actor, todo) if blocked else todo
         if eligible:
             values = []
+            batch = ReplyBatch(r.get('previous_reply') for r in records if r.get('previous_reply'))
             for review in eligible[:limit]:
-                topic, text = reply(review)
+                topic, text = batch.reply(review)
                 identifier = str(uuid.uuid5(uuid.NAMESPACE_URL, f"initial-reply:{bid}:{review['id']}"))
                 values.append(
                     (
@@ -213,7 +177,7 @@ def review_stage(cursor, row, actor=None, *, limit=250):
                         text,
                         'draft',
                         'professional',
-                        'initial_setup_v2',
+                        VERSION,
                         topic,
                     )
                 )
