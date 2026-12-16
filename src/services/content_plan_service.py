@@ -1850,6 +1850,25 @@ def get_content_plan_learning_metrics(user_id: str, business_id: str, window_day
         db.close()
 
 
+def _require_staff_setup_draft(cursor, user_data, business_id, scope, period_days, *, lock=False):
+    """Only internal initial setup may prepare a draft without map publishing rights."""
+    if (not user_data.get("is_superadmin") or period_days != 30
+            or scope["scope_type"] not in ("single_business", "network_parent")
+            or scope["scope_target_id"] != business_id or business_id not in scope["business_ids"]):
+        raise PermissionError("Черновик доступен только при первичной настройке сотрудником LocalOS")
+    query = """
+        SELECT 1 FROM initial_business_setups s
+        JOIN businesses b ON b.id=s.business_id
+        JOIN users u ON u.id=%s
+        WHERE s.business_id=%s AND s.origin='staff'
+          AND NULLIF(s.data->>'handoff_owner_id','') IS NULL
+          AND b.is_active IS NOT FALSE AND u.is_active IS TRUE AND u.is_superadmin IS TRUE
+    """
+    cursor.execute(query + (" FOR SHARE OF s,b,u" if lock else ""), (user_data["user_id"], business_id))
+    if not cursor.fetchone():
+        raise PermissionError("Подготовка черновика для этого кабинета недоступна")
+
+
 def create_generated_content_plan(
     user_id: str,
     business_id: str,
@@ -1865,6 +1884,7 @@ def create_generated_content_plan(
     continuation_context: dict[str, Any] | None = None,
     period_start: date | None = None,
     needs_setup_review: bool = False,
+    setup_starter: bool = False,
 ) -> dict[str, Any]:
     db = DatabaseManager()
     cursor = db.conn.cursor()
@@ -1904,11 +1924,21 @@ def create_generated_content_plan(
             str(scope_resolution["scope_type"]),
             str(scope_resolution["scope_target_id"]),
         )
-        if not bool(context.get("subscription", {}).get("maps_content_access")):
-            raise PermissionError("Новости для карт входят в тариф «Карты»")
+        staff_draft = not context.get("subscription", {}).get("maps_content_access")
+        if staff_draft:
+            if (not needs_setup_review or not operator_request_id or explicit_schedule
+                    or continuation_message or continuation_context or period_start):
+                raise PermissionError("Новости для карт входят в тариф «Карты»")
+            _require_staff_setup_draft(cursor, user_data, business_id, scope_resolution, normalized_period)
         if needs_setup_review and len(scope_resolution['business_ids']) == 1:
             from services.business_knowledge import planning_facts
             context['business_facts'] = planning_facts(cursor, str(scope_resolution['business_ids'][0]), user_id)
+        if needs_setup_review:
+            from services.initial_business_setup import load
+            from services.setup_content_ai import declared_service_context
+            setup_data = load(cursor, business_id).get('data') or {}
+            setup_items = setup_data.get('services') or []
+            context = declared_service_context(context, setup_data)
         knowledge_metadata: dict[str, Any] = {}
         raw_knowledge_foundation = (
             content_mix.get("knowledge_foundation")
@@ -1986,7 +2016,12 @@ def create_generated_content_plan(
         if needs_setup_review:
             skeleton['meta']['initial_setup_review'] = {'required': True}
             from services.setup_content_drafts import prefer_catalog_topics
-            prefer_catalog_topics(skeleton, context.get('services') or [])
+            if setup_starter:
+                from services.initial_setup_materials import starter_plan
+                from services.initial_business_setup import read_business
+                starter_plan(skeleton, read_business(cursor,business_id), setup_items)
+            else:
+                prefer_catalog_topics(skeleton, context.get('services') or [])
         if continuation:
             skeleton['meta']['previous_plan_id'] = continuation['previous_plan_id']
             skeleton['meta']['excluded_themes_count'] = len(continuation['excluded_themes'])
@@ -2009,6 +2044,11 @@ def create_generated_content_plan(
             skeleton_meta = skeleton.get("meta") if isinstance(skeleton.get("meta"), dict) else {}
             skeleton_meta["knowledge_foundation"] = knowledge_metadata
             skeleton["meta"] = skeleton_meta
+        if staff_draft:
+            # Account handoff or role revocation during generation must take effect before save.
+            _require_staff_setup_draft(cursor, user_data, business_id, scope_resolution, normalized_period, lock=True)
+            skeleton["meta"].update(staff_setup_draft=True, initial_setup_review={"required": True},
+                                    publication_authorized=False, schedule_is_proposed=True)
         plan_id = str(uuid.uuid4())
         normalized_scope = str(scope_resolution["scope_type"])
         target_id = str(scope_resolution["scope_target_id"])
@@ -2027,7 +2067,7 @@ def create_generated_content_plan(
                 period_days, period_start, period_end, plan_status, generation_mode,
                 input_snapshot_json, generated_plan_json, published_plan_json, created_by
             )
-            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, 'generated', 'manual', %s::jsonb, %s::jsonb, %s::jsonb, %s)
+            VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 'manual', %s::jsonb, %s::jsonb, %s::jsonb, %s)
             """,
             (
                 plan_id,
@@ -2039,9 +2079,10 @@ def create_generated_content_plan(
                 normalized_period,
                 period_start,
                 period_end,
+                "draft" if staff_draft or setup_starter else "generated",
                 json.dumps(context_json, ensure_ascii=False),
                 json.dumps(skeleton_json, ensure_ascii=False),
-                json.dumps(skeleton_json, ensure_ascii=False),
+                None if staff_draft or setup_starter else json.dumps(skeleton_json, ensure_ascii=False),
                 user_id,
             ),
         )

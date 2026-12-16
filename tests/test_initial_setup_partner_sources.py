@@ -38,6 +38,7 @@ class PartnerSearchTest(TestCase):
         apply_patch(patch.object(opportunities.setup, 'load', lambda *args, **kwargs: draft))
         apply_patch(patch.object(opportunities.setup, 'read_business', lambda *args: profile))
         apply_patch(patch.object(opportunities.setup, 'persist', lambda *args: None))
+        apply_patch(patch.object(opportunities.setup, 'runtime_allowed', lambda *args: True))
         apply_patch(patch.object(opportunities.setup, 'setup_map_read_budget_used', lambda *args: True))
         apply_patch(patch.object(opportunities, 'require_permission', lambda *args: None))
         apply_patch(patch.object(opportunities, 'load_actor', lambda *args: {}))
@@ -49,7 +50,7 @@ class PartnerSearchTest(TestCase):
 
         def nearby(*args, **kwargs):
             calls.append('registry')
-            return [pharmacy] if registry_has_candidates or observed else []
+            return [dict(pharmacy, url=pharmacy['source_url'])] if registry_has_candidates or observed else []
 
         def native(city, suitable, *args):
             calls.append('native')

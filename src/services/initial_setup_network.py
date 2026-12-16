@@ -11,7 +11,8 @@ from services.company_registry_service import normalize_identity_url, normalize_
 from services.initial_setup_registry_sources import MAP_PROVIDERS, card_id
 from services.initial_setup_sources import clean, source_url
 
-MAX_POINTS = 50
+MAX_POINTS = 150
+DISCOVERY_LIMIT = 50
 MAX_INPUT_BYTES = 512_000
 CARD_INTERVAL_SECONDS = 45
 SAME_BRANCH_DISTANCE_M = 20
@@ -147,11 +148,13 @@ def normalized_rows(rows):
 def _existing_points(cursor, network_id):
     cursor.execute("""SELECT b.id,b.name,b.address,b.city,COALESCE(array_agg(m.url)
         FILTER (WHERE m.url IS NOT NULL),'{}') urls, s.data->'sources' AS sources,
-        s.data->'opportunities' AS opportunities
+        s.data->'opportunities' AS opportunities,
+        s.data->'completion'->>'status' completion_status, s.data->'completion_job'->>'id' completion_id,
+        s.data->'draft_job'->>'id' draft_id, s.data->'completion'->'stages' stages
         FROM businesses b LEFT JOIN businessmaplinks m ON m.business_id=b.id
         LEFT JOIN initial_business_setups s ON s.business_id=b.id
         WHERE b.network_id=%s AND b.id<>%s AND b.is_active IS NOT FALSE
-        GROUP BY b.id,s.data->'sources',s.data->'opportunities' ORDER BY b.name,b.id""", (network_id, network_id))
+        GROUP BY b.id,s.business_id ORDER BY b.name,b.id""", (network_id, network_id))
     return cursor.fetchall()
 
 
@@ -327,7 +330,76 @@ def preview(cursor, network, rows):
     return result
 
 
-def apply(cursor, network, actor, rows, selected):
+def import_companies(cursor, network, actor, companies):
+    """Consume an owner-submitted XML feed using the same identity checks and queue."""
+    import re
+    from services import initial_business_setup
+
+    created, skipped = {}, []
+    stats = dict(total=len(companies),with_coordinates=0,with_phone=0,with_email=0,
+                 duplicates_skipped=0, skipped=skipped)
+    rows, indexes, without_url = [], [], []
+    for number, company in enumerate(companies,1):
+        identifier = str(company.get('yandex_org_id') or '').strip()
+        if company.get('closed'):
+            skipped.append({'row':number,'reason':'closed'})
+        elif not identifier and company.get('name') and company.get('address'):
+            without_url.append(number)
+        elif not re.fullmatch('[0-9]{1,24}',identifier):
+            skipped.append({'row':number,'reason':'check_identity'})
+        else:
+            rows.append({'name':company.get('name'), 'address':company.get('address'),
+                         'links':['https://yandex.ru/maps/org/'+identifier]})
+            indexes.append(number)
+    for offset in range(0,len(rows),MAX_POINTS):
+        batch = rows[offset:offset+MAX_POINTS]
+        new = {}
+        apply(cursor,network,actor,batch,list(range(1,len(batch)+1)),created=new)
+        for idx in range(1,len(batch)+1):
+            number=indexes[offset+idx-1]
+            if idx in new:
+                created[number]=new[idx]
+            else:
+                stats['duplicates_skipped']+=1
+                skipped.append({'row':number,'reason':'existing_or_conflict'})
+    if without_url:
+        cursor.execute('SELECT name,address FROM businesses WHERE network_id=%s',(network['id'],))
+        existing = {(normalize_text(item['name']),normalize_text(item['address'])) for item in cursor.fetchall()}
+        for number in without_url:
+            item = companies[number-1]
+            identity = normalize_text(item['name']),normalize_text(item['address'])
+            if not all(identity) or identity in existing:
+                stats['duplicates_skipped']+=1
+                skipped.append({'row':number,'reason':'existing_or_conflict'})
+                continue
+            existing.add(identity)
+            bid = str(uuid.uuid4())
+            cursor.execute("""INSERT INTO businesses(id,owner_id,network_id,name,address,entity_group,is_active)
+                VALUES (%s,%s,%s,%s,%s,%s,TRUE)""", (bid,network['owner_id'],network['id'],item['name'],
+                            item['address'],network['entity_group'] or 'client'))
+            created[number]=bid
+            if initial_business_setup.enabled() and initial_business_setup.installed(cursor):
+                row = initial_business_setup.init(cursor,bid,'staff' if actor.get('is_superadmin') else 'owner')
+                row['data'].update(started=True,network_import=True)
+                initial_business_setup.schedule_preparation(cursor,row,actor['user_id'])
+                initial_business_setup.persist(cursor,row)
+    for number, bid in created.items():
+        item = companies[number-1]
+        lat,lon = resolve_company_coordinates(item)
+        cursor.execute("""UPDATE businesses SET geo_lat=%s,geo_lon=%s,working_hours=%s,
+                       phone=%s,email=%s WHERE id=%s AND network_id=%s AND owner_id=%s""",
+                       (lat,lon,item.get('working_hours'),item.get('phone'),item.get('email'),
+                        bid,network['id'],network['owner_id']))
+        if lat is not None and lon is not None:
+            stats['with_coordinates']+=1
+        if item.get('phone'):
+            stats['with_phone']+=1
+        if item.get('email'):
+            stats['with_email']+=1
+    return [created[number] for number in sorted(created)], stats
+
+
+def apply(cursor, network, actor, rows, selected, *, created=None):
     from services import initial_business_setup as setup
 
     if not isinstance(selected, list) or any(type(number) is not int for number in selected):
@@ -350,6 +422,8 @@ def apply(cursor, network, actor, rows, selected):
         if point['status'] not in ('new', 'existing'):
             continue
         point_id = point.get('point_id')
+        if created is not None and point_id:
+            continue
         label_pending = False
         if not point_id:
             label_pending = not point['name']
@@ -358,6 +432,8 @@ def apply(cursor, network, actor, rows, selected):
                 VALUES (%s,%s,%s,%s,%s,%s,TRUE)""",
                 (point_id, network['owner_id'], network['id'], point['name'] or f"{network['name']} · точка",
                  point['address'] or None, network['entity_group'] or 'client'))
+            if created is not None:
+                created[point['row']] = point_id
         # Existing primary links stay in place. In a new paired cabinet, use the
         # Yandex location as primary and retain the exact 2GIS capture separately.
         for link in sorted(point['links'], key=lambda item: item['provider'] != 'yandex'):
@@ -371,6 +447,7 @@ def apply(cursor, network, actor, rows, selected):
                 ON CONFLICT DO NOTHING""",
                 (point_id, link['company_id'], link['location_id'], point_id, point_id, link['location_id']))
         child = setup.init(cursor, point_id, 'staff' if actor.get('is_superadmin') else 'owner')
+        previous = setup.fingerprint(child['data'])
         child['data'].update(started=True, network_import=True)
         if label_pending:
             child['data']['network_label_pending'] = True
@@ -389,19 +466,26 @@ def apply(cursor, network, actor, rows, selected):
                 if link.get('location_id'):
                     prior.setdefault('registry_location_id', link['location_id'])
                 continue
+            child['data']['seo_dirty'] = True
             key = setup.register_source(child, link['url'])
             if link.get('location_id'):
                 child['data']['sources'][key]['registry_location_id'] = link['location_id']
+            if not setup.enabled():
+                continue
             setup.queue_source(cursor, child, actor['user_id'], key)
             delay_job(cursor, child['data']['sources'][key].get('job_id'), schedule)
             schedule += CARD_INTERVAL_SECONDS
-        setup.persist(cursor, child)
+        # One durable job per selected point, in the transaction that creates it.
+        if child['data'].get('seo_dirty') or not child['data'].get('completion'):
+            setup.schedule_preparation(cursor, child, actor['user_id'])
+        if previous != setup.fingerprint(child['data']):
+            setup.persist(cursor, child)
         applied += 1
     return applied
 
 
 def finish_card(cursor, row, actor_id, key):
-    from services import initial_business_setup as setup, initial_setup_opportunities
+    from services import initial_business_setup as setup
 
     source = row['data']['sources'][key]
     if source['kind'] != 'map' or source.get('competitor'):
@@ -423,9 +507,8 @@ def finish_card(cursor, row, actor_id, key):
         WHERE id=%s""", (name, observations.get('address'),
                           observations.get('city'), source.get('latitude'), source.get('longitude'),
                           row['business_id']))
-    profile = setup.read_business(cursor, row['business_id'])
-    if source.get('latitude') is not None and source.get('longitude') is not None:
-        initial_setup_opportunities.queue(cursor, row, profile, actor_id)
+    # Discover neighbours once, after all cards of this point have settled.
+    setup.schedule_preparation(cursor, row, actor_id)
 
 
 def retry(cursor, network_id, actor, point_id, key, kind):
@@ -450,6 +533,7 @@ def retry(cursor, network_id, actor, point_id, key, kind):
         setup.queue_source(cursor, child, actor['user_id'], key, retry=True)
     else:
         raise ValueError('Повторное чтение этой карточки сейчас недоступно.')
+    setup.schedule_preparation(cursor, child, actor['user_id'], retry=True)
     setup.persist(cursor, child)
 
 
@@ -494,6 +578,7 @@ def view(cursor, network):
         for item in (point['sources'] or {}).values():
             job_ids.update((item.get('job_id'), (item.get('reviews_job') or {}).get('id')))
         job_ids.add((point['opportunities'] or {}).get('job_id'))
+        job_ids.update((point.get('completion_id'),point.get('draft_id')))
     job_ids.discard(None)
     jobs = {}
     if job_ids:
@@ -540,7 +625,13 @@ def view(cursor, network):
             previous = partners.get(candidate['id'])
             if previous is None or candidate['distance_m'] < previous['distance_m']:
                 partners[candidate['id']] = {**candidate, 'point_name': point['name']}
-        result.append({'id': str(point['id']), 'name': point['name'], 'address': point['address'],
+        active = any(jobs.get(point.get(field)) in ('queued','running') for field in ('completion_id','draft_id'))
+        status = 'working' if active else point.get('completion_status') or 'pending'
+        if not active and status=='working':
+            status = 'needs_attention'
+        stages = point.get('stages') or {}
+        result.append({'id': str(point['id']), 'setup_status':status,
+                       'setup_gaps':[key for key,value in stages.items() if value.get('status')!='ready'], 'name': point['name'], 'address': point['address'],
                        'cards': point_sources, 'partners': partner_state})
     cursor.execute("""SELECT id,status,result_json FROM operator_async_jobs
         WHERE business_id=%s AND kind=%s ORDER BY created_at DESC LIMIT 1""", (network['id'], DISCOVERY_JOB))
@@ -549,7 +640,7 @@ def view(cursor, network):
     return {'name': network['name'], 'can_manage': network['can_manage'], 'points': _group_point_cards(result, points),
             'partners': sorted(partners.values(), key=lambda item: item['distance_m']),
             'discovery': discovery,
-            'working': job.get('status') in ('queued', 'running') or any(point['partners'] in ('queued', 'running') or any(
+            'working': job.get('status') in ('queued', 'running') or any(point['setup_status']=='working' or point['partners'] in ('queued', 'running') or any(
                 card['status'] in ('queued', 'running') or (card.get('reviews') or {}).get('status') in ('queued', 'running')
                 for card in point['cards']) for point in result)}
 
@@ -575,7 +666,7 @@ def discover(cursor, network):
           WHERE bc.company_location_id=l.id AND b.network_id=%s AND b.is_active IS NOT FALSE)
         GROUP BY l.id,l.display_name,l.address ORDER BY l.display_name,l.id LIMIT %s""",
         ([alias for group in MAP_PROVIDERS.values() for alias in group], network['name'],
-         network['id'], network['id'], MAX_POINTS))
+         network['id'], network['id'], DISCOVERY_LIMIT))
     rows = []
     for location in cursor.fetchall():
         links = {}
@@ -643,7 +734,7 @@ def process_discovery(job):
         if not cursor.fetchone():
             return {'state': 'obsolete'}
         if found:
-            _observe_search_results(db.conn, list(found.values())[:MAX_POINTS])
+            _observe_search_results(db.conn, list(found.values())[:DISCOVERY_LIMIT])
         rows = discover(cursor, network)
         candidates = preview(cursor, network, rows) if rows else []
         db.conn.commit()

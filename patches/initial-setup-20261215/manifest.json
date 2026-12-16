@@ -1,0 +1,87 @@
+{
+  "src/api/initial_business_setup_api.py": {
+    "before": "869483e41e3374fb162c468605847ed8112a697583449692889ac06e920ec2e2",
+    "live": "ddd8dc274056b044549e5527e5abefc601e1b977a3f9184078feab48545558b2",
+    "source": "server.patch"
+  },
+  "src/api/networks_api.py": {
+    "before": "db0d7e514b52c64bea4146a54b3baa33f965704dd1dc2fd23031221fe3c6178e",
+    "live": "82374c3a251ebbcfff3b23b800bbb0b6b1d127481822fba60b532c96a07db29c",
+    "source": "src"
+  },
+  "src/api/superadmin_business_api.py": {
+    "before": "8b4c9e9c24030d564fcb0be6ef6838355bf00ca40372bf7413a91f356ed03ceb",
+    "live": "5e362f287ac9a9f278ca62cf98ffd92f7df9ce7c2aebd0ff738854ce0700065c",
+    "source": "server.patch"
+  },
+  "src/services/content_plan_service.py": {
+    "before": "280894eed486138431ea3ce9ad79bd221408f8d536538b7420d64c423e775242",
+    "live": "75266280b3d1c3fbefeccce6244854da32d3e4a5d29147abc40cef2010603203",
+    "source": "server.patch"
+  },
+  "src/services/initial_business_setup.py": {
+    "before": "7485c4c3ab2a747f3d1f7ddf4e30e4ad052479511d0a12b45c6994260835a520",
+    "live": "1460867e0c79c8953c3e06694f485840a54545abffae6adc7d32864095169919",
+    "source": "server.patch"
+  },
+  "src/services/initial_setup_completion.py": {
+    "before": "b36821f899a61743547ce3799eaa96d471e133bb8cedcdac754de13c46bcc5fe",
+    "live": "bbd4b62e91b7be055f7b0bde8d37e56f905fba80dd1ea75c77d493e018852733",
+    "source": "src"
+  },
+  "src/services/initial_setup_materials.py": {
+    "before": null,
+    "live": "275b5dd65ed9045df2f98f634356ff3070ea9debbe5c4bddffe88670e926230a",
+    "source": "src"
+  },
+  "src/services/initial_setup_network.py": {
+    "before": "8aa70ea931d4dbd8490a7ada66a9fda8b87686ffbaf8cd95417f67262f21b671",
+    "live": "0f728ab07245abc9ba90c97ba290a542561e0b5b9d7c68464cd6c54729371ec7",
+    "source": "src"
+  },
+  "src/services/initial_setup_opportunities.py": {
+    "before": "e704d5fd12e149f0ab023bb9b41532701fd5e17fc6a03767e1e9ca8a01e68419",
+    "live": "d9ed43bafe2b5466d28e20282983be8fe78a2770f5b6c8ee1bfebaa5d3f20518",
+    "source": "src"
+  },
+  "src/services/initial_setup_partnerships.py": {
+    "before": "62839836d34a69ad552bddf1c3298f703e2bedbae3366c093d0b062779f37ae4",
+    "live": "10426851baddf08153294560045a6e196341f80d982e10159c576498a7fe787a",
+    "source": "src"
+  },
+  "src/services/initial_setup_prices.py": {
+    "before": null,
+    "live": "1f978b48f8fe90047bf018659a0453f1482b591ee07d212fcdda4004c1ad8682",
+    "source": "src"
+  },
+  "src/services/initial_setup_progress.py": {
+    "before": "fe030a713b244abd1ca531851786bf154bfa355ea4c5060aa9d144725afafd1c",
+    "live": "28669accb653fe2ba971f373365726154fcd6835a5e9ce86ee7a69ffe7005fd1",
+    "source": "src"
+  },
+  "src/services/initial_setup_report.py": {
+    "before": "6bb0526296b033ea0aa91c5db260cf32b832a286b58c7c703d865e092645e325",
+    "live": "78e02f1a65df0b27bd16e679fd09c9e925cb4532436cc735a2bb28d34d4c4ac6",
+    "source": "src"
+  },
+  "src/services/initial_setup_reviews.py": {
+    "before": "c9dc3a19e65dc9c8fa6882046ea05322ee361846b5bac1c90013fce3faee3ed1",
+    "live": "2d66af3c49214caf920904411839443180b322a02076522b047394744f07005a",
+    "source": "server.patch"
+  },
+  "src/services/initial_setup_sources.py": {
+    "before": "0c9e191484401f0b2c30108e11ec120dca84285941c61d08dbad61721d7673a3",
+    "live": "13fa02eec55e9864c866ac664f0f055d62957568e095a9b622d1eb26126f1320",
+    "source": "src"
+  },
+  "src/services/operator_async_jobs.py": {
+    "before": "dd4810ddbbb6e6ebaae09e7fb535f44fb01980d0c0d598624f8afe3bb6bc37c5",
+    "live": "3648372392609c0a00ed3359048e9201df0b9a2b36fc529218820cee57efde8e",
+    "source": "server.patch"
+  },
+  "src/services/yandex_xml_parser.py": {
+    "before": "d9377fe711348c03b047840f6338338c16a0c54a6ef680012b7bbc8c705ac5b5",
+    "live": "8926496f7ed3a85f8535de0bc4497528d0b7217ca94b56c670c73bdcc72ea8d5",
+    "source": "src"
+  }
+}

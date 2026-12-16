@@ -134,14 +134,16 @@ def _parse_company_element(company: Any) -> Optional[Dict[str, Any]]:
             pass
     
     return {
-        'name': name.strip(),
-        'address': address.strip(),
+        'closed': (company.findtext('./closed') or '').strip().lower() in ('true','1','yes')
+                  or (company.findtext('./status') or '').strip().lower() in ('closed','permanently_closed','закрыт','закрыто'),
+        'name': (name or '').strip(),
+        'address': (address or '').strip(),
         'latitude': latitude,
         'longitude': longitude,
-        'working_hours': working_hours.strip(),
-        'phone': phone.strip(),
-        'email': email.strip(),
-        'yandex_org_id': yandex_org_id.strip(),
+        'working_hours': (working_hours or '').strip(),
+        'phone': (phone or '').strip(),
+        'email': (email or '').strip(),
+        'yandex_org_id': (yandex_org_id or '').strip(),
         'yandex_last_sync': yandex_last_sync
     }
 

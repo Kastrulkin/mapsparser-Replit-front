@@ -18,7 +18,7 @@ from core.service_safe_wordstat import normalize_query_text
 from service_categorizer import categorizer
 from wordstat_client import WordstatClient, WordstatTemporaryUnavailable, extract_popular_queries
 from wordstat_config import config
-from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit
+from services import initial_setup_photos, initial_setup_registry_sources, map_card_initial_audit, service_seo
 from services.contact_intelligence_service import is_medical_service_code
 from services.initial_setup_sources import (
     TELEGRAM_CHANNEL_HINT, TelegramChannelLinkRequired, clean, dated, read_map, read_social, read_website, source_url,
@@ -33,7 +33,7 @@ JOB_KIND = 'initial_setup_source'
 DRAFT_JOB_KIND = 'initial_setup_draft'
 CURRENT_FIELDS = ('name', 'address', 'city', 'country', 'business_type', 'website', 'contact_phone', 'contact_email')
 MAX_SOURCES = 18
-MAX_ANALYZED_SERVICES = 120
+# Inline preview only. Full regional coverage runs in setup_service_job.
 MAX_WORDSTAT_LOOKUPS = 8
 WORDSTAT_LOOKUP_WINDOW = 8
 WORDSTAT_REQUEST_TIMEOUT = 2.5
@@ -110,7 +110,13 @@ def read_business(cursor, business_id, lock=False):
 
 def load(cursor, business_id, lock=False):
     cursor.execute('SELECT * FROM initial_business_setups WHERE business_id=%s' + (' FOR UPDATE' if lock else ''), (business_id,))
-    return dict(cursor.fetchone() or {})
+    row = dict(cursor.fetchone() or {})
+    data = row.get('data') or {}
+    if data.get('services') and data.get('seo_revision') != service_seo.REVISION:
+        # Refresh old automatic drafts in memory before both preview and approval.
+        data['services'] = service_seo.review_catalog(data['services'], prepare=True)
+        data['seo_revision'] = service_seo.REVISION
+    return row
 
 
 def init(cursor, business_id, origin, *, lead_id=None, provisional=False):
@@ -144,14 +150,52 @@ def verified_registration_business(cursor, user_id):
     return None
 
 
-def begin_new_cabinet(cursor, business_id, origin):
+def begin_new_cabinet(cursor, business_id, origin, *, actor_id=None):
     if enabled() and installed(cursor):
-        init(cursor, business_id, origin)
+        row = init(cursor, business_id, origin)
+        if actor_id and not row['data'].get('started'):
+            profile = read_business(cursor,business_id)
+            if profile and profile.get('network_id') != business_id:
+                seed_profile_sources(cursor,row,profile)
+                if row['data'].get('sources') or profile.get('business_type') or profile.get('address'):
+                    row['data']['started'] = True
+                    schedule_preparation(cursor,row,actor_id)
+                    persist(cursor,row)
         return True
     return False
 
 
+def schedule_preparation(cursor, row, actor_id, *, retry=False):
+    """Only an explicit start/import, never a GET, may initiate this work."""
+    from services.initial_setup_completion import queue
+    data = row['data']
+    if not enabled() or not actor_id or not data.get('started'):
+        return
+    if not retry and (data.get('draft_job') or {}).get('id'):
+        return
+    if not retry and data.get('completion', {}).get('status') == 'ready' and not data.get('seo_dirty'):
+        return
+    data['auto_draft'] = True
+    return queue(cursor, row, actor_id, restart=retry)
+
+
 def persist(cursor, row):
+    # Some internal batch importers prepare the row directly, bypassing
+    # network.apply. Detect only the transition into a new import. Never
+    # scan or restart already saved customers or incomplete legacy runs.
+    data = row['data']
+    if (data.get('started') and data.get('network_import') and not data.get('saved')
+            and not data.get('completion') and not data.get('completion_job')
+            and not data.get('draft_job') and enabled()):
+        cursor.execute("""SELECT b.owner_id FROM initial_business_setups s
+            JOIN businesses b ON b.id=s.business_id JOIN users u ON u.id=b.owner_id
+            WHERE s.business_id=%s AND s.revision=%s AND b.is_active IS NOT FALSE
+            AND u.is_active IS NOT FALSE AND s.data->>'network_import' IS DISTINCT FROM 'true'
+            AND s.data->>'saved' IS DISTINCT FROM 'true'""", (row['business_id'], row['revision']))
+        owner = cursor.fetchone()
+        if owner:
+            schedule_preparation(cursor, row, owner['owner_id'])
+
     cursor.execute('''UPDATE initial_business_setups SET data=%s, revision=revision+1, updated_at=NOW()
         WHERE business_id=%s RETURNING revision''', (Json(row['data']), row['business_id']))
     row['revision'] = cursor.fetchone()['revision']
@@ -164,12 +208,23 @@ def setup_job_key(row, kind, *parts):
     return ':'.join([kind, row['business_id'], data['job_run_id'], *map(str, parts)])
 
 
-def register_source(row, value, *, competitor=False, found_on=None):
+def register_source(row, value, *, competitor=False, found_on=None, automatic=False):
     kind, provider, url = source_url(value)
     if competitor and kind != 'map':
         raise ValueError('Для сравнения нужна ссылка на карточку конкурента на картах.')
     sources = row['data'].setdefault('sources', {})
     key = fingerprint(provider, url)
+    if automatic or found_on:
+        from services.initial_setup_sources import automatic_source_allowed
+        if key in row['data'].get('retired_sources', {}) or not automatic_source_allowed(provider, url):
+            raise ValueError('Эта ссылка исключена из автоматического чтения.')
+        if provider == 'vk' and key not in sources:
+            slug = url.split('?', 1)[0].rstrip('/').rsplit('/', 1)[-1].casefold()
+            for other in sources.values():
+                if (other.get('provider') == 'vk' and not other.get('competitor')
+                        and other.get('status') == 'ready'
+                        and other['url'].split('?', 1)[0].rstrip('/').rsplit('/', 1)[-1].casefold() == slug):
+                    raise ValueError('Это сообщество уже прочитано.')
     if key in sources:
         if bool(sources[key].get('competitor')) != competitor:
             raise ValueError('Эта ссылка уже добавлена в другой роли.')
@@ -194,7 +249,7 @@ def register_source(row, value, *, competitor=False, found_on=None):
     return key
 
 
-def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False):
+def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False, native_only=False):
     from services.operator_async_jobs import create_operator_async_job
     item = row['data']['sources'][key]
     tracker = item
@@ -219,6 +274,7 @@ def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False):
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'], kind=JOB_KIND,
         payload={'source_key': key, 'attempt': attempt, 'audit_only': audit_only,
+                 'native_only': native_only or bool(row['data'].get('network_import')),
                  'refresh_snapshot': bool(item.get('refresh_snapshot'))},
         idempotency_key=setup_job_key(row, job_scope, key, attempt, item.get('input_version', 0)),
         stage='Ожидает SEO-проверки' if audit_only else 'Ожидает чтения', max_attempts=1,
@@ -249,7 +305,7 @@ def seed_profile_sources(cursor, row, profile):
     for value in candidates:
         if value:
             try:
-                register_source(row, value)
+                register_source(row, value, automatic=True)
             except ValueError:
                 continue
 
@@ -428,7 +484,7 @@ def process_source(claimed):
                 if item_snapshot and result['status'] == 'unavailable' and item['provider'] in ('yandex', '2gis'):
                     item_snapshot = None
                     result = read_map(item, None)
-            if not audit_only and not item.get('competitor') and item['kind'] in ('website', 'social'):
+            if not audit_only and not payload.get('native_only') and not item.get('competitor') and item['kind'] in ('website', 'social'):
                 from services.initial_setup_extraction import enrich_source
                 result = enrich_source(result, business_id=business_id, user_id=actor_id, job_id=str(claimed['id']))
         except Exception:
@@ -441,7 +497,7 @@ def process_source(claimed):
                     result = cached
             except Exception as exc:
                 logger.info('Stored setup map snapshot could not be read (%s)', type(exc).__name__)
-        if (not row['data'].get('network_import') and not approved_apify and not item_snapshot
+        if (not payload.get('native_only') and not row['data'].get('network_import') and not approved_apify and not item_snapshot
                 and result['status'] == 'unavailable' and _is_own_yandex_card(item)):
             previous_run = _completed_apify_run(cursor, claimed, key)
             used = _previous_apify_launch(cursor, claimed)
@@ -479,6 +535,11 @@ def process_source(claimed):
             persist(cursor, row)
             db.conn.commit()
             return {'state': audit['status']}
+        # Pass public texts directly to the review store, never to chat or job results.
+        review_rows = result.pop('_review_rows', [])
+        if review_rows and current.get('kind') == 'map' and not current.get('competitor') and result.get('status') == 'ready':
+            from services.initial_setup_reviews import save_rows
+            save_rows(cursor, business_id, current['provider'], review_rows)
         current.pop('connection_required', None)
         current.pop('diagnostics', None)
         current.update({k: v for k, v in result.items() if k != 'links'})
@@ -507,15 +568,16 @@ def process_source(claimed):
                 if len(row['data']['sources']) >= MAX_SOURCES:
                     break
                 try:
-                    found = register_source(row, link['url'], found_on=link.get('found_on'))
+                    found = register_source(row, link['url'], found_on=link.get('found_on'), automatic=True)
                 except ValueError:
                     continue
-                queue_source(cursor, row, actor_id, found)
+                queue_source(cursor, row, actor_id, found, native_only=bool(payload.get('native_only')))
         from services.initial_setup_company_registry import sync_setup_company
         sync_setup_company(cursor, row)
         persist(cursor, row)
         db.conn.commit()
-        return {'state': current['status'], 'source_note': current.get('note'),
+        extraction_failed = current.get('extraction', {}).get('status') == 'unavailable'
+        return {'state': 'partial' if extraction_failed else current['status'], 'source_note': current.get('note'),
                 'diagnostics': current.get('diagnostics', [])}
     finally:
         db.rollback_and_close()
@@ -590,9 +652,11 @@ def process_draft(claimed):
             except Conflict:
                 pass  # The existing check can finish under its own lease.
         tracker.pop('id')
+        from services.initial_setup_completion import queue as queue_completion
+        queue_completion(cursor, row, actor_id, restart=True)
         persist(cursor, row)
         db.conn.commit()
-        return {'state': 'needs_source' if blocked else 'ready'}
+        return {'state': 'needs_source' if blocked else 'continuing'}
     finally:
         db.rollback_and_close()
 
@@ -610,7 +674,7 @@ def _photo_scope(row):
     ])
 
 
-def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
+def _queue_photos(cursor, row, actor_id, *, key=None, category=None, native_only=False):
     from services.operator_async_jobs import create_operator_async_job
 
     data = row['data']
@@ -634,7 +698,7 @@ def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
     attempt = tracker.get('attempt', 0) + 1
     job = create_operator_async_job(
         cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
-        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope, 'correction': key is not None},
+        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope, 'correction': key is not None, 'native_only': native_only or bool(data.get('network_import'))},
         idempotency_key=setup_job_key(row, 'initial-setup-photos', attempt),
         stage='Ожидает распознавания фотографий', max_attempts=1,
     )
@@ -664,7 +728,7 @@ def process_photos(claimed):
             cards.append({**source, 'source_key': key, 'photo_candidates': photos})
         picks = row['data'].get('photo_picks', {})
         recognition = dict(row['data'].get('photo_recognition') or {})
-        recognize = None if claimed['payload_json'].get('correction') else initial_setup_photos.photo_recognizer(cursor, business_id, actor_id)
+        recognize = None if (claimed['payload_json'].get('correction') or claimed['payload_json'].get('native_only')) else initial_setup_photos.photo_recognizer(cursor, business_id, actor_id)
         db.conn.rollback()
         # Older company records may have counts but no gallery URLs. Reuse the native readers
         # for the missing gallery, outside the transaction and without any paid fallback.
@@ -747,9 +811,10 @@ def _query_numbers_supported(query, service_name):
 
 def _wordstat(cursor, business_id, service, city, search):
     name = service['name']
-    matches = find_service_wordstat_evidence(cursor, business_id, name, city)
+    label = service_seo.search_label(name, service.get('description'))
+    matches = find_service_wordstat_evidence(cursor, business_id, label, city)
     if not matches and (found := search.lookup(name)):
-        matches = find_service_wordstat_evidence(cursor, business_id, name, city, candidates=found)
+        matches = find_service_wordstat_evidence(cursor, business_id, label, city, candidates=found)
     return [{'text': clean(item['keyword'], 220), 'views': item['views'], 'source': 'Wordstat',
              'dated': str(item.get('updated_at') or '')[:10], 'category': item.get('category')}
             for item in matches if _query_numbers_supported(item['keyword'], name)]
@@ -787,77 +852,28 @@ def _local_topics(name, city, source):
 
 
 def prepare_seo(cursor, row, profile, *, live_wordstat=True):
-    cursor.execute('''SELECT DISTINCT ON (LOWER(BTRIM(name)))
-        id,name,description,category,optimized_name,optimized_description,keywords FROM userservices
-        WHERE business_id=%s AND is_active IS NOT FALSE
-        ORDER BY LOWER(BTRIM(name)),name,id LIMIT %s''', (row['business_id'], MAX_ANALYZED_SERVICES + 1))
-    services = {}
-    for value in cursor.fetchall():
-        item = dict(value)
-        services.setdefault(clean(item['name']).casefold(), item)
-    for item in row['data'].get('declared_services', []):
-        services.setdefault(item['name'].casefold(), dict(item))
-    for source in row['data'].get('sources', {}).values():
-        if source['status'] != 'ready' or source.get('competitor'):
-            continue
-        for item in source.get('catalog', []):
-            services.setdefault(item['name'].casefold(), dict(item))
-    variants_by_name = {}
-    for source in row['data'].get('sources', {}).values():
-        if source['status'] == 'ready' and not source.get('competitor'):
-            for entry in source.get('catalog', []):
-                variants_by_name.setdefault(clean(entry.get('name')).casefold(), []).append(entry)
-    city = clean(profile.get('city'), 120)
-    category = row['data'].get('activity_type')
-    if not category and profile.get('business_type'):
-        cursor.execute('SELECT label FROM businesstypes WHERE type_key=%s LIMIT 1', (profile['business_type'],))
-        category = (cursor.fetchone() or {}).get('label')
+    from services.initial_setup_completion import catalog, proposal, measured
+    services, scope = catalog(cursor, row)
+    previous = row['data'].get('services') or []
+    old_by_id = {str(p['service_id']): p for p in previous if p.get('service_id')}
+    old_by_identity = {p['completion_identity']: p for p in previous if p.get('completion_identity')}
     search = _SetupWordstatSearch(live=live_wordstat)
-    previous_by_key = {item['key']: item for item in row['data'].get('services', [])}
     proposals = []
-    for service in list(services.values())[:MAX_ANALYZED_SERVICES]:
-        name = service['name']
-        keywords = _wordstat(cursor, row['business_id'], service, city, search)
-        description = service.get('description') or ''
-        proposed = service.get('optimized_name') or name
-        proposed_desc = service.get('optimized_description') or description
-        # A conservative draft must not infer a service feature from a search term.
-        if city and not service.get('optimized_name'):
-            original_key = ' '.join(re.findall(r'\w+', name.casefold()))
-            city_key = ' '.join(re.findall(r'\w+', city.casefold()))
-            safe_names = {original_key + ' ' + city_key, city_key + ' ' + original_key}
-            for query in keywords:
-                candidate = ' '.join(re.findall(r'\w+', query['text'].casefold()))
-                if original_key and city_key and candidate in safe_names:
-                    proposed = name + ' — ' + city
-                    break
-        if (not service.get('optimized_description') or service.get('optimized_description') == description) and city and city.casefold() not in description.casefold():
-            context = f'{name} — {profile["name"]}, {city}.'
-            proposed_desc = f'{description} {context}'.strip()[:1200]
-        if not keywords:
-            keywords = _local_topics(name, city, 'Тема из каталога')
-        key = fingerprint(name.casefold())
-        previous = previous_by_key.get(key) or {}
-        assigned = parse_service_keywords(service.get('keywords'))
-        suggested = [item['text'] for item in _measured_wordstat(keywords)]
-        accepted = bool(previous.get('accepted') and previous.get('service_id') == service.get('id')
-                        and previous['proposed'] == proposed and previous['proposed_description'] == proposed_desc
-                        and merge_service_wordstat_keywords(assigned, suggested) == assigned)
-        proposals.append({'key': key, 'service_id': service.get('id'), 'original': name, 'accepted': accepted,
-                          'description': description, 'previous_name': service.get('optimized_name'),
-                          'previous_description': service.get('optimized_description'),
-                          'proposed': proposed, 'proposed_description': proposed_desc,
-                          'source_url': service.get('url'), 'source_quote': service.get('quote'), 'source_origin': service.get('origin'),
-                          'source_variants': variants_by_name.get(name.casefold(), [])[:6],
-                          'price_conflict': len({entry.get('price_text') for entry in variants_by_name.get(name.casefold(), []) if entry.get('price_text')}) > 1, 'category': service.get('category'),
-                          'keywords': keywords})
-    category_keywords = []
-    if category:
-        keywords = _wordstat(cursor, row['business_id'], {'name': category}, city, search)
-        category_keywords = keywords or _local_topics(category, city, 'Вид деятельности')
-    row['data'].update(services=proposals, category_keywords=category_keywords, seo_dirty=False, seo_prepared=True,
-                       seo_profile_scope=fingerprint(profile.get('name'), profile.get('city'), profile.get('business_type')))
-    return len(services) > MAX_ANALYZED_SERVICES
+    for service in services:
+        old = old_by_identity.get(service['identity']) or old_by_id.get(str(service.get('id')))
+        if not old:
+            old = next((p for p in previous if not p.get('service_id') and p.get('original') == service['name']
+                        and (p.get('category') or '') == (service.get('category') or '')
+                        and (p.get('description') or '') == (service.get('description') or '')), None)
+        queries = measured((old or {}).get('keywords')) or _wordstat(cursor, row['business_id'], service, profile.get('city') or '', search)
+        proposals.append(proposal(service, old, queries or _local_topics(service['name'], profile.get('city') or '', 'Тема из каталога'),
+                                  'ready' if measured(queries) else 'needs_attention'))
+    if proposals and not row.get('provisional') and not row['data'].get('saved'):
+        row['data']['service_ai'] = {'state': 'pending'}
+    row['data'].update(services=proposals, seo_dirty=False,
+        seo_prepared=bool(proposals) and all(measured(p.get('keywords')) for p in proposals),
+        seo_profile_scope=fingerprint(profile.get('name'),profile.get('city'),profile.get('business_type')))
+    return False
 
 
 def source_findings(row, kind):
@@ -961,6 +977,9 @@ def status(cursor, row, profile, can_edit):
     draft_job = data.get('draft_job', {}).get('id')
     if draft_job:
         ids.append(draft_job)
+    completion_job = (data.get('completion_job') or {}).get('id')
+    if completion_job:
+        ids.append(completion_job)
     ids += [item['reviews_job']['id'] for item in items.values() if item.get('reviews_job', {}).get('id')]
     photo_job = data.get('photo_job', {}).get('id')
     if photo_job:
@@ -1017,22 +1036,34 @@ def status(cursor, row, profile, can_edit):
         draft_status = 'failed'
     if draft_status in (None, 'failed') and _draft_needs_source(data, sources):
         draft_status = 'needs_source'
+    if completion_job and jobs.get(completion_job) in ('queued', 'running'):
+        draft_status = jobs[completion_job]
     ready = bool(data.get('seo_prepared') and not data.get('seo_dirty') and not draft_status
                  and not any(item['status'] in ('added', 'queued', 'running') for item in sources))
-    report_ready = ready and (photo_report or {}).get('status') not in ('queued', 'running')
+    from services.initial_setup_completion import verified_completion
+    completion = verified_completion(cursor, row, profile)
+    if data.get('seo_dirty') and not draft_status:
+        completion['status'] = 'needs_attention'
+    report_ready = ready and completion.get('status') == 'ready' and (photo_report or {}).get('status') not in ('queued', 'running')
     from services.initial_setup_progress import preparation_progress
     opportunities = _opportunity_summary(cursor, row, jobs)
-    progress = preparation_progress(data, profile, sources, photo_report,
+    if completion_job and jobs.get(completion_job) not in ('queued', 'running'):
+        completion['status'] = 'needs_attention'
+    if draft_status in ('queued','running'):
+        completion['status'] = 'working'
+    report_ready = report_ready and completion.get('status') == 'ready'
+    progress = preparation_progress({**data, 'completion': completion}, profile, sources, photo_report,
                                     map_search_budget_used=bool(opportunities and opportunities['map_search_budget_used']))
 
     return {'business_id': row['business_id'], 'revision': row['revision'], 'origin': row['origin'], 'can_edit': can_edit,
             'provisional': row['provisional'], 'profile': {k: profile.get(k) for k in CURRENT_FIELDS},
+            'service_ai': {k: v for k, v in (data.get('service_ai') or {}).items() if k != 'job_id'},
             'sources': sources, 'services': _service_review_items(cursor, row), 'seo_dirty': bool(data.get('seo_dirty')),
             'seo_prepared': bool(data.get('seo_prepared')), 'saved': _cabinet_saved(row, profile),
             'started': bool(data.get('started')), 'activity_type': data.get('activity_type'),
             'category_keywords': data.get('category_keywords', []),
             'photo_report': photo_report, 'draft_status': draft_status, 'draft_ready': ready, 'report_ready': report_ready,
-            'preparation_progress': progress,
+            'preparation_progress': progress, 'completion': completion,
             'opportunities': opportunities,
             'facts': [{'key': key, **value, 'accepted': key in data.get('accepted_facts', [])}
                       for key, value in source_findings(row, 'facts').items()],
@@ -1074,7 +1105,8 @@ def _apply_service(cursor, row, actor_id, profile, payload):
     candidates = [{'keyword': item['text'], 'views': item['views'], 'category': item.get('category')}
                   for item in _measured_wordstat(selected.get('keywords', []))]
     matches = find_service_wordstat_evidence(
-        cursor, business_id, selected['original'], clean(profile.get('city'), 120), candidates=candidates,
+        cursor, business_id, service_seo.search_label(selected['original'], selected.get('description')),
+        clean(profile.get('city'), 120), candidates=candidates,
     ) if candidates else []
     phrases = [item['keyword'] for item in matches]
     if selected.get('service_id'):
@@ -1093,8 +1125,15 @@ def _apply_service(cursor, row, actor_id, profile, payload):
                 assigned = [phrase for phrase in assigned if _query_numbers_supported(phrase, selected['original'])]
             merged = merge_service_wordstat_keywords(assigned, phrases)
             keywords = json.dumps(merged, ensure_ascii=False)
-        cursor.execute('''UPDATE userservices SET optimized_name=%s,optimized_description=%s,keywords=%s,updated_at=NOW()
-            WHERE business_id=%s AND id=%s''', (override_name, override_desc, keywords, business_id, current['id']))
+        # Saving the whole cabinet must not replace a filtered-out manual draft.
+        if (not selected.get('reason') and 'name' not in payload and 'description' not in payload
+                and (current['optimized_name'] or current['optimized_description'])):
+            if keywords != current['keywords']:
+                cursor.execute('''UPDATE userservices SET keywords=%s,updated_at=NOW()
+                    WHERE business_id=%s AND id=%s''', (keywords, business_id, current['id']))
+        else:
+            cursor.execute('''UPDATE userservices SET optimized_name=%s,optimized_description=%s,keywords=%s,updated_at=NOW()
+                WHERE business_id=%s AND id=%s''', (override_name, override_desc, keywords, business_id, current['id']))
     else:
         cursor.execute('SELECT id FROM userservices WHERE business_id=%s AND LOWER(BTRIM(name))=LOWER(%s) AND is_active IS NOT FALSE LIMIT 1',
                        (business_id, selected['original']))
@@ -1107,6 +1146,9 @@ def _apply_service(cursor, row, actor_id, profile, payload):
             (service_id, actor_id, business_id, selected['original'], selected['description'],
              selected.get('category') or '', override_name, override_desc, json.dumps(phrases, ensure_ascii=False)))
         selected['service_id'] = service_id
+    if override_name != selected['proposed'] or override_desc != selected['proposed_description']:
+        selected.pop('reason', None)
+        selected.pop('search_query', None)
     selected.update(accepted=True, proposed=override_name, proposed_description=override_desc)
     return 'Вариант сохранён в разделе «Услуги».'
 
@@ -1334,8 +1376,13 @@ def operate(cursor, row, actor, profile, payload):
     if action == 'reviews_retry':
         from services.initial_setup_reviews import queue as queue_reviews
         queue_reviews(cursor, row, actor_id, payload.get('key'), retry=True)
+        schedule_preparation(cursor, row, actor_id, retry=True)
         return 'Загрузка отзывов запущена.'
     if action == 'draft_retry':
+        for source_key, source in row['data'].get('sources', {}).items():
+            if not source.get('competitor') and (source.get('status') == 'unavailable' or (source.get('extraction') or {}).get('status') == 'unavailable'):
+                if int(source.get('attempt') or 0) - int(bool(source.get('apify_job_id'))) < 3:
+                    queue_source(cursor, row, actor_id, source_key, retry=True)
         queue_added(cursor, row, actor_id)
         queue_draft(cursor, row, actor_id, retry=True)
         return 'Подготовка черновика запущена.'
@@ -1425,9 +1472,9 @@ def operate(cursor, row, actor, profile, payload):
                 and not row['data'].get('photo_job', {}).get('id')
                 and row['data'].get('photo_report_scope') != _photo_scope(row)):
             _queue_photos(cursor, row, actor_id)
-        if prepare_seo(cursor, row, profile):
-            return f'Разбор и поисковые запросы готовы для первых {MAX_ANALYZED_SERVICES} услуг. В каталоге есть и другие позиции.'
-        return 'Разбор каталога готов. Проверьте услуги и поисковые запросы.'
+        from services.initial_setup_completion import queue as queue_completion
+        queue_completion(cursor, row, actor_id, restart=True)
+        return 'Проверяем услуги, карты, отзывы и фото. Подготовим тексты и предложения партнёрам для проверки.'
     if action == 'profile':
         choice = source_findings(row, 'profile').get(payload.get('key'))
         if not choice:
@@ -1549,7 +1596,7 @@ def start_lead(db, cursor, lead, actor_id):
         value = lead.get(column)
         if isinstance(value, str) and value.startswith(('http://', 'https://')):
             try:
-                register_source(row, value)
+                register_source(row, value, automatic=True)
             except ValueError:
                 continue
     # Keep lead contact data as observations to review, separate from ownership.
@@ -1562,6 +1609,8 @@ def start_lead(db, cursor, lead, actor_id):
         for field, column in [('contact_phone', 'phone'), ('contact_email', 'email')]
         if clean(lead.get(column), 240)
     ]
+    row['data']['started'] = True
+    schedule_preparation(cursor, row, actor_id)
     persist(cursor, row)
     return business_id
 

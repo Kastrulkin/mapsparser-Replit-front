@@ -135,7 +135,7 @@ def enrich_source(result, *, business_id, user_id, job_id, runner=None):
             if identity(item) not in known:
                 entries.append(item)
                 known.add(identity(item))
-        merged[key] = entries[:40]
+        merged[key] = entries if key == 'catalog' else entries[:40]
     merged['extraction'] = {'status': 'ready', 'provider': response.provider,
                             'documents': len(documents), 'suggestions': sum(map(len, extracted.values()))}
     return merged

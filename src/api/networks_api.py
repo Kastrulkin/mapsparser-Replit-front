@@ -6,8 +6,7 @@ from flask import Blueprint, request, jsonify
 from database_manager import DatabaseManager
 from core.auth_helpers import require_auth_from_request
 from services.yandex_xml_parser import parse_yandex_network_xml, validate_xml
-import uuid
-from datetime import datetime
+from services import initial_setup_network
 
 networks_bp = Blueprint('networks_api', __name__)
 
@@ -25,7 +24,7 @@ def verify_network_access(cursor, network_id: str, user_data: dict) -> tuple[boo
     if not network:
         return False, None
     
-    owner_id = network[0]
+    owner_id = network.get('owner_id') if hasattr(network, 'keys') else network[0]
     user_id = user_data.get('user_id') or user_data.get('id')
     has_access = owner_id == user_id or user_data.get('is_superadmin', False)
     
@@ -55,7 +54,7 @@ def import_network_xml(network_id):
     """
     try:
         user_data = require_auth_from_request()
-        if not user_data:
+        if not user_data or user_data.get('session_kind') == 'demo':
             return jsonify({"error": "Требуется авторизация"}), 401
         
         db = None
@@ -91,77 +90,11 @@ def import_network_xml(network_id):
             companies = parse_yandex_network_xml(xml_content)
             print(f"📊 Распарсено {len(companies)} компаний из XML")
             
-            # Создаем точки в БД
-            created_ids = []
-            stats = {
-                'total': len(companies),
-                'with_coordinates': 0,
-                'with_phone': 0,
-                'with_email': 0,
-                'duplicates_skipped': 0
-            }
-            
-            for company in companies:
-                # Проверяем дубликат по yandex_org_id
-                if company['yandex_org_id']:
-                    cursor.execute("""
-                        SELECT id FROM Businesses 
-                        WHERE yandex_org_id = %s AND network_id = %s
-                    """, (company['yandex_org_id'], network_id))
-                    existing = cursor.fetchone()
-                    
-                    if existing:
-                        print(f"⚠️ Пропускаем дубликат: {company['name']} (ID: {company['yandex_org_id']})")
-                        stats['duplicates_skipped'] += 1
-                        continue
-                
-                business_id = str(uuid.uuid4())
-                
-                # Вставляем бизнес
-                cursor.execute("""
-                    INSERT INTO Businesses (
-                        id, name, address, latitude, longitude,
-                        working_hours, phone, email,
-                        yandex_org_id, yandex_last_sync,
-                        network_id, owner_id, is_active,
-                        created_at, updated_at
-                    ) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, %s, 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP)
-                """, (
-                    business_id,
-                    company['name'],
-                    company['address'],
-                    company['latitude'],
-                    company['longitude'],
-                    company['working_hours'],
-                    company['phone'],
-                    company['email'],
-                    company['yandex_org_id'],
-                    company['yandex_last_sync'],
-                    network_id,
-                    owner_id
-                ))
-                
-                # Создаем ссылку на Яндекс.Карты (если есть company-id)
-                if company['yandex_org_id']:
-                    yandex_url = f"https://yandex.ru/maps/org/{company['yandex_org_id']}"
-                    cursor.execute("""
-                        INSERT INTO BusinessMapLinks (
-                            id, business_id, user_id, url, map_type, created_at
-                        ) VALUES (%s, %s, %s, %s, 'yandex_maps', CURRENT_TIMESTAMP)
-                    """, (str(uuid.uuid4()), business_id, owner_id, yandex_url))
-                
-                created_ids.append(business_id)
-                
-                # Обновляем статистику
-                if company['latitude'] and company['longitude']:
-                    stats['with_coordinates'] += 1
-                if company['phone']:
-                    stats['with_phone'] += 1
-                if company['email']:
-                    stats['with_email'] += 1
-                
-                print(f"✅ Создана точка: {company['name']} (ID: {business_id})")
-            
+            actor = dict(user_data, user_id=user_data.get('user_id') or user_data.get('id'))
+            network = initial_setup_network.network_context(cursor, network_id, actor, lock=True)
+            if not network or not network['can_manage']:
+                return jsonify({'error':'Нет доступа к управлению сетью'}), 403
+            created_ids, stats = initial_setup_network.import_companies(cursor, network, actor, companies)
             db.conn.commit()
             
             print(f"🎉 Импорт завершен: создано {len(created_ids)} точек")
@@ -178,6 +111,8 @@ def import_network_xml(network_id):
             if db:
                 db.close()
     
+    except ValueError as e:
+        return jsonify({'error':str(e)}), 400
     except Exception as e:
         print(f"❌ Ошибка импорта XML: {e}")
         import traceback

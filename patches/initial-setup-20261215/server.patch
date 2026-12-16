@@ -1,0 +1,205 @@
+--- a/src/api/initial_business_setup_api.py
++++ b/src/api/initial_business_setup_api.py
+@@ -204,0 +205 @@
++            setup.schedule_preparation(cursor, row, actor['user_id'])
+--- a/src/api/superadmin_business_api.py
++++ b/src/api/superadmin_business_api.py
+@@ -380 +380 @@
+-        _, error_response = _require_superadmin(db)
++        actor, error_response = _require_superadmin(db)
+@@ -456 +456 @@
+-            begin_new_cabinet(db.conn.cursor(), business_id, 'staff')
++            begin_new_cabinet(db.conn.cursor(), business_id, 'staff', actor_id=actor['user_id'])
+--- a/src/services/content_plan_service.py
++++ b/src/services/content_plan_service.py
+@@ -1889,0 +1890 @@
++    setup_starter: bool = False,
+@@ -1941 +1942,3 @@
+-            context = declared_service_context(context, load(cursor, business_id).get('data') or {})
++            setup_data = load(cursor, business_id).get('data') or {}
++            setup_items = setup_data.get('services') or []
++            context = declared_service_context(context, setup_data)
+@@ -2034 +2037,6 @@
+-            prefer_catalog_topics(skeleton, context.get('services') or [])
++            if setup_starter:
++                from services.initial_setup_materials import starter_plan
++                from services.initial_business_setup import read_business
++                starter_plan(skeleton, read_business(cursor,business_id), setup_items)
++            else:
++                prefer_catalog_topics(skeleton, context.get('services') or [])
+@@ -2092 +2100 @@
+-                "draft" if staff_draft else "generated",
++                "draft" if staff_draft or setup_starter else "generated",
+@@ -2095 +2103 @@
+-                None if staff_draft else json.dumps(skeleton_json, ensure_ascii=False),
++                None if staff_draft or setup_starter else json.dumps(skeleton_json, ensure_ascii=False),
+--- a/src/services/initial_business_setup.py
++++ b/src/services/initial_business_setup.py
+@@ -153 +153 @@
+-def begin_new_cabinet(cursor, business_id, origin):
++def begin_new_cabinet(cursor, business_id, origin, *, actor_id=None):
+@@ -155 +155,9 @@
+-        init(cursor, business_id, origin)
++        row = init(cursor, business_id, origin)
++        if actor_id and not row['data'].get('started'):
++            profile = read_business(cursor,business_id)
++            if profile and profile.get('network_id') != business_id:
++                seed_profile_sources(cursor,row,profile)
++                if row['data'].get('sources') or profile.get('business_type') or profile.get('address'):
++                    row['data']['started'] = True
++                    schedule_preparation(cursor,row,actor_id)
++                    persist(cursor,row)
+@@ -159,0 +168,14 @@
++def schedule_preparation(cursor, row, actor_id, *, retry=False):
++    """Only an explicit start/import, never a GET, may initiate this work."""
++    from services.initial_setup_completion import queue
++    data = row['data']
++    if not enabled() or not actor_id or not data.get('started'):
++        return
++    if not retry and (data.get('draft_job') or {}).get('id'):
++        return
++    if not retry and data.get('completion', {}).get('status') == 'ready' and not data.get('seo_dirty'):
++        return
++    data['auto_draft'] = True
++    return queue(cursor, row, actor_id, restart=retry)
++
++
+@@ -160,0 +183,16 @@
++    # Some internal batch importers prepare the row directly, bypassing
++    # network.apply. Detect only the transition into a new import. Never
++    # scan or restart already saved customers or incomplete legacy runs.
++    data = row['data']
++    if (data.get('started') and data.get('network_import') and not data.get('saved')
++            and not data.get('completion') and not data.get('completion_job')
++            and not data.get('draft_job') and enabled()):
++        cursor.execute("""SELECT b.owner_id FROM initial_business_setups s
++            JOIN businesses b ON b.id=s.business_id JOIN users u ON u.id=b.owner_id
++            WHERE s.business_id=%s AND s.revision=%s AND b.is_active IS NOT FALSE
++            AND u.is_active IS NOT FALSE AND s.data->>'network_import' IS DISTINCT FROM 'true'
++            AND s.data->>'saved' IS DISTINCT FROM 'true'""", (row['business_id'], row['revision']))
++        owner = cursor.fetchone()
++        if owner:
++            schedule_preparation(cursor, row, owner['owner_id'])
++
+@@ -214 +252 @@
+-def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False):
++def queue_source(cursor, row, actor_id, key, retry=False, *, audit_only=False, native_only=False):
+@@ -238,0 +277 @@
++                 'native_only': native_only or bool(row['data'].get('network_import')),
+@@ -359,0 +399 @@
++    result.pop('_review_rows', None)
+@@ -367,0 +408 @@
++    schedule_preparation(cursor, row, job['user_id'])
+@@ -506 +547 @@
+-            if not audit_only and not item.get('competitor') and item['kind'] in ('website', 'social'):
++            if not audit_only and not payload.get('native_only') and not item.get('competitor') and item['kind'] in ('website', 'social'):
+@@ -519 +560 @@
+-        if (not row['data'].get('network_import') and not approved_apify and not item_snapshot
++        if (not payload.get('native_only') and not row['data'].get('network_import') and not approved_apify and not item_snapshot
+@@ -556,0 +598,5 @@
++        # Pass public texts directly to the review store, never to chat or job results.
++        review_rows = result.pop('_review_rows', [])
++        if review_rows and current.get('kind') == 'map' and not current.get('competitor') and result.get('status') == 'ready':
++            from services.initial_setup_reviews import save_rows
++            save_rows(cursor, business_id, current['provider'], review_rows)
+@@ -588 +634 @@
+-                queue_source(cursor, row, actor_id, found)
++                queue_source(cursor, row, actor_id, found, native_only=bool(payload.get('native_only')))
+@@ -691 +737 @@
+-def _queue_photos(cursor, row, actor_id, *, key=None, category=None):
++def _queue_photos(cursor, row, actor_id, *, key=None, category=None, native_only=False):
+@@ -715 +761 @@
+-        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope, 'correction': key is not None},
++        kind=initial_setup_photos.JOB_KIND, payload={'scope': scope, 'correction': key is not None, 'native_only': native_only or bool(data.get('network_import'))},
+@@ -745 +791 @@
+-        recognize = None if claimed['payload_json'].get('correction') else initial_setup_photos.photo_recognizer(cursor, business_id, actor_id)
++        recognize = None if (claimed['payload_json'].get('correction') or claimed['payload_json'].get('native_only')) else initial_setup_photos.photo_recognizer(cursor, business_id, actor_id)
+@@ -1059 +1105 @@
+-    if data.get('seo_dirty'):
++    if data.get('seo_dirty') and not draft_status:
+@@ -1065,0 +1112,3 @@
++    if draft_status in ('queued','running'):
++        completion['status'] = 'working'
++    report_ready = report_ready and completion.get('status') == 'ready'
+@@ -1389,0 +1439 @@
++        schedule_preparation(cursor, row, actor_id, retry=True)
+@@ -1394 +1444,2 @@
+-                queue_source(cursor, row, actor_id, source_key, retry=True)
++                if int(source.get('attempt') or 0) - int(bool(source.get('apify_job_id'))) < 3:
++                    queue_source(cursor, row, actor_id, source_key, retry=True)
+@@ -1486 +1537 @@
+-        return 'Запущена подготовка всех услуг, SEO, контент-плана и предложений по партнёрствам.'
++        return 'Проверяем услуги, карты, отзывы и фото. Подготовим тексты и предложения партнёрам для проверки.'
+@@ -1620,0 +1672,2 @@
++    row['data']['started'] = True
++    schedule_preparation(cursor, row, actor_id)
+--- a/src/services/initial_setup_reviews.py
++++ b/src/services/initial_setup_reviews.py
+@@ -8 +8 @@
+-MAX_REVIEWS = 200
++MAX_REVIEWS = 5000
+@@ -14 +14 @@
+-        source.get('provider') == 'yandex'
++        source.get('provider') in ('yandex', '2gis', 'google')
+@@ -18 +18 @@
+-        and bool(map_card_initial_audit.public_url('yandex', source.get('url') or ''))
++        and bool(initial_setup_registry_sources.card_id(source['provider'], source.get('url') or ''))
+@@ -30 +30 @@
+-            raise ValueError('Сначала прочитайте карточку компании на Яндекс Картах.')
++            raise ValueError('Сначала прочитайте карточку компании на карте.')
+@@ -54,0 +55,17 @@
++def snapshot_reviews(raw):
++    import json
++    reviews = raw.get('reviews') or raw.get('reviews_json') or []
++    if isinstance(reviews, str):
++        try:
++            reviews = json.loads(reviews)
++        except ValueError:
++            return []
++    return _public_review_rows(reviews) if isinstance(reviews, list) else []
++
++
++def save_rows(cursor, business_id, provider, reviews):
++    # The incremental upsert already preserves existing owner replies.
++    source = {'yandex': 'yandex_maps', '2gis': '2gis', 'google': 'google_maps'}[provider]
++    return apply_yandex_review_delta(cursor, business_id=business_id, reviews=reviews, source=source)
++
++
+@@ -55,0 +73 @@
++    from core.review_response_utils import extract_review_response_text
+@@ -57 +75 @@
+-        {'reviewId': review.get('reviewId') or review.get('external_review_id') or review.get('id'),
++        {'reviewId': review.get('reviewId') or review.get('review_id') or review.get('external_review_id') or review.get('id'),
+@@ -63 +81 @@
+-         'businessComment': review.get('businessComment') or review.get('business_comment') or review.get('response_text'),
++         'businessComment': extract_review_response_text(review) or review.get('responseFromOwnerText'),
+@@ -102 +120,2 @@
+-    raw_total = str((item.get('metrics') or {}).get('reviews') or '').replace(' ', '')
++    reported = (item.get('metrics') or {}).get('reviews')
++    raw_total = ''.join(str(reported if reported is not None else '').split())
+@@ -122 +141 @@
+-    if needs_reviews():
++    if needs_reviews() and item.get('provider','yandex') == 'yandex':
+@@ -167 +186 @@
+-            prior = setup._completed_apify_run(cursor, job, key)
++            prior = setup._completed_apify_run(cursor, job, key) if item['provider'] == 'yandex' else None
+@@ -168,0 +188 @@
++            registry_rows = list(registry_rows) + snapshot_reviews(setup.snapshot(cursor, business_id, item) or {})
+@@ -190 +210 @@
+-            written = apply_yandex_review_delta(cursor, business_id=business_id, reviews=items)
++            written = save_rows(cursor, business_id, current['provider'], items)
+--- a/src/services/operator_async_jobs.py
++++ b/src/services/operator_async_jobs.py
+@@ -317,0 +318,7 @@
++          AND (kind <> 'initial_setup_complete' OR NOT EXISTS (
++            SELECT 1 FROM operator_async_jobs dependency
++            WHERE dependency.business_id=operator_async_jobs.business_id
++              AND dependency.kind IN ('initial_setup_draft','initial_setup_photos',
++                                      'initial_setup_reviews','initial_setup_opportunities')
++              AND dependency.status IN ('queued','running')
++          ))
+@@ -618,2 +625,2 @@
+-            status = 'cancelled' if state == 'obsolete' else 'completed' if state == 'ready' else 'waiting_for_review'
+-            stage = 'Первичная настройка полностью подготовлена' if state == 'ready' else 'Обработка каталога продолжается' if state == 'continuing' else 'Первичная настройка требует внимания'
++            status = 'cancelled' if state == 'obsolete' else 'completed' if state in ('ready','continuing') else 'waiting_for_review'
++            stage = 'Первичная настройка полностью подготовлена' if state == 'ready' else 'Подготовка кабинета продолжается' if state == 'continuing' else 'Первичная настройка требует внимания'

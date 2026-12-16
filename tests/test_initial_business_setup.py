@@ -559,6 +559,31 @@ def test_prepare_searches_wordstat_for_each_service_and_saves_after_review(pilot
     }
 
 
+def wait_for_service_preview(client, conn, business_id, state):
+    """The start action now schedules a preview and later full preparation."""
+    assert state['draft_status'] in ('queued', 'running')
+    for _ in range(8):
+        with conn.cursor() as cursor:
+            job = claim_next_operator_async_job(cursor)
+        conn.commit()
+        assert job and job['business_id'] == business_id
+        assert job['kind'] == 'initial_setup_draft'
+        result = setup.process_draft(job)
+        with conn.cursor() as cursor:
+            cursor.execute("UPDATE operator_async_jobs SET status='completed' WHERE id=%s", (job['id'],))
+        conn.commit()
+        if result['state'] == 'obsolete':
+            continue
+        assert result['state'] == 'continuing'
+        with conn.cursor() as cursor:
+            cursor.execute("""SELECT COUNT(*) n FROM operator_async_jobs WHERE business_id=%s
+                AND kind='initial_setup_complete' AND status='queued'""", (business_id,))
+            assert cursor.fetchone()['n'] == 1
+        conn.commit()
+        return client.get(SETUP + business_id).get_json()['setup']
+    pytest.fail('No current service preview')
+
+
 def test_prepare_finds_low_frequency_stored_queries_outside_the_global_top(pilot, monkeypatch):
     client, conn = pilot
     cursor = conn.cursor()
@@ -575,6 +600,7 @@ def test_prepare_finds_low_frequency_stored_queries_outside_the_global_top(pilot
     state = action(client, HAMIK, 'start')
     state = action(client, HAMIK, 'message', state, message='Услуга: Пошив брендированного мерча')
     state = action(client, HAMIK, 'prepare', state)
+    state = wait_for_service_preview(client, conn, HAMIK, state)
     assert [(item['text'], item['views']) for item in state['services'][0]['keywords']] == [('пошив мерча', 41)]
 
 
@@ -595,8 +621,10 @@ def test_prepare_keeps_unmeasured_topics_when_wordstat_is_unavailable(pilot, mon
     state = action(client, HAMIK, 'message', state, message='Услуга: Пошив мерча')
     state = action(client, HAMIK, 'message', state, message='Услуга: Ремонт обуви')
     state = action(client, HAMIK, 'prepare', state)
+    state = wait_for_service_preview(client, conn, HAMIK, state)
     assert calls == [['пошив мерча']]
-    assert state['seo_prepared']
+    # A draft with unmeasured topics must not be marked as verified SEO.
+    assert not state['seo_prepared'] and not state['report_ready']
     assert len(state['services']) == 2
     assert all(item['views'] is None for service in state['services'] for item in service['keywords'])
     action(client, HAMIK, 'service', state, key=state['services'][0]['key'])
@@ -617,6 +645,7 @@ def test_seo_reviews_large_existing_catalog_without_changing_services(pilot, mon
     state = action(client, HAMIK, 'start')
     monkeypatch.setattr(setup, '_wordstat', lambda *_args: [])
     state = action(client, HAMIK, 'prepare', state)
+    state = wait_for_service_preview(client, conn, HAMIK, state)
     assert len(state['services']) == 86
     assert all(item['proposed'].startswith('Existing SEO ') for item in state['services'])
     assert all(not item['accepted'] for item in state['services'])

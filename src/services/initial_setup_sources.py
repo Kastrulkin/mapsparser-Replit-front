@@ -7,6 +7,7 @@ from urllib.error import HTTPError as UrllibHTTPError
 from urllib.parse import parse_qsl, urlencode, urljoin, urlsplit, urlunsplit
 
 from bs4 import BeautifulSoup
+from services.initial_setup_prices import price_identity, schema_price, visible_prices, price_fields
 from urllib3.exceptions import HTTPError
 
 from core import outbound_network
@@ -68,6 +69,17 @@ def source_url(value):
             url = 'https://t.me/' + slug.lower()
         return 'social', platform, url
     return 'website', 'website', url
+
+
+def automatic_source_allowed(provider, url):
+    """Contacts, embeds, and redirects are not public company feeds."""
+    slug = urlsplit(url).path.strip('/').casefold()
+    if provider == 'telegram':
+        return not (slug.isdigit() or slug.endswith('_bot') or slug == 'joinchat')
+    if provider == 'vk':
+        return not (slug in {'away.php', 'video_ext.php'} or
+                    re.fullmatch(r'id[0-9]+|(?:topic|video|photo|wall)-?[0-9]+(?:_[0-9]+)?', slug))
+    return True
 
 
 def dated(text, url):
@@ -138,13 +150,19 @@ def read_website(url):
     page_limit = 1 if requested.path.strip('/') or requested.query else 3
     requested_host = (requested.hostname or '').removeprefix('www.')
 
+    blocked_pages = []
+
     def visit(page, html):
         if (urlsplit(page).hostname or '').removeprefix('www.') != requested_host:
+            return
+        soup = BeautifulSoup(html, 'html.parser')
+        title = clean(soup.title.get_text(' ', strip=True) if soup.title else '', 200).casefold()
+        if title.rstrip('.!') in {'доменное имя временно заблокировано', 'domain has been assigned'}:
+            blocked_pages.append(page)
             return
         pages.append(page)
         if len(audit_inputs) < page_limit:
             audit_inputs.setdefault(page, html)
-        soup = BeautifulSoup(html, 'html.parser')
         for anchor in soup.find_all('a', href=True, limit=800):
             try:
                 target = urljoin(page, anchor['href'])
@@ -153,7 +171,7 @@ def read_website(url):
                 kind, provider, link = source_url(target)
             except ValueError:
                 continue
-            if kind == 'social':
+            if kind == 'social' and automatic_source_allowed(provider, link):
                 links.setdefault(link, {'kind': kind, 'provider': provider, 'url': link, 'found_on': page})
         description = soup.find('meta', attrs={'name': 'description'}) or soup.find('meta', attrs={'property': 'og:description'})
         if description and len(facts) < 6:
@@ -166,22 +184,39 @@ def read_website(url):
             if site_name and not any(row['field'] == 'name' for row in page_profile):
                 page_profile.extend(_profile_rows(page, name=site_name.get('content')))
             business_profile.extend(page_profile)
+        page_start = len(catalog)
         for item in _structured_items(soup):
-            if len(catalog) == 40:
+            if len(catalog) >= 2000:
                 break
             if _schema_types(item) & {'Service', 'Product', 'MenuItem'}:
                 name = clean(item.get('name'), 240)
                 if name:
-                    catalog.append({'name': name, 'description': clean(item.get('description'), 900), 'url': page})
+                    catalog.append({'name': name, 'description': clean(item.get('description'), 900), 'url': page, **schema_price(item)})
 
         for hidden in soup.select('script,style,noscript,svg,form'):
             hidden.decompose()
+        for raw_name, price in visible_prices(soup):
+            name = clean(raw_name, 240)
+            if not name or not any(char.isalpha() for char in name):
+                continue
+            existing = [row for row in catalog[page_start:] if row['name'].casefold() == name.casefold()]
+            if any(price_identity(row['price_text']) == price_identity(price['price_text']) for row in existing if row.get('price_text')):
+                continue
+            row = next((entry for entry in existing if not entry.get('price_text')), None)
+            if row is None:
+                if len(catalog) >= 2000:
+                    continue
+                row = {'name': name, 'description': '', 'url': page}
+                catalog.append(row)
+            row.update(price)
         text = clean(soup.get_text(' ', strip=True), 6000)
         if text:
             evidence.append({'url': page, 'text': text})
 
     contacts, _, _ = collect_public_website_intelligence(url, observe_page=visit,
-        page_hints=('service', 'услуг', 'price', 'прайс', 'catalog', 'каталог'))
+        page_hints=('service', 'услуг', 'price', 'прайс', 'цен', 'tseny', 'catalog', 'каталог'))
+    if not pages and blocked_pages:
+        return {'status': 'unavailable', 'note': 'По адресу сайта открывается служебная страница хостинга.'}
     if not pages:
         return {'status': 'unavailable', 'note': 'Сайт не удалось прочитать. Можно проверить ссылку и повторить.'}
     values = []
@@ -198,7 +233,7 @@ def read_website(url):
                 kind, provider, link = source_url(value)
             except ValueError:
                 continue
-            if kind == 'social':
+            if kind == 'social' and automatic_source_allowed(provider, link):
                 links.setdefault(link, {'kind': kind, 'provider': provider, 'url': link, 'found_on': page})
     audit = website_seo_audit.audit_pages([{'url': page, 'html': html} for page, html in audit_inputs.items()])
     return {'status': 'ready', 'note': 'Сайт прочитан.', 'facts': facts, 'catalog': catalog,
@@ -425,7 +460,7 @@ def read_social(provider, url):
             'name': title, 'profile': _profile_rows(url, name=title), 'evidence': evidence}
 
 
-def catalog_rows(raw, url):
+def catalog_rows(raw, url, *, limit=2000):
     value = raw.get('serviceItems') or raw.get('products') or raw.get('services_json') or raw.get('services') or []
     if isinstance(value, str):
         try:
@@ -441,9 +476,16 @@ def catalog_rows(raw, url):
         label = free.get('label') or {}
         name = clean(row.get('name') or row.get('title') or label.get('displayName'), 240)
         if name:
-            rows.append({'name': name, 'description': clean(row.get('description') or label.get('description') or structured.get('description'), 900),
+            value = row.get('price_text') or row.get('price') or row.get('price_value')
+            price = schema_price(row)
+            if isinstance(value, (str, int, float)) and not isinstance(value, bool):
+                currency = str(row.get('currency') or row.get('priceCurrency') or '').upper()
+                price = price_fields(str(value)) or price_fields(f'{value} {currency}') or price
+                if not price and re.fullmatch(r'[0-9]{1,9}(?:[.,][0-9]{1,2})?', str(value)):
+                    price = {'price_text': str(value)}
+            rows.append({'name': name, **price, 'description': clean(row.get('description') or label.get('description') or structured.get('description'), 900),
                          'category': clean(row.get('category'), 140), 'url': url})
-        if len(rows) == 60:
+        if len(rows) == limit:
             break
     return rows
 
@@ -460,7 +502,7 @@ def _map_source_links(source, raw, website):
             kind, provider, url = source_url(value)
         except ValueError:
             return
-        if kind in allowed_kinds:
+        if kind in allowed_kinds and automatic_source_allowed(provider, url):
             links.setdefault(url, {'kind': kind, 'provider': provider, 'url': url, 'found_on': source['url']})
 
     def social_links(value):
@@ -568,11 +610,17 @@ def read_map(source, snapshot, *, capture_method=None):
                      if (text := clean(raw.get(field), 300)) and re.search(
                          r'(?i)\b(?:пн|вт|ср|чт|пт|сб|вс|понедельник|ежедневно|круглосуточно|mon|monday|daily)\b|24\s*/\s*7',
                          text)), '')
+    categories = raw.get('categories') or raw.get('rubrics') or []
+    if not isinstance(categories,list):
+        categories = [categories]
+    activity = next((text for item in categories if (text := clean(item.get('name') if isinstance(item,dict) else item,140))), '')
     review_count = raw.get('reviews_count')
+    from services.initial_setup_reviews import snapshot_reviews
+    reviews = snapshot_reviews(raw) if not source.get('competitor') else []
     return {'status': 'ready', 'note': message, 'name': title, 'catalog': catalog_rows(raw, url), 'profile': profile,
-            'working_hours': clean(schedule, 300), 'latitude': latitude, 'longitude': longitude,
+            'activity': activity, 'working_hours': clean(schedule, 300), 'latitude': latitude, 'longitude': longitude,
             'links': _map_source_links(source, raw, website),
             'facts': [dated(description, url)] if description else [],
             'metrics': {'rating': clean(raw.get('rating'), 20), 'reviews': '0' if review_count == 0 else clean(review_count, 20)},
             'observed_at': clean(observed_at, 60), 'photo_candidates': photos,
-            'capture_method': method}
+            'capture_method': method, '_review_rows': reviews}

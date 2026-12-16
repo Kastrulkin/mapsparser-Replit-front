@@ -23,6 +23,7 @@ SEARCH_PROVIDER = 'apify_yandex'
 PARTNER_APIFY_CAP_CENTS = 4
 DEFAULT_CATEGORIES = ('коворкинг', 'бизнес-центр', 'организация мероприятий')
 PARTNER_CATEGORIES = {
+    'children': ('детский центр', 'детский клуб', 'школа танцев', 'детская одежда', 'парк развлечений'),
     'automotive': ('автомойка', 'шиномонтаж', 'автозапчасти', 'прокат автомобилей', 'автоподбор'),
     'healthcare': ('медицинская лаборатория', 'фитнес-клуб', 'аптека'),
     'beauty': ('студия йоги', 'фитнес', 'магазин косметики', 'фотостудия', 'ювелирный'),
@@ -34,10 +35,12 @@ PARTNER_CATEGORIES = {
 
 def categories(activity):
     name = activity.casefold()
+    if 'детск' in name and any(term in name for term in ('парикмахер', 'стриж', 'салон')):
+        return PARTNER_CATEGORIES['children']
     for kind, stems in (
         ('automotive', ('auto_service', 'автосервис', 'кузов', 'авторемонт')),
         ('healthcare', ('healthcare', 'клиник', 'медицин', 'эндокрин', 'стоматолог')),
-        ('beauty', ('beauty','salon','красот','космет','лазер','массаж')),
+        ('beauty', ('beauty','salon','парикмахер','красот','космет','лазер','массаж')),
         ('food', ('food','cafe','коф','морожен','кондитер','ресторан','ice cream')),
         ('lodging', ('hotel','апартамент','аренд','гостиниц','гостев')),
         ('production', ('manufactur','пошив','мерч','производ','экспертиз','резка')),
@@ -56,7 +59,7 @@ def opportunity_scope(profile, activity):
     return setup.fingerprint(address_scope(profile), activity, resolve_company_coordinates(profile))
 
 
-def queue(cursor, row, profile, actor_id, *, refresh=False):
+def queue(cursor, row, profile, actor_id, *, refresh=False, native_only=False):
     data = row['data']
     previous = data.get('opportunities') or {}
     city = str(profile.get('city') or '').strip()
@@ -75,7 +78,7 @@ def queue(cursor, row, profile, actor_id, *, refresh=False):
         return
     job = create_operator_async_job(cursor, user_id=actor_id, action_id=None, business_id=row['business_id'],
         kind=KIND, idempotency_key=setup.setup_job_key(row, 'initial-opportunities', row['revision']),
-        stage='Ищем партнёров и блогеров', payload={}, max_attempts=1)
+        stage='Ищем партнёров и блогеров', payload={'native_only': native_only}, max_attempts=1)
     if previous.get('scope') != scope:
         previous = {}
     data['opportunities'] = {**previous, 'status': 'queued', 'job_id': job['id'], 'scope': scope, 'phase': 'database'}
@@ -105,7 +108,7 @@ def nearby(cursor, business_id, lat, lon, suitable, *, own_name='', network_id=N
     dx = dy / max(0.01, math.cos(math.radians(lat)))
     cursor.execute("""SELECT c.id,c.canonical_name name,c.primary_category category,l.address,l.latitude,l.longitude,
         l.id location_id, (SELECT canonical_url FROM company_external_profiles p
-        WHERE p.company_location_id=l.id AND p.canonical_url IS NOT NULL ORDER BY p.last_collected_at DESC NULLS LAST, p.id LIMIT 1) url
+        WHERE p.company_location_id=l.id AND p.status='active' AND p.canonical_url IS NOT NULL ORDER BY p.last_collected_at DESC NULLS LAST, p.id LIMIT 1) url
         FROM company_locations l JOIN companies c ON c.id=l.company_id
         WHERE l.status='active' AND c.status IN ('active','observed')
           AND l.latitude BETWEEN %s AND %s AND l.longitude BETWEEN %s AND %s
@@ -320,16 +323,17 @@ def process(claimed):
         row = setup.load(cursor,business_id,lock=True)
         profile = setup.read_business(cursor,business_id)
         current = row.get('data', {}).get('opportunities') or {}
-        if current.get('job_id') != str(claimed['id']) or not profile:
+        if (current.get('job_id') != str(claimed['id']) or not profile
+                or not setup.runtime_allowed(cursor,business_id)):
             return {'status':'obsolete'}
         city = str(profile.get('city') or '').strip()
         activity = row['data'].get('activity_type') or str(profile.get('business_type') or '')
         sources = list(row['data'].get('sources', {}).values())
         suitable = categories(activity)
         if suitable == DEFAULT_CATEGORIES:
-            source_names = ' '.join(source.get('name') or '' for source in sources
+            source_names = ' '.join((source.get('activity') or '') + ' ' + (source.get('name') or '') for source in sources
                                     if source.get('status') == 'ready' and not source.get('competitor'))
-            suitable = categories(source_names)
+            suitable = categories(source_names + ' ' + str(profile.get('name') or ''))
         lat, lon = map_center(profile, sources)
         if lat is None and profile.get('address'):
             from services.initial_setup_geocoding import resolve_address
@@ -358,11 +362,15 @@ def process(claimed):
                 setup.persist(cursor, row)
         if lat is not None:
             profile.update(latitude=lat, longitude=lon)
-        network_point = row['data'].get('network_import')
-        network_context = {'network_id': profile['network_id']} if network_point else {}
+        network_point = bool(row['data'].get('network_import') or
+                             (profile.get('network_id') and str(profile['network_id']) != str(business_id)))
+        native_only = network_point or bool((claimed.get('payload_json') or {}).get('native_only'))
+        network_context = {'network_id': profile.get('network_id')} if network_point else {}
         partners = nearby(cursor,business_id,lat,lon,suitable,own_name=profile['name'],
                           **network_context) if lat is not None else []
-        should_search = lat is not None and city and not partners and not network_point
+        partners = [item for item in partners if item.get('url')]
+        should_search = (lat is not None and city and not partners
+                         and (not native_only or suitable != DEFAULT_CATEGORIES))
         if should_search:
             current.update(map_search_attempted=True, phase='map')
             setup.persist(cursor, row)
@@ -376,9 +384,10 @@ def process(claimed):
             if current.get('job_id') != str(claimed['id']):
                 return {'status': 'obsolete'}
             _observe_search_results(db.conn, candidates)
-            partners = nearby(cursor, business_id, lat, lon, suitable, own_name=profile['name'])
+            partners = [p for p in nearby(cursor, business_id, lat, lon, suitable,
+                                            own_name=profile['name'], **network_context) if p.get('url')]
             provider_error = not native_available and not partners
-            if not partners:
+            if not partners and not native_only:
                 reserve = not current.get('provider_started') and _reserve_partner_apify(cursor, claimed)
                 partner_budget_used = not reserve
                 if reserve:
@@ -415,7 +424,10 @@ def process(claimed):
         row = setup.load(cursor,business_id,lock=True)
         if (row.get('data', {}).get('opportunities') or {}).get('job_id') != str(claimed['id']):
             return {'status':'obsolete'}
-        gap_reported = not network_point and not creators and notify_catalog_gap(cursor,business_id,city)
+        gap_reported = not native_only and not creators and notify_catalog_gap(cursor,business_id,city)
+        if not setup.runtime_allowed(cursor,business_id):
+            return {'status':'obsolete'}
+        require_permission(cursor,business_id,load_actor(cursor,actor_id),'business.settings.write')
         if partners:
             _save_neighbors(cursor,profile,partners)
         row['data']['opportunities'] = {**current, 'status':'ready','city':city,'partner_search_unavailable':provider_error,

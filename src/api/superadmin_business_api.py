@@ -318,7 +318,7 @@ def create_business():
     """Создать новый бизнес (только для суперадмина)."""
     try:
         db = DatabaseManager()
-        _, error_response = _require_superadmin(db)
+        actor, error_response = _require_superadmin(db)
         if error_response:
             return error_response
 
@@ -393,7 +393,7 @@ def create_business():
                 business_id = db.create_business(name, description, industry or business_type or "", owner_id,
                                                  business_type=business_type)
             from services.initial_business_setup import begin_new_cabinet
-            begin_new_cabinet(db.conn.cursor(), business_id, 'staff')
+            begin_new_cabinet(db.conn.cursor(), business_id, 'staff', actor_id=actor['user_id'])
             db.conn.commit()
             db.close()
             return jsonify({"success": True, "business_id": business_id, "owner_id": owner_id, "is_network": is_network})

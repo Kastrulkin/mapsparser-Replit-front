@@ -175,6 +175,7 @@ def business_setup(business_id):
             message = 'Подготовка началась. Данные компании уже в карточке.'
             if data.get('message'):
                 message += ' ' + setup.intake_message(cursor, row, actor, profile, data)
+            setup.schedule_preparation(cursor, row, actor['user_id'])
         elif not row:
             return reply({'error': 'Сначала начните первичную настройку.'}, 409)
         else:

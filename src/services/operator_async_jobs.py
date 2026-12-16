@@ -102,6 +102,10 @@ def create_operator_async_job(
     max_attempts: int = 3,
 ) -> dict[str, Any]:
     job_id = str(uuid.uuid4())
+    if kind == 'initial_setup_complete':
+        # A new setup request can include the regional pass. Old saved drafts
+        # must not be bulk-resubmitted just because the release is installed.
+        payload = dict(payload, include_service_demand=True)
     cursor.execute(
         """
         INSERT INTO operator_async_jobs (
@@ -302,7 +306,14 @@ def claim_next_operator_async_job(cursor: Any, *, background: bool = False, back
           AND (%s OR kind NOT IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (NOT %s OR kind IN ('disk_import_scan','disk_import_file','setup_content_photos'))
           AND (next_attempt_at IS NULL OR next_attempt_at <= NOW())
-          AND (kind NOT IN ('initial_setup_draft', 'initial_setup_reviews')
+          AND (kind <> 'initial_setup_complete' OR NOT EXISTS (
+            SELECT 1 FROM operator_async_jobs dependency
+            WHERE dependency.business_id=operator_async_jobs.business_id
+              AND dependency.kind IN ('initial_setup_draft','initial_setup_photos',
+                                      'initial_setup_reviews','initial_setup_opportunities')
+              AND dependency.status IN ('queued','running')
+          ))
+          AND (kind NOT IN ('initial_setup_draft', 'initial_setup_reviews', 'initial_setup_complete')
             OR (kind='initial_setup_reviews' AND payload_json->>'network_import'='true') OR NOT EXISTS (
             SELECT 1 FROM operator_async_jobs source_job
             WHERE source_job.business_id = operator_async_jobs.business_id
@@ -538,11 +549,18 @@ def process_next_operator_async_job(*, background: bool = False, background_only
             result = process_source(claimed)
             status = "failed" if result.get("state") == "unavailable" else "completed"
             stage, progress = "Чтение источника проверено", 100
+        elif kind == "initial_setup_complete":
+            from services.initial_setup_completion import process
+            result = process(claimed)
+            state = result.get('state')
+            status = 'cancelled' if state == 'obsolete' else 'completed' if state in ('ready','continuing') else 'waiting_for_review'
+            stage = 'Первичная настройка полностью подготовлена' if state == 'ready' else 'Подготовка кабинета продолжается' if state == 'continuing' else 'Первичная настройка требует внимания'
+            progress = 100 if state == 'ready' else min(99, int(100 * result.get('processed', 0) / max(1, result.get('services_total', 1))))
         elif kind == "initial_setup_draft":
             from services.initial_business_setup import process_draft
             result = process_draft(claimed)
-            status = "cancelled" if result.get("state") == "obsolete" else "completed"
-            stage = "Нужен источник данных" if result.get("state") == "needs_source" else "Черновик кабинета подготовлен"
+            status = "cancelled" if result.get("state") == "obsolete" else "waiting_for_review"
+            stage = "Нужен источник данных" if result.get("state") == "needs_source" else "Черновик сохранён; полная подготовка продолжается"
             progress = 100
         elif kind == "initial_setup_photos":
             from services.initial_business_setup import process_photos

@@ -215,6 +215,26 @@ def render_report(state):
                 paragraph(item['tip'])
     else:
         paragraph(photo.get('note') or 'Фото ещё нужно проверить.')
+    stages = (state.get('completion') or {}).get('stages') or {}
+    maps = stages.get('maps') or {}
+    if maps.get('cards'):
+        from services.initial_setup_materials import MAPS
+        section('Предложения для карточек')
+        for card in maps['cards']:
+            rich(_link(MAPS[card['provider']],card['url']),group)
+            for change in card['changes']:
+                before = (change.get('current') + ' → ') if change.get('current') else ''
+                paragraph(change['label'] + ' · ' + before + change['proposed'], small)
+        if maps.get('missing'):
+            paragraph('Нужно подтвердить ссылки · ' + ', '.join(MAPS[key] for key in maps['missing']), small)
+        if maps.get('website'):
+            paragraph('Заголовок для сайта · ' + maps['website']['title'], small)
+            paragraph('Описание · ' + maps['website']['description'], small)
+    if stages.get('reviews'):
+        section('Отзывы и ответы')
+        for task in state.get('preparation_progress') or []:
+            if task.get('key') == 'reviews':
+                paragraph(task['detail'])
     plan = state.get('content_plan')
     if plan:
         section('Контент-план на 30 дней')
@@ -264,6 +284,8 @@ def render_report(state):
                 paragraph('Предложение для каталога', small)
             if service.get('proposed_description'):
                 paragraph(service['proposed_description'])
+            if service.get('reason'):
+                paragraph(service['reason'], small)
             keywords(service['keywords'])
 
     def footer(canvas, document):
