@@ -1,7 +1,7 @@
-import { workCoherenceCopy } from '@/i18n/workCoherenceCopy';
+import { DashboardLogoutButton } from './DashboardLogoutButton';
 import type { User } from '@/lib/auth_new';
 import type { BusinessRecord } from '@/types/business';
-import { LogIn, LogOut, Settings, UserCircle } from 'lucide-react';
+import { LogIn, Settings, UserCircle } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useCurrency } from '../contexts/CurrencyContext.logic';
@@ -72,16 +72,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
     };
     checkAuth();
   }, [userProp]);
-
-  const handleLogout = async () => {
-    try {
-      const demoMode = Boolean(currentUser?.demo_mode);
-      await newAuth.signOut();
-      window.location.href = demoMode ? '/' : '/login';
-    } catch (error) {
-      console.error('Logout error:', error);
-    }
-  };
 
   const handleLoginClick = () => {
     setShowLoginDialog(true);
@@ -185,15 +175,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({
                   {currentUser.email?.split('@')[0]}
                 </span>
               </Link>
-              <Button
-                variant="ghost"
-                size="icon"
-                onClick={handleLogout}
-                aria-label={workCoherenceCopy(language).logout}
-                className="text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-500"
-              >
-                <LogOut className="w-5 h-5" />
-              </Button>
+              <DashboardLogoutButton demoMode={demoMode} />
             </div>
           ) : (
             <Button

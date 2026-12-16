@@ -1,3 +1,4 @@
+import { DashboardLogoutButton } from './DashboardLogoutButton';
 import { PreparedDot } from './PreparedCabinet';
 import {
 	BadgeDollarSign,
@@ -24,7 +25,7 @@ import {
 	X,
 } from 'lucide-react';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { LocalOSLogo } from './LocalOSLogo';
 import { featureFlags } from '../config/featureFlags';
@@ -72,6 +73,7 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
   const demoCopy = getDemoWorkspaceCopy(language).sidebar;
   const navigationCopy = getDashboardNavigationCopy(language);
   const shellCopy = getDashboardShellCopy(language);
+  const firstDestination = useRef<HTMLAnchorElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
   const workCopy = workNavigationCopy(language);
@@ -153,9 +155,10 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           return (
             <div key={item.id}>
             {menuItems[index - 1]?.group !== item.group ? <p className={cn("px-3 pb-1 pt-4 text-xs font-medium text-muted-foreground", collapsed && !isMobile && "sr-only")}>{workCopy.groups[item.group]}</p> : null}
-            <Tooltip>
+            <Tooltip open={isMobile ? false : undefined}>
               <TooltipTrigger asChild>
                 <Link
+                  ref={isMobile && index === 0 ? firstDestination : undefined}
                   to={item.path}
                   aria-label={unread ? item.label + ' · Есть новые материалы' : item.label}
                   aria-current={active ? 'page' : undefined}
@@ -190,12 +193,40 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
           );
         })}
       </nav>
-
+      {isMobile && (
+        <div className="shrink-0 border-t border-border px-4 pt-2 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+          <DashboardLogoutButton mobile />
+        </div>
+      )}
     </div>
   );
 
   if (isMobile) {
-    return <Sheet open={isOpen} onOpenChange={setIsOpen}><SheetTrigger asChild><Button data-tour-target="mobile-menu" variant="ghost" className="flex min-h-14 w-16 flex-col gap-1 rounded-none p-1 text-xs md:hidden" aria-label={workCopy.menu}><Menu className="h-5 w-5" aria-hidden="true" /><span>{workCopy.menu}</span></Button></SheetTrigger><SheetContent side="left" className="w-72 p-0" closeLabel={({ru:"Закрыть меню",en:"Close menu",fr:"Fermer le menu",es:"Cerrar menú",el:"Κλείσιμο μενού",de:"Menü schließen",th:"ปิดเมนู",ar:"إغلاق القائمة",ha:"Rufe menu",tr:"Menüyü kapat",hy:"Փակել ընտրացանկը",kk:"Мәзірді жабу"})[language]}><SheetTitle className="sr-only">{workCopy.menu}</SheetTitle><SheetDescription className="sr-only">{Object.values(workCopy.groups).join(" · ")}</SheetDescription>{sidebarContent}</SheetContent></Sheet>;
+    return (
+      <Sheet open={isOpen} onOpenChange={setIsOpen}>
+        <SheetTrigger asChild>
+          <Button data-tour-target="mobile-menu" variant="ghost" className="flex min-h-14 w-16 flex-col gap-1 rounded-none p-1 text-xs md:hidden" aria-label={workCopy.menu}>
+            <Menu className="h-5 w-5" aria-hidden="true" />
+            <span>{workCopy.menu}</span>
+          </Button>
+        </SheetTrigger>
+        <SheetContent
+          side="left"
+          className="w-72 p-0"
+          onOpenAutoFocus={event => {
+            if (firstDestination.current) {
+              event.preventDefault();
+              firstDestination.current.focus();
+            }
+          }}
+          closeLabel={({ru:"Закрыть меню",en:"Close menu",fr:"Fermer le menu",es:"Cerrar menú",el:"Κλείσιμο μενού",de:"Menü schließen",th:"ปิดเมนู",ar:"إغلاق القائمة",ha:"Rufe menu",tr:"Menüyü kapat",hy:"Փակել ընտրացանկը",kk:"Мәзірді жабу"})[language]}
+        >
+          <SheetTitle className="sr-only">{workCopy.menu}</SheetTitle>
+          <SheetDescription className="sr-only">{Object.values(workCopy.groups).join(" · ")}</SheetDescription>
+          {sidebarContent}
+        </SheetContent>
+      </Sheet>
+    );
   }
 
   return (
