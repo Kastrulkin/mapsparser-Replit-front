@@ -63,7 +63,40 @@ def test_web_adapter_keeps_distinct_map_cards_from_the_same_site(monkeypatch):
     source.assert_called_once_with("Тест Москва", 3, domains=("yandex.ru",), timeout=(2, 3))
 
 
-def test_production_registration_lookup_requires_the_single_cabinet_invitation(monkeypatch):
+def test_web_candidate_can_read_city_after_street_without_guessing():
+    item = {"source_url": "https://yandex.ru/maps/org/1234567890/",
+            "name": "Книги, книжный магазин, Литейный просп., 57, Санкт-Петербург — Яндекс Карты"}
+    card = lookup._web_candidate(item, "Книги", "")
+    assert (card["city"], card["address"]) == ("Санкт-Петербург", "Литейный просп., 57")
+    assert lookup._web_candidate(item, "Книги", "Москва") is None
+    assert lookup._web_candidate({**item, "name": "Книги, магазин, ул. Мира, 5, этаж 1"}, "Книги", "") is None
+
+
+def test_public_search_only_calls_external_when_rate_limited_and_registry_has_no_result(monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    app = Flask(__name__)
+    app.secret_key = "local-test-only"
+    app.register_blueprint(messengers_api.messengers_bp)
+    client = app.test_client()
+    path = "/api/auth/registration-businesses"
+    request = {"name": "Книги"}
+    monkeypatch.setattr(lookup, "_registry_cards", Mock(return_value=[]))
+    monkeypatch.setattr(lookup.outreach_web_search, "configured", lambda: True)
+    provider = Mock(side_effect=TimeoutError)
+    monkeypatch.setattr(lookup.outreach_web_search, "search", provider)
+    assert client.post(path, json=request).status_code == 503
+    provider.assert_not_called()
+    app.config["REGISTRATION_LOOKUP_RATE_LIMITED"] = True
+    failure = client.post(path, json=request)
+    assert failure.status_code == 503 and failure.json == {"code": "business_lookup_unavailable"}
+    provider.assert_called_once()
+    provider.side_effect = None
+    provider.return_value = []
+    assert client.post(path, json=request).json == {"branches": []}
+
+
+def test_public_lookup_keeps_explicit_pilot_invitations_restricted(monkeypatch):
     pilot_email = "one-pilot@example.test"
     settings = {"APP_ENV": "production", "LOCALOS_MAP_WORK_PILOT": "1", "LOCALOS_MAP_WORK_PILOT_EMAIL": pilot_email}
     for key, value in settings.items():
@@ -76,10 +109,11 @@ def test_production_registration_lookup_requires_the_single_cabinet_invitation(m
     invitation = URLSafeTimedSerializer(app.secret_key, salt="registration-map-pilot-v1").dumps(pilot_email)
     path = "/api/auth/registration-businesses"
     client = app.test_client()
-    assert client.post(path, json={"name": "Тестовая компания"}).status_code == 404
+    assert client.post(path, json={"name": "Тестовая компания"}).status_code == 200
+    assert search.call_args.kwargs == {"external_allowed": False}
     assert client.post(path, json={"name": "Тестовая компания", "registration_pilot": invitation + "x"}).status_code == 404
     assert client.post(path, json={"name": "Тестовая компания", "registration_pilot": invitation}).status_code == 200
-    assert search.call_count == 1
+    assert search.call_count == 2
     assert not lookup.pilot_allows_registration(invitation, email="another-owner@example.test", secret=app.secret_key)
     assert lookup.pilot_allows_registration(invitation, email=pilot_email.upper(), secret=app.secret_key)
 
@@ -162,6 +196,9 @@ def registration_db(monkeypatch):
 
 
 def test_registration_uses_registry_then_external_and_queues_only_the_confirmed_branch(registration_db, monkeypatch):
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT", raising=False)
+    monkeypatch.delenv("LOCALOS_MAP_WORK_PILOT_EMAIL", raising=False)
     client, conn, delivery = registration_db
     with conn.cursor() as cursor:
         cursor.execute("""
@@ -209,6 +246,7 @@ def test_registration_uses_registry_then_external_and_queues_only_the_confirmed_
         "password": "test-only-password", "personal_data_consent": True,
     }
     register = "/api/auth/register-with-business"
+    assert client.post(register, json={**form, "registration_pilot": "invalid"}).status_code == 403
     assert client.post(register, json={**form, "business_branch_token": chosen["token"] + "bad"}).status_code == 400
     assert client.post(register, json={**form, "business_address": "Другой адрес"}).json["code"] == "registration_branch_stale"
     assert not delivery.called
@@ -224,6 +262,7 @@ def test_registration_uses_registry_then_external_and_queues_only_the_confirmed_
         setup_schema.upgrade()
     conn.commit()
     monkeypatch.setenv("LOCALOS_INITIAL_SETUP_ENABLED", "1")
+    monkeypatch.setenv("LOCALOS_FUNNEL_HINTS_BUSINESS_ID", "*")
     monkeypatch.setattr(initial_business_setup, "allowed", lambda _: True)
     monkeypatch.setattr(initial_business_setup, "installed", lambda _: True)
     registered = client.post(register, json=form)

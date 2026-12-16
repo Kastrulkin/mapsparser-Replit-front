@@ -19,7 +19,7 @@ const Login = () => {
   const lookupCopy = registrationLookupCopyFor(language);
   const countryOptions = countryOptionsFor(language);
 
-  const [tab, setTab] = useState<'login' | 'register' | 'reset'>('login');
+  const [tab, setTab] = useState<'login' | 'register' | 'reset'>('register');
   const [loginForm, setLoginForm] = useState({ email: '', password: '' });
   const [registerForm, setRegisterForm] = useState({
     name: '',
@@ -55,8 +55,7 @@ const Login = () => {
   const resumeId = isExistingBranchRegistration(searchParams) ? searchParams.get('business_id') : null;
   const resumePath = '/operator/today/branch?business_id=' + encodeURIComponent(resumeId || '');
   const submitting = useRef(false);
-  const lookupAllowed = Boolean(resumeId) || Boolean(registrationPilot) || !import.meta.env.PROD || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true';
-  const showManualAddress = manualAddress || hasAudit || !lookupAllowed;
+  const showManualAddress = manualAddress || hasAudit;
   const [unavailableJourney, setUnavailableJourney] = useState(false);
   const [skipJourney, setSkipJourney] = useState(false);
   const [resendingVerification, setResendingVerification] = useState(false);
@@ -127,7 +126,7 @@ const Login = () => {
         business_country: nextBusinessCountry || current.business_country,
       }));
     }
-  }, [journeyParam, journeyTokenParam, searchParams]);
+  }, [journeyParam, journeyTokenParam, resumeId, searchParams]);
 
   useEffect(() => () => lookupRequest.current?.abort(), []);
 
@@ -762,7 +761,7 @@ const Login = () => {
                         </p>
                       </div>
                     </div>
-                    {lookupAllowed && !hasAudit && (
+                    {!hasAudit && (
                       <Button type="button" variant="link" className="h-auto p-0 text-slate-700" onClick={() => {
                         setManualAddress(false);
                         setRegisterForm((current) => ({ ...current, business_address: '', business_city: '' }));

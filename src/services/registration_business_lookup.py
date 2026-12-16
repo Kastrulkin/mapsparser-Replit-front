@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import logging
 import os
 import re
 import uuid
@@ -172,15 +173,22 @@ def _web_candidate(item, name, city):
     chunks = [part.strip() for part in title.split(",")]
     if not identity or len(chunks) < 5 or not (_name_key(chunks[0]) + " ").startswith(_name_key(name) + " "):
         return None
-    street = next((i for i in range(3, len(chunks) - 1) if _STREET.search(chunks[i])), None)
+    street = next((i for i in range(2, len(chunks) - 1) if _STREET.search(chunks[i])), None)
     if street is None or not _HOUSE.fullmatch(chunks[street + 1]):
-        return None
-    found_city = chunks[street - 1]
-    if not found_city or city and _name_key(found_city) != _name_key(city):
         return None
     address_parts = chunks[street:street + 2]
     if len(chunks) > street + 2 and re.fullmatch(r"(?:корпус|строение|владение)\s+\w+", chunks[street + 2], re.I):
         address_parts.append(chunks[street + 2])
+    # Some card titles put the city after the street and house number.
+    if street == 2:
+        tail = chunks[street + len(address_parts):]
+        if len(tail) != 1 or not re.fullmatch(r"[А-ЯЁA-Z][А-ЯЁа-яёA-Za-z .–-]+", tail[0]):
+            return None
+        found_city = tail[0]
+    else:
+        found_city = chunks[street - 1]
+    if not found_city or city and _name_key(found_city) != _name_key(city):
+        return None
     return {
         "name": chunks[0], "address": ", ".join(address_parts), "city": found_city,
         "source_external_id": identity[0], "source_url": identity[1], "source": "yandex_maps",
@@ -249,6 +257,7 @@ def _persist_candidates(candidates, name):
 
 def lookup(name, city, signer, *, external_allowed=False):
     cards = _registry_cards(name, city)
+    source = "registry" if cards else "external"
     if not cards:
         if not external_allowed or not outreach_web_search.configured():
             raise SearchUnavailable
@@ -263,6 +272,7 @@ def lookup(name, city, signer, *, external_allowed=False):
                 candidates.setdefault(candidate["source_external_id"], candidate)
         if candidates:
             cards = _persist_candidates(candidates, name)
+    logging.getLogger(__name__).info("Branch lookup source=%s results=%d", source, len(cards))
     return [
         {
             **{key: card[key] for key in ("name", "address", "city", "country")},

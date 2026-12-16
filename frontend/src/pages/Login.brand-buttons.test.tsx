@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -23,6 +23,8 @@ describe('Login public brand buttons', () => {
       </MemoryRouter>,
     );
 
+    expect(screen.getByRole('button', { name: 'Найти мой бизнес' })).toBeEnabled();
+    fireEvent.click(screen.getByRole('button', { name: 'Указать адрес вручную' }));
     const registration = screen.getByRole('button', { name: 'Зарегистрироваться' });
     expect(registration).toBeDisabled();
     expect.soft(registration).toHaveClass('btn-iridescent');

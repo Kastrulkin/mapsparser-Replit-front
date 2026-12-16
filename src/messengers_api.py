@@ -563,7 +563,7 @@ def lookup_registration_businesses():
     data = request.get_json(silent=True)
     if not isinstance(data, dict):
         return jsonify(code="invalid_search_input"), 400
-    if not registration_business_lookup.pilot_allows_registration(
+    if "registration_pilot" in data and not registration_business_lookup.pilot_allows_registration(
         data.get("registration_pilot"), secret=current_app.secret_key,
     ):
         return jsonify(code="business_lookup_unavailable"), 404
@@ -588,8 +588,8 @@ def lookup_registration_businesses():
         return jsonify(code="business_lookup_unavailable"), 503
 
 
-def _register_map_pilot():
-    """Регистрация пользователя с автоматическим созданием бизнеса"""
+def _register_with_selected_branch():
+    """Create a new cabinet from the signed public listing, never claim an existing cabinet."""
     try:
         data = request.get_json()
         email = data.get('email', '').strip()
@@ -639,7 +639,7 @@ def _register_map_pilot():
             branch = None
             if branch_token is not None:
                 try:
-                    if not registration_business_lookup.pilot_allows_registration(
+                    if "registration_pilot" in data and not registration_business_lookup.pilot_allows_registration(
                         data.get("registration_pilot"), email=email, secret=current_app.secret_key,
                     ):
                         return jsonify({
@@ -740,9 +740,10 @@ def _register_map_pilot():
                                                         or os.getenv('LOCALOS_FUNNEL_HINTS_BUSINESS_ID', '').strip() == '*'):
                     initial_business_setup.mark_branch_workspace(cursor, business_id)
             db.conn.commit()
-        except Exception as e:
+        except Exception:
             db.conn.rollback()
-            return jsonify({"error": f"Ошибка создания бизнеса: {str(e)}"}), 500
+            current_app.logger.error("Selected branch registration rolled back")
+            return jsonify({"error": "Не удалось создать кабинет. Попробуйте ещё раз."}), 500
         finally:
             db.close()
 
@@ -774,11 +775,9 @@ def _register_map_pilot():
             "map_check_awaiting_email": branch is not None,
         }), 201
 
-    except Exception as e:
-        print(f"❌ Ошибка регистрации: {e}")
-        import traceback
-        traceback.print_exc()
-        return jsonify({"error": str(e)}), 500
+    except Exception:
+        current_app.logger.error("Selected branch registration failed")
+        return jsonify({"error": "Не удалось завершить регистрацию. Проверьте почту или повторите попытку."}), 500
 
 @messengers_bp.route('/api/auth/register-with-business', methods=['POST'])
 def register_with_business():
@@ -786,7 +785,7 @@ def register_with_business():
     try:
         data = request.get_json()
         if isinstance(data, dict) and data.get('business_branch_token') is not None:
-            return _register_map_pilot()
+            return _register_with_selected_branch()
         email = data.get('email', '').strip()
         password = data.get('password', '').strip()
         name = data.get('name', '').strip()

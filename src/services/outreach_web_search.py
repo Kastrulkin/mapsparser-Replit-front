@@ -79,9 +79,9 @@ def _check_response(response, quota_statuses: set[int]) -> None:
         raise RuntimeError('web_search_failed')
 
 
-def _tavily(query: str, limit: int) -> list[dict]:
+def _tavily(query: str, limit: int, *, domains=(), timeout=None) -> list[dict]:
     headers = {'Authorization': f"Bearer {os.environ['TAVILY_API_KEY']}"}
-    usage = requests.get('https://api.tavily.com/usage', headers=headers, timeout=15, **_proxy_kwargs())
+    usage = requests.get('https://api.tavily.com/usage', headers=headers, timeout=timeout or 15, **_proxy_kwargs())
     _check_response(usage, {432})
     data = usage.json()
     account = data.get('account') or {}
@@ -108,17 +108,20 @@ def _tavily(query: str, limit: int) -> list[dict]:
         json={'query': query, 'search_depth': 'basic', 'auto_parameters': False,
               'max_results': min(limit, 20), 'include_answer': False,
               'include_raw_content': False, 'include_images': False,
-              'include_usage': True}, timeout=30, **_proxy_kwargs())
+              'include_usage': True, **({'include_domains': list(domains)} if domains else {})},
+        timeout=timeout or 30, **_proxy_kwargs())
     _check_response(response, {432})
     return response.json().get('results') or []
 
 
-def _exa(query: str, limit: int) -> list[dict]:
+def _exa(query: str, limit: int, *, domains=(), timeout=None) -> list[dict]:
     # Free-only account must reject the request at exhaustion. No paid upgrade,
     # additional contents, summaries, contact enrichment, or transport retries.
     response = requests.post('https://api.exa.ai/search',
         headers={'x-api-key': os.environ['EXA_API_KEY']},
-        json={'query': query, 'type': 'auto', 'numResults': min(limit, 10)}, timeout=30, **_proxy_kwargs())
+        json={'query': query, 'type': 'auto', 'numResults': min(limit, 10),
+              **({'includeDomains': list(domains)} if domains else {})},
+        timeout=timeout or 30, **_proxy_kwargs())
     _check_response(response, {402})
     return response.json().get('results') or []
 
@@ -165,7 +168,7 @@ def _yandex(query: str, limit: int) -> list[dict]:
     return results
 
 
-def _normalize(items: list[dict], provider: str, limit: int) -> list[dict]:
+def _normalize(items: list[dict], provider: str, limit: int, *, distinct_urls=False) -> list[dict]:
     results, seen = [], set()
     for item in items:
         url = str(item.get('url') or '')
@@ -173,12 +176,13 @@ def _normalize(items: list[dict], provider: str, limit: int) -> list[dict]:
         if parsed.scheme not in {'https', 'http'} or not parsed.hostname or parsed.username or parsed.password:
             continue
         host = parsed.hostname.lower().removeprefix('www.')
-        if host in seen:
+        identity = url if distinct_urls else host
+        if identity in seen:
             continue
         title = str(item.get('title') or '').strip()
         if not title:
             continue
-        seen.add(host)
+        seen.add(identity)
         results.append({'name': title[:300], 'source_url': url, 'url': url,
             'website': url,
             'search_snippet': str(item.get('content') or item.get('text') or '')[:1500],
@@ -187,7 +191,8 @@ def _normalize(items: list[dict], provider: str, limit: int) -> list[dict]:
 
 
 def search(query: str, geography: str, limit: int, index: int = 0, *,
-           provider: str | None = None, paid_search_approved: bool = False) -> list[dict]:
+           provider: str | None = None, paid_search_approved: bool = False,
+           domains=(), timeout=None, distinct_urls=False) -> list[dict]:
     # Existing outreach tasks stay on the free-only route. A Yandex key alone
     # must never make an old task or exhausted free quota start paid requests.
     if provider == 'yandex':
@@ -208,9 +213,11 @@ def search(query: str, geography: str, limit: int, index: int = 0, *,
         return []
     for provider in providers:
         try:
-            items = (_tavily if provider == 'tavily' else _exa)(f'{query} {geography}'.strip(), limit)
+            items = (_tavily if provider == 'tavily' else _exa)(
+                f'{query} {geography}'.strip(), limit, domains=domains, timeout=timeout,
+            )
         except QuotaExhausted:
             continue
         # An empty successful result is not quota exhaustion and is not retried.
-        return _normalize(items, provider, limit)
+        return _normalize(items, provider, limit, distinct_urls=distinct_urls)
     raise RuntimeError('web_search_free_quota_exhausted')

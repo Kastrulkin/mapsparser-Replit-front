@@ -41,6 +41,7 @@ for (const scenario of scenarios) {
     await page.getByRole('link', { name: 'Продолжить в LocalOS' }).click();
 
     await expect(page).toHaveURL(new RegExp(`/login\\?.*journey_token=${scenario.token}`));
+    await page.getByRole('button', { name: /Указать адрес вручную|Enter address manually/ }).click();
     await page.locator('#register-name').fill('E2E Новый владелец');
     await page.locator('#register-email').fill(email);
     await page.locator('#register-password').fill('LocalOS-E2E-2026!');

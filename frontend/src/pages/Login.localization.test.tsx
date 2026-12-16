@@ -1,5 +1,5 @@
 import '@testing-library/jest-dom/vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import { describe, expect, it, vi } from 'vitest';
 
@@ -25,6 +25,8 @@ describe('Login Spanish localization', () => {
     );
 
     expect(screen.getByRole('button', { name: 'Registro' })).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Buscar mi negocio' })).toBeVisible();
+    fireEvent.click(screen.getByRole('button', { name: 'Introducir la dirección manualmente' }));
     expect(screen.getByText('Datos personales')).toBeVisible();
     expect(screen.getByLabelText('Nombre')).toBeVisible();
     expect(screen.getByLabelText('Contraseña *')).toBeVisible();

@@ -1,4 +1,3 @@
-import { isExistingBranchRegistration } from '@/lib/branchWorkspacePilot';
 import RegistrationMapPilotLogin from './RegistrationMapPilotLogin';
 import { urlWithLanguage } from '@/i18n/languagePreference';
 import { loginFailureCopy } from '@/i18n/loginFailureCopy';
@@ -323,7 +322,7 @@ const Login = () => {
     setError(null);
     setInfo(null);
     setUnavailableJourney(false);
-    if (next === 'register' && (searchParams.has('registration_pilot') || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true')) {
+    if (next === 'register') {
       const params = new URLSearchParams(searchParams);
       params.set('tab', 'register');
       setSearchParams(params);
@@ -696,6 +695,6 @@ const Login = () => {
 
 export default function LoginEntry() {
   const [params] = useSearchParams();
-  return params.get('tab') === 'register' && (isExistingBranchRegistration(params) || params.has('registration_pilot') || import.meta.env.VITE_REGISTRATION_BRANCH_SEARCH === 'true')
+  return params.get('tab') === 'register'
     ? <RegistrationMapPilotLogin /> : <Login />;
 }
