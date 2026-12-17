@@ -83,6 +83,7 @@ def test_stt_multiple_final_segments(monkeypatch):
 def test_stt_pending_is_not_empty_transcript(monkeypatch):
     monkeypatch.setenv('OPERATOR_SPEECHKIT_API_KEY','test')
     provider=operator_speechkit.SpeechKit(); monkeypatch.setattr(provider,'_json',lambda *a,**k:{'done':False})
+    monkeypatch.setattr(operator_speechkit.requests, 'get', lambda *a, **k: SimpleNamespace(status_code=425))
     assert provider.result('operation') is None
 
 

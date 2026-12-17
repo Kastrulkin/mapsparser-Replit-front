@@ -10,6 +10,9 @@ class PreferenceCursor:
         normalized = " ".join(str(query).lower().split())
         if "to_regclass" in normalized:
             self.rows = [{"table_ref": "public.telegramcontrolpreferences"}]
+        elif normalized == "select user_id from telegramcontrolpreferences where user_id=%s for update":
+            assert params == ("u-1",)
+            self.rows = [{"user_id": "u-1"}]
         elif normalized.startswith("select * from telegramcontrolpreferences"):
             self.rows = [{"notification_preferences_json": {"business:b-2": {"reviews": True}}}]
         elif normalized.startswith("insert into telegramcontrolpreferences"):

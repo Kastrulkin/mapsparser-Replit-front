@@ -17,11 +17,18 @@ class PreviewCursor:
     def execute(self, query, params=None):
         normalized = " ".join(str(query).split()).lower()
         self.params = params
+        if normalized == "select to_regclass(%s) table_name":
+            assert params == ("business_knowledge_records",)
+            self.rows = []
+            return
         if "select duplicate_key from financialtransactions" in normalized:
             requested = set((params or (None, []))[1])
             self.rows = [{"duplicate_key": key} for key in requested & self.duplicate_keys]
             return None
         raise AssertionError(f"Unhandled preview SQL: {query}")
+
+    def fetchone(self):
+        return self.rows[0] if self.rows else None
 
     def fetchall(self):
         return list(self.rows)
@@ -144,8 +151,10 @@ def test_operator_compiles_sales_list_into_one_approval_without_writing(monkeypa
 
 
 def test_operator_returns_finance_fallback_when_duplicate_check_is_unavailable():
-    class BrokenCursor:
+    class BrokenCursor(PreviewCursor):
         def execute(self, _query, _params=None):
+            if "to_regclass" in _query:
+                return super().execute(_query, _params)
             raise RuntimeError("schema unavailable")
 
     result, _pending = route_operator_message(

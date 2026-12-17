@@ -339,7 +339,7 @@ def test_tool_loop_can_read_finance_inside_selected_business_scope() -> None:
         cursor,
         business_id="business-1",
         user_id="user-1",
-        message="Покажи финансовую картину за последний месяц",
+        message="Покажи финансовую картину за последние 30 дней",
         channel="web",
         tool_planner=lambda _state: next(decisions),
     )
@@ -611,7 +611,17 @@ def test_catalog_covers_all_operator_status_classes() -> None:
     }.issubset(names)
 
 
-def test_deepseek_receives_complete_scoped_contract_for_required_tools() -> None:
+def test_planner_receives_scoped_inputs_and_server_retains_execution_metadata(monkeypatch) -> None:
+    from services import operator_tool_loop
+    contracts = {}
+    public_tool = operator_tool_loop._public_tool
+
+    def capture(tool):
+        public = public_tool(tool)
+        contracts[public['name']] = public
+        return public
+
+    monkeypatch.setattr(operator_tool_loop, '_public_tool', capture)
     states = []
     route_operator_message(
         ServiceCursor(),
@@ -646,6 +656,9 @@ def test_deepseek_receives_complete_scoped_contract_for_required_tools() -> None
     for name in required:
         tool = tools[name]
         assert tool["input_schema"]["type"] == "object"
+        assert set(tool) == {"name", "description", "input_schema", "risk_class", "approval_required"}
+        assert tool["risk_class"] and isinstance(tool["approval_required"], bool)
+        tool = contracts[name]
         assert tool["output_schema"]["type"] == "object"
         assert tool["scope"] == {"type": "business", "business_id": "business-1"}
         assert tool["required_permission"] == "business.access"
