@@ -968,6 +968,9 @@ def test_approved_price_and_replies_follow_verified_branch_without_pilot(local_f
     _ready_welcome(db, "check", "owner")
     items, answers = draft()
     cur = db.cursor()
+    # The production cards table stores a UTC timestamp without a zone.
+    cur.execute("SET TIME ZONE 'UTC'")
+    cur.execute("ALTER TABLE pg_temp.cards ALTER COLUMN created_at TYPE timestamp without time zone")
     cur.execute("""UPDATE initial_business_setups SET data=data || %s WHERE business_id='point'""",
                 (Json(dict(services=items, price_review={})),))
     db.commit()
@@ -1020,7 +1023,7 @@ def test_approved_price_and_replies_follow_verified_branch_without_pilot(local_f
     for page in (chat, today):
         body = client.get(page).json
         done, = body['map_work']['orders']
-        assert done['status'] == 'completed' and done['verified_at'] and not body['map_work']['offers']
+        assert done['status'] == 'completed' and done['verified_at'].endswith('+00:00') and not body['map_work']['offers']
         assert len(body['orders'][0]['replies']['items']) == 10
     cur.execute("SELECT COUNT(*) n FROM journey_action_events WHERE action_id=%s AND command='verify_map'", (order['id'],))
     assert cur.fetchone()['n'] == 1

@@ -592,7 +592,11 @@ def _map_proof(cursor, business_id, offer, url, since):
                                                or row["id"] == offer.get("source_card")))
                 or not _catalog_matches(row["products"], offer.get("changes", []), full_price=bool(offer.get("price_plan")))):
             return None
-        return {"card": row["id"], "observed_at": row["created_at"].isoformat()}
+        observed = row["created_at"]
+        # Legacy cards store UTC without an offset. Browsers interpret bare dates in the viewer’s timezone.
+        if observed.tzinfo is None:
+            observed = observed.replace(tzinfo=timezone.utc)
+        return {"card": row["id"], "observed_at": observed.isoformat()}
     cursor.execute("""SELECT a.id::text, a.created_at, a.payload_json->>'url' AS url
         FROM agent_artifacts a JOIN agent_runs r ON r.id=a.run_id
         WHERE r.business_id=%s AND a.artifact_type='map_card_initial_audit' AND a.created_at > %s
